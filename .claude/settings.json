@@ -197,6 +197,7 @@
   },
   "enabledPlugins": {
     "code-graph@code-graph": true,
+    "maestro@maestro": true,
     "react-forms@lichens-ai-dev-tools": true,
     "react-stack@lichens-ai-dev-tools": true
   },
