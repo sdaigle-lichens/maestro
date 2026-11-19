@@ -3,8 +3,8 @@ name: claude-session-bridge
 description: "Explains how the Maestro desktop app runs Claude: the preview→token→run pipeline that is the app's whole security design, the live Agent SDK session in the pane, the four routes by which a tool call can be refused, and the pure modules that bound what a session may read, write, spend and ask (read-scope, write-scope, session-scope, session-budget, permission-registry, session-question, session-resume, session-handoff). Use when working inside apps/maestro and asking how a run is started, why a run was refused a read or a write, where a permission prompt comes from, how a budget ceiling is lifted, how a session resumes a terminal conversation, or why a module here must not import fs or child_process."
 metadata:
   type: concept-skill
-  version: "2.7"
-  last-update: 1acd0bd40e461650007d6468e8e0c2bb9ed7bd47
+  version: "2.8"
+  last-update: ed313d6de65a3317a7830ffe1932ae10a828a5c7
 ---
 
 # Claude session bridge
@@ -40,7 +40,7 @@ import to one of these modules defeats the design; the test is what makes it fai
 | `core/claude-preview.ts` | 545   | Builds the prompt for all 6 request kinds, reports CLI availability, issues the token. Spawns nothing. |
 | `core/claude-tokens.ts`  | 150   | The token contract. The security design in one file.                                                   |
 | `core/claude-run.ts`     | 308   | Claims a token, drives an SDK session, owns the detached process group.                                |
-| `core/claude-cli.ts`     | 179   | Locating the `claude` binary, and the `PATH` a GUI launch does not have.                               |
+| `core/claude-cli.ts`     | 183   | Locating the `claude` binary, and the `PATH` a GUI launch does not have. `ResolveOptions.systemDirs` (`179`) replaces the fallback list's system directories, so a test can say "no CLI anywhere" on a machine or worker image with `claude` installed system-wide. |
 
 **The SDK, and the pane's owner** — see [agent-sdk](sub-concepts/agent-sdk.md).
 
@@ -126,7 +126,7 @@ go green is the failure mode it exists to catch.
 | ------------------------------------------------------ | ------------------------------------------------------------------ |
 | Modules that resolve the CLI path                      | `agent-sdk.ts`, `claude-preview.ts`                                |
 | Modules that claim a token (purpose pinned per module) | `ccusage.ts`, `claude-run.ts`                                      |
-| Modules that import `child_process`                    | those two, plus `discovery.ts`, `git.ts`, `install.ts`, `rules.ts`, `worktree-list.ts` |
+| Modules that import `child_process`                    | those two, plus `discovery.ts`, `epic-boundary.ts`, `git.ts`, `install.ts`, `rules.ts`, `worker-launcher.ts` (`181`: the `docker info` probe and the project's worker launcher, for `/maestro`'s Docker section), `worktree-list.ts` |
 | `--permission-mode acceptEdits`                        | nowhere in the app                                                 |
 
 `test/core/claude.test.ts` walks `claude-preview.ts`'s **transitive** import graph and fails if a

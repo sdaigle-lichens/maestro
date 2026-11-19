@@ -3,39 +3,40 @@
   "vertices": [
     {
       "_key": "19f30baef430b5724ebb59fc12cbed96",
-      "purpose": "The four handoff problems a SubagentStop can flag: a missing line, a contradiction, a missing payload, or a label no condition edge handles.",
+      "purpose": "The five handoff problems a SubagentStop can flag: missing (no HANDOFF line), contradiction (FAIL verdict with HANDOFF: success), missing_payload (a route's channel file not written), unrouted (a label no condition edge handles) and blocked (the agent ended HANDOFF: blocked on a setup problem only the user can fix).",
       "inputs": [],
-      "outputs": [
-        "string union of issue kinds"
-      ],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract"
+        "handoff",
+        "issues",
+        "types"
       ],
-      "sig_seen": "export type HandoffIssueKind = \"missing\" | \"contradiction\" | \"missing_payload\" | \"unrouted\";",
-      "hash_seen": "b7e36f3044f2492cb0e626e4de59db9325f67f4520ce2761d4b392fcb45f51d7"
+      "sig_seen": "export type HandoffIssueKind = \"missing\" | \"contradiction\" | \"missing_payload\" | \"unrouted\" | \"blocked\";",
+      "hash_seen": "f61a47fd216ef2eab41c9f7a67137a9f927e74b0a030cb7a2a7e88c1b7ca1f65"
     },
     {
       "_key": "7767864fdfa65ab49f8f0979fd41fed7",
-      "purpose": "Tells whether the sender wrote the receiver's channel file, or one of its own gap reports in that lane, at or after the run start.",
+      "purpose": "Tells whether the sender wrote the receiver's channel file at or after the run start (within mtime slack), looking only at the route's own scope (144). Its own gap reports and next-numbered files (<sender>.<n>.md, 153) in that lane count too. With no known start, mere existence counts.",
       "inputs": [
         "projectDir",
-        "route: sender and receiver",
-        "sinceMs: run start, or null"
+        "PayloadRoute (scope, sender, receiver)",
+        "run start ms or null"
       ],
       "outputs": [
-        "true when a payload was written since sinceMs"
+        "boolean"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "handoff",
+        "payload",
         "channels",
-        "missing-payload",
-        "scribe-lane"
+        "freshness"
       ],
       "sig_seen": "function payloadWrittenSince(projectDir: string, route: PayloadRoute, sinceMs: number | null): boolean",
-      "hash_seen": "b7e10ea14a7b5b2973a50b64297fa02cc53c286d9c4c02edb5e0100acef9e4ed"
+      "hash_seen": "2ecd7469e916f0a4168521227a8149a04d1de902d2e35f57cb87d55ac3c2b5ed"
     },
     {
       "_key": "852b8f82f2f5f34c946476d2c5f8927f",
@@ -59,25 +60,28 @@
     },
     {
       "_key": "b55eba7071c0a4dda52de26f1b8d4bcf",
-      "purpose": "Stamps every unstamped channel file a sender wrote with the session run_id, skipping meeting leftovers, and moves a scribe gap report off the write slot to the next free lane file.",
+      "purpose": "Stamps, within one channel scope only (144), every unstamped channel file the sender wrote with the session run_id. Already-stamped files are left alone, and a meeting leftover whose mtime and size are unchanged is skipped. A stamped scribe-lane gap report is moved off the <sender>.1.md write slot to the next free <sender>.<n>.md (112).",
       "inputs": [
         "projectDir",
-        "sender: bare agent whose own SubagentStop calls it",
-        "runId: the session's run_id",
-        "opts.skip: meeting leftovers to leave unstamped"
+        "channel scope",
+        "sender agent name",
+        "run_id",
+        "opts.skip: meeting leftover file marks"
       ],
       "outputs": [
-        "absolute paths it stamped"
+        "absolute paths stamped (post-move path for a moved gap report)"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "channels",
-        "run-id-stamp",
-        "scribe-lane"
+        "run_id",
+        "stamp",
+        "gap-report",
+        "meeting"
       ],
-      "sig_seen": "function writeStamp(projectDir: string, sender: string, runId: string, opts: { skip?: readonly ChannelFileMark[] | null } = {}): string[]",
-      "hash_seen": "143c8e41e680a1ab330eb2a1d3baf5668230f8782c4005d63a684f0ac24d975b"
+      "sig_seen": "function writeStamp(projectDir: string, scope: string, sender: string, runId: string, opts: { skip?: readonly ChannelFileMark[] | null } = {}): string[]",
+      "hash_seen": "13bd8868112644affe01417581a03d5586c90b9c41e4b0a6efc1d69efad2a3db"
     },
     {
       "_key": "faa62810753e9585f748b9928a285b6c",
@@ -101,6 +105,34 @@
   ],
   "edges": [
     {
+      "_key": "03d027efed52964c4052a9bc3e054d51",
+      "reason": "Enumerates the receiver lanes under the scope."
+    },
+    {
+      "_key": "138432e0c6eb9398ca53e1738ba05121",
+      "reason": "Confines the stamp to the stopping session's own scope."
+    },
+    {
+      "_key": "2718751ee780c2630a906550a4853c8e",
+      "reason": "The route names the scope, sender and receiver to check."
+    },
+    {
+      "_key": "302c1f7f382dd44338a6a9595c47c3c0",
+      "reason": "A sender's moved gap report counts as its payload."
+    },
+    {
+      "_key": "33d528994499bc5432ebadc791987aad",
+      "reason": "Prepends the run_id stamp to the file content."
+    },
+    {
+      "_key": "3e242eea3380476465e9b7d09b3df9c8",
+      "reason": "Reads the receiver lane for the sender's other files."
+    },
+    {
+      "_key": "3f14a586668726448426d35c66de09c4",
+      "reason": "Lists the channel files in each receiver lane."
+    },
+    {
       "_key": "55ad32838e89d52e741a81b1aa116615",
       "reason": "Declares the SeedSkills result shape."
     },
@@ -109,8 +141,40 @@
       "reason": "Picks the first design check candidate that resolves."
     },
     {
+      "_key": "6e7766a409b6e281a3468fdc36cea45a",
+      "reason": "Applies the mtime-since-run-start rule per candidate."
+    },
+    {
+      "_key": "79b8edfd5cd47eee56a786109b7b65f4",
+      "reason": "Detects a scribe gap report that must leave the write slot."
+    },
+    {
       "_key": "82073761db6358413c154d9cf3a9da8b",
       "reason": "Reads which skills the project can invoke before choosing."
+    },
+    {
+      "_key": "98f961aa7901398bc71a12bfac2d7d64",
+      "reason": "Picks the free numbered slot a gap report moves to."
+    },
+    {
+      "_key": "a3c03038670487d250e960357ba30fe8",
+      "reason": "Keeps only the files this sender wrote."
+    },
+    {
+      "_key": "a698735fcb8dea4c5629c9e68ccc111f",
+      "reason": "Meeting leftovers are skipped by path, mtime and size."
+    },
+    {
+      "_key": "b2304760840076d3e0fd1c4a2e02e417",
+      "reason": "Refuses an invalid scope, stamping nothing."
+    },
+    {
+      "_key": "ce0a5770928a8681cf47670c6dc9210b",
+      "reason": "Resolves each receiver's lane directory."
+    },
+    {
+      "_key": "e5b3601dfd6bda601a987193ecf040e8",
+      "reason": "The sender's write-slot path in the receiver's lane."
     }
   ]
 }

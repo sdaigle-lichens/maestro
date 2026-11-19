@@ -3,55 +3,54 @@
   "vertices": [
     {
       "_key": "5a3a3a7dece736bc5b19264afb59c493",
-      "purpose": "One handoff problem the SubagentStop hook recorded for the orchestrator to read, including unrouted labels.",
+      "purpose": "One handoff problem the SubagentStop hook recorded for the orchestrator to read: kind missing, contradiction, missing_payload, unrouted or blocked, with the verdict, label, message and any channel files involved.",
       "inputs": [],
-      "outputs": [
-        "issue record with kind, label, message and files"
-      ],
+      "outputs": [],
       "cross_concept_refs": [
         "maestro-architecture"
       ],
       "document_ref": null,
       "tags": [
-        "session-state",
-        "handoff-issue"
+        "types",
+        "handoff",
+        "issues"
       ],
       "sig_seen": "export interface HandoffIssueRecord {",
-      "hash_seen": "cbd061197c033b49a17c957223351b142b413f35832b674873abef2317cf49d1"
+      "hash_seen": "740476e13f6d50ec484df05b7f3ca48b1b01a32aabb0e696c95c736f31f292ea"
     },
     {
       "_key": "b0b1a8cf1c309ff83de6eed7691b2dbe",
-      "purpose": "Shape of a session's session.json: active workflow, run_id, meeting and owner-run state, unread handoff issues, resume deliveries, plan and the session's name.",
+      "purpose": "Shape of a session's session.json: active workflow and generated instances, run_id, active_task (names the channel scope, 144), meeting and owner-run state, unread handoff_issues, pending_interim stops (160), resume_deliveries, the fallback plan and the session's name fields (113).",
       "inputs": [],
-      "outputs": [
-        "the per-session state record"
-      ],
+      "outputs": [],
       "cross_concept_refs": [
         "maestro-architecture"
       ],
       "document_ref": null,
       "tags": [
-        "session-state"
+        "types",
+        "session",
+        "state"
       ],
       "sig_seen": "export interface MaestroSession {",
-      "hash_seen": "cf8bc9cc9cebd969cf8357631bb0cc0f95e3a60e6d918a3c6dbb17011cd64ae9"
+      "hash_seen": "46e1aae136d1aaeb4213f9dab5e8f96a835d5acd07585e4d8bfe608e5835deac"
     },
     {
       "_key": "bf3475926dbeab90754e8f28b9874086",
-      "purpose": "One line of a session's log.jsonl: a dispatch, handoff, transition, channel delivery or phase marker with its optional context fill.",
+      "purpose": "One line of a session's log.jsonl: a dispatch, handoff, transition, channel delivery (via resume or ack), phase marker or interim_settled record (169), with per-kind fields, an optional judged handoff_issue, and best-effort context fill (ctx_pct, ctx_model).",
       "inputs": [],
-      "outputs": [
-        "log entry record"
-      ],
+      "outputs": [],
       "cross_concept_refs": [
         "log-view"
       ],
       "document_ref": null,
       "tags": [
-        "session-log"
+        "types",
+        "session-log",
+        "contracts"
       ],
       "sig_seen": "export interface SessionLogEntry {",
-      "hash_seen": "2912bf30b8e8dcf49f536a7ddeffec58d6a706183cd8eadb347250d227d13436"
+      "hash_seen": "6cd1344e520dab93d16d30c5835a6a44ce0c1666818b8cdf930bd0be5bb45f82"
     },
     {
       "_key": "da1963b60ab7d5d4e3c1a17e37aa013d",

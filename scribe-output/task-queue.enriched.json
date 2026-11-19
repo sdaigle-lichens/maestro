@@ -74,22 +74,24 @@
     },
     {
       "_key": "125b0a7c2dcb4d0939f998016f73f7cf",
-      "purpose": "Produces the next inbox id of a given kind (report, note or review) for an epic, one past the highest id ever used so ids never repeat.",
+      "purpose": "Produces the next inbox id of a given kind (report, note or review) for an epic: one past the highest id seen in either the state log or the inbox directory's file names, so ids never repeat even after a log reset. Called under the epic lock.",
       "inputs": [
-        "state: the epic state",
-        "kind: report, note or review"
+        "EpicState",
+        "inbox entry kind",
+        "optional inbox directory"
       ],
       "outputs": [
-        "id string such as r003"
+        "zero-padded prefixed id string, e.g. r010"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic",
-        "report-inbox"
+        "epics",
+        "inbox",
+        "ids"
       ],
-      "sig_seen": "function nextInboxId(state: EpicState, kind: EpicInboxEntry[\"kind\"]): string",
-      "hash_seen": "cf23725c49d9515da74c853a9cdd0d72d3b5792049dd938602e32496f46252cd"
+      "sig_seen": "function nextInboxId(state: EpicState, kind: EpicInboxEntry[\"kind\"], inboxDir?: string): string",
+      "hash_seen": "ce501b8f39352e70c38e59e82324748c502d4e8736cfc123055ffccfe98c81a0"
     },
     {
       "_key": "12e51def13197d29aaa18fdbb4321f7b",
@@ -110,48 +112,47 @@
     },
     {
       "_key": "250aade7b331dbf112093a1d18c60d3d",
-      "purpose": "Builds a fresh StatusMap for the given task files: done if the file is in doneSet, ready if every blockedBy entry is done or not present among the files, otherwise blocked; keeps any epic link from the previous map.",
+      "purpose": "The single source of cascade logic: recomputes a StatusMap for the task files from an authoritative done set. A task is done if in the set, ready if blockersSatisfied (a blocker gone or done, and inside an epic also merged), else blocked. Keeps each entry's epic link from the previous map and the unmerged flag on done tasks (146).",
       "inputs": [
-        "dir: tasks directory the task files are read from",
-        "files: task filenames to include",
-        "doneSet: set of filenames already done",
-        "previous: earlier StatusMap whose epic links are carried over (default {})"
+        "tasks dir",
+        "task filenames",
+        "done set",
+        "previous StatusMap"
       ],
       "outputs": [
-        "StatusMap keyed by filename, each entry with status, blockedBy, and an epic field when one was previously linked"
+        "StatusMap"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "blockedBy-cascade",
-        "status-json",
-        "epic-membership"
+        "tasks",
+        "cascade",
+        "status"
       ],
       "sig_seen": "function buildStatusMap(dir: string, files: string[], doneSet: Set<string>, previous: StatusMap = {}): StatusMap",
-      "hash_seen": "ca111289f0dc2dffaebd162360db23e831b441e5ae47a18604e5001eeef604bf"
+      "hash_seen": "4359fd717ac64324024581dafbd66055bce5644872ab87fbe5f391194814ac21"
     },
     {
       "_key": "335af66abc36f49a90289999fb1dd3c6",
-      "purpose": "Computes an epic's spawn list: tasks that are running (live claim), pending (worker assigned), or ready (status ready with every blockedBy task done), plus free worker slots under the spawn cap.",
+      "purpose": "Computes an epic's spawn view: its non-done tasks split into running (live claim), pending (recorded on an unfinished worker), waitingOnMerge (blockers done but unmerged, 146) and ready (status ready, every blocker done or gone), each ready task carrying its worker name and launch command built from the configured worker model and runtime; plus free slots under the spawn cap.",
       "inputs": [
-        "projectRoot: the project root",
-        "slug: the epic slug",
-        "cap: maximum concurrent workers, at least 1"
+        "projectRoot",
+        "epic slug",
+        "spawn cap (default DEFAULT_SPAWN_CAP)"
       ],
       "outputs": [
-        "EpicReadyView with running, pending, ready lists and slots count"
+        "EpicReadyView"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic",
+        "epics",
+        "spawn",
         "ready",
-        "blockedBy",
-        "claims",
-        "cascade"
+        "workers"
       ],
       "sig_seen": "function readyTasks(projectRoot: string, slug: string, cap: number = DEFAULT_SPAWN_CAP): EpicReadyView",
-      "hash_seen": "b73277d084ade7902db6146e02e5f3d5ade7675be3b3b5c1bdf99f0e79176ac3"
+      "hash_seen": "ca99fa7c7e33813f3060461a9154ef1e1d298cbcd16badafa374fb0c154f27f9"
     },
     {
       "_key": "3538e1408c267711a69ab51161744377",
@@ -193,24 +194,26 @@
     },
     {
       "_key": "36dd167f0bae91ed3b9ed2a4db6c6597",
-      "purpose": "Turns a list of task filenames into MaestroTask records, deriving each task's status from status.json, the done set and blockedBy, and attaching any claim.",
+      "purpose": "Turns task filenames into MaestroTask records: status taken from status.json when materialised, else derived from the done set and blockedBy; computes an epic task's unmergedBlockers and downgrades a stale ready to blocked while any remain; attaches epic and any claim.",
       "inputs": [
-        "dir: tasks directory path",
-        "files: task filenames in that directory",
-        "statusMap: parsed status.json entries keyed by filename",
-        "claims: per-filename claim records, empty by default"
+        "tasks dir",
+        "task filenames",
+        "StatusMap",
+        "claims map"
       ],
       "outputs": [
-        "MaestroTask[] with filename, relativePath, title, blockedBy, status (ready, blocked, done or the materialized value), content, claim and optional epic"
+        "MaestroTask[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "blockedBy-cascade",
-        "claims-overlay"
+        "tasks",
+        "list",
+        "status",
+        "claims"
       ],
       "sig_seen": "function tasksFromFiles(dir: string, files: string[], statusMap: StatusMap, claims: Map<string, TaskClaim> = new Map()): MaestroTask[]",
-      "hash_seen": "4f498902a955d304e20e5cee278afce8d8b7363c3570978d9d88c3816be10364"
+      "hash_seen": "167c95ea0c7386b198eb38dbf7de5a5372d9f1ce0c3e6f5747b1c420b2c2f403"
     },
     {
       "_key": "4900be733905e0e3dff9b761ed1e194f",
@@ -361,37 +364,44 @@
     },
     {
       "_key": "77cb22333b4b2f151862b2cc65bc70ed",
-      "purpose": "Projects the status.json map into a per-file tracker record of status, epic and blockedBy, normalising blockedBy to an array.",
+      "purpose": "Projects status.json, read fresh, into a per-file tracker record of status, epic, unmerged and blockedBy (normalised to an array) — the view the epic module needs.",
       "inputs": [
-        "projectRoot: project path"
+        "projectRoot"
       ],
       "outputs": [
-        "Record keyed by filename of {status, epic, blockedBy}; blockedBy is [] when not an array"
+        "Record<filename, TrackerEntry>"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "status-json"
+        "tasks",
+        "tracker",
+        "epics"
       ],
       "sig_seen": "function readTaskTracker(projectRoot: string): Record<string, TrackerEntry>",
-      "hash_seen": "fc104b37eb4ee236e95f3e637a6fe730e929bbb666665a7911c9d4eac3799932"
+      "hash_seen": "0b8d6bd1ffb3241d2bce31b444156bd34d66e9ec87113e899f18a7832de7f8c4"
     },
     {
       "_key": "8053d1c598cd7b816c1cdc5b1c3fabbf",
-      "purpose": "Runs a mutation on an epic's state.json under the epic directory lock: it throws if the epic or its state file is missing, applies fn to the current state, then writes the state back.",
+      "purpose": "Read-modify-write of an epic's state.json under the epic directory lock: throws if the epic or its state file is missing or unreadable, applies fn to the state as it is on disk now, then writes it back atomically; a throw from fn writes nothing. Exported for epic-boundary.ts only, not part of the plugin lib.",
       "inputs": [
-        "projectRoot: project root that holds the epic directory",
-        "slug: epic slug",
-        "fn: mutator that receives the current EpicState and returns a value"
+        "projectRoot",
+        "epic slug",
+        "mutation fn"
       ],
       "outputs": [
-        "the value returned by fn"
+        "whatever fn returns"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [],
+      "tags": [
+        "epics",
+        "state",
+        "lock",
+        "write"
+      ],
       "sig_seen": "function updateState(projectRoot: string, slug: string, fn: (state: EpicState) => T): T",
-      "hash_seen": "1fc82787e662cc7f4836efebed39523f0934f5299cefaea56aa0d16b3b5eba52"
+      "hash_seen": "8033e2ee5274b3ebc5c63a27637eba66a7557bbfcbc720c3a75d89db35fb33af"
     },
     {
       "_key": "8509cae44807ec761925913fb3eb8e0c",
@@ -572,20 +582,22 @@
     },
     {
       "_key": "b2d02b1a58254edd866781ddeb6a4857",
-      "purpose": "Returns the '## Post-Mortem' section of a task file, from its heading up to the next level-2 heading, trimmed.",
+      "purpose": "Returns the '## Post-Mortem' section (heading included) of a task file, up to the next level-2 heading and trimmed, or null when absent; cut by the same sectionOf as parseBlockedBy.",
       "inputs": [
-        "content: full markdown text of a task file"
+        "task file content"
       ],
       "outputs": [
-        "trimmed section text including its heading, or null if the section is absent"
+        "section text or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "postmortems-log"
+        "tasks",
+        "parse",
+        "post-mortem"
       ],
       "sig_seen": "function extractPostMortemSection(content: string): string | null",
-      "hash_seen": "6992dd7e471ac89b2dd19901c8d3dd86a5ce6073fd02105cf7cf2094d5307113"
+      "hash_seen": "5d8295e621430a08306d6475682706ea5359c4c906ac1fa9690a727ba50581d3"
     },
     {
       "_key": "b775c126adce5d288f20d2cf379996fa",
@@ -626,19 +638,23 @@
     },
     {
       "_key": "e0c9d8bebb72839f0883e4a773e76464",
-      "purpose": "Reads an epic's state.json and returns it normalised as an EpicState, or null if the epic directory is missing or the file is unreadable or not an object.",
+      "purpose": "Reads an epic's state.json and returns it normalised as an EpicState (slug, created_at, manager, workers, log, and boundaries when present), or null if the epic directory is missing or the file is unreadable or not an object.",
       "inputs": [
-        "projectRoot: project root that holds the epic directory",
-        "slug: epic slug, resolved to a directory by epicDirFor"
+        "projectRoot",
+        "epic slug"
       ],
       "outputs": [
-        "EpicState with slug, created_at (string or empty), manager (object with a name, or null), workers and log (arrays, or empty); null on any failure"
+        "EpicState or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [],
+      "tags": [
+        "epics",
+        "state",
+        "read"
+      ],
       "sig_seen": "function readEpicState(projectRoot: string, slug: string): EpicState | null",
-      "hash_seen": "e35c0c14cc994a72c4cacc84985eef9ce04cf6287d384abacce8e5c8a3701683"
+      "hash_seen": "ac56e4ff5e0f5fe50e0b42805ee93fcff25ed980d1d96c2ce7ddda210d4fe782"
     },
     {
       "_key": "e2c57759878018a7a3f06ac467bb3e1a",
@@ -663,20 +679,22 @@
     },
     {
       "_key": "e6038e473146f4b3f0edc7f2183246e4",
-      "purpose": "Extracts the task filenames listed under the '## Blocked by' heading of a task file, de-duplicated and in first-seen order.",
+      "purpose": "Extracts the backtick-wrapped NNN-name.md task filenames listed under a task file's '## Blocked by' heading, de-duplicated in first-seen order; an absent section or 'None' gives [].",
       "inputs": [
-        "content: full markdown text of a task file"
+        "task file content"
       ],
       "outputs": [
-        "array of unique NNN-*.md filenames found in backticks in that section; empty array if there is no such section"
+        "string[] of blocker filenames"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "blockedBy-cascade"
+        "tasks",
+        "parse",
+        "blockedBy"
       ],
       "sig_seen": "function parseBlockedBy(content: string): string[]",
-      "hash_seen": "a00d4263e9a01a3e80b9e58de8c506d553a280c21249ff96d846a51af7222eed"
+      "hash_seen": "b076d45969c4c77d35736e8bfde2e7e823d3bcc1ce1d2ae2a4d291cc98bc4d06"
     },
     {
       "_key": "ecc6d29d0257ec7f171713d246611a1e",
@@ -732,6 +750,10 @@
       "reason": "deleteTask reads the file content so its Post-Mortem section can be extracted."
     },
     {
+      "_key": "085c9b583427a45f8c363c5330428ede",
+      "reason": "Each task's blockers come from its markdown."
+    },
+    {
       "_key": "0e467caaf2fe6ba9fb00385bb9cc9b51",
       "reason": "On the early-return path for an unknown filename, closeTask loads claims for the unchanged queue."
     },
@@ -744,12 +766,20 @@
       "reason": "reviewHistory filters the log for EpicVerdictEntry items, so the type is referenced."
     },
     {
+      "_key": "112c8ea741725e7051e3a5bacacf5069",
+      "reason": "Builds the view object filled per task."
+    },
+    {
       "_key": "115fb9248fdd0e5a56f75bb0d22e2e10",
       "reason": "claimTask calls ensureClaimsDir to make sure the claims directory exists before writing."
     },
     {
       "_key": "118f6d8552d4321557389edef1bf3c95",
       "reason": "buildStatusMap calls parseBlockedBy on each task file's text to get its blockedBy list."
+    },
+    {
+      "_key": "159bb3cbec2d0966f13ff4f3da14ddfb",
+      "reason": "Cuts the Blocked by section body."
     },
     {
       "_key": "17416f36d60b2e72166f85af81159545",
@@ -796,6 +826,10 @@
       "reason": "The return type of setTaskEpic is SetEpicResult."
     },
     {
+      "_key": "25311d5942eea81c71f9810934bfee7b",
+      "reason": "Reads each task file's content for title and blockers."
+    },
+    {
       "_key": "26a7db47de5c4d3d1dcab76e940e648e",
       "reason": "readClaimFile uses the ClaimFile type in its cast or return at line 94."
     },
@@ -806,6 +840,10 @@
     {
       "_key": "26cadb2d5d1927ff213e0a65071d7377",
       "reason": "deleteTask reads the existing status.json entries before deleting."
+    },
+    {
+      "_key": "2796fac9dc8c0649a65256b2fb56b47d",
+      "reason": "Return value: one TrackerEntry per task file."
     },
     {
       "_key": "28a2d47c57a5a9e73ec33791bc770fad",
@@ -840,6 +878,10 @@
       "reason": "When the filename is not a known task file, deleteTask returns the unchanged queue via tasksFromFiles."
     },
     {
+      "_key": "3413ac09b5b72428de60ffa66e9fd774",
+      "reason": "Cuts the Post-Mortem section."
+    },
+    {
       "_key": "37cc8fb4fc8dd6ca6368d0b82359bc49",
       "reason": "The parsed status.json value is cast to StatusMap before it is returned."
     },
@@ -850,6 +892,14 @@
     {
       "_key": "3a962f3e7344965ff09d457c58fff8a5",
       "reason": "readyTasks names the worker for each ready task via workerNameFor."
+    },
+    {
+      "_key": "3ac3277a9ce30e717335bf980c972a7c",
+      "reason": "Writes the mutated state back atomically inside the lock."
+    },
+    {
+      "_key": "3b760a16d646ae2e2cf6904693f9de31",
+      "reason": "Return type: running, pending, ready, waitingOnMerge and slots."
     },
     {
       "_key": "3ef397e2ca5ca70d5f596ac8d16825ba",
@@ -872,6 +922,10 @@
       "reason": "readyTasks returns the EpicReadyView type, so the type is referenced."
     },
     {
+      "_key": "42da6f4cf22c7caecb523aeea546d5d3",
+      "reason": "Resolves the main checkout so a worktree caller reads the shared tracker."
+    },
+    {
       "_key": "43708a1958b92312eb2e0582ff4fc965",
       "reason": "reviewHistory returns the ReviewHistory type, so the type is referenced."
     },
@@ -884,12 +938,24 @@
       "reason": "readClaims calls readClaimFile to parse each claim file it lists."
     },
     {
+      "_key": "4c40f28ad7f262a36f688eceaf4e8ffa",
+      "reason": "Reads the log's used ids of that kind."
+    },
+    {
+      "_key": "4d276fb0c331ba22aa203f6e0ef7ef94",
+      "reason": "Reads status.json fresh."
+    },
+    {
       "_key": "4e0731feb576b2e319b4cd3bc60f0bc6",
       "reason": "readyTasks loads the epic state to get its workers and to reject unknown slugs."
     },
     {
       "_key": "4fe28aa92dcd1df2615cab7279e70035",
       "reason": "readClaims calls isSessionLive to decide whether each claim is still live."
+    },
+    {
+      "_key": "50614bbb82c367261b2b8b6843b06109",
+      "reason": "The kind selects the inbox id prefix."
     },
     {
       "_key": "50c810f01f84cf671d3e57348a64bd65",
@@ -908,12 +974,28 @@
       "reason": "claimPathFor builds the claim file path from the claims directory returned by claimsDirFor."
     },
     {
+      "_key": "57a9b3d314b19a7a44204f027fc52c54",
+      "reason": "Takes the previous map and returns the rebuilt one."
+    },
+    {
       "_key": "5ba43c13f27bd76f7f3dbe0fbead916b",
       "reason": "deleteTask removes the deleted task's claim file."
     },
     {
+      "_key": "5ca10dcd430f1ca7ccfff3934f279847",
+      "reason": "Return type: the normalised epic state."
+    },
+    {
       "_key": "5d141aad8ce693e7421802b603efdd07",
       "reason": "Each tracker record in the returned object is typed as TrackerEntry."
+    },
+    {
+      "_key": "5ec2c559a6db696193b944422297262c",
+      "reason": "Builds the spawn command for a ready task with the resolved model and runtime."
+    },
+    {
+      "_key": "61963422066d5494e8134889f650b4d1",
+      "reason": "Live claims mark a task running."
     },
     {
       "_key": "699264362898e374c008f725c8d8bd85",
@@ -928,8 +1010,16 @@
       "reason": "claimTask declares ClaimResult as its return type at line 177."
     },
     {
+      "_key": "6b707d26387500109d59a1d09ac465d5",
+      "reason": "Falls back to the markdown's blockers when the tracker has none."
+    },
+    {
       "_key": "6d89407478e001df27561c123d01229f",
       "reason": "The local s is cast to Partial<EpicState> to read the parsed state.json fields."
+    },
+    {
+      "_key": "6e366f53a154e7257eb0c35cb5f220f4",
+      "reason": "The tracker whose materialised statuses are read directly."
     },
     {
       "_key": "6fc6792d21000ca19a8ae7c75f39a80e",
@@ -956,12 +1046,48 @@
       "reason": "updateState calls epicDirFor to find the directory it locks and writes to."
     },
     {
+      "_key": "7b6b21b155c7550f34f0d4214062f599",
+      "reason": "Claims attached to each task record."
+    },
+    {
+      "_key": "7bd63e5675c43fb79a40ceae20c6bad6",
+      "reason": "Resolves the configured worker model for the launch command."
+    },
+    {
+      "_key": "7bf54a2cb774870081ec0e9fb0a498e0",
+      "reason": "The output record being built."
+    },
+    {
+      "_key": "7c6be8041b27173b273325517b49afa7",
+      "reason": "Reads status, epic, unmerged and blockers per task."
+    },
+    {
+      "_key": "7fbd714bf266a0462888d91eb9f0d702",
+      "reason": "Names the worker a ready task would be spawned as."
+    },
+    {
       "_key": "7fd27bf2de29e35724fe8e0dde1e6c3b",
       "reason": "deleteClaimIfAny uses claimPathFor to locate the claim file it removes."
     },
     {
+      "_key": "8105638049d2f2f5b93291d7d5234baa",
+      "reason": "Resolves the epic directory and refuses a missing epic before locking."
+    },
+    {
+      "_key": "83f4423bf04b3bf324400e0b89ea1f1c",
+      "reason": "Reads each task file, empty on error."
+    },
+    {
+      "_key": "8c9363731e856058aec38f0da19046da",
+      "reason": "Decides ready versus blocked, including the epic merge rule."
+    },
+    {
       "_key": "8dc11c570ce6f858ac0836c6d2ac2899",
       "reason": "claimTask calls readClaimFile again on EEXIST to read the winning claim."
+    },
+    {
+      "_key": "90ca51a7efa4bc2448765e1a0423bdea",
+      "reason": "Resolves the epic's directory; null means no such epic."
     },
     {
       "_key": "91c2cba1962124d58685cd5eb3749a5f",
@@ -976,8 +1102,28 @@
       "reason": "The return type of buildStatusMap is StatusMap."
     },
     {
+      "_key": "96bcc0c697fc07f12d7586015bfb5c3a",
+      "reason": "Treats the parsed JSON as a partial EpicState to normalise field by field."
+    },
+    {
       "_key": "9ac7c309fc9f0ae64268a8ae63a03eb1",
       "reason": "claimTask types the payload it writes as a ClaimFile at line 198."
+    },
+    {
+      "_key": "9cc6dbc9a59fe53031afdb0e12613966",
+      "reason": "Locates the tasks directory holding status.json."
+    },
+    {
+      "_key": "9ffa755bf1f89cae07ff451d7316212a",
+      "reason": "Locates the tasks directory whose claims are read."
+    },
+    {
+      "_key": "a01f6baedd392d3707c3bd9de724edbb",
+      "reason": "Reads the state as it is on disk under the lock."
+    },
+    {
+      "_key": "a1679f64df17468cb283fd58ebfd6017",
+      "reason": "Derives ready versus blocked for a task with no tracker status."
     },
     {
       "_key": "a2e4570f9a808e59a2fb61c20fad909c",
@@ -1004,6 +1150,10 @@
       "reason": "When the filename is not a known task file, closeTask returns the unchanged queue via tasksFromFiles."
     },
     {
+      "_key": "a7d4e3e1e4f36a2cb0f01a9bc294c7e5",
+      "reason": "The mutation callback receives an EpicState."
+    },
+    {
       "_key": "a82374fe040727a34f54471119bfb34f",
       "reason": "nextInboxId takes its kind from EpicInboxEntry, so its type is referenced here."
     },
@@ -1014,6 +1164,10 @@
     {
       "_key": "ae9f8d2dcb73ac94f83833d7083af51f",
       "reason": "readyTasks reads the live claims so running tasks are excluded from the ready list."
+    },
+    {
+      "_key": "af0faee8f91d3f493921d53094419a47",
+      "reason": "Reads the project config for the worker model and runtime."
     },
     {
       "_key": "af573527107c43113e62bb7e05ca3772",
@@ -1034,6 +1188,10 @@
     {
       "_key": "ba2601daf3ef96a144cdbbe4577886ee",
       "reason": "ensureClaimsDir calls claimsDirFor to resolve the directory it creates."
+    },
+    {
+      "_key": "ba6c5cace60d13e39eec8b2e45379847",
+      "reason": "Loads the epic's workers; a missing epic throws."
     },
     {
       "_key": "bd76bf7ce7e3c7e16d1a1941dfeb5993",
@@ -1080,6 +1238,14 @@
       "reason": "The sorted copy of the map is declared as a StatusMap before being written."
     },
     {
+      "_key": "cc8f5319e65d0d63a2ddc77233ae6012",
+      "reason": "The output map being built."
+    },
+    {
+      "_key": "ced6168b5f0537d00394d197c827b9cd",
+      "reason": "Each task record's display title."
+    },
+    {
       "_key": "cf11967c2ebdd885f1ae4e7b5f45e1eb",
       "reason": "readClaimFile uses the ClaimFile type in its cast at line 91."
     },
@@ -1106,6 +1272,10 @@
     {
       "_key": "da4e9495a4f81f6902165c83cfe5351e",
       "reason": "claimTask calls nameOf to attach the winning claim's session name when reporting already-claimed after EEXIST."
+    },
+    {
+      "_key": "df2aabc4be4c6eca472936d88509aae8",
+      "reason": "Serialises the read-modify-write against other writers of the epic."
     },
     {
       "_key": "df34427cc0adc928625beb7367c03e03",
@@ -1148,6 +1318,10 @@
       "reason": "closeTask reads the existing status.json entries before applying the close."
     },
     {
+      "_key": "f05a480f46290946fd83eb88774512b2",
+      "reason": "Finds unmerged done blockers for epic tasks."
+    },
+    {
       "_key": "f4e82a6430d9dc7586f8dc3ce9572c5a",
       "reason": "listTasks loads claim records to attach to the tasks."
     },
@@ -1162,6 +1336,10 @@
     {
       "_key": "fddc2b77a6971e6a240fa09052a36439",
       "reason": "releaseTask declares ReleaseResult as its return type at line 229."
+    },
+    {
+      "_key": "fe6522d85bc88b590f6e1d762b9dc479",
+      "reason": "Carries forward which done tasks are still unmerged."
     }
   ]
 }

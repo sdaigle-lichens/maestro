@@ -1,0 +1,20 @@
+{
+  "startedAt": 1795021196697,
+  "by": "hook",
+  "concepts": [
+    "task-queue",
+    "installing-maestro",
+    "updating-maestro",
+    "maestro-architecture",
+    "claude-session-bridge",
+    "electron-shell-invariants",
+    "global-stores",
+    "log-view",
+    "maestro-config-model",
+    "plugin-libs-parity"
+  ],
+  "finishedAt": 1795021826268,
+  "exitCode": 0,
+  "complete": true,
+  "announced": true
+}

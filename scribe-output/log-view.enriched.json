@@ -3,21 +3,23 @@
   "vertices": [
     {
       "_key": "3831525914210b19611342601168d370",
-      "purpose": "Renders the detail pane for the selected instance: its input, skills, delivered channel payloads and output.",
+      "purpose": "Renders the detail pane for the selected instance: a header with the context-usage line, then Input (with delivered channel payloads, labelled channel, resume or acknowledged gap), Process (log rows, including interim-settled rows), Skills Triage (loaded, unaccounted, and skipped with hollow reasons flagged) and Output. With no instance it shows a placeholder.",
       "inputs": [
-        "instance: the selected run or null",
+        "instance (Instance or null)",
         "cwd"
       ],
       "outputs": [
-        "detail element, or a prompt to select a step"
+        "JSX detail pane"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "session-log-ui"
+        "renderer",
+        "session-log",
+        "detail"
       ],
       "sig_seen": "function SessionLogDetail({ instance, cwd }: SessionLogDetailProps): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "a489b67ac07701311cee0c8860e672967a93b633cb5bb8d82a45d1a55ae079ab"
+      "hash_seen": "26914e3c76c432b6146f65d338bb1487ee84d47f49ab583fb4c3e56484186265"
     },
     {
       "_key": "3d5b7001eb0ff315c2de60a370c630c8",
@@ -59,24 +61,85 @@
     },
     {
       "_key": "d12389eace3f41b805aa13680669abcc",
-      "purpose": "Renders the instance cards as a bordered list with the selected instance's detail beside them.",
+      "purpose": "Renders the Agents Flow column: a live/reconnecting header, then one clickable card per instance with its log rows (interim-settled rows included), skills-triage counts (loaded, skipped, unaccounted) and delivered count; the active card is bordered by its status colour.",
       "inputs": [
         "instances",
         "activeId",
         "onSelect",
+        "sectionRefs",
+        "connected",
         "cwd"
       ],
       "outputs": [
-        "session log view element"
+        "JSX instance list"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "session-log-ui"
+        "renderer",
+        "session-log",
+        "list"
       ],
       "sig_seen": "function SessionLogView({\n  instances,\n  activeId,\n  onSelect,\n  sectionRefs,\n  connected,\n  cwd,\n}: SessionLogViewProps): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "faf506912f7c2475e7ed20643fe7645d631ac107fbcccc423ee6194c59778850"
+      "hash_seen": "42e1d3f907495d34bd434f4e9b2d9cde3884a53e6fd5fc3b28a5e3437ce51200"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "_key": "0085f5713c56d3016cc0cbbc77ee0b40",
+      "reason": "Props: the selected instance and the project cwd."
+    },
+    {
+      "_key": "41ea8ac823de4b152cde5a3ed7ba045b",
+      "reason": "Unaccounted skill count shown on the card."
+    },
+    {
+      "_key": "79cde3363cca98f4ef2bb9db1c4dcb2f",
+      "reason": "Lists skills offered but not reported, shown in red."
+    },
+    {
+      "_key": "7ef1b8f0048f48832ba4cd75b46b1110",
+      "reason": "The Skills Triage section."
+    },
+    {
+      "_key": "95b403eb8cac4da28704a4d39a68d8e5",
+      "reason": "The Process section."
+    },
+    {
+      "_key": "a2d6e3367f6c6c2eb5de7faef5e30a75",
+      "reason": "The Output section."
+    },
+    {
+      "_key": "a6b7f05c0c4d75d21d0aac8acb6115de",
+      "reason": "Turns the instance's entries into displayable process rows."
+    },
+    {
+      "_key": "b9b16357bf1ac57a415061ea82dd729b",
+      "reason": "Delivered payload count shown on the card."
+    },
+    {
+      "_key": "c31b47eb4455ca7b4026ae5a29ff194a",
+      "reason": "Each card's process rows."
+    },
+    {
+      "_key": "c69aef164c61485921bd6614a35a091a",
+      "reason": "Shows the delivered badge only when non-zero."
+    },
+    {
+      "_key": "e2affec97f7ebfef7d3a4279a7963d83",
+      "reason": "Active card's border colour by instance status."
+    },
+    {
+      "_key": "e3ff20853c0f9d740dd5b9a7bab3358c",
+      "reason": "Shows the unaccounted badge only when non-zero."
+    },
+    {
+      "_key": "f05ed645d336f017ab31075c04e05c76",
+      "reason": "The Input section, with delivered payloads."
+    },
+    {
+      "_key": "fa9ed7e34d712572a717321ffa304b5f",
+      "reason": "Props: instances, selection, refs, connection state and cwd."
+    }
+  ]
 }
