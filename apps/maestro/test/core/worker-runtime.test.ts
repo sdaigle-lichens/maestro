@@ -10,6 +10,10 @@ import { launchCommandFor } from "../../src/core/epics.js";
 import { blankConfig } from "../../src/core/config.js";
 import {
   READONLY_PATHS,
+  CONTAINER_SETTINGS_OVERRIDE,
+  tagInputsLabelValue,
+  parseTagInputsLabel,
+  missingImageMessage,
   claudeJsonFor,
   trustedPaths,
   isExcludedPath,
@@ -164,11 +168,53 @@ describe("workerMounts and workerRunArgs (175)", () => {
       "claude",
       "-n",
       "e1-175",
+      "--settings",
+      CONTAINER_SETTINGS_OVERRIDE,
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
     ]);
     expect(args[args.indexOf("-w") + 1]).toBe(repo);
+  });
+
+  it("184: the container claude starts with a settings override that turns the read block and the Bash sandbox off", () => {
+    const args = workerRunArgs({ tag: "t", name: "n", taskRel: "r", repoRoot: "/r", mounts: [] });
+    const override = JSON.parse(args[args.indexOf("--settings") + 1]);
+    expect(override).toEqual({
+      permissions: { blockReadsOutsideWorkingDirectories: false },
+      sandbox: { enabled: false },
+    });
+  });
+
+  it("184: host launch commands are unchanged (no --settings)", () => {
+    expect(dockerLaunchCommandFor("n", "184-x.md")).not.toContain("--settings");
+    expect(launchCommandFor("n", "184-x.md")).toBe("claude -n 'n' '/maestro .claude/maestro-tasks/184-x.md'");
+  });
+
+  it("184: the tag inputs label round-trips, and a missing image names each input that changed", () => {
+    const older = spec({ claudeVersion: "2.1.300" });
+    const current = spec({
+      plugins: [{ id: "code-graph@code-graph", version: "1.3.0", installPath: "/x" }],
+    });
+    const label = tagInputsLabelValue(older);
+    const inputs = parseTagInputsLabel(label)!;
+    expect(inputs).toEqual(JSON.parse(JSON.stringify(imageTagInputs(older))));
+    const tag = imageTag(current);
+    const msg = missingImageMessage(tag, { tag: imageTag(older), inputs }, imageTagInputs(current));
+    expect(msg).toContain(`the worker image ${tag} does not exist. Build it first:`);
+    expect(msg).toContain("a rebuild is expected");
+    expect(msg).toContain("claude: 2.1.300 -> 2.1.322");
+    expect(msg).toContain("plugins: -code-graph@code-graph@1.2.3 +code-graph@code-graph@1.3.0");
+    expect(msg).not.toContain("uid:");
+  });
+
+  it("184: with no labelled older image, or nothing different, the message is the original one", () => {
+    const s = spec();
+    const original = `the worker image ${imageTag(s)} does not exist. Build it first: node .claude/scripts/maestro-worker-runtime.cjs image`;
+    expect(missingImageMessage(imageTag(s), null, imageTagInputs(s))).toBe(original);
+    const same = JSON.parse(tagInputsLabelValue(s));
+    expect(missingImageMessage(imageTag(s), { tag: "x:1", inputs: same }, imageTagInputs(s))).toBe(original);
+    for (const bad of [undefined, "", "not json", "[1]", "null", 5]) expect(parseTagInputsLabel(bad)).toBeNull();
   });
 
   it("omits --model when none is set and sanitises the container name", () => {

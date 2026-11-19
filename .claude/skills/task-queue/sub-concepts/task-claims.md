@@ -99,7 +99,12 @@ session, below), the orchestrator runs
   when the code runs from inside a worktree — `mainCheckoutRoot(dir)` reads a linked worktree's
   `.git` file (`gitdir: <main>/.git/worktrees/<name>`) to find it. It exists twice, by hand:
   `worktree.ts` and `maestro-tasks.cjs` (which `tasksDirFor` goes through). Change one, change both.
-- The command is a no-op (prints "no worktree needed") when no other live session is active, and
+- **Always a worktree for an epic task or a container (`184`).** A task whose `status.json` entry has
+  an `epic`, and any run inside a worker container (`MAESTRO_WORKER_RUNTIME=docker`, also for
+  `freeform-check`), gets a worktree even with no other live session: the epic manager never claims a
+  task, and it and the user share the main checkout. `containerWorkerReason`/`epicTaskReason` in
+  `maestro-task-status.cjs` decide it; the message names the reason in place of the other session.
+- Otherwise the command is a no-op (prints "no worktree needed") when no other live session is active, and
   **refuses, rather than reuses or overwrites,** a worktree path or branch that already exists —
   it tells the user and the orchestrator must not fall back to the main checkout.
 - **Start point (`182`).** The branch starts from the default branch, which is what `origin/HEAD`
