@@ -912,5 +912,17 @@
   "182-landing-steps-stop-guessing-main-when-origin-head-is-unset-and-name-the-branch-they-merge-into-and-where-it-came-from.md": {
     "status": "done",
     "blockedBy": []
+  },
+  "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }
