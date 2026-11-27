@@ -15,6 +15,12 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import {
+  CONTAINER_SETTINGS_OVERRIDE,
+  PROJECT_LABEL,
+  TAG_INPUTS_LABEL,
+  projectLabelFor,
+} from "../../src/core/worker-runtime.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -41,7 +47,10 @@ beforeEach(() => {
       `{ echo CALL; for a in "$@"; do printf '%s\\n' "$a"; done; } >> "$DOCKER_LOG"`,
       `case "$1" in`,
       `  --version) exit 0 ;;`,
-      `  image) if [ "$3" = "$EXISTING_TAG" ]; then exit 0; else exit 1; fi ;;`,
+      `  image)`,
+      `    if [ "$2" = "ls" ]; then printf '%s' "$LS_OUT"; exit 0; fi`,
+      `    if [ "$2" = "inspect" ] && [ "$3" = "--format" ]; then printf '%s\\n' "$INSPECT_OUT"; exit 0; fi`,
+      `    if [ "$3" = "$EXISTING_TAG" ]; then exit 0; else exit 1; fi ;;`,
       `  build) for a in "$@"; do ctx="$a"; done; if [ -n "$CTX_OUT" ]; then cp -R "$ctx" "$CTX_OUT"; fi; exit 0 ;;`,
       `  run)`,
       `    if [ "$3" = "--entrypoint" ]; then printf '%s' "$PROBE_OUT"; exit \${PROBE_EXIT:-0}; fi`,
@@ -192,10 +201,73 @@ describe("the launcher run command (175)", () => {
       "claude",
       "-n",
       "e1-175",
+      "--settings",
+      CONTAINER_SETTINGS_OVERRIDE,
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
     ]);
+  });
+});
+
+describe("the launcher names what changed when the image is missing (184)", () => {
+  const RUN = ["run", "--name", "e1-184", ".claude/maestro-tasks/175-x.md"];
+
+  async function ready(): Promise<string> {
+    await installed();
+    writeToken();
+    return launcher(["image", "--print-tag"]).stdout.trim();
+  }
+
+  function inspectLine(labels: Record<string, string> | null, created = "2026-01-01T00:00:00Z"): string {
+    return `${created}|${JSON.stringify({ Labels: labels })}`;
+  }
+
+  it("names each differing tag input of the project's older labelled image", async () => {
+    const tag = await ready();
+    const older = { claude: "2.1.100" };
+    const r = launcher(RUN, {
+      EXISTING_TAG: "",
+      LS_OUT: "maestro-worker-old:abc\n",
+      INSPECT_OUT: inspectLine({
+        [PROJECT_LABEL]: projectLabelFor(root),
+        [TAG_INPUTS_LABEL]: JSON.stringify(older),
+      }),
+    });
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`the worker image ${tag} does not exist`);
+    expect(r.stderr).toContain("maestro-worker-old:abc");
+    expect(r.stderr).toContain("claude: 2.1.100 -> 2.1.322");
+    expect(dockerCalls().some((c) => c.includes("-it"))).toBe(false);
+  });
+
+  it("an older image without the inputs label, or of another project, gets the original message", async () => {
+    const tag = await ready();
+    const original = `the worker image ${tag} does not exist. Build it first: node .claude/scripts/maestro-worker-runtime.cjs image\n`;
+    for (const labels of [{ [PROJECT_LABEL]: projectLabelFor(root) }, null, { [PROJECT_LABEL]: "other-project" }]) {
+      const r = launcher(RUN, {
+        EXISTING_TAG: "",
+        LS_OUT: "maestro-worker-old:abc\n",
+        INSPECT_OUT: inspectLine(labels),
+      });
+      expect(r.code).toBe(1);
+      expect(r.stderr).toBe(`maestro-worker-runtime: ${original}`);
+    }
+    const none = launcher(RUN, { EXISTING_TAG: "" });
+    expect(none.stderr).toBe(`maestro-worker-runtime: ${original}`);
+  });
+
+  it("the build records the tag inputs and the project on the image as labels", async () => {
+    const tag = await ready();
+    const r = launcher(["image"], { EXISTING_TAG: "" });
+    expect(r.code).toBe(0);
+    const build = dockerCalls().find((c) => c[0] === "build")!;
+    const labels = build.filter((_, i) => build[i - 1] === "--label");
+    expect(labels).toContain(`${PROJECT_LABEL}=${projectLabelFor(root)}`);
+    const inputs = labels.find((l) => l.startsWith(`${TAG_INPUTS_LABEL}=`))!;
+    const recorded = JSON.parse(inputs.slice(TAG_INPUTS_LABEL.length + 1)) as Record<string, unknown>;
+    expect(recorded.claude).toBe("2.1.322");
+    expect(build[2]).toBe(tag);
   });
 });
 

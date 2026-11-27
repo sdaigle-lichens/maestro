@@ -16,7 +16,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { sessionPathsFor, readWorktreePointer } from "../../src/core/session-paths.js";
 import { sweepStaleSessions } from "../../src/core/session-sweep.js";
-import { listTasks, tasksDirFor } from "../../src/core/tasks.js";
+import { listTasks, tasksDirFor, setTaskEpic } from "../../src/core/tasks.js";
 import {
   mainCheckoutRoot,
   isLinkedWorktree,
@@ -688,5 +688,127 @@ describe("agent context injection in a worktree session (074)", () => {
     expect(inWt.stdout).toContain("task-002");
     expect(solo.status).toBe(0);
     expect(solo.stdout).not.toContain("Git worktree");
+  });
+});
+
+describe("worktree for an epic task or a containerized worker, with no other session (184)", () => {
+  function cliEnv(dir: string, sessionId: string, extra: Record<string, string>) {
+    const res = spawnSync(
+      "node",
+      [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...extra.args!.split(" ")],
+      {
+        encoding: "utf8",
+        env: { ...hookEnv(dir, sessionId), MAESTRO_WORKER_RUNTIME: extra.runtime ?? "" },
+      }
+    );
+    return { code: res.status ?? -1, stdout: res.stdout ?? "" };
+  }
+
+  it("a task whose status.json entry has an epic gets a worktree even though no session holds a claim", async () => {
+    const root = await installed();
+    setTaskEpic(root, ["001-a.md"], "my-epic");
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["claim", "001-a.md"], SESSION_A).code).toBe(0);
+
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_A);
+
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("belongs to epic my-epic");
+    expect(run.stdout).not.toContain("no worktree needed");
+    expect(fs.existsSync(wtPathFor(root, "001"))).toBe(true);
+    expect(git(root, "branch", "--list", "task-001")).toContain("task-001");
+  });
+
+  it("a non-epic task keeps the old rule: solo means no worktree", async () => {
+    const root = await installed();
+    setTaskEpic(root, ["001-a.md"], "my-epic");
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
+
+    const run = cli(root, ["worktree", "002-b.md"], SESSION_A);
+
+    expect(run.stdout).toContain("no worktree needed");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+  });
+
+  it("any task run inside a worker container gets a worktree, with no claim by anyone else", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
+
+    const run = cliEnv(root, SESSION_A, { args: "worktree 002-b.md", runtime: "docker" });
+
+    expect(run.stdout).toContain("containerized worker");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(true);
+  });
+
+  it("a runtime other than docker does not force a worktree", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
+    const run = cliEnv(root, SESSION_A, { args: "worktree 002-b.md", runtime: "host" });
+    expect(run.stdout).toContain("no worktree needed");
+  });
+
+  it("a freeform run in a container gets a freeform worktree alone; on a host it does not", async () => {
+    const root = await installed();
+    makeFreeformSession(root, SESSION_A);
+    const host = cli(root, ["freeform-check"], SESSION_A);
+    expect(host.stdout).toContain("no worktree needed");
+
+    const run = cliEnv(root, SESSION_A, { args: "freeform-check", runtime: "docker" });
+
+    expect(run.stdout).toContain("containerized worker");
+    expect(fs.existsSync(freeformWtPath(root, SESSION_A))).toBe(true);
+  });
+
+  it("a malformed or missing status.json does not make a task an epic task: the old rule holds", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
+    const statusPath = path.join(tasksDir(root), "status.json");
+
+    fs.writeFileSync(statusPath, "{ not json");
+    const malformed = cli(root, ["worktree", "002-b.md"], SESSION_A);
+    expect(malformed.code).toBe(0);
+    expect(malformed.stdout).toContain("no worktree needed");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+
+    fs.rmSync(statusPath, { force: true });
+    const missing = cli(root, ["worktree", "002-b.md"], SESSION_A);
+    expect(missing.code).toBe(0);
+    expect(missing.stdout).toContain("no worktree needed");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+  });
+
+  it("a blank epic name is not an epic: the old rule holds", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
+    fs.writeFileSync(
+      path.join(tasksDir(root), "status.json"),
+      JSON.stringify({ "002-b.md": { status: "open", epic: "   " } }, null, 2)
+    );
+
+    const run = cli(root, ["worktree", "002-b.md"], SESSION_A);
+
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("no worktree needed");
+    expect(run.stdout).not.toContain("belongs to epic");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+  });
+
+  it("a containerized worker with another session's claim still gets its own worktree, and the message names that session", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    makeLiveSession(root, SESSION_B);
+    expect(cli(root, ["claim", "002-b.md"], SESSION_B).code).toBe(0);
+
+    const run = cliEnv(root, SESSION_A, { args: "worktree 002-b.md", runtime: "docker" });
+
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain(`another live session (${SESSION_B}) is active`);
+    expect(run.stdout).not.toContain("containerized worker");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(true);
   });
 });

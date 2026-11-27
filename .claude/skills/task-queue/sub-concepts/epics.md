@@ -183,10 +183,16 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
   - the task's `<repo>-task-N` worktree mounted at its own path, so it exists on both sides;
   - `CLAUDE_CODE_OAUTH_TOKEN` read from `~/.config/maestro/worker-token` and passed by environment
     name only, never printed or put in argv. A missing file stops the launch before any container starts.
+  - `--settings` (`184`, `CONTAINER_SETTINGS_OVERRIDE`): the container's claude starts with
+    `blockReadsOutsideWorkingDirectories: false` and `sandbox.enabled: false`, because the container is the
+    read boundary and has no Bash sandbox. Host launches never get it.
 
   The herdr socket is never mounted: pane input from the manager stays the only control channel.
   `image` builds the per-project image, tagged by a hash of the enabled plugins pinned to their host
   versions, the npm packages the hooks need, the Claude Code version, the uid/gid and the project path.
+  `184`: the image also carries a `maestro.worker.inputs` label (the tag inputs as JSON). A launch with no
+  image names the inputs that changed since the project's newest labelled image (`missingImageMessage`);
+  an image built before `184` has no label, so the message is the plain "build it first" line.
   **Not yet proven in a real container:** the in-container inbox-write prompt (unverified; left for task
   177's Docker run), plugin loading, worktree trust and the disabled sandbox. Each stays unverified until
   a real worker run records it in the task's report.

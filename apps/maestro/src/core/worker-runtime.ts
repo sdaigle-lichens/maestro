@@ -170,6 +170,17 @@ export interface RunArgsInput {
   gitIdentity?: { name?: string; email?: string };
 }
 
+/**
+ * `184`: the `--settings` JSON a containerized claude starts with. The project's settings set
+ * `permissions.blockReadsOutsideWorkingDirectories`, which on a host is backed by the Bash sandbox;
+ * in the container there is no sandbox, so every computed path (cd, glob, pipe) would prompt. The
+ * container only sees the image and its mounts, so it is the read boundary itself.
+ */
+export const CONTAINER_SETTINGS_OVERRIDE = JSON.stringify({
+  permissions: { blockReadsOutsideWorkingDirectories: false },
+  sandbox: { enabled: false },
+});
+
 export function containerNameFor(name: string): string {
   return `maestro-worker-${name.replace(/[^A-Za-z0-9_.-]/g, "-")}`;
 }
@@ -190,7 +201,9 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
   for (const m of o.mounts) args.push("-v", mountArg(m));
-  args.push("-w", o.repoRoot, o.tag, "claude", "-n", o.name);
+  // `184`: the container is the read boundary and cannot run the Bash sandbox, so the project's
+  // read block and sandbox are turned off for this claude only (a command-line settings override).
+  args.push("-w", o.repoRoot, o.tag, "claude", "-n", o.name, "--settings", CONTAINER_SETTINGS_OVERRIDE);
   if (o.model?.trim()) args.push("--model", o.model.trim());
   args.push(`/maestro ${o.taskRel}`);
   return args;
@@ -490,6 +503,77 @@ export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
       .map(([n, v]) => `${n}@${v}`)
       .sort(),
   };
+}
+
+/** `184`: the image label that records the tag inputs at build time (JSON of `imageTagInputs`). */
+export const TAG_INPUTS_LABEL = "maestro.worker.inputs";
+
+/** The value of `TAG_INPUTS_LABEL` for a spec. */
+export function tagInputsLabelValue(spec: ImageSpec): string {
+  return JSON.stringify(imageTagInputs(spec));
+}
+
+/** Parse a `TAG_INPUTS_LABEL` value: an object, or null for anything else (absent, blank, malformed). */
+export function parseTagInputsLabel(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function briefValue(v: unknown): string {
+  const text = typeof v === "string" ? v : (JSON.stringify(v) ?? "none");
+  return text.length > 120 ? `${text.slice(0, 117)}...` : text;
+}
+
+/**
+ * `184`: one line per tag input that differs between an older image's recorded inputs and the
+ * current ones. Lists of `name@version` strings (plugins, npm packages) name what left and what
+ * arrived; anything else shows `old -> new`. Sorted by input name; empty when nothing differs.
+ */
+export function diffTagInputs(older: Record<string, unknown>, current: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  for (const key of [...new Set([...Object.keys(older), ...Object.keys(current)])].sort()) {
+    const a = older[key];
+    const b = current[key];
+    if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    if (Array.isArray(a) && Array.isArray(b) && [...a, ...b].every((x) => typeof x === "string")) {
+      const was = new Set(a as string[]);
+      const now = new Set(b as string[]);
+      const parts = [
+        ...[...was].filter((x) => !now.has(x)).map((x) => `-${x}`),
+        ...[...now].filter((x) => !was.has(x)).map((x) => `+${x}`),
+      ];
+      out.push(`${key}: ${briefValue(parts.join(" "))}`);
+    } else {
+      out.push(`${key}: ${briefValue(a)} -> ${briefValue(b)}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * `184`: the launcher's refusal for a missing image. With an older labelled image of this project to
+ * compare against (`older` = its tag and recorded inputs), it names each input that differs so the
+ * user sees why a rebuild is expected; without one, or when nothing differs, the original message.
+ */
+export function missingImageMessage(
+  tag: string,
+  older: { tag: string; inputs: Record<string, unknown> } | null,
+  current: Record<string, unknown>
+): string {
+  const base = `the worker image ${tag} does not exist. Build it first: node .claude/scripts/maestro-worker-runtime.cjs image`;
+  const diffs = older ? diffTagInputs(older.inputs, current) : [];
+  if (!older || !diffs.length) return base;
+  return (
+    `${base}. This project's older image ${older.tag} was built from different inputs, so a rebuild is expected. ` +
+    `Inputs that changed since then: ${diffs.join("; ")}`
+  );
 }
 
 export function imageTag(spec: ImageSpec): string {
