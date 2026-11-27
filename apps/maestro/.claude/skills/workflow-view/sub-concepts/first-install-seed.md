@@ -20,7 +20,9 @@ seed has instances for:
 | Exactly `["infra"]` | `infra` + `reviewer`, `scribe` — no `test`, no `refactor` | three: `default` (main-session → infra → human review → reviewer → scribe, both the reviewer code-issue route and the human-review correction route looping back to infra), `Review`, `Documentation` |
 
 For the non-infra-only profile, `implAgents` sets the happy-path implementation step and, for
-fullstack, splits the reviewer/refactor code-FAIL conditions per agent.
+fullstack, splits the reviewer/refactor code-FAIL conditions per agent. That profile also wires
+`scribe → test` on `test change needed that scribe cannot make` (`SCRIBE_TEST_FOLLOWUP_LABEL`) in
+`default`, `tdd` and `Tests`; the infra-only profile has no `test` node, so it gets no such edge.
 
 ## The detected-chain banner
 

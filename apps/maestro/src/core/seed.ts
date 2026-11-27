@@ -7,6 +7,7 @@
 
 import { placeConditionLabels } from "./label-layout.js";
 import { MANAGER_DIRECTION_CHANGE_LABEL } from "./manager-review-label.js";
+import { SCRIBE_TEST_FOLLOWUP_LABEL } from "./scribe-test-label.js";
 import type { SeedSkills } from "./skill-availability.js";
 import type {
   MaestroConfigV3,
@@ -164,6 +165,7 @@ export function buildWorkflow(
   edges.push(
     c("reviewer", "refactor", "FAIL: code pattern violation or code redundancy"),
     c("reviewer", "test", "FAIL: a test"),
+    c("scribe", "test", SCRIBE_TEST_FOLLOWUP_LABEL),
     ...reviewerCode,
     c("refactor", "scribe", "finding is a recurring pattern an agent should know going forward"),
     ...refactorCode,
@@ -245,6 +247,7 @@ export function buildTestsWorkflow(name: string, impl: string[], skillCount: Ski
 
   // Bigger finding: reviewer delegates to refactor before the impl agent(s) re-do the code.
   edges.push(c("reviewer", "refactor", "FAIL: a finding big enough to delegate to the refactor agent"));
+  edges.push(c("scribe", "test", SCRIBE_TEST_FOLLOWUP_LABEL));
 
   if (impl.length === 1) {
     edges.push(c("test", impl[0], TEST_FAIL_LABEL));
