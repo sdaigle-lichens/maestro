@@ -34,5 +34,6 @@ This needs core logic (label normalisation), the generated plugin libs and their
 ## Blocked by
 
 - `184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md`
+- `186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md`
 
-The Docker trial needs 184's fixes first. A stopped first attempt's partial diff is at `/tmp/claude-1000/183-partial.patch`, for reference only.
+The Docker trial needs 184's and 186's fixes first. The second attempt stopped before any edit: the launcher's mount pre-created the worktree path, and a read-block prompt still appeared.

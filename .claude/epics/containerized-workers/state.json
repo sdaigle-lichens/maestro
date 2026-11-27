@@ -45,9 +45,17 @@
     {
       "name": "containerized-workers-184",
       "task": "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
-      "pane": "w9:p1S",
       "added_at": "2026-11-19T02:43:21.085Z",
       "runtime": "host",
+      "manager_approval": true,
+      "finished_at": "2026-11-27T19:20:32.912Z"
+    },
+    {
+      "name": "containerized-workers-183",
+      "task": ".claude/maestro-tasks/183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "pane": "w9:p1V",
+      "added_at": "2026-11-27T19:20:43.952Z",
+      "runtime": "docker",
       "manager_approval": true
     }
   ],
