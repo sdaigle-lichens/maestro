@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { pinnedEnv } from "../helpers/env.js";
 import {
   detectPackageManager,
   installCommand,
@@ -126,7 +127,8 @@ describe("worktree CLI with missing dependencies", () => {
   function cli(dir: string, args: string[], sessionId: string) {
     const res = spawnSync("node", [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
       encoding: "utf8",
-      env: { ...process.env, CLAUDE_PROJECT_DIR: dir, HOME: tmp, CLAUDE_CODE_SESSION_ID: sessionId },
+      // `179`/`183`: pin the env so an ambient MAESTRO_WORKER_RUNTIME (set in containerized workers) cannot leak in.
+      env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: dir, CLAUDE_CODE_SESSION_ID: sessionId }),
     });
     return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
   }

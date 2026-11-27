@@ -73,6 +73,12 @@ this session (`039`, see `agent-resume.md`), otherwise dispatching a fresh `Task
 success path always does. A missing/unknown line is never
 silently `success` (`083`, below).
 
+**Label normalisation (`183`).** `lastHandoffLabel` reads every label through `normalizeHandoffLabel`
+(`core/handoff-label.ts`), which strips surrounding quotes (straight and curly) and trailing `. , ; : !`:
+`"success"`, `success.` and `success"` all route as `success`. Only the edges of the label are stripped;
+a condition label's inner text must still match the `maestro.json` label exactly. The interim-stop gate's
+line-start check (`UPPER_HANDOFF_LABEL_RE`) tolerates a leading quote too.
+
 ### Verdict and HANDOFF must agree (`083`)
 
 A real defect must end with the matching condition-edge label when the workflow has one, and a
@@ -106,7 +112,9 @@ block. With no `blocked` edge in the workflow, `checkRoute` returns kind `blocke
 `unrouted`. `handoff-issues` prints `BLOCKED on the user`, and the orchestrator template tells the
 user what to do, then resumes the same agent. A workflow that wires a `blocked` edge routes it
 normally. The seeded FAIL edges only reach a new seed; an existing project adds them with
-`/update-workflow`.
+`/update-workflow`. The same holds for the scribe's `test change needed that scribe cannot make` edge
+(`SCRIBE_TEST_FOLLOWUP_LABEL`, `scribe-test-label.ts`): the scribe ends with it when a documentation
+change needs a test pin widened, and `default`, `tdd` and `Tests` route it to `@test`.
 
 **The line may arrive in a tool call (`078`, `087`).** Current Claude Code tells every subagent to
 end with a `SubagentHandback({message})` call, and then the `SubagentStop` payload has no

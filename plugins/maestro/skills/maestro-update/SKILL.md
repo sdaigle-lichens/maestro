@@ -198,6 +198,11 @@ place the refresh procedure is written down.
      with how to apply. Never apply a change yourself and never offer to overwrite: the workflows
      are the user's graph, changed only through the Maestro app's workflow view or the
      `update-workflow` skill.
+   - **Any workflow that has both a `scribe` and a `test` step but no `scribe` → `test` condition
+     edge** (the drift report shows it as `differs`): say once that the route `test change needed
+     that scribe cannot make` is available to add, so test edits scribe cannot make get routed to
+     `@test`, through the `update-workflow` skill or the app. Never add it yourself: custom
+     workflows are not rewritten by an update.
 
 9. **Report**: scripts refreshed, what happened to the skill body (`orchestratorSkill.action`), the
    workflow → success-path rows now in the table, and the decision for each forked agent (or that

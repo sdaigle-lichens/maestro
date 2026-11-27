@@ -333,6 +333,14 @@
           "label": "FAIL: frontend code (a test exposes a defect)",
           "sourceHandle": "right",
           "targetHandle": "top"
+        },
+        {
+          "from": "scribe",
+          "to": "test",
+          "kind": "condition",
+          "label": "test change needed that scribe cannot make",
+          "sourceHandle": "right",
+          "targetHandle": "top"
         }
       ]
     },
@@ -528,6 +536,14 @@
             "x": -110,
             "y": 0
           }
+        },
+        {
+          "from": "scribe",
+          "to": "test",
+          "kind": "condition",
+          "label": "test change needed that scribe cannot make",
+          "sourceHandle": "right",
+          "targetHandle": "top"
         }
       ]
     },
@@ -798,6 +814,14 @@
           "label": "FAIL: frontend code (a test exposes a defect)",
           "sourceHandle": "right",
           "targetHandle": "top"
+        },
+        {
+          "from": "scribe",
+          "to": "test",
+          "kind": "condition",
+          "label": "test change needed that scribe cannot make",
+          "sourceHandle": "right",
+          "targetHandle": "top"
         }
       ]
     },
@@ -993,6 +1017,14 @@
             "x": 110,
             "y": 0
           }
+        },
+        {
+          "from": "scribe",
+          "to": "test",
+          "kind": "condition",
+          "label": "test change needed that scribe cannot make",
+          "sourceHandle": "right",
+          "targetHandle": "top"
         }
       ]
     },
@@ -1176,6 +1208,14 @@
           "label": "FAIL: frontend code (a test exposes a defect)",
           "sourceHandle": "right",
           "targetHandle": "top"
+        },
+        {
+          "from": "scribe",
+          "to": "test",
+          "kind": "condition",
+          "label": "test change needed that scribe cannot make",
+          "sourceHandle": "right",
+          "targetHandle": "top"
         }
       ]
     }
@@ -1200,7 +1240,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.15.19",
+  "runtimeVersion": "0.15.20",
   "reports": {
     "backend": {
       "id": "backend",

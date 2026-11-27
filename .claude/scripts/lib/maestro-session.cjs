@@ -2031,11 +2031,15 @@ function checkHumanReview(input) {
 // src/core/handoff-label.ts
 var HANDOFF_RE = /[`*]*HANDOFF:[ \t]*([^\n`*]+)[`*]*/gi;
 var HANDBACK_TOOLS = ["SubagentHandback", "SendMessage"];
+var LABEL_EDGE_RE = /^[\s"'“”‘’]+|[\s"'“”‘’.,;:!]+$/g;
+function normalizeHandoffLabel(raw) {
+  return raw.replace(LABEL_EDGE_RE, "");
+}
 function lastHandoffLabel(msg) {
   if (typeof msg !== "string") return null;
   const matches = [...msg.matchAll(HANDOFF_RE)];
   if (matches.length === 0) return null;
-  return matches[matches.length - 1][1].trim() || null;
+  return normalizeHandoffLabel(matches[matches.length - 1][1]) || null;
 }
 function messageText(input) {
   if (typeof input === "string") return input;
@@ -2047,7 +2051,7 @@ function messageText(input) {
   return "";
 }
 var MALFORMED_HANDOFF_LINE_RE = /^[ \t`*]*HANDOFF[: \t]+[A-Za-z_][\w-]*[ \t`*.,;!]*$/m;
-var UPPER_HANDOFF_LABEL_RE = /^[ \t`*]*HANDOFF:[ \t]*[^\s`*]/m;
+var UPPER_HANDOFF_LABEL_RE = /^[ \t`*"'“‘]*HANDOFF:[ \t]*[^\s`*]/m;
 function carriesMalformedHandoff(input) {
   if (typeof input === "string") return MALFORMED_HANDOFF_LINE_RE.test(input);
   if (!input || typeof input !== "object") return false;

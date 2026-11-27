@@ -19,12 +19,24 @@ const HANDOFF_RE = /[`*]*HANDOFF:[ \t]*([^\n`*]+)[`*]*/gi;
 /** Tool names whose `input` carries an agent's hand-back report. */
 export const HANDBACK_TOOLS: readonly string[] = ["SubagentHandback", "SendMessage"];
 
+/** Quotes (straight and curly, single and double) and trailing punctuation a label may carry. */
+const LABEL_EDGE_RE = /^[\s"'“”‘’]+|[\s"'“”‘’.,;:!]+$/g;
+
+/**
+ * A HANDOFF label without surrounding quotes or trailing punctuation (`. , ; : !`), so `success"`,
+ * `"success"` and `success.` all read as `success`. The inner text of a condition label is unchanged.
+ * Every place a label is matched against a route reads it through `lastHandoffLabel`, hence through this.
+ */
+export function normalizeHandoffLabel(raw: string): string {
+  return raw.replace(LABEL_EDGE_RE, "");
+}
+
 /** The label of the LAST `HANDOFF:` line in `msg`, or null. */
 export function lastHandoffLabel(msg: unknown): string | null {
   if (typeof msg !== "string") return null;
   const matches = [...msg.matchAll(HANDOFF_RE)];
   if (matches.length === 0) return null;
-  return matches[matches.length - 1][1].trim() || null;
+  return normalizeHandoffLabel(matches[matches.length - 1][1]) || null;
 }
 
 function messageText(input: unknown): string {
@@ -52,7 +64,7 @@ const MALFORMED_HANDOFF_LINE_RE = /^[ \t`*]*HANDOFF[: \t]+[A-Za-z_][\w-]*[ \t`*.
  * at the start of its line (indentation, backticks and asterisks allowed) with the label on the same
  * line, so a mid-sentence mention ("I will end with HANDOFF: success once it lands") is not one.
  */
-const UPPER_HANDOFF_LABEL_RE = /^[ \t`*]*HANDOFF:[ \t]*[^\s`*]/m;
+const UPPER_HANDOFF_LABEL_RE = /^[ \t`*"'“‘]*HANDOFF:[ \t]*[^\s`*]/m;
 
 /** Does this tool input carry a malformed HANDOFF line (a final report whose label cannot be parsed)? */
 function carriesMalformedHandoff(input: unknown): boolean {
