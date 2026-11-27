@@ -1,8 +1,8 @@
 # update-concept-skills (unattended)
 
 - started by: the code-graph Stop/SubagentStop hook
-- finished: 2026-11-27T20:16:53.303Z
-- concepts behind HEAD: maestro-architecture
+- finished: 2026-11-27T21:17:10.651Z
+- concepts behind HEAD: maestro-architecture, plugin-libs-parity
 - model: the claude CLI's default model (set CODE_GRAPH_UPDATE_MODEL to choose one, e.g. haiku)
 - permissions: dontAsk; file edits only under scribe-output/update-staging/ and scribe.config.json; git diff|log|show only through code-graph git, which refuses --output
 - trigger: CODE_GRAPH_AUTO_UPDATE=0 turns the trigger off; until then, a stop with a concept behind HEAD may start a token-spending run (at most one per interval)
@@ -18,5 +18,7 @@
 
 The SKILL.md moved with the code in every commit below.
 - maestro-architecture: 1 commit(s) touched its files and its SKILL.md
-  - dbfb146 fix(worker): containerized epic workers skip read-block prompts, always get a worktree, and a missing image names what changed
+  - 27973d9 fix(worker): task 186 - container worktree and read block
+- plugin-libs-parity: 1 commit(s) touched its files and its SKILL.md
+  - 27973d9 fix(worker): task 186 - container worktree and read block
 

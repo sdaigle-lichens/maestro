@@ -914,12 +914,13 @@
     "blockedBy": []
   },
   "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
       "186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md": {
     "status": "done",
@@ -939,6 +940,13 @@
     "epic": "containerized-workers"
   },
   "187-docker-workers-can-opt-into-claude-code-s-code-mode-without-bypassing-maestro-s-guardrails-and-approval-gates.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md": {
     "status": "blocked",
     "blockedBy": [
       "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md"

@@ -32,4 +32,4 @@ Includes core logic in the worker runtime, the maestro.json schema and the app's
 
 ## Blocked by
 
-- `185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md`
+- `188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md`

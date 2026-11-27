@@ -60,11 +60,11 @@
     },
     {
       "name": "containerized-workers-183",
-      "task": "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
-      "added_at": "2026-11-27T21:06:01.525Z",
+      "task": ".claude/maestro-tasks/183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "pane": "w9:p1X",
+      "added_at": "2026-11-27T21:19:17.146Z",
       "runtime": "docker",
-      "manager_approval": true,
-      "pane": "w9:p18"
+      "manager_approval": true
     }
   ],
   "log": [
@@ -375,6 +375,54 @@
       "id": "r011",
       "file": "inbox/r011-186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md",
       "at": "2026-11-27T20:52:52.198Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "review",
+      "id": "m009",
+      "task": "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.review.md",
+      "at": "2026-11-27T21:32:01.691Z",
+      "from": "containerized-workers-183"
+    },
+    {
+      "kind": "verdict",
+      "id": "m009",
+      "task": "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-27T21:32:26.172Z",
+      "by": "containerized-workers-183"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "file": "inbox/r012-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "at": "2026-11-27T21:55:21.944Z",
+      "from": "containerized-workers-183"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "at": "2026-11-27T21:55:44.664Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "file": "inbox/r013-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "at": "2026-11-27T22:10:16.454Z",
+      "from": "containerized-workers-183"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "at": "2026-11-27T22:10:49.363Z",
       "by": "maestro-mgr-6c076e03"
     }
   ]
