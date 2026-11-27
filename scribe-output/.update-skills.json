@@ -1,10 +1,10 @@
 {
-  "startedAt": 1795806919761,
+  "startedAt": 1795810605408,
   "by": "hook",
   "concepts": [
-    "plugin-libs-parity"
+    "maestro-architecture"
   ],
-  "finishedAt": 1795807103276,
+  "finishedAt": 1795810613303,
   "exitCode": 0,
   "complete": true,
   "announced": true

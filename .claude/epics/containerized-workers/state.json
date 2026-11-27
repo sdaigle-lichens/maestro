@@ -51,12 +51,20 @@
       "finished_at": "2026-11-27T19:20:32.912Z"
     },
     {
+      "name": "containerized-workers-186",
+      "task": "186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md",
+      "added_at": "2026-11-27T20:04:52.694Z",
+      "runtime": "host",
+      "manager_approval": true,
+      "finished_at": "2026-11-27T20:59:09.478Z"
+    },
+    {
       "name": "containerized-workers-183",
-      "task": ".claude/maestro-tasks/183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
-      "pane": "w9:p1V",
-      "added_at": "2026-11-27T19:20:43.952Z",
+      "task": "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "added_at": "2026-11-27T21:06:01.525Z",
       "runtime": "docker",
-      "manager_approval": true
+      "manager_approval": true,
+      "pane": "w9:p18"
     }
   ],
   "log": [
@@ -334,6 +342,39 @@
       "id": "r010",
       "file": "inbox/r010-184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
       "at": "2026-11-19T20:29:59.935Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.review.md",
+      "at": "2026-11-27T20:25:54.912Z",
+      "from": "containerized-workers-186"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-27T20:26:12.092Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md",
+      "file": "inbox/r011-186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md",
+      "at": "2026-11-27T20:52:42.061Z",
+      "from": "containerized-workers-186"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-186-a-containerized-worker-can-create-its-task-worktree-and-its-read-block-override-actually-takes-effect.md",
+      "at": "2026-11-27T20:52:52.198Z",
       "by": "maestro-mgr-6c076e03"
     }
   ]
