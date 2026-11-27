@@ -61,10 +61,10 @@
     {
       "name": "containerized-workers-183",
       "task": ".claude/maestro-tasks/183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
-      "pane": "w9:p1X",
       "added_at": "2026-11-27T21:19:17.146Z",
       "runtime": "docker",
-      "manager_approval": true
+      "manager_approval": true,
+      "finished_at": "2026-11-27T23:24:56.575Z"
     }
   ],
   "log": [
@@ -423,6 +423,21 @@
       "id": "r013",
       "file": "inbox/r013-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
       "at": "2026-11-27T22:10:49.363Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "file": "inbox/r014-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "at": "2026-11-27T22:16:36.592Z",
+      "from": "containerized-workers-183"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
+      "at": "2026-11-27T22:16:51.915Z",
       "by": "maestro-mgr-6c076e03"
     }
   ]
