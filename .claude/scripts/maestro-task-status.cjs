@@ -64,6 +64,8 @@
 //       Otherwise, with no live foreign claim it does nothing and says so. The
 //       queue (status.json, claims/) stays in the main checkout either way. A worktree path or branch
 //       that already exists is reported, never reused or overwritten. Never merges, pushes or removes.
+//       `186`: in a containerized worker an EMPTY directory at the path (the launcher's mount point) is
+//       not "already exists": the worktree is created in it, without recording an upstream.
 //
 //       `135`: both `worktree` and `freeform-check` then check the worktree for installed dependencies
 //       (a package.json with no node_modules). When missing they print a STOP notice with the exact
@@ -503,6 +505,15 @@ function branchExists(branch) {
   }
 }
 
+// A real directory with nothing in it; a file or a symlink at the path is not one.
+function isEmptyDirectory(dir) {
+  try {
+    return fs.lstatSync(dir).isDirectory() && fs.readdirSync(dir).length === 0;
+  } catch {
+    return false;
+  }
+}
+
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
@@ -560,7 +571,10 @@ function setupWorktree(filename, sessionId) {
 // refusals. `subject` is how the messages name the work.
 function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTask, freeform }) {
   const claudeDir = path.join(projectDir, ".claude");
-  const pathTaken = fs.existsSync(wtPath);
+  // `186`: in a worker container the launcher's bind mount already made the path, as an empty
+  // directory; `git worktree add` accepts that. Anything else at the path still refuses.
+  const inContainer = containerWorkerReason() !== null;
+  const pathTaken = fs.existsSync(wtPath) && !(inContainer && isEmptyDirectory(wtPath));
   const branchTaken = branchExists(branch);
   if (pathTaken || branchTaken) {
     const what = [pathTaken ? `path ${wtPath}` : null, branchTaken ? `branch ${branch}` : null]
@@ -585,7 +599,9 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   const startPoint = branchExists(def) ? def : `origin/${def}`;
 
   try {
-    git(projectDir, ["worktree", "add", "-b", branch, wtPath, startPoint]);
+    // `186`: a worker container mounts .git/config read-only, so no upstream may be recorded there.
+    const tracking = inContainer ? ["--no-track"] : [];
+    git(projectDir, ["worktree", "add", ...tracking, "-b", branch, wtPath, startPoint]);
   } catch (err) {
     const detail = String(err.stderr || err.message || "")
       .trim()

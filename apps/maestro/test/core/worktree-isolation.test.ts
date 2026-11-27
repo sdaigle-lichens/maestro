@@ -89,16 +89,17 @@ function hookEnv(projectDir: string, sessionId: string | null): NodeJS.ProcessEn
     GIT_COMMITTER_NAME: "t",
     GIT_COMMITTER_EMAIL: "t@t",
   };
+  delete env.MAESTRO_WORKER_RUNTIME; // a test run inside a worker container must not change host cases
   if (sessionId === null) delete env.CLAUDE_CODE_SESSION_ID;
   else env.CLAUDE_CODE_SESSION_ID = sessionId;
   return env;
 }
 
 /** Run the installed CLI out of `dir` (a main checkout or a worktree). */
-function cli(dir: string, args: string[], sessionId: string | null) {
+function cli(dir: string, args: string[], sessionId: string | null, extra: Record<string, string> = {}) {
   const res = spawnSync("node", [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
-    env: hookEnv(dir, sessionId),
+    env: { ...hookEnv(dir, sessionId), ...extra },
   });
   return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
@@ -810,5 +811,112 @@ describe("worktree for an epic task or a containerized worker, with no other ses
     expect(run.stdout).toContain(`another live session (${SESSION_B}) is active`);
     expect(run.stdout).not.toContain("containerized worker");
     expect(fs.existsSync(wtPathFor(root, "002"))).toBe(true);
+  });
+});
+
+describe("a containerized worker's worktree on the launcher's mount point (186)", () => {
+  const DOCKER = { MAESTRO_WORKER_RUNTIME: "docker" };
+
+  /** A claimed task in a worker container; `prepare` puts something at the worktree path first. */
+  async function claimed(prepare?: (wt: string, root: string) => void) {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["claim", "002-b.md"], SESSION_A, DOCKER).stdout).toContain("claimed");
+    const wt = wtPathFor(root, "002");
+    prepare?.(wt, root);
+    return { root, wt };
+  }
+
+  const pointer = (root: string) => path.join(sessionDir(root, SESSION_A), "worktree.json");
+
+  it("creates the worktree in the empty directory the mount produced, and the session moves into it", async () => {
+    const { root, wt } = await claimed((p) => fs.mkdirSync(p));
+    const inode = fs.statSync(wt).ino;
+
+    const run = cli(root, ["worktree", "002-b.md"], SESSION_A, DOCKER);
+
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("runs in its own worktree");
+    expect(fs.statSync(wt).ino).toBe(inode); // a mount point cannot be replaced, only filled
+    expect(git(wt, "rev-parse", "--abbrev-ref", "HEAD")).toBe("task-002");
+    expect(readWorktreePointer(path.join(root, ".claude"), SESSION_A)).toMatchObject({ path: wt, branch: "task-002" });
+    expect(fs.existsSync(path.join(sessionDir(wt, SESSION_A), "session.json"))).toBe(true);
+  });
+
+  it("a host session still refuses an empty directory at the path", async () => {
+    const root = await twoSessions();
+    cli(root, ["claim", "002-b.md"], SESSION_B);
+    const wt = wtPathFor(root, "002");
+    fs.mkdirSync(wt);
+
+    const run = cli(root, ["worktree", "002-b.md"], SESSION_B);
+
+    expect(run.stdout).toContain("NOT reused");
+    expect(fs.readdirSync(wt)).toEqual([]);
+    expect(git(root, "branch", "--list", "task-002")).toBe("");
+  });
+
+  const occupied: [string, (wt: string, root: string) => void][] = [
+    [
+      "a directory with a hidden file",
+      (wt) => {
+        fs.mkdirSync(wt);
+        fs.writeFileSync(path.join(wt, ".keep"), "");
+      },
+    ],
+    ["a directory holding an empty directory", (wt) => fs.mkdirSync(path.join(wt, "sub"), { recursive: true })],
+    ["a file", (wt) => fs.writeFileSync(wt, "x\n")],
+    [
+      "a symlink to an empty directory",
+      (wt) => {
+        fs.mkdirSync(`${wt}-target`);
+        fs.symlinkSync(`${wt}-target`, wt);
+      },
+    ],
+    ["an existing worktree", (wt, root) => void git(root, "worktree", "add", "-q", "-b", "other", wt)],
+  ];
+
+  it.each(occupied)("refuses %s", async (_label, prepare) => {
+    const { root, wt } = await claimed(prepare);
+    const before = fs.lstatSync(wt).ino;
+
+    const run = cli(root, ["worktree", "002-b.md"], SESSION_A, DOCKER);
+
+    expect(run.stdout).toContain("already exists");
+    expect(run.stdout).toContain("NOT reused");
+    expect(fs.lstatSync(wt).ino).toBe(before);
+    expect(git(root, "branch", "--list", "task-002")).toBe("");
+    expect(fs.existsSync(pointer(root))).toBe(false);
+  });
+
+  it("refuses an existing task branch even when the path is the empty mount point", async () => {
+    const { root, wt } = await claimed((p, r) => {
+      fs.mkdirSync(p);
+      git(r, "branch", "task-002");
+    });
+
+    const run = cli(root, ["worktree", "002-b.md"], SESSION_A, DOCKER);
+
+    expect(run.stdout).toContain("branch task-002 already exists");
+    expect(fs.readdirSync(wt)).toEqual([]);
+    expect(fs.existsSync(pointer(root))).toBe(false);
+  });
+
+  it("starting from origin/<default> records no upstream: .git/config is read-only in the container", async () => {
+    const { root, wt } = await claimed((p, r) => {
+      fs.mkdirSync(p);
+      git(r, "remote", "add", "origin", r);
+      git(r, "update-ref", "refs/remotes/origin/main", "HEAD");
+      git(r, "switch", "-q", "-c", "side");
+      git(r, "branch", "-q", "-D", "main");
+    });
+    const config = path.join(root, ".git", "config");
+    const before = fs.readFileSync(config, "utf8");
+
+    const run = cli(root, ["worktree", "002-b.md"], SESSION_A, DOCKER);
+
+    expect(run.stdout).toContain("runs in its own worktree");
+    expect(git(wt, "rev-parse", "--abbrev-ref", "HEAD")).toBe("task-002");
+    expect(fs.readFileSync(config, "utf8")).toBe(before);
   });
 });

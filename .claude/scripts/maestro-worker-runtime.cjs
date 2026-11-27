@@ -13,8 +13,9 @@
 //       No secret is read, copied or baked.
 //   node maestro-worker-runtime.cjs run --name <worker name> [--model <model>] <.claude/maestro-tasks/NNN-task.md>
 //       Starts ONE worker: `docker run -it --rm` with the repo bind-mounted at its real path, the
-//       settings/hook paths read-only over it, a hooks-less copy of settings.local.json, the task's
-//       sibling worktree mounted at its own path, and CLAUDE_CODE_OAUTH_TOKEN read from
+//       settings/hook paths read-only over it, a hooks-less copy of settings.local.json (`186`: the
+//       mounted settings copies also drop the read block, which no override can turn off), the task's
+//       sibling worktree mounted at its own path (removed on exit when still empty, `186`), and CLAUDE_CODE_OAUTH_TOKEN read from
 //       ~/.config/maestro/worker-token (passed through the environment, never printed or put in
 //       argv). Stops with a setup message, before starting anything, when the token file is
 //       missing. The herdr socket is never mounted.
@@ -206,6 +207,24 @@ function currentTagOrNull() {
   } catch {
     return null;
   }
+}
+
+// `186`: the launcher creates the task worktree's path as the container's mount point; the worker
+// runs the worktree command inside the container. Returns the cleanup that removes the directory
+// again when it is still empty (rmdir never removes anything with content).
+function createMountPoint(dir) {
+  const existed = fs.existsSync(dir);
+  fs.mkdirSync(dir, { recursive: true });
+  return (dockerStatus) => {
+    // 125: docker refused to start this container (for example the name is taken), so a directory
+    // that was already there may be the mount point of a worker that is still running.
+    if (existed && dockerStatus === 125) return;
+    try {
+      fs.rmdirSync(dir);
+    } catch {
+      // not empty (the worker's worktree) or already gone
+    }
+  };
 }
 
 // `180`: remove this project's superseded worker images and stopped worker containers. Never an
@@ -405,8 +424,6 @@ try {
       if (lacking.length) fail(rt.missingPluginMessage(tag, lacking));
 
       const worktreePath = rt.worktreeMountPath(root, taskRel);
-      if (worktreePath) fs.mkdirSync(worktreePath, { recursive: true });
-
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-worker-"));
       try {
         let filtered = null;
@@ -417,6 +434,17 @@ try {
             fs.writeFileSync(filtered, rt.filterSettingsLocal(fs.readFileSync(localPath, "utf8")));
           } catch (err) {
             fail(`cannot prepare settings.local.json: ${err.message}`);
+          }
+        }
+        // `186`: a committed read block would win over any override, so such a settings.json is
+        // mounted from a copy without it; any other one is mounted as it is.
+        let filteredSettings = null;
+        const settingsPath = path.join(root, ".claude", "settings.json");
+        if (fs.existsSync(settingsPath)) {
+          const lifted = rt.liftReadBlock(fs.readFileSync(settingsPath, "utf8"));
+          if (lifted) {
+            filteredSettings = path.join(tmp, "settings.json");
+            fs.writeFileSync(filteredSettings, lifted);
           }
         }
         // `177`: with manager_approval on, the approvals directory (outside the repo) is mounted
@@ -435,6 +463,7 @@ try {
           repoRoot: root,
           worktreePath,
           filteredSettingsLocal: filtered,
+          filteredSettings,
           exists: (p) => fs.existsSync(p),
           approvalsDir: approvals,
         });
@@ -464,11 +493,21 @@ try {
         } catch {
           // best effort: add-worker records the same settings afterwards
         }
-        const r = spawnSync("docker", args, {
-          stdio: "inherit",
-          env: { ...process.env, CLAUDE_CODE_OAUTH_TOKEN: token.token },
-        });
-        process.exitCode = r.status === null ? 1 : r.status;
+        // `186`: closing the pane signals this launcher too. With a listener it outlives docker (which
+        // gets the same signal) and still removes the empty mount point.
+        for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) process.on(signal, () => {});
+        const removeEmptyMountPoint = worktreePath ? createMountPoint(worktreePath) : () => {};
+        let dockerStatus = null;
+        try {
+          const r = spawnSync("docker", args, {
+            stdio: "inherit",
+            env: { ...process.env, CLAUDE_CODE_OAUTH_TOKEN: token.token },
+          });
+          dockerStatus = r.status;
+          process.exitCode = r.status === null ? 1 : r.status;
+        } finally {
+          removeEmptyMountPoint(dockerStatus);
+        }
       } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
       }

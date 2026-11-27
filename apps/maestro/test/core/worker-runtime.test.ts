@@ -10,7 +10,8 @@ import { launchCommandFor } from "../../src/core/epics.js";
 import { blankConfig } from "../../src/core/config.js";
 import {
   READONLY_PATHS,
-  CONTAINER_SETTINGS_OVERRIDE,
+  containerSettingsOverride,
+  liftReadBlock,
   tagInputsLabelValue,
   parseTagInputsLabel,
   missingImageMessage,
@@ -114,6 +115,45 @@ describe("filterSettingsLocal (175)", () => {
   });
 });
 
+describe("the read block is dropped from the mounted settings (186)", () => {
+  const settings = {
+    permissions: { blockReadsOutsideWorkingDirectories: true, deny: ["Read(.env)"] },
+    hooks: { PreToolUse: [] },
+    sandbox: { enabled: true },
+  };
+
+  it("settings.local.json loses the read block and the hooks, nothing else", () => {
+    expect(JSON.parse(filterSettingsLocal(JSON.stringify(settings)))).toEqual({
+      permissions: { deny: ["Read(.env)"] },
+      sandbox: { enabled: true },
+    });
+  });
+
+  it("settings.json loses only the read block and keeps its hooks", () => {
+    expect(JSON.parse(liftReadBlock(JSON.stringify(settings))!)).toEqual({
+      permissions: { deny: ["Read(.env)"] },
+      hooks: { PreToolUse: [] },
+      sandbox: { enabled: true },
+    });
+  });
+
+  it("settings.json without the key, or unreadable, is left to be mounted as it is", () => {
+    for (const text of ['{"permissions":{"deny":[]}}', '{"hooks":{}}', '{"permissions":[]}', "[]", "null", "not json"])
+      expect(liftReadBlock(text)).toBeNull();
+  });
+
+  it("a given settings.json copy replaces the mount source, only when the real file exists", () => {
+    const input = { repoRoot: "/r", worktreePath: null, filteredSettingsLocal: null, filteredSettings: "/f/s.json" };
+    const target = "/r/.claude/settings.json";
+    expect(workerMounts({ ...input, exists: () => true }).find((m) => m.target === target)).toEqual({
+      source: "/f/s.json",
+      target,
+      readonly: true,
+    });
+    expect(workerMounts({ ...input, exists: () => false }).some((m) => m.target === target)).toBe(false);
+  });
+});
+
 describe("workerMounts and workerRunArgs (175)", () => {
   const repo = "/home/u/gits/proj";
   const wt = "/home/u/gits/proj-task-175";
@@ -169,7 +209,7 @@ describe("workerMounts and workerRunArgs (175)", () => {
       "-n",
       "e1-175",
       "--settings",
-      CONTAINER_SETTINGS_OVERRIDE,
+      containerSettingsOverride(wt),
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
@@ -177,13 +217,16 @@ describe("workerMounts and workerRunArgs (175)", () => {
     expect(args[args.indexOf("-w") + 1]).toBe(repo);
   });
 
-  it("184: the container claude starts with a settings override that turns the read block and the Bash sandbox off", () => {
-    const args = workerRunArgs({ tag: "t", name: "n", taskRel: "r", repoRoot: "/r", mounts: [] });
-    const override = JSON.parse(args[args.indexOf("--settings") + 1]);
-    expect(override).toEqual({
-      permissions: { blockReadsOutsideWorkingDirectories: false },
+  it("184/186: the override turns the Bash sandbox off and adds only the task worktree as a working directory", () => {
+    const override = (taskRel: string) => {
+      const args = workerRunArgs({ tag: "t", name: "n", taskRel, repoRoot: repo, mounts: [] });
+      return JSON.parse(args[args.indexOf("--settings") + 1]);
+    };
+    expect(override(".claude/maestro-tasks/175-x.md")).toEqual({
+      permissions: { additionalDirectories: [wt] },
       sandbox: { enabled: false },
     });
+    expect(override(".claude/maestro-tasks/x.md")).toEqual({ sandbox: { enabled: false } });
   });
 
   it("184: host launch commands are unchanged (no --settings)", () => {

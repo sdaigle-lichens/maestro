@@ -179,13 +179,19 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
   `worker-runtime.ts`, wrapped by `maestro-worker-runtime.cjs`) starts `docker run -it --rm --init` with:
   - the repo bind-mounted at its host path, and `.claude/settings.json`, `.claude/settings.local.json`
     (a copy with its `hooks` section removed), `.claude/scripts`, `.claude/hooks`, `.git/hooks` and
-    `.git/config` mounted read-only over it;
-  - the task's `<repo>-task-N` worktree mounted at its own path, so it exists on both sides;
+    `.git/config` mounted read-only over it. `186`: the settings copies also drop
+    `permissions.blockReadsOutsideWorkingDirectories` (`liftReadBlock`, `filterSettingsLocal`); a `true`
+    in any settings scope wins, so no override can lift it;
+  - the task's `<repo>-task-N` worktree mounted at its own path, so it exists on both sides. `186`: the
+    launcher creates that empty mount point and removes it on exit when still empty (kept when docker
+    exits 125 and the path already existed, since a running worker may own it). Inside the container,
+    `worktree` accepts the empty directory and creates the worktree with `--no-track` (`.git/config` is read-only);
   - `CLAUDE_CODE_OAUTH_TOKEN` read from `~/.config/maestro/worker-token` and passed by environment
     name only, never printed or put in argv. A missing file stops the launch before any container starts.
-  - `--settings` (`184`, `CONTAINER_SETTINGS_OVERRIDE`): the container's claude starts with
-    `blockReadsOutsideWorkingDirectories: false` and `sandbox.enabled: false`, because the container is the
-    read boundary and has no Bash sandbox. Host launches never get it.
+  - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath)`): the container's claude starts
+    with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
+    `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).
+    Host launches never get it.
 
   The herdr socket is never mounted: pane input from the manager stays the only control channel.
   `image` builds the per-project image, tagged by a hash of the enabled plugins pinned to their host
@@ -194,7 +200,7 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
   image names the inputs that changed since the project's newest labelled image (`missingImageMessage`);
   an image built before `184` has no label, so the message is the plain "build it first" line.
   **Not yet proven in a real container:** the in-container inbox-write prompt (unverified; left for task
-  177's Docker run), plugin loading, worktree trust and the disabled sandbox. Each stays unverified until
+  177's Docker run), plugin loading, worktree trust, the disabled sandbox and the read-block lift (`186`). Each stays unverified until
   a real worker run records it in the task's report.
 
 ## Finishing and pruning workers (`180`)
