@@ -1200,7 +1200,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.15.17",
+  "runtimeVersion": "0.15.18",
   "reports": {
     "backend": {
       "id": "backend",

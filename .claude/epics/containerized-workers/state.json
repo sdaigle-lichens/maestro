@@ -41,6 +41,14 @@
       "task": "181-choose-docker-workers-and-manager-approval-from-the-app-s-maestro-page-with-a-per-project-image-lock-so-parallel-sessions-don-t-clash.md",
       "added_at": "2026-11-13T22:16:20.243Z",
       "finished_at": "2026-11-14T02:34:43.311Z"
+    },
+    {
+      "name": "containerized-workers-184",
+      "task": "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
+      "pane": "w9:p1S",
+      "added_at": "2026-11-19T02:43:21.085Z",
+      "runtime": "host",
+      "manager_approval": true
     }
   ],
   "log": [
@@ -285,6 +293,39 @@
       "id": "r009",
       "file": "inbox/r009-181-choose-docker-workers-and-manager-approval-from-the-app-s-maestro-page-with-a-per-project-image-lock-so-parallel-sessions-don-t-clash.md",
       "at": "2026-11-14T02:31:26.646Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.review.md",
+      "at": "2026-11-19T19:23:28.788Z",
+      "from": "containerized-workers-184"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-19T19:23:40.875Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
+      "file": "inbox/r010-184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
+      "at": "2026-11-19T20:29:27.405Z",
+      "from": "containerized-workers-184"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md",
+      "at": "2026-11-19T20:29:59.935Z",
       "by": "maestro-mgr-6c076e03"
     }
   ]

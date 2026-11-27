@@ -914,14 +914,14 @@
     "blockedBy": []
   },
   "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md"
     ],
     "epic": "containerized-workers"
   },
   "184-a-containerized-epic-worker-runs-without-read-block-prompts-always-in-its-own-worktree-and-a-missing-worker-image-names-what-changed.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers"
   }
