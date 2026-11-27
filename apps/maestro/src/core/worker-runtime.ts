@@ -97,18 +97,53 @@ export function dockerLaunchCommandFor(name: string, filename: string, model?: s
   return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${flag} ${shellQuote(rel)}`;
 }
 
-// ---------------------------------------------------------------- settings.local.json filter
+// -------------------------------------------------------------------- the settings filters
+
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
 /**
- * `settings.local.json` with its `hooks` section removed and everything else kept. Throws on text
- * that is not a JSON object, so the launcher stops instead of mounting a broken file.
+ * `186`: `settings` without `permissions.blockReadsOutsideWorkingDirectories`, or null when it does
+ * not carry that key. Claude Code honors a `true` from ANY settings scope, so no `--settings`, user
+ * or managed value can turn it off: the key has to be absent from every file the container reads.
+ */
+function withoutReadBlock(settings: Record<string, unknown>): Record<string, unknown> | null {
+  const permissions = settings.permissions;
+  if (!isJsonObject(permissions) || !("blockReadsOutsideWorkingDirectories" in permissions)) return null;
+  const { blockReadsOutsideWorkingDirectories: _block, ...kept } = permissions;
+  return { ...settings, permissions: kept };
+}
+
+function settingsText(settings: Record<string, unknown>): string {
+  return `${JSON.stringify(settings, null, 2)}\n`;
+}
+
+/**
+ * `settings.local.json` with its `hooks` section and its read block (`186`) removed and everything
+ * else kept. Throws on text that is not a JSON object, so the launcher stops instead of mounting a
+ * broken file.
  */
 export function filterSettingsLocal(text: string): string {
   const parsed: unknown = JSON.parse(text);
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
-    throw new Error("settings.local.json is not a JSON object");
-  const { hooks: _hooks, ...rest } = parsed as Record<string, unknown>;
-  return `${JSON.stringify(rest, null, 2)}\n`;
+  if (!isJsonObject(parsed)) throw new Error("settings.local.json is not a JSON object");
+  const { hooks: _hooks, ...rest } = parsed;
+  return settingsText(withoutReadBlock(rest) ?? rest);
+}
+
+/**
+ * `186`: the container's copy of the project's `settings.json` (hooks kept) when it sets the read
+ * block, else null: the original is then mounted as it is, also when it is not valid JSON.
+ */
+export function liftReadBlock(text: string): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const lifted = isJsonObject(parsed) ? withoutReadBlock(parsed) : null;
+  return lifted ? settingsText(lifted) : null;
 }
 
 // ---------------------------------------------------------------------------------- mounts
@@ -123,8 +158,10 @@ export interface MountInput {
   repoRoot: string;
   /** The task's sibling worktree path, or null when the task number is unknown. */
   worktreePath: string | null;
-  /** Host path of the hooks-less copy of settings.local.json, when the real file exists. */
+  /** Host path of the filtered copy of settings.local.json, when the real file exists. */
   filteredSettingsLocal: string | null;
+  /** `186`: host path of settings.json without its read block, only when the real file sets it. */
+  filteredSettings?: string | null;
   /** Whether a path exists on the host: a missing source would be created root-owned by docker. */
   exists: (p: string) => boolean;
   /**
@@ -136,8 +173,9 @@ export interface MountInput {
 
 /**
  * Every bind mount of a worker, in order: the repo, the read-only paths over it (only those that
- * exist; `.claude/settings.local.json` comes from the filtered copy), then the task worktree at its
- * own path. The herdr socket is never mounted.
+ * exist; `.claude/settings.local.json` comes from the filtered copy, and so does
+ * `.claude/settings.json` when one is given), then the task worktree at its own path. The herdr
+ * socket is never mounted.
  */
 export function workerMounts(input: MountInput): Mount[] {
   const { repoRoot } = input;
@@ -148,7 +186,8 @@ export function workerMounts(input: MountInput): Mount[] {
       if (input.filteredSettingsLocal) mounts.push({ source: input.filteredSettingsLocal, target, readonly: true });
       continue;
     }
-    if (input.exists(target)) mounts.push({ source: target, target, readonly: true });
+    const copy = rel === ".claude/settings.json" ? input.filteredSettings : null;
+    if (input.exists(target)) mounts.push({ source: copy || target, target, readonly: true });
   }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
@@ -171,15 +210,18 @@ export interface RunArgsInput {
 }
 
 /**
- * `184`: the `--settings` JSON a containerized claude starts with. The project's settings set
- * `permissions.blockReadsOutsideWorkingDirectories`, which on a host is backed by the Bash sandbox;
- * in the container there is no sandbox, so every computed path (cd, glob, pipe) would prompt. The
- * container only sees the image and its mounts, so it is the read boundary itself.
+ * `184`: the `--settings` JSON a containerized claude starts with. The Bash sandbox cannot run in the
+ * container, which only sees the image and its mounts, so it is turned off here. `186`: the read
+ * block cannot be turned off this way (a `true` in any settings file wins), so the mounted settings
+ * copies drop it instead; the task worktree, a sibling of the repository, is added as a working
+ * directory so reading and working in it does not prompt.
  */
-export const CONTAINER_SETTINGS_OVERRIDE = JSON.stringify({
-  permissions: { blockReadsOutsideWorkingDirectories: false },
-  sandbox: { enabled: false },
-});
+export function containerSettingsOverride(worktreePath: string | null): string {
+  return JSON.stringify({
+    ...(worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {}),
+    sandbox: { enabled: false },
+  });
+}
 
 export function containerNameFor(name: string): string {
   return `maestro-worker-${name.replace(/[^A-Za-z0-9_.-]/g, "-")}`;
@@ -201,9 +243,10 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
   for (const m of o.mounts) args.push("-v", mountArg(m));
-  // `184`: the container is the read boundary and cannot run the Bash sandbox, so the project's
-  // read block and sandbox are turned off for this claude only (a command-line settings override).
-  args.push("-w", o.repoRoot, o.tag, "claude", "-n", o.name, "--settings", CONTAINER_SETTINGS_OVERRIDE);
+  // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
+  // settings override).
+  const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, path.basename(o.taskRel)));
+  args.push("-w", o.repoRoot, o.tag, "claude", "-n", o.name, "--settings", settings);
   if (o.model?.trim()) args.push("--model", o.model.trim());
   args.push(`/maestro ${o.taskRel}`);
   return args;

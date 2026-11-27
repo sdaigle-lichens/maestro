@@ -16,7 +16,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import {
-  CONTAINER_SETTINGS_OVERRIDE,
+  containerSettingsOverride,
   PROJECT_LABEL,
   TAG_INPUTS_LABEL,
   projectLabelFor,
@@ -56,7 +56,11 @@ beforeEach(() => {
       `    if [ "$3" = "--entrypoint" ]; then printf '%s' "$PROBE_OUT"; exit \${PROBE_EXIT:-0}; fi`,
       `    printf '%s' "$CLAUDE_CODE_OAUTH_TOKEN" > "$TOKEN_ENV_OUT"`,
       `    for a in "$@"; do case "$a" in */.claude/settings.local.json:*) cp "\${a%%:*}" "$SETTINGS_OUT" ;; esac; done`,
-      `    exit 0 ;;`,
+      `    for a in "$@"; do case "$a" in */.claude/settings.json:*) if [ -n "$PROJECT_SETTINGS_OUT" ]; then cp "\${a%%:*}" "$PROJECT_SETTINGS_OUT"; fi ;; esac; done`,
+      `    if [ -n "$MOUNT_POINT" ] && [ -d "$MOUNT_POINT" ]; then echo present > "$MOUNT_SEEN"; fi`,
+      `    if [ -n "$WORKTREE_FILL" ]; then echo work > "$MOUNT_POINT/work.txt"; fi`,
+      `    if [ -n "$HANG_UP" ]; then kill -HUP "$PPID"; fi`,
+      `    exit \${RUN_EXIT:-0} ;;`,
       `esac`,
       `exit 0`,
     ].join("\n")
@@ -164,6 +168,8 @@ describe("the launcher run command (175)", () => {
       EXISTING_TAG: tag,
       TOKEN_ENV_OUT: tokenEnv,
       SETTINGS_OUT: settingsOut,
+      MOUNT_POINT: `${root}-task-175`,
+      MOUNT_SEEN: path.join(tmp, "mount-seen"),
     });
 
     expect(r.code).toBe(0);
@@ -188,7 +194,9 @@ describe("the launcher run command (175)", () => {
     expect(mounts.some((m) => m.endsWith(`${root}/.claude/settings.local.json:ro`))).toBe(true);
     const worktree = `${root}-task-175`;
     expect(mounts).toContain(`${worktree}:${worktree}`);
-    expect(fs.statSync(worktree).isDirectory()).toBe(true);
+    // The mount point exists while the container runs and is removed after, being still empty.
+    expect(fs.existsSync(path.join(tmp, "mount-seen"))).toBe(true);
+    expect(fs.existsSync(worktree)).toBe(false);
 
     // The mounted settings.local.json is the copy with hooks removed, everything else kept.
     const seen = JSON.parse(fs.readFileSync(settingsOut, "utf8"));
@@ -202,11 +210,95 @@ describe("the launcher run command (175)", () => {
       "-n",
       "e1-175",
       "--settings",
-      CONTAINER_SETTINGS_OVERRIDE,
+      containerSettingsOverride(worktree),
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
     ]);
+  });
+});
+
+describe("the launcher's worktree mount point and settings copies (186)", () => {
+  const RUN = ["run", "--name", "e1-186", ".claude/maestro-tasks/175-x.md"];
+
+  async function ready(extra: Record<string, string> = {}) {
+    await installed();
+    writeToken();
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    const worktree = `${root}-task-175`;
+    return {
+      worktree,
+      env: { EXISTING_TAG: tag, MOUNT_POINT: worktree, MOUNT_SEEN: path.join(tmp, "mount-seen"), ...extra },
+    };
+  }
+
+  it("keeps a worktree directory that has content when the container exits", async () => {
+    const { worktree, env } = await ready({ WORKTREE_FILL: "1" });
+    expect(launcher(RUN, env).code).toBe(0);
+    expect(fs.readFileSync(path.join(worktree, "work.txt"), "utf8")).toBe("work\n");
+  });
+
+  it("removes the empty directory when the container fails, keeping its exit code", async () => {
+    const { worktree, env } = await ready();
+    for (const status of ["1", "125"]) {
+      expect(launcher(RUN, { ...env, RUN_EXIT: status }).code).toBe(Number(status));
+      expect(fs.existsSync(worktree)).toBe(false);
+    }
+  });
+
+  it("removes an empty leftover directory, but not when docker refused to start this container", async () => {
+    const { worktree, env } = await ready();
+    fs.mkdirSync(worktree);
+    expect(launcher(RUN, { ...env, RUN_EXIT: "125" }).code).toBe(125);
+    expect(fs.existsSync(worktree)).toBe(true);
+    expect(launcher(RUN, env).code).toBe(0);
+    expect(fs.existsSync(worktree)).toBe(false);
+  });
+
+  it("still removes it when the pane closes (SIGHUP) while the container runs", async () => {
+    const { worktree, env } = await ready({ HANG_UP: "1" });
+    expect(launcher(RUN, env).code).toBe(0);
+    expect(fs.existsSync(path.join(tmp, "mount-seen"))).toBe(true);
+    expect(fs.existsSync(worktree)).toBe(false);
+  });
+
+  it("a launch that stops on a broken settings.local.json creates no directory", async () => {
+    const { worktree, env } = await ready();
+    fs.writeFileSync(path.join(root, ".claude", "settings.local.json"), "not json");
+    const r = launcher(RUN, env);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("cannot prepare settings.local.json");
+    expect(fs.existsSync(worktree)).toBe(false);
+  });
+
+  it("mounts copies without the read block and leaves the host's settings files untouched", async () => {
+    const { env } = await ready();
+    const shared = path.join(root, ".claude", "settings.json");
+    const local = path.join(root, ".claude", "settings.local.json");
+    const config = JSON.parse(fs.readFileSync(shared, "utf8"));
+    config.permissions = { ...config.permissions, blockReadsOutsideWorkingDirectories: true };
+    fs.writeFileSync(shared, JSON.stringify(config));
+    fs.writeFileSync(local, JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true } }));
+    const before = [shared, local].map((f) => fs.readFileSync(f, "utf8"));
+    const sharedSeen = path.join(tmp, "shared-seen.json");
+    const localSeen = path.join(tmp, "local-seen.json");
+
+    const r = launcher(RUN, { ...env, PROJECT_SETTINGS_OUT: sharedSeen, SETTINGS_OUT: localSeen });
+
+    expect(r.code).toBe(0);
+    const seen = JSON.parse(fs.readFileSync(sharedSeen, "utf8"));
+    expect(seen.permissions).not.toHaveProperty("blockReadsOutsideWorkingDirectories");
+    expect(seen.hooks).toEqual(config.hooks);
+    expect(JSON.parse(fs.readFileSync(localSeen, "utf8"))).toEqual({ permissions: {} });
+    expect([shared, local].map((f) => fs.readFileSync(f, "utf8"))).toEqual(before);
+  });
+
+  it("mounts settings.json itself when it sets no read block", async () => {
+    const { env } = await ready();
+    expect(launcher(RUN, env).code).toBe(0);
+    const argv = dockerCalls().find((c) => c.includes("-it"))!;
+    const target = `${root}/.claude/settings.json`;
+    expect(argv).toContain(`${target}:${target}:ro`);
   });
 });
 
