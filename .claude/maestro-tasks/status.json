@@ -969,5 +969,24 @@
       "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md"
     ],
     "epic": "containerized-workers"
+  },
+  "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "multi-epic-coordination"
+  },
+  "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md"
+    ],
+    "epic": "multi-epic-coordination"
+  },
+  "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md"
+    ],
+    "epic": "multi-epic-coordination"
   }
 }

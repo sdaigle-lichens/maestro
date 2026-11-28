@@ -2,6 +2,86 @@
   "concept": "plugin-libs-parity",
   "vertices": [
     {
+      "_key": "011c9d9511983b68497d579a2a7abcf1",
+      "purpose": "Reports whether the current run's transcript contains any hand-back tool call, labelled or not, so a missing label can be judged real.",
+      "inputs": [
+        "transcript: JSONL transcript text",
+        "sinceMs: this run's dispatch time, or null"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "fs-free",
+        "handback"
+      ],
+      "sig_seen": "function hasHandbackCall(transcript: string, sinceMs: number | null = null): boolean",
+      "hash_seen": "02407243e0370577bbeba688012779f66af71b1266cb73c51f8caa926a1a71ab"
+    },
+    {
+      "_key": "04d7761615c1c3c6624910bf901fa83c",
+      "purpose": "Reads only the skillOverrides and disabled plugins a list filter needs, without walking skill directories.",
+      "inputs": [
+        "projectRoot",
+        "homeDir"
+      ],
+      "outputs": [
+        "DisableRules"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "shared-with-app"
+      ],
+      "sig_seen": "function readDisableRules(projectRoot: string, homeDir: string = os.homedir()): DisableRules",
+      "hash_seen": "53d833941e43f6f8152c82b20f040f9aeed96e1b772ab7a178d748f4a4729626"
+    },
+    {
+      "_key": "19e08475a4db4eb61a450fe88c37bd37",
+      "purpose": "Returns the distinct sender/receiver handoff ids a project wires, dropping routes with no receiver, for the handoff sync to materialize.",
+      "inputs": [
+        "routes"
+      ],
+      "outputs": [
+        "string[] of sender/receiver ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "route-walk",
+        "fs-free"
+      ],
+      "sig_seen": "function handoffPairs(routes: HandoffRoute[]): string[]",
+      "hash_seen": "1cadb40b060a39a69072d5f913f3e618ca82b1233196a87d3f8ea74909387bd7"
+    },
+    {
+      "_key": "1b72f88293207e33fbfa4b8927cbf37f",
+      "purpose": "Single pass over a transcript that finds run boundaries and, for the current run only, the last hand-back text, whether a hand-back call occurred, whether an earlier run preceded it, and whether file-writing tools were used.",
+      "inputs": [
+        "transcript: JSONL text",
+        "sinceMs: dispatch time used to discard earlier runs' calls and edits"
+      ],
+      "outputs": [
+        "{ text, sawCall, resumed, wroteFiles }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "fs-free",
+        "handback"
+      ],
+      "sig_seen": "function scanRun(transcript: string, sinceMs: number | null): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "a990a07af091480c872e5a39225fbda674e1ee122a34c63388b4ee7258801168"
+    },
+    {
       "_key": "1fe41aacbc2026f64e5108fe1ed06d0b",
       "purpose": "Strips surrounding quotes and trailing . , ; : ! from a HANDOFF label (183); reaches the hooks only through a maestro-session rebuild because it changes lastHandoffLabel's answer without changing its signature.",
       "inputs": [
@@ -20,6 +100,29 @@
       ],
       "sig_seen": "function normalizeHandoffLabel(raw: string): string",
       "hash_seen": "90ccb46f9d8cab85de5003f337d8583163078f6f9ccdc3613ca0dbdc3eb5a4cc"
+    },
+    {
+      "_key": "22fc657583fa0a3d897c061a7c3792eb",
+      "purpose": "Builds the first-install maestro.json v3 config: instances, available agents and skills, and either the infra-only three workflows or the full six, plus default skill lists.",
+      "inputs": [
+        "implAgents",
+        "skillMap: discovered skills per agent",
+        "seedSkills: optional skills the project can invoke"
+      ],
+      "outputs": [
+        "MaestroConfigV3"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle",
+        "seed-profile"
+      ],
+      "sig_seen": "function defaultV3Config(implAgents: string[], skillMap: SkillMap = {}, seedSkills: SeedSkills = {}): MaestroConfigV3",
+      "hash_seen": "e312a93c0322a8d80f06b52f619a8f5fd2153c2f92852a4ad0c6fc74dfd84cd8"
     },
     {
       "_key": "25d34773fac17adb7a1527ee03f0827c",
@@ -44,6 +147,91 @@
       "hash_seen": "423d392c7fa9e742637ffe05cede2c9e70002c3325a7e2edf4b4f4e215622ea4"
     },
     {
+      "_key": "289cd5ad3512147542be0d62be7034cd",
+      "purpose": "Never-throwing reader of maestro.json's start_skills and end_skills lists, returning empty lists for any degenerate input; shared by the app and the Step-1/end-skills scripts.",
+      "inputs": [
+        "cfg: parsed maestro.json (unknown)"
+      ],
+      "outputs": [
+        "ResolvedSkillLists"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-lists-bundle",
+        "never-throws"
+      ],
+      "sig_seen": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
+      "hash_seen": "80378191e2e9fdd6058b0ce4b933d5703a3f4bf2665bec85484c985597b8f12d"
+    },
+    {
+      "_key": "3f569698ad78cb7ac4f1e7a5d7f98702",
+      "purpose": "Derives payload-only test-hint routes from backend/frontend/mobile to @test when test runs later on their success path but no direct success edge reaches it; never merged into handoffRoutes.",
+      "inputs": [
+        "workflows",
+        "instances"
+      ],
+      "outputs": [
+        "HandoffRoute[] with receiver test"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "route-walk",
+        "fs-free"
+      ],
+      "sig_seen": "function testHintRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined): HandoffRoute[]",
+      "hash_seen": "a90e27e709eefa2f8aa9712a073c173eb5e5518ae2cfc331071e23fd48a70814"
+    },
+    {
+      "_key": "4e3a598c4f5e3231e2aba704a41a8385",
+      "purpose": "Filters routes to those whose sender is the given agent (bare name), which the SubagentStart hook injects.",
+      "inputs": [
+        "routes",
+        "agent"
+      ],
+      "outputs": [
+        "HandoffRoute[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "route-walk",
+        "fs-free"
+      ],
+      "sig_seen": "function routesFrom(routes: HandoffRoute[], agent: string): HandoffRoute[]",
+      "hash_seen": "7b7d1628b42e7257aff382ee2f2ddcb9afe2fb51d452aff83ac0c2eb22ec6ea2"
+    },
+    {
+      "_key": "54bbea79eb5be170267fc62eca71c0f0",
+      "purpose": "Lists every route leaving every agent node across the workflows, first-wins per (sender, label), resolving success edges through non-agent nodes but never condition edges.",
+      "inputs": [
+        "workflows",
+        "instances"
+      ],
+      "outputs": [
+        "HandoffRoute[]"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "route-walk",
+        "fs-free"
+      ],
+      "sig_seen": "function handoffRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined): HandoffRoute[]",
+      "hash_seen": "b0a4e321d4dc59550363d6ccee05d55e6318f71f6d440d0c755b254678d2805c"
+    },
+    {
       "_key": "59a39fb7217c2765cfacb623887fc44f",
       "purpose": "Builds the per-agent test-failure condition label (`FAIL: <agent> code (a test exposes a defect)`) used when a seeded workflow has several implementation agents.",
       "inputs": [
@@ -61,6 +249,113 @@
       ],
       "sig_seen": "testFailLabel(agent: string): string",
       "hash_seen": "029baca1bfb46dc4a776a4283f9b2266dbbf541314ad2ea682b0d254d2dec5fc"
+    },
+    {
+      "_key": "5a9878676defe7702a428384a3a72787",
+      "purpose": "Re-reads a transcript Claude Code may not have flushed yet until a hand-back call appears, the read fails, or the wait expires, returning the hand-back text; reader and sleep are injected to keep it fs-free.",
+      "inputs": [
+        "read: transcript reader",
+        "sleep: injected delay",
+        "waitMs",
+        "pollMs",
+        "sinceMs"
+      ],
+      "outputs": [
+        "Promise of hand-back text or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "fs-free",
+        "handback",
+        "injected-port"
+      ],
+      "sig_seen": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null): Promise<string | null>",
+      "hash_seen": "78c323d843c0d76006f142c6ab0eba768b5a0c5f756ab441581a2f33cf2fcef4"
+    },
+    {
+      "_key": "6413288fd0e543ee7cc68830f489637b",
+      "purpose": "The single private decision whether an implementation chain is exactly the infra agent, selecting the three-workflow infra seed profile.",
+      "inputs": [
+        "impl: implementation agent chain"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle",
+        "seed-profile"
+      ],
+      "sig_seen": "function isInfraOnlyChain(impl: string[]): boolean",
+      "hash_seen": "244b97b516492dd137060f4c3be8864261ccaa86420b08e80cff3cc0d387dad5"
+    },
+    {
+      "_key": "641a48dab89f0110c76407ef4180c2c6",
+      "purpose": "Describes the current run as resumed or not and whether it wrote files, so the stop hook can excuse a resumed re-verify-only run from writing a payload.",
+      "inputs": [
+        "transcript",
+        "sinceMs"
+      ],
+      "outputs": [
+        "{ resumed, wroteFiles }"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "fs-free",
+        "handback"
+      ],
+      "sig_seen": "function runProfile(transcript: string, sinceMs: number | null = null): { resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "52c4794b966aaa490aeab726c8d25817f3d083657ae6d093b6b13a6e5dba84de"
+    },
+    {
+      "_key": "68ccd6dc0cc6135029f3ab9dbf95452d",
+      "purpose": "Merges enabledPlugins, skillOverrides and disableBundledSkills from user settings, project settings and project local settings, later files winning key by key.",
+      "inputs": [
+        "projectRoot",
+        "homeDir"
+      ],
+      "outputs": [
+        "SkillSettings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle"
+      ],
+      "sig_seen": "function readSkillSettings(projectRoot: string, homeDir: string = os.homedir()): SkillSettings",
+      "hash_seen": "47043e35f308861df7b076308c63f677283f37993bb287221b37fe01843fea1f"
+    },
+    {
+      "_key": "6934f1a0f79be4dd3be65d3a8e4c3acc",
+      "purpose": "Builds the infra-only profile's default workflow (main-session, infra, human review, reviewer, scribe) with reviewer and human-review fix routes looping back to the infra agent.",
+      "inputs": [
+        "impl",
+        "skillCount: layout spacing callback"
+      ],
+      "outputs": [
+        "MaestroWorkflowV3"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle",
+        "seed-profile"
+      ],
+      "sig_seen": "function buildInfraWorkflow(impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
+      "hash_seen": "b5acbe244997ac5f9486a2e0023ebe3b39750645a19796868d5e64032959bda0"
     },
     {
       "_key": "6e41be76b83764e6854f356523ec8706",
@@ -103,6 +398,31 @@
       "hash_seen": "52b2ae60f014878ba76ac3857f8d152a510f413fe69a9be3bb71fad4927ef5bf"
     },
     {
+      "_key": "72888926b2b59bc9906b9b36886272f5",
+      "purpose": "Decides a file-writing tool call for a worktree session: refuses writes into another channel scope and writes that resolve into the main checkout outside its shared .claude dirs, failing open otherwise.",
+      "inputs": [
+        "cwd",
+        "toolName",
+        "toolInput",
+        "worktree: { path, main_root }",
+        "channelScope"
+      ],
+      "outputs": [
+        "ChannelWriteVerdict"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "write-guard",
+        "fails-open"
+      ],
+      "sig_seen": "function checkWorktreeWrite(input: {\n  cwd: string;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  worktree: { path?: unknown; main_root?: unknown } | null | undefined;\n  /**\n   * This session's channel scope (`147`, `channelScopeOf`). When given, EVERY caller of a worktree\n   * session — any agent, and the main session — may write under a `.claude/channels/` only inside\n   * `<scope>/`; another scope and the legacy unscoped root are refused. Absent: no channel rule.\n   */\n  channelScope?: string | null;\n}): ChannelWriteVerdict",
+      "hash_seen": "5c8c3837b09809141831c6eaf4064d5dee6348925ac8561f9d0eac7e507125e2"
+    },
+    {
       "_key": "76b0e4b00a9902c638af8b34a9e40007",
       "purpose": "Seeds the default or tdd workflow graph (happy-path column, refactor side node, condition edges including the scribe → test follow-up and manager-review loop-backs); bundled into maestro-seed, so its imported label modules must be rebuilt with it.",
       "inputs": [
@@ -125,6 +445,26 @@
       ],
       "sig_seen": "function buildWorkflow(name: string, kind: \"default\" | \"tdd\", impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
       "hash_seen": "507e8c7e0a338d7635bd3973a97585a03769e43ca2406986d85f763552428731"
+    },
+    {
+      "_key": "84f372ce52fc631454e09252567acb29",
+      "purpose": "The one disable decision: returns skill-disabled for an off skillOverride (plugin-qualified key first) or plugin-not-enabled for a disabled owning plugin, else null.",
+      "inputs": [
+        "sources: DisableRules",
+        "name",
+        "plugin"
+      ],
+      "outputs": [
+        "UnavailableReason or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "shared-with-app"
+      ],
+      "sig_seen": "function skillDisabledReason(sources: DisableRules, name: string, plugin?: string): UnavailableReason | null",
+      "hash_seen": "5cbe90c31896aef2625472a3f6b3c7b82c8e7b86fb121244dc621898ae9df52d"
     },
     {
       "_key": "8f0c9cb0b9b75388707a7ae93647d936",
@@ -191,6 +531,49 @@
       "hash_seen": "901f204a65a81e750633a757727e2ff38808e579de448f44e2c14be1bb6f8988"
     },
     {
+      "_key": "bbbf256834b192acce958b16e78ed27e",
+      "purpose": "True when nothing in the settings switches the skill off; the skill-list filter's question.",
+      "inputs": [
+        "sources: DisableRules",
+        "name",
+        "plugin"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "shared-with-app"
+      ],
+      "sig_seen": "function isSkillListed(sources: DisableRules, name: string, plugin?: string): boolean",
+      "hash_seen": "7a9b5a8b1e23c70187ea56464a9c80a239c4602ebd8e40e372e49e03ff638ce1"
+    },
+    {
+      "_key": "c1e811153eac03ecc796b62709067e43",
+      "purpose": "Lists, in order and deduplicated, the steps that run after a given agent on the success path of the workflows, so a checking agent can tell later-step work from a defect.",
+      "inputs": [
+        "workflows",
+        "instances",
+        "agent"
+      ],
+      "outputs": [
+        "string[] of step labels (@agent, node type, skill:<id>)"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "route-walk",
+        "fs-free"
+      ],
+      "sig_seen": "function laterSuccessSteps(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, agent: string): string[]",
+      "hash_seen": "3f8110bba6932071191486069917bccf505bdda0654e7560b094389bebdce950"
+    },
+    {
       "_key": "c4b290a379d75cdc6ae8f8c353e9e7ed",
       "purpose": "Returns the current run's hand-back message when one landed, else null; added to maestro-session by 173 for settling interim stops.",
       "inputs": [
@@ -211,6 +594,46 @@
       ],
       "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null; } | null",
       "hash_seen": "ca6bdbbe3f4da179c65230c6837f751a9df5c7232caff1d30c13616c4ba3edf4"
+    },
+    {
+      "_key": "e40495a205b64a6ab5442973869876fa",
+      "purpose": "Returns the sorted agent names a seed for this chain will have instances for, dropping test and refactor in the infra-only profile.",
+      "inputs": [
+        "implAgents"
+      ],
+      "outputs": [
+        "string[]"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle",
+        "seed-profile"
+      ],
+      "sig_seen": "function seededAgentNames(implAgents: string[]): string[]",
+      "hash_seen": "7d55d221c3ba4c43eaa4b9210487ca988c0d6a5b5c8547881e5717faaa11a22c"
+    },
+    {
+      "_key": "eb13199d6d91056c34b402dac9fa2ef3",
+      "purpose": "Returns the current run's hand-back text and whether a hand-back call was seen, by narrowing scanRun's result.",
+      "inputs": [
+        "transcript",
+        "sinceMs"
+      ],
+      "outputs": [
+        "{ text, sawCall }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "fs-free",
+        "handback"
+      ],
+      "sig_seen": "function scanHandbacks(transcript: string, sinceMs: number | null = null): { text: string | null; sawCall: boolean; }",
+      "hash_seen": "1bb6aa52159072e016cd8331c231cea8e870ef6f80a967e128a254e20ee00758"
     },
     {
       "_key": "ebaccec57076902b65e5bc77004d7a84",
@@ -240,24 +663,144 @@
       "reason": "buildTestsWorkflow uses sideTracker to pick the handle side for each condition edge."
     },
     {
+      "_key": "026d7f822f2ca198c84193a26d94bcfa",
+      "reason": "resolveSkillLists returns ResolvedSkillLists."
+    },
+    {
+      "_key": "05023c6d33e1c8a58b3743bb4cd4512f",
+      "reason": "handoffPairs reads sender and receiver from HandoffRoute records."
+    },
+    {
+      "_key": "05a031eb221b97d1862e65180bf85724",
+      "reason": "handoffRoutes accumulates its result as HandoffRoute records."
+    },
+    {
       "_key": "0842286c29afc2dad1bb9c982132bbd7",
       "reason": "buildTestsWorkflow lays out the test → reviewer → scribe column with columnNodes."
+    },
+    {
+      "_key": "08edb065be11785fd84d1399ed0804b4",
+      "reason": "readSkillSettings checks skillOverrides is an object before merging it."
+    },
+    {
+      "_key": "0aec6e16ae87150551ab2bd7c9592f87",
+      "reason": "readSkillSettings reads each settings file with the error-tolerant readJson."
+    },
+    {
+      "_key": "0b6c90f75f31e98a308e8f07d6bb4083",
+      "reason": "resolveSkillLists sanitizes end_skills.maestro_manager with ids."
+    },
+    {
+      "_key": "0c4640662dc97436722965f1fa52e4d1",
+      "reason": "resolveSkillLists sanitizes start_skills.maestro_manager with ids."
+    },
+    {
+      "_key": "0d58c145df53e3367f4b377d5c761946",
+      "reason": "resolveSkillLists treats a non-object start_skills as empty."
+    },
+    {
+      "_key": "0eebdc5966154cb4b4d21f5c3fd6a099",
+      "reason": "readDisableRules collects the plugins set to false with namesWhere."
+    },
+    {
+      "_key": "10f9d790eb5056def5357136bf795645",
+      "reason": "defaultV3Config seeds the infra-only default workflow."
+    },
+    {
+      "_key": "13c00e6fb6223b92654df642a15dcf9a",
+      "reason": "buildInfraWorkflow chains main-session through the column with success edges."
+    },
+    {
+      "_key": "1833844093551269d27f562e33515f47",
+      "reason": "readDisableRules returns DisableRules."
+    },
+    {
+      "_key": "1c78ef7c9c1c73359288a327b43d53eb",
+      "reason": "defaultV3Config seeds the infra profile's Documentation workflow."
+    },
+    {
+      "_key": "1c97588d22b432e0ef49671b440bd235",
+      "reason": "awaitHandback rescans the re-read transcript each poll until scanHandbacks sees a call."
+    },
+    {
+      "_key": "1cc765d7f1db63dc207ef1e1f530995c",
+      "reason": "runProfile takes resumed and wroteFiles from scanRun's single transcript pass."
+    },
+    {
+      "_key": "1d32af3959426dc399544fe6c7fa355d",
+      "reason": "defaultV3Config seeds the full profile's Documentation workflow."
+    },
+    {
+      "_key": "1e2c6768c815531873109921781440c6",
+      "reason": "defaultV3Config sets agents_available from seededAgentNames so the list matches the instances."
     },
     {
       "_key": "206aa710332694fd9d06bbf9ad976a57",
       "reason": "buildWorkflow labels each multi-agent test → impl failure edge with testFailLabel."
     },
     {
+      "_key": "2767e025d60ed5457b90ad8004ba1702",
+      "reason": "resolveSkillLists sanitizes end_skills.maestro with ids."
+    },
+    {
+      "_key": "284413c23f8f33a9e0514c49db2a7082",
+      "reason": "routesFrom takes and returns HandoffRoute[]."
+    },
+    {
       "_key": "2a7e1785f718e4595df8de675442a398",
       "reason": "landedHandback reuses scanRun's current-run scan to report a landed hand-back."
+    },
+    {
+      "_key": "2b06d8d1440646c42a69e9f9915a026b",
+      "reason": "testHintRoutes accumulates its result as HandoffRoute records."
     },
     {
       "_key": "2cf8fd6324ba7aad97c91993fdbdff8b",
       "reason": "buildWorkflow lays out the happy-path column nodes with columnNodes."
     },
     {
+      "_key": "349f779364f7ccada744468dd4117245",
+      "reason": "checkWorktreeWrite resolves the main checkout root through symlinks."
+    },
+    {
+      "_key": "357bb7db004bbf0122a7ff6ffa822652",
+      "reason": "buildInfraWorkflow lays out its column of nodes with columnNodes."
+    },
+    {
+      "_key": "35afdf14d01311cce6cf9ecad18dd1b1",
+      "reason": "laterSuccessSteps normalizes the queried agent to its bare name."
+    },
+    {
+      "_key": "38968a728547d94d3eed032a37cff93f",
+      "reason": "checkWorktreeWrite allows targets outside the main checkout."
+    },
+    {
+      "_key": "3974cacf71f6a05935bca111c039f9aa",
+      "reason": "resolveSkillLists sanitizes start_skills.maestro with ids."
+    },
+    {
+      "_key": "3f2fa66cf150b194f6e9af0c6fe14e78",
+      "reason": "defaultV3Config seeds the infra profile's Review workflow."
+    },
+    {
+      "_key": "45c8c3ea7e7514a736e34eb01e6a6a0d",
+      "reason": "resolveSkillLists returns empty lists unless the config is a plain object."
+    },
+    {
+      "_key": "46e6859795ffb521fef5fa76a3954e57",
+      "reason": "routesFrom compares senders against the agent's bare name."
+    },
+    {
+      "_key": "4971e0cbbe1a033e7e0c273a4af697ea",
+      "reason": "scanRun casts each parsed transcript line to the Entry shape."
+    },
+    {
       "_key": "49a1a23da646d9f4eb3a403d90865ecf",
       "reason": "buildWorkflow creates every condition edge through cond."
+    },
+    {
+      "_key": "4a356edd1fa9bd5b8fefc0b9b69d7eb4",
+      "reason": "readSkillSettings keys enabledPlugins by plugin name without its marketplace suffix."
     },
     {
       "_key": "4b58938f89d9dfe16f91a0ba93b3e35c",
@@ -268,8 +811,60 @@
       "reason": "isInterimStop negates scanRun's sawCall for the current run."
     },
     {
+      "_key": "5025f769efaa4b6cfd8ef1010b9d0c17",
+      "reason": "checkWorktreeWrite resolves each candidate .claude/channels root through symlinks."
+    },
+    {
       "_key": "50ae1fd6fc39cc904b59c50092adae25",
       "reason": "handbackHandoff returns the text of scanHandbacks' current-run scan."
+    },
+    {
+      "_key": "53f82f6e80bc806b7ecffe125ddd0b2d",
+      "reason": "hasHandbackCall reads the sawCall flag from scanHandbacks."
+    },
+    {
+      "_key": "5613817a0c376207071a9b9df8ee9c95",
+      "reason": "defaultV3Config seeds the full profile's default workflow."
+    },
+    {
+      "_key": "58271a0c8272a7414335d60c98bb7f2a",
+      "reason": "seededAgentNames shares the infra-only profile decision with defaultV3Config through isInfraOnlyChain."
+    },
+    {
+      "_key": "5b1e6bfcc2f3352db5b47e084c4630b3",
+      "reason": "scanRun resets its per-run state whenever startsRun detects a run boundary."
+    },
+    {
+      "_key": "6fa1c859a8c30411dda73b89420ae107",
+      "reason": "isSkillListed takes DisableRules."
+    },
+    {
+      "_key": "6fb0c367f195aed7e41699a2e67b6b9e",
+      "reason": "defaultV3Config seeds the full profile's Refactor workflow."
+    },
+    {
+      "_key": "70b564c188609c91fa84d9d2a8e5eb49",
+      "reason": "buildInfraWorkflow uses sideTracker to place loop-back condition edges."
+    },
+    {
+      "_key": "71fb7f5cde0cc478905e0e2821a1018b",
+      "reason": "skillDisabledReason decides from DisableRules alone."
+    },
+    {
+      "_key": "7537f11e953d88275fe9d8e5aa700051",
+      "reason": "handoffRoutes normalizes the sender's agent id to its bare name."
+    },
+    {
+      "_key": "7800ce29751cf6412c9cdce74be7cc72",
+      "reason": "checkWorktreeWrite applies the channel-scope rule only when isChannelScope accepts the session's scope."
+    },
+    {
+      "_key": "7dfc5ae308f2699a77408331562317ff",
+      "reason": "defaultV3Config takes the optional skills the project can invoke as SeedSkills."
+    },
+    {
+      "_key": "7e18ba9d35a4f4d32579065b4e4a087a",
+      "reason": "buildInfraWorkflow adds the reviewer and human-review fix routes as condition edges."
     },
     {
       "_key": "818708d806351aa12175fbbfc40ce3eb",
@@ -280,32 +875,156 @@
       "reason": "buildWorkflow takes a SkillCount callback to size node spacing."
     },
     {
+      "_key": "85766c96aa2695a3be99bc2098b2f515",
+      "reason": "defaultV3Config builds a SkillCount callback for layout spacing."
+    },
+    {
+      "_key": "85f3562dea48e759aeb05cde7909cb68",
+      "reason": "checkWorktreeWrite tests whether the target is under a channels root."
+    },
+    {
+      "_key": "8bbdafbb60ddfd4a3fbe79e22c8e7b56",
+      "reason": "testHintRoutes returns HandoffRoute[]."
+    },
+    {
+      "_key": "8e9f1bbcc0020175736e61866c0a6592",
+      "reason": "defaultV3Config spreads in the default start and end skill lists."
+    },
+    {
+      "_key": "8ee3915d6de87d9c325309ae3ad32eb2",
+      "reason": "isSkillListed is the boolean form of skillDisabledReason, so lists and the stale check cannot disagree."
+    },
+    {
+      "_key": "92bbd935661363176d5b229068216961",
+      "reason": "handoffRoutes returns HandoffRoute[]."
+    },
+    {
+      "_key": "96f769e1e1231e145fb4d070fc08f7cf",
+      "reason": "buildInfraWorkflow takes a SkillCount callback for layout spacing."
+    },
+    {
+      "_key": "9f34292fb80061823a5b7638b83b533b",
+      "reason": "checkWorktreeWrite allows a channel write inside the session's own scope."
+    },
+    {
       "_key": "a337575fdacf6fd561ea6465d5f4aa0a",
       "reason": "buildTestsWorkflow takes a SkillCount callback to stack the side nodes."
+    },
+    {
+      "_key": "a7ccadd21b630704cd7f3e041ff14118",
+      "reason": "testHintRoutes normalizes node agent ids to bare names."
     },
     {
       "_key": "aa012c51364417f2d02ebbb394333dd0",
       "reason": "lastHandoffLabel trims the captured label through normalizeHandoffLabel before returning it."
     },
     {
+      "_key": "ae627bf6ae0f2ada29ed8be25ab4ce24",
+      "reason": "readSkillSettings skips a settings file whose JSON is not an object."
+    },
+    {
+      "_key": "b277ed6479f35fa7099d0c332421548b",
+      "reason": "handoffRoutes normalizes a receiver node's agent id to its bare name."
+    },
+    {
+      "_key": "b7736721e27253f1c8ed8fc2d87ffe83",
+      "reason": "checkWorktreeWrite resolves the worktree path through symlinks."
+    },
+    {
       "_key": "b8b6b0c73231df0bb7967d175e596c6c",
       "reason": "maestroConfigRefusal returns a ConfigRefusal describing why the config is unusable."
+    },
+    {
+      "_key": "bbb6fa06177b658596bf237ee8fa0cca",
+      "reason": "checkWorktreeWrite allows targets inside the worktree."
+    },
+    {
+      "_key": "bd859565225aa116fc9ad8fb8cfad42b",
+      "reason": "testHintRoutes skips senders whose own success route already reaches @test, found via handoffRoutes."
+    },
+    {
+      "_key": "c06edf5fc3cce14f040f53030ec42822",
+      "reason": "scanHandbacks is a narrowing wrapper over scanRun's single transcript pass."
     },
     {
       "_key": "c1bec833b1195dab3bbc55d205b86568",
       "reason": "maestroConfigRefusal formats the found version for its unsupported-version message via describeVersion."
     },
     {
+      "_key": "c2d1d534cadb3f72a83d97f582e4a602",
+      "reason": "checkWorktreeWrite allows the main checkout's shared .claude dirs."
+    },
+    {
       "_key": "c387f07bf31a9782573d9b952d203255",
       "reason": "buildTestsWorkflow labels each multi-agent test → impl failure edge with testFailLabel."
+    },
+    {
+      "_key": "c4acaf4c6ac34ac1162897313c1daf94",
+      "reason": "scanRun extracts the hand-back call's text with messageText."
+    },
+    {
+      "_key": "c548b2f0a13eb08ed5e02656093f652d",
+      "reason": "checkWorktreeWrite resolves the write target through symlinks."
+    },
+    {
+      "_key": "ceb4265b01a153f293c7da5c70c5873a",
+      "reason": "readSkillSettings checks enabledPlugins is an object before merging it."
+    },
+    {
+      "_key": "cf5a70c6f5444fa5500f1c57daa612b8",
+      "reason": "defaultV3Config picks the seed profile through the shared isInfraOnlyChain decision."
+    },
+    {
+      "_key": "d1373abbce23c853e8aa9416916fd4b8",
+      "reason": "defaultV3Config seeds the full profile's tdd workflow."
+    },
+    {
+      "_key": "d2c308690ae5545416bd0713e7456db0",
+      "reason": "readDisableRules reuses the merged settings from readSkillSettings."
+    },
+    {
+      "_key": "d5e47f82c2ff7a32564cbfebcfbd6e0f",
+      "reason": "defaultV3Config takes discovered skills per agent as a SkillMap."
+    },
+    {
+      "_key": "d6c70483240ef0a0d4ffa43533052228",
+      "reason": "defaultV3Config seeds the full profile's Tests workflow."
     },
     {
       "_key": "d6e5e70f75dbdadae02f6e08b3109e32",
       "reason": "buildTestsWorkflow chains the happy path with succ edges."
     },
     {
+      "_key": "d7eed8eceb84b7f64a2b210fe8cd4b2c",
+      "reason": "readSkillSettings returns SkillSettings."
+    },
+    {
+      "_key": "d84c2aca083292795621c76040b77345",
+      "reason": "resolveSkillLists treats a non-object end_skills as empty."
+    },
+    {
+      "_key": "dc17987d044192cbd509002660c6c0fc",
+      "reason": "defaultV3Config seeds the full profile's Review workflow."
+    },
+    {
+      "_key": "dc86b1a81a73e8869b7f2fba6a408255",
+      "reason": "resolveSkillLists sanitizes start_skills.to_maestro_tasks with ids."
+    },
+    {
+      "_key": "e6206af81d8e253e79222ea137e44a76",
+      "reason": "readSkillSettings initializes its accumulator as SkillSettings."
+    },
+    {
+      "_key": "e6361ea0b7bb3cdb1f17ffa02541c0c1",
+      "reason": "scanRun counts an unlabelled SendMessage as a hand-back only if it carries a malformed HANDOFF line."
+    },
+    {
       "_key": "fa344b645655972a9c5cd0f00fd48036",
       "reason": "buildWorkflow chains the happy path with succ edges."
+    },
+    {
+      "_key": "faa1fea419c7145840bee2abb2f96d67",
+      "reason": "laterSuccessSteps labels agent nodes by their bare agent name."
     }
   ]
 }

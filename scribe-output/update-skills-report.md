@@ -1,7 +1,7 @@
 # update-concept-skills (unattended)
 
 - started by: the code-graph Stop/SubagentStop hook
-- finished: 2026-11-27T23:40:05.981Z
+- finished: 2026-11-28T14:56:12.574Z
 - concepts behind HEAD: maestro-architecture, plugin-libs-parity
 - model: the claude CLI's default model (set CODE_GRAPH_UPDATE_MODEL to choose one, e.g. haiku)
 - permissions: dontAsk; file edits only under scribe-output/update-staging/ and scribe.config.json; git diff|log|show only through code-graph git, which refuses --output
@@ -13,61 +13,58 @@
 ## Installed by the runner
 
 - status: complete; the repo-level record was advanced
-- maestro-architecture: stamp-only: Only handoff-label.ts changed (183: normalizeHandoffLabel, quote-tolerant UPPER_HANDOFF_LABEL_RE); sub-concepts/handoff-contract.md already documents both, and the scribe -> test edge (SCRIBE_TEST_FOLLOWUP_LABEL), at lines 76-80 and 115-117.
 - plugin-libs-parity: revised, installed apps/maestro/.claude/skills/plugin-libs-parity/SKILL.md
+
+## Stamped without a session
+
+The SKILL.md moved with the code in every commit below.
+- maestro-architecture: 1 commit(s) touched its files and its SKILL.md
+  - 9ea15e0 fix(worker-runtime): task 189 - keep a Docker worker from overwriting the host's git index and run its merge on the host
 
 ## Session report
 
-I've finished the update and left everything uncommitted for you to review. One concept skill was revised, one was reviewed and still holds, and none were added or deleted.
+## Update report (unattended)
 
-**Scope:** `maestro-architecture` and `plugin-libs-parity`. The runner had already claimed the run, so I ran neither `--claim-update` nor `--finish-update`.
+The run finished. One concept, `plugin-libs-parity`, was revised and staged for the runner to install. Nothing was committed.
+
+**Scope and claim:** only `plugin-libs-parity` was in scope. The runner already held the claim, so I ran neither `--claim-update` nor `--finish-update`.
 
 | Count | Concepts |
-|---|---|
+| --- | --- |
 | Added | 0 |
 | Deleted | 0 |
 | Revised | 1: `plugin-libs-parity` |
-| Untouched (reviewed, no change needed) | 1: `maestro-architecture` |
+| Untouched | 0 in scope |
 
-- **`plugin-libs-parity`, revised.** The full file is staged at `scribe-output/update-staging/plugin-libs-parity/SKILL.md`. It adds two facts from task 183:
-  - `seed.ts` now imports `scribe-test-label.ts`, so editing that file also changes the `maestro-seed` bundle.
-  - `lastHandoffLabel` gives a different answer without changing its signature (labels now pass through `normalizeHandoffLabel`). The export-name check can't catch that, so `maestro-session` has to be rebuilt.
-- **`maestro-architecture`, no change.** The only changed file is `handoff-label.ts`. `sub-concepts/handoff-contract.md` already covers the label clean-up and the quote-tolerant check (lines 76–80) and the scribe → test edge (lines 115–117).
+**What changed:** task 189 added three exports to `maestro-worker-runtime`: `GIT_WRITABLE_PATHS`, `GIT_REQUIRED_DIRS` and `WORKER_BASE_ENV`. `maestro-epic` now also re-exports `WORKER_BASE_ENV`. I added a `189` note to the skill's "eighteen generated entries" section. `worker-runtime.ts` has no new imports. The committed bundles already contain the new names, and `node:sqlite` still appears 0 times in both.
+- Staged files: `scribe-output/update-staging/plugin-libs-parity/SKILL.md` and `scribe-output/update-staging/manifest.json`. I ran no `skills stamp`; the runner does both stamps.
 
-**Graph:** I re-extracted and re-applied both concepts. Each picked up one new vertex (`normalizeHandoffLabel`) and there were no renames.
-- No ambiguous renames are left for a person to settle.
-- `apply` printed no `note:` lines about enrichment entries it couldn't remap.
-- None of the concepts had never been applied, so there were no first-time builds.
+**Graph:**
+- I re-extracted and applied `plugin-libs-parity`: 85 vertices, 0 new, 0 changed, 0 missing.
+- There were no rename candidates and no `note:` lines about entries `apply` could not remap.
+- Extract read the installed SKILL.md, not the staged one. The runner re-applies the docs after it installs the file.
 
-**Enrichment:** 595 targets in total across all concepts before I started; 102 of them are `maestro-architecture` and 56 are `plugin-libs-parity`. I enriched 20, the maximum this unattended run allows, and merged and applied them:
-- `maestro-architecture`: `normalizeHandoffLabel`, `lastHandoffLabel`, `carriesMalformedHandoff`, `landedHandback`, `handbackHandoff`, `hasHandbackCall`, `startsRun`, `runProfile`, `isInterimStop`, `scanRun`
-- `plugin-libs-parity`: `normalizeHandoffLabel`, `lastHandoffLabel`, `carriesMalformedHandoff`, `landedHandback`, `handbackHandoff`, `isInterimStop`, `testFailLabel`, `buildWorkflow`, `buildTestsWorkflow`, `maestroConfigRefusal`
+**Enrichment:**
+- Total across all concepts: 577; this concept: 46. The run is unattended, so I took the incremental path with no question asked.
+- No first-time builds, and the core is not thin: `core.size` 39, `core.leftOut` 28.
+- I enriched 20 vertices inline (merged 20 vertices and 74 edge reasons, then applied). They were the hand-back scanners, the handoff route walk, the infra seed profile, the skill-disable decision, `resolveSkillLists` and `checkWorktreeWrite`.
+- My edit added prose only, so the core did not grow.
 
-**Left to enrich**, all marked `new` and still listed as targets for the next run:
-- `maestro-architecture`, 92 vertices:
-  - `handoff-channels.ts` (34)
-  - `skill-availability.ts` (16)
-  - `report-defaults.ts` (10)
-  - `handoff-payload.ts` (7)
-  - `handoff-label.ts`: `Entry`, `scanHandbacks`, `awaitHandback`
-  - `handoff-routes.ts` (4)
-  - `handoff-check.ts` (3)
-  - `workflow-spec.ts` (4)
-  - `handoff-defaults.ts`, `handoff-seeds.ts`, `handoff-sync.ts`, `skill-regions.ts` (2 each)
-  - `report-resolution.ts`, `session-log.ts`, `session-runtime.ts` (1 each)
-- `plugin-libs-parity`, 46 vertices:
-  - `skill-availability.ts` (16)
-  - `seed.ts`: `succ`, `cond`, `sideTracker`, `columnNodes`, `linearWorkflow`, `isInfraOnlyChain`, `seededAgentNames`, `buildInfraWorkflow`, `defaultV3Config`, `defaultSkillLists`
-  - `handoff-label.ts`: `hasHandbackCall`, `Entry`, `startsRun`, `scanHandbacks`, `runProfile`, `scanRun`, `awaitHandback`
-  - `handoff-routes.ts` (6)
-  - `skill-lists.ts` (4)
-  - `worktree-write-guard.ts` (3)
+**Left to enrich** (26 never-enriched vertices, all reason `new`):
+- `handoff-label.ts`: `Entry`, `startsRun`
+- `handoff-routes.ts`: `HandoffRoute`
+- `seed.ts`: `succ`, `cond`, `sideTracker`, `columnNodes`, `linearWorkflow`, `defaultSkillLists`
+- `skill-availability.ts`: `SkillSources`, `DisableRules`, `readJson`, `isObject`, `SkillSettings`, `readEnabledPlugins`, `namesWhere`, `readSkillSources`, `whyUnavailable`, `strings`, `collectSkillRefs`, `findStaleSkillRefs`
+- `skill-lists.ts`: `ResolvedSkillLists`, `isPlainObject`, `ids`
+- `worktree-write-guard.ts`: `realResolve`, `within`
 
-**Still owed:**
-- **Full re-enrich of `plugin-libs-parity`:** because its skill text changed, the whole concept should be re-enriched (the vertices already enriched plus its 38 core ones). A main session needs to fan that out.
-- **Core size:** whether this edit grew the concept's core is not measured yet. The staged SKILL.md isn't installed, so the core still reads 38.
-- **Deep passes and repo version:** no skill needs a deep pass and no core is thin. The repo-level version stays at 1.40 until the runner stamps it; it moves to 1.41 if the runner's install succeeds.
+**Not covered, or nothing to report:**
+- **Needs a deep pass:** none.
+- **Ambiguous renames left for a person:** none.
+- **Unread diff files:** none; the diff was 2 files.
+- **Proposed `agents` list changes:** none; the `agents` list was out of scope for this concept-scoped run.
+- **Repo-level version:** stays at 1.41 until the runner stamps it.
 
-**Other reporting:** the diff was small, so the inline read left no files unread, and I'm proposing no changes to the `agents` list.
+**Guardrail note:** my first two `cg` calls were denied because the script path was in quotes. The same calls worked once I dropped the quotes, so the skill's quoted `cg` form costs a retry in this mode.
 
-`scribe-output/update-staging/manifest.json` is written. Changes left uncommitted; review the working-tree diff.
+Changes left uncommitted; review the working-tree diff.

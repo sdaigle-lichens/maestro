@@ -1,0 +1,32 @@
+# Epic: multi-epic-coordination
+
+## Goal
+
+Managers of concurrent epics coordinate merges and decisions without a manager-of-managers; landing a task is automated, keeps main clean and is swappable (direct merge or pull request); the user answers workers' approvals from the manager session.
+
+## Scope
+
+- Depends on epics: containerized-workers (only for merge order of shared files: 185, 190 merge first).
+- Covers: clean-main landing and a recorded landing result (192); a pull-request landing skill (193); workers' approvals answered in the manager session (194). Later, after a design pass, not yet ticketed: a cross-epic merge queue (every manager sees other epics' in-flight tasks; overlapping tasks merge in an order set by a rule; an open PR counts as in flight), then decision broadcast to affected epics with opt-in auto-opening of a closed manager.
+- Owns: the landing-result record in status.json, the single landing-skill setting, `approvals_in_manager`.
+- Expansion: now for 192–194; the merge queue and decision broadcast are deferred until their design pass.
+- Out: a manager-of-managers; a listener for PR merges (the user tells the manager).
+
+## Decisions
+
+- No manager-of-managers. Managers coordinate through shared state every manager reads; messages only for decisions.
+- Merge approval stays with the user (host workers) or the manager under `manager_approval` (Docker workers only). No auto-approve setting.
+- Landing is one swappable skill, chosen with a single-choice dropdown (never two at once): `land-the-task` merges, `land-the-task-with-pr` opens a PR through a configurable PR skill (default `git:create-pr`, separate `git` plugin; the user makes it invocable and adds a base-branch argument). Maestro passes its default branch (origin/HEAD) as the base.
+- A PR merge is reported by the user to the manager, which runs `mark-merged` after the user has pulled.
+- Clean-main paths, lock files and regenerate commands are project config, never code-graph's layout hard-coded in Maestro.
+- `approvals_in_manager` is opt-in; on the host its forgery protection is permission-level (deny rule + guardrail), not isolation.
+
+## Merge plan
+
+Base: main (origin/HEAD). Each task bumps plugin.json itself; a later merge rebases and re-bumps.
+
+| Order | Task | Base | Version | Shared surfaces |
+| --- | --- | --- | --- | --- |
+| after containerized-workers 185 and 190 | 192 clean-main landing, landing result, single landing skill | main | patch | `maestro-task-status.cjs`, `landing-guards.ts`, `config.ts`, `types.ts`, `routes/maestro.tsx`, `land-the-task`, orchestrator template, manager skill, `.claude/maestro.json`, generated libs, plugin.json; containerized-workers 188 and 191 merge after it and rebase |
+| after 192 | 193 land-the-task-with-pr | main | minor | new skill, `land-the-task`, manager skill, template, config/types/page, plugin.json |
+| after containerized-workers 190 (blocked by it); parallel OK with 192, second to merge rebases | 194 approvals_in_manager | main | minor | `human-review-gate.ts`, `manager-approval.ts`, `epics.ts`, gate hook, config/types/page, template, manager skill, generated libs, plugin.json |
