@@ -141,6 +141,7 @@ __export(maestro_session_exports, {
   isChannelScope: () => isChannelScope,
   isFreeformBranch: () => isFreeformBranch,
   isGapReport: () => isGapReport,
+  isGeneratedSessionName: () => isGeneratedSessionName,
   isInterimStop: () => isInterimStop,
   isLinkedWorktree: () => isLinkedWorktree,
   isMaestroStatePath: () => isMaestroStatePath,
@@ -190,6 +191,7 @@ __export(maestro_session_exports, {
   payloadWrittenSince: () => payloadWrittenSince,
   pendingLanes: () => pendingLanes,
   pendingResumeDeliveries: () => pendingResumeDeliveries,
+  pluginCopyStandsDown: () => pluginCopyStandsDown,
   processInfo: () => processInfo,
   projectOwnsHook: () => projectOwnsHook,
   promptEntranceRole: () => promptEntranceRole,
@@ -238,6 +240,7 @@ __export(maestro_session_exports, {
   sessionLogPath: () => sessionLogPath,
   sessionNameFor: () => sessionNameFor,
   sessionPathsFor: () => sessionPathsFor,
+  sessionProjectDir: () => sessionProjectDir,
   sessionsRoot: () => sessionsRoot,
   settleInterimStops: () => settleInterimStops,
   splitHandoffId: () => splitHandoffId,
@@ -394,6 +397,22 @@ function samePath(a, b) {
   return real(a) === real(b);
 }
 var PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"];
+function checkoutRootOf(dir) {
+  let current = import_node_path.default.resolve(dir);
+  for (; ; ) {
+    if (import_node_fs.default.existsSync(import_node_path.default.join(current, ".git"))) return current;
+    const parent = import_node_path.default.dirname(current);
+    if (parent === current) return null;
+    current = parent;
+  }
+}
+function pluginCopyStandsDown(scriptPath, where, event) {
+  const twin = projectTwinName(scriptPath);
+  if (import_node_path.default.basename(scriptPath) === twin) return false;
+  const runs = checkoutRootOf(where.cwd) ?? where.projectDirEnv;
+  if (!runs || !import_node_fs.default.existsSync(import_node_path.default.join(runs, ".claude", "scripts", twin))) return false;
+  return [runs, where.recordDir, where.projectDirEnv].some((dir) => !!dir && projectOwnsHook(scriptPath, dir, event));
+}
 function projectOwnsHook(scriptPath, cwd, event) {
   if (!cwd || !scriptPath) return false;
   const projectScripts = import_node_path.default.join(cwd, ".claude", "scripts");
@@ -3445,6 +3464,10 @@ function sessionNameFor(sessionId, role) {
   const id8 = sessionId.slice(0, 8);
   return `${role === "manager" ? MANAGER_PREFIX : WORKER_PREFIX}${id8}`;
 }
+function isGeneratedSessionName(sessionId, name) {
+  if (typeof name !== "string") return false;
+  return name === sessionNameFor(sessionId, "worker") || name === sessionNameFor(sessionId, "manager");
+}
 function entranceRoleFor(name) {
   if (typeof name !== "string") return null;
   const bare = name.trim().replace(/^\//, "").split(":").pop() ?? "";
@@ -3487,6 +3510,23 @@ function storedSessionName(claudeDir, sessionId) {
 }
 function storedName(claudeDir, sessionId) {
   return storedSessionName(claudeDir, sessionId)?.name ?? null;
+}
+function maestroRootAbove(dir) {
+  let current = import_node_path19.default.resolve(dir);
+  for (; ; ) {
+    if (hasMaestroConfig(import_node_path19.default.join(current, ".claude"))) return current;
+    const parent = import_node_path19.default.dirname(current);
+    if (parent === current || import_node_fs21.default.existsSync(import_node_path19.default.join(current, ".git"))) return null;
+    current = parent;
+  }
+}
+function sessionProjectDir(cwd, sessionId, projectDirEnv) {
+  const above = cwd ? maestroRootAbove(cwd) : null;
+  const candidates = [above, above ? mainCheckoutRoot(above) : null, projectDirEnv || null].filter(
+    (dir) => dir !== null && hasMaestroConfig(import_node_path19.default.join(dir, ".claude"))
+  );
+  const recorded = candidates.find((dir) => storedName(import_node_path19.default.join(dir, ".claude"), sessionId) !== null);
+  return recorded ?? candidates[0] ?? null;
 }
 function noteEntrance(claudeDir, sessionId, role) {
   if (!isValidSessionId(sessionId) || !hasMaestroConfig(claudeDir)) return null;
@@ -3541,7 +3581,7 @@ function rederiveSessionName(claudeDir, sessionId) {
   }
   return asWorker ? { name: asWorker, role: "worker" } : null;
 }
-function customTitleOf(payload) {
+function titleOf(payload) {
   return typeof payload.session_title === "string" && payload.session_title.trim() ? payload.session_title.trim() : null;
 }
 function titleFor(claudeDir, payload) {
@@ -3550,7 +3590,8 @@ function titleFor(claudeDir, payload) {
   if (event !== "SessionStart" && event !== "UserPromptSubmit") return null;
   const sessionId = resolveSessionId(payload);
   if (!sessionId || !hasMaestroConfig(claudeDir)) return null;
-  const custom = customTitleOf(payload);
+  const title = titleOf(payload);
+  const custom = title && !isGeneratedSessionName(sessionId, title) ? title : null;
   const stored = storedSessionName(claudeDir, sessionId);
   if (!stored && event === "SessionStart") {
     const found = rederiveSessionName(claudeDir, sessionId);
@@ -3559,7 +3600,7 @@ function titleFor(claudeDir, payload) {
       patchState(claudeDir, sessionId, {
         session_name: custom,
         session_name_role: found.role,
-        session_name_custom: custom !== found.name,
+        session_name_custom: true,
         session_name_applied: true
       });
       return null;
@@ -3569,14 +3610,14 @@ function titleFor(claudeDir, payload) {
       session_name_role: found.role,
       session_name_applied: true
     });
-    return found.name;
+    return title === found.name ? null : found.name;
   }
   if (!stored) return null;
   if (custom && custom !== stored.name) {
     patchState(claudeDir, sessionId, { session_name: custom, session_name_custom: true, session_name_applied: true });
     return null;
   }
-  if (custom === stored.name) {
+  if (title === stored.name) {
     if (!stored.applied) patchState(claudeDir, sessionId, { session_name_applied: true });
     return null;
   }
@@ -3863,6 +3904,7 @@ function meetingNotice(meeting, agentType) {
   isChannelScope,
   isFreeformBranch,
   isGapReport,
+  isGeneratedSessionName,
   isInterimStop,
   isLinkedWorktree,
   isMaestroStatePath,
@@ -3912,6 +3954,7 @@ function meetingNotice(meeting, agentType) {
   payloadWrittenSince,
   pendingLanes,
   pendingResumeDeliveries,
+  pluginCopyStandsDown,
   processInfo,
   projectOwnsHook,
   promptEntranceRole,
@@ -3960,6 +4003,7 @@ function meetingNotice(meeting, agentType) {
   sessionLogPath,
   sessionNameFor,
   sessionPathsFor,
+  sessionProjectDir,
   sessionsRoot,
   settleInterimStops,
   splitHandoffId,

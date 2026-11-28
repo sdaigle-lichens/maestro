@@ -22,7 +22,7 @@ export { readGlobalHandoff } from "../global-handoff.js";
 // Hook arbitration: lets the plugin's copy of a hook stand down when the project registers the
 // same hook itself. Required by every hook script the plugin ships, and a no-op in the copy of
 // that same script installed into a project.
-export { projectOwnsHook } from "../hook-arbitration.js";
+export { projectOwnsHook, pluginCopyStandsDown } from "../hook-arbitration.js";
 
 export {
   readStdin,
@@ -380,6 +380,8 @@ export {
 // `grep -c "node:sqlite"` on maestro-session.cjs at 0.
 export {
   sessionNameFor,
+  isGeneratedSessionName,
+  sessionProjectDir,
   entranceRoleFor,
   promptEntranceRole,
   noteEntrance,

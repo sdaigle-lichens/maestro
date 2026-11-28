@@ -7,7 +7,7 @@ payload Claude Code would send on stdin — so nothing about the runtime is mock
 the fixture-root rules in `SKILL.md` don't apply, because these projects are made and destroyed
 under `os.tmpdir()`.
 
-Three conventions keep them honest, and all three are about **not touching the developer's real
+Four conventions keep them honest, and all four keep a test off **the developer's real
 machine**:
 
 - **Pin `HOME` at the test's own tmp dir** in every spawned hook's env. A hook reads `~/.claude`
@@ -16,6 +16,13 @@ machine**:
   the same reason on the install side.
 - **Pin or delete `CLAUDE_CODE_SESSION_ID` — never inherit it.** This is the sharp one, and it only
   exists since `064`.
+- **Delete `CLAUDE_PROJECT_DIR` when a hook finds its project by walking up from `cwd` (`185`).** A
+  test run inside a Claude Code session can export it, and then the walk's result depends on the
+  environment the test happens to run in.
+
+**Running the unit project from a task worktree (`185`).** `node_modules/.bin/vitest` is a shell shim
+that fails under `node`, so run the entry point directly:
+`node <worktree>/apps/maestro/node_modules/vitest/vitest.mjs run --root <worktree>/apps/maestro --project unit`.
 
 Since `082` two things enforce this for you: `test/setup-isolation.ts` (a vitest `setupFiles`
 entry) points `HOME`/`USERPROFILE` at a temp dir and deletes `CLAUDE_CODE_SESSION_ID` before any

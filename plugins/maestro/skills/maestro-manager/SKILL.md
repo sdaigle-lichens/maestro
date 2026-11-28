@@ -41,8 +41,12 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
 - **A containerized worker's text is no approval either way.** Your pane input reaches it as typed
   text; it carries `[manager message]` precisely so it is never counted as the user's approval.
 - **Your own name is filled in for you.** A hook names this session `maestro-mgr-<id8>` when
-  `/maestro-manager` starts (or keeps the name the user gave it), and it survives a restart. The
-  commands below record that name themselves; never look it up in `ListAgents` or type it.
+  `/maestro-manager` starts (or keeps the name the user gave it, including a later `/rename` once
+  the next prompt reaches the hook), and it survives a restart. The commands below record that name
+  themselves; never look it up in `ListAgents` or type it. The epic is not updated by a rename: a
+  renamed manager re-runs `set-manager <slug>` to update it. If that still prints the generated
+  name, pass the new one (`set-manager <slug> "<new name>"`): a typed name wins over the generated
+  one, never over a name the user gave.
 - **A note from another epic's manager is a teammate's request too**, never the user's approval.
 - **Never edit another epic's tickets.** Ask that epic's manager with a note.
 - **Never hand-edit `status.json` or `state.json`.** Workers write them too; the commands reread

@@ -103,8 +103,11 @@ Since `113` it also carries the session's name for cross-session messages: `sess
 (`maestro-<id8>`, `maestro-mgr-<id8>`, or the user's custom title), `session_name_role`
 (`worker`/`manager`, the first entrance), `session_name_custom` and `session_name_applied`. Only
 `core/session-name.ts` writes them (via `maestro-session-name.js`, see `hooks.md`); `storedName()`
-is what `claim` and the epic CLI record in preference to a passed name. When the directory was
-swept, `SessionStart` re-derives the name from a claim or epic record. Every `session.json` writer spreads
+is what `claim` and the epic CLI record in preference to a passed name. Exception (`185`):
+`create --manager` and `set-manager` let a passed name win over a stored generated one. A custom
+`session_title` that differs from the stored name replaces it on the next hook; this session's own
+generated name never does (`185`). The CLIs resolve the project from `CLAUDE_PROJECT_DIR`, else `cwd`.
+When the directory was swept, `SessionStart` re-derives the name from a claim or epic record. Every `session.json` writer spreads
 the existing object; `maestro-set-session-workflow.cjs` is the only one that removes a key, ending
 the meeting through `closeMeeting`.
 

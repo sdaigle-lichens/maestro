@@ -18,6 +18,8 @@ import {
   storedName,
   storedSessionName,
   rederiveSessionName,
+  isGeneratedSessionName,
+  sessionProjectDir,
 } from "../../src/core/session-name.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
@@ -359,5 +361,140 @@ describe("re-derivation after the session directory was swept", () => {
     writeConfig(wt, defaultish);
     writeEpic(root, "billing", { manager: { name: MANAGER } });
     expect(rederiveSessionName(path.join(wt, ".claude"), ID)).toEqual({ name: MANAGER, role: "manager" });
+  });
+});
+
+describe("a /rename after the first apply (acceptance 1, 2)", () => {
+  const ups = (extra: Record<string, unknown> = {}) => ({
+    hook_event_name: "UserPromptSubmit",
+    session_id: ID,
+    ...extra,
+  });
+  const start = (extra: Record<string, unknown> = {}) => ({
+    hook_event_name: "SessionStart",
+    session_id: ID,
+    source: "resume",
+    ...extra,
+  });
+
+  it("a user-chosen title after the generated name was applied replaces it on the next prompt; a second rename replaces again", () => {
+    noteEntrance(claudeDir, ID, "worker");
+    expect(titleFor(claudeDir, ups())).toBe(WORKER); // applied once
+    expect(titleFor(claudeDir, ups({ session_title: "billing-one" }))).toBeNull();
+    expect(storedSessionName(claudeDir, ID)).toEqual({
+      name: "billing-one",
+      role: "worker",
+      custom: true,
+      applied: true,
+    });
+    expect(titleFor(claudeDir, ups({ session_title: "billing-two" }))).toBeNull();
+    expect(storedName(claudeDir, ID)).toBe("billing-two");
+    expect(titleFor(claudeDir, start())).toBe("billing-two");
+  });
+
+  it("a rename that reaches the hook on SessionStart replaces the stored generated name too, and is not emitted", () => {
+    noteEntrance(claudeDir, ID, "manager");
+    expect(titleFor(claudeDir, start({ session_title: "boss-renamed" }))).toBeNull();
+    expect(storedName(claudeDir, ID)).toBe("boss-renamed");
+    expect(titleFor(claudeDir, start())).toBe("boss-renamed");
+  });
+
+  it("a generated name never replaces a custom one, on either event, and SessionStart re-emits the custom name", () => {
+    noteEntrance(claudeDir, ID, "worker");
+    titleFor(claudeDir, ups({ session_title: "billing" }));
+    expect(titleFor(claudeDir, ups({ session_title: WORKER }))).toBeNull();
+    expect(titleFor(claudeDir, ups({ session_title: MANAGER }))).toBeNull();
+    expect(titleFor(claudeDir, start({ session_title: MANAGER }))).toBe("billing");
+    expect(titleFor(claudeDir, start({ session_title: WORKER }))).toBe("billing");
+    expect(storedSessionName(claudeDir, ID)).toEqual({ name: "billing", role: "worker", custom: true, applied: true });
+  });
+
+  it("a generated name of the other role or of the session as a manager does not replace a custom name either", () => {
+    noteEntrance(claudeDir, ID, "manager");
+    titleFor(claudeDir, ups({ session_title: "boss" }));
+    expect(titleFor(claudeDir, ups({ session_title: WORKER }))).toBeNull();
+    expect(storedName(claudeDir, ID)).toBe("boss");
+  });
+
+  it("a title that only looks generated (suffix, prefix, other case) is the user's and is recorded", () => {
+    noteEntrance(claudeDir, ID, "worker");
+    for (const looksLike of [`${WORKER}-old`, `x-${WORKER}`, "MAESTRO-0123ABCD"]) {
+      titleFor(claudeDir, ups({ session_title: looksLike }));
+      expect(storedName(claudeDir, ID), looksLike).toBe(looksLike);
+    }
+    // Padding does not make it a suffixed name: trimmed, it IS the generated one, so it replaces nothing.
+    expect(titleFor(claudeDir, ups({ session_title: `  ${WORKER}  ` }))).toBeNull();
+    expect(storedName(claudeDir, ID)).toBe("MAESTRO-0123ABCD");
+  });
+
+  it("another session's generated name is not this session's generated name, so it is recorded as the title", () => {
+    noteEntrance(claudeDir, ID, "worker");
+    titleFor(claudeDir, ups({ session_title: sessionNameFor(OTHER, "worker") }));
+    expect(storedName(claudeDir, ID)).toBe(sessionNameFor(OTHER, "worker"));
+  });
+
+  it("a rename made before the first entrance is not recorded by a prompt with no entrance, and is recorded once the session is named", () => {
+    expect(titleFor(claudeDir, ups({ session_title: "early" }))).toBeNull();
+    expect(fs.existsSync(sessionDir())).toBe(false);
+    noteEntrance(claudeDir, ID, "worker");
+    expect(titleFor(claudeDir, ups({ session_title: "early" }))).toBeNull();
+    expect(storedName(claudeDir, ID)).toBe("early");
+  });
+});
+
+describe("isGeneratedSessionName", () => {
+  it("accepts exactly this session's worker and manager names", () => {
+    expect(isGeneratedSessionName(ID, WORKER)).toBe(true);
+    expect(isGeneratedSessionName(ID, MANAGER)).toBe(true);
+  });
+
+  it("rejects a name with a suffix or prefix, different case, another session's name, any other string, non-strings and an invalid id", () => {
+    expect(isGeneratedSessionName(ID, `${WORKER}x`)).toBe(false);
+    expect(isGeneratedSessionName(ID, `x${MANAGER}`)).toBe(false);
+    expect(isGeneratedSessionName(ID, "MAESTRO-0123ABCD")).toBe(false);
+    expect(isGeneratedSessionName(ID, sessionNameFor(OTHER, "manager"))).toBe(false);
+    expect(isGeneratedSessionName(ID, "billing")).toBe(false);
+    expect(isGeneratedSessionName(ID, "")).toBe(false);
+    expect(isGeneratedSessionName(ID, undefined)).toBe(false);
+    expect(isGeneratedSessionName(ID, 42)).toBe(false);
+    expect(isGeneratedSessionName("../bad", WORKER)).toBe(false);
+    expect(isGeneratedSessionName(undefined, WORKER)).toBe(false);
+  });
+});
+
+describe("sessionProjectDir", () => {
+  it("returns the Maestro root for a subfolder cwd when nothing is recorded yet", () => {
+    const sub = path.join(root, "src", "deep");
+    fs.mkdirSync(sub, { recursive: true });
+    expect(sessionProjectDir(sub, ID)).toBe(root);
+  });
+
+  it("returns the root that already records the session when the cwd is a subfolder of another directory", () => {
+    noteEntrance(claudeDir, ID, "worker");
+    const sub = path.join(root, "src");
+    fs.mkdirSync(sub, { recursive: true });
+    expect(sessionProjectDir(sub, ID)).toBe(root);
+    expect(sessionProjectDir(root, ID)).toBe(root);
+  });
+
+  it("falls back to CLAUDE_PROJECT_DIR when the cwd is not inside a Maestro project", () => {
+    const outside = path.join(tmp, "outside");
+    fs.mkdirSync(outside, { recursive: true });
+    expect(sessionProjectDir(outside, ID)).toBeNull();
+    expect(sessionProjectDir(outside, ID, root)).toBe(root);
+  });
+
+  it("is null for a project with no maestro.json, and never writes", () => {
+    const plain = path.join(tmp, "plain");
+    fs.mkdirSync(path.join(plain, ".claude"), { recursive: true });
+    expect(sessionProjectDir(plain, ID, plain)).toBeNull();
+    expect(fs.existsSync(path.join(plain, ".claude", "maestro_sessions"))).toBe(false);
+  });
+
+  it("does not walk out of a nested repository into a Maestro project above it", () => {
+    const nested = path.join(root, "vendor", "lib");
+    fs.mkdirSync(path.join(root, "vendor", ".git"), { recursive: true });
+    fs.mkdirSync(nested, { recursive: true });
+    expect(sessionProjectDir(nested, ID)).toBeNull();
   });
 });

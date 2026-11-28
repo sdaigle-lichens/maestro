@@ -353,12 +353,21 @@ describe("the epic and claim CLIs record the stored name in preference to a pass
     expect(claimOf(root, "001-a.md").session_name).toBe(W_NAME);
   });
 
-  it("create --manager: the creating session's stored name wins and is printed", async () => {
+  it("create --manager: a stored custom name wins and is printed", async () => {
+    const root = await epicWithTask();
+    hook(root, submit(M, "x", root, { session_title: "billing-boss" }));
+    const r = epic(root, ["create", "billing", "--manager", "typed-boss"], M);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain(`manager: "billing-boss" (the session's recorded name, not "typed-boss")`);
+    expect(epicState(root, "billing").manager.name).toBe("billing-boss");
+  });
+
+  it("create --manager: a typed name wins over a stored name that is only the generated one", async () => {
     const root = await epicWithTask();
     const r = epic(root, ["create", "billing", "--manager", "typed-boss"], M);
     expect(r.code).toBe(0);
-    expect(r.stdout).toContain(`manager: "${M_NAME}"`);
-    expect(epicState(root, "billing").manager.name).toBe(M_NAME);
+    expect(r.stdout).toContain(`manager: "typed-boss"\n`);
+    expect(epicState(root, "billing").manager.name).toBe("typed-boss");
   });
 
   it("create with no --manager and no stored name records no manager", async () => {
@@ -367,15 +376,15 @@ describe("the epic and claim CLIs record the stored name in preference to a pass
     expect(epicState(root, "billing").manager ?? null).toBeNull();
   });
 
-  it("set-manager: the stored name wins, the name may be omitted, and without either it is refused", async () => {
+  it("set-manager: a typed name wins over the generated one, the name may be omitted, and without either it is refused", async () => {
     const root = await epicWithTask();
     expect(epic(root, ["create", "billing"], null).code).toBe(0);
 
-    expect(epic(root, ["set-manager", "billing", "typed-boss"], M).stdout).toContain(`"${M_NAME}"`);
-    expect(epicState(root, "billing").manager.name).toBe(M_NAME);
+    expect(epic(root, ["set-manager", "billing", "typed-boss"], M).stdout).toContain(`"typed-boss"`);
+    expect(epicState(root, "billing").manager.name).toBe("typed-boss");
 
     expect(epic(root, ["set-manager", "billing"], null).code).toBe(1);
-    expect(epicState(root, "billing").manager.name).toBe(M_NAME);
+    expect(epicState(root, "billing").manager.name).toBe("typed-boss");
     expect(epic(root, ["set-manager", "billing", "fallback"], null).code).toBe(0);
     expect(epicState(root, "billing").manager.name).toBe("fallback");
     expect(epic(root, ["set-manager", "billing"], M).code).toBe(0);
@@ -459,5 +468,305 @@ describe("the epic and claim CLIs record the stored name in preference to a pass
     status(root, ["claim", "001-a.md"], W);
     expect(epic(root, ["report", "--task", "001-a.md", "--file", "-"], null, "x\n").code).toBe(0);
     expect(epicState(root, "billing").log[0].from).toBe(W_NAME);
+  });
+});
+
+/**
+ * Feed a payload with `cwd` set to `cwd` and CLAUDE_PROJECT_DIR deleted unless `projectDir` is given.
+ * The test runner may itself run inside a Claude Code session that exports CLAUDE_PROJECT_DIR, so the
+ * project walk must be exercised with that variable explicitly unset.
+ */
+function hookFrom(
+  script: string,
+  cwd: string,
+  payload: Record<string, unknown>,
+  opts: { projectDir?: string; session?: string } = {}
+) {
+  const env = pinnedEnv(tmp, { CLAUDE_CODE_SESSION_ID: opts.session ?? W });
+  if (opts.projectDir) env.CLAUDE_PROJECT_DIR = opts.projectDir;
+  else delete env.CLAUDE_PROJECT_DIR;
+  const res = spawnSync("node", [script], { encoding: "utf8", env, input: JSON.stringify({ ...payload, cwd }) });
+  return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
+}
+
+const installedHook = (root: string) => path.join(root, ".claude", "scripts", "maestro-session-name.cjs");
+
+/** A project with tasks synced, a manager (M) and a worker (W) entered, and W's session live. */
+async function namedProject(): Promise<string> {
+  const root = await installed();
+  writeTask(root, "001-a.md");
+  expect(status(root, ["sync"], W).code).toBe(0);
+  enter(root, M, "maestro-manager");
+  enter(root, W, "maestro");
+  liveSession(root, W);
+  return root;
+}
+
+describe("a /rename after the session was named (acceptance 1, 3, 4)", () => {
+  it("a rename reaches session.json on the next prompt, silently, and does not rewrite the epic or the claim", async () => {
+    const root = await namedProject();
+    expect(titleOut(hook(root, submit(M, "first", root)).stdout)?.sessionTitle).toBe(M_NAME);
+    expect(epic(root, ["create", "billing"], M).code).toBe(0);
+    expect(status(root, ["claim", "001-a.md"], W).code).toBe(0);
+
+    expect(hook(root, submit(M, "renamed", root, { session_title: "renamed-boss" })).stdout).toBe("");
+    expect(stateOf(root, M)).toMatchObject({ session_name: "renamed-boss", session_name_custom: true });
+    expect(epicState(root, "billing").manager.name).toBe(M_NAME);
+
+    expect(hook(root, submit(W, "renamed", root, { session_title: "renamed-worker" })).stdout).toBe("");
+    expect(stateOf(root, W).session_name).toBe("renamed-worker");
+    expect(claimOf(root, "001-a.md").session_name).toBe(W_NAME);
+  });
+
+  it("set-manager with no name after the rename records the new name, and the output prints it", async () => {
+    const root = await namedProject();
+    hook(root, submit(M, "first", root));
+    expect(epic(root, ["create", "billing"], M).code).toBe(0);
+    hook(root, submit(M, "renamed", root, { session_title: "renamed-boss" }));
+
+    const r = epic(root, ["set-manager", "billing"], M);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`Maestro epic: manager of "billing" is now "renamed-boss"\n`);
+    expect(epicState(root, "billing").manager.name).toBe("renamed-boss");
+  });
+
+  it("a second rename followed by set-manager again records the latest name", async () => {
+    const root = await namedProject();
+    hook(root, submit(M, "first", root));
+    expect(epic(root, ["create", "billing"], M).code).toBe(0);
+    hook(root, submit(M, "one", root, { session_title: "boss-one" }));
+    expect(epic(root, ["set-manager", "billing"], M).code).toBe(0);
+    hook(root, submit(M, "two", root, { session_title: "boss-two" }));
+    expect(epic(root, ["set-manager", "billing"], M).stdout).toBe(
+      `Maestro epic: manager of "billing" is now "boss-two"\n`
+    );
+  });
+
+  it("a typed name with a stored custom name: the custom name is recorded and the output says the typed one was not", async () => {
+    const root = await namedProject();
+    hook(root, submit(M, "first", root));
+    expect(epic(root, ["create", "billing"], null).code).toBe(0);
+    hook(root, submit(M, "renamed", root, { session_title: "billing-boss" }));
+
+    expect(epic(root, ["set-manager", "billing", "typed-again"], M).stdout).toBe(
+      `Maestro epic: manager of "billing" is now "billing-boss" (the session's recorded name, not "typed-again")\n`
+    );
+    expect(epicState(root, "billing").manager.name).toBe("billing-boss");
+    // No typed name: the stored custom name, and no note.
+    expect(epic(root, ["set-manager", "billing"], M).stdout).toBe(
+      `Maestro epic: manager of "billing" is now "billing-boss"\n`
+    );
+  });
+
+  it("set-manager with a typed name over the generated stored name records the typed one and prints no note", async () => {
+    const root = await namedProject();
+    hook(root, submit(M, "first", root));
+    expect(epic(root, ["create", "billing"], null).code).toBe(0);
+    expect(epic(root, ["set-manager", "billing", "typed-boss"], M).stdout).toBe(
+      `Maestro epic: manager of "billing" is now "typed-boss"\n`
+    );
+    expect(epicState(root, "billing").manager.name).toBe("typed-boss");
+  });
+
+  it("a blank typed name over the generated stored name falls back to the generated name, without a note", async () => {
+    const root = await namedProject();
+    hook(root, submit(M, "first", root));
+    expect(epic(root, ["create", "billing"], null).code).toBe(0);
+    expect(epic(root, ["set-manager", "billing", "   "], M).stdout).toBe(
+      `Maestro epic: manager of "billing" is now "${M_NAME}"\n`
+    );
+  });
+
+  it("set-manager with neither a typed name nor a stored one is refused with the usage line on stderr", async () => {
+    const root = await namedProject();
+    expect(epic(root, ["create", "billing"], null).code).toBe(0);
+    const r = epic(root, ["set-manager", "billing"], null);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toBe("maestro-epic: missing argument. Usage: set-manager <slug> <name>\n");
+  });
+
+  it("a typed /maestro prompt carrying a custom title records the title, not the generated name", async () => {
+    const root = path.join(tmp, "typed");
+    const installedRoot = await installed("typed");
+    expect(installedRoot).toBe(root);
+    const r = hook(root, submit(W, "/maestro go", root, { session_title: "typed-rename" }));
+    expect(r.stdout).toBe("");
+    expect(stateOf(root, W)).toMatchObject({ session_name: "typed-rename", session_name_custom: true });
+  });
+
+  it("a rename made before the first entrance is recorded once the session is named and the next prompt carries it", async () => {
+    const root = await installed();
+    expect(hook(root, submit(W, "hello", root, { session_title: "early-name" })).stdout).toBe("");
+    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", W))).toBe(false);
+    enter(root, W, "maestro");
+    expect(hook(root, submit(W, "next", root, { session_title: "early-name" })).stdout).toBe("");
+    expect(stateOf(root, W).session_name).toBe("early-name");
+  });
+});
+
+describe("a rename from another directory reaches the record the CLIs read", () => {
+  it("a subfolder cwd with no CLAUDE_PROJECT_DIR updates the Maestro root's session.json and creates nothing in the subfolder", async () => {
+    const root = await namedProject();
+    hook(root, submit(W, "first", root));
+    const sub = path.join(root, "src", "deep");
+    fs.mkdirSync(sub, { recursive: true });
+
+    const r = hookFrom(installedHook(root), sub, submit(W, "renamed", sub, { session_title: "sub-rename" }));
+    expect(r).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe("sub-rename");
+    expect(fs.existsSync(path.join(sub, ".claude"))).toBe(false);
+  });
+
+  it("the plugin's copy run from a subfolder stands down when the project owns its copy, so nothing is recorded twice", async () => {
+    const root = await namedProject();
+    hook(root, submit(W, "first", root));
+    const sub = path.join(root, "src");
+    fs.mkdirSync(sub, { recursive: true });
+
+    const r = hookFrom(PLUGIN_HOOK, sub, submit(W, "renamed", sub, { session_title: "plugin-rename" }), {
+      projectDir: root,
+    });
+    expect(r).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe(W_NAME);
+  });
+
+  it("a linked worktree whose hook runs with CLAUDE_PROJECT_DIR set to the main checkout records in the main checkout, not in the worktree", async () => {
+    const root = await namedProject();
+    hook(root, submit(W, "first", root));
+    const git = ["-c", "user.email=qa@example.invalid", "-c", "user.name=qa"];
+    execFileSync("git", [...git, "commit", "--allow-empty", "-qm", "init"], { cwd: root });
+    const wt = path.join(tmp, "wt-185");
+    execFileSync("git", ["worktree", "add", "-q", "-b", "qa-wt-185", wt], { cwd: root });
+
+    const r = hookFrom(installedHook(root), wt, submit(W, "renamed", wt, { session_title: "wt-rename" }), {
+      projectDir: root,
+    });
+    expect(r).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe("wt-rename");
+    expect(fs.existsSync(path.join(wt, ".claude"))).toBe(false);
+  });
+
+  it("a cwd inside a nested repository under a Maestro project records nothing in that project", async () => {
+    const root = await namedProject();
+    hook(root, submit(W, "first", root));
+    const nested = path.join(root, "vendor", "lib");
+    fs.mkdirSync(path.join(root, "vendor", ".git"), { recursive: true });
+    fs.mkdirSync(nested, { recursive: true });
+
+    const r = hookFrom(installedHook(root), nested, submit(W, "renamed", nested, { session_title: "escaped" }));
+    expect(r).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe(W_NAME);
+    expect(fs.existsSync(path.join(root, "vendor", ".claude"))).toBe(false);
+  });
+});
+
+/**
+ * A linked worktree of `root` whose committed tree holds `tracked` (paths relative to `root`). The
+ * worktree gets exactly those files on checkout, as a real worktree gets the tracked `.claude/` tree.
+ */
+function linkedWorktree(root: string, name: string, tracked: string[]): string {
+  const git = ["-c", "user.email=qa@example.invalid", "-c", "user.name=qa"];
+  execFileSync("git", [...git, "add", "-f", "--", ...tracked], { cwd: root });
+  execFileSync("git", [...git, "commit", "-qm", `track ${name}`], { cwd: root });
+  const wt = path.join(tmp, `wt-${name}`);
+  execFileSync("git", ["worktree", "add", "-q", "-b", `qa-185-${name}`, wt], { cwd: root });
+  return wt;
+}
+
+describe("a linked worktree runs the session-name hook from its own checkout (review round 2)", () => {
+  const TRACKED_CONFIG = [".claude/settings.json", ".claude/maestro.json"];
+
+  it("a worktree that registers the hook but has no copy of the script: the plugin's copy runs and records in the main checkout", async () => {
+    // The reviewer's case. The old rule saw the registration in the worktree's settings.json, stood
+    // the plugin's copy down, and no copy ran at all. The worktree has no .claude/scripts/ twin, so
+    // the plugin's copy must keep running.
+    const root = await namedProject();
+    const wt = linkedWorktree(root, "no-copy", TRACKED_CONFIG);
+    expect(fs.existsSync(path.join(wt, ".claude", "scripts"))).toBe(false);
+    expect(fs.readFileSync(path.join(wt, ".claude", "settings.json"), "utf8")).toContain("maestro-session-name.cjs");
+
+    const r = hookFrom(PLUGIN_HOOK, wt, submit(W, "renamed", wt, { session_title: "no-copy-rename" }), {
+      projectDir: root,
+    });
+    expect(r).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe("no-copy-rename");
+    expect(fs.existsSync(path.join(wt, ".claude", "maestro_sessions"))).toBe(false);
+  });
+
+  it("the same worktree with CLAUDE_PROJECT_DIR unset: the plugin's copy still runs and records in the main checkout", async () => {
+    const root = await namedProject();
+    const wt = linkedWorktree(root, "no-env", TRACKED_CONFIG);
+
+    const r = hookFrom(PLUGIN_HOOK, wt, submit(W, "renamed", wt, { session_title: "no-env-rename" }));
+    expect(r).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe("no-env-rename");
+  });
+
+  it("a worktree with its OWN installed copy: its copy runs, records in the main checkout, and the plugin's copy stands down", async () => {
+    const root = await namedProject();
+    const wt = linkedWorktree(root, "own-copy", [...TRACKED_CONFIG, ".claude/scripts"]);
+    const ownCopy = path.join(wt, ".claude", "scripts", "maestro-session-name.cjs");
+    expect(fs.existsSync(ownCopy)).toBe(true);
+
+    // The worktree's own copy, run the way its registered command runs it.
+    const own = hookFrom(ownCopy, wt, submit(W, "renamed", wt, { session_title: "own-copy-rename" }), {
+      projectDir: root,
+    });
+    expect(own).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe("own-copy-rename");
+
+    // The plugin's copy for the same payload must not also run: the worktree's copy owns the hook.
+    const plugin = hookFrom(PLUGIN_HOOK, wt, submit(W, "again", wt, { session_title: "plugin-copy-rename" }), {
+      projectDir: root,
+    });
+    expect(plugin).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe("own-copy-rename");
+    expect(fs.existsSync(path.join(wt, ".claude", "maestro_sessions"))).toBe(false);
+  });
+
+  it("the worktree's own copy with CLAUDE_PROJECT_DIR unset records in the main checkout and creates nothing in the worktree", async () => {
+    const root = await namedProject();
+    const wt = linkedWorktree(root, "own-no-env", [...TRACKED_CONFIG, ".claude/scripts"]);
+
+    const r = hookFrom(
+      path.join(wt, ".claude", "scripts", "maestro-session-name.cjs"),
+      wt,
+      submit(W, "renamed", wt, { session_title: "own-no-env" })
+    );
+    expect(r).toMatchObject({ code: 0, stdout: "" });
+    expect(stateOf(root, W).session_name).toBe("own-no-env");
+    expect(fs.existsSync(path.join(wt, ".claude", "maestro_sessions"))).toBe(false);
+  });
+});
+
+describe("pluginCopyStandsDown (the decision the plugin's copy makes)", () => {
+  it("never stands down for the project's own copy, whatever the registration says", async () => {
+    const root = await installed();
+    const { pluginCopyStandsDown } = await import("../../src/core/hook-arbitration.js");
+    const own = installedHook(root);
+    expect(pluginCopyStandsDown(own, { cwd: root, recordDir: root }, "UserPromptSubmit")).toBe(false);
+  });
+
+  it("does not stand down when the checkout holding cwd has no copy to run, even if its settings register the hook", async () => {
+    const root = await installed();
+    const { pluginCopyStandsDown } = await import("../../src/core/hook-arbitration.js");
+    fs.rmSync(path.join(root, ".claude", "scripts"), { recursive: true, force: true });
+    expect(pluginCopyStandsDown(PLUGIN_HOOK, { cwd: root, recordDir: root }, "UserPromptSubmit")).toBe(false);
+  });
+
+  it("stands down when the checkout holding cwd has its copy and registers the hook", async () => {
+    const root = await installed();
+    const { pluginCopyStandsDown } = await import("../../src/core/hook-arbitration.js");
+    expect(pluginCopyStandsDown(PLUGIN_HOOK, { cwd: root, recordDir: root }, "UserPromptSubmit")).toBe(true);
+  });
+});
+
+describe("the maestro-manager skill tells a renamed manager to re-run set-manager", () => {
+  it("states that the epic is updated by re-running set-manager, not by the rename", () => {
+    const skill = fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md"), "utf8");
+    const flat = skill.replace(/\s+/g, " ");
+    expect(flat).toContain("a renamed manager re-runs `set-manager <slug>` to update it");
+    expect(flat).toContain("a typed name wins over the generated one, never over a name the user gave");
   });
 });

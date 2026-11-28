@@ -24,6 +24,22 @@ never writes.
 | `settingsRegisterScript(settings, event, script)` | Is this script registered on this event here? Keyed on the **basename appearing anywhere in a command string**, so re-quoted paths still match. |
 | `projectTwinName(scriptPath)` | The project-local twin of a plugin script: same stem, always `.cjs` (so `maestro-session-cleanup.sh` → `.cjs`). |
 | `projectOwnsHook(scriptPath, cwd, event?)` | The guard the plugin's hook scripts call. |
+| `pluginCopyStandsDown(scriptPath, {cwd, recordDir, projectDirEnv?}, event?)` | `185`: the session-name hook's guard, for a hook whose record is not in `cwd`'s checkout. |
+
+## The session-name hook (`185`)
+
+`maestro-session-name.js` works on the checkout that holds the session's record, which can differ
+from its `cwd` (a linked worktree, or a subfolder), so `projectOwnsHook(cwd)` is the wrong question.
+It asks `pluginCopyStandsDown` instead:
+
+- The **project `.cjs` copy never stands down**. In a linked worktree the registered command runs
+  the copy of the checkout holding `cwd`, not the one the record sits in.
+- The **plugin copy stands down** only when the checkout holding `cwd` (else `CLAUDE_PROJECT_DIR`)
+  has the copy on disk **and** the hook is registered there, in `CLAUDE_PROJECT_DIR` or the record's
+  checkout. With no file to run, yielding would leave the hook running nowhere.
+
+This is the one exception to the header rule "keyed on the registration, never on the twin file
+existing": here the twin file is also required. Every other hook still uses `projectOwnsHook`.
 
 `install.ts`'s `hasHook()` delegates to `settingsRegisterScript`, deliberately: the installer's
 idempotency test and the runtime guard must never disagree about what "registered" means. Two
@@ -55,7 +71,7 @@ is running, so the plugin's copy should.
 The eight plugin hook scripts that have a project twin and stand down — `maestro-session-log.js`,
 `maestro-subagent-log.js`, `maestro-validate-tasks.js`, `maestro-inject-agent-context.js`,
 `maestro-step0.js`, `maestro-enable-task-routing.js`, `maestro-post-mortem-context.js`,
-`maestro-session-name.js` — each call `projectOwnsHook` right after resolving `cwd` and `exit 0`
+`maestro-session-name.js` (`185`, see the next section) — the other seven call `projectOwnsHook` right after resolving `cwd` and `exit 0`
 when it is true. `maestro-human-review-gate.js` (`130`) and `maestro-session-heartbeat.js` (`141`)
 stand down the same way. `maestro-channel-write-guard.js` is the ninth `HOOK_SCRIPTS` entry (since `121`) and
 **does not call it** — see below. `projectOwnsHook` reaches the eight through the

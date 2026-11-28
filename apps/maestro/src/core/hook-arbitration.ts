@@ -112,6 +112,40 @@ function samePath(a: string, b: string): boolean {
  */
 const PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"] as const;
 
+/** `dir` or its nearest ancestor holding a `.git` entry (what `git rev-parse --show-toplevel` finds). */
+function checkoutRootOf(dir: string): string | null {
+  let current = path.resolve(dir);
+  for (;;) {
+    if (fs.existsSync(path.join(current, ".git"))) return current;
+    const parent = path.dirname(current);
+    if (parent === current) return null;
+    current = parent;
+  }
+}
+
+/**
+ * `projectOwnsHook` for a hook whose project is not simply the payload's `cwd` (the session-name
+ * hook, which works on the checkout holding the session's record): should this copy stand down?
+ *
+ *   - A project copy (`.cjs`, the installer's name for it) never does. The registered command runs
+ *     the copy of the checkout holding `cwd` (else `CLAUDE_PROJECT_DIR`), which in a linked worktree
+ *     is not the checkout the record sits in.
+ *   - The plugin's copy does only when that checkout has the copy the command would run AND the hook
+ *     is registered there, in `projectDirEnv` or in `recordDir`. With no file to run, yielding would
+ *     leave the hook running nowhere.
+ */
+export function pluginCopyStandsDown(
+  scriptPath: string,
+  where: { cwd: string; recordDir: string; projectDirEnv?: string },
+  event?: string
+): boolean {
+  const twin = projectTwinName(scriptPath);
+  if (path.basename(scriptPath) === twin) return false;
+  const runs = checkoutRootOf(where.cwd) ?? where.projectDirEnv;
+  if (!runs || !fs.existsSync(path.join(runs, ".claude", "scripts", twin))) return false;
+  return [runs, where.recordDir, where.projectDirEnv].some((dir) => !!dir && projectOwnsHook(scriptPath, dir, event));
+}
+
 /**
  * Should this copy of a hook script stand down in favour of the project's own?
  *
