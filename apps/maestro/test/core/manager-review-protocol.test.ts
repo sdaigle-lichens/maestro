@@ -633,13 +633,13 @@ describe.each(["installed", "plugin"] as const)(
       expect(gate("AskUserQuestion")).toBeNull();
     });
 
-    it("fails open on a corrupt epic state: SendMessage is allowed, the question is still gated", () => {
+    it("190: a corrupt epic state asks on SendMessage, and the question is still denied", () => {
       epic("create", "billing", "--manager", "boss");
       epic("link", "billing", TASK);
       status("plan", "manager review");
       expect(send("boss")?.permissionDecision).toBe("deny");
       fs.writeFileSync(path.join(root, ".claude", "epics", "billing", "state.json"), "{nope");
-      expect(send("boss")).toBeNull();
+      expect(send("boss")?.permissionDecision).toBe("ask");
       expect(gate("AskUserQuestion")?.permissionDecision).toBe("deny");
     });
   }

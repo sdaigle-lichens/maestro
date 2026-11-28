@@ -222,9 +222,23 @@ export {
   CHANNEL_ONLY_AGENTS,
   type ChannelWriteVerdict,
 } from "../channel-write-guard.js";
+// Which project a hook payload is about, from any folder inside it (`190`). `fs`/`path` only.
+export {
+  projectRootCandidates,
+  hasMaestroProject,
+  checkoutRootOf,
+  enclosingProjectRoot,
+  locateSessions,
+  type LocatedSession,
+  type SessionLookup,
+} from "../gate-project.js";
+
 // The review summary gate (`130`; manager review `132`): imports nothing.
 export {
   checkHumanReview,
+  isInMaestroRun,
+  cannotTellReason,
+  type ReviewGateState,
   currentReviewRound,
   currentReviewStop,
   reviewFileName,
