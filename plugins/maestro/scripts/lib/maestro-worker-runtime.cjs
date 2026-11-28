@@ -35,10 +35,13 @@ var maestro_worker_runtime_exports = {};
 __export(maestro_worker_runtime_exports, {
   CONTAINER_APPROVALS_DIR: () => CONTAINER_APPROVALS_DIR,
   EMPTY_TOOLCHAIN: () => EMPTY_TOOLCHAIN,
+  GIT_REQUIRED_DIRS: () => GIT_REQUIRED_DIRS,
+  GIT_WRITABLE_PATHS: () => GIT_WRITABLE_PATHS,
   KNOWN_HOOK_PACKAGES: () => KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL: () => PROJECT_LABEL,
   READONLY_PATHS: () => READONLY_PATHS,
   TAG_INPUTS_LABEL: () => TAG_INPUTS_LABEL,
+  WORKER_BASE_ENV: () => WORKER_BASE_ENV,
   WORKER_IMAGE_PREFIX: () => WORKER_IMAGE_PREFIX,
   WORKER_LOCK_REL: () => WORKER_LOCK_REL,
   WORKER_LOCK_TIMEOUT_MS: () => WORKER_LOCK_TIMEOUT_MS,
@@ -151,9 +154,20 @@ var READONLY_PATHS = [
   ".claude/settings.local.json",
   ".claude/scripts",
   ".claude/hooks",
+  ".git",
   ".git/hooks",
   ".git/config"
 ];
+var GIT_WRITABLE_PATHS = [
+  ".git/objects",
+  ".git/refs",
+  ".git/logs",
+  ".git/worktrees",
+  ".git/lfs",
+  ".git/rr-cache"
+];
+var GIT_REQUIRED_DIRS = [".git/objects", ".git/refs", ".git/logs", ".git/worktrees"];
+var WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
 var KNOWN_HOOK_PACKAGES = {
   "ts-morph": "28.0.0"
 };
@@ -217,6 +231,10 @@ function workerMounts(input) {
     const copy = rel === ".claude/settings.json" ? input.filteredSettings : null;
     if (input.exists(target)) mounts.push({ source: copy || target, target, readonly: true });
   }
+  for (const rel of GIT_WRITABLE_PATHS) {
+    const target = import_node_path3.default.join(repoRoot, rel);
+    if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
+  }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
   return mounts;
@@ -238,6 +256,7 @@ function workerRunArgs(o) {
   args.push("-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", `${WORKER_RUNTIME_ENV}=docker`);
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
+  if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
@@ -930,10 +949,13 @@ function acquireWorkerLock(dir, opts) {
 0 && (module.exports = {
   CONTAINER_APPROVALS_DIR,
   EMPTY_TOOLCHAIN,
+  GIT_REQUIRED_DIRS,
+  GIT_WRITABLE_PATHS,
   KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL,
   READONLY_PATHS,
   TAG_INPUTS_LABEL,
+  WORKER_BASE_ENV,
   WORKER_IMAGE_PREFIX,
   WORKER_LOCK_REL,
   WORKER_LOCK_TIMEOUT_MS,

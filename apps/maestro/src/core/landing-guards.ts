@@ -500,11 +500,15 @@ function branchExists(git: GitRunner, root: string, branch: string): boolean {
  *      `Merge task-NNN (...)` commit `merge` writes, a squash, a hand-merged or fast-forwarded one).
  *
  * Any candidate that passes is enough. A report that does not declare the task done passes unchecked.
+ *
+ * `189`: `defaultRef` is the commit the task branch is measured against instead of the default
+ * branch's name: a containerized worker passes the host's commit from its launch, because its own view
+ * of the ref can be stale.
  */
 export function checkReportCommit(
   git: GitRunner,
   root: string,
-  input: { task: string; body: string; trackerDone: boolean }
+  input: { task: string; body: string; trackerDone: boolean; defaultRef?: string }
 ): ReportCommitVerdict {
   const base = path.basename(input.task);
   if (!input.trackerDone && !declaresDone(input.body)) return { ok: true, checked: false };
@@ -539,12 +543,13 @@ export function checkReportCommit(
   // With no default branch there is nothing to measure "beyond" against, so no branch counts as
   // holding work of its own: an empty branch's base commit would pass as the task's. The report is
   // refused below with the set-head fix.
-  const ownCommits = hasBranch && def !== null && commitsBeyond(git, root, def, branch as string) > 0;
+  const baseRef = def === null ? null : input.defaultRef || def;
+  const ownCommits = hasBranch && baseRef !== null && commitsBeyond(git, root, baseRef, branch as string) > 0;
   let onDefaultOnly: string | null = null;
   for (const { short, sha } of resolved) {
     if (ownCommits) {
       if (!isAncestor(git, root, sha, branch as string)) continue;
-      if (def !== null && isAncestor(git, root, sha, def)) {
+      if (baseRef !== null && isAncestor(git, root, sha, baseRef)) {
         onDefaultOnly = onDefaultOnly ?? short;
         continue;
       }

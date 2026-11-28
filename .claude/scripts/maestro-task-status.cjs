@@ -103,6 +103,9 @@
 //       points at, and only that: unset origin/HEAD refuses with `git remote set-head`, never main) with no tracked changes outside .claude/maestro-tasks/ and .claude/epics/
 //       (untracked files are only noted). A task branch with NO worktree (committed on task-NNN in the
 //       main checkout, then switched back) merges the same way, minus the worktree checks and removal.
+//       `189`: `merge` and `switch-back` run on the HOST only. In a containerized worker both refuse
+//       before running any git command and print the exact host command. A containerized `worktree`
+//       starts the branch from the commit the launcher read on the host (MAESTRO_WORKER_BASE).
 //       After the merge it runs the project's verify command (`verify_command` in .claude/maestro.json,
 //       else package.json `verify`, else `test`, through the lockfile's package manager) and prints
 //       VERIFY PASSED, VERIFY FAILED (exit N; the command exits 1, the merge stays) or VERIFY NOT
@@ -437,6 +440,30 @@ function containerWorkerReason() {
   return null;
 }
 
+// `189`: the command that runs `sub` on the HOST. The main checkout's installed copy of this script
+// is at the same path on both sides; any other path of this process may exist only in the container.
+function hostCommand(sub, arg) {
+  const installed = path.join(projectDir, ".claude", "scripts", "maestro-task-status.cjs");
+  const script = fs.existsSync(installed) ? installed : "<maestro plugin on the host>/scripts/maestro-task-status.cjs";
+  const quoted = script === installed ? shellQuote(script) : script;
+  const waived = sub === "merge" && process.argv.includes("--accept-ignored") ? " --accept-ignored" : "";
+  return `! CLAUDE_PROJECT_DIR=${shellQuote(projectDir)} node ${quoted} ${sub}${arg ? ` ${shellQuote(arg)}` : ""}${waived}`;
+}
+
+// `189`: `merge` and `switch-back` read and write the main checkout's git state, which a worker
+// container can see stale (and could damage). They refuse here, before any git command.
+function refuseInContainer(sub, arg) {
+  const next =
+    sub === "merge"
+      ? "Once the merge is approved, ask the epic manager (or the user) to run this on the host, and report the VERIFY line it prints:"
+      : "A containerized worker works in its own worktree and never switches the main checkout. If it needs switching, ask the epic manager (or the user) to run this on the host:";
+  process.stdout.write(
+    `Maestro tasks: ${sub} REFUSED — this is a containerized worker, whose view of the main checkout's git state can be stale; ${sub} runs on the host. ` +
+      `Nothing was run or changed.\n${next}\n  ${hostCommand(sub, arg)}\n`
+  );
+  return 1;
+}
+
 // `184`: why a task of an epic needs its own worktree, or null when its status.json entry has no epic.
 function epicTaskReason(filename) {
   try {
@@ -490,6 +517,16 @@ function freeformCheck(sessionId) {
     pointerTask: branch,
     freeform: true,
   });
+}
+
+// `189`: the default branch's commit on the host at launch, passed by the worker launcher; "" without it.
+function containerBaseCommit() {
+  try {
+    const { WORKER_BASE_ENV } = require("./lib/maestro-epic.cjs");
+    return String((WORKER_BASE_ENV && process.env[WORKER_BASE_ENV]) || "").trim();
+  } catch {
+    return "";
+  }
 }
 
 function git(cwd, args) {
@@ -596,7 +633,20 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     );
     return;
   }
-  const startPoint = branchExists(def) ? def : `origin/${def}`;
+  // `189`: a container's view of the default branch can be stale, so there the branch starts from the
+  // commit the launcher read on the host.
+  const hostBase = inContainer ? containerBaseCommit() : "";
+  if (hostBase && !gitTry(projectDir, ["rev-parse", "--verify", "--quiet", `${hostBase}^{commit}`]).ok) {
+    process.stdout.write(
+      `Maestro tasks: worktree for ${subject} REFUSED — the launcher's base commit ${hostBase} (${def} on the host) cannot be read in this container. Nothing was created. Tell the user; relaunching the worker reads it again.\n`
+    );
+    return;
+  }
+  const startPoint = hostBase || (branchExists(def) ? def : `origin/${def}`);
+  const startedFrom = hostBase
+    ? `started from ${hostBase.slice(0, 12)}, ${def} on the host when this worker was launched; later commits to ${def} are integrated by the host merge`
+    : `started from ${def}, the default branch from origin/HEAD` +
+      (inContainer ? "; WARNING: the launcher passed no base commit, so this container's view of it may be stale" : "");
 
   try {
     // `186`: a worker container mounts .git/config read-only, so no upstream may be recorded there.
@@ -664,7 +714,7 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
 
   process.stdout.write(
     `Maestro tasks: ${why}, so ${subject} runs in its own worktree.\n` +
-      `  worktree: ${wtPath}\n  branch:   ${branch} (started from ${def}, the default branch from origin/HEAD)\n` +
+      `  worktree: ${wtPath}\n  branch:   ${branch} (${startedFrom})\n` +
       "Do ALL of this session's work there: tell every subagent to use that directory as its working directory and absolute paths under it, " +
       `and never edit the main checkout (${projectDir}). The task queue and this task's .claude/channels/<scope>/ lanes stay in the main checkout (${projectDir}/.claude/...). ` +
       "If edits there are denied, ask the user to allow the worktree directory (/add-dir).\n"
@@ -821,20 +871,11 @@ function generatedLibResolution(conflicts) {
     return m && m[2] !== "maestro-tasks.cjs";
   });
   if (!conflicts.length || !generated) return null;
-  // `179`: a containerized worker cannot run the refresh (read-only .claude/scripts); it asks the user to run it on the host.
-  let refresh =
-    "run `pnpm refresh:runtime` (rebuilds the libs and copies each over its .claude/scripts/lib/ mirror; a sandboxed agent hands the user `! pnpm refresh:runtime`)";
-  try {
-    const { isContainerWorker, refreshRuntimeWords } = require("./lib/maestro-epic.cjs");
-    if (isContainerWorker())
-      refresh = `${refreshRuntimeWords()} (it rebuilds the libs and copies each over its .claude/scripts/lib/ mirror)`;
-  } catch {
-    // an older install without the epic bundle keeps the host wording
-  }
+  // `189`: `merge` runs on the host only, so there is no containerized wording here any more.
   return (
     "Every conflicting file is a generated plugin lib or its tracked mirror, so do NOT edit the bundle text. Resolve like this in the worktree:\n" +
     "  1. resolve any conflict in apps/maestro/src/core/** first (none listed here means the sources merged cleanly);\n" +
-    `  2. ${refresh};\n` +
+    "  2. run `pnpm refresh:runtime` (rebuilds the libs and copies each over its .claude/scripts/lib/ mirror; a sandboxed agent hands the user `! pnpm refresh:runtime`);\n" +
     "  3. `git add` those files, run `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, commit, then ask for the merge again.\n"
   );
 }
@@ -1745,9 +1786,14 @@ try {
     const claimedName = claimed && typeof claimed.session_name === "string" ? claimed.session_name : null;
     deleteClaimIfAny(filename); // `066`: a done task has nothing left for a claim to protect
     process.stdout.write(`Maestro tasks: marked "${filename}" done — ${summary(map)}\n`);
+    const inContainer = containerWorkerReason() !== null;
     if (ranInWorktree) {
+      // `189`: a containerized worker never merges; the host does.
+      const how = inContainer
+        ? `once it is approved, the epic manager or the user merges it on the host: \`${hostCommand("merge", filename)}\``
+        : `ask the user for the merge, or run \`mark-merged ${filename}\` after a hand merge`;
       process.stdout.write(
-        `  "${filename}" is done but NOT merged: tasks in an epic that depend on it stay blocked until it is merged (ask the user for the merge, or run \`mark-merged ${filename}\` after a hand merge).\n`
+        `  "${filename}" is done but NOT merged: tasks in an epic that depend on it stay blocked until it is merged (${how}).\n`
       );
     }
     // `163`: Step 4 runs before the commit is offered, so this only warns; `merge` is what refuses.
@@ -1762,7 +1808,8 @@ try {
     }
     // `170`: a task worked on a branch in the MAIN checkout leaves it off the default branch, where a
     // later merge would land in the wrong place. Say so now: commit there, then switch back.
-    if (!doneWorktree) {
+    // `189`: never from a container, whose view of the main checkout can be stale.
+    if (!doneWorktree && !inContainer) {
       try {
         const def = defaultBranch(gitTry, projectDir);
         const cur = currentBranch(gitTry, projectDir);
@@ -1861,6 +1908,11 @@ try {
     }
     setupWorktree(path.basename(arg), sessionId);
     process.exit(0);
+  }
+
+  // `189`: before anything that runs git.
+  if ((command === "merge" || command === "switch-back") && containerWorkerReason()) {
+    process.exit(refuseInContainer(command, arg));
   }
 
   if (command === "merge") {

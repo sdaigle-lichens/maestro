@@ -151,9 +151,13 @@ the worker's real review stops remain), set it up once:
 From then on `maestro-epic.cjs ready` prints the container launch command and the manager spawns
 workers exactly as above. The repo is mounted at its real path with `.claude/settings.json`,
 `.claude/settings.local.json` (with its `hooks` removed), `.claude/scripts`, `.claude/hooks`,
-`.git/hooks` and `.git/config` read-only. Each task's worktree (`<repo>-task-N`) is mounted at its
-own path so it exists on the host too. The herdr socket is never mounted: pane input stays the only
-way the manager reaches a worker.
+`.git` read-only, except `.git/objects`, `.git/refs`, `.git/logs` and `.git/worktrees` (plus
+`.git/lfs` and `.git/rr-cache` when present), which commits on a task branch need. So a worker cannot
+write the main checkout's index or HEAD; branch refs stay writable. Each task's worktree
+(`<repo>-task-N`) is mounted at its own path so it exists on the host too, and starts from the default
+branch's commit on the host at launch. A worker never merges: `merge` and `switch-back` refuse in the
+container and print the command for the host, which the manager or the user runs. The herdr socket is
+never mounted: pane input stays the only way the manager reaches a worker.
 
 ## If herdr is missing, unreachable or not around the manager
 

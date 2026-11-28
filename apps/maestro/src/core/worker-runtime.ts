@@ -28,15 +28,43 @@ export const BASE_IMAGE = "node:22-bookworm-slim";
 /** `177`: where the host's approvals directory appears inside a worker container (read-only). */
 export const CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(path.sep).join("/")}`;
 
-/** Mounted read-only over the bind-mounted repo, relative to the repo root. */
+/**
+ * Mounted read-only over the bind-mounted repo, relative to the repo root. `189`: `.git` itself, so a
+ * worker cannot rewrite the host's index or HEAD from its stale view. It is a directory mount on
+ * purpose: a single-file mount stops protecting once the host replaces that file by rename.
+ */
 export const READONLY_PATHS = [
   ".claude/settings.json",
   ".claude/settings.local.json",
   ".claude/scripts",
   ".claude/hooks",
+  ".git",
   ".git/hooks",
   ".git/config",
 ] as const;
+
+/**
+ * `189`: mounted writable again over the read-only `.git`, those that exist: what a worktree, its
+ * commits and its own branch need. `refs` holds every branch, so the mounts do NOT stop a worker from
+ * writing another branch's ref (the default branch included).
+ */
+export const GIT_WRITABLE_PATHS = [
+  ".git/objects",
+  ".git/refs",
+  ".git/logs",
+  ".git/worktrees",
+  ".git/lfs",
+  ".git/rr-cache",
+] as const;
+
+/** `189`: the writable git directories the launcher creates on the host first; git may not have yet. */
+export const GIT_REQUIRED_DIRS = [".git/objects", ".git/refs", ".git/logs", ".git/worktrees"] as const;
+
+/**
+ * `189`: the default branch's commit on the host when the worker was launched. The container's own view
+ * of that ref can be stale, so the task worktree starts from this commit.
+ */
+export const WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
 
 /**
  * npm packages a hook can need at runtime that the container does not have, with the version the
@@ -174,8 +202,8 @@ export interface MountInput {
 /**
  * Every bind mount of a worker, in order: the repo, the read-only paths over it (only those that
  * exist; `.claude/settings.local.json` comes from the filtered copy, and so does
- * `.claude/settings.json` when one is given), then the task worktree at its own path. The herdr
- * socket is never mounted.
+ * `.claude/settings.json` when one is given), the writable git directories, then the task worktree at
+ * its own path. The herdr socket is never mounted.
  */
 export function workerMounts(input: MountInput): Mount[] {
   const { repoRoot } = input;
@@ -188,6 +216,10 @@ export function workerMounts(input: MountInput): Mount[] {
     }
     const copy = rel === ".claude/settings.json" ? input.filteredSettings : null;
     if (input.exists(target)) mounts.push({ source: copy || target, target, readonly: true });
+  }
+  for (const rel of GIT_WRITABLE_PATHS) {
+    const target = path.join(repoRoot, rel);
+    if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
   }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
@@ -207,6 +239,8 @@ export interface RunArgsInput {
   repoRoot: string;
   mounts: Mount[];
   gitIdentity?: { name?: string; email?: string };
+  /** `189`: the host's default-branch commit at launch (see `WORKER_BASE_ENV`). */
+  baseCommit?: string;
 }
 
 /**
@@ -239,6 +273,7 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   // `177`: the worker reads approval records from the read-only mount, wherever the host keeps them.
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
+  if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
