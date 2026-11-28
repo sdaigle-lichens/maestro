@@ -32,3 +32,8 @@ Also: the task-status commands a worker runs against the main checkout (merge, s
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** The first review failed on test coverage: the first test round left the in-container approval check, the human-review gate, the report wiring and the worker's own commits untested, and its payload did not map tests to the ticket's criteria.
+  **Fix:** none

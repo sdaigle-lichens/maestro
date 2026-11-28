@@ -927,7 +927,7 @@
     "epic": "containerized-workers"
   },
   "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
       "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md"
@@ -954,8 +954,20 @@
     "epic": "containerized-workers"
   },
   "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md": {
     "status": "ready",
     "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md"
+    ],
     "epic": "containerized-workers"
   }
 }

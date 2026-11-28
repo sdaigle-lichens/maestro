@@ -69,10 +69,10 @@
     {
       "name": "containerized-workers-189",
       "task": "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
-      "pane": "w9:p1Y",
       "added_at": "2026-11-27T23:41:20.145Z",
       "runtime": "host",
-      "manager_approval": true
+      "manager_approval": true,
+      "finished_at": "2026-11-28T02:36:10.688Z"
     }
   ],
   "log": [
@@ -464,6 +464,36 @@
       "verdict": "on-track",
       "effective": "on-track",
       "at": "2026-11-28T00:58:49.556Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "file": "inbox/r015-189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "at": "2026-11-28T02:25:16.139Z",
+      "from": "containerized-workers-189"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "at": "2026-11-28T02:25:31.534Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "file": "inbox/r016-189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "at": "2026-11-28T02:35:36.866Z",
+      "from": "containerized-workers-189"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "at": "2026-11-28T02:35:49.098Z",
       "by": "maestro-mgr-6c076e03"
     }
   ]
