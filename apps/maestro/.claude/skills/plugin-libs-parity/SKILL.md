@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.7"
-  last-update: 5afafd7b4308ad905f3c62322c046b1a2eb44f44
+  version: "3.8"
+  last-update: 38bb2312bf82a723e62b13d7e026aa93c3de7ed8
 ---
 
 # Core ↔ plugin parity
@@ -83,7 +83,7 @@ callers is probably load-bearing for exactly that reason; check before deleting 
 
 ## The eighteen generated entries
 
-`maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, so an edit there reaches this bundle too), `maestro-skill-tags`,
+`maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), so an edit to either reaches this bundle too), `maestro-skill-tags`,
 `maestro-report-defaults`, `maestro-project-tags`, `maestro-agent-project-tags`,
 `maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too), `maestro-agent-sync` (`031`),
 `maestro-handoff-defaults` (`033`), `maestro-workflow-spec` (`063`), `maestro-team-meeting`,
@@ -310,6 +310,11 @@ fallback to a local `main` or `master`. Same name, same arity, different answer,
 test passes either way; `maestro-session` and `maestro-epic` (whose `checkReportCommit` refuses on a
 `null` default) must both be rebuilt, or a hook keeps landing on the old fallback. Still `fs`/`path`
 only; the grep stays `0`.
+
+`183` changes what `lastHandoffLabel` (`handoff-label.ts`, in `maestro-session`) returns without changing
+its signature: the label is read through the new `normalizeHandoffLabel`, which strips surrounding quotes
+and trailing `. , ; : !`. Same name, same arity, a different answer for `"success"` or `success.`, so only a
+rebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`.
 
 ## Why the build is so specific
 

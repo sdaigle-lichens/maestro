@@ -2,6 +2,88 @@
   "concept": "plugin-libs-parity",
   "vertices": [
     {
+      "_key": "1fe41aacbc2026f64e5108fe1ed06d0b",
+      "purpose": "Strips surrounding quotes and trailing . , ; : ! from a HANDOFF label (183); reaches the hooks only through a maestro-session rebuild because it changes lastHandoffLabel's answer without changing its signature.",
+      "inputs": [
+        "raw: the captured label text"
+      ],
+      "outputs": [
+        "the edge-trimmed label"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session",
+        "same-arity-behaviour-change"
+      ],
+      "sig_seen": "function normalizeHandoffLabel(raw: string): string",
+      "hash_seen": "90ccb46f9d8cab85de5003f337d8583163078f6f9ccdc3613ca0dbdc3eb5a4cc"
+    },
+    {
+      "_key": "25d34773fac17adb7a1527ee03f0827c",
+      "purpose": "Returns the current run's last hand-back text carrying a HANDOFF line; exported from maestro-session (087) with sendMessageHandoff kept as an alias because the export surface only grows.",
+      "inputs": [
+        "transcript: JSONL text",
+        "sinceMs: dispatch time or null"
+      ],
+      "outputs": [
+        "hand-back text or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session",
+        "export-surface",
+        "superset-rule"
+      ],
+      "sig_seen": "function handbackHandoff(transcript: string, sinceMs: number | null = null): string | null",
+      "hash_seen": "423d392c7fa9e742637ffe05cede2c9e70002c3325a7e2edf4b4f4e215622ea4"
+    },
+    {
+      "_key": "59a39fb7217c2765cfacb623887fc44f",
+      "purpose": "Builds the per-agent test-failure condition label (`FAIL: <agent> code (a test exposes a defect)`) used when a seeded workflow has several implementation agents.",
+      "inputs": [
+        "agent: implementation agent id"
+      ],
+      "outputs": [
+        "condition label string"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed"
+      ],
+      "sig_seen": "testFailLabel(agent: string): string",
+      "hash_seen": "029baca1bfb46dc4a776a4283f9b2266dbbf541314ad2ea682b0d254d2dec5fc"
+    },
+    {
+      "_key": "6e41be76b83764e6854f356523ec8706",
+      "purpose": "Judges an existing maestro.json's raw text: null for a usable version-3 object, else an unparseable or unsupported-version refusal with a message; re-exported by maestro-seed (096).",
+      "inputs": [
+        "raw: maestro.json file contents"
+      ],
+      "outputs": [
+        "ConfigRefusal or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed",
+        "export-surface",
+        "rebuild-trigger"
+      ],
+      "sig_seen": "function maestroConfigRefusal(raw: string): ConfigRefusal | null",
+      "hash_seen": "b02c82803027393f06438da2e0a7f0d618847def8bab5a0f401625d1d8703098"
+    },
+    {
       "_key": "719473e6712cfe0e67e38830c500942f",
       "purpose": "Builds the hints telling a project with scribe.config.json or a legacy concept-skills list to install and enable the code-graph plugin, with the exact marketplace-add and install commands.",
       "inputs": [
@@ -19,7 +101,211 @@
       ],
       "sig_seen": "function pluginSuggestions(projectRoot: string, sources: SkillSources): string[]",
       "hash_seen": "52b2ae60f014878ba76ac3857f8d152a510f413fe69a9be3bb71fad4927ef5bf"
+    },
+    {
+      "_key": "76b0e4b00a9902c638af8b34a9e40007",
+      "purpose": "Seeds the default or tdd workflow graph (happy-path column, refactor side node, condition edges including the scribe → test follow-up and manager-review loop-backs); bundled into maestro-seed, so its imported label modules must be rebuilt with it.",
+      "inputs": [
+        "name: workflow name",
+        "kind: default | tdd",
+        "impl: implementation agent chain",
+        "skillCount: per-agent skill count for layout"
+      ],
+      "outputs": [
+        "MaestroWorkflowV3"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed",
+        "rebuild-trigger"
+      ],
+      "sig_seen": "function buildWorkflow(name: string, kind: \"default\" | \"tdd\", impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
+      "hash_seen": "507e8c7e0a338d7635bd3973a97585a03769e43ca2406986d85f763552428731"
+    },
+    {
+      "_key": "8f0c9cb0b9b75388707a7ae93647d936",
+      "purpose": "True when the current run made no hand-back call (an interim stop); exported from maestro-session for the SubagentStop hook (160, 173).",
+      "inputs": [
+        "transcript: JSONL text",
+        "sinceMs: dispatch time or null"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session",
+        "export-surface",
+        "fs-free"
+      ],
+      "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null): boolean",
+      "hash_seen": "7985d1c143635cd8d72f45303d4dbbe569570512f9e9b0a0aed4566d09122c83"
+    },
+    {
+      "_key": "9dc87e232419ca2dd72b6cfe1f946693",
+      "purpose": "Seeds the Tests workflow (test → reviewer → scribe, with refactor and impl side nodes, fix routes back to test and the scribe → test follow-up edge); bundled into maestro-seed.",
+      "inputs": [
+        "name: workflow name",
+        "impl: implementation agent chain",
+        "skillCount: per-agent skill count for layout"
+      ],
+      "outputs": [
+        "MaestroWorkflowV3"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed",
+        "rebuild-trigger"
+      ],
+      "sig_seen": "function buildTestsWorkflow(name: string, impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
+      "hash_seen": "51c19bd604576b4a2c6182c9f4514daffa216ad9a39eb48e2d91282bfce7ca0a"
+    },
+    {
+      "_key": "a131dd421044c70768c485ee012aabe8",
+      "purpose": "Detects a malformed uppercase HANDOFF line in a hand-back tool input; internal helper of the maestro-session hand-back scan, not exported.",
+      "inputs": [
+        "input: tool_use input, string or object"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session"
+      ],
+      "sig_seen": "function carriesMalformedHandoff(input: unknown): boolean",
+      "hash_seen": "901f204a65a81e750633a757727e2ff38808e579de448f44e2c14be1bb6f8988"
+    },
+    {
+      "_key": "c4b290a379d75cdc6ae8f8c353e9e7ed",
+      "purpose": "Returns the current run's hand-back message when one landed, else null; added to maestro-session by 173 for settling interim stops.",
+      "inputs": [
+        "transcript: JSONL text",
+        "sinceMs: dispatch time or null"
+      ],
+      "outputs": [
+        "{ message } or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session",
+        "export-surface",
+        "fs-free"
+      ],
+      "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null; } | null",
+      "hash_seen": "ca6bdbbe3f4da179c65230c6837f751a9df5c7232caff1d30c13616c4ba3edf4"
+    },
+    {
+      "_key": "ebaccec57076902b65e5bc77004d7a84",
+      "purpose": "Returns the normalised label of the last HANDOFF: line in a message, or null; exported through the maestro-session bundle to the SubagentStop hook (078).",
+      "inputs": [
+        "msg: agent message text"
+      ],
+      "outputs": [
+        "normalised label or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session",
+        "export-surface",
+        "same-arity-behaviour-change"
+      ],
+      "sig_seen": "function lastHandoffLabel(msg: unknown): string | null",
+      "hash_seen": "f60321db353ff2f091d8058da4a96237af0921b3d0300b761403935d8cae8051"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "_key": "01bd8f20e798147365546c1080645c2f",
+      "reason": "buildTestsWorkflow uses sideTracker to pick the handle side for each condition edge."
+    },
+    {
+      "_key": "0842286c29afc2dad1bb9c982132bbd7",
+      "reason": "buildTestsWorkflow lays out the test → reviewer → scribe column with columnNodes."
+    },
+    {
+      "_key": "206aa710332694fd9d06bbf9ad976a57",
+      "reason": "buildWorkflow labels each multi-agent test → impl failure edge with testFailLabel."
+    },
+    {
+      "_key": "2a7e1785f718e4595df8de675442a398",
+      "reason": "landedHandback reuses scanRun's current-run scan to report a landed hand-back."
+    },
+    {
+      "_key": "2cf8fd6324ba7aad97c91993fdbdff8b",
+      "reason": "buildWorkflow lays out the happy-path column nodes with columnNodes."
+    },
+    {
+      "_key": "49a1a23da646d9f4eb3a403d90865ecf",
+      "reason": "buildWorkflow creates every condition edge through cond."
+    },
+    {
+      "_key": "4b58938f89d9dfe16f91a0ba93b3e35c",
+      "reason": "buildTestsWorkflow creates every condition edge through cond."
+    },
+    {
+      "_key": "50195e7616e9ebf3b64bc0ac39946cd3",
+      "reason": "isInterimStop negates scanRun's sawCall for the current run."
+    },
+    {
+      "_key": "50ae1fd6fc39cc904b59c50092adae25",
+      "reason": "handbackHandoff returns the text of scanHandbacks' current-run scan."
+    },
+    {
+      "_key": "818708d806351aa12175fbbfc40ce3eb",
+      "reason": "buildWorkflow uses sideTracker to pick the handle side for each condition edge."
+    },
+    {
+      "_key": "832a1b83a13481ad78c8c63c114bb6da",
+      "reason": "buildWorkflow takes a SkillCount callback to size node spacing."
+    },
+    {
+      "_key": "a337575fdacf6fd561ea6465d5f4aa0a",
+      "reason": "buildTestsWorkflow takes a SkillCount callback to stack the side nodes."
+    },
+    {
+      "_key": "aa012c51364417f2d02ebbb394333dd0",
+      "reason": "lastHandoffLabel trims the captured label through normalizeHandoffLabel before returning it."
+    },
+    {
+      "_key": "b8b6b0c73231df0bb7967d175e596c6c",
+      "reason": "maestroConfigRefusal returns a ConfigRefusal describing why the config is unusable."
+    },
+    {
+      "_key": "c1bec833b1195dab3bbc55d205b86568",
+      "reason": "maestroConfigRefusal formats the found version for its unsupported-version message via describeVersion."
+    },
+    {
+      "_key": "c387f07bf31a9782573d9b952d203255",
+      "reason": "buildTestsWorkflow labels each multi-agent test → impl failure edge with testFailLabel."
+    },
+    {
+      "_key": "d6e5e70f75dbdadae02f6e08b3109e32",
+      "reason": "buildTestsWorkflow chains the happy path with succ edges."
+    },
+    {
+      "_key": "fa344b645655972a9c5cd0f00fd48036",
+      "reason": "buildWorkflow chains the happy path with succ edges."
+    }
+  ]
 }

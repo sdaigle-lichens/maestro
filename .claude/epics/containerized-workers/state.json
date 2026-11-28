@@ -65,6 +65,14 @@
       "runtime": "docker",
       "manager_approval": true,
       "finished_at": "2026-11-27T23:24:56.575Z"
+    },
+    {
+      "name": "containerized-workers-189",
+      "task": "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "pane": "w9:p1Y",
+      "added_at": "2026-11-27T23:41:20.145Z",
+      "runtime": "host",
+      "manager_approval": true
     }
   ],
   "log": [
@@ -438,6 +446,24 @@
       "id": "r014",
       "file": "inbox/r014-183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
       "at": "2026-11-27T22:16:51.915Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "review",
+      "id": "m010",
+      "task": "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.review.md",
+      "at": "2026-11-28T00:53:55.577Z",
+      "from": "containerized-workers-189"
+    },
+    {
+      "kind": "verdict",
+      "id": "m010",
+      "task": "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-28T00:58:49.556Z",
       "by": "maestro-mgr-6c076e03"
     }
   ]

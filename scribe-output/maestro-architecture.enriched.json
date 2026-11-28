@@ -2,6 +2,44 @@
   "concept": "maestro-architecture",
   "vertices": [
     {
+      "_key": "1022a74a2e4fd890a46e60ea44601ad0",
+      "purpose": "Strips surrounding straight/curly quotes and trailing . , ; : ! from a HANDOFF label so \"success\", success. and success\" all route as success; the label's inner text is untouched (183).",
+      "inputs": [
+        "raw: the label text captured after HANDOFF:"
+      ],
+      "outputs": [
+        "the label with only its edges trimmed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-contract",
+        "label-normalisation"
+      ],
+      "sig_seen": "function normalizeHandoffLabel(raw: string): string",
+      "hash_seen": "90ccb46f9d8cab85de5003f337d8583163078f6f9ccdc3613ca0dbdc3eb5a4cc"
+    },
+    {
+      "_key": "16925508df4cfc37bbb765113649dba0",
+      "purpose": "Summarises the current run as resumed (an earlier run's hand-back precedes the boundary) and wroteFiles (a Write/Edit/MultiEdit/NotebookEdit call), so the stop hook can excuse a re-verify-only resumed run from writing a payload (153).",
+      "inputs": [
+        "transcript: JSONL transcript text",
+        "sinceMs: this run's dispatch time, or null"
+      ],
+      "outputs": [
+        "{ resumed, wroteFiles }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "run-boundary",
+        "agent-resume",
+        "payload-check"
+      ],
+      "sig_seen": "function runProfile(transcript: string, sinceMs: number | null = null): { resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "52c4794b966aaa490aeab726c8d25817f3d083657ae6d093b6b13a6e5dba84de"
+    },
+    {
       "_key": "19f30baef430b5724ebb59fc12cbed96",
       "purpose": "The five handoff problems a SubagentStop can flag: missing (no HANDOFF line), contradiction (FAIL verdict with HANDOFF: success), missing_payload (a route's channel file not written), unrouted (a label no condition edge handles) and blocked (the agent ended HANDOFF: blocked on a setup problem only the user can fix).",
       "inputs": [],
@@ -15,6 +53,85 @@
       ],
       "sig_seen": "export type HandoffIssueKind = \"missing\" | \"contradiction\" | \"missing_payload\" | \"unrouted\" | \"blocked\";",
       "hash_seen": "f61a47fd216ef2eab41c9f7a67137a9f927e74b0a030cb7a2a7e88c1b7ca1f65"
+    },
+    {
+      "_key": "21e560bbee57f95f28653797f923955d",
+      "purpose": "Decides whether a transcript entry opens a new run: a promptId change on a non-tool_result user entry (coordinator meta allowed), or any such opening entry when promptId is absent (151/153).",
+      "inputs": [
+        "e: parsed transcript entry",
+        "state: { prompt } current run's promptId, mutated",
+        "sawCall: whether a hand-back was already seen"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "run-boundary",
+        "agent-resume"
+      ],
+      "sig_seen": "function startsRun(e: Entry, state: { prompt: string | null }, sawCall: boolean): boolean",
+      "hash_seen": "52ab37ac89a8b7755f6e608c17f17a837b25d4f45d6cf0f009b2707ed945da9c"
+    },
+    {
+      "_key": "3cf50187b13884ea6f3276198cc9cfc9",
+      "purpose": "True when the current run made no hand-back call, marking a SubagentStop as interim so its HANDOFF line is not judged yet (160).",
+      "inputs": [
+        "transcript: JSONL transcript text, already given time to flush",
+        "sinceMs: this run's dispatch time, or null"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "interim-stop",
+        "handoff-contract"
+      ],
+      "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null): boolean",
+      "hash_seen": "7985d1c143635cd8d72f45303d4dbbe569570512f9e9b0a0aed4566d09122c83"
+    },
+    {
+      "_key": "4eec1f01f8acf3a2be31a5b976860635",
+      "purpose": "Finds a hand-back of the current run in a transcript, used to settle a pending interim stop once the flushed hand-back appears (160).",
+      "inputs": [
+        "transcript: JSONL transcript text",
+        "sinceMs: this run's dispatch time, or null"
+      ],
+      "outputs": [
+        "{ message } when a current-run hand-back call exists, else null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-contract",
+        "interim-stop",
+        "run-boundary"
+      ],
+      "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null; } | null",
+      "hash_seen": "ca6bdbbe3f4da179c65230c6837f751a9df5c7232caff1d30c13616c4ba3edf4"
+    },
+    {
+      "_key": "57fd4a749f5684171240d8e773703bbd",
+      "purpose": "Single pass over a JSONL transcript that resets at each run boundary and collects the current run's hand-back text, whether a hand-back call happened, whether the run is a resume, and whether it wrote files; a SendMessage counts only with an uppercase line-start HANDOFF: (leading quote tolerated) or a malformed HANDOFF line.",
+      "inputs": [
+        "transcript: JSONL transcript text",
+        "sinceMs: dispatch time; earlier-timestamped calls and edits belong to an earlier run"
+      ],
+      "outputs": [
+        "{ text, sawCall, resumed, wroteFiles }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "run-boundary",
+        "interim-stop",
+        "handback-recovery"
+      ],
+      "sig_seen": "function scanRun(transcript: string, sinceMs: number | null): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "a990a07af091480c872e5a39225fbda674e1ee122a34c63388b4ee7258801168"
     },
     {
       "_key": "7767864fdfa65ab49f8f0979fd41fed7",
@@ -84,6 +201,82 @@
       "hash_seen": "13bd8868112644affe01417581a03d5586c90b9c41e4b0a6efc1d69efad2a3db"
     },
     {
+      "_key": "c0c2f639302dddb0a0ba5a22078fd636",
+      "purpose": "Returns the normalised label of the last HANDOFF: line in a message (case-insensitive), or null; every route match reads labels through it.",
+      "inputs": [
+        "msg: the agent's message text (non-strings yield null)"
+      ],
+      "outputs": [
+        "normalised label or null"
+      ],
+      "cross_concept_refs": [
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "handoff-contract",
+        "label-normalisation"
+      ],
+      "sig_seen": "function lastHandoffLabel(msg: unknown): string | null",
+      "hash_seen": "f60321db353ff2f091d8058da4a96237af0921b3d0300b761403935d8cae8051"
+    },
+    {
+      "_key": "c115e7f7c14da31647f6764462b2c6ce",
+      "purpose": "Returns the text of the current run's last SubagentHandback/SendMessage call carrying a HANDOFF line, recovering the label when SubagentStop has no last_assistant_message (087).",
+      "inputs": [
+        "transcript: JSONL transcript text",
+        "sinceMs: this run's dispatch time, or null"
+      ],
+      "outputs": [
+        "hand-back text or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-contract",
+        "handback-recovery"
+      ],
+      "sig_seen": "function handbackHandoff(transcript: string, sinceMs: number | null = null): string | null",
+      "hash_seen": "423d392c7fa9e742637ffe05cede2c9e70002c3325a7e2edf4b4f4e215622ea4"
+    },
+    {
+      "_key": "d4ad1d0e1557275de8b4b6f1e3b56044",
+      "purpose": "Tells whether the current run made any hand-back call, labelled or not, so a missing label after one is a real missing (124).",
+      "inputs": [
+        "transcript: JSONL transcript text",
+        "sinceMs: this run's dispatch time, or null"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-contract",
+        "handback-recovery"
+      ],
+      "sig_seen": "function hasHandbackCall(transcript: string, sinceMs: number | null = null): boolean",
+      "hash_seen": "02407243e0370577bbeba688012779f66af71b1266cb73c51f8caa926a1a71ab"
+    },
+    {
+      "_key": "db0502a1a5f9c94b93829b21a04dfe01",
+      "purpose": "Reports whether a hand-back tool input carries a malformed uppercase HANDOFF line (e.g. `HANDOFF success.`) on a line of its own, which makes the stop final and flagged missing.",
+      "inputs": [
+        "input: a tool_use input (string or object of string fields)"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-contract",
+        "interim-stop"
+      ],
+      "sig_seen": "function carriesMalformedHandoff(input: unknown): boolean",
+      "hash_seen": "901f204a65a81e750633a757727e2ff38808e579de448f44e2c14be1bb6f8988"
+    },
+    {
       "_key": "faa62810753e9585f748b9928a285b6c",
       "purpose": "Builds the hints telling a project with scribe.config.json or a legacy concept-skills list to install and enable the code-graph plugin, with the exact marketplace-add and install commands.",
       "inputs": [
@@ -117,6 +310,10 @@
       "reason": "The route names the scope, sender and receiver to check."
     },
     {
+      "_key": "2ea8598197f64d15baa14c399caf9865",
+      "reason": "scanRun casts each parsed JSONL line to Entry before reading its fields."
+    },
+    {
       "_key": "302c1f7f382dd44338a6a9595c47c3c0",
       "reason": "A sender's moved gap report counts as its payload."
     },
@@ -133,6 +330,18 @@
       "reason": "Lists the channel files in each receiver lane."
     },
     {
+      "_key": "48b98c0eadeb9d61aafb8dc91ffc2744",
+      "reason": "lastHandoffLabel trims the captured label through normalizeHandoffLabel so quotes and trailing punctuation do not break route matching."
+    },
+    {
+      "_key": "50cbb327068403e575ae8a35119ab666",
+      "reason": "isInterimStop negates scanRun's sawCall for the current run."
+    },
+    {
+      "_key": "5296cba899446b1afdf538f4a7f783fc",
+      "reason": "scanRun extracts the HANDOFF-bearing text from a hand-back tool_use input via messageText."
+    },
+    {
       "_key": "55ad32838e89d52e741a81b1aa116615",
       "reason": "Declares the SeedSkills result shape."
     },
@@ -141,12 +350,28 @@
       "reason": "Picks the first design check candidate that resolves."
     },
     {
+      "_key": "64d020e25b0a70d3d3ff982589b63d66",
+      "reason": "scanRun counts a SendMessage as a hand-back when it carries a malformed HANDOFF line, so the stop is final and flagged missing."
+    },
+    {
       "_key": "6e7766a409b6e281a3468fdc36cea45a",
       "reason": "Applies the mtime-since-run-start rule per candidate."
     },
     {
+      "_key": "7610230f17e11150f8a59b18cd172c18",
+      "reason": "startsRun inspects a parsed transcript Entry's type, content, promptId, isMeta and origin."
+    },
+    {
       "_key": "79b8edfd5cd47eee56a786109b7b65f4",
       "reason": "Detects a scribe gap report that must leave the write slot."
+    },
+    {
+      "_key": "7b470f82d81c3387aeb0b7befab88525",
+      "reason": "hasHandbackCall returns the sawCall field of scanHandbacks' current-run scan."
+    },
+    {
+      "_key": "7c4a74fed34cd9c601f69e292a4cbf62",
+      "reason": "landedHandback reuses scanRun's current-run scan and only reports whether a hand-back call was seen and its text."
     },
     {
       "_key": "82073761db6358413c154d9cf3a9da8b",
@@ -161,6 +386,10 @@
       "reason": "Keeps only the files this sender wrote."
     },
     {
+      "_key": "a5fd7660053d13726b8e6186a42c8f50",
+      "reason": "handbackHandoff returns the text field of scanHandbacks' current-run scan."
+    },
+    {
       "_key": "a698735fcb8dea4c5629c9e68ccc111f",
       "reason": "Meeting leftovers are skipped by path, mtime and size."
     },
@@ -169,8 +398,16 @@
       "reason": "Refuses an invalid scope, stamping nothing."
     },
     {
+      "_key": "c43e575f6484170fcb9158bec6d9fe42",
+      "reason": "scanRun resets its collected state whenever startsRun detects a run boundary."
+    },
+    {
       "_key": "ce0a5770928a8681cf47670c6dc9210b",
       "reason": "Resolves each receiver's lane directory."
+    },
+    {
+      "_key": "cf8c4568b3296bad7f2a23d183a3107f",
+      "reason": "runProfile projects the resumed and wroteFiles fields out of scanRun."
     },
     {
       "_key": "e5b3601dfd6bda601a987193ecf040e8",

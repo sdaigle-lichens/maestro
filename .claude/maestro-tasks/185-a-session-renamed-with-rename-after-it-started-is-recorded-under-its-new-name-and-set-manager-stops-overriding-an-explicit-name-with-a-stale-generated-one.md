@@ -39,3 +39,4 @@ Add tests, including messages in source code. Rebuild the generated plugin libs 
 ## Blocked by
 
 - `183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md`
+- `189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md`
