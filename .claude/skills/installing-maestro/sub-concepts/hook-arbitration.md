@@ -36,7 +36,8 @@ It asks `pluginCopyStandsDown` instead:
   the copy of the checkout holding `cwd`, not the one the record sits in.
 - The **plugin copy stands down** only when the checkout holding `cwd` (else `CLAUDE_PROJECT_DIR`)
   has the copy on disk **and** the hook is registered there, in `CLAUDE_PROJECT_DIR` or the record's
-  checkout. With no file to run, yielding would leave the hook running nowhere.
+  checkout. With no file to run, yielding would leave the hook running nowhere. The checkout is found
+  by `checkoutRootOf` in `gate-project.ts` (`190`), the same project-root walk `session-name.ts` uses.
 
 This is the one exception to the header rule "keyed on the registration, never on the twin file
 existing": here the twin file is also required. Every other hook still uses `projectOwnsHook`.

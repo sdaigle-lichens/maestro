@@ -188,7 +188,9 @@ shown to a reader names the absolute `<main_root>/.claude/channels/...` path:
   `.claude/channels`, outside the lane the receiver reads.
 - **The write guard has a second base.** `maestro-channel-write-guard.js` reads `worktree.main_root`
   from `session.json` and passes it as `worktreeMainRoot` to `checkChannelWrite`. The main checkout's
-  own scope directory is accepted next to the cwd's. Both bases use one test (`inOwnScope`): real
+  own scope directory is accepted next to the project's. **`190`:** the lane base is the project root
+  (`projectDir`, from `gate-project.ts`), not the cwd, so a write from a subfolder of the checkout
+  resolves to the same lanes; relative targets still resolve against the cwd. Both bases use one test (`inOwnScope`): real
   paths, no symlinked `.claude/channels` or scope directory, target inside `<scope>/`. Still denied:
   another task's scope, the legacy root layout, the main checkout's other files, and a raw `..`
   segment even when it resolves into the own scope.

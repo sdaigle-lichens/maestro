@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.9"
-  last-update: 896b625d0fdbdcc2736ea415b8a4419efce8a705
+  version: "3.10"
+  last-update: 4ff54801a59f3e6100d35ffab36775801a0eae44
 ---
 
 # Core ↔ plugin parity
@@ -315,6 +315,11 @@ only; the grep stays `0`.
 its signature: the label is read through the new `normalizeHandoffLabel`, which strips surrounding quotes
 and trailing `. , ; : !`. Same name, same arity, a different answer for `"success"` or `success.`, so only a
 rebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`.
+`190` adds `gate-project.ts` to `maestro-session` (`projectRootCandidates`, `hasMaestroProject`,
+`checkoutRootOf`, `enclosingProjectRoot`, `locateSessions`), and `human-review-gate.ts` adds
+`isInMaestroRun`, `cannotTellReason` and `ReviewGateState`; `session-name.ts` and `hook-arbitration.ts`
+import the walk from `gate-project.ts`. Both are the shared source of truth, so editing either file
+without a rebuild leaves the hooks on the old walk. `fs`/`path`-only; the grep stays `0`.
 
 ## Why the build is so specific
 
