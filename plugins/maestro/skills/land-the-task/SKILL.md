@@ -33,6 +33,17 @@ retry it and do not work around it. Run `git -C <WT> status` to see what state i
 give the user the exact command to run with `!` (the script prints it when it knows it, e.g.
 `! git -C <ROOT> switch <DEFAULT>`) and wait for them.
 
+**A containerized worker** (`MAESTRO_WORKER_RUNTIME` is `docker`) lands through the host. Its view of
+the main checkout's git state, `<DEFAULT>` included, can be stale, and `.git`'s own files are
+read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
+
+| Step | In a container |
+| --- | --- |
+| 3 | Skip the rebase: against a stale `<DEFAULT>` it reports "up to date" and does nothing. The host merge integrates newer commits. To resolve a conflict it reported, ask the manager or user for the host's `<DEFAULT>` SHA and rebase onto that SHA |
+| 4 | Do not read the current version from `<DEFAULT>`. Leave the bump to whoever merges when the merge plan says so; else ask the manager or user for the version on the host's `<DEFAULT>` |
+| 8 | Skip: `switch-back` refuses in a container |
+| 9 | Never merge here. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
+
 ## 1. Be on the task branch
 
 - In a worktree, `<WT>` is already on `<BRANCH>`.

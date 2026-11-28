@@ -30,6 +30,8 @@ const {
   checkHumanReview,
   projectOwnsHook,
   storedSessionName,
+  mainCheckoutRoot,
+  worktreePathFor,
 } = require("./lib/maestro-session.cjs");
 
 // The epic bundle is optional (an older install lacks it): every use below tolerates null.
@@ -58,10 +60,14 @@ function projectConfig(cwd) {
   return readJson(path.join(cwd, ".claude", "maestro.json"));
 }
 
-function headCommit(cwd) {
+// `189`: manager approval applies only to a containerized worker, whose view of the main checkout's
+// HEAD can be stale: the commit under review is its task worktree's, never the main checkout's.
+function taskHeadCommit(cwd, task) {
   try {
+    const worktree = worktreePathFor(mainCheckoutRoot(cwd), task);
+    if (!worktree || !fs.existsSync(worktree)) return null;
     return execFileSync("git", ["rev-parse", "HEAD"], {
-      cwd,
+      cwd: worktree,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
@@ -83,7 +89,7 @@ function managerApprovalFor(cwd, state) {
     const verdict = epics.findApproval(
       epics.approvalsDir(os.homedir()),
       { project: epics.projectKeyFor(cwd), epic, task, stop: "human review" },
-      headCommit(cwd)
+      taskHeadCommit(cwd, task)
     );
     return { active: true, message: epics.approvalGuidance(verdict, task, "human review") };
   } catch {

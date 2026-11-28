@@ -65,6 +65,17 @@ function capture(cmd, args, cwd) {
   return r.error || r.status !== 0 ? null : String(r.stdout).trim();
 }
 
+// `189`: the commit of the default branch (what origin/HEAD points at) on the host, the start point of
+// the worker's worktree; undefined when it cannot be determined (the worktree command then refuses or
+// warns in the container). Local branch first, else the remote's, as `worktree` itself picks.
+function defaultBranchCommit(root) {
+  const head = capture("git", ["-C", root, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
+  const name = head && head.replace(/^origin\//, "");
+  if (!name) return undefined;
+  const commitOf = (ref) => capture("git", ["-C", root, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+  return commitOf(`refs/heads/${name}`) || commitOf(`refs/remotes/origin/${name}`) || undefined;
+}
+
 // The git-tracked files of a directory that is itself a repo root, else null (the caller then
 // copies with the exclusion filter alone).
 function gitTrackedFiles(dir) {
@@ -459,6 +470,11 @@ try {
         } catch {
           approvals = null;
         }
+        // `189`: `.git` is mounted read-only, so the directories mounted writable over it must exist on
+        // the host first (a repository that never had a worktree has no `.git/worktrees`).
+        const gitDir = path.join(root, ".git");
+        if (fs.existsSync(gitDir) && fs.statSync(gitDir).isDirectory())
+          for (const rel of rt.GIT_REQUIRED_DIRS) fs.mkdirSync(path.join(root, rel), { recursive: true });
         const mounts = rt.workerMounts({
           repoRoot: root,
           worktreePath,
@@ -474,6 +490,7 @@ try {
           model: flags.model,
           repoRoot: root,
           mounts,
+          baseCommit: defaultBranchCommit(root),
           gitIdentity: {
             name: capture("git", ["-C", root, "config", "user.name"]) || undefined,
             email: capture("git", ["-C", root, "config", "user.email"]) || undefined,

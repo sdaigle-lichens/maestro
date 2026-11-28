@@ -63,7 +63,7 @@ export {
 export { gateManagerApproval } from "../human-review-gate.js";
 
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).
-export { isContainerWorker, refreshRuntimeWords } from "../worker-runtime.js";
+export { isContainerWorker, refreshRuntimeWords, WORKER_BASE_ENV } from "../worker-runtime.js";
 
 export { runEpicBoundary, formatBoundary } from "../epic-boundary.js";
 

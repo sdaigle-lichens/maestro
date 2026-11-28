@@ -123,7 +123,7 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 const epics = require("./lib/maestro-epic.cjs");
 const os = require("os");
-const { resolveSessionId, storedSessionName, mainCheckoutRoot } = require("./lib/maestro-session.cjs");
+const { resolveSessionId, storedSessionName, mainCheckoutRoot, worktreePathFor } = require("./lib/maestro-session.cjs");
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
@@ -181,6 +181,14 @@ function gitRunner(cwd, args) {
   } catch (err) {
     return { ok: false, out: String((err && err.stdout) || "").trim() };
   }
+}
+
+// `189`: the commit a stop is checked against when `--commit` is not given. A containerized worker
+// never takes the main checkout's HEAD (its view of it can be stale): it takes its task worktree's.
+function stopCommit(task) {
+  if (!epics.isContainerWorker()) return gitRunner(projectDir, ["rev-parse", "HEAD"]).out || null;
+  const wt = worktreePathFor(mainCheckoutRoot(projectDir), path.basename(task));
+  return wt && fs.existsSync(wt) ? gitRunner(wt, ["rev-parse", "HEAD"]).out || null : null;
 }
 
 function readBody(file) {
@@ -327,6 +335,8 @@ try {
         task,
         body,
         trackerDone: epics.taskStatusOf(projectDir, task) === "done",
+        // `189`: a container's own view of the default branch can be stale.
+        defaultRef: epics.isContainerWorker() ? process.env[epics.WORKER_BASE_ENV] : undefined,
       });
       if (!guard.ok) fail(guard.message);
       // The reporting session's stored name wins over --from (`113`).
@@ -468,7 +478,7 @@ try {
         }
         const normalized = epics.normalizeStop(stop);
         if (!normalized) fail(`"${stop}" is not a stop (one of ${epics.APPROVAL_STOPS.join(", ")})`);
-        const head = flags.commit || gitRunner(projectDir, ["rev-parse", "HEAD"]).out || null;
+        const head = flags.commit || stopCommit(task);
         const verdict = epics.findApproval(root, { project, epic, task, stop: normalized }, head);
         const words = epics.approvalGuidance(verdict, task, normalized);
         process.stdout.write(verdict.ok ? `APPROVED: ${words}\n` : `NOT APPROVED (${verdict.code}): ${words}\n`);

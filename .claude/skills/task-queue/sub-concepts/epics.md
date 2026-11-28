@@ -178,8 +178,9 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
   '.claude/maestro-tasks/<task.md>'` instead; the herdr steps do not change. `run` (in
   `worker-runtime.ts`, wrapped by `maestro-worker-runtime.cjs`) starts `docker run -it --rm --init` with:
   - the repo bind-mounted at its host path, and `.claude/settings.json`, `.claude/settings.local.json`
-    (a copy with its `hooks` section removed), `.claude/scripts`, `.claude/hooks`, `.git/hooks` and
-    `.git/config` mounted read-only over it. `186`: the settings copies also drop
+    (a copy with its `hooks` section removed), `.claude/scripts`, `.claude/hooks`, `.git` (`189`),
+    `.git/hooks` and `.git/config` mounted read-only over it; `189`: `.git/objects`, `refs`, `logs`,
+    `worktrees`, `lfs` and `rr-cache` mounted writable again (`GIT_WRITABLE_PATHS`). `186`: the settings copies also drop
     `permissions.blockReadsOutsideWorkingDirectories` (`liftReadBlock`, `filterSettingsLocal`); a `true`
     in any settings scope wins, so no override can lift it;
   - the task's `<repo>-task-N` worktree mounted at its own path, so it exists on both sides. `186`: the
@@ -192,6 +193,13 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
     with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
     `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).
     Host launches never get it.
+  - Git state (`189`). `.git` is read-only, so a stale container view cannot rewrite the host's index or
+    `HEAD`. Accepted limits (verified by tests only; the live check waits for the next Docker trial): branch
+    refs stay writable (any branch, the default branch included; convention only); agent-typed git reads can
+    see stale state; files the host replaces by rename (`status.json`, task files) can stay stale. In a
+    container `merge` and `switch-back` refuse before any git call and print the host command; `worktree`
+    starts from `MAESTRO_WORKER_BASE` (the host's default-branch commit at launch); an approval check without
+    `--commit` compares against the task worktree's `HEAD`.
 
   The herdr socket is never mounted: pane input from the manager stays the only control channel.
   `image` builds the per-project image, tagged by a hash of the enabled plugins pinned to their host

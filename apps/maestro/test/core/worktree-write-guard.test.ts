@@ -203,9 +203,9 @@ describe("merge conflict on a generated lib names the resolution (082)", () => {
     expect(run.stdout).not.toContain("cp plugins/maestro/scripts/lib/");
   });
 
-  // `179`: the same conflict run from a containerized worker. The mounts there are read-only, so the
-  // hint must send the user to the HOST, and must not offer the sandboxed-agent wording.
-  it("tells a containerized worker to run pnpm refresh:runtime on the host, not in the container (179)", async () => {
+  // `189`: the same merge run from a containerized worker is refused before git: no conflict is ever
+  // reached there, and the user is sent to the host.
+  it("refuses the merge in a containerized worker and prints the host command (189)", async () => {
     const { root, wt } = await worktreeRun();
     const lib = path.join("plugins", "maestro", "scripts", "lib", "maestro-scratch-lib.cjs");
     const mirror = path.join(".claude", "scripts", "lib", "maestro-scratch-lib.cjs");
@@ -236,11 +236,9 @@ describe("merge conflict on a generated lib names the resolution (082)", () => {
     });
 
     expect(run.status).toBe(1);
-    expect(run.stdout).toContain("on the HOST");
-    expect(run.stdout).toContain("read-only");
-    expect(run.stdout).not.toContain("sandboxed agent");
-    expect(run.stdout).not.toContain("! pnpm refresh:runtime");
-    expect(run.stdout).not.toContain("cp plugins/maestro/scripts/lib/");
+    expect(run.stdout).toContain("merge REFUSED — this is a containerized worker");
+    expect(run.stdout).toContain("merge '002'");
+    expect(run.stdout).not.toContain("generated plugin lib");
   });
 
   it("gives no mirror-copy hint when a hand-written file (or the hand-maintained maestro-tasks.cjs) also conflicts", async () => {
