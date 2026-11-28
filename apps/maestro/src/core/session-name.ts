@@ -22,8 +22,13 @@
 //     session directory, SessionStart re-derives the name from the claim (keyed by session id) or the
 //     epic (`maestro[-mgr]-<id8>` as manager or worker) that recorded it.
 //   - A custom title the user set (`--name`, `/rename`) arrives as the payload's `session_title`. It
-//     is respected: recorded as the name instead, and never overwritten by a hook.
-//   - `storedName` is what the epic and claim CLIs record in preference to a passed-in name.
+//     is respected: recorded as the name instead, replacing whatever was stored, and never
+//     overwritten by a hook. A title that is one of this session's own generated names (either
+//     role's) is not the user's, so it never replaces a stored name.
+//   - `storedName` is what the epic and claim CLIs record in preference to a passed-in name, except
+//     that an explicit `set-manager` / `create --manager` name wins over a merely generated one.
+//   - `sessionProjectDir` picks the checkout whose record a hook updates: the session's cwd can be a
+//     subfolder or another checkout, while the record sits where the session was named.
 //
 // No session id, an invalid one, or no `.claude/maestro.json` means nothing happens at all: the
 // hooks fire in every project the plugin is enabled in, and a non-Maestro project must not grow a
@@ -69,6 +74,12 @@ export function sessionNameFor(sessionId: unknown, role: SessionNameRole): strin
   if (!isValidSessionId(sessionId)) return null;
   const id8 = sessionId.slice(0, 8);
   return `${role === "manager" ? MANAGER_PREFIX : WORKER_PREFIX}${id8}`;
+}
+
+/** True iff `name` is one of the two names derived from `sessionId`, so not one the user chose. */
+export function isGeneratedSessionName(sessionId: unknown, name: unknown): boolean {
+  if (typeof name !== "string") return false;
+  return name === sessionNameFor(sessionId, "worker") || name === sessionNameFor(sessionId, "manager");
 }
 
 /**
@@ -134,6 +145,36 @@ export function storedSessionName(claudeDir: string, sessionId: unknown): Stored
 /** The name recorded in `sessionId`'s session.json, or null. What the epic and claim CLIs prefer. */
 export function storedName(claudeDir: string, sessionId: unknown): string | null {
   return storedSessionName(claudeDir, sessionId)?.name ?? null;
+}
+
+/**
+ * `dir` or its nearest ancestor holding `.claude/maestro.json`, or null. The walk stops at the first
+ * directory with a `.git` entry, so it never leaves the repository `dir` is in.
+ */
+function maestroRootAbove(dir: string): string | null {
+  let current = path.resolve(dir);
+  for (;;) {
+    if (hasMaestroConfig(path.join(current, ".claude"))) return current;
+    const parent = path.dirname(current);
+    if (parent === current || fs.existsSync(path.join(current, ".git"))) return null;
+    current = parent;
+  }
+}
+
+/**
+ * The project directory whose `.claude` the session-name hook should work on, or null when this is
+ * not a Maestro project. The candidates are the Maestro root at or above `cwd`, its main checkout,
+ * and `projectDirEnv` (`CLAUDE_PROJECT_DIR`): the first one that already records a name for this
+ * session wins, so a rename made while the session's cwd is a subfolder or another checkout reaches
+ * the record the CLIs read. With no record anywhere, the first candidate.
+ */
+export function sessionProjectDir(cwd: string, sessionId: unknown, projectDirEnv?: string): string | null {
+  const above = cwd ? maestroRootAbove(cwd) : null;
+  const candidates = [above, above ? mainCheckoutRoot(above) : null, projectDirEnv || null].filter(
+    (dir): dir is string => dir !== null && hasMaestroConfig(path.join(dir, ".claude"))
+  );
+  const recorded = candidates.find((dir) => storedName(path.join(dir, ".claude"), sessionId) !== null);
+  return recorded ?? candidates[0] ?? null;
 }
 
 /**
@@ -215,7 +256,7 @@ export function rederiveSessionName(
   return asWorker ? { name: asWorker, role: "worker" } : null;
 }
 
-function customTitleOf(payload: SessionNamePayload): string | null {
+function titleOf(payload: SessionNamePayload): string | null {
   return typeof payload.session_title === "string" && payload.session_title.trim()
     ? payload.session_title.trim()
     : null;
@@ -227,6 +268,7 @@ function customTitleOf(payload: SessionNamePayload): string | null {
  *
  *   - Not a Maestro session (no name recorded, nothing to re-derive): null, nothing written.
  *   - A custom `session_title` that differs from the recorded name: recorded as the name; null.
+ *     This session's own generated name as the title is not custom and replaces nothing.
  *   - UserPromptSubmit: the recorded name, the first time only.
  *   - SessionStart: the recorded name every time; with no name recorded, the re-derived one.
  */
@@ -237,7 +279,8 @@ export function titleFor(claudeDir: string, payload: SessionNamePayload | null |
   const sessionId = resolveSessionId(payload);
   if (!sessionId || !hasMaestroConfig(claudeDir)) return null;
 
-  const custom = customTitleOf(payload);
+  const title = titleOf(payload);
+  const custom = title && !isGeneratedSessionName(sessionId, title) ? title : null;
   const stored = storedSessionName(claudeDir, sessionId);
 
   if (!stored && event === "SessionStart") {
@@ -247,7 +290,7 @@ export function titleFor(claudeDir: string, payload: SessionNamePayload | null |
       patchState(claudeDir, sessionId, {
         session_name: custom,
         session_name_role: found.role,
-        session_name_custom: custom !== found.name,
+        session_name_custom: true,
         session_name_applied: true,
       });
       return null;
@@ -257,7 +300,7 @@ export function titleFor(claudeDir: string, payload: SessionNamePayload | null |
       session_name_role: found.role,
       session_name_applied: true,
     });
-    return found.name;
+    return title === found.name ? null : found.name;
   }
   if (!stored) return null;
 
@@ -265,7 +308,7 @@ export function titleFor(claudeDir: string, payload: SessionNamePayload | null |
     patchState(claudeDir, sessionId, { session_name: custom, session_name_custom: true, session_name_applied: true });
     return null;
   }
-  if (custom === stored.name) {
+  if (title === stored.name) {
     // Already the title: nothing to emit. Mark it applied so UserPromptSubmit stops trying.
     if (!stored.applied) patchState(claudeDir, sessionId, { session_name_applied: true });
     return null;
