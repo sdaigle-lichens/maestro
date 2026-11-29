@@ -49,3 +49,24 @@ Also update `land-the-task` (steps 3 and 9) and the orchestrator template's end-
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** landing code that moves user files took several review and test rounds, each finding another way to lose a file or misreport it (merge abort after a failed regeneration, untracked-file overwrite, stopped rebase plus abort, `switch-back` over an ignored file, three wrong messages).
+  **Fix:** none
+- **Problem:** the router chained `handoff-issues` with `plan-step` and dispatched the reviewer before reading `NO ROUTE`.
+  **Fix:** none
+- **Problem:** tester rounds ended with empty, malformed or off-label `HANDOFF:` lines, partly because of the dispatch brief's wording, so routing needed the user.
+  **Fix:** none
+- **Problem:** `just` runs in the shell's start directory, so a tester ran the suite and lint against the main checkout instead of the worktree.
+  **Fix:** none
+- **Problem:** subagent channel writes in the worktree run were missing or denied by auto mode; the router wrote them, after asking the user when a denial was reported.
+  **Fix:** none
+- **Problem:** the tester's payload skipped the project's `test_origin` and `acceptance_coverage` fields, which cost one more test and review round.
+  **Fix:** none
+- **Problem:** several 5000 ms tests time out under machine load, so many full runs were red and needed re-runs.
+  **Fix:** none
+- **Problem:** the router misread the user's wish to make the manager first line on a `switch-back` stop and told the manager it took all remaining decisions; the user had to correct it.
+  **Fix:** none
+- **Problem:** a reviewer created scratch repos and a script beyond its channel-only write allowance.
+  **Fix:** none

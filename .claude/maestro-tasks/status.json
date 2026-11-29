@@ -971,9 +971,10 @@
     "epic": "containerized-workers"
   },
   "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "multi-epic-coordination"
+    "epic": "multi-epic-coordination",
+    "unmerged": true
   },
   "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md": {
     "status": "blocked",
@@ -987,6 +988,11 @@
     "blockedBy": [
       "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md"
     ],
+    "epic": "multi-epic-coordination"
+  },
+  "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md": {
+    "status": "ready",
+    "blockedBy": [],
     "epic": "multi-epic-coordination"
   }
 }
