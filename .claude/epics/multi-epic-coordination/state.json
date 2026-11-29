@@ -2,14 +2,14 @@
   "slug": "multi-epic-coordination",
   "created_at": "2026-11-28T15:52:48.839Z",
   "manager": {
-    "name": "maestro-mgr-6a4406ce",
-    "set_at": "2026-11-28T16:08:13.957Z"
+    "name": "multi-epic-coordinator",
+    "set_at": "2026-11-29T23:32:08.848Z"
   },
   "workers": [
     {
       "name": "multi-epic-coordination-192",
       "task": "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
-      "pane": "w9:p22",
+      "pane": "wR:p3",
       "added_at": "2026-11-28T16:17:06.039Z",
       "runtime": "host",
       "manager_approval": true
@@ -17,7 +17,7 @@
     {
       "name": "multi-epic-coordination-194",
       "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
-      "pane": "w9:p23",
+      "pane": "wR:p4",
       "added_at": "2026-11-29T01:04:34.631Z",
       "runtime": "host",
       "manager_approval": true
@@ -173,6 +173,52 @@
       "effective": "on-track",
       "at": "2026-11-29T14:02:36.579Z",
       "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "round": 3,
+      "file": ".claude/maestro-tasks/194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.review-2.md",
+      "at": "2026-11-29T22:59:28.784Z",
+      "from": "multi-epic-coordination-194"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-29T23:14:37.587Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "file": "inbox/r001-192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "at": "2026-11-29T23:19:05.990Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "at": "2026-11-29T23:20:19.270Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "file": "inbox/r002-192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "at": "2026-11-29T23:27:27.754Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "at": "2026-11-29T23:27:37.725Z",
+      "by": "multi-epic-coordinator"
     }
   ]
 }

@@ -973,11 +973,10 @@
   "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md": {
     "status": "done",
     "blockedBy": [],
-    "epic": "multi-epic-coordination",
-    "unmerged": true
+    "epic": "multi-epic-coordination"
   },
   "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md"
     ],

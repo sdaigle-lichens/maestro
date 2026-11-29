@@ -34,3 +34,26 @@ Unchanged from round 1.
 ## Questions
 
 - None.
+
+## Fallback to human review
+
+The recorded manager `maestro-mgr-6a4406ce` is not live, so this stop runs as a human review. This round also added two sentences to published skills (uncommitted): `maestro-manager/SKILL.md` (the guard misses launchers it does not know, such as `flock`, `watch`, `ssh`, `vite-node`) and `land-the-task/SKILL.md` (a data question like "merge X into Y?" with a yes option is held back as a merge approval; it cannot create one, but under the manager route it could trigger an unwanted request).
+
+## Changed
+
+- Branch `task-194` in worktree `maestro-task-194`, rebased onto main `7813d84` as `f1b588d`; conflicts in `.claude/skills/{installing,updating}-maestro/SKILL.md` merged by hand, `scribe-output/*.ast.json` taken from main.
+- Uncommitted: the two skill sentences above.
+
+## Did
+
+- @backend: the two skill sentences.
+- Orchestrator: rebase, conflict resolution, worktree setup.
+
+## Deviations from the ticket
+
+- As listed above: no wake-up of a waiting host worker when its manager dies; a manager idle over 15 minutes with no heartbeat counts as not live.
+
+## Verified
+
+- Full suite (`just verify`) reported green by the user, run outside the sandbox, on `f1b588d` plus the two uncommitted prose edits. Not run by the agent: inside the sandbox the git-driven tests fail on permission errors.
+- Not yet done: `pnpm refresh:runtime` (mirrors) and the parity test; no real Claude session or container exercised.
