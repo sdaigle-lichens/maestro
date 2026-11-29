@@ -371,6 +371,10 @@ export interface ProjectTagsData {
  * To-maestro-tasks start, Maestro end and maestro-manager epic start and end lists. The app writes
  * `maestro.json.start_skills` / `end_skills` here; `maestro-step1-gates.cjs`, `maestro-end-skills.cjs`
  * and `maestro-epic.cjs boundary` read them at invocation time through the SAME `resolveSkillLists`.
+ *
+ * `192`: `landing_skill` is the one landing skill (a skill id, or `null` for none). A read always
+ * carries it and never lists it in `end_skills.maestro`; a write that leaves it out keeps the stored
+ * value.
  */
 export interface SkillListsData {
   /** Resolved, never raw: a project with no `start_skills` reads back as empty lists. */

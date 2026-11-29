@@ -94,8 +94,11 @@ script refusal, not prose:
 
 The `land-the-task` end skill (`plugins/maestro/skills/land-the-task/`, published in maestro 0.15.0)
 walks commit, rebase, version, regenerate, verify, report and an approval-gated merge in order, and
-calls those guarded scripts. This repo's `end_skills.maestro` lists `maestro:land-the-task`. It is
-**not** seeded for new projects, because it commits and merges; a project opts in by listing it.
+calls those guarded scripts. The landing skill is the single `landing_skill` setting (`192`), not an
+`end_skills` entry: the orchestrator runs it last, after the other end skills. This repo sets it to
+`maestro:land-the-task`. A fresh seed sets it to that skill; install and update move a
+`maestro:land-the-task` listed in `end_skills.maestro` into `landing_skill` once, so it never runs twice.
+A project with none sets `landing_skill` to `null`. Landing's own rules are in `task-queue`'s landing sub-concept.
 
 **The verify command (`170`).** `verify_command` in `.claude/maestro.json` wins (a hand-edited string;
 `resolveConfiguredVerifyCommand` in `config.ts` is its one reader, and an app save keeps it). Otherwise

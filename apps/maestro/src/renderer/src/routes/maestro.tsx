@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import Button from "@repo/ui/button";
 import { toast } from "@repo/ui/toast";
 import {
@@ -27,7 +27,9 @@ import { useSkillRefs } from "../utils/skill-ref-context";
 import InstallReportCard from "../components/install-report-card";
 import ChannelLanes from "../components/channel-lanes";
 import SkillRefMark, { SkillRefNotice, SkillRefRecheck } from "../components/skill-ref-mark";
+import LandingSkillPicker from "../components/landing-skill-picker";
 import { getToolsData } from "../utils/tools";
+import { bareSkillName, endSkillChoices, withLandingSkill } from "../utils/landing-skill";
 import type {
   AgentSyncSummary,
   InstallReport,
@@ -513,11 +515,6 @@ function skillListId(s: { id: string; source: string }): string {
   return s.source === "project" || s.source === "user" ? s.id : `${s.source}:${s.id}`;
 }
 
-/** `plugin:skill` and `skill` name the same skill for a list's purposes: compare on what follows the last colon. */
-function bareSkillName(id: string): string {
-  return id.slice(id.lastIndexOf(":") + 1);
-}
-
 function listsOf(lists: MaestroSkillListsSlice): Record<ListKey, string[]> {
   return {
     maestroStart: lists.start_skills.maestro,
@@ -658,7 +655,8 @@ function SkillListPicker({
 }
 
 /**
- * The post-install start/end skills section: one ordered picker per list over the discovered skills.
+ * The post-install start/end skills section: one ordered picker per list over the discovered skills,
+ * plus the single-choice landing skill (`192`) after the Maestro end list, saved in the same slice.
  * Structurally `ProjectTagsCard` above — it writes `maestro.json` on every change with no Save
  * button.
  *
@@ -694,12 +692,12 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
   // A bare id also resolves for a plugin skill, so it is not flagged as missing.
   const known = new Set([...available, ...skills.map((s) => s.id)]);
 
-  const change = async (key: ListKey, ids: string[]) => {
+  const save = async (next: MaestroSkillListsSlice) => {
     setBusy(true);
     try {
-      const res = await callMain(() => window.maestro.project.skillLists.set(withList(lists, key, ids)));
+      const res = await callMain(() => window.maestro.project.skillLists.set(next));
       if (!res.ok) {
-        toast(<>Could not save the start and end skills: {res.error}</>, { variant: "error" });
+        toast(<>Could not save the skill settings: {res.error}</>, { variant: "error" });
         return;
       }
       setLists(res.value);
@@ -711,6 +709,7 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
   };
 
   const current = listsOf(lists);
+  const landingSkill = lists.landing_skill ?? null;
   return (
     <div
       data-testid="maestro-skill-lists"
@@ -729,17 +728,27 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
         <span className="font-mono">.claude/maestro.json</span> on every change and read at the start of the next run.
       </p>
       {SKILL_LISTS.map((row) => (
-        <SkillListPicker
-          key={row.key}
-          testId={`skill-list-${row.key}`}
-          label={row.label}
-          blurb={row.blurb}
-          ids={current[row.key]}
-          available={available}
-          known={known}
-          busy={busy}
-          onChange={(ids) => void change(row.key, ids)}
-        />
+        <Fragment key={row.key}>
+          <SkillListPicker
+            testId={`skill-list-${row.key}`}
+            label={row.label}
+            blurb={row.blurb}
+            ids={current[row.key]}
+            available={row.key === "maestroEnd" ? endSkillChoices(available, landingSkill) : available}
+            known={known}
+            busy={busy}
+            onChange={(ids) => void save(withList(lists, row.key, ids))}
+          />
+          {row.key === "maestroEnd" && (
+            <LandingSkillPicker
+              value={landingSkill}
+              available={available}
+              known={known}
+              busy={busy}
+              onChange={(next) => void save(withLandingSkill(lists, next))}
+            />
+          )}
+        </Fragment>
       ))}
     </div>
   );

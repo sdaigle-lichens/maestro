@@ -363,7 +363,42 @@ export {
   trackerMarksDone,
   type OverwrittenPath,
   type TrackerMap,
+  // `192`: `merge` and `rebase` find the project's paths below the git top level.
+  projectPrefixFor,
 } from "../landing-guards.js";
+// `192`: the `landing` settings, the bounded lock wait, the auto-commit, the regeneration of
+// conflicted generated files and the checks behind `land-result` and `mark-merged`.
+export {
+  readLandingSettings,
+  isAutoCommitPath,
+  waitForLocks,
+  commitAutoPaths,
+  undoAutoCommit,
+  AUTO_COMMIT_SUBJECT,
+  conflictedPaths,
+  regenerateConflicts,
+  undoRegeneration,
+  snapshotCheckout,
+  checkoutDifferences,
+  isNeverCommitPath,
+  setAsidePaths,
+  stagedPaths,
+  type HeldPaths,
+  resolveCommit,
+  isCommitId,
+  isPullRequestUrl,
+  reachableFromDefault,
+  type LandingSettings,
+} from "../landing.js";
+export {
+  snapshotUserFiles,
+  restoreUserFiles,
+  saveUserFiles,
+  changedUserFiles,
+  overwrittenByGitSince,
+  removedUncheckedDirs,
+  type UserFiles,
+} from "../landing-user-files.js";
 export { resolveVerifyCommand, formatVerifyResult, type VerifyCommand } from "../verify-command.js";
 
 // Durable per-project run metrics (`080`) — recorded by the SessionEnd hooks before the session

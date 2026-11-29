@@ -460,7 +460,7 @@ describe("switch-back prints the exact ! command when the switch cannot complete
 
     expect(r.code).toBe(1);
     expect(r.out).toContain("switch-back SANDBOX-BLOCKED");
-    expect(r.out).toContain(`! git -C ${sq(root)} switch main`);
+    expect(r.out).toContain(`! git -C ${sq(root)} switch --no-overwrite-ignore main`);
     expect(r.out).toContain("Do NOT retry it from this session");
     expect(currentBranch(root)).toBe("feature");
   });
@@ -478,7 +478,7 @@ describe("switch-back prints the exact ! command when the switch cannot complete
     expect(r.code).toBe(1);
     expect(r.out).toContain("switch-back FAILED");
     expect(r.out).toContain("the main checkout is unchanged on feature");
-    expect(r.out).toContain(`! git -C ${sq(root)} switch main`);
+    expect(r.out).toContain(`! git -C ${sq(root)} switch --no-overwrite-ignore main`);
     expect(currentBranch(root)).toBe("feature");
     expect(fs.readFileSync(path.join(root, "app.txt"), "utf8")).toBe("untracked clash\n");
   });
@@ -704,10 +704,12 @@ describe("land-the-task skill ships and is wired to the guarded scripts (170)", 
     expect(text).toMatch(/Never commit, merge or\s+push without the user.s explicit approval/);
   });
 
-  it("is listed in this repo's end_skills.maestro", () => {
+  it("is this repo's landing skill, and not also an end skill", () => {
     const cfg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, ".claude", "maestro.json"), "utf8")) as {
+      landing_skill?: string;
       end_skills?: { maestro?: string[] };
     };
-    expect(cfg.end_skills?.maestro).toContain("maestro:land-the-task");
+    expect(cfg.landing_skill).toBe("maestro:land-the-task");
+    expect(cfg.end_skills?.maestro ?? []).not.toContain("maestro:land-the-task");
   });
 });

@@ -282,7 +282,11 @@ describe("merge lands a task across the edge cases of the tracker merge (173)", 
     expect(r.code).toBe(1);
     expect(r.out).toContain("CONFLICT");
     expect(r.out).toContain("shared.txt");
-    expect(fs.readFileSync(trackerPath(root), "utf8")).toBe(local);
+    // `192`: the only difference is the refusal recorded on the task being merged.
+    const after = JSON.parse(fs.readFileSync(trackerPath(root), "utf8"));
+    expect(after["001-a.md"].landing).toMatchObject({ result: "refused" });
+    delete after["001-a.md"].landing;
+    expect(after).toEqual(JSON.parse(local));
     expect(git(root, "rev-parse", "HEAD")).toBe(head);
     expect(fs.existsSync(path.join(root, ".git", "MERGE_HEAD"))).toBe(false);
     expect(fs.existsSync(path.join(root, ".git", "maestro-tracker-before-merge.json"))).toBe(false);

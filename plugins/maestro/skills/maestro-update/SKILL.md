@@ -99,7 +99,11 @@ place the refresh procedure is written down.
    If the JSON summary's `skillListsSeeded` is not `null`, the project's `maestro.json` predated the
    start/end skill lists and this run filled in the missing ones with the fresh-seed defaults (and
    removed a leftover `gates` key). Tell the user which (`start_skills`, `end_skills`, `gates`) and that
-   they can change them on the Maestro desktop app's `/maestro` page. Lists already present are never touched.
+   they can change them on the Maestro desktop app's `/maestro` page. Lists already present are never touched,
+   with one exception: when `skillListsSeeded.landingSkillMigrated` is set, `maestro:land-the-task`
+   moved from `end_skills.maestro` to `landing_skill` (the one skill that lands a finished task); say
+   so, and that it still runs once, after the end skills. A project that never listed it gets no
+   landing skill; it can pick one on the `/maestro` page.
 
    Report `orchestratorSkill.action` from the JSON summary:
    - `synced` — regions refreshed (`.regions` lists which). Mention if the steps changed.

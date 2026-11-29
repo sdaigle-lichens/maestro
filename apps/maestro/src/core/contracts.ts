@@ -509,8 +509,9 @@ export interface MaestroTask {
   epic?: string;
   /**
    * `146`: blockers that are done but whose work is not merged yet (`unmerged: true` in their
-   * tracker entry). Only ever non-empty for an unfinished task inside an epic, where such a blocker
-   * keeps the task `blocked`; the UI shows it as the reason.
+   * tracker entry) and that keep the task `blocked`; the UI shows it as the reason. Only for an
+   * unfinished task: any such blocker inside an epic, and (`192`) one whose pull request is still
+   * open whether or not the task is in an epic.
    */
   unmergedBlockers: string[];
 }
@@ -923,7 +924,13 @@ export interface InstallReport {
    * this run did; `null` when the config already had both lists (never touched) or this run
    * seeded a whole new config (`configSeeded`). The user changes the lists on the app's /maestro page.
    */
-  skillListsSeeded: { start_skills: boolean; end_skills: boolean; gatesRemoved: boolean } | null;
+  skillListsSeeded: {
+    start_skills: boolean;
+    end_skills: boolean;
+    gatesRemoved: boolean;
+    /** `192`: the skill this run moved from `end_skills.maestro` to `landing_skill`. */
+    landingSkillMigrated?: string;
+  } | null;
   /** True when the run found nothing to do — the idempotent second run. */
   unchanged: boolean;
   warnings: string[];

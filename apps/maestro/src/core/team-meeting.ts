@@ -601,6 +601,7 @@ export function buildCommonBrief(input: BriefInput): string {
     `Start skills: maestro=[${list(sl.maestroStart)}], to_maestro_tasks=[${list(sl.toMaestroTasksStart)}], ` +
       `maestro_manager=[${list(sl.managerStart)}]. ` +
       `End skills: maestro=[${list(sl.maestroEnd)}], maestro_manager=[${list(sl.managerEnd)}]. ` +
+      `Landing skill: ${sl.landingSkill ?? "none"}. ` +
       `use_maestro_tasks=${cfg.use_maestro_tasks === true}.`,
     "",
     "## Agents",

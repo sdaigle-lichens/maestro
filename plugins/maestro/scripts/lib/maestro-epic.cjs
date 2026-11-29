@@ -135,8 +135,8 @@ function mainCheckoutRoot(dir) {
   const gitEntry = import_node_path.default.join(dir, ".git");
   try {
     if (!import_node_fs.default.statSync(gitEntry).isFile()) return dir;
-    const text = import_node_fs.default.readFileSync(gitEntry, "utf8");
-    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
+    const text2 = import_node_fs.default.readFileSync(gitEntry, "utf8");
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text2);
     if (!m) return dir;
     const gitDir = import_node_path.default.resolve(dir, m[1]);
     if (import_node_path.default.basename(import_node_path.default.dirname(gitDir)) !== "worktrees") return dir;
@@ -316,8 +316,8 @@ var ESCALATION_TEXT = {
   "security-finding": "a security finding",
   "second-redirect": "a second redirect on the same ticket"
 };
-function classifyGitOperation(text) {
-  const t = text.trim().replace(/\s+/g, " ");
+function classifyGitOperation(text2) {
+  const t = text2.trim().replace(/\s+/g, " ");
   if (/\bgit\b[^;&|]*\bpush\b/.test(t)) {
     return /(\s--force(-with-lease)?\b|\s-f\b|\s\+[\w/.-]+)/.test(t) ? "force-push" : "push";
   }
@@ -369,12 +369,12 @@ function parseEscalationAnswer(toolInput, toolResponse) {
   const questions = toolInput?.questions;
   if (!Array.isArray(questions)) return null;
   for (const q of questions) {
-    const text = typeof q?.question === "string" ? q.question : "";
-    const m = MARKER_RE.exec(text);
+    const text2 = typeof q?.question === "string" ? q.question : "";
+    const m = MARKER_RE.exec(text2);
     if (!m) continue;
     const stop = normalizeStop(m[2].replace(/-/g, " "));
     if (!stop) continue;
-    const texts = answerTexts(toolResponse, text).map((t) => t.trim());
+    const texts = answerTexts(toolResponse, text2).map((t) => t.trim());
     const decisions = new Set(
       texts.map((t) => /^approve\b/i.test(t) ? "approved" : /^reject\b/i.test(t) ? "rejected" : null)
     );
@@ -479,6 +479,26 @@ function recordUserAnswer(root, input) {
 // src/core/tasks.ts
 var import_node_fs9 = __toESM(require("node:fs"), 1);
 var import_node_path7 = __toESM(require("node:path"), 1);
+
+// src/core/landing-record.ts
+var text = (v) => typeof v === "string" && v.trim() !== "";
+function parseLandingRecord(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const v = value;
+  const at = typeof v.at === "string" ? v.at : "";
+  if (v.result === "merged") return { result: "merged", ...text(v.sha) ? { sha: v.sha } : {}, at };
+  if (v.result === "pr-opened" && text(v.url))
+    return { result: "pr-opened", url: v.url, head: typeof v.head === "string" ? v.head : "", at };
+  if (v.result === "refused") return { result: "refused", reason: typeof v.reason === "string" ? v.reason : "", at };
+  return null;
+}
+function formatLandingRecord(record) {
+  const when = record.at ? ` (${record.at})` : "";
+  if (record.result === "merged") return `merged${record.sha ? ` ${record.sha.slice(0, 12)}` : ""}${when}`;
+  if (record.result === "pr-opened")
+    return `pr-opened ${record.url}${record.head ? ` head ${record.head.slice(0, 12)}` : ""}${when}`;
+  return `refused ${record.reason}${when}`;
+}
 
 // src/core/claims.ts
 var import_node_fs8 = __toESM(require("node:fs"), 1);
@@ -685,23 +705,30 @@ function readFileSafe(dir, filename) {
 function buildStatusMap(dir, files, doneSet, previous = {}) {
   const fileSet = new Set(files);
   const unmerged = unmergedSetFrom(previous, doneSet);
+  const prOpen = prOpenSetFrom(previous);
   const out = {};
   for (const filename of files) {
     const blockedBy = parseBlockedBy(readFileSafe(dir, filename));
     const epic = previous[filename]?.epic;
+    const landing = previous[filename]?.landing;
     out[filename] = {
-      status: doneSet.has(filename) ? "done" : blockersSatisfied(blockedBy, epic, doneSet, fileSet, unmerged) ? "ready" : "blocked",
+      status: doneSet.has(filename) ? "done" : blockersSatisfied(blockedBy, epic, doneSet, fileSet, unmerged, prOpen) ? "ready" : "blocked",
       blockedBy,
       // `084`: the tracker owns `epic`, the markdown never does, so a rebuild keeps what was linked.
       ...epic ? { epic } : {},
       // `146`: a done task stays unmerged until `merge` / `mark-merged` clears it.
-      ...doneSet.has(filename) && unmerged.has(filename) ? { unmerged: true } : {}
+      ...doneSet.has(filename) && unmerged.has(filename) ? { unmerged: true } : {},
+      // `192`: the landing result is the task-status command's; a rebuild only carries it.
+      ...landing ? { landing } : {}
     };
   }
   return out;
 }
-function blockersSatisfied(blockedBy, epic, doneSet, fileSet, unmerged) {
-  return blockedBy.every((b) => !fileSet.has(b) || doneSet.has(b) && !(epic && unmerged.has(b)));
+function blockersSatisfied(blockedBy, epic, doneSet, fileSet, unmerged, prOpen) {
+  return blockedBy.every((b) => !fileSet.has(b) || doneSet.has(b) && !prOpen.has(b) && !(epic && unmerged.has(b)));
+}
+function prOpenSetFrom(statusMap) {
+  return new Set(Object.keys(statusMap).filter((k) => statusMap[k]?.landing?.result === "pr-opened"));
 }
 function unmergedSetFrom(statusMap, doneSet) {
   return new Set(Object.keys(statusMap).filter((k) => doneSet.has(k) && statusMap[k]?.unmerged === true));
@@ -736,7 +763,8 @@ function readTaskTracker(projectRoot) {
       status: entry?.status,
       epic: entry?.epic,
       unmerged: entry?.unmerged === true,
-      blockedBy: Array.isArray(entry?.blockedBy) ? entry.blockedBy : []
+      blockedBy: Array.isArray(entry?.blockedBy) ? entry.blockedBy : [],
+      landing: parseLandingRecord(entry?.landing)
     };
   return out;
 }
@@ -1182,13 +1210,13 @@ function orphanInboxEntries(state, epicDir) {
     if (!m) continue;
     const file = import_node_path10.default.posix.join(INBOX_DIR, name);
     if (named.has(file)) continue;
-    let text = "";
+    let text2 = "";
     try {
-      text = import_node_fs12.default.readFileSync(import_node_path10.default.join(epicDir, INBOX_DIR, name), "utf8");
+      text2 = import_node_fs12.default.readFileSync(import_node_path10.default.join(epicDir, INBOX_DIR, name), "utf8");
     } catch {
       continue;
     }
-    const header = (label) => new RegExp(`^- ${label}: (.+)$`, "m").exec(text)?.[1]?.trim();
+    const header = (label) => new RegExp(`^- ${label}: (.+)$`, "m").exec(text2)?.[1]?.trim();
     const id = `${m[1]}${m[2]}`;
     const at = header("Written") ?? "";
     const from = header("From session");
@@ -1364,6 +1392,13 @@ function recordReviewVerdict(projectRoot, task, verdict, by) {
     };
   });
 }
+function openPullRequestsOf(tracker, filename) {
+  return (tracker[filename]?.blockedBy ?? []).flatMap((blocker) => {
+    const landing = tracker[blocker]?.status === "done" ? tracker[blocker].landing : null;
+    return landing?.result === "pr-opened" ? [{ blocker, url: landing.url }] : [];
+  });
+}
+var openPullRequestWords = (prs) => prs.map((p) => `waiting on merge: PR ${p.url} open (${p.blocker})`);
 function crossEpicEdges(tracker, slug) {
   const edges = [];
   for (const task of Object.keys(tracker).sort((a, b) => a.localeCompare(b))) {
@@ -1393,7 +1428,9 @@ function showEpic(projectRoot, slug) {
     return {
       filename,
       status: tracker[filename].status ?? "unknown",
-      running: claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null
+      running: claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null,
+      landing: tracker[filename].landing,
+      openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename)
     };
   });
   return {
@@ -1495,6 +1532,10 @@ function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP) {
     pending: [],
     ready: [],
     waitingOnMerge: [],
+    landings: Object.keys(tracker).sort((a, b) => a.localeCompare(b)).flatMap((filename) => {
+      const { epic, landing } = tracker[filename];
+      return epic === slug && landing ? [{ filename, landing }] : [];
+    }),
     slots: 0
   };
   const own = Object.keys(tracker).filter((f) => tracker[f].epic === slug && tracker[f].status !== "done").sort((a, b) => a.localeCompare(b));
@@ -1510,10 +1551,16 @@ function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP) {
       continue;
     }
     const entry = tracker[filename];
-    const unmerged = entry.blockedBy.filter((b) => tracker[b]?.status === "done" && tracker[b].unmerged);
+    const unmerged = entry.blockedBy.filter(
+      (b) => tracker[b]?.status === "done" && (tracker[b].unmerged || tracker[b].landing?.result === "pr-opened")
+    );
     const unblocked = entry.blockedBy.every((b) => !tracker[b] || tracker[b].status === "done");
     if (unblocked && unmerged.length) {
-      view.waitingOnMerge.push({ filename, unmergedBlockers: unmerged });
+      view.waitingOnMerge.push({
+        filename,
+        unmergedBlockers: unmerged,
+        openPullRequests: openPullRequestsOf(tracker, filename)
+      });
       continue;
     }
     if (entry.status !== "ready" || !unblocked) continue;
@@ -1540,10 +1587,16 @@ function formatReady(view) {
   for (const r of view.running)
     lines.push(`  ${r.filename}  running in session ${r.sessionName ? `"${r.sessionName}"` : "(unnamed)"}`);
   for (const p of view.pending) lines.push(`  ${p.filename}  spawned as "${p.worker}", not claimed yet`);
-  for (const w of view.waitingOnMerge)
-    lines.push(
-      `  ${w.filename}  waiting on merge: ${w.unmergedBlockers.join(", ")} done but not merged (run merge or mark-merged)`
-    );
+  for (const w of view.waitingOnMerge) {
+    const open = new Set(w.openPullRequests.map((p) => p.blocker));
+    const byHand = w.unmergedBlockers.filter((b) => !open.has(b));
+    const why = openPullRequestWords(w.openPullRequests);
+    if (byHand.length)
+      why.push(`waiting on merge: ${byHand.join(", ")} done but not merged (run merge or mark-merged)`);
+    lines.push(`  ${w.filename}  ${why.join("; ")}`);
+  }
+  if (view.landings.length) lines.push("  landing results:");
+  for (const l of view.landings) lines.push(`    ${l.filename}  ${formatLandingRecord(l.landing)}`);
   return lines.join("\n");
 }
 function formatInboxEntry(entry) {
@@ -1573,6 +1626,8 @@ function formatEpic(view) {
   for (const t of view.tasks) {
     const who = t.running ? ` \u2014 running in session ${t.running.sessionName ? `"${t.running.sessionName}"` : "(unnamed)"}` : "";
     lines.push(`    ${t.filename}  [${t.status}]${who}`);
+    if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
+    for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);
   }
   lines.push(`  unacknowledged reports, notes and review requests (${view.unacknowledged.length}):`);
   for (const r of view.unacknowledged) lines.push(`    ${formatInboxEntry(r)}`);
@@ -1587,6 +1642,7 @@ var import_node_fs13 = __toESM(require("node:fs"), 1);
 var import_node_path11 = __toESM(require("node:path"), 1);
 
 // src/core/skill-lists.ts
+var DEFAULT_LANDING_SKILL = "maestro:land-the-task";
 function isPlainObject(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -1600,16 +1656,31 @@ function ids(v) {
   }
   return out;
 }
+function landingSkillOf(value, end) {
+  if (value === null) return null;
+  const [id] = ids([value]);
+  return id ?? (end.includes(DEFAULT_LANDING_SKILL) ? DEFAULT_LANDING_SKILL : null);
+}
 function resolveSkillLists(cfg) {
   if (!isPlainObject(cfg) || cfg.version !== 3) {
-    return { maestroStart: [], toMaestroTasksStart: [], maestroEnd: [], managerStart: [], managerEnd: [] };
+    return {
+      maestroStart: [],
+      toMaestroTasksStart: [],
+      maestroEnd: [],
+      landingSkill: null,
+      managerStart: [],
+      managerEnd: []
+    };
   }
   const start = isPlainObject(cfg.start_skills) ? cfg.start_skills : {};
   const end = isPlainObject(cfg.end_skills) ? cfg.end_skills : {};
+  const listed = ids(end.maestro);
+  const landingSkill = landingSkillOf(cfg.landing_skill, listed);
   return {
     maestroStart: ids(start.maestro),
     toMaestroTasksStart: ids(start.to_maestro_tasks),
-    maestroEnd: ids(end.maestro),
+    maestroEnd: listed.filter((id) => id !== landingSkill && id !== DEFAULT_LANDING_SKILL),
+    landingSkill,
     managerStart: ids(start.maestro_manager),
     managerEnd: ids(end.maestro_manager)
   };

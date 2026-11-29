@@ -157,7 +157,10 @@ Each unfinished epic task (tracker `epic === slug`, oldest first) lands in exact
 A fourth list, `waitingOnMerge` (`146`), holds tasks whose blockers are all done but at least one is
 `unmerged` (see [Task files](task-files.md)); it is never spawnable. `formatReady` prints each as
 `waiting on merge: <blockers> done but not merged (run merge or mark-merged)`. `ready` is not given
-to it, so the manager must merge the blocker (or `mark-merged` after a hand merge) first.
+to it, so the manager must merge the blocker (or `mark-merged` after a hand merge) first. A blocker whose
+`landing` is `pr-opened` (`192`) is shown as `waiting on merge: PR <url> open (<blocker>)` instead; the
+manager waits until the user has pulled, then runs `mark-merged` (with `--merged-as <sha>` for a squash or
+rebase merge).
 
 `slots = max(0, cap − running − pending)`; the text marks the first `slots` ready tasks `[spawn]`,
 the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an integer ≥ 1.

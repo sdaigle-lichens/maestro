@@ -7,7 +7,14 @@ import { resolveSkillLists } from "../../src/core/skill-lists.js";
 
 const v3 = (extra: Record<string, unknown>) => ({ version: 3, ...extra });
 
-const EMPTY = { maestroStart: [], toMaestroTasksStart: [], maestroEnd: [], managerStart: [], managerEnd: [] };
+const EMPTY = {
+  maestroStart: [],
+  toMaestroTasksStart: [],
+  maestroEnd: [],
+  managerStart: [],
+  managerEnd: [],
+  landingSkill: null,
+};
 
 describe("resolveSkillLists — no start_skills", () => {
   it("is empty everywhere, and the old gates booleans are never read", () => {
@@ -32,6 +39,7 @@ describe("resolveSkillLists — start_skills / end_skills", () => {
       maestroEnd: ["z", "y"],
       managerStart: [],
       managerEnd: [],
+      landingSkill: null,
     });
   });
 
@@ -105,6 +113,41 @@ describe("resolveSkillLists — start_skills / end_skills", () => {
     const a = resolveSkillLists(null);
     a.toMaestroTasksStart.push("mutated");
     expect(resolveSkillLists(null).toMaestroTasksStart).toEqual([]);
+  });
+});
+
+describe("resolveSkillLists — the landing skill (192)", () => {
+  const BUILT_IN = "maestro:land-the-task";
+
+  it("is none for a project that never listed the built-in one", () => {
+    const r = resolveSkillLists(v3({ end_skills: { maestro: ["x"] } }));
+    expect(r.landingSkill).toBeNull();
+    expect(r.maestroEnd).toEqual(["x"]);
+  });
+
+  it("takes an unmigrated end_skills entry as the landing skill, once", () => {
+    const r = resolveSkillLists(v3({ end_skills: { maestro: ["a", BUILT_IN, "b"] } }));
+    expect(r.landingSkill).toBe(BUILT_IN);
+    expect(r.maestroEnd).toEqual(["a", "b"]);
+  });
+
+  it("lets an explicit setting win, and an explicit null mean none", () => {
+    const other = resolveSkillLists(v3({ landing_skill: "my:land-pr", end_skills: { maestro: [BUILT_IN] } }));
+    expect(other.landingSkill).toBe("my:land-pr");
+    expect(other.maestroEnd).toEqual([]);
+    const none = resolveSkillLists(v3({ landing_skill: null, end_skills: { maestro: [BUILT_IN, "a"] } }));
+    expect(none.landingSkill).toBeNull();
+    expect(none.maestroEnd).toEqual(["a"]);
+  });
+
+  it("treats an unusable value as unset", () => {
+    for (const bad of ["", "two words", 3, ["a"], {}]) {
+      expect(resolveSkillLists(v3({ landing_skill: bad })).landingSkill, JSON.stringify(bad)).toBeNull();
+      expect(
+        resolveSkillLists(v3({ landing_skill: bad, end_skills: { maestro: [BUILT_IN] } })).landingSkill,
+        JSON.stringify(bad)
+      ).toBe(BUILT_IN);
+    }
   });
 });
 
