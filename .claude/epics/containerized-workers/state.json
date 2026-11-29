@@ -2,8 +2,8 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-epic-manager",
-    "set_at": "2026-11-28T23:21:33.378Z"
+    "name": "containerized-workers",
+    "set_at": "2026-11-29T23:33:43.522Z"
   },
   "workers": [
     {
@@ -593,6 +593,22 @@
       "file": "inbox/n001-from-multi-epic-coordination.md",
       "at": "2026-11-29T02:55:36.662Z",
       "by": "maestro-epic-manager"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "192 merged as a027d8e; 188 and 191 rebase onto it, after 194",
+      "file": "inbox/n002-from-multi-epic-coordination.md",
+      "at": "2026-11-29T23:27:48.518Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-multi-epic-coordination.md",
+      "at": "2026-11-29T23:35:29.284Z",
+      "by": "containerized-workers"
     }
   ]
 }
