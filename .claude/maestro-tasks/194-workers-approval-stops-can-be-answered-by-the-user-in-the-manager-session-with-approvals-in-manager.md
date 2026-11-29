@@ -40,6 +40,11 @@ Also fix the double approval for containerized workers: a worker checks for a ma
 - **Project-root lookup (note n004 from containerized-workers).** 190 merged (`c80f372`). `apps/maestro/src/core/gate-project.ts` is now the single lookup for the project root from any folder of a checkout or worktree. The human-review gate, the channel guard, step0, session-name and hook-arbitration all use it. Build `approvals_in_manager` on it; don't add a second lookup beside it.
 - **Merge order with 192.** 192 is running and will probably merge first. Whichever of 192 and 194 merges second rebases and re-bumps `plugin.json` (the version on main is 0.15.23 or later). Until 192 lands, a merge on main needs `scribe-output/.update-skills.head` set aside (stash push, merge, stash pop).
 
+- **Redirect from m002 (round 1): a host worker falls back by itself.** Acceptance criterion 3 says that with no live manager the worker asks in its own session. A host worker can see whether its manager is live, so it must fall back on its own when the manager is not live. That must not depend on someone passing `--unreachable`, and a test must cover it. How it checks is the implementation's call.
+- **Docker worker with a dead manager (decided by the user).** This limit is accepted. A containerized worker cannot detect a dead manager, so it may wait at the stop. The manager skill and the `/maestro` setting description must say so, and name `approval-request --unreachable` as the way to unblock it in the worker's own pane. No timeout.
+- **Accepted from the brief:** the manager writes the pending escalation itself (`approval-escalate --reason user-approval`), as the manager skill already does for escalations, and the guard may be stricter than the design.
+- **Merge order with containerized-workers 187, 188 and 191.** They touch the same worker-runtime, `maestro-epic` and approval-check code, and 191 also changes how approvals follow commits after a rebase. 194 merges before them (order: 192, then 194, then 188, 191, 187), and they rebase onto it.
+
 ## Blocked by
 
 - `190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md`

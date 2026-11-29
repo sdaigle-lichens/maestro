@@ -105,6 +105,56 @@
       "file": "inbox/n004-from-containerized-workers.md",
       "at": "2026-11-29T00:05:54.427Z",
       "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "note",
+      "id": "n005",
+      "from_epic": "containerized-workers",
+      "from": "maestro-epic-manager",
+      "subject": "main is clean for 192 except the HEAD marker",
+      "file": "inbox/n005-from-containerized-workers.md",
+      "at": "2026-11-29T01:32:43.459Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-containerized-workers.md",
+      "at": "2026-11-29T01:32:56.660Z",
+      "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.review.md",
+      "at": "2026-11-29T02:40:23.937Z",
+      "from": "multi-epic-coordination-194"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "verdict": "redirect",
+      "effective": "redirect",
+      "at": "2026-11-29T02:54:48.198Z",
+      "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "note",
+      "id": "n006",
+      "from_epic": "containerized-workers",
+      "from": "maestro-epic-manager",
+      "subject": "Order 192, 194, then 188/191/187 accepted; 188 still starts after 192",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-11-29T02:55:43.765Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-11-29T02:55:55.381Z",
+      "by": "maestro-mgr-6a4406ce"
     }
   ]
 }
