@@ -13,6 +13,14 @@
       "added_at": "2026-11-28T16:17:06.039Z",
       "runtime": "host",
       "manager_approval": true
+    },
+    {
+      "name": "multi-epic-coordination-194",
+      "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "pane": "w9:p23",
+      "added_at": "2026-11-29T01:04:34.631Z",
+      "runtime": "host",
+      "manager_approval": true
     }
   ],
   "log": [
