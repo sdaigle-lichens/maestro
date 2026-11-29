@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a change to Maestro's runtime actually reaches a project — there are now two delivery paths with different failure modes. Hooks registered project-locally (by the desktop app's /maestro route or /maestro-install) run from copies in <project>/.claude/scripts/ and are stale until someone re-installs. Hooks registered by the maestro plugin run from a per-VERSION marketplace cache that autoUpdate only re-pulls when plugin.json `version` changes, so any edit to hooks/ or scripts/ shipped without a version bump is invisible. Use when a hook or script change isn't taking effect in another project, a SubagentStart/PreToolUse hook 'isn't firing', both copies seem to be firing at once, or before shipping any plugin change. Also carries which component of the version to bump (major/minor/patch, and why nothing reads its magnitude), why both copies firing at once is now arbitrated rather than warned about and which path wins, and why a change to the orchestrator template's FRONTMATTER reaches an existing project only through a purge-and-reinstall."
 metadata:
   type: concept-skill
-  version: "2.8"
-  last-update: ed313d6de65a3317a7830ffe1932ae10a828a5c7
+  version: "2.9"
+  last-update: c80f3724f38d3e01c64e1269ca5fc344fccce9fd
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -23,13 +23,16 @@ project-local (wins per hook)                 plugin-global (fallback / no-insta
 ```
 
 **Both being live is no longer a bug — it is a precedence rule.** The plugin's copy of a hook
-stands down when the project registers that same hook itself, arbitrated at runtime by
-`projectOwnsHook` in `apps/maestro/src/core/hook-arbitration.ts` and called by ten
-of the eleven plugin hook scripts that have a project twin (`HOOK_SCRIPTS`). The eleventh,
-`maestro-channel-write-guard.js`, is **exempt** (`122`): a confinement hook must fail closed, and
-standing down would fail open when the project copy can't run, so both copies always run. So the left column wins per hook, the right column covers any hook the project
-did not register, and neither the app nor this repo touches the user's global configuration to make
-that happen. `InstallStatus.pluginHooksActive` and its warnings are gone.
+stands down when the project registers that same hook itself, arbitrated at runtime in
+`apps/maestro/src/core/hook-arbitration.ts`. Ten of the eleven plugin hook scripts that have a
+project twin (`HOOK_SCRIPTS`) stand down: nine call `projectOwnsHook`, and
+`maestro-session-name.js` calls `pluginCopyStandsDown` (`185`), which also requires the project
+copy's file to exist, because its session record can sit outside the payload's `cwd` checkout. The
+eleventh, `maestro-channel-write-guard.js`, is **exempt** (`122`): a confinement hook must fail
+closed, and standing down would fail open when the project copy can't run, so both copies always
+run. So the left column wins per hook, the right column covers any hook the project did not
+register, and neither the app nor this repo touches the user's global configuration to make that
+happen. `InstallStatus.pluginHooksActive` and its warnings are gone.
 
 **The guard reaches a machine only through path 2's version bump**, because it lives in the plugin's
 copy of the scripts. It shipped in `plugin.json` `0.3.3`; a project still on an older cached version

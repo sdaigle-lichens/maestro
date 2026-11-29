@@ -1,12 +1,13 @@
 {
-  "startedAt": 1795877481543,
+  "startedAt": 1795911944098,
   "by": "hook",
   "concepts": [
-    "maestro-architecture",
-    "plugin-libs-parity"
+    "installing-maestro",
+    "updating-maestro",
+    "claude-session-bridge"
   ],
-  "finishedAt": 1795877772575,
+  "finishedAt": 1795912119093,
   "exitCode": 0,
-  "complete": true,
+  "complete": false,
   "announced": true
 }
