@@ -21,6 +21,13 @@ export {
   currentLaunchSettings,
   recordedManagerApproval,
   managerApprovalForTask,
+  recordedWorker,
+  approvalsInManagerForTask,
+  approvalRouteForTask,
+  markManagerUnreachable,
+  clearManagerUnreachable,
+  approvalRequestBody,
+  approvalRequestWords,
   finishWorker,
   removeWorker,
   linkTasks,
@@ -98,4 +105,19 @@ export {
   escalationMarker,
   parseEscalationAnswer,
   approvalGuidance,
+  // `194`: approvals answered by the user in the manager session.
+  resolveApprovalsInManager,
+  approvalRoute,
+  keysDir,
+  ensureSigningKey,
+  verifyApprovalSignature,
+  stopCommitFor,
+  noStopCommitReason,
+  questionNamesCommit,
+  isEscalationQuestion,
+  prefilledMarkedAnswer,
+  classifyApprovalPrompt,
 } from "../manager-approval.js";
+
+// `194`: the approval guard hook's judgement (`maestro-approval-guard.js`).
+export { approvalGuardHit, approvalGuardReason } from "../approval-guard.js";

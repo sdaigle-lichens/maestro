@@ -11,6 +11,7 @@ import { CONTAINER_APPROVALS_DIR, mountArg, workerMounts, workerRunArgs } from "
 import { checkHumanReview, reviewFileName } from "../../src/core/human-review-gate.js";
 import {
   approvalFile,
+  ensureSigningKey,
   projectKeyFor,
   readPendingEscalation,
   resolveManagerApproval,
@@ -226,6 +227,7 @@ describe("the installed epic CLI never overwrites the user's answer for the same
       decision: "approved",
       source: "user",
       escalation: "security-finding",
+      signWith: ensureSigningKey(path.join(root, "keys"), approvals),
     });
   });
   afterEach(() => fs.rmSync(root, { recursive: true, force: true }));

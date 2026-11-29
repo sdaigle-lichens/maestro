@@ -2148,6 +2148,14 @@ function checkHumanReview(input) {
   if (input.toolName !== "AskUserQuestion" && input.toolName !== "SendMessage") return { allow: true };
   const state = input.state;
   if (!state || !isInMaestroRun(state)) return { allow: true };
+  if (input.toolName === "AskUserQuestion") {
+    if (input.managerEscalation) return { allow: true };
+    if (input.promptApproval && !currentReviewStop(state.plan))
+      return {
+        allow: false,
+        reason: `The ${input.promptApproval.stop} approval is not asked here. ${input.promptApproval.message}`
+      };
+  }
   const manager = typeof input.managerName === "string" ? input.managerName.trim() : "";
   const toManager = !!manager && bareRecipient(input.toolInput?.to) === manager;
   const sending = input.toolName === "SendMessage";
@@ -2174,6 +2182,8 @@ function checkHumanReview(input) {
       allow: false,
       reason: `Human review round ${stop.round}: manager approval is on. ${input.managerApproval.message}`
     };
+  if (reviewFileExists && input.toolName === "AskUserQuestion" && input.userApproval)
+    return { allow: false, reason: `Human review round ${round}: ${input.userApproval.message}` };
   if (reviewFileExists) return { allow: true };
   if (sending && !toManager)
     return cannotTell(`the epic manager is unknown and ${name} does not exist, so this may be the review request`);

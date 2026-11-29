@@ -903,14 +903,19 @@ function WorkerModelCard({ viewedRoot }: { viewedRoot: string }) {
 }
 
 /**
- * Worker runtime (`181`): `worker_runtime` (host default, or docker) and, with docker, `manager_approval`
- * in `maestro.json`. Saving writes only these two fields through the `worker-runtime` slice. Readiness
+ * Worker runtime (`181`): `worker_runtime` (host default, or docker), `approvals_in_manager` (`194`, both
+ * runtimes) and, with docker, `manager_approval` in `maestro.json`. Saving writes only these fields
+ * through the `worker-runtime` slice. Readiness
  * (daemon reachable, token file exists) is computed in main and only displayed here; the token is never
  * read. The image rebuild and the prune dry-run run the project's launcher in main and show its output.
  */
 function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
   const [saved, setSaved] = useState<WorkerRuntimeData | null>(null);
-  const [draft, setDraft] = useState<WorkerRuntimeData>({ workerRuntime: "host", managerApproval: false });
+  const [draft, setDraft] = useState<WorkerRuntimeData>({
+    workerRuntime: "host",
+    managerApproval: false,
+    approvalsInManager: false,
+  });
   const [busy, setBusy] = useState(false);
   const [readiness, setReadiness] = useState<WorkerReadinessData | null>(null);
   const [checking, setChecking] = useState(false);
@@ -954,7 +959,10 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
 
   if (saved === null) return null;
 
-  const dirty = draft.workerRuntime !== saved.workerRuntime || draft.managerApproval !== saved.managerApproval;
+  const dirty =
+    draft.workerRuntime !== saved.workerRuntime ||
+    draft.managerApproval !== saved.managerApproval ||
+    draft.approvalsInManager !== saved.approvalsInManager;
 
   const save = async () => {
     if (!dirty || busy) return;
@@ -1022,6 +1030,31 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
           Save
         </Button>
       </div>
+      <label className="flex items-start gap-2 text-[12px] cursor-pointer">
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label="Approvals in manager"
+          aria-describedby="approvals-in-manager-description"
+          checked={draft.approvalsInManager ?? false}
+          disabled={busy}
+          onChange={(e) => setDraft({ ...draft, approvalsInManager: e.target.checked })}
+          className="mt-0.5 accent-maestro-primary cursor-pointer"
+        />
+        <span>
+          Approvals in manager
+          <span id="approvals-in-manager-description" className="block text-maestro-muted">
+            A worker&apos;s human-review, commit and merge approvals are asked to you in its epic&apos;s manager
+            session; the manager relays the question and never answers it. A host worker falls back to asking in its own
+            session by itself when its manager is not live. A Docker worker cannot detect a dead manager and may wait at
+            the stop, with no timeout: to unblock it, have it run{" "}
+            <span className="font-mono">approval-request --unreachable</span> in its own pane. Where manager approval
+            covers a worker, its rules apply instead and that command is refused. On the host this is permission-level
+            protection (a deny rule and a hook), not the isolation a Docker worker has. Off by default; changing this
+            affects only workers started afterwards.
+          </span>
+        </span>
+      </label>
       {docker && (
         <>
           <label className="flex items-start gap-2 text-[12px] cursor-pointer">

@@ -103,7 +103,7 @@ describe("checkApproval: the gate's record matching (177)", () => {
   });
 
   it("refuses when the worker supplies no commit to compare", () => {
-    expect(checkApproval(record(), want({ commit: null }))).toMatchObject({ ok: false, code: "wrong-commit" });
+    expect(checkApproval(record(), want({ commit: null }))).toMatchObject({ ok: false, code: "no-commit" });
   });
 
   it("findApproval reads the record at the key's path and judges it", () => {
@@ -321,6 +321,10 @@ describe("the manager's writes and the user's answer (177)", () => {
   });
   afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
+  /** `194`: the signing key's directory, and the asked question naming the pending commit. */
+  const keysDir = () => path.join(root, "keys");
+  const asked = `Approve commit ${COMMIT}?`;
+
   const approve = (over: Partial<Parameters<typeof approveStop>[1]> = {}) =>
     approveStop(root, {
       ...KEY,
@@ -384,7 +388,8 @@ describe("the manager's writes and the user's answer (177)", () => {
     escalateStop(root, { ...KEY, stop: "commit", commit: COMMIT, reason: "security-finding" });
     const r = recordUserAnswer(root, {
       ...KEY,
-      answer: { task: TASK, stop: "commit", decision: "approved", answer: "Approve" },
+      keysDir: keysDir(),
+      answer: { task: TASK, stop: "commit", decision: "approved", answer: "Approve", question: asked },
     });
     expect(r.ok).toBe(true);
     expect(readPendingEscalation(root, { ...KEY, stop: "commit" })).toBeNull();
@@ -402,7 +407,8 @@ describe("the manager's writes and the user's answer (177)", () => {
   it("the user's answer cannot be recorded without a pending escalation for that stop", () => {
     const r = recordUserAnswer(root, {
       ...KEY,
-      answer: { task: TASK, stop: "commit", decision: "approved", answer: "Approve" },
+      keysDir: keysDir(),
+      answer: { task: TASK, stop: "commit", decision: "approved", answer: "Approve", question: asked },
     });
     expect(r).toMatchObject({ ok: false });
     expect(fs.existsSync(approvalFile(root, { ...KEY, stop: "commit" }))).toBe(false);
@@ -412,7 +418,8 @@ describe("the manager's writes and the user's answer (177)", () => {
     escalateStop(root, { ...KEY, stop: "commit", commit: COMMIT, reason: "outward-git" });
     const r = recordUserAnswer(root, {
       ...KEY,
-      answer: { task: TASK, stop: "commit", decision: null, answer: "not sure" },
+      keysDir: keysDir(),
+      answer: { task: TASK, stop: "commit", decision: null, answer: "not sure", question: asked },
     });
     expect(r).toMatchObject({ ok: false });
     expect(readPendingEscalation(root, { ...KEY, stop: "commit" })).not.toBeNull();
@@ -422,7 +429,14 @@ describe("the manager's writes and the user's answer (177)", () => {
     escalateStop(root, { ...KEY, stop: "commit", commit: COMMIT, reason: "scope-change" });
     recordUserAnswer(root, {
       ...KEY,
-      answer: { task: TASK, stop: "commit", decision: "rejected", answer: "Reject - cut the extra file" },
+      keysDir: keysDir(),
+      answer: {
+        task: TASK,
+        stop: "commit",
+        decision: "rejected",
+        answer: "Reject - cut the extra file",
+        question: asked,
+      },
     });
     const check = findApproval(root, { ...KEY, stop: "commit" }, COMMIT);
     expect(check).toMatchObject({ ok: false, code: "rejected" });
@@ -437,7 +451,14 @@ describe("the manager's writes and the user's answer (177)", () => {
     escalateStop(root, { ...KEY, stop: "commit", commit: COMMIT, reason: "scope-change" });
     recordUserAnswer(root, {
       ...KEY,
-      answer: { task: TASK, stop: "commit", decision: "rejected", answer: "Reject - cut the extra file" },
+      keysDir: keysDir(),
+      answer: {
+        task: TASK,
+        stop: "commit",
+        decision: "rejected",
+        answer: "Reject - cut the extra file",
+        question: asked,
+      },
     });
     const overwrite = approve({ facts: CLEAN });
     expect(overwrite.ok).toBe(false);
@@ -450,7 +471,8 @@ describe("the manager's writes and the user's answer (177)", () => {
     escalateStop(root, { ...KEY, stop: "commit", commit: COMMIT, reason: "security-finding" });
     recordUserAnswer(root, {
       ...KEY,
-      answer: { task: TASK, stop: "commit", decision: "approved", answer: "Approve" },
+      keysDir: keysDir(),
+      answer: { task: TASK, stop: "commit", decision: "approved", answer: "Approve", question: asked },
     });
   };
   const userFile = () => fs.readFileSync(approvalFile(root, { ...KEY, stop: "commit" }), "utf8");

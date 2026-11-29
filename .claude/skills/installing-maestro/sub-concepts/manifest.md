@@ -10,7 +10,7 @@ Everything lands under `<project>/.claude/`. Three groups, **37 files** today: 1
 `maestro-session-cleanup.cjs`, and the 11 `HOOK_SCRIPTS` renamed `.cjs`. (`084` added
 `scripts/maestro-epic.cjs` and `scripts/lib/maestro-epic.cjs`; `113` added `maestro-session-name`, and
 the post-mortem hook joined the same list; `121` added `maestro-channel-write-guard`; `130`
-`maestro-human-review-gate`; `141` `maestro-session-heartbeat`; `162` `scripts/maestro-workflow-drift.cjs`
+`maestro-human-review-gate`; `141` `maestro-session-heartbeat`; `194` `maestro-approval-guard`; `162` `scripts/maestro-workflow-drift.cjs`
 and `scripts/lib/maestro-seed.cjs`; `175` `scripts/maestro-worker-runtime.cjs` and `scripts/lib/maestro-worker-runtime.cjs`.) `test/core/install.test.ts` and `parity.test.ts` pin the
 set; count from `STATIC_ASSETS` in `install.ts`, not from here.
 
@@ -46,7 +46,7 @@ caught exception.
 (`maestro-inject-agent-context`, `maestro-subagent-log`, `maestro-session-log`,
 `maestro-validate-tasks`, `maestro-step0`, `maestro-enable-task-routing` (`047`),
 `maestro-post-mortem-context`, `maestro-session-name` (`113`), `maestro-channel-write-guard` (`121`),
-`maestro-human-review-gate` (`130`), `maestro-session-heartbeat` (`141`)) keep `.js` in the plugin, whose directory has no `package.json` declaring
+`maestro-human-review-gate` (`130`), `maestro-session-heartbeat` (`141`), `maestro-approval-guard` (`194`)) keep `.js` in the plugin, whose directory has no `package.json` declaring
 a module type. Inside a project the same file may sit under `"type": "module"`, which makes node
 parse their `require()` as ESM and fail the hook **on every tool call**. Scripts already named
 `.cjs` in the plugin are copied under their existing names. Add a hook script to the wrong list and
@@ -141,7 +141,9 @@ the other hooks here the plugin copy does **not** stand down for it (`122`, see 
 | `PreToolUse`    | `.*`         | `maestro-session-log.cjs`          |
 | `PostToolUse`   | `TaskCreate` | `maestro-validate-tasks.cjs`       |
 | `PreToolUse`    | `Write\|Edit\|MultiEdit\|NotebookEdit` | `maestro-channel-write-guard.cjs` (`121`) |
+| `PreToolUse`    | `Write\|Edit\|MultiEdit\|NotebookEdit\|Bash\|Monitor` | `maestro-approval-guard.cjs` (`194`, `APPROVAL_GUARD_MATCHER`) |
 | `PreToolUse`    | `AskUserQuestion\|SendMessage` | `maestro-human-review-gate.cjs` (`130`, `132`) |
+| `PostToolUse`   | `AskUserQuestion` | `maestro-human-review-gate.cjs` (`177`) |
 | `SessionEnd`    | _(none)_     | `maestro-session-cleanup.cjs`      |
 
 `id` is `<Event>:<script>`, unique because a script is registered at most once per event
@@ -170,8 +172,8 @@ Two properties of how they are written:
 strips their `settings.json` entries and deletes the file, and uninstall/purge still match them.
 Today that is `bash-validation.sh`.
 
-**`hooks` is the only key either implementation writes into `settings.json`, save one `permissions.allow`
-rule (below).** No other `permissions` entry, no `env`, no `model` — and `032` is the change that had the strongest reason to break that
+**`hooks` is the only key either implementation writes into `settings.json`, save the `permissions` rules
+below (one `permissions.allow` rule and, since `194`, three `permissions.deny` rules).** No other `permissions` entry, no `env`, no `model` — and `032` is the change that had the strongest reason to break that
 and did not. It needed a permission grant for the command Step 1 injects (an injected command whose
 check answers anything but `allow` aborts the invocation), and put it in the orchestrator
 **template's frontmatter** instead:
@@ -197,6 +199,14 @@ does not cover a subagent's tool calls, so only settings can carry it. Both inst
 `permissions` or `allow` has the wrong shape) and report it as `permissionsAdded`. The leading single
 slash anchors to the settings file's project root. Both uninstallers remove exactly that rule
 (`removeChannelAllowRule`), dropping `allow`/`permissions` only where they emptied them.
+
+**`194` adds three `permissions.deny` rules (`APPROVAL_DENY_RULES`, `core/install.ts`).** `Read` and
+`Edit` on `~/.config/maestro/keys/**` (the signing key) and `Edit` on `~/.config/maestro/approvals/**`
+(the records). They sit under the user's home, so they are not project-scoped, and `addApprovalDenyRules`
+merges them into `deny` without touching other entries. Both installers add them and both uninstallers
+remove them (`removeApprovalDenyRules`). The `Edit` deny also keeps a sandboxed command from writing a record,
+which is why the sandbox allow-list excludes the manager's approval commands. This is permission-level
+protection on the host, not the isolation a worker container gives.
 
 ## The other two writes
 

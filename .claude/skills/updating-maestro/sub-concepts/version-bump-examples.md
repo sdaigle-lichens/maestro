@@ -20,6 +20,14 @@ system, since moved to code-graph), `0.3.2` (agent page) and `0.2.1` (a bare re-
 three landed under a `feat:` subject. The commit message describes the work; the version component
 describes what a *consumer* of the plugin sees change.
 
+## `0.15.25` — approvals in manager (`194`) — patch
+
+A new `PreToolUse` hook script (`maestro-approval-guard.js`, matcher `Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor`),
+new text in two published skills (`maestro-manager`, `land-the-task`), install deny rules and a signed-record format.
+No new skill, agent, command or hook event: the hook is on an existing event, so it is not the `130` new-event case
+(`0.13.0`). The ticket asked for a minor, and the branch was first bumped to `0.16.0`; the epic manager directed
+`0.15.25` when 194 rebased onto `192`'s `0.15.24`, which is what the rule gives. Patch.
+
 ## `0.3.3` — hook arbitration — patch
 
 It changed the behaviour of four existing hook scripts and nothing about the surface: same skills,

@@ -13,13 +13,20 @@
 // AskUserQuestion hook (the user's answer to an escalation, `source: "user"`). The CLI has no way to
 // write a `user` record.
 //
+// `194`: with the opt-in `approvals_in_manager` setting on, any worker's stops (host or container) are
+// asked to the USER in the manager session. Every `user` record is signed (Ed25519) by the recording
+// hook; the private key stays under `~/.config/maestro/keys/`, which is never mounted into a
+// container, and the public key sits beside the records. An unsigned or altered `user` record counts
+// for nothing. On the host this is permission-level protection (deny rules, the approval guard hook),
+// not the isolation a container gives.
+//
 // `fs`/`path`/`crypto` only, so the bundle runs under bare node and carries no `node:sqlite`.
 
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { MaestroConfigV3 } from "./types.js";
-import { mainCheckoutRoot } from "./worktree.js";
+import { mainCheckoutRoot, worktreeBranchFor, worktreePathFor } from "./worktree.js";
 
 export const APPROVAL_STOPS = ["human review", "commit", "merge"] as const;
 export type ApprovalStop = (typeof APPROVAL_STOPS)[number];
@@ -42,6 +49,44 @@ export function resolveManagerApproval(cfg: MaestroConfigV3 | null | undefined):
 /** Manager approval applies to a containerized worker only: a host worker can forge a record. */
 export function managerApprovalApplies(cfg: MaestroConfigV3 | null | undefined, containerWorker: boolean): boolean {
   return containerWorker && resolveManagerApproval(cfg);
+}
+
+/**
+ * `194`: the one reader of `approvals_in_manager`, true only for the boolean `true`. It applies to
+ * host and containerized workers alike.
+ */
+export function resolveApprovalsInManager(cfg: MaestroConfigV3 | null | undefined): boolean {
+  if (!cfg || cfg.version !== 3) return false;
+  const v: unknown = cfg.approvals_in_manager;
+  return v === true;
+}
+
+/**
+ * `194`: where a worker's human-review, commit or merge stop is settled.
+ * `manager-judges`: `manager_approval` covers it (a containerized worker; `177`'s rules unchanged).
+ * `ask-manager`: the user answers it in the manager session. `ask-here`: the worker asks in its own.
+ */
+export type ApprovalRoute = "ask-here" | "ask-manager" | "manager-judges";
+
+export function approvalRoute(input: {
+  containerWorker: boolean;
+  /** The worker's `manager_approval` (recorded at launch, else live). */
+  managerApproval: boolean;
+  /** The worker's `approvals_in_manager` (recorded at launch, else live). */
+  approvalsInManager: boolean;
+  /** The task's epic manager session name, or null when there is none. */
+  manager: string | null | undefined;
+  /** A send to that manager failed and was recorded (`approval-request --unreachable`). */
+  unreachable?: boolean;
+  /**
+   * Whether the manager's session is open. `false` makes the worker ask in its own session. Null or
+   * absent means it cannot be told (a containerized worker): the recorded manager counts as live.
+   */
+  managerLive?: boolean | null;
+}): ApprovalRoute {
+  if (input.containerWorker && input.managerApproval) return "manager-judges";
+  const reachable = !!input.manager?.trim() && !input.unreachable && input.managerLive !== false;
+  return input.approvalsInManager && reachable ? "ask-manager" : "ask-here";
 }
 
 /** Where approvals live: the env override, else `<home>/.config/maestro/approvals`. */
@@ -120,6 +165,8 @@ export interface ApprovalRecord {
   /** Set on a `user` record: the answer text as the hook saw it. */
   answer?: string;
   ts: string;
+  /** `194`: set on a `user` record: the recording hook's Ed25519 signature, base64. */
+  signature?: string;
 }
 
 export interface PendingEscalation {
@@ -140,6 +187,70 @@ function writeJson(file: string, value: unknown): void {
   fs.renameSync(tmp, file);
 }
 
+// ------------------------------------------------------------------------------- signing
+
+/** Relative to the host user's home. Never mounted into a worker container. */
+export const KEYS_REL = path.join(".config", "maestro", "keys");
+export const SIGNING_KEY_FILE = "approval-signing.key";
+export const PUBLIC_KEY_FILE = "approval-key.pub";
+
+export function keysDir(home: string): string {
+  return path.join(home, KEYS_REL);
+}
+
+/** What a signature covers. A change to any of these fields breaks it. */
+function signingPayload(r: ApprovalRecord): Buffer {
+  return Buffer.from(
+    JSON.stringify([
+      "maestro-approval-v1",
+      r.project,
+      r.epic,
+      path.basename(r.task),
+      r.stop,
+      r.commit,
+      r.decision,
+      r.note ?? "",
+      r.ts,
+    ])
+  );
+}
+
+/**
+ * The private key in `keys`, created on first use, with its public half (re)written beside the
+ * records in `root` so a worker, containerized or not, can verify.
+ */
+export function ensureSigningKey(keys: string, root: string): crypto.KeyObject {
+  const file = path.join(keys, SIGNING_KEY_FILE);
+  if (!fs.existsSync(file)) {
+    fs.mkdirSync(keys, { recursive: true, mode: 0o700 });
+    const pem = crypto.generateKeyPairSync("ed25519").privateKey.export({ type: "pkcs8", format: "pem" });
+    try {
+      fs.writeFileSync(file, pem, { flag: "wx", mode: 0o600 });
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+    }
+  }
+  const key = crypto.createPrivateKey(fs.readFileSync(file, "utf8"));
+  const pub = crypto.createPublicKey(key).export({ type: "spki", format: "pem" });
+  const target = path.join(root, PUBLIC_KEY_FILE);
+  fs.mkdirSync(root, { recursive: true });
+  const tmp = `${target}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, pub);
+  fs.renameSync(tmp, target);
+  return key;
+}
+
+/** Is `record` signed by the key whose public half is in `root`? Anything unreadable is "no". */
+export function verifyApprovalSignature(root: string, record: ApprovalRecord): boolean {
+  try {
+    if (typeof record.signature !== "string" || !record.signature) return false;
+    const pub = crypto.createPublicKey(fs.readFileSync(path.join(root, PUBLIC_KEY_FILE), "utf8"));
+    return crypto.verify(null, signingPayload(record), pub, Buffer.from(record.signature, "base64"));
+  } catch {
+    return false;
+  }
+}
+
 function readJson(file: string): unknown {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
@@ -155,6 +266,8 @@ export interface RecordInput extends ApprovalKey {
   source: ApprovalSource;
   escalation?: EscalationReason;
   answer?: string;
+  /** `194`: the recording hook's private key; without it a `user` record never verifies. */
+  signWith?: crypto.KeyObject;
 }
 
 /** Write a record (replacing the stop's previous one) and clear any pending escalation it answers. */
@@ -173,6 +286,7 @@ export function writeApproval(root: string, input: RecordInput): { file: string;
     ...(input.answer ? { answer: input.answer } : {}),
     ts: new Date().toISOString(),
   };
+  if (input.signWith) record.signature = crypto.sign(null, signingPayload(record), input.signWith).toString("base64");
   const file = approvalFile(root, input);
   writeJson(file, record);
   if (input.source === "user") fs.rmSync(escalationFile(root, input), { force: true });
@@ -216,7 +330,8 @@ export type ApprovalCheck =
   | { ok: true; record: ApprovalRecord }
   | {
       ok: false;
-      code: "missing" | "wrong-task" | "wrong-stop" | "wrong-commit" | "rejected" | "malformed";
+      code:
+        "missing" | "wrong-task" | "wrong-stop" | "wrong-commit" | "no-commit" | "rejected" | "malformed" | "unsigned";
       reason: string;
     };
 
@@ -235,7 +350,7 @@ export function sameCommit(a: unknown, b: unknown): boolean {
  */
 export function checkApproval(
   record: ApprovalRecord | null | undefined,
-  want: { task: string; stop: ApprovalStop; commit: string | null | undefined }
+  want: { task: string; stop: ApprovalStop; commit: string | null | undefined; noCommitBecause?: string }
 ): ApprovalCheck {
   if (!record) return { ok: false, code: "missing", reason: "no approval record exists for this stop yet" };
   if (record.version !== 1 || typeof record.task !== "string" || typeof record.commit !== "string")
@@ -248,24 +363,95 @@ export function checkApproval(
     };
   if (record.stop !== want.stop)
     return { ok: false, code: "wrong-stop", reason: `the record is for the "${record.stop}" stop, not "${want.stop}"` };
+  // With nothing to compare against, the record is neither a match nor a mismatch: say why.
+  if (!want.commit)
+    return {
+      ok: false,
+      code: "no-commit",
+      reason:
+        `the commit this stop is about cannot be resolved${want.noCommitBecause ? ` (${want.noCommitBecause})` : ""}, ` +
+        `so the record for commit ${record.commit} cannot be compared with it`,
+    };
   if (!sameCommit(record.commit, want.commit))
     return {
       ok: false,
       code: "wrong-commit",
-      reason: `the record approves commit ${record.commit}, not ${want.commit || "(no commit given)"}`,
+      reason: `the record approves commit ${record.commit}, not ${want.commit}`,
     };
   if (record.decision !== "approved")
     return {
       ok: false,
       code: "rejected",
-      reason: `the manager rejected this stop${record.note ? `: ${record.note}` : ""}`,
+      reason: `the ${record.source === "user" ? "user" : "manager"} rejected this stop${record.note ? `: ${record.note}` : ""}`,
     };
   return { ok: true, record };
 }
 
-/** Read the record at the key's path and judge it for `want.commit`. */
-export function findApproval(root: string, key: ApprovalKey, commit: string | null | undefined): ApprovalCheck {
-  return checkApproval(readApproval(root, key), { task: key.task, stop: key.stop, commit });
+/**
+ * Read the record at the key's path and judge it for `commit`. `194`: a `user` record counts only
+ * with a valid signature for this project and epic. `userOnly` (every route but `manager-judges`)
+ * also refuses a record the user did not answer.
+ */
+export function findApproval(
+  root: string,
+  key: ApprovalKey,
+  commit: string | null | undefined,
+  options: { userOnly?: boolean; noCommitBecause?: string } = {}
+): ApprovalCheck {
+  const record = readApproval(root, key);
+  if (record && options.userOnly && record.source !== "user")
+    return {
+      ok: false,
+      code: "missing",
+      reason: "only the user's own recorded answer settles this stop, and there is none",
+    };
+  if (
+    record?.source === "user" &&
+    (record.project !== key.project || record.epic !== key.epic || !verifyApprovalSignature(root, record))
+  )
+    return {
+      ok: false,
+      code: "unsigned",
+      reason: "the recorded user answer is not signed by this machine's recording hook, or was changed after signing",
+    };
+  const { noCommitBecause } = options;
+  return checkApproval(record, { task: key.task, stop: key.stop, commit, noCommitBecause });
+}
+
+/** Runs git in `cwd` and returns its trimmed output, or null on failure. Supplied by the caller. */
+export type GitRead = (cwd: string, args: string[]) => string | null;
+
+/**
+ * The commit a stop on `task` is about when none is named: the task worktree's HEAD, else (host) the
+ * task branch's tip, else the checkout's HEAD. A `merge` stop is about the task branch's tip even in
+ * a worktree, whose HEAD can be detached from it. `189`: a containerized worker never takes the main
+ * checkout's, whose view can be stale.
+ */
+export function stopCommitFor(
+  projectDir: string,
+  task: string,
+  containerWorker: boolean,
+  git: GitRead,
+  stop?: ApprovalStop | null
+): string | null {
+  const main = mainCheckoutRoot(projectDir);
+  const worktree = worktreePathFor(main, path.basename(task));
+  const branch = worktreeBranchFor(task);
+  const tipIn = (cwd: string) =>
+    branch ? git(cwd, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]) : null;
+  if (worktree && fs.existsSync(worktree))
+    return (stop === "merge" ? tipIn(worktree) : null) || git(worktree, ["rev-parse", "HEAD"]) || null;
+  if (containerWorker) return null;
+  return tipIn(main) || git(projectDir, ["rev-parse", "HEAD"]) || null;
+}
+
+/** Why `stopCommitFor` found no commit, in words for the worker. */
+export function noStopCommitReason(projectDir: string, task: string, containerWorker: boolean): string {
+  const worktree = worktreePathFor(mainCheckoutRoot(projectDir), path.basename(task));
+  if (worktree && fs.existsSync(worktree)) return `git could not read a commit in the task worktree ${worktree}`;
+  if (containerWorker)
+    return `there is no task worktree${worktree ? ` at ${worktree}` : ""}, and a containerized worker never takes the main checkout's commit`;
+  return `git could not read a commit in ${projectDir}`;
 }
 
 // ------------------------------------------------------------------------------- escalation
@@ -278,6 +464,7 @@ export const ESCALATION_REASONS = [
   "config-change",
   "security-finding",
   "second-redirect",
+  "user-approval",
 ] as const;
 export type EscalationReason = (typeof ESCALATION_REASONS)[number];
 
@@ -294,6 +481,7 @@ export const ESCALATION_TEXT: Record<EscalationReason, string> = {
   "config-change": "a change to agents, skills, workflows, rules or settings",
   "security-finding": "a security finding",
   "second-redirect": "a second redirect on the same ticket",
+  "user-approval": "this project asks you for a worker's approvals in the manager session",
 };
 
 /**
@@ -370,6 +558,8 @@ export interface EscalationAnswer {
   stop: ApprovalStop;
   decision: ApprovalDecision | null;
   answer: string;
+  /** `194`: the marked question as asked; a record needs it to name the pending commit. */
+  question?: string;
 }
 
 function answerTexts(toolResponse: unknown, question: string): string[] {
@@ -405,17 +595,134 @@ export function parseEscalationAnswer(toolInput: unknown, toolResponse: unknown)
       texts.map((t) => (/^approve\b/i.test(t) ? "approved" : /^reject\b/i.test(t) ? "rejected" : null))
     );
     const only = decisions.size === 1 ? [...decisions][0] : null;
-    return { task: m[1] as string, stop, decision: only ?? null, answer: texts.join(" | ") };
+    return { task: m[1] as string, stop, decision: only ?? null, answer: texts.join(" | "), question: text };
+  }
+  return null;
+}
+
+/** Does the question name `commit`, in full or abbreviated to at least 7 characters? */
+export function questionNamesCommit(question: unknown, commit: string): boolean {
+  if (typeof question !== "string") return false;
+  return (question.match(/\b[0-9a-f]{7,64}\b/gi) ?? []).some((token) => sameCommit(token, commit));
+}
+
+function questionsOf(toolInput: unknown): unknown[] {
+  const questions = (toolInput as { questions?: unknown } | null | undefined)?.questions;
+  return Array.isArray(questions) ? questions : [];
+}
+
+/** Does this AskUserQuestion carry the manager's escalation marker? */
+export function isEscalationQuestion(toolInput: unknown): boolean {
+  return questionsOf(toolInput).some((q) => MARKER_RE.test(String((q as { question?: unknown })?.question ?? "")));
+}
+
+/**
+ * `194`: a marked question that arrives with `answers` already filled in. The tool would take them as
+ * the user's, so a session could answer for the user; the hook refuses the call.
+ */
+export function prefilledMarkedAnswer(toolInput: unknown): boolean {
+  const answers = (toolInput as { answers?: unknown } | null | undefined)?.answers;
+  if (answers === undefined || answers === null) return false;
+  if (typeof answers === "object" && Object.keys(answers).length === 0) return false;
+  return isEscalationQuestion(toolInput);
+}
+
+/** An option that turns an approval down. */
+const DECLINES =
+  /^(?:no\b|not\b|don'?t\b|do not\b|reject|decline|deny|cancel|request changes|hold\b|wait\b|later\b|skip\b|keep\b|stop\b|abort)/i;
+
+/**
+ * An option whose whole label says "commit" or "merge" the work: "Merge", "Merge now",
+ * "Yes, commit", "Commit and report". "Merge both sides" or "Commit them" is a choice of another kind.
+ */
+function actsOnWork(stop: "commit" | "merge"): RegExp {
+  return new RegExp(
+    String.raw`^(?:yes,? )?(?:approve (?:and )?)?(?:commit and )?${stop}` +
+      String.raw`(?: (?:it|now|this|the (?:task|branch|work|changes)|and (?:merge|report|continue)|(?:to|into) \S+|(?:the )?task-\d+))*` +
+      String.raw`(?: \([^)]*\))?[.!]?$`,
+    "i"
+  );
+}
+
+/**
+ * A question that puts the commit or the merge itself up for approval: a sentence or line that opens
+ * with it ("Commit with this message?", "Merge <task> into main?", "OK to merge?", "Approve the
+ * commit?"), or one about "this commit message" or "the merge plan". The word elsewhere in a
+ * sentence ("should the loader merge the objects", "a pre-commit hook") is not.
+ */
+function asksFor(stop: "commit" | "merge"): RegExp[] {
+  const verb = stop === "commit" ? "commit(?:ting)?" : "(?:commit and )?merg(?:e|ing)";
+  const opening = String.raw`(?:^|[.?!:]\s+|\n\s*)`;
+  const lead = String.raw`(?:(?:ok(?:ay)? to|ready to|proceed (?:with|to)|(?:should|shall|may|can) (?:i|we)|(?:do you )?(?:want|approve)(?: me to)?)(?: now)? (?:the |this )?)?`;
+  const object = String.raw`(?=\s*[?:,]|\s*$| (?:it|now|this|these|and|with|into|all|pending|message\b|plan\b|changes\b|task\b|branch\b|work\b|of (?:task|branch|\x60|\d)|[\x60'"]?(?:task-\d|freeform-|\d{3}-)|(?:the|my|these) (?:task|branch|work|changes|worktree|files|pending|proposed)))`;
+  const noun = stop === "commit" ? "commit message" : "merge plan";
+  // The skills' own shape, `Merge <BRANCH> into <DEFAULT>?`: one word each, whatever the branch is called.
+  const branches = String.raw` [^\s?]+ into [^\s?]+(?: now)?\s*\?`;
+  return [
+    new RegExp(`${opening}${lead}${verb}${stop === "merge" ? `(?:${object}|(?=${branches}))` : object}`, "i"),
+    new RegExp(String.raw`\b(?:this|the) (?:proposed )?${noun}\b`, "i"),
+  ];
+}
+
+/**
+ * `194`: is this AskUserQuestion a worker's commit or merge approval prompt? Those stops are not plan
+ * steps, so the gate reads the question itself, and only these shapes count, so that other questions
+ * that mention a merge or a commit pass: an option that says to commit or merge the work next to one
+ * that declines, or an "approve" / "yes" option under a question that asks for the commit or merge
+ * (`asksFor`). Merge wins over commit. A marked escalation question is never one.
+ */
+export function classifyApprovalPrompt(toolInput: unknown): "commit" | "merge" | null {
+  if (isEscalationQuestion(toolInput)) return null;
+  const stops = ["merge", "commit"] as const;
+  for (const q of questionsOf(toolInput)) {
+    const item = q as { question?: unknown; options?: unknown } | null;
+    const text = typeof item?.question === "string" ? item.question : "";
+    const labels = (Array.isArray(item?.options) ? (item.options as unknown[]) : [])
+      .map((o) => (typeof o === "string" ? o : (o as { label?: unknown } | null)?.label))
+      .filter((l): l is string => typeof l === "string")
+      .map((l) => l.trim());
+    const declinable = labels.some((l) => DECLINES.test(l));
+    const byLabel = declinable && stops.find((s) => labels.some((l) => actsOnWork(s).test(l)));
+    if (byLabel) return byLabel;
+    if (!labels.some((l) => /^(approve|yes)\b/i.test(l))) continue;
+    const byText = stops.find((s) => asksFor(s).some((re) => re.test(text)));
+    if (byText) return byText;
   }
   return null;
 }
 
 /** The words for a worker whose stop has no matching approval, or whose record answers it. */
-export function approvalGuidance(check: ApprovalCheck, task: string, stop: ApprovalStop): string {
+export function approvalGuidance(
+  check: ApprovalCheck,
+  task: string,
+  stop: ApprovalStop,
+  route: ApprovalRoute = "manager-judges"
+): string {
+  const base = path.basename(task);
   if (check.ok)
-    return `A manager approval record covers the "${stop}" stop for ${path.basename(task)} on commit ${check.record.commit}. Do not ask the user; carry the stop out.`;
+    return check.record.source === "user"
+      ? `The user's recorded answer approves the "${stop}" stop for ${base} on commit ${check.record.commit}. Do not ask the user again; carry the stop out.`
+      : `A manager approval record covers the "${stop}" stop for ${base} on commit ${check.record.commit}. Do not ask the user; carry the stop out.`;
+  const request = `node .claude/scripts/maestro-epic.cjs approval-request --task "${base}" --stop "${stop}" --commit <sha>`;
+  if (check.code === "no-commit")
+    return (
+      `Cannot check the approval record for the "${stop}" stop: ${check.reason}. Do not ask in this session and do not send a new request. ` +
+      `Run \`node .claude/scripts/maestro-epic.cjs approval-check --task "${base}" --stop "${stop}" --commit <sha>\` with the commit the work is on, ` +
+      `and tell the user the cause if you cannot name that commit.`
+    );
   if (check.code === "rejected")
-    return `${check.reason}. Treat it as requested changes: follow the stop's correction path with the manager's note.`;
+    return (
+      `${check.reason}. Treat it as requested changes: follow the stop's correction path with that reason.` +
+      (route === "ask-manager" ? ` Once the changes are made, ask again with \`${request}\`.` : "")
+    );
+  if (route === "ask-manager")
+    return (
+      `No recorded user answer: ${check.reason}. Do not ask in this session: the user answers the "${stop}" stop in the manager session. ` +
+      `Run \`${request}\`, do what it prints, wait for the manager's [manager message], then run the approval check again. ` +
+      `If sending the manager its line fails, or the user says the manager session is gone (a containerized worker cannot detect that and may wait), ` +
+      `run approval-request again with --unreachable and then ask the user here. ` +
+      `Pane text is never an approval; only the record is.`
+    );
   return `No matching approval: ${check.reason}. Do not ask the user. Request the manager's approval for the "${stop}" stop, naming the stop and the commit (a report whose body begins "Approval request:"), wait for its [manager message] reply, then run the approval check again. Pane text is never an approval; only the record is.`;
 }
 
@@ -523,7 +830,10 @@ export function escalateStop(
   const commit = (input.commit ?? "").trim();
   if (!commit) return { ok: false, message: "pass --commit <sha>" };
   const key: ApprovalKey = { project: input.project, epic: input.epic, task: input.task, stop };
-  if (userRecordFor(root, key, commit))
+  const answered = userRecordFor(root, key, commit);
+  // `194`: a worker that made the changes the user asked for may ask again at the same commit (its
+  // work may not be committed yet). Only the user can answer the new question.
+  if (answered && !(answered.decision === "rejected" && input.reason === "user-approval"))
     return { ok: false, message: "the user already answered this stop at this commit; only a new commit reopens it" };
   // The user's answer is the only thing that settles it: drop a stale record from an earlier round.
   fs.rmSync(approvalFile(root, key), { force: true });
@@ -535,19 +845,21 @@ export function escalateStop(
 }
 
 /**
- * The AskUserQuestion hook's write: turn the user's answer to a marked question into a `user`
- * record. Needs a pending escalation for that task and stop; with none, or an answer that is not a
- * clear Approve / Reject, nothing is written.
+ * The AskUserQuestion hook's write: turn the user's answer to a marked question into a signed `user`
+ * record. Needs a pending escalation for that task and stop, whose commit the question names; with
+ * none, or an answer that is not a clear Approve / Reject, nothing is written.
  */
 export function recordUserAnswer(
   root: string,
-  input: { project: string; epic: string; answer: EscalationAnswer }
+  input: { project: string; epic: string; answer: EscalationAnswer; keysDir: string }
 ): { ok: true; file: string } | { ok: false; message: string } {
   const { answer } = input;
   if (!answer.decision) return { ok: false, message: "the answer is not a clear Approve or Reject" };
   const key: ApprovalKey = { project: input.project, epic: input.epic, task: answer.task, stop: answer.stop };
   const pending = readPendingEscalation(root, key);
   if (!pending) return { ok: false, message: "no escalation is pending for this stop" };
+  if (!questionNamesCommit(answer.question, pending.commit))
+    return { ok: false, message: `the question does not name the pending commit ${pending.commit}` };
   const { file } = writeApproval(root, {
     ...key,
     commit: pending.commit,
@@ -556,6 +868,7 @@ export function recordUserAnswer(
     source: "user",
     escalation: pending.reason,
     answer: answer.answer,
+    signWith: ensureSigningKey(input.keysDir, root),
   });
   return { ok: true, file };
 }

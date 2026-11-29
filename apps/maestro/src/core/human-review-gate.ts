@@ -173,10 +173,28 @@ export function checkHumanReview(input: {
    * so AskUserQuestion is refused either way, with `message` as the reason.
    */
   managerApproval?: { active: boolean; message: string } | null;
+  /**
+   * `194`: set when the stop is not this pane's to ask: the user answers it in the manager session,
+   * or already answered it. Applies to the inline human review of a manager review stop too.
+   */
+  userApproval?: { message: string } | null;
+  /** `194`: the same for a commit or merge approval prompt, which no plan step marks. */
+  promptApproval?: { stop: "commit" | "merge"; message: string } | null;
+  /** `194`: the epic manager asking the user an escalated stop: never the manager's own review. */
+  managerEscalation?: boolean;
 }): HumanReviewVerdict {
   if (input.toolName !== "AskUserQuestion" && input.toolName !== "SendMessage") return { allow: true };
   const state = input.state;
   if (!state || !isInMaestroRun(state)) return { allow: true };
+  if (input.toolName === "AskUserQuestion") {
+    if (input.managerEscalation) return { allow: true };
+    // A review stop the plan is at takes precedence over what the question's words look like.
+    if (input.promptApproval && !currentReviewStop(state.plan))
+      return {
+        allow: false,
+        reason: `The ${input.promptApproval.stop} approval is not asked here. ${input.promptApproval.message}`,
+      };
+  }
   const manager = typeof input.managerName === "string" ? input.managerName.trim() : "";
   const toManager = !!manager && bareRecipient(input.toolInput?.to) === manager;
   const sending = input.toolName === "SendMessage";
@@ -210,6 +228,8 @@ export function checkHumanReview(input: {
       allow: false,
       reason: `Human review round ${stop.round}: manager approval is on. ${input.managerApproval.message}`,
     };
+  if (reviewFileExists && input.toolName === "AskUserQuestion" && input.userApproval)
+    return { allow: false, reason: `Human review round ${round}: ${input.userApproval.message}` };
   if (reviewFileExists) return { allow: true };
   if (sending && !toManager)
     return cannotTell(`the epic manager is unknown and ${name} does not exist, so this may be the review request`);

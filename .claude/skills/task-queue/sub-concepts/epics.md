@@ -330,6 +330,55 @@ a human review whose review file exists, and the denial says whether a matching 
 (`approvalGuidance`). The gate covers the human-review stop only; the commit and merge stops are checked by the
 orchestrator's `approval-check`. Pane text and `[manager message]` lines are never approval.
 
+## User-answered approvals (`194`)
+
+Opt-in: `"approvals_in_manager": true` in `maestro.json` (default off). Recorded per worker at launch
+(`EpicWorker.approvals_in_manager`, set on first record and never changed after), so a later change
+affects only later workers. Read by `resolveApprovalsInManager`. Host and containerized workers both
+use it.
+
+**Route (`approvalRoute`, `manager-approval.ts`).** Per stop, one of three, checked in this order:
+
+| Route | When | Worker does |
+| --- | --- | --- |
+| `manager-judges` | containerized worker with `manager_approval` on (`177`) | the manager's own approval record, unchanged |
+| `ask-manager` | `approvals_in_manager` on, a manager is named, not marked unreachable, and not known to be dead | writes an approval request to the epic inbox (a host worker also sends the manager one line), then waits |
+| `ask-here` | otherwise | asks the user in its own session (as before) |
+
+A manager approval record (`manager_approval`) is a different thing and keeps its own rules: the manager
+never answers for the user under `ask-manager`.
+
+**Liveness.** A host worker's manager is live when `isManagerSessionLive` finds a fresh heartbeat, or a
+log written within 15 minutes, via the `gate-project.ts` roots. Not live, or no session name recorded,
+means `ask-here` at the next check (`approval-request` prints the fallback; `approval-check` says not
+applicable). A containerized worker cannot see its manager's liveness: it waits at the stop until
+`approval-request --unreachable` is run in its own pane (no timeout).
+
+**Escalation.** The manager runs `approval-escalate --reason user-approval`, which writes the pending
+escalation (the worker's `approval-request` does not; the mounts and deny rules keep it out of the
+worker). It asks the user with a question carrying the `approval-escalation:<task>:<stop>` marker. A
+marked question that arrives with answers already filled in is refused, so the manager cannot answer
+for the user.
+
+**Recording (`recordUserAnswer`).** PostToolUse `AskUserQuestion` on `maestro-human-review-gate` writes a
+`source: "user"` record only from the epic's manager session, only for the marker, only for an answer
+starting "Approve" or "Reject". Each record is an Ed25519 signature over `["maestro-approval-v1", project,
+epic, basename(task), stop, commit, decision, note, ts]`. The private key is
+`~/.config/maestro/keys/approval-signing.key`; the public key `approval-key.pub` sits beside the records
+in `~/.config/maestro/approvals/`.
+
+**Gate.** The worker's gate accepts only a recorded user answer matching its exact task, stop and commit
+(`findApproval`, `userOnly`). A signature that fails to verify is `unsigned` and is refused. A rejection
+stops the worker and prints the user's reason. Commits match by prefix as in `checkApproval`, so an
+approval at HEAD also settles a later review round at the same HEAD; a rejected stop reopens at the same
+commit only through reason `user-approval`.
+
+**Host protection is permission-level, not isolation.** The approval guard (`maestro-approval-guard.js`,
+`PreToolUse`, `core/approval-guard.ts`) and the deny rules `install.ts` adds (`APPROVAL_DENY_RULES`:
+`Read` and `Edit` on the keys, `Edit` on the approvals) stop a worker session writing records or reading
+the key. It misses relative paths in Bash, command aliases, a `MAESTRO_APPROVALS_DIR` override, obfuscated
+commands, and a session renamed to the manager's name. Docker workers are isolated by their read-only mount.
+
 ## Epic boundaries: `boundary` (`158`)
 
 `boundary <slug> start|end [--force]` decides whether the epic's start or end skills are due, claims
