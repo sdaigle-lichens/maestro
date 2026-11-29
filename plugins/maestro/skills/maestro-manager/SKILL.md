@@ -294,6 +294,9 @@ getting round it still can:
   pieces joined in another language, a copy or link under another name), by having a command it treats
   as a reader run something (a `sed` or `git` alias that executes), or through a tool other than
   `Bash` and `Monitor` that runs commands;
+- by a launcher the guard does not know (for example `flock`, `watch`, `ssh` or `vite-node`) that
+  runs the hook, the record writers or `approve`: it follows only the interpreters and wrappers it
+  has a list of;
 - by becoming a manager: `set-manager` refuses a recorded worker of that epic, but a session can
   remove that record first, or create an epic of its own, and the guard accepts the manager of any
   epic. `maestro-epic.cjs` also checks `approve` and `approval-escalate` against the task's own

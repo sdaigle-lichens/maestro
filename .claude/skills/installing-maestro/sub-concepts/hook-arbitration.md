@@ -90,6 +90,11 @@ wrong one for a confinement hook. The guard only ever denies, so both copies run
 outcome with no duplicate side effects; an older plugin copy denying what a newer project copy
 allows is accepted. Both copies therefore always run.
 
+**The approval guard is exempt for the same reason (`194`).** `maestro-approval-guard.js` only ever
+denies (a session's touch of the approval records and the signing key), and it never calls
+`projectOwnsHook`, so both copies run. It is the second and last exempt hook; the exemption is a
+property of the script, not a list the arbitration checks. Its `hook-arbitration.ts` comment names it beside the channel guard.
+
 **Known gap, documented not guarded:** the guard's matcher is the file-write tools only, and
 reviewer/refactor keep Bash, so a Bash redirect or `tee` is not confined. A post-mortem catching one
 doing it is the trigger for a stronger guard; no Bash check exists.

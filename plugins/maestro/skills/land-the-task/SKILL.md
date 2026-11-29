@@ -58,7 +58,10 @@ the isolation a Docker worker has. No epic: ask the user in this session.
 When you ask the user here, start the question with `Commit` or `Merge` (`Commit with this
 message?`, `Merge <BRANCH> into <DEFAULT>?`) and offer `Yes` and `No`. The review gate recognizes
 that shape and holds it back when a record or the manager session settles the stop; a question worded
-otherwise may not be caught, so run the check above first whatever the wording.
+otherwise may not be caught, so run the check above first whatever the wording. The reverse also
+holds: a data question worded like `Merge <word> into <word>?` with a `Yes` option is held back as if
+it were a merge approval. It cannot create an approval, but under `approvals_in_manager` it could
+trigger an unwanted approval request, so word such a question differently.
 
 **A containerized worker** (`MAESTRO_WORKER_RUNTIME` is `docker`) lands through the host. Its view of
 the main checkout's git state, `<DEFAULT>` included, can be stale, and `.git`'s own files are

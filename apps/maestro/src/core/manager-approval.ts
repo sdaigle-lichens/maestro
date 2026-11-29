@@ -89,7 +89,7 @@ export function approvalRoute(input: {
   return input.approvalsInManager && reachable ? "ask-manager" : "ask-here";
 }
 
-/** Where approvals live:the env override, else `<home>/.config/maestro/approvals`. */
+/** Where approvals live: the env override, else `<home>/.config/maestro/approvals`. */
 export function approvalsDir(home: string, env: Record<string, string | undefined> = process.env): string {
   const override = env[APPROVALS_DIR_ENV]?.trim();
   return override ? override : path.join(home, APPROVALS_REL);
