@@ -27,3 +27,14 @@ First reproduce it with a test (a session cwd below the project root, and below 
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** The full suite failed on 5s timeouts under parallel load in several runs (30 failures in the worst one), with the affected files passing alone; the review step waited until a run after the rebase was green.
+  **Fix:** none
+- **Problem:** `@test` ended once with no `HANDOFF:` line and once with `HANDOFF: success (@reviewer)`, which matches no route; the orchestrator's resume message ("Success routes to @reviewer") probably prompted the suffix.
+  **Fix:** none
+- **Problem:** The orchestrator dispatched `@test` as the plugin's `maestro:test` instead of the project's forked `test` agent named in maestro.json; the injected skill `test-maestro-desktop` did not resolve in the second test round.
+  **Fix:** none
+- **Problem:** Task 185 merged mid-run with its own project-root lookup, forcing a rebase, a unification of the two walks and a second test round, with user-run git commands because the sandbox blocked staging.
+  **Fix:** none

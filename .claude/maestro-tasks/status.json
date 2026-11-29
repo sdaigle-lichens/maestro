@@ -927,7 +927,7 @@
     "epic": "containerized-workers"
   },
   "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md",
       "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md"
@@ -947,7 +947,7 @@
     "epic": "containerized-workers"
   },
   "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md"
     ],
@@ -959,7 +959,7 @@
     "epic": "containerized-workers"
   },
   "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers"
   },
@@ -983,7 +983,7 @@
     "epic": "multi-epic-coordination"
   },
   "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md"
     ],

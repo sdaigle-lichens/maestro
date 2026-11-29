@@ -35,6 +35,11 @@ Also fix the double approval for containerized workers: a worker checks for a ma
 - plugins/maestro/templates/maestro/SKILL.md, plugins/maestro/skills/maestro-manager/SKILL.md
 - generated libs, .claude/scripts mirrors, plugins/maestro/.claude-plugin/plugin.json (version, shared): parallel OK with the first task of this epic; cross-epic merge order containerized-workers 190 then this task, it rebases; whoever merges second rebases and re-bumps
 
+## Manager direction
+
+- **Project-root lookup (note n004 from containerized-workers).** 190 merged (`c80f372`). `apps/maestro/src/core/gate-project.ts` is now the single lookup for the project root from any folder of a checkout or worktree. The human-review gate, the channel guard, step0, session-name and hook-arbitration all use it. Build `approvals_in_manager` on it; don't add a second lookup beside it.
+- **Merge order with 192.** 192 is running and will probably merge first. Whichever of 192 and 194 merges second rebases and re-bumps `plugin.json` (the version on main is 0.15.23 or later). Until 192 lands, a merge on main needs `scribe-output/.update-skills.head` set aside (stash push, merge, stash pop).
+
 ## Blocked by
 
 - `190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md`

@@ -40,3 +40,10 @@ Add tests, including messages in source code. Rebuild the generated plugin libs 
 
 - `183-a-handoff-label-tolerates-surrounding-quotes-and-punctuation-and-test-edits-scribe-cannot-make-get-routed-to-test.md`
 - `189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md`
+
+## Post-Mortem
+
+- **Problem:** The ticket stated a cause (a later /rename never replaces the stored name) that the code and an existing test already contradicted; a live check confirmed the rename is recorded. The original report's cause is still unproven.
+  **Fix:** none
+- **Problem:** The first implementation's new project-directory lookup left both name-hook copies silent in a linked worktree; the reviewer caught it because the worktree test ran the main checkout's copy.
+  **Fix:** none

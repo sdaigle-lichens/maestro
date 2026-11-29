@@ -18,6 +18,7 @@ Managers of concurrent epics coordinate merges and decisions without a manager-o
 - Merge approval stays with the user (host workers) or the manager under `manager_approval` (Docker workers only). No auto-approve setting.
 - Landing is one swappable skill, chosen with a single-choice dropdown (never two at once): `land-the-task` merges, `land-the-task-with-pr` opens a PR through a configurable PR skill (default `git:create-pr`, separate `git` plugin; the user makes it invocable and adds a base-branch argument). Maestro passes its default branch (origin/HEAD) as the base.
 - A PR merge is reported by the user to the manager, which runs `mark-merged` after the user has pulled.
+- `mark-merged` on a `pr-opened` task accepts the PR's head commit or the commit it landed as (squash or rebase merge, e.g. `--merged-as <sha>`). Either way, that commit must be reachable from the local default branch (decided in 192; 193 uses it).
 - Clean-main paths, lock files and regenerate commands are project config, never code-graph's layout hard-coded in Maestro.
 - `approvals_in_manager` is opt-in; on the host its forgery protection is permission-level (deny rule + guardrail), not isolation.
 

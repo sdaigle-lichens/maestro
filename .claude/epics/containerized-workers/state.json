@@ -2,8 +2,8 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-6c076e03",
-    "set_at": "2026-11-19T01:15:54.569Z"
+    "name": "maestro-epic-manager",
+    "set_at": "2026-11-28T23:21:33.378Z"
   },
   "workers": [
     {
@@ -73,6 +73,22 @@
       "runtime": "host",
       "manager_approval": true,
       "finished_at": "2026-11-28T02:36:10.688Z"
+    },
+    {
+      "name": "containerized-workers-185",
+      "task": "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md",
+      "added_at": "2026-11-28T16:08:01.921Z",
+      "runtime": "host",
+      "manager_approval": true,
+      "finished_at": "2026-11-28T23:11:14.449Z"
+    },
+    {
+      "name": "containerized-workers-190",
+      "task": "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md",
+      "added_at": "2026-11-28T16:08:03.363Z",
+      "runtime": "host",
+      "manager_approval": true,
+      "finished_at": "2026-11-29T00:05:38.903Z"
     }
   ],
   "log": [
@@ -495,6 +511,72 @@
       "file": "inbox/r016-189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md",
       "at": "2026-11-28T02:35:49.098Z",
       "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "review",
+      "id": "m011",
+      "task": "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.review.md",
+      "at": "2026-11-28T16:57:47.074Z",
+      "from": "containerized-workers-185-test"
+    },
+    {
+      "kind": "verdict",
+      "id": "m011",
+      "task": "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-28T16:58:09.221Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "review",
+      "id": "m012",
+      "task": "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.review.md",
+      "at": "2026-11-28T17:19:24.450Z",
+      "from": "maestro-0a22f26e"
+    },
+    {
+      "kind": "verdict",
+      "id": "m012",
+      "task": "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-28T17:19:41.427Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md",
+      "file": "inbox/r017-185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md",
+      "at": "2026-11-28T20:54:28.121Z",
+      "from": "containerized-workers-185"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md",
+      "at": "2026-11-28T20:54:41.621Z",
+      "by": "maestro-mgr-6c076e03"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md",
+      "file": "inbox/r018-190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md",
+      "at": "2026-11-29T00:01:48.970Z",
+      "from": "maestro-0a22f26e"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md",
+      "at": "2026-11-29T00:01:59.146Z",
+      "by": "maestro-epic-manager"
     }
   ]
 }

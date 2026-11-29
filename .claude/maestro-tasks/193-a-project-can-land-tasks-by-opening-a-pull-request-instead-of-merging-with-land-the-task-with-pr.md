@@ -31,6 +31,12 @@ The main checkout's task worktree and branch are kept until `mark-merged` (or re
 - apps/maestro/src/core/config.ts, types.ts, routes/maestro.tsx (PR skill setting)
 - plugins/maestro/.claude-plugin/plugin.json (version, shared); merges after the previous task
 
+## Manager direction
+
+- **`git:create-pr` interface (note n002 from containerized-workers, ai-dev-tools commit 483f1a4).** It can now be invoked by another skill. Its arguments are `[base: <branch>] [tickets: <ID>, ...]`, and an unknown base stops it with no fallback. It pushes with `-u`, opens the PR and prints its URL, and commits pending work first through the `commit` skill. Pass the base as `base: <default branch>`, and record `pr-opened` from the URL it prints. Landing must not let that pre-commit sweep in work that is not the task's. The installed `git` plugin carries this only once its version is bumped past 0.5.4 and updated, which is the user's step. If the installed copy is older, say so in the report.
+- **Marking a PR merged.** 192 makes `mark-merged` accept the commit the PR landed as (squash or rebase merge), checked against the local default branch. Use that interface. Don't require the PR head to be on the local default branch.
+- **From 192's review (m001).** Record `pr-opened` through 192's `land-result <task> pr-opened <url> --head <sha>`. Extend 192's exclusion of the landing skill from the Maestro end list to `land-the-task-with-pr` too. Writing the `pr-opened` record dirties `status.json` before the user pulls the merged PR, so that pull must not be blocked or conflicted by it.
+
 ## Blocked by
 
 - `192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md`

@@ -2,9 +2,101 @@
   "slug": "multi-epic-coordination",
   "created_at": "2026-11-28T15:52:48.839Z",
   "manager": {
-    "name": "maestro-mgr-6c076e03",
-    "set_at": "2026-11-28T15:52:48.840Z"
+    "name": "maestro-mgr-6a4406ce",
+    "set_at": "2026-11-28T16:08:13.957Z"
   },
-  "workers": [],
-  "log": []
+  "workers": [
+    {
+      "name": "multi-epic-coordination-192",
+      "task": "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "pane": "w9:p22",
+      "added_at": "2026-11-28T16:17:06.039Z",
+      "runtime": "host",
+      "manager_approval": true
+    }
+  ],
+  "log": [
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-6c076e03",
+      "subject": "185 and 190 running; 192 merges after them",
+      "file": "inbox/n001-from-containerized-workers.md",
+      "at": "2026-11-28T16:12:15.792Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-containerized-workers.md",
+      "at": "2026-11-28T16:16:56.938Z",
+      "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-6c076e03",
+      "subject": "create-pr is invocable and takes a base (for 193)",
+      "file": "inbox/n002-from-containerized-workers.md",
+      "at": "2026-11-28T16:25:05.828Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-containerized-workers.md",
+      "at": "2026-11-28T16:25:17.885Z",
+      "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.review.md",
+      "at": "2026-11-28T17:56:31.049Z",
+      "from": "multi-epic-coordination-192"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-28T17:56:46.297Z",
+      "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-6c076e03",
+      "subject": "a HEAD-recording file can't be committed clean (for 192)",
+      "file": "inbox/n003-from-containerized-workers.md",
+      "at": "2026-11-28T23:10:33.743Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-containerized-workers.md",
+      "at": "2026-11-28T23:10:49.920Z",
+      "by": "maestro-mgr-6a4406ce"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "containerized-workers",
+      "from": "maestro-epic-manager",
+      "subject": "185 and 190 merged; 192 can merge",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-11-29T00:05:43.231Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-11-29T00:05:54.427Z",
+      "by": "maestro-mgr-6a4406ce"
+    }
+  ]
 }

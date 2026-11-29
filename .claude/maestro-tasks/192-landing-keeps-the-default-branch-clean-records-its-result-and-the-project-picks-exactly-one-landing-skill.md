@@ -38,6 +38,12 @@ Also update `land-the-task` (steps 3 and 9) and the orchestrator template's end-
 - .claude/maestro.json (this repo's landing settings), generated libs, .claude/scripts mirrors
 - plugins/maestro/.claude-plugin/plugin.json (version, shared): cross-epic merge order 185, 190, then this task, then containerized-workers 188 and 191, each later one rebases
 
+## Manager direction
+
+- **Squash and rebase merges (option A).** The epic decision is that the manager runs `mark-merged` after the user has pulled a PR's merge, and that has to work for every forge merge method. So the refusal stays: a `pr-opened` task is never marked merged unless the code is on the local default branch. But `mark-merged` also accepts the commit the PR actually landed as (the worker proposed `--merged-as <sha>`), and checks that commit is reachable from the local default branch. A squash- or rebase-merged PR must not be left unmarkable. 193 relies on this interface. Note it in `land-the-task` and the manager skill where `mark-merged` is described.
+- **Paths that can never be committed clean (note n003 from containerized-workers).** `scribe-output/.update-skills.head` is rewritten with the new HEAD after every commit on main, including the commit that records it. Committing it as a chore commit therefore never leaves main clean, and it blocked 185's merge. So the project's clean-main config must also be able to say "don't commit this path, and don't let it block landing", alongside "auto-commit it". Which mechanism does that (set it aside and restore it, or skip it in the clean check) is the implementation's call. This repo's `.claude/maestro.json` must cover this file that way. Note it in `land-the-task` where the clean-main config is described.
+- **Merge order.** Hold the merge until containerized-workers 185 and 190 have merged. Then rebase onto `main` and re-bump `plugin.json`. The manager tells you when they have merged.
+
 ## Blocked by
 
 None — can start immediately
