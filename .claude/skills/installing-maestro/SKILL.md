@@ -63,6 +63,12 @@ changed. A list already present, even empty, is left alone. `InstallReport.skill
 carry it so the skill can tell the user what was seeded. `maestro-seed` is in `STATIC_ASSETS` since
 `162` (it backs `maestro-workflow-drift.cjs`), so it needs its `.claude/scripts/lib` mirror.
 
+**Landing skill migration (`192`).** The same repair moves a `maestro:land-the-task` listed in
+`end_skills.maestro` into `landing_skill` (`seedMissingSkillLists`, `seed.ts`), so the landing skill runs
+once, last. It is reported as `landingSkillMigrated` on the same `skillListsSeeded` report. When
+`landing_skill` is already set, the listed copy is only dropped. A config that never listed it gets no
+landing skill from this repair.
+
 **Terminal-only: `--ignore-mode committed|ignored`.** `ignored` writes `.claude/` into the
 clone-local `git rev-parse --git-path info/exclude` (first write of the run) instead of the
 committed `.gitignore` `# Maestro` block. The app's `installRuntime()` has no ignore mode and always

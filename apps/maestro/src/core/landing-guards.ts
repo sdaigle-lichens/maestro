@@ -37,6 +37,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { newestLanding } from "./landing-record.js";
 import { worktreeBranchFor } from "./worktree.js";
 import type { GitRunner } from "./worktree-footprint.js";
 
@@ -150,7 +151,7 @@ export function untrackedPaths(git: GitRunner, root: string): string[] {
 // ── the merge target ────────────────────────────────────────────────────────
 
 export type TargetCheckoutVerdict =
-  | { ok: true; branch: string; defaultBranch: string; untracked: string[] }
+  | { ok: true; branch: string; defaultBranch: string; untracked: string[]; tolerated: string[] }
   | {
       ok: false;
       kind: "detached" | "mid-merge" | "no-default" | "not-default" | "dirty" | "unreadable";
@@ -164,9 +165,15 @@ export type TargetCheckoutVerdict =
  * Whether `root` (the main checkout) may receive a merge: not detached, not mid-merge, on the
  * default branch, and no tracked changes outside Maestro's state files. Untracked files do not
  * refuse (git's own untracked-collision check, and `merge`'s, cover the files that matter); they are
- * returned so the caller can say the verified tree held them.
+ * returned so the caller can say the verified tree held them. `192`: tracked changes `tolerate`
+ * accepts (the project's auto-commit paths) do not refuse either; they are returned as `tolerated`,
+ * and a `dirty` refusal lists only the others.
  */
-export function checkTargetCheckout(git: GitRunner, root: string): TargetCheckoutVerdict {
+export function checkTargetCheckout(
+  git: GitRunner,
+  root: string,
+  options: { tolerate?: (rel: string) => boolean } = {}
+): TargetCheckoutVerdict {
   const branch = currentBranch(git, root);
   const def = defaultBranch(git, root);
   const no = (kind: Extract<TargetCheckoutVerdict, { ok: false }>["kind"], message: string, paths: string[] = []) =>
@@ -181,15 +188,17 @@ export function checkTargetCheckout(git: GitRunner, root: string): TargetCheckou
       "not-default",
       `the main checkout (${root}) is on branch ${branch}, not the default branch ${def} (origin/HEAD) — a merge here would land in ${branch}`
     );
-  const dirty = dirtyTrackedPaths(git, root);
-  if (dirty === null) return no("unreadable", `could not read the status of ${root}`);
+  const all = dirtyTrackedPaths(git, root);
+  if (all === null) return no("unreadable", `could not read the status of ${root}`);
+  const tolerated = options.tolerate ? all.filter(options.tolerate) : [];
+  const dirty = all.filter((rel) => !tolerated.includes(rel));
   if (dirty.length)
     return no(
       "dirty",
       `the main checkout (${root}) has uncommitted changes to ${dirty.length} tracked path(s) (e.g. ${dirty[0]}) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files do not count)`,
       dirty
     );
-  return { ok: true, branch, defaultBranch: def, untracked: untrackedPaths(git, root) };
+  return { ok: true, branch, defaultBranch: def, untracked: untrackedPaths(git, root), tolerated };
 }
 
 // ── switching back to the default branch ────────────────────────────────────
@@ -243,9 +252,12 @@ export function pathsChangedBetween(git: GitRunner, root: string, from: string, 
   return r.out.split("\0").filter((rel) => rel !== "");
 }
 
-/** The exact command the USER runs with `!` to switch `root` to `branch` themselves. */
+/**
+ * The exact command the USER runs with `!` to switch `root` to `branch` themselves. Without
+ * `--no-overwrite-ignore` git overwrites an ignored local file without asking (`192`).
+ */
 export function switchCommandFor(root: string, branch: string): string {
-  return `! git -C ${shellQuote(root)} switch ${shellQuote(branch)}`;
+  return `! git -C ${shellQuote(root)} switch --no-overwrite-ignore ${shellQuote(branch)}`;
 }
 
 function shellQuote(s: string): string {
@@ -420,6 +432,9 @@ export function mergeTaskTrackers(base: TrackerMap, ours: TrackerMap, theirs: Tr
     else {
       entry = { ...t, ...o };
       if (o.status === "done" || t.status === "done") entry.status = "done";
+      // `192`: the landing result is the later of the two sides, by its time.
+      const landing = newestLanding(o.landing, t.landing);
+      if (landing !== undefined) entry.landing = landing;
     }
     if (entry) out[key] = entry;
   }

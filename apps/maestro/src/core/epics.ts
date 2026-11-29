@@ -29,6 +29,7 @@ import { gateManagerApproval, isReviewFile } from "./human-review-gate.js";
 import { resolveManagerApproval } from "./manager-approval.js";
 import { readTaskTracker, setTaskEpic, tasksDirFor, type SetEpicResult, type TrackerEntry } from "./tasks.js";
 import { claimSessionName, readClaims } from "./claims.js";
+import { formatLandingRecord, type LandingRecord } from "./landing-record.js";
 import { readConfig, resolveWorkerModel } from "./config.js";
 import { dockerLaunchCommandFor, resolveWorkerRuntime, shellQuote, type WorkerRuntime } from "./worker-runtime.js";
 
@@ -1013,7 +1014,28 @@ export interface EpicTaskView {
   status: string;
   /** Present for a task a live session has claimed. `sessionName` is null for an unnamed claim. */
   running: { sessionId: string; sessionName: string | null } | null;
+  /** `192`: what became of the task's branch, or `null` before any landing attempt. */
+  landing: LandingRecord | null;
+  /** `192`: on an unfinished task, the done blockers whose pull request is still open. */
+  openPullRequests: OpenPullRequest[];
 }
+
+/** `192`: a blocker that keeps its dependents waiting because its pull request is not merged. */
+export interface OpenPullRequest {
+  blocker: string;
+  url: string;
+}
+
+/** The blockers of `filename` whose landing result is an open pull request. */
+function openPullRequestsOf(tracker: Record<string, TrackerEntry>, filename: string): OpenPullRequest[] {
+  return (tracker[filename]?.blockedBy ?? []).flatMap((blocker) => {
+    const landing = tracker[blocker]?.status === "done" ? tracker[blocker].landing : null;
+    return landing?.result === "pr-opened" ? [{ blocker, url: landing.url }] : [];
+  });
+}
+
+const openPullRequestWords = (prs: OpenPullRequest[]) =>
+  prs.map((p) => `waiting on merge: PR ${p.url} open (${p.blocker})`);
 
 /**
  * One `blockedBy` edge crossing this epic's boundary (`085`). `task` is always the blocked task and
@@ -1088,6 +1110,8 @@ export function showEpic(projectRoot: string, slug: string): EpicView {
         filename,
         status: tracker[filename].status ?? "unknown",
         running: claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null,
+        landing: tracker[filename].landing,
+        openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename),
       };
     });
   return {
@@ -1231,7 +1255,9 @@ export interface EpicReadyView {
   /** Ready (no unfinished blocker), unclaimed and not pending, oldest first. */
   ready: SpawnableTask[];
   /** `146`: every blocker is done, but at least one is not merged yet. Never spawnable until it is. */
-  waitingOnMerge: Array<{ filename: string; unmergedBlockers: string[] }>;
+  waitingOnMerge: Array<{ filename: string; unmergedBlockers: string[]; openPullRequests: OpenPullRequest[] }>;
+  /** `192`: the epic's tasks that have a landing result, finished ones included. */
+  landings: Array<{ filename: string; landing: LandingRecord }>;
   /** `cap` minus running and pending, never below 0: how many of `ready` may be spawned now. */
   slots: number;
 }
@@ -1294,6 +1320,12 @@ export function readyTasks(projectRoot: string, slug: string, cap: number = DEFA
     pending: [],
     ready: [],
     waitingOnMerge: [],
+    landings: Object.keys(tracker)
+      .sort((a, b) => a.localeCompare(b))
+      .flatMap((filename) => {
+        const { epic, landing } = tracker[filename];
+        return epic === slug && landing ? [{ filename, landing }] : [];
+      }),
     slots: 0,
   };
   const own = Object.keys(tracker)
@@ -1313,10 +1345,16 @@ export function readyTasks(projectRoot: string, slug: string, cap: number = DEFA
     const entry = tracker[filename];
     // `146`: inside an epic a done blocker whose work is not merged yet still blocks: the dependent
     // would start from a base without its code.
-    const unmerged = entry.blockedBy.filter((b) => tracker[b]?.status === "done" && tracker[b].unmerged);
+    const unmerged = entry.blockedBy.filter(
+      (b) => tracker[b]?.status === "done" && (tracker[b].unmerged || tracker[b].landing?.result === "pr-opened")
+    );
     const unblocked = entry.blockedBy.every((b) => !tracker[b] || tracker[b].status === "done");
     if (unblocked && unmerged.length) {
-      view.waitingOnMerge.push({ filename, unmergedBlockers: unmerged });
+      view.waitingOnMerge.push({
+        filename,
+        unmergedBlockers: unmerged,
+        openPullRequests: openPullRequestsOf(tracker, filename),
+      });
       continue;
     }
     if (entry.status !== "ready" || !unblocked) continue;
@@ -1346,10 +1384,16 @@ export function formatReady(view: EpicReadyView): string {
   for (const r of view.running)
     lines.push(`  ${r.filename}  running in session ${r.sessionName ? `"${r.sessionName}"` : "(unnamed)"}`);
   for (const p of view.pending) lines.push(`  ${p.filename}  spawned as "${p.worker}", not claimed yet`);
-  for (const w of view.waitingOnMerge)
-    lines.push(
-      `  ${w.filename}  waiting on merge: ${w.unmergedBlockers.join(", ")} done but not merged (run merge or mark-merged)`
-    );
+  for (const w of view.waitingOnMerge) {
+    const open = new Set(w.openPullRequests.map((p) => p.blocker));
+    const byHand = w.unmergedBlockers.filter((b) => !open.has(b));
+    const why = openPullRequestWords(w.openPullRequests);
+    if (byHand.length)
+      why.push(`waiting on merge: ${byHand.join(", ")} done but not merged (run merge or mark-merged)`);
+    lines.push(`  ${w.filename}  ${why.join("; ")}`);
+  }
+  if (view.landings.length) lines.push("  landing results:");
+  for (const l of view.landings) lines.push(`    ${l.filename}  ${formatLandingRecord(l.landing)}`);
   return lines.join("\n");
 }
 
@@ -1395,6 +1439,8 @@ export function formatEpic(view: EpicView): string {
       ? ` — running in session ${t.running.sessionName ? `"${t.running.sessionName}"` : "(unnamed)"}`
       : "";
     lines.push(`    ${t.filename}  [${t.status}]${who}`);
+    if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
+    for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);
   }
   lines.push(`  unacknowledged reports, notes and review requests (${view.unacknowledged.length}):`);
   for (const r of view.unacknowledged) lines.push(`    ${formatInboxEntry(r)}`);

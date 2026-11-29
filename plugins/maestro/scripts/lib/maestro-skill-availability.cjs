@@ -279,6 +279,7 @@ function collectSkillRefs(cfg) {
     for (const id of strings(cfg.end_skills.maestro)) add(id, "end_skills.maestro");
     for (const id of strings(cfg.end_skills.maestro_manager)) add(id, "end_skills.maestro_manager");
   }
+  if (typeof cfg.landing_skill === "string" && cfg.landing_skill) add(cfg.landing_skill, "landing_skill");
   if (Array.isArray(cfg.workflows)) {
     for (const wf of cfg.workflows) {
       if (!isObject(wf) || !Array.isArray(wf.nodes)) continue;

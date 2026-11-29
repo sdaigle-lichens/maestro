@@ -11,6 +11,7 @@ import type { MaestroTask, TaskStatus } from "./contracts.js";
 export type { MaestroTask, TaskStatus };
 
 import { mainCheckoutRoot } from "./worktree.js";
+import { parseLandingRecord, type LandingRecord } from "./landing-record.js";
 import { readClaims, deleteClaimIfAny, type TaskClaim } from "./claims.js";
 export { CLAIMS_DIR_NAME, claimsDirFor, claimTask, releaseTask } from "./claims.js";
 export type { TaskClaim, ClaimResult, ReleaseResult } from "./claims.js";
@@ -29,6 +30,8 @@ interface StatusEntry {
    * waits on it. Every rebuild preserves it; `closeTask` (the UI close) never sets it.
    */
   unmerged?: true;
+  /** `192`: the landing result, written only by the task-status command. Every rebuild preserves it. */
+  landing?: LandingRecord;
 }
 type StatusMap = Record<string, StatusEntry>;
 
@@ -127,14 +130,16 @@ function readFileSafe(dir: string, filename: string): string {
 function buildStatusMap(dir: string, files: string[], doneSet: Set<string>, previous: StatusMap = {}): StatusMap {
   const fileSet = new Set(files);
   const unmerged = unmergedSetFrom(previous, doneSet);
+  const prOpen = prOpenSetFrom(previous);
   const out: StatusMap = {};
   for (const filename of files) {
     const blockedBy = parseBlockedBy(readFileSafe(dir, filename));
     const epic = previous[filename]?.epic;
+    const landing = previous[filename]?.landing;
     out[filename] = {
       status: doneSet.has(filename)
         ? "done"
-        : blockersSatisfied(blockedBy, epic, doneSet, fileSet, unmerged)
+        : blockersSatisfied(blockedBy, epic, doneSet, fileSet, unmerged, prOpen)
           ? "ready"
           : "blocked",
       blockedBy,
@@ -142,6 +147,8 @@ function buildStatusMap(dir: string, files: string[], doneSet: Set<string>, prev
       ...(epic ? { epic } : {}),
       // `146`: a done task stays unmerged until `merge` / `mark-merged` clears it.
       ...(doneSet.has(filename) && unmerged.has(filename) ? { unmerged: true as const } : {}),
+      // `192`: the landing result is the task-status command's; a rebuild only carries it.
+      ...(landing ? { landing } : {}),
     };
   }
   return out;
@@ -150,16 +157,23 @@ function buildStatusMap(dir: string, files: string[], doneSet: Set<string>, prev
 /**
  * `146`: whether every blocker of a task is satisfied. A blocker is satisfied when its file is gone
  * or it is done; inside an epic (`epic` set) it must also be merged, because the dependent starts
- * from a base that needs the blocker's code. Tasks outside an epic keep the plain done-or-gone rule.
+ * from a base that needs the blocker's code. Tasks outside an epic keep the plain done-or-gone rule,
+ * except (`192`) that a blocker whose pull request is still open never counts, in an epic or not.
  */
 function blockersSatisfied(
   blockedBy: string[],
   epic: string | undefined,
   doneSet: Set<string>,
   fileSet: Set<string>,
-  unmerged: Set<string>
+  unmerged: Set<string>,
+  prOpen: Set<string>
 ): boolean {
-  return blockedBy.every((b) => !fileSet.has(b) || (doneSet.has(b) && !(epic && unmerged.has(b))));
+  return blockedBy.every((b) => !fileSet.has(b) || (doneSet.has(b) && !prOpen.has(b) && !(epic && unmerged.has(b))));
+}
+
+/** `192`: the tasks whose landing result is an open pull request. */
+function prOpenSetFrom(statusMap: StatusMap): Set<string> {
+  return new Set(Object.keys(statusMap).filter((k) => statusMap[k]?.landing?.result === "pr-opened"));
 }
 
 /** `146`: the done tasks whose tracker entry says `unmerged: true`. */
@@ -176,6 +190,7 @@ function tasksFromFiles(
   const fileSet = new Set(files);
   const doneSet = new Set(files.filter((f) => statusMap[f]?.status === "done"));
   const unmerged = unmergedSetFrom(statusMap, doneSet);
+  const prOpen = prOpenSetFrom(statusMap);
 
   return files.map((filename) => {
     const content = readFileSafe(dir, filename);
@@ -187,12 +202,15 @@ function tasksFromFiles(
     } else if (doneSet.has(filename)) {
       status = "done";
     } else {
-      status = blockersSatisfied(blockedBy, entry?.epic, doneSet, fileSet, unmerged) ? "ready" : "blocked";
+      status = blockersSatisfied(blockedBy, entry?.epic, doneSet, fileSet, unmerged, prOpen) ? "ready" : "blocked";
     }
-    // `146`: the blockers an epic task is waiting on only because they are not merged yet.
+    // `146`: the blockers a task is waiting on only because they are not merged yet: inside an epic
+    // any unmerged one, and (`192`) anywhere one whose pull request is open.
     const unmergedBlockers =
-      status !== "done" && entry?.epic
-        ? blockedBy.filter((b) => fileSet.has(b) && doneSet.has(b) && unmerged.has(b))
+      status !== "done"
+        ? blockedBy.filter(
+            (b) => fileSet.has(b) && doneSet.has(b) && (prOpen.has(b) || (!!entry?.epic && unmerged.has(b)))
+          )
         : [];
     // A tracker `ready` written before the task joined its epic (setTaskEpic does not recompute)
     // must not outlive an unmerged blocker.
@@ -288,6 +306,8 @@ export interface TrackerEntry {
   unmerged: boolean;
   /** The task's `## Blocked by` references as the tracker recorded them (`085`: cross-epic edges). */
   blockedBy: string[];
+  /** `192`: what became of the task's branch, or `null` before any landing attempt. */
+  landing: LandingRecord | null;
 }
 
 /** The tracker as the epic module needs it (status, epic and blockers per task filename), read fresh. */
@@ -300,6 +320,7 @@ export function readTaskTracker(projectRoot: string): Record<string, TrackerEntr
       epic: entry?.epic,
       unmerged: entry?.unmerged === true,
       blockedBy: Array.isArray(entry?.blockedBy) ? entry.blockedBy : [],
+      landing: parseLandingRecord(entry?.landing),
     };
   return out;
 }

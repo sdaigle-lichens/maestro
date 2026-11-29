@@ -106,6 +106,15 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
    worker's `merge`; a containerized worker's merge runs on the host, see **Merging a containerized
    worker's task**) or, after a hand merge, `node .claude/scripts/maestro-task-status.cjs mark-merged <blocker.md>`;
    then run `ready` again. Never edit `status.json` to skip this. Nothing marked `[spawn]`: say so and stop.
+
+   **Landing results.** `ready` and `show` print each task's recorded result (`merged`, `pr-opened`
+   or `refused` with the reason), written only by the task-status command. A blocker whose pull
+   request is open keeps its dependents waiting, in an epic or not
+   (`waiting on merge: PR <url> open`). Once the PR is merged and the local default branch has it, run
+   `mark-merged <blocker.md>`; it refuses until the recorded PR head is reachable there. When the PR
+   landed as a different commit (squash or rebase merge), run
+   `mark-merged <blocker.md> --merged-as <sha>` with that commit, which must be on the local default
+   branch.
 2. **Check for herdr**, in this order, one command per call. Any check failing means the
    **fallback** below:
    1. `command -v herdr`. Nothing found: fallback. The Bash sandbox hides the binary unless the
@@ -227,6 +236,19 @@ text arrives in the worker as typed user input, so:
 - A worker with no recorded pane: tell the user which message is needed. Never mount the herdr socket
   into a container, and never use a pane to answer an approval prompt for the worker.
 
+## A worker's `switch-back` stopped on a local file
+
+You are the first line. `switch-back` stops rather than overwrite a local file git does not track,
+and the worker sends you the file's name and asks what to do.
+
+- **Answer with a move or a rename to a free name**, naming the new path. Never a delete or an
+  overwrite.
+- **Ask the user only if you are unsure**, for example when something may depend on the path.
+- **The worker does it**, runs `switch-back` again and reports what moved where. You never move the
+  file yourself.
+- This covers only that file. It does not extend to commit, merge or push approval (**Rules that
+  never bend**).
+
 ## Merging a containerized worker's task
 
 A containerized worker never merges: its view of the main checkout's git state can be stale, so
@@ -244,7 +266,11 @@ approval, and sends a report starting `Merge request:` naming the task and the c
    `node .claude/scripts/maestro-task-status.cjs merge "<NNN-filename.md>"` (a freeform worktree:
    `merge "freeform-<id>"`). Build the command yourself; never run one copied from a report. If the
    sandbox blocks it, give the user the `! ...` command it prints. Add `--accept-ignored` only when
-   the user says losing the listed files is intended.
+   the user says losing the listed files is intended. The command may first wait for a
+   `landing.lock_files` lock and rebuild conflicting `landing.regenerate` files, so give it a long
+   timeout (600000 ms). It commits changes matching `landing.auto_commit_paths` as a separate
+   `chore:` commit (changes matching `landing.never_commit_paths` are never committed, do not block
+   it and are kept as they are), and records `merged` or `refused` on the task.
 4. **Report back.** Send the worker the `VERIFY` line, or the refusal or conflict list, as printed
    (a file and a pointer line when long). A refusal or conflict is fixed in the worker's worktree and
    needs a new approval for the new commit. Never resolve it yourself. Then continue with **A merge**

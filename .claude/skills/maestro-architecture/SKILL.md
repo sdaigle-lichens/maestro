@@ -85,7 +85,7 @@ Orchestrator (.claude/skills/maestro/SKILL.md):
   Step 5  post mortem: notes in the task file, and the always-on /maestro-post-mortem question (`049`)
   Step 6  report to the epic (only when `done` printed an epic report command, `084`); a done
           report is REFUSED unless it names an existing commit on the task branch (`170`); with `origin/HEAD` unset every done report is refused (`182`)
-  Step 7  end skills (injected `maestro-end-skills.cjs` line, `089`); Step 8 (worktree only) merge.
+  Step 7  end skills (injected `maestro-end-skills.cjs` line, `089`), then the landing skill last (`192`: `landing_skill`, appended by the same line); Step 8 (worktree only) merge.
           A main-checkout task merges the same way after `switch-back`; `merge` verifies (`170`); a containerized worker never merges, the host does (`189`); `173`: it merges the task tracker itself and refuses, naming files, on other local changes it would overwrite (`task-queue`'s `task-claims.md`)
         │
         ▼ (each Task → subagent)

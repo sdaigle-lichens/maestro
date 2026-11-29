@@ -58,7 +58,7 @@ export {
   readAgentsAvailable,
   type ConfigSlice,
 } from "./config.js";
-export { resolveSkillLists, type ResolvedSkillLists } from "./skill-lists.js";
+export { resolveSkillLists, skillListsSlice, DEFAULT_LANDING_SKILL, type ResolvedSkillLists } from "./skill-lists.js";
 
 export {
   seedSkillsFor,

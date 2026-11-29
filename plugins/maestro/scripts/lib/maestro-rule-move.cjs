@@ -107,6 +107,7 @@ function mergeSlice(current, input) {
   } else if (input.sliceType === "skill-lists") {
     next.start_skills = input.slice.start_skills;
     next.end_skills = input.slice.end_skills;
+    if (input.slice.landing_skill !== void 0) next.landing_skill = input.slice.landing_skill;
   } else if (input.sliceType === "task-routing") {
     next.use_maestro_tasks = input.slice.use_maestro_tasks;
   } else if (input.sliceType === "worker-model") {

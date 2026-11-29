@@ -1232,15 +1232,39 @@
     ]
   },
   "end_skills": {
-    "maestro": [
-      "maestro:land-the-task"
+    "maestro": []
+  },
+  "landing_skill": "maestro:land-the-task",
+  "landing": {
+    "auto_commit_paths": [
+      "scribe-output/**",
+      "scribe.config.json",
+      ".claude/skills/*/SKILL.md",
+      ".claude/skills/*/sub-concepts/*.md",
+      "apps/maestro/.claude/skills/*/SKILL.md",
+      "apps/maestro/.claude/skills/*/sub-concepts/*.md"
+    ],
+    "never_commit_paths": [
+      "scribe-output/.update-skills.head"
+    ],
+    "lock_files": [
+      "scribe-output/.refresh-skills.lock"
+    ],
+    "lock_timeout_seconds": 90,
+    "regenerate": [
+      {
+        "paths": [
+          "scribe-output/*.ast.json"
+        ],
+        "command": "code-graph extract --all"
+      }
     ]
   },
   "project_tags": [
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.15.23",
+  "runtimeVersion": "0.15.24",
   "reports": {
     "backend": {
       "id": "backend",

@@ -1,6 +1,6 @@
 ---
 name: land-the-task
-description: "Lands a finished Maestro task in order: commits the work on the task branch (task-NNN) with the user's approval, rebases it onto the default branch, applies the project's version-bump rule where it has one, rebuilds generated files, runs the full verification, reports to the epic with the commit SHA, switches the main checkout back to the default branch, and merges only after the user approves. Calls the guarded maestro-task-status.cjs and maestro-epic.cjs scripts, and hands the user the exact `!` command for any git step the sandbox blocks. Use as a /maestro end skill, or when the user asks to commit, land, finish or merge a done task."
+description: "Lands a finished Maestro task in order: commits the work on the task branch (task-NNN) with the user's approval, rebases it onto the default branch, applies the project's version-bump rule where it has one, rebuilds generated files, runs the full verification, reports to the epic with the commit SHA, switches the main checkout back to the default branch, and merges only after the user approves. Calls the guarded maestro-task-status.cjs and maestro-epic.cjs scripts, and hands the user the exact `!` command for any git step the sandbox blocks. Use as a project's /maestro landing skill (landing_skill), or when the user asks to commit, land, finish or merge a done task."
 ---
 
 # Land the task
@@ -31,7 +31,7 @@ Use `git -C <WT> ...` for every git command. Never `cd`.
 `Read-only file system`, `could not lock`, `unable to unlink`, or prints `SANDBOX-BLOCKED`, do not
 retry it and do not work around it. Run `git -C <WT> status` to see what state it left, then
 give the user the exact command to run with `!` (the script prints it when it knows it, e.g.
-`! git -C <ROOT> switch <DEFAULT>`) and wait for them.
+`! git -C <ROOT> switch --no-overwrite-ignore <DEFAULT>`) and wait for them.
 
 **A containerized worker** (`MAESTRO_WORKER_RUNTIME` is `docker`) lands through the host. Its view of
 the main checkout's git state, `<DEFAULT>` included, can be stale, and `.git`'s own files are
@@ -61,9 +61,17 @@ the SHA: `git -C <WT> rev-parse --short HEAD`.
 
 ## 3. Rebase onto the default branch
 
-`git -C <WT> rebase <DEFAULT>`. On a conflict, stop: list the conflicting files, run
-`git -C <WT> rebase --abort` only if the user asks, and never resolve a conflict without asking.
-A generated-file conflict is resolved by regenerating it (step 5), not by hand-merging it.
+```bash
+<STATUS> rebase "<TASK>"
+```
+
+It rebases `<BRANCH>` onto `<DEFAULT>` in the checkout that holds it. A conflict only on the
+generated paths of `landing.regenerate` (`<ROOT>/.claude/maestro.json`) is rebuilt with the
+configured command and the rebase continues, so give the call a long timeout (600000 ms). Relay its
+output. On `rebase STOPPED` the rebase is left in progress: show the user the listed files, never
+resolve one without asking, and run `git -C <WT> rebase --abort` only if the user asks. A generated
+file the configuration does not cover is rebuilt with the project's own step (step 5), not
+hand-merged. On `rebase REFUSED`, follow what it prints.
 
 ## 4. Apply the project's version rule (only where it has one)
 
@@ -118,11 +126,27 @@ When the task was committed in `<ROOT>` (no worktree):
 ```
 
 It refuses, changing nothing, while tracked changes remain. It checks every path the switch rewrites
-is writable first. On `SANDBOX-BLOCKED` or `FAILED` it prints the exact
-`! git -C <ROOT> switch <default>` command: give it to the user and wait. On `STOPPED PARTWAY` it
-prints `! git -C <ROOT> status` instead: give the user that, and leave whether to run
-`switch --discard-changes` to them. It deletes uncommitted changes, so never suggest it as a
-ready-made `!` line. Never switch by hand from this session after any of these.
+is writable first. It never overwrites a local file git does not track, ignored ones included: the
+switch stops with `FAILED`, changes nothing and names what is in the way.
+
+**A local file in the way.** The manager is the first line. This rule also covers a file git names
+when the user runs the printed command.
+
+| Case | What to do |
+| --- | --- |
+| In an epic with a live manager (`<EPIC> of "<TASK>"` prints a slug, and its manager is in `ListAgents`) | Send the manager one short `SendMessage` naming the task and each file, and ask what to do. Wait for the answer |
+| Outside an epic, or no live manager | Ask the user |
+
+Only move the file, or rename it, to a free name: check that nothing exists at the new path, and use
+`mv -n`. Never delete or overwrite it. Then run `switch-back` again and report what moved where, to
+the manager or the user who answered. This covers only that file: the manager's answer is never
+approval to commit, merge or push.
+
+On `SANDBOX-BLOCKED`, or a `FAILED` that names no file, it prints the exact
+`! git -C <ROOT> switch --no-overwrite-ignore <default>` command: give it to the user, unchanged, and
+wait. On `STOPPED PARTWAY` it prints `! git -C <ROOT> status` instead: give the user that, and leave
+how to finish to them. Never suggest `switch --discard-changes` or `--force`: they delete uncommitted
+changes and overwrite ignored files. Never switch by hand from this session after any of these.
 
 ## 9. Merge, only after the user approves
 
@@ -132,9 +156,41 @@ Ask the user whether to merge `<BRANCH>` into `<DEFAULT>`. Only on a yes:
 <STATUS> merge "<TASK>"
 ```
 
-Relay its output verbatim. It refuses unless `<ROOT>` is on `<DEFAULT>` with no tracked changes
-(Maestro's own `.claude/maestro-tasks/` and `.claude/epics/` files excepted). It merges with
-`--no-ff`, removes the worktree if any, deletes the branch, then runs the verify command on the
+Relay its output verbatim. It can wait and then rebuild generated files, so give the call a long timeout (600000 ms). It
+refuses unless `<ROOT>` is on `<DEFAULT>` with no tracked changes other than Maestro's own
+`.claude/maestro-tasks/` and `.claude/epics/` files and the `landing` settings of
+`<ROOT>/.claude/maestro.json`:
+
+| Setting | What the merge does with it |
+| --- | --- |
+| `lock_files` | waits while one exists, saying which, for at most `lock_timeout_seconds` (default 90), then refuses |
+| `auto_commit_paths` | once every other check passes, commits the matching changes as one separate `chore:` commit (taken back if the merge then does not happen); any other tracked change refuses and is listed |
+| `never_commit_paths` | leaves your local changes to these files uncommitted and does not refuse on them (for a file a tool rewrites after every commit); it wins over `auto_commit_paths` |
+| `regenerate` | a conflict only on these paths is rebuilt with the configured command and the merge completes |
+
+`merge`, `switch-back` and `rebase` move a `never_commit_paths` file only when git cannot work over
+it. A moved file is saved under `maestro-held/` in the repository's git directory and put back
+afterwards, your copy winning over the branch's (which stays in its commit).
+
+It is **not** put back when the checkout is left for a step that can reset files: a rebase that
+stops, a switch that stops partway, a merge that could not be aborted or was sandbox-blocked. The
+output names the saved folder, which nothing deletes. Tell the user that path, and that they copy
+the files back once the checkout is settled (after `rebase --continue` or `--abort`, for a rebase)
+and then delete the folder. Never copy them back or delete the folder yourself unasked.
+
+A `regenerate` command may also write untracked or ignored files. When it fails, those that were
+there before are put back. When it succeeds, its version stays, the command prints where the earlier
+copy was saved, and you show the user that list. git itself may overwrite or remove an ignored file
+(also a whole ignored directory the branch turns into a file); when the result is a tracked file at
+or above that path, those copies are saved and named the same way. One case is neither saved nor
+named: a `rebase` whose commits add a path and later remove it deletes an ignored local file at that
+path, and `git rebase` has no option to refuse. `node_modules`, nested repositories and files over
+the copy limits (size or count) are not copied: pass on any "NOT checked", "could NOT be kept" or
+"were not copied and are gone" note, and never call the checkout unchanged beyond what the output
+says.
+
+It merges with `--no-ff`, removes the worktree if any, deletes the branch, records the landing
+result on the task (`merged`, or `refused` with the reason), then runs the verify command on the
 merged result and prints one of:
 
 | Line | Meaning |
@@ -145,3 +201,15 @@ merged result and prints one of:
 
 On a `REFUSED` or `SANDBOX-BLOCKED`, follow what it prints. Never pass `--accept-ignored` and never
 push or open a pull request unless the user asks.
+
+### Landed some other way
+
+The landing result is written only by the task-status command (`<EPIC> ready` and `show` print it):
+
+- **A pull request is open** (the user asked for one): record it with
+  `<STATUS> land-result "<TASK>" pr-opened <url> --head <sha>`, where `<sha>` is the PR's head
+  commit. The tasks that depend on this one wait until it is marked merged.
+- **Merged by hand or through the PR**: once the local `<DEFAULT>` has the commit,
+  `<STATUS> mark-merged "<TASK>"`. For a pull request it refuses until the recorded head is on the
+  local `<DEFAULT>`. When the PR landed as a different commit (squash or rebase merge), name it:
+  `<STATUS> mark-merged "<TASK>" --merged-as <sha>`; that commit must be on the local `<DEFAULT>`.
