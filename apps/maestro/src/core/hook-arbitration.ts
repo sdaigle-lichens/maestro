@@ -34,6 +34,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { checkoutRootOf } from "./gate-project.js";
+
 // Exported for uninstall.ts and install.ts, which read the same settings.json with the same
 // tolerance for keys neither module wrote.
 export interface HookCommand {
@@ -111,17 +113,6 @@ function samePath(a: string, b: string): boolean {
  * who moved our hooks there still owns those hooks and must not get them fired twice.
  */
 const PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"] as const;
-
-/** `dir` or its nearest ancestor holding a `.git` entry (what `git rev-parse --show-toplevel` finds). */
-function checkoutRootOf(dir: string): string | null {
-  let current = path.resolve(dir);
-  for (;;) {
-    if (fs.existsSync(path.join(current, ".git"))) return current;
-    const parent = path.dirname(current);
-    if (parent === current) return null;
-    current = parent;
-  }
-}
 
 /**
  * `projectOwnsHook` for a hook whose project is not simply the payload's `cwd` (the session-name

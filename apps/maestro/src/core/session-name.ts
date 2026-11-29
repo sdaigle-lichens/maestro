@@ -40,6 +40,7 @@ import path from "node:path";
 
 import type { MaestroSession, SessionNameRole } from "./types.js";
 import { claimsDirFor } from "./claims.js";
+import { hasMaestroConfig, maestroProjectDirs } from "./gate-project.js";
 import { readJson, writeSession } from "./session-runtime.js";
 import { ensureSessionPaths, isValidSessionId, resolveSessionId, sessionPathsFor } from "./session-paths.js";
 import { mainCheckoutRoot } from "./worktree.js";
@@ -106,14 +107,6 @@ export function promptEntranceRole(prompt: unknown): SessionNameRole | null {
   return first.startsWith("/") ? entranceRoleFor(first) : null;
 }
 
-function hasMaestroConfig(claudeDir: string): boolean {
-  try {
-    return fs.statSync(path.join(claudeDir, "maestro.json")).isFile();
-  } catch {
-    return false;
-  }
-}
-
 function readState(statePath: string): Partial<MaestroSession> {
   const data = readJson<Partial<MaestroSession>>(statePath);
   return data && typeof data === "object" && !Array.isArray(data) ? data : {};
@@ -148,31 +141,14 @@ export function storedName(claudeDir: string, sessionId: unknown): string | null
 }
 
 /**
- * `dir` or its nearest ancestor holding `.claude/maestro.json`, or null. The walk stops at the first
- * directory with a `.git` entry, so it never leaves the repository `dir` is in.
- */
-function maestroRootAbove(dir: string): string | null {
-  let current = path.resolve(dir);
-  for (;;) {
-    if (hasMaestroConfig(path.join(current, ".claude"))) return current;
-    const parent = path.dirname(current);
-    if (parent === current || fs.existsSync(path.join(current, ".git"))) return null;
-    current = parent;
-  }
-}
-
-/**
  * The project directory whose `.claude` the session-name hook should work on, or null when this is
- * not a Maestro project. The candidates are the Maestro root at or above `cwd`, its main checkout,
- * and `projectDirEnv` (`CLAUDE_PROJECT_DIR`): the first one that already records a name for this
- * session wins, so a rename made while the session's cwd is a subfolder or another checkout reaches
- * the record the CLIs read. With no record anywhere, the first candidate.
+ * not a Maestro project. Of `maestroProjectDirs` (the Maestro project enclosing `cwd`, its main
+ * checkout, `CLAUDE_PROJECT_DIR`), the first one that already records a name for this session wins,
+ * so a rename made while the session's cwd is a subfolder or another checkout reaches the record
+ * the CLIs read. With no record anywhere, the first candidate.
  */
 export function sessionProjectDir(cwd: string, sessionId: unknown, projectDirEnv?: string): string | null {
-  const above = cwd ? maestroRootAbove(cwd) : null;
-  const candidates = [above, above ? mainCheckoutRoot(above) : null, projectDirEnv || null].filter(
-    (dir): dir is string => dir !== null && hasMaestroConfig(path.join(dir, ".claude"))
-  );
+  const candidates = maestroProjectDirs(cwd, projectDirEnv);
   const recorded = candidates.find((dir) => storedName(path.join(dir, ".claude"), sessionId) !== null);
   return recorded ?? candidates[0] ?? null;
 }

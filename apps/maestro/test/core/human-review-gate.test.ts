@@ -136,9 +136,13 @@ describe("checkHumanReview", () => {
   it("allows everything outside a human review", () => {
     expect(verdict("Write", { active_task: "130-foo.md", plan: atReview }).allow).toBe(true);
     expect(verdict("AskUserQuestion", { active_task: "130-foo.md", plan: plan([step("@backend")]) }).allow).toBe(true);
-    expect(verdict("AskUserQuestion", { active_task: "130-foo.md" }).allow).toBe(true);
-    expect(verdict("AskUserQuestion", { plan: atReview }).allow).toBe(true);
+    expect(verdict("AskUserQuestion", {}).allow).toBe(true);
     expect(verdict("AskUserQuestion", null).allow).toBe(true);
+  });
+
+  it("190: asks when a run cannot say whether a stop applies", () => {
+    expect(verdict("AskUserQuestion", { active_task: "130-foo.md" })).toMatchObject({ allow: false, ask: true });
+    expect(verdict("AskUserQuestion", { plan: atReview })).toMatchObject({ allow: false, ask: true });
   });
 });
 

@@ -12,9 +12,12 @@
 // ask the user inline at the same stop).
 //
 // "Current step" is the first unfinished step of the plan recorded in the session's session.json
-// (`maestro-task-status.cjs plan` / `plan-step`). A session with no plan, no `active_task`, or a
-// current step that is not a review stop is never gated: the hook only ever narrows, and fails
-// open on anything it cannot read.
+// (`maestro-task-status.cjs plan` / `plan-step`).
+//
+// `190`: the gate fails closed. A session whose state records none of `workflow`, `active_task` or
+// `plan` is not in a Maestro run and is never gated, nor is a plan whose current step is not a review
+// stop. A run where the gate cannot tell whether a stop applies (no plan recorded, a plan with no
+// step list, a review stop with no active task, an unknown epic manager) ASKS the user.
 //
 // Imports nothing: the file-existence probe and the manager's name are passed in, so this rides the
 // `maestro-session` bundle (which must stay free of `node:sqlite`) without touching its generated
@@ -49,7 +52,31 @@ export interface PlanLike {
   loopbacks?: unknown;
 }
 
-export type HumanReviewVerdict = { allow: true } | { allow: false; reason: string };
+/** `ask: true` hands the call to the user (`190`); without it a refusal is a deny. */
+export type HumanReviewVerdict = { allow: true } | { allow: false; reason: string; ask?: true };
+
+/** The session.json fields the gate reads. */
+export interface ReviewGateState {
+  workflow?: unknown;
+  active_task?: unknown;
+  plan?: PlanLike | null;
+}
+
+/** `190`: has this session started a Maestro run? A session name alone does not count. */
+export function isInMaestroRun(state: ReviewGateState | null | undefined): boolean {
+  return !!state && [state.workflow, state.active_task, state.plan].some((v) => v !== undefined && v !== null);
+}
+
+/** The reason shown when the gate asks because it cannot tell whether a review stop applies. */
+export function cannotTellReason(why: string): string {
+  return (
+    `Maestro review gate: cannot tell whether a review stop applies (${why}). ` +
+    "Approve only if this does not skip a human or manager review. The workflow records its path with " +
+    "`node .claude/scripts/maestro-task-status.cjs plan` and `plan-step`."
+  );
+}
+
+const cannotTell = (why: string): HumanReviewVerdict => ({ allow: false, ask: true, reason: cannotTellReason(why) });
 
 export type ReviewStopLabel = typeof HUMAN_REVIEW_LABEL | typeof MANAGER_REVIEW_LABEL;
 
@@ -125,14 +152,19 @@ const BRIEF_SECTIONS =
  * Judge one tool call. `state` is the session's parsed session.json; `tasksDir` the project's
  * `.claude/maestro-tasks`; `exists` probes a file. AskUserQuestion is in scope at either review
  * stop; SendMessage only at a manager review, and only when it is addressed to `managerName` (the
- * active task's epic manager, resolved by the caller; null or absent leaves SendMessage ungated).
+ * active task's epic manager, resolved by the caller; null or absent leaves SendMessage ungated,
+ * unless `managerUnknown` says the caller could not find out).
  */
 export function checkHumanReview(input: {
   tasksDir: string;
+  /** `190`: further tasks directories (main checkout, task worktree) that may hold the review file. */
+  otherTasksDirs?: readonly string[];
   toolName: string | null | undefined;
   toolInput?: { to?: unknown } | null;
   managerName?: string | null;
-  state: { plan?: PlanLike; active_task?: unknown } | null | undefined;
+  /** `190`: the epic manager could not be resolved, which is not the same as there being none. */
+  managerUnknown?: boolean;
+  state: ReviewGateState | null | undefined;
   exists: (file: string) => boolean;
   /**
    * `177`: set by the hook for a containerized worker whose project turned `manager_approval` on.
@@ -144,19 +176,30 @@ export function checkHumanReview(input: {
 }): HumanReviewVerdict {
   if (input.toolName !== "AskUserQuestion" && input.toolName !== "SendMessage") return { allow: true };
   const state = input.state;
-  if (!state || typeof state.active_task !== "string" || !state.active_task) return { allow: true };
+  if (!state || !isInMaestroRun(state)) return { allow: true };
+  const manager = typeof input.managerName === "string" ? input.managerName.trim() : "";
+  const toManager = !!manager && bareRecipient(input.toolInput?.to) === manager;
+  const sending = input.toolName === "SendMessage";
+  if (state.plan === undefined || state.plan === null) {
+    // Without a plan, only a message to the manager (or to who may be the manager) can skip a stop.
+    if (sending && !toManager && !input.managerUnknown) return { allow: true };
+    return cannotTell("the session is in a run but has recorded no plan");
+  }
+  if (!Array.isArray(state.plan.steps)) return cannotTell("the recorded plan has no list of steps");
   const stop = currentReviewStop(state.plan);
   if (stop === null) return { allow: true };
-  if (input.toolName === "SendMessage") {
+  if (sending) {
     if (stop.label !== MANAGER_REVIEW_LABEL) return { allow: true };
-    const manager = typeof input.managerName === "string" ? input.managerName.trim() : "";
-    if (!manager || bareRecipient(input.toolInput?.to) !== manager) return { allow: true };
+    if (!toManager && !input.managerUnknown) return { allow: true };
   }
+  if (typeof state.active_task !== "string" || !state.active_task)
+    return cannotTell(`the session is at a ${stop.label} but has no active task`);
 
   const { round } = stop;
   const name = reviewFileName(state.active_task, round);
-  const file = `${input.tasksDir.replace(/[\\/]+$/, "")}/${name}`;
-  const reviewFileExists = input.exists(file);
+  const inDir = (dir: string) => `${dir.replace(/[\\/]+$/, "")}/${name}`;
+  const file = inDir(input.tasksDir);
+  const reviewFileExists = [input.tasksDir, ...(input.otherTasksDirs ?? [])].some((d) => input.exists(inDir(d)));
   if (
     reviewFileExists &&
     input.toolName === "AskUserQuestion" &&
@@ -168,6 +211,8 @@ export function checkHumanReview(input: {
       reason: `Human review round ${stop.round}: manager approval is on. ${input.managerApproval.message}`,
     };
   if (reviewFileExists) return { allow: true };
+  if (sending && !toManager)
+    return cannotTell(`the epic manager is unknown and ${name} does not exist, so this may be the review request`);
 
   if (stop.label === MANAGER_REVIEW_LABEL) {
     return {

@@ -142,11 +142,16 @@ export function checkChannelWrite(input: {
   channelScope?: string | null;
   /**
    * `163`: the main checkout's root when this session runs in a git worktree. Its channel directory
-   * is as valid a base as the cwd's, because injected routes name it by absolute path.
+   * is as valid a base as the project's, because injected routes name it by absolute path.
    */
   worktreeMainRoot?: string | null;
+  /**
+   * `190`: the project root holding the lanes, when `cwd` may be a folder below it. Relative targets
+   * still resolve against `cwd`. Absent: `cwd` is the root.
+   */
+  projectDir?: string | null;
 }): ChannelWriteVerdict {
-  const { cwd, agentType, toolName, toolInput, meetingDir, channelScope, worktreeMainRoot } = input;
+  const { cwd, agentType, toolName, toolInput, meetingDir, channelScope, worktreeMainRoot, projectDir } = input;
   const key = toolName ? WRITE_TOOL_PATH_KEYS[toolName] : undefined;
 
   if (meetingDir) {
@@ -171,10 +176,11 @@ export function checkChannelWrite(input: {
   const target = realResolve(path.resolve(cwd, raw));
   if (!target) return deny(raw, channelScope);
   // `163`: in a worktree session the injected route names the ABSOLUTE main-checkout channel path,
-  // so the main checkout's own scope directory is an accepted base next to the cwd's. The scope
+  // so the main checkout's own scope directory is an accepted base next to the project's. The scope
   // confinement is identical for both bases.
-  const bases = [cwd];
-  if (worktreeMainRoot && path.resolve(worktreeMainRoot) !== path.resolve(cwd)) bases.push(worktreeMainRoot);
+  const root = projectDir || cwd;
+  const bases = [root];
+  if (worktreeMainRoot && path.resolve(worktreeMainRoot) !== path.resolve(root)) bases.push(worktreeMainRoot);
   return bases.some((base) => inOwnScope(target, base, channelScope)) ? { allow: true } : deny(raw, channelScope);
 }
 

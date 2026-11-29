@@ -125,15 +125,15 @@ describe.each(Object.entries(SCRIPTS))("human review gate e2e (%s copy)", (_name
     }
   });
 
-  it("a session with a plan but no active_task is never gated", () => {
+  it("190: a review stop with no active_task asks the user", () => {
     const sess = sessionPathsFor(path.join(root, ".claude"), SID)!;
     fs.writeFileSync(sess.state, JSON.stringify({ plan: { steps: [{ label: "human review", status: "pending" }] } }));
-    expect(ask()).toBeNull();
+    expect(ask()?.permissionDecision).toBe("ask");
   });
 
-  it("fails open on a corrupt session.json", () => {
+  it("190: a corrupt session.json asks the user", () => {
     const sess = sessionPathsFor(path.join(root, ".claude"), SID)!;
     fs.writeFileSync(sess.state, "{not json");
-    expect(ask()).toBeNull();
+    expect(ask()?.permissionDecision).toBe("ask");
   });
 });
