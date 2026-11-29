@@ -9,6 +9,7 @@ import { placeConditionLabels } from "./label-layout.js";
 import { MANAGER_DIRECTION_CHANGE_LABEL } from "./manager-review-label.js";
 import { SCRIBE_TEST_FOLLOWUP_LABEL } from "./scribe-test-label.js";
 import type { SeedSkills } from "./skill-availability.js";
+import { DEFAULT_LANDING_SKILL, resolveSkillLists } from "./skill-lists.js";
 import type {
   MaestroConfigV3,
   MaestroSkillListsSlice,
@@ -404,6 +405,8 @@ export function defaultSkillLists(seedSkills: SeedSkills = {}): MaestroSkillList
       maestro_manager: [],
     },
     end_skills: { maestro: [], maestro_manager: [] },
+    // `192`: only a NEW config gets a landing skill; the repair below never adds one.
+    landing_skill: DEFAULT_LANDING_SKILL,
   };
 }
 
@@ -413,6 +416,8 @@ export interface SkillListsSeeded {
   end_skills: boolean;
   /** A leftover pre-`089` `gates` key was removed (nothing reads it any more). */
   gatesRemoved: boolean;
+  /** `192`: the landing skill moved out of `end_skills.maestro` into `landing_skill`; absent = not. */
+  landingSkillMigrated?: string;
 }
 
 const isPresent = (v: unknown): boolean => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -423,6 +428,10 @@ const isPresent = (v: unknown): boolean => typeof v === "object" && v !== null &
  * `gates` key. A list that is present — even an empty one the user chose — is never touched, and
  * nothing at runtime reads `gates`; this is a one-time write. Pure: returns a new config, or the
  * same object when nothing changed.
+ *
+ * `192`: the one change to a present list. A config that lists the built-in landing skill in
+ * `end_skills.maestro` has it moved to `landing_skill` (or just dropped from the list when
+ * `landing_skill` already says something). A config that never listed it gets no landing skill.
  */
 export function seedMissingSkillLists(
   cfg: MaestroConfigV3,
@@ -434,7 +443,11 @@ export function seedMissingSkillLists(
     end_skills: !isPresent(cfg.end_skills),
     gatesRemoved: Object.prototype.hasOwnProperty.call(cfg, "gates"),
   };
-  const changed = seeded.start_skills || seeded.end_skills || seeded.gatesRemoved;
+  const listed: unknown = cfg.end_skills?.maestro;
+  const migrate = Array.isArray(listed) && listed.some(isBuiltInLandingSkill);
+  const landing = migrate ? resolveSkillLists(cfg).landingSkill : null;
+  if (migrate) seeded.landingSkillMigrated = DEFAULT_LANDING_SKILL;
+  const changed = seeded.start_skills || seeded.end_skills || seeded.gatesRemoved || migrate;
   if (!changed) return { config: cfg, seeded, changed };
   const rest: MaestroConfigV3 & { gates?: unknown } = { ...cfg };
   delete rest.gates;
@@ -443,8 +456,16 @@ export function seedMissingSkillLists(
       ...rest,
       ...(seeded.start_skills ? { start_skills: defaults.start_skills } : {}),
       ...(seeded.end_skills ? { end_skills: defaults.end_skills } : {}),
+      ...(Array.isArray(listed) && migrate
+        ? {
+            end_skills: { ...cfg.end_skills, maestro: listed.filter((id) => !isBuiltInLandingSkill(id)) },
+            landing_skill: landing,
+          }
+        : {}),
     },
     seeded,
     changed,
   };
 }
+
+const isBuiltInLandingSkill = (id: unknown): boolean => typeof id === "string" && id.trim() === DEFAULT_LANDING_SKILL;

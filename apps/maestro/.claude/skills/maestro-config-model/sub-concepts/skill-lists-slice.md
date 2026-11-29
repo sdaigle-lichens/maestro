@@ -40,6 +40,15 @@ through `resolveSkillLists` before saving, the same don't-trust-the-renderer dis
 `maestro-epic.cjs boundary` (`158`) reads `managerStart` / `managerEnd` through `readConfig` and
 `resolveSkillLists` in `src/core/epic-boundary.ts`; an empty list is `nothing to run` for that phase.
 
+## The landing skill (`192`)
+
+`landing_skill` is a sibling of the two lists, not an entry in them: one string, or `null` for none.
+`resolveSkillLists` returns it as `landingSkill` and keeps it out of `maestroEnd`, so it runs once, last.
+With no key, it resolves to `maestro:land-the-task` only when `end_skills.maestro` lists that skill.
+`mergeSlice`'s `skill-lists` arm writes the key only when the slice carries it. The `/maestro` page shows
+it as one dropdown (`LandingSkillPicker`, choices from the same skill catalog as the end-skills rows, plus
+none), so two landing skills cannot be picked.
+
 ## The barrel rule bites here
 
 `MaestroSkillListsSlice` is re-exported from `contracts.ts`, **not** from the `src/core/index.ts`

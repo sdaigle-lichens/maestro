@@ -121,6 +121,27 @@ export interface MaestroConfigV3 {
    */
   end_skills?: { maestro?: string[]; maestro_manager?: string[] };
   /**
+   * `192`: the one skill the orchestrator runs last to land a finished task, or `null` for none.
+   * Absent (a config that predates it): `maestro:land-the-task` when `end_skills.maestro` lists it,
+   * else none. `resolveSkillLists` is the one reader; written by the `skill-lists` slice.
+   */
+  landing_skill?: string | null;
+  /**
+   * `192`: how `maestro-task-status.cjs` treats files a landing meets. Tracked changes matching
+   * `auto_commit_paths` are committed on their own before a merge; changes matching
+   * `never_commit_paths` (which wins) are never committed and never block landing; `merge` waits at most
+   * `lock_timeout_seconds` (default 90) for `lock_files` to disappear; a conflict confined to a
+   * `regenerate` entry's paths is resolved by running its command. Globs are relative to the project.
+   * Hand-edited; no slice writes it. `resolveLandingSettings` in `landing.ts` is the one reader.
+   */
+  landing?: {
+    auto_commit_paths?: string[];
+    never_commit_paths?: string[];
+    lock_files?: string[];
+    lock_timeout_seconds?: number;
+    regenerate?: { paths: string[]; command: string }[];
+  };
+  /**
    * Whether the orchestrator's Step 4 should suggest running `/to-maestro-tasks` to queue up
    * follow-up work. A SIBLING of `start_skills`, never nested inside it: this is a Step 4 concern with its own
    * write story. Absent means off, resolved by
@@ -186,6 +207,8 @@ export interface MaestroProjectTagsSlice {
 export interface MaestroSkillListsSlice {
   start_skills: { maestro: string[]; to_maestro_tasks: string[]; maestro_manager: string[] };
   end_skills: { maestro: string[]; maestro_manager: string[] };
+  /** `192`: `null` is "none". Left out, the stored value is not changed. */
+  landing_skill?: string | null;
 }
 
 export interface MaestroTaskRoutingSlice {

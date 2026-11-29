@@ -12,7 +12,9 @@ invocation before the model sees the skill.
 The same applies to the end-skills line: the template's `allowed-tools:` also grants
 `maestro-end-skills.cjs`, and a project whose frontmatter predates that grant aborts on the Step 7
 injected command. The start/end skill lists themselves (`start_skills` / `end_skills` in
-`maestro.json`) need no migration: a project without them simply runs no start or end skills.
+`maestro.json`) need no migration: a project without them simply runs no start or end skills. The
+landing skill (`landing_skill`) is printed on the same line, last; an install or update moves
+`maestro:land-the-task` out of `end_skills.maestro` into it.
 
 Diagnose by comparing the project's frontmatter against the plugin's `templates/maestro/SKILL.md`.
 The fix is to delete `.claude/skills/maestro/SKILL.md` and re-run step 1 of this skill, which

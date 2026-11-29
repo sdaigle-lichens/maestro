@@ -14,7 +14,7 @@ import {
   composeAllowedRoots,
   listDeletableSessions,
   readConfig,
-  resolveSkillLists,
+  skillListsSlice,
   resolveUseMaestroTasks,
   resolveWorkerModel,
   resolveWorkerRuntime,
@@ -632,20 +632,10 @@ export function registerIpc(): void {
 
   // `/maestro`'s skill pickers. Never rejects: the card renders on a route that is reachable with
   // no project open, and the resolver's degenerate answer is honest there — the same answer an
-  // absent or corrupt config resolves to, via the same `resolveSkillLists`.
+  // absent or corrupt config resolves to, via the same resolver (`skillListsSlice`).
   ipcMain.handle(IPC.skillListsData, (): SkillListsData => {
     const projectRoot = currentRoot();
-    const r = resolveSkillLists(projectRoot ? readConfig(projectRoot) : null);
-    return {
-      skillLists: {
-        start_skills: {
-          maestro: r.maestroStart,
-          to_maestro_tasks: r.toMaestroTasksStart,
-          maestro_manager: r.managerStart,
-        },
-        end_skills: { maestro: r.maestroEnd, maestro_manager: r.managerEnd },
-      },
-    };
+    return { skillLists: skillListsSlice(projectRoot ? readConfig(projectRoot) : null) };
   });
 
   // `/maestro`'s Step 4 task-routing checkbox. Never rejects, same reasoning as `data:gates`: no
@@ -774,19 +764,13 @@ export function registerIpc(): void {
     if (!projectRoot) throw new Error("No project is open.");
     // Resolved, not trusted: the renderer's payload is cleaned by the same resolver the runtime
     // scripts use, so a bad payload can only ever write lists of non-empty, unique string ids.
-    const r = resolveSkillLists({
+    // `192`: this save also migrates a landing skill still listed in `end_skills.maestro`.
+    const resolved = skillListsSlice({
       version: 3,
       start_skills: lists?.start_skills ?? {},
       end_skills: lists?.end_skills ?? {},
+      landing_skill: lists?.landing_skill !== undefined ? lists.landing_skill : readConfig(projectRoot)?.landing_skill,
     });
-    const resolved: MaestroSkillListsSlice = {
-      start_skills: {
-        maestro: r.maestroStart,
-        to_maestro_tasks: r.toMaestroTasksStart,
-        maestro_manager: r.managerStart,
-      },
-      end_skills: { maestro: r.maestroEnd, maestro_manager: r.managerEnd },
-    };
     await saveConfig(projectRoot, { sliceType: "skill-lists", slice: resolved });
     return resolved;
   });

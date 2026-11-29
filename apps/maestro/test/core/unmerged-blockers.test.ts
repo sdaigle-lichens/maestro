@@ -193,7 +193,9 @@ describe("readyTasks (epics.ts)", () => {
     epicFixture();
     const view = readyTasks(root, "e1");
     expect(view.ready.map((t) => t.filename)).toEqual([]);
-    expect(view.waitingOnMerge).toEqual([{ filename: "002-b.md", unmergedBlockers: ["001-a.md"] }]);
+    expect(view.waitingOnMerge).toEqual([
+      { filename: "002-b.md", unmergedBlockers: ["001-a.md"], openPullRequests: [] },
+    ]);
     const text = formatReady(view);
     expect(text).toContain("002-b.md  waiting on merge: 001-a.md");
   });

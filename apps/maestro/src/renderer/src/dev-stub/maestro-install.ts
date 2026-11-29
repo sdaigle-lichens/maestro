@@ -30,6 +30,7 @@ let skillLists = {
     maestro_manager: [] as string[],
   },
   end_skills: { maestro: [] as string[], maestro_manager: [] as string[] },
+  landing_skill: "maestro:land-the-task" as string | null,
 };
 
 const sampleSkill = (id: string, source: string) => ({
@@ -81,6 +82,7 @@ export const maestroInstall = {
         sampleSkill("test-maestro", "project"),
         sampleSkill("scribe", "project"),
         sampleSkill("confidence-check", "maestro"),
+        sampleSkill("land-the-task", "maestro"),
         sampleSkill("code-graph:scribe", "code-graph"),
         sampleSkill("code-graph:use-code-architecture-design-check", "code-graph"),
         sampleSkill("design-sketch", "design"),

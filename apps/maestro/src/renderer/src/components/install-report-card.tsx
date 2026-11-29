@@ -1,6 +1,33 @@
 import { FolderOpenIcon, WarningIcon } from "@phosphor-icons/react";
 import type { InstallReport } from "../../../shared/ipc";
 
+/**
+ * What the run did to the skill settings in `maestro.json`. Seeding a list, removing the old `gates`
+ * key and migrating the landing skill (`192`) happen independently, so each is worded only when done.
+ */
+function SkillListsLines({ seeded }: { seeded: NonNullable<InstallReport["skillListsSeeded"]> }) {
+  const lists = [seeded.start_skills && "start_skills", seeded.end_skills && "end_skills"].filter(Boolean).join(", ");
+  return (
+    <>
+      {lists && (
+        <li>
+          Skill lists seeded with the defaults: <span className="font-mono text-maestro-muted">{lists}</span>
+          {seeded.gatesRemoved && " (a leftover gates key was removed)"}. Change them in the skill lists card on this
+          page.
+        </li>
+      )}
+      {!lists && seeded.gatesRemoved && <li>A leftover gates key was removed from .claude/maestro.json.</li>}
+      {seeded.landingSkillMigrated && (
+        <li>
+          Removed <span className="font-mono text-maestro">{seeded.landingSkillMigrated}</span> from{" "}
+          <span className="font-mono">end_skills.maestro</span>: the landing skill is now its own setting,{" "}
+          <span className="font-mono">landing_skill</span>. Check it in the skill lists card on this page.
+        </li>
+      )}
+    </>
+  );
+}
+
 /** What the install did, listed file by file — the report the plan asks the action to produce. */
 export default function InstallReportCard({ report }: { report: InstallReport }) {
   const { orchestratorSkill: skill, scriptsWritten, hooksAdded } = report;
@@ -113,21 +140,7 @@ export default function InstallReportCard({ report }: { report: InstallReport })
               <span className="font-mono text-maestro-muted">{report.handoffsSync.staleCustomized.join(", ")}</span>
             </li>
           )}
-          {report.skillListsSeeded && (
-            <li>
-              Skill lists seeded with the defaults:{" "}
-              <span className="font-mono text-maestro-muted">
-                {[
-                  report.skillListsSeeded.start_skills && "start_skills",
-                  report.skillListsSeeded.end_skills && "end_skills",
-                ]
-                  .filter(Boolean)
-                  .join(", ") || "none"}
-              </span>
-              {report.skillListsSeeded.gatesRemoved && " (a leftover gates key was removed)"}. Change them in the skill
-              lists card on this page.
-            </li>
-          )}
+          {report.skillListsSeeded && <SkillListsLines seeded={report.skillListsSeeded} />}
         </ul>
       )}
       {/*

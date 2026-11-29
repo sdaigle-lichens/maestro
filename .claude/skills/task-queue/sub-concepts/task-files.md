@@ -30,6 +30,11 @@ done-but-unmerged blockers of an unfinished epic task; the route shows them as
 "Waiting for merge of X" and `tasksFromFiles` forces such a task to `blocked` even if the tracker
 said `ready`. Test: `apps/maestro/test/core/unmerged-blockers.test.ts`.
 
+**Landing record (`192`).** A `status.json` entry may also carry `landing`: `merged` (optional `sha`),
+`pr-opened` (`url`, `head`) or `refused` (`reason`), each with `at`. Only `maestro-task-status.cjs`
+writes it: `merge` writes `merged` or `refused`, `land-result <task> pr-opened <url> --head <sha>` writes
+`pr-opened`, and `mark-merged <task> [--merged-as <sha>]` writes `merged`. Details: [Landing](landing.md).
+
 `/to-maestro-tasks` does not hand-assemble the files for a fresh batch: it hands
 `maestro-write-tasks.cjs` a JSON array of slices (title, body, `blockedBy` as indices into that same
 array, or as strings naming a task already in the queue by filename or `NNN` — refused unless it

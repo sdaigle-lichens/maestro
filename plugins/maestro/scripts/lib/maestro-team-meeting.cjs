@@ -45,6 +45,51 @@ function bareAgentName(s) {
   return (s || "").split(":").pop() ?? "";
 }
 
+// src/core/skill-lists.ts
+var DEFAULT_LANDING_SKILL = "maestro:land-the-task";
+function isPlainObject(v) {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+function ids(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const item of v) {
+    if (typeof item !== "string") continue;
+    const id = item.trim();
+    if (id && !/\s/.test(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+function landingSkillOf(value, end) {
+  if (value === null) return null;
+  const [id] = ids([value]);
+  return id ?? (end.includes(DEFAULT_LANDING_SKILL) ? DEFAULT_LANDING_SKILL : null);
+}
+function resolveSkillLists(cfg) {
+  if (!isPlainObject(cfg) || cfg.version !== 3) {
+    return {
+      maestroStart: [],
+      toMaestroTasksStart: [],
+      maestroEnd: [],
+      landingSkill: null,
+      managerStart: [],
+      managerEnd: []
+    };
+  }
+  const start = isPlainObject(cfg.start_skills) ? cfg.start_skills : {};
+  const end = isPlainObject(cfg.end_skills) ? cfg.end_skills : {};
+  const listed = ids(end.maestro);
+  const landingSkill = landingSkillOf(cfg.landing_skill, listed);
+  return {
+    maestroStart: ids(start.maestro),
+    toMaestroTasksStart: ids(start.to_maestro_tasks),
+    maestroEnd: listed.filter((id) => id !== landingSkill && id !== DEFAULT_LANDING_SKILL),
+    landingSkill,
+    managerStart: ids(start.maestro_manager),
+    managerEnd: ids(end.maestro_manager)
+  };
+}
+
 // src/core/workflow-spec.ts
 function workflowToSpec(wf, _instances) {
   const nodeById = new Map(wf.nodes.map((n) => [n.id, n]));
@@ -67,35 +112,6 @@ function workflowToSpec(wf, _instances) {
   }
   const conditions = wf.edges.filter((e) => e.kind === "condition" && e.label).map((e) => ({ from: tokenFor(e.from), to: tokenFor(e.to), label: e.label }));
   return { name: wf.name, steps, conditions: conditions.length > 0 ? conditions : void 0 };
-}
-
-// src/core/skill-lists.ts
-function isPlainObject(v) {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
-function ids(v) {
-  if (!Array.isArray(v)) return [];
-  const out = [];
-  for (const item of v) {
-    if (typeof item !== "string") continue;
-    const id = item.trim();
-    if (id && !/\s/.test(id) && !out.includes(id)) out.push(id);
-  }
-  return out;
-}
-function resolveSkillLists(cfg) {
-  if (!isPlainObject(cfg) || cfg.version !== 3) {
-    return { maestroStart: [], toMaestroTasksStart: [], maestroEnd: [], managerStart: [], managerEnd: [] };
-  }
-  const start = isPlainObject(cfg.start_skills) ? cfg.start_skills : {};
-  const end = isPlainObject(cfg.end_skills) ? cfg.end_skills : {};
-  return {
-    maestroStart: ids(start.maestro),
-    toMaestroTasksStart: ids(start.to_maestro_tasks),
-    maestroEnd: ids(end.maestro),
-    managerStart: ids(start.maestro_manager),
-    managerEnd: ids(end.maestro_manager)
-  };
 }
 
 // src/core/team-meeting.ts
@@ -462,7 +478,7 @@ function buildCommonBrief(input) {
   const list = (a) => a.length ? a.join(", ") : "none";
   L.push(
     "",
-    `Start skills: maestro=[${list(sl.maestroStart)}], to_maestro_tasks=[${list(sl.toMaestroTasksStart)}], maestro_manager=[${list(sl.managerStart)}]. End skills: maestro=[${list(sl.maestroEnd)}], maestro_manager=[${list(sl.managerEnd)}]. use_maestro_tasks=${cfg.use_maestro_tasks === true}.`,
+    `Start skills: maestro=[${list(sl.maestroStart)}], to_maestro_tasks=[${list(sl.toMaestroTasksStart)}], maestro_manager=[${list(sl.managerStart)}]. End skills: maestro=[${list(sl.maestroEnd)}], maestro_manager=[${list(sl.managerEnd)}]. Landing skill: ${sl.landingSkill ?? "none"}. use_maestro_tasks=${cfg.use_maestro_tasks === true}.`,
     "",
     "## Agents",
     "",
