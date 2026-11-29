@@ -577,6 +577,22 @@
       "file": "inbox/r018-190-the-human-review-gate-stops-the-step-even-when-the-session-runs-from-a-subfolder-of-the-checkout.md",
       "at": "2026-11-29T00:01:59.146Z",
       "by": "maestro-epic-manager"
+    },
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "multi-epic-coordination",
+      "from": "maestro-mgr-6a4406ce",
+      "subject": "194 overlaps 187, 188, 191; proposed order 192, 194, then yours",
+      "file": "inbox/n001-from-multi-epic-coordination.md",
+      "at": "2026-11-29T02:55:12.417Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-multi-epic-coordination.md",
+      "at": "2026-11-29T02:55:36.662Z",
+      "by": "maestro-epic-manager"
     }
   ]
 }
