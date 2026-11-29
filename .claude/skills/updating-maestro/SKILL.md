@@ -24,15 +24,15 @@ project-local (wins per hook)                 plugin-global (fallback / no-insta
 
 **Both being live is no longer a bug — it is a precedence rule.** The plugin's copy of a hook
 stands down when the project registers that same hook itself, arbitrated at runtime in
-`apps/maestro/src/core/hook-arbitration.ts`. Ten of the eleven plugin hook scripts that have a
+`apps/maestro/src/core/hook-arbitration.ts`. Ten of the twelve plugin hook scripts that have a
 project twin (`HOOK_SCRIPTS`) stand down: nine call `projectOwnsHook`, and
 `maestro-session-name.js` calls `pluginCopyStandsDown` (`185`), which also requires the project
 copy's file to exist, because its session record can sit outside the payload's `cwd` checkout. The
-eleventh, `maestro-channel-write-guard.js`, is **exempt** (`122`): a confinement hook must fail
-closed, and standing down would fail open when the project copy can't run, so both copies always
-run. So the left column wins per hook, the right column covers any hook the project did not
-register, and neither the app nor this repo touches the user's global configuration to make that
-happen. `InstallStatus.pluginHooksActive` and its warnings are gone.
+other two, `maestro-channel-write-guard.js` (`122`) and `maestro-approval-guard.js` (`194`), are
+**exempt**: a guard must fail closed, and standing down would fail open when the project copy can't
+run, so both copies always run. So the left column wins per hook, the right column covers any hook
+the project did not register, and neither the app nor this repo touches the user's global
+configuration to make that happen. `InstallStatus.pluginHooksActive` and its warnings are gone.
 
 **The guard reaches a machine only through path 2's version bump**, because it lives in the plugin's
 copy of the scripts. It shipped in `plugin.json` `0.3.3`; a project still on an older cached version

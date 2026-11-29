@@ -178,6 +178,19 @@ export interface MaestroConfigV3 {
    */
   manager_approval?: boolean;
   /**
+   * `194`: when `true`, a worker's human-review, commit and merge approvals are asked to the USER in
+   * the epic's manager session instead of the worker's own pane, for host and containerized workers.
+   * The manager relays the question and never answers it; a hook signs the user's answer into
+   * `~/.config/maestro/approvals/`. With no reachable manager the worker asks as before: a host
+   * worker detects a manager session that is not open (`isManagerSessionLive`), a containerized one
+   * cannot and may wait, with no timeout, until `approval-request --unreachable` is run in its pane. Where
+   * `manager_approval` covers a worker, its rules stay as they are. Absent or anything but `true`
+   * means off. Written by the `worker-runtime` slice; each worker records the value at launch.
+   * On the host this is permission-level protection, not the isolation a container gives.
+   * `resolveApprovalsInManager` in `manager-approval.ts` is the one reader.
+   */
+  approvals_in_manager?: boolean;
+  /**
    * The project's full verification command (`170`), run by `maestro-task-status.cjs merge` on the
    * merged result, as a shell command line in the main checkout (e.g. `pnpm verify`, `make check`).
    * Absent means "detect it" (`resolveVerifyCommand` in `verify-command.ts`: a package.json `verify`
@@ -225,10 +238,14 @@ export interface MaestroWorkerModelSlice {
  * removes `worker_runtime` (host is the default, so a host project's file stays as it was); `false`
  * removes `manager_approval`. Anything else is read as "host" / `false`, the same strictness as the
  * two readers.
+ *
+ * `194`: `approvals_in_manager` does not depend on the runtime. Omitted keeps the stored value;
+ * `true` writes it; `false` removes it.
  */
 export interface MaestroWorkerRuntimeSlice {
   worker_runtime: "host" | "docker";
   manager_approval: boolean;
+  approvals_in_manager?: boolean;
 }
 
 /**

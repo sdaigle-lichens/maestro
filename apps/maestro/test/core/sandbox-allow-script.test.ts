@@ -84,6 +84,9 @@ describe("maestro-sandbox-allow.cjs", () => {
       "node .claude/scripts/maestro-task-status.cjs freeform-check *",
       "node .claude/scripts/maestro-task-status.cjs merge *",
       "node .claude/scripts/maestro-agent-forks.cjs update *",
+      "node .claude/scripts/maestro-epic.cjs approve *",
+      "node .claude/scripts/maestro-epic.cjs approval-escalate *",
+      "node .claude/scripts/maestro-epic.cjs approval-check *",
       INSTALLER_ENTRY,
     ]);
     expect(s.sandbox.filesystem.denyWrite).toEqual([path.join(root, ".claude", "scripts")]);
@@ -115,7 +118,7 @@ describe("maestro-sandbox-allow.cjs", () => {
     run(root, "--apply");
 
     const preview = run(root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(9);
+    expect(preview.out.removed).toHaveLength(12);
     expect(readSettings(settingsPath).permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
 
     expect(run(root, "--remove").code).toBe(0);
@@ -401,7 +404,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     runEnv(hh.env, root, "--apply", "--herdr");
 
     const preview = runEnv(hh.env, root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(12); // 9 base + allowWrite, allowRead, allowUnixSockets
+    expect(preview.out.removed).toHaveLength(15); // 12 base + allowWrite, allowRead, allowUnixSockets
 
     expect(runEnv(hh.env, root, "--remove").code).toBe(0);
     expect(readSettings(settingsPath)).toEqual(original);

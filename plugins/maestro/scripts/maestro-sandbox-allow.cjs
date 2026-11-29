@@ -91,6 +91,18 @@ const EXCLUDED = [
     why: "/maestro-update: rewrites a forked agent's body in .claude/agents (sandbox-protected) after the user chose `update`",
   },
   {
+    value: "node .claude/scripts/maestro-epic.cjs approve *",
+    why: "the epic manager records its decision under ~/.config/maestro/approvals, which the Maestro deny rules keep sandboxed commands from writing",
+  },
+  {
+    value: "node .claude/scripts/maestro-epic.cjs approval-escalate *",
+    why: "the epic manager records that a stop needs the user's answer, under the same directory",
+  },
+  {
+    value: "node .claude/scripts/maestro-epic.cjs approval-check *",
+    why: "a worker reads the approval records and the public key under ~/.config/maestro/approvals, which the sandbox may hide",
+  },
+  {
     value: `node ${path.join(PLUGIN_ROOT, "scripts", "maestro-install.js")} *`,
     why: "/maestro-install and /maestro-update: writes .claude/settings.json hooks and .claude/skills/maestro/ (rewritten after each plugin update, since the path carries the version)",
   },

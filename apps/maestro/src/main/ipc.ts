@@ -19,6 +19,7 @@ import {
   resolveWorkerModel,
   resolveWorkerRuntime,
   resolveManagerApproval,
+  resolveApprovalsInManager,
   computeWorkerReadiness,
   probeDockerDaemon,
   rebuildWorkerImage,
@@ -659,9 +660,13 @@ export function registerIpc(): void {
   // back the defaults (host, off).
   ipcMain.handle(IPC.workerRuntimeData, (): WorkerRuntimeData => {
     const projectRoot = currentRoot();
-    if (!projectRoot) return { workerRuntime: "host", managerApproval: false };
+    if (!projectRoot) return { workerRuntime: "host", managerApproval: false, approvalsInManager: false };
     const cfg = readConfig(projectRoot);
-    return { workerRuntime: resolveWorkerRuntime(cfg), managerApproval: resolveManagerApproval(cfg) };
+    return {
+      workerRuntime: resolveWorkerRuntime(cfg),
+      managerApproval: resolveManagerApproval(cfg),
+      approvalsInManager: resolveApprovalsInManager(cfg),
+    };
   });
 
   // `181`: Docker readiness, computed here in the main process. Never rejects (a failed probe is a
@@ -806,11 +811,21 @@ export function registerIpc(): void {
     const asked = { version: 3, worker_runtime: value?.workerRuntime, manager_approval: value?.managerApproval };
     const runtime = resolveWorkerRuntime(asked as unknown as MaestroConfigV3);
     const approval = runtime === "docker" && resolveManagerApproval(asked as unknown as MaestroConfigV3);
+    // `194`: left out by the caller means "keep what is stored".
+    const inManager: unknown = value?.approvalsInManager;
     await saveConfig(projectRoot, {
       sliceType: "worker-runtime",
-      slice: { worker_runtime: runtime, manager_approval: approval },
+      slice: {
+        worker_runtime: runtime,
+        manager_approval: approval,
+        ...(inManager === undefined ? {} : { approvals_in_manager: inManager === true }),
+      },
     });
-    return { workerRuntime: runtime, managerApproval: approval };
+    return {
+      workerRuntime: runtime,
+      managerApproval: approval,
+      approvalsInManager: resolveApprovalsInManager(readConfig(projectRoot)),
+    };
   });
 
   ipcMain.handle(IPC.projectTagsSet, async (_e, tags: string[]): Promise<string[]> => {

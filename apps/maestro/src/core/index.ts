@@ -653,7 +653,7 @@ export {
 
 // `181`: Docker workers on the /maestro page — the readers, the readiness checks and the launcher runs.
 export { resolveWorkerRuntime } from "./worker-runtime.js";
-export { resolveManagerApproval } from "./manager-approval.js";
+export { resolveManagerApproval, resolveApprovalsInManager } from "./manager-approval.js";
 export {
   computeWorkerReadiness,
   workerTokenExists,

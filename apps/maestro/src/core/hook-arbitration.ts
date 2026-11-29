@@ -15,6 +15,7 @@
 // ONE EXCEPTION: the channel write guard (`maestro-channel-write-guard`, task 122). The plugin's
 // copy of that hook NEVER stands down, even when the project registers it, so the guard cannot be
 // switched off by a project-local registration (or a stale local copy) leaving it uncovered.
+// The approval guard (`maestro-approval-guard`, task 194) is exempt for the same reason.
 //
 // Project-local wins because it is the copy the user can see, refresh and commit. Precedence is
 // per hook, not per project: a partial install (some registrations missing) still gets the plugin
