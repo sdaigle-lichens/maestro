@@ -1,6 +1,6 @@
 # Version bump precedent — the worked examples
 
-**Latest minor: `0.16.0` (`194`)**, the entry directly below. **Earlier minor: `0.12.0` (`113`)** (`plugin.json` reads `0.12.3`; `0.12.1`–`0.12.3` were patch bumps —
+**Latest minor: `0.12.0` (`113`)** (`plugin.json` reads `0.12.3`; `0.12.1`–`0.12.3` were patch bumps —
 scribe handoff prose and the missing-code-graph hint). `maestro-session-name.js` registers on two events
 `hooks.json` had never had, `UserPromptSubmit` and `SessionStart`: the minor row's "a hook
 registered on a new event". Its `UserPromptExpansion` and `PreToolUse` entries alone would have been
@@ -20,12 +20,13 @@ system, since moved to code-graph), `0.3.2` (agent page) and `0.2.1` (a bare re-
 three landed under a `feat:` subject. The commit message describes the work; the version component
 describes what a *consumer* of the plugin sees change.
 
-## `0.16.0` — approvals in manager (`194`) — minor
+## `0.15.25` — approvals in manager (`194`) — patch
 
-A new `PreToolUse` hook script (`maestro-approval-guard.js`, matcher `Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor`)
-and new published skill text (`maestro-manager`, `land-the-task`) grow the surface. The new hook is on an existing
-event, so the minor is the `130` precedent (`0.13.0`), not a new-event case. The install's new deny rules and the
-signed-record format alone would have been a patch: they change no name a consumer calls. Minor.
+A new `PreToolUse` hook script (`maestro-approval-guard.js`, matcher `Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor`),
+new text in two published skills (`maestro-manager`, `land-the-task`), install deny rules and a signed-record format.
+No new skill, agent, command or hook event: the hook is on an existing event, so it is not the `130` new-event case
+(`0.13.0`). The ticket asked for a minor, and the branch was first bumped to `0.16.0`; the epic manager directed
+`0.15.25` when 194 rebased onto `192`'s `0.15.24`, which is what the rule gives. Patch.
 
 ## `0.3.3` — hook arbitration — patch
 
