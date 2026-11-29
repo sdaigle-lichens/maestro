@@ -426,6 +426,8 @@ const HOOK_REGISTRATIONS = [
   nodeHook("PostToolUse", "TaskCreate", "maestro-validate-tasks.cjs"),
   // `121`: the channel write guard — see install.ts's HOOK_SCRIPTS for why it is project-local too.
   nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit", "maestro-channel-write-guard.cjs"),
+  // `194`: the approval guard.
+  nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor", "maestro-approval-guard.cjs"),
   // `130`: denies AskUserQuestion at a human review until that round's review file exists; `132`:
   // at a manager review, a SendMessage to the epic's manager too.
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
@@ -572,7 +574,36 @@ function addChannelAllowRule(settings, other) {
   return [CHANNEL_WRITE_ALLOW_RULE];
 }
 
-// Merge every missing hook registration and the channel allow rule into settings.json, preserving all other keys.
+// `194`: deny rules for the approval records and the signing key; mirrors install.ts's
+// APPROVAL_DENY_RULES / addApprovalDenyRules.
+const APPROVAL_DENY_RULES = [
+  "Read(~/.config/maestro/keys/**)",
+  "Edit(~/.config/maestro/keys/**)",
+  "Edit(~/.config/maestro/approvals/**)",
+];
+
+// Add the missing deny rules to permissions.deny in place. Returns the rules added.
+function addApprovalDenyRules(settings, other) {
+  const otherDeny = other && other.permissions && other.permissions.deny;
+  const permissions = settings.permissions;
+  if (
+    permissions !== undefined &&
+    (permissions === null || typeof permissions !== "object" || Array.isArray(permissions))
+  )
+    return [];
+  const perms = permissions || {};
+  if (perms.deny !== undefined && !Array.isArray(perms.deny)) return [];
+  const deny = perms.deny || [];
+  const missing = APPROVAL_DENY_RULES.filter(
+    (r) => !deny.includes(r) && !(Array.isArray(otherDeny) && otherDeny.includes(r))
+  );
+  if (!missing.length) return [];
+  perms.deny = [...deny, ...missing];
+  settings.permissions = perms;
+  return missing;
+}
+
+// Merge every missing hook registration and the permission rules into settings.json, preserving all other keys.
 // `otherPath` is the sibling settings file Claude Code also merges (hook arrays concatenate across
 // files): anything already registered there is not registered again here, so a project that moved
 // between ignore modes never fires a hook twice. It is only read, never written.
@@ -591,7 +622,7 @@ function mergeSettings(settingsPath, otherPath) {
   const hooksRemoved = removeRetiredHooks(settings);
   const hooksMoved = [...updateHookMatchers(settings), ...updateHookCommands(settings)];
   const hooksAdded = addMissingHooks(settings, other);
-  const permissionsAdded = addChannelAllowRule(settings, other);
+  const permissionsAdded = [...addChannelAllowRule(settings, other), ...addApprovalDenyRules(settings, other)];
   if (hooksRemoved.length > 0 || hooksMoved.length > 0 || hooksAdded.length > 0 || permissionsAdded.length > 0) {
     ensureDir(path.dirname(settingsPath));
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
@@ -616,6 +647,8 @@ const HOOK_SCRIPTS = [
   // Confines the reviewer/refactor agents and meeting participants; refuses worktree-run writes
   // into the main checkout (078/082/121).
   "maestro-channel-write-guard",
+  // Keeps sessions off the approval records and the signing key, the manager excepted (194).
+  "maestro-approval-guard",
   // Blocks AskUserQuestion at a human review until the round's review file exists (130).
   "maestro-human-review-gate",
   // SessionStart: spawns the detached session heartbeat that keeps an open session's claim live (141).

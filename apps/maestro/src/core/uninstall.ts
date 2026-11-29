@@ -52,6 +52,7 @@ import {
   projectPath,
   readSettings,
   removeChannelAllowRule,
+  removeApprovalDenyRules,
   requirePluginRoot,
   runtimeAssets,
   settingsPathFor,
@@ -383,7 +384,8 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
     legacyAgentSettingRemoved = true;
   }
   const channelRuleRemoved = removeChannelAllowRule(settings);
-  if (hooksRemoved.length > 0 || legacyAgentSettingRemoved || channelRuleRemoved) {
+  const denyRulesRemoved = removeApprovalDenyRules(settings);
+  if (hooksRemoved.length > 0 || legacyAgentSettingRemoved || channelRuleRemoved || denyRulesRemoved) {
     // A settings.json with nothing left in it once our hooks are gone is one the install created;
     // deleting it is what makes a purge leave the tree as it found it. Guarded on the object being
     // provably empty, so no key of the user's can be lost this way.

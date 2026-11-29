@@ -17,6 +17,7 @@ import {
   addChannelAllowRule,
   removeChannelAllowRule,
   CHANNEL_WRITE_ALLOW_RULE,
+  APPROVAL_DENY_RULES,
 } from "../../src/core/install.js";
 import { uninstallRuntime } from "../../src/core/uninstall.js";
 import { pinnedEnv } from "../helpers/env.js";
@@ -133,8 +134,8 @@ describe.each([
 ])("install merges the allow rule: %s", (_name, install) => {
   it("fresh project: adds exactly the rule", async () => {
     const root = project();
-    expect(await install(root)).toEqual([RULE]);
-    expect(settingsOf(root).permissions).toEqual({ allow: [RULE] });
+    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES]);
+    expect(settingsOf(root).permissions).toEqual({ allow: [RULE], deny: APPROVAL_DENY_RULES });
   });
 
   it("second run leaves settings.json byte-identical and reports nothing added", async () => {
@@ -152,20 +153,20 @@ describe.each([
       env: { A: "1" },
       permissions: { allow: ["Bash(git status)"], deny: ["Bash(rm -rf *)"], defaultMode: "acceptEdits" },
     });
-    expect(await install(root)).toEqual([RULE]);
+    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES]);
     const s = settingsOf(root);
     expect(s.model).toBe("opus");
     expect(s.env).toEqual({ A: "1" });
     expect(s.permissions).toEqual({
       allow: ["Bash(git status)", RULE],
-      deny: ["Bash(rm -rf *)"],
+      deny: ["Bash(rm -rf *)", ...APPROVAL_DENY_RULES],
       defaultMode: "acceptEdits",
     });
   });
 
   it("an existing rule written by the user is not duplicated", async () => {
     const root = project({ permissions: { allow: [RULE, "Bash(ls)"] } });
-    expect(await install(root)).toEqual([]);
+    expect(await install(root)).toEqual(APPROVAL_DENY_RULES);
     expect(settingsOf(root).permissions.allow).toEqual([RULE, "Bash(ls)"]);
   });
 
@@ -176,9 +177,13 @@ describe.each([
     ["allow an object", { permissions: { allow: { a: 1 } } }],
   ])("malformed %s is left untouched (install still succeeds)", async (_n, bad) => {
     const root = project(bad);
-    expect(await install(root)).toEqual([]);
+    // `194`: the deny rules go into their own list, so only a permissions block that is not an object
+    // keeps them out; a malformed `allow` is still left as it was.
+    const permissions = (bad as any).permissions;
+    const takesDeny = permissions !== null && !Array.isArray(permissions);
+    expect(await install(root)).toEqual(takesDeny ? APPROVAL_DENY_RULES : []);
     const s = settingsOf(root);
-    expect(s.permissions).toEqual((bad as any).permissions);
+    expect(s.permissions).toEqual(takesDeny ? { ...permissions, deny: APPROVAL_DENY_RULES } : permissions);
     expect(s.hooks).toBeDefined(); // hooks still registered
   });
 });

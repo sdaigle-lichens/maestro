@@ -114,6 +114,9 @@ function mergeSlice(current, input) {
     if (model === void 0) delete next.worker_model;
     else next.worker_model = model;
   } else if (input.sliceType === "worker-runtime") {
+    const inManager = input.slice.approvals_in_manager;
+    if (inManager === true) next.approvals_in_manager = true;
+    else if (inManager !== void 0) delete next.approvals_in_manager;
     const runtime = input.slice.worker_runtime;
     if (typeof runtime === "string" && runtime.trim().toLowerCase() === "docker") next.worker_runtime = "docker";
     else delete next.worker_runtime;

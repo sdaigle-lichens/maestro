@@ -150,6 +150,23 @@ function removeChannelAllowRule(settings) {
   return true;
 }
 
+// Undo maestro-install.js's approval deny rules (`194`); mirrors install.ts's removeApprovalDenyRules.
+const APPROVAL_DENY_RULES = [
+  "Read(~/.config/maestro/keys/**)",
+  "Edit(~/.config/maestro/keys/**)",
+  "Edit(~/.config/maestro/approvals/**)",
+];
+function removeApprovalDenyRules(settings) {
+  const perms = settings.permissions;
+  if (!perms || typeof perms !== "object" || !Array.isArray(perms.deny)) return false;
+  const kept = perms.deny.filter((r) => !APPROVAL_DENY_RULES.includes(r));
+  if (kept.length === perms.deny.length) return false;
+  if (kept.length > 0) perms.deny = kept;
+  else delete perms.deny;
+  if (Object.keys(perms).length === 0) delete settings.permissions;
+  return true;
+}
+
 // Removes the Maestro hooks (and any legacy `agent: "maestro"` from older installs)
 // from settings.json in one read/write. Returns which keys were touched.
 function cleanSettings(settingsPath) {
@@ -167,7 +184,8 @@ function cleanSettings(settingsPath) {
   }
   const removedHooks = removeMaestroHooks(settings);
   const removedRule = removeChannelAllowRule(settings);
-  if (removedAgentSetting || removedHooks.length > 0 || removedRule) {
+  const removedDeny = removeApprovalDenyRules(settings);
+  if (removedAgentSetting || removedHooks.length > 0 || removedRule || removedDeny) {
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
   }
   return { removedAgentSetting, removedHooks: removedHooks.length > 0 };

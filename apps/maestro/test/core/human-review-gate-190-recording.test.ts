@@ -96,7 +96,7 @@ const gate = (cwd: string, sid: string, tool: string, extra: object = {}) =>
 const key = () => ({ project: projectKeyFor(root), epic: EPIC, task: TASK, stop: "commit" as const });
 
 function answerPayload(cwd: string, sid: string, answer: string) {
-  const question = `${escalationMarker(TASK, "commit")} Approve the commit for ${TASK}?`;
+  const question = `${escalationMarker(TASK, "commit")} Approve the commit ${COMMIT} for ${TASK}?`;
   return {
     cwd,
     session_id: sid,

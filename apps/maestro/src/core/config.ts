@@ -180,7 +180,12 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     if (model === undefined) delete next.worker_model;
     else next.worker_model = model;
   } else if (input.sliceType === "worker-runtime") {
-    // `181`: only these two fields. Strict like the readers (`resolveWorkerRuntime`,
+    // `194`: approvals_in_manager applies to host and docker workers alike, so the runtime never
+    // drops it. Absent from the slice keeps the stored value; only boolean `true` is written.
+    const inManager: unknown = input.slice.approvals_in_manager;
+    if (inManager === true) next.approvals_in_manager = true;
+    else if (inManager !== undefined) delete next.approvals_in_manager;
+    // `181`: only these two fields (plus the one above). Strict like the readers (`resolveWorkerRuntime`,
     // `resolveManagerApproval`): "docker" and `true` are the only values written, everything else
     // removes the key, so a host project's file never gains a `worker_runtime`.
     const runtime: unknown = input.slice.worker_runtime;

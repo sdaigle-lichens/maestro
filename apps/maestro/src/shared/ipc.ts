@@ -404,6 +404,15 @@ export interface WorkerModelData {
 export interface WorkerRuntimeData {
   workerRuntime: "host" | "docker";
   managerApproval: boolean;
+  /**
+   * `194`: `approvals_in_manager`, resolved (only boolean `true` reads back true). Independent of
+   * `workerRuntime`. Reads always carry it; on `set`, leaving it out keeps the stored value. The
+   * control's description must say that on the host this is permission-level protection, not the
+   * isolation a Docker worker has. It must also say that a Docker worker cannot detect a dead
+   * manager and may wait at the stop, and name `approval-request --unreachable`, run in the
+   * worker's own pane, as the way to unblock it.
+   */
+  approvalsInManager?: boolean;
 }
 
 /** `181`: the Docker daemon line of the readiness check. */
@@ -846,9 +855,10 @@ export interface MaestroApi {
        * `181`: set the OPEN project's `worker_runtime` and `manager_approval` together. Saves the
        * `worker-runtime` slice and nothing else ("host" removes `worker_runtime`, a false
        * `managerApproval` removes `manager_approval`). When the page has Host selected, pass the
-       * `managerApproval` it loaded so a hidden value is preserved. Returns what is now stored,
-       * resolved. Rejects when no project is open. Takes effect for workers launched afterwards only:
-       * each worker records both values at launch.
+       * `managerApproval` it loaded so a hidden value is preserved. `194`: `approvalsInManager`
+       * applies to both runtimes; a false one removes `approvals_in_manager`, an omitted one keeps
+       * it. Returns what is now stored, resolved. Rejects when no project is open. Takes effect for
+       * workers launched afterwards only: each worker records the values at launch.
        */
       set(value: WorkerRuntimeData): Promise<WorkerRuntimeData>;
     };
@@ -946,8 +956,9 @@ export interface MaestroApi {
      */
     workerModel(): Promise<WorkerModelData>;
     /**
-     * `181`: the open project's RESOLVED `worker_runtime` and `manager_approval`. Never rejects: no
-     * project open, or absent values, read back `{ workerRuntime: "host", managerApproval: false }`.
+     * `181`, `194`: the open project's RESOLVED `worker_runtime`, `manager_approval` and
+     * `approvals_in_manager`. Never rejects: no project open, or absent values, read back
+     * `{ workerRuntime: "host", managerApproval: false, approvalsInManager: false }`.
      */
     workerRuntime(): Promise<WorkerRuntimeData>;
     /**

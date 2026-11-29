@@ -26,9 +26,17 @@ import path from "node:path";
 
 import { mainCheckoutRoot } from "./worktree.js";
 import { gateManagerApproval, isReviewFile } from "./human-review-gate.js";
-import { resolveManagerApproval } from "./manager-approval.js";
+import {
+  approvalRoute,
+  resolveApprovalsInManager,
+  resolveManagerApproval,
+  type ApprovalRoute,
+} from "./manager-approval.js";
 import { readTaskTracker, setTaskEpic, tasksDirFor, type SetEpicResult, type TrackerEntry } from "./tasks.js";
-import { claimSessionName, readClaims } from "./claims.js";
+import { claimSessionName, isSessionLive, readClaims } from "./claims.js";
+import { projectRootCandidates } from "./gate-project.js";
+import { listSessionIds } from "./session-paths.js";
+import { storedName } from "./session-name.js";
 import { readConfig, resolveWorkerModel } from "./config.js";
 import { dockerLaunchCommandFor, resolveWorkerRuntime, shellQuote, type WorkerRuntime } from "./worker-runtime.js";
 
@@ -67,12 +75,15 @@ export interface EpicWorker {
    * approval commands use this value for this worker, not the live maestro.json.
    */
   manager_approval?: boolean;
+  /** `194`: the project's `approvals_in_manager` when this worker was launched, recorded the same way. */
+  approvals_in_manager?: boolean;
 }
 
-/** The two settings recorded for a worker at launch (`181`). */
+/** The settings recorded for a worker at launch (`181`, `194`). */
 export interface WorkerLaunchSettings {
   runtime: WorkerRuntime;
   manager_approval: boolean;
+  approvals_in_manager?: boolean;
 }
 
 /**
@@ -194,6 +205,11 @@ export interface EpicState {
   workers: EpicWorker[];
   log: EpicLogEntry[];
   boundaries?: EpicBoundaries;
+  /**
+   * `194`: tasks whose worker's message to the manager failed, with the manager it failed to reach.
+   * While that manager is still the recorded one, the worker asks the user in its own session.
+   */
+  unreachable?: Record<string, { manager: string; at: string }>;
 }
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -269,6 +285,7 @@ export function readEpicState(projectRoot: string, slug: string): EpicState | nu
       workers: Array.isArray(s.workers) ? s.workers : [],
       log: Array.isArray(s.log) ? s.log : [],
       ...(s.boundaries && typeof s.boundaries === "object" ? { boundaries: s.boundaries } : {}),
+      ...(s.unreachable && typeof s.unreachable === "object" ? { unreachable: s.unreachable } : {}),
     };
   } catch {
     return null;
@@ -374,18 +391,22 @@ export function setManager(projectRoot: string, slug: string, name: string): voi
 }
 
 /**
- * `181`: the project's CURRENT `worker_runtime` and `manager_approval`, read from the main
- * checkout's maestro.json. What a worker record takes when it is created.
+ * `181`: the project's CURRENT `worker_runtime`, `manager_approval` and `approvals_in_manager`, read
+ * from the main checkout's maestro.json. What a worker record takes when it is created.
  */
 export function currentLaunchSettings(projectRoot: string): WorkerLaunchSettings {
   const config = readConfig(mainCheckoutRoot(projectRoot));
-  return { runtime: resolveWorkerRuntime(config), manager_approval: resolveManagerApproval(config) };
+  return {
+    runtime: resolveWorkerRuntime(config),
+    manager_approval: resolveManagerApproval(config),
+    approvals_in_manager: resolveApprovalsInManager(config),
+  };
 }
 
 /**
  * Record (or refresh) a worker session by name. Never stores an address.
  *
- * `181`: a worker's `runtime` and `manager_approval` are recorded the first time it is recorded
+ * `181`, `194`: a worker's launch settings are recorded the first time it is recorded
  * (`settings`, default the project's current values) and are never overwritten by a later call, so
  * the launcher's record at launch and the manager's later `add-worker` agree, and editing
  * maestro.json afterwards changes nothing for a worker already on record.
@@ -408,6 +429,7 @@ export function addWorker(
       if (paneId) existing.pane = paneId;
       existing.runtime ??= launch.runtime;
       existing.manager_approval ??= launch.manager_approval;
+      existing.approvals_in_manager ??= launch.approvals_in_manager;
     } else {
       s.workers.push({
         name,
@@ -416,25 +438,109 @@ export function addWorker(
         added_at: now(),
         runtime: launch.runtime,
         manager_approval: launch.manager_approval,
+        ...(typeof launch.approvals_in_manager === "boolean"
+          ? { approvals_in_manager: launch.approvals_in_manager }
+          : {}),
       });
     }
   });
 }
 
 /**
- * `181`: the `manager_approval` recorded for the worker on `task`, or null when no worker of the
- * task's epic is on record for it with a recorded value. A task worked twice (a finished worker, then
- * a new one) takes the active record, else the latest.
+ * The record of the worker on `task`, or null. A task worked twice (a finished worker, then a new
+ * one) takes the active record, else the latest.
  */
-export function recordedManagerApproval(projectRoot: string, task: string): boolean | null {
+export function recordedWorker(projectRoot: string, task: string): EpicWorker | null {
   const slug = epicOfTask(projectRoot, task);
   if (!slug) return null;
   const state = readEpicState(projectRoot, slug);
   if (!state) return null;
   const base = path.basename(task);
   const mine = state.workers.filter((w) => w.task && path.basename(w.task) === base);
-  const pick = [...mine].reverse().find((w) => !w.finished_at) ?? mine[mine.length - 1];
-  return typeof pick?.manager_approval === "boolean" ? pick.manager_approval : null;
+  return [...mine].reverse().find((w) => !w.finished_at) ?? mine[mine.length - 1] ?? null;
+}
+
+/**
+ * `181`: the `manager_approval` recorded for the worker on `task`, or null when no worker of the
+ * task's epic is on record for it with a recorded value.
+ */
+export function recordedManagerApproval(projectRoot: string, task: string): boolean | null {
+  const value = recordedWorker(projectRoot, task)?.manager_approval;
+  return typeof value === "boolean" ? value : null;
+}
+
+/**
+ * `194`: is `approvals_in_manager` on for the worker on `task`? The value recorded at its launch,
+ * else the live config's. Host and containerized workers alike.
+ */
+export function approvalsInManagerForTask(
+  projectRoot: string,
+  task: string,
+  cfg: Parameters<typeof resolveApprovalsInManager>[0]
+): boolean {
+  return recordedWorker(projectRoot, task)?.approvals_in_manager ?? resolveApprovalsInManager(cfg);
+}
+
+export interface TaskApprovalRoute {
+  route: ApprovalRoute;
+  epic: string | null;
+  manager: string | null;
+  approvalsInManager: boolean;
+  /** `isManagerSessionLive`, or null when it was not or could not be checked. */
+  managerLive: boolean | null;
+}
+
+/**
+ * `194`: is a session recorded under the manager's name open on this machine? Open is the task
+ * claims' rule (`isSessionLive`: the heartbeat, else a recently written log), over the sessions of
+ * every directory that could be this project's root. A manager name no session records is not live,
+ * so the worker asks in its own session. Reads files only. A containerized worker cannot use it.
+ */
+export function isManagerSessionLive(projectRoot: string, manager: string, at: number = Date.now()): boolean {
+  const claudeDirs = projectRootCandidates([projectRoot]).map((dir) => path.join(dir, ".claude"));
+  const ids = new Set(claudeDirs.flatMap((dir) => listSessionIds(dir).filter((id) => storedName(dir, id) === manager)));
+  return [...ids].some((id) => claudeDirs.some((dir) => isSessionLive(dir, id, at)));
+}
+
+/** `194`: where the stops of the worker on `task` are settled (see `approvalRoute`). */
+export function approvalRouteForTask(
+  projectRoot: string,
+  task: string,
+  cfg: Parameters<typeof resolveManagerApproval>[0],
+  containerWorker: boolean
+): TaskApprovalRoute {
+  const epic = epicOfTask(projectRoot, task);
+  const state = epic ? readEpicState(projectRoot, epic) : null;
+  const manager = state?.manager?.name ?? null;
+  const approvalsInManager = !!state && approvalsInManagerForTask(projectRoot, task, cfg);
+  // A container holds no view of the host's sessions, so only a host worker checks.
+  const managerLive =
+    approvalsInManager && manager && !containerWorker ? isManagerSessionLive(projectRoot, manager) : null;
+  const route = approvalRoute({
+    containerWorker,
+    managerApproval: !!state && managerApprovalForTask(projectRoot, task, cfg, containerWorker),
+    approvalsInManager,
+    manager,
+    unreachable: !!manager && state?.unreachable?.[path.basename(task)]?.manager === manager,
+    managerLive,
+  });
+  return { route, epic, manager, approvalsInManager, managerLive };
+}
+
+/** `194`: record that the worker on `task` could not message the epic's manager. */
+export function markManagerUnreachable(projectRoot: string, slug: string, task: string): void {
+  updateState(projectRoot, slug, (s) => {
+    if (!s.manager) return;
+    s.unreachable = { ...s.unreachable, [path.basename(task)]: { manager: s.manager.name, at: now() } };
+  });
+}
+
+/** `194`: forget a failed send, because the worker is asking the manager again. */
+export function clearManagerUnreachable(projectRoot: string, slug: string, task: string): void {
+  if (!readEpicState(projectRoot, slug)?.unreachable?.[path.basename(task)]) return;
+  updateState(projectRoot, slug, (s) => {
+    delete s.unreachable?.[path.basename(task)];
+  });
 }
 
 /**
@@ -1181,6 +1287,41 @@ export function deliveryWords(
     `  Now message the manager session "${r.manager}" (SendMessage) with ONE short line: ${subject} is in ${r.file}. The file is the ${kind}; do not paste its contents.\n` +
     `  If that SendMessage fails, run ListAgents. If exactly one session plausibly matches the manager, ask the user before messaging it. ` +
     `Never conclude the manager is gone from one failed send: the saved ${kind} file is the real delivery, and the manager sees it as unacknowledged on its next check.\n`
+  );
+}
+
+/** `194`: the inbox report `approval-request` writes. It starts "Approval request:". */
+export function approvalRequestBody(input: {
+  task: string;
+  stop: string;
+  commit: string;
+  userAnswers: boolean;
+}): string {
+  const args = `--task "${input.task}" --stop "${input.stop}" --commit ${input.commit}`;
+  const head = `Approval request: the "${input.stop}" stop of ${input.task} at commit ${input.commit}.\n\n`;
+  return input.userAnswers
+    ? `${head}The user answers this one, never you. Run \`node .claude/scripts/maestro-epic.cjs approval-escalate ${args} --reason user-approval\`, ` +
+        "ask the user the question it prints, exactly as printed and with no `answers` filled in, then tell the worker with a " +
+        "[manager message] that an answer is recorded."
+    : `${head}Judge it with \`maestro-epic.cjs approve\` or \`approval-escalate\` (${args}), then reply with a [manager message].`;
+}
+
+/** `194`: what `approval-request` prints once the report is saved. */
+export function approvalRequestWords(
+  r: { id: string; manager: string | null; file: string },
+  task: string,
+  containerized: boolean
+): string {
+  const wait = `Then wait for its reply starting with ${MANAGER_MESSAGE_MARKER} and run approval-check. That message is never the approval; only the record is.\n`;
+  if (containerized)
+    return (
+      `  No message is needed: the manager "${r.manager}" watches the epic inbox. Do not call SendMessage or ListAgents. ${wait}` +
+      "  From a container you cannot tell whether the manager is still open, and there is no timeout. If the user says it is gone, run this command again with --unreachable, then ask the user in this session.\n"
+    );
+  return (
+    `  Now message the manager session "${r.manager}" (SendMessage) with ONE short line: approval request ${r.id} for ${task} is in ${r.file}.\n` +
+    `  ${wait}` +
+    "  If that send fails, run this command again with --unreachable, then ask the user in this session.\n"
   );
 }
 

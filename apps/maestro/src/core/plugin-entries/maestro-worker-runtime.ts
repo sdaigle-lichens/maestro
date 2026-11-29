@@ -80,5 +80,6 @@ export {
   WORKER_LOCK_TIMEOUT_MS,
 } from "../worker-lock.js";
 
-// `177`: the launcher mounts the approvals directory only when `manager_approval` is on.
-export { resolveManagerApproval, approvalsDir } from "../manager-approval.js";
+// `177`, `194`: the launcher mounts the approvals directory only when `manager_approval` or
+// `approvals_in_manager` is on.
+export { resolveManagerApproval, resolveApprovalsInManager, approvalsDir } from "../manager-approval.js";

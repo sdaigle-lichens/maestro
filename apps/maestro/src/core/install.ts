@@ -164,6 +164,8 @@ const HOOK_SCRIPTS = [
   // hooks only from this install (a forked `reviewer`, a `~/.claude/agents` copy, the plugin
   // disabled) would otherwise run them with nothing confining their writes.
   "maestro-channel-write-guard",
+  // `194`: keeps sessions off the approval records and the signing key (the manager excepted).
+  "maestro-approval-guard",
   // Denies AskUserQuestion at a human review until that round's review file exists (`130`).
   "maestro-human-review-gate",
   // SessionStart: spawns the detached heartbeat that keeps an open session's claim live while it
@@ -348,6 +350,9 @@ export const SESSION_NAME_EXPANSION_MATCHER = "^(maestro|(maestro:)?maestro-mana
 /** The file-write tools the channel write guard watches (`078`); identical to hooks.json. */
 export const CHANNEL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit";
 
+/** `194`: the tools that could touch the approval records or the key; identical to hooks.json. */
+export const APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor";
+
 function nodeHook(event: HookEvent, matcher: string, script: string): HookRegistration {
   return { event, matcher, script, command: `node "${SCRIPTS_VAR}/${script}"`, id: `${event}:${script}` };
 }
@@ -396,6 +401,7 @@ export const HOOK_REGISTRATIONS: HookRegistration[] = [
   nodeHook("PreToolUse", ".*", "maestro-session-log.cjs"),
   nodeHook("PostToolUse", "TaskCreate", "maestro-validate-tasks.cjs"),
   nodeHook("PreToolUse", CHANNEL_GUARD_MATCHER, "maestro-channel-write-guard.cjs"),
+  nodeHook("PreToolUse", APPROVAL_GUARD_MATCHER, "maestro-approval-guard.cjs"),
   // `132`: also SendMessage, so a manager review request waits for that round's review file.
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
   // `177`: the same script records the user's answer to a manager's escalation question.
@@ -484,6 +490,49 @@ export function removeChannelAllowRule(settings: Settings): boolean {
   const kept = perms.allow.filter((r) => r !== CHANNEL_WRITE_ALLOW_RULE);
   if (kept.length > 0) perms.allow = kept;
   else delete perms.allow;
+  if (Object.keys(perms).length === 0) delete settings.permissions;
+  return true;
+}
+
+/**
+ * `194`: the permission deny rules for the approval records and the key that signs the user's
+ * answers, both under the user's home. No session edits a record or reads the key through its tools.
+ * An `Edit` deny also keeps a sandboxed command from writing there, which is why the sandbox
+ * allow-list excludes the epic manager's approval commands. Permission-level protection on the host,
+ * not the isolation a worker container gives.
+ */
+export const APPROVAL_DENY_RULES = [
+  "Read(~/.config/maestro/keys/**)",
+  "Edit(~/.config/maestro/keys/**)",
+  "Edit(~/.config/maestro/approvals/**)",
+];
+
+/** Add the missing `APPROVAL_DENY_RULES` to `permissions.deny` in place. Returns the rules added. */
+export function addApprovalDenyRules(settings: Settings): string[] {
+  const permissions = settings.permissions;
+  if (
+    permissions !== undefined &&
+    (permissions === null || typeof permissions !== "object" || Array.isArray(permissions))
+  )
+    return [];
+  const perms = (permissions ?? {}) as { deny?: unknown };
+  if (perms.deny !== undefined && !Array.isArray(perms.deny)) return [];
+  const deny = (perms.deny ?? []) as unknown[];
+  const missing = APPROVAL_DENY_RULES.filter((r) => !deny.includes(r));
+  if (!missing.length) return [];
+  perms.deny = [...deny, ...missing];
+  settings.permissions = perms;
+  return missing;
+}
+
+/** Undo `addApprovalDenyRules` in place (uninstall), as `removeChannelAllowRule` does. */
+export function removeApprovalDenyRules(settings: Settings): boolean {
+  const perms = settings.permissions as { deny?: unknown } | null | undefined;
+  if (!perms || typeof perms !== "object" || !Array.isArray(perms.deny)) return false;
+  const kept = perms.deny.filter((r) => !APPROVAL_DENY_RULES.includes(r as string));
+  if (kept.length === perms.deny.length) return false;
+  if (kept.length > 0) perms.deny = kept;
+  else delete perms.deny;
   if (Object.keys(perms).length === 0) delete settings.permissions;
   return true;
 }
@@ -896,7 +945,7 @@ export async function installRuntime(
   const hooksRemoved = removeRetiredHooks(settings);
   const hooksMoved = [...updateHookMatchers(settings), ...updateHookCommands(settings)];
   const hooksAdded = addMissingHooks(settings);
-  const permissionsAdded = addChannelAllowRule(settings);
+  const permissionsAdded = [...addChannelAllowRule(settings), ...addApprovalDenyRules(settings)];
   if (hooksRemoved.length > 0 || hooksMoved.length > 0 || hooksAdded.length > 0 || permissionsAdded.length > 0)
     writeJsonAtomic(settingsPath, settings);
   // The retired scripts themselves, after the settings write: a crash between the two leaves a
