@@ -22,7 +22,7 @@ const INSTALLER = path.join(PLUGIN_ROOT, "scripts", "maestro-install.js");
 const UNINSTALLER = path.join(PLUGIN_ROOT, "scripts", "maestro-uninstall.js");
 const PLUGIN_GUARD = path.join(PLUGIN_ROOT, "scripts", "maestro-channel-write-guard.js");
 const SCRIPT = "maestro-channel-write-guard";
-const MATCHER = "Write|Edit|MultiEdit|NotebookEdit";
+const MATCHER = "Write|Edit|MultiEdit|NotebookEdit|REPL";
 
 let tmp: string;
 beforeEach(() => {

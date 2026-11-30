@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isChannelScope } from "./handoff-channels.js";
+import { REPL_WRITE_WORDS, replCannotBeJudged } from "./repl-code.js";
 import { bareAgentName } from "./success-path.js";
 
 /** Agents whose writes are confined to `.claude/channels/`. */
@@ -153,6 +154,24 @@ export function checkChannelWrite(input: {
 }): ChannelWriteVerdict {
   const { cwd, agentType, toolName, toolInput, meetingDir, channelScope, worktreeMainRoot, projectDir } = input;
   const key = toolName ? WRITE_TOOL_PATH_KEYS[toolName] : undefined;
+
+  // Code Mode's `REPL` runs a JavaScript snippet whose file writes this guard cannot read. Its inner
+  // Write/Edit calls reach the hook one by one (so they are judged here), but a snippet can also write
+  // through `fs` itself: a confined agent may not use it to write or run a process, and writes with
+  // Write instead. A snippet that does neither (logging, reads) passes untouched.
+  const code = toolInput?.code;
+  if (
+    toolName === "REPL" &&
+    (meetingDir || isChannelOnlyAgent(agentType)) &&
+    (typeof code !== "string" || REPL_WRITE_WORDS.test(code) || replCannotBeJudged(code))
+  ) {
+    return {
+      allow: false,
+      reason:
+        "Blocked: this agent's file writes are confined, and a Code Mode REPL snippet cannot be checked for them. " +
+        "Use the Write tool for the one file you may write.",
+    };
+  }
 
   if (meetingDir) {
     if (!key) return { allow: true };

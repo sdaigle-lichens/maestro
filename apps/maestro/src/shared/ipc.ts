@@ -417,6 +417,14 @@ export interface WorkerRuntimeData {
    * worker's own pane, as the way to unblock it.
    */
   approvalsInManager?: boolean;
+  /**
+   * `187`: `worker_code_mode`, resolved (`resolveWorkerCodeMode`: true only when the runtime is docker
+   * and the stored value is boolean `true`). Reads always carry it; on `set`, leaving it out keeps the
+   * stored value and Host never keeps it. The control's description must say that Code Mode needs a
+   * full model id (an alias in `worker_model` is resolved, anything else refused at launch), that it
+   * takes effect for workers launched afterwards, and that a resumed worker keeps the value it started with.
+   */
+  workerCodeMode?: boolean;
 }
 
 /** `181`: the Docker daemon line of the readiness check. */

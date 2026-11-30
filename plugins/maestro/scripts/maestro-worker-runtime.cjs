@@ -464,6 +464,32 @@ try {
       }
       const taskRel = path.posix.join(".claude", "maestro-tasks", path.basename(taskArg));
       if (!fs.existsSync(path.join(root, taskRel))) fail(`no such task file: ${taskRel}`);
+      // `187`: Code Mode, from the project's `worker_code_mode`. A resumed worker keeps the value it was
+      // launched with (a Code Mode session cannot be resumed with it off). Code Mode needs a full model
+      // id, so an alias is resolved or the launch is refused here, before docker is touched.
+      let codeMode = false;
+      try {
+        codeMode = rt.resolveWorkerCodeMode(
+          JSON.parse(fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8"))
+        );
+      } catch {
+        codeMode = false;
+      }
+      if (flags.resume) {
+        try {
+          const recorded = require("./lib/maestro-epic.cjs").recordedWorker(root, taskRel);
+          if (recorded && recorded.name === name && typeof recorded.code_mode === "boolean")
+            codeMode = recorded.code_mode;
+        } catch {
+          // no record: the project's current setting stands
+        }
+      }
+      let model = flags.model;
+      if (codeMode) {
+        const resolved = rt.resolveCodeModeModel(typeof flags.model === "string" ? flags.model : undefined);
+        if (!resolved.ok) fail(resolved.message);
+        model = resolved.model;
+      }
       requireDocker();
       const spec = specFor(root, []);
       const tag = rt.imageTag(spec);
@@ -549,7 +575,8 @@ try {
           tag,
           name,
           taskRel,
-          model: flags.model,
+          model,
+          codeMode,
           repoRoot: root,
           mounts,
           resumeSessionId,
@@ -570,6 +597,7 @@ try {
               runtime: "docker",
               manager_approval: managerApproval,
               approvals_in_manager: approvalsInManager,
+              code_mode: codeMode,
             });
         } catch {
           // best effort: add-worker records the same settings afterwards

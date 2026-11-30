@@ -191,6 +191,15 @@ export interface MaestroConfigV3 {
    */
   approvals_in_manager?: boolean;
   /**
+   * `187`: when `true` (and the runtime is "docker"), a containerized worker starts with Claude Code's
+   * experimental Code Mode on (`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`, passed by the launcher because
+   * project settings ignore it). Needs a full model id: an alias in `worker_model` is resolved or the
+   * launch is refused. Absent or anything but `true` means off. Each worker records the value at
+   * launch, so a later change affects only workers started afterwards. Written by the `worker-runtime`
+   * slice; `resolveWorkerCodeMode` in `worker-runtime.ts` is the one reader.
+   */
+  worker_code_mode?: boolean;
+  /**
    * The project's full verification command (`170`), run by `maestro-task-status.cjs merge` on the
    * merged result, as a shell command line in the main checkout (e.g. `pnpm verify`, `make check`).
    * Absent means "detect it" (`resolveVerifyCommand` in `verify-command.ts`: a package.json `verify`
@@ -246,6 +255,11 @@ export interface MaestroWorkerRuntimeSlice {
   worker_runtime: "host" | "docker";
   manager_approval: boolean;
   approvals_in_manager?: boolean;
+  /**
+   * `187`: only with `worker_runtime` "docker". Omitted keeps the stored value; `true` writes
+   * `worker_code_mode`; `false` removes it; saving Host removes it.
+   */
+  worker_code_mode?: boolean;
 }
 
 /**

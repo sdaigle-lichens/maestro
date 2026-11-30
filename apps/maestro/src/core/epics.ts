@@ -45,6 +45,7 @@ import { readConfig, resolveWorkerModel } from "./config.js";
 import {
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
+  resolveWorkerCodeMode,
   resolveWorkerRuntime,
   resumableSession,
   shellQuote,
@@ -89,13 +90,16 @@ export interface EpicWorker {
   manager_approval?: boolean;
   /** `194`: the project's `approvals_in_manager` when this worker was launched, recorded the same way. */
   approvals_in_manager?: boolean;
+  /** `187`: whether this worker was launched with Code Mode on (`worker_code_mode`), recorded the same way. */
+  code_mode?: boolean;
 }
 
-/** The settings recorded for a worker at launch (`181`, `194`). */
+/** The settings recorded for a worker at launch (`181`, `194`, `187`). */
 export interface WorkerLaunchSettings {
   runtime: WorkerRuntime;
   manager_approval: boolean;
   approvals_in_manager?: boolean;
+  code_mode?: boolean;
 }
 
 /**
@@ -417,6 +421,7 @@ export function currentLaunchSettings(projectRoot: string): WorkerLaunchSettings
     runtime: resolveWorkerRuntime(config),
     manager_approval: resolveManagerApproval(config),
     approvals_in_manager: resolveApprovalsInManager(config),
+    code_mode: resolveWorkerCodeMode(config),
   };
 }
 
@@ -447,6 +452,7 @@ export function addWorker(
       existing.runtime ??= launch.runtime;
       existing.manager_approval ??= launch.manager_approval;
       existing.approvals_in_manager ??= launch.approvals_in_manager;
+      existing.code_mode ??= launch.code_mode;
     } else {
       s.workers.push({
         name,
@@ -458,6 +464,7 @@ export function addWorker(
         ...(typeof launch.approvals_in_manager === "boolean"
           ? { approvals_in_manager: launch.approvals_in_manager }
           : {}),
+        ...(typeof launch.code_mode === "boolean" ? { code_mode: launch.code_mode } : {}),
       });
     }
   });

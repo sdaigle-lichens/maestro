@@ -185,6 +185,12 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       live `maestro.json`: turning `manager_approval` on or off afterwards (in the app or by hand)
       changes only workers launched afterwards, so a worker already running keeps asking whoever it
       was started with. To change it for a task, finish that worker and launch a new one.
+      `worker_code_mode` (docker only, default off) is recorded the same way and starts the worker with
+      Claude Code's Code Mode on; the guardrails and approval gates still apply to every command it runs.
+      It takes effect for workers launched afterwards only, and a resumed worker keeps the value it was
+      launched with. Code Mode needs a full model id: with it on, the launcher resolves a model alias in
+      `worker_model` to the full id, and refuses the launch (before touching docker) for anything else,
+      naming the fix.
       Two sessions of the project that build or prune the image share one lock, so a second build
       waits and reuses the first one's image.
    3. `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" add-worker <slug> "<worker name>" --task <task.md> --pane <pane id>`,

@@ -52,6 +52,11 @@ the merge.
 | `NOT APPROVED (rejected)` | Stop; the recorded reason is a requested change |
 | Any other `NOT APPROVED` | Do what its text says. With `approvals_in_manager` that is: add the proposed commit message or merge plan to the task's latest review file, run `node .claude/scripts/maestro-epic.cjs approval-request` with the same flags, do what it prints, wait for the manager's `[manager message]`, then check again. `FALLBACK` means ask the user here; a failed send means run the request again with `--unreachable`, then ask here. A containerized worker cannot detect a dead manager and may wait: if the user says it is gone, do the same (`approval-request --unreachable` in this pane) |
 
+A PreToolUse gate enforces this check: when a record settles the stop (the manager judges, or
+`approvals_in_manager` is on), `git commit` and `git merge` (in Bash, or inside a Code Mode `REPL`
+snippet) are denied until that stop's record exists for the commit. When the user approves in this
+session, or the task has no epic, there is no record and nothing is denied.
+
 The user then answers in the manager session. On the host this is permission-level protection, not
 the isolation a Docker worker has. No epic: ask the user in this session.
 

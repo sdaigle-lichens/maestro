@@ -7,13 +7,15 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
 import { shellCommands, type ShellCommand } from "./shell-commands.js";
 
 /**
- * `key` and `recorder`: refused for every session, the manager included (it must never answer for
- * the user). `record` and `command`: refused unless the session is a manager.
+ * `key`, `recorder` and `dynamic`: refused for every session, the manager included (it must never
+ * answer for the user, and a snippet that builds its target at run time cannot be judged). `record`
+ * and `command`: refused unless the session is a manager.
  */
-export type ApprovalGuardHit = "key" | "recorder" | "record" | "command";
+export type ApprovalGuardHit = "key" | "recorder" | "record" | "command" | "dynamic";
 
 export interface ApprovalGuardDirs {
   home: string;
@@ -234,6 +236,25 @@ function judgeShell(text: string, whole: string, depth = 0): ShellHit {
   return found;
 }
 
+/**
+ * Judge the text of a Code Mode `REPL` snippet: any mention of the key, the recorder, a record writer
+ * or the manager's subcommands, or of a write beside the records directory. The snippet is judged as
+ * written and with every resolvable spelling folded (`187`: concatenated pieces, `path.join`, the home
+ * directory, decoded base64). Code that builds what it opens or runs at run time in a way that cannot
+ * be folded is refused for every session (`dynamic`).
+ */
+function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit | null {
+  const folded = foldRepl(code, dirs.home);
+  const wholeOf = (text: string) => text.replace(/\\\n|[\\'"`]/g, "");
+  if (names(code, dirs.keys, dirs.home) || names(folded, dirs.keys, dirs.home)) return "key";
+  const hit =
+    judgeProgram(code, wholeOf(code), code) ?? (folded === code ? null : judgeProgram(folded, wholeOf(folded), folded));
+  if (hit) return hit;
+  if ((names(code, dirs.approvals, dirs.home) || names(folded, dirs.approvals, dirs.home)) && REPL_WRITES.test(code))
+    return "record";
+  return replCannotBeJudged(code) ? "dynamic" : null;
+}
+
 /** Judge one tool call; null when it touches neither the records nor the key. */
 export function approvalGuardHit(
   toolName: unknown,
@@ -241,8 +262,18 @@ export function approvalGuardHit(
   cwd: string,
   dirs: ApprovalGuardDirs
 ): ApprovalGuardHit | null {
-  const input = (toolInput ?? {}) as { file_path?: unknown; notebook_path?: unknown; command?: unknown };
+  const input = (toolInput ?? {}) as {
+    file_path?: unknown;
+    notebook_path?: unknown;
+    command?: unknown;
+    code?: unknown;
+  };
   if (typeof toolName !== "string") return null;
+  if (toolName === "REPL") {
+    // Code Mode: a JavaScript snippet, not a shell line. Its inner tool calls reach the hooks one by
+    // one, but the snippet can also reach files or processes itself, so its text is read conservatively.
+    return typeof input.code === "string" ? replGuardHit(input.code, dirs) : null;
+  }
   if (FILE_TOOLS.has(toolName)) {
     const file = typeof input.file_path === "string" ? input.file_path : input.notebook_path;
     if (typeof file !== "string" || !file) return null;
@@ -261,6 +292,107 @@ export function approvalGuardHit(
   return names(command, dirs.approvals, dirs.home) && WRITES.test(quiet) ? "record" : null;
 }
 
+export type LandingStop = "commit" | "merge";
+
+const BOTH_STOPS: LandingStop[] = ["commit", "merge"];
+/** `git` options that take the next word as their value. */
+const GIT_VALUE_OPTIONS = /^(?:-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--exec-path)$/;
+/** `git commit` or `git merge` written out in text, with global options between (`git -C dir commit`). */
+const GIT_LANDING_TEXT =
+  /\bgit(?:\s+(?:-[cC]\s+\S+|--(?:git-dir|work-tree|namespace|super-prefix|config-env|exec-path)\s+\S+|--[\w-]+(?:=\S+)?|-[a-zA-Z]))*\s+(commit|merge)(?![\w-])/g;
+/** `git` and then `'commit'` or `'merge'` as an element of an argument list (`execFileSync("git", ["commit"])`). */
+const GIT_LANDING_ARGS = /\bgit\b['"`\s]*,\s*\[\s*(?:['"`][^'"`]*['"`]\s*,\s*)*?['"`](commit|merge)['"`]/g;
+
+/** `commit --dry-run` and `merge --abort|--quit` are not stops: look at the rest of the quoted text or list. */
+function exempt(stop: string, tail: string): boolean {
+  const rest = tail.split(/['"`\n;&|)\]]/)[0] ?? "";
+  return stop === "commit" ? /(?:^|\s)--dry-run\b/.test(rest) : /(?:^|\s)--(?:abort|quit)\b/.test(rest);
+}
+
+function landingInText(text: string, into: Set<LandingStop>): void {
+  for (const re of [GIT_LANDING_TEXT, GIT_LANDING_ARGS])
+    for (const m of text.matchAll(re)) {
+      const tail = text.slice((m.index ?? 0) + m[0].length);
+      if (!exempt(m[1] as string, re === GIT_LANDING_ARGS ? tail.replace(/['"`,]+/g, " ") : tail))
+        into.add(m[1] as LandingStop);
+    }
+}
+
+/** A REPL snippet only lands when it starts a process: git named in a data string is not run. */
+function landingInRepl(code: string, into: Set<LandingStop>): void {
+  if (!replStartsProcess(code)) return;
+  landingInText(foldRepl(code, ""), into);
+}
+
+/** The stop `git <args>` is, or none; a subcommand the shell fills in counts as both. */
+function gitLanding(args: string[], into: Set<LandingStop>): void {
+  let i = 0;
+  while (i < args.length && (args[i] as string).startsWith("-")) {
+    const arg = args[i] as string;
+    i += GIT_VALUE_OPTIONS.test(arg) ? 2 : 1;
+  }
+  const sub = args[i];
+  if (sub === undefined) return;
+  const rest = args.slice(i + 1);
+  if (sub.includes("$")) for (const s of BOTH_STOPS) into.add(s);
+  else if (sub === "commit") {
+    if (!rest.includes("--dry-run")) into.add("commit");
+  } else if (sub === "merge") {
+    if (!rest.some((a) => a === "--abort" || a === "--quit")) into.add("merge");
+  }
+}
+
+function landingShell(text: string, into: Set<LandingStop>, depth: number): void {
+  if (depth > 4) return;
+  for (const command of shellCommands(text)) {
+    const at = programAt(command.words);
+    const program = command.words[at];
+    if (program === undefined) continue;
+    const name = baseName(program);
+    const args = command.words.slice(at + 1);
+    const sources = [...command.piped, ...command.substituted];
+    if (name === "git") {
+      gitLanding(args, into);
+      continue;
+    }
+    if (name === "eval") landingShell(args.join(" "), into, depth + 1);
+    else if (SHELL.test(name)) {
+      const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
+      if (flag !== -1) landingShell(args[flag + 1] ?? "", into, depth + 1);
+      else {
+        const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
+        landingShell([...command.heredocs, ...command.inputs, ...fed].join("\n"), into, depth + 1);
+      }
+    } else if (INTERPRETER.test(name) || program.includes("$")) {
+      landingInText(foldRepl(nodeCall(args, command).code, ""), into);
+    } else if (!READERS.has(name)) {
+      const text = [
+        ...args.filter((w) => /[\s(]/.test(w)),
+        ...command.heredocs,
+        ...sources.flatMap((p) => [...p.words.filter((w) => /[\s(]/.test(w)), ...p.heredocs]),
+      ].join("\n");
+      landingInText(text, into);
+    }
+    // A substituted command runs too: `echo $(git commit)`.
+    for (const source of sources) landingShell(source.words.join(" "), into, depth + 1);
+  }
+}
+
+/**
+ * `187`: which landing stops (`commit`, `merge`) this tool call would carry out: a `git commit` or
+ * `git merge` run by a shell command or written inside a Code Mode snippet. A dry run, `merge --abort`
+ * and `merge-base` are not stops. Only git's own subcommands are read: `cherry-pick`, `rebase`, `pull`
+ * and a git alias are not judged.
+ */
+export function landingStops(toolName: unknown, toolInput: unknown): LandingStop[] {
+  const input = (toolInput ?? {}) as { command?: unknown; code?: unknown };
+  const into = new Set<LandingStop>();
+  if (toolName === "REPL" && typeof input.code === "string") landingInRepl(input.code, into);
+  else if (typeof toolName === "string" && SHELL_TOOLS.has(toolName) && typeof input.command === "string")
+    landingShell(input.command, into, 0);
+  return [...into];
+}
+
 const GUARD_REASONS: Record<ApprovalGuardHit, string> = {
   key: "the approval signing key is the recording hook's alone: no session reads or writes it",
   recorder:
@@ -268,6 +400,8 @@ const GUARD_REASONS: Record<ApprovalGuardHit, string> = {
   record: "only the user's answer, or the epic's manager session, writes an approval record",
   command:
     "only the epic's manager session runs `maestro-epic.cjs approve` or `approval-escalate`; a worker asks with `approval-request`",
+  dynamic:
+    "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected",
 };
 
 export function approvalGuardReason(hit: ApprovalGuardHit): string {

@@ -427,9 +427,9 @@ const HOOK_REGISTRATIONS = [
   nodeHook("PreToolUse", ".*", "maestro-session-log.cjs"),
   nodeHook("PostToolUse", "TaskCreate", "maestro-validate-tasks.cjs"),
   // `121`: the channel write guard — see install.ts's HOOK_SCRIPTS for why it is project-local too.
-  nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit", "maestro-channel-write-guard.cjs"),
+  nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|REPL", "maestro-channel-write-guard.cjs"),
   // `194`: the approval guard.
-  nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor", "maestro-approval-guard.cjs"),
+  nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL", "maestro-approval-guard.cjs"),
   // `130`: denies AskUserQuestion at a human review until that round's review file exists; `132`:
   // at a manager review, a SendMessage to the epic's manager too.
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
