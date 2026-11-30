@@ -228,6 +228,28 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
 - **Image layout 7** (`imageTagInputs`): the marketplace copy baked into the image leaves out `.claude/epics`
   (`isMarketplaceExcluded`); a worker reads the live epic through the bind-mounted repository.
 
+## Resuming a stopped worker (`188`)
+
+- **Transcript folder.** A containerized worker's conversation lives on the host at
+  `~/.cache/maestro/workers/<project>-<hash8>/<worker>` (`workerTranscriptDir`), bind-mounted over the
+  container's `~/.claude/projects/<repo key>` (`containerTranscriptDir`). Only that folder is mounted: no
+  `~/.claude.json`, plugins, settings or token is written there. A plain folder, not a named volume, so
+  cleanup is an `rm` and it stays apart from `~/.config/maestro`.
+- **Resume mode.** `run --name <worker> --resume <task.md>` starts `claude --resume <session id>`, taking
+  the newest `<id>.jsonl` in the kept folder (`resumableSession`). With no kept transcript it exits before
+  docker is touched.
+- **Hint.** `ready` and `show` print `resumeCommandFor`'s command for a containerized worker whose transcript exists.
+- **Adoption fallback** (`worktree-adoption.ts`: `worktreeHolders`, `adoptionVerdict`). A new session may take
+  over the task's worktree only when git lists it as a registered worktree of the task's branch and no holder
+  is live. A holder is a session whose worktree pointer names that path, or the task's claim holder. A live
+  holder blocks adoption. **Deviation from the ticket:** adoption is keyed on the task's worktree and branch,
+  not on the worker name.
+- **Cleanup.** `finish-worker` on a docker worker removes its transcript folder (`removeWorkerTranscripts`).
+- **Not proven on a real container.** `claude --resume` in a fresh container with only the transcript folder
+  mounted, and the launcher's resume path, are covered by tests only. Two new sessions adopting one worktree at
+  the same moment are not locked against each other. Worker names are sanitized into the folder name
+  (`safeSegment`), so two different names can map to one transcript folder.
+
 ## Worker image lock, readiness and recorded settings (`181`)
 
 - **Image lock.** `image` (build) and a real `prune` take one exclusive lock per project (`worker-lock.ts`,

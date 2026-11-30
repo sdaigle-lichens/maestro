@@ -204,6 +204,9 @@ export {
   type WorktreePointer,
 } from "../worktree.js";
 
+// `188`: may a new session take a task's existing worktree? `fs`/`path` only; the caller runs git.
+export { worktreeHolders, adoptionVerdict } from "../worktree-adoption.js";
+
 // A worktree starts with no installed dependencies: detect the package manager and stop with the
 // install command for the user (`135`). `fs`/`path` only.
 export {

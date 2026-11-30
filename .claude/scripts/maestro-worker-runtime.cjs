@@ -22,6 +22,12 @@
 //       `177`: with manager_approval true in maestro.json, ~/.config/maestro/approvals is also mounted
 //       read-only (and named in MAESTRO_APPROVALS_DIR), so a worker can read approvals, never write one.
 //       `194`: also with approvals_in_manager true; ~/.config/maestro/keys is never mounted.
+//       `188`: only the worker's transcript directory persists: ~/.cache/maestro/workers/<project>/<worker>
+//       on the host (a plain folder, so cleanup needs no docker), mounted at the container's
+//       ~/.claude/projects/<project key>. No token, ~/.claude.json, plugin or settings file is written there.
+//       `run --resume ...` starts `claude --resume <newest session id in that folder>` instead of a fresh
+//       /maestro prompt, so the session keeps its id (its worktree pointer and claim match again); with no
+//       kept conversation it stops and says so before starting anything. `finish-worker` removes the folder.
 //   node maestro-worker-runtime.cjs prune [--dry-run]
 //       `180`: removes this project's worker images except the current tag, and stopped worker
 //       containers. Only an image labelled for this project is removed; an unlabelled one (built before
@@ -54,6 +60,7 @@ function parse(args) {
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === "--print-tag") flags["print-tag"] = true;
     else if (args[i] === "--dry-run") flags["dry-run"] = true;
+    else if (args[i] === "--resume") flags.resume = true;
     else if (args[i] === "--with-package" && i + 1 < args.length) packages.push(args[(i += 1)]);
     else if (args[i].startsWith("--") && i + 1 < args.length) flags[args[i].slice(2)] = args[(i += 1)];
     else positional.push(args[i]);
@@ -409,7 +416,19 @@ try {
       const name = flags.name;
       const taskArg = positional[0];
       if (!name || !taskArg)
-        fail("usage: run --name <worker name> [--model <model>] <.claude/maestro-tasks/NNN-task.md>");
+        fail("usage: run --name <worker name> [--resume] [--model <model>] <.claude/maestro-tasks/NNN-task.md>");
+      // `188`: the worker's kept transcript directory (the only part of ~/.claude that persists) and, for
+      // --resume, the session in it. Checked before docker is touched: no transcript means nothing to resume.
+      const transcriptDir = rt.workerTranscriptDir(os.homedir(), root, name);
+      let resumeSessionId;
+      if (flags.resume) {
+        resumeSessionId = rt.resumableSession(transcriptDir) || undefined;
+        if (!resumeSessionId)
+          fail(
+            `no kept conversation for worker "${name}" (looked in ${transcriptDir}): there is nothing to resume. ` +
+              `Start it fresh without --resume (it continues in the task's existing worktree when that is free)`
+          );
+      }
       // The token first: a missing file stops here, before docker is touched.
       const tokenPath = path.join(os.homedir(), rt.WORKER_TOKEN_REL);
       const token = rt.readWorkerToken(tokenPath);
@@ -480,6 +499,9 @@ try {
         }
         // `189`: `.git` is mounted read-only, so the directories mounted writable over it must exist on
         // the host first (a repository that never had a worktree has no `.git/worktrees`).
+        // `188`: the transcript directory must exist and be ours before docker mounts it (a missing
+        // source would be created root-owned).
+        fs.mkdirSync(transcriptDir, { recursive: true, mode: 0o700 });
         const gitDir = path.join(root, ".git");
         if (fs.existsSync(gitDir) && fs.statSync(gitDir).isDirectory())
           for (const rel of rt.GIT_REQUIRED_DIRS) fs.mkdirSync(path.join(root, rel), { recursive: true });
@@ -490,6 +512,7 @@ try {
           filteredSettings,
           exists: (p) => fs.existsSync(p),
           approvalsDir: approvals,
+          transcriptDir,
         });
         const args = rt.workerRunArgs({
           tag,
@@ -498,6 +521,7 @@ try {
           model: flags.model,
           repoRoot: root,
           mounts,
+          resumeSessionId,
           baseCommit: defaultBranchCommit(root),
           gitIdentity: {
             name: capture("git", ["-C", root, "config", "user.name"]) || undefined,
@@ -548,7 +572,7 @@ try {
     }
     default:
       fail(
-        "usage: image [--with-package <name@version>]... [--print-tag] | run --name <name> [--model <m>] <task.md> | prune [--dry-run]"
+        "usage: image [--with-package <name@version>]... [--print-tag] | run --name <name> [--resume] [--model <m>] <task.md> | prune [--dry-run]"
       );
   }
 } catch (err) {

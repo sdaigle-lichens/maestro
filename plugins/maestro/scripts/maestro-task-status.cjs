@@ -66,6 +66,10 @@
 //       that already exists is reported, never reused or overwritten. Never merges, pushes or removes.
 //       `186`: in a containerized worker an EMPTY directory at the path (the launcher's mount point) is
 //       not "already exists": the worktree is created in it, without recording an upstream.
+//       `188`: a task's own existing worktree (git lists the path on branch task-NNN) is ADOPTED by this
+//       session when no live session holds it (a live session's worktree pointer names the path, or a live
+//       session claims the task), so a stopped worker started again as a new session continues on the same
+//       branch. A worktree held by a live session is never adopted: it is reported as before, naming the holder.
 //
 //       `135`: both `worktree` and `freeform-check` then check the worktree for installed dependencies
 //       (a package.json with no node_modules). When missing they print a STOP notice with the exact
@@ -266,6 +270,8 @@ const {
   isCommitId,
   isPullRequestUrl,
   reachableFromDefault,
+  worktreeHolders,
+  adoptionVerdict,
 } = require("./lib/maestro-session.cjs");
 
 // `074`: the QUEUE root is always the main checkout — even if this runs with a worktree as its
@@ -685,13 +691,36 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   const inContainer = containerWorkerReason() !== null;
   const pathTaken = fs.existsSync(wtPath) && !(inContainer && isEmptyDirectory(wtPath));
   const branchTaken = branchExists(branch);
+  // `188`: a task's own worktree that a previous session left behind (a stopped containerized worker
+  // started again as a new session) is taken over when no live session holds it. Never for a freeform run.
+  let heldNotice = "";
+  if (pathTaken && branchTaken && !freeform) {
+    const holders = worktreeHolders(claudeDir, wtPath, pointerTask, sessionId, (id) => isSessionLive(id, Date.now()));
+    const verdict = adoptionVerdict({ registered: isRegisteredWorktree(wtPath, branch), holders });
+    if (verdict.adopt) {
+      bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform });
+      process.stdout.write(
+        `Maestro tasks: ${why}, and ${subject} already has its own worktree from an earlier session that is no longer live` +
+          `${verdict.replaces.length ? ` (${verdict.replaces.join(", ")})` : ""}, so this session ADOPTED it.\n` +
+          `  worktree: ${wtPath}\n  branch:   ${branch} (continue from the commits already on it; nothing was reset or recreated)\n` +
+          worktreeInstructions()
+      );
+      const adoptedNotice = missingDependenciesNotice(wtPath);
+      if (adoptedNotice) process.stdout.write(adoptedNotice);
+      return;
+    }
+    if (verdict.reason === "held")
+      heldNotice =
+        ` It is held by a live session (${verdict.heldBy.join(", ")}), so it was NOT adopted: if that session is a stopped worker, ` +
+        "wait a minute for its heartbeat to lapse and run `worktree` again.";
+  }
   if (pathTaken || branchTaken) {
     const what = [pathTaken ? `path ${wtPath}` : null, branchTaken ? `branch ${branch}` : null]
       .filter(Boolean)
       .join(" and ");
     process.stdout.write(
       `Maestro tasks: ${why}, so ${subject} should run in its own worktree, but ${what} already exists. ` +
-        `It was NOT reused or overwritten. Tell the user, and ask them to merge/remove the old worktree or branch ${freeform ? "" : "(or choose another task) "}before continuing. Do not start the work in the main checkout.\n`
+        `It was NOT reused or overwritten.${heldNotice} Tell the user, and ask them to merge/remove the old worktree or branch ${freeform ? "" : "(or choose another task) "}before continuing. Do not start the work in the main checkout.\n`
     );
     return;
   }
@@ -784,8 +813,52 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     // best effort: a worktree without these directories is still usable
   }
 
-  // Move this session's gitignored state (session.json, log.jsonl, tasks.json) into the worktree,
-  // recording where the main checkout is, then leave only the pointer behind in main.
+  bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform });
+
+  process.stdout.write(
+    `Maestro tasks: ${why}, so ${subject} runs in its own worktree.\n` +
+      `  worktree: ${wtPath}\n  branch:   ${branch} (${startedFrom})\n` +
+      worktreeInstructions()
+  );
+  if (excludedNotice) process.stdout.write(excludedNotice);
+  // `135`: a fresh checkout has no installed dependencies; stop with the user's install command.
+  const notice = missingDependenciesNotice(wtPath);
+  if (notice) process.stdout.write(notice);
+}
+
+// The instructions printed whenever a session starts working in a worktree it was just given.
+function worktreeInstructions() {
+  return (
+    "Do ALL of this session's work there: tell every subagent to use that directory as its working directory and absolute paths under it, " +
+    `and never edit the main checkout (${projectDir}). The task queue and this task's .claude/channels/<scope>/ lanes stay in the main checkout (${projectDir}/.claude/...). ` +
+    "If edits there are denied, ask the user to allow the worktree directory (/add-dir).\n"
+  );
+}
+
+// `188`: is `wtPath` a worktree git knows, on `branch`? Paths are compared as real paths.
+function isRegisteredWorktree(wtPath, branch) {
+  const r = gitTry(projectDir, ["worktree", "list", "--porcelain"]);
+  if (!r.ok) return false;
+  const real = (p) => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return path.resolve(p);
+    }
+  };
+  let cur = null;
+  for (const line of r.out.split("\n")) {
+    if (line.startsWith("worktree ")) cur = line.slice("worktree ".length);
+    else if (line === `branch refs/heads/${branch}` && cur && real(cur) === real(wtPath)) return true;
+  }
+  return false;
+}
+
+// Move this session's gitignored state (session.json, log.jsonl, tasks.json) into the worktree,
+// recording where the main checkout is, then leave only the pointer behind in main. Shared by a new
+// worktree and an adopted one (`188`).
+function bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform }) {
+  const claudeDir = path.join(projectDir, ".claude");
   const mainSessionDir = path.join(claudeDir, "maestro_sessions", sessionId);
   const wtClaudeDir = path.join(wtPath, ".claude");
   ensureSessionsRoot(wtClaudeDir);
@@ -814,18 +887,6 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   };
   if (freeform) pointer.freeform = true;
   fs.writeFileSync(path.join(mainSessionDir, SESSION_WORKTREE_NAME), `${JSON.stringify(pointer, null, 2)}\n`);
-
-  process.stdout.write(
-    `Maestro tasks: ${why}, so ${subject} runs in its own worktree.\n` +
-      `  worktree: ${wtPath}\n  branch:   ${branch} (${startedFrom})\n` +
-      "Do ALL of this session's work there: tell every subagent to use that directory as its working directory and absolute paths under it, " +
-      `and never edit the main checkout (${projectDir}). The task queue and this task's .claude/channels/<scope>/ lanes stay in the main checkout (${projectDir}/.claude/...). ` +
-      "If edits there are denied, ask the user to allow the worktree directory (/add-dir).\n"
-  );
-  if (excludedNotice) process.stdout.write(excludedNotice);
-  // `135`: a fresh checkout has no installed dependencies; stop with the user's install command.
-  const notice = missingDependenciesNotice(wtPath);
-  if (notice) process.stdout.write(notice);
 }
 
 // `135`: the reminder printed when a worktree is (re)confirmed, so re-running `worktree` after the

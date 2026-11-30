@@ -138,6 +138,7 @@ module.exports = __toCommonJS(maestro_epic_exports);
 
 // src/core/epics.ts
 var import_node_fs14 = __toESM(require("node:fs"), 1);
+var import_node_os = __toESM(require("node:os"), 1);
 var import_node_path12 = __toESM(require("node:path"), 1);
 
 // src/core/worktree.ts
@@ -1086,6 +1087,7 @@ function resolveWorkerModel(cfg) {
 }
 
 // src/core/worker-runtime.ts
+var import_node_crypto2 = __toESM(require("node:crypto"), 1);
 var import_node_fs13 = __toESM(require("node:fs"), 1);
 var import_node_path11 = __toESM(require("node:path"), 1);
 var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
@@ -1108,12 +1110,46 @@ function resolveWorkerRuntime(cfg) {
   const v = cfg.worker_runtime;
   return typeof v === "string" && v.trim().toLowerCase() === "docker" ? "docker" : "host";
 }
-function dockerLaunchCommandFor(name, filename, model) {
+function dockerLaunchCommandFor(name, filename, model, resume = false) {
   const rel = import_node_path11.default.posix.join(".claude", "maestro-tasks", import_node_path11.default.basename(filename));
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
-  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${flag} ${shellQuote(rel)}`;
+  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${resume ? " --resume" : ""}${flag} ${shellQuote(rel)}`;
+}
+var WORKER_TRANSCRIPTS_REL = import_node_path11.default.join(".cache", "maestro", "workers");
+function safeSegment(value) {
+  return value.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
+}
+function workerTranscriptDir(home, projectRoot, workerName) {
+  const project = `${safeSegment(import_node_path11.default.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
+  return import_node_path11.default.join(home, WORKER_TRANSCRIPTS_REL, project, safeSegment(workerName));
+}
+var SESSION_TRANSCRIPT = /^([A-Za-z0-9][A-Za-z0-9-]{0,127})\.jsonl$/;
+function latestTranscriptSession(files) {
+  let best = null;
+  for (const f of files) {
+    const m = SESSION_TRANSCRIPT.exec(f.name);
+    if (m && (!best || f.mtimeMs > best.mtimeMs)) best = { id: m[1], mtimeMs: f.mtimeMs };
+  }
+  return best ? best.id : null;
+}
+function resumableSession(transcriptDir) {
+  try {
+    const files = import_node_fs13.default.readdirSync(transcriptDir).map((name) => ({ name, mtimeMs: import_node_fs13.default.statSync(import_node_path11.default.join(transcriptDir, name)).mtimeMs }));
+    return latestTranscriptSession(files);
+  } catch {
+    return null;
+  }
+}
+function removeWorkerTranscripts(home, projectRoot, workerName) {
+  const dir = workerTranscriptDir(home, projectRoot, workerName);
+  if (!import_node_fs13.default.existsSync(dir)) return false;
+  import_node_fs13.default.rmSync(dir, { recursive: true, force: true });
+  return true;
 }
 var SCAN_MAX_BYTES = 8 * 1024 * 1024;
+function projectLabelFor(projectRoot) {
+  return import_node_crypto2.default.createHash("sha256").update(projectRoot).digest("hex").slice(0, 12);
+}
 
 // src/core/epics.ts
 var EPICS_DIR = import_node_path12.default.join(".claude", "epics");
@@ -1367,16 +1403,24 @@ function managerApprovalForTask(projectRoot, task, cfg, containerWorker) {
     live: resolveManagerApproval(cfg)
   });
 }
-function finishWorker(projectRoot, slug, name) {
+function finishWorker(projectRoot, slug, name, home = import_node_os.default.homedir()) {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
-  if (!state.workers.some((w) => w.name === name)) throw new Error(`epic "${slug}" has no worker "${name}"`);
+  const worker = state.workers.find((w) => w.name === name);
+  if (!worker) throw new Error(`epic "${slug}" has no worker "${name}"`);
   updateState(projectRoot, slug, (s) => {
     const w = s.workers.find((x) => x.name === name);
     if (!w) return;
     delete w.pane;
     w.finished_at ??= now();
   });
+  const removedTranscripts = worker.runtime === "docker" ? removeWorkerTranscripts(home, mainCheckoutRoot(projectRoot), name) : false;
+  return { removedTranscripts };
+}
+function resumeCommandFor(projectRoot, worker, filename, model, runtime, home = import_node_os.default.homedir()) {
+  if (runtime !== "docker") return null;
+  if (!resumableSession(workerTranscriptDir(home, mainCheckoutRoot(projectRoot), worker))) return null;
+  return dockerLaunchCommandFor(worker, filename, model, true);
 }
 function removeWorker(projectRoot, slug, name) {
   updateState(projectRoot, slug, (s) => {
@@ -1740,21 +1784,28 @@ function crossEpicEdges(tracker, slug) {
   }
   return edges;
 }
-function showEpic(projectRoot, slug) {
+function showEpic(projectRoot, slug, home = import_node_os.default.homedir()) {
   const state = readEpicState(projectRoot, slug);
   const dir = epicDirFor(projectRoot, slug);
   if (!state || !dir) throw new Error(`no epic "${slug}"`);
   const root = mainCheckoutRoot(projectRoot);
   const tracker = readTaskTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
+  const config = readConfig(root);
+  const model = resolveWorkerModel(config);
+  const runtime = resolveWorkerRuntime(config);
   const tasks = Object.keys(tracker).filter((f) => tracker[f].epic === slug).sort((a, b) => a.localeCompare(b)).map((filename) => {
     const claim = claims.get(filename);
+    const running = claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null;
+    const worker = state.workers.find((w) => w.task && import_node_path12.default.basename(w.task) === filename && !w.finished_at);
+    const resume = !running && worker && tracker[filename].status !== "done" ? resumeCommandFor(root, worker.name, filename, model, worker.runtime ?? runtime, home) : null;
     return {
       filename,
       status: tracker[filename].status ?? "unknown",
-      running: claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null,
+      running,
       landing: tracker[filename].landing,
-      openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename)
+      openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename),
+      ...resume ? { resume } : {}
     };
   });
   return {
@@ -1853,7 +1904,7 @@ function launchCommandFor(name, filename, model, runtime = "host") {
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
   return `claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
 }
-function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP) {
+function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP, home = import_node_os.default.homedir()) {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
   if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
@@ -1864,7 +1915,7 @@ function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP) {
   const model = resolveWorkerModel(config);
   const runtime = resolveWorkerRuntime(config);
   const workerOf = /* @__PURE__ */ new Map();
-  for (const w of state.workers) if (w.task && !w.finished_at) workerOf.set(import_node_path12.default.basename(w.task), w.name);
+  for (const w of state.workers) if (w.task && !w.finished_at) workerOf.set(import_node_path12.default.basename(w.task), w);
   const view = {
     slug,
     cwd: root,
@@ -1888,7 +1939,8 @@ function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP) {
     }
     const worker = workerOf.get(filename);
     if (worker) {
-      view.pending.push({ filename, worker });
+      const resume = resumeCommandFor(root, worker.name, filename, model, worker.runtime ?? runtime, home);
+      view.pending.push({ filename, worker: worker.name, ...resume ? { resume } : {} });
       continue;
     }
     const entry = tracker[filename];
@@ -1927,7 +1979,14 @@ function formatReady(view) {
   });
   for (const r of view.running)
     lines.push(`  ${r.filename}  running in session ${r.sessionName ? `"${r.sessionName}"` : "(unnamed)"}`);
-  for (const p of view.pending) lines.push(`  ${p.filename}  spawned as "${p.worker}", not claimed yet`);
+  for (const p of view.pending) {
+    lines.push(`  ${p.filename}  spawned as "${p.worker}", not claimed yet`);
+    if (p.resume)
+      lines.push(
+        `    if its session stopped, resume it with its conversation (never a fresh spawn; this fails if its session is still running):`,
+        `    ${p.resume}`
+      );
+  }
   for (const w of view.waitingOnMerge) {
     const open = new Set(w.openPullRequests.map((p) => p.blocker));
     const byHand = w.unmergedBlockers.filter((b) => !open.has(b));
@@ -1967,6 +2026,7 @@ function formatEpic(view) {
   for (const t of view.tasks) {
     const who = t.running ? ` \u2014 running in session ${t.running.sessionName ? `"${t.running.sessionName}"` : "(unnamed)"}` : "";
     lines.push(`    ${t.filename}  [${t.status}]${who}`);
+    if (t.resume) lines.push(`      if its worker's session stopped, resume it with its conversation: ${t.resume}`);
     if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
     for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);
   }
