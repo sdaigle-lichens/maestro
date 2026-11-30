@@ -102,11 +102,11 @@
     {
       "name": "containerized-workers-191",
       "task": "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md",
-      "pane": "wR:pD",
       "added_at": "2026-11-30T14:50:09.585Z",
       "runtime": "host",
       "manager_approval": true,
-      "approvals_in_manager": false
+      "approvals_in_manager": false,
+      "finished_at": "2026-11-30T16:38:46.748Z"
     }
   ],
   "log": [
@@ -780,6 +780,46 @@
       "subject": "198 now waits for your 191 to merge",
       "file": "inbox/n009-from-worktree-handoff-fixes.md",
       "at": "2026-11-30T14:52:56.748Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n009",
+      "file": "inbox/n009-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:53:05.207Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m014",
+      "task": "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.review.md",
+      "at": "2026-11-30T15:12:10.394Z",
+      "from": "containerized-workers-191"
+    },
+    {
+      "kind": "verdict",
+      "id": "m014",
+      "task": "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-30T15:12:32.541Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r021",
+      "task": "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md",
+      "file": "inbox/r021-191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md",
+      "at": "2026-11-30T16:16:10.763Z",
+      "from": "containerized-workers-191"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md",
+      "at": "2026-11-30T16:16:22.644Z",
+      "by": "containerized-workers"
     }
   ]
 }

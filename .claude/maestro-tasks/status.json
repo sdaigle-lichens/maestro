@@ -969,11 +969,16 @@
     "epic": "containerized-workers"
   },
   "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "d97cee53eed87bfc920a8606ff628ba1a146cc44",
+      "at": "2026-11-30T16:25:14.295Z"
+    }
   },
   "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md": {
     "status": "done",
@@ -1032,10 +1037,24 @@
     }
   },
   "198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
     ],
     "epic": "worktree-handoff-fixes"
+  },
+  "199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md": {
+    "status": "ready",
+    "blockedBy": [
+      "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md": {
+    "status": "ready",
+    "blockedBy": [
+      "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
+    ],
+    "epic": "containerized-workers"
   }
 }
