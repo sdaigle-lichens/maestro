@@ -10,11 +10,11 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "check": "prettier --check . --ignore-path ../../.prettierignore",
+    "check": "prettier --check . --ignore-path ../../.prettierignore --cache --cache-location node_modules/.cache/prettier/.prettier-cache",
     "format": "prettier --write . --ignore-path ../../.prettierignore",
     "test": "vitest run --project unit",
     "build:plugin-libs": "node scripts/build-plugin-libs.mjs",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/.eslintcache",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

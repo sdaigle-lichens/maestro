@@ -2,9 +2,30 @@ import { defineConfig } from "vitest/config";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import tailwindcss from "@tailwindcss/vite";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dirname = fileURLToPath(new URL(".", import.meta.url));
+
+// macOS: `/usr/bin/git` is an `xcrun` shim that resolves the real git on every call. Inside a
+// sandbox that cannot write `xcrun_db` it also fails to cache that lookup, so each of the thousands
+// of git spawns the git-heavy tests make (directly, and from the scripts they run) pays it again.
+// Putting the real developer tools first on PATH skips the shim; workers inherit this PATH.
+function bypassXcodeShim(): void {
+  if (process.platform !== "darwin") return;
+  try {
+    const dev = process.env.DEVELOPER_DIR || execFileSync("xcode-select", ["-p"], { encoding: "utf8" }).trim();
+    const bin = path.join(dev, "usr", "bin");
+    if (!fs.existsSync(path.join(bin, "git"))) return;
+    const parts = (process.env.PATH ?? "").split(path.delimiter);
+    if (!parts.includes(bin)) process.env.PATH = [bin, ...parts].join(path.delimiter);
+  } catch {
+    /* no developer tools to bypass to: keep the shim */
+  }
+}
+bypassXcodeShim();
 
 // Two projects: the node unit tests (`pnpm test` runs only these) and the Storybook stories, which
 // run in a real browser through the Storybook addon (the MCP's `test-run` tool, a11y included).

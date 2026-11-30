@@ -15,6 +15,10 @@ const home = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-test-home-"));
 process.env.HOME = home;
 process.env.USERPROFILE = home;
 delete process.env.CLAUDE_CODE_SESSION_ID;
+// The SubagentStop hook waits up to 3 s for an agent's hand-back to be flushed to its transcript, and
+// a stop with no hand-back (an interim stop) always spends all of it. The tests that write the whole
+// transcript up front do not need the wait; the two that exercise it unset this around the hook run.
+process.env.MAESTRO_HANDBACK_WAIT_MS = "0";
 
 // Vitest workers are not guaranteed to fire `process.on("exit")`, which used to leave one
 // `maestro-test-home-*` directory behind per test file. `afterAll` runs once per test file, which

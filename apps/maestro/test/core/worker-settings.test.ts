@@ -357,7 +357,7 @@ describe("readiness against the real Docker CLI (181)", () => {
 
 describe("lock under real processes and a real filesystem (181)", () => {
   // Each child takes the shipped lock library (the same bundle the launcher runs), holds it for
-  // 1.5s, and logs start/end. Overlap in the log would mean two holders at once.
+  // 0.4s (the three run one after another, so the test takes three times that), and logs start/end. Overlap in the log would mean two holders at once.
   const CHILD = [
     'const fs = require("node:fs");',
     "const rt = require(process.env.LIB);",
@@ -366,7 +366,7 @@ describe("lock under real processes and a real filesystem (181)", () => {
     "if (!lock.ok) { process.stderr.write(lock.message); process.exit(3); }",
     'const line = (event) => fs.appendFileSync(log, JSON.stringify({ kind, pid: process.pid, event, at: Date.now() }) + "\\n");',
     'line("start");',
-    "Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500);",
+    "Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400);",
     'line("end");',
     "lock.release();",
     "process.stdout.write(JSON.stringify({ waited: lock.waited }));",
