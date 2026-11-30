@@ -2909,7 +2909,7 @@
     "extracted_at": "2026-11-30T16:25:18.941Z",
     "files": {
       "apps/maestro/src/core/hook-arbitration.ts": "sha256:1a20d2f957fea372e6657af90b7d961682be6a8a318d0dbb53e043802ea09a48",
-      "apps/maestro/src/core/install.ts": "sha256:79e3947754e9100123e79e176923fc2a95920a7b829160f445152cc3b5b471ac",
+      "apps/maestro/src/core/install.ts": "sha256:9089580b62f4912d1253b3b93efec573d29c7da8ef54df0c2d9a94e4a174a827",
       "apps/maestro/src/core/plugins.ts": "sha256:d93df306a9ce5006a70e3331118fd93b0c05f4ffed3b0c16bbe9cc891b52edc9",
       "apps/maestro/src/core/render.ts": "sha256:09a1812fa96193e19b2d13624bce4f2ce2a8bf6ca3680d7e60db3bc93d58ee59",
       "apps/maestro/src/core/runtime-version.ts": "sha256:0a3795f6d0642f0657bde9a14d69a984a1bb3c9c70337c802770261d7a007a6c"

@@ -8,8 +8,8 @@
       "type": "function",
       "name": "stopTail",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 275,
-      "end_line": 278,
+      "start_line": 277,
+      "end_line": 280,
       "signature": "function stopTail(webContentsId: number): void",
       "contentHash": "987507013ef2d799732f0bb3310c600db854a711c9b31a32acca8c7749bd2ecb",
       "status": "live",
@@ -26,8 +26,8 @@
       "type": "function",
       "name": "startTail",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 305,
-      "end_line": 332,
+      "start_line": 307,
+      "end_line": 334,
       "signature": "function startTail(webContentsId: number): void",
       "contentHash": "aeed006ba84ad9e85d80d89d4735d2dc2cabe71d9f15b29ea4f18a428c0fa6e5",
       "status": "live",
@@ -44,8 +44,8 @@
       "type": "type-def",
       "name": "WorktreeLogStateEvent",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 802,
-      "end_line": 806,
+      "start_line": 823,
+      "end_line": 827,
       "signature": "export interface WorktreeLogStateEvent {",
       "contentHash": "779b591a8314cdfd231078f312114e14e91cf3f15cec1f7cf5c5e1308d17915d",
       "status": "live",
@@ -62,8 +62,8 @@
       "type": "type-def",
       "name": "TaskRoutingData",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 385,
-      "end_line": 388,
+      "start_line": 389,
+      "end_line": 392,
       "signature": "export interface TaskRoutingData {",
       "contentHash": "a003facdf90f2ab97309ca3d5222c10afe36dba07e65a2989a99e716bbdba84b",
       "status": "live",
@@ -80,8 +80,8 @@
       "type": "function",
       "name": "stopTaskTail",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 344,
-      "end_line": 347,
+      "start_line": 346,
+      "end_line": 349,
       "signature": "function stopTaskTail(webContentsId: number): void",
       "contentHash": "62df1b24cacdf934c63a7963fe17c9df160f67d744f7b2b6d5a4f88eeaf43683",
       "status": "live",
@@ -98,8 +98,8 @@
       "type": "function",
       "name": "sweepAndRefresh",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 340,
-      "end_line": 342,
+      "start_line": 342,
+      "end_line": 344,
       "signature": "function sweepAndRefresh(): number",
       "contentHash": "4d8cb36537f89ca48ac9fa8b06fba831f12bd90e2e98bd5a684226a3f607f3f5",
       "status": "live",
@@ -116,8 +116,8 @@
       "type": "type-def",
       "name": "SkillListsData",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 375,
-      "end_line": 378,
+      "start_line": 379,
+      "end_line": 382,
       "signature": "export interface SkillListsData {",
       "contentHash": "409f08a0e55b8996159451cae8b83ffb29e3a02f9f00f9dd0015fe173b4ea0ce",
       "status": "live",
@@ -152,8 +152,8 @@
       "type": "function",
       "name": "seededAgentAttrs",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 415,
-      "end_line": 423,
+      "start_line": 417,
+      "end_line": 425,
       "signature": "function seededAgentAttrs(implAgents: string[]): Record<string, AgentAttrs>",
       "contentHash": "4fc7a0df522ceb091f5b214e47e7fe7e800fa58d6f3781f37506d8935e2c83f5",
       "status": "live",
@@ -170,8 +170,8 @@
       "type": "function",
       "name": "announce",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 484,
-      "end_line": 502,
+      "start_line": 486,
+      "end_line": 504,
       "signature": "function announce(state: ProjectState): ProjectState",
       "contentHash": "4826272ef6477434609bf6e701aa1fac3e699d278fdf8f36adea07d62d2086c7",
       "status": "live",
@@ -224,8 +224,8 @@
       "type": "type-def",
       "name": "WorkerModelData",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 394,
-      "end_line": 397,
+      "start_line": 398,
+      "end_line": 401,
       "signature": "export interface WorkerModelData {",
       "contentHash": "9f5b2a9cfbf5fbc4e2df46fd478cfdc155c3da1cb84bc3b0c2810b1f4c7b2afb",
       "status": "live",
@@ -278,8 +278,8 @@
       "type": "type-def",
       "name": "SessionLogEndEvent",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 796,
-      "end_line": 799,
+      "start_line": 817,
+      "end_line": 820,
       "signature": "export interface SessionLogEndEvent {",
       "contentHash": "629b1a4ad90fc2c019284c553fa9e253024a3a7e8ef80effe633f4318ed6cf8e",
       "status": "live",
@@ -314,10 +314,10 @@
       "type": "type-def",
       "name": "MaestroApi",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 811,
-      "end_line": 1540,
+      "start_line": 832,
+      "end_line": 1563,
       "signature": "export interface MaestroApi {",
-      "contentHash": "3fc3c7d1903493ac6543d717604218fcf5628ef10b9f0bde0fa48bc398f6f6c7",
+      "contentHash": "983c8801657971467c4a895a18a6ffbf9cbacf75d0e06e6b864ad7e8943cf20a",
       "status": "live",
       "ast": {},
       "agent": {
@@ -332,8 +332,8 @@
       "type": "type-def",
       "name": "SessionLogEntryEvent",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 791,
-      "end_line": 795,
+      "start_line": 812,
+      "end_line": 816,
       "signature": "export interface SessionLogEntryEvent {",
       "contentHash": "4126e7c04f0f63b382599447eb698f356ecad5bf3533d46e46483d116bf958e4",
       "status": "live",
@@ -350,8 +350,8 @@
       "type": "type-def",
       "name": "WorkerDockerReadiness",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 410,
-      "end_line": 414,
+      "start_line": 431,
+      "end_line": 435,
       "signature": "export interface WorkerDockerReadiness {",
       "contentHash": "1add908fc16a1548e0ac837fc833cda9cfb2d6f7e8c5f37ce728749649fcac2d",
       "status": "live",
@@ -386,8 +386,8 @@
       "type": "function",
       "name": "retargetTaskTails",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 354,
-      "end_line": 360,
+      "start_line": 356,
+      "end_line": 362,
       "signature": "function retargetTaskTails(): void",
       "contentHash": "611f52332b5f24865380d15bb3be9a4ef179f6e1f050f175d108e4b6a436e69d",
       "status": "live",
@@ -440,8 +440,8 @@
       "type": "function",
       "name": "allowedProjectRoots",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 387,
-      "end_line": 389,
+      "start_line": 389,
+      "end_line": 391,
       "signature": "function allowedProjectRoots(): string[]",
       "contentHash": "7844f83df3ac2d87c44e8f24f33e43a4bfab1b3cfeef49c93fdd79ced6830c2e",
       "status": "live",
@@ -494,8 +494,8 @@
       "type": "type-def",
       "name": "SaveInput",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 442,
-      "end_line": 449,
+      "start_line": 463,
+      "end_line": 470,
       "signature": "export type SaveInput =",
       "contentHash": "c67bdb25d38c499045d962aa16f735327bc6d407935f3a7e1615f8f31b75930d",
       "status": "live",
@@ -530,10 +530,10 @@
       "type": "type-def",
       "name": "WorkerRuntimeData",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 404,
-      "end_line": 407,
+      "start_line": 408,
+      "end_line": 428,
       "signature": "export interface WorkerRuntimeData {",
-      "contentHash": "a2a21dd7565d17a5a9cc5829a764aa22213d0a0724686f2c687ffb5b5ee827bb",
+      "contentHash": "7cfef0d69a31342ccc9c804cb96baf677a6683f509c27e2d9f463e1610b00834",
       "status": "live",
       "ast": {},
       "agent": {
@@ -566,8 +566,8 @@
       "type": "function",
       "name": "worktreeTabsFor",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 222,
-      "end_line": 243,
+      "start_line": 224,
+      "end_line": 245,
       "signature": "function worktreeTabsFor(wc: Electron.WebContents): WorktreeTabs",
       "contentHash": "3acb3ab3d04676ab7f366d3bc91051d1c56f2d405c0b9cf10a34c5de8369f25f",
       "status": "live",
@@ -584,8 +584,8 @@
       "type": "type-def",
       "name": "WorkerReadinessData",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 420,
-      "end_line": 427,
+      "start_line": 441,
+      "end_line": 448,
       "signature": "export interface WorkerReadinessData {",
       "contentHash": "1c81dc6fd696afd3bc155c4916050720e5b4761702ebb5741d8c84ee67dc7e65",
       "status": "live",
@@ -602,8 +602,8 @@
       "type": "function",
       "name": "applyProjectTagsSet",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 447,
-      "end_line": 482,
+      "start_line": 449,
+      "end_line": 484,
       "signature": "function applyProjectTagsSet(projectRoot: string, tags: string[]): Promise<string[]>",
       "contentHash": "0ebbf89fd79e1bc0d3bc0229d8472c85614a0f5271946d2bccf27da4c28ee711",
       "status": "live",
@@ -656,8 +656,8 @@
       "type": "function",
       "name": "restartConfigWatch",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 262,
-      "end_line": 267,
+      "start_line": 264,
+      "end_line": 269,
       "signature": "function restartConfigWatch(): void",
       "contentHash": "b97bfa1d80f7b4a8ecc6294c96569931181bd6b5888f31dcd95852fffb5b7bdb",
       "status": "live",
@@ -710,8 +710,8 @@
       "type": "function",
       "name": "skillMapForSeed",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 430,
-      "end_line": 436,
+      "start_line": 432,
+      "end_line": 438,
       "signature": "function skillMapForSeed(implAgents: string[], skills: DiscoveredDefinition[]): import(\"../core/seed.js\").SkillMap",
       "contentHash": "dc46a7a3ba2ffab4e2ff23b3c8c255944ee85dc9c9bb70f2e46d6511562fc2b4",
       "status": "live",
@@ -764,8 +764,8 @@
       "type": "type-def",
       "name": "WorkerLauncherResult",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 433,
-      "end_line": 440,
+      "start_line": 454,
+      "end_line": 461,
       "signature": "export interface WorkerLauncherResult {",
       "contentHash": "b1c19f07b2047724772f3ce890c6367665b62a4fb9ed3abf63cd728b3a7434ca",
       "status": "live",
@@ -800,10 +800,10 @@
       "type": "function",
       "name": "registerIpc",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 504,
-      "end_line": 1353,
+      "start_line": 506,
+      "end_line": 1360,
       "signature": "function registerIpc(): void",
-      "contentHash": "992699a0a7606f0c6c2e8e2df68393f2c2ef153161d73d24cba2fcf3d4f5364f",
+      "contentHash": "854b05b743b6432ae5c3d4cea3fe83918c9e79751d989cd5133dadcb0782026f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -836,8 +836,8 @@
       "type": "function",
       "name": "retargetTails",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 284,
-      "end_line": 290,
+      "start_line": 286,
+      "end_line": 292,
       "signature": "function retargetTails(): void",
       "contentHash": "ad489f0a7a8169d7e65fe592cfba9fc5654208a2cb88da4558bd371003356cf7",
       "status": "live",
@@ -854,8 +854,8 @@
       "type": "function",
       "name": "broadcast",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 269,
-      "end_line": 273,
+      "start_line": 271,
+      "end_line": 275,
       "signature": "function broadcast(channel: string, payload?: unknown): void",
       "contentHash": "77b07136331b6a528213335546c703948d8a964ccb7b0158953e64ee38eb7207",
       "status": "live",
@@ -872,8 +872,8 @@
       "type": "function",
       "name": "startTaskTail",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 362,
-      "end_line": 378,
+      "start_line": 364,
+      "end_line": 380,
       "signature": "function startTaskTail(webContentsId: number): void",
       "contentHash": "ec9d78c312261001dd83c610e69f673a368930dfce1b820009f04977c07e2500",
       "status": "live",
@@ -890,8 +890,8 @@
       "type": "function",
       "name": "disposeIpc",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 1355,
-      "end_line": 1370,
+      "start_line": 1362,
+      "end_line": 1377,
       "signature": "function disposeIpc(): void",
       "contentHash": "7049d7f66bc3101adaa55fc39134d2f04262bd0de17c158fd3bf032d96277a67",
       "status": "live",
@@ -908,8 +908,8 @@
       "type": "function",
       "name": "resolveProjectRoot",
       "filepath": "apps/maestro/src/main/ipc.ts",
-      "start_line": 400,
-      "end_line": 405,
+      "start_line": 402,
+      "end_line": 407,
       "signature": "function resolveProjectRoot(projectRoot?: string): string",
       "contentHash": "b5a475e2a87972163815bc8f205efb04de62c6a7587e37cb034a9a2b9c69a98f",
       "status": "live",
@@ -926,8 +926,8 @@
       "type": "type-def",
       "name": "SessionLogInitEvent",
       "filepath": "apps/maestro/src/shared/ipc.ts",
-      "start_line": 786,
-      "end_line": 790,
+      "start_line": 807,
+      "end_line": 811,
       "signature": "export interface SessionLogInitEvent {",
       "contentHash": "044ef1de8d368080216ae70ee1d5e55f1cb1229fb558fed113f6e4752ded0127",
       "status": "live",
@@ -958,117 +958,143 @@
   ],
   "edges": [
     {
-      "_key": "043771d29a7309df58ef4fbddc3cb304",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/fef63b5cc7d8ad533053996c8de80519",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 707,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "052b06076ae5582394bb385e0449d5c8",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 943,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "05e6a35fb253c3b8006304594f5b5a46",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
+      "_key": "00052c047d47e227052bc21288801542",
+      "_from": "vertices/a9046f662e69153484d641dab4044d51",
+      "_to": "vertices/320e02038a17bafe01553f64c1d070a4",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 994,
+      "line": 436,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "0657ce500b11702b37ac7256ff0e86b9",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/d3e2bda6bdbc5c9ddd8c60a5909a1b9a",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 925,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "06700da332ac0be5567c46113f58ae51",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1eb68970e872a662792e56aff596b776",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1012,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "07445c9b1d62966be7420643c04fefcb",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1108,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "077ed6f9a5280b5bb3bc89fab0a51a6e",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/c1507e95d537e9a843621b3c5bb5c9f6",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 752,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "078732881d470697b9fc69c5f763982f",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1338,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "081b5d8f1d1cf3139569901b8c28af44",
+      "_key": "0096df10d92d88505e77c32cca885ad0",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1026,
+      "line": 896,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0190bc3782ffb6da36079cef3929b09f",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ef67a59affab38a7a4951eb8399298ed",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 726,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "03a1285dca09318810a9a7d6f48c12c4",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/db16d6a8934bf91fa7e750a968a06d62",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1060,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "03aafb3e80369376b48a5848ff184f21",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 630,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "04f872e8265856db3c4737952573732e",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1281,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "06381dc29eccf09a8e845ad83e702f75",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1031,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "07192a512683a3376c41d95964206601",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1b14fff59895f23704423d7b5b43042e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 617,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0722d79aa0920e7b0252aa3091ea92ea",
+      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "_to": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 490,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "07e37e1c5e14a86c285178399fbcab89",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 530,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "08040e75a08eb487671b208c306629f6",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 789,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1088,195 +1114,156 @@
       }
     },
     {
-      "_key": "0a9239dec84631ad3470cc4650068201",
+      "_key": "0a39608391529ea29bf10cf9ee9c6b0a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/5c93b578dfc4b5632e4e881b3ba883d5",
+      "_to": "vertices/a41c73bdb2fdcf077b1f9f8b389b3253",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1177,
+      "crosses_concept": true,
+      "line": 1189,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "0aeddad77d9dbd58515234cb96b28eef",
+      "_key": "0ac617e1a10d15eacecc3dfb9412899a",
+      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "_to": "vertices/cfc8bb016c13e05a8514acf5635edc90",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 488,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0b3939e90638fb7f029f9e0b4827b69b",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8a0133a53e0d04c9de9e4eebbf1f358c",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 922,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0bc80341b956cfe4688deaab256a0fc1",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1261,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0e2ffd1c62301a3412f3b74b2134285d",
+      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
+      "_to": "vertices/bd55e628679575a1c9557dada5858cbc",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1374,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0f1010381bebe6ba95f2c3dd9306fc5f",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 640,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0f4c9b140abd16c5cb0f5918ad289fe5",
+      "_from": "vertices/a9046f662e69153484d641dab4044d51",
+      "_to": "vertices/1fa2e90c672132b3a71e5748c20d0647",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 434,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0fefd9bdeea860408b825a46d7d727ed",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0a7734befb41e620feff82db188d086e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1293,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "108e47d562b7d040caad6964fbf62cf9",
+      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
+      "_to": "vertices/48ebfbeb6690af7eb97a6778f5a87e42",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 458,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "15dbd5daee4ac3abcd0cd5b2b752978a",
+      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 459,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "174277ab91f6c8f0b981824716e556ca",
+      "_from": "vertices/182ae27a49b91fc59aee6d0af15cd17c",
       "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1042,
+      "line": 343,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "0b173359e7bbe03aa960d1aaf49998af",
+      "_key": "177338216062e199388f35d5cc71b07f",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/89bdb94e3bfb1cf0ea5604a2b371ff48",
+      "_to": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1168,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0c58e12113fa64942f7b330d6f5ecc29",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 546,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0d1fa4724f9a9e2e735bef1de7500251",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 573,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0eb2b7dfad80feee62a7c7a1cda09d2f",
-      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
-      "_to": "vertices/d547d140cef49f9f93c91c03acdcb0c9",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 327,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0ed319f31854d3eb501651f1455cbba2",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 777,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0efd56dedd001d454973dacc8950fe31",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/05b1f7b1c95dbb3ace8cd0d86318ed36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 906,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0f40f9132846f5dfa8262485e79e2088",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/628b8d09cf10d0daef6f2f70cd004133",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 598,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1085ee23d1193198e7afda0c875fd00b",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/bfb45f208675551e962eeabd798fdfa6",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 952,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "11715130fc14e84f76c9f99bf3621124",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/7cecf1bb8cefb535e6647fbb62b422d8",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 679,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "11f1d6deedb49ae14bc4e1b275e4b393",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8b20cffd47f825ff7b1522477ec4201b",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 859,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1419a3374a1f90f89413d01c9bff82df",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/db325910b822c842b7e3d3782e633530",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1220,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1539940d94c30a4a569bc2ae094d7021",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/9db1c0aa7c9a68399e0bacac5a6dc16a",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 983,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "171b4523f6530666c3b7ed0e5595dc95",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ba28ad85d72109d691aedf79e406e808",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 686,
+      "line": 563,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1296,78 +1283,65 @@
       }
     },
     {
-      "_key": "1bf7274b19123c639b8bba03b4f1061e",
+      "_key": "18407e67e311351ffb2615875710da79",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/45c413649c1fe5f82a2464bb2036e37c",
+      "_to": "vertices/33f37a13b62db3905122988f25090355",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 969,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "185e2fa79f1592fe4b6b7eaafb13f21a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1115,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "18b7ca7a3241875b23a80abca734863c",
+      "_from": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 267,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1b8618d46fc5bed5b46a0fee9a8d3d17",
+      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
+      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1363,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1bf139f07e38d67de07640e66d66fc41",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/937ce015545eace73483c4bab63b4740",
       "type": "has-type",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 532,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1c67295eb212a40cf4bc2a8f2a655c76",
-      "_from": "vertices/182ae27a49b91fc59aee6d0af15cd17c",
-      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 341,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1d7fc41e7f8c9908d3337c9270a2a6ea",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 825,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1e23b16fa5626af1c807d58610b4fd72",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/677697c32a5a984cebeffc6f6d625534",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1255,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1f28df1a063435a12a3eab7c6d580abe",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 820,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1f3174bb64ee6a0b894e9a77f4dc9b3f",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 628,
+      "line": 724,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1387,260 +1361,299 @@
       }
     },
     {
-      "_key": "202a00f543c659dadfb12e6dc471c50f",
+      "_key": "207dd9eff85b359caa40f52fe611af07",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/7712785f27095cc288f426bf045b4cba",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1026,
+      "line": 780,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "20faaddadf69ba32d4b58fc21fed497d",
-      "_from": "vertices/587d80e8e9d676d86122734571d99e98",
+      "_key": "21110fc12b459aba0e287ea8f6b622ee",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/628b8d09cf10d0daef6f2f70cd004133",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 600,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "21e19f08fb82dbb03e8873ae406a2d6b",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1038,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "223df4d5ad8b8bc5d0575ccfcee1b0ff",
+      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
       "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 356,
+      "line": 1367,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "2112ec53cfb58e02793eb806d542cdb0",
+      "_key": "23567283d7b16db5d9750baa796e0c61",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1169,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2490b6f90ce1cd12df01dd1398b6dcb8",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1085,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "24acb081d743a1abce952f7b0604ff03",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/3e9b42ca8957a30903066325cb8b90e8",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 951,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "25b1baa4e4b98de5be7f9c1989fa9033",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 666,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "25bd8f20cda4baeddd96ba87fb541e1c",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 589,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2608aa8514ab10a13c95c0788b409080",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/359962e5b6d472a6f9be197a96f4d449",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 528,
+      "line": 530,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "21d0166ce7285bb65d7021951289c39a",
+      "_key": "261d7706794a72c762975264ba49d8c6",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 867,
+      "line": 959,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "2646f6df10bd94fb4907b633c7ae0d55",
-      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 448,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "26aafb3566907a56c038ae27aa508b86",
+      "_key": "2654bd7edfed6f01a1f29d9b7a4e86ae",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 852,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2807b74f9549cbac34fbd06ed01d6a6d",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 576,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2829ce268c665f017844117292a021fc",
-      "_from": "vertices/587d80e8e9d676d86122734571d99e98",
-      "_to": "vertices/db16d6a8934bf91fa7e750a968a06d62",
+      "_to": "vertices/182ae27a49b91fc59aee6d0af15cd17c",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 358,
+      "line": 1053,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "2886c9e6e8dcc6a3b58c78fdac13a6d4",
+      "_key": "28fbf80266e8a7525537523cdd066f8a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8a0133a53e0d04c9de9e4eebbf1f358c",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 915,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "28f08de6cb170a1968924d4a1bc2a13b",
-      "_from": "vertices/7167b73e59dde10b2bad150c11202382",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 229,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "28f0e20ecef46354030dd463f71a1dd7",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1254,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "29681b74a7c35140919de87b3460d964",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1079,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "29a0914b7120225cc46b2ddaa272f649",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/bbacf9c98d8a9035842feab705b251cd",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1090,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2abc8348bebef92afc916cd4be588924",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/001e1b2d4f459bca6cff66d5c4982ab6",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1040,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2c31abedf94ed588ad199bd2c5ea3e36",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/b79ab69813d7beffced90a6f868ad481",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 999,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2dafb0d081404a7b92181c5fda8e425a",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1302,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2e6653d0d95ffb02a3aa48e13249430a",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 587,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2ed826531a6b6c6ab55bd43635680a08",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 802,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2f33ff49b9702f6c8ca16845e685de0d",
-      "_from": "vertices/320e02038a17bafe01553f64c1d070a4",
-      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 416,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "300b3615ee25cd0b83a18626dc371def",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
+      "_to": "vertices/412f3e8761f0f425fb960642da19c666",
       "type": "has-type",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 529,
+      "line": 654,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2924a2b9abb00589bf67281d55775f58",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1044,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "297864bc6e47eeea56b4e11cada71a6e",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1043,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2a885d9a35e0af157f9487562dc56b88",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/176d76c5bc088937f49428cad8e70336",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 736,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2aafb43cf8cdcd2ea587b6cbefe4a055",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/6ea610ca6273e1e1410b892a98886a75",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 811,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2b3923e6331caef367858e86af583a4f",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2105f552b6f91587e069782368551c31",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 638,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2b89cc8b1842e3de47d8482fd91bf51d",
+      "_from": "vertices/db16d6a8934bf91fa7e750a968a06d62",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 365,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2cbf4d56d24d4899e5e7bf3b1746b192",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ebc1abbaffa5599fb9805a05e2a9aa71",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1275,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2f601df8dde7f70532ecdd7a5aada976",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1033,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "30685b8e0f792e487710a87ef3da9576",
+      "_from": "vertices/a9046f662e69153484d641dab4044d51",
+      "_to": "vertices/46c8a0c87287d19fa73ac2568daa6dd1",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 433,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3118ab37a8d30931031c5eb9cc77ba47",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/f34e4a02b74e5548e26476ace0da2417",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1237,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1660,143 +1673,104 @@
       }
     },
     {
-      "_key": "325933ea156d9218e8a995a54b2c709d",
+      "_key": "33a39bd7c5f587e06ca4666e73e97e8a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1038,
+      "crosses_concept": false,
+      "line": 1049,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "337d013cbdcc3e3be1b2a2585cb1a0b5",
+      "_key": "35593227706f9c201eb90606eb1040f3",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/6ea610ca6273e1e1410b892a98886a75",
+      "_to": "vertices/68b30d9c66116afe59d60ef27563e1aa",
       "type": "has-type",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 819,
+      "line": 756,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "33c080ee2443f7069e6b89db48f5320e",
+      "_key": "35683cdb5f2c04b7de3e2e77eee1e94f",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 990,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "36e9cf37eccc4cacf5332b2efc5c5422",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 804,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "37773e116f3521d866dd08eb297946c5",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/a9046f662e69153484d641dab4044d51",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1100,
+      "line": 577,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3451ccbbcb083e4620d342d6640dd8a2",
+      "_key": "387a0fc89f87e267af961ab14ee046b5",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/3e9b42ca8957a30903066325cb8b90e8",
+      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 944,
+      "line": 597,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "347faa426881d51d968c9b7feada625c",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
+      "_key": "39be613f76d45ee24dde6f5af69d0c1b",
+      "_from": "vertices/320e02038a17bafe01553f64c1d070a4",
+      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1212,
+      "line": 418,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "34a7d3561bd85ac443fc8d10aa1a9856",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 691,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "35dc87ed2da7be07014d2bc694c3dcd5",
+      "_key": "39cc73025d6ed70e9fb1816b3e1dd6c6",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 637,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3630754f19c1cdd3ff1f0e49cb5b91bd",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 533,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3691b54b8d7f2cba9572049a810751c8",
-      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "_to": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 488,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "37b1ade3ce47ad9b3fb8ab17abf5a077",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0b8d689d9cb3eea7f9b46e6290b5be5b",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 868,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3832326dcad822a393a3cf32a0a49c31",
-      "_from": "vertices/db16d6a8934bf91fa7e750a968a06d62",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 363,
+      "line": 1086,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1816,195 +1790,65 @@
       }
     },
     {
-      "_key": "3af3cc717aa447ccaaf4b0a713e11f44",
-      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "_key": "3cbef671a86d5e1ffd32844738f85ecf",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/5d118b6e8bef976fbe882e926ab7ce5f",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 457,
+      "line": 649,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3d1e25d33ad8efd43b206ff30c9aeb5a",
+      "_key": "3d5b23d363298533d402adfc9e859870",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "_to": "vertices/06c08609ffff58adec63580da1dbbeda",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1036,
+      "line": 1353,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3d36e07babc058704a420bd81ae727d8",
+      "_key": "40da7707dd9c3aee4be56c8ebd51c9e1",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 525,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3d686a3bb8af5e5282ca2ad246c29e3f",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
+      "_to": "vertices/ca746d6d6d7c711e4b92e4c7ea762a7d",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 561,
+      "line": 704,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3dda9e3cf8c18abb6a062c32455a95eb",
+      "_key": "450a38274e505ffa2272e28ffb548702",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 529,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3e74d4329fc21ed307585cf9118247f6",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0c297b1b4a9f773946defe0ef0d650a7",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 654,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3fad221a0d25716f837b37a631cf8fc5",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
+      "_to": "vertices/05b1f7b1c95dbb3ace8cd0d86318ed36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 595,
+      "line": 913,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "40045e181cc65f8bde6e0df33c42ce3f",
+      "_key": "45e75b6ffed27bf316831dede2d642ac",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 528,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "407ea0f4603807219c7b301efa469087",
-      "_from": "vertices/320e02038a17bafe01553f64c1d070a4",
-      "_to": "vertices/e40495a205b64a6ab5442973869876fa",
+      "_to": "vertices/04550cb6f9ad4612830e58fcfb923024",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 419,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4145416bf3e133f539a587207f72a392",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1289,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "41f96ce9596f5d416bf96c2b5dbce478",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 595,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "42163af0a007f0dca3f78c738d19d286",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e2a326271ca6737d23ec5c35bbf49a4e",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 945,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "42e4c224afa42dcb44a4b0c936817a56",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 884,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4319449a0a4f3ba918c4a1ff1e7b5ba8",
-      "_from": "vertices/a9046f662e69153484d641dab4044d51",
-      "_to": "vertices/320e02038a17bafe01553f64c1d070a4",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 434,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "45a4feeb3ebf9efdd49d460c974d350c",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/426d2aeb7fee005ed1e2a602e00e121c",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1327,
+      "line": 1049,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2024,65 +1868,91 @@
       }
     },
     {
-      "_key": "473873ecb7694bc9b06d36cc4bc8d6be",
+      "_key": "48666c5c3693bba9b7a0cae7d16498f2",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1162,
+      "line": 1019,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "47b927799e9f2c33536069375e861aac",
-      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
-      "_to": "vertices/841e91a14c1bb538ce17b25b8e830fc1",
+      "_key": "487ac411044237154b6ee93853c88e45",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1369,
+      "line": 725,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "4863539c9f0b4dcfb2c671969dc1300c",
+      "_key": "488037d1a9f1c5496d62341c66d3304c",
+      "_from": "vertices/320e02038a17bafe01553f64c1d070a4",
+      "_to": "vertices/e40495a205b64a6ab5442973869876fa",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 421,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "49b2c77fc4a38a70243062002541b262",
+      "_from": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
+      "_to": "vertices/8b0810a5dbbdf6305923a36bc5096137",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 268,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4a82c7a29a8de6f791897d2da9621370",
+      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
+      "_to": "vertices/e934472b2663b88bda41393b60b77691",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 314,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4a88b46419211f75136d07316fd52b21",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
+      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1024,
+      "line": 1122,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "48b053847929b3f92c72d8fab9d12b89",
+      "_key": "4b691d1557dee10b7ded19f125a84cf0",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1a5b692b34b74d87a2b0527d3c6dd257",
+      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 912,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "494378099ee77614595ca02a26d93b56",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 673,
+      "line": 575,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2115,13 +1985,13 @@
       }
     },
     {
-      "_key": "4e191d31e73b4adbff8d768d48fe4cf3",
+      "_key": "4c31ba31c088262f734c2018de31299a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/cf6b72115a9773a71a329095caf3557b",
+      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 904,
+      "crosses_concept": false,
+      "line": 707,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2141,195 +2011,143 @@
       }
     },
     {
-      "_key": "4e43dab8235b65733f54995cca0f896f",
+      "_key": "4e5d8c8e4b5eab71943e5abbf8fda05a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/d3a00ab8ef43f369c3925297b4bc84e7",
+      "_to": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 728,
+      "line": 1145,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "4f6113de84ed4abc86b1796caa2ac53f",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 809,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "500bed8da8c0939af30dea28d6523425",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1213,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "50185d9c9b131f55a06f24f3f1650a71",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ebc1abbaffa5599fb9805a05e2a9aa71",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1268,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "519d1dd9367da8dbf41254f5b2dded3d",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 599,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "51e4493b88751c27ea5d3b65adc7eeb2",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 736,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "526a1cb68ebb4601ce596d390ce6b667",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/b49b37fc1729d8401c0123db0240b7d4",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1203,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "536ffd35241b25f99244034efff300d1",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/c80d985129359ec591a8fc837ce953b6",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 965,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "53ad169f23b9c876a6ffcbf9f7169a4d",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
+      "_key": "4eba89baea070ab4f93d937147b00753",
+      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "_to": "vertices/d329b518dd3a7c2c427f2acb0dc0e4d8",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 514,
+      "line": 487,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "53e259d7c9e031a301df57eb24e3ef60",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f34e4a02b74e5548e26476ace0da2417",
+      "_key": "4f9ead7641be65153b2f676879160276",
+      "_from": "vertices/db16d6a8934bf91fa7e750a968a06d62",
+      "_to": "vertices/8509cae44807ec761925913fb3eb8e0c",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1230,
+      "line": 375,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "541e1d3a8dd52fbe9b9ec47e8f94fa10",
+      "_key": "502ae0f6ff050c439ba5b5116c7699c1",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/699cd5bc2491aebb7da2b242f1131c78",
-      "type": "has-type",
+      "_to": "vertices/db325910b822c842b7e3d3782e633530",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1227,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "516a8fd824fb6ad1f66a88f9000f4298",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 572,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "52ca1be82e7b6360a4c8b60af1a41a59",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1097,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5309440c5292545e99e76b2ff3a05d08",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 626,
+      "line": 531,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "54b90062bbc7a9b9423dd47aa7c10340",
+      "_key": "534ad88984b4f1dea77b05898947f7b8",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "_to": "vertices/b2eeced799b9431206e309959cb396b6",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1005,
+      "line": 1051,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "54c5124d1015feea7eb9a3c71863d13a",
+      "_key": "54479171de09b7b162d22c8109f1e9f3",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "_to": "vertices/9db1c0aa7c9a68399e0bacac5a6dc16a",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 638,
+      "line": 990,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "566e0c6b817a674c92e216b1b48eb04b",
+      "_key": "549388e1f456402adc88bde5f7c143ec",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1031,
+      "crosses_concept": false,
+      "line": 1086,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "569f730fe52419a3e5564e8da4156b3b",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/3f2f4aed2d1f15134a42a596d837a046",
+      "_key": "5543b0f6f7e2d624223d7420535caffe",
+      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "_to": "vertices/d39201e6c1909a0ee8a5b372bb6676ba",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 884,
+      "line": 495,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2349,182 +2167,286 @@
       }
     },
     {
-      "_key": "584a8553a526d99d1dd956b433d4d7a3",
-      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
-      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
+      "_key": "5795fed49e6ecc18207b22bcff899740",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 308,
+      "crosses_concept": true,
+      "line": 954,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5a0c6fa64baf785087e388074c0b12d7",
+      "_key": "57960d66fe0d7b2d18ae085a93d6dd20",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8fa804055a3ce2561452139378ee08eb",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1220,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "58a8563943f31957d523dee66a4a074a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/c1507e95d537e9a843621b3c5bb5c9f6",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 744,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "591c1e2de6fa62cdc4103fe0dfc8d8bf",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/d3a00ab8ef43f369c3925297b4bc84e7",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 726,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5a332777625c506036b5d77ffdd7adc0",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/bfb45f208675551e962eeabd798fdfa6",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 959,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5abf65ac133847380be7bcdb3daeb216",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1eb68970e872a662792e56aff596b776",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1019,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5b9800b15c3a167fee905d79a77572f3",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/5c93b578dfc4b5632e4e881b3ba883d5",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1184,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5e8f11991cd45ed58dcf7ba06ec1416c",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0b8d689d9cb3eea7f9b46e6290b5be5b",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 875,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5eaa6ffe14e45922d795a33cf646cfe4",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 757,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5f9e4bf5f2c932912bd5c7e7437cc435",
+      "_from": "vertices/62fb2271bf13f406437fe8bfc944e252",
+      "_to": "vertices/1b26172f3a0200c0b67596e53d4b13f3",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 390,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6115eae148a71ffede21a7ff170d4694",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/5d118b6e8bef976fbe882e926ab7ce5f",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 793,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "61ee03c0de41a6e50478c21be7f93e93",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/0e9eacb74e36c646492bc0d3dbc2765c",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 940,
+      "line": 947,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5baec62643c371fe023c1acb695aec69",
-      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "_to": "vertices/cfc8bb016c13e05a8514acf5635edc90",
+      "_key": "63107e16bca07c9abf07210d71790732",
+      "_from": "vertices/cfc8bb016c13e05a8514acf5635edc90",
+      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 486,
+      "line": 288,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5e16448d9ae2c7730b455d4c93b7867c",
+      "_key": "64c464a1eedbecb94672e57e25ff94eb",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/68b30d9c66116afe59d60ef27563e1aa",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 758,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "604fb2978d3ca7d75f7a2bfce1068722",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/23933f270041d3fc925a64c3522cc03f",
+      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1282,
+      "line": 1109,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "62a85f3ed752d4efe1c1171617ebcd97",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2105f552b6f91587e069782368551c31",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 636,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "62e4fb0c31de23a12b26137d9e6ca4e4",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/634699a42cf68a25196f9c5f4f4e12c2",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1275,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6429218d3c944df9cbab68805d47ce3b",
-      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "_to": "vertices/d329b518dd3a7c2c427f2acb0dc0e4d8",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 485,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6468398a17000673ac79ea52cfa013f0",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 704,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6589ad6a512611bb76bd8e6500ebf1a7",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ec84dfbccbbc1e55da18bea62733d03c",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 746,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "65b29535aa5788260a3371dfd1b533a2",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/04550cb6f9ad4612830e58fcfb923024",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1042,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6611d02a990db35d6743fd3b9ea648e7",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/344392dce815444fee2f3d2e58557c4b",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 974,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6844527f3d85249b3a0a540bfb9429e4",
-      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "_to": "vertices/587d80e8e9d676d86122734571d99e98",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 487,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6940c14d34f8b14d629965844eefc5ee",
+      "_key": "6676dac6f456348733f067ec62410459",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1323,
+      "line": 1324,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6794600161c5e7e6a6f4cc0cf1aea279",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/c1507e95d537e9a843621b3c5bb5c9f6",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 750,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6799f89c991fbc0b956bc5fe6d46364f",
+      "_from": "vertices/cfc8bb016c13e05a8514acf5635edc90",
+      "_to": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 290,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "67e29f622505c0fd9f20f6d4e18e0e52",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/7765e7e62cc9fd148af8732bcb57ab10",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1012,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6821e7611185647e73e8e22bb50ade2c",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8b20cffd47f825ff7b1522477ec4201b",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 842,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "68665f090832d0904d9ff916ead21708",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 954,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "692694dd8a0cd055ed2982f2d9871197",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0475686894c2d7194d8cb5a08bc2894d",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 776,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6a958be213cf582b010f078a419b20fb",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 649,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2544,13 +2466,13 @@
       }
     },
     {
-      "_key": "6b4c386bf807194ae9362039a23a6d0e",
+      "_key": "6b6565ae527a37919f01559ddc5c669a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/176d76c5bc088937f49428cad8e70336",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 738,
+      "line": 535,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2570,156 +2492,247 @@
       }
     },
     {
-      "_key": "6d0e010a31f2a3a29e3e7d6bad6b7724",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "_key": "6bf2651d8eb88b21874d4b23f18ac99e",
+      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
+      "_to": "vertices/d547d140cef49f9f93c91c03acdcb0c9",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 687,
+      "line": 329,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "6d8410f6c5bdfeaf2cc5b887d1dcaed3",
+      "_key": "6c9f25681a6b7a72a0f6d42606059aaf",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 665,
+      "line": 629,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "6d9955f42c8d6e82c931512124ec9ac5",
-      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
-      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
+      "_key": "6cf42cbad57f2a4f2bf190510cceeb9b",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/7712785f27095cc288f426bf045b4cba",
       "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1033,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6d50c33236d18936e7ead716743ff4e4",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/3f2f4aed2d1f15134a42a596d837a046",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 891,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6d5803cbe010483eddc9dd9e0683a76a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
+      "type": "has-type",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1360,
+      "line": 521,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "6dbf66b0e0c6c6d9c6ea8bbc5299524c",
-      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
-      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "_key": "6e2e66fa9685df5f27e24a1027409a7e",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/b115a4bf8abc5c551e57fa5f7901291d",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 449,
+      "line": 1254,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "6f7c45964d2af3d4278bfc9999883b45",
+      "_key": "6e45d346352b8a8de5d24ebb71d89805",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
+      "_to": "vertices/d3e2bda6bdbc5c9ddd8c60a5909a1b9a",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1079,
+      "crosses_concept": true,
+      "line": 932,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "714b95e8f437ace0f39114478ac9b381",
+      "_key": "6f05ff4722ede3b03fc25881e747ebc0",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1314,
+      "line": 1321,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "7198feab15d5f26f8ad8776bd5ae4683",
+      "_key": "6f62c3086796c112cae047eed2110bad",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/3365723a5d2387cdd0aef046dae1b5ed",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1240,
+      "line": 986,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "73fb00ba6b503f605259a0e0248b4d0f",
+      "_key": "715874f9d2d9e8504dfc63d6ab39a7f8",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/db16d6a8934bf91fa7e750a968a06d62",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 551,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "71637461911e8355ee389354430282da",
+      "_from": "vertices/182ae27a49b91fc59aee6d0af15cd17c",
+      "_to": "vertices/7594f1cd8553a70b92a02d8fe3d9690e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 343,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "71dad1223fcc3fc346e51ec5434d918d",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 812,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "71dea9716b3c6418eb41be55b0193746",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1053,
+      "line": 1006,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "774da02a59f2310afd0c00b7da78bd0a",
+      "_key": "73382b61324ca12701aaf4c805e1c385",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0576f77e959c5294a4e2d16b7747944a",
-      "type": "calls",
+      "_to": "vertices/45c413649c1fe5f82a2464bb2036e37c",
+      "type": "has-type",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 528,
+      "crosses_concept": false,
+      "line": 534,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "7866c8cfaf3772eff51e5b572ac675d1",
+      "_key": "73c2a2902919e7034e976765a344ca02",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/5d118b6e8bef976fbe882e926ab7ce5f",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 657,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "78a35f6a87427a6fa6d06939ade12117",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/7167b73e59dde10b2bad150c11202382",
+      "_to": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1329,
+      "line": 1345,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "79174ced4513f9932e9d491e69f34231",
+      "_key": "741bd5b8d6088a8213f92f0d154e8aa8",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ef67a59affab38a7a4951eb8399298ed",
+      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 728,
+      "line": 578,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "744e629ab5c01bb40349dc2a0218605f",
+      "_from": "vertices/7167b73e59dde10b2bad150c11202382",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 231,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7461ca7ac7732baba9df3b5d28792f5b",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/c9461903e1fc7016943e4fc12bb4e377",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1225,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "79627938f0c42e3c5a674442f6ec6e92",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 981,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2739,390 +2752,377 @@
       }
     },
     {
-      "_key": "7a163741e35a7ef59fbc79fcf8d771a2",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1031,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7a45e9be48b2b5954e5e39c77dfd391a",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/854d84d9fd238d6a562b8a3e85b50b4a",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1264,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7b9b24e86bd2097f6e5a29ebd8501f64",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1115,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7ba65663a1f91f3cba6503d0a7b44227",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 873,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7bfaa097509fcb6006d46f8099f1b19d",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1136,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7c8f35f741a591f36e3a7b6711cb2c1b",
-      "_from": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 265,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7cd139a43bd7f63763c29901043b8935",
-      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
-      "_to": "vertices/553b82472cc5a8eed588788c08335e9e",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 328,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7e06ee6ae2d9ea38290a64b3630d117c",
-      "_from": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
-      "_to": "vertices/8b0810a5dbbdf6305923a36bc5096137",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 266,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7e3f0a5408faa49ace695b116e8ead51",
-      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "_to": "vertices/51f91ef4a7bbf96923fdef392dd027c3",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 500,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7fac7eae226c61f572f2c8e49ebfd569",
-      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
-      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 468,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8231c04b03b3d729cadb3f4f0370affa",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/a4fc3b8f01a46ca932c97416bea883b0",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 932,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "82854d2d519e88651c4a7b1287a78de0",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1040,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8304f80511e99f8c094fea7bc497f203",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1b26172f3a0200c0b67596e53d4b13f3",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 517,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8526f0505608eb4fb799fb1d712ac37d",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1037,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "87e10caa95441b74383522c437c5dbb9",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/33f37a13b62db3905122988f25090355",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 962,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8882e1845ffd0bcc14ad938998329b4e",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/a41c73bdb2fdcf077b1f9f8b389b3253",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1182,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "888c474cc447a7a46232216bca9c8c76",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/06c08609ffff58adec63580da1dbbeda",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1346,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "89b6fc53a77e721d0f2031a0a25576ce",
-      "_from": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 402,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8abee1a95ad1dc3eb937c1eba5e98bd6",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ca746d6d6d7c711e4b92e4c7ea762a7d",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 706,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8de86eb63680ccd9868dff4b2546937b",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/40549a5fccce820719afa629c11f7e08",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 922,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8e0e13390d7111d214ab1a57c7e67336",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ba28ad85d72109d691aedf79e406e808",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 690,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8eb2116520c7fafd351cd40256927ce9",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 994,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8eb4093dde4727c76c0d7c61ccb1bf33",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/3eab3449227689f61364a2111b6685a8",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 665,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "902e423f3b11553ba40e7a5c9a4ef148",
+      "_key": "7a6b910f112b12c9e5e1e85905524604",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/8dce107bb02bc1d6f465c9b0f42796af",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 529,
+      "line": 531,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "921ef9bf1ad8e2b99e755bb6a334d9d1",
+      "_key": "7a79b2636ecb6efde5e5a0f131a4d840",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1001,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7a9641401e9c6823637bf58a40f46f5c",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ec84dfbccbbc1e55da18bea62733d03c",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 744,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7e3d5ecd2702cd746fe37528db9f4baf",
+      "_from": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
+      "_to": "vertices/d329b518dd3a7c2c427f2acb0dc0e4d8",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 268,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7ec938c38ee7317441849a3799a6c693",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/3365723a5d2387cdd0aef046dae1b5ed",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1247,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7f09f2219ff18559251242ed29f541c6",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1069,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7f7b825e2e06aa1a9af9d1ecc107c537",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1339,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "80431aa423901bad10714a0ae9de86a7",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1b14fff59895f23704423d7b5b43042e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 605,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8215b7a51a945a51f32cc60d1f4add79",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ba28ad85d72109d691aedf79e406e808",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 683,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "83990f652992bbeb0fd65694e727d751",
+      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 450,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8575d94091f50ff1921375e260de8c8f",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 597,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "861f253fc7334d047dcd730f7335cec6",
+      "_from": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 403,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "881c3c6695e0fb9cba7ca5612b737758",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1143,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "88d6e5e8e2e4b81e00ed014e372976ce",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 531,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "89999e63adb43ed8a5c63f3222f4743c",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 612,
+      "line": 614,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "92b32cef723c0bcbaf111b67a3cf4150",
+      "_key": "8a8518628f2c85b436637ecf10506b68",
+      "_from": "vertices/320e02038a17bafe01553f64c1d070a4",
+      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 419,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8b8b440e24a31ab8147a94d9bb4ee6f5",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/bbacf9c98d8a9035842feab705b251cd",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1097,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8cce08b6b10b7d41b386d88891fb7d97",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1220,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8da524c275dddc642dc9cb83bf1aeb7e",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ba28ad85d72109d691aedf79e406e808",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 684,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8e6165a446d83bc1bb22b5b51245f9b8",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 632,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8e9ffc7c907754b63111f2a1853e008c",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1282,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8ff2726c68918d38ab344003a1cc2150",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1202,
+      "line": 1296,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "93acf2e09d352ed2f830119844da265c",
+      "_key": "90e3bbd9f256ee87f23182ed27be9870",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/fef63b5cc7d8ad533053996c8de80519",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 705,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "91bbcb5452004c86ec77ce92c3b7e159",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0576f77e959c5294a4e2d16b7747944a",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 530,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "91ea43fbf73b1003205dc1abb14c51e1",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1330,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "92c141419560965daa4f3fb28b9d4fe0",
+      "_from": "vertices/587d80e8e9d676d86122734571d99e98",
+      "_to": "vertices/db16d6a8934bf91fa7e750a968a06d62",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 360,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9532e80619473ed1c6e81060d037de11",
+      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "_to": "vertices/51f91ef4a7bbf96923fdef392dd027c3",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 502,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "959f28e296905071f8a12373b87e8ba2",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/6359956880466413e206d6d4e233b18f",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 701,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "98216933ce312c601ede75bea426eff4",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 759,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9511d42062eb21381ebaa28dbf3f2e27",
-      "_from": "vertices/7167b73e59dde10b2bad150c11202382",
-      "_to": "vertices/e1cb7d11f23c1341386a1b920111ce29",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 228,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "96ab15f3ba70eadbacefa9d13f195ecd",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f58f1ca4c428fa7b1526654e1b5bce3e",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 994,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "97fdfb794a65eff181ab8d5837946e3b",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 979,
+      "line": 1271,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3142,130 +3142,78 @@
       }
     },
     {
-      "_key": "998b35f7b07b10c9a3543fcffee98b79",
+      "_key": "9a6a8d10338fcb851fdfd66816ba156c",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0576f77e959c5294a4e2d16b7747944a",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 525,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9a38e03a6e3130bb53d173a95bc2562e",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 549,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9b8a76dde5e4dead1af3b1ad725385b3",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 952,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9bd0543f8ab57eddbe3d5b528e953e73",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 593,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9cec9c66924a8a06fc3de2422357a028",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/182ae27a49b91fc59aee6d0af15cd17c",
+      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 507,
+      "line": 1019,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9cf804e5cf733bcad20305540ea0508b",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 857,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9df101efda9573ba27fbe00b3b7db06f",
+      "_key": "9ba9410cf60136a77996279ab27a9717",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1264,
+      "line": 595,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9f565f5a355b61941c5f7c731db8454b",
+      "_key": "9bdbb9db501529790a05eefcba2c3f23",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/5d118b6e8bef976fbe882e926ab7ce5f",
+      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 801,
+      "crosses_concept": false,
+      "line": 548,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9f67210c163d5e4b20ad626c1acc8ba9",
+      "_key": "9c069624cd75a4e8f042bf78fd2b3930",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1037,
+      "line": 891,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9fe2bc4689ee5f53832722c612d6831b",
+      "_key": "9ca7a28f2ea9e93ea25374f9c3dc4bef",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/59ea48872fdd4f6e1192fea407c14bcb",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 875,
+      "line": 1223,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9eeaf4e269c8ec6b7380a48cee7e3414",
+      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
+      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 451,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3285,52 +3233,104 @@
       }
     },
     {
-      "_key": "a1699a2d0f700ee8f1923f42d85fe068",
+      "_key": "a063dc462172e18964f64370ab6c34f3",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/c1507e95d537e9a843621b3c5bb5c9f6",
+      "_to": "vertices/5a31b562d3c9d5243d39d441bfba253d",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 746,
+      "crosses_concept": true,
+      "line": 1124,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a210120451068cb325d81575446d945c",
+      "_key": "a1b9db42826eeabec96fc098cb8f5838",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 940,
+      "line": 601,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a2b7fcb2e42519d6461530229fb8b55e",
+      "_key": "a1c2a3537b12a326b797af342db0fd43",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
+      "_to": "vertices/344392dce815444fee2f3d2e58557c4b",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1138,
+      "line": 981,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a3cd46ce777d8eb4cadd9904c6f8dfd7",
+      "_key": "a1d317495783c0c64387791894e85071",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/c9461903e1fc7016943e4fc12bb4e377",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1218,
+      "line": 685,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a221b2c84282348a57ba04a875303d14",
+      "_from": "vertices/62fb2271bf13f406437fe8bfc944e252",
+      "_to": "vertices/95833443949a33acfe8eea61f2f734b9",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 390,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a3a5853773bf5e7992b59833578b71fd",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/426d2aeb7fee005ed1e2a602e00e121c",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1334,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a3c3b5df3baab071c23b741ed1af8300",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1128,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a4419bd26a6b1a51542e152db75e9620",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/634699a42cf68a25196f9c5f4f4e12c2",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1282,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3350,143 +3350,78 @@
       }
     },
     {
-      "_key": "a4c7f204a39e64e2b8fff55516a544af",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 761,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a554b8c3b7ec756bed84695ef4feaad4",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
+      "_key": "a56d9708d78e4ed40d39d4e8e49bc28f",
+      "_from": "vertices/587d80e8e9d676d86122734571d99e98",
+      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1005,
+      "line": 358,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a576b14eb9fcd16df19da0b2d57d36a6",
+      "_key": "a63789749e2ef0d1e56aee4918cbf5ac",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/854d84d9fd238d6a562b8a3e85b50b4a",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1271,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a7744812e6789aa12eb3f50805276e7b",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1113,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a93efbbdd1e9cb9d1da7d97deec148d8",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0576f77e959c5294a4e2d16b7747944a",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 527,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a9be84b4afa335349b469609f99e2e48",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1063,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "aa09e09884263fd544dda67b88f0ba9f",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1078,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a5d87922f2c36bef2c47f700b765cc7d",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1102,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a70dd1cf09915034698f0286f6a8bb55",
-      "_from": "vertices/320e02038a17bafe01553f64c1d070a4",
-      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 417,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a74a1a813763412b98bae7775d8d9c5d",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 773,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a881ad7514039c5fc05c9cdfbe136846",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8b20cffd47f825ff7b1522477ec4201b",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 835,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a8bf009a6657723974e2d76d76ba2304",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1090,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a90177e82ea9189dcfdf472222b828e3",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 999,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a9fddc379c2cb23706983b55fa8b0b79",
-      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
-      "_to": "vertices/bd55e628679575a1c9557dada5858cbc",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1367,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "aa0c90be4a03bc0c499c18a1a4132428",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/c702ab00d65d319b646688e854b27ff8",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 979,
+      "line": 801,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3506,143 +3441,130 @@
       }
     },
     {
-      "_key": "abc5ed3b9eca3f19379ac82ff47e3505",
+      "_key": "ac2592a786812a63d36394fb7ce717ca",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/699cd5bc2491aebb7da2b242f1131c78",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 851,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "abd9f16ecfe391e65042eb16d64e5224",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "_to": "vertices/b79ab69813d7beffced90a6f868ad481",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 812,
+      "line": 1006,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "ad37cc178811a018ef7ce497b3d6345b",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/a9046f662e69153484d641dab4044d51",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 575,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ad8ae83aeea2c0e6f36146021ad9c19b",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 570,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ae3197ec587838b2d2e728d7dfc0704c",
+      "_key": "ac49a109b381ffa6717498606f22b4f0",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/4466f6401b7d5fcc071e2304394dff8b",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1164,
+      "line": 1171,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "af0b5789e81511c5a0274806774f800e",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 517,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b059a0f8d1759b63bf0a56d5a0915a6a",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1b14fff59895f23704423d7b5b43042e",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 603,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b0fad6bccad3d5e7c9b98c87c1e0cbb5",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1121,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b18a035625bd26c8b511eb8329ab5f49",
+      "_key": "ac5da3006e607e50bfc4a573af30f731",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 889,
+      "line": 942,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b1f8f8cde8b003be871a0283ba6a3725",
+      "_key": "ac6c3f17b367cdbc09cb7ce6d04a4389",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1b14fff59895f23704423d7b5b43042e",
+      "_to": "vertices/59ea48872fdd4f6e1192fea407c14bcb",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 615,
+      "line": 882,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b33c66ff7376cde6a2804ab6e2113909",
+      "_key": "ae0252b3037feb908c1757780f3a1e40",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/b115a4bf8abc5c551e57fa5f7901291d",
+      "_to": "vertices/40549a5fccce820719afa629c11f7e08",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1247,
+      "line": 929,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "af5ac8d0fa8858f5d0fca208f01c81bb",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/b4199b978d92daebdc78ca1adb440eab",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1171,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b07bb2bfea358e423c332e51da33691a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/c80d985129359ec591a8fc837ce953b6",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 972,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b10b0b15bce8a348e580cf497f6cb9d8",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 689,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b2723e9bad968f620354accc1473bb02",
+      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
+      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 470,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b2c8db816fbf456abfdce6ee6abf77a7",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1043,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3662,39 +3584,39 @@
       }
     },
     {
-      "_key": "b665c06fc78da251d4f2bd566dd4e783",
+      "_key": "b57e22c103c1265eb871ad4088664470",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1036,
+      "line": 874,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b66af2b5579c7bb2414a9dd6310148ff",
+      "_key": "b6e1293cb89aff9f75b4e508756ab810",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1056,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b6cc021037f1ca970a74d6575ca50d63",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "_to": "vertices/1b26172f3a0200c0b67596e53d4b13f3",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 630,
+      "line": 519,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b75901567616d8383d7a7ec5e33116bc",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/6b39af5581b3ae69b78adde55509b56e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1130,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3714,234 +3636,273 @@
       }
     },
     {
-      "_key": "b84325604b212b7e48d44c2107336f72",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/b2eeced799b9431206e309959cb396b6",
+      "_key": "b9080ca9178968260870cf00e49e5d94",
+      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
+      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1044,
+      "crosses_concept": false,
+      "line": 310,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b9fb43e54158a5b1565f395f7235de7a",
+      "_key": "b9c214e59947a79d21330f8c13018989",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/6359956880466413e206d6d4e233b18f",
+      "_to": "vertices/699cd5bc2491aebb7da2b242f1131c78",
       "type": "has-type",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 703,
+      "line": 858,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "bb39debf2f6387eb55d6f20a06b32e65",
+      "_key": "bcb14ec05ae5a464bc0fc52b30e66f70",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/6ea610ca6273e1e1410b892a98886a75",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 662,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bdd4d7d491fc4ac39596aacfe5991126",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/7cecf1bb8cefb535e6647fbb62b422d8",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 677,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bee33db953e70921106ea84735abf62a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 516,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bef2c9cd72b9ee5ca1f26b0cc10bc1b2",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/e2a326271ca6737d23ec5c35bbf49a4e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 952,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c007b5f6c92f4030e9e57b2503bc9b36",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 709,
+      "line": 1001,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "bba7d0de140a2ffba09a4011b6182e98",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/6b39af5581b3ae69b78adde55509b56e",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1123,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bc2206b60db42571865bd1fa9c59147b",
-      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
-      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1356,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bd93a7c10b3d996a33379f3208cf9ed8",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 947,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "be9840dfcb031f161077588b7c755dfa",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 833,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "befa9dd15d6f67d10ea505e889cdbb2d",
-      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
-      "_to": "vertices/e934472b2663b88bda41393b60b77691",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 312,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c046e5720176fc332007daf08c24a323",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/b4199b978d92daebdc78ca1adb440eab",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1164,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c10954e34dcb64cb260edbc7bdfc03d7",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/3eab3449227689f61364a2111b6685a8",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 811,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c237cf00a133c679f15512c40d12eda3",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 638,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c3aa8807a5f8475f60bad73214514ca4",
+      "_key": "c08406e12a28fc03fb76837f4d0cc904",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/182ae27a49b91fc59aee6d0af15cd17c",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1046,
+      "line": 509,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "c58cf00c8b66767bdc85cc763e5974f2",
+      "_key": "c2679fd6022aed3133f1c9110bed138c",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/6f6cdb10670ed23cc30c50a68f8eaf6d",
-      "type": "calls",
+      "_to": "vertices/ba28ad85d72109d691aedf79e406e808",
+      "type": "has-type",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1012,
+      "line": 688,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "c71a5213f91ebd4a64cfa274f2dcb0db",
-      "_from": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 404,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ccca364c027380478e1edc6031bc2ea6",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/7765e7e62cc9fd148af8732bcb57ab10",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1005,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d01c5c847da936282e4b648a3be31805",
+      "_key": "c33e1f728dc692232cdd26e9bbabf521",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1203,
+      "line": 880,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d01c6845252a1e61abfeab4dd7b9823a",
+      "_key": "c3e06a0072b2eae738cc47929a2dddca",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
+      "_to": "vertices/3ff929bc638888d20a103ea1081938ec",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1062,
+      "crosses_concept": true,
+      "line": 750,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d07c5f69020d051940c65093956d872c",
+      "_key": "c4cd9769c7ce660f675bd1f58876039b",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 864,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c5200ba745e5f54451af2a0b0892dcad",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0c297b1b4a9f773946defe0ef0d650a7",
+      "type": "has-type",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 646,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c9a203874fa637abbe23c878908a402c",
+      "_from": "vertices/7167b73e59dde10b2bad150c11202382",
+      "_to": "vertices/e1cb7d11f23c1341386a1b920111ce29",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 230,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ca9b5bf1bf7c204428256b30254465c8",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1352,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cb59cc0a7846f0fe676b4cc6f4544a4f",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1317,
+      "line": 1047,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ce2d2c1a6b79578b02660b3a58504092",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 702,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cec08df09de0eec977c4f31d9d8c6001",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1210,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cec980a162fc1fae13b669534b425e7d",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0475686894c2d7194d8cb5a08bc2894d",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 640,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cf8c0239125a5882ff1e0eb903a00b9a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1a5b692b34b74d87a2b0527d3c6dd257",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 919,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d088936b6d3fcad78b7d2b6f57885d3e",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/3e9b42ca8957a30903066325cb8b90e8",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 863,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3961,91 +3922,104 @@
       }
     },
     {
-      "_key": "d2654a0d2afe72827952f72772da966a",
+      "_key": "d2daf909421638b0b5f91f39352fd901",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
+      "_to": "vertices/699cd5bc2491aebb7da2b242f1131c78",
+      "type": "has-type",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 935,
+      "crosses_concept": false,
+      "line": 628,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d38a08beb6fecd230cf35b2fe05e8ebc",
+      "_key": "d31751d7106ea8d56aaa3bba4192c13e",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1327,
+      "line": 771,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d4d0a3105238ed4a5e8e2ea3857a4045",
+      "_key": "d38f8189b76f1f7172f3d54956926c77",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 999,
+      "line": 1045,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d5a7553147ac362a0d06861e735dfa4c",
+      "_key": "d4843aa2238b12099560d147dce9e362",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/a9046f662e69153484d641dab4044d51",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1006,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d4b46eb2e91d7c0867b57b13397839a7",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 950,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d70e1a182d8072721d27a3f113508610",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 942,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d70e9181a5ffb89ae80404349c3948aa",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8b20cffd47f825ff7b1522477ec4201b",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 595,
+      "line": 866,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d65aaa527337e8017c4804f38564ab18",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "_key": "d7982ab3915c99019d85761b356639b8",
+      "_from": "vertices/e2fab99729415c6c796a8be9aa2a3916",
+      "_to": "vertices/841e91a14c1bb538ce17b25b8e830fc1",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1345,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d6e9c9ad589f52d66cc98f2d95864e97",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 797,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d7ef3ca2e4787c67e5dbda1b9d5f2f60",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1106,
+      "line": 1376,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4065,91 +4039,156 @@
       }
     },
     {
-      "_key": "d9836a1a263e0b969cea120260b68886",
+      "_key": "d89408c89576a5947af5286730bf74a7",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 931,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d9bf9c8baea9c8de3e9c826e502783bf",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1117,
+      "line": 821,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "da3dd286964632f88bdce1a8d758b924",
-      "_from": "vertices/cfc8bb016c13e05a8514acf5635edc90",
-      "_to": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
+      "_key": "d925250d6c6df1ffe0ea124748ab959a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/a4fc3b8f01a46ca932c97416bea883b0",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 939,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d9f36e2420e6244f736278f9829aa896",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/7167b73e59dde10b2bad150c11202382",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 288,
+      "line": 1336,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "da5971546cf4a54108b55c56db75f6b8",
+      "_key": "da75eee69ba4026ac2fe60616766e53a",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/b49b37fc1729d8401c0123db0240b7d4",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1210,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "db37774877b493086cdbeee16d8b67a9",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1209,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "db7a2a2d6b27c5c371ee062b0129f4bd",
+      "_from": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 404,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "db93307ed396976c89bcda9c5a64f27a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/6f6cdb10670ed23cc30c50a68f8eaf6d",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 1024,
+      "line": 1031,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "da8e844febc4a0cbcd81036d532102f1",
+      "_key": "dbf3389cfa62a03350a4d6ca164c53db",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1268,
+      "line": 1044,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "dae2efec59a4681d57b57bab6d424073",
+      "_key": "dc3ef86ebeb966eccf4e961737e36f5a",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/a9e9abfbb0a1a824326fcfb4fc3517a3",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 891,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "db15403c23c26f5bafa360c89cda50e3",
-      "_from": "vertices/cfc8bb016c13e05a8514acf5635edc90",
-      "_to": "vertices/019dc71cc3c246173f452b0d21733b13",
+      "_to": "vertices/a9046f662e69153484d641dab4044d51",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 286,
+      "line": 597,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dc685844552817e5d4bfc6d0142d36db",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1107,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dcb15be549c9e65c6d874def1298b4cf",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/3eab3449227689f61364a2111b6685a8",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 803,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dcbb8b9d9e44d8300d53219ed43ffc17",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 794,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4169,19 +4208,6 @@
       }
     },
     {
-      "_key": "dd0f0fa260f075ee92d727777d925c70",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1274,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "dfba99ab50afb3e494db72d2ede7c04c",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
@@ -4189,32 +4215,6 @@
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
       "line": 655,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e0b70be219c5acddc13d35f0f5738f04",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/8fa804055a3ce2561452139378ee08eb",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1213,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e0e4a8ad5c5658407a871528266c5236",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 727,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4234,104 +4234,65 @@
       }
     },
     {
-      "_key": "e27c406f33348872d80c02e11131df83",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/3ff929bc638888d20a103ea1081938ec",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 752,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e32e578f123642718c90f0f4733605a2",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/3e9b42ca8957a30903066325cb8b90e8",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 856,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e3b678d651472d8e07c60a274eb7503b",
+      "_key": "e2fbf02419ae02ea266d96e7226f3a18",
       "_from": "vertices/db16d6a8934bf91fa7e750a968a06d62",
-      "_to": "vertices/8509cae44807ec761925913fb3eb8e0c",
+      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 373,
+      "crosses_concept": false,
+      "line": 372,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e42d1446c4219be087be59db66c003b6",
-      "_from": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "_key": "e45ec520212d4c76cac6a3cdeaa72c5d",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 938,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e5b25dc674fe11e7bc481c94122cbdec",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1051,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e71db268add12aab639c103cd0f34a4b",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1b14fff59895f23704423d7b5b43042e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 539,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e7abb237bc76667c3998f963ef3508a6",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 401,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e54cd51240327b24f95c7e8d29c83595",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1332,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e6ca304758277ae87adec243872260b1",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 671,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e6ecb73c72090b668dff6a0ccc836b17",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/412f3e8761f0f425fb960642da19c666",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 662,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e6f01b8484e5051dd19d58a568d59fb6",
-      "_from": "vertices/a9046f662e69153484d641dab4044d51",
-      "_to": "vertices/46c8a0c87287d19fa73ac2568daa6dd1",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 431,
+      "line": 639,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4351,19 +4312,6 @@
       }
     },
     {
-      "_key": "e93fcaeac12eb251ddec3b8069824260",
-      "_from": "vertices/a9046f662e69153484d641dab4044d51",
-      "_to": "vertices/1fa2e90c672132b3a71e5748c20d0647",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 432,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e9a2286d5497198a952dd8ffe98c4780",
       "_from": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "_to": "vertices/67a0eaefc7b46f7dcc3732503264a234",
@@ -4377,65 +4325,104 @@
       }
     },
     {
-      "_key": "eb76c645922f31220b89bc1c648a5ec1",
-      "_from": "vertices/a38e574d2af3f402d2977effd0e1cc9b",
-      "_to": "vertices/d329b518dd3a7c2c427f2acb0dc0e4d8",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 266,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ebe2926dd24d568beaff1b2a29e32b10",
+      "_key": "e9dafcacfd1753379906a1b6ca44cee0",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/937ce015545eace73483c4bab63b4740",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 726,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ecbd5d9e2889b29a3585fc403e1c70cd",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1b14fff59895f23704423d7b5b43042e",
+      "_to": "vertices/a9e9abfbb0a1a824326fcfb4fc3517a3",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 537,
+      "line": 898,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "ed0acdd0a0ceb42a772c6e97d3bd1a37",
-      "_from": "vertices/62fb2271bf13f406437fe8bfc944e252",
-      "_to": "vertices/1b26172f3a0200c0b67596e53d4b13f3",
+      "_key": "ea12caa91544f6b925731a5a1fb554b0",
+      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "_to": "vertices/587d80e8e9d676d86122734571d99e98",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 489,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eaae8b607560bf90923aaa567245c457",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/6f6cdb10670ed23cc30c50a68f8eaf6d",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": false,
+      "line": 1019,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eaddd7923a9ab5fa62c614885351603d",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/001e1b2d4f459bca6cff66d5c4982ab6",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 388,
+      "line": 1047,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "ed7a75986ff61c7cd2c01ab37e258966",
+      "_key": "ebc28a8586d3aae4ac9469cf2173126d",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1334,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ecccb2c9cd93cb7f2d60e226f4ca2c65",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/23933f270041d3fc925a64c3522cc03f",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1289,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ed3dc62d2303a979beaa462ba1d000f7",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/c702ab00d65d319b646688e854b27ff8",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 986,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eec617ce8a8fb52ac3d937d17a669ba8",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/bada61a3180288da99d07a3c67d5e781",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1216,
+      "line": 1223,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4455,104 +4442,182 @@
       }
     },
     {
-      "_key": "f02ccdc46ff8972cd8fab2fcfb990bff",
+      "_key": "efc99300db0e4426ca9463be0e6ddf27",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/cf6b72115a9773a71a329095caf3557b",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 911,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "effe2109fde7f1669d23c91d2934e90c",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 830,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f0ae39c191c1c0b8bfbe7bdf3377a559",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 983,
+      "line": 734,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f08ffe25e45ef753a1cc5f7e6245f4cf",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
+      "_key": "f12cff411045c1cb1538d7aada323318",
+      "_from": "vertices/e5a5e010f0d5c8f14f630086635617a5",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 935,
+      "line": 406,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f3504c145d6e968f66a38aab96368be3",
+      "_key": "f2a3ffb1e4fdab4ab510df234f642a76",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1216,
+      "line": 859,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f3a9bd3470390b3a621bdb0094ef7026",
+      "_key": "f3371635ede539184d8f0a39f0674abe",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
+      "_to": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 627,
+      "line": 1045,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f3bebcfce8b5f3560da109a7546ffd53",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 974,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f51b67de1bc50887b86fd5a362b17531",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/6ea610ca6273e1e1410b892a98886a75",
+      "_key": "f34e0760225de48ded73d31557003742",
+      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
+      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
       "type": "has-type",
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
-      "line": 670,
+      "line": 486,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f59a8127e1b10c5917003bd803869bc0",
+      "_key": "f38fd3f668de3852a71cd87c586c7f25",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/0a7734befb41e620feff82db188d086e",
+      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 1286,
+      "line": 759,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f60cd2d03e45f2600447c45131cef121",
-      "_from": "vertices/8b20cffd47f825ff7b1522477ec4201b",
-      "_to": "vertices/48ebfbeb6690af7eb97a6778f5a87e42",
+      "_key": "f3fdcc008828cd4038f8d214cf67bc47",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/677697c32a5a984cebeffc6f6d625534",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 456,
+      "line": 1262,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f433277b2fc83b64b828d7648cacdb78",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 782,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f55624179e7b97d1153d5ad24789ec85",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/3eab3449227689f61364a2111b6685a8",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 657,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f5d2c13203dc75310095342af7904b3b",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 840,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f668e499caaca2cd04c319ce7c201574",
+      "_from": "vertices/05ce5ec5c7178f7db29642b4ebcd8be0",
+      "_to": "vertices/553b82472cc5a8eed588788c08335e9e",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 330,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f8178c31300d8cd8d7fef6d3df77d011",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1309,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4572,104 +4637,65 @@
       }
     },
     {
-      "_key": "f931a2c4c553a781c6998e541722e6f2",
+      "_key": "f945f358b76924c96061e9d3adeb9fe3",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/62fb2271bf13f406437fe8bfc944e252",
+      "_to": "vertices/ba96631ccec0d3d0f41be3c5bfc000c7",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 1044,
+      "crosses_concept": true,
+      "line": 1219,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f9cd9b9ca81935dc4ee7f6fb39e4da62",
+      "_key": "fcfb7a291480c0508570ceb01945d3bc",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
+      "_to": "vertices/359962e5b6d472a6f9be197a96f4d449",
       "type": "calls",
       "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 790,
+      "crosses_concept": false,
+      "line": 527,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "fa9f2790ab6c7b0d9f257e38812b5631",
+      "_key": "fe8851275f95117ca467ec76498417c5",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/ba28ad85d72109d691aedf79e406e808",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 685,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fb08f4b2323e20af40be4749a8c24362",
-      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "_to": "vertices/379f87026276abe2f280c1f4509b68c3",
-      "type": "has-type",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 484,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fb634d4dcc2faf8f6c4d935205767c15",
-      "_from": "vertices/359962e5b6d472a6f9be197a96f4d449",
-      "_to": "vertices/d39201e6c1909a0ee8a5b372bb6676ba",
+      "_to": "vertices/2c5bc5ad5447879e49228a31b97edb36",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 493,
+      "line": 647,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "fbbd8d61c4433d64629909ba7d74380f",
-      "_from": "vertices/62fb2271bf13f406437fe8bfc944e252",
-      "_to": "vertices/95833443949a33acfe8eea61f2f734b9",
+      "_key": "ffa0099b26f380fad61a66eaad75d47c",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/f58f1ca4c428fa7b1526654e1b5bce3e",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 388,
+      "line": 1001,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "fef29d23328574c1b5f507ebdfed179d",
-      "_from": "vertices/182ae27a49b91fc59aee6d0af15cd17c",
-      "_to": "vertices/7594f1cd8553a70b92a02d8fe3d9690e",
+      "_key": "ffc08cd862a03db09b2d7d67a3a65916",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/89bdb94e3bfb1cf0ea5604a2b371ff48",
       "type": "calls",
       "concept": "electron-shell-invariants",
       "crosses_concept": true,
-      "line": 341,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ff29d9af33e44ccc04729908359b2bcc",
-      "_from": "vertices/db16d6a8934bf91fa7e750a968a06d62",
-      "_to": "vertices/0d30e15fed19a2dd350104a30b2ec830",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": false,
-      "line": 370,
+      "line": 1175,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4682,18 +4708,18 @@
     "contentHash": "sha256:4bb1def4526df31090cff5e3a822689c5ece964391af90895457719b077f1864"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.46",
-    "extracted_at": "2026-11-18T17:19:47.173Z",
+    "extractor_version": "code-graph@0.3.54",
+    "extracted_at": "2026-11-30T23:07:58.726Z",
     "files": {
       "apps/maestro/src/main/bundled-assets.ts": "sha256:234043854a058c17fe0ba5facdf2a595c6201744d489dd35a4a8ec3b7b645e3c",
       "apps/maestro/src/main/index.ts": "sha256:25543033bb58300f5f34d7410487eb525294e0ef5ac6c11885898666d4625033",
-      "apps/maestro/src/main/ipc.ts": "sha256:65701cebda494c4b78e6cf88dc242b5a0ad5cc045c0149f1b439742d8e763aff",
+      "apps/maestro/src/main/ipc.ts": "sha256:936ec2c5b8552ba47ccbbb604376f1c8c51411390f36ca69d05adcc817483ced",
       "apps/maestro/src/preload/index.ts": "sha256:410169af7713e6b1e59a40f4cc99698a60cdb086cbff98f9f3a32af3995cd313",
       "apps/maestro/src/renderer/src/main.tsx": "sha256:b848c1f706d007df153e403223faaf35cb4d897f387c117708171ef01c500802",
       "apps/maestro/src/renderer/src/routes/__root.tsx": "sha256:82290be47f52e25a251edb8993431c902bedb1d7aaaa67f1aa1a9755a2559944",
       "apps/maestro/src/renderer/src/utils/call-main.ts": "sha256:7f88ce4c790edc6c04453dff5bd2652552bd0ae60e20afb2a9e7c0e7a472b14e",
       "apps/maestro/src/renderer/src/utils/project-context.tsx": "sha256:b0dcde35cc534905ec641716c51aaba41e43aab18fbbfd41530d8a0a2cdbbe6a",
-      "apps/maestro/src/shared/ipc.ts": "sha256:1c51914fd32d5317fb72046923633422dc96f15044258d34a373af3beced2f71"
+      "apps/maestro/src/shared/ipc.ts": "sha256:8190633946ddc61167485b344b892b4d3f604a70880b1e6743f4eed0430d6621"
     }
   }
 }

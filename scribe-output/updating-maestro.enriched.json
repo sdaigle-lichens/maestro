@@ -3,26 +3,26 @@
   "vertices": [
     {
       "_key": "08bcdecfb2f040e5be17e2e2922065f0",
-      "purpose": "Installs or refreshes the project-local Maestro runtime: copies changed scripts into .claude/scripts, renders the orchestrator skill, updates settings.json hooks and the channel allow rule, seeds maestro.json on first install, stamps runtimeVersion and syncs reports and handoffs, then returns an install report. Refuses before writing if maestro.json is not a parseable v3 config.",
+      "purpose": "Installs or refreshes the project-local Maestro runtime: refuses before any write when an existing maestro.json is not a usable v3 config, then installs the orchestrator skill, copies changed runtime assets, updates settings hooks and permission rules (the machine-specific channel rule goes in settings.local.json), removes retired scripts, seeds maestro.json or its missing skill lists, stamps runtimeVersion, syncs reports and handoffs, and returns an install report.",
       "inputs": [
-        "projectRoot: project directory",
-        "pluginRoot: optional plugin directory",
-        "reportsDbPath, projectTagsDbPath, handoffsDbPath: optional store locations"
+        "projectRoot",
+        "pluginRoot (optional)",
+        "reportsDbPath, projectTagsDbPath, handoffsDbPath (optional store overrides)"
       ],
       "outputs": [
-        "InstallReport: scripts written, hooks added/removed, permissions added, config seeded, runtimeVersion, sync results, warnings and post-install status"
+        "Promise<InstallReport>"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "global-stores",
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
         "install",
-        "project-local-copies",
-        "idempotent",
-        "config-seed",
         "runtime-version"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "22192f0ec33f613562437e82cd76df74733e634a929501f3b0231ee51a0c61cb"
+      "hash_seen": "458f665446bf4337896c153932c0b27236e039a25fdecc3f41df66f37b193080"
     },
     {
       "_key": "0f06f1059a7f23206d45ea44e0f0d175",
@@ -238,8 +238,16 @@
       "reason": "installRuntime calls refusedReport at line 822 to return a refusal without writing when maestro.json is unparseable."
     },
     {
+      "_key": "07bc8cb9a6feedc48354739bc7e4e054",
+      "reason": "Adds the approval deny rules to the project settings during install."
+    },
+    {
       "_key": "09029afb15b636da0e5d90921601a4e2",
       "reason": "installRuntime calls ensureDir at line 840 to create the destination directory before writing a script."
+    },
+    {
+      "_key": "0d48df3c1be7b56a085a5c3f43ab7d79",
+      "reason": "Rewrites the commands of already-registered hooks to their current form."
     },
     {
       "_key": "0e77383fe762b5305af2d3d32def7eac",
@@ -286,6 +294,10 @@
       "reason": "requirePluginRoot calls defaultPluginRoot at line 96 as its fallback when no explicit root is given."
     },
     {
+      "_key": "2d6a7f0371d9cf4d16fb15ca62b5e8fb",
+      "reason": "Brings the matchers of already-registered hooks up to date."
+    },
+    {
       "_key": "323efa9bcb0852ca6fc60d49abb55c6e",
       "reason": "installRuntime calls defaultV3Config at line 902 to build the first-install config seed."
     },
@@ -296,6 +308,10 @@
     {
       "_key": "32a8c50aa987ca5a7bb7e8041eb248bc",
       "reason": "installStatus calls compareRuntimeVersions at line 754 to decide whether the project is newer than the shipped runtime."
+    },
+    {
+      "_key": "3368d7b977e84307a5eafb05763d0380",
+      "reason": "Fills missing skill lists and migrates the landing skill on a re-install."
     },
     {
       "_key": "3d966f83605beb6ca050fa83883b8e20",

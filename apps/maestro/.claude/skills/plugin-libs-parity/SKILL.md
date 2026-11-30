@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.10"
-  last-update: 4ff54801a59f3e6100d35ffab36775801a0eae44
+  version: "3.11"
+  last-update: 618e87c97a60e4cc4fbd1c36db17411b8980e797
 ---
 
 # Core ↔ plugin parity
@@ -83,7 +83,7 @@ callers is probably load-bearing for exactly that reason; check before deleting 
 
 ## The eighteen generated entries
 
-`maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), so an edit to either reaches this bundle too), `maestro-skill-tags`,
+`maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), and `192`: `skill-lists.ts`, so an edit to any of them reaches this bundle too), `maestro-skill-tags`,
 `maestro-report-defaults`, `maestro-project-tags`, `maestro-agent-project-tags`,
 `maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too), `maestro-agent-sync` (`031`),
 `maestro-handoff-defaults` (`033`), `maestro-workflow-spec` (`063`), `maestro-team-meeting`,
@@ -320,6 +320,24 @@ rebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`.
 `isInMaestroRun`, `cannotTellReason` and `ReviewGateState`; `session-name.ts` and `hook-arbitration.ts`
 import the walk from `gate-project.ts`. Both are the shared source of truth, so editing either file
 without a rebuild leaves the hooks on the old walk. `fs`/`path`-only; the grep stays `0`.
+
+`187`–`194` add the following. The new modules import only `fs`/`path`/`crypto` and each other's
+`src/core` neighbours, and the `node:sqlite` grep stays `0` on `maestro-session`, `maestro-epic` and
+`maestro-worker-runtime`.
+
+- `188`: `maestro-session` adds `worktreeHolders` and `adoptionVerdict` (`worktree-adoption.ts`; the
+  caller runs git). `maestro-worker-runtime` adds the worker-transcript helpers behind `--resume`.
+- `191`: `shared-stamp.ts` is imported by `epics.ts` and `tasks.ts`, and `maestro-worker-runtime`
+  exports `stampSharedFiles`, `installRefGuard`, `refGuardScript` and `WORKER_BRANCH_ENV`.
+- `192`: `maestro-session` adds the `landing.ts` and `landing-user-files.ts` helpers and
+  `projectPrefixFor`; `landing-record.ts` is imported by `epics.ts`, `landing-guards.ts` and
+  `tasks.ts`.
+- `194`: `maestro-epic` adds the approval-routing exports and `approvalGuardHit`/`approvalGuardReason`
+  (`approval-guard.ts`, with `shell-commands.ts`), which `maestro-approval-guard.js` requires from the
+  epic bundle; `maestro-worker-runtime` adds `resolveApprovalsInManager`.
+- `187`: `maestro-epic` adds `landingStops`; `repl-code.ts` is imported by both `approval-guard.ts`
+  and `channel-write-guard.ts`, so an edit there reaches `maestro-epic` and `maestro-session`.
+  `maestro-worker-runtime` adds `resolveWorkerCodeMode`, `resolveCodeModeModel` and `CODE_MODE_ENV`.
 
 ## Why the build is so specific
 

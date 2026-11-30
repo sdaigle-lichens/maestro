@@ -148,9 +148,9 @@
     },
     {
       "_key": "289cd5ad3512147542be0d62be7034cd",
-      "purpose": "Never-throwing reader of maestro.json's start_skills and end_skills lists, returning empty lists for any degenerate input; shared by the app and the Step-1/end-skills scripts.",
+      "purpose": "Never-throwing reader of maestro.json's start and end skill lists and its landing skill, returning empty lists and no landing skill for degenerate input and keeping the landing skill out of maestroEnd; shared by the app and the runtime scripts through a generated bundle.",
       "inputs": [
-        "cfg: parsed maestro.json (unknown)"
+        "cfg (unknown, usually raw JSON.parse output)"
       ],
       "outputs": [
         "ResolvedSkillLists"
@@ -160,11 +160,10 @@
       ],
       "document_ref": null,
       "tags": [
-        "maestro-skill-lists-bundle",
-        "never-throws"
+        "shared-with-runtime"
       ],
       "sig_seen": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
-      "hash_seen": "80378191e2e9fdd6058b0ce4b933d5703a3f4bf2665bec85484c985597b8f12d"
+      "hash_seen": "d3bd40c61102b2a8ef8c3dc78113455c6327cd148a11df205521526ee817aa90"
     },
     {
       "_key": "3f569698ad78cb7ac4f1e7a5d7f98702",
@@ -187,6 +186,22 @@
       ],
       "sig_seen": "function testHintRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined): HandoffRoute[]",
       "hash_seen": "a90e27e709eefa2f8aa9712a073c173eb5e5518ae2cfc331071e23fd48a70814"
+    },
+    {
+      "_key": "439f15ea035f0f59c8685b85deb6a1de",
+      "purpose": "Decides the landing skill: an authored null or valid id wins, otherwise the built-in one only when the end list names it.",
+      "inputs": [
+        "value (the stored landing_skill)",
+        "end (the end_skills.maestro ids)"
+      ],
+      "outputs": [
+        "skill id or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function landingSkillOf(value: unknown, end: string[]): string | null",
+      "hash_seen": "f280348979b0eccc386aab2993524ff7d5510fa65f115d028eff3a889af9c5be"
     },
     {
       "_key": "4e3a598c4f5e3231e2aba704a41a8385",
@@ -467,6 +482,25 @@
       "hash_seen": "5cbe90c31896aef2625472a3f6b3c7b82c8e7b86fb121244dc621898ae9df52d"
     },
     {
+      "_key": "8dec0390a3b2ba9582fb127289cd7f1e",
+      "purpose": "Collects every skill id a config of any shape references (available list, instances, skill lists, landing skill, workflow skill nodes) with where each is used.",
+      "inputs": [
+        "cfg (unknown)"
+      ],
+      "outputs": [
+        "Map of skill id to usage locations"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "shared-with-runtime"
+      ],
+      "sig_seen": "function collectSkillRefs(cfg: unknown): Map<string, string[]>",
+      "hash_seen": "06ea069d8d054f19530f08d76b9636198210c9d03cd70b2ff86844209ca790bf"
+    },
+    {
       "_key": "8f0c9cb0b9b75388707a7ae93647d936",
       "purpose": "True when the current run made no hand-back call (an interim stop); exported from maestro-session for the SubagentStop hook (160, 173).",
       "inputs": [
@@ -531,6 +565,23 @@
       "hash_seen": "901f204a65a81e750633a757727e2ff38808e579de448f44e2c14be1bb6f8988"
     },
     {
+      "_key": "b77df4d82549bbcfc76f6200f8300467",
+      "purpose": "Returns the resolved skill lists and landing skill in the shape maestro.json stores them.",
+      "inputs": [
+        "cfg (unknown)"
+      ],
+      "outputs": [
+        "Required<MaestroSkillListsSlice>"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function skillListsSlice(cfg: unknown): Required<MaestroSkillListsSlice>",
+      "hash_seen": "0fef1f21bd167df8acc00cfccfcb102ccc497e80eee8dfeb14e7361ee4e0f9e4"
+    },
+    {
       "_key": "bbbf256834b192acce958b16e78ed27e",
       "purpose": "True when nothing in the settings switches the skill off; the skill-list filter's question.",
       "inputs": [
@@ -572,6 +623,27 @@
       ],
       "sig_seen": "function laterSuccessSteps(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, agent: string): string[]",
       "hash_seen": "3f8110bba6932071191486069917bccf505bdda0654e7560b094389bebdce950"
+    },
+    {
+      "_key": "c445a280b4c4080b6d7915f0ffd5f485",
+      "purpose": "Install-time repair that fills missing start_skills or end_skills with seed defaults, drops a leftover gates key and moves the built-in landing skill out of end_skills.maestro, returning the same object when nothing changed.",
+      "inputs": [
+        "cfg (MaestroConfigV3)",
+        "seedSkills (optional)"
+      ],
+      "outputs": [
+        "{ config, seeded, changed }"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "install"
+      ],
+      "sig_seen": "function seedMissingSkillLists(cfg: MaestroConfigV3, seedSkills: SeedSkills = {}): { config: MaestroConfigV3; seeded: SkillListsSeeded; changed: boolean; }",
+      "hash_seen": "1d3a01655f9bb347155a8dbf966b355a69c4f55856986bf79306e46ca87888ce"
     },
     {
       "_key": "c4b290a379d75cdc6ae8f8c353e9e7ed",
@@ -723,6 +795,10 @@
       "reason": "awaitHandback rescans the re-read transcript each poll until scanHandbacks sees a call."
     },
     {
+      "_key": "1c9c2109844a0aed3ded6a5ec23dc501",
+      "reason": "Filters the built-in landing skill out of the end list during migration."
+    },
+    {
       "_key": "1cc765d7f1db63dc207ef1e1f530995c",
       "reason": "runProfile takes resumed and wroteFiles from scanRun's single transcript pass."
     },
@@ -783,6 +859,10 @@
       "reason": "defaultV3Config seeds the infra profile's Review workflow."
     },
     {
+      "_key": "40d38facedf4c7d0d78804383e22abfa",
+      "reason": "The stored-shape view is built from the resolved lists."
+    },
+    {
       "_key": "45c8c3ea7e7514a736e34eb01e6a6a0d",
       "reason": "resolveSkillLists returns empty lists unless the config is a plain object."
     },
@@ -831,8 +911,16 @@
       "reason": "seededAgentNames shares the infra-only profile decision with defaultV3Config through isInfraOnlyChain."
     },
     {
+      "_key": "5a9de54888f4d0fdc41c63222bc32e94",
+      "reason": "Reads the effective landing skill before migrating it out of the end list."
+    },
+    {
       "_key": "5b1e6bfcc2f3352db5b47e084c4630b3",
       "reason": "scanRun resets its per-run state whenever startsRun detects a run boundary."
+    },
+    {
+      "_key": "5f81901b0a5d4f317fbedc1843fee1d0",
+      "reason": "Resolves which skill, if any, lands a finished task."
     },
     {
       "_key": "6fa1c859a8c30411dda73b89420ae107",

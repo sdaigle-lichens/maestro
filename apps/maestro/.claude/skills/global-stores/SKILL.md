@@ -3,8 +3,8 @@ name: global-stores
 description: "Explains Maestro's machine-wide node:sqlite stores under ~/.claude — skill tags, agent types, agent project tags, report defaults, handoff defaults and avatars — why each is global rather than per-project (the reasons differ), why node:sqlite rather than a JSON blob or a native module, why a store whose floor must survive an old `node` keeps its seed in a separate sqlite-free module, and how the two-dimensional skill/agent classification routes a skill to an agent. Use when working inside apps/maestro and adding a store, wondering why a tag survives switching projects, why SKILL_TAGS is gone, where a report or handoff default comes from before the project has an opinion, why handoff-defaults.ts has one table where report-defaults.ts has two, which surface edits which handoff tier and why a shipped pair offers Reset to default rather than Delete, why an agent's description is written back to its own .md instead of a store, or why agent-fork.ts was split in two."
 metadata:
   type: concept-skill
-  version: "2.4"
-  last-update: ed313d6de65a3317a7830ffe1932ae10a828a5c7
+  version: "2.5"
+  last-update: 618e87c97a60e4cc4fbd1c36db17411b8980e797
 ---
 
 # Global stores
@@ -37,7 +37,11 @@ A seventh sqlite file sits beside them but is a catalog, not a per-thing store:
 `removeProjectTag`), the vocabulary skill tags and agent project tags key against — see
 [Agent types and project tags](sub-concepts/agent-classification.md). `skill-lists.ts` (also mapped
 here) is **not** a store: it is the pure, `unknown`-tolerant reader of `maestro.json`'s start/end skill
-lists, shared by the app and the runtime scripts via `lib/maestro-skill-lists.cjs`.
+lists and its one landing skill (`192`), shared by the app and the runtime scripts via
+`lib/maestro-skill-lists.cjs`. `resolveSkillLists` returns `landingSkill` and keeps it (and the
+built-in `maestro:land-the-task`) out of `maestroEnd`; `skillListsSlice` puts the resolved result back
+into the shape `maestro.json` stores, for the app's read and save handlers. See
+[`maestro-config-model`](../maestro-config-model/SKILL.md)'s skill-lists sub-concept.
 
 ## Keyed by project, not just agent name (`030`)
 

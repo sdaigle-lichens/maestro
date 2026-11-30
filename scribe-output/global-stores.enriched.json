@@ -1,0 +1,279 @@
+{
+  "concept": "global-stores",
+  "vertices": [
+    {
+      "_key": "0387739a797064f4d4da9d3b90764e33",
+      "purpose": "Reads every tag in the machine-wide project tag catalog, sorted.",
+      "inputs": [
+        "dbPath (optional)"
+      ],
+      "outputs": [
+        "string[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store"
+      ],
+      "sig_seen": "function readAllProjectTags(dbPath: string = DEFAULT_PROJECT_TAGS_DB_PATH): string[]",
+      "hash_seen": "a4029c646523318c695860dcdd84ef47424e54467a80162bcb862c49e9e347e0"
+    },
+    {
+      "_key": "0475686894c2d7194d8cb5a08bc2894d",
+      "purpose": "Puts the resolved skill lists back into the shape maestro.json stores, for the app's read and save handlers.",
+      "inputs": [
+        "cfg (unknown)"
+      ],
+      "outputs": [
+        "Required<MaestroSkillListsSlice>"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "not-a-store"
+      ],
+      "sig_seen": "function skillListsSlice(cfg: unknown): Required<MaestroSkillListsSlice>",
+      "hash_seen": "0fef1f21bd167df8acc00cfccfcb102ccc497e80eee8dfeb14e7361ee4e0f9e4"
+    },
+    {
+      "_key": "0e9eacb74e36c646492bc0d3dbc2765c",
+      "purpose": "Replaces one agent's type in the global row, or in the project's own row when a project root is passed, rejecting unknown types.",
+      "inputs": [
+        "agentName",
+        "tag",
+        "dbPath (optional)",
+        "projectRoot (optional)"
+      ],
+      "outputs": [
+        "the stored AgentType"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store",
+        "project-keyed"
+      ],
+      "sig_seen": "function setAgentType(agentName: string, tag: AgentType, dbPath: string = DEFAULT_AGENT_TYPES_DB_PATH, projectRoot?: string): \"developer\" | \"planner\" | \"reviewer\" | \"annotator\" | \"tester\"",
+      "hash_seen": "9453df8bd847acb425ed38fe64cb67b11286fde5a0d9766a17169ab5a29da5b5"
+    },
+    {
+      "_key": "32d46c0c6a1554507be12b5ebe27bb45",
+      "purpose": "Pure, never-throwing reader (not a store) of maestro.json's skill lists and landing skill, keeping the landing skill and the built-in one out of maestroEnd.",
+      "inputs": [
+        "cfg (unknown)"
+      ],
+      "outputs": [
+        "ResolvedSkillLists"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "not-a-store",
+        "shared-with-runtime"
+      ],
+      "sig_seen": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
+      "hash_seen": "d3bd40c61102b2a8ef8c3dc78113455c6327cd148a11df205521526ee817aa90"
+    },
+    {
+      "_key": "37d992912413a0aaa2247870abc5b035",
+      "purpose": "Reads every agent's type by name from the global rows, overlaid with one project's own rows when a project root is passed.",
+      "inputs": [
+        "dbPath (optional)",
+        "projectRoot (optional)"
+      ],
+      "outputs": [
+        "Record of agent name to AgentType"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store",
+        "project-keyed"
+      ],
+      "sig_seen": "function readAllAgentTypes(dbPath: string = DEFAULT_AGENT_TYPES_DB_PATH, projectRoot?: string): Record<string, \"developer\" | \"planner\" | \"reviewer\" | \"annotator\" | \"tester\">",
+      "hash_seen": "c5c514aa7b8aa15e92e8155fa56ba23ffda45247bb165adb46e37a9edab62107"
+    },
+    {
+      "_key": "3e9b42ca8957a30903066325cb8b90e8",
+      "purpose": "Adds a trimmed, lowercased tag to the catalog (no-op if present, throws if empty) and returns the full catalog.",
+      "inputs": [
+        "tag",
+        "dbPath (optional)"
+      ],
+      "outputs": [
+        "string[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store"
+      ],
+      "sig_seen": "function addProjectTag(tag: string, dbPath: string = DEFAULT_PROJECT_TAGS_DB_PATH): string[]",
+      "hash_seen": "387fcbc4baab40066d0bcff0931e2fa8de80baa1d41d10ad2001ea3c7adeb2e5"
+    },
+    {
+      "_key": "46c8a0c87287d19fa73ac2568daa6dd1",
+      "purpose": "Deterministically maps stored skill tags to agent names: an existing skill routes to an agent only when both its agent type and project tag match, directly or through the global tag.",
+      "inputs": [
+        "tagsBySkill",
+        "skillIds",
+        "agentAttrs"
+      ],
+      "outputs": [
+        "SkillMap"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "two-dimensional-match"
+      ],
+      "sig_seen": "function skillMapFromTags(tagsBySkill: Record<string, SkillTagSet>, skillIds: string[], agentAttrs: Record<string, AgentAttrs>): SkillMap",
+      "hash_seen": "07e507cbdd0c3dcf9ae07b5515d229d2cc3be57f4e7d0d908c1812ad1bd601f8"
+    },
+    {
+      "_key": "4c7f9e337ce1ff2b56404b92de2e678d",
+      "purpose": "Reads every agent's project tag by name from the global rows, overlaid with one project's own rows when a project root is passed.",
+      "inputs": [
+        "dbPath (optional)",
+        "projectRoot (optional)"
+      ],
+      "outputs": [
+        "Record of agent name to project tag"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store",
+        "project-keyed"
+      ],
+      "sig_seen": "function readAllAgentProjectTags(dbPath: string = DEFAULT_AGENT_PROJECT_TAGS_DB_PATH, projectRoot?: string): Record<string, string>",
+      "hash_seen": "7a04f637fb805fe78a61813ae25a31a202da04209f8a80bedde94d2a0b96fca0"
+    },
+    {
+      "_key": "54ccd2303ea53eb7c6956acf3acb9b82",
+      "purpose": "Decides the landing skill: an authored null or valid id wins, otherwise the built-in one only when the end list names it.",
+      "inputs": [
+        "value (the stored landing_skill)",
+        "end (the end_skills.maestro ids)"
+      ],
+      "outputs": [
+        "skill id or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "not-a-store"
+      ],
+      "sig_seen": "function landingSkillOf(value: unknown, end: string[]): string | null",
+      "hash_seen": "f280348979b0eccc386aab2993524ff7d5510fa65f115d028eff3a889af9c5be"
+    },
+    {
+      "_key": "b9b9420170ee618683d6159a096c27a9",
+      "purpose": "Reads every agent's avatar layers, global rows overlaid with the project's own, skipping rows whose JSON no longer validates.",
+      "inputs": [
+        "dbPath (optional)",
+        "projectRoot (optional)"
+      ],
+      "outputs": [
+        "Record of agent name to AvatarLayers"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store",
+        "project-keyed"
+      ],
+      "sig_seen": "function readAllAvatars(dbPath: string = DEFAULT_AVATAR_DB_PATH, projectRoot?: string): Record<string, AvatarLayers>",
+      "hash_seen": "db91f514b65002f91a6cf6a11e391cc15c3768076224a3d909f66a706132e39e"
+    },
+    {
+      "_key": "bfb45f208675551e962eeabd798fdfa6",
+      "purpose": "Replaces one agent's project tag in the global row, or in the project's own row when a project root is passed, rejecting an empty tag.",
+      "inputs": [
+        "agentName",
+        "tag",
+        "dbPath (optional)",
+        "projectRoot (optional)"
+      ],
+      "outputs": [
+        "the stored tag"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store",
+        "project-keyed"
+      ],
+      "sig_seen": "function setAgentProjectTag(agentName: string, tag: string, dbPath: string = DEFAULT_AGENT_PROJECT_TAGS_DB_PATH, projectRoot?: string): string",
+      "hash_seen": "71ae3d8818808fbcf8a3d9e9b83714a5296f8a59d4ae83c1ddec86bb84002a7d"
+    },
+    {
+      "_key": "c695538df27597b83c59083e2f45393d",
+      "purpose": "Drops a pre-030 agent_types table that lacks the project_root column, so it is recreated without migration.",
+      "inputs": [
+        "db"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-migration"
+      ],
+      "sig_seen": "function dropLegacySchema(db: DatabaseSync): void",
+      "hash_seen": "feae5384d53fb154e7529ad909aa11f6737dead6cfcaafa9fecbb7b6823fd0ad"
+    },
+    {
+      "_key": "d2d1b2b674764fd993dc985bd35a6033",
+      "purpose": "Upserts one agent's avatar layers in the global row, or in the project's own row when a project root is passed, rejecting invalid layers.",
+      "inputs": [
+        "agentName",
+        "layers",
+        "dbPath (optional)",
+        "projectRoot (optional)"
+      ],
+      "outputs": [
+        "the stored AvatarLayers"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store",
+        "project-keyed"
+      ],
+      "sig_seen": "function setAvatar(agentName: string, layers: AvatarLayers, dbPath: string = DEFAULT_AVATAR_DB_PATH, projectRoot?: string): AvatarLayers",
+      "hash_seen": "5a9815bbcc7d6d4f3f569500265181937a9f3c3a09c6ba438350838e7c8210a4"
+    },
+    {
+      "_key": "e2a326271ca6737d23ec5c35bbf49a4e",
+      "purpose": "Removes a normalized tag from the catalog (no-op if absent) and returns the full catalog.",
+      "inputs": [
+        "tag",
+        "dbPath (optional)"
+      ],
+      "outputs": [
+        "string[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-store"
+      ],
+      "sig_seen": "function removeProjectTag(tag: string, dbPath: string = DEFAULT_PROJECT_TAGS_DB_PATH): string[]",
+      "hash_seen": "e4b9b2cbbdfdafff639d0706b930fa2b1da74beb8abb5962115ab27b4edda0d8"
+    }
+  ],
+  "edges": [
+    {
+      "_key": "121d0d2de2c4047206bbce8aa291a278",
+      "reason": "The stored-shape view is built from the resolved lists."
+    },
+    {
+      "_key": "27b8f6e65582507a0ed7b07d0a52a29c",
+      "reason": "Resolves which skill, if any, lands a finished task."
+    }
+  ]
+}
