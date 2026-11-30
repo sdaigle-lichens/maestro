@@ -66,7 +66,34 @@ function listTaskFiles(projectDir) {
     return [];
   }
   // `130`: `<task>.review.md` files sit beside the tasks but are not tasks.
-  return files.filter((f) => f.endsWith(".md") && !/\.review(-\d+)?\.md$/.test(f)).sort((a, b) => a.localeCompare(b));
+  const named = files.filter((f) => f.endsWith(".md") && !/\.review(-\d+)?\.md$/.test(f)).sort((a, b) => a.localeCompare(b));
+  return withoutSideFiles(named, (f) => {
+    try {
+      return fs.readFileSync(path.join(tasksDir(projectDir), f), "utf8");
+    } catch {
+      return "";
+    }
+  });
+}
+
+// `196`: a worker's side file (`195-verify-timings.md`) is named like a task. Task numbers are unique,
+// so when several files share a number only the one(s) with a `## Acceptance criteria` section are
+// tasks (the first by name when none has it); the others are side files and never become entries.
+// Twin of `withoutSideFiles` in apps/maestro/src/core/tasks.ts.
+function withoutSideFiles(sorted, read) {
+  const byNumber = new Map();
+  for (const f of sorted) {
+    const m = /^(\d+)-/.exec(f);
+    if (m) byNumber.set(m[1], [...(byNumber.get(m[1]) || []), f]);
+  }
+  const drop = new Set();
+  for (const group of byNumber.values()) {
+    if (group.length < 2) continue;
+    const tasks = group.filter((f) => /^##\s+Acceptance criteria/im.test(read(f)));
+    const keep = new Set(tasks.length ? tasks : [group[0]]);
+    for (const f of group) if (!keep.has(f)) drop.add(f);
+  }
+  return sorted.filter((f) => !drop.has(f));
 }
 
 // Pull the sibling filenames referenced in a file's "## Blocked by" section.

@@ -25,7 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { mainCheckoutRoot } from "./worktree.js";
-import { gateManagerApproval, isReviewFile } from "./human-review-gate.js";
+import { gateManagerApproval, isReviewFile, LATE_VERDICT_NOTE } from "./human-review-gate.js";
 import {
   approvalRoute,
   resolveApprovalsInManager,
@@ -1355,7 +1355,7 @@ export function reviewDeliveryWords(
   containerized: boolean
 ): string {
   if (!r.manager)
-    return `  No manager session is recorded for "${r.epic}": fall back to a human review at this stop, with the same file as its summary.\n`;
+    return `  No manager session is recorded for "${r.epic}": fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}\n`;
   const line = `manager review ${r.id} (round ${r.round}) for ${r.task} is in ${r.file}`;
   if (containerized)
     return (
@@ -1366,7 +1366,7 @@ export function reviewDeliveryWords(
     );
   return (
     `  Check ListAgents for the manager session "${r.manager}". If it is live, send it (SendMessage) ONE short line: ${line}. The file is the brief; do not paste it. Then wait for its verdict.\n` +
-    `  If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary.\n`
+    `  If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}\n`
   );
 }
 

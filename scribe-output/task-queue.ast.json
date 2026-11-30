@@ -26,8 +26,8 @@
       "type": "type-def",
       "name": "TrackerEntry",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 302,
-      "end_line": 311,
+      "start_line": 323,
+      "end_line": 332,
       "signature": "export interface TrackerEntry {",
       "contentHash": "ae6d4e93de3c4bffef9390a270d7a9bf887e950c3a710886b70ee6ff076db61c",
       "status": "live",
@@ -530,8 +530,8 @@
       "type": "function",
       "name": "buildStatusMap",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 130,
-      "end_line": 155,
+      "start_line": 151,
+      "end_line": 176,
       "signature": "function buildStatusMap(dir: string, files: string[], doneSet: Set<string>, previous: StatusMap = {}): StatusMap",
       "contentHash": "e3f6e1fea87dc2986ec45d38b8683ccd4cf37a48993ba90ba4f2e82e1bec364d",
       "status": "live",
@@ -548,8 +548,8 @@
       "type": "type-def",
       "name": "SetEpicResult",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 265,
-      "end_line": 270,
+      "start_line": 286,
+      "end_line": 291,
       "signature": "export interface SetEpicResult {",
       "contentHash": "422930eb1fa6ddaeb79ad8a0c8e1c230fda8067a5ee071269add70343cb230fe",
       "status": "live",
@@ -692,8 +692,8 @@
       "type": "function",
       "name": "tasksFromFiles",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 184,
-      "end_line": 230,
+      "start_line": 205,
+      "end_line": 251,
       "signature": "function tasksFromFiles(dir: string, files: string[], statusMap: StatusMap, claims: Map<string, TaskClaim> = new Map()): MaestroTask[]",
       "contentHash": "81fe4662960acd72731a83d5073677121e7fea10c598d5d94f04042aaa859e8f",
       "status": "live",
@@ -800,8 +800,8 @@
       "type": "function",
       "name": "prOpenSetFrom",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 175,
-      "end_line": 177,
+      "start_line": 196,
+      "end_line": 198,
       "signature": "function prOpenSetFrom(statusMap: StatusMap): Set<string>",
       "contentHash": "1e46b77498cf5de32180ff2969e67e2fadc14f1a0fb7e39c4f8c257d68506425",
       "status": "live",
@@ -836,8 +836,8 @@
       "type": "type-def",
       "name": "TaskQueueTailEvents",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 365,
-      "end_line": 376,
+      "start_line": 386,
+      "end_line": 397,
       "signature": "export interface TaskQueueTailEvents {",
       "contentHash": "3a547b01a1f0283a7b83b07c9abf1bad5389a5d690727ff51e35708ecf35ef9b",
       "status": "live",
@@ -1124,8 +1124,8 @@
       "type": "function",
       "name": "blockersSatisfied",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 163,
-      "end_line": 172,
+      "start_line": 184,
+      "end_line": 193,
       "signature": "function blockersSatisfied(blockedBy: string[], epic: string | undefined, doneSet: Set<string>, fileSet: Set<string>, unmerged: Set<string>, prOpen: Set<string>): boolean",
       "contentHash": "0389fc4675962fc81892f3de194dcd33b78e91097498c6c7d2a967c7767e7a25",
       "status": "live",
@@ -1142,8 +1142,8 @@
       "type": "function",
       "name": "setTaskEpic",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 278,
-      "end_line": 300,
+      "start_line": 299,
+      "end_line": 321,
       "signature": "function setTaskEpic(projectRoot: string, filenames: string[], epic: string | null): SetEpicResult",
       "contentHash": "f6028dc7c7318c1cd85633115b9561b85314c5fcb4aae8387e0549917f5e7c2d",
       "status": "live",
@@ -1161,9 +1161,9 @@
       "name": "listTaskFiles",
       "filepath": "apps/maestro/src/core/tasks.ts",
       "start_line": 103,
-      "end_line": 116,
+      "end_line": 115,
       "signature": "function listTaskFiles(dir: string): string[]",
-      "contentHash": "760a16d8dad852e418340f65d219dc2cbf5fe745712251bf92f2dea2a9c65bdc",
+      "contentHash": "5a9ce91ce58c92273f5a43ab0a9b19f114575ff0137457a6e591c3dff62bfc2d",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1574,8 +1574,8 @@
       "type": "function",
       "name": "readTaskTracker",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 314,
-      "end_line": 326,
+      "start_line": 335,
+      "end_line": 347,
       "signature": "function readTaskTracker(projectRoot: string): Record<string, TrackerEntry>",
       "contentHash": "c4d376e46a745cae7ede588e109f404eda394f881b0d23c6ce0a08cd97aa4969",
       "status": "live",
@@ -1682,8 +1682,8 @@
       "type": "function",
       "name": "tailTasks",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 391,
-      "end_line": 415,
+      "start_line": 412,
+      "end_line": 436,
       "signature": "function tailTasks(projectRoot: string, events: Partial<TaskQueueTailEvents>, intervalMs = 1000): () => void",
       "contentHash": "7b562ae6d83a6b9f4a33dc472f903d777e84a4ae3d7f4a95181ed1767fd04fcf",
       "status": "live",
@@ -1808,8 +1808,8 @@
       "type": "function",
       "name": "readFileSafe",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 118,
-      "end_line": 124,
+      "start_line": 139,
+      "end_line": 145,
       "signature": "function readFileSafe(dir: string, filename: string): string",
       "contentHash": "dd3275a700e9b4674bef5071d1f98fc819b3361d0533c9c93ff37b77f7840cd7",
       "status": "live",
@@ -2180,6 +2180,24 @@
       }
     },
     {
+      "_key": "a18028661ce0880893300284b9147e15",
+      "displayKey": "task-queue::function::withoutSideFiles",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "withoutSideFiles",
+      "filepath": "apps/maestro/src/core/tasks.ts",
+      "start_line": 123,
+      "end_line": 137,
+      "signature": "function withoutSideFiles(sorted: string[], read: (file: string) => string): string[]",
+      "contentHash": "86e8380058e04cd1f4b1fb3f8f4b5c019e700b326703f7870869916662d21e01",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "a1c77134536e9138a4b79ff35306ee42",
       "displayKey": "task-queue::function::now",
       "concept": "task-queue",
@@ -2351,7 +2369,7 @@
       "start_line": 1353,
       "end_line": 1371,
       "signature": "function reviewDeliveryWords(r: { id: string; epic: string; round: number; task: string; file: string; manager: string | null }, containerized: boolean): string",
-      "contentHash": "6dcb9e00aa516ee7a15d244e4b8715ab9b310dc36bd8e64e12d0000151fa9cc7",
+      "contentHash": "a0f4daaa81d3fd1849ec3bc66b9fadd21b43313349a9a69b5b2d15bc44251f84",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2618,8 +2636,8 @@
       "type": "function",
       "name": "unmergedSetFrom",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 180,
-      "end_line": 182,
+      "start_line": 201,
+      "end_line": 203,
       "signature": "function unmergedSetFrom(statusMap: StatusMap, doneSet: Set<string>): Set<string>",
       "contentHash": "6100f1eecbfe82f766a330ac6e493d58201ac2ecdb0ddbdac2167b3c7d57c230",
       "status": "live",
@@ -2672,8 +2690,8 @@
       "type": "function",
       "name": "listTasks",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 232,
-      "end_line": 239,
+      "start_line": 253,
+      "end_line": 260,
       "signature": "function listTasks(projectRoot: string): MaestroTask[]",
       "contentHash": "d770b3413c22b8897eb131795cc8624a5a036e4c34811650d94e709f9364530b",
       "status": "live",
@@ -2744,8 +2762,8 @@
       "type": "function",
       "name": "deleteTask",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 337,
-      "end_line": 363,
+      "start_line": 358,
+      "end_line": 384,
       "signature": "function deleteTask(projectRoot: string, filename: string): MaestroTask[]",
       "contentHash": "282af79b23723f042cc2c750657aa23c42a20b1c0f3c5c405aae6a2f57ab4f59",
       "status": "live",
@@ -2852,8 +2870,8 @@
       "type": "function",
       "name": "closeTask",
       "filepath": "apps/maestro/src/core/tasks.ts",
-      "start_line": 248,
-      "end_line": 263,
+      "start_line": 269,
+      "end_line": 284,
       "signature": "function closeTask(projectRoot: string, filename: string): MaestroTask[]",
       "contentHash": "50cf92fe78dc0c4e872d91550e41d4100ac26b0b2c067fdc8b0d69ea8b5bcae9",
       "status": "live",
@@ -3010,32 +3028,6 @@
   ],
   "edges": [
     {
-      "_key": "01a68d323d4bfe536282388aba6d69d9",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/44d95d132b5ef00faf781afdc44d6bd6",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 193,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "02dce0bdbb29315a129956e1aa568158",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 362,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "038db308b1be969f034de1ef8008f521",
       "_from": "vertices/de94a7c00c998e900fbfe02f9edf884f",
       "_to": "vertices/a91580ce491b4883b540c9b852087643",
@@ -3062,13 +3054,13 @@
       }
     },
     {
-      "_key": "057f6e5756940ee4567e7e5cb2d824be",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/540f0b68de78d81852395d53e079208c",
+      "_key": "051d4eb2d03bb3af6c4a8697c9c3441a",
+      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 341,
+      "line": 302,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3088,6 +3080,19 @@
       }
     },
     {
+      "_key": "07ce009bd91dbde120bda1fa47a13adb",
+      "_from": "vertices/44d95d132b5ef00faf781afdc44d6bd6",
+      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 196,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "07faea22987d1eac076ab7e7b6ac0820",
       "_from": "vertices/6b0c1d9d5b32f6afbea929809467530a",
       "_to": "vertices/de94a7c00c998e900fbfe02f9edf884f",
@@ -3095,6 +3100,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 328,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "08618b83c30ce296bfe84b731044aec4",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 272,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3127,13 +3145,13 @@
       }
     },
     {
-      "_key": "09fb5d2215e103de6053ae64ee8f1811",
-      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
-      "_to": "vertices/0447987955bc8d5c027456a4826a1c70",
-      "type": "has-type",
+      "_key": "0a44f08cbd472892bc06ec236ed7a9cb",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/895550bdf313f084c082c3d882e174e4",
+      "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 314,
+      "line": 217,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3179,26 +3197,13 @@
       }
     },
     {
-      "_key": "0da8dc82b0c6f7ded4f721e208013b1c",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/b775c126adce5d288f20d2cf379996fa",
+      "_key": "0cba125fe39c2fad06c3f89be0e52cb6",
+      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 356,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0dbb34056d4b55dddbcb281baca8268f",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/540f0b68de78d81852395d53e079208c",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 252,
+      "line": 256,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3231,13 +3236,13 @@
       }
     },
     {
-      "_key": "0e5e95f0df2d232b219ec1c7ca357660",
-      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
-      "_to": "vertices/d35854ae40fa52d09decbb1b4c9fb688",
+      "_key": "0e81d3f550f036a6cdc48634f6b1ed99",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 132,
+      "line": 274,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3257,13 +3262,13 @@
       }
     },
     {
-      "_key": "121dc4f9cdda10c5f57559df66007fa1",
-      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
-      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_key": "10f929e3a40412ab22916bacaf2b21a1",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 238,
+      "line": 383,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3277,19 +3282,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1272,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "15ea320989c0fb531d33d23c5e4c96a6",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/b775c126adce5d288f20d2cf379996fa",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 261,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3329,6 +3321,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 779,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1628f81159f63bb896a1f7a71880e287",
+      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 155,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3439,6 +3444,19 @@
       }
     },
     {
+      "_key": "1db7438a732c162044ebc03ab1f34043",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/c103f2b64636df6a794b2127a7d2914f",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 370,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1e7c43e1ad3601e19d325fd01600ad73",
       "_from": "vertices/335af66abc36f49a90289999fb1dd3c6",
       "_to": "vertices/f60a7bd4e8a4df59b85bc4405c2e5c6d",
@@ -3543,6 +3561,19 @@
       }
     },
     {
+      "_key": "239da92991df367f03afac92bd5a4529",
+      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 151,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "23dd559f28f0d7b00d19ab805ec04398",
       "_from": "vertices/576eb2fd18d4c5669504b01ae8bc13bf",
       "_to": "vertices/5fb8d8fd1a57f18766fa0104774c92ea",
@@ -3595,19 +3626,6 @@
       }
     },
     {
-      "_key": "26beab5943058b6a4d1054e4d0743c17",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": true,
-      "line": 339,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "26e2ce1df8d3e03db84663553e684570",
       "_from": "vertices/bdbfdba712bcaaf83e35769e32681959",
       "_to": "vertices/3b8d9a1ace5300c3ab47765623015c12",
@@ -3641,6 +3659,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 382,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "29806fbd5a6034f32fecb36027213216",
+      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/e6038e473146f4b3f0edc7f2183246e4",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 157,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3686,6 +3717,32 @@
       }
     },
     {
+      "_key": "2cd732ebd8395b50352d6f17a31de7d3",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 361,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2cdc71af458d901ebe8ef43e5cc1ac96",
+      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 259,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2d18aae6fd7e5dd0bd901bba5ad86175",
       "_from": "vertices/a5832a0ef641a31ab2188b162eeb3a43",
       "_to": "vertices/0dc7bd142d696f521309be415905428a",
@@ -3725,13 +3782,13 @@
       }
     },
     {
-      "_key": "2e626e44f74e9dafcdfd1120226d5dc2",
-      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
-      "_to": "vertices/120889258450c5d3faaef7d6007b2f08",
-      "type": "has-type",
+      "_key": "2dad6bb8092094498ed7e7513d5982e5",
+      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
+      "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 290,
+      "line": 258,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3764,19 +3821,6 @@
       }
     },
     {
-      "_key": "344a663b081cd569196f6910b5f88c03",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/d35854ae40fa52d09decbb1b4c9fb688",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 192,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "345552f65a45c56b522e4e3cc4492031",
       "_from": "vertices/79e2a82e9bcfcbf5b3b425bde0150d36",
       "_to": "vertices/fb4acb1bb036a4aef547c113dbbb59e5",
@@ -3797,6 +3841,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 900,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "34c0e3ed9b2c88eb6d3033445ab13fd8",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/e6038e473146f4b3f0edc7f2183246e4",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 219,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3881,13 +3938,13 @@
       }
     },
     {
-      "_key": "39e6bdf83df8dcc7bd4277acb00e8854",
-      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
-      "_to": "vertices/895550bdf313f084c082c3d882e174e4",
+      "_key": "3a1829cabd0eca5d6d135816db91ba78",
+      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
       "type": "calls",
       "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 136,
+      "crosses_concept": true,
+      "line": 255,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3927,19 +3984,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 503,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3d4644eadb4634aee0dffd9dc0a50cf4",
-      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
-      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 235,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4024,19 +4068,6 @@
       }
     },
     {
-      "_key": "4231f570611eb42c8233d1427b20598b",
-      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
-      "_to": "vertices/27a8c8f1bf14b8cb4e805d35bed7eff4",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 278,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "423fa5015570d906b71fa46d8134f8fc",
       "_from": "vertices/bdbfdba712bcaaf83e35769e32681959",
       "_to": "vertices/86e9c1b54ed0d6d4350242c573e14015",
@@ -4076,6 +4107,19 @@
       }
     },
     {
+      "_key": "42aeefb052165c9d423d28dc7af3f029",
+      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_to": "vertices/540f0b68de78d81852395d53e079208c",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 301,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "42b9e15ac7fff34b312d74d0cddcbff1",
       "_from": "vertices/8dc681797a2b576708884a4f930325e6",
       "_to": "vertices/39eaccc58f06270d5cc88ab682f9e539",
@@ -4083,6 +4127,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1543,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "42e25e77d1e22411ce402dcc86e6ac67",
+      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/d35854ae40fa52d09decbb1b4c9fb688",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 153,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4115,13 +4172,13 @@
       }
     },
     {
-      "_key": "43a864d9dfcc8802edae8b67082134d8",
+      "_key": "43baad4fcb4cf752cb2b03df5efce855",
       "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/540f0b68de78d81852395d53e079208c",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 259,
+      "line": 273,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4180,6 +4237,19 @@
       }
     },
     {
+      "_key": "453b9a5bd2f6d00ba32eeb2c617cd01f",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/d35854ae40fa52d09decbb1b4c9fb688",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 213,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "457df309bcd9871439c6cf6029d404fa",
       "_from": "vertices/3538e1408c267711a69ab51161744377",
       "_to": "vertices/c8dc3b9ff99b6dc053f794f3e116761a",
@@ -4193,6 +4263,32 @@
       }
     },
     {
+      "_key": "459c544bc493c29c5535fb05cc5cd2f4",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 283,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "45df0cd03ea9f6faa92d19ffd2a5a47a",
+      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_to": "vertices/120889258450c5d3faaef7d6007b2f08",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 311,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "45ffb392a75e4bf0a35b5fc5d6417cd4",
       "_from": "vertices/c1d425229745e5c66426684d723ebacf",
       "_to": "vertices/0dc7bd142d696f521309be415905428a",
@@ -4200,6 +4296,32 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 671,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "46264c9be235fc24c6a4666002136f33",
+      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_to": "vertices/05a3e61634be359f37425915d6de3537",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 319,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "46a56a2649898b0d64801f87f12f5cef",
+      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
+      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 336,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4284,6 +4406,19 @@
       }
     },
     {
+      "_key": "4971e8e4623800730607f98291767ac5",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 276,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4abf4df7e46d3a51ad7eac035f31f2e7",
       "_from": "vertices/97cbb135c2c7e6e1cd4038405ae74110",
       "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
@@ -4310,6 +4445,19 @@
       }
     },
     {
+      "_key": "4e2207f4029ba2046c9305c6a77e31bb",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/b775c126adce5d288f20d2cf379996fa",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 282,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4e86c60dd775fb80bdd6813efdc9e396",
       "_from": "vertices/0cfdfbc6c93b100e6f1d2e98b4d18e20",
       "_to": "vertices/0c030394bf7b0d306056206f01085c16",
@@ -4317,19 +4465,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1004,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4f09d7cbb95c5e2113d6ad3accc3020e",
-      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
-      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 315,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4388,6 +4523,19 @@
       }
     },
     {
+      "_key": "53cd6df0e6b7843dc7a550ecc5f6cb15",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 276,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "546c0a0dfa5816a8b35826be956f0d67",
       "_from": "vertices/1525204638262f8aad349e696aa0c63b",
       "_to": "vertices/39eaccc58f06270d5cc88ab682f9e539",
@@ -4401,39 +4549,13 @@
       }
     },
     {
-      "_key": "547ecfc52d1205d3212bf9db5ec55fe1",
-      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_key": "555462fb570f27b2e9a4ecf4f2aef407",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
       "_to": "vertices/05a3e61634be359f37425915d6de3537",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 298,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "549de2e9d95f98ecdc7e2fedf200fcba",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": true,
-      "line": 250,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "558a1a02a68415dbf9ea7393422999f7",
-      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
-      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 237,
+      "line": 281,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4460,6 +4582,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 224,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5776781d132227e4967216abde65aeef",
+      "_from": "vertices/d35854ae40fa52d09decbb1b4c9fb688",
+      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 201,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4518,19 +4653,6 @@
       }
     },
     {
-      "_key": "5c382bb632aa4ae2a1ba006f63023850",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 262,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5c82cb610cab348a31da47732bd4f669",
       "_from": "vertices/44f07e8a685b2494407613e601a12b38",
       "_to": "vertices/aadd7a15e45706b9dbcc349664a7b8a7",
@@ -4538,19 +4660,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 908,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5c8afbf28cf18ee3a4ea3158a43483c4",
-      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
-      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 238,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4570,6 +4679,19 @@
       }
     },
     {
+      "_key": "5daa0c9a35a8d21c0ad1c8a1856cb63e",
+      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/53b1c960db443b5707f30abc81f1a23f",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 163,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5dae07425ed3234b300dd034f6263dcd",
       "_from": "vertices/4900be733905e0e3dff9b761ed1e194f",
       "_to": "vertices/35ec0e141b5a8822363510c51e9604aa",
@@ -4577,6 +4699,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 241,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5decbe9ae3a04f74be2522a38b7edce8",
+      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
+      "_to": "vertices/0447987955bc8d5c027456a4826a1c70",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 335,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4635,6 +4770,19 @@
       }
     },
     {
+      "_key": "60c9cc199278659c3d96d2e0ac3b98de",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/b775c126adce5d288f20d2cf379996fa",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 377,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6117dabd2bdcbea638c71284252c3be6",
       "_from": "vertices/475e4775e3182171219a42acef70389c",
       "_to": "vertices/683d730c8650be3d35bb137a7c7bbeca",
@@ -4668,6 +4816,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 887,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "63c7e9ff0a4fcf40235b105da8b7ca84",
+      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_to": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 311,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4713,6 +4874,19 @@
       }
     },
     {
+      "_key": "661ebcadf559ddc37259417918dd8b8c",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": true,
+      "line": 360,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "666ad1e6c4a86f30fbed98769be02ee2",
       "_from": "vertices/3d3914dd5ca22841650963cd0c727d72",
       "_to": "vertices/0c030394bf7b0d306056206f01085c16",
@@ -4739,6 +4913,19 @@
       }
     },
     {
+      "_key": "67a5c9afcce90274299dadabcf6c19e4",
+      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_to": "vertices/27a8c8f1bf14b8cb4e805d35bed7eff4",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 299,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "68bac99f33ebb35dad756f12c41a860a",
       "_from": "vertices/462f5272515d01b15f59279e15cb7fbb",
       "_to": "vertices/18078d1d49fb196e6b096de30ba562cb",
@@ -4759,19 +4946,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 813,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "695d17a82612d05bd8b4c32d6e65ee85",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 251,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4830,19 +5004,6 @@
       }
     },
     {
-      "_key": "6c5529a9913abb78fcf4333147356f55",
-      "_from": "vertices/8509cae44807ec761925913fb3eb8e0c",
-      "_to": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 394,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6c5f4f92c3e1c91784a2303cf0c4101b",
       "_from": "vertices/6b0c1d9d5b32f6afbea929809467530a",
       "_to": "vertices/15bf8123a47a2aa02eaeab2c8814acff",
@@ -4882,19 +5043,6 @@
       }
     },
     {
-      "_key": "6d02554fa173846f13a282eca1eb1aa3",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 255,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6db78d581f73dcf588893ded76dc8216",
       "_from": "vertices/a5832a0ef641a31ab2188b162eeb3a43",
       "_to": "vertices/6bd82c2657f7507bac3bb874f779a8e0",
@@ -4928,32 +5076,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 938,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6eee33da62524be66fec92459ba00735",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/f30965524d648a6eb35904d64d57c393",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 188,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6ef0cdc5c9bc97b77fda44a24dafb23c",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/e6038e473146f4b3f0edc7f2183246e4",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 198,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5090,6 +5212,19 @@
       }
     },
     {
+      "_key": "7649513f713708513b4da2dc5cde7c5c",
+      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/44d95d132b5ef00faf781afdc44d6bd6",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 154,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "772f23ded9835b298d9ee54e8712827d",
       "_from": "vertices/47f5d848a2191a3c5832748cdd9ebbbf",
       "_to": "vertices/18078d1d49fb196e6b096de30ba562cb",
@@ -5123,19 +5258,6 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 354,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7aa30ce5fd933eee877a1f938a41e8c7",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 340,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5181,13 +5303,13 @@
       }
     },
     {
-      "_key": "7f325e4299acda07dd882f3d9daa4870",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_key": "7e3a64fa6786fc081cce8a812ecf35fd",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 360,
+      "line": 283,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5311,13 +5433,13 @@
       }
     },
     {
-      "_key": "878b3e7d533728f1907a60ffe5aebf63",
+      "_key": "8a3b1168b2a7e6abd48adad4b2ccaf68",
       "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
-      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
+      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
       "type": "calls",
       "concept": "task-queue",
-      "crosses_concept": true,
-      "line": 234,
+      "crosses_concept": false,
+      "line": 259,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5337,45 +5459,6 @@
       }
     },
     {
-      "_key": "8ac6a74e0a3a6409cd7a4db5b7e98f5a",
-      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
-      "_to": "vertices/0447987955bc8d5c027456a4826a1c70",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 316,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8bad7c7ccb0f63eb3dfbe9f069aa643e",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 187,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8c12a3db1f876a7c2e3f87071a4d4ea3",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/895550bdf313f084c082c3d882e174e4",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 196,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8cec66bfec1bc24a13d375a9da497aae",
       "_from": "vertices/1929c2d449f7d09599914516bcdc33a6",
       "_to": "vertices/41f1affb4c0758a948e085e29abe91d5",
@@ -5383,6 +5466,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1074,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8d342ae5fe55ccc48d53d12eda0b48bb",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": true,
+      "line": 271,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5474,6 +5570,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1209,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "93119f1554984443b485ca921d9a36ef",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/05a3e61634be359f37425915d6de3537",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 382,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5584,19 +5693,6 @@
       }
     },
     {
-      "_key": "960e802e0881390efb4c73dc0a1b9000",
-      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
-      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 281,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "96421711a6245f6429e97185b91d700d",
       "_from": "vertices/05a3e61634be359f37425915d6de3537",
       "_to": "vertices/0d315ff547976199b45bf6486c686d05",
@@ -5675,6 +5771,19 @@
       }
     },
     {
+      "_key": "9849555da3e8176a63ec9e98ebbc0bfb",
+      "_from": "vertices/8509cae44807ec761925913fb3eb8e0c",
+      "_to": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 415,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "990c69e69c58c3444215748504a58308",
       "_from": "vertices/eb9e4a907d42e74c60cd24be30db7b84",
       "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
@@ -5682,19 +5791,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1204,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9976dd33ba4cd1b1ea4dad6a8f6eb4a1",
-      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
-      "_to": "vertices/e6038e473146f4b3f0edc7f2183246e4",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 136,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5714,19 +5810,6 @@
       }
     },
     {
-      "_key": "9ca9f6b8a222b558ef090422b7bb19c9",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 343,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9d273a31a5b15f480837a5739d792dfd",
       "_from": "vertices/eb9e4a907d42e74c60cd24be30db7b84",
       "_to": "vertices/9aec6a7d81515e36d22ee27a1f34c4d3",
@@ -5734,6 +5817,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1231,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9e2169f216311e322709eb702a5a5133",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 208,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5766,13 +5862,13 @@
       }
     },
     {
-      "_key": "a400e3d5dd08c952bf9e2a13891eed54",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_key": "a0f4ba88fc8e24b468685a795211e206",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/250aade7b331dbf112093a1d18c60d3d",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 255,
+      "line": 381,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5831,19 +5927,6 @@
       }
     },
     {
-      "_key": "a7b554ecee35eb8db30e673ce321d6f6",
-      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
-      "_to": "vertices/53b1c960db443b5707f30abc81f1a23f",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 142,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a8d44b18cba340773605af2c229547d4",
       "_from": "vertices/44f07e8a685b2494407613e601a12b38",
       "_to": "vertices/aadd7a15e45706b9dbcc349664a7b8a7",
@@ -5870,13 +5953,13 @@
       }
     },
     {
-      "_key": "a95711b664384f0a8d780fb8821e5029",
+      "_key": "aa911ebdce58aa2bcd1158de87c7f941",
       "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/05a3e61634be359f37425915d6de3537",
+      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 361,
+      "line": 365,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5890,19 +5973,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 90,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ac20aae376f831f675243543d23268d5",
-      "_from": "vertices/d35854ae40fa52d09decbb1b4c9fb688",
-      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 180,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5935,19 +6005,6 @@
       }
     },
     {
-      "_key": "aeb4e3eaa91864dc5a04b1cfc58fbfda",
-      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
-      "_to": "vertices/44d95d132b5ef00faf781afdc44d6bd6",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 133,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "aee32ab23d9275dc20392e5ca26c6724",
       "_from": "vertices/bdbfdba712bcaaf83e35769e32681959",
       "_to": "vertices/a1c77134536e9138a4b79ff35306ee42",
@@ -5968,6 +6025,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1279,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "af080d63b384586ed851c688bfe6230b",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/540f0b68de78d81852395d53e079208c",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 362,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6104,19 +6174,6 @@
       }
     },
     {
-      "_key": "b4be52ff466a6281ebdedb43a6cc3a10",
-      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
-      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 134,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b53b62d9ae1f0cb7b3e18686b74315d8",
       "_from": "vertices/851b412e528c96d3191fbdb02e38bd47",
       "_to": "vertices/684768b508e7edb0072b59886126e1c4",
@@ -6150,19 +6207,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1443,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b9a86c47a4220d39548b5a2213f2ca2e",
-      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
-      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 279,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6273,26 +6317,39 @@
       }
     },
     {
-      "_key": "be25529f7a19435bb13e39ea14eee0e6",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
+      "_key": "bead93a1882ec80b9b9c169ebf7a7d3b",
+      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
+      "_to": "vertices/250aade7b331dbf112093a1d18c60d3d",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 344,
+      "line": 280,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "be939087759e1f0146d65e8b565d9ec3",
-      "_from": "vertices/44d95d132b5ef00faf781afdc44d6bd6",
-      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
-      "type": "has-type",
+      "_key": "beefe432d6b8eae6d684ea88ed6e4b75",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 175,
+      "line": 383,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bf340af87a614c6a89c9d20b567b69f8",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 364,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6338,6 +6395,19 @@
       }
     },
     {
+      "_key": "c3a5f93465d564ee39e64a5bc19ee918",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/c103f2b64636df6a794b2127a7d2914f",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 242,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c467723076d93f99b645f47f5d42608a",
       "_from": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
       "_to": "vertices/0d315ff547976199b45bf6486c686d05",
@@ -6364,19 +6434,6 @@
       }
     },
     {
-      "_key": "c648b6c885d2ea93910ae5cf5b4e13a3",
-      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
-      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 315,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c888b25bdcf9720f161ec3cc3d9193c5",
       "_from": "vertices/c89cbe6450051c6bfc1a7da5cd5d28a7",
       "_to": "vertices/2a24b294973ee6e7c2612fbd5dc572e7",
@@ -6390,13 +6447,13 @@
       }
     },
     {
-      "_key": "c88cc5af37312f52bd0dee83fb1b6b46",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_key": "c93460f2ba158c9f39f9e8e63b9da9b1",
+      "_from": "vertices/540f0b68de78d81852395d53e079208c",
+      "_to": "vertices/a18028661ce0880893300284b9147e15",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 362,
+      "line": 111,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6410,6 +6467,32 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 194,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ca3266499196cf81bb4f93a2db803d66",
+      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
+      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 336,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "caaa1297476988e80f0b5a1184965c62",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/895550bdf313f084c082c3d882e174e4",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 367,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6468,19 +6551,6 @@
       }
     },
     {
-      "_key": "cc8f5319e65d0d63a2ddc77233ae6012",
-      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
-      "_to": "vertices/0d315ff547976199b45bf6486c686d05",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 130,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "cc9c530fc14c975cd034cc50065a319b",
       "_from": "vertices/05a3e61634be359f37425915d6de3537",
       "_to": "vertices/0d315ff547976199b45bf6486c686d05",
@@ -6507,13 +6577,26 @@
       }
     },
     {
-      "_key": "d0ce4ecfa861f333c6c96a60edccc29f",
-      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
-      "_to": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_key": "cfcaf5bf12479858d475f19440d927f4",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/53b1c960db443b5707f30abc81f1a23f",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 290,
+      "line": 226,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cfee83b8776ce01a6c575bb81b2a5a99",
+      "_from": "vertices/540f0b68de78d81852395d53e079208c",
+      "_to": "vertices/895550bdf313f084c082c3d882e174e4",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 111,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6559,19 +6642,6 @@
       }
     },
     {
-      "_key": "d46d9039d64ddcbf332c45bedb3f0add",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/895550bdf313f084c082c3d882e174e4",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 346,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d566d5e9b0b4495f3ccad9b83b080ff8",
       "_from": "vertices/a5832a0ef641a31ab2188b162eeb3a43",
       "_to": "vertices/30108449c638db17bba95a83cf1a1d71",
@@ -6579,19 +6649,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 733,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d6d75bd96db3be9852f76d031190bf03",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/b2d02b1a58254edd866781ddeb6a4857",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 347,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6650,19 +6707,6 @@
       }
     },
     {
-      "_key": "d83ba4950500fd13f71d24a22daa4cfe",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 262,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d91d5fd371780aa149b0314cbab31208",
       "_from": "vertices/39e16b1f603661de2b3e7159deec0315",
       "_to": "vertices/576eb2fd18d4c5669504b01ae8bc13bf",
@@ -6676,19 +6720,6 @@
       }
     },
     {
-      "_key": "d97a8a512afd189151e0b9109a71baf1",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 253,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "da40a6d0f16a2a5b8c8406e18219d18f",
       "_from": "vertices/9d95a562e24915129d62cbbb06be306a",
       "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
@@ -6696,6 +6727,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 604,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dab5471b90f3921c5dd1bef9ed3a5839",
+      "_from": "vertices/8509cae44807ec761925913fb3eb8e0c",
+      "_to": "vertices/45147e20d5f83c1a0679810fa97c5b45",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 412,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6722,19 +6766,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 958,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "dcde80352e0116fd01833c729c5a2407",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/c103f2b64636df6a794b2127a7d2914f",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 221,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6923,19 +6954,6 @@
       }
     },
     {
-      "_key": "e67a4bfe321772767772f2c78eb43746",
-      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "_to": "vertices/53b1c960db443b5707f30abc81f1a23f",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 205,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e686022f8b59cee489002dcd8c9c7a45",
       "_from": "vertices/a21165036ad1c3400f13f71e6d9ee77f",
       "_to": "vertices/0badc33a242eccf12edf799a03ddd499",
@@ -6962,26 +6980,39 @@
       }
     },
     {
-      "_key": "e6d748c266cccf74b96ac78909f8c06f",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/c103f2b64636df6a794b2127a7d2914f",
+      "_key": "e76a95c32a9e60d6cd014d49ff312480",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/44d95d132b5ef00faf781afdc44d6bd6",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 349,
+      "line": 214,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e7baf46c50e086ed312c3b30caf1e2c2",
-      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
-      "_to": "vertices/540f0b68de78d81852395d53e079208c",
+      "_key": "e7715fd5f29425853443478db703c290",
+      "_from": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
+      "_to": "vertices/f30965524d648a6eb35904d64d57c393",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 209,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e8c3f9131e9a1d3cff16975ba1d9d227",
+      "_from": "vertices/250aade7b331dbf112093a1d18c60d3d",
+      "_to": "vertices/895550bdf313f084c082c3d882e174e4",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 236,
+      "line": 157,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7079,6 +7110,32 @@
       }
     },
     {
+      "_key": "eb6127c3c80c1ea39f35a59547cade11",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/b2d02b1a58254edd866781ddeb6a4857",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 368,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ec03d0c0d84116a44b84be52dfe6c5b4",
+      "_from": "vertices/d8ff7806335d0f2e4754f451e5acfb32",
+      "_to": "vertices/540f0b68de78d81852395d53e079208c",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 257,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ec26bd00b3787d6d0ed61aa6553d776b",
       "_from": "vertices/85268cf21aea6581c5f58d98d17b7593",
       "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
@@ -7118,6 +7175,19 @@
       }
     },
     {
+      "_key": "edeaf05b89db8fb0fad0be6c57a2c25e",
+      "_from": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
+      "_to": "vertices/0447987955bc8d5c027456a4826a1c70",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 337,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ee1f00c3847174742a07ff3426692cc5",
       "_from": "vertices/70decf89e929a0b4e204811c04533569",
       "_to": "vertices/8053d1c598cd7b816c1cdc5b1c3fabbf",
@@ -7125,19 +7195,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 533,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ee404b63ec9ce236fa5c5cdc4e81e9c5",
-      "_from": "vertices/8509cae44807ec761925913fb3eb8e0c",
-      "_to": "vertices/45147e20d5f83c1a0679810fa97c5b45",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 391,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7209,19 +7266,6 @@
       }
     },
     {
-      "_key": "f2c94458e114ffbcb0d0f8e0a0578527",
-      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
-      "_to": "vertices/540f0b68de78d81852395d53e079208c",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 280,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f2ce20c7395b85322feecfc2645adf2d",
       "_from": "vertices/9a6e62d6960395654e07c09fa4477c13",
       "_to": "vertices/2a24b294973ee6e7c2612fbd5dc572e7",
@@ -7255,19 +7299,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 147,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f64b882a49bb1ed1c677d1251d24dc5c",
-      "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
-      "_to": "vertices/05a3e61634be359f37425915d6de3537",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 260,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7326,19 +7357,6 @@
       }
     },
     {
-      "_key": "fb8f8df8ec8dbbf15117d4622f916495",
-      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
-      "_to": "vertices/36dd167f0bae91ed3b9ed2a4db6c6597",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 344,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "fbaa9ef068fc10c0e7b0792c02d90c10",
       "_from": "vertices/fdcd71d5576eafd0aa689b4471560b91",
       "_to": "vertices/8dc681797a2b576708884a4f930325e6",
@@ -7376,21 +7394,47 @@
       "agent": {
         "authored_by": null
       }
+    },
+    {
+      "_key": "fe03c5b793e2b0c307fa7daaf4594d8a",
+      "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
+      "_to": "vertices/980dcb86fef33c2d55e4c66b334e6b77",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 300,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ff6a867959509f02108f221429a5408b",
+      "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
+      "_to": "vertices/851b412e528c96d3191fbdb02e38bd47",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 365,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
     }
   ],
   "skill": {
     "path": ".claude/skills/task-queue/SKILL.md",
-    "body": "---\nname: task-queue\ndescription: \"Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task.\"\nmetadata:\n  type: concept-skill\n  version: \"4.6\"\n  last-update: 4ff54801a59f3e6100d35ffab36775801a0eae44\n---\n\n# Task queue\n\nA queue of ready-to-run prompts that `/to-maestro-tasks` writes under\n`<project>/.claude/maestro-tasks/`, one numbered markdown file per vertical slice\n(`001-verify-workflow-canvas-interactions.md`). The Maestro orchestrator picks them up, classifies\neach, and runs it; the desktop app's `/maestro-tasks` route shows the same queue.\n\nThe files are workflow-agnostic prompts — a title, what to build, and acceptance criteria — not\ninstructions to a specific agent. Classification is the orchestrator's job at run time. `status.json`\nin the same directory holds `{ status, blockedBy }` per file; `blockedBy` is parsed out of the task\nfile and cascades, so closing one task can make several ready at once — see\n[Task files and the cascade](sub-concepts/task-files.md).\n\n## Two implementations that must agree\n\n`apps/maestro/src/core/tasks.ts` (the app) and `plugins/maestro/scripts/lib/maestro-tasks.cjs` (the\norchestrator) both implement the cascade. **`maestro-tasks.cjs` is the one lib file that is NOT\ngenerated** — it has no `plugin-entries/` source, and is hand-maintained in sync with `tasks.ts`\nprecisely so a close from the UI and one from the orchestrator cannot disagree about which tasks are\nready. Changing the cascade in one place and not the other is the failure mode this arrangement\nexists to prevent.\n\n**A second pair, added by `066`, does the same for claims** — `claims.ts` against hand-written logic\ninside `maestro-task-status.cjs`; see [Claims](sub-concepts/task-claims.md).\n\n## The validation hook\n\n`maestro-validate-tasks.js` is a `PostToolUse` hook on `TaskCreate` that checks each created task\nagainst the selected workflow's success path and warns — **always non-blocking, always advisory** —\non a mismatch or a skipped step. See [TaskCreate validation](sub-concepts/task-validation.md).\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `<project>/.claude/maestro-tasks/NNN-*.md` | The prompts. |\n| `<project>/.claude/maestro-tasks/status.json` | Status + `blockedBy` per file. |\n| `<project>/.claude/maestro-tasks/views/` | Generated plan pages (`.html`, `157`), not tasks. Listers read only the `.md` files directly in `maestro-tasks/`, so a page here is never listed; no hook removes the folder. |\n| `apps/maestro/src/core/tasks.ts` | `tasksDirFor`, `parseBlockedBy`, `listTasks`, `closeTask`, `deleteTask`, `extractPostMortemSection` (cut by the shared `sectionOf`, also used by `parseBlockedBy`), `setTaskEpic`, `readTaskTracker`, `tailTasks` (the live-update tail). |\n| `<project>/.claude/postmortems.log` | Committed history of deleted tickets' `## Post-Mortem` sections. |\n| `plugins/maestro/scripts/lib/maestro-tasks.cjs` | Hand-maintained twin. |\n| `apps/maestro/src/core/claims.ts` | `claimTask`, `releaseTask`, `readClaims`, `isSessionLive`, `ensureClaimsDir`, `claimSessionName`, `deleteClaimIfAny` (`066`); `tasks.ts` re-exports `claimTask`/`releaseTask`/`claimsDirFor`. |\n| `apps/maestro/src/core/session-heartbeat.ts` | `141`: `heartbeatVerdict` (the liveness rule `isSessionLive` applies first), `heartbeatTick` and the process probes behind the detached watcher that `plugins/maestro/scripts/maestro-session-heartbeat.js` (SessionStart) spawns. See [Claims](sub-concepts/task-claims.md#the-session-heartbeat-141). |\n| `<project>/.claude/maestro-tasks/claims/` | Per-task claim files (`066`); git-ignored, deleted on uninstall. |\n| `<project>/.claude/maestro-tasks/views/` | Generated HTML plan pages (`172`); git-ignored by the committed-mode `# Maestro` block, regenerated on demand, never committed. |\n| `apps/maestro/src/core/manager-approval.ts` | `194`: `approvalRoute` (`manager-judges` / `ask-manager` / `ask-here`), `resolveApprovalsInManager`, the signed approval records (`signingPayload`, `findApproval`, `checkApproval`) and `recordUserAnswer`; `approvalsDir` (`MAESTRO_APPROVALS_DIR` override). See [User-answered approvals](sub-concepts/epics.md#user-answered-approvals-194). |\n| `apps/maestro/src/core/approval-guard.ts` | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`). |\n| `apps/maestro/src/core/shell-commands.ts` | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | `194`: `PreToolUse` hook (`Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor`) denying a session's touch of the approval records and signing key; exempt from the plugin-copy stand-down (see `installing-maestro`'s hook-arbitration). |\n| `apps/maestro/src/core/epics.ts` | Epic state, membership (`setTaskEpic` writes the tracker's `epic` field) and the report inbox (`084`), cross-epic notes and dependencies (`085`), the manager's spawn list `readyTasks` (`125`); `176`: the `watch` pointer lines (`newInboxAnnouncements`, `inboxPointer`), the containerized wording (`deliveryWords`, `reviewDeliveryWords`) and `MANAGER_MESSAGE_MARKER`; shipped as generated `lib/maestro-epic.cjs` behind `scripts/maestro-epic.cjs`. `173`: review ids (`mNNN`) are allocated from the log plus the inbox and claimed by an exclusive `inbox/mNNN-<task>.md` file, as report ids are. |\n| `apps/maestro/src/core/epic-boundary.ts` | `158`'s `boundary` command: whether an epic's start or end skills are due, the once-only claim, and the scope file; its git calls are read-only. `173`: the end check counts unacknowledged inbox files by handle, including ones the log no longer lists. See [Epics](sub-concepts/epics.md#epic-boundaries-boundary-158). |\n| `<project>/.claude/epics/<slug>/` | `EPIC.md`, `state.json`, `inbox/rNNN-<task>.md` (`084`), `inbox/nNNN-from-<epic>.md` (`085`). |\n| `plugins/maestro/skills/maestro-manager/` | The published skill that runs one epic and resumes after restarts (`084`); spawns workers in herdr tabs from `ready` (`125`). |\n| `plugins/maestro/skills/maestro-install/references/herdr.md` | The user-facing herdr setup guide the manager's fallback points to (`125`). |\n| `apps/maestro/src/core/worker-runtime.ts` | `175`: `resolveWorkerRuntime` (`worker_runtime`), `dockerLaunchCommandFor`, the read-only mount list, `filterSettingsLocal`, the token reader and the image tag inputs. `184`: `containerSettingsOverride(worktreePath)` (the `--settings` JSON the container's claude starts with: Bash sandbox off, worktree added to `additionalDirectories`), `liftReadBlock` (`186`: the settings copy without the read block; a `true` in any scope wins, so the key is removed, not overridden), `TAG_INPUTS_LABEL`/`tagInputsLabelValue` (tag inputs recorded on the image) and `diffTagInputs`/`missingImageMessage` (a missing image names what changed since the project's newest labelled one). `176`: user-scope plugins baked into the image (`userSettingsJsonFor`), `imagePluginProbe`/`parseProbeOutput`/`missingPluginMessage`, `isContainerWorker`. `179`: `detectToolchain` (package manager, playwright browsers, apt from `verify_command`), `packageManagerInstall`, `refreshRuntimeWords` (the host-only refresh wording). `180`: `isMarketplaceExcluded` (no `.claude/epics` in the image), `PROJECT_LABEL`/`projectLabelFor`, `planPrune`/`formatPrune`. Plans and writes the build context; spawns nothing. `189`: `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the writable git directories over the read-only `.git`), `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`). See [Epics](sub-concepts/epics.md), \"The docker runtime (`175`)\". |\n| `plugins/maestro/scripts/maestro-worker-runtime.cjs` | `175`: the `image`, `run` and `prune` CLI, the one place that spawns `docker`, `claude` or `git` for the container runtime. Copied into projects as `.claude/scripts/maestro-worker-runtime.cjs`. `176`: `run` probes the image for each enabled plugin and refuses one that lacks it. `180`: `prune [--dry-run]` removes stopped worker containers and this project's labelled superseded images (exit 1 on a refused removal or failed query). |\n| `plugins/maestro/scripts/maestro-validate-tasks.js` | The `PostToolUse` hook. |\n| `plugins/maestro/scripts/maestro-task-status.cjs` | Status CLI (`sync`, `done`, `claim`, `release`, `worktree` (`074`; `184`: always creates one for an epic task or a containerized worker, else only when another live session is active; `186`: in a container an empty mount point at the path is accepted, created with `--no-track`), `freeform-check` (`098`: the worktree decision for a freeform run with no task file; sees live freeform sessions via session.json, not claims; `103`: with another live session it creates a `freeform-<id>` worktree, and `merge` accepts that branch name), `merge` (`076`), `mark-merged <task>` (`146`: clears a done task's `unmerged` flag after a hand merge); `done` for a worktree task sets `unmerged` and prints a \"done but NOT merged\" notice, see [Task files](sub-concepts/task-files.md)); `170`: `merge` refuses unless the main checkout is on the default branch (`origin/HEAD`, never a guessed main or master; unset, it refuses and names `git remote set-head origin --auto` or `git remote set-head origin <branch>`, `182`) with no tracked changes outside Maestro's state, runs without a worktree, and prints a `VERIFY` line after merging; `switch-back` returns the main checkout to the default branch (`origin/HEAD`, same refusal) with `!` hand-offs, see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). When every conflicting file on `merge` is a generated plugin lib or its tracked `.claude/scripts/lib` mirror, it names the resolution (resolve `src/core`, run `pnpm refresh:runtime` to rebuild the libs and copy them over the mirrors, run `parity.test.ts`, commit, merge again) instead of leaving a hand-merge of bundle text; if any other file also conflicts it prints no hint (`082`). `083` added: `plan`/`plan-step`/`plan-show` (the orchestrator's success-path tracker in session.json for when TaskCreate is unavailable — `done` refuses while a recorded plan has an unfinished step), `handoff-issues` (prints and clears the SubagentStop hook's verdict/HANDOFF findings), and to `merge`: a dirty-worktree refusal also prints the worktree path and a suggested commit (the user approves it; never auto-committed), a refusal listing untracked main-checkout files that collide with the branch (each marked identical-to-branch or different), and a `SANDBOX-BLOCKED` report with the exact `!` command when git cannot write into the main checkout. `163`: `merge` also refuses while ignored paths exist only in the worktree (`--accept-ignored` waives it), `done` prints that list, and `worktree`/`freeform-check` copy git-excluded nested `.claude` directories in. `173`: `merge` reads `done` from the branch's own tracker (a task committed on its branch in the main checkout), merges `status.json` itself, resolves a conflict in that file alone, and refuses on any other locally modified file the merge would overwrite (named, identical or different, with the resolving command; nothing discarded). It also keeps the set-aside tracker in a backup file in the git directory, re-applies it right after the merge, and refuses while an earlier merge's backup is still on disk; never copy that backup over the tracker (see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). `189`: in a container `merge` and `switch-back` refuse before any git call and print the host command (`refuseInContainer`, `hostCommand`); `worktree` starts from `MAESTRO_WORKER_BASE`. |\n| `apps/maestro/src/core/worktree.ts` | `mainCheckoutRoot`, worktree branch/path naming, `WorktreePointer` (`074`); sibling `worktree-deps.ts` (`135`: lockfile package-manager detection and the missing-dependencies `STOP` notice that `worktree`/`freeform-check` print and `done` refuses on); the queue always resolves to the main checkout. In a worktree run (`104`) the orchestrator writes a missing channel file from the agent's returned payload, and worktree subagents are told their shell starts in the main checkout; see maestro-architecture `channels.md`. |\n| `apps/maestro/src/core/worktree-footprint.ts` | `163`: `ignoredOnlyInWorktree` (ignored paths that exist only in the worktree; the list `merge` refuses on and `done` prints) and `provisionExcludedDirs` (copies git-excluded nested `.claude` directories into a new worktree). The git runner is injected; `fs`/`path` only. See [Claims](sub-concepts/task-claims.md#worktree-footprint-163). |\n| `apps/maestro/src/core/landing-guards.ts` | `170`: `checkReportCommit` (the report guard behind `maestro-epic.cjs report`), `checkTargetCheckout` and `dirtyTrackedPaths` (the merge target guard, Maestro's state dirs excepted), `unwritablePaths` and `switchCommandFor` (switch-back). The git runner is injected; `fs`/`path` only. See [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076) and [Epics](sub-concepts/epics.md). `173`: repo paths (relative to the git top level, `diff.relative=false`) for git output and refusals, project paths converted only by `projectPrefixFor`; `overwrittenByMerge`/`formatOverwriteRefusal` (the named overwrite refusal) and `mergeTaskTrackers` (the tracker's three-way merge). `189`: `checkReportCommit` takes `defaultRef` (a container's base commit instead of its own view of the default branch). |\n| `apps/maestro/src/core/landing.ts` | `192`: `resolveLandingSettings` (the `landing` block), `isNeverCommitPath`/`isAutoCommitPath`, `waitForLocks`, `commitAutoPaths`/`undoAutoCommit`, `setAsidePaths`, `regenerateConflicts`/`undoRegeneration`, `snapshotCheckout`/`checkoutDifferences` (the `switch-back` overwrite check), `reachableFromDefault` (`mark-merged --merged-as`). See [Landing](sub-concepts/landing.md). |\n| `apps/maestro/src/core/landing-record.ts` | `192`: the `landing` record type (`merged` / `pr-opened` / `refused`), `parseLandingRecord`, `formatLandingRecord`, `newestLanding`. Pure. |\n| `apps/maestro/src/core/landing-user-files.ts` | `192`: `snapshotUserFiles`, `restoreUserFiles`, `saveUserFiles`, `changedUserFiles`, `addedUserFiles` (untracked and ignored files around a git step, with `COPY_LIMITS`). |\n| `apps/maestro/src/core/verify-command.ts` | `170`: `resolveVerifyCommand` (`verify_command` in `maestro.json`, else a `verify` or `test` script, else none) and `formatVerifyResult` (the `VERIFY PASSED`/`FAILED`/`NOT CONFIGURED` line). Reads only; `merge` runs the command. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js` | `PreToolUse`/`Skill` hook injecting the active task's `## Post-Mortem` section and `postmortems.log` tail before `/maestro-post-mortem` runs. |\n| `apps/maestro/src/core/human-review-gate.ts` | `130`'s gate logic; `isReviewFile` and the `.review(-N).md` pattern. `<task>.review.md` and `<task>.review-N.md` sit in `.claude/maestro-tasks/` but are not tasks: `listTaskFiles` in `tasks.ts` (and its twin `maestro-tasks.cjs`) skips them. Any new lister must do the same. |\n| `apps/maestro/src/core/gate-project.ts` | `190`: the one project-root walk (`projectRootCandidates`, `locateSessions` for gates; `maestroProjectDirs` for writers; `checkoutRootOf`, `enclosingProjectRoot`), shared with `session-name.ts` and `hook-arbitration.ts`. `fs`/`path` only. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | `PreToolUse`/`AskUserQuestion` hook denying the question until the round's review file exists. `190`: resolves the project from any folder in the checkout; accepts the review file from the session's checkout, the state's checkout or the main checkout; asks the user when it cannot tell whether a stop applies. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | Writes a new batch from structured slice JSON, then calls the same `sync()`. Root = nearest ancestor with `.claude/maestro.json`, else git root, else start dir (`071`). |\n| `plugins/maestro/skills/to-maestro-tasks/` | The authoring skill. |\n| `apps/maestro/src/renderer/src/routes/maestro-tasks.tsx` | The app's view (Open/Closed filter, claim badge, Copy prompt, Run with Claude via `claude.preview` + the confirmation dialog, Close, Delete); owns the `tasks:subscribe` call and applies pushed updates over the loader's initial value. |\n| `apps/maestro/src/renderer/src/utils/maestro-tasks.ts` | Thin `window.maestro.tasks` wrappers: `getMaestroTasks`, `closeMaestroTask`, `deleteMaestroTask` (each close/delete returns the full recomputed list). |\n| `apps/maestro/src/main/ipc.ts` | `tailTasks` wiring — `taskTails`/`taskSubscribers`, retargeted on project switch. |\n| `apps/maestro/src/shared/ipc.ts` | The `tasks:subscribe`/`tasks:unsubscribe`/`tasks:init`/`tasks:update` channel contract. |\n| `apps/maestro/src/preload/index.ts` | Exposes `window.maestro.tasks.subscribe`. |\n\n## Relationships\n\n- `maestro-architecture` — the orchestrator that consumes the queue, and the `success-path` the hook\n  validates against.\n- `plugin-libs-parity` (in `apps/maestro/.claude/skills`) — the generation rule this file is the\n  documented exception to.\n- `log-view` (in `apps/maestro/.claude/skills`) — the Session Log tail this queue's live-update\n  pipeline mirrors: main-process poller, subscribe/unsubscribe IPC, single-owner-per-window tail,\n  retargeted on project switch. The two are separate implementations by design, not a shared module\n  — see [Live updates](sub-concepts/live-task-updates.md).\n\n## Sub-concepts\n\n- [Task files and the cascade](sub-concepts/task-files.md) — the format, `blockedBy`, `status.json`,\n  and the batch write via `maestro-write-tasks.cjs`.\n- [TaskCreate validation](sub-concepts/task-validation.md) — the hook, its warnings, its limits.\n- [Claims](sub-concepts/task-claims.md) — `066`'s `claims/` overlay, liveness, reaping, the\n  second parity pair, `074`'s worktree isolation (queue root stays the main checkout), and `098`'s\n  freeform session presence, `freeform-check`, `103`'s `freeform-<id>` worktree, and `163`'s worktree\n  footprint (ignored-only refusal, nested `.claude` copies).\n- [Epics](sub-concepts/epics.md) — `084`: grouping tasks, the `epic` tracker field, the manager's\n  report inbox with acknowledgement, and the design decisions; `085`: cross-epic notes between\n  managers and the policy for what affects another epic; `125`: `ready`, the manager's spawn list; `158`: `boundary`, the start and end skill boundaries.\n- [Landing](sub-concepts/landing.md) — `192`: the `landing` settings (auto-commit, never-commit, lock,\n  regenerate), the `landing` record in the tracker, `mark-merged --merged-as`, and the `switch-back`\n  refusal on a local file.\n- [Delete and `postmortems.log`](sub-concepts/delete-and-postmortems.md) — `deleteTask`, the\n  committed post-mortem history, and the context hook that feeds `/maestro-post-mortem`.\n- [Live updates on the `/maestro-tasks` route](sub-concepts/live-task-updates.md) — `tailTasks` and\n  the `tasks:subscribe` push channel.\n",
-    "contentHash": "sha256:cf2224e9cdaa08b7254cd66774a9c893a5d3a9f433dda5db494aeea12f0e8d06"
+    "body": "---\nname: task-queue\ndescription: \"Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task.\"\nmetadata:\n  type: concept-skill\n  version: \"4.7\"\n  last-update: 612ef90fbc6c2d02677a9a311fb6d69c5a0f06da\n---\n\n# Task queue\n\nA queue of ready-to-run prompts that `/to-maestro-tasks` writes under\n`<project>/.claude/maestro-tasks/`, one numbered markdown file per vertical slice\n(`001-verify-workflow-canvas-interactions.md`). The Maestro orchestrator picks them up, classifies\neach, and runs it; the desktop app's `/maestro-tasks` route shows the same queue.\n\nThe files are workflow-agnostic prompts — a title, what to build, and acceptance criteria — not\ninstructions to a specific agent. Classification is the orchestrator's job at run time. `status.json`\nin the same directory holds `{ status, blockedBy }` per file; `blockedBy` is parsed out of the task\nfile and cascades, so closing one task can make several ready at once — see\n[Task files and the cascade](sub-concepts/task-files.md).\n\n## Two implementations that must agree\n\n`apps/maestro/src/core/tasks.ts` (the app) and `plugins/maestro/scripts/lib/maestro-tasks.cjs` (the\norchestrator) both implement the cascade. **`maestro-tasks.cjs` is the one lib file that is NOT\ngenerated** — it has no `plugin-entries/` source, and is hand-maintained in sync with `tasks.ts`\nprecisely so a close from the UI and one from the orchestrator cannot disagree about which tasks are\nready. Changing the cascade in one place and not the other is the failure mode this arrangement\nexists to prevent.\n\n**A second pair, added by `066`, does the same for claims** — `claims.ts` against hand-written logic\ninside `maestro-task-status.cjs`; see [Claims](sub-concepts/task-claims.md).\n\n## The validation hook\n\n`maestro-validate-tasks.js` is a `PostToolUse` hook on `TaskCreate` that checks each created task\nagainst the selected workflow's success path and warns — **always non-blocking, always advisory** —\non a mismatch or a skipped step. See [TaskCreate validation](sub-concepts/task-validation.md).\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `<project>/.claude/maestro-tasks/NNN-*.md` | The prompts. |\n| `<project>/.claude/maestro-tasks/status.json` | Status + `blockedBy` per file. |\n| `<project>/.claude/maestro-tasks/views/` | Generated plan pages (`.html`, `157`), not tasks. Listers read only the `.md` files directly in `maestro-tasks/`, so a page here is never listed; no hook removes the folder. |\n| `<project>/.claude/maestro-tasks/notes/` | Worker side files (reports, timings, notes about a task) (`196`). Not tasks: a folder keeps them out of the queue, and `withoutSideFiles` drops a same-numbered file with no `## Acceptance criteria`. |\n| `apps/maestro/src/core/tasks.ts` | `tasksDirFor`, `parseBlockedBy`, `listTasks`, `closeTask`, `deleteTask`, `extractPostMortemSection` (cut by the shared `sectionOf`, also used by `parseBlockedBy`), `setTaskEpic`, `readTaskTracker`, `tailTasks` (the live-update tail), `withoutSideFiles` (`196`, twin in `maestro-tasks.cjs`). |\n| `<project>/.claude/postmortems.log` | Committed history of deleted tickets' `## Post-Mortem` sections. |\n| `plugins/maestro/scripts/lib/maestro-tasks.cjs` | Hand-maintained twin. |\n| `apps/maestro/src/core/claims.ts` | `claimTask`, `releaseTask`, `readClaims`, `isSessionLive`, `ensureClaimsDir`, `claimSessionName`, `deleteClaimIfAny` (`066`); `tasks.ts` re-exports `claimTask`/`releaseTask`/`claimsDirFor`. |\n| `apps/maestro/src/core/session-heartbeat.ts` | `141`: `heartbeatVerdict` (the liveness rule `isSessionLive` applies first), `heartbeatTick` and the process probes behind the detached watcher that `plugins/maestro/scripts/maestro-session-heartbeat.js` (SessionStart) spawns. See [Claims](sub-concepts/task-claims.md#the-session-heartbeat-141). |\n| `<project>/.claude/maestro-tasks/claims/` | Per-task claim files (`066`); git-ignored, deleted on uninstall. |\n| `<project>/.claude/maestro-tasks/views/` | Generated HTML plan pages (`172`); git-ignored by the committed-mode `# Maestro` block, regenerated on demand, never committed. |\n| `apps/maestro/src/core/manager-approval.ts` | `194`: `approvalRoute` (`manager-judges` / `ask-manager` / `ask-here`), `resolveApprovalsInManager`, the signed approval records (`signingPayload`, `findApproval`, `checkApproval`) and `recordUserAnswer`; `approvalsDir` (`MAESTRO_APPROVALS_DIR` override). See [User-answered approvals](sub-concepts/epics.md#user-answered-approvals-194). |\n| `apps/maestro/src/core/approval-guard.ts` | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`). |\n| `apps/maestro/src/core/shell-commands.ts` | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | `194`: `PreToolUse` hook (`Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor`) denying a session's touch of the approval records and signing key; exempt from the plugin-copy stand-down (see `installing-maestro`'s hook-arbitration). |\n| `apps/maestro/src/core/epics.ts` | Epic state, membership (`setTaskEpic` writes the tracker's `epic` field) and the report inbox (`084`), cross-epic notes and dependencies (`085`), the manager's spawn list `readyTasks` (`125`); `176`: the `watch` pointer lines (`newInboxAnnouncements`, `inboxPointer`), the containerized wording (`deliveryWords`, `reviewDeliveryWords`) and `MANAGER_MESSAGE_MARKER`; shipped as generated `lib/maestro-epic.cjs` behind `scripts/maestro-epic.cjs`. `173`: review ids (`mNNN`) are allocated from the log plus the inbox and claimed by an exclusive `inbox/mNNN-<task>.md` file, as report ids are. |\n| `apps/maestro/src/core/epic-boundary.ts` | `158`'s `boundary` command: whether an epic's start or end skills are due, the once-only claim, and the scope file; its git calls are read-only. `173`: the end check counts unacknowledged inbox files by handle, including ones the log no longer lists. See [Epics](sub-concepts/epics.md#epic-boundaries-boundary-158). |\n| `<project>/.claude/epics/<slug>/` | `EPIC.md`, `state.json`, `inbox/rNNN-<task>.md` (`084`), `inbox/nNNN-from-<epic>.md` (`085`). |\n| `plugins/maestro/skills/maestro-manager/` | The published skill that runs one epic and resumes after restarts (`084`); spawns workers in herdr tabs from `ready` (`125`). |\n| `plugins/maestro/skills/maestro-install/references/herdr.md` | The user-facing herdr setup guide the manager's fallback points to (`125`). |\n| `apps/maestro/src/core/worker-runtime.ts` | `175`: `resolveWorkerRuntime` (`worker_runtime`), `dockerLaunchCommandFor`, the read-only mount list, `filterSettingsLocal`, the token reader and the image tag inputs. `184`: `containerSettingsOverride(worktreePath)` (the `--settings` JSON the container's claude starts with: Bash sandbox off, worktree added to `additionalDirectories`), `liftReadBlock` (`186`: the settings copy without the read block; a `true` in any scope wins, so the key is removed, not overridden), `TAG_INPUTS_LABEL`/`tagInputsLabelValue` (tag inputs recorded on the image) and `diffTagInputs`/`missingImageMessage` (a missing image names what changed since the project's newest labelled one). `176`: user-scope plugins baked into the image (`userSettingsJsonFor`), `imagePluginProbe`/`parseProbeOutput`/`missingPluginMessage`, `isContainerWorker`. `179`: `detectToolchain` (package manager, playwright browsers, apt from `verify_command`), `packageManagerInstall`, `refreshRuntimeWords` (the host-only refresh wording). `180`: `isMarketplaceExcluded` (no `.claude/epics` in the image), `PROJECT_LABEL`/`projectLabelFor`, `planPrune`/`formatPrune`. Plans and writes the build context; spawns nothing. `189`: `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the writable git directories over the read-only `.git`), `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`). See [Epics](sub-concepts/epics.md), \"The docker runtime (`175`)\". |\n| `plugins/maestro/scripts/maestro-worker-runtime.cjs` | `175`: the `image`, `run` and `prune` CLI, the one place that spawns `docker`, `claude` or `git` for the container runtime. Copied into projects as `.claude/scripts/maestro-worker-runtime.cjs`. `176`: `run` probes the image for each enabled plugin and refuses one that lacks it. `180`: `prune [--dry-run]` removes stopped worker containers and this project's labelled superseded images (exit 1 on a refused removal or failed query). |\n| `plugins/maestro/scripts/maestro-validate-tasks.js` | The `PostToolUse` hook. |\n| `plugins/maestro/scripts/maestro-task-status.cjs` | Status CLI (`sync`, `done`, `claim`, `release`, `worktree` (`074`; `196`: starts from `origin/task-NNN` when only that ref exists, prints the base, never fetches; `184`: always creates one for an epic task or a containerized worker, else only when another live session is active; `186`: in a container an empty mount point at the path is accepted, created with `--no-track`), `freeform-check` (`098`: the worktree decision for a freeform run with no task file; sees live freeform sessions via session.json, not claims; `103`: with another live session it creates a `freeform-<id>` worktree, and `merge` accepts that branch name), `merge` (`076`), `mark-merged <task>` (`146`: clears a done task's `unmerged` flag after a hand merge); `done` for a worktree task sets `unmerged` and prints a \"done but NOT merged\" notice, see [Task files](sub-concepts/task-files.md)); `170`: `merge` refuses unless the main checkout is on the default branch (`origin/HEAD`, never a guessed main or master; unset, it refuses and names `git remote set-head origin --auto` or `git remote set-head origin <branch>`, `182`) with no tracked changes outside Maestro's state, runs without a worktree, and prints a `VERIFY` line after merging; `switch-back` returns the main checkout to the default branch (`origin/HEAD`, same refusal) with `!` hand-offs, see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). When every conflicting file on `merge` is a generated plugin lib or its tracked `.claude/scripts/lib` mirror, it names the resolution (resolve `src/core`, run `pnpm refresh:runtime` to rebuild the libs and copy them over the mirrors, run `parity.test.ts`, commit, merge again) instead of leaving a hand-merge of bundle text; if any other file also conflicts it prints no hint (`082`). `083` added: `plan`/`plan-step`/`plan-show` (the orchestrator's success-path tracker in session.json for when TaskCreate is unavailable — `done` refuses while a recorded plan has an unfinished step), `handoff-issues` (prints and clears the SubagentStop hook's verdict/HANDOFF findings), and to `merge`: a dirty-worktree refusal also prints the worktree path and a suggested commit (the user approves it; never auto-committed), a refusal listing untracked main-checkout files that collide with the branch (each marked identical-to-branch or different), and a `SANDBOX-BLOCKED` report with the exact `!` command when git cannot write into the main checkout. `163`: `merge` also refuses while ignored paths exist only in the worktree (`--accept-ignored` waives it), `done` prints that list, and `worktree`/`freeform-check` copy git-excluded nested `.claude` directories in. `173`: `merge` reads `done` from the branch's own tracker (a task committed on its branch in the main checkout), merges `status.json` itself, resolves a conflict in that file alone, and refuses on any other locally modified file the merge would overwrite (named, identical or different, with the resolving command; nothing discarded). It also keeps the set-aside tracker in a backup file in the git directory, re-applies it right after the merge, and refuses while an earlier merge's backup is still on disk; never copy that backup over the tracker (see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). `189`: in a container `merge` and `switch-back` refuse before any git call and print the host command (`refuseInContainer`, `hostCommand`); `worktree` starts from `MAESTRO_WORKER_BASE`. |\n| `apps/maestro/src/core/worktree.ts` | `mainCheckoutRoot`, worktree branch/path naming, `WorktreePointer` (`074`); sibling `worktree-deps.ts` (`135`: lockfile package-manager detection and the missing-dependencies `STOP` notice that `worktree`/`freeform-check` print and `done` refuses on); the queue always resolves to the main checkout. In a worktree run (`104`) the orchestrator writes a missing channel file from the agent's returned payload, and worktree subagents are told their shell starts in the main checkout; see maestro-architecture `channels.md`. |\n| `apps/maestro/src/core/worktree-footprint.ts` | `163`: `ignoredOnlyInWorktree` (ignored paths that exist only in the worktree; the list `merge` refuses on and `done` prints) and `provisionExcludedDirs` (copies git-excluded nested `.claude` directories into a new worktree). The git runner is injected; `fs`/`path` only. See [Claims](sub-concepts/task-claims.md#worktree-footprint-163). |\n| `apps/maestro/src/core/landing-guards.ts` | `170`: `checkReportCommit` (the report guard behind `maestro-epic.cjs report`), `checkTargetCheckout` and `dirtyTrackedPaths` (the merge target guard, Maestro's state dirs excepted), `unwritablePaths` and `switchCommandFor` (switch-back). The git runner is injected; `fs`/`path` only. See [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076) and [Epics](sub-concepts/epics.md). `173`: repo paths (relative to the git top level, `diff.relative=false`) for git output and refusals, project paths converted only by `projectPrefixFor`; `overwrittenByMerge`/`formatOverwriteRefusal` (the named overwrite refusal) and `mergeTaskTrackers` (the tracker's three-way merge). `189`: `checkReportCommit` takes `defaultRef` (a container's base commit instead of its own view of the default branch). |\n| `apps/maestro/src/core/landing.ts` | `192`: `resolveLandingSettings` (the `landing` block), `isNeverCommitPath`/`isAutoCommitPath`, `waitForLocks`, `commitAutoPaths`/`undoAutoCommit`, `setAsidePaths`, `regenerateConflicts`/`undoRegeneration`, `snapshotCheckout`/`checkoutDifferences` (the `switch-back` overwrite check), `reachableFromDefault` (`mark-merged --merged-as`). See [Landing](sub-concepts/landing.md). |\n| `apps/maestro/src/core/landing-record.ts` | `192`: the `landing` record type (`merged` / `pr-opened` / `refused`), `parseLandingRecord`, `formatLandingRecord`, `newestLanding`. Pure. |\n| `apps/maestro/src/core/landing-user-files.ts` | `192`: `snapshotUserFiles`, `restoreUserFiles`, `saveUserFiles`, `changedUserFiles`, `addedUserFiles` (untracked and ignored files around a git step, with `COPY_LIMITS`). |\n| `apps/maestro/src/core/verify-command.ts` | `170`: `resolveVerifyCommand` (`verify_command` in `maestro.json`, else a `verify` or `test` script, else none) and `formatVerifyResult` (the `VERIFY PASSED`/`FAILED`/`NOT CONFIGURED` line). Reads only; `merge` runs the command. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js` | `PreToolUse`/`Skill` hook injecting the active task's `## Post-Mortem` section and `postmortems.log` tail before `/maestro-post-mortem` runs. |\n| `apps/maestro/src/core/human-review-gate.ts` | `130`'s gate logic; `isReviewFile` and the `.review(-N).md` pattern. `<task>.review.md` and `<task>.review-N.md` sit in `.claude/maestro-tasks/` but are not tasks: `listTaskFiles` in `tasks.ts` (and its twin `maestro-tasks.cjs`) skips them, and also drops same-numbered side files with no `## Acceptance criteria` (`196`, `withoutSideFiles`). Any new lister must do the same. |\n| `apps/maestro/src/core/gate-project.ts` | `190`: the one project-root walk (`projectRootCandidates`, `locateSessions` for gates; `maestroProjectDirs` for writers; `checkoutRootOf`, `enclosingProjectRoot`), shared with `session-name.ts` and `hook-arbitration.ts`. `fs`/`path` only. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | `PreToolUse`/`AskUserQuestion` hook denying the question until the round's review file exists. `190`: resolves the project from any folder in the checkout; accepts the review file from the session's checkout, the state's checkout or the main checkout; asks the user when it cannot tell whether a stop applies. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | Writes a new batch from structured slice JSON, then calls the same `sync()`. Root = nearest ancestor with `.claude/maestro.json`, else git root, else start dir (`071`). |\n| `plugins/maestro/skills/to-maestro-tasks/` | The authoring skill. |\n| `apps/maestro/src/renderer/src/routes/maestro-tasks.tsx` | The app's view (Open/Closed filter, claim badge, Copy prompt, Run with Claude via `claude.preview` + the confirmation dialog, Close, Delete); owns the `tasks:subscribe` call and applies pushed updates over the loader's initial value. |\n| `apps/maestro/src/renderer/src/utils/maestro-tasks.ts` | Thin `window.maestro.tasks` wrappers: `getMaestroTasks`, `closeMaestroTask`, `deleteMaestroTask` (each close/delete returns the full recomputed list). |\n| `apps/maestro/src/main/ipc.ts` | `tailTasks` wiring — `taskTails`/`taskSubscribers`, retargeted on project switch. |\n| `apps/maestro/src/shared/ipc.ts` | The `tasks:subscribe`/`tasks:unsubscribe`/`tasks:init`/`tasks:update` channel contract. |\n| `apps/maestro/src/preload/index.ts` | Exposes `window.maestro.tasks.subscribe`. |\n\n## Relationships\n\n- `maestro-architecture` — the orchestrator that consumes the queue, and the `success-path` the hook\n  validates against.\n- `plugin-libs-parity` (in `apps/maestro/.claude/skills`) — the generation rule this file is the\n  documented exception to.\n- `log-view` (in `apps/maestro/.claude/skills`) — the Session Log tail this queue's live-update\n  pipeline mirrors: main-process poller, subscribe/unsubscribe IPC, single-owner-per-window tail,\n  retargeted on project switch. The two are separate implementations by design, not a shared module\n  — see [Live updates](sub-concepts/live-task-updates.md).\n\n## Sub-concepts\n\n- [Task files and the cascade](sub-concepts/task-files.md) — the format, `blockedBy`, `status.json`,\n  and the batch write via `maestro-write-tasks.cjs`.\n- [TaskCreate validation](sub-concepts/task-validation.md) — the hook, its warnings, its limits.\n- [Claims](sub-concepts/task-claims.md) — `066`'s `claims/` overlay, liveness, reaping, the\n  second parity pair, `074`'s worktree isolation (queue root stays the main checkout), and `098`'s\n  freeform session presence, `freeform-check`, `103`'s `freeform-<id>` worktree, and `163`'s worktree\n  footprint (ignored-only refusal, nested `.claude` copies).\n- [Epics](sub-concepts/epics.md) — `084`: grouping tasks, the `epic` tracker field, the manager's\n  report inbox with acknowledgement, and the design decisions; `085`: cross-epic notes between\n  managers and the policy for what affects another epic; `125`: `ready`, the manager's spawn list; `158`: `boundary`, the start and end skill boundaries.\n- [Landing](sub-concepts/landing.md) — `192`: the `landing` settings (auto-commit, never-commit, lock,\n  regenerate), the `landing` record in the tracker, `mark-merged --merged-as`, and the `switch-back`\n  refusal on a local file.\n- [Delete and `postmortems.log`](sub-concepts/delete-and-postmortems.md) — `deleteTask`, the\n  committed post-mortem history, and the context hook that feeds `/maestro-post-mortem`.\n- [Live updates on the `/maestro-tasks` route](sub-concepts/live-task-updates.md) — `tailTasks` and\n  the `tasks:subscribe` push channel.\n",
+    "contentHash": "sha256:80e0fd8f1b5505434c33649650687b4bf55c443961ced863cab154d785871a1a"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.44",
-    "extracted_at": "2026-11-29T23:59:02.336Z",
+    "extracted_at": "2026-11-30T02:22:56.787Z",
     "files": {
       "apps/maestro/src/core/claims.ts": "sha256:a88b5f2b9a6f9f3996f1e4d2dfca7389c7ca49c1ca2741632f66b4fc0c61aeb1",
-      "apps/maestro/src/core/epics.ts": "sha256:6e307c75bd3e4d04fd86eb8e1cd7c98bb2e9b04d490af1d5cb077a62d1362e33",
+      "apps/maestro/src/core/epics.ts": "sha256:8cfb226e5f16004fdf82cb878a65323c7826d4ee34edfbf60df0ff3dc1d68f80",
       "apps/maestro/src/core/success-path.ts": "sha256:bbe89e7028c578528928349f6458e68905f314e59d79655da8f0c3427ecbf2aa",
-      "apps/maestro/src/core/tasks.ts": "sha256:cd6900aab4ad0d40c529606dbea9f2e5383d59ffde702652924944c54506a447",
+      "apps/maestro/src/core/tasks.ts": "sha256:eec4218cde9113b65111b026071946fb866e1eedca92c714607262f43a5bd302",
       "apps/maestro/src/core/worktree-footprint.ts": "sha256:ed0dcc612460d89fbdab6f7ebd9874a232e912527ebb34cc897b1a7f5130e2a3",
       "apps/maestro/src/renderer/src/routes/maestro-tasks.tsx": "sha256:5ad139d5e11071c0af4bd89e5256477c846cfc7cac61a152d80901d5ec528d91",
       "apps/maestro/src/renderer/src/utils/maestro-tasks.ts": "sha256:3f8529dd75d4ee76bd5ea4f8634345b50cfdc43c20b3ac65faeecd4071f4d287"

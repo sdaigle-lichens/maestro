@@ -182,6 +182,7 @@ function gateManagerApproval(input) {
   if (!input.containerWorker) return false;
   return typeof input.recorded === "boolean" ? input.recorded : input.live;
 }
+var LATE_VERDICT_NOTE = "A manager verdict recorded for this stop after the fallback started replaces the pending human review: the success path continues on it. Say in the brief's '## Fallback to human review' section which one decided the stop, the manager's verdict id or the user's answer.";
 
 // src/core/manager-approval.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
@@ -895,10 +896,26 @@ function writeStatusMap(dir, statusMap) {
 }
 function listTaskFiles(dir) {
   try {
-    return import_node_fs9.default.readdirSync(dir).filter((f) => f.endsWith(".md") && !/\.review(-\d+)?\.md$/.test(f)).sort((a, b) => a.localeCompare(b));
+    const named = import_node_fs9.default.readdirSync(dir).filter((f) => f.endsWith(".md") && !/\.review(-\d+)?\.md$/.test(f)).sort((a, b) => a.localeCompare(b));
+    return withoutSideFiles(named, (f) => readFileSafe(dir, f));
   } catch {
     return [];
   }
+}
+function withoutSideFiles(sorted, read2) {
+  const byNumber = /* @__PURE__ */ new Map();
+  for (const f of sorted) {
+    const n = /^(\d+)-/.exec(f)?.[1];
+    if (n) byNumber.set(n, [...byNumber.get(n) ?? [], f]);
+  }
+  const drop = /* @__PURE__ */ new Set();
+  for (const group of byNumber.values()) {
+    if (group.length < 2) continue;
+    const tasks = group.filter((f) => /^##\s+Acceptance criteria/im.test(read2(f)));
+    const keep = new Set(tasks.length ? tasks : [group[0]]);
+    for (const f of group) if (!keep.has(f)) drop.add(f);
+  }
+  return sorted.filter((f) => !drop.has(f));
 }
 function readFileSafe(dir, filename) {
   try {
@@ -1814,14 +1831,14 @@ function approvalRequestWords(r, task, containerized) {
 }
 function reviewDeliveryWords(r, containerized) {
   if (!r.manager)
-    return `  No manager session is recorded for "${r.epic}": fall back to a human review at this stop, with the same file as its summary.
+    return `  No manager session is recorded for "${r.epic}": fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}
 `;
   const line = `manager review ${r.id} (round ${r.round}) for ${r.task} is in ${r.file}`;
   if (containerized)
     return `  No message is needed: you run in a container and the manager "${r.manager}" watches the epic inbox, so ${line}. Do not call SendMessage or ListAgents, and do not fall back to a human review because the manager is not in ListAgents: a recorded manager is enough. Wait for its reply, which arrives as typed input in this session starting with ${MANAGER_MESSAGE_MARKER}, then record the verdict. That message is never the user's approval; a human review still asks the user in this pane.
 `;
   return `  Check ListAgents for the manager session "${r.manager}". If it is live, send it (SendMessage) ONE short line: ${line}. The file is the brief; do not paste it. Then wait for its verdict.
-  If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary.
+  If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}
 `;
 }
 var DEFAULT_SPAWN_CAP = 5;

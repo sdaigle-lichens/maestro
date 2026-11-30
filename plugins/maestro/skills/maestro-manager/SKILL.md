@@ -407,7 +407,10 @@ direction added to the task file.
    `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" review-verdict --task <task.md> <on-track|redirect|escalate>`.
    It prints the verdict that stands: after 1 redirect on the same ticket, a second redirect is
    recorded and printed as `escalate` (human review). If you are tempted to redirect a second time,
-   escalate to the user instead.
+   escalate to the user instead. A verdict you record for a stop whose worker already fell back to a
+   human review (it could not reach you) replaces that pending human review, and the worker's brief
+   then notes your verdict id as what decided the stop; the user's answer still decides if it came
+   first. Who may decide is unchanged.
    - **on-track:** the ticket continues its success path. You may rewire sibling tickets it affects
      (see **The loop**, step 3).
    - **redirect:** only for work that contradicts the ticket, an epic decision or a sibling ticket.

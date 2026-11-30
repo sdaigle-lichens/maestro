@@ -112,6 +112,10 @@ session, below), the orchestrator runs
   checkout has checked out and never a guessed `main`/`master`. With `origin/HEAD` unset, `worktree`
   refuses, creating nothing, and names `git remote set-head origin --auto` or
   `git remote set-head origin <branch>`.
+- **Pushed-branch start (`196`).** With no local `task-NNN` but a last-fetched `origin/task-NNN`, the
+  worktree starts from that ref (work pushed from another machine) and prints the base it used. It
+  never fetches: the output carries the exact `git fetch origin task-NNN` for the user to run. With
+  neither ref, the default-branch start applies and the output says nothing was fetched.
 - A worktree and its branch are **never auto-removed or merged by themselves**; `done` just reports
   branch + path to the user.
 - **Dependencies (`135`).** A fresh worktree has no `node_modules`, and the agent sandbox cannot
