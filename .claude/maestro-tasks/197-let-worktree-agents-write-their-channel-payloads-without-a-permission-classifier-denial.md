@@ -40,3 +40,19 @@ old-rule migration cover both files.
 ## Blocked by
 
 None — can start immediately
+
+## Notes
+
+- **Cause:** the `139` rule `Write(/.claude/channels/**)` never matched anything. File rules are checked as `Edit(path)`, so a `Write(...)` rule is dead. A single leading slash also anchors at the session's primary working directory, so a session started in a worktree did not cover the main checkout's absolute channel paths shown to worktree agents since `163`. Both faults hit the same write.
+- **Fix:** the portable `Edit(/.claude/channels/**)` goes in the committed `settings.json`, and the machine-specific `Edit(//<main checkout real path>/.claude/channels/**)` goes in the gitignored `settings.local.json`. Installers add `**/.claude/settings.local.json` to the `.gitignore` `# Maestro` block, and remove the legacy `Write` rule and any leftover absolute rule from `settings.json`.
+- **Why the `104` fallback did not avoid the manual step (inferred):** the orchestrator's own write of the missing file ran into the same dead rule, so the fallback did not remove the user's inline step.
+- **Caveats:** not reproduced against a live classifier. `main_root` is not `realpath`'d in `worktree.ts`. An ignored-mode plugin install does not migrate a leftover absolute rule out of `settings.json`.
+
+## Post-Mortem
+
+- **Problem:** the first build put the machine-specific absolute rule in the committed `.claude/settings.json`; the manager escalated it and the user chose the gitignored `settings.local.json`, costing a redirect round.
+  **Fix:** none
+- **Problem:** `pnpm refresh:runtime` had written the first-round absolute rule into the repo's own tracked `settings.json`, and the option (b) installer never removed it. `@test` caught it (`HANDOFF: FAIL: backend code`), which the Backend workflow had no matching route for, so the user had to choose the routing by hand.
+  **Fix:** none
+- **Problem:** the new install-always-creates-`settings.local.json` behaviour exposed a docker stub in `worker-runtime-cli.test.ts` that wrote a stray file into the cwd, failing the prettier check.
+  **Fix:** none

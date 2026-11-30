@@ -104,6 +104,15 @@
       "subject": "Task 167 changes this repo's Backend workflow before merge",
       "file": "inbox/n001-from-worktree-handoff-fixes.md",
       "at": "2026-11-09T15:27:50.373Z"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "worktree-handoff-fixes",
+      "from": "maestro-mgr-7637615f",
+      "subject": "197 changes the channel allow rules and the orchestrator template (plugin 0.15.28)",
+      "file": "inbox/n002-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:26:04.193Z"
     }
   ]
 }

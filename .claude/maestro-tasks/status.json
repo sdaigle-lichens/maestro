@@ -940,18 +940,23 @@
     "epic": "containerized-workers"
   },
   "187-docker-workers-can-opt-into-claude-code-s-code-mode-without-bypassing-maestro-s-guardrails-and-approval-gates.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md"
     ],
     "epic": "containerized-workers"
   },
   "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "185-a-session-renamed-with-rename-after-it-started-is-recorded-under-its-new-name-and-set-manager-stops-overriding-an-explicit-name-with-a-stale-generated-one.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "9fa49c02abfd825da41f517a3662f467f347baa0",
+      "at": "2026-11-30T14:46:08.889Z"
+    }
   },
   "189-a-docker-worker-sees-the-main-checkout-s-current-git-state-and-never-overwrites-the-host-s-index-or-refs.md": {
     "status": "done",
@@ -964,7 +969,7 @@
     "epic": "containerized-workers"
   },
   "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md"
     ],
@@ -1017,6 +1022,16 @@
     }
   },
   "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "worktree-handoff-fixes",
+    "landing": {
+      "result": "merged",
+      "sha": "f161d7ff2af01754b5c50d09fddfb9fd8b5d75f1",
+      "at": "2026-11-30T14:25:33.118Z"
+    }
+  },
+  "198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "worktree-handoff-fixes"

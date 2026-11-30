@@ -30,6 +30,7 @@ Out:
 | 5 | 166 seed manager-review label | same | same | `plugin.json`; generated `maestro-seed.cjs` and its mirror |
 | 5b | 168 maestro-architecture re-review and stamp | `main` | No bump (docs only) | `.claude/skills/maestro-architecture/` (also 167's and standalone 169's concept notes); before 167 |
 | 6 | 167 Backend workflow: defect class, grammar, test→refactor edge | `main` after 165 and 166 merge (`blockedBy`) | No bump (no `plugins/` change) | this repo's `.claude/maestro.json`, `.claude/handoffs/{backend/test,test/backend}.md`, `.claude/agents/test.md`, rendered orchestrator; changes the shared setup, so other epics' managers get a note before merge |
+| 8 | 198 near-miss HANDOFF labels | `main` (default branch) | Worker bumps patch; on rebase, the next patch above the last merge | `plugin.json`; generated libs and mirrors; orchestrator template; hand-off concept notes. Overlaps containerized-workers' 188 and multi-epic-coordination's 193: later merge rebases. Changes how every workflow routes: note other epics before merge |
 | 7 | 197 worktree channel writes not denied by the classifier | `main` (default branch) | Worker bumps patch; on rebase, the next patch above the last merge | `plugin.json`; generated libs and `.claude/scripts` mirrors; installer allow rule and `.claude/settings.json`; channels and installing-maestro concept notes. Overlaps multi-epic-coordination's 195 (running) and 196 (waits for 195) on `plugin.json`, generated libs and likely the orchestrator template: whichever merges second rebases, rebuilds and re-bumps |
 
 All five run in parallel (no `blockedBy`). A later one rebases onto `main` after the earlier one
@@ -76,9 +77,21 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   but not to be started until the user says so. Started (user, 2026-11-30, via note n002 and
   confirmed here) in parallel with multi-epic-coordination's 196; merge order is whichever lands
   first, the later one rebases, rebuilds and takes the next patch (main at 0.15.26 after 195).
-  196 merged first (f761427, 0.15.27, note n003): 197 rebases onto it, rebuilds and takes 0.15.28. It shares `plugin.json` and the generated libs with
+  196 merged first (f761427, 0.15.27, note n003): 197 rebases onto it, rebuilds and takes 0.15.28.
+  containerized-workers' 188 runs in parallel and merges after 197 (user, note n004): when 197
+  lands, send that epic's manager a note.
+  197 merged (2026-11-30) as f161d7f (task commits 85aa42b, f35b710; plugin 0.15.28), VERIFY PASSED
+  on the merged result; the user ran `pnpm refresh:runtime` on the host. Cause per r011: the old
+  `Write(...)` rule never matched (file rules are checked as `Edit`), and a single leading slash
+  anchored at the worktree. Not reproduced against a live classifier; the next worktree run is the
+  check. All other epics were noted before the merge; containerized-workers was told it landed. It shares `plugin.json` and the generated libs with
   multi-epic-coordination's open tasks: whichever merges later rebases, rebuilds and takes the next
   patch. The end boundary already ran, so it needs `--force` to run again after 197.
+- 198 joined (user, 2026-11-30, from 197's r011): a near-miss HANDOFF label is routed when exactly
+  one edge of that agent fits (same verdict), and reported; ambiguous or no fit still asks the user.
+  Not started. 197's other suggestion (a `landing.regenerate` entry for `scribe-output/`) was dropped:
+  `scribe-output/*.ast.json` is already in `landing.regenerate`; 197's rebase stopped because the
+  hand-written SKILL.md `last-update` stamps also conflicted, which no regenerate command can rebuild.
 - 197's absolute channel rule (user, 2026-11-30, after manager escalation m007, option b): it goes
   in the gitignored `settings.local.json`; the committed `settings.json` keeps only the portable
   `Edit(/.claude/channels/**)` rule, so no machine path lands in a shared file.

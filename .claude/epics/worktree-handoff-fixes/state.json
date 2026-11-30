@@ -44,11 +44,11 @@
     {
       "name": "worktree-handoff-fixes-197",
       "task": "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
-      "pane": "wR:pB",
       "added_at": "2026-11-30T02:10:16.412Z",
       "runtime": "host",
       "manager_approval": true,
-      "approvals_in_manager": false
+      "approvals_in_manager": false,
+      "finished_at": "2026-11-30T14:38:48.854Z"
     }
   ],
   "log": [
@@ -390,6 +390,46 @@
       "subject": "188 started in parallel with your 197; 197 merges first, 188 rebases",
       "file": "inbox/n004-from-containerized-workers.md",
       "at": "2026-11-30T03:00:37.160Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-11-30T03:01:17.232Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "round": 2,
+      "file": ".claude/maestro-tasks/197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.review-2.md",
+      "at": "2026-11-30T03:01:24.048Z",
+      "from": "worktree-handoff-fixes-197"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-30T03:01:34.909Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "file": "inbox/r011-197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "at": "2026-11-30T14:24:38.293Z",
+      "from": "worktree-handoff-fixes-197"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "at": "2026-11-30T14:25:20.552Z",
+      "by": "maestro-mgr-7637615f"
     }
   ]
 }
