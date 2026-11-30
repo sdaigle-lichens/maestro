@@ -682,6 +682,71 @@
       "file": "inbox/n006-from-multi-epic-coordination.md",
       "at": "2026-11-30T02:53:13.230Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m013",
+      "task": "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.review.md",
+      "at": "2026-11-30T14:11:16.577Z",
+      "from": "containerized-workers-188"
+    },
+    {
+      "kind": "verdict",
+      "id": "m013",
+      "task": "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-30T14:11:30.032Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n007",
+      "from_epic": "worktree-handoff-fixes",
+      "from": "maestro-mgr-7637615f",
+      "subject": "197 changes the channel allow rules and the orchestrator template (plugin 0.15.28)",
+      "file": "inbox/n007-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:26:04.143Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:26:22.053Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n008",
+      "from_epic": "worktree-handoff-fixes",
+      "from": "maestro-mgr-7637615f",
+      "subject": "197 merged as f161d7f (0.15.28): 188 can rebase",
+      "file": "inbox/n008-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:35:10.182Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n008",
+      "file": "inbox/n008-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:35:22.967Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r019",
+      "task": "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "file": "inbox/r019-188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "at": "2026-11-30T14:39:10.930Z",
+      "from": "containerized-workers-188"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "at": "2026-11-30T14:39:18.272Z",
+      "by": "containerized-workers"
     }
   ]
 }
