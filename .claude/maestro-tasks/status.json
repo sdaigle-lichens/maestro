@@ -995,8 +995,29 @@
     }
   },
   "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "multi-epic-coordination",
+    "landing": {
+      "result": "merged",
+      "sha": "612ef90fbc6c2d02677a9a311fb6d69c5a0f06da",
+      "at": "2026-11-30T01:24:35.857Z"
+    }
+  },
+  "195-verify-timings.md": {
+    "status": "ready",
+    "blockedBy": []
+  },
+  "196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md": {
+    "status": "ready",
+    "blockedBy": [
+      "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md"
+    ],
+    "epic": "multi-epic-coordination"
+  },
+  "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md": {
     "status": "ready",
     "blockedBy": [],
-    "epic": "multi-epic-coordination"
+    "epic": "worktree-handoff-fixes"
   }
 }

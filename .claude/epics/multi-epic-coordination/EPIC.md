@@ -24,6 +24,7 @@ Managers of concurrent epics coordinate merges and decisions without a manager-o
 
 - **Spawn hold (user, 2026-11-29):** start no more tickets after 192 and 194, so 193 and 195 are not offered or spawned even when `ready` marks them `[spawn]`, until the user lifts this.
 - **195 next (user, 2026-11-29):** lifted for 195 only: offer it once 194 is merged and verified on the merged result, so faster verification helps the tasks after it (containerized-workers 188, 191, 187 included). 193 stays on hold.
+- **196 started (user, 2026-11-30):** after 195 merged as 612ef90. 193 still on hold.
 
 ## Merge plan
 
@@ -34,4 +35,5 @@ Base: main (origin/HEAD). Each task bumps plugin.json itself; a later merge reba
 | after containerized-workers 185 and 190 | 192 clean-main landing, landing result, single landing skill | main | patch | `maestro-task-status.cjs`, `landing-guards.ts`, `config.ts`, `types.ts`, `routes/maestro.tsx`, `land-the-task`, orchestrator template, manager skill, `.claude/maestro.json`, generated libs, plugin.json; containerized-workers 188 and 191 merge after it and rebase |
 | after 192 | 193 land-the-task-with-pr | main | minor | new skill, `land-the-task`, manager skill, template, config/types/page, plugin.json |
 | after 192 (190 merged); before containerized-workers 188, 191, 187 | 194 approvals_in_manager | main | minor | `human-review-gate.ts`, `manager-approval.ts`, `epics.ts`, gate hook, new approval-guard hook, install/uninstall, worker-runtime and sandbox-allow scripts, `land-the-task`, config/types/page, template, manager skill, generated libs, plugin.json; containerized-workers 188, 191, 187 rebase onto it |
+| after 195 (blockedBy) | 196 resume from a pushed branch; a late manager verdict replaces the fallback human review (from 194's post-mortem) | main | patch | worktree command, `human-review-gate.ts`, `maestro-task-status.cjs`, generated libs, orchestrator template, manager skill, plugin.json; overlaps 193, so whichever merges second rebases and re-bumps |
 | after 194 | 195 faster full verification (added at the user's request, outside the epic's original scope) | main | patch if plugins/ changes | `apps/maestro/test/**`, `vitest.config.ts`, root `package.json`, `turbo.json`, `justfile`, lint/prettier config, plugin.json; rebases onto 192 and 194 |

@@ -17,10 +17,28 @@
     {
       "name": "multi-epic-coordination-194",
       "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
-      "pane": "wR:p4",
       "added_at": "2026-11-29T01:04:34.631Z",
       "runtime": "host",
-      "manager_approval": true
+      "manager_approval": true,
+      "finished_at": "2026-11-30T00:11:29.310Z"
+    },
+    {
+      "name": "multi-epic-coordination-195",
+      "task": "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md",
+      "added_at": "2026-11-30T00:05:00.375Z",
+      "runtime": "host",
+      "manager_approval": true,
+      "approvals_in_manager": false,
+      "finished_at": "2026-11-30T02:05:11.821Z"
+    },
+    {
+      "name": "multi-epic-coordination-196",
+      "task": "196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
+      "pane": "wR:pA",
+      "added_at": "2026-11-30T02:03:40.663Z",
+      "runtime": "host",
+      "manager_approval": true,
+      "approvals_in_manager": false
     }
   ],
   "log": [
@@ -233,6 +251,39 @@
       "id": "r003",
       "file": "inbox/r003-194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
       "at": "2026-11-29T23:58:27.230Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "review",
+      "id": "m005",
+      "task": "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.review.md",
+      "at": "2026-11-30T00:31:08.993Z",
+      "from": "multi-epic-coordination-195"
+    },
+    {
+      "kind": "verdict",
+      "id": "m005",
+      "task": "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-30T00:31:24.907Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md",
+      "file": "inbox/r004-195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md",
+      "at": "2026-11-30T01:07:53.463Z",
+      "from": "multi-epic-coordination-195"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md",
+      "at": "2026-11-30T01:08:04.338Z",
       "by": "multi-epic-coordinator"
     }
   ]
