@@ -448,34 +448,101 @@ function addMissingHooks(settings: Settings, regs: HookRegistration[] = HOOK_REG
 }
 
 /**
- * The permission allow rule for agent channel writes (`139`). In a worktree run the subagents write
- * their payloads into the MAIN checkout's `.claude/channels/`, and the auto-mode classifier
- * intermittently denied that as a write to a shared resource. An explicit allow rule is evaluated
- * before the classifier. A single leading slash anchors the pattern to the settings file's project
- * root (the main checkout, where the session runs), so it is portable across machines; `//path`
- * would be absolute and `path` alone would be relative to the session's working directory.
+ * The permission allow rules for agent channel writes (`139`, corrected by `197`). The auto-mode
+ * classifier intermittently denied a worktree agent's write into the MAIN checkout's
+ * `.claude/channels/`; an explicit allow rule is evaluated before it. Two things the original rule
+ * got wrong (Claude Code's permission docs, "Read and Edit"):
+ *  - a `Write(path)` rule with a path never matches anything: file rules are checked as `Edit(path)`,
+ *    which covers Write, MultiEdit and NotebookEdit. So the rule is `Edit(...)`.
+ *  - a single leading slash anchors at the session's PRIMARY working directory, so a session started
+ *    in a worktree does not cover the main checkout's absolute channel paths a worktree agent is
+ *    shown (`163`). `//path` is absolute from the filesystem root, so a second rule names the main
+ *    checkout's channels directory absolutely. It is machine-specific, so it goes in the gitignored
+ *    `.claude/settings.local.json`, never the committed `settings.json`, which keeps only the
+ *    portable anchored rule.
  */
-export const CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
+export const CHANNEL_WRITE_ALLOW_RULE = "Edit(/.claude/channels/**)";
+
+/** The pre-`197` rule: accepted by Claude Code but never matched. An install replaces it. */
+export const LEGACY_CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
 
 /**
- * Add `CHANNEL_WRITE_ALLOW_RULE` to `permissions.allow` in place, unless it is already there. Every
- * other key and rule survives. A non-object `permissions` or non-array `allow` is left alone (it is
- * the user's, and not ours to repair). Returns the rules added.
+ * The main checkout's real root for `projectRoot`: the parent of the git common dir (so an install run
+ * from a linked worktree still names the main checkout), else `projectRoot` itself. Symlinks resolved.
  */
-export function addChannelAllowRule(settings: Settings): string[] {
+export function mainCheckoutRoot(projectRoot: string): string {
+  const real = (p: string): string => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return path.resolve(p);
+    }
+  };
+  try {
+    const common = execFileSync("git", ["rev-parse", "--git-common-dir"], {
+      cwd: projectRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const abs = real(path.resolve(projectRoot, common));
+    if (path.basename(abs) === ".git") return path.dirname(abs);
+  } catch {
+    // not a git checkout: fall through
+  }
+  return real(projectRoot);
+}
+
+/** The absolute (`//`) rule covering the main checkout's channels directory. */
+export function channelWriteAbsoluteRule(mainRoot: string): string {
+  return `Edit(//${mainRoot.replace(/^\/+/, "").replace(/\/+$/, "")}/.claude/channels/**)`;
+}
+
+/** The machine-specific absolute rule for `projectRoot`'s main checkout (goes in settings.local.json). */
+export function channelLocalAllowRule(projectRoot: string): string {
+  return channelWriteAbsoluteRule(mainCheckoutRoot(projectRoot));
+}
+
+/** Every channel allow rule an install writes for `projectRoot`, anchored rule first. */
+export function channelAllowRules(projectRoot: string): string[] {
+  return [CHANNEL_WRITE_ALLOW_RULE, channelLocalAllowRule(projectRoot)];
+}
+
+/** `settingsPathFor`'s clone-local sibling, where the machine-specific absolute rule lives. */
+export function localSettingsPathFor(projectRoot: string): string {
+  return path.join(projectRoot, ".claude", "settings.local.json");
+}
+
+/**
+ * Put `rules` into `permissions.allow` in place and drop the legacy `Write(...)` rule. The portable
+ * anchored rule goes in the committed settings.json and the absolute one in the gitignored
+ * settings.local.json (`197`), so each caller passes its own file's rules. Every other key and rule
+ * survives. A non-object `permissions` or non-array `allow` is left alone (it is the user's, and not
+ * ours to repair). Returns the rules added and whether the file changed at all, since removing the
+ * legacy rule alone is a change with nothing added.
+ */
+export function addChannelAllowRules(
+  settings: Settings,
+  rules: string[],
+  drop: string[] = []
+): { added: string[]; changed: boolean } {
   const permissions = settings.permissions;
   if (
     permissions !== undefined &&
     (permissions === null || typeof permissions !== "object" || Array.isArray(permissions))
   )
-    return [];
+    return { added: [], changed: false };
   const perms = (permissions ?? {}) as { allow?: unknown };
-  if (perms.allow !== undefined && !Array.isArray(perms.allow)) return [];
-  const allow = (perms.allow ?? []) as unknown[];
-  if (allow.includes(CHANNEL_WRITE_ALLOW_RULE)) return [];
-  perms.allow = [...allow, CHANNEL_WRITE_ALLOW_RULE];
+  if (perms.allow !== undefined && !Array.isArray(perms.allow)) return { added: [], changed: false };
+  const before = (perms.allow ?? []) as unknown[];
+  // `drop`: rules that must not live in this file (the absolute rule in the committed settings.json,
+  // where an earlier build put it); removed on every install so an update migrates them out.
+  const allow = before.filter((r) => r !== LEGACY_CHANNEL_WRITE_ALLOW_RULE && !drop.includes(r as string));
+  const added = rules.filter((r) => !allow.includes(r));
+  const changed = added.length > 0 || allow.length !== before.length;
+  if (!changed) return { added, changed };
+  perms.allow = [...allow, ...added];
   settings.permissions = perms;
-  return [CHANNEL_WRITE_ALLOW_RULE];
+  return { added, changed };
 }
 
 /**
@@ -483,11 +550,12 @@ export function addChannelAllowRule(settings: Settings): string[] {
  * `permissions` are dropped only when WE emptied them, so nothing of the user's is tidied away.
  * Returns whether the rule was removed.
  */
-export function removeChannelAllowRule(settings: Settings): boolean {
+export function removeChannelAllowRule(settings: Settings, projectRoot: string): boolean {
   const perms = settings.permissions as { allow?: unknown } | null | undefined;
   if (!perms || typeof perms !== "object" || !Array.isArray(perms.allow)) return false;
-  if (!perms.allow.includes(CHANNEL_WRITE_ALLOW_RULE)) return false;
-  const kept = perms.allow.filter((r) => r !== CHANNEL_WRITE_ALLOW_RULE);
+  const ours = [LEGACY_CHANNEL_WRITE_ALLOW_RULE, ...channelAllowRules(projectRoot)];
+  const kept = perms.allow.filter((r) => !ours.includes(r as string));
+  if (kept.length === perms.allow.length) return false;
   if (kept.length > 0) perms.allow = kept;
   else delete perms.allow;
   if (Object.keys(perms).length === 0) delete settings.permissions;
@@ -734,6 +802,8 @@ const GITIGNORE_ENTRIES = [
   // `080`: the durable run-metrics directory. recordRun also writes a `*` .gitignore into it, which is
   // the mechanism for a project installed before this line existed.
   "**/.claude/maestro-metrics/",
+  // `197`: the clone-local settings file holds the machine-specific absolute channel allow rule.
+  "**/.claude/settings.local.json",
 ];
 
 /** Append the missing entries under the Maestro header. Returns true if the file changed. */
@@ -909,6 +979,8 @@ export async function installRuntime(
   // Preflight: parse settings.json before writing anything. Throws with a message the UI shows.
   const settingsPath = settingsPathFor(projectRoot);
   const settings = readSettings(settingsPath);
+  const localSettingsPath = localSettingsPathFor(projectRoot);
+  const localSettings = readSettings(localSettingsPath);
 
   // Preflight, same rule as settings.json: an existing maestro.json that is not a parseable
   // version-3 config is the user's authored graph and is neither blanked nor stamped over (`096`).
@@ -945,8 +1017,19 @@ export async function installRuntime(
   const hooksRemoved = removeRetiredHooks(settings);
   const hooksMoved = [...updateHookMatchers(settings), ...updateHookCommands(settings)];
   const hooksAdded = addMissingHooks(settings);
-  const permissionsAdded = [...addChannelAllowRule(settings), ...addApprovalDenyRules(settings)];
-  if (hooksRemoved.length > 0 || hooksMoved.length > 0 || hooksAdded.length > 0 || permissionsAdded.length > 0)
+  const channelShared = addChannelAllowRules(
+    settings,
+    [CHANNEL_WRITE_ALLOW_RULE],
+    [channelLocalAllowRule(projectRoot)]
+  );
+  const permissionsAdded = [...channelShared.added, ...addApprovalDenyRules(settings)];
+  if (
+    hooksRemoved.length > 0 ||
+    hooksMoved.length > 0 ||
+    hooksAdded.length > 0 ||
+    permissionsAdded.length > 0 ||
+    channelShared.changed
+  )
     writeJsonAtomic(settingsPath, settings);
   // The retired scripts themselves, after the settings write: a crash between the two leaves a
   // harmless unreferenced file, never a hook pointing at a file that is gone.
@@ -960,6 +1043,12 @@ export async function installRuntime(
   }
 
   const gitignoreUpdated = ensureRepoRootGitignore(findRepoRoot(projectRoot));
+
+  // `197`: the machine-specific absolute channel rule goes in the gitignored settings.local.json,
+  // after the gitignore entry above so the file is never visible to git. Preflight-parsed above.
+  const channelLocal = addChannelAllowRules(localSettings, [channelLocalAllowRule(projectRoot)]);
+  if (channelLocal.changed) writeJsonAtomic(localSettingsPath, localSettings);
+  permissionsAdded.push(...channelLocal.added);
 
   // First install only: no maestro.json yet, so seed one right here instead of waiting for
   // /workflows' first Save — bringing the app in line with what the terminal `/maestro-install`

@@ -1,10 +1,10 @@
 ---
 name: installing-maestro
-description: "Explains how Maestro's runtime gets into and out of a project: the two implementations that must agree (the app's installRuntime() and the plugin's maestro-install.js), the asset + hook manifest they both write, why the install is project-local rather than global, how staleness is decided, which copy of a hook runs when the plugin and a project-local install are both live, and the two-level uninstall that separates 'stop the hooks' from 'delete my workflow graph'. Use when changing what an install writes, adding a runtime script or a hook, wondering why the plugin's copy of a hook did or didn't fire, wondering why a re-install changed nothing or reported the project stale, why a project's settings.json carries hooks and exactly one permissions rule (the channel Write allow), or what --purge actually deletes."
+description: "Explains how Maestro's runtime gets into and out of a project: the two implementations that must agree (the app's installRuntime() and the plugin's maestro-install.js), the asset + hook manifest they both write, why the install is project-local rather than global, how staleness is decided, which copy of a hook runs when the plugin and a project-local install are both live, and the two-level uninstall that separates 'stop the hooks' from 'delete my workflow graph'. Use when changing what an install writes, adding a runtime script or a hook, wondering why the plugin's copy of a hook did or didn't fire, wondering why a re-install changed nothing or reported the project stale, why a project's settings.json carries hooks and the channel Edit allow rules (one anchored in settings.json, one absolute in the gitignored settings.local.json), or what --purge actually deletes."
 metadata:
   type: concept-skill
-  version: "3.3"
-  last-update: 7f2a8f4bb915fdb98615f1eafd734745a1b80266
+  version: "3.4"
+  last-update: fa5a3f308cacb14edf30b735010ad46ebfbc2647
 ---
 
 # Installing Maestro
@@ -76,7 +76,7 @@ writes the block. The exclude line is preceded by a `# Maestro (added by maestro
 `maestro-uninstall.js --purge` (only purge, since a plain uninstall keeps the `maestro.json` and
 orchestrator skill the line hides) removes that marker+line pair, never a user's own `.claude/`
 line. Uninstall never removes the `.gitignore` block. The block also holds `**/.claude/maestro-tasks/claims/`
-(`066`) and `**/.claude/maestro-tasks/views/` (`172`); a re-install appends a missing line to an existing
+(`066`) and `**/.claude/maestro-tasks/views/` (`172`), and `**/.claude/settings.local.json` (`197`); a re-install appends a missing line to an existing
 block. See the manifest, two-implementations and uninstall-and-purge sub-concepts.
 
 **Terminal-only: formatter ignore files.** `maestro-install.js` appends the managed `.claude/` paths to each `.prettierignore`, `.eslintignore` or `.biomeignore` that already exists, and never creates one, so a formatter does not rewrite managed files into a hash no seed matches. `installRuntime()` has no equivalent, and `test/core/install-formatter-ignore.test.ts` covers only the script. The paths, the JSON fields and the decisions are in `plugins/maestro/skills/maestro-install/references/formatter-ignore.md`.
@@ -160,11 +160,13 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   arbitrate and always run from the plugin; none exists today — `maestro-channel-write-guard.js` was
   the last, closed by `121`. (It is also registered by the install, but deliberately never stands
   down — `122`.) Keep `hooks.json` and `HOOK_REGISTRATIONS` identical.
-- **The install writes HOOKS into `settings.json`, one permission allow rule, and three deny rules.** `032` kept its
-  grant out of settings (the orchestrator template's `allowed-tools`). The one allow exception is `139`'s
-  `Write(/.claude/channels/**)` in `permissions.allow` (`addChannelAllowRule`, both installers,
-  idempotent), added because a skill's `allowed-tools` cannot cover a subagent's writes. Do not add
-  a second allow rule without the same argument. `194` adds `APPROVAL_DENY_RULES` (`core/install.ts`)
+- **The install writes HOOKS into `settings.json`, the channel allow rules, and three deny rules.** `032` kept its
+  grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel
+  pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`
+  in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`
+  `Write(...)` rule never matched and is removed from both files. Installers also add `**/.claude/settings.local.json`
+  to the `.gitignore` `# Maestro` block. The grant exists because a skill's `allowed-tools` cannot cover a subagent's
+  writes. Do not add another allow rule without the same argument. `194` adds `APPROVAL_DENY_RULES` (`core/install.ts`)
   to `permissions.deny`: `Read` and `Edit` on `~/.config/maestro/keys/**`, and `Edit` on
   `~/.config/maestro/approvals/**`. Both installers merge them and both uninstallers remove them. See the manifest sub-concept. The rule stays unscoped
   even though lanes are per-scope since `144`: confining reviewer/refactor to their OWN

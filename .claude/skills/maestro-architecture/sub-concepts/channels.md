@@ -219,13 +219,18 @@ written after the sender's `SubagentStop` is unstamped, so the receiver is told 
 having it inlined. The SubagentStart worktree block also tells worktree subagents their shell starts in
 the main checkout (use `pnpm --dir`, `git -C`, no `cd`). Test: `test/core/worktree-channel-delivery.test.ts`.
 
-**The allow rule (`139`).** Both installers add `Write(/.claude/channels/**)` to `permissions.allow` in
-the project's `.claude/settings.json` (`addChannelAllowRule`, idempotent, other keys and rules kept; a
-malformed `permissions` is left alone). Claude Code evaluates allow rules before the auto-mode
-classifier; one leading slash anchors the pattern to the settings file's project root, i.e. the main
-checkout, so it is portable (`//path` is absolute, a bare path is relative to the session's cwd). The
-payload instruction and the worktree block tell agents to create a channel file with `Write` (it makes
-the folder), never `mkdir` in Bash, which the rule does not cover. **Evidence is one clean run, not
+**The allow rules (`139`, corrected by `197`).** `permissions.allow` holds two channel rules, one per file:
+`Edit(/.claude/channels/**)` in the committed `.claude/settings.json` (portable, anchored), and the
+machine-specific `Edit(//<main checkout real path>/.claude/channels/**)` in the gitignored
+`.claude/settings.local.json`. The `139` rule was `Write(...)`, which never matched: file rules are
+checked as `Edit`, and a single leading slash anchors at the session's PRIMARY working directory, so a
+worktree session did not cover the main checkout's absolute paths (`163`). Installers remove the legacy
+`Write` rule from both files, migrate a leftover absolute rule out of `settings.json`, and add
+`**/.claude/settings.local.json` to the `.gitignore` `# Maestro` block; uninstall and `--purge` cover
+both files (`addChannelAllowRules`, `channelLocalAllowRule`, `localSettingsPathFor`,
+`removeChannelAllowRule`, `mainCheckoutRoot`, `channelAllowRules`). The payload instruction and the
+worktree block tell agents to create a channel file with `Write` (it makes the folder), never `mkdir`
+in Bash, which no rule covers. The `104` and `139` denials are inferred to come from the dead `Write` rule; not reproduced against a live classifier. **Evidence is one clean run, not
 proof:** the denial was intermittent (tasks 101, 102, 137), so a worktree run with the rule in place
 whose channel writes were all allowed (task 139, via an equivalent absolute rule in
 `settings.local.json`) is consistent with the fix but cannot show it. The orchestrator-writes-it

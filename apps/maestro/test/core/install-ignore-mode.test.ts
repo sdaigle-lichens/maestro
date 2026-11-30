@@ -67,7 +67,8 @@ describe("maestro-install.js --ignore-mode", () => {
     expect(fs.readFileSync(shared, "utf8")).toBe(original);
     const local = JSON.parse(fs.readFileSync(path.join(root, ".claude", "settings.local.json"), "utf8"));
     expect(Object.keys(local.hooks).length).toBeGreaterThan(0);
-    expect(local.permissions.allow).toContain("Write(/.claude/channels/**)");
+    expect(local.permissions.allow).toContain("Edit(/.claude/channels/**)");
+    expect(local.permissions.allow.some((r: string) => r.startsWith("Edit(//"))).toBe(true);
     // Re-run: nothing registered twice.
     const before = fs.readFileSync(path.join(root, ".claude", "settings.local.json"), "utf8");
     run(root, "--ignore-mode", "ignored");
@@ -240,6 +241,34 @@ describe("maestro-install.js --ignore-mode", () => {
     expect(status).toBe(1);
     expect(json.refused).toBe("ignore-mode");
     expect(fs.existsSync(path.join(root, ".claude"))).toBe(false);
+  });
+});
+
+// `197`: an ignored-mode install keeps its hooks AND both channel allow rules in settings.local.json,
+// so purge must clean that file the same way it cleans settings.json.
+describe("maestro-uninstall.js --purge and the ignored-mode settings.local.json (197)", () => {
+  it("purge deletes the settings.local.json an ignored install created", () => {
+    const root = gitProject();
+    run(root, "--ignore-mode", "ignored");
+    const localFile = path.join(root, ".claude", "settings.local.json");
+    expect(fs.existsSync(localFile)).toBe(true);
+    uninstall(root, "--purge");
+    expect(fs.existsSync(localFile)).toBe(false);
+  });
+
+  it("purge keeps a settings.local.json the user added to, dropping only our hooks and rules", () => {
+    const root = gitProject();
+    run(root, "--ignore-mode", "ignored");
+    const localFile = path.join(root, ".claude", "settings.local.json");
+    const s = JSON.parse(fs.readFileSync(localFile, "utf8"));
+    s.model = "haiku";
+    s.permissions.allow.push("Bash(pwd)");
+    fs.writeFileSync(localFile, JSON.stringify(s, null, 2));
+    uninstall(root, "--purge");
+    expect(JSON.parse(fs.readFileSync(localFile, "utf8"))).toEqual({
+      model: "haiku",
+      permissions: { allow: ["Bash(pwd)"] },
+    });
   });
 });
 

@@ -137,13 +137,15 @@ function removeMaestroHooks(settings) {
 }
 
 // Undo maestro-install.js's channel allow rule (`139`); mirrors uninstall.ts's removeChannelAllowRule.
-// Removes only the exact rule; allow/permissions are dropped only where WE emptied them.
-const CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
-function removeChannelAllowRule(settings) {
+// Removes only the exact rules (current, absolute main-checkout and the pre-`197` Write one);
+// allow/permissions are dropped only where WE emptied them.
+const { channelAllowRules, LEGACY_CHANNEL_WRITE_ALLOW_RULE } = require("./maestro-install.js");
+function removeChannelAllowRule(settings, projectRoot) {
   const perms = settings.permissions;
   if (!perms || typeof perms !== "object" || !Array.isArray(perms.allow)) return false;
-  if (!perms.allow.includes(CHANNEL_WRITE_ALLOW_RULE)) return false;
-  const kept = perms.allow.filter((r) => r !== CHANNEL_WRITE_ALLOW_RULE);
+  const ours = [LEGACY_CHANNEL_WRITE_ALLOW_RULE, ...channelAllowRules(projectRoot)];
+  const kept = perms.allow.filter((r) => !ours.includes(r));
+  if (kept.length === perms.allow.length) return false;
   if (kept.length > 0) perms.allow = kept;
   else delete perms.allow;
   if (Object.keys(perms).length === 0) delete settings.permissions;
@@ -169,7 +171,7 @@ function removeApprovalDenyRules(settings) {
 
 // Removes the Maestro hooks (and any legacy `agent: "maestro"` from older installs)
 // from settings.json in one read/write. Returns which keys were touched.
-function cleanSettings(settingsPath) {
+function cleanSettings(settingsPath, deleteWhenEmpty = false) {
   if (!fs.existsSync(settingsPath)) return { removedAgentSetting: false, removedHooks: false };
   let settings;
   try {
@@ -183,10 +185,13 @@ function cleanSettings(settingsPath) {
     removedAgentSetting = true;
   }
   const removedHooks = removeMaestroHooks(settings);
-  const removedRule = removeChannelAllowRule(settings);
+  const removedRule = removeChannelAllowRule(settings, projectDir);
   const removedDeny = removeApprovalDenyRules(settings);
   if (removedAgentSetting || removedHooks.length > 0 || removedRule || removedDeny) {
-    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+    // `197`: a settings.local.json the install created (only our rule in it) is deleted on purge,
+    // as uninstall.ts does; never when the user kept anything in it, nor without --purge.
+    if (deleteWhenEmpty && purge && Object.keys(settings).length === 0) fs.rmSync(settingsPath, { force: true });
+    else fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
   }
   return { removedAgentSetting, removedHooks: removedHooks.length > 0 };
 }
@@ -296,7 +301,7 @@ try {
 
   // An `ignored`-mode install registered its hooks in settings.local.json; clean both files.
   const sharedClean = cleanSettings(path.join(claudeDir, "settings.json"));
-  const localClean = cleanSettings(path.join(claudeDir, "settings.local.json"));
+  const localClean = cleanSettings(path.join(claudeDir, "settings.local.json"), true);
   const removedAgentSetting = sharedClean.removedAgentSetting || localClean.removedAgentSetting;
   const removedHooks = sharedClean.removedHooks || localClean.removedHooks;
   // `064`: `maestro_sessions/` is the live per-session state (one directory per Claude Code

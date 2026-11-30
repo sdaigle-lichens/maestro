@@ -76,9 +76,10 @@ place the refresh procedure is written down.
    Run it in exactly this form, unquoted: the sandbox allow-list's `excludedCommands` entry
    (step 1) matches this literal command text. This overwrites the project-copied scripts in `.claude/scripts/` with the plugin's, and stamps
    the plugin's `plugin.json` version into `maestro.json`'s `runtimeVersion` — the field the Step 0
-   check compares against. It also adds the `Write(/.claude/channels/**)` allow rule to
-   `.claude/settings.json` when missing (`permissionsAdded` in its JSON summary), so subagents'
-   channel writes are not judged by the auto-mode classifier; a second run leaves settings unchanged.
+   check compares against. It also adds the `Edit(/.claude/channels/**)` and absolute main-checkout `Edit(//…/.claude/channels/**)` allow rules when missing: the portable `Edit(/.claude/channels/**)` in
+   `.claude/settings.json`, and the machine-specific absolute one in the gitignored `.claude/settings.local.json` (the installer
+   also adds that file to the repo `.gitignore`); the old `Write(...)` rule is removed from both (`permissionsAdded` in its JSON
+   summary), so subagents' channel writes are not judged by the auto-mode classifier; a second run leaves both files unchanged.
    A project installed with `--ignore-mode ignored` keeps that mode without the flag (the installer
    finds its marker in `.git/info/exclude`): hooks and the allow rule go to `.claude/settings.local.json`
    and the tracked `settings.json` and `.gitignore` are not touched.
