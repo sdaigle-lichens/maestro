@@ -459,6 +459,7 @@ claims; one line per outcome; and that the command, manager skill and core modul
   mounts it read-only. In a container it rejects any ref update under `refs/` except the worker's own
   `task-NNN` (`MAESTRO_WORKER_BRANCH`) and the rebase, stash, bisect and worktree refs. The default branch's
   loose ref file and `packed-refs` are mounted read-only, so the default branch is refused even without the hook.
+  - Leftover pseudo-refs (`199`). Git deletes `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `REBASE_HEAD` and `AUTO_MERGE` through a ref transaction that locks the read-only `packed-refs`, so the delete fails with `Unable to create '.git/packed-refs.lock': Read-only file system` and the files stay. In a Docker worker the hook's `aborted` state removes them itself (a plain file delete). The launcher prints `REF_GUARD_LOCK_NOTE` once per launch. A worker launched before `199` keeps the old hook until it is relaunched.
 - **Stale shared files.** `status.json` and an epic's `state.json` are checked by stamp. A container refuses a
   stale one with `out of date in this container` and writes nothing. A task file is checked only through
   its `## Blocked by` against the tracker, so a change to a manager direction or other task text can still be

@@ -10,6 +10,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 
 import {
+  REF_GUARD_LOCK_NOTE,
   REF_GUARD_MARKER,
   REF_GUARD_READONLY_PATHS,
   WORKER_BRANCH_ENV,
@@ -128,6 +129,51 @@ describe("the reference-transaction guard in a worker container (191)", () => {
 
     expect(failure(WORKER, "update-ref", "refs/heads/task-191", head)).toBeNull();
     expect(failure(WORKER, "stash", "-q")).toBeNull();
+  });
+
+  it("removes the pseudo-refs git could not delete while packed-refs cannot be locked (199)", () => {
+    guardedRepo();
+    const sh = (cmd: string) => execFileSync("sh", ["-c", cmd], { cwd: repo, encoding: "utf8" });
+    // The container mounts packed-refs read-only, so git cannot take packed-refs.lock; a directory in its
+    // place makes the same lock attempt fail here.
+    sh("mkdir .git/packed-refs.lock; git rev-parse HEAD > .git/CHERRY_PICK_HEAD");
+
+    const out = failure(WORKER, "reset", "-q", "--hard", "HEAD");
+
+    expect(out === null || out.includes("packed-refs.lock")).toBe(true);
+    expect(sh("ls .git").split("\n")).not.toContain("CHERRY_PICK_HEAD");
+    expect(git({}, "status", "--porcelain=v1", "-b")).not.toContain("cherry");
+  });
+
+  it("leaves no REBASE_HEAD or CHERRY_PICK_HEAD after a real rebase while packed-refs cannot be locked (199)", () => {
+    const { m1 } = guardedRepo();
+    const sh = (cmd: string) => execFileSync("sh", ["-c", cmd], { cwd: repo, encoding: "utf8" });
+    sh("mkdir .git/packed-refs.lock");
+
+    expect(failure(WORKER, "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "work")).toBeNull();
+    failure(WORKER, "rebase", "-q", "main");
+
+    const left = sh("ls .git").split("\n");
+    expect(left).not.toContain("REBASE_HEAD");
+    expect(left).not.toContain("CHERRY_PICK_HEAD");
+    expect(git({}, "merge-base", "main", "task-191")).toBe(m1);
+    expect(git({}, "status", "--porcelain=v1", "-b")).not.toContain("cherry");
+  }, 30_000);
+
+  it("leaves those pseudo-refs alone outside a worker container (199)", () => {
+    guardedRepo();
+    const sh = (cmd: string) => execFileSync("sh", ["-c", cmd], { cwd: repo, encoding: "utf8" });
+    sh("mkdir .git/packed-refs.lock; git rev-parse HEAD > .git/REBASE_HEAD");
+
+    failure({}, "reset", "-q", "--hard", "HEAD");
+
+    expect(sh("ls .git").split("\n")).toContain("REBASE_HEAD");
+  });
+
+  it("names the harmless packed-refs.lock error in the launcher note (199)", () => {
+    expect(REF_GUARD_LOCK_NOTE).toContain("packed-refs.lock");
+    expect(REF_GUARD_LOCK_NOTE).toContain("harmless");
+    expect(REF_GUARD_LOCK_NOTE).not.toContain("\n");
   });
 
   it("does nothing outside a worker container: the host can move any branch", () => {

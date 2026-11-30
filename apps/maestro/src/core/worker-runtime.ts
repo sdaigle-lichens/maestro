@@ -69,6 +69,14 @@ export const REF_GUARD_READONLY_PATHS = [".git/packed-refs"] as const;
 /** `191`: the task branch the worker may move (`task-NNN`), set on the container by the launcher. */
 export const WORKER_BRANCH_ENV = "MAESTRO_WORKER_BRANCH";
 
+/**
+ * `199`: printed once per launch. A rebase or reset in the container prints `Unable to create
+ * '.git/packed-refs.lock': Read-only file system` because `packed-refs` is mounted read-only on purpose
+ * (`191`); the git command itself still succeeds and the guard hook removes the leftover pseudo-refs.
+ */
+export const REF_GUARD_LOCK_NOTE =
+  "maestro worker: a git rebase or reset in the container may print \"Unable to create '.git/packed-refs.lock': Read-only file system\". That is expected and harmless: packed-refs is read-only so the worker cannot move the default branch.";
+
 /** `191`: first line of the guard hook, so the launcher can tell its own hook from one the user wrote. */
 export const REF_GUARD_MARKER = "# maestro-ref-guard (191)";
 
@@ -86,7 +94,28 @@ export function refGuardScript(): string {
   return `#!/bin/sh
 ${REF_GUARD_MARKER}
 # Rejects a Maestro Docker worker's update to any ref but its own task branch. A no-op everywhere else.
-if [ "$1" != "prepared" ] || [ "$${WORKER_RUNTIME_ENV}" != "docker" ]; then
+if [ "$${WORKER_RUNTIME_ENV}" != "docker" ]; then
+  cat >/dev/null
+  exit 0
+fi
+# \`199\`: git deletes CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD and AUTO_MERGE through a ref transaction,
+# which locks the read-only packed-refs and aborts. The file is then left behind and later makes git status
+# claim a cherry-pick is in progress and a commit reuse its author and date. Remove it here: a plain file
+# delete in the worktree's git directory takes no packed-refs lock.
+if [ "$1" = "aborted" ]; then
+  while read -r old new ref; do
+    case "$ref" in
+      CHERRY_PICK_HEAD|REVERT_HEAD|REBASE_HEAD|AUTO_MERGE)
+        case "$new" in
+          *[!0]*) ;;
+          *) f="$(git rev-parse --git-path "$ref" 2>/dev/null)" && [ -n "$f" ] && rm -f "$f" ;;
+        esac
+        ;;
+    esac
+  done
+  exit 0
+fi
+if [ "$1" != "prepared" ]; then
   cat >/dev/null
   exit 0
 fi
