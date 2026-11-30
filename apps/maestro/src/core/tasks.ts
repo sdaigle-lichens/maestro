@@ -103,16 +103,37 @@ function writeStatusMap(dir: string, statusMap: StatusMap): void {
 function listTaskFiles(dir: string): string[] {
   try {
     // Numbered files sort lexicographically into their topological run order.
-    return (
-      fs
-        .readdirSync(dir)
-        // `130`: `<task>.review.md` files sit beside the tasks but are not tasks.
-        .filter((f) => f.endsWith(".md") && !/\.review(-\d+)?\.md$/.test(f))
-        .sort((a, b) => a.localeCompare(b))
-    );
+    const named = fs
+      .readdirSync(dir)
+      // `130`: `<task>.review.md` files sit beside the tasks but are not tasks.
+      .filter((f) => f.endsWith(".md") && !/\.review(-\d+)?\.md$/.test(f))
+      .sort((a, b) => a.localeCompare(b));
+    return withoutSideFiles(named, (f) => readFileSafe(dir, f));
   } catch {
     return [];
   }
+}
+
+/**
+ * `196`: a worker's side file (`195-verify-timings.md`) is named like a task. Task numbers are unique,
+ * so when several files share a number only the one(s) with a `## Acceptance criteria` section are
+ * tasks (the first by name when none has it); the others are side files and never become entries.
+ * Twin: `withoutSideFiles` in plugins/maestro/scripts/lib/maestro-tasks.cjs.
+ */
+export function withoutSideFiles(sorted: string[], read: (file: string) => string): string[] {
+  const byNumber = new Map<string, string[]>();
+  for (const f of sorted) {
+    const n = /^(\d+)-/.exec(f)?.[1];
+    if (n) byNumber.set(n, [...(byNumber.get(n) ?? []), f]);
+  }
+  const drop = new Set<string>();
+  for (const group of byNumber.values()) {
+    if (group.length < 2) continue;
+    const tasks = group.filter((f) => /^##\s+Acceptance criteria/im.test(read(f)));
+    const keep = new Set(tasks.length ? tasks : [group[0]]);
+    for (const f of group) if (!keep.has(f)) drop.add(f);
+  }
+  return sorted.filter((f) => !drop.has(f));
 }
 
 function readFileSafe(dir: string, filename: string): string {

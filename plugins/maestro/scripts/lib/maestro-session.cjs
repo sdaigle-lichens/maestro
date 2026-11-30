@@ -2143,6 +2143,7 @@ function bareRecipient(to) {
   return typeof to === "string" ? to.replace(/\s*\[[^\]]*\]\s*$/, "").trim() : "";
 }
 var HUMAN_SECTIONS = "'## Changed' (files and areas), '## Did' (one line per agent), '## Deviations from the ticket' and, on a re-review, '## Corrections since the last round'";
+var LATE_VERDICT_NOTE = "A manager verdict recorded for this stop after the fallback started replaces the pending human review: the success path continues on it. Say in the brief's '## Fallback to human review' section which one decided the stop, the manager's verdict id or the user's answer.";
 var BRIEF_SECTIONS = "'## Goal', '## Deviations', '## Decisions', '## Touches' (files and modules by name, never a diff), '## Sibling impact' and '## Questions'";
 function checkHumanReview(input) {
   if (input.toolName !== "AskUserQuestion" && input.toolName !== "SendMessage") return { allow: true };
@@ -2190,7 +2191,7 @@ function checkHumanReview(input) {
   if (stop.label === MANAGER_REVIEW_LABEL) {
     return {
       allow: false,
-      reason: `Manager review round ${round}: the review file is missing. Write ${file} first, as the direction brief with the sections ${BRIEF_SECTIONS}. Then record it with \`node .claude/scripts/maestro-epic.cjs review-request --task "${state.active_task}" --file "${file}"\` and send the manager the one line it prints. On an escalation, or the fallback to human review (no epic, no live manager), the same file is the summary: ${SUMMARY_PLACEMENT(file)}`
+      reason: `Manager review round ${round}: the review file is missing. Write ${file} first, as the direction brief with the sections ${BRIEF_SECTIONS}. Then record it with \`node .claude/scripts/maestro-epic.cjs review-request --task "${state.active_task}" --file "${file}"\` and send the manager the one line it prints. On an escalation, or the fallback to human review (no epic, no live manager), the same file is the summary: ${SUMMARY_PLACEMENT(file)} ${LATE_VERDICT_NOTE}`
     };
   }
   return {

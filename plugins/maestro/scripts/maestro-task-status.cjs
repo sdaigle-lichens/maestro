@@ -714,11 +714,29 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     );
     return;
   }
-  const startPoint = hostBase || (branchExists(def) ? def : `origin/${def}`);
-  const startedFrom = hostBase
-    ? `started from ${hostBase.slice(0, 12)}, ${def} on the host when this worker was launched; later commits to ${def} are integrated by the host merge`
-    : `started from ${def}, the default branch from origin/HEAD` +
-      (inContainer ? "; WARNING: the launcher passed no base commit, so this container's view of it may be stale" : "");
+  // `196`: no local task branch (checked above) but a remote-tracking ref for it means the work was
+  // pushed from another machine: start from that, on a new local branch at that commit. Only the ref
+  // as last fetched is read; nothing here touches the network.
+  const remoteRef = `origin/${branch}`;
+  const pushed =
+    !freeform &&
+    !hostBase &&
+    gitTry(projectDir, ["rev-parse", "--verify", "--quiet", `refs/remotes/${remoteRef}^{commit}`]).ok;
+  const fetchCmd = `! git -C ${shellQuote(projectDir)} fetch origin ${branch}`;
+  const startPoint = pushed ? remoteRef : hostBase || (branchExists(def) ? def : `origin/${def}`);
+  let startedFrom = pushed
+    ? `started from ${remoteRef}, the work pushed from another machine, on a new local ${branch} at that commit. ` +
+      `That is the remote-tracking ref as last fetched; if more was pushed since, ask the user to run \`${fetchCmd}\` and then \`git -C ${shellQuote(wtPath)} merge --ff-only ${remoteRef}\``
+    : hostBase
+      ? `started from ${hostBase.slice(0, 12)}, ${def} on the host when this worker was launched; later commits to ${def} are integrated by the host merge`
+      : `started from ${def}, the default branch from origin/HEAD` +
+        (inContainer
+          ? "; WARNING: the launcher passed no base commit, so this container's view of it may be stale"
+          : "");
+  if (!pushed && !freeform && !hostBase)
+    startedFrom +=
+      `. No ${remoteRef} is known here and nothing was fetched. If this task's work was committed and pushed from another machine, ` +
+      `do not start on it: ask the user to run \`${fetchCmd}\` first, remove this worktree and branch, and run \`worktree\` again`;
 
   try {
     // `186`: a worker container mounts .git/config read-only, so no upstream may be recorded there.
@@ -729,6 +747,19 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
       .trim()
       .split("\n")
       .pop();
+    // `196`: a git step the sandbox blocks goes to the user as the exact command, never retried.
+    if (
+      /Operation not permitted|Permission denied|Read-only file system/i.test(String(err.stderr || err.message || ""))
+    ) {
+      const tracking = inContainer ? " --no-track" : "";
+      process.stdout.write(
+        `Maestro tasks: worktree creation SANDBOX-BLOCKED — git could not write the worktree's metadata (${detail}). ` +
+          `Do NOT retry it from this session. Ask the user to run:\n` +
+          `  ! git -C ${shellQuote(projectDir)} worktree add${tracking} -b ${shellQuote(branch)} ${shellQuote(wtPath)} ${shellQuote(startPoint)}\n` +
+          `Nothing else was changed: once it ran, work in that directory (the worktree and branch it creates are the ones this command would have made).\n`
+      );
+      return;
+    }
     process.stdout.write(
       `Maestro tasks: could not create worktree ${wtPath} on branch ${branch} (${detail}). Tell the user; do not start the work in the main checkout while another session is active.\n`
     );

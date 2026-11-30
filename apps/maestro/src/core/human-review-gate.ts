@@ -144,6 +144,16 @@ const HUMAN_SECTIONS =
   "'## Changed' (files and areas), '## Did' (one line per agent), '## Deviations from the ticket' and, " +
   "on a re-review, '## Corrections since the last round'";
 
+/**
+ * `196`: said wherever the fallback to a human review is described. A manager verdict recorded for the
+ * same stop after the fallback started replaces the pending human review; the brief then says which
+ * one decided the stop. Who may decide is unchanged.
+ */
+export const LATE_VERDICT_NOTE =
+  "A manager verdict recorded for this stop after the fallback started replaces the pending human review: " +
+  "the success path continues on it. Say in the brief's '## Fallback to human review' section which one " +
+  "decided the stop, the manager's verdict id or the user's answer.";
+
 const BRIEF_SECTIONS =
   "'## Goal', '## Deviations', '## Decisions', '## Touches' (files and modules by name, never a diff), " +
   "'## Sibling impact' and '## Questions'";
@@ -242,7 +252,7 @@ export function checkHumanReview(input: {
         `with the sections ${BRIEF_SECTIONS}. Then record it with \`node .claude/scripts/maestro-epic.cjs ` +
         `review-request --task "${state.active_task}" --file "${file}"\` and send the manager the one line it ` +
         "prints. On an escalation, or the fallback to human review (no epic, no live manager), the same file is " +
-        `the summary: ${SUMMARY_PLACEMENT(file)}`,
+        `the summary: ${SUMMARY_PLACEMENT(file)} ${LATE_VERDICT_NOTE}`,
     };
   }
   return {
