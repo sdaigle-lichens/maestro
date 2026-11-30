@@ -89,7 +89,9 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   patch. The end boundary already ran, so it needs `--force` to run again after 197.
 - 198 joined (user, 2026-11-30, from 197's r011): a near-miss HANDOFF label is routed when exactly
   one edge of that agent fits (same verdict), and reported; ambiguous or no fit still asks the user.
-  Not started. 197's other suggestion (a `landing.regenerate` entry for `scribe-output/`) was dropped:
+  Not started. Blocked by containerized-workers' 191 (user, 2026-11-30): no two tasks sharing
+  `plugin.json`, generated libs or the orchestrator template run at once; 198 starts after 191 merges.
+  197's other suggestion (a `landing.regenerate` entry for `scribe-output/`) was dropped:
   `scribe-output/*.ast.json` is already in `landing.regenerate`; 197's rebase stopped because the
   hand-written SKILL.md `last-update` stamps also conflicted, which no regenerate command can rebuild.
 - 197's absolute channel rule (user, 2026-11-30, after manager escalation m007, option b): it goes

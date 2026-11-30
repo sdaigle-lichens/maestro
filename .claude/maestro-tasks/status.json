@@ -1032,8 +1032,10 @@
     }
   },
   "198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md": {
-    "status": "ready",
-    "blockedBy": [],
+    "status": "blocked",
+    "blockedBy": [
+      "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
+    ],
     "epic": "worktree-handoff-fixes"
   }
 }
