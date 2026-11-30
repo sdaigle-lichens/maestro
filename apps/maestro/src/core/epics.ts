@@ -26,6 +26,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { mainCheckoutRoot } from "./worktree.js";
+import { assertFreshShared, writeStamped } from "./shared-stamp.js";
+import { isContainerWorker } from "./worker-runtime.js";
 import { gateManagerApproval, isReviewFile, LATE_VERDICT_NOTE } from "./human-review-gate.js";
 import {
   approvalRoute,
@@ -284,6 +286,10 @@ function withLock<T>(dir: string, fn: () => T): T {
 export function readEpicState(projectRoot: string, slug: string): EpicState | null {
   const dir = epicDirFor(projectRoot, slug);
   if (!dir) return null;
+  // `191`: every read of an epic's state refuses in a container whose view of the file is stale, so
+  // `show`, `reports`, `ready` and `list` never print the old state (shared-stamp.ts). Outside the try:
+  // the refusal must not become "no such epic".
+  assertFreshShared(path.join(dir, STATE_FILE), `epic "${slug}" state`, isContainerWorker());
   try {
     const data: unknown = JSON.parse(fs.readFileSync(path.join(dir, STATE_FILE), "utf8"));
     if (!data || typeof data !== "object") return null;
@@ -304,9 +310,8 @@ export function readEpicState(projectRoot: string, slug: string): EpicState | nu
 
 function writeEpicState(dir: string, state: EpicState): void {
   const target = path.join(dir, STATE_FILE);
-  const tmp = `${target}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify(state, null, 2)}\n`);
-  fs.renameSync(tmp, target);
+  // `191`: stamped, so a container can tell its view of the file is stale (shared-stamp.ts)
+  writeStamped(target, `${JSON.stringify(state, null, 2)}\n`);
 }
 
 /**
@@ -317,6 +322,8 @@ export function updateState<T>(projectRoot: string, slug: string, fn: (state: Ep
   const dir = epicDirFor(projectRoot, slug);
   if (!dir || !fs.existsSync(path.join(dir, STATE_FILE))) throw new Error(`no epic "${slug}"`);
   return withLock(dir, () => {
+    // `191`: a container whose view of state.json is stale refuses instead of overwriting the host's
+    assertFreshShared(path.join(dir, STATE_FILE), `epic "${slug}" state`, isContainerWorker());
     const state = readEpicState(projectRoot, slug);
     if (!state) throw new Error(`epic "${slug}" has an unreadable ${STATE_FILE}`);
     const result = fn(state);
@@ -642,14 +649,27 @@ export function taskClaimName(projectRoot: string, task: string): string | null 
   return claimSessionName(tasksDirFor(mainCheckoutRoot(projectRoot)), path.basename(task));
 }
 
+/**
+ * `191`: the tracker as the epic commands read it. In a container a stale view would make `report`
+ * judge a done task as not done (or the reverse), so it refuses instead (shared-stamp.ts).
+ */
+function freshTracker(projectRoot: string): ReturnType<typeof readTaskTracker> {
+  assertFreshShared(
+    path.join(tasksDirFor(projectRoot), "status.json"),
+    "the task tracker (status.json)",
+    isContainerWorker()
+  );
+  return readTaskTracker(projectRoot);
+}
+
 /** The epic a task belongs to, from the tracker; null when it belongs to none. */
 export function epicOfTask(projectRoot: string, filename: string): string | null {
-  return readTaskTracker(projectRoot)[path.basename(filename)]?.epic ?? null;
+  return freshTracker(projectRoot)[path.basename(filename)]?.epic ?? null;
 }
 
 /** A task's tracker status (`done`, `ready`, `blocked`, ...), or null when it is not in the tracker (`170`). */
 export function taskStatusOf(projectRoot: string, filename: string): string | null {
-  return readTaskTracker(projectRoot)[path.basename(filename)]?.status ?? null;
+  return freshTracker(projectRoot)[path.basename(filename)]?.status ?? null;
 }
 
 const INBOX_PREFIX: Record<EpicInboxEntry["kind"], string> = { report: "r", note: "n", review: "m" };
@@ -1245,7 +1265,7 @@ export function showEpic(projectRoot: string, slug: string, home: string = os.ho
   const dir = epicDirFor(projectRoot, slug);
   if (!state || !dir) throw new Error(`no epic "${slug}"`);
   const root = mainCheckoutRoot(projectRoot);
-  const tracker = readTaskTracker(root);
+  const tracker = freshTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
   const config = readConfig(root);
   const model = resolveWorkerModel(config);
@@ -1501,7 +1521,7 @@ export function readyTasks(
   if (!state) throw new Error(`no epic "${slug}"`);
   if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
   const root = mainCheckoutRoot(projectRoot);
-  const tracker = readTaskTracker(root);
+  const tracker = freshTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
   const config = readConfig(root);
   const model = resolveWorkerModel(config);

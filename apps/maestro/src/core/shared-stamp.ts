@@ -1,0 +1,114 @@
+// `191`: a file the host rewrites by rename (status.json, an epic's state.json) can stay at its old
+// content inside a running Docker container, so a containerized worker that reads it, changes it and
+// writes it back would overwrite the host's newer version. Every writer therefore leaves a stamp, an
+// empty file named after the content it wrote, in a git-ignored `.stamps/` folder beside the file. A
+// new name is always visible in the container, so the stamp list is current even when the file is not.
+// In a container, a file whose content matches no stamp is stale and is refused, never rewritten.
+//
+// Twin: the stamp helpers in plugins/maestro/scripts/lib/maestro-tasks.cjs (hand-written, as that
+// file is). The stamp name must stay identical; test/core/shared-stamp-191.test.ts compares them.
+// `fs`/`path`/`crypto` only.
+
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+export const STAMP_DIR = ".stamps";
+
+/** `<file name>.<first 20 hex of sha256 of the text>`. */
+export function stampName(file: string, text: string): string {
+  return `${path.basename(file)}.${crypto.createHash("sha256").update(text).digest("hex").slice(0, 20)}`;
+}
+
+function stampsOf(file: string): string[] {
+  const prefix = `${path.basename(file)}.`;
+  try {
+    return fs.readdirSync(path.join(path.dirname(file), STAMP_DIR)).filter((n) => n.startsWith(prefix));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Whether `file` holds what the last stamped writer wrote. True when nothing was ever stamped (an
+ * older host version wrote it: nothing to compare against) or the file is absent.
+ */
+export function isFreshShared(file: string): boolean {
+  const stamps = stampsOf(file);
+  if (stamps.length === 0) return true;
+  let text: string;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch {
+    return true;
+  }
+  return stamps.includes(stampName(file, text));
+}
+
+/** Writes `text` to `file` by rename and leaves its stamp: stamp first, rename, then prune the old ones. */
+export function writeStamped(file: string, text: string): void {
+  const dir = path.join(path.dirname(file), STAMP_DIR);
+  fs.mkdirSync(dir, { recursive: true });
+  const ignore = path.join(dir, ".gitignore");
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
+  const mine = stampName(file, text);
+  fs.writeFileSync(path.join(dir, mine), "");
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+  for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
+}
+
+/** Stamps a file some other code just wrote (a merge's tracker write), without rewriting it. */
+export function stampExisting(file: string): void {
+  let text: string;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch {
+    return;
+  }
+  const dir = path.join(path.dirname(file), STAMP_DIR);
+  fs.mkdirSync(dir, { recursive: true });
+  const ignore = path.join(dir, ".gitignore");
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
+  const mine = stampName(file, text);
+  fs.writeFileSync(path.join(dir, mine), "");
+  for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
+}
+
+/**
+ * Stamps the current tracker and every epic's state.json. The launcher calls it before a container
+ * starts, so a file the host changed without a stamped write (a `git pull`) does not make the new
+ * container refuse. Returns the files it stamped.
+ */
+export function stampSharedFiles(repoRoot: string): string[] {
+  const files = [path.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
+  const epics = path.join(repoRoot, ".claude", "epics");
+  try {
+    for (const e of fs.readdirSync(epics)) files.push(path.join(epics, e, "state.json"));
+  } catch {
+    // no epics folder
+  }
+  const done: string[] = [];
+  for (const f of files) {
+    if (!fs.existsSync(f)) continue;
+    stampExisting(f);
+    done.push(f);
+  }
+  return done;
+}
+
+/** The refusal a containerized command prints when `file` is stale; names the way out. */
+export function staleSharedMessage(file: string, what: string): string {
+  return (
+    `${what} (${file}) is out of date in this container: the host changed it after this container started, ` +
+    `and the container still shows the old content. Nothing was written, so the host's version is safe. ` +
+    `Stop this worker and start it again with --resume (a new container sees the current file), ` +
+    `or ask the epic manager to run the command on the host.`
+  );
+}
+
+/** Throws the refusal when this is a container worker and `file` is stale. */
+export function assertFreshShared(file: string, what: string, inContainer: boolean): void {
+  if (inContainer && !isFreshShared(file)) throw new Error(staleSharedMessage(file, what));
+}

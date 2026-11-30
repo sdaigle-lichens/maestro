@@ -13,6 +13,8 @@ export type { MaestroTask, TaskStatus };
 import { mainCheckoutRoot } from "./worktree.js";
 import { parseLandingRecord, type LandingRecord } from "./landing-record.js";
 import { readClaims, deleteClaimIfAny, type TaskClaim } from "./claims.js";
+import { assertFreshShared, writeStamped } from "./shared-stamp.js";
+import { isContainerWorker } from "./worker-runtime.js";
 export { CLAIMS_DIR_NAME, claimsDirFor, claimTask, releaseTask } from "./claims.js";
 export type { TaskClaim, ClaimResult, ReleaseResult } from "./claims.js";
 
@@ -95,9 +97,8 @@ function writeStatusMap(dir: string, statusMap: StatusMap): void {
     ordered[k] = statusMap[k];
   }
   const target = path.join(dir, STATUS_FILE);
-  const tmp = `${target}.${process.pid}.tmp`; // per process, so two writers never share a temp file
-  fs.writeFileSync(tmp, `${JSON.stringify(ordered, null, 2)}\n`);
-  fs.renameSync(tmp, target);
+  // `191`: stamped, so a container can tell its view of the file is stale (shared-stamp.ts)
+  writeStamped(target, `${JSON.stringify(ordered, null, 2)}\n`);
 }
 
 function listTaskFiles(dir: string): string[] {
@@ -299,6 +300,9 @@ export interface SetEpicResult {
 export function setTaskEpic(projectRoot: string, filenames: string[], epic: string | null): SetEpicResult {
   const dir = tasksDirFor(projectRoot);
   const files = new Set(listTaskFiles(dir));
+  // `191`: `epic link` / `unlink` read the tracker, change it and write it back: a container whose
+  // view of it is stale refuses instead of overwriting the host's newer entries (shared-stamp.ts).
+  assertFreshShared(path.join(dir, STATUS_FILE), "the task tracker (status.json)", isContainerWorker());
   const map = readStatusMap(dir);
   const changed: string[] = [];
   const missing: string[] = [];

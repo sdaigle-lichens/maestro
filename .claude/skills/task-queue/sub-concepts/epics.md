@@ -453,6 +453,29 @@ claims; one line per outcome; and that the command, manager skill and core modul
   notes by handle (`r009-167`, the form `ack` takes), including inbox files the log no longer lists. Two
   entries that share an id are both named. Review requests still do not hold the epic back.
 
+## Docker worker safety (`191`)
+
+- **Branch refs.** The launcher writes a `reference-transaction` hook into the host's hooks directory and
+  mounts it read-only. In a container it rejects any ref update under `refs/` except the worker's own
+  `task-NNN` (`MAESTRO_WORKER_BRANCH`) and the rebase, stash, bisect and worktree refs. The default branch's
+  loose ref file and `packed-refs` are mounted read-only, so the default branch is refused even without the hook.
+- **Stale shared files.** `status.json` and an epic's `state.json` are checked by stamp. A container refuses a
+  stale one with `out of date in this container` and writes nothing. A task file is checked only through
+  its `## Blocked by` against the tracker, so a change to a manager direction or other task text can still be
+  missed. The launcher stamps the current files before each container starts.
+- **Done reports.** The commit range excludes what the launch base, the default branch and each rebase target
+  already hold (see the landing-guards row in `task-queue/SKILL.md`), so only the task's own commits count.
+- **Limits, stated plainly:**
+  - A process that unsets `MAESTRO_WORKER_RUNTIME`, runs `git -c core.hooksPath=...`, or writes a loose ref
+    file under the writable `.git/refs/heads/` is not stopped by the hook.
+  - `refs/remotes/*` stays blocked by the user's decision, so `git fetch` and `git tag` fail in a container.
+  - A `git merge` of a newer main inside the container is not excluded from the task's range (only
+    `rebase (finish)` is recognised). A git-rewritten epic `state.json` is not re-stamped.
+  - A worker launched before `191` has no stamps, no hook and no `MAESTRO_WORKER_BRANCH`. Relaunch it, or
+    `--resume` it.
+  - The live Docker checks (default and other branch refs refused from a container, the rebase miscount,
+    which shared files go stale, each refusal) are the user's to run. They are not verified here.
+
 ## Tests
 
 `apps/maestro/test/core/epics-cli.test.ts` spawns the installed commands against temp projects:

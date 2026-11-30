@@ -483,11 +483,66 @@ function isAncestor(git: GitRunner, root: string, a: string, b: string): boolean
   return git(root, ["merge-base", "--is-ancestor", a, b]).ok;
 }
 
-/** Commits on `branch` that `base` does not have; 0 when unreadable. */
-function commitsBeyond(git: GitRunner, root: string, base: string, branch: string): number {
-  const r = git(root, ["rev-list", "--count", `${base}..${branch}`]);
-  const n = r.ok ? Number.parseInt(r.out.trim(), 10) : 0;
-  return Number.isFinite(n) ? n : 0;
+/**
+ * `191`: the default branch as this checkout can see it, as revisions to exclude from a task's range:
+ * the launch base (`defaultRef`, a container's host commit), the local default branch and its
+ * remote-tracking ref. A rebase onto a main newer than the launch base makes the base alone too old a
+ * cut: the commits it pulled in are on main and are not the task's. Unresolvable names are dropped;
+ * an unresolvable `defaultRef` yields `null` (nothing can be measured).
+ */
+function exclusionsFor(
+  git: GitRunner,
+  root: string,
+  def: string,
+  branch: string,
+  defaultRef?: string
+): string[] | null {
+  const resolves = (rev: string) => git(root, ["rev-parse", "--verify", "--quiet", `${rev}^{commit}`]).ok;
+  const out: string[] = [];
+  if (defaultRef) {
+    if (!resolves(defaultRef)) return null;
+    out.push(defaultRef);
+  }
+  for (const rev of [`refs/heads/${def}`, `refs/remotes/origin/${def}`]) if (resolves(rev)) out.push(rev);
+  // A container's view of the default branch can be older than the host's (a host ref replaced by
+  // rename stays stale in a running container), so the commit the worker rebased onto is read from the
+  // branch's own reflog too (`logs` is writable and appended in place, so it is current).
+  for (const onto of rebaseTargets(git, root, branch)) if (resolves(onto)) out.push(onto);
+  return out.length ? out : null;
+}
+
+/**
+ * The commits `branch` was rebased onto, from its reflog (`rebase (finish): refs/heads/B onto <sha>`),
+ * except a rebase onto a commit the branch already had (an interactive rebase of its own commits): that
+ * target is the task's own work, not something pulled in from the default branch.
+ */
+function rebaseTargets(git: GitRunner, root: string, branch: string): string[] {
+  const r = git(root, ["reflog", "show", "--format=%H\t%gs", `refs/heads/${branch}`, "--"]);
+  if (!r.ok) return [];
+  const entries = r.out
+    .split("\n")
+    .map((l) => l.split("\t"))
+    .filter((p) => p.length >= 2 && p[0].trim() !== "");
+  const out: string[] = [];
+  entries.forEach(([, subject], i) => {
+    const m = /^rebase \(finish\): .* onto ([0-9a-f]{40})\s*$/.exec(subject.trim());
+    if (!m) return;
+    const before = entries[i + 1]?.[0]?.trim();
+    if (before && isAncestor(git, root, m[1], before)) return;
+    out.push(m[1]);
+  });
+  return out;
+}
+
+/** Commits on `branch` that none of `exclude` has, newest first; empty when unreadable. */
+function ownCommitsOf(git: GitRunner, root: string, exclude: string[], branch: string): string[] {
+  const r = git(root, ["rev-list", branch, "--not", ...exclude, "--"]);
+  return r.ok
+    ? r.out
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean)
+    : [];
 }
 
 /** True iff commit `sha`'s message names the task: `branch` (task-NNN) as a whole word, or `file`. */
@@ -558,13 +613,16 @@ export function checkReportCommit(
   // With no default branch there is nothing to measure "beyond" against, so no branch counts as
   // holding work of its own: an empty branch's base commit would pass as the task's. The report is
   // refused below with the set-head fix.
-  const baseRef = def === null ? null : input.defaultRef || def;
-  const ownCommits = hasBranch && baseRef !== null && commitsBeyond(git, root, baseRef, branch as string) > 0;
+  // `191`: the range excludes everything reachable from the launch base AND from the default branch as
+  // this checkout sees it, so a rebase onto a newer main leaves only the task's own commits.
+  const exclude = def === null || !hasBranch ? null : exclusionsFor(git, root, def, branch as string, input.defaultRef);
+  const own = exclude === null ? [] : ownCommitsOf(git, root, exclude, branch as string);
+  const ownCommits = own.length > 0;
   let onDefaultOnly: string | null = null;
   for (const { short, sha } of resolved) {
     if (ownCommits) {
       if (!isAncestor(git, root, sha, branch as string)) continue;
-      if (baseRef !== null && isAncestor(git, root, sha, baseRef)) {
+      if (!own.includes(sha)) {
         onDefaultOnly = onDefaultOnly ?? short;
         continue;
       }

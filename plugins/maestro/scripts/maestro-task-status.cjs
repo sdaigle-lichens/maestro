@@ -182,6 +182,8 @@ const {
   writeStatus,
   readStatus,
   recordLanding,
+  stampExisting,
+  assertFreshStatus,
 } = require("./lib/maestro-tasks.cjs");
 const {
   resolveSessionPaths,
@@ -1914,7 +1916,11 @@ function fail(message) {
   return 1;
 }
 
-const statusEntry = (filename) => readStatus(projectDir)[filename];
+// `191`: in a container a stale tracker refuses (assertFreshStatus) instead of answering from old content.
+const statusEntry = (filename) => {
+  assertFreshStatus(projectDir);
+  return readStatus(projectDir)[filename];
+};
 
 // `land-result <task> pr-opened <url> --head <sha>`: the writer a landing skill that opens a pull
 // request uses. The task stays unmerged and its dependents wait until `mark-merged`.
@@ -2496,6 +2502,19 @@ function counts(map) {
 function summary(map) {
   const c = counts(map);
   return `${Object.keys(map).length} task(s): ${c.done} done, ${c.ready} ready, ${c.blocked} blocked`;
+}
+
+// `191`: git (a merge, a switch) and the tracker restore rewrite status.json without a stamp. Those
+// commands run on the host only, so stamp whatever the file holds when they finish, or a running
+// container would see its (stale) view as current, and a new one would refuse a current file.
+if (["merge", "switch-back", "rebase", "mark-merged", "land-result"].includes(command)) {
+  process.on("exit", () => {
+    try {
+      if (!containerWorkerReason()) stampExisting(statusPath(projectDir));
+    } catch {
+      // best effort
+    }
+  });
 }
 
 try {

@@ -14,6 +14,11 @@ export {
   GIT_WRITABLE_PATHS,
   GIT_REQUIRED_DIRS,
   WORKER_BASE_ENV,
+  WORKER_BRANCH_ENV,
+  REF_GUARD_MARKER,
+  REF_GUARD_READONLY_PATHS,
+  refGuardScript,
+  installRefGuard,
   KNOWN_HOOK_PACKAGES,
   detectHookPackages,
   resolveWorkerRuntime,
@@ -86,6 +91,9 @@ export {
   WORKER_LOCK_REL,
   WORKER_LOCK_TIMEOUT_MS,
 } from "../worker-lock.js";
+
+// `191`: the launcher stamps the tracker and epic state before a container starts. `fs`/`path`/`crypto` only.
+export { stampSharedFiles } from "../shared-stamp.js";
 
 // `177`, `194`: the launcher mounts the approvals directory only when `manager_approval` or
 // `approvals_in_manager` is on.
