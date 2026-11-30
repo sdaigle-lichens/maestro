@@ -9,10 +9,10 @@
     {
       "name": "multi-epic-coordination-192",
       "task": "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
-      "pane": "wR:p3",
       "added_at": "2026-11-28T16:17:06.039Z",
       "runtime": "host",
-      "manager_approval": true
+      "manager_approval": true,
+      "finished_at": "2026-11-29T23:39:06.909Z"
     },
     {
       "name": "multi-epic-coordination-194",
@@ -218,6 +218,21 @@
       "id": "r002",
       "file": "inbox/r002-192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md",
       "at": "2026-11-29T23:27:37.725Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "file": "inbox/r003-194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "at": "2026-11-29T23:58:13.446Z",
+      "from": "multi-epic-coordination-194"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md",
+      "at": "2026-11-29T23:58:27.230Z",
       "by": "multi-epic-coordinator"
     }
   ]

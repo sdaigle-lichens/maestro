@@ -609,6 +609,38 @@
       "file": "inbox/n002-from-multi-epic-coordination.md",
       "at": "2026-11-29T23:35:29.284Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "User plans 195 (faster verification) right after 194, before 188/191/187",
+      "file": "inbox/n003-from-multi-epic-coordination.md",
+      "at": "2026-11-29T23:53:30.988Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-multi-epic-coordination.md",
+      "at": "2026-11-29T23:53:39.624Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "194 merged as 2aea8c8; 195 is next",
+      "file": "inbox/n004-from-multi-epic-coordination.md",
+      "at": "2026-11-29T23:59:10.476Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-multi-epic-coordination.md",
+      "at": "2026-11-29T23:59:21.681Z",
+      "by": "containerized-workers"
     }
   ]
 }

@@ -23,6 +23,7 @@ Managers of concurrent epics coordinate merges and decisions without a manager-o
 - `approvals_in_manager` is opt-in; on the host its forgery protection is permission-level (deny rule + guardrail), not isolation.
 
 - **Spawn hold (user, 2026-11-29):** start no more tickets after 192 and 194, so 193 and 195 are not offered or spawned even when `ready` marks them `[spawn]`, until the user lifts this.
+- **195 next (user, 2026-11-29):** lifted for 195 only: offer it once 194 is merged and verified on the merged result, so faster verification helps the tasks after it (containerized-workers 188, 191, 187 included). 193 stays on hold.
 
 ## Merge plan
 
