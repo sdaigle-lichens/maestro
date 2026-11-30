@@ -214,6 +214,20 @@ yet" and keeps its slot. If its name has no live `ListAgents` entry, ask the use
 to start; on yes, `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" remove-worker <slug> "<worker name>"`
 frees the task for the next spawn.
 
+**A containerized worker whose session stopped** (a closed tab, a crash, a stop by mistake) is not
+started over. The launcher keeps each containerized worker's conversation on the host, in
+`~/.cache/maestro/workers/<project>/<worker name>` (only that transcript folder: no token, login
+or settings), and its worktree and branch stay on disk. When `ready` or `show` prints a resume line
+under the task ("if its session stopped, resume it ..."), that is the command: it is the launch command
+with `--resume` added, which starts `claude --resume <session id>` in a fresh container, so the worker
+keeps its conversation, its session id (its claim and worktree match again) and its worktree. First ask
+the user whether the session is really stopped (never resume a worker that still runs), then run that
+command in a new herdr tab as in step 4 (`herdr tab create`, then `herdr pane run <pane id> "<resume command>"`,
+then `add-worker ... --pane <new pane>` to record the new pane). If the launcher says there is no kept
+conversation, or the user would rather start fresh, run the plain launch command: a new session of that
+worker adopts the task's existing worktree when no live session holds it (it is never adopted while a live
+session does; wait a minute for a stopped session's heartbeat to lapse and run `worktree` again).
+
 ## Watching the inbox
 
 A containerized worker (`"worker_runtime": "docker"`) cannot be seen through `ListAgents` or reached
@@ -376,7 +390,7 @@ For each worker message ("report r003 for 087-... is in <file>", or the same lin
 A worker that merged leaves its session open, its pane on the epic, and (for a containerized worker) superseded images on disk. Clear them, in this order:
 
 1. **Ask the user once to stop the worker's session**, after its merge is verified on the merged result, naming its herdr tab (the worker's name, `<name>`, and its pane from `show`). Example: "Task 177 is merged and verified. Please stop the session in herdr tab `<name>` (pane `<pane>`)." Ask once per worker, not on every resume. **Never close the session, kill its pane or type into it yourself**, not even `exit`; stopping it is the user's step.
-2. **After the user confirms**, record it: `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" finish-worker <slug> "<worker name>"`. `show` then no longer lists that worker or its pane as active. Without a confirmation, record nothing.
+2. **After the user confirms**, record it: `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" finish-worker <slug> "<worker name>"`. `show` then no longer lists that worker or its pane as active. For a containerized worker it also removes the worker's kept conversation folder (`~/.cache/maestro/workers/<project>/<worker name>`), after which it can no longer be resumed. Without a confirmation, record nothing.
 3. **Then prune:** `node .claude/scripts/maestro-worker-runtime.cjs prune`. It removes this project's worker images except the current tag and stopped worker containers, never an image a running container uses, another project's image or a non-worker image, and prints what it removed and the space freed. It only removes an image it can prove is this project's (labelled at build time); an older unlabelled image is listed as `skipped` with the exact `docker rmi <image>`: show that line to the user, who runs it if they want it gone. Never run it yourself. `prune --dry-run` only lists. Its outcomes: no Docker or host workers prints `nothing needed removing` and exits 0; an unreachable Docker daemon prints `nothing was checked or removed (docker could not be reached)` and exits 0; a refused removal or a failed docker query names each one and exits 1, and nothing is retried blindly. On exit 1, show the printed reason lines to the user and do not retry blindly.
 4. **Prune again at the epic's end boundary** (step 7 above), when the last worker is stopped, to catch images built since.
 

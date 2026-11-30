@@ -1206,9 +1206,12 @@ describe("the session pane", () => {
     //    silence. So the two readers live in the app's only SDK importer, and nowhere else.
     expect(sdk).toMatch(/const \{ listSessions \} = await import\("@anthropic-ai\/claude-agent-sdk"\)/);
     expect(sdk).toMatch(/const \{ getSessionMessages \} = await import\("@anthropic-ai\/claude-agent-sdk"\)/);
+    //    `188`: worker-runtime.ts only NAMES the container's `~/.claude/projects/<key>` as a mount target
+    //    for a containerized worker's transcript folder; it never lists or reads the store.
     const walkers = sourcesUnder("src")
       .filter((f) => /\.claude\/projects/.test(stripComments(fs.readFileSync(f, "utf8"))))
-      .map((f) => path.relative(appRoot, f));
+      .map((f) => path.relative(appRoot, f))
+      .filter((f) => f !== path.join("src", "core", "worker-runtime.ts"));
     expect(walkers, "something is walking the CLI's session store by hand").toEqual([]);
 
     // 6. The wire: no argument to list, an id and nothing else to describe or attach.

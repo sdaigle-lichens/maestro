@@ -17,9 +17,11 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import {
   containerSettingsOverride,
+  containerTranscriptDir,
   PROJECT_LABEL,
   TAG_INPUTS_LABEL,
   projectLabelFor,
+  workerTranscriptDir,
 } from "../../src/core/worker-runtime.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -430,6 +432,78 @@ describe("the launcher refuses an image missing a host plugin (176)", () => {
     expect(r.code).toBe(1);
     expect(r.stderr).toContain("cannot check the plugins");
     expect(dockerCalls().some((c) => c.includes("-it"))).toBe(false);
+  });
+});
+
+describe("the launcher's resume mode and kept transcript (188)", () => {
+  const SID = "0b8c2f4e-1111-4222-8333-444455556666";
+  const RESUME = ["run", "--name", "e1-188", "--resume", ".claude/maestro-tasks/175-x.md"];
+  const FRESH = ["run", "--name", "e1-188", ".claude/maestro-tasks/175-x.md"];
+
+  function keepConversation(name: string): string {
+    const dir = workerTranscriptDir(home, root, name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${SID}.jsonl`), "{}\n");
+    return dir;
+  }
+  /** Every file under the host's worker transcript area, read as text (for the no-token check). */
+  function keptFiles(): string[] {
+    const area = path.join(home, ".cache", "maestro");
+    return fs.existsSync(area) ? walk(area) : [];
+  }
+
+  it("with no kept conversation it stops before docker and starts no container", async () => {
+    await installed();
+    writeToken();
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    const r = launcher(RESUME, { EXISTING_TAG: tag });
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain('no kept conversation for worker "e1-188"');
+    expect(r.stderr).toContain("Start it fresh without --resume");
+    expect(dockerCalls().some((c) => c[0] === "run")).toBe(false);
+  });
+
+  it("with a kept conversation it runs claude --resume <session id>, sends no task prompt, mounts only the transcript", async () => {
+    await installed();
+    writeToken();
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    const dir = keepConversation("e1-188");
+    const r = launcher(RESUME, { EXISTING_TAG: tag });
+
+    expect(r.code).toBe(0);
+    const argv = dockerCalls().find((c) => c[0] === "run" && c.includes("-it"));
+    expect(argv).toBeDefined();
+    const tail = argv.slice(argv.indexOf(tag));
+    expect(tail.slice(0, 4)).toEqual([tag, "claude", "--resume", SID]);
+    expect(tail).toContain("e1-188");
+    expect(tail.some((a) => a.startsWith("/maestro"))).toBe(false);
+
+    const mounts = argv.filter((_, i) => argv[i - 1] === "-v");
+    expect(mounts).toContain(`${dir}:${containerTranscriptDir(root)}`);
+    // the container's home is not mounted beyond the transcript directory: no ~/.claude.json, no plugins
+    expect(mounts.filter((m) => m.includes(":/home/worker")).map((m) => m.split(":")[1])).toEqual([
+      containerTranscriptDir(root),
+    ]);
+    expect(mounts.some((m) => m.includes(".claude.json"))).toBe(false);
+  });
+
+  it("a fresh launch creates the empty transcript directory, and the token is written to no file under the kept area", async () => {
+    await installed();
+    writeToken();
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    const r = launcher(FRESH, { EXISTING_TAG: tag });
+    expect(r.code).toBe(0);
+    const dir = workerTranscriptDir(home, root, "e1-188");
+    expect(fs.existsSync(dir)).toBe(true);
+    const argv = dockerCalls().find((c) => c[0] === "run" && c.includes("-it"));
+    expect(argv).toContain(`${dir}:${containerTranscriptDir(root)}`);
+    expect(argv.join("\n")).not.toContain(TOKEN);
+
+    // after a run with a token, nothing under ~/.cache/maestro holds the token or a credentials file
+    for (const f of keptFiles()) {
+      expect(fs.readFileSync(f, "utf8")).not.toContain(TOKEN);
+      expect(path.basename(f)).not.toMatch(/credentials|\.claude\.json|worker-token/);
+    }
   });
 });
 

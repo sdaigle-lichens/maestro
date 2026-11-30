@@ -48,11 +48,13 @@ __export(maestro_worker_runtime_exports, {
   WORKER_RUNTIME_ENV: () => WORKER_RUNTIME_ENV,
   WORKER_RUNTIME_SCRIPT: () => WORKER_RUNTIME_SCRIPT,
   WORKER_TOKEN_REL: () => WORKER_TOKEN_REL,
+  WORKER_TRANSCRIPTS_REL: () => WORKER_TRANSCRIPTS_REL,
   acquireWorkerLock: () => acquireWorkerLock,
   approvalsDir: () => approvalsDir,
   claudeJsonFor: () => claudeJsonFor,
   containerNameFor: () => containerNameFor,
   containerSettingsOverride: () => containerSettingsOverride,
+  containerTranscriptDir: () => containerTranscriptDir,
   describeLockHolder: () => describeLockHolder,
   detectHookPackages: () => detectHookPackages,
   detectToolchain: () => detectToolchain,
@@ -76,6 +78,7 @@ __export(maestro_worker_runtime_exports, {
   isMarketplaceExcluded: () => isMarketplaceExcluded,
   isProcessAlive: () => isProcessAlive,
   knownMarketplacesJsonFor: () => knownMarketplacesJsonFor,
+  latestTranscriptSession: () => latestTranscriptSession,
   liftReadBlock: () => liftReadBlock,
   managedSettingsJson: () => managedSettingsJson,
   missingImageMessage: () => missingImageMessage,
@@ -92,16 +95,20 @@ __export(maestro_worker_runtime_exports, {
   readLockOwner: () => readLockOwner,
   readWorkerToken: () => readWorkerToken,
   refreshRuntimeWords: () => refreshRuntimeWords,
+  removeWorkerTranscripts: () => removeWorkerTranscripts,
   resolveApprovalsInManager: () => resolveApprovalsInManager,
   resolveManagerApproval: () => resolveManagerApproval,
   resolveWorkerRuntime: () => resolveWorkerRuntime,
+  resumableSession: () => resumableSession,
   tagInputsLabelValue: () => tagInputsLabelValue,
   tokenSetupMessage: () => tokenSetupMessage,
+  transcriptProjectKey: () => transcriptProjectKey,
   trustedPaths: () => trustedPaths,
   userSettingsJsonFor: () => userSettingsJsonFor,
   workerLockDir: () => workerLockDir,
   workerMounts: () => workerMounts,
   workerRunArgs: () => workerRunArgs,
+  workerTranscriptDir: () => workerTranscriptDir,
   worktreeMountPath: () => worktreeMountPath,
   writeBuildContext: () => writeBuildContext
 });
@@ -192,10 +199,47 @@ function resolveWorkerRuntime(cfg) {
   const v = cfg.worker_runtime;
   return typeof v === "string" && v.trim().toLowerCase() === "docker" ? "docker" : "host";
 }
-function dockerLaunchCommandFor(name, filename, model) {
+function dockerLaunchCommandFor(name, filename, model, resume = false) {
   const rel = import_node_path3.default.posix.join(".claude", "maestro-tasks", import_node_path3.default.basename(filename));
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
-  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${flag} ${shellQuote(rel)}`;
+  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${resume ? " --resume" : ""}${flag} ${shellQuote(rel)}`;
+}
+var WORKER_TRANSCRIPTS_REL = import_node_path3.default.join(".cache", "maestro", "workers");
+function safeSegment(value) {
+  return value.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
+}
+function workerTranscriptDir(home, projectRoot, workerName) {
+  const project = `${safeSegment(import_node_path3.default.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
+  return import_node_path3.default.join(home, WORKER_TRANSCRIPTS_REL, project, safeSegment(workerName));
+}
+function transcriptProjectKey(cwd) {
+  return cwd.replace(/[^A-Za-z0-9]/g, "-");
+}
+function containerTranscriptDir(repoRoot) {
+  return `${CONTAINER_HOME}/.claude/projects/${transcriptProjectKey(repoRoot)}`;
+}
+var SESSION_TRANSCRIPT = /^([A-Za-z0-9][A-Za-z0-9-]{0,127})\.jsonl$/;
+function latestTranscriptSession(files) {
+  let best = null;
+  for (const f of files) {
+    const m = SESSION_TRANSCRIPT.exec(f.name);
+    if (m && (!best || f.mtimeMs > best.mtimeMs)) best = { id: m[1], mtimeMs: f.mtimeMs };
+  }
+  return best ? best.id : null;
+}
+function resumableSession(transcriptDir) {
+  try {
+    const files = import_node_fs3.default.readdirSync(transcriptDir).map((name) => ({ name, mtimeMs: import_node_fs3.default.statSync(import_node_path3.default.join(transcriptDir, name)).mtimeMs }));
+    return latestTranscriptSession(files);
+  } catch {
+    return null;
+  }
+}
+function removeWorkerTranscripts(home, projectRoot, workerName) {
+  const dir = workerTranscriptDir(home, projectRoot, workerName);
+  if (!import_node_fs3.default.existsSync(dir)) return false;
+  import_node_fs3.default.rmSync(dir, { recursive: true, force: true });
+  return true;
 }
 function isJsonObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -244,6 +288,8 @@ function workerMounts(input) {
   }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
+  if (input.transcriptDir)
+    mounts.push({ source: input.transcriptDir, target: containerTranscriptDir(repoRoot), readonly: false });
   return mounts;
 }
 function mountArg(m) {
@@ -269,9 +315,11 @@ function workerRunArgs(o) {
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
   for (const m of o.mounts) args.push("-v", mountArg(m));
   const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, import_node_path3.default.basename(o.taskRel)));
-  args.push("-w", o.repoRoot, o.tag, "claude", "-n", o.name, "--settings", settings);
+  args.push("-w", o.repoRoot, o.tag, "claude");
+  if (o.resumeSessionId) args.push("--resume", o.resumeSessionId);
+  args.push("-n", o.name, "--settings", settings);
   if (o.model?.trim()) args.push("--model", o.model.trim());
-  args.push(`/maestro ${o.taskRel}`);
+  if (!o.resumeSessionId) args.push(`/maestro ${o.taskRel}`);
   return args;
 }
 function worktreeMountPath(repoRoot, filename) {
@@ -969,11 +1017,13 @@ function acquireWorkerLock(dir, opts) {
   WORKER_RUNTIME_ENV,
   WORKER_RUNTIME_SCRIPT,
   WORKER_TOKEN_REL,
+  WORKER_TRANSCRIPTS_REL,
   acquireWorkerLock,
   approvalsDir,
   claudeJsonFor,
   containerNameFor,
   containerSettingsOverride,
+  containerTranscriptDir,
   describeLockHolder,
   detectHookPackages,
   detectToolchain,
@@ -997,6 +1047,7 @@ function acquireWorkerLock(dir, opts) {
   isMarketplaceExcluded,
   isProcessAlive,
   knownMarketplacesJsonFor,
+  latestTranscriptSession,
   liftReadBlock,
   managedSettingsJson,
   missingImageMessage,
@@ -1013,16 +1064,20 @@ function acquireWorkerLock(dir, opts) {
   readLockOwner,
   readWorkerToken,
   refreshRuntimeWords,
+  removeWorkerTranscripts,
   resolveApprovalsInManager,
   resolveManagerApproval,
   resolveWorkerRuntime,
+  resumableSession,
   tagInputsLabelValue,
   tokenSetupMessage,
+  transcriptProjectKey,
   trustedPaths,
   userSettingsJsonFor,
   workerLockDir,
   workerMounts,
   workerRunArgs,
+  workerTranscriptDir,
   worktreeMountPath,
   writeBuildContext
 });

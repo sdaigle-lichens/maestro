@@ -22,6 +22,7 @@
 // writer's entries survive. `fs`/`path` only: this is bundled for scripts that run under bare node.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { mainCheckoutRoot } from "./worktree.js";
@@ -39,7 +40,15 @@ import { projectRootCandidates } from "./gate-project.js";
 import { listSessionIds } from "./session-paths.js";
 import { storedName } from "./session-name.js";
 import { readConfig, resolveWorkerModel } from "./config.js";
-import { dockerLaunchCommandFor, resolveWorkerRuntime, shellQuote, type WorkerRuntime } from "./worker-runtime.js";
+import {
+  dockerLaunchCommandFor,
+  removeWorkerTranscripts,
+  resolveWorkerRuntime,
+  resumableSession,
+  shellQuote,
+  workerTranscriptDir,
+  type WorkerRuntime,
+} from "./worker-runtime.js";
 
 export const EPICS_DIR = path.join(".claude", "epics");
 const EPIC_FILE = "EPIC.md";
@@ -567,16 +576,45 @@ export function managerApprovalForTask(
  * stale pane id; the worker stays on record with `finished_at`. Throws for a worker the epic does
  * not know. Finishing twice keeps the first time.
  */
-export function finishWorker(projectRoot: string, slug: string, name: string): void {
+export function finishWorker(
+  projectRoot: string,
+  slug: string,
+  name: string,
+  home: string = os.homedir()
+): { removedTranscripts: boolean } {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
-  if (!state.workers.some((w) => w.name === name)) throw new Error(`epic "${slug}" has no worker "${name}"`);
+  const worker = state.workers.find((w) => w.name === name);
+  if (!worker) throw new Error(`epic "${slug}" has no worker "${name}"`);
   updateState(projectRoot, slug, (s) => {
     const w = s.workers.find((x) => x.name === name);
     if (!w) return;
     delete w.pane;
     w.finished_at ??= now();
   });
+  // `188`: a finished containerized worker's kept conversation is not resumable any more; remove it.
+  // A host worker has no such directory.
+  const removedTranscripts =
+    worker.runtime === "docker" ? removeWorkerTranscripts(home, mainCheckoutRoot(projectRoot), name) : false;
+  return { removedTranscripts };
+}
+
+/**
+ * `188`: the command that resumes a stopped containerized worker with its conversation, or null when
+ * the worker is not containerized or no conversation was kept. `runtime` is the worker's recorded one,
+ * else the project's current one.
+ */
+export function resumeCommandFor(
+  projectRoot: string,
+  worker: string,
+  filename: string,
+  model: string | undefined,
+  runtime: WorkerRuntime,
+  home: string = os.homedir()
+): string | null {
+  if (runtime !== "docker") return null;
+  if (!resumableSession(workerTranscriptDir(home, mainCheckoutRoot(projectRoot), worker))) return null;
+  return dockerLaunchCommandFor(worker, filename, model, true);
 }
 
 export function removeWorker(projectRoot: string, slug: string, name: string): void {
@@ -1124,6 +1162,8 @@ export interface EpicTaskView {
   landing: LandingRecord | null;
   /** `192`: on an unfinished task, the done blockers whose pull request is still open. */
   openPullRequests: OpenPullRequest[];
+  /** `188`: on an unfinished task nobody runs, the command that resumes its stopped containerized worker. */
+  resume?: string;
 }
 
 /** `192`: a blocker that keeps its dependents waiting because its pull request is not merged. */
@@ -1200,24 +1240,35 @@ function crossEpicEdges(tracker: Record<string, TrackerEntry>, slug: string): Cr
 }
 
 /** The epic with its tasks' statuses (from the tracker, fresh) and who is running each. */
-export function showEpic(projectRoot: string, slug: string): EpicView {
+export function showEpic(projectRoot: string, slug: string, home: string = os.homedir()): EpicView {
   const state = readEpicState(projectRoot, slug);
   const dir = epicDirFor(projectRoot, slug);
   if (!state || !dir) throw new Error(`no epic "${slug}"`);
   const root = mainCheckoutRoot(projectRoot);
   const tracker = readTaskTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
+  const config = readConfig(root);
+  const model = resolveWorkerModel(config);
+  const runtime = resolveWorkerRuntime(config);
   const tasks: EpicTaskView[] = Object.keys(tracker)
     .filter((f) => tracker[f].epic === slug)
     .sort((a, b) => a.localeCompare(b))
     .map((filename) => {
       const claim = claims.get(filename);
+      const running = claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null;
+      // `188`: the resume command for an unfinished task whose containerized worker stopped.
+      const worker = state.workers.find((w) => w.task && path.basename(w.task) === filename && !w.finished_at);
+      const resume =
+        !running && worker && tracker[filename].status !== "done"
+          ? resumeCommandFor(root, worker.name, filename, model, worker.runtime ?? runtime, home)
+          : null;
       return {
         filename,
         status: tracker[filename].status ?? "unknown",
-        running: claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null,
+        running,
         landing: tracker[filename].landing,
         openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename),
+        ...(resume ? { resume } : {}),
       };
     });
   return {
@@ -1392,7 +1443,7 @@ export interface EpicReadyView {
   /** Unfinished epic tasks a live session has claimed. */
   running: Array<{ filename: string; sessionName: string | null }>;
   /** Unfinished epic tasks recorded on a worker (add-worker --task) with no live claim yet. */
-  pending: Array<{ filename: string; worker: string }>;
+  pending: Array<{ filename: string; worker: string; resume?: string }>;
   /** Ready (no unfinished blocker), unclaimed and not pending, oldest first. */
   ready: SpawnableTask[];
   /** `146`: every blocker is done, but at least one is not merged yet. Never spawnable until it is. */
@@ -1440,7 +1491,12 @@ export function launchCommandFor(
  * waits on the user. Listing it as ready would spawn a second worker for it. Done tasks are never
  * listed anywhere.
  */
-export function readyTasks(projectRoot: string, slug: string, cap: number = DEFAULT_SPAWN_CAP): EpicReadyView {
+export function readyTasks(
+  projectRoot: string,
+  slug: string,
+  cap: number = DEFAULT_SPAWN_CAP,
+  home: string = os.homedir()
+): EpicReadyView {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
   if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
@@ -1450,8 +1506,8 @@ export function readyTasks(projectRoot: string, slug: string, cap: number = DEFA
   const config = readConfig(root);
   const model = resolveWorkerModel(config);
   const runtime = resolveWorkerRuntime(config);
-  const workerOf = new Map<string, string>();
-  for (const w of state.workers) if (w.task && !w.finished_at) workerOf.set(path.basename(w.task), w.name);
+  const workerOf = new Map<string, EpicWorker>();
+  for (const w of state.workers) if (w.task && !w.finished_at) workerOf.set(path.basename(w.task), w);
 
   const view: EpicReadyView = {
     slug,
@@ -1480,7 +1536,10 @@ export function readyTasks(projectRoot: string, slug: string, cap: number = DEFA
     }
     const worker = workerOf.get(filename);
     if (worker) {
-      view.pending.push({ filename, worker });
+      // `188`: a containerized worker whose session stopped and whose conversation was kept resumes
+      // instead of starting over.
+      const resume = resumeCommandFor(root, worker.name, filename, model, worker.runtime ?? runtime, home);
+      view.pending.push({ filename, worker: worker.name, ...(resume ? { resume } : {}) });
       continue;
     }
     const entry = tracker[filename];
@@ -1524,7 +1583,14 @@ export function formatReady(view: EpicReadyView): string {
   });
   for (const r of view.running)
     lines.push(`  ${r.filename}  running in session ${r.sessionName ? `"${r.sessionName}"` : "(unnamed)"}`);
-  for (const p of view.pending) lines.push(`  ${p.filename}  spawned as "${p.worker}", not claimed yet`);
+  for (const p of view.pending) {
+    lines.push(`  ${p.filename}  spawned as "${p.worker}", not claimed yet`);
+    if (p.resume)
+      lines.push(
+        `    if its session stopped, resume it with its conversation (never a fresh spawn; this fails if its session is still running):`,
+        `    ${p.resume}`
+      );
+  }
   for (const w of view.waitingOnMerge) {
     const open = new Set(w.openPullRequests.map((p) => p.blocker));
     const byHand = w.unmergedBlockers.filter((b) => !open.has(b));
@@ -1580,6 +1646,7 @@ export function formatEpic(view: EpicView): string {
       ? ` — running in session ${t.running.sessionName ? `"${t.running.sessionName}"` : "(unnamed)"}`
       : "";
     lines.push(`    ${t.filename}  [${t.status}]${who}`);
+    if (t.resume) lines.push(`      if its worker's session stopped, resume it with its conversation: ${t.resume}`);
     if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
     for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);
   }

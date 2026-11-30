@@ -119,10 +119,82 @@ export function resolveWorkerRuntime(cfg: MaestroConfigV3 | null): WorkerRuntime
  * The launch command the spawn list prints for the docker runtime. Run from the main checkout in a
  * herdr pane, like the host command it replaces; the wrapper turns it into the real `docker run`.
  */
-export function dockerLaunchCommandFor(name: string, filename: string, model?: string): string {
+export function dockerLaunchCommandFor(name: string, filename: string, model?: string, resume = false): string {
   const rel = path.posix.join(".claude", "maestro-tasks", path.basename(filename));
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
-  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${flag} ${shellQuote(rel)}`;
+  // `188`: `--resume` makes the launcher start `claude --resume <session id>` from the worker's kept transcript.
+  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${resume ? " --resume" : ""}${flag} ${shellQuote(rel)}`;
+}
+
+// ------------------------------------------------------------------ the kept transcript (`188`)
+
+/** Where a worker's transcript directory is kept on the host, under the home directory. */
+export const WORKER_TRANSCRIPTS_REL = path.join(".cache", "maestro", "workers");
+
+/** A directory-safe form of a worker name. */
+function safeSegment(value: string): string {
+  return value.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
+}
+
+/**
+ * `188`: the host directory holding ONE worker's transcripts: `<home>/.cache/maestro/workers/<project>/<worker>`.
+ * It is per project (the project's folder name plus a hash of its path) and per worker, so finishing one
+ * worker removes exactly its own directory. It is a plain bind-mounted folder, not a named volume: the
+ * cleanup is an `rm` with no docker, it can be listed by hand, and it sits under `.cache` (disposable
+ * data), apart from `~/.config/maestro` where the token, approvals and signing key live.
+ */
+export function workerTranscriptDir(home: string, projectRoot: string, workerName: string): string {
+  const project = `${safeSegment(path.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
+  return path.join(home, WORKER_TRANSCRIPTS_REL, project, safeSegment(workerName));
+}
+
+/** Claude Code's project key for a working directory: every character outside `[A-Za-z0-9]` becomes `-`. */
+export function transcriptProjectKey(cwd: string): string {
+  return cwd.replace(/[^A-Za-z0-9]/g, "-");
+}
+
+/**
+ * `188`: where the container's claude keeps the transcripts of a session started in `repoRoot` (the
+ * launcher's `-w`). Only this one directory is mounted over the private home: never `~/.claude.json`,
+ * the plugins or the settings.
+ */
+export function containerTranscriptDir(repoRoot: string): string {
+  return `${CONTAINER_HOME}/.claude/projects/${transcriptProjectKey(repoRoot)}`;
+}
+
+const SESSION_TRANSCRIPT = /^([A-Za-z0-9][A-Za-z0-9-]{0,127})\.jsonl$/;
+
+/** The session id of the newest `<id>.jsonl` among `files`, or null when there is none. */
+export function latestTranscriptSession(files: ReadonlyArray<{ name: string; mtimeMs: number }>): string | null {
+  let best: { id: string; mtimeMs: number } | null = null;
+  for (const f of files) {
+    const m = SESSION_TRANSCRIPT.exec(f.name);
+    if (m && (!best || f.mtimeMs > best.mtimeMs)) best = { id: m[1] as string, mtimeMs: f.mtimeMs };
+  }
+  return best ? best.id : null;
+}
+
+/** The session id to resume for a worker, from its kept transcript directory; null when none exists. */
+export function resumableSession(transcriptDir: string): string | null {
+  try {
+    const files = fs
+      .readdirSync(transcriptDir)
+      .map((name) => ({ name, mtimeMs: fs.statSync(path.join(transcriptDir, name)).mtimeMs }));
+    return latestTranscriptSession(files);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `188`: remove a worker's kept transcript directory (finished-worker cleanup). Returns whether
+ * something was removed. Only the one worker's directory, derived from the names, is ever touched.
+ */
+export function removeWorkerTranscripts(home: string, projectRoot: string, workerName: string): boolean {
+  const dir = workerTranscriptDir(home, projectRoot, workerName);
+  if (!fs.existsSync(dir)) return false;
+  fs.rmSync(dir, { recursive: true, force: true });
+  return true;
 }
 
 // -------------------------------------------------------------------- the settings filters
@@ -197,6 +269,11 @@ export interface MountInput {
    * read-only at `CONTAINER_APPROVALS_DIR`; it lies outside the repository.
    */
   approvalsDir?: string | null;
+  /**
+   * `188`: the host directory kept for this worker's transcripts, mounted writable at the container's
+   * transcript path. Nothing else of `~/.claude` persists.
+   */
+  transcriptDir?: string | null;
 }
 
 /**
@@ -223,6 +300,8 @@ export function workerMounts(input: MountInput): Mount[] {
   }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
+  if (input.transcriptDir)
+    mounts.push({ source: input.transcriptDir, target: containerTranscriptDir(repoRoot), readonly: false });
   return mounts;
 }
 
@@ -241,6 +320,8 @@ export interface RunArgsInput {
   gitIdentity?: { name?: string; email?: string };
   /** `189`: the host's default-branch commit at launch (see `WORKER_BASE_ENV`). */
   baseCommit?: string;
+  /** `188`: resume this session (`claude --resume <id>`) instead of starting `/maestro <task>`. */
+  resumeSessionId?: string;
 }
 
 /**
@@ -281,9 +362,13 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
   // settings override).
   const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, path.basename(o.taskRel)));
-  args.push("-w", o.repoRoot, o.tag, "claude", "-n", o.name, "--settings", settings);
+  args.push("-w", o.repoRoot, o.tag, "claude");
+  // `188`: a resumed session keeps its id, so its worktree pointer and claim match again; the task
+  // prompt is not sent twice.
+  if (o.resumeSessionId) args.push("--resume", o.resumeSessionId);
+  args.push("-n", o.name, "--settings", settings);
   if (o.model?.trim()) args.push("--model", o.model.trim());
-  args.push(`/maestro ${o.taskRel}`);
+  if (!o.resumeSessionId) args.push(`/maestro ${o.taskRel}`);
   return args;
 }
 
