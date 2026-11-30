@@ -196,6 +196,12 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     if (next.worker_runtime === "docker" && (input.slice.manager_approval as unknown) === true)
       next.manager_approval = true;
     else delete next.manager_approval;
+    // `187`: Code Mode is a container setting, so saving Host never keeps it. Omitted keeps the
+    // stored value for docker; only boolean `true` is written.
+    const codeMode: unknown = input.slice.worker_code_mode;
+    if (next.worker_runtime !== "docker") delete next.worker_code_mode;
+    else if (codeMode === true) next.worker_code_mode = true;
+    else if (codeMode !== undefined) delete next.worker_code_mode;
   }
   return next;
 }

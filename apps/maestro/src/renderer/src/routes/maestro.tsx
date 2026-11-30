@@ -915,6 +915,7 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
     workerRuntime: "host",
     managerApproval: false,
     approvalsInManager: false,
+    workerCodeMode: false,
   });
   const [busy, setBusy] = useState(false);
   const [readiness, setReadiness] = useState<WorkerReadinessData | null>(null);
@@ -962,7 +963,8 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
   const dirty =
     draft.workerRuntime !== saved.workerRuntime ||
     draft.managerApproval !== saved.managerApproval ||
-    draft.approvalsInManager !== saved.approvalsInManager;
+    draft.approvalsInManager !== saved.approvalsInManager ||
+    (docker && (draft.workerCodeMode ?? false) !== (saved.workerCodeMode ?? false));
 
   const save = async () => {
     if (!dirty || busy) return;
@@ -1072,6 +1074,26 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
               <span className="block text-maestro-muted">
                 The epic manager approves a docker worker&apos;s stops instead of you; the escalation list still reaches
                 you. Changing this affects only workers started afterwards.
+              </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2 text-[12px] cursor-pointer">
+            <input
+              type="checkbox"
+              role="switch"
+              aria-label="Code Mode"
+              checked={draft.workerCodeMode ?? false}
+              disabled={busy}
+              onChange={(e) => setDraft({ ...draft, workerCodeMode: e.target.checked })}
+              className="mt-0.5 accent-maestro-primary cursor-pointer"
+            />
+            <span>
+              Code Mode
+              <span className="block text-maestro-muted">
+                Starts a docker worker with Claude Code&apos;s Code Mode on. Its guardrails and approval gates still
+                apply to every command it runs. Code Mode needs a full model id: a model alias in the worker model is
+                resolved for you, any other value refuses the launch. Off by default; changing this affects only workers
+                started afterwards, and a resumed worker keeps the value it started with.
               </span>
             </span>
           </label>

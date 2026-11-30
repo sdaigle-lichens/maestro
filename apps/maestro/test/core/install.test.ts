@@ -1127,7 +1127,7 @@ describe("the installed hooks actually run", () => {
       const entry = readSettings(root).hooks.PreToolUse.find((e: any) =>
         e.hooks.some((h: any) => h.command.includes("maestro-channel-write-guard.cjs"))
       );
-      expect(entry.matcher).toBe("Write|Edit|MultiEdit|NotebookEdit");
+      expect(entry.matcher).toBe("Write|Edit|MultiEdit|NotebookEdit|REPL");
       const pluginHooks = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "hooks.json"), "utf8"));
       const pluginEntry = pluginHooks.hooks.PreToolUse.find((e: any) =>
         e.hooks.some((h: any) => h.args.join(" ").includes("maestro-channel-write-guard.js"))

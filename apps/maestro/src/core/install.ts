@@ -348,10 +348,10 @@ export const RETIRED_HOOK_SCRIPTS = ["bash-validation.sh"];
 export const SESSION_NAME_EXPANSION_MATCHER = "^(maestro|(maestro:)?maestro-manager)$";
 
 /** The file-write tools the channel write guard watches (`078`); identical to hooks.json. */
-export const CHANNEL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit";
+export const CHANNEL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|REPL";
 
 /** `194`: the tools that could touch the approval records or the key; identical to hooks.json. */
-export const APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor";
+export const APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL";
 
 function nodeHook(event: HookEvent, matcher: string, script: string): HookRegistration {
   return { event, matcher, script, command: `node "${SCRIPTS_VAR}/${script}"`, id: `${event}:${script}` };

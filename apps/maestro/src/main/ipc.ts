@@ -18,6 +18,7 @@ import {
   resolveUseMaestroTasks,
   resolveWorkerModel,
   resolveWorkerRuntime,
+  resolveWorkerCodeMode,
   resolveManagerApproval,
   resolveApprovalsInManager,
   computeWorkerReadiness,
@@ -660,12 +661,14 @@ export function registerIpc(): void {
   // back the defaults (host, off).
   ipcMain.handle(IPC.workerRuntimeData, (): WorkerRuntimeData => {
     const projectRoot = currentRoot();
-    if (!projectRoot) return { workerRuntime: "host", managerApproval: false, approvalsInManager: false };
+    if (!projectRoot)
+      return { workerRuntime: "host", managerApproval: false, approvalsInManager: false, workerCodeMode: false };
     const cfg = readConfig(projectRoot);
     return {
       workerRuntime: resolveWorkerRuntime(cfg),
       managerApproval: resolveManagerApproval(cfg),
       approvalsInManager: resolveApprovalsInManager(cfg),
+      workerCodeMode: resolveWorkerCodeMode(cfg),
     };
   });
 
@@ -813,18 +816,23 @@ export function registerIpc(): void {
     const approval = runtime === "docker" && resolveManagerApproval(asked as unknown as MaestroConfigV3);
     // `194`: left out by the caller means "keep what is stored".
     const inManager: unknown = value?.approvalsInManager;
+    // `187`: same rule for Code Mode.
+    const codeMode: unknown = value?.workerCodeMode;
     await saveConfig(projectRoot, {
       sliceType: "worker-runtime",
       slice: {
         worker_runtime: runtime,
         manager_approval: approval,
         ...(inManager === undefined ? {} : { approvals_in_manager: inManager === true }),
+        ...(codeMode === undefined ? {} : { worker_code_mode: codeMode === true }),
       },
     });
+    const saved = readConfig(projectRoot);
     return {
       workerRuntime: runtime,
       managerApproval: approval,
-      approvalsInManager: resolveApprovalsInManager(readConfig(projectRoot)),
+      approvalsInManager: resolveApprovalsInManager(saved),
+      workerCodeMode: resolveWorkerCodeMode(saved),
     };
   });
 

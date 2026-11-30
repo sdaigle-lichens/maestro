@@ -203,6 +203,51 @@ export function resolveWorkerRuntime(cfg: MaestroConfigV3 | null): WorkerRuntime
   return typeof v === "string" && v.trim().toLowerCase() === "docker" ? "docker" : "host";
 }
 
+/** `187`: Claude Code's experimental Code Mode switch. Ignored in project settings, so it is passed as a container env var. */
+export const CODE_MODE_ENV = "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE";
+
+/**
+ * `187`: the one reader of `worker_code_mode`. True only for a version 3 config whose runtime is
+ * `docker` and whose `worker_code_mode` is exactly the boolean `true`; anything else, a string "true"
+ * included, is off. Code Mode is a container setting here: a host worker never gets it.
+ */
+export function resolveWorkerCodeMode(cfg: MaestroConfigV3 | null): boolean {
+  if (!cfg || cfg.version !== 3) return false;
+  const v: unknown = cfg.worker_code_mode;
+  return v === true && resolveWorkerRuntime(cfg) === "docker";
+}
+
+/** The full model ids Code Mode accepts, by the alias that names their family. */
+const CODE_MODE_FULL_IDS: Record<string, string> = {
+  opus: "claude-opus-5-5",
+  sonnet: "claude-sonnet-5-5",
+  haiku: "claude-haiku-5-5",
+  fable: "claude-fable-5-2",
+};
+
+export type CodeModeModelResult = { ok: true; model: string | undefined } | { ok: false; message: string };
+
+/**
+ * `187`: Code Mode needs a full model id (an alias may resolve to an older model that lacks it). A full
+ * `claude-...` id passes through; a family alias (`opus`, `sonnet`, `haiku`, `fable`, with an optional
+ * `[1m]`) is resolved to the full id; anything else is refused with the fix. No model at all passes
+ * through: the account's default is used.
+ */
+export function resolveCodeModeModel(model: string | undefined): CodeModeModelResult {
+  const raw = model?.trim();
+  if (!raw) return { ok: true, model: undefined };
+  if (/^claude-/i.test(raw)) return { ok: true, model: raw };
+  const m = /^([a-z]+)(\[1m\])?$/i.exec(raw);
+  const full = m ? CODE_MODE_FULL_IDS[m[1].toLowerCase()] : undefined;
+  if (full) return { ok: true, model: `${full}${m?.[2] ?? ""}` };
+  return {
+    ok: false,
+    message:
+      `Code Mode needs a full model id, and the worker model "${raw}" is not one (an alias may resolve to an older model without Code Mode). ` +
+      `Set \`worker_model\` in .claude/maestro.json to a full id such as ${Object.values(CODE_MODE_FULL_IDS).slice(0, 3).join(", ")}, or turn \`worker_code_mode\` off.`,
+  };
+}
+
 /**
  * The launch command the spawn list prints for the docker runtime. Run from the main checkout in a
  * herdr pane, like the host command it replaces; the wrapper turns it into the real `docker run`.
@@ -421,6 +466,8 @@ export interface RunArgsInput {
   baseCommit?: string;
   /** `188`: resume this session (`claude --resume <id>`) instead of starting `/maestro <task>`. */
   resumeSessionId?: string;
+  /** `187`: start the worker with Code Mode on (`CODE_MODE_ENV=1`); absent or false changes nothing. `model` must already be a full id. */
+  codeMode?: boolean;
 }
 
 /**
@@ -450,6 +497,8 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   // `180`: `--init` puts a reaping init process at pid 1, so orphaned children do not linger as zombies.
   const args = ["run", "-it", "--rm", "--init", "--name", containerNameFor(o.name)];
   args.push("-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", `${WORKER_RUNTIME_ENV}=docker`);
+  // `187`: Code Mode is read from the environment only, so the launcher sets it here.
+  if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
   // `177`: the worker reads approval records from the read-only mount, wherever the host keeps them.
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
@@ -753,7 +802,7 @@ function toolchainOf(spec: ImageSpec): Toolchain {
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 7,
+    layout: 8,
     toolchain: toolchainOf(spec),
     userPlugins: [...(spec.userPlugins ?? [])].sort(),
     base: spec.baseImage ?? BASE_IMAGE,
@@ -867,11 +916,25 @@ export function trustedPaths(projectRoot: string): string[] {
   return parent === projectRoot || parent === path.dirname(parent) ? [projectRoot] : [projectRoot, parent];
 }
 
-/** The pre-filled `~/.claude.json`: onboarding done, theme set, the project and its worktrees trusted. */
+/**
+ * The pre-filled `~/.claude.json`: onboarding done, theme set, the project and its worktrees trusted.
+ * `187`: the two Code Mode confirmations are accepted too, so a worker started with `CODE_MODE_ENV=1`
+ * meets no "turn on Code Mode" dialog; they are read only when Code Mode is on.
+ */
 export function claudeJsonFor(projectRoot: string): string {
   const projects: Record<string, unknown> = {};
   for (const p of trustedPaths(projectRoot)) projects[p] = { hasTrustDialogAccepted: true };
-  return `${JSON.stringify({ hasCompletedOnboarding: true, theme: "dark", projects }, null, 2)}\n`;
+  return `${JSON.stringify(
+    {
+      hasCompletedOnboarding: true,
+      theme: "dark",
+      codeModeCaveatsAcceptedV1: true,
+      codeModeAutoModeCaveatAcceptedV1: true,
+      projects,
+    },
+    null,
+    2
+  )}\n`;
 }
 
 /**

@@ -124,6 +124,10 @@ function mergeSlice(current, input) {
     if (next.worker_runtime === "docker" && input.slice.manager_approval === true)
       next.manager_approval = true;
     else delete next.manager_approval;
+    const codeMode = input.slice.worker_code_mode;
+    if (next.worker_runtime !== "docker") delete next.worker_code_mode;
+    else if (codeMode === true) next.worker_code_mode = true;
+    else if (codeMode !== void 0) delete next.worker_code_mode;
   }
   return next;
 }

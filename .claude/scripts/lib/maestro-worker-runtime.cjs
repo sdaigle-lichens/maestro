@@ -33,6 +33,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/core/plugin-entries/maestro-worker-runtime.ts
 var maestro_worker_runtime_exports = {};
 __export(maestro_worker_runtime_exports, {
+  CODE_MODE_ENV: () => CODE_MODE_ENV,
   CONTAINER_APPROVALS_DIR: () => CONTAINER_APPROVALS_DIR,
   EMPTY_TOOLCHAIN: () => EMPTY_TOOLCHAIN,
   GIT_REQUIRED_DIRS: () => GIT_REQUIRED_DIRS,
@@ -102,7 +103,9 @@ __export(maestro_worker_runtime_exports, {
   refreshRuntimeWords: () => refreshRuntimeWords,
   removeWorkerTranscripts: () => removeWorkerTranscripts,
   resolveApprovalsInManager: () => resolveApprovalsInManager,
+  resolveCodeModeModel: () => resolveCodeModeModel,
   resolveManagerApproval: () => resolveManagerApproval,
+  resolveWorkerCodeMode: () => resolveWorkerCodeMode,
   resolveWorkerRuntime: () => resolveWorkerRuntime,
   resumableSession: () => resumableSession,
   stampSharedFiles: () => stampSharedFiles,
@@ -262,6 +265,30 @@ function resolveWorkerRuntime(cfg) {
   const v = cfg.worker_runtime;
   return typeof v === "string" && v.trim().toLowerCase() === "docker" ? "docker" : "host";
 }
+var CODE_MODE_ENV = "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE";
+function resolveWorkerCodeMode(cfg) {
+  if (!cfg || cfg.version !== 3) return false;
+  const v = cfg.worker_code_mode;
+  return v === true && resolveWorkerRuntime(cfg) === "docker";
+}
+var CODE_MODE_FULL_IDS = {
+  opus: "claude-opus-5-5",
+  sonnet: "claude-sonnet-5-5",
+  haiku: "claude-haiku-5-5",
+  fable: "claude-fable-5-2"
+};
+function resolveCodeModeModel(model) {
+  const raw = model?.trim();
+  if (!raw) return { ok: true, model: void 0 };
+  if (/^claude-/i.test(raw)) return { ok: true, model: raw };
+  const m = /^([a-z]+)(\[1m\])?$/i.exec(raw);
+  const full = m ? CODE_MODE_FULL_IDS[m[1].toLowerCase()] : void 0;
+  if (full) return { ok: true, model: `${full}${m?.[2] ?? ""}` };
+  return {
+    ok: false,
+    message: `Code Mode needs a full model id, and the worker model "${raw}" is not one (an alias may resolve to an older model without Code Mode). Set \`worker_model\` in .claude/maestro.json to a full id such as ${Object.values(CODE_MODE_FULL_IDS).slice(0, 3).join(", ")}, or turn \`worker_code_mode\` off.`
+  };
+}
 function dockerLaunchCommandFor(name, filename, model, resume = false) {
   const rel = import_node_path3.default.posix.join(".claude", "maestro-tasks", import_node_path3.default.basename(filename));
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
@@ -378,6 +405,7 @@ function containerNameFor(name) {
 function workerRunArgs(o) {
   const args = ["run", "-it", "--rm", "--init", "--name", containerNameFor(o.name)];
   args.push("-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", `${WORKER_RUNTIME_ENV}=docker`);
+  if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
@@ -569,7 +597,7 @@ function toolchainOf(spec) {
 function imageTagInputs(spec) {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 7,
+    layout: 8,
     toolchain: toolchainOf(spec),
     userPlugins: [...spec.userPlugins ?? []].sort(),
     base: spec.baseImage ?? BASE_IMAGE,
@@ -638,7 +666,17 @@ function trustedPaths(projectRoot) {
 function claudeJsonFor(projectRoot) {
   const projects = {};
   for (const p of trustedPaths(projectRoot)) projects[p] = { hasTrustDialogAccepted: true };
-  return `${JSON.stringify({ hasCompletedOnboarding: true, theme: "dark", projects }, null, 2)}
+  return `${JSON.stringify(
+    {
+      hasCompletedOnboarding: true,
+      theme: "dark",
+      codeModeCaveatsAcceptedV1: true,
+      codeModeAutoModeCaveatAcceptedV1: true,
+      projects
+    },
+    null,
+    2
+  )}
 `;
 }
 function knownMarketplacesJsonFor(marketplaces) {
@@ -1122,6 +1160,7 @@ function stampSharedFiles(repoRoot) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  CODE_MODE_ENV,
   CONTAINER_APPROVALS_DIR,
   EMPTY_TOOLCHAIN,
   GIT_REQUIRED_DIRS,
@@ -1191,7 +1230,9 @@ function stampSharedFiles(repoRoot) {
   refreshRuntimeWords,
   removeWorkerTranscripts,
   resolveApprovalsInManager,
+  resolveCodeModeModel,
   resolveManagerApproval,
+  resolveWorkerCodeMode,
   resolveWorkerRuntime,
   resumableSession,
   stampSharedFiles,
