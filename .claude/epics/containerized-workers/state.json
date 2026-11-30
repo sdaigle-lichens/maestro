@@ -110,11 +110,29 @@
     },
     {
       "name": "containerized-workers-187",
-      "pane": "wR:pF",
       "added_at": "2026-11-30T18:23:27.878Z",
       "runtime": "host",
       "manager_approval": true,
-      "approvals_in_manager": false
+      "approvals_in_manager": false,
+      "finished_at": "2026-11-30T21:13:39.163Z"
+    },
+    {
+      "name": "containerized-workers-199",
+      "pane": "wR:pG",
+      "added_at": "2026-11-30T21:20:46.556Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": false,
+      "code_mode": true,
+      "task": ".claude/maestro-tasks/199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md"
+    },
+    {
+      "name": "probe-199-stale",
+      "added_at": "2026-11-30T21:25:34.087Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": false,
+      "code_mode": true
     }
   ],
   "log": [
@@ -909,6 +927,21 @@
       "id": "r023",
       "file": "inbox/r023-187-docker-workers-can-opt-into-claude-code-s-code-mode-without-bypassing-maestro-s-guardrails-and-approval-gates.md",
       "at": "2026-11-30T21:08:36.446Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r024",
+      "task": "199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "file": "inbox/r024-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "at": "2026-11-30T21:27:51.517Z",
+      "from": "containerized-workers-199"
+    },
+    {
+      "kind": "ack",
+      "id": "r024",
+      "file": "inbox/r024-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "at": "2026-11-30T21:32:35.117Z",
       "by": "containerized-workers"
     }
   ]

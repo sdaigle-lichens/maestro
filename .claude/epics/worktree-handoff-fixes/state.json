@@ -446,6 +446,22 @@
       "file": "inbox/n005-from-containerized-workers.md",
       "at": "2026-11-30T16:37:12.190Z",
       "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "note",
+      "id": "n006",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "187 merged: 198 can start; landing gate rollout",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-11-30T21:09:14.212Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-11-30T21:09:23.335Z",
+      "by": "maestro-mgr-7637615f"
     }
   ]
 }

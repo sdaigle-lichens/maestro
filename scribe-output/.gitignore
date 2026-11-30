@@ -8,3 +8,6 @@
 /ambiguous-renames.json
 /deleted/
 /graph.db*
+/.update-skills.baseline.json
+/.refresh-skills.renames
+/.update-skills.held

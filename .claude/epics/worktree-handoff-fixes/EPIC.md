@@ -94,6 +94,14 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   197's other suggestion (a `landing.regenerate` entry for `scribe-output/`) was dropped:
   `scribe-output/*.ast.json` is already in `landing.regenerate`; 197's rebase stopped because the
   hand-written SKILL.md `last-update` stamps also conflicted, which no regenerate command can rebuild.
+  191 merged (d97cee5, 0.15.30, note n005). 198 then waits for containerized-workers' 187 (user,
+  2026-11-30): they share `plugin.json` and the generated `maestro-session.cjs`. Agreed order: 187,
+  then 198 (their 199 may run alongside, it changes no files when its checks pass), then their 200,
+  which also may change the orchestrator template. Sent to containerized-workers as a note; when 198
+  lands, note them so 200 can start.
+  187 merged (5c04495, 0.15.31, note n006): 198 is ready; it rebases, rebuilds and takes 0.15.32.
+  It also shares `land-the-task/SKILL.md` with 187. Since 187, a worker on a manager-routed stop
+  must get APPROVED from approval-check before `git commit`/`git merge` (approval-guard gate).
 - 197's absolute channel rule (user, 2026-11-30, after manager escalation m007, option b): it goes
   in the gitignored `settings.local.json`; the committed `settings.json` keeps only the portable
   `Edit(/.claude/channels/**)` rule, so no machine path lands in a shared file.
