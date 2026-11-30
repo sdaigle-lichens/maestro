@@ -318,6 +318,22 @@
       "file": "inbox/r005-196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
       "at": "2026-11-30T02:45:45.042Z",
       "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "note",
+      "id": "n007",
+      "from_epic": "worktree-handoff-fixes",
+      "from": "maestro-mgr-7637615f",
+      "subject": "197 changes the channel allow rules and the orchestrator template (plugin 0.15.28)",
+      "file": "inbox/n007-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:26:04.291Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-worktree-handoff-fixes.md",
+      "at": "2026-11-30T14:26:18.798Z",
+      "by": "multi-epic-coordinator"
     }
   ]
 }

@@ -747,6 +747,21 @@
       "file": "inbox/r019-188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
       "at": "2026-11-30T14:39:18.272Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r020",
+      "task": "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "file": "inbox/r020-188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "at": "2026-11-30T14:46:23.026Z",
+      "from": "containerized-workers-188"
+    },
+    {
+      "kind": "ack",
+      "id": "r020",
+      "file": "inbox/r020-188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md",
+      "at": "2026-11-30T14:46:42.299Z",
+      "by": "containerized-workers"
     }
   ]
 }
