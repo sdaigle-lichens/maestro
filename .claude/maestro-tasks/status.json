@@ -940,11 +940,16 @@
     "epic": "containerized-workers"
   },
   "187-docker-workers-can-opt-into-claude-code-s-code-mode-without-bypassing-maestro-s-guardrails-and-approval-gates.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "5c04495af2be948a0637dbd4f1fa1e4e6e84e91a",
+      "at": "2026-11-30T21:03:53.416Z"
+    }
   },
   "188-a-stopped-docker-worker-can-be-resumed-with-its-conversation-and-its-task-worktree.md": {
     "status": "done",

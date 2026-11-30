@@ -27,3 +27,11 @@ Close the limits the user accepted from task 191 (report r021). (1) A containeri
 ## Blocked by
 
 - `191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md`
+
+## Manager direction
+
+Added after task 187 merged (plugin 0.15.31).
+
+- Held until worktree-handoff-fixes' task 198 merges (both may change the orchestrator template); rebase onto main after it.
+- Also fix the fail-open landing gate (187's reviewer warning): when `plugins/maestro/scripts/maestro-approval-guard.js` cannot load `lib/maestro-epic.cjs`, the `git commit` and `git merge` gate must return "ask" instead of allowing. Add a test. Same plugin patch bump as the rest of this task.
+- This worker runs on the host with the sandbox on and is the trial of the claude-tools 0.9.0 "Task worktree commits" grant (the user re-runs /setup-claude-guardrails with this worker's worktree and branch names). If a commit or rebase is still blocked, report the exact path that failed; don't widen the grant.

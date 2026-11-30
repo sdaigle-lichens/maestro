@@ -22,3 +22,14 @@ Tasks 191 and 188 were verified by tests only, never in a real Docker worker. Ru
 ## Blocked by
 
 - `191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md`
+
+## Manager direction
+
+Added after task 187 merged (plugin 0.15.31). This task is also 187's live Code Mode trial (user decision). This worker is launched as a Docker worker with `worker_code_mode` on and a full model id (the `worker_model` alias `sonnet` must be resolved by the launcher or replaced by the user before launch). In addition to the checks above, the report states from this real run:
+
+- whether Code Mode works with the `claude setup-token` token (unverified by 187);
+- whether the session started in Code Mode with no "turn on Code Mode" confirmation prompt;
+- which full model id the launcher resolved (`claude-fable-5-2` was inferred, not documented);
+- every "dynamic" denial the approval guard or the channel-write guard gave on a REPL snippet, with the snippet, and whether it was a false denial. Don't rewrite or widen the guards in this task; the manager decides on a follow-up from this list.
+
+A Code Mode failure is reported, not fixed here, unless it is a launcher bug in 187's code.

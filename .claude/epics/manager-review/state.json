@@ -613,6 +613,15 @@
       "subject": "191 merged: .stamps folders and relaunching Docker workers",
       "file": "inbox/n003-from-containerized-workers.md",
       "at": "2026-11-30T16:36:14.578Z"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "187 merged: commit/merge landing gate and REPL guard matching (0.15.31)",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-11-30T21:09:14.372Z"
     }
   ]
 }

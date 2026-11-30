@@ -350,6 +350,22 @@
       "file": "inbox/n008-from-containerized-workers.md",
       "at": "2026-11-30T16:36:28.596Z",
       "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "note",
+      "id": "n009",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "187 merged: commit/merge landing gate and REPL guard matching (0.15.31)",
+      "file": "inbox/n009-from-containerized-workers.md",
+      "at": "2026-11-30T21:09:14.240Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n009",
+      "file": "inbox/n009-from-containerized-workers.md",
+      "at": "2026-11-30T21:09:22.812Z",
+      "by": "multi-epic-coordinator"
     }
   ]
 }
