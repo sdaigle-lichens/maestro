@@ -191,14 +191,20 @@ with it under `--purge`. See the uninstall sub-concept for what that removal lis
 Keep it that way: a permissions entry is a claim on the user's project-wide configuration that a hook
 registration is not.
 
-**The one exception (`139`): `permissions.allow` gets `Write(/.claude/channels/**)`.** A worktree
+**The one exception (`139`, corrected by `197`): `permissions.allow` gets the channel rules.** A worktree
 run's subagents write handoff payloads into the main checkout's `.claude/channels/`, and the auto-mode
 classifier intermittently denied it; an allow rule is evaluated first, and `allowed-tools` on a skill
-does not cover a subagent's tool calls, so only settings can carry it. Both installers add it through
-`addChannelAllowRule` (merged into an existing `allow` list, skipped when present, left alone when
-`permissions` or `allow` has the wrong shape) and report it as `permissionsAdded`. The leading single
-slash anchors to the settings file's project root. Both uninstallers remove exactly that rule
-(`removeChannelAllowRule`), dropping `allow`/`permissions` only where they emptied them.
+does not cover a subagent's tool calls, so only settings can carry it. Two rules, one per file:
+`Edit(/.claude/channels/**)` in `settings.json` (the leading slash anchors to the project root, so it is
+portable) and `Edit(//<main checkout real path>/.claude/channels/**)` in the gitignored
+`settings.local.json` (`channelLocalAllowRule`, machine-specific). `Write(...)` never matched: file rules
+are checked as `Edit`, and a single slash anchors at the session's primary working directory, not the
+main checkout. Both installers add them through `addChannelAllowRules` (merged into an existing `allow`
+list, skipped when present, left alone when `permissions` or `allow` has the wrong shape), drop the
+legacy `Write` rule, migrate a leftover absolute rule out of `settings.json`, and report the additions as
+`permissionsAdded`. Both uninstallers remove the rules from both files (`removeChannelAllowRule`),
+dropping `allow`/`permissions` only where they emptied them. Known gap: the ignored-mode plugin install
+does not migrate a leftover absolute rule out of `settings.json`.
 
 **`194` adds three `permissions.deny` rules (`APPROVAL_DENY_RULES`, `core/install.ts`).** `Read` and
 `Edit` on `~/.config/maestro/keys/**` (the signing key) and `Edit` on `~/.config/maestro/approvals/**`

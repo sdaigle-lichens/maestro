@@ -93,3 +93,4 @@ scribe-output/graph.db*
 # design plugin: saved sign-in for screen captures
 .design-screens/
 design/requests/
+**/.claude/settings.local.json

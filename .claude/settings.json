@@ -1,7 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Write(/.claude/channels/**)"
+      "Edit(/.claude/channels/**)"
     ],
     "deny": [
       "Read(~/.config/maestro/keys/**)",

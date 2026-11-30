@@ -217,6 +217,8 @@ function ensureRepoRootGitignore(repoRoot) {
     "**/.claude/maestro-tasks/views/",
     // `080`: durable run metrics; recordRun also writes its own `*` .gitignore into the directory.
     "**/.claude/maestro-metrics/",
+    // `197`: holds the machine-specific absolute channel allow rule, so it must never be committed.
+    "**/.claude/settings.local.json",
   ]);
 }
 
@@ -548,30 +550,68 @@ function removeRetiredHooks(settings) {
   return removed;
 }
 
-// The permission allow rule for agent channel writes (`139`); mirrors install.ts's
-// CHANNEL_WRITE_ALLOW_RULE / addChannelAllowRule. The classifier intermittently denied a worktree
-// agent's write into the main checkout's .claude/channels/; an allow rule is evaluated before it.
-// A single leading slash anchors the pattern to the settings file's project root.
-const CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
+// The permission allow rules for agent channel writes (`139`, corrected by `197`); mirrors install.ts's
+// CHANNEL_WRITE_ALLOW_RULE / channelAllowRules / addChannelAllowRule. The classifier intermittently
+// denied a worktree agent's write into the main checkout's .claude/channels/; an allow rule is
+// evaluated before it. A `Write(path)` rule never matches (file rules are checked as `Edit(path)`), and
+// a single leading slash anchors at the session's primary working directory, so a second rule names
+// the main checkout's channels directory absolutely (`//path`).
+const CHANNEL_WRITE_ALLOW_RULE = "Edit(/.claude/channels/**)";
+const LEGACY_CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
 
-// Add the rule to permissions.allow in place unless present. Returns the rules added. A non-object
-// permissions or non-array allow is the user's and is left alone.
-function addChannelAllowRule(settings, other) {
-  const otherAllow = other && other.permissions && other.permissions.allow;
-  if (Array.isArray(otherAllow) && otherAllow.includes(CHANNEL_WRITE_ALLOW_RULE)) return [];
+// The main checkout's real root for projectRoot: parent of the git common dir, else projectRoot.
+function mainCheckoutRoot(projectRoot) {
+  const real = (p) => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return path.resolve(p);
+    }
+  };
+  try {
+    const common = execSync("git rev-parse --git-common-dir", {
+      cwd: projectRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const abs = real(path.resolve(projectRoot, common));
+    if (path.basename(abs) === ".git") return path.dirname(abs);
+  } catch {
+    // not a git checkout: fall through
+  }
+  return real(projectRoot);
+}
+
+function channelAllowRules(projectRoot) {
+  const root = mainCheckoutRoot(projectRoot).replace(/^\/+/, "").replace(/\/+$/, "");
+  return [CHANNEL_WRITE_ALLOW_RULE, `Edit(//${root}/.claude/channels/**)`];
+}
+
+// Put `rules` in permissions.allow in place and drop the legacy Write rule; mirrors install.ts's
+// addChannelAllowRules. The portable anchored rule belongs in the committed settings.json and the
+// absolute one in the gitignored settings.local.json (`197`), so each caller passes its own file's
+// rules. Returns the rules added and whether the file changed (dropping the legacy rule alone is a
+// change). A non-object permissions or non-array allow is the user's and is left alone.
+function addChannelAllowRules(settings, other, rules, drop = []) {
+  const otherAllow = (other && other.permissions && other.permissions.allow) || [];
   const permissions = settings.permissions;
   if (
     permissions !== undefined &&
     (permissions === null || typeof permissions !== "object" || Array.isArray(permissions))
   )
-    return [];
+    return { added: [], changed: false };
   const perms = permissions || {};
-  if (perms.allow !== undefined && !Array.isArray(perms.allow)) return [];
-  const allow = perms.allow || [];
-  if (allow.includes(CHANNEL_WRITE_ALLOW_RULE)) return [];
-  perms.allow = [...allow, CHANNEL_WRITE_ALLOW_RULE];
+  if (perms.allow !== undefined && !Array.isArray(perms.allow)) return { added: [], changed: false };
+  const before = perms.allow || [];
+  // `drop`: rules that must not live in this file (the absolute rule in the committed settings.json,
+  // where an earlier build put it); removed on every install so an update migrates them out.
+  const allow = before.filter((r) => r !== LEGACY_CHANNEL_WRITE_ALLOW_RULE && !drop.includes(r));
+  const added = rules.filter((r) => !allow.includes(r) && !(Array.isArray(otherAllow) && otherAllow.includes(r)));
+  const changed = added.length > 0 || allow.length !== before.length;
+  if (!changed) return { added, changed };
+  perms.allow = [...allow, ...added];
   settings.permissions = perms;
-  return [CHANNEL_WRITE_ALLOW_RULE];
+  return { added, changed };
 }
 
 // `194`: deny rules for the approval records and the signing key; mirrors install.ts's
@@ -616,18 +656,40 @@ function readSettingsFile(settingsPath) {
   }
 }
 
-function mergeSettings(settingsPath, otherPath) {
+// `channelRules` are the channel allow rules THIS file gets (see addChannelAllowRules).
+function mergeSettings(settingsPath, otherPath, channelRules, dropRules = []) {
   const settings = readSettingsFile(settingsPath);
   const other = otherPath ? readSettingsFile(otherPath) : null;
   const hooksRemoved = removeRetiredHooks(settings);
   const hooksMoved = [...updateHookMatchers(settings), ...updateHookCommands(settings)];
   const hooksAdded = addMissingHooks(settings, other);
-  const permissionsAdded = [...addChannelAllowRule(settings, other), ...addApprovalDenyRules(settings, other)];
-  if (hooksRemoved.length > 0 || hooksMoved.length > 0 || hooksAdded.length > 0 || permissionsAdded.length > 0) {
+  const channel = addChannelAllowRules(settings, other, channelRules, dropRules);
+  const permissionsAdded = [...channel.added, ...addApprovalDenyRules(settings, other)];
+  if (
+    hooksRemoved.length > 0 ||
+    hooksMoved.length > 0 ||
+    hooksAdded.length > 0 ||
+    permissionsAdded.length > 0 ||
+    channel.changed
+  ) {
     ensureDir(path.dirname(settingsPath));
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
   }
   return { hooksAdded, hooksRemoved, permissionsAdded };
+}
+
+// `197`: in a committed-mode install the machine-specific absolute channel rule goes in the
+// gitignored settings.local.json (hooks stay in settings.json). Writes only that file, and only
+// when something changed. Returns the rules added.
+function mergeLocalChannelRule(localPath, sharedPath, projectDir) {
+  const settings = readSettingsFile(localPath);
+  const other = readSettingsFile(sharedPath);
+  const channel = addChannelAllowRules(settings, other, [channelAllowRules(projectDir)[1]]);
+  if (channel.changed) {
+    ensureDir(path.dirname(localPath));
+    fs.writeFileSync(localPath, JSON.stringify(settings, null, 2));
+  }
+  return channel.added;
 }
 
 // The hook scripts the plugin runs as `.js`, copied into the project as `.cjs` — see
@@ -947,6 +1009,8 @@ module.exports = {
   EXCLUDE_ENTRY,
   EXCLUDE_MARKER,
   resolveGitExcludePath,
+  channelAllowRules,
+  LEGACY_CHANNEL_WRITE_ALLOW_RULE,
 };
 
 // The refusal `main()` prints when the project's stamped runtime is NEWER than this plugin, or null.
@@ -1182,10 +1246,15 @@ function main() {
     // hooks go to the clone-local settings.local.json instead.
     const sharedSettings = path.join(claudeDir, "settings.json");
     const localSettings = path.join(claudeDir, "settings.local.json");
+    // `197`: `ignored` mode puts both channel rules in the local file; `committed` mode keeps only the
+    // portable anchored rule in the shared file and the absolute one in the (gitignored) local file.
+    const [anchoredRule, absoluteRule] = channelAllowRules(projectDir);
     const { hooksAdded, hooksRemoved, permissionsAdded } =
       ignoreMode === "ignored"
-        ? mergeSettings(localSettings, sharedSettings)
-        : mergeSettings(sharedSettings, localSettings);
+        ? mergeSettings(localSettings, sharedSettings, [anchoredRule, absoluteRule])
+        : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule]);
+    if (ignoreMode !== "ignored")
+      permissionsAdded.push(...mergeLocalChannelRule(localSettings, sharedSettings, projectDir));
     // After the settings write: a crash between the two leaves a harmless unreferenced file, never
     // a hook pointing at a file that is gone.
     const retiredScriptsRemoved = [];

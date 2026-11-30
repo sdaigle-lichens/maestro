@@ -23,6 +23,7 @@ import {
   shippedRuntimeVersion,
   refreshStaleRuntime,
   HOOK_REGISTRATIONS,
+  channelAllowRules,
 } from "../../src/core/install.js";
 import { uninstallRuntime } from "../../src/core/uninstall.js";
 import { writeConfig, readConfig, writeRuntimeVersion } from "../../src/core/config.js";
@@ -538,7 +539,7 @@ describe("installRuntime", () => {
     expect(settings.model).toBe("opus");
     // The user's rule survives and ours is appended after it (`139`).
     expect(settings.permissions).toEqual({
-      allow: ["Bash(git status)", "Write(/.claude/channels/**)"],
+      allow: ["Bash(git status)", channelAllowRules(root)[0]],
       // `194`: the install's deny rules for the approval records and the signing key.
       deny: [
         "Read(~/.config/maestro/keys/**)",

@@ -271,7 +271,7 @@ session (task `137`). Observations, filled in after that run:
   the last round`. Then print the full summary as text above the question … and ask with
   AskUserQuestion …" (tail abbreviated).
 - **Worktree channel write:** observed, write succeeded. Allow rule in effect: project
-  `.claude/settings.json` `permissions.allow` `Write(/.claude/channels/**)` (no rule was removed; a
+  `.claude/settings.json` `permissions.allow` `Write(/.claude/channels/**)` (the rule `197` replaced with `Edit`; no rule was removed; a
   settings change would be needed to isolate it, and none was made). A worktree agent wrote
   `.claude/channels/task-154/probe/worktree-probe.1.md`. One clean write is evidence, not proof:
   the denial is intermittent, so a single success does not show it is gone.

@@ -49,6 +49,7 @@ import {
   HOOK_REGISTRATIONS,
   RETIRED_HOOK_SCRIPTS,
   installStatus,
+  localSettingsPathFor,
   projectPath,
   readSettings,
   removeChannelAllowRule,
@@ -376,6 +377,8 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   const targets = purge ? purgeTargets(projectRoot, pluginRoot) : [];
   const settingsPath = settingsPathFor(projectRoot);
   const settings = readSettings(settingsPath);
+  const localSettingsPath = localSettingsPathFor(projectRoot);
+  const localSettings = fs.existsSync(localSettingsPath) ? readSettings(localSettingsPath) : null;
 
   const hooksRemoved = removeMaestroHooks(settings);
   let legacyAgentSettingRemoved = false;
@@ -383,7 +386,7 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
     delete settings.agent;
     legacyAgentSettingRemoved = true;
   }
-  const channelRuleRemoved = removeChannelAllowRule(settings);
+  const channelRuleRemoved = removeChannelAllowRule(settings, projectRoot);
   const denyRulesRemoved = removeApprovalDenyRules(settings);
   if (hooksRemoved.length > 0 || legacyAgentSettingRemoved || channelRuleRemoved || denyRulesRemoved) {
     // A settings.json with nothing left in it once our hooks are gone is one the install created;
@@ -391,6 +394,13 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
     // provably empty, so no key of the user's can be lost this way.
     if (purge && Object.keys(settings).length === 0) fs.rmSync(settingsPath, { force: true });
     else writeJsonAtomic(settingsPath, settings);
+  }
+
+  // `197`: the absolute channel rule lives in the clone-local settings.local.json; drop it (and a
+  // legacy Write rule left there) too. A file that was only ours is deleted on purge, never otherwise.
+  if (localSettings && removeChannelAllowRule(localSettings, projectRoot)) {
+    if (purge && Object.keys(localSettings).length === 0) fs.rmSync(localSettingsPath, { force: true });
+    else writeJsonAtomic(localSettingsPath, localSettings);
   }
 
   const sessionFilesRemoved: string[] = [];

@@ -55,7 +55,7 @@ beforeEach(() => {
       `  run)`,
       `    if [ "$3" = "--entrypoint" ]; then printf '%s' "$PROBE_OUT"; exit \${PROBE_EXIT:-0}; fi`,
       `    printf '%s' "$CLAUDE_CODE_OAUTH_TOKEN" > "$TOKEN_ENV_OUT"`,
-      `    for a in "$@"; do case "$a" in */.claude/settings.local.json:*) cp "\${a%%:*}" "$SETTINGS_OUT" ;; esac; done`,
+      `    for a in "$@"; do case "$a" in */.claude/settings.local.json:*) if [ -n "$SETTINGS_OUT" ]; then cp "\${a%%:*}" "$SETTINGS_OUT"; fi ;; esac; done`,
       `    for a in "$@"; do case "$a" in */.claude/settings.json:*) if [ -n "$PROJECT_SETTINGS_OUT" ]; then cp "\${a%%:*}" "$PROJECT_SETTINGS_OUT"; fi ;; esac; done`,
       `    if [ -n "$MOUNT_POINT" ] && [ -d "$MOUNT_POINT" ]; then echo present > "$MOUNT_SEEN"; fi`,
       `    if [ -n "$WORKTREE_FILL" ]; then echo work > "$MOUNT_POINT/work.txt"; fi`,
@@ -141,6 +141,23 @@ function walk(dir: string): string[] {
 }
 
 describe("the launcher run command (175)", () => {
+  it("a launch with the install's settings.local.json writes nothing outside the project (197)", async () => {
+    await installed();
+    writeToken();
+    expect(fs.existsSync(path.join(root, ".claude", "settings.local.json"))).toBe(true);
+    const stray = path.join(process.cwd(), "settings.local.json");
+    const before = fs.existsSync(stray);
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    launcher(["run", "--name", "e1-175", "--model", "sonnet", ".claude/maestro-tasks/175-x.md"], {
+      EXISTING_TAG: tag,
+      MOUNT_POINT: `${root}-task-175`,
+      MOUNT_SEEN: path.join(tmp, "mount-seen"),
+    });
+    // The stub copies the mounted settings only when a test asks for it (SETTINGS_OUT); unset, the
+    // old `cp src ""` dropped the file into the cwd (apps/maestro).
+    expect(fs.existsSync(stray)).toBe(before);
+  });
+
   it("with no token file it stops with the setup message and never touches docker", async () => {
     await installed();
     const r = launcher(["run", "--name", "e1-175", ".claude/maestro-tasks/175-x.md"], { EXISTING_TAG: "*" });
