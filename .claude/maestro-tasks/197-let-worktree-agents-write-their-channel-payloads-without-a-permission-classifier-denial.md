@@ -21,6 +21,13 @@ The fix may touch the allow rule's form or the installers that write it (both im
 - [ ] The concept-skill notes on the channel allow rule and worktree runs match the new behaviour.
 - [ ] Full suite green and the parity test passes on the final commit; plugin.json patch-bumped.
 
+## Direction (manager, after m007; decided by the user)
+
+The machine-specific absolute rule (`Edit(//<main checkout>/.claude/channels/**)`) goes in the
+gitignored `.claude/settings.local.json`, never in the committed `.claude/settings.json`. The
+committed file keeps only the portable `Edit(/.claude/channels/**)` rule. Uninstall and the
+old-rule migration cover both files.
+
 ## Touched surfaces
 
 - plugins/maestro/.claude-plugin/plugin.json (version)

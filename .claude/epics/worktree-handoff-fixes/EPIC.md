@@ -30,6 +30,7 @@ Out:
 | 5 | 166 seed manager-review label | same | same | `plugin.json`; generated `maestro-seed.cjs` and its mirror |
 | 5b | 168 maestro-architecture re-review and stamp | `main` | No bump (docs only) | `.claude/skills/maestro-architecture/` (also 167's and standalone 169's concept notes); before 167 |
 | 6 | 167 Backend workflow: defect class, grammar, test→refactor edge | `main` after 165 and 166 merge (`blockedBy`) | No bump (no `plugins/` change) | this repo's `.claude/maestro.json`, `.claude/handoffs/{backend/test,test/backend}.md`, `.claude/agents/test.md`, rendered orchestrator; changes the shared setup, so other epics' managers get a note before merge |
+| 7 | 197 worktree channel writes not denied by the classifier | `main` (default branch) | Worker bumps patch; on rebase, the next patch above the last merge | `plugin.json`; generated libs and `.claude/scripts` mirrors; installer allow rule and `.claude/settings.json`; channels and installing-maestro concept notes. Overlaps multi-epic-coordination's 195 (running) and 196 (waits for 195) on `plugin.json`, generated libs and likely the orchestrator template: whichever merges second rebases, rebuilds and re-bumps |
 
 All five run in parallel (no `blockedBy`). A later one rebases onto `main` after the earlier one
 merges, takes the next patch version, and rebuilds generated files (`pnpm refresh:runtime`, parity
@@ -70,5 +71,16 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   (`.claude/channels/<scope>/defect-classes.md`), because retired payloads are overwritten each round;
   it is enforced by @test's prose only. Left for later: standalone 169 and 157; reports from
   different tasks can share an id (166 and 167 both got r009), a candidate ticket.
+- Epic reopened (user, 2026-11-29) for task 197, from note n001 (multi-epic-coordination, task 194's
+  r003): worktree agents' channel-payload writes were denied by the permission classifier. Written
+  but not to be started until the user says so. Started (user, 2026-11-30, via note n002 and
+  confirmed here) in parallel with multi-epic-coordination's 196; merge order is whichever lands
+  first, the later one rebases, rebuilds and takes the next patch (main at 0.15.26 after 195).
+  196 merged first (f761427, 0.15.27, note n003): 197 rebases onto it, rebuilds and takes 0.15.28. It shares `plugin.json` and the generated libs with
+  multi-epic-coordination's open tasks: whichever merges later rebases, rebuilds and takes the next
+  patch. The end boundary already ran, so it needs `--force` to run again after 197.
+- 197's absolute channel rule (user, 2026-11-30, after manager escalation m007, option b): it goes
+  in the gitignored `settings.local.json`; the committed `settings.json` keeps only the portable
+  `Edit(/.claude/channels/**)` rule, so no machine path lands in a shared file.
 - 166 (user): the seed adopts the app's "manager requested direction change" label, not the other
   way round. This repo's `maestro.json` already uses it.

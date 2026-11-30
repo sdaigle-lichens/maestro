@@ -1005,11 +1005,16 @@
     }
   },
   "196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md"
     ],
-    "epic": "multi-epic-coordination"
+    "epic": "multi-epic-coordination",
+    "landing": {
+      "result": "merged",
+      "sha": "f76142772175f2787be04b039ea236905c8a0557",
+      "at": "2026-11-30T02:52:27.389Z"
+    }
   },
   "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md": {
     "status": "ready",

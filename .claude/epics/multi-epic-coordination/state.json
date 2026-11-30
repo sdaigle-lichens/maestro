@@ -34,11 +34,11 @@
     {
       "name": "multi-epic-coordination-196",
       "task": "196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
-      "pane": "wR:pA",
       "added_at": "2026-11-30T02:03:40.663Z",
       "runtime": "host",
       "manager_approval": true,
-      "approvals_in_manager": false
+      "approvals_in_manager": false,
+      "finished_at": "2026-11-30T02:59:22.757Z"
     }
   ],
   "log": [
@@ -284,6 +284,39 @@
       "id": "r004",
       "file": "inbox/r004-195-full-verification-finishes-faster-for-workers-measured-the-slowest-causes-fixed-and-parallel-workers-don-t-slow-each-other-down.md",
       "at": "2026-11-30T01:08:04.338Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "review",
+      "id": "m006",
+      "task": "196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.review.md",
+      "at": "2026-11-30T02:13:25.761Z",
+      "from": "multi-epic-coordination-196"
+    },
+    {
+      "kind": "verdict",
+      "id": "m006",
+      "task": "196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-11-30T02:13:37.461Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
+      "file": "inbox/r005-196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
+      "at": "2026-11-30T02:45:30.544Z",
+      "from": "multi-epic-coordination-196"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-196-a-task-resumed-from-another-machine-starts-from-its-pushed-branch-and-a-late-manager-verdict-visibly-replaces-the-fallback-human-review.md",
+      "at": "2026-11-30T02:45:45.042Z",
       "by": "multi-epic-coordinator"
     }
   ]

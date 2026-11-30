@@ -2,38 +2,53 @@
   "slug": "worktree-handoff-fixes",
   "created_at": "2026-11-07T20:02:51.007Z",
   "manager": {
-    "name": "maestro-mgr-82f98516",
-    "set_at": "2026-11-08T01:46:37.204Z"
+    "name": "maestro-mgr-7637615f",
+    "set_at": "2026-11-30T00:13:40.926Z"
   },
   "workers": [
     {
       "name": "worktree-handoff-fixes-163",
       "task": "163-make-worktree-runs-write-channels-to-the-main-checkout-and-merge-only-what-was-committed.md",
-      "added_at": "2026-11-08T01:47:40.036Z"
+      "added_at": "2026-11-08T01:47:40.036Z",
+      "finished_at": "2026-11-30T00:16:23.795Z"
     },
     {
       "name": "worktree-handoff-fixes-164",
       "task": "164-make-the-testing-step-re-verify-after-its-last-edit-and-name-the-tree-it-verified.md",
-      "added_at": "2026-11-08T01:47:45.829Z"
+      "added_at": "2026-11-08T01:47:45.829Z",
+      "finished_at": "2026-11-30T00:16:23.880Z"
     },
     {
       "name": "worktree-handoff-fixes-160",
       "task": "160-stop-flagging-hand-off-issues-on-an-agent-s-interim-stops.md",
-      "added_at": "2026-11-08T01:47:57.195Z"
+      "added_at": "2026-11-08T01:47:57.195Z",
+      "finished_at": "2026-11-30T00:16:23.980Z"
     },
     {
       "name": "worktree-handoff-fixes-165",
       "task": "165-ask-where-each-displayed-number-comes-from-in-to-maestro-tasks-and-show-every-outcome-in-the-post-mortem-digest.md",
-      "added_at": "2026-11-08T01:48:00.750Z"
+      "added_at": "2026-11-08T01:48:00.750Z",
+      "finished_at": "2026-11-30T00:16:24.089Z"
     },
     {
       "name": "worktree-handoff-fixes-166",
       "task": "166-seed-the-manager-review-loop-back-edges-with-the-app-s-direction-change-label.md",
-      "added_at": "2026-11-08T01:48:06.867Z"
+      "added_at": "2026-11-08T01:48:06.867Z",
+      "finished_at": "2026-11-30T00:16:24.198Z"
     },
     {
       "name": "worktree-handoff-fixes-167",
-      "added_at": "2026-11-09T15:18:10.210Z"
+      "added_at": "2026-11-09T15:18:10.210Z",
+      "finished_at": "2026-11-30T00:16:24.297Z"
+    },
+    {
+      "name": "worktree-handoff-fixes-197",
+      "task": "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "pane": "wR:pB",
+      "added_at": "2026-11-30T02:10:16.412Z",
+      "runtime": "host",
+      "manager_approval": true,
+      "approvals_in_manager": false
     }
   ],
   "log": [
@@ -270,6 +285,111 @@
       "id": "r009",
       "at": "2026-11-09T15:28:38.787Z",
       "by": "maestro-mgr-82f98516"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "166-seed-the-manager-review-loop-back-edges-with-the-app-s-direction-change-label.md",
+      "file": "inbox/r009-166-seed-the-manager-review-loop-back-edges-with-the-app-s-direction-change-label.md",
+      "at": "2026-11-09T15:00:50.840Z",
+      "from": "worktree-handoff-fixes-166"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-166-seed-the-manager-review-loop-back-edges-with-the-app-s-direction-change-label.md",
+      "at": "2026-11-30T00:13:53.079Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "168-re-review-and-stamp-the-maestro-architecture-concept-skill-after-tasks-160-and-163.md",
+      "file": "inbox/r010-168-re-review-and-stamp-the-maestro-architecture-concept-skill-after-tasks-160-and-163.md",
+      "at": "2026-11-09T15:01:39.417Z",
+      "from": "worktree-handoff-fixes-168"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-168-re-review-and-stamp-the-maestro-architecture-concept-skill-after-tasks-160-and-163.md",
+      "at": "2026-11-30T00:14:30.482Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "Worktree agents still can't write channel files (classifier denial), seen in task 194",
+      "file": "inbox/n001-from-multi-epic-coordination.md",
+      "at": "2026-11-30T00:14:44.128Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-multi-epic-coordination.md",
+      "at": "2026-11-30T00:14:58.231Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "The user asks to start 197 now, in parallel with our 196",
+      "file": "inbox/n002-from-multi-epic-coordination.md",
+      "at": "2026-11-30T02:09:34.307Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-multi-epic-coordination.md",
+      "at": "2026-11-30T02:09:43.276Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.review.md",
+      "at": "2026-11-30T02:25:55.830Z",
+      "from": "worktree-handoff-fixes-197"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "197-let-worktree-agents-write-their-channel-payloads-without-a-permission-classifier-denial.md",
+      "verdict": "escalate",
+      "effective": "escalate",
+      "at": "2026-11-30T02:41:39.287Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "196 merged: 197 rebases and takes 0.15.28",
+      "file": "inbox/n003-from-multi-epic-coordination.md",
+      "at": "2026-11-30T02:53:01.866Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-multi-epic-coordination.md",
+      "at": "2026-11-30T02:53:13.314Z",
+      "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "188 started in parallel with your 197; 197 merges first, 188 rebases",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-11-30T03:00:37.160Z"
     }
   ]
 }
