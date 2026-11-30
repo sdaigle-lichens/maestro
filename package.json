@@ -8,8 +8,8 @@
     "lint": "turbo run lint && eslint plugins/maestro/scripts",
     "check": "turbo run check && prettier --check plugins --ignore-path .prettierignore",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
-    "verify": "pnpm lint && pnpm check && turbo run typecheck test",
+    "test": "node scripts/with-verify-slot.mjs turbo run test",
+    "verify": "pnpm lint && pnpm check && node scripts/with-verify-slot.mjs turbo run typecheck test",
     "refresh:runtime": "node scripts/refresh-runtime.mjs",
     "format": "turbo run format && prettier --write plugins --ignore-path .prettierignore"
   },

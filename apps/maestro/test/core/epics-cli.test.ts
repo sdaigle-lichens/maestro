@@ -1350,7 +1350,7 @@ describe("the worker's herdr pane id (176)", () => {
 
 describe("watch (176)", () => {
   const lines = (s: string) => s.split("\n").filter(Boolean);
-  const watch = (root: string) => epicIn(root, ["watch", "e1", "--for", "1", "--interval", "0.2"]);
+  const watch = (root: string) => epicIn(root, ["watch", "e1", "--for", "0.3", "--interval", "0.1"]);
 
   it("announces what is already in the inbox, each once, and exits 0 after --for", async () => {
     const root = await withTasks("001-a.md", "002-b.md");
@@ -1399,13 +1399,13 @@ describe("watch (176)", () => {
 
     const child = spawn(
       "node",
-      [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), "watch", "e1", "--for", "3", "--interval", "0.2"],
+      [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), "watch", "e1", "--for", "1.5", "--interval", "0.1"],
       { env: env(root, SESSION_A) }
     );
     let out = "";
     child.stdout.on("data", (d) => (out += d));
     const closed = new Promise<number | null>((r) => child.on("close", r));
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 300));
     epic(root, ["report", "--task", "001-a.md"], "late");
     expect(await closed).toBe(0);
     expect(lines(out).filter((l) => l.includes("report r001"))).toHaveLength(1);
@@ -1457,7 +1457,7 @@ describe("containerized notes and reports reach the watcher (176)", () => {
     expect(reported.code).toBe(0);
     expect(reported.stdout).toContain("No message is needed");
 
-    const w = epicIn(root, ["watch", "billing", "--for", "1", "--interval", "0.2"]);
+    const w = epicIn(root, ["watch", "billing", "--for", "0.3", "--interval", "0.1"]);
     expect(w.code).toBe(0);
     const out = w.stdout.split("\n").filter(Boolean);
     expect(out).toEqual([expect.stringContaining("report r001 for 001-a.md is in")]);
@@ -1471,7 +1471,7 @@ describe("containerized notes and reports reach the watcher (176)", () => {
       epicIn(root, ["note", "search", "--from-epic", "billing", "--file", bodyFile(root, "schema\n")], DOCKER).code
     ).toBe(0);
 
-    const w = epicIn(root, ["watch", "search", "--for", "1", "--interval", "0.2"]);
+    const w = epicIn(root, ["watch", "search", "--for", "0.3", "--interval", "0.1"]);
     expect(w.stdout.split("\n").filter(Boolean)).toEqual([
       expect.stringContaining("note n001 from epic billing is in"),
     ]);

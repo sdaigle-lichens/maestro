@@ -666,6 +666,19 @@ describe("SubagentHandback hand-backs are read, not flagged missing (087 item 3)
 // Measured live (Claude Code 2.1.309): the SubagentStop hook read the agent's transcript one turn
 // short — everything up to the "handing back" text turn, no SubagentHandback tool_use yet — and the
 // complete file (same path) held it moments later. The parser was always right; the read was early.
+/** Run `fn` with the hook's flush wait set (or, for undefined, at its real default), then put the suite's value back. */
+function withHandbackWait<T>(ms: string | undefined, fn: () => T): T {
+  const saved = process.env.MAESTRO_HANDBACK_WAIT_MS;
+  if (ms === undefined) delete process.env.MAESTRO_HANDBACK_WAIT_MS;
+  else process.env.MAESTRO_HANDBACK_WAIT_MS = ms;
+  try {
+    return fn();
+  } finally {
+    if (saved === undefined) delete process.env.MAESTRO_HANDBACK_WAIT_MS;
+    else process.env.MAESTRO_HANDBACK_WAIT_MS = saved;
+  }
+}
+
 describe("a hand-back not yet flushed when SubagentStop fires is waited for (124)", () => {
   const REPORT = 'Done.\n```json\n{ "verdict": "SUCCESS" }\n```\nHANDOFF: success';
   const full = handbackTranscript(REPORT);
@@ -717,7 +730,9 @@ describe("a hand-back not yet flushed when SubagentStop fires is waited for (124
       ["-e", "setTimeout(() => require('fs').writeFileSync(process.argv[1], process.argv[2]), 600)", transcript, full],
       { stdio: "ignore" }
     );
-    const r = subagentStop(root, "backend", "b1", { agent_transcript_path: transcript });
+    const r = withHandbackWait(undefined, () =>
+      subagentStop(root, "backend", "b1", { agent_transcript_path: transcript })
+    );
     writer.kill();
     expect(r.stdout).not.toContain("handoff problem");
     expect(handoffEntry(root, "b1")).toMatchObject({ status: "success", label: "success" });
@@ -791,14 +806,65 @@ describe("a hand-back not yet flushed when SubagentStop fires is waited for (124
     fs.writeFileSync(transcript, partial);
     subagentStart(root, "backend", "b1");
     const t0 = Date.now();
-    const r = subagentStop(root, "backend", "b1", { agent_transcript_path: transcript });
+    // The cap is MAESTRO_HANDBACK_WAIT_MS (default 3000): a 1000 ms cap shows it is the bound, in a third of the time.
+    const r = withHandbackWait("1000", () =>
+      subagentStop(root, "backend", "b1", { agent_transcript_path: transcript })
+    );
     const took = Date.now() - t0;
     expect(r.code, r.stderr).toBe(0);
     expect(r.stdout).not.toContain("handoff problem");
     expect(handoffEntry(root, "b1").interim).toBe(true);
-    expect(took).toBeGreaterThanOrEqual(2800);
-    expect(took).toBeLessThan(9000);
+    expect(took).toBeGreaterThanOrEqual(900);
   }, 20000);
+
+  // MAESTRO_HANDBACK_WAIT_MS parsed by the real hook (handbackWaitMs in maestro-subagent-log.js). The
+  // flush lands 1.5 s after the hook starts reading: the 3 s default outlasts it, so unset, empty and
+  // non-numeric values catch it; a negative value or 0 reads once and misses it.
+  const lateFlushWriter = (file: string, text: string) =>
+    spawn(
+      process.execPath,
+      ["-e", "setTimeout(() => require('fs').writeFileSync(process.argv[1], process.argv[2]), 1500)", file, text],
+      { stdio: "ignore" }
+    );
+
+  it.each([
+    ["empty", ""],
+    ["non-numeric", "soon"],
+  ])("MAESTRO_HANDBACK_WAIT_MS %s keeps the 3 s default, so the late flush is caught", async (label, wait) => {
+    const root = await installed();
+    const transcript = path.join(tmp, `agent-wait-${label}.jsonl`);
+    fs.writeFileSync(transcript, partial);
+    subagentStart(root, "backend", "b1");
+    writePayload(root, "test", "backend");
+    const writer = lateFlushWriter(transcript, full);
+    const r = withHandbackWait(wait, () => subagentStop(root, "backend", "b1", { agent_transcript_path: transcript }));
+    writer.kill();
+    expect(r.stdout).not.toContain("handoff problem");
+    expect(handoffEntry(root, "b1")).toMatchObject({ status: "success", label: "success" });
+  });
+
+  it.each([
+    ["a negative value", "-5"],
+    ["zero", "0"],
+  ])(
+    "MAESTRO_HANDBACK_WAIT_MS as %s reads once, so the late flush is missed and the stop is interim",
+    async (_label, wait) => {
+      const root = await installed();
+      const transcript = path.join(tmp, `agent-wait-once-${wait}.jsonl`);
+      fs.writeFileSync(transcript, partial);
+      subagentStart(root, "backend", "b1");
+      writePayload(root, "test", "backend");
+      const writer = lateFlushWriter(transcript, full);
+      const r = withHandbackWait(wait, () =>
+        subagentStop(root, "backend", "b1", { agent_transcript_path: transcript })
+      );
+      writer.kill();
+      expect(r.stdout).not.toContain("handoff problem");
+      const entry = handoffEntry(root, "b1");
+      expect(entry.label).not.toBe("success");
+      expect(entry.interim).toBe(true);
+    }
+  );
 
   // ── 151: a resumed agent's transcript already holds the previous run's hand-back ───────────────
   const FAIL_REPORT = '"verdict": "FAIL"\nHANDOFF: tests failed';
@@ -856,7 +922,9 @@ describe("a hand-back not yet flushed when SubagentStop fires is waited for (124
       ],
       { stdio: "ignore" }
     );
-    const r = subagentStop(root, "test", "t1", { agent_transcript_path: transcript });
+    const r = withHandbackWait(undefined, () =>
+      subagentStop(root, "test", "t1", { agent_transcript_path: transcript })
+    );
     writer.kill();
     expect(r.stdout).not.toContain("handoff problem");
     expect(r.stdout).not.toContain("missing_payload");

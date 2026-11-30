@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "check": "prettier --check . --ignore-path ../../.prettierignore",
+    "check": "prettier --check . --ignore-path ../../.prettierignore --cache --cache-location node_modules/.cache/prettier/.prettier-cache",
     "format": "prettier --write . --ignore-path ../../.prettierignore",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/.eslintcache",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",
