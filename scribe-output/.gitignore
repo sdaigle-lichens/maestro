@@ -1,0 +1,10 @@
+# code-graph: runner state, never committed (added by code-graph)
+/.update-skills.head
+/.update-skills.json
+/.update-skills.tracked
+/.refresh-skills.lock*
+/update-staging/
+/update-skills-report.md
+/ambiguous-renames.json
+/deleted/
+/graph.db*
