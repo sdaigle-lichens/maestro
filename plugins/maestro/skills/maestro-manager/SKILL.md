@@ -328,6 +328,24 @@ A containerized worker never merges: its view of the main checkout's git state c
 approval, and sends a report starting `Merge request:` naming the task and the commit. The merge runs
 **on the host**, by you or the user.
 
+Three protections keep a container from acting on a stale or shared view (`191`):
+
+- **It cannot move the host's branches.** The launcher installs a git `reference-transaction` hook in
+  the repository that rejects, inside the container, any ref update except the worker's own `task-NNN`
+  branch, and mounts `packed-refs` and the default branch's ref file read-only. The launcher says when
+  it could not install the hook (a hooks path outside `.git/hooks`, or a hook the project already
+  has: it never overwrites one); the read-only mounts still apply then.
+- **A report counts only the task's own commits.** After the worker rebased onto a host commit newer
+  than its launch base, commits already on the default branch are no longer counted as its own.
+- **A stale `status.json` or epic `state.json` is refused, never overwritten.** Docker Desktop
+  can keep showing the old content of a file the host replaced. A container command that reads one
+  that no longer matches the host's last write stops with `out of date in this container` and writes
+  nothing. A task file is checked only through its `## Blocked by` against the host's tracker, and a
+  mismatch is refused the same way. A manager direction or other task-file text can still be stale
+  without a refusal, so confirm it with the user when it decides what the worker does next. Fix a
+  refusal by stopping the worker and relaunching it with `--resume`, or run the command on the host.
+  The launcher stamps the current files at each launch, so a new container starts current.
+
 1. **Who runs it.** You run it only when the user asks you to, or approves it, in this session
    (their recorded `merge` answer for that exact commit included, **Answering an approval request**),
    or when manager approval is allowed for that worker (**Rules that never bend**) and you recorded an

@@ -40,8 +40,11 @@ __export(maestro_worker_runtime_exports, {
   KNOWN_HOOK_PACKAGES: () => KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL: () => PROJECT_LABEL,
   READONLY_PATHS: () => READONLY_PATHS,
+  REF_GUARD_MARKER: () => REF_GUARD_MARKER,
+  REF_GUARD_READONLY_PATHS: () => REF_GUARD_READONLY_PATHS,
   TAG_INPUTS_LABEL: () => TAG_INPUTS_LABEL,
   WORKER_BASE_ENV: () => WORKER_BASE_ENV,
+  WORKER_BRANCH_ENV: () => WORKER_BRANCH_ENV,
   WORKER_IMAGE_PREFIX: () => WORKER_IMAGE_PREFIX,
   WORKER_LOCK_REL: () => WORKER_LOCK_REL,
   WORKER_LOCK_TIMEOUT_MS: () => WORKER_LOCK_TIMEOUT_MS,
@@ -71,6 +74,7 @@ __export(maestro_worker_runtime_exports, {
   imagePluginProbe: () => imagePluginProbe,
   imageTag: () => imageTag,
   imageTagInputs: () => imageTagInputs,
+  installRefGuard: () => installRefGuard,
   installedPluginsJsonFor: () => installedPluginsJsonFor,
   isContainerWorker: () => isContainerWorker,
   isExcludedName: () => isExcludedName,
@@ -94,12 +98,14 @@ __export(maestro_worker_runtime_exports, {
   projectLabelFor: () => projectLabelFor,
   readLockOwner: () => readLockOwner,
   readWorkerToken: () => readWorkerToken,
+  refGuardScript: () => refGuardScript,
   refreshRuntimeWords: () => refreshRuntimeWords,
   removeWorkerTranscripts: () => removeWorkerTranscripts,
   resolveApprovalsInManager: () => resolveApprovalsInManager,
   resolveManagerApproval: () => resolveManagerApproval,
   resolveWorkerRuntime: () => resolveWorkerRuntime,
   resumableSession: () => resumableSession,
+  stampSharedFiles: () => stampSharedFiles,
   tagInputsLabelValue: () => tagInputsLabelValue,
   tokenSetupMessage: () => tokenSetupMessage,
   transcriptProjectKey: () => transcriptProjectKey,
@@ -129,6 +135,10 @@ var import_node_path = __toESM(require("node:path"), 1);
 function taskNumber(filename) {
   const m = /^(\d+)-/.exec(import_node_path.default.basename(filename));
   return m ? m[1] : null;
+}
+function worktreeBranchFor(filename) {
+  const n = taskNumber(filename);
+  return n ? `task-${n}` : null;
 }
 function worktreePathFor(mainRoot, filename) {
   const n = taskNumber(filename);
@@ -180,6 +190,59 @@ var GIT_WRITABLE_PATHS = [
   ".git/lfs",
   ".git/rr-cache"
 ];
+var REF_GUARD_READONLY_PATHS = [".git/packed-refs"];
+var WORKER_BRANCH_ENV = "MAESTRO_WORKER_BRANCH";
+var REF_GUARD_MARKER = "# maestro-ref-guard (191)";
+function refGuardScript() {
+  return `#!/bin/sh
+${REF_GUARD_MARKER}
+# Rejects a Maestro Docker worker's update to any ref but its own task branch. A no-op everywhere else.
+if [ "$1" != "prepared" ] || [ "$${WORKER_RUNTIME_ENV}" != "docker" ]; then
+  cat >/dev/null
+  exit 0
+fi
+own="$${WORKER_BRANCH_ENV}"
+while read -r old new ref; do
+  case "$ref" in
+    "refs/heads/$own"|refs/stash|refs/rewritten/*|refs/bisect/*|refs/worktree/*) continue ;;
+    refs/*)
+      if [ -z "$own" ]; then
+        echo "maestro: refusing to update $ref: this worker has no task branch of its own to move." >&2
+      else
+        echo "maestro: refusing to update $ref from a worker container: only $own may move here. The host moves the default branch and every other branch (merge runs on the host)." >&2
+      fi
+      exit 1
+      ;;
+    *) continue ;;
+  esac
+done
+exit 0
+`;
+}
+function installRefGuard(hooksDir) {
+  const file = import_node_path3.default.join(hooksDir, "reference-transaction");
+  const want = refGuardScript();
+  let have = null;
+  try {
+    have = import_node_fs3.default.readFileSync(file, "utf8");
+  } catch {
+    have = null;
+  }
+  if (have !== null && !have.includes(REF_GUARD_MARKER))
+    return {
+      ok: false,
+      path: file,
+      message: `${file} is a reference-transaction hook this project already has, so Maestro did not replace it and a worker container is NOT stopped from moving branches other than its own. Run the guard from it (the first lines of ${file} are Maestro's own when it installs it), or move yours aside and launch again. The default branch's ref file and packed-refs are still mounted read-only.`
+    };
+  if (have === want) {
+    import_node_fs3.default.chmodSync(file, 493);
+    return { ok: true, path: file, changed: false };
+  }
+  import_node_fs3.default.mkdirSync(hooksDir, { recursive: true });
+  import_node_fs3.default.writeFileSync(file, want, { mode: 493 });
+  import_node_fs3.default.chmodSync(file, 493);
+  return { ok: true, path: file, changed: true };
+}
 var GIT_REQUIRED_DIRS = [".git/objects", ".git/refs", ".git/logs", ".git/worktrees"];
 var WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
 var KNOWN_HOOK_PACKAGES = {
@@ -286,6 +349,14 @@ function workerMounts(input) {
     const target = import_node_path3.default.join(repoRoot, rel);
     if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
   }
+  const branch = input.defaultBranch?.trim();
+  const refFiles = [...REF_GUARD_READONLY_PATHS];
+  if (branch && !branch.split("/").some((s) => s === "" || s === "." || s === ".."))
+    refFiles.push(`.git/refs/heads/${branch}`);
+  for (const rel of refFiles) {
+    const target = import_node_path3.default.join(repoRoot, rel);
+    if (input.exists(target)) mounts.push({ source: target, target, readonly: true });
+  }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
   if (input.transcriptDir)
@@ -310,6 +381,8 @@ function workerRunArgs(o) {
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
+  const ownBranch = worktreeBranchFor(import_node_path3.default.basename(o.taskRel));
+  if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
@@ -1000,6 +1073,53 @@ function acquireWorkerLock(dir, opts) {
     sleep(pollMs);
   }
 }
+
+// src/core/shared-stamp.ts
+var import_node_crypto3 = __toESM(require("node:crypto"), 1);
+var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
+var STAMP_DIR = ".stamps";
+function stampName(file, text) {
+  return `${import_node_path5.default.basename(file)}.${import_node_crypto3.default.createHash("sha256").update(text).digest("hex").slice(0, 20)}`;
+}
+function stampsOf(file) {
+  const prefix = `${import_node_path5.default.basename(file)}.`;
+  try {
+    return import_node_fs5.default.readdirSync(import_node_path5.default.join(import_node_path5.default.dirname(file), STAMP_DIR)).filter((n) => n.startsWith(prefix));
+  } catch {
+    return [];
+  }
+}
+function stampExisting(file) {
+  let text;
+  try {
+    text = import_node_fs5.default.readFileSync(file, "utf8");
+  } catch {
+    return;
+  }
+  const dir = import_node_path5.default.join(import_node_path5.default.dirname(file), STAMP_DIR);
+  import_node_fs5.default.mkdirSync(dir, { recursive: true });
+  const ignore = import_node_path5.default.join(dir, ".gitignore");
+  if (!import_node_fs5.default.existsSync(ignore)) import_node_fs5.default.writeFileSync(ignore, "*\n");
+  const mine = stampName(file, text);
+  import_node_fs5.default.writeFileSync(import_node_path5.default.join(dir, mine), "");
+  for (const n of stampsOf(file)) if (n !== mine) import_node_fs5.default.rmSync(import_node_path5.default.join(dir, n), { force: true });
+}
+function stampSharedFiles(repoRoot) {
+  const files = [import_node_path5.default.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
+  const epics = import_node_path5.default.join(repoRoot, ".claude", "epics");
+  try {
+    for (const e of import_node_fs5.default.readdirSync(epics)) files.push(import_node_path5.default.join(epics, e, "state.json"));
+  } catch {
+  }
+  const done = [];
+  for (const f of files) {
+    if (!import_node_fs5.default.existsSync(f)) continue;
+    stampExisting(f);
+    done.push(f);
+  }
+  return done;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CONTAINER_APPROVALS_DIR,
@@ -1009,8 +1129,11 @@ function acquireWorkerLock(dir, opts) {
   KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL,
   READONLY_PATHS,
+  REF_GUARD_MARKER,
+  REF_GUARD_READONLY_PATHS,
   TAG_INPUTS_LABEL,
   WORKER_BASE_ENV,
+  WORKER_BRANCH_ENV,
   WORKER_IMAGE_PREFIX,
   WORKER_LOCK_REL,
   WORKER_LOCK_TIMEOUT_MS,
@@ -1040,6 +1163,7 @@ function acquireWorkerLock(dir, opts) {
   imagePluginProbe,
   imageTag,
   imageTagInputs,
+  installRefGuard,
   installedPluginsJsonFor,
   isContainerWorker,
   isExcludedName,
@@ -1063,12 +1187,14 @@ function acquireWorkerLock(dir, opts) {
   projectLabelFor,
   readLockOwner,
   readWorkerToken,
+  refGuardScript,
   refreshRuntimeWords,
   removeWorkerTranscripts,
   resolveApprovalsInManager,
   resolveManagerApproval,
   resolveWorkerRuntime,
   resumableSession,
+  stampSharedFiles,
   tagInputsLabelValue,
   tokenSetupMessage,
   transcriptProjectKey,

@@ -84,6 +84,32 @@ function defaultBranchCommit(root) {
   return commitOf(`refs/heads/${name}`) || commitOf(`refs/remotes/origin/${name}`) || undefined;
 }
 
+// `191`: the default branch's name (what origin/HEAD points at), or undefined.
+function defaultBranchName(root) {
+  const head = capture("git", ["-C", root, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
+  return (head && head.replace(/^origin\//, "")) || undefined;
+}
+
+// `191`: put the reference-transaction guard where git reads hooks. It lives in the host repository's own
+// hooks directory, which a container mounts read-only. When git reads hooks from elsewhere
+// (core.hooksPath) or the project has a hook of its own there, say so and go on: the default branch's ref
+// file and packed-refs are still mounted read-only.
+function installRefGuardForLaunch(root) {
+  const hooks = capture("git", ["-C", root, "rev-parse", "--git-path", "hooks"]);
+  const dir = hooks && path.resolve(root, hooks);
+  if (!dir || dir !== path.join(root, ".git", "hooks")) {
+    process.stderr.write(
+      `maestro worker: git reads hooks from ${dir || "an unknown place"}, not ${path.join(root, ".git", "hooks")} (core.hooksPath?), ` +
+        `so the worker's branch guard is NOT installed: the container is not stopped from moving branches other than its own ` +
+        `(the default branch's ref file and packed-refs are still read-only)\n`
+    );
+    return;
+  }
+  const r = rt.installRefGuard(dir);
+  if (!r.ok) process.stderr.write(`maestro worker: ${r.message}\n`);
+  else if (r.changed) process.stdout.write(`maestro worker: installed the branch guard ${r.path}\n`);
+}
+
 // The git-tracked files of a directory that is itself a repo root, else null (the caller then
 // copies with the exclusion filter alone).
 function gitTrackedFiles(dir) {
@@ -505,7 +531,12 @@ try {
         const gitDir = path.join(root, ".git");
         if (fs.existsSync(gitDir) && fs.statSync(gitDir).isDirectory())
           for (const rel of rt.GIT_REQUIRED_DIRS) fs.mkdirSync(path.join(root, rel), { recursive: true });
+        // `191`: a worker cannot move the host's branches other than its own.
+        installRefGuardForLaunch(root);
+        // `191`: stamp the tracker and epic state as they are now, so the container can tell if the host changes them
+        rt.stampSharedFiles(root);
         const mounts = rt.workerMounts({
+          defaultBranch: defaultBranchName(root),
           repoRoot: root,
           worktreePath,
           filteredSettingsLocal: filtered,

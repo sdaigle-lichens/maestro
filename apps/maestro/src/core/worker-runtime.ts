@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { APPROVALS_DIR_ENV, APPROVALS_REL } from "./manager-approval.js";
 import type { MaestroConfigV3 } from "./types.js";
-import { worktreePathFor } from "./worktree.js";
+import { worktreeBranchFor, worktreePathFor } from "./worktree.js";
 
 export type WorkerRuntime = "host" | "docker";
 
@@ -56,6 +56,94 @@ export const GIT_WRITABLE_PATHS = [
   ".git/lfs",
   ".git/rr-cache",
 ] as const;
+
+/**
+ * `191`: read-only file mounts laid over the writable `.git/refs`, those that exist: `packed-refs` and the
+ * default branch's loose ref file. A ref update writes a lock file and renames it over the ref, and a
+ * rename over a bind mount fails, so `git branch -f main` or `git update-ref refs/heads/main` cannot move
+ * the host's default branch from a container. Any other branch's ref is guarded by the
+ * `reference-transaction` hook (`refGuardScript`) alone.
+ */
+export const REF_GUARD_READONLY_PATHS = [".git/packed-refs"] as const;
+
+/** `191`: the task branch the worker may move (`task-NNN`), set on the container by the launcher. */
+export const WORKER_BRANCH_ENV = "MAESTRO_WORKER_BRANCH";
+
+/** `191`: first line of the guard hook, so the launcher can tell its own hook from one the user wrote. */
+export const REF_GUARD_MARKER = "# maestro-ref-guard (191)";
+
+/**
+ * `191`: the `reference-transaction` hook the launcher installs in the host repository's hooks directory
+ * (mounted read-only in a container, so a worker cannot edit it). It does nothing outside a Maestro
+ * Docker worker, so it never gets in the host's way. In a worker it rejects, before any ref moves, an
+ * update to a ref under `refs/` except the worker's own task branch (`MAESTRO_WORKER_BRANCH`) and the
+ * refs a rebase, stash or bisect writes (`refs/rewritten/`, `refs/stash`, `refs/bisect/`,
+ * `refs/worktree/`). Pseudo-refs outside `refs/` (`HEAD`, `ORIG_HEAD`, `AUTO_MERGE`, ...) pass: they
+ * move no branch. With no own branch named every branch is refused. POSIX sh: the image has no bash
+ * requirement.
+ */
+export function refGuardScript(): string {
+  return `#!/bin/sh
+${REF_GUARD_MARKER}
+# Rejects a Maestro Docker worker's update to any ref but its own task branch. A no-op everywhere else.
+if [ "$1" != "prepared" ] || [ "$${WORKER_RUNTIME_ENV}" != "docker" ]; then
+  cat >/dev/null
+  exit 0
+fi
+own="$${WORKER_BRANCH_ENV}"
+while read -r old new ref; do
+  case "$ref" in
+    "refs/heads/$own"|refs/stash|refs/rewritten/*|refs/bisect/*|refs/worktree/*) continue ;;
+    refs/*)
+      if [ -z "$own" ]; then
+        echo "maestro: refusing to update $ref: this worker has no task branch of its own to move." >&2
+      else
+        echo "maestro: refusing to update $ref from a worker container: only $own may move here. The host moves the default branch and every other branch (merge runs on the host)." >&2
+      fi
+      exit 1
+      ;;
+    *) continue ;;
+  esac
+done
+exit 0
+`;
+}
+
+export type RefGuardInstall =
+  { ok: true; path: string; changed: boolean } | { ok: false; path: string; message: string };
+
+/**
+ * `191`: write the guard hook into `hooksDir` (created if missing, mode 755). Refreshes a copy it wrote
+ * earlier; never overwrites a `reference-transaction` hook of the user's own (the message says how to
+ * keep both).
+ */
+export function installRefGuard(hooksDir: string): RefGuardInstall {
+  const file = path.join(hooksDir, "reference-transaction");
+  const want = refGuardScript();
+  let have: string | null = null;
+  try {
+    have = fs.readFileSync(file, "utf8");
+  } catch {
+    have = null;
+  }
+  if (have !== null && !have.includes(REF_GUARD_MARKER))
+    return {
+      ok: false,
+      path: file,
+      message:
+        `${file} is a reference-transaction hook this project already has, so Maestro did not replace it and a worker container is NOT stopped from moving branches other than its own. ` +
+        `Run the guard from it (the first lines of ${file} are Maestro's own when it installs it), or move yours aside and launch again. ` +
+        `The default branch's ref file and packed-refs are still mounted read-only.`,
+    };
+  if (have === want) {
+    fs.chmodSync(file, 0o755);
+    return { ok: true, path: file, changed: false };
+  }
+  fs.mkdirSync(hooksDir, { recursive: true });
+  fs.writeFileSync(file, want, { mode: 0o755 });
+  fs.chmodSync(file, 0o755);
+  return { ok: true, path: file, changed: true };
+}
 
 /** `189`: the writable git directories the launcher creates on the host first; git may not have yet. */
 export const GIT_REQUIRED_DIRS = [".git/objects", ".git/refs", ".git/logs", ".git/worktrees"] as const;
@@ -274,6 +362,8 @@ export interface MountInput {
    * transcript path. Nothing else of `~/.claude` persists.
    */
   transcriptDir?: string | null;
+  /** `191`: the default branch's name; its loose ref file is mounted read-only when it exists. */
+  defaultBranch?: string | null;
 }
 
 /**
@@ -297,6 +387,15 @@ export function workerMounts(input: MountInput): Mount[] {
   for (const rel of GIT_WRITABLE_PATHS) {
     const target = path.join(repoRoot, rel);
     if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
+  }
+  // `191`: files read-only over the writable refs directory (after it: a later mount wins).
+  const branch = input.defaultBranch?.trim();
+  const refFiles: string[] = [...REF_GUARD_READONLY_PATHS];
+  if (branch && !branch.split("/").some((s) => s === "" || s === "." || s === ".."))
+    refFiles.push(`.git/refs/heads/${branch}`);
+  for (const rel of refFiles) {
+    const target = path.join(repoRoot, rel);
+    if (input.exists(target)) mounts.push({ source: target, target, readonly: true });
   }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
@@ -355,6 +454,9 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
+  // `191`: the one branch the reference-transaction guard lets this worker move.
+  const ownBranch = worktreeBranchFor(path.basename(o.taskRel));
+  if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
