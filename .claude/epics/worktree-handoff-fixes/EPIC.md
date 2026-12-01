@@ -32,6 +32,7 @@ Out:
 | 6 | 167 Backend workflow: defect class, grammar, test→refactor edge | `main` after 165 and 166 merge (`blockedBy`) | No bump (no `plugins/` change) | this repo's `.claude/maestro.json`, `.claude/handoffs/{backend/test,test/backend}.md`, `.claude/agents/test.md`, rendered orchestrator; changes the shared setup, so other epics' managers get a note before merge |
 | 8 | 198 near-miss HANDOFF labels | `main` (default branch) | Worker bumps patch; on rebase, the next patch above the last merge | `plugin.json`; generated libs and mirrors; orchestrator template; hand-off concept notes. Overlaps containerized-workers' 188 and multi-epic-coordination's 193: later merge rebases. Changes how every workflow routes: note other epics before merge |
 | 7 | 197 worktree channel writes not denied by the classifier | `main` (default branch) | Worker bumps patch; on rebase, the next patch above the last merge | `plugin.json`; generated libs and `.claude/scripts` mirrors; installer allow rule and `.claude/settings.json`; channels and installing-maestro concept notes. Overlaps multi-epic-coordination's 195 (running) and 196 (waits for 195) on `plugin.json`, generated libs and likely the orchestrator template: whichever merges second rebases, rebuilds and re-bumps |
+| 9 | 208 seed fallback + handoff-id helpers (refactor, no behaviour change) | `main` (default branch) | Worker bumps patch; on rebase, the next patch above the last merge | `plugin.json`; generated libs and `.claude/scripts` mirrors. Overlaps any other epic's open plugin task: whichever merges later rebases, rebuilds and takes the next patch |
 
 All five run in parallel (no `blockedBy`). A later one rebases onto `main` after the earlier one
 merges, takes the next patch version, and rebuilds generated files (`pnpm refresh:runtime`, parity
@@ -114,6 +115,18 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   (it had named the reviewer's Tests-workflow label as the test→backend edge). containerized-workers
   noted (n012): 200 can start, 204 rebases. Epic complete again. Since 187, a worker on a manager-routed stop
   must get APPROVED from approval-check before `git commit`/`git merge` (approval-guard gate).
+  End boundary ran after 198 (2026-12-01, `boundary/end-1/`): refactor-scout gave 5 advisory
+  proposals (seed.ts, handoff-payload.ts, handoff-check.ts) for the user to sort through. The user
+  took #2 (one implAgents fallback in seed.ts) and #3 (reuse splitHandoffId/handoffId in
+  handoff-payload.ts) as task 208. 208 not started yet. Declined (user, 2026-12-01); the scout has
+  no memory of declines, so dismiss these on sight if it proposes them again:
+  - seed.ts `successChain(seq)` / edge-builder helper for the repeated success-chain loop: a
+    one-line loop, `sideTracker` is already shared; cosmetic.
+  - handoff-payload.ts shared assembler for `payloadRequirement` / `testHintRequirement`: a
+    "head, blocks, lines" helper reads worse than the two texts it replaces.
+  - handoff-check.ts helper for the repeated "The subagent ended HANDOFF: " message prefix in
+    `checkRoute`: message text only; full messages read better inline.
+  The user ran the worker-image prune on the host.
 - 197's absolute channel rule (user, 2026-11-30, after manager escalation m007, option b): it goes
   in the gitignored `settings.local.json`; the committed `settings.json` keeps only the portable
   `Edit(/.claude/channels/**)` rule, so no machine path lands in a shared file.

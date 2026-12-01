@@ -1,0 +1,7 @@
+.claude/skills/maestro-architecture/sub-concepts/handoff-contract.md
+apps/maestro/src/core/handoff-check.ts
+apps/maestro/src/core/handoff-payload.ts
+apps/maestro/src/core/plugin-entries/maestro-session.ts
+apps/maestro/src/core/seed.ts
+plugins/maestro/scripts/maestro-inject-agent-context.js
+plugins/maestro/scripts/maestro-subagent-log.js
