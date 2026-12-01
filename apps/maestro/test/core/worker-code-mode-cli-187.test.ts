@@ -41,6 +41,9 @@ beforeEach(() => {
   fs.mkdirSync(home, { recursive: true });
   fs.mkdirSync(bin, { recursive: true });
   dockerLog = path.join(tmp, "docker.log");
+  // The launcher reads the host Claude Code version (`claude --version`) to tag the image; stub it so no
+  // real `claude` is needed on PATH.
+  writeStub("claude", `echo "2.1.322 (Claude Code)"`);
   writeStub(
     "docker",
     [
