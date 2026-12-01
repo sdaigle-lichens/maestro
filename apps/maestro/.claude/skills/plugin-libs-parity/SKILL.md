@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.15"
-  last-update: ec983b349d7fedcba543b1c8a309b60b66f43f25
+  version: "3.16"
+  last-update: 0b4b8a8f858c03fc6db7868b970a901a4b88ea36
 ---
 
 # Core ↔ plugin parity
@@ -345,6 +345,14 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 - `198`: `maestro-session` adds `resolveHandoffRoute` and `resolvedEdgeLabel` from `handoff-route.ts` (pure;
   imports only `handoff-label.ts`). `handoff-check.ts` and the loop-back payload expectation both call it, so an
   edit to `handoff-route.ts` reaches `maestro-session` and needs the build.
+- `209`: `maestro-session` adds `BOOKKEEPING_DIRS`, `isBookkeepingPath`, `bookkeepingChanges` and
+  `bookkeepingSubject` (`landing-guards.ts`; what `merge` commits first: `status.json`,
+  `.claude/epics/**`, `scribe-output/**`) and all of `rebase-guard.ts` (`pathsRebaseRewrites`,
+  `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`, plus the `RebaseSnapshot`,
+  `RebaseRestore` and `RebaseWriteCheck` types), which `rebase` uses to check writability first and
+  undo a failed start. The git runner is injected; `fs`/`path` only, the grep stays `0`. A script the
+  skill runs only as `${CLAUDE_PLUGIN_ROOT}/scripts/…` (`maestro-write-tasks.cjs`) is deliberately
+  absent from `STATIC_ASSETS`: no project copy exists, so there is no mirror for parity to compare.
 
 ## Why the build is so specific
 
