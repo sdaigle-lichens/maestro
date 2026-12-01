@@ -35,6 +35,18 @@ said `ready`. Test: `apps/maestro/test/core/unmerged-blockers.test.ts`.
 writes it: `merge` writes `merged` or `refused`, `land-result <task> pr-opened <url> --head <sha>` writes
 `pr-opened`, and `mark-merged <task> [--merged-as <sha>]` writes `merged`. Details: [Landing](landing.md).
 
+**Stamping (`191`, task bodies `200`).** Shared files a container reads (`status.json`, each epic's
+`state.json`, and every task body: `NNN-*.md` with `## Acceptance criteria`, review files excluded) carry
+a stamp, an empty `<name>.<sha256-20>` in a git-ignored `.stamps/` folder. The host stamps task bodies
+whenever it writes the tracker (`sync` included), and the exit hook of `maestro-task-status.cjs` runs
+`stampSharedFiles` (tracker, epic states, task bodies) after `merge`, `switch-back`, `rebase`,
+`mark-merged` and `land-result`; the launcher does the same before each container starts. A container
+refuses a task body that matches no stamp (`assertFreshTaskBodies`), so a hand edit needs a host
+`maestro-task-status.cjs sync` before a running container sees it as current; an edit by rename is
+invisible to a stale container until a host stamp. A container's own writes re-stamp the file they wrote:
+`maestro-task-status.cjs post-mortem <task> --file <bullets.md>` and `maestro-write-tasks.cjs`. Any other
+edit made inside a container stays refused. Code: `shared-stamp.ts` (`stampTaskBodies`, `taskBodyFiles`).
+
 `/to-maestro-tasks` does not hand-assemble the files for a fresh batch: it hands
 `maestro-write-tasks.cjs` a JSON array of slices (title, body, `blockedBy` as indices into that same
 array, or as strings naming a task already in the queue by filename or `NNN` — refused unless it

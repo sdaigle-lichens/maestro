@@ -68,16 +68,62 @@ export function stampExisting(file: string): void {
     return;
   }
   const dir = path.join(path.dirname(file), STAMP_DIR);
+  const mine = stampName(file, text);
+  const have = stampsOf(file);
+  if (have.length === 1 && have[0] === mine) return; // already current: no write
   fs.mkdirSync(dir, { recursive: true });
   const ignore = path.join(dir, ".gitignore");
   if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
-  const mine = stampName(file, text);
   fs.writeFileSync(path.join(dir, mine), "");
   for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
 }
 
 /**
- * Stamps the current tracker and every epic's state.json. The launcher calls it before a container
+ * The task files in a tasks folder: `NNN-*.md` with an `## Acceptance criteria` section. Review files
+ * and a worker's side files are not tasks, and a container may write them, so they are never stamped.
+ */
+export function taskBodyFiles(tasksDir: string): string[] {
+  let names: string[];
+  try {
+    names = fs.readdirSync(tasksDir);
+  } catch {
+    return [];
+  }
+  return names
+    .filter((n) => /^\d+-.+\.md$/.test(n) && !/\.review(-\d+)?\.md$/.test(n))
+    .sort((a, b) => a.localeCompare(b))
+    .filter((n) => {
+      try {
+        return /^##\s+Acceptance criteria/im.test(fs.readFileSync(path.join(tasksDir, n), "utf8"));
+      } catch {
+        return false;
+      }
+    })
+    .map((n) => path.join(tasksDir, n));
+}
+
+/**
+ * `200`: stamps every task body as it is now. A task file is edited by hand (a `## Manager direction`
+ * the manager adds) as often as by a writer, so no writer can be relied on to stamp it: the host
+ * stamps them whenever it writes the tracker, when a git command finishes and when a container is
+ * launched. A host-only call; a container never stamps.
+ */
+export function stampTaskBodies(tasksDir: string): string[] {
+  const files = taskBodyFiles(tasksDir);
+  for (const f of files) stampExisting(f);
+  return files;
+}
+
+/** Throws the stale refusal for the first task body that matches no stamp, when this is a container worker. */
+export function assertFreshTaskBodies(tasksDir: string, inContainer: boolean): void {
+  if (!inContainer) return;
+  for (const f of taskBodyFiles(tasksDir)) {
+    assertFreshShared(f, `the task file ${path.basename(f)}`, true);
+  }
+}
+
+/**
+ * Stamps the current tracker, every epic's state.json and (`200`) every task body. The launcher calls it before a container
  * starts, so a file the host changed without a stamped write (a `git pull`) does not make the new
  * container refuse. Returns the files it stamped.
  */
@@ -95,6 +141,7 @@ export function stampSharedFiles(repoRoot: string): string[] {
     stampExisting(f);
     done.push(f);
   }
+  done.push(...stampTaskBodies(path.join(repoRoot, ".claude", "maestro-tasks")));
   return done;
 }
 

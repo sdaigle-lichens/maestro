@@ -41,7 +41,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { tasksDir, listTaskFiles, sync } = require("./lib/maestro-tasks.cjs");
+const { tasksDir, listTaskFiles, sync, stampExisting, assertFreshStatus } = require("./lib/maestro-tasks.cjs");
 
 // The queue always lives at the repository root's .claude, never a sub .claude
 // folder. Starting from CLAUDE_PROJECT_DIR (or cwd), pick the nearest ancestor
@@ -211,10 +211,14 @@ const filenames = slices.map((slice) => {
   return filename;
 });
 
+// `200`: a container with a stale view is refused BEFORE any file is written, so a refused batch leaves nothing behind.
+assertFreshStatus(projectDir);
+
 slices.forEach((slice, i) => {
   const blockedByFilenames = (slice.blockedBy || []).map((b, j) => existingBlockers[i][j] || filenames[b]);
   const body = renderBody(slice, blockedByFilenames);
   fs.writeFileSync(path.join(dir, filenames[i]), body, { flag: "wx" });
+  stampExisting(path.join(dir, filenames[i])); // `200`: a container's own write stays current in the stamp list
 });
 
 const map = sync(projectDir);

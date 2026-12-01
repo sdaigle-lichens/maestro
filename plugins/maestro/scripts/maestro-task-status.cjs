@@ -196,7 +196,8 @@ const {
   writeStatus,
   readStatus,
   recordLanding,
-  stampExisting,
+  appendPostMortem,
+  stampSharedFiles,
   assertFreshStatus,
 } = require("./lib/maestro-tasks.cjs");
 const {
@@ -2751,13 +2752,14 @@ function summary(map) {
   return `${Object.keys(map).length} task(s): ${c.done} done, ${c.ready} ready, ${c.blocked} blocked`;
 }
 
-// `191`: git (a merge, a switch) and the tracker restore rewrite status.json without a stamp. Those
+// `191`: git (a merge, a switch) and the tracker restore rewrite status.json without a stamp; `200`: an
+// epic's state.json and the task files too. Those
 // commands run on the host only, so stamp whatever the file holds when they finish, or a running
 // container would see its (stale) view as current, and a new one would refuse a current file.
 if (["merge", "switch-back", "rebase", "mark-merged", "land-result"].includes(command)) {
   process.on("exit", () => {
     try {
-      if (!containerWorkerReason()) stampExisting(statusPath(projectDir));
+      if (!containerWorkerReason()) stampSharedFiles(projectDir);
     } catch {
       // best effort
     }
@@ -2992,6 +2994,34 @@ try {
       process.exit(1);
     }
     process.exit(markMergedCommand(arg));
+  }
+
+  // `200`: `post-mortem <task> --file <bullets.md>` appends the file's bullets to the task's
+  // `## Post-Mortem` section and re-stamps the task file, so a containerized worker's own write does not
+  // lock it out of its next command (an `Edit` of the task file in a container is refused until the host syncs).
+  if (command === "post-mortem") {
+    const argv = process.argv.slice(3);
+    const at = argv.indexOf("--file");
+    const bodyPath = at === -1 ? "" : argv[at + 1] || "";
+    const named = argv.filter((a, i) => !a.startsWith("--") && i !== at + 1)[0] || activeTaskFromSession();
+    if (!named || !bodyPath) {
+      process.stderr.write("maestro-task-status: usage: post-mortem [<task filename>] --file <bullets.md>\n");
+      process.exit(1);
+    }
+    let bullets;
+    try {
+      bullets = fs.readFileSync(bodyPath, "utf8");
+    } catch (err) {
+      process.stderr.write(`maestro-task-status: cannot read ${bodyPath}: ${err.message}\n`);
+      process.exit(1);
+    }
+    const filename = path.basename(named);
+    if (!appendPostMortem(projectDir, filename, bullets)) {
+      process.stderr.write(`maestro-task-status: no task file ${filename}\n`);
+      process.exit(1);
+    }
+    process.stdout.write(`Maestro tasks: Post-Mortem appended to ${filename}\n`);
+    process.exit(0);
   }
 
   if (command === "release") {

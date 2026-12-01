@@ -214,6 +214,49 @@ function writeStamped(file, text2) {
   import_node_fs2.default.renameSync(tmp, file);
   for (const n of stampsOf(file)) if (n !== mine) import_node_fs2.default.rmSync(import_node_path2.default.join(dir, n), { force: true });
 }
+function stampExisting(file) {
+  let text2;
+  try {
+    text2 = import_node_fs2.default.readFileSync(file, "utf8");
+  } catch {
+    return;
+  }
+  const dir = import_node_path2.default.join(import_node_path2.default.dirname(file), STAMP_DIR);
+  const mine = stampName(file, text2);
+  const have = stampsOf(file);
+  if (have.length === 1 && have[0] === mine) return;
+  import_node_fs2.default.mkdirSync(dir, { recursive: true });
+  const ignore = import_node_path2.default.join(dir, ".gitignore");
+  if (!import_node_fs2.default.existsSync(ignore)) import_node_fs2.default.writeFileSync(ignore, "*\n");
+  import_node_fs2.default.writeFileSync(import_node_path2.default.join(dir, mine), "");
+  for (const n of stampsOf(file)) if (n !== mine) import_node_fs2.default.rmSync(import_node_path2.default.join(dir, n), { force: true });
+}
+function taskBodyFiles(tasksDir) {
+  let names2;
+  try {
+    names2 = import_node_fs2.default.readdirSync(tasksDir);
+  } catch {
+    return [];
+  }
+  return names2.filter((n) => /^\d+-.+\.md$/.test(n) && !/\.review(-\d+)?\.md$/.test(n)).sort((a, b) => a.localeCompare(b)).filter((n) => {
+    try {
+      return /^##\s+Acceptance criteria/im.test(import_node_fs2.default.readFileSync(import_node_path2.default.join(tasksDir, n), "utf8"));
+    } catch {
+      return false;
+    }
+  }).map((n) => import_node_path2.default.join(tasksDir, n));
+}
+function stampTaskBodies(tasksDir) {
+  const files = taskBodyFiles(tasksDir);
+  for (const f of files) stampExisting(f);
+  return files;
+}
+function assertFreshTaskBodies(tasksDir, inContainer) {
+  if (!inContainer) return;
+  for (const f of taskBodyFiles(tasksDir)) {
+    assertFreshShared(f, `the task file ${import_node_path2.default.basename(f)}`, true);
+  }
+}
 function staleSharedMessage(file, what) {
   return `${what} (${file}) is out of date in this container: the host changed it after this container started, and the container still shows the old content. Nothing was written, so the host's version is safe. Stop this worker and start it again with --resume (a new container sees the current file), or ask the epic manager to run the command on the host.`;
 }
@@ -1011,6 +1054,7 @@ function writeStatusMap(dir, statusMap) {
   const target = import_node_path9.default.join(dir, STATUS_FILE);
   writeStamped(target, `${JSON.stringify(ordered, null, 2)}
 `);
+  if (!isContainerWorker()) stampTaskBodies(dir);
 }
 function listTaskFiles(dir) {
   try {
@@ -1077,6 +1121,7 @@ function setTaskEpic(projectRoot, filenames, epic) {
   const dir = tasksDirFor(projectRoot);
   const files = new Set(listTaskFiles(dir));
   assertFreshShared(import_node_path9.default.join(dir, STATUS_FILE), "the task tracker (status.json)", isContainerWorker());
+  assertFreshTaskBodies(dir, isContainerWorker());
   const map = readStatusMap(dir);
   const changed = [];
   const missing = [];
@@ -2344,6 +2389,7 @@ function exclusionsFor(git2, root, def, branch, defaultRef) {
   }
   for (const rev of [`refs/heads/${def}`, `refs/remotes/origin/${def}`]) if (resolves(rev)) out.push(rev);
   for (const onto of rebaseTargets(git2, root, branch)) if (resolves(onto)) out.push(onto);
+  for (const tip of mergedDefaultTips(git2, root, def, branch)) if (resolves(tip)) out.push(tip);
   return out.length ? out : null;
 }
 function rebaseTargets(git2, root, branch) {
@@ -2358,6 +2404,26 @@ function rebaseTargets(git2, root, branch) {
     if (before && isAncestor(git2, root, m[1], before)) return;
     out.push(m[1]);
   });
+  return out;
+}
+function mergedDefaultTips(git2, root, def, branch) {
+  const r = git2(root, ["reflog", "show", "--format=%H	%gs", `refs/heads/${branch}`, "--"]);
+  if (!r.ok) return [];
+  const names2 = /* @__PURE__ */ new Set([
+    def,
+    `origin/${def}`,
+    `refs/heads/${def}`,
+    `refs/remotes/origin/${def}`,
+    `remotes/origin/${def}`
+  ]);
+  const out = [];
+  for (const line of r.out.split("\n")) {
+    const [sha, subject] = line.split("	");
+    const m = /^merge (\S+): /.exec((subject ?? "").trim());
+    if (!sha || !m || !names2.has(m[1])) continue;
+    const second = git2(root, ["rev-parse", "--verify", "--quiet", `${sha.trim()}^2`]);
+    out.push(second.ok ? second.out.trim() : sha.trim());
+  }
   return out;
 }
 function ownCommitsOf(git2, root, exclude, branch) {
