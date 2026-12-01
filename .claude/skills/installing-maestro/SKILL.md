@@ -3,8 +3,8 @@ name: installing-maestro
 description: "Explains how Maestro's runtime gets into and out of a project: the two implementations that must agree (the app's installRuntime() and the plugin's maestro-install.js), the asset + hook manifest they both write, why the install is project-local rather than global, how staleness is decided, which copy of a hook runs when the plugin and a project-local install are both live, and the two-level uninstall that separates 'stop the hooks' from 'delete my workflow graph'. Use when changing what an install writes, adding a runtime script or a hook, wondering why the plugin's copy of a hook did or didn't fire, wondering why a re-install changed nothing or reported the project stale, why a project's settings.json carries hooks and the channel Edit allow rules (one anchored in settings.json, one absolute in the gitignored settings.local.json), or what --purge actually deletes."
 metadata:
   type: concept-skill
-  version: "3.10"
-  last-update: 0b4b8a8f858c03fc6db7868b970a901a4b88ea36
+  version: "3.11"
+  last-update: ad21a5a2e4a37750954fe42bca7c3a7210397bda
 ---
 
 # Installing Maestro
@@ -67,7 +67,10 @@ carry it so the skill can tell the user what was seeded. `maestro-seed` is in `S
 `end_skills.maestro` into `landing_skill` (`seedMissingSkillLists`, `seed.ts`), so the landing skill runs
 once, last. It is reported as `landingSkillMigrated` on the same `skillListsSeeded` report. When
 `landing_skill` is already set, the listed copy is only dropped. A config that never listed it gets no
-landing skill from this repair.
+landing skill from this repair. `193` adds a second built-in landing skill, `maestro:land-the-task-with-pr`,
+and a `pr_skill` setting (default `git:create-pr`) the `/maestro` route's skill-lists card edits; neither is
+seeded or migrated by an install, and the `maestro-skill-availability` lib backing the PR plan is a
+`STATIC_ASSET` (below).
 
 **Terminal-only: `--ignore-mode committed|ignored`.** `ignored` writes `.claude/` into the
 clone-local `git rev-parse --git-path info/exclude` (first write of the run) instead of the
@@ -202,7 +205,7 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   sub-concept.
 - **Changing the asset list makes every installed project stale exactly once.** `031` added two,
   `032` one, `033` **removed ~23**, `035` two, `046` one, and more since (`063`, `084`, `089`, `113`;
-  the manifest is 37 files now, 14 scripts + 11 libs + the cleanup + 11 hook scripts; `121` added the channel guard, `130` the review gate, `141` the heartbeat, `162` the drift script and seed lib, `175` the worker launcher script and lib) — `shippedRuntimeId` moved each time and
+  the manifest was 37 files at `175`, 14 scripts + 11 libs + the cleanup + 11 hook scripts; `121` added the channel guard, `130` the review gate, `141` the heartbeat, `162` the drift script and seed lib, `175` the worker launcher script and lib, `193` the `maestro-skill-availability` lib that backs `maestro-task-status.cjs pr-plan`; count from `STATIC_ASSETS`) — `shippedRuntimeId` moved each time and
   every project reported stale on its next check and re-copied. Expected, and the only way a runtime
   file ever arrives or leaves, but worth saying out loud because "everything went stale after my
   change" reads like a bug. The digest is over the **manifest**, so this fires whether or not any

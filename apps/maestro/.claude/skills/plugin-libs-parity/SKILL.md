@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.16"
-  last-update: 0b4b8a8f858c03fc6db7868b970a901a4b88ea36
+  version: "3.17"
+  last-update: ad21a5a2e4a37750954fe42bca7c3a7210397bda
 ---
 
 # Core ↔ plugin parity
@@ -85,9 +85,9 @@ callers is probably load-bearing for exactly that reason; check before deleting 
 
 `maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), and `192`: `skill-lists.ts`, so an edit to any of them reaches this bundle too), `maestro-skill-tags`,
 `maestro-report-defaults`, `maestro-project-tags`, `maestro-agent-project-tags`,
-`maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too), `maestro-agent-sync` (`031`),
+`maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too; `193` adds `planPrLanding` and `PrLandingPlan` from `landing-pr.ts`, which imports `landing-guards.ts`, so the bundle also moves with that file; `collectSkillRefs` in `skill-availability.ts` now counts `pr_skill` as a skill reference), `maestro-agent-sync` (`031`),
 `maestro-handoff-defaults` (`033`), `maestro-workflow-spec` (`063`), `maestro-team-meeting`,
-`maestro-agent-fork`, `maestro-rule-move` (`081`), `maestro-skill-lists` (`089`: `resolveSkillLists`, behind both Step-1/end-skills scripts) and `maestro-epic` (`084`: epics, the report
+`maestro-agent-fork`, `maestro-rule-move` (`081`), `maestro-skill-lists` (`089`: `resolveSkillLists`, behind both Step-1/end-skills scripts; `193` adds `prSkill`, `PR_LANDING_SKILL`, `BUILT_IN_LANDING_SKILLS` and `DEFAULT_PR_SKILL`) and `maestro-epic` (`084`: epics, the report
 inbox; `085`: cross-epic notes, adding `listEpicSummaries`, `checkNoteRoute`, `writeNote` and
 `formatInboxEntry`; `125`: the spawn list, adding `DEFAULT_SPAWN_CAP`, `workerNameFor`,
 `launchCommandFor`, `readyTasks` and `formatReady`; `132`: manager review, adding
@@ -116,14 +116,14 @@ under `plugins/maestro/scripts/` and keep a pure parser in core (`parsePsLine`),
 spawner in as a port. `epic-boundary.ts` (`158`) is the reviewed exception: nothing on the preview
 path imports it, so it is on the isolation allow-list for its read-only `git` calls.
 
-**Nine of the eighteen are also COPIED into projects, which widens what a rename breaks (`035`).** A
+**Ten of the eighteen are also COPIED into projects, which widens what a rename breaks (`035`).** A
 bundle runs from the marketplace cache _and_, if it is in `install.ts`'s `STATIC_ASSETS`, from
 `<project>/.claude/scripts/lib/` — where the copy is a snapshot that only a re-install refreshes.
 The copied set is `maestro-session`, `maestro-skill-regions`, `maestro-agent-sync`,
 `maestro-report-defaults` and `maestro-handoff-defaults` (since `035`), and — since `063` —
 `maestro-workflow-spec`, which backs the `maestro-workflow-spec.cjs` CLI the `create-workflow`/
 `update-workflow` skills invoke directly, and — since `084` — `maestro-epic`, behind the
-`maestro-epic.cjs` CLI, and — since `089` — `maestro-skill-lists`, and — since `175` — `maestro-worker-runtime` (behind the `maestro-worker-runtime.cjs` CLI) (plus the hand-maintained `maestro-tasks.cjs`). So removing
+`maestro-epic.cjs` CLI, and — since `089` — `maestro-skill-lists`, and — since `175` — `maestro-worker-runtime` (behind the `maestro-worker-runtime.cjs` CLI), and — since `193` — `maestro-skill-availability` (behind `maestro-task-status.cjs pr-plan`) (plus the hand-maintained `maestro-tasks.cjs`). So removing
 or renaming an export from one of those breaks two populations with different clocks: the cache
 re-pulls on a `plugin.json` version bump, the project copies do not move until someone re-installs.
 See `installing-maestro`'s manifest sub-concept for the rule the copied list answers to, and why a
@@ -336,6 +336,10 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 - `192`: `maestro-session` adds the `landing.ts` and `landing-user-files.ts` helpers and
   `projectPrefixFor`; `landing-record.ts` is imported by `epics.ts`, `landing-guards.ts` and
   `tasks.ts`.
+- `193`: `landing-pr.ts` (`planPrLanding`: the PR skill's availability and the base branch from
+  `defaultBranch`; the git runner and the `whyUnavailable` verdict are injected) rides the
+  `maestro-skill-availability` bundle, which is why that bundle is now a copied asset. A new
+  `skill-lists.ts` export (`prSkill`) reaches both `maestro-skill-lists` and `maestro-seed`.
 - `194`: `maestro-epic` adds the approval-routing exports and `approvalGuardHit`/`approvalGuardReason`
   (`approval-guard.ts`, with `shell-commands.ts`), which `maestro-approval-guard.js` requires from the
   epic bundle; `maestro-worker-runtime` adds `resolveApprovalsInManager`.
