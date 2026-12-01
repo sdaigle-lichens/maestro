@@ -152,6 +152,15 @@
       "manager_approval": false,
       "approvals_in_manager": false,
       "code_mode": false
+    },
+    {
+      "name": "containerized-workers-204",
+      "pane": "wR:pP",
+      "added_at": "2026-12-01T15:46:12.884Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": false,
+      "code_mode": false
     }
   ],
   "log": [
