@@ -1103,12 +1103,18 @@
     }
   },
   "203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md",
       "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "2 untracked file(s) in the main checkout (/Users/samueldaigle/Documents/gits/maestro) would be overwritten by the merge",
+      "at": "2026-12-01T23:27:14.314Z"
+    }
   },
   "204-a-host-epic-worker-starts-inside-its-own-task-worktree-with-the-commit-grant-ready-and-worker-launches-no-longer-turn-off-code-graph-s-auto-update.md": {
     "status": "done",
