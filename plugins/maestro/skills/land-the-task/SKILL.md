@@ -5,6 +5,9 @@ description: "Lands a finished Maestro task in order: commits the work on the ta
 
 # Land the task
 
+Sections 0 to 7 are shared: the `land-the-task-with-pr` skill follows them by reference and then opens
+a pull request instead of running sections 8 and 9. Keep their numbering and names stable.
+
 Takes a task the workflow has finished (`done` already ran) from uncommitted work to a verified
 merge. Every step below runs in order and stops at the first that fails. **Never commit, merge or
 push without the user's explicit approval**, given in this conversation or recorded for this exact
@@ -243,9 +246,11 @@ push or open a pull request unless the user asks.
 
 The landing result is written only by the task-status command (`<EPIC> ready` and `show` print it):
 
-- **A pull request is open** (the user asked for one): record it with
-  `<STATUS> land-result "<TASK>" pr-opened <url> --head <sha>`, where `<sha>` is the PR's head
-  commit. The tasks that depend on this one wait until it is marked merged.
+- **A pull request is open** (the user asked for one; a project that lands every task this way sets
+  `landing_skill` to `land-the-task-with-pr`, which does this itself): record it with
+  `<STATUS> land-result "<TASK>" pr-opened <url> --head <sha> --commit-record`, where `<sha>` is the
+  PR's head commit (`--commit-record` commits the tracker on the local `<DEFAULT>`, unpushed, so the
+  later pull is not blocked by it). The tasks that depend on this one wait until it is marked merged.
 - **Merged by hand or through the PR**: once the local `<DEFAULT>` has the commit,
   `<STATUS> mark-merged "<TASK>"`. For a pull request it refuses until the recorded head is on the
   local `<DEFAULT>`. When the PR landed as a different commit (squash or rebase merge), name it:

@@ -773,6 +773,8 @@ const STATIC_ASSETS = [
   { src: "scripts/lib/maestro-seed.cjs", dest: ".claude/scripts/lib/maestro-seed.cjs" },
   // Backs maestro-step1-gates.cjs and maestro-end-skills.cjs above.
   { src: "scripts/lib/maestro-skill-lists.cjs", dest: ".claude/scripts/lib/maestro-skill-lists.cjs" },
+  // Backs `maestro-task-status.cjs pr-plan` (`193`).
+  { src: "scripts/lib/maestro-skill-availability.cjs", dest: ".claude/scripts/lib/maestro-skill-availability.cjs" },
   // The two global sqlite tiers maestro-inject-agent-context requires (035) — see
   // apps/maestro/src/core/install.ts's STATIC_ASSETS for why a lib missing from this list fails
   // silently, and why the handoff store is copied even though its seed would have covered it.

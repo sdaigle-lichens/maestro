@@ -34,6 +34,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var maestro_skill_availability_exports = {};
 __export(maestro_skill_availability_exports, {
   findStaleSkillRefs: () => findStaleSkillRefs,
+  planPrLanding: () => planPrLanding,
   readSkillSources: () => readSkillSources,
   seedSkillsFor: () => seedSkillsFor,
   whyUnavailable: () => whyUnavailable
@@ -273,10 +274,14 @@ function collectSkillRefs(cfg) {
   if (isObject(cfg.start_skills)) {
     for (const id of strings(cfg.start_skills.maestro)) add(id, "start_skills.maestro");
     for (const id of strings(cfg.start_skills.to_maestro_tasks)) add(id, "start_skills.to_maestro_tasks");
+    for (const id of strings(cfg.start_skills.maestro_manager)) add(id, "start_skills.maestro_manager");
   }
   if (isObject(cfg.end_skills)) {
     for (const id of strings(cfg.end_skills.maestro)) add(id, "end_skills.maestro");
+    for (const id of strings(cfg.end_skills.maestro_manager)) add(id, "end_skills.maestro_manager");
   }
+  if (typeof cfg.landing_skill === "string" && cfg.landing_skill) add(cfg.landing_skill, "landing_skill");
+  if (typeof cfg.pr_skill === "string" && cfg.pr_skill) add(cfg.pr_skill, "pr_skill");
   if (Array.isArray(cfg.workflows)) {
     for (const wf of cfg.workflows) {
       if (!isObject(wf) || !Array.isArray(wf.nodes)) continue;
@@ -342,9 +347,65 @@ function findStaleSkillRefs(projectRoot, cfg, homeDir) {
     suggestions: [...suggestions, ...missingListsSuggestions(cfg), ...pluginSuggestions(projectRoot, sources)]
   };
 }
+
+// src/core/landing-guards.ts
+var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
+
+// src/core/worktree.ts
+var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_path4 = __toESM(require("node:path"), 1);
+
+// src/core/landing-guards.ts
+function defaultBranch(git, root) {
+  const remote = git(root, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
+  if (remote.ok && remote.out.trim()) {
+    const name = remote.out.trim().replace(/^origin\//, "");
+    if (name) return name;
+  }
+  return null;
+}
+function originHeadUnsetMessage(root) {
+  return `origin/HEAD is not set in ${root}, so the default branch cannot be determined (Maestro never guesses main or master). Set it with \`git remote set-head origin --auto\`, or \`git remote set-head origin <branch>\` when your team integrates into a branch other than the remote's default`;
+}
+
+// src/core/landing-pr.ts
+function whyText(reason) {
+  switch (reason) {
+    case "plugin-not-installed":
+      return "its plugin is not installed";
+    case "plugin-not-enabled":
+      return "its plugin is not enabled";
+    case "skill-not-in-plugin":
+      return "its plugin does not ship that skill";
+    case "not-found":
+      return "no project, user or plugin skill has that name";
+    default:
+      return `it is switched off (${reason})`;
+  }
+}
+function planPrLanding(input) {
+  const base = defaultBranch(input.git, input.root);
+  if (!base) {
+    return {
+      ok: false,
+      reason: "missing-base",
+      message: `no base branch for the pull request: ${originHeadUnsetMessage(input.root)}. Nothing was pushed.`
+    };
+  }
+  if (input.unavailable) {
+    return {
+      ok: false,
+      reason: "missing-skill",
+      message: `the pull request skill \`${input.prSkill}\` is not available (${whyText(input.unavailable)}). Install or enable it (the default, \`git:create-pr\`, is in the \`git\` plugin), or set another skill with the PR skill setting on the app's /maestro page (\`pr_skill\` in .claude/maestro.json). Nothing was pushed.`
+    };
+  }
+  return { ok: true, prSkill: input.prSkill, base, args: `base: ${base}` };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   findStaleSkillRefs,
+  planPrLanding,
   readSkillSources,
   seedSkillsFor,
   whyUnavailable

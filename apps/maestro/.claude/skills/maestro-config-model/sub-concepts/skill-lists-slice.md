@@ -45,6 +45,11 @@ through `resolveSkillLists` before saving, the same don't-trust-the-renderer dis
 `landing_skill` is a sibling of the two lists, not an entry in them: one string, or `null` for none.
 `resolveSkillLists` returns it as `landingSkill` and keeps it out of `maestroEnd`, so it runs once, last.
 With no key, it resolves to `maestro:land-the-task` only when `end_skills.maestro` lists that skill.
+
+`193`: `pr_skill` is the second field the slice carries, returned as `prSkill` (default `git:create-pr`;
+`prSkillOf` drops an unusable value). `mergeSlice` writes it only when the slice carries it (`config.ts`).
+`BUILT_IN_LANDING_SKILLS` lists both landing skills, and both are kept out of `maestroEnd`. The `/maestro`
+page's `PrSkillPicker` (`withPrSkill` in `utils/landing-skill.ts`) offers the same skill catalog.
 `mergeSlice`'s `skill-lists` arm writes the key only when the slice carries it. The `/maestro` page shows
 it as one dropdown (`LandingSkillPicker`, choices from the same skill catalog as the end-skills rows, plus
 none), so two landing skills cannot be picked.

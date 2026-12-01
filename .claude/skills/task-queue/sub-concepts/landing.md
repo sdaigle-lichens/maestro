@@ -3,8 +3,9 @@
 Landing is what happens to a finished task's branch once its work is done: the merge into the default
 branch, the rebase when the default branch moved, and the one record of the result. The git steps are
 in `apps/maestro/src/core/landing.ts` (the runners are injected); the record is `landing-record.ts`;
-copies of untracked and ignored files around a git step are `landing-user-files.ts`. The commands are
-`maestro-task-status.cjs` `merge`, `rebase`, `land-result`, `mark-merged`.
+copies of untracked and ignored files around a git step are `landing-user-files.ts`. The pull-request
+checks (`193`) are `landing-pr.ts`. The commands are `maestro-task-status.cjs` `merge`, `rebase`,
+`land-result`, `mark-merged`, `pr-plan`.
 
 ## Project settings
 
@@ -27,7 +28,7 @@ cascade twins carry it through every rebuild.
 | Result | Shape | Written by |
 | --- | --- | --- |
 | `merged` | `sha?`, `at` | `merge`, `mark-merged [--merged-as <sha>]` |
-| `pr-opened` | `url`, `head`, `at` | `land-result <task> pr-opened <url> --head <sha>` (the pull-request landing skill) |
+| `pr-opened` | `url`, `head`, `at` | `land-result <task> pr-opened <url> --head <sha> [--commit-record]` (the pull-request landing skill, `193`) |
 | `refused` | `reason`, `at` | `merge` when it refuses |
 
 `ready` and `show` print it. A `pr-opened` blocker keeps its dependents waiting, shown as
@@ -71,3 +72,26 @@ Code: `rebase-guard.ts` (`checkRebaseWritable`, `snapshotForRebase`, `restoreAft
 
 The one landing skill is the `landing_skill` setting, not an `end_skills` entry; see the
 `maestro-config-model` skill (`skill-lists` slice). The orchestrator runs it last, after the end skills.
+Two built-ins are selectable: `maestro:land-the-task` (merges) and `maestro:land-the-task-with-pr` (`193`,
+opens a pull request). `resolveSkillLists` keeps both out of the end list (`BUILT_IN_LANDING_SKILLS`).
+
+## Pull-request landing (`193`)
+
+`land-the-task-with-pr` runs `land-the-task`'s steps 0 to 7, then stops before the merge. Its checks
+come first, in `planPrLanding` (`landing-pr.ts`), printed by `maestro-task-status.cjs pr-plan`:
+
+| It prints | Meaning |
+| --- | --- |
+| `PR-READY skill=<id> base=<branch> args=base: <branch>` | The PR skill is available and the base is `origin/HEAD`. |
+| `PR-STOPPED (missing-base): ...` | `origin/HEAD` is unset. Nothing is pushed. Exit 1. |
+| `PR-STOPPED (missing-skill): ...` | The `pr_skill` setting names a skill that cannot be invoked. The message names it. Exit 1. |
+
+- The PR skill is the `pr_skill` setting (`resolveSkillLists` → `prSkill`), default `git:create-pr`.
+  The base is passed to it explicitly as `base: <default branch>`, never guessed.
+- `land-result <task> pr-opened <url> --head <sha> --commit-record` records the result, then commits the
+  tracker alone (`status.json`, pathspec-limited) on the local default branch as one `chore:` commit,
+  never pushed. This keeps `status.json` from being dirty when the user pulls the merged PR. It needs
+  the main checkout on the default branch; otherwise it says it did not commit, and the same command is
+  run again after `switch-back`.
+- **Trap:** the worktree and `task-NNN` branch are kept until `mark-merged`, never removed while the PR
+  is open. Nothing watches the PR: the manager runs `mark-merged` after the user pulls.

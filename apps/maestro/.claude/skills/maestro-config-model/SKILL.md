@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas."
 metadata:
   type: concept-skill
-  version: "2.10"
-  last-update: 678ec563499438d6ad544243d53b68ee70b950cf
+  version: "2.11"
+  last-update: bc590b728139b4e174cbba05f821650bbc6ccf4a
 ---
 
 # Maestro config model (v3)
@@ -29,7 +29,8 @@ entry point the IPC layer calls.
 | `runtimeVersion?`                       | The plugin version whose runtime bundle was last installed here.                                                                                                                    |
 | `project_tags?`                         | Which Project Tags catalog entries this project belongs to.                                                                                                                         |
 | `start_skills?` / `end_skills?`         | Ordered skill-id lists (`089`): `start_skills.{maestro,to_maestro_tasks,maestro_manager}`, `end_skills.{maestro,maestro_manager}` (`maestro_manager` added in `158`, the epic boundary lists). Resolved by `resolveSkillLists`; once `start_skills` exists it is authoritative. |
-| `landing_skill?`                        | The one skill the orchestrator runs last to land a finished task (`192`), or `null` for none. Absent: `maestro:land-the-task` when `end_skills.maestro` lists it, else none. Resolved by `resolveSkillLists` (`landingSkill`); written by the `skill-lists` slice (and once by the install migration below), never through `end_skills`. |
+| `landing_skill?`                        | The one skill the orchestrator runs last to land a finished task (`192`), or `null` for none. Absent: `maestro:land-the-task` when `end_skills.maestro` lists it, else none. Resolved by `resolveSkillLists` (`landingSkill`); written by the `skill-lists` slice (and once by the install migration below), never through `end_skills`. `193`: `maestro:land-the-task-with-pr` is the other choice. |
+| `pr_skill?`                             | `193`: the skill `land-the-task-with-pr` pushes and opens its pull request with, by skill id. Absent or unusable: `git:create-pr`. Resolved by `resolveSkillLists` (`prSkill`); written by the `skill-lists` slice. |
 | `landing?`                              | `192`: the clean-main and merge settings (`auto_commit_paths`, `never_commit_paths`, `lock_files`, `lock_timeout_seconds`, `regenerate`). Hand-edited; no slice writes it. Sole reader `resolveLandingSettings` (`landing.ts`). |
 | `gates`                                 | **Legacy, no longer read** (`092`), and no longer a field of `MaestroConfigV3` — only a leftover key in an old file. The pre-`089` Step 1 booleans; nothing falls back to them. A re-install runs `seedMissingSkillLists` (`seed.ts`), which fills a missing `start_skills`/`end_skills` with `defaultSkillLists` and deletes `gates`. A present list, even an empty one, is left alone with one exception (`192`): `maestro:land-the-task` listed in `end_skills.maestro` is moved to `landing_skill` (only removed from the list when `landing_skill` already names another choice, `null` included), reported as `landingSkillMigrated`. Only a brand-new config is seeded with a landing skill. |
 | `metrics?`                              | `{ recent_runs? }` (`080`) — how many finished runs stay as full records in `.claude/maestro-metrics/metrics.json`. Absent or invalid means 10; `recentRunsLimit` in `run-metrics.ts` is the reader. No slice writes it. |

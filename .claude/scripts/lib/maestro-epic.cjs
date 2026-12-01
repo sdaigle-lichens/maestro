@@ -2177,6 +2177,9 @@ var import_node_path14 = __toESM(require("node:path"), 1);
 
 // src/core/skill-lists.ts
 var DEFAULT_LANDING_SKILL = "maestro:land-the-task";
+var PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
+var BUILT_IN_LANDING_SKILLS = [DEFAULT_LANDING_SKILL, PR_LANDING_SKILL];
+var DEFAULT_PR_SKILL = "git:create-pr";
 function isPlainObject(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -2195,6 +2198,10 @@ function landingSkillOf(value, end) {
   const [id] = ids([value]);
   return id ?? (end.includes(DEFAULT_LANDING_SKILL) ? DEFAULT_LANDING_SKILL : null);
 }
+function prSkillOf(value) {
+  const [id] = ids([value]);
+  return id ?? DEFAULT_PR_SKILL;
+}
 function resolveSkillLists(cfg) {
   if (!isPlainObject(cfg) || cfg.version !== 3) {
     return {
@@ -2202,6 +2209,7 @@ function resolveSkillLists(cfg) {
       toMaestroTasksStart: [],
       maestroEnd: [],
       landingSkill: null,
+      prSkill: DEFAULT_PR_SKILL,
       managerStart: [],
       managerEnd: []
     };
@@ -2213,8 +2221,9 @@ function resolveSkillLists(cfg) {
   return {
     maestroStart: ids(start.maestro),
     toMaestroTasksStart: ids(start.to_maestro_tasks),
-    maestroEnd: listed.filter((id) => id !== landingSkill && id !== DEFAULT_LANDING_SKILL),
+    maestroEnd: listed.filter((id) => id !== landingSkill && !BUILT_IN_LANDING_SKILLS.includes(id)),
     landingSkill,
+    prSkill: prSkillOf(cfg.pr_skill),
     managerStart: ids(start.maestro_manager),
     managerEnd: ids(end.maestro_manager)
   };

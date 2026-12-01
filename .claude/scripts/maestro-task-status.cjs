@@ -108,7 +108,12 @@
 //       `--merged-as <sha>` names the commit it landed as instead (a squash or rebase merge), and that
 //       commit must be reachable from the local default branch.
 //
-//   node maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha>   (`192`)
+//   node maestro-task-status.cjs pr-plan   (`193`)
+//       Prints `PR-READY skill=<pr skill> base=<default branch> args=base: <branch>` for
+//       `land-the-task-with-pr`, or `PR-STOPPED (missing-base|missing-skill): ...` (exit 1) naming what is
+//       missing. Reads only; the default branch is `origin/HEAD`, never guessed.
+//   node maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]   (`192`, `193`)
+//       `--commit-record` also commits the tracker on the local default branch (one pathspec-limited chore commit, not pushed).
 //       Record that a done task's work is in an open pull request. The task stays unmerged and every
 //       task blocked by it waits (in an epic or not) until `mark-merged`. Refused for a task already
 //       recorded as merged.
@@ -2251,7 +2256,7 @@ const statusEntry = (filename) => {
 // `land-result <task> pr-opened <url> --head <sha>`: the writer a landing skill that opens a pull
 // request uses. The task stays unmerged and its dependents wait until `mark-merged`.
 function landResult(args) {
-  const usage = "usage: land-result <filename|NNN> pr-opened <url> --head <sha>";
+  const usage = "usage: land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]";
   const [task, result, url] = args;
   const head = flagValue("--head");
   if (!task || result !== "pr-opened" || !url) return fail(usage);
@@ -2284,6 +2289,61 @@ function landResult(args) {
       `  Tasks that depend on it wait until the PR is merged: pull the default branch, then \`mark-merged ${filename}\` ` +
       "(add `--merged-as <sha>` when it landed as a different commit).\n"
   );
+  if (process.argv.includes("--commit-record")) process.stdout.write(commitRecord(filename) + "\n");
+  return 0;
+}
+
+// `193`: `--commit-record` commits the tracker on the local default branch, so the record is in history
+// (not a local change) when the user pulls the merged PR, and a pull is never blocked by it. One
+// pathspec-limited `chore` commit of exactly the tracker; nothing is pushed, staged files stay staged,
+// and nothing is discarded. A failure never undoes the record: it is named, with what to do.
+function commitRecord(filename) {
+  const top = gitTopLevel(gitTry, projectDir);
+  const rel = trackerRelPath(top, projectDir);
+  const spec = `:(top,literal)${rel}`;
+  const note = (why) =>
+    `  The record was NOT committed (${why}). It stays an uncommitted change to ${rel}; a later pull can refuse over it: ` +
+    `run \`land-result ${filename} pr-opened <url> --head <sha> --commit-record\` again from the main checkout on the default branch.`;
+  const def = defaultBranch(gitTry, top);
+  if (!def) return note(originHeadUnsetMessage(top));
+  const cur = currentBranch(gitTry, top);
+  if (cur !== def) return note(`the main checkout is on ${cur || "a detached HEAD"}, not ${def}`);
+  if (!gitTry(top, ["ls-files", "--error-unmatch", "--", spec]).ok) return note(`${rel} is not tracked by git`);
+  if (gitTry(top, ["diff", "--quiet", "HEAD", "--", spec]).ok)
+    return `  The record is already committed on ${def}; nothing to commit.`;
+  const made = gitTry(top, [
+    "commit",
+    "-m",
+    `chore: record the pull request of ${filename}`,
+    "-m",
+    `Maestro task tracker only (${rel}); not pushed.`,
+    "--",
+    spec,
+  ]);
+  if (!made.ok) return note((made.err || made.out || "git refused").trim().split("\n")[0]);
+  return `  Committed ${rel} on ${def} (${gitTry(top, ["rev-parse", "--short", "HEAD"]).out.trim()}), not pushed: pulling the merged PR is not blocked by it.`;
+}
+
+// `pr-plan` (`193`): what `land-the-task-with-pr` checks before it pushes anything. Prints
+// `PR-READY skill=<id> base=<default branch> args=<...>` or the stop that names what is missing.
+function prPlan() {
+  const { resolveSkillLists } = require("./lib/maestro-skill-lists.cjs");
+  const { readSkillSources, whyUnavailable, planPrLanding } = require("./lib/maestro-skill-availability.cjs");
+  let config = null;
+  try {
+    config = JSON.parse(fs.readFileSync(path.join(projectDir, ".claude", "maestro.json"), "utf8"));
+  } catch {
+    config = null;
+  }
+  const { prSkill } = resolveSkillLists(config);
+  const plan = planPrLanding({
+    git: gitTry,
+    root: projectDir,
+    prSkill,
+    unavailable: whyUnavailable(readSkillSources(projectDir), prSkill),
+  });
+  if (!plan.ok) return fail(`PR-STOPPED (${plan.reason}): ${plan.message}`);
+  process.stdout.write(`PR-READY skill=${plan.prSkill} base=${plan.base} args=${plan.args}\n`);
   return 0;
 }
 
@@ -3065,6 +3125,10 @@ try {
     process.exit(landResult(process.argv.slice(3)));
   }
 
+  if (command === "pr-plan") {
+    process.exit(prPlan());
+  }
+
   if (command === "merge") {
     if (!arg) {
       process.stderr.write(
@@ -3148,7 +3212,7 @@ try {
   }
 
   process.stderr.write(
-    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha>\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs handoff-issues\n"
+    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs handoff-issues\n"
   );
   process.exit(1);
 } catch (err) {

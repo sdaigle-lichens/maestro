@@ -28,9 +28,16 @@ import InstallReportCard from "../components/install-report-card";
 import ChannelLanes from "../components/channel-lanes";
 import SkillRefMark, { SkillRefNotice, SkillRefRecheck } from "../components/skill-ref-mark";
 import LandingSkillPicker from "../components/landing-skill-picker";
+import PrSkillPicker from "../components/pr-skill-picker";
 import { getToolsData } from "../utils/tools";
 import { knownSkillIds, offeredSkillIds } from "../utils/skill-list-ids";
-import { bareSkillName, endSkillChoices, withLandingSkill } from "../utils/landing-skill";
+import {
+  DEFAULT_PR_SKILL,
+  bareSkillName,
+  endSkillChoices,
+  withLandingSkill,
+  withPrSkill,
+} from "../utils/landing-skill";
 import type {
   AgentSyncSummary,
   InstallReport,
@@ -704,6 +711,7 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
 
   const current = listsOf(lists);
   const landingSkill = lists.landing_skill ?? null;
+  const prSkill = lists.pr_skill ?? DEFAULT_PR_SKILL;
   return (
     <div
       data-testid="maestro-skill-lists"
@@ -740,6 +748,15 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
               known={known}
               busy={busy}
               onChange={(next) => void save(withLandingSkill(lists, next))}
+            />
+          )}
+          {row.key === "maestroEnd" && (
+            <PrSkillPicker
+              value={prSkill}
+              available={available}
+              known={known}
+              busy={busy}
+              onChange={(next) => void save(withPrSkill(lists, next))}
             />
           )}
         </Fragment>

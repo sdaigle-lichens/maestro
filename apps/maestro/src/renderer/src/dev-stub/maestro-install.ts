@@ -31,6 +31,7 @@ let skillLists = {
   },
   end_skills: { maestro: [] as string[], maestro_manager: [] as string[] },
   landing_skill: "maestro:land-the-task" as string | null,
+  pr_skill: "git:create-pr",
 };
 
 const sampleSkill = (id: string, source: string) => ({

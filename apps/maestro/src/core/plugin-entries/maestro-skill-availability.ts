@@ -7,3 +7,5 @@
 
 export { seedSkillsFor, findStaleSkillRefs, readSkillSources, whyUnavailable } from "../skill-availability.js";
 export type { SeedSkills, StaleRefsReport } from "../skill-availability.js";
+
+export { planPrLanding, type PrLandingPlan } from "../landing-pr.js";
