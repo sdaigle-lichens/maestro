@@ -99,7 +99,7 @@ an ended meeting left unstamped), both from `meeting-mode.ts`, and `resume_deliv
 Since `160` it carries `pending_interim` (`agent_id` → `{ts, agent, agent_id, moved_on?, seen?, transcript_path?, run_since?, cwd?, scope?}`, `interim-stop.ts`): a
 workflow agent's interim stop awaiting its verdict (the last four are kept for `handoff-issues`' re-read). The SubagentStop hook writes it, the agent's next
 SubagentStart or a judged stop of that agent clears it, and `maestro-task-status.cjs handoff-issues`
-promotes a `moved_on`/`seen` one to a `missing` issue, and each settled marker gets an `interim_settled` log line (`169`; see `handoff-contract.md`).
+promotes a `moved_on`/`seen` one to a `missing` issue (`handoff-issues --final`, `203`, promotes every one), and each settled marker gets an `interim_settled` log line (`169`; see `handoff-contract.md`). `done` refuses while any marker remains (`203`).
 Since `113` it also carries the session's name for cross-session messages: `session_name`
 (`maestro-<id8>`, `maestro-mgr-<id8>`, or the user's custom title), `session_name_role`
 (`worker`/`manager`, the first entrance), `session_name_custom` and `session_name_applied`. Only

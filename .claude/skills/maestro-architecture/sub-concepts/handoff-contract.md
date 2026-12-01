@@ -273,6 +273,13 @@ file pass the payload check later). What settles it:
 So a plain-text final with no hand-back call, and an agent that stops once and is never resumed, are
 still flagged `missing`, on the orchestrator's next handoff check after it moves on or looks twice.
 
+**The path's final step (`203`).** Nothing runs after the last agent step, so no later check would
+judge its stop. The orchestrator runs `maestro-task-status.cjs handoff-issues --final` there, which
+passes `final` to `settleInterimStops` (`interim-stop.ts`): every marker, including one never
+resumed, settles as `missing` at once. Its issue kind is the existing `missing`; no new kind. `done`
+also refuses (exit 1, nothing marked) while any marker is still in `pending_interim`, naming the
+agent and the `--final` command, so an unflagged final stop cannot reach Step 4.
+
 **The settle record (`169`).** `handoff-issues` drops a settled marker from session state, so the
 session log gets its own durable line: one `interim_settled` entry per settlement, appended by
 `maestro-task-status.cjs handoff-issues` (`logSettlements`) after the `session.json` write that removes

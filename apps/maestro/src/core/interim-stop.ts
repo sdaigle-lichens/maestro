@@ -137,7 +137,9 @@ export function noteDispatch(pending: Pending, agentId: string): Record<string, 
 export function settleInterimStops(
   pending: Pending,
   nowIso: string,
-  recheck?: (stop: PendingInterimStop) => LandedHandback | null
+  recheck?: (stop: PendingInterimStop) => LandedHandback | null,
+  /** `203`: the caller knows no later check will run (the path's last agent step), so every marker is final. */
+  final = false
 ): { issues: HandoffIssueRecord[]; pending: Record<string, PendingInterimStop>; settled: InterimSettlement[] } {
   const issues: HandoffIssueRecord[] = [];
   const left: Record<string, PendingInterimStop> = {};
@@ -162,7 +164,7 @@ export function settleInterimStops(
       }
       continue;
     }
-    if (p.moved_on || p.seen) {
+    if (final || p.moved_on || p.seen) {
       const base = checkHandoff(null)!;
       settled.push({ stop: p, as: "missing", label: null, issue: base });
       issues.push({
