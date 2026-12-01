@@ -1247,6 +1247,24 @@
       "file": "inbox/n013-from-worktree-handoff-fixes.md",
       "at": "2026-12-01T17:47:58.993Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m022",
+      "task": "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md",
+      "round": 1,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-200/.claude/maestro-tasks/200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.review.md",
+      "at": "2026-12-01T18:32:19.379Z",
+      "from": "containerized-workers-200"
+    },
+    {
+      "kind": "verdict",
+      "id": "m022",
+      "task": "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-01T18:32:32.946Z",
+      "by": "containerized-workers"
     }
   ]
 }
