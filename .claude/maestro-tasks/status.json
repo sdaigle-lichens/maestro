@@ -1068,9 +1068,10 @@
     "epic": "containerized-workers"
   },
   "201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md": {
     "status": "ready",

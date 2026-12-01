@@ -154,7 +154,10 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       the pane id from the JSON output's `result.root_pane.pane_id`, never from an example or the
       sidebar order.
    2. `herdr pane run <pane id> "<launch command>"`, the launch command exactly as `ready` printed it
-      (`claude -n '<worker name>' '/maestro .claude/maestro-tasks/<task.md>'`). When the project's
+      (`CODE_GRAPH_AUTO_UPDATE=0 claude -n '<worker name>' '/maestro .claude/maestro-tasks/<task.md>'`;
+      the variable keeps the graph tool's auto-update, which writes the main checkout, out of workers and
+      overrides a user's own setting of it for that worker only; the Docker launcher sets it in the
+      container too). When the project's
       `.claude/maestro.json` sets the optional `worker_model` (an alias such as `sonnet`, `opus` or
       `haiku`, or a full model id; edited on the app's `/maestro` page), `ready` adds
       `--model '<worker_model>'` to every launch command, so workers start on that model instead of
@@ -252,6 +255,11 @@ report and its manager review request into the epic inbox and sends nothing. So 
   unacknowledged is announced again by the new run and nothing acknowledged is. It moves and
   writes nothing.
 - Host workers still use `SendMessage` and `ListAgents` as before; the watcher only adds the lines.
+- **What a containerized worker is told.** It reports only through `maestro-epic.cjs report` and
+  `approval-request` (they write the inbox file) and hears back only through your herdr pane
+  replies; a `SendMessage` from it never arrives. When you write a worker brief, a redirect or a
+  reply for a Docker worker, say so, and never tell it to `SendMessage` you. When a Docker worker
+  seems silent, check the inbox (`show`, or `watch`) before assuming it stopped.
 
 ## Replying to a containerized worker
 

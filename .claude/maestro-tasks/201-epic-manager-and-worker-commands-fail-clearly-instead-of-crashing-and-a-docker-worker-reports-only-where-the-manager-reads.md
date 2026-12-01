@@ -26,3 +26,11 @@ Fix the manager/worker command snags found in the containerized-workers trial (t
 ## Blocked by
 
 None — can start immediately
+
+## Manager direction
+
+Added before launch (user decision, after the code-graph manager's reply on the trial snags).
+
+- Also in scope: worker sessions, Docker and host, launch with `CODE_GRAPH_AUTO_UPDATE=0`, so code-graph's auto-update runs only from sessions on the main checkout. Why: in a Docker worker the update's nested `claude -p` has no credentials ("Not logged in"), so the run never completes and leaves `scribe-output/*.ast.json` modified on main; and in any worker code-graph resolves its folder from `CLAUDE_PROJECT_DIR`, which is the main checkout, so a worker's run writes main, not its worktree. Set it wherever Maestro builds a worker launch (the host `claude -n` command the manager runs or prints, and the Docker launcher's container environment). Test both. Say in the report whether a user's own setting of that variable is overridden.
+- Merge order changes: 200 is held until worktree-handoff-fixes' 198 merges, so this task merges first and 200 rebases onto it.
+- This worker runs on the host with the sandbox on, and is the first trial of the claude-tools 0.9.0 "Task worktree commits" grant (moved here from 200). The user re-runs /setup-claude-guardrails with this worker's worktree and branch names. If a commit or rebase is still blocked, report the exact path that failed; don't widen the grant.

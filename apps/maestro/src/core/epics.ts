@@ -43,6 +43,7 @@ import { listSessionIds } from "./session-paths.js";
 import { storedName } from "./session-name.js";
 import { readConfig, resolveWorkerModel } from "./config.js";
 import {
+  CODE_GRAPH_AUTO_UPDATE_ENV,
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
   resolveWorkerCodeMode,
@@ -720,6 +721,16 @@ export interface WrittenReport {
 }
 
 /**
+ * `201`: the sender of a report or review request: the name passed in, else the claim's session
+ * name. A value that is not a string (an option parser's `true`, a record) counts as not passed
+ * instead of crashing on `.trim`.
+ */
+function senderOrClaim(sender: unknown, root: string, base: string): string | undefined {
+  const typed = typeof sender === "string" ? sender.trim() : "";
+  return typed || claimSessionName(tasksDirFor(root), base) || undefined;
+}
+
+/**
  * The done step's durable report: write `body` into the inbox of the epic `task` belongs to and
  * append a log entry. Returns null when the task belongs to no epic, which is the "behaves exactly
  * as today" case. The file lands whether or not a manager is running, so nothing is lost while it
@@ -732,7 +743,7 @@ export function writeReport(projectRoot: string, task: string, body: string, sen
   // No sender given: the name the session recorded when it claimed the task (`done` deletes the
   // claim, so the command it prints carries --from; this covers a report written while it exists).
   const root = mainCheckoutRoot(projectRoot);
-  const from = sender?.trim() || claimSessionName(tasksDirFor(root), base) || undefined;
+  const from = senderOrClaim(sender, root, base);
   const dir = epicDirFor(projectRoot, slug);
   if (!dir || !readEpicState(projectRoot, slug))
     throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
@@ -760,9 +771,13 @@ export function reportCommandFor(projectRoot: string, task: string, sessionName?
   if (!slug) return null;
   const manager = readEpicState(projectRoot, slug)?.manager?.name;
   const from = sessionName?.trim() ? ` --from "${sessionName.trim()}"` : "";
+  // `201`: a containerized worker's SendMessage never arrives; only the inbox file does.
+  const then = isContainerWorker()
+    ? "then wait: you run in a container, so the manager reads only the inbox file this command writes, and your SendMessage never reaches it (send none, and call no ListAgents); its replies arrive as typed input in this pane"
+    : "then message the manager if one is recorded";
   return (
     `Maestro epic: "${base}" belongs to epic "${slug}" (manager: ${manager ? `"${manager}"` : "no manager recorded"}). ` +
-    `Your NEXT step is to report to the epic, then message the manager if one is recorded: pipe the report body to\n` +
+    `Your NEXT step is to report to the epic, ${then}: pipe the report body to\n` +
     `  node .claude/scripts/maestro-epic.cjs report --task "${base}"${from} --file -\n`
   );
 }
@@ -1079,7 +1094,7 @@ export function writeReviewRequest(
   if (!fs.existsSync(abs)) throw new Error(`review file ${abs} does not exist: write the direction brief first`);
   const rel = path.relative(root, abs);
   const stored = rel.startsWith("..") || path.isAbsolute(rel) ? abs : rel.split(path.sep).join("/");
-  const from = sender?.trim() || claimSessionName(tasksDirFor(root), base) || undefined;
+  const from = senderOrClaim(sender, root, base);
   const inbox = path.join(epicDirFor(projectRoot, slug) as string, INBOX_DIR);
   return updateState(projectRoot, slug, (s) => {
     const history = reviewHistory(s, base);
@@ -1185,6 +1200,8 @@ export interface EpicTaskView {
   status: string;
   /** Present for a task a live session has claimed. `sessionName` is null for an unnamed claim. */
   running: { sessionId: string; sessionName: string | null } | null;
+  /** `201`: the recorded worker's name differs from the name on the live claim (a report's sender is the claim's). */
+  nameMismatch?: { recorded: string; claim: string };
   /** `192`: what became of the task's branch, or `null` before any landing attempt. */
   landing: LandingRecord | null;
   /** `192`: on an unfinished task, the done blockers whose pull request is still open. */
@@ -1289,10 +1306,14 @@ export function showEpic(projectRoot: string, slug: string, home: string = os.ho
         !running && worker && tracker[filename].status !== "done"
           ? resumeCommandFor(root, worker.name, filename, model, worker.runtime ?? runtime, home)
           : null;
+      const claimName = running?.sessionName ?? null;
+      const nameMismatch =
+        worker && claimName && claimName !== worker.name ? { recorded: worker.name, claim: claimName } : null;
       return {
         filename,
         status: tracker[filename].status ?? "unknown",
         running,
+        ...(nameMismatch ? { nameMismatch } : {}),
         landing: tracker[filename].landing,
         openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename),
         ...(resume ? { resume } : {}),
@@ -1492,7 +1513,7 @@ export function workerNameFor(slug: string, filename: string): string {
 }
 
 /**
- * `claude -n <name> [--model <model>] '/maestro .claude/maestro-tasks/<task.md>'`, quoted for a
+ * `CODE_GRAPH_AUTO_UPDATE=0 claude -n <name> [--model <model>] '/maestro .claude/maestro-tasks/<task.md>'`, quoted for a
  * POSIX shell. `model` is the project's `worker_model`; omitted or blank leaves the command as it
  * was before the setting existed. With `runtime` "docker" (`175`, the project's `worker_runtime`)
  * it is the containerized launcher's command instead; "host" is byte-identical to before.
@@ -1506,7 +1527,8 @@ export function launchCommandFor(
   if (runtime === "docker") return dockerLaunchCommandFor(name, filename, model);
   const rel = path.posix.join(".claude", "maestro-tasks", path.basename(filename));
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
-  return `claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
+  // `201`: the graph tool's auto-update stays off in a worker (see `CODE_GRAPH_AUTO_UPDATE_ENV`).
+  return `${CODE_GRAPH_AUTO_UPDATE_ENV}=0 claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
 }
 
 /**
@@ -1673,6 +1695,10 @@ export function formatEpic(view: EpicView): string {
       ? ` — running in session ${t.running.sessionName ? `"${t.running.sessionName}"` : "(unnamed)"}`
       : "";
     lines.push(`    ${t.filename}  [${t.status}]${who}`);
+    if (t.nameMismatch)
+      lines.push(
+        `      name mismatch: the recorded worker is "${t.nameMismatch.recorded}" but the claim's session is "${t.nameMismatch.claim}"; its reports arrive under the claim's name, so a message addressed by the recorded name may miss it`
+      );
     if (t.resume) lines.push(`      if its worker's session stopped, resume it with its conversation: ${t.resume}`);
     if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
     for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);

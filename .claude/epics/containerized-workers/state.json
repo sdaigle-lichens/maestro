@@ -125,6 +125,24 @@
       "code_mode": true,
       "task": ".claude/maestro-tasks/199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
       "finished_at": "2026-12-01T00:46:50.197Z"
+    },
+    {
+      "name": "containerized-workers-201",
+      "pane": "wR:pH",
+      "added_at": "2026-12-01T01:05:56.629Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": false,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-202",
+      "pane": "wR:pK",
+      "added_at": "2026-12-01T02:00:53.050Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": false,
+      "code_mode": false
     }
   ],
   "log": [
@@ -964,6 +982,39 @@
       "id": "r026",
       "file": "inbox/r026-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
       "at": "2026-12-01T00:14:57.094Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m017",
+      "task": "201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.review.md",
+      "at": "2026-12-01T01:21:16.360Z",
+      "from": "containerized-workers-201"
+    },
+    {
+      "kind": "verdict",
+      "id": "m017",
+      "task": "201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-01T01:21:23.822Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r027",
+      "task": "201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md",
+      "file": "inbox/r027-201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md",
+      "at": "2026-12-01T02:48:20.793Z",
+      "from": "containerized-workers-201"
+    },
+    {
+      "kind": "ack",
+      "id": "r027",
+      "file": "inbox/r027-201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md",
+      "at": "2026-12-01T02:48:26.005Z",
       "by": "containerized-workers"
     }
   ]

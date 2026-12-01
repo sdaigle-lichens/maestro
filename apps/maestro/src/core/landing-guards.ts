@@ -303,8 +303,12 @@ export function locallyModifiedPaths(git: GitRunner, top: string): string[] | nu
 export interface OverwrittenPath {
   /** Relative to the git top level, forward slashes. */
   rel: string;
-  /** True iff the working copy is byte-for-byte the branch's copy (both absent counts as a match). */
+  /** True iff the branch has a copy and the working copy is byte-for-byte that copy. */
   matchesBranch: boolean;
+  /** `201`: false when the branch has no copy of the file (absent is never "identical"). Absent means true. */
+  onBranch?: boolean;
+  /** `201`: false when HEAD has no copy: the file is new in this checkout (staged or untracked). Absent means true. */
+  inHead?: boolean;
 }
 
 /**
@@ -328,7 +332,13 @@ export function compareWithBranch(git: GitRunner, top: string, branch: string, r
   return rels.map((rel) => {
     const mine = workingBlob(git, top, rel);
     const theirs = branchBlob(git, top, branch, rel);
-    return { rel, matchesBranch: mine === theirs };
+    const inHead = git(top, ["rev-parse", "--verify", "--quiet", `HEAD:${rel}`]);
+    return {
+      rel,
+      matchesBranch: theirs !== null && mine === theirs,
+      onBranch: theirs !== null,
+      inHead: inHead.ok && inHead.out.trim() !== "",
+    };
   });
 }
 
@@ -374,23 +384,36 @@ export function parseOverwriteError(text: string): string[] {
  * user's change survives and is re-applied after the merge. The user decides and runs them.
  */
 export function formatOverwriteRefusal(top: string, branch: string, files: OverwrittenPath[]): string {
-  const lines = files.map(
-    (f) =>
-      `  ${f.rel} — ${f.matchesBranch ? `identical to ${branch}'s copy (restoring it loses nothing)` : `DIFFERENT from ${branch}'s copy (a change of its own)`}`
-  );
-  const matching = files.filter((f) => f.matchesBranch).map((f) => shellQuote(f.rel));
-  const differ = files.filter((f) => !f.matchesBranch).map((f) => shellQuote(f.rel));
+  // `201`: a file new in this checkout is committed, never restored (restoring deletes it); a file
+  // the branch has no copy of is never "identical"; every path is its own quoted argument.
+  const isNew = (f: OverwrittenPath) => f.inHead === false;
+  const same = (f: OverwrittenPath) => !isNew(f) && f.matchesBranch && f.onBranch !== false;
+  const describe = (f: OverwrittenPath): string => {
+    if (isNew(f)) return "new in this checkout (not in HEAD): commit it, restoring it would delete it";
+    if (f.onBranch === false) return `${branch} has no copy of it (a change of its own)`;
+    return f.matchesBranch
+      ? `identical to ${branch}'s copy (restoring it loses nothing)`
+      : `DIFFERENT from ${branch}'s copy (a change of its own)`;
+  };
+  const lines = files.map((f) => `  ${f.rel} — ${describe(f)}`);
+  const fresh = files.filter(isNew).map((f) => shellQuote(f.rel));
+  const matching = files.filter(same).map((f) => shellQuote(f.rel));
+  const differ = files.filter((f) => !isNew(f) && !same(f)).map((f) => shellQuote(f.rel));
   const at = `git -C ${shellQuote(top)}`;
   const steps: string[] = [];
   if (matching.length) steps.push(`  ${at} restore --source=HEAD --staged --worktree -- ${matching.join(" ")}`);
   if (differ.length)
     steps.push(`  ${at} stash push -m ${shellQuote(`before merging ${branch}`)} -- ${differ.join(" ")}`);
+  if (fresh.length)
+    steps.push(
+      `  ${at} add -- ${fresh.join(" ")} && ${at} commit -m ${shellQuote(`add files before merging ${branch}`)} -- ${fresh.join(" ")}`
+    );
   const after = differ.length
     ? `\nThen ask for the merge again, and after it lands re-apply the stashed change with \`${at} stash pop\` (it may need resolving against the merged copy).`
     : "\nThen ask for the merge again.";
   return (
     `${lines.join("\n")}\n` +
-    `To resolve (the user approves; nothing was discarded or stashed by this command):\n${steps.join("\n")}` +
+    `To resolve (the user approves; nothing was discarded, stashed or committed by this command):\n${steps.join("\n")}` +
     after
   );
 }
