@@ -134,8 +134,8 @@
       "type": "function",
       "name": "testHintRequirement",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 133,
-      "end_line": 155,
+      "start_line": 134,
+      "end_line": 156,
       "signature": "function testHintRequirement(routes: PayloadRoute[], opts: { withShapes: boolean }): string | null",
       "contentHash": "09ee5d423423aaa3d7c721a81910334838060c4f6e710320d445d6122548bb2f",
       "status": "live",
@@ -836,10 +836,10 @@
       "type": "function",
       "name": "payloadRoutes",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 65,
-      "end_line": 97,
+      "start_line": 66,
+      "end_line": 98,
       "signature": "function payloadRoutes(projectDir: string, scope: string, routes: HandoffRoute[], readGlobal: (handoffId: string) => GlobalHandoffInput | null, worktree?: { main_root?: string | null } | null): PayloadRoute[]",
-      "contentHash": "6956aa22775a913c6ec0ca625d6a5b52e4f8ebbb1256455033d0ea6be4516b64",
+      "contentHash": "b766064ca275d87bc5ecf195ab0ebc6e0427bde2c51198195cabbaea6a67c99e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -854,8 +854,8 @@
       "type": "function",
       "name": "agentRunStartedAt",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 182,
-      "end_line": 192,
+      "start_line": 183,
+      "end_line": 193,
       "signature": "function agentRunStartedAt(lines: unknown[], agentId: string): number | null",
       "contentHash": "84936c8fc4b33b4b11e11b39f56d3941d576cb828c4424d4446e23b82e96fc17",
       "status": "live",
@@ -1250,8 +1250,8 @@
       "type": "function",
       "name": "payloadRequirement",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 109,
-      "end_line": 125,
+      "start_line": 110,
+      "end_line": 126,
       "signature": "function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: boolean }): string | null",
       "contentHash": "6b379a703e972c954ebb7343b76a74a640019e74aeda0f0dbf541099f8ccbe78",
       "status": "live",
@@ -1682,8 +1682,8 @@
       "type": "function",
       "name": "runStartedAt",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 162,
-      "end_line": 173,
+      "start_line": 163,
+      "end_line": 174,
       "signature": "function runStartedAt(lines: unknown[], agentId: string): number | null",
       "contentHash": "d6950af931119a431fc7f66fab8581014cddd85fa1d18a9ce095bf7c44608aca",
       "status": "live",
@@ -1754,8 +1754,8 @@
       "type": "function",
       "name": "writtenSince",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 220,
-      "end_line": 230,
+      "start_line": 221,
+      "end_line": 231,
       "signature": "function writtenSince(filePath: string, sinceMs: number | null): boolean",
       "contentHash": "cb0fa3f32145068d6ca98d2550c3ccc94154f5e991eb7040c14c470024e4c8b5",
       "status": "live",
@@ -1790,8 +1790,8 @@
       "type": "function",
       "name": "payloadWrittenSince",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 209,
-      "end_line": 218,
+      "start_line": 210,
+      "end_line": 219,
       "signature": "function payloadWrittenSince(projectDir: string, route: PayloadRoute, sinceMs: number | null): boolean",
       "contentHash": "2ecd7469e916f0a4168521227a8149a04d1de902d2e35f57cb87d55ac3c2b5ed",
       "status": "live",
@@ -2096,8 +2096,8 @@
       "type": "function",
       "name": "shown",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 100,
-      "end_line": 102,
+      "start_line": 101,
+      "end_line": 103,
       "signature": "function shown(r: PayloadRoute): string",
       "contentHash": "7ad23b777799ea2f6eb9034b9392021ecb0b8ecae3499254a98ae451f9f0649b",
       "status": "live",
@@ -2636,8 +2636,8 @@
       "type": "type-def",
       "name": "PayloadRoute",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 28,
-      "end_line": 46,
+      "start_line": 29,
+      "end_line": 47,
       "signature": "export interface PayloadRoute {",
       "contentHash": "2107d981499af9241e1dca177b85fd8e37790d22a6dd6db4e07c692adac5f94c",
       "status": "live",
@@ -3518,10 +3518,10 @@
       "type": "function",
       "name": "readProjectHandoff",
       "filepath": "apps/maestro/src/core/handoff-payload.ts",
-      "start_line": 49,
-      "end_line": 57,
-      "signature": "function readProjectHandoff(projectDir: string, handoffId: string): string | null",
-      "contentHash": "31fdc5bb46ac8a039147e5eed8fabda1b8569c09febdd1d9a5108b3ff9b98347",
+      "start_line": 50,
+      "end_line": 58,
+      "signature": "function readProjectHandoff(projectDir: string, id: string): string | null",
+      "contentHash": "7618afb03b7c827a128527a3a7f81f15d056ca6b1fb7bc77032383e3c7ce6dab",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3906,19 +3906,6 @@
       }
     },
     {
-      "_key": "04d5d952fbffa20f41b06b0ad89fccc1",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/68b5176ab45bc9c3dc35151ad504343f",
-      "type": "has-type",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 68,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "04ff50a5d11193eaaafa379d81a55c09",
       "_from": "vertices/b64fdb030f245a1e0b29ad15cc43ab0e",
       "_to": "vertices/b6ae18423f4b40a2d9ba7959997a39b8",
@@ -3965,19 +3952,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 92,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "08e5d9671de6d211ae20129a1b3c29a5",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/8be14db5e58783fdbd140a087bdeafc8",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 85,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4374,19 +4348,6 @@
       }
     },
     {
-      "_key": "1d77775824e905a8a1ceeae254e76b39",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/d99640b9388426fd514610c326f43214",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 82,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "1e8ed98a8aad6a5a8601155de790f75d",
       "_from": "vertices/4b7d7f316ecdb58052f03e2978cf83ff",
       "_to": "vertices/e600db8223bb1a44798560053d43dadd",
@@ -4478,6 +4439,19 @@
       }
     },
     {
+      "_key": "22fa1ad677aa0d28c407d5a05fdcc8ed",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/726b207d21a4a5e2a5bb2b2cdbca47e6",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 85,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "24ae9e7e78893e077d44ec7c1718bdfa",
       "_from": "vertices/b64fdb030f245a1e0b29ad15cc43ab0e",
       "_to": "vertices/289c3c859bf18cd2bf20e051a1ce4b42",
@@ -4524,19 +4498,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 602,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2718751ee780c2630a906550a4853c8e",
-      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
-      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
-      "type": "has-type",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 209,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4751,19 +4712,6 @@
       }
     },
     {
-      "_key": "302c1f7f382dd44338a6a9595c47c3c0",
-      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
-      "_to": "vertices/cb9bd79230c1f31a293738d246d22f77",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 213,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "3042ec3b841029080f5faf536c6cb195",
       "_from": "vertices/cf5bac9133c8bab20d48ef1415f2862f",
       "_to": "vertices/9b9933180dea860455840206d51a6335",
@@ -4823,19 +4771,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 499,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "396b0d7a0865d1a6b1d2c6b8efa6f45d",
-      "_from": "vertices/88de41b114785c0a817d6edd115c0501",
-      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
-      "type": "has-type",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 100,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4933,32 +4868,6 @@
       }
     },
     {
-      "_key": "3de2eb08b78a38601897272401615521",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/726b207d21a4a5e2a5bb2b2cdbca47e6",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 84,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3e242eea3380476465e9b7d09b3df9c8",
-      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
-      "_to": "vertices/7e574ade7856253324d2c4fdcad2badc",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 211,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "3e5dc3d2f9c14655cb19e6254a2e0b97",
       "_from": "vertices/171e5d53ec3f897bd2862efbdcc1496e",
       "_to": "vertices/9673b6f6f6813aad6cb82ec384444b4e",
@@ -4972,6 +4881,19 @@
       }
     },
     {
+      "_key": "3eb7a7e4f616bf1d104f9396a22d1db2",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/3a9c96cd710737d31f9103604c7ebf3d",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 76,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3f14a586668726448426d35c66de09c4",
       "_from": "vertices/b55eba7071c0a4dda52de26f1b8d4bcf",
       "_to": "vertices/a35f1c759165ada446af55c05b7de360",
@@ -4979,19 +4901,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 254,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3fdcf952a2136fb2c521e7c112a833f2",
-      "_from": "vertices/0b0ed609417506d67d38c1ae960f5cd6",
-      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 147,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5154,6 +5063,19 @@
       }
     },
     {
+      "_key": "4aac876fce1a96405497d4933a3f3620",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/8be14db5e58783fdbd140a087bdeafc8",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 86,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4b10ab85d9033cfb5c2d033584aa76ef",
       "_from": "vertices/962b91a53fd69763fcf81262ab4e64f1",
       "_to": "vertices/41c7f81cdd222c88f31674008613fa42",
@@ -5161,6 +5083,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 306,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4bd528b4a1362660dd3b95c587cede70",
+      "_from": "vertices/0b0ed609417506d67d38c1ae960f5cd6",
+      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
+      "type": "has-type",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 134,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5414,6 +5349,32 @@
       }
     },
     {
+      "_key": "55ab925242eebd634875b8fd30869a5c",
+      "_from": "vertices/0b0ed609417506d67d38c1ae960f5cd6",
+      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 148,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "55e988294b3fcba8c0ae32f32dd08303",
+      "_from": "vertices/0b0ed609417506d67d38c1ae960f5cd6",
+      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 153,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "565a70612879a3f818915d5b2ba5a243",
       "_from": "vertices/06c08609ffff58adec63580da1dbbeda",
       "_to": "vertices/fc29cef8616082a26da6a763fb1b2d2a",
@@ -5421,6 +5382,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 702,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "56d9631461070c2f76a9f54367b0f9b1",
+      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
+      "_to": "vertices/3563def41f57850d004041039d3b8c21",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 211,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5544,6 +5518,19 @@
       }
     },
     {
+      "_key": "5bd50da0e369816dc78e57e43b0f58a7",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/2ffc54ddeb203de990642fe6c3aaad20",
+      "type": "has-type",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 70,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5c08ba404d32e0617f9afb14e4ea980c",
       "_from": "vertices/9d125993d78fee3293f3d81d5b63c332",
       "_to": "vertices/b74dd8074a7d0c0d62024ab0b2ff997a",
@@ -5616,19 +5603,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 559,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "624c567796e66490a4e4240bb2c7ea70",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/2ffc54ddeb203de990642fe6c3aaad20",
-      "type": "has-type",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 69,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5778,6 +5752,19 @@
       }
     },
     {
+      "_key": "678179367189d92a31a1006986979cf2",
+      "_from": "vertices/54dea01d0824d41638a18e2b2c4436d0",
+      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
+      "type": "has-type",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 110,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6807a5cc53629e4c8bfe557b72b656ba",
       "_from": "vertices/d5cd5eb63fe517a79c29243426f08349",
       "_to": "vertices/b64fdb030f245a1e0b29ad15cc43ab0e",
@@ -5856,19 +5843,6 @@
       }
     },
     {
-      "_key": "6dbbd887b82f6f8eb7ae3c954757dbde",
-      "_from": "vertices/54dea01d0824d41638a18e2b2c4436d0",
-      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
-      "type": "has-type",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 109,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6e2b4eebab1a37dcb0843cf4e8eaa73b",
       "_from": "vertices/9bb13c9ca14d3b6c61ea93e4a50f899b",
       "_to": "vertices/944e45decbac4f89e031b658076d29c9",
@@ -5876,19 +5850,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 108,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6e7766a409b6e281a3468fdc36cea45a",
-      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
-      "_to": "vertices/74f048bfe533328ed084e3ab6419fbac",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 217,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6090,19 +6051,6 @@
       }
     },
     {
-      "_key": "7713c9165fd72db0657dff9cc2a2457d",
-      "_from": "vertices/54dea01d0824d41638a18e2b2c4436d0",
-      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 123,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "794113fea8edc223546b9c4caf989b89",
       "_from": "vertices/faa62810753e9585f748b9928a285b6c",
       "_to": "vertices/3fab294f803c0859f0512ac7b8633058",
@@ -6246,6 +6194,19 @@
       }
     },
     {
+      "_key": "7e8a7fce9d5541eefd2de0e5fe4f553a",
+      "_from": "vertices/f179403367ed76dfbb17a3b937304958",
+      "_to": "vertices/1654727e5676700751ba77d9cb3ba1d5",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 52,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7eebc278c0f800e0a3572d979d5e73ca",
       "_from": "vertices/1ad1a4967eaa75535c5b201ca8a595de",
       "_to": "vertices/311e6eb645a32c1078e50f2aaea5c224",
@@ -6272,6 +6233,19 @@
       }
     },
     {
+      "_key": "7fbd55b854505cda08d3afb5df6e5dde",
+      "_from": "vertices/88de41b114785c0a817d6edd115c0501",
+      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
+      "type": "has-type",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 101,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7febeb052f9fcf7d2b9fda9cb70d1ddf",
       "_from": "vertices/1ad1a4967eaa75535c5b201ca8a595de",
       "_to": "vertices/d20349825e51843fb983de9531bad906",
@@ -6279,6 +6253,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 136,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "811dc035ac828f0e2aee16ee6c7c4819",
+      "_from": "vertices/54dea01d0824d41638a18e2b2c4436d0",
+      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 120,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6357,19 +6344,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 38,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "82e77bf70df0b5649d86d1110ec8fe7d",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/f179403367ed76dfbb17a3b937304958",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 82,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6461,6 +6435,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 39,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "88fed68a3a2f89e0583eeb0fa38ef630",
+      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
+      "_to": "vertices/74f048bfe533328ed084e3ab6419fbac",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 218,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6883,6 +6870,19 @@
       }
     },
     {
+      "_key": "9d21dcc6fffb9ff6e3c7daf75975965d",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/2ffc54ddeb203de990642fe6c3aaad20",
+      "type": "has-type",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 77,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "9d5ec528f7962c71a189b5881aba5781",
       "_from": "vertices/3fbb37544f55df1c99269aa5f6cdaa27",
       "_to": "vertices/b6ae18423f4b40a2d9ba7959997a39b8",
@@ -7091,6 +7091,19 @@
       }
     },
     {
+      "_key": "a7ce88def9f867d16b0f5e43fd684f67",
+      "_from": "vertices/54dea01d0824d41638a18e2b2c4436d0",
+      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 124,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a8afbe412c531880b73632635a04b238",
       "_from": "vertices/782ac095f30f1cf62a1e203cfa70e955",
       "_to": "vertices/b8e3b8eef2bef49b6497bf8a48dbb092",
@@ -7098,19 +7111,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": true,
       "line": 131,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a954a4abc433eb78c2e164ee22a8d1e5",
-      "_from": "vertices/0b0ed609417506d67d38c1ae960f5cd6",
-      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 152,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7286,6 +7286,19 @@
       }
     },
     {
+      "_key": "afa2170b94cb55a38fc8e98c53f87334",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/f179403367ed76dfbb17a3b937304958",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "b005997fa432abe103b15138b9d551a6",
       "_from": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
       "_to": "vertices/262f2e6ec072f1963663466ac60a6b42",
@@ -7384,6 +7397,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 50,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b40359dfc7d26904522ad53b5e6edb8e",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
+      "type": "has-type",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 73,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7527,19 +7553,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 342,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bde70e9646e4d760fffd679053ffc40e",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
-      "type": "has-type",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 71,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7806,6 +7819,19 @@
       }
     },
     {
+      "_key": "c7bc99a6798c69910c3e3c118e0de3a9",
+      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
+      "_to": "vertices/7e574ade7856253324d2c4fdcad2badc",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 212,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c84c2876e09ceba531d06fd7d801c9ca",
       "_from": "vertices/9cb63817418ae48d730cd19d13ddee0c",
       "_to": "vertices/bd079602a5fa65095efb3c071bdca466",
@@ -7975,19 +8001,6 @@
       }
     },
     {
-      "_key": "d26614efe6e72a03f191c11ceaff5318",
-      "_from": "vertices/54dea01d0824d41638a18e2b2c4436d0",
-      "_to": "vertices/88de41b114785c0a817d6edd115c0501",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 119,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d3470f4d3fbde36d3032e8a3be5513a4",
       "_from": "vertices/08a355a8c9c746e0100642c0cccb6944",
       "_to": "vertices/e3fdb75e6562c7039c4f8a105450df9b",
@@ -8027,13 +8040,13 @@
       }
     },
     {
-      "_key": "d46694bdec43a1a9454e713dfaec8403",
-      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
-      "_to": "vertices/2ffc54ddeb203de990642fe6c3aaad20",
-      "type": "has-type",
+      "_key": "d53dee2bb9174fc228a8ed9810c195f6",
+      "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
+      "_to": "vertices/cb9bd79230c1f31a293738d246d22f77",
+      "type": "calls",
       "concept": "maestro-architecture",
       "crosses_concept": false,
-      "line": 76,
+      "line": 214,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8170,6 +8183,19 @@
       }
     },
     {
+      "_key": "dd304980675b8de0476083755e9dc00f",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/68b5176ab45bc9c3dc35151ad504343f",
+      "type": "has-type",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 69,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "de8e15cadc6e64e14f020deca3aeb217",
       "_from": "vertices/b64fdb030f245a1e0b29ad15cc43ab0e",
       "_to": "vertices/a1b9b4fd3d0eccaf18883ebe044cb395",
@@ -8287,10 +8313,10 @@
       }
     },
     {
-      "_key": "e5b3601dfd6bda601a987193ecf040e8",
+      "_key": "e587c7626ab29e8f6a278df4a6eabaf3",
       "_from": "vertices/7767864fdfa65ab49f8f0979fd41fed7",
-      "_to": "vertices/3563def41f57850d004041039d3b8c21",
-      "type": "calls",
+      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
+      "type": "has-type",
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 210,
@@ -8456,6 +8482,19 @@
       }
     },
     {
+      "_key": "f35cff67c427e0f6af520a2bbf970a09",
+      "_from": "vertices/3b2bba301484030df455f837d3a0416e",
+      "_to": "vertices/d99640b9388426fd514610c326f43214",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f3c92ce5b7301cf28b16a1c4d44d05ab",
       "_from": "vertices/e600db8223bb1a44798560053d43dadd",
       "_to": "vertices/40687f14372bebc709036418f8620eee",
@@ -8502,19 +8541,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 603,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f57d9078175cdca072e01d8dcbe95117",
-      "_from": "vertices/0b0ed609417506d67d38c1ae960f5cd6",
-      "_to": "vertices/aa18d3377f6d9db200d31c2e41425fda",
-      "type": "has-type",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 133,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8697,13 +8723,13 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.58",
-    "extracted_at": "2026-12-01T19:01:30.109Z",
+    "extracted_at": "2026-12-01T20:36:40.796Z",
     "files": {
       "apps/maestro/src/core/handoff-channels.ts": "sha256:01839fdda5a652859fce3f94c30c86f6068bb982e9a84276081bebb1b2966d9a",
       "apps/maestro/src/core/handoff-check.ts": "sha256:031ae4320515bfc923f9bd69eaa31adfde78c534d9dd63e3aa5f842b7f3fdbb1",
       "apps/maestro/src/core/handoff-defaults.ts": "sha256:c600746fa9a55f74322d779e596f8bcd74ef779fea68e7c55f4e8facc6ce7811",
       "apps/maestro/src/core/handoff-label.ts": "sha256:249072b1e1501d63bddc62228b3c631ad3fb742182dd7402e7a0d756f6e4a428",
-      "apps/maestro/src/core/handoff-payload.ts": "sha256:7f499bd21cb5e3919ddafe2944bccaa46288f724912aa52b87835fda6fc922ab",
+      "apps/maestro/src/core/handoff-payload.ts": "sha256:431db01fda7597e24441c9fd8f74c8a0665a30710aa9d925423bef433ef2a38a",
       "apps/maestro/src/core/handoff-resolution.ts": "sha256:8606eaba00738ffaf06715002bbd714eda6dd0e9d010f70c935ac4eb40764428",
       "apps/maestro/src/core/handoff-route.ts": "sha256:0bec215c0ee854f5301a736af3ade314de7ef276c3e5ee0a4331d7dd5387dc4a",
       "apps/maestro/src/core/handoff-routes.ts": "sha256:fc1fae2440f2f5059858342100740983d8df591a578409f46365c1161905faaa",
