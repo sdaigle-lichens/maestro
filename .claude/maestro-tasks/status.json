@@ -1071,7 +1071,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "82643349b5456817d5d84f55328f9947f879f836",
+      "at": "2026-12-01T02:48:40.864Z"
+    }
   },
   "202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md": {
     "status": "ready",
