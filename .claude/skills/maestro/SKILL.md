@@ -156,7 +156,7 @@ Run the exact command `done` printed, with the report on stdin: outcome, the com
 
 ### Step 7 — End skills
 
-Runs after the success path is complete, whether or not `active_task` is set. If the text below is missing, empty, or reads `[shell command execution disabled by policy]`, there are none. If no end skill commits, offer to commit. The list ends with the project's landing skill (`landing_skill` in `maestro.json`), when it has one: it lands the task, so Step 8 applies only when the worktree is still unmerged afterwards and the task is not recorded as a pull request.
+Runs after the success path is complete, whether or not `active_task` is set. If the text below is missing, empty, or reads `[shell command execution disabled by policy]`, there are none. If no end skill commits, offer to commit. The list ends with the project's landing skill (`landing_skill` in `maestro.json`), when it has one: it lands the task, so Step 8 applies only when the worktree is still unmerged afterwards and the task is not recorded as a pull request. With `land-the-task-with-pr` it opens a pull request instead of merging and records `pr-opened <url>`: the worktree and branch stay until the PR is merged, the user pulls the default branch and `mark-merged` is run (with `--merged-as <sha>` for a squash or rebase merge). The push and the PR are always the user's to approve in this session, never a manager's approval record.
 
 !`node .claude/scripts/maestro-end-skills.cjs`
 

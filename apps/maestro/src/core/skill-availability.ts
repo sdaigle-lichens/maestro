@@ -313,6 +313,7 @@ export function collectSkillRefs(cfg: unknown): Map<string, string[]> {
     for (const id of strings(cfg.end_skills.maestro_manager)) add(id, "end_skills.maestro_manager");
   }
   if (typeof cfg.landing_skill === "string" && cfg.landing_skill) add(cfg.landing_skill, "landing_skill");
+  if (typeof cfg.pr_skill === "string" && cfg.pr_skill) add(cfg.pr_skill, "pr_skill");
   if (Array.isArray(cfg.workflows)) {
     for (const wf of cfg.workflows) {
       if (!isObject(wf) || !Array.isArray(wf.nodes)) continue;

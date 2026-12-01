@@ -778,6 +778,7 @@ export function registerIpc(): void {
       start_skills: lists?.start_skills ?? {},
       end_skills: lists?.end_skills ?? {},
       landing_skill: lists?.landing_skill !== undefined ? lists.landing_skill : readConfig(projectRoot)?.landing_skill,
+      pr_skill: lists?.pr_skill !== undefined ? lists.pr_skill : readConfig(projectRoot)?.pr_skill,
     });
     await saveConfig(projectRoot, { sliceType: "skill-lists", slice: resolved });
     return resolved;

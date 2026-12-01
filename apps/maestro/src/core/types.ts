@@ -127,6 +127,12 @@ export interface MaestroConfigV3 {
    */
   landing_skill?: string | null;
   /**
+   * `193`: the skill `land-the-task-with-pr` invokes to push and open the pull request, by skill id.
+   * Absent or unusable: `git:create-pr`. `resolveSkillLists` is the one reader (`prSkill`); written by
+   * the `skill-lists` slice.
+   */
+  pr_skill?: string;
+  /**
    * `192`: how `maestro-task-status.cjs` treats files a landing meets. Tracked changes matching
    * `auto_commit_paths` are committed on their own before a merge; changes matching
    * `never_commit_paths` (which wins) are never committed and never block landing; `merge` waits at most
@@ -231,6 +237,8 @@ export interface MaestroSkillListsSlice {
   end_skills: { maestro: string[]; maestro_manager: string[] };
   /** `192`: `null` is "none". Left out, the stored value is not changed. */
   landing_skill?: string | null;
+  /** `193`: the pull-request skill. Left out, the stored value is not changed. */
+  pr_skill?: string;
 }
 
 export interface MaestroTaskRoutingSlice {

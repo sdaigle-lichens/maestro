@@ -46,29 +46,34 @@ describe("bareSkillName", () => {
 
 describe("landingSkillChoices (the dropdown)", () => {
   it("an empty catalog still offers the built-in landing skill", () => {
-    expect(landingSkillChoices([], null)).toEqual([DEFAULT_LANDING_SKILL]);
+    expect(landingSkillChoices([], null)).toEqual([DEFAULT_LANDING_SKILL, "maestro:land-the-task-with-pr"]);
   });
 
   it("offers the installed catalog plus the built-in, with no duplicates", () => {
     // The catalog's own order is kept; the built-in is not repeated when the catalog already has it.
     const choices = landingSkillChoices(["x:y", DEFAULT_LANDING_SKILL, "x:y"], null);
-    expect(choices).toEqual(["x:y", DEFAULT_LANDING_SKILL]);
+    expect(choices).toEqual(["maestro:land-the-task-with-pr", "x:y", DEFAULT_LANDING_SKILL]);
   });
 
   it("keeps a stored value that is not in the catalog, so the dropdown can show it", () => {
-    expect(landingSkillChoices(["x:y"], "gone:skill")).toEqual([DEFAULT_LANDING_SKILL, "gone:skill", "x:y"]);
+    expect(landingSkillChoices(["x:y"], "gone:skill")).toEqual([
+      DEFAULT_LANDING_SKILL,
+      "maestro:land-the-task-with-pr",
+      "gone:skill",
+      "x:y",
+    ]);
   });
 
   it("a null stored value adds nothing beyond the built-in and the catalog", () => {
-    expect(landingSkillChoices(["x:y"], null)).toEqual([DEFAULT_LANDING_SKILL, "x:y"]);
+    expect(landingSkillChoices(["x:y"], null)).toEqual([DEFAULT_LANDING_SKILL, "maestro:land-the-task-with-pr", "x:y"]);
   });
 });
 
 describe("endSkillChoices (the Maestro end picker)", () => {
   it("never offers the built-in landing skill or the selected one, by bare name", () => {
-    const available = ["maestro:land-the-task", "land-the-task", "mine:land-the-task-with-pr", "x:scribe"];
-    expect(endSkillChoices(available, null)).toEqual(["mine:land-the-task-with-pr", "x:scribe"]);
-    expect(endSkillChoices(available, "mine:land-the-task-with-pr")).toEqual(["x:scribe"]);
+    const available = ["maestro:land-the-task", "land-the-task", "mine:land-the-task-pro", "x:scribe"];
+    expect(endSkillChoices(available, null)).toEqual(["mine:land-the-task-pro", "x:scribe"]);
+    expect(endSkillChoices(available, "mine:land-the-task-pro")).toEqual(["x:scribe"]);
   });
 
   it("with the landing skill set to none, the built-in is still not offered (it is the landing skill's own id)", () => {
@@ -83,13 +88,13 @@ describe("endSkillChoices (the Maestro end picker)", () => {
 describe("withLandingSkill (the save)", () => {
   const lists: MaestroSkillListsSlice = {
     start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: [] },
-    end_skills: { maestro: ["mine:land-the-task-with-pr", "x:scribe", "land-the-task-with-pr"], maestro_manager: [] },
+    end_skills: { maestro: ["mine:land-the-task-pro", "x:scribe", "land-the-task-pro"], maestro_manager: [] },
     landing_skill: DEFAULT_LANDING_SKILL,
   };
 
   it("choosing a landing skill removes its same-named entries from the end list, and only those", () => {
-    const next = withLandingSkill(lists, "mine:land-the-task-with-pr");
-    expect(next.landing_skill).toBe("mine:land-the-task-with-pr");
+    const next = withLandingSkill(lists, "mine:land-the-task-pro");
+    expect(next.landing_skill).toBe("mine:land-the-task-pro");
     expect(next.end_skills.maestro).toEqual(["x:scribe"]);
   });
 

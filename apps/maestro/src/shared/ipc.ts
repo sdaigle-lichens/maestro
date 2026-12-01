@@ -374,7 +374,8 @@ export interface ProjectTagsData {
  *
  * `192`: `landing_skill` is the one landing skill (a skill id, or `null` for none). A read always
  * carries it and never lists it in `end_skills.maestro`; a write that leaves it out keeps the stored
- * value.
+ * value. `193`: `pr_skill` (the pull-request skill `land-the-task-with-pr` opens its PR with) follows the
+ * same rule.
  */
 export interface SkillListsData {
   /** Resolved, never raw: a project with no `start_skills` reads back as empty lists. */

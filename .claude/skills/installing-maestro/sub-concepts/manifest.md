@@ -11,7 +11,7 @@ Everything lands under `<project>/.claude/`. Three groups, **37 files** today: 1
 `scripts/maestro-epic.cjs` and `scripts/lib/maestro-epic.cjs`; `113` added `maestro-session-name`, and
 the post-mortem hook joined the same list; `121` added `maestro-channel-write-guard`; `130`
 `maestro-human-review-gate`; `141` `maestro-session-heartbeat`; `194` `maestro-approval-guard`; `162` `scripts/maestro-workflow-drift.cjs`
-and `scripts/lib/maestro-seed.cjs`; `175` `scripts/maestro-worker-runtime.cjs` and `scripts/lib/maestro-worker-runtime.cjs`.) `test/core/install.test.ts` and `parity.test.ts` pin the
+and `scripts/lib/maestro-seed.cjs`; `175` `scripts/maestro-worker-runtime.cjs` and `scripts/lib/maestro-worker-runtime.cjs`; `193` `scripts/lib/maestro-skill-availability.cjs` in `STATIC_ASSETS` of both installers.) `test/core/install.test.ts` and `parity.test.ts` pin the
 set; count from `STATIC_ASSETS` in `install.ts`, not from here.
 
 | Group                                               | Destination                        | Note                                                                                                          |

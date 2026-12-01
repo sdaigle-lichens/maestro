@@ -10,6 +10,15 @@ import type { MaestroSkillListsSlice } from "./types.js";
 /** The built-in landing skill: the fresh-seed default, and the id `192` moves out of the end list. */
 export const DEFAULT_LANDING_SKILL = "maestro:land-the-task";
 
+/** `193`: the landing skill that opens a pull request instead of merging. Selectable in its place. */
+export const PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
+
+/** Both built-in landing skills: neither belongs in the end list, the landing setting names one. */
+export const BUILT_IN_LANDING_SKILLS: readonly string[] = [DEFAULT_LANDING_SKILL, PR_LANDING_SKILL];
+
+/** `193`: the skill `land-the-task-with-pr` hands the push and the PR to when `pr_skill` is not set. */
+export const DEFAULT_PR_SKILL = "git:create-pr";
+
 export interface ResolvedSkillLists {
   maestroStart: string[];
   toMaestroTasksStart: string[];
@@ -17,6 +26,8 @@ export interface ResolvedSkillLists {
   maestroEnd: string[];
   /** `192`: the one skill that lands a finished task, or null for none. See `landingSkillOf`. */
   landingSkill: string | null;
+  /** `193`: the skill `land-the-task-with-pr` opens its pull request with; `git:create-pr` when unset. */
+  prSkill: string;
   /** `start_skills.maestro_manager`: run once by a maestro-manager at the start of an epic. */
   managerStart: string[];
   /** `end_skills.maestro_manager`: run once by a maestro-manager when an epic is finished. */
@@ -54,6 +65,12 @@ function landingSkillOf(value: unknown, end: string[]): string | null {
   return id ?? (end.includes(DEFAULT_LANDING_SKILL) ? DEFAULT_LANDING_SKILL : null);
 }
 
+/** `pr_skill` when it is a usable skill id; anything else is the default. */
+function prSkillOf(value: unknown): string {
+  const [id] = ids([value]);
+  return id ?? DEFAULT_PR_SKILL;
+}
+
 /**
  * Resolve the skill lists.
  *
@@ -71,6 +88,7 @@ export function resolveSkillLists(cfg: unknown): ResolvedSkillLists {
       toMaestroTasksStart: [],
       maestroEnd: [],
       landingSkill: null,
+      prSkill: DEFAULT_PR_SKILL,
       managerStart: [],
       managerEnd: [],
     };
@@ -82,8 +100,9 @@ export function resolveSkillLists(cfg: unknown): ResolvedSkillLists {
   return {
     maestroStart: ids(start.maestro),
     toMaestroTasksStart: ids(start.to_maestro_tasks),
-    maestroEnd: listed.filter((id) => id !== landingSkill && id !== DEFAULT_LANDING_SKILL),
+    maestroEnd: listed.filter((id) => id !== landingSkill && !BUILT_IN_LANDING_SKILLS.includes(id)),
     landingSkill,
+    prSkill: prSkillOf(cfg.pr_skill),
     managerStart: ids(start.maestro_manager),
     managerEnd: ids(end.maestro_manager),
   };
@@ -100,5 +119,6 @@ export function skillListsSlice(cfg: unknown): Required<MaestroSkillListsSlice> 
     },
     end_skills: { maestro: r.maestroEnd, maestro_manager: r.managerEnd },
     landing_skill: r.landingSkill,
+    pr_skill: r.prSkill,
   };
 }

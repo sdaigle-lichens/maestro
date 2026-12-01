@@ -174,10 +174,12 @@ is stale, and a sandboxed agent hands the user `! pnpm refresh:runtime`. `maestr
 alone does NOT refresh STEPS (see `.claude/rules/plugin-publishing.md`).
 
 **Not every plugin lib is a project file.** The plugin's own installer and stale-refs CLI `require`
-`lib/maestro-seed.cjs` and `lib/maestro-skill-availability.cjs`, but neither is in `STATIC_ASSETS`, so
-no project receives a copy and `refresh:runtime` never updates a repo mirror. A difference from
-`.claude/scripts/lib/` for those is not staleness, and parity does not check them. A tracked mirror of
-such a lib with no requirer is an orphan to delete, not to refresh.
+`lib/maestro-seed.cjs` and `lib/maestro-skill-availability.cjs`. `maestro-seed.cjs` is not in
+`STATIC_ASSETS`, so no project receives a copy and `refresh:runtime` never updates a repo mirror of it.
+`maestro-skill-availability.cjs` is in `STATIC_ASSETS` of both `install.ts` and `maestro-install.js`
+(`193`), so projects receive it and parity checks it. A difference from `.claude/scripts/lib/` for
+`maestro-seed.cjs` is not staleness, and parity does not check it. A tracked mirror of a lib with no
+requirer is an orphan to delete, not to refresh.
 
 **`032` is the worked example of forgetting.** It changed `seed.ts` to emit a `gates` block, but
 `seed.ts` is a `plugin-entries` source, so until `build:plugin-libs` was re-run the terminal

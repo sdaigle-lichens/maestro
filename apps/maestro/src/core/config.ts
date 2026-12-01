@@ -174,6 +174,7 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     next.start_skills = input.slice.start_skills;
     next.end_skills = input.slice.end_skills;
     if (input.slice.landing_skill !== undefined) next.landing_skill = input.slice.landing_skill;
+    if (input.slice.pr_skill !== undefined) next.pr_skill = input.slice.pr_skill;
   } else if (input.sliceType === "task-routing") {
     next.use_maestro_tasks = input.slice.use_maestro_tasks;
   } else if (input.sliceType === "worker-model") {

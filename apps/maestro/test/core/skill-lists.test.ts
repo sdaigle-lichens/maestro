@@ -14,6 +14,7 @@ const EMPTY = {
   managerStart: [],
   managerEnd: [],
   landingSkill: null,
+  prSkill: "git:create-pr",
 };
 
 describe("resolveSkillLists — no start_skills", () => {
@@ -40,6 +41,7 @@ describe("resolveSkillLists — start_skills / end_skills", () => {
       managerStart: [],
       managerEnd: [],
       landingSkill: null,
+      prSkill: "git:create-pr",
     });
   });
 
