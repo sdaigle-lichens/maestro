@@ -148,16 +148,33 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
 3. **Ask once**, naming the `[spawn]` tasks and their worker names, whether to start them now. Never
    spawn more than the `[spawn]` lines, and never more than the user agreed to.
 4. **For each task you start**, one command per call, in this order:
+   0. **Host workers only: make the task's worktree first.** `ready` prints a `1. prepare` line for
+      each host task. Make sure the task file is committed on the default branch (the worktree starts
+      from it, so a task file that is only in the main checkout is invisible to the worker; the command
+      refuses and creates nothing otherwise). Then run that command exactly as printed. It creates the
+      task's worktree and branch `task-NNN` (the same worktree the worker's orchestrator would have
+      made), and writes the worktree's commit grant into that worktree's own gitignored
+      `.claude/settings.local.json` (`sandbox.filesystem.allowWrite`: the worktree's git directory, the
+      shared objects folder, the branch ref and its lock, the branch's reflog; `denyWrite`: the
+      worktree's `config.worktree`, `gitdir` and `commondir`), after first seeding that file from the
+      main checkout's local settings (keys it lacks, such as the channel Edit rule, are copied). It only
+      reads the main checkout's settings, never writes them, and prints the names it wrote. When the sandbox can't create the worktree
+      it prints the exact `! git ... worktree add ...` command: hand it to the user, record nothing for
+      that task, and launch only after the user says it ran and you have run the prepare command again
+      (which finds the worktree and writes the grant). Never run the `!` command yourself or launch
+      before it. A worker started before the grant exists, or in the main checkout, cannot commit.
    1. `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "<launch from>" --label "<worker name>" --no-focus`,
-      with the `launch from` directory `ready` printed. `HERDR_WORKSPACE_ID` is the manager's own
+      with the `launch from` directory `ready` printed on that task's `2. launch from` line (a host
+      worker's own task worktree, which makes its session load that worktree's grant; a Docker worker's
+      is the main checkout). `HERDR_WORKSPACE_ID` is the manager's own
       workspace (herdr sets it in every pane it manages), so workers land beside the manager. Take
       the pane id from the JSON output's `result.root_pane.pane_id`, never from an example or the
       sidebar order.
    2. `herdr pane run <pane id> "<launch command>"`, the launch command exactly as `ready` printed it
-      (`CODE_GRAPH_AUTO_UPDATE=0 claude -n '<worker name>' '/maestro .claude/maestro-tasks/<task.md>'`;
-      the variable keeps the graph tool's auto-update, which writes the main checkout, out of workers and
-      overrides a user's own setting of it for that worker only; the Docker launcher sets it in the
-      container too). When the project's
+      (`claude -n '<worker name>' '/maestro .claude/maestro-tasks/<task.md>'`, run in the task's worktree; the
+      worker's orchestrator finds that worktree already its own and creates no second one. Workers need
+      version 0.3.58 or later of the project's graph tool: it skips a linked worktree's auto-update
+      itself, so the launch sets no environment variable for it). When the project's
       `.claude/maestro.json` sets the optional `worker_model` (an alias such as `sonnet`, `opus` or
       `haiku`, or a full model id; edited on the app's `/maestro` page), `ready` adds
       `--model '<worker_model>'` to every launch command, so workers start on that model instead of
@@ -209,9 +226,10 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
    answer them on a worker's behalf.
 
 **Fallback (no herdr, not running inside herdr, or the server is unreachable).** Do not fail and do
-not try to install or start it. Print the
+not try to install or start it. For a host task, run its prepare command first (step 4.0, with the
+same `!` hand-off). Then print the
 launch command of each `[spawn]` task exactly as `ready` printed it, with the directory to run it
-from, and tell the user to run each one in its own terminal. When the cause was `HERDR_ENV=1` with a
+from (the task's worktree for a host worker), and tell the user to run each one in its own terminal. When the cause was `HERDR_ENV=1` with a
 hidden binary, stop there: the `/maestro-update` message above replaces the install guidance. Otherwise point to the herdr setup guide,
 [`../maestro-install/references/herdr.md`](../maestro-install/references/herdr.md), and say the
 user installs herdr and runs `herdr integration install claude` themselves with `!`, since both

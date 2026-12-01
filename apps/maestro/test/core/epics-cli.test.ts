@@ -882,14 +882,16 @@ describe("ready: the manager's spawn list (125)", () => {
     expect(fs.realpathSync(view.cwd)).toBe(fs.realpathSync(root));
     expect(view.ready[0]).toEqual({
       filename: "001-free.md",
+      launchFrom: path.join(path.dirname(view.cwd), `${path.basename(view.cwd)}-task-001`),
+      prepare: "node .claude/scripts/maestro-task-status.cjs worker-worktree '001-free.md'",
       relativePath: ".claude/maestro-tasks/001-free.md",
       worker: "e1-001",
-      command: "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-free.md'",
+      command: "claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-free.md'",
     });
 
     const text = epic(root, ["ready", "e1"]).stdout;
     expect(text).toContain("2 ready, unclaimed task(s); 1 running");
-    expect(text).toContain("CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-free.md'");
+    expect(text).toContain("claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-free.md'");
     expect(text).toContain('002-claimed.md  running in session "worker-one"');
     expect(text).not.toContain("003-blocked.md");
   });
@@ -903,22 +905,22 @@ describe("ready: the manager's spawn list (125)", () => {
     epic(root, ["link", "e1", "001-a.md", "002-b.md"]);
     const unset = ready(root).ready.map((t) => t.command);
     expect(unset).toEqual([
-      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-a.md'",
-      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-002' '/maestro .claude/maestro-tasks/002-b.md'",
+      "claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-a.md'",
+      "claude -n 'e1-002' '/maestro .claude/maestro-tasks/002-b.md'",
     ]);
 
     const cfgPath = path.join(root, ".claude", "maestro.json");
     const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
     fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, worker_model: "sonnet" }, null, 2));
     expect(ready(root).ready.map((t) => t.command)).toEqual([
-      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-001' --model 'sonnet' '/maestro .claude/maestro-tasks/001-a.md'",
-      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-002' --model 'sonnet' '/maestro .claude/maestro-tasks/002-b.md'",
+      "claude -n 'e1-001' --model 'sonnet' '/maestro .claude/maestro-tasks/001-a.md'",
+      "claude -n 'e1-002' --model 'sonnet' '/maestro .claude/maestro-tasks/002-b.md'",
     ]);
     expect(epic(root, ["ready", "e1"]).stdout).toContain("--model 'sonnet'");
 
     fs.writeFileSync(cfgPath, JSON.stringify({ ...cfg, worker_model: "x'; rm -rf ~ #" }, null, 2));
     expect(ready(root).ready[0].command).toBe(
-      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-001' --model 'x'\\''; rm -rf ~ #' '/maestro .claude/maestro-tasks/001-a.md'"
+      "claude -n 'e1-001' --model 'x'\\''; rm -rf ~ #' '/maestro .claude/maestro-tasks/001-a.md'"
     );
   });
 
@@ -928,7 +930,7 @@ describe("ready: the manager's spawn list (125)", () => {
     expect(status(root, ["sync"]).code).toBe(0);
     epic(root, ["create", "e1"]);
     epic(root, ["link", "e1", "001-a.md"]);
-    const hostCmd = "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-a.md'";
+    const hostCmd = "claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-a.md'";
     const cfgPath = path.join(root, ".claude", "maestro.json");
     const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
 
@@ -1082,7 +1084,7 @@ describe("ready: the manager's spawn list (125)", () => {
     epic(root, ["link", "e1", "cleanup.md"]);
     expect(ready(root).ready[0]).toMatchObject({
       worker: "e1-cleanup",
-      command: "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e1-cleanup' '/maestro .claude/maestro-tasks/cleanup.md'",
+      command: "claude -n 'e1-cleanup' '/maestro .claude/maestro-tasks/cleanup.md'",
     });
   });
 
@@ -1171,7 +1173,8 @@ describe("ready: the manager's spawn list (125)", () => {
     const printed = text
       .split("\n")
       .map((l) => l.trim())
-      .filter((l) => l.startsWith("CODE_GRAPH_AUTO_UPDATE=0 claude -n "));
+      .filter((l) => l.includes("launch from ") && l.includes(": claude -n "))
+      .map((l) => l.slice(l.indexOf(": claude -n ") + 2));
     expect(printed).toEqual([numbered.command, unnumbered.command]);
     expect(shellArgv(printed[1])).toEqual(["-n", "e1-it's-o'clock", "/maestro .claude/maestro-tasks/it's-o'clock.md"]);
   });

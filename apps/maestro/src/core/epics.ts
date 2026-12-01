@@ -25,7 +25,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { mainCheckoutRoot } from "./worktree.js";
+import { mainCheckoutRoot, worktreePathFor } from "./worktree.js";
 import { assertFreshShared, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import { gateManagerApproval, isReviewFile, LATE_VERDICT_NOTE } from "./human-review-gate.js";
@@ -43,7 +43,6 @@ import { listSessionIds } from "./session-paths.js";
 import { storedName } from "./session-name.js";
 import { readConfig, resolveWorkerModel } from "./config.js";
 import {
-  CODE_GRAPH_AUTO_UPDATE_ENV,
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
   resolveWorkerCodeMode,
@@ -1479,8 +1478,19 @@ export interface SpawnableTask {
   relativePath: string;
   /** The session name to give the worker (`claude -n`), which its claim and the epic record. */
   worker: string;
-  /** The exact launch command, run from the main checkout. */
+  /** The exact launch command. */
   command: string;
+  /**
+   * The folder to launch from. A host worker (`204`) starts INSIDE its task worktree, so its session loads
+   * that worktree's own settings (the commit grant); a Docker worker keeps its launch from the main checkout.
+   */
+  launchFrom: string;
+  /**
+   * `204`, host workers only: the command that creates the task's worktree and branch and writes its commit
+   * grant. Run it BEFORE the launch command; when the sandbox blocks the worktree it prints the `!` command
+   * for the user, and the launch waits until that has run and this command is run again.
+   */
+  prepare?: string;
 }
 
 export interface EpicReadyView {
@@ -1513,8 +1523,8 @@ export function workerNameFor(slug: string, filename: string): string {
 }
 
 /**
- * `CODE_GRAPH_AUTO_UPDATE=0 claude -n <name> [--model <model>] '/maestro .claude/maestro-tasks/<task.md>'`, quoted for a
- * POSIX shell. `model` is the project's `worker_model`; omitted or blank leaves the command as it
+ * `claude -n <name> [--model <model>] '/maestro .claude/maestro-tasks/<task.md>'`, quoted for a
+ * POSIX shell and run from the task's worktree (`204`). `model` is the project's `worker_model`; omitted or blank leaves the command as it
  * was before the setting existed. With `runtime` "docker" (`175`, the project's `worker_runtime`)
  * it is the containerized launcher's command instead; "host" is byte-identical to before.
  */
@@ -1527,8 +1537,12 @@ export function launchCommandFor(
   if (runtime === "docker") return dockerLaunchCommandFor(name, filename, model);
   const rel = path.posix.join(".claude", "maestro-tasks", path.basename(filename));
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
-  // `201`: the graph tool's auto-update stays off in a worker (see `CODE_GRAPH_AUTO_UPDATE_ENV`).
-  return `${CODE_GRAPH_AUTO_UPDATE_ENV}=0 claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
+  return `claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
+}
+
+/** `204`: the command that makes a host worker's task worktree and writes its commit grant. */
+export function prepareCommandFor(filename: string): string {
+  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${shellQuote(path.basename(filename))}`;
 }
 
 /**
@@ -1608,11 +1622,14 @@ export function readyTasks(
     }
     if (entry.status !== "ready" || !unblocked) continue;
     const name = workerNameFor(slug, filename);
+    const hostWorktree = runtime === "host" ? worktreePathFor(root, filename) : null;
     view.ready.push({
       filename,
       relativePath: path.posix.join(".claude", "maestro-tasks", filename),
       worker: name,
       command: launchCommandFor(name, filename, model, runtime),
+      launchFrom: hostWorktree ?? root,
+      ...(hostWorktree ? { prepare: prepareCommandFor(filename) } : {}),
     });
   }
   view.slots = Math.max(0, cap - view.running.length - view.pending.length);
@@ -1624,11 +1641,17 @@ export function formatReady(view: EpicReadyView): string {
   const lines = [
     `Epic ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ` +
       `${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
-    `  launch from: ${view.cwd}`,
+    `  main checkout: ${view.cwd}`,
   ];
   view.ready.forEach((t, i) => {
     const tag = i < view.slots ? "spawn" : "waits for a slot";
-    lines.push(`  ${t.filename}  worker "${t.worker}"  [${tag}]`, `    ${t.command}`);
+    lines.push(`  ${t.filename}  worker "${t.worker}"  [${tag}]`);
+    if (t.prepare)
+      lines.push(
+        `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching): ${t.prepare}`,
+        `    2. launch from ${t.launchFrom}: ${t.command}`
+      );
+    else lines.push(`    launch from ${t.launchFrom}: ${t.command}`);
   });
   for (const r of view.running)
     lines.push(`  ${r.filename}  running in session ${r.sessionName ? `"${r.sessionName}"` : "(unnamed)"}`);

@@ -780,7 +780,7 @@ export function installOrchestratorSkill(
 // on its own and has no business in git.
 const GITIGNORE_HEADER = "# Maestro ephemeral session state — recreated as needed, never committed";
 
-const GITIGNORE_ENTRIES = [
+export const GITIGNORE_ENTRIES = [
   "**/.claude/maestro_session.json",
   "**/.claude/maestro_session.log.jsonl",
   "**/.claude/maestro_session_tasks.json",
@@ -804,6 +804,8 @@ const GITIGNORE_ENTRIES = [
   "**/.claude/maestro-metrics/",
   // `197`: the clone-local settings file holds the machine-specific absolute channel allow rule.
   "**/.claude/settings.local.json",
+  // `204`: the channel-write guard's log (`202`), written under `.claude/logs/`. Never committed.
+  "**/.claude/logs/",
 ];
 
 /** Append the missing entries under the Maestro header. Returns true if the file changed. */

@@ -176,12 +176,12 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
   `remove-worker`.
 - **Names and commands are derived, not stored.** `workerNameFor` → `<slug>-<NNN>` (or
   `<slug>-<basename>` with no number); `launchCommandFor` →
-  `claude -n '<name>' [--model '<m>'] '/maestro .claude/maestro-tasks/<task.md>'`, prefixed since `201` with `CODE_GRAPH_AUTO_UPDATE=0 ` (see [Worker launch environment](#worker-launch-environment-201)), POSIX
-  single-quoted; `--model` is the project's `worker_model` (`134`, `resolveWorkerModel`), omitted
+  `claude -n '<name>' [--model '<m>'] '/maestro .claude/maestro-tasks/<task.md>'`, POSIX
+  single-quoted, run from the task's worktree since `204` (see [Host workers start in their task worktree](#host-workers-start-in-their-task-worktree-204)); `--model` is the project's `worker_model` (`134`, `resolveWorkerModel`), omitted
   when unset. The
   `maestro-session-name` hook keeps a `claude -n` name (`113`).
-- **`cwd` is `mainCheckoutRoot`**, so run from a worktree it still prints the main checkout as the
-  launch directory.
+- **`cwd` is `mainCheckoutRoot`**, so run from a worktree it still prints the main checkout (as
+  `main checkout:`; each task prints its own `launch from`, `204`).
 - **The docker runtime (`175`).** With `worker_runtime: "docker"` in `maestro.json`, `launchCommandFor`
   prints `node .claude/scripts/maestro-worker-runtime.cjs run --name '<name>' [--model '<m>']
   '.claude/maestro-tasks/<task.md>'` instead; the herdr steps do not change. `run` (in
@@ -483,15 +483,52 @@ claims; one line per outcome; and that the command, manager skill and core modul
   - The live Docker checks (default and other branch refs refused from a container, the rebase miscount,
     which shared files go stale, each refusal) are the user's to run. They are not verified here.
 
-## Worker launch environment (`201`)
+## Worker launch environment (`201`, changed by `204`)
 
-- **`CODE_GRAPH_AUTO_UPDATE=0` on every worker.** The host launch prints it as a prefix
-  (`launchCommandFor`), and the container gets `-e CODE_GRAPH_AUTO_UPDATE=0` (`workerRunArgs`).
-  The constant is `CODE_GRAPH_AUTO_UPDATE_ENV` in `worker-runtime.ts`.
-- **Why.** The graph tool's auto-update would run from a worker and rewrite the main checkout's
-  `scribe-output`; in a container its nested `claude -p` has no login.
-- **It overrides.** A user's own value of the variable is replaced for workers only. A session on the
-  main checkout keeps the user's value.
+- **No `CODE_GRAPH_AUTO_UPDATE` on any worker.** `201` set it to `0` on both launch sites as a stopgap
+  (`launchCommandFor`'s prefix, `workerRunArgs`'s `-e`); `204` removed both and the constant. Workers
+  need code-graph 0.3.58 or later: from 0.3.56 its hook-started auto-update skips a linked worktree
+  (a host worker now starts inside its task worktree), and 0.3.58 also skips it cleanly when `claude`
+  is not logged in (a container's nested `claude -p`).
+
+## Host workers start in their task worktree (`204`)
+
+- **Why.** claude-tools 0.9.0's "Task worktree commits" sandbox grant is loaded from the settings of the
+  folder a session STARTS in. A worker started in main failed `git add` on `.git/worktrees/<name>/index.lock`;
+  one started in the worktree committed fine (task 201's trial).
+- **`ready` (host runtime).** Each spawnable task has `prepare` (`prepareCommandFor`:
+  `node .claude/scripts/maestro-task-status.cjs worker-worktree '<task.md>'`) and `launchFrom` (the
+  sibling `<repo>-task-NNN`, `worktreePathFor`); `formatReady` prints them as `1. prepare` / `2. launch
+  from`. A Docker task has no `prepare` and `launchFrom` is the main checkout (the launch is unchanged).
+- **`worker-worktree`** (in `maestro-task-status.cjs`, `provisionWorktree` with `prepare`) creates the
+  worktree and branch exactly as `worktree` does but binds no session. It refuses, creating nothing, when
+  the task file is not committed on the branch's start point. An already-registered worktree is
+  confirmed, not recreated. A sandbox-blocked `git worktree add` prints the `!` command and says to run
+  `worker-worktree` again afterwards (that run finds the worktree and writes the grant); the manager
+  launches only after that. A failed add also deletes the branch it had just created (unless a worktree
+  holds it), so the printed `!` command can still run.
+- **The grant is WRITTEN, not just printed** (decision recorded for the review brief). It goes into the
+  new worktree's own `.claude/settings.local.json` (gitignored), merged into any lists already there, as
+  `sandbox.filesystem.allowWrite` = the worktree's git directory, `<common>/objects`,
+  `<common>/refs/heads/<branch>` and its `.lock`, `<common>/logs/refs/heads/<branch>` (not `packed-refs`:
+  it holds every branch's refs, so granting it would widen past this branch);
+  `denyWrite` = the git directory's `config.worktree`, `gitdir`, `commondir`. The file is first SEEDED
+  from the main checkout's `.claude/settings.local.json` (absent keys copied, objects merged, list
+  entries added, nothing overwritten), because a session in the worktree loads only that file and would
+  otherwise lose the channel Edit rule (`197`). So the worker inherits main's local permission rules, and a re-run re-adds any seeded entry the user removed from the worktree's file.
+  Why written: the session loads the file when it starts, the names are exact per worktree (hand-typing them is what the 201 trial had to do), and the file is the worktree's own, so it widens
+  nothing in main and is never committed. The names are also printed, so `/setup-claude-guardrails` can
+  take them instead. The main checkout's settings are only read (to seed), never written.
+- **Adoption, no second worktree.** The worker's `worktree` command finds the worktree already its own:
+  `bindStartedInWorktree` (run before every command except `worker-worktree`) writes the `worktree.json` pointer in the main
+  checkout's session directory when the session's state lives in a linked worktree on a `task-NNN`
+  branch, so `worktree` answers "already works in it". When the worktree has no `maestro.json` of its
+  own, `worker-worktree` and `worktree` copy `maestro.json` in (`copyProjectConfig`; adoption goes
+  through the `188` path). `maestroProjectDirs` is unchanged: a worktree without a config is not a
+  project to the hooks, which is why the copy matters.
+- **Where state lands from a worktree session.** Claims, `status.json`, epic records and channels stay in
+  the main checkout (`mainCheckoutRoot`, `hookProjectDir`); session state follows the pointer into the
+  worktree. `worker-worktree-204.test.ts` runs it against real repos.
 
 ## Tests
 

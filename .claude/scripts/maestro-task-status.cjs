@@ -76,6 +76,20 @@
 //       install command for the user (package manager from the lockfile; unknown/ambiguous gets
 //       guidance, never a guessed command). Re-run the same command to confirm. `done` refuses while
 //       the session's worktree still lacks them. Nothing is installed or linked.
+//   node maestro-task-status.cjs worker-worktree <filename>   (`204`)
+//       The epic manager's step BEFORE starting a host worker: create (or confirm) the task's worktree and
+//       branch task-NNN exactly as `worktree` would, binding no session, and write the worktree's commit
+//       grant (claude-tools "Task worktree commits") into ITS OWN gitignored .claude/settings.local.json:
+//       sandbox.filesystem.allowWrite = the worktree's git directory, the shared objects folder, the
+//       branch ref and its .lock, the branch reflog (not packed-refs: it holds every branch); denyWrite =
+//       the worktree's config.worktree, gitdir and commondir. The file is first SEEDED from the main
+//       checkout's .claude/settings.local.json (absent keys copied, existing keys and list entries kept,
+//       so the worker keeps the channel Edit rule); main's file is only read. Refuses, creating
+//       nothing, when the task file is not committed on the branch the worktree would start from. A
+//       sandbox-blocked `git worktree add` prints the `!` command and names this command to run again.
+//       The worker's session then starts with the worktree as its working folder; its `worktree` run
+//       adopts it (no second worktree). Any command run from such a session first leaves the
+//       worktree.json pointer in the main checkout's session directory (`bindStartedInWorktree`).
 //   node maestro-task-status.cjs freeform-check
 //       The same decision for a freeform /maestro run (no task file) (`098`, `103`). Another live session
 //       (a task claim, or a freeform run) means THIS session gets its own worktree
@@ -631,9 +645,10 @@ function isEmptyDirectory(dir) {
   }
 }
 
-function copyDir(src, dest) {
+function copyDir(src, dest, skip = new Set()) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (skip.has(entry.name)) continue;
     const from = path.join(src, entry.name);
     const to = path.join(dest, entry.name);
     if (entry.isDirectory()) copyDir(from, to);
@@ -683,11 +698,40 @@ function setupWorktree(filename, sessionId) {
   });
 }
 
+// `204`: `worker-worktree <filename>` — the manager makes (or confirms) a host worker's task worktree
+// BEFORE starting the worker's session. No session is bound: the worker's own orchestrator adopts it.
+function setupWorkerWorktree(filename) {
+  const branch = worktreeBranchFor(filename);
+  const wtPath = worktreePathFor(projectDir, filename);
+  if (!branch || !wtPath) {
+    process.stdout.write(
+      `Maestro tasks: "${filename}" has no task number, so no worktree can be named for it — it cannot be launched as a host worker\n`
+    );
+    return;
+  }
+  provisionWorktree({
+    sessionId: null,
+    why: "a host epic worker starts inside its task worktree",
+    branch,
+    wtPath,
+    subject: `"${filename}"`,
+    pointerTask: filename,
+    freeform: false,
+    prepare: true,
+  });
+}
+
 // Create `wtPath` on `branch` and move this session's state into it. Shared by a task session
 // (`worktree`) and a freeform run (`freeform-check`, `103`): same git commands, same pointer, same
 // refusals. `subject` is how the messages name the work.
-function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTask, freeform }) {
+function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTask, freeform, prepare }) {
   const claudeDir = path.join(projectDir, ".claude");
+  // `204`: `prepare` is the manager making a host worker's worktree BEFORE the worker's session exists:
+  // no session is bound, a worktree that is already registered on the branch is simply confirmed.
+  if (prepare && fs.existsSync(wtPath) && branchExists(branch) && isRegisteredWorktree(wtPath, branch)) {
+    finishPrepare({ branch, wtPath, subject, created: false, claudeDir });
+    return;
+  }
   // `186`: in a worker container the launcher's bind mount already made the path, as an empty
   // directory; `git worktree add` accepts that. Anything else at the path still refuses.
   const inContainer = containerWorkerReason() !== null;
@@ -700,6 +744,7 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     const holders = worktreeHolders(claudeDir, wtPath, pointerTask, sessionId, (id) => isSessionLive(id, Date.now()));
     const verdict = adoptionVerdict({ registered: isRegisteredWorktree(wtPath, branch), holders });
     if (verdict.adopt) {
+      copyProjectConfig(claudeDir, wtPath); // `204`: an adopted worktree may have no maestro.json of its own
       bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform });
       process.stdout.write(
         `Maestro tasks: ${why}, and ${subject} already has its own worktree from an earlier session that is no longer live` +
@@ -755,6 +800,20 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     gitTry(projectDir, ["rev-parse", "--verify", "--quiet", `refs/remotes/${remoteRef}^{commit}`]).ok;
   const fetchCmd = `! git -C ${shellQuote(projectDir)} fetch origin ${branch}`;
   const startPoint = pushed ? remoteRef : hostBase || (branchExists(def) ? def : `origin/${def}`);
+  // `204`: the worker's session starts in the worktree, so the task file must already be committed on
+  // the branch the worktree starts from; otherwise `/maestro <task file>` finds nothing there.
+  if (prepare) {
+    const rel = path.posix.join(".claude", "maestro-tasks", path.basename(pointerTask));
+    const topLevel = gitTopLevel(gitTry, projectDir);
+    const inRepo = topLevel ? path.relative(topLevel, path.join(projectDir, rel)).split(path.sep).join("/") : rel;
+    if (!gitTry(projectDir, ["cat-file", "-e", `${startPoint}:${inRepo}`]).ok) {
+      process.stdout.write(
+        `Maestro tasks: worker worktree for ${subject} REFUSED — ${rel} is not committed on ${startPoint}, so a worktree started from it would not contain the task file. ` +
+          `Nothing was created. Commit the task file on ${def} first, then run this again.\n`
+      );
+      return;
+    }
+  }
   let startedFrom = pushed
     ? `started from ${remoteRef}, the work pushed from another machine, on a new local ${branch} at that commit. ` +
       `That is the remote-tracking ref as last fetched; if more was pushed since, ask the user to run \`${fetchCmd}\` and then \`git -C ${shellQuote(wtPath)} merge --ff-only ${remoteRef}\``
@@ -778,6 +837,17 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
       .trim()
       .split("\n")
       .pop();
+    // `204`: `worktree add -b` may have created the branch before it failed on the worktree's
+    // metadata. The branch did not exist when this call began (that case returned above), so a
+    // leftover one is ours: remove it unless it is checked out in a registered worktree, so "nothing
+    // was changed" is true and the printed fallback (`-b`) can run. A branch that existed before is
+    // never reached here, so it is never deleted.
+    const leftover = gitTry(projectDir, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
+    if (leftover.ok) {
+      const listed = gitTry(projectDir, ["worktree", "list", "--porcelain"]);
+      const registered = listed.ok && listed.out.split("\n").some((l) => l === `branch refs/heads/${branch}`);
+      if (!registered) gitTry(projectDir, ["branch", "-D", branch]);
+    }
     // `196`: a git step the sandbox blocks goes to the user as the exact command, never retried.
     if (
       /Operation not permitted|Permission denied|Read-only file system/i.test(String(err.stderr || err.message || ""))
@@ -787,7 +857,9 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
         `Maestro tasks: worktree creation SANDBOX-BLOCKED — git could not write the worktree's metadata (${detail}). ` +
           `Do NOT retry it from this session. Ask the user to run:\n` +
           `  ! git -C ${shellQuote(projectDir)} worktree add${tracking} -b ${shellQuote(branch)} ${shellQuote(wtPath)} ${shellQuote(startPoint)}\n` +
-          `Nothing else was changed: once it ran, work in that directory (the worktree and branch it creates are the ones this command would have made).\n`
+          (prepare
+            ? `Nothing else was changed. Once it ran, run \`${selfCommand(`worker-worktree ${shellQuote(pointerTask)}`)}\` again: it finds the worktree, writes its commit grant and prints the folder to launch the worker from. Launch the worker only after that.\n`
+            : `Nothing else was changed: once it ran, work in that directory (the worktree and branch it creates are the ones this command would have made).\n`)
       );
       return;
     }
@@ -797,13 +869,7 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     return;
   }
 
-  // The committed project-local install travels with the checkout; maestro.json may be untracked.
-  const mainCfg = path.join(claudeDir, "maestro.json");
-  const wtCfg = path.join(wtPath, ".claude", "maestro.json");
-  if (fs.existsSync(mainCfg) && !fs.existsSync(wtCfg)) {
-    fs.mkdirSync(path.dirname(wtCfg), { recursive: true });
-    fs.copyFileSync(mainCfg, wtCfg);
-  }
+  copyProjectConfig(claudeDir, wtPath);
 
   // `163`: git-excluded nested .claude directories (apps/web/.claude) do not exist in a new
   // worktree. Copy them (never link: a `dir/` ignore rule does not match a symlink); a copy that
@@ -813,6 +879,11 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     excludedNotice = formatExcludedProvision(provisionExcludedDirs(gitTry, projectDir, wtPath));
   } catch {
     // best effort: a worktree without these directories is still usable
+  }
+
+  if (prepare) {
+    finishPrepare({ branch, wtPath, subject, created: true, claudeDir, startedFrom, excludedNotice });
+    return;
   }
 
   bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform });
@@ -826,6 +897,166 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   // `135`: a fresh checkout has no installed dependencies; stop with the user's install command.
   const notice = missingDependenciesNotice(wtPath);
   if (notice) process.stdout.write(notice);
+}
+
+// The committed project-local install travels with the checkout; maestro.json may be untracked. A
+// worktree without its own copy (`204`) would leave a session started in it with no project to find.
+function copyProjectConfig(claudeDir, wtPath) {
+  const mainCfg = path.join(claudeDir, "maestro.json");
+  const wtCfg = path.join(wtPath, ".claude", "maestro.json");
+  if (fs.existsSync(mainCfg) && !fs.existsSync(wtCfg)) {
+    fs.mkdirSync(path.dirname(wtCfg), { recursive: true });
+    fs.copyFileSync(mainCfg, wtCfg);
+  }
+}
+
+// `204`: the sandbox grant for a task worktree (claude-tools "Task worktree commits"), as the
+// `sandbox.filesystem` lists a session started INSIDE the worktree loads from its own
+// .claude/settings.local.json. Exactly the paths a commit on the task branch writes, and nothing wider:
+// the worktree's git directory, the shared objects folder, the branch ref (and its lock), the branch's
+// reflog. packed-refs is NOT granted: it holds every branch's refs. The worktree's own config.worktree, gitdir and commondir stay
+// denied so a sandboxed commit cannot repoint the worktree. `null` when git cannot name the folders.
+function worktreeGrantFor(wtPath, branch) {
+  const abs = (out) => (out ? path.resolve(wtPath, out) : null);
+  const gitDirOut = gitTry(wtPath, ["rev-parse", "--git-dir"]);
+  const commonOut = gitTry(wtPath, ["rev-parse", "--git-common-dir"]);
+  const gitDir = gitDirOut.ok ? abs(gitDirOut.out) : null;
+  const common = commonOut.ok ? abs(commonOut.out) : null;
+  if (!gitDir || !common) return null;
+  return {
+    allowWrite: [
+      gitDir,
+      path.join(common, "objects"),
+      path.join(common, "refs", "heads", branch),
+      path.join(common, "refs", "heads", `${branch}.lock`),
+      path.join(common, "logs", "refs", "heads", branch),
+    ],
+    denyWrite: [path.join(gitDir, "config.worktree"), path.join(gitDir, "gitdir"), path.join(gitDir, "commondir")],
+  };
+}
+
+// Write the grant into the WORKTREE's gitignored .claude/settings.local.json, adding to any lists
+// already there and keeping every other key. Never the main checkout's settings. Returns the grant, or
+// null with `why` when it could not be written.
+function writeWorktreeGrant(wtPath, branch) {
+  const grant = worktreeGrantFor(wtPath, branch);
+  if (!grant) return { grant: null, why: "git could not name the worktree's git directory" };
+  const file = path.join(wtPath, ".claude", "settings.local.json");
+  try {
+    let settings = {};
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) settings = parsed;
+    } catch (err) {
+      if (err.code !== "ENOENT") return { grant, why: `${file} exists but is not readable JSON, so it was left alone` };
+    }
+    // Seed from the main checkout's local settings first (a session in the worktree loads only this
+    // file): absent keys are copied, objects merge, lists gain the entries they lack. Main is only read.
+    try {
+      const main = JSON.parse(fs.readFileSync(path.join(projectDir, ".claude", "settings.local.json"), "utf8"));
+      const seed = (dst, src) => {
+        for (const [k, v] of Object.entries(src)) {
+          if (!(k in dst)) dst[k] = v;
+          else if (Array.isArray(dst[k]) && Array.isArray(v))
+            dst[k] = [...dst[k], ...v.filter((x) => !dst[k].some((y) => JSON.stringify(y) === JSON.stringify(x)))];
+          else if (
+            dst[k] &&
+            v &&
+            typeof dst[k] === "object" &&
+            typeof v === "object" &&
+            !Array.isArray(dst[k]) &&
+            !Array.isArray(v)
+          )
+            seed(dst[k], v);
+        }
+      };
+      if (main && typeof main === "object" && !Array.isArray(main)) seed(settings, main);
+    } catch {
+      // no readable main settings: nothing to seed
+    }
+    const sandbox = settings.sandbox && typeof settings.sandbox === "object" ? settings.sandbox : {};
+    const filesystem = sandbox.filesystem && typeof sandbox.filesystem === "object" ? sandbox.filesystem : {};
+    const union = (key, add) => {
+      const have = Array.isArray(filesystem[key]) ? filesystem[key] : [];
+      filesystem[key] = [...have, ...add.filter((p) => !have.includes(p))];
+    };
+    union("allowWrite", grant.allowWrite);
+    union("denyWrite", grant.denyWrite);
+    sandbox.filesystem = filesystem;
+    settings.sandbox = sandbox;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${JSON.stringify(settings, null, 2)}\n`);
+    return { grant, file };
+  } catch (err) {
+    return { grant, why: `${file} could not be written (${err.message})` };
+  }
+}
+
+// `204`: the end of `worker-worktree`: confirm the worktree, write its grant, say where to launch from.
+function finishPrepare({ branch, wtPath, subject, created, claudeDir, startedFrom, excludedNotice }) {
+  copyProjectConfig(claudeDir, wtPath);
+  const written = writeWorktreeGrant(wtPath, branch);
+  let out =
+    `Maestro tasks: worker worktree for ${subject} is ready${created ? "" : " (it already existed on its branch; nothing was recreated)"}.\n` +
+    `  worktree: ${wtPath}\n  branch:   ${branch}${startedFrom ? ` (${startedFrom})` : ""}\n` +
+    `  launch from: ${wtPath}\n`;
+  if (written.file) {
+    out += `  commit grant written to ${written.file} (this worktree only; the main checkout's settings were not touched):\n`;
+  } else {
+    out +=
+      `  commit grant NOT written: ${written.why}. Add these names to the worktree's .claude/settings.local.json by hand ` +
+      `(or give them to /setup-claude-guardrails) before launching, or the worker's commits will need \`!\` steps:\n`;
+  }
+  if (written.grant) {
+    out += `    sandbox.filesystem.allowWrite: ${JSON.stringify(written.grant.allowWrite)}\n`;
+    out += `    sandbox.filesystem.denyWrite:  ${JSON.stringify(written.grant.denyWrite)}\n`;
+  }
+  out +=
+    "  Start the worker's claude session with the worktree as its working folder: its orchestrator adopts this worktree and creates no other. " +
+    "The grant is loaded when the session starts, so launch only now, not before.\n";
+  process.stdout.write(out);
+  if (excludedNotice) process.stdout.write(excludedNotice);
+  const notice = missingDependenciesNotice(wtPath);
+  if (notice) process.stdout.write(notice);
+}
+
+// `204`: a session STARTED in a task worktree (the host worker launch) has its session state written
+// there by the hooks, while this CLI reads the main checkout. Leave the pointer a worktree session
+// normally gets from `worktree`, so claims, `done` and every hook follow the state to the worktree and
+// `worktree` then answers "already works in it" instead of creating a second one. Acts only for a
+// linked worktree on a task-NNN branch whose session directory exists there and has none in main.
+function bindStartedInWorktree() {
+  try {
+    let dir = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+    while (!fs.existsSync(path.join(dir, ".git"))) {
+      const up = path.dirname(dir);
+      if (up === dir) return;
+      dir = up;
+    }
+    const main = mainCheckoutRoot(dir);
+    if (main === dir) return;
+    const sess = resolveSessionPaths(path.join(dir, ".claude"));
+    if (!sess || !fs.existsSync(sess.state)) return;
+    const mainClaude = path.join(main, ".claude");
+    if (readWorktreePointer(mainClaude, sess.id)) return;
+    const mainSessionDir = path.join(mainClaude, "maestro_sessions", sess.id);
+    if (fs.existsSync(path.join(mainSessionDir, "session.json"))) return; // state in both: `worktree` merges it
+    const head = gitTry(dir, ["rev-parse", "--abbrev-ref", "HEAD"]);
+    const m = head.ok ? /^task-(\d+)$/.exec(head.out) : null;
+    if (!m) return;
+    let task = head.out;
+    try {
+      task = fs.readdirSync(tasksDir(main)).find((f) => f.startsWith(`${m[1]}-`) && f.endsWith(".md")) || task;
+    } catch {
+      // no task folder: the branch name stands in
+    }
+    ensureSessionsRoot(mainClaude);
+    fs.mkdirSync(mainSessionDir, { recursive: true });
+    const pointer = { path: dir, branch: head.out, task, main_root: main, created_at: new Date().toISOString() };
+    fs.writeFileSync(path.join(mainSessionDir, SESSION_WORKTREE_NAME), `${JSON.stringify(pointer, null, 2)}\n`);
+  } catch {
+    // best effort: without the pointer `worktree` still adopts the registered worktree
+  }
 }
 
 // The instructions printed whenever a session starts working in a worktree it was just given.
@@ -865,7 +1096,8 @@ function bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freefor
   const wtClaudeDir = path.join(wtPath, ".claude");
   ensureSessionsRoot(wtClaudeDir);
   const wtSessionDir = path.join(wtClaudeDir, "maestro_sessions", sessionId);
-  if (fs.existsSync(mainSessionDir)) copyDir(mainSessionDir, wtSessionDir);
+  // `204`: the pointer file stays in main; a copy in the worktree would point the worktree at itself.
+  if (fs.existsSync(mainSessionDir)) copyDir(mainSessionDir, wtSessionDir, new Set([SESSION_WORKTREE_NAME]));
   else fs.mkdirSync(wtSessionDir, { recursive: true });
   const stateFile = path.join(wtSessionDir, "session.json");
   let state = {};
@@ -2532,6 +2764,8 @@ if (["merge", "switch-back", "rebase", "mark-merged", "land-result"].includes(co
   });
 }
 
+if (command !== "worker-worktree") bindStartedInWorktree(); // `204`
+
 try {
   if (command === "sync") {
     const map = sync(projectDir);
@@ -2703,6 +2937,17 @@ try {
       process.exit(1);
     }
     setupWorktree(path.basename(arg), sessionId);
+    process.exit(0);
+  }
+
+  if (command === "worker-worktree") {
+    if (!arg) {
+      process.stderr.write(
+        'maestro-task-status: "worker-worktree" needs a task filename (e.g. worker-worktree 002-add-login.md)\n'
+      );
+      process.exit(1);
+    }
+    setupWorkerWorktree(path.basename(arg));
     process.exit(0);
   }
 

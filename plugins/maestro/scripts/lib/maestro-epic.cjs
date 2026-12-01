@@ -727,7 +727,6 @@ function resolveWorkerRuntime(cfg) {
   const v = cfg.worker_runtime;
   return typeof v === "string" && v.trim().toLowerCase() === "docker" ? "docker" : "host";
 }
-var CODE_GRAPH_AUTO_UPDATE_ENV = "CODE_GRAPH_AUTO_UPDATE";
 function resolveWorkerCodeMode(cfg) {
   if (!cfg || cfg.version !== 3) return false;
   const v = cfg.worker_code_mode;
@@ -1975,7 +1974,10 @@ function launchCommandFor(name, filename, model, runtime = "host") {
   if (runtime === "docker") return dockerLaunchCommandFor(name, filename, model);
   const rel = import_node_path13.default.posix.join(".claude", "maestro-tasks", import_node_path13.default.basename(filename));
   const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
-  return `${CODE_GRAPH_AUTO_UPDATE_ENV}=0 claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
+  return `claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
+}
+function prepareCommandFor(filename) {
+  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${shellQuote(import_node_path13.default.basename(filename))}`;
 }
 function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP, home = import_node_os.default.homedir()) {
   const state = readEpicState(projectRoot, slug);
@@ -2031,11 +2033,14 @@ function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP, home = import_no
     }
     if (entry.status !== "ready" || !unblocked) continue;
     const name = workerNameFor(slug, filename);
+    const hostWorktree = runtime === "host" ? worktreePathFor(root, filename) : null;
     view.ready.push({
       filename,
       relativePath: import_node_path13.default.posix.join(".claude", "maestro-tasks", filename),
       worker: name,
-      command: launchCommandFor(name, filename, model, runtime)
+      command: launchCommandFor(name, filename, model, runtime),
+      launchFrom: hostWorktree ?? root,
+      ...hostWorktree ? { prepare: prepareCommandFor(filename) } : {}
     });
   }
   view.slots = Math.max(0, cap - view.running.length - view.pending.length);
@@ -2044,11 +2049,17 @@ function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP, home = import_no
 function formatReady(view) {
   const lines = [
     `Epic ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
-    `  launch from: ${view.cwd}`
+    `  main checkout: ${view.cwd}`
   ];
   view.ready.forEach((t, i) => {
     const tag = i < view.slots ? "spawn" : "waits for a slot";
-    lines.push(`  ${t.filename}  worker "${t.worker}"  [${tag}]`, `    ${t.command}`);
+    lines.push(`  ${t.filename}  worker "${t.worker}"  [${tag}]`);
+    if (t.prepare)
+      lines.push(
+        `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching): ${t.prepare}`,
+        `    2. launch from ${t.launchFrom}: ${t.command}`
+      );
+    else lines.push(`    launch from ${t.launchFrom}: ${t.command}`);
   });
   for (const r of view.running)
     lines.push(`  ${r.filename}  running in session ${r.sessionName ? `"${r.sessionName}"` : "(unnamed)"}`);
