@@ -39,3 +39,11 @@ Includes messages in source code, tests, rebuilt generated libs, refreshed `.cla
 ## Blocked by
 
 None — can start immediately
+
+## Manager direction
+
+Added before launch, from task 202's report r028.
+
+- Start from main after 202 merges (202 adds `hookProjectDir` and takes plugin 0.15.34), so this task takes the next patch.
+- Also in scope: `GITIGNORE_ENTRIES` in `apps/maestro/src/core/install.ts` and its mirror in `plugins/maestro/scripts/maestro-install.js` gain `.claude/logs/`, so a project installed through Maestro doesn't show 202's channel-write guard log as untracked. Update `installing-maestro/sub-concepts/manifest.md` (the "other two writes" section) to match. A test checks both lists carry it.
+- 202 confirmed the hooks from a task worktree, but nobody has run a worktree with no `maestro.json` of its own. If your adoption path can produce one, cover it.

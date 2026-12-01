@@ -1061,6 +1061,21 @@
       "effective": "on-track",
       "at": "2026-12-01T15:01:11.867Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r028",
+      "task": "202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md",
+      "file": "inbox/r028-202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md",
+      "at": "2026-12-01T15:04:44.378Z",
+      "from": "containerized-workers-202"
+    },
+    {
+      "kind": "ack",
+      "id": "r028",
+      "file": "inbox/r028-202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md",
+      "at": "2026-12-01T15:04:55.146Z",
+      "by": "containerized-workers"
     }
   ]
 }
