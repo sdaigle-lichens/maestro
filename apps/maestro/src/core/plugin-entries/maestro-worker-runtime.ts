@@ -17,6 +17,7 @@ export {
   WORKER_BRANCH_ENV,
   REF_GUARD_MARKER,
   REF_GUARD_READONLY_PATHS,
+  REF_GUARD_LOCK_NOTE,
   refGuardScript,
   installRefGuard,
   KNOWN_HOOK_PACKAGES,

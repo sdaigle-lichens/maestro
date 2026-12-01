@@ -108,6 +108,8 @@ function installRefGuardForLaunch(root) {
   const r = rt.installRefGuard(dir);
   if (!r.ok) process.stderr.write(`maestro worker: ${r.message}\n`);
   else if (r.changed) process.stdout.write(`maestro worker: installed the branch guard ${r.path}\n`);
+  // `199`: tell the user once that the packed-refs.lock error git prints in the container is harmless.
+  process.stdout.write(`${rt.REF_GUARD_LOCK_NOTE}\n`);
 }
 
 // The git-tracked files of a directory that is itself a repo root, else null (the caller then
