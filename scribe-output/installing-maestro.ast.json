@@ -2,24 +2,6 @@
   "concept": "installing-maestro",
   "vertices": [
     {
-      "_key": "001f717795db03b541ac23d0cf1468d2",
-      "displayKey": "installing-maestro::effect::effect-1176",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1176",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1176,
-      "end_line": 1184,
-      "signature": "useEffect(() => {",
-      "contentHash": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "003dc6fc45745e55e31be371e6399970",
       "displayKey": "installing-maestro::function::settingsPathFor",
       "concept": "installing-maestro",
@@ -62,10 +44,10 @@
       "type": "component",
       "name": "SkillListsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 669,
-      "end_line": 755,
+      "start_line": 665,
+      "end_line": 749,
       "signature": "function SkillListsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "0a70f5b2ca2a202d6ae7434babf7b665ec6e3c8eee9e90365ae4f9631b0f29fc",
+      "contentHash": "62da62e8e3407cbb92360bae31446759e9d82a177a999b1a53b730652fc93233",
       "status": "live",
       "ast": {},
       "agent": {
@@ -74,16 +56,16 @@
       }
     },
     {
-      "_key": "0dd420d5d1cbd2af2c6516d0fb596a6a",
-      "displayKey": "installing-maestro::effect::effect-1334",
+      "_key": "0e61523e0bae6d433b69e861f84c6702",
+      "displayKey": "installing-maestro::effect::effect-951",
       "concept": "installing-maestro",
       "type": "effect",
-      "name": "effect-1334",
+      "name": "effect-951",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1334,
-      "end_line": 1338,
+      "start_line": 951,
+      "end_line": 953,
       "signature": "useEffect(() => {",
-      "contentHash": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4",
+      "contentHash": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948",
       "status": "live",
       "ast": {},
       "agent": {
@@ -128,24 +110,6 @@
       }
     },
     {
-      "_key": "119a51cda921a6e833453773325384a7",
-      "displayKey": "installing-maestro::effect::effect-770",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-770",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 770,
-      "end_line": 778,
-      "signature": "useEffect(() => {",
-      "contentHash": "19b33f9e0cb762bf15550f7e4e4af2a904f7f4d2a064af988fea7e71a1bcb89e",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "12d11ec46fae7efe9bfc7e55503b8666",
       "displayKey": "installing-maestro::effect::effect-127",
       "concept": "installing-maestro",
@@ -164,32 +128,14 @@
       }
     },
     {
-      "_key": "13264a1238235eb13673aac94582b8db",
-      "displayKey": "installing-maestro::function::skillListId",
-      "concept": "installing-maestro",
-      "type": "function",
-      "name": "skillListId",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 514,
-      "end_line": 516,
-      "signature": "function skillListId(s: { id: string; source: string }): string",
-      "contentHash": "0c04e3c81788b385b04d4fe1c12b8c50e25a24590bf37618c3f4e0bbba1e3dfc",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "134bf25fa146a430476df16faf3c48eb",
       "displayKey": "installing-maestro::component::Row",
       "concept": "installing-maestro",
       "type": "component",
       "name": "Row",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 58,
-      "end_line": 72,
+      "start_line": 59,
+      "end_line": 73,
       "signature": "function Row({ ok, label, detail }: { ok: boolean; label: string; detail: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "b643d1dd99f0455794306ace60da60ffec8591c4a42b9e571321fd007a369ad1",
       "status": "live",
@@ -236,6 +182,24 @@
       }
     },
     {
+      "_key": "1bfd2674462d22b6f930bbd774e0a5bc",
+      "displayKey": "installing-maestro::effect::effect-176",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-176",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 176,
+      "end_line": 180,
+      "signature": "useEffect(() => {",
+      "contentHash": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "1c74c6584707cbba000379b7504e9bdb",
       "displayKey": "installing-maestro::function::dependencyNames",
       "concept": "installing-maestro",
@@ -260,8 +224,8 @@
       "type": "component",
       "name": "PurgeDialog",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 158,
-      "end_line": 265,
+      "start_line": 159,
+      "end_line": 266,
       "signature": "function PurgeDialog({\n  plan,\n  busy,\n  onCancel,\n  onConfirm,\n}: {\n  plan: UninstallPlan;\n  busy: boolean;\n  onCancel: () => void;\n  onConfirm: (opts: { deleteMaestroTasks: boolean }) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "25fdb3bf991d2ebbde4d5c525dadd901028b49978570688760168199d6ccf33e",
       "status": "live",
@@ -332,8 +296,8 @@
       "type": "component",
       "name": "TaskRoutingCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 766,
-      "end_line": 826,
+      "start_line": 760,
+      "end_line": 820,
       "signature": "function TaskRoutingCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
       "contentHash": "e247f44a6e959ede2961d6494115474a6c60a3672c09c911de6a3acb59df145f",
       "status": "live",
@@ -372,6 +336,24 @@
       "end_line": 169,
       "signature": "interface Hit {",
       "contentHash": "44d8c0c31208d74406465e08aba13af4e7e539e02e1c7e5bfe7c7eca45a103d1",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "24207079c013b40e47eed73f2892a0de",
+      "displayKey": "installing-maestro::effect::effect-1170",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-1170",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 1170,
+      "end_line": 1178,
+      "signature": "useEffect(() => {",
+      "contentHash": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -476,8 +458,8 @@
       "type": "component",
       "name": "ChannelsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1173,
-      "end_line": 1189,
+      "start_line": 1167,
+      "end_line": 1183,
       "signature": "function ChannelsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
       "contentHash": "a7d0c655331e3304bee1d6c6c78feff417907a70b19a217d8e3117e57201d12f",
       "status": "live",
@@ -494,8 +476,8 @@
       "type": "component",
       "name": "WorkerRuntimeCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 912,
-      "end_line": 1160,
+      "start_line": 906,
+      "end_line": 1154,
       "signature": "function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
       "contentHash": "5325fc2f1dca54f80e88cae4dbb1ce8b515d6b1ddb673fa0fe360f280a42d5bc",
       "status": "live",
@@ -548,8 +530,8 @@
       "type": "function",
       "name": "withList",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 528,
-      "end_line": 541,
+      "start_line": 524,
+      "end_line": 537,
       "signature": "function withList(lists: MaestroSkillListsSlice, key: ListKey, ids: string[]): MaestroSkillListsSlice",
       "contentHash": "291b99e684bb5763d69eee0f57b23ff148e689bd33ff65fbe2350c3ea93eaf11",
       "status": "live",
@@ -704,6 +686,24 @@
       }
     },
     {
+      "_key": "4ab20ceb7a9353cc8ffdee129738acd1",
+      "displayKey": "installing-maestro::effect::effect-277",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-277",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 277,
+      "end_line": 285,
+      "signature": "useEffect(() => {",
+      "contentHash": "2c57ef50f1cd1b98aca02a75e48f07762349d75aa4f659bcd0cc6b4fe6c25361",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "4b169b1254313e69eb29bc3b61e0c83e",
       "displayKey": "installing-maestro::function::hasHook",
       "concept": "installing-maestro",
@@ -728,8 +728,8 @@
       "type": "component",
       "name": "WorkerModelCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 835,
-      "end_line": 903,
+      "start_line": 829,
+      "end_line": 897,
       "signature": "function WorkerModelCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
       "contentHash": "0ae5d96085973287b3ba0fed5c5de439d9084a33712b89f4d3e0861f27debce0",
       "status": "live",
@@ -884,24 +884,6 @@
       }
     },
     {
-      "_key": "6111ced45e00dedb06b2aefd74e065bc",
-      "displayKey": "installing-maestro::effect::effect-175",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-175",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 175,
-      "end_line": 179,
-      "signature": "useEffect(() => {",
-      "contentHash": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "6195986a1c91e0dfc43dd75b246495cb",
       "displayKey": "installing-maestro::function::projectTwinName",
       "concept": "installing-maestro",
@@ -944,8 +926,8 @@
       "type": "type-def",
       "name": "Phase",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 53,
-      "end_line": 53,
+      "start_line": 54,
+      "end_line": 54,
       "signature": "type Phase = \"idle\" | \"installing\" | \"uninstalling\" | \"purging\";",
       "contentHash": "a07374b39aa06e12e75ca634c339fb277a6da6e47bdefbc9965c9db2235077aa",
       "status": "live",
@@ -980,8 +962,8 @@
       "type": "component",
       "name": "ForkedAgentsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1201,
-      "end_line": 1231,
+      "start_line": 1195,
+      "end_line": 1225,
       "signature": "function ForkedAgentsCard({ summary }: { summary: AgentSyncSummary }): import(\"react/jsx-runtime\").JSX.Element | null",
       "contentHash": "d00d9f05e7fcc25e67cc390f21b9df2d88213bf7fa46d3a99a267f8fe0539485",
       "status": "live",
@@ -998,28 +980,10 @@
       "type": "component",
       "name": "UncatalogedTagsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 364,
-      "end_line": 456,
+      "start_line": 365,
+      "end_line": 457,
       "signature": "function UncatalogedTagsCard({ tags, onDone }: { tags: string[]; onDone: (accepted: string[]) => void }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "9c5fe9f43d54b605f0a7bc0ec5be26d84c2cbb9f2e104eebbcd06920757f0216",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "6b10c4ed72f509dd2ce77e759d8e35b3",
-      "displayKey": "installing-maestro::effect::effect-927",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-927",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 927,
-      "end_line": 937,
-      "signature": "useEffect(() => {",
-      "contentHash": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1118,6 +1082,24 @@
       }
     },
     {
+      "_key": "74ddf6c57371098facd10751b39acb1a",
+      "displayKey": "installing-maestro::effect::effect-834",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-834",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 834,
+      "end_line": 844,
+      "signature": "useEffect(() => {",
+      "contentHash": "95d073fbdce254ea49c640efd1d7511388c8072dea78dce8b31a8843d76d532a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "772f2d034b3b9e0b2a8e91280678a548",
       "displayKey": "installing-maestro::function::readDirNames",
       "concept": "installing-maestro",
@@ -1160,8 +1142,8 @@
       "type": "component",
       "name": "ProjectTagsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 272,
-      "end_line": 348,
+      "start_line": 273,
+      "end_line": 349,
       "signature": "function ProjectTagsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
       "contentHash": "f8871540def75281cc56ac3aa633b66f4ea7ef5b3cab83b9e1b6bccf7470d4b9",
       "status": "live",
@@ -1460,24 +1442,6 @@
       }
     },
     {
-      "_key": "9459d73881e5b87c80a20108220d3dc8",
-      "displayKey": "installing-maestro::effect::effect-276",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-276",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 276,
-      "end_line": 284,
-      "signature": "useEffect(() => {",
-      "contentHash": "2c57ef50f1cd1b98aca02a75e48f07762349d75aa4f659bcd0cc6b4fe6c25361",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "95f5157ee56369a53815586174995970",
       "displayKey": "installing-maestro::function::fileHits",
       "concept": "installing-maestro",
@@ -1538,8 +1502,8 @@
       "type": "type-def",
       "name": "ListKey",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 458,
-      "end_line": 458,
+      "start_line": 459,
+      "end_line": 459,
       "signature": "type ListKey = \"maestroStart\" | \"toMaestroTasksStart\" | \"maestroEnd\" | \"managerStart\" | \"managerEnd\";",
       "contentHash": "e759178b18081ec51da8d8759f67c740abedb1666269e63891e6899244727e76",
       "status": "live",
@@ -1610,8 +1574,8 @@
       "type": "component",
       "name": "SkillListPicker",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 544,
-      "end_line": 655,
+      "start_line": 540,
+      "end_line": 651,
       "signature": "function SkillListPicker({\n  testId,\n  label,\n  blurb,\n  ids,\n  available,\n  known,\n  busy,\n  onChange,\n}: {\n  testId: string;\n  label: string;\n  blurb: React.ReactNode;\n  ids: string[];\n  available: string[];\n  known: Set<string>;\n  busy: boolean;\n  onChange: (next: string[]) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "d01dac518735b5cf939acc5cd372ffa057ef64b346e5d764945ecbc6a0ef8cfb",
       "status": "live",
@@ -1766,14 +1730,32 @@
       }
     },
     {
-      "_key": "c6e1638fc0ec6d1b256e309ea6067525",
-      "displayKey": "installing-maestro::effect::effect-675",
+      "_key": "ca640316d0278bca5830bd5f97c53531",
+      "displayKey": "installing-maestro::effect::effect-921",
       "concept": "installing-maestro",
       "type": "effect",
-      "name": "effect-675",
+      "name": "effect-921",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 675,
-      "end_line": 686,
+      "start_line": 921,
+      "end_line": 931,
+      "signature": "useEffect(() => {",
+      "contentHash": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "cc3da5a3a156b30122b945445ea097b8",
+      "displayKey": "installing-maestro::effect::effect-671",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-671",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 671,
+      "end_line": 682,
       "signature": "useEffect(() => {",
       "contentHash": "d46a7cbcce8748fc7b9661d45cd53fcb8d1bf653df0f9cd16e41bed3a3a58228",
       "status": "live",
@@ -1808,8 +1790,8 @@
       "type": "function",
       "name": "listsOf",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 518,
-      "end_line": 526,
+      "start_line": 514,
+      "end_line": 522,
       "signature": "function listsOf(lists: MaestroSkillListsSlice): Record<ListKey, string[]>",
       "contentHash": "704952d2935a75c205c5d99d5dbe6963b62fdcee170a1a0aa98a8c9b062a17f3",
       "status": "live",
@@ -1848,24 +1830,6 @@
       "end_line": 24,
       "signature": "interface Parsed {",
       "contentHash": "0b0ce42ef5a195ec4dab422718c5ecb374034c99e4e924cfe486f700032e0f6e",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "d12325045d33544246ce5ac690d4f35d",
-      "displayKey": "installing-maestro::effect::effect-957",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-957",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 957,
-      "end_line": 959,
-      "signature": "useEffect(() => {",
-      "contentHash": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2042,8 +2006,8 @@
       "type": "component",
       "name": "StatusCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1233,
-      "end_line": 1285,
+      "start_line": 1227,
+      "end_line": 1279,
       "signature": "function StatusCard({ status }: { status: InstallStatus }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "ade2a2508136fc31ed60a2558505a6af82ff254f93e8a7e84252327d7d5aac86",
       "status": "live",
@@ -2060,8 +2024,8 @@
       "type": "component",
       "name": "Note",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 74,
-      "end_line": 82,
+      "start_line": 75,
+      "end_line": 83,
       "signature": "function Note({ variant, children }: { variant: \"warn\" | \"error\"; children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "ca0236cadfdc888302f554489cafbe48339bb9d58f7f57c80bda63810d9a57c4",
       "status": "live",
@@ -2078,8 +2042,8 @@
       "type": "component",
       "name": "RemovalCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 85,
-      "end_line": 149,
+      "start_line": 86,
+      "end_line": 150,
       "signature": "function RemovalCard({ report }: { report: UninstallReport }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "7c092a73c937cce6759895cee04b656319da5d84f073129d1df8355fad46274b",
       "status": "live",
@@ -2118,24 +2082,6 @@
       "end_line": 51,
       "signature": "interface InstallContextValue {",
       "contentHash": "0b56e2f13b0806b785a1a29b16e40d9ef05db1a2ab885e30380ea6a4a3d44c9d",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "dbc8b5c47de9fd9c61104d22f9c4a3d0",
-      "displayKey": "installing-maestro::effect::effect-840",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-840",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 840,
-      "end_line": 850,
-      "signature": "useEffect(() => {",
-      "contentHash": "95d073fbdce254ea49c640efd1d7511388c8072dea78dce8b31a8843d76d532a",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2276,8 +2222,8 @@
       "type": "component",
       "name": "InstallPage",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1299,
-      "end_line": 1587,
+      "start_line": 1293,
+      "end_line": 1581,
       "signature": "function InstallPage(): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "a822fb8b79f8a824224c45db6d9eafc72527b229fb123e34d6f11a74b200f7d9",
       "status": "live",
@@ -2298,6 +2244,24 @@
       "end_line": 45,
       "signature": "export type ProjectSkill = DiscoveredDefinition;",
       "contentHash": "3511c1b7294d5e86568dfdb1e6c32a23fef1340c8880f708791f6f489fc52193",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "f6cce3c878801710dbfb6a9d3a1a92f3",
+      "displayKey": "installing-maestro::effect::effect-764",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-764",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 764,
+      "end_line": 772,
+      "signature": "useEffect(() => {",
+      "contentHash": "19b33f9e0cb762bf15550f7e4e4af2a904f7f4d2a064af988fea7e71a1bcb89e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2330,8 +2294,8 @@
       "type": "type-def",
       "name": "Outcome",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 57,
+      "end_line": 57,
       "signature": "type Outcome = { kind: \"install\"; report: InstallReport } | { kind: \"uninstall\"; report: UninstallReport };",
       "contentHash": "32492571a5f5c61d218716e2cf6eada1d0818f225fedaf011ca817eeed22ee9b",
       "status": "live",
@@ -2376,9 +2340,40 @@
         "authored_by": null,
         "stale": false
       }
+    },
+    {
+      "_key": "ff029197ec588c11fed36e66aaacf751",
+      "displayKey": "installing-maestro::effect::effect-1328",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-1328",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 1328,
+      "end_line": 1332,
+      "signature": "useEffect(() => {",
+      "contentHash": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
     }
   ],
   "edges": [
+    {
+      "_key": "027af38fbe160cc548e1974cab9b23ef",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/1cd60fa87a75e84e28fd39839cccf308",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1572,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
     {
       "_key": "0298f46875185868dd1d0b301ec77e01",
       "_from": "vertices/841af118914da1a73622e77a4cf367e0",
@@ -2406,19 +2401,6 @@
       }
     },
     {
-      "_key": "034624b40054cbd34fa45d7f627963ab",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 698,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "045cc797df6109720aff68d8e4fd982b",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/7ca23f3843ed122bb2e3388fb5a9d2b6",
@@ -2432,6 +2414,32 @@
       }
     },
     {
+      "_key": "04a737a12296e274076eea21cf606323",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 923,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "055e791defbf8b9d1d396d5bbd3280e0",
+      "_from": "vertices/cdc3ab5957d405146750aaff27c78bab",
+      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 514,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "08105b05d5707eb34f0ad3b17d4086e9",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
@@ -2439,19 +2447,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1133,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0907645b0bd8ab6d8e6b670f78fc1567",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 929,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2510,6 +2505,19 @@
       }
     },
     {
+      "_key": "0b9e35feacdfbe977cbf30f7da4a2ea6",
+      "_from": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 389,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "0cefa7a41033dc81d25ec794d537f74c",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/204e1008b61e8e771b9d30b16bf2543b",
@@ -2549,13 +2557,13 @@
       }
     },
     {
-      "_key": "0fe01dd7d6c8b96c2a5a99e4c765cab7",
+      "_key": "0f336c3ce96ee289a1444bc9a2c74c72",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d89e069a8d786a18633c1a176c57657c",
+      "_to": "vertices/373d4b0a9fcf5e577c7521608cda9383",
       "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1523,
+      "line": 1490,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2692,6 +2700,19 @@
       }
     },
     {
+      "_key": "184458101f7f33a858dd107c56c9728b",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1467,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1976d10397a98ecb85e0871d5647deb6",
       "_from": "vertices/b0deece9c2a483335c5a55bc4fa921c1",
       "_to": "vertices/145ce06672871a0e3547ccce20a6b77f",
@@ -2822,19 +2843,6 @@
       }
     },
     {
-      "_key": "1f36ad885afa6bbc289bdeae65e4959f",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1494,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "2018f81fb5dc61fa8d35ce0ff31d89dc",
       "_from": "vertices/4991c0fab1affa10327cb8bc502fdeca",
       "_to": "vertices/d432e99514e5995cbbdebbd626a22d73",
@@ -2926,6 +2934,19 @@
       }
     },
     {
+      "_key": "261ddb7a2bc4ef6f664af15f7b6f9ca0",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/4991c0fab1affa10327cb8bc502fdeca",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1516,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "27110f75713d6bcdc26636e17ae853ad",
       "_from": "vertices/d605c33b852857456542b71bccb79af5",
       "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
@@ -2939,26 +2960,26 @@
       }
     },
     {
-      "_key": "27665f5973c0cecd1ad885332e62815d",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/669ce903be776d4c4fed641e20e8aa4c",
+      "_key": "291ac3b2873e5313df85e09a2b664481",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
       "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1468,
+      "line": 1097,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "29c5f6e3983304f841696888821cd025",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/0693d061ac966131db86706c8400a7aa",
-      "type": "mounts",
+      "_key": "29330b8c473564bd4979ba3feb31d64f",
+      "_from": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1492,
+      "crosses_concept": true,
+      "line": 854,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2972,6 +2993,32 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 113,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2aa5cb779c5c44133fab71510f1c6da0",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1452,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2b73b0845df749b794296b37793ac36b",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 967,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3069,6 +3116,19 @@
       }
     },
     {
+      "_key": "333de0219ff8caf9063aa2f846affc80",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1373,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "33c99bb6a7ebbdd7548e631387c07dcb",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
@@ -3076,32 +3136,6 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 998,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "33d5ab001633b72299a6356db96b550e",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 973,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3607560babad3a71d703085902476fdf",
-      "_from": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 388,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3141,19 +3175,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 942,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "37f920dc3491c092493ee41463ec088d",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/1cd60fa87a75e84e28fd39839cccf308",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1578,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3225,13 +3246,13 @@
       }
     },
     {
-      "_key": "3bfd9954976fa1e3773ae4f2541afed3",
+      "_key": "3c181514d85944d037fe9a50b35fc5db",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_to": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
+      "type": "mounts",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1410,
+      "crosses_concept": false,
+      "line": 1477,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3264,6 +3285,19 @@
       }
     },
     {
+      "_key": "3dae80883fe8d3b813a3a395d821982f",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/0693d061ac966131db86706c8400a7aa",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1486,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3dcaa0abb6d65fe49b0bd3d592650df0",
       "_from": "vertices/ea7a0c85e6b9a17db89ff3bbbe6f7e58",
       "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
@@ -3271,19 +3305,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 597,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3df609ca9d954d367561691f41a1b26a",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1448,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3329,19 +3350,6 @@
       }
     },
     {
-      "_key": "4138c6ea0562bd8d211be151b438cb47",
-      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1262,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "417e47d661473fa22d11de28bd0356e8",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/e40495a205b64a6ab5442973869876fa",
@@ -3381,26 +3389,13 @@
       }
     },
     {
-      "_key": "44f37fa9962877823c52e0f5ce89b899",
-      "_from": "vertices/36cd03eb962de0b1e17af44499927b19",
+      "_key": "45fc71157c061460e8ae4b3dbd008b65",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1178,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "45a459e54619ca0320677d3a92374b9c",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1466,
+      "line": 676,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3485,19 +3480,6 @@
       }
     },
     {
-      "_key": "49f88796615ff5ab74b67a0221ccba57",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1103,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4a30c882b173a355886e1ddd716c04e3",
       "_from": "vertices/7e78a015a3b2fd35d56e9805ad05f4ca",
       "_to": "vertices/22d10ce5e86bdbdaee9e6575bfc920fd",
@@ -3505,45 +3487,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 376,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4acd8bba827d356c7f7c05fe64455793",
-      "_from": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 278,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4b473acb4897ea8c946720a4754e6bfb",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/4991c0fab1affa10327cb8bc502fdeca",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1522,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4b728e222b84a19fa6c74b655682384f",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1495,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3576,6 +3519,32 @@
       }
     },
     {
+      "_key": "4c894aa72ba7d5947103015af2904073",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 734,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4d5f94b65c0dbe54da99c2389f70af69",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 985,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4da90a7cc8ba4d28b9eb019b0442b86c",
       "_from": "vertices/93cad898b36d892cf7a7bad8ea85b23b",
       "_to": "vertices/6f0328aee8439da7baa3209e1965bd86",
@@ -3589,13 +3558,13 @@
       }
     },
     {
-      "_key": "4e18308474f660cc41fa65bae5536ddf",
+      "_key": "4e099e72af294aec44656575136ec52b",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "_to": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
       "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1458,
+      "line": 1489,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3641,19 +3610,6 @@
       }
     },
     {
-      "_key": "505693e3bdf515ebd41af83d98cefdd7",
-      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1248,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "50aabe1c45db7c5d42fb13353948ee65",
       "_from": "vertices/61b8f02e935c69fff8645ea5db103892",
       "_to": "vertices/6195986a1c91e0dfc43dd75b246495cb",
@@ -3667,13 +3623,13 @@
       }
     },
     {
-      "_key": "53b3b9947116108e9d5d9bdf3f4202d6",
+      "_key": "50b2e4d990785514e54f06932cdf2834",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_to": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
+      "type": "mounts",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1347,
+      "crosses_concept": false,
+      "line": 1488,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3771,19 +3727,6 @@
       }
     },
     {
-      "_key": "5be7851391f85069204ceb14d1526e8c",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1446,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5d1018badde856e9632a4ee7b471277d",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/63589c555522ee22ce89232e6625ab13",
@@ -3830,19 +3773,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 863,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6051c14ebb1532cee01720ed431ce4ba",
-      "_from": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 785,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3901,6 +3831,19 @@
       }
     },
     {
+      "_key": "625d95670da5478099d7cd9b9e9dc8a0",
+      "_from": "vertices/36cd03eb962de0b1e17af44499927b19",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1172,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "62c5a45765107772d95aaa50b85a32a1",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/b6dc5a6c5c3c1aeb17480dad9c4bda1e",
@@ -3940,13 +3883,13 @@
       }
     },
     {
-      "_key": "685a8c299e3b1089e7bd386db20415cd",
+      "_key": "64fe0bfbb48284078d2b10eb81b828bb",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
+      "type": "uses-hook",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1324,
+      "line": 1294,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3973,6 +3916,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 426,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6a29b1badb741bcf85182e82c2c56b77",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1442,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4096,6 +4052,19 @@
       }
     },
     {
+      "_key": "74995dba161f2d181f2988904d9280e1",
+      "_from": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 294,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7512da0e8321c50ef675276330b52f25",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/b6e955612307d95985c781e7d1d8ff5d",
@@ -4187,19 +4156,6 @@
       }
     },
     {
-      "_key": "7979c5508f7c1b44a25e674f513e4b6b",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 991,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "7a7470515aefc7fb4bea8c7a59404fd6",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
@@ -4213,13 +4169,26 @@
       }
     },
     {
-      "_key": "7bc1606b20f7e2cdb03e6bc6fb3953b7",
+      "_key": "7ab128ea38374c116e72395cb35678ca",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/621798e07c65c3eb3257ef7abd1843f0",
-      "type": "has-type",
+      "_to": "vertices/669ce903be776d4c4fed641e20e8aa4c",
+      "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1305,
+      "line": 1462,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7b0339985f2048751a65db49672c0bd4",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1404,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4291,39 +4260,26 @@
       }
     },
     {
-      "_key": "8173e87d27dc48602964c826456bbd31",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1496,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "81b7011f0687373c8072dacfaf2641fe",
-      "_from": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 772,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "830d1a175ec7086f3fe30a0ae6fc6885",
+      "_key": "7f7ef82216d3258ed98e14bd82a2bb7f",
       "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
       "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
       "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1237,
+      "line": 1242,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "81a257f6182ad2a3950911ec8ae500ff",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1445,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4389,19 +4345,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 996,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "876b424934a17a8bc01785be1ef1e8c2",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1379,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4486,6 +4429,19 @@
       }
     },
     {
+      "_key": "8f317044c92959f8097f93ae6a86f7b1",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1440,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "8fcfd323228a9b3b9c00ddc8fff9baef",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
@@ -4512,6 +4468,19 @@
       }
     },
     {
+      "_key": "93c015cc5c865c378ab449626e9d54cd",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1098,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "94f5be16864606740fc9b62ae98a364d",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/003dc6fc45745e55e31be371e6399970",
@@ -4525,13 +4494,13 @@
       }
     },
     {
-      "_key": "95f29cbe6bbeabe3f125ca4cdc2da35c",
-      "_from": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_key": "981259c272fc4dcbefcbf5c58315d1b7",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/621798e07c65c3eb3257ef7abd1843f0",
+      "type": "has-type",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 842,
+      "crosses_concept": false,
+      "line": 1299,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4571,32 +4540,6 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 918,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9b890668a6cb9bb1caa57739aa49bdcc",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
-      "type": "uses-hook",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1300,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9c2a3fff9f895a061592324efe269788",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/ab07abe523402a31ad6fe3040d651477",
-      "type": "uses-hook",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1301,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4675,45 +4618,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1045,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a077930a9a08824ef57599815ba57156",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1451,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a1a819dfd74b8246e880cdc3c3356c91",
-      "_from": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
-      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 528,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a21de9658121e6b5831b2bc05a6110c3",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/aea411d0de8bd04343f03656932a5cd8",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 732,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4811,6 +4715,32 @@
       }
     },
     {
+      "_key": "a849e46badabeafe91d5c154d5a7b80b",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 673,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a88e58236e89f95550bfecbaa06b6721",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/aea411d0de8bd04343f03656932a5cd8",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 726,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a9159abe945f8f203fac9baace0353d4",
       "_from": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
       "_to": "vertices/22d10ce5e86bdbdaee9e6575bfc920fd",
@@ -4837,6 +4767,19 @@
       }
     },
     {
+      "_key": "a9f11b97104cea5dce35fb00b672f6ed",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1460,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "aa251bda0206e0b7087c67f64634e07b",
       "_from": "vertices/fa38e660dc2420cbcbe36c139156eb16",
       "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
@@ -4844,32 +4787,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 294,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "aaf3efeb53e932a5cfe8f2b3074b4314",
-      "_from": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 293,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "abe54843928f0fb867d3fa39fd19f7c6",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1104,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4902,19 +4819,6 @@
       }
     },
     {
-      "_key": "ad9e747cbe440fd61dcd2601e85d0ba3",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 740,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "afdd02dd519f2203898a09be8aa4bf3d",
       "_from": "vertices/7293f3d079ace9bf50fb3c5f37562369",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -4922,6 +4826,32 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 94,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b0547d1e8e0f5590dde21ad067b6daf6",
+      "_from": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
+      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 524,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b17f97c8b9723e762926fb52645de679",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/ab07abe523402a31ad6fe3040d651477",
+      "type": "uses-hook",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1295,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5006,32 +4936,6 @@
       }
     },
     {
-      "_key": "b7c72682a8fd17d536468e87f075a9bf",
-      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1271,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b7f47816e4b7c5084f4f560942272a38",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/cdc3ab5957d405146750aaff27c78bab",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 711,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b805f5abdc204d396ea44c7d5a0ec01b",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
@@ -5110,6 +5014,19 @@
       }
     },
     {
+      "_key": "bbac308792850cc9ff54efde0c397999",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 937,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "bcc87035744810b2e92b4f6fb1f5a223",
       "_from": "vertices/95f5157ee56369a53815586174995970",
       "_to": "vertices/39c6c779cecbbb4ded462cf8577e4ccb",
@@ -5117,19 +5034,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 309,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bf3620b7c9e05cd93ed54353d79bdc6a",
-      "_from": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 860,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5175,13 +5079,13 @@
       }
     },
     {
-      "_key": "c4aedf9a4175ee26c68634cb1921e086",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
-      "type": "mounts",
+      "_key": "c4870cb87a72dcac942445f1cd694ef7",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/cdc3ab5957d405146750aaff27c78bab",
+      "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1473,
+      "line": 705,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5344,6 +5248,19 @@
       }
     },
     {
+      "_key": "cd6edf539faa79ba5badd193bb758d8e",
+      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1231,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "cddf2df1ab5f9e8ce396e108e19ec3de",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/443311fb3734a1cf6bd8a417e8313d7e",
@@ -5351,6 +5268,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 381,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ce08dc2a8f7b3360ac81a3d2e9f86003",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d89e069a8d786a18633c1a176c57657c",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1517,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5370,6 +5300,19 @@
       }
     },
     {
+      "_key": "ce7d904724ff4e79da3c34aec5568468",
+      "_from": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 836,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "cf0308917f709653d388d904d028100b",
       "_from": "vertices/95f5157ee56369a53815586174995970",
       "_to": "vertices/22d10ce5e86bdbdaee9e6575bfc920fd",
@@ -5377,6 +5320,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 300,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cf1c80d3236a52085cd98389beb9107f",
+      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1265,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5474,19 +5430,6 @@
       }
     },
     {
-      "_key": "d901c17f175c63607cc3579df49aeef9",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/36cd03eb962de0b1e17af44499927b19",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1470,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d97e43c81d14faae88e3805f4ae767b1",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/e61d3d2a7b991830d6b5367cedeae8f7",
@@ -5526,13 +5469,13 @@
       }
     },
     {
-      "_key": "db370318a254a34ee1ab73d194596cbd",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_key": "da545e2d0bae2ded51b1475debcfcb6d",
+      "_from": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 677,
+      "line": 279,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5604,6 +5547,32 @@
       }
     },
     {
+      "_key": "e0153808038a013cd16a30622a30b671",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1341,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e0159981e8bcc67e4d286ebfbb41f68a",
+      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1256,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e01eb6285271038285e0b07cdf76c393",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
@@ -5643,6 +5612,19 @@
       }
     },
     {
+      "_key": "e2766ff2865c8ca98086a200219df89e",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1318,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e3d19343389cc408adca04edeec441e6",
       "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
       "_to": "vertices/841af118914da1a73622e77a4cf367e0",
@@ -5656,26 +5638,26 @@
       }
     },
     {
-      "_key": "e60046d6055b04a944775b597d2243e5",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_key": "e740418a499bb370b34c69a7bcbba277",
+      "_from": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 943,
+      "line": 779,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e810c812ae445312ed414515a67a7e4f",
+      "_key": "e838ea4a441ed2166efbc28f5c3feba3",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/f9cc90b8d0f368aa4fac9f1fda668f70",
-      "type": "has-type",
+      "_to": "vertices/36cd03eb962de0b1e17af44499927b19",
+      "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1306,
+      "line": 1464,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5786,32 +5768,6 @@
       }
     },
     {
-      "_key": "edcc883f73bf5c9e58e97659099472b4",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1483,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ee10cb2830ff83202fae1e8b6dfe9a66",
-      "_from": "vertices/cdc3ab5957d405146750aaff27c78bab",
-      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 518,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f08cf1d737d852b47567f63b58699dc7",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/d4a2da2c00dcff26b6aa1eace361af48",
@@ -5838,13 +5794,26 @@
       }
     },
     {
-      "_key": "f30ae34b65fae122762a1bbcb6a1ae7e",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_key": "f201bfd06c73173bca98c7e071874712",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/f9cc90b8d0f368aa4fac9f1fda668f70",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1300,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f20bfb07df75adef8c8ed38050e92d73",
+      "_from": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 680,
+      "line": 766,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5858,6 +5827,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 427,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f5a3ae82bff89b63c2a730d5e0ed3688",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 692,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5948,8 +5930,8 @@
     "contentHash": "sha256:ae00961819215a48622998edf5a34335b4d7561561837a6329db93542ec9575d"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.44",
-    "extracted_at": "2026-12-01T00:44:29.099Z",
+    "extractor_version": "code-graph@0.3.58",
+    "extracted_at": "2026-12-01T15:52:01.901Z",
     "files": {
       "apps/maestro/src/core/detect.ts": "sha256:05047829307f85a0bd19f8bb1a05c94de8366cccb10440a738c869c7a71aae7e",
       "apps/maestro/src/core/hook-arbitration.ts": "sha256:1a20d2f957fea372e6657af90b7d961682be6a8a318d0dbb53e043802ea09a48",
@@ -5957,7 +5939,7 @@
       "apps/maestro/src/core/runtime-version.ts": "sha256:0a3795f6d0642f0657bde9a14d69a984a1bb3c9c70337c802770261d7a007a6c",
       "apps/maestro/src/core/uninstall.ts": "sha256:9d16822c8bb4960277a7894958dd72114c6932617ae147b2d8eb37331e079b5b",
       "apps/maestro/src/renderer/src/components/install-report-card.tsx": "sha256:a7bb682f53a65038771df851502ab0b85a17497c4cead1b2ecfc9af5ef58184c",
-      "apps/maestro/src/renderer/src/routes/maestro.tsx": "sha256:e673929805106fb508bdb058909b0f6d5fe7c0d74b8f4260b92b21fc4c1b391d",
+      "apps/maestro/src/renderer/src/routes/maestro.tsx": "sha256:ba071bcee355e9f266ea1f236d5db341d85a7915c68e650547d97043b9f3b888",
       "apps/maestro/src/renderer/src/utils/install-context.tsx": "sha256:20b2a4603378c43a82207611534b2d88ebb8c1acfe7ccd8fa6438da2fd2e1122",
       "apps/maestro/src/renderer/src/utils/maestro.ts": "sha256:132eb5ffb509ff1e4928912cffe969aa61fd468cfbfc8af3319eb48773c57b8d"
     }
