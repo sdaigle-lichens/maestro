@@ -1095,5 +1095,10 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

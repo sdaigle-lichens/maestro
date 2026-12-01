@@ -1229,10 +1229,14 @@
     "to_maestro_tasks": [
       "confidence-check",
       "code-graph:use-code-architecture-design-check"
-    ]
+    ],
+    "maestro_manager": []
   },
   "end_skills": {
-    "maestro": []
+    "maestro": [],
+    "maestro_manager": [
+      "code-graph:refactor-scout"
+    ]
   },
   "landing_skill": "maestro:land-the-task",
   "landing": {
