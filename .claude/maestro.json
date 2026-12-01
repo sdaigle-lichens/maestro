@@ -1410,8 +1410,5 @@
     }
   },
   "use_maestro_tasks": true,
-  "worker_model": "sonnet",
-  "worker_runtime": "docker",
-  "manager_approval": true,
-  "worker_code_mode": true
+  "worker_model": "sonnet"
 }

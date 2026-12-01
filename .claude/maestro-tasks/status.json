@@ -1049,16 +1049,39 @@
     "epic": "worktree-handoff-fixes"
   },
   "199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md": {
+    "status": "done",
+    "blockedBy": [
+      "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
+    ],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "0911dab804af9fd1fabd9eb2c7516d471337f4ed",
+      "at": "2026-12-01T00:44:39.380Z"
+    }
+  },
+  "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md": {
     "status": "ready",
     "blockedBy": [
       "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
     ],
     "epic": "containerized-workers"
   },
-  "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md": {
+  "201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md": {
     "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md": {
+    "status": "blocked",
     "blockedBy": [
-      "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
+      "198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md",
+      "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md"
     ],
     "epic": "containerized-workers"
   }

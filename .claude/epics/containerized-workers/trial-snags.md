@@ -23,6 +23,17 @@ Sources: the manager session, worker reports and post-mortems (r001–r024), EPI
 | 14 | A long task assumed a gate existed, and adversarial test rounds on a heuristic guard didn't converge | 187 (session skipped its post-mortem) | Task writers mark unchecked claims "assumed, unverified" (rule exists); a heuristic-guard task states a stopping rule up front. Throwaway-HOME probes: rule added in 618e87c | process |
 | 15 | The usage limit paused running workers | 185, 190 | None in Maestro; noted | — |
 
+Triage (manager, user-approved, after 199):
+- #4, #5, #12 → task 202 (hooks from a subfolder, channel-write log, hooks.md row).
+- #7 → task 203 (after 198 and 200).
+- #10 → task 201, with 199's findings: `approval-request` crash without `--from`, Docker worker SendMessage never reaching the manager, the merge refusal's restore hint (called files absent from the branch identical, quoted several paths as one).
+- #9, #13 → task 200. #2 → 200's grant trial.
+- #6 fixed already: the refusal names the checkout and the files (`landing-guards.ts`).
+- #11 fixed already: `maestro-update/SKILL.md` describes the `Edit(...)` rules.
+- #1, #3 and a scribe running code-graph against the main checkout (199) → note n006 to code-graph-cutover, asking it to check newer code-graph releases first.
+- REPL guard false denials (199: 8 dynamic denials, all false, no evasions) → no task yet; too little data.
+- #8 → user settings. #14, #15 → process notes.
+
 Accepted as is by the user: the scribe can't edit `plugins/` (the backend does it with approval); the backend agent's `cd` + `sed -i` (179).
 
 ## Fixed during the trial

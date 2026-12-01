@@ -118,21 +118,13 @@
     },
     {
       "name": "containerized-workers-199",
-      "pane": "wR:pG",
       "added_at": "2026-11-30T21:20:46.556Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": false,
       "code_mode": true,
-      "task": ".claude/maestro-tasks/199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md"
-    },
-    {
-      "name": "probe-199-stale",
-      "added_at": "2026-11-30T21:25:34.087Z",
-      "runtime": "docker",
-      "manager_approval": true,
-      "approvals_in_manager": false,
-      "code_mode": true
+      "task": ".claude/maestro-tasks/199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "finished_at": "2026-12-01T00:46:50.197Z"
     }
   ],
   "log": [
@@ -942,6 +934,36 @@
       "id": "r024",
       "file": "inbox/r024-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
       "at": "2026-11-30T21:32:35.117Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "file": "inbox/r025-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "at": "2026-12-01T00:11:31.970Z",
+      "from": "containerized-workers-199"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "file": "inbox/r026-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "at": "2026-12-01T00:13:33.500Z",
+      "from": "containerized-workers-199"
+    },
+    {
+      "kind": "ack",
+      "id": "r025",
+      "file": "inbox/r025-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "at": "2026-12-01T00:14:57.041Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md",
+      "at": "2026-12-01T00:14:57.094Z",
       "by": "containerized-workers"
     }
   ]
