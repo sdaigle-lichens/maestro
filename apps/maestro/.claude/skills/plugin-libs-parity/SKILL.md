@@ -342,6 +342,9 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 - `187`: `maestro-epic` adds `landingStops`; `repl-code.ts` is imported by both `approval-guard.ts`
   and `channel-write-guard.ts`, so an edit there reaches `maestro-epic` and `maestro-session`.
   `maestro-worker-runtime` adds `resolveWorkerCodeMode`, `resolveCodeModeModel` and `CODE_MODE_ENV`.
+- `198`: `maestro-session` adds `resolveHandoffRoute` and `resolvedEdgeLabel` from `handoff-route.ts` (pure;
+  imports only `handoff-label.ts`). `handoff-check.ts` and the loop-back payload expectation both call it, so an
+  edit to `handoff-route.ts` reaches `maestro-session` and needs the build.
 
 ## Why the build is so specific
 

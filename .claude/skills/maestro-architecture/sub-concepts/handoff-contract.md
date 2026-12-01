@@ -19,7 +19,7 @@ The subagent has no static knowledge of its handoffs — the `SubagentStart` hoo
    leaves the node, resolved _through_ non-agent nodes like `human review` to the next agent) plus
    each labeled `condition` edge. Unlabeled condition edges are skipped — they aren't routable.
 3. An instruction to **end its final message with exactly one `HANDOFF: <label>`** (`success`, or
-   the exact condition label).
+   the condition label copied whole, parenthetical included; `198`).
 4. **The `handoff_details` payload protocol per route** — see below.
 
 The route walk itself is `handoffRoutes()` in `lib/maestro-session.cjs`, shared with the
@@ -67,8 +67,8 @@ exactly as it reads session state.
 ## What the orchestrator does with the line
 
 The orchestrator (`templates/maestro/SKILL.md`, Step 5) reads the `HANDOFF:` line: `success`
-continues the workflow's success path; a label matching a condition edge routes back to that edge's
-target node — resuming the target agent when `maestro-resume-target.cjs` finds it a completed run
+continues the workflow's success path; a label matching a condition edge (exactly, or as one unique
+near-miss, see below) routes back to that edge's target node — resuming the target agent when `maestro-resume-target.cjs` finds it a completed run
 this session (`039`, see `agent-resume.md`), otherwise dispatching a fresh `Task` exactly as the
 success path always does. A missing/unknown line is never
 silently `success` (`083`, below).
@@ -76,8 +76,39 @@ silently `success` (`083`, below).
 **Label normalisation (`183`).** `lastHandoffLabel` reads every label through `normalizeHandoffLabel`
 (`core/handoff-label.ts`), which strips surrounding quotes (straight and curly) and trailing `. , ; : !`:
 `"success"`, `success.` and `success"` all route as `success`. Only the edges of the label are stripped;
-a condition label's inner text must still match the `maestro.json` label exactly. The interim-stop gate's
+a condition label's inner text is still compared exactly. The only tolerance is the near-miss rule below. The interim-stop gate's
 line-start check (`UPPER_HANDOFF_LABEL_RE`) tolerates a leading quote too.
+
+**Tolerant matching of a near-miss label (`198`).** An exact match (case-insensitive, after
+`normalizeHandoffLabel`) is tried first, so a label that routed before routes the same. Only when no
+edge matches exactly does `resolveHandoffRoute(label, routes, verdict?)` (`core/handoff-route.ts`, pure,
+shipped in `maestro-session`) look for ONE edge it names. Task 197's `@test` ended `FAIL: backend code`
+for the edge `FAIL: backend code (a test exposes a defect)` and the run was reported unrouted.
+
+- **Verdict class.** A label starting `FAIL` sees only FAIL edges; any other label sees only non-FAIL edges.
+  A label with no verdict prefix takes the report's verdict as the tiebreak. `success` is never a target.
+- **A fit** is the written text (verdict prefix and edge punctuation stripped) being a word-boundary prefix
+  of the edge's text, or naming that edge's receiver as a whole word (`FAIL: backend code` names `backend`).
+- **Result.** Exactly one fit: `near`. `checkRoute` returns a non-blocking `near_miss` issue carrying the label
+  written and the edge chosen; `handoff-issues` prints `routed <written> -> <edge>` and the orchestrator follows
+  that edge. Two or more fits: `ambiguous`, kept as `unrouted` with `candidates` listed; no fit: `none`,
+  `unrouted` as before. The orchestrator stops and asks on both.
+- **The payload follows the edge.** `checkPayload` (4th argument, the sender's full route list),
+  `expectedLoopbackPayloads` and so `maestro-resume-target.cjs` judge the payload against the RESOLVED edge's
+  label. A `near_miss` never hides a `missing_payload`: the payload check still runs and wins.
+- **Limits.** No fuzzy scoring: a typo (`FAIL: backnd code`), a reordered or reworded label, a bare `FAIL` or a
+  label fitting two edges is not guessed. Only the
+  sender's edges in the ACTIVE workflow count; with no recorded workflow nothing is judged, as before.
+- **`blocked` differs by path.** On the stop check (`checkRoute`) the exact `blocked` label is tested before
+  the near-miss, so it is never a near-miss there. On the resume-target path (`resolvedEdgeLabel`, which
+  sets the payload a loop-back expects) no such check runs: `blocked` can resolve as a near-miss to an
+  edge whose text starts with `blocked` (e.g. `blocked: needs credentials`), and the payload is then
+  judged against that edge. The two paths can disagree. No test covers the resume-path case.
+- **Not proven by tests or live runs.** The routing block's "copy the label whole" wording is not pinned by
+  any test. The `near_miss` record written to `session.json` `handoff_issues` by the SubagentStop hook is
+  not exercised by `handoff-route-198.test.ts`, and no live run has shown it.
+- **The cause is also treated.** The injected routing block says to copy the listed label whole, parenthetical
+  included, and never reuse one from another workflow, agent file or template.
 
 ### Verdict and HANDOFF must agree (`083`)
 

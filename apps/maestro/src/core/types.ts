@@ -416,12 +416,17 @@ export interface HandoffIssueRecord {
   /** `missing_payload` (`087`/`088`): a route's channel file was not written, or a loop-back's expected file is absent. */
   /** `unrouted` (`108`): a condition label the active workflow has no edge for. */
   /** `blocked`: the agent ended `HANDOFF: blocked` (setup or environment only the user can fix). */
-  kind: "missing" | "contradiction" | "missing_payload" | "unrouted" | "blocked";
+  /** `near_miss` (`198`): the label fits exactly one edge; it was routed there (non-blocking). */
+  kind: "missing" | "contradiction" | "missing_payload" | "unrouted" | "blocked" | "near_miss";
   verdict: "SUCCESS" | "FAIL" | null;
   label: string | null;
   message: string;
   /** Project-relative channel files a `missing_payload` issue is about. */
   files?: string[];
+  /** `near_miss`: the exact label of the edge taken. */
+  edge?: string;
+  /** `unrouted` with a label that fit two or more edges: those edges' labels. */
+  candidates?: string[];
 }
 
 /** One channel file handed to a resumed agent by path (`088`). */

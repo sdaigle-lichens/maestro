@@ -191,6 +191,7 @@ __export(maestro_session_exports, {
   missingDependenciesNotice: () => missingDependenciesNotice,
   missingLoopbackPayload: () => missingLoopbackPayload,
   nodeLabel: () => nodeLabel,
+  normalizeHandoffLabel: () => normalizeHandoffLabel,
   noteDispatch: () => noteDispatch,
   noteEntrance: () => noteEntrance,
   originHeadUnsetMessage: () => originHeadUnsetMessage,
@@ -246,12 +247,14 @@ __export(maestro_session_exports, {
   reportVerdict: () => reportVerdict,
   resolveCommit: () => resolveCommit,
   resolveHandoff: () => resolveHandoff,
+  resolveHandoffRoute: () => resolveHandoffRoute,
   resolveProjectSkillPath: () => resolveProjectSkillPath,
   resolveSearchList: () => resolveSearchList,
   resolveSessionId: () => resolveSessionId,
   resolveSessionPaths: () => resolveSessionPaths,
   resolveVerifyCommand: () => resolveVerifyCommand,
   resolveWorkflowName: () => resolveWorkflowName,
+  resolvedEdgeLabel: () => resolvedEdgeLabel,
   restoreInterruptedDeliveries: () => restoreInterruptedDeliveries,
   restoreUserFiles: () => restoreUserFiles,
   resumeTarget: () => resumeTarget,
@@ -259,6 +262,7 @@ __export(maestro_session_exports, {
   retireResumeDeliveries: () => retireResumeDeliveries,
   retireScope: () => retireScope,
   reviewFileName: () => reviewFileName,
+  routedEdgeLabel: () => routedEdgeLabel,
   routesFrom: () => routesFrom,
   runProfile: () => runProfile,
   runStartedAt: () => runStartedAt,
@@ -2458,6 +2462,49 @@ async function awaitHandback(read, sleep, waitMs = HANDBACK_WAIT_MS, pollMs = HA
 }
 var sendMessageHandoff = handbackHandoff;
 
+// src/core/handoff-route.ts
+var SUCCESS_LABEL = "success";
+var VERDICT_PREFIX_RE = /^(fail(?:ure|ed)?|success|pass(?:ed)?)\b[\s:;,.\-–—]*/i;
+var EDGE_PUNCT_RE = /^[\s"'“”‘’:;,.\-–—]+|[\s"'“”‘’:;,.!\-–—]+$/g;
+function isFailLabel(label) {
+  return /^fail(?:ure|ed)?\b/i.test(label.trim());
+}
+function bodyOf(label) {
+  return label.trim().replace(VERDICT_PREFIX_RE, "").replace(EDGE_PUNCT_RE, "").replace(/\s+/g, " ").toLowerCase();
+}
+function isWordPrefix(prefix, text2) {
+  if (!prefix || !text2.startsWith(prefix)) return false;
+  return text2.length === prefix.length || !/\w/.test(text2[prefix.length]) || !/\w/.test(prefix[prefix.length - 1]);
+}
+function namesWord(written, word) {
+  const escaped = word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`).test(written);
+}
+function resolveHandoffRoute(label, routes, verdict) {
+  const written = normalizeHandoffLabel(label);
+  const want = written.toLowerCase();
+  const exact = routes.find((r) => r.label.toLowerCase() === want);
+  if (exact) return { kind: "exact", route: exact };
+  if (want === SUCCESS_LABEL) return { kind: "none" };
+  const prefixed = VERDICT_PREFIX_RE.test(written);
+  const wantsFail = prefixed ? isFailLabel(written) : verdict === "FAIL";
+  const text2 = bodyOf(written);
+  if (!text2) return { kind: "none" };
+  const fits = routes.filter((r) => {
+    if (r.label.toLowerCase() === SUCCESS_LABEL) return false;
+    if (isFailLabel(r.label) !== wantsFail) return false;
+    if (isWordPrefix(text2, bodyOf(r.label))) return true;
+    return !!r.receiver && namesWord(text2, r.receiver);
+  });
+  if (fits.length === 1) return { kind: "near", route: fits[0], written };
+  if (fits.length > 1) return { kind: "ambiguous", candidates: fits };
+  return { kind: "none" };
+}
+function resolvedEdgeLabel(label, routes, verdict) {
+  const res = resolveHandoffRoute(label, routes, verdict);
+  return res.kind === "exact" || res.kind === "near" ? res.route.label : null;
+}
+
 // src/core/handoff-check.ts
 var BLOCKED_LABEL = "blocked";
 var VERDICT_RE = /verdict["'*]*\s*[:=]\s*["'*]*\s*(SUCCESS|FAIL(?:URE|ED)?|PASS(?:ED)?)\b(?!\s*\|)/gi;
@@ -2493,7 +2540,9 @@ function checkRoute(msg, routes, workflow) {
   const label = lastHandoffLabel(msg);
   if (label === null || label.toLowerCase() === "success") return null;
   const want = label.toLowerCase();
-  if (routes.some((r) => r.label.toLowerCase() === want)) return null;
+  const verdict = reportVerdict(msg);
+  const res = resolveHandoffRoute(label, routes, verdict);
+  if (res.kind === "exact") return null;
   if (want === BLOCKED_LABEL) {
     return {
       kind: "blocked",
@@ -2502,18 +2551,42 @@ function checkRoute(msg, routes, workflow) {
       message: "The subagent stopped on something only the user can fix (setup or environment), not a code defect. Stop: tell the user exactly what it says they must do. Once they confirm it is done, resume the same agent (SendMessage to its agent_id). Do not route to a fix loop and do not dispatch another agent."
     };
   }
+  if (res.kind === "near") {
+    return {
+      kind: "near_miss",
+      verdict,
+      label,
+      edge: res.route.label,
+      message: "The subagent ended HANDOFF: " + label + ', which is not the exact label of any condition edge in workflow "' + workflow + '", but it fits exactly one: "' + res.route.label + '". Routed there: follow that edge as if the agent had ended with its exact label, and tell the user which label was written and which edge was taken.'
+    };
+  }
   const known = routes.filter((r) => r.label.toLowerCase() !== "success").map((r) => r.label);
+  if (res.kind === "ambiguous") {
+    const candidates = res.candidates.map((r) => r.label);
+    return {
+      kind: "unrouted",
+      verdict,
+      label,
+      candidates,
+      message: "The subagent ended HANDOFF: " + label + ', which is not the exact label of any condition edge in workflow "' + workflow + '" and fits more than one: ' + candidates.join("; ") + ". Stop: do not pick one yourself. Tell the user what the agent could not do and ask which edge applies (or switch workflow, dispatch an agent outside it, or stop). Do not dispatch another agent on your own."
+    };
+  }
   return {
     kind: "unrouted",
-    verdict: reportVerdict(msg),
+    verdict,
     label,
     message: "The subagent ended HANDOFF: " + label + ', which no condition edge in workflow "' + workflow + '" handles (its conditions: ' + (known.length ? known.join(", ") : "none") + "). Stop: tell the user what the agent could not do and let them choose (switch workflow, dispatch an agent outside it, or stop). Do not dispatch another agent on your own."
   };
 }
-function checkPayload(msg, routes, written) {
+function routedEdgeLabel(msg, routes) {
   const label = lastHandoffLabel(msg);
   if (label === null) return null;
-  const want = label.toLowerCase();
+  return resolvedEdgeLabel(label, routes, reportVerdict(msg));
+}
+function checkPayload(msg, routes, written, allRoutes) {
+  const label = lastHandoffLabel(msg);
+  if (label === null) return null;
+  const want = (allRoutes && routedEdgeLabel(msg, allRoutes) || label).toLowerCase();
   const unwritten = routes.filter((r) => r.label.toLowerCase() === want && !written(r));
   if (unwritten.length === 0) return null;
   const receivers = unwritten.map((r) => r.receiver);
@@ -2840,9 +2913,9 @@ function latestWorkflowHandoff(lines) {
   }
   return latest;
 }
-function expectedLoopbackPayloads(latest, senderRoutes, target) {
+function expectedLoopbackPayloads(latest, senderRoutes, target, allRoutes) {
   if (!latest) return [];
-  const want = latest.label.toLowerCase();
+  const want = (allRoutes && resolvedEdgeLabel(latest.label, allRoutes) || latest.label).toLowerCase();
   const receiver = bareAgentName(target);
   return senderRoutes.filter((r) => r.label.toLowerCase() === want && r.receiver === receiver);
 }
@@ -4807,6 +4880,7 @@ function meetingNotice(meeting, agentType) {
   missingDependenciesNotice,
   missingLoopbackPayload,
   nodeLabel,
+  normalizeHandoffLabel,
   noteDispatch,
   noteEntrance,
   originHeadUnsetMessage,
@@ -4862,12 +4936,14 @@ function meetingNotice(meeting, agentType) {
   reportVerdict,
   resolveCommit,
   resolveHandoff,
+  resolveHandoffRoute,
   resolveProjectSkillPath,
   resolveSearchList,
   resolveSessionId,
   resolveSessionPaths,
   resolveVerifyCommand,
   resolveWorkflowName,
+  resolvedEdgeLabel,
   restoreInterruptedDeliveries,
   restoreUserFiles,
   resumeTarget,
@@ -4875,6 +4951,7 @@ function meetingNotice(meeting, agentType) {
   retireResumeDeliveries,
   retireScope,
   reviewFileName,
+  routedEdgeLabel,
   routesFrom,
   runProfile,
   runStartedAt,
