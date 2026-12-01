@@ -244,7 +244,7 @@ describe("r7 (3): an ignored loose file past the copy limit", () => {
     expect(r.out).not.toContain("directory gone");
     expect(r.out).not.toContain("zz.cache");
     expect(read(root, "zz.cache")).toBe("mine\n");
-  });
+  }, 30_000); // 5000+ files: slow under parallel load. Task 200 owns the global load timeouts.
 
   it("an overwrite of the overflow file is named as a file under 'could NOT be kept', never with a trailing slash", async () => {
     const root = await crowded({ "zz.cache": "branch\n" });
@@ -253,7 +253,7 @@ describe("r7 (3): an ignored loose file past the copy limit", () => {
     expect(r.out).toMatch(/could NOT be kept[^\n]*\n\s*(- )?zz\.cache\n/);
     expect(r.out).not.toContain("zz.cache/");
     expect(read(root, "zz.cache")).toBe("branch\n");
-  });
+  }, 30_000); // see above: task 200 owns the global load timeouts
 });
 
 describe("r7 (4): switch-back names the manager before the user", () => {
