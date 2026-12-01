@@ -76,6 +76,13 @@ const commitAll = (cwd: string, message: string) => {
   git(cwd, "commit", "-q", "-m", message);
 };
 const head = (root: string) => git(root, "rev-parse", "HEAD");
+
+// `209`: the tracker a claim or `done` left modified is committed first, as its own bookkeeping
+// commit; this is the commit below it (or `sha` itself when there is none).
+const belowBookkeeping = (root: string, sha: string) =>
+  git(root, "log", "-1", "--format=%s", sha).startsWith("chore: bookkeeping before merging")
+    ? git(root, "rev-parse", `${sha}^`)
+    : sha;
 const tracked = (root: string) => git(root, "status", "--porcelain", "--untracked-files=no");
 
 type Tracker = Record<string, { status: string; unmerged?: boolean; landing?: Record<string, string> }>;
@@ -207,7 +214,7 @@ describe("QA: auto-commit pathspec edge cases", () => {
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
     // The merge's first parent is the old main tip: no chore commit was made for the untracked file.
-    expect(git(root, "rev-parse", "HEAD^1")).toBe(before);
+    expect(belowBookkeeping(root, git(root, "rev-parse", "HEAD^1"))).toBe(before);
     expect(git(root, "ls-files", "--others", "--exclude-standard", "notes")).toBe("notes/brand-new.md");
   });
 
@@ -603,7 +610,7 @@ describe("QA: never_commit_paths", () => {
     const before = head(root);
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
-    expect(git(root, "rev-parse", "HEAD^1")).toBe(before);
+    expect(belowBookkeeping(root, git(root, "rev-parse", "HEAD^1"))).toBe(before);
     expect(read(root, HEADFILE)).toBe("local\n");
     expect(git(root, "show", `HEAD:${HEADFILE}`)).toBe("committed");
   });

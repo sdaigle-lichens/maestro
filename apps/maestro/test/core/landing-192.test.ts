@@ -135,6 +135,13 @@ function generatedConflict(root: string, extra: Record<string, string> = {}): st
 }
 
 const head = (root: string) => git(root, "rev-parse", "HEAD");
+
+// `209`: the tracker a claim or `done` left modified is committed first, as its own bookkeeping
+// commit; this is the commit below it (or `sha` itself when there is none).
+const belowBookkeeping = (root: string, sha: string) =>
+  git(root, "log", "-1", "--format=%s", sha).startsWith("chore: bookkeeping before merging")
+    ? git(root, "rev-parse", `${sha}^`)
+    : sha;
 const dirty = (root: string) => git(root, "status", "--porcelain", "--untracked-files=no", "--", ".", ":!.claude");
 
 describe("merge: auto-commit paths", () => {
@@ -148,7 +155,7 @@ describe("merge: auto-commit paths", () => {
     expect(r.code, r.out).toBe(0);
     const chore = git(root, "rev-parse", "HEAD^1");
     expect(git(root, "log", "-1", "--format=%s", chore)).toBe(AUTO_SUBJECT);
-    expect(git(root, "rev-parse", `${chore}^`)).toBe(before);
+    expect(belowBookkeeping(root, git(root, "rev-parse", `${chore}^`))).toBe(before);
     expect(git(root, "show", "--name-only", "--format=", chore)).toBe("notes/n.md");
     expect(read(root, "work.txt")).toBe("w\n");
     expect(dirty(root)).toBe("");

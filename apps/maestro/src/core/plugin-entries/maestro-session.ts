@@ -376,7 +376,22 @@ export {
   type TrackerMap,
   // `192`: `merge` and `rebase` find the project's paths below the git top level.
   projectPrefixFor,
+  // `209`: the bookkeeping `merge` commits first (status.json, .claude/epics/**, scribe-output/**).
+  BOOKKEEPING_DIRS,
+  isBookkeepingPath,
+  bookkeepingChanges,
+  bookkeepingSubject,
 } from "../landing-guards.js";
+// `209`: `rebase` checks the files it would rewrite are writable first, and undoes a failed start.
+export {
+  pathsRebaseRewrites,
+  checkRebaseWritable,
+  snapshotForRebase,
+  restoreAfterFailedRebase,
+  type RebaseSnapshot,
+  type RebaseRestore,
+  type RebaseWriteCheck,
+} from "../rebase-guard.js";
 // `192`: the `landing` settings, the bounded lock wait, the auto-commit, the regeneration of
 // conflicted generated files and the checks behind `land-result` and `mark-merged`.
 export {

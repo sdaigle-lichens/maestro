@@ -38,6 +38,23 @@ default branch (`reachableFromDefault`). For a squash or rebase merge the head i
 branch, so pass `--merged-as <sha>`, the commit the PR actually landed as; that commit is checked the
 same way. Pull before marking.
 
+## Bookkeeping before a merge (`209`)
+
+`merge` commits the main checkout's leftover bookkeeping first, in one separate commit
+`chore: bookkeeping before merging task-NNN`, then merges. Bookkeeping is `status.json`
+(`.claude/maestro-tasks/status.json`), `.claude/epics/**` and `scribe-output/**`, modified, staged or
+untracked, minus `never_commit_paths`. Any other dirty file still refuses by name. The commit is undone
+with a soft reset only while HEAD is still that commit; if HEAD moved, it stays and the message says so.
+Code: `isBookkeepingPath`, `bookkeepingChanges`, `bookkeepingSubject` in `landing-guards.ts`.
+
+## Rebase writes (`209`)
+
+`rebase` lists the files it would rewrite (`pathsRebaseRewrites`) and checks each is writable
+(`unwritablePaths`, `fs.accessSync` W_OK) before it starts. An unwritable path changes nothing and prints
+`! git -C <checkout> rebase <onto>` for the user to run outside the sandbox. A rebase that fails partway
+aborts and restores the worktree; its message never says "Nothing was rebased" over a changed tree.
+Code: `rebase-guard.ts` (`checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`).
+
 ## Refusing without losing a file
 
 - A merge that refuses after its auto-commit undoes that commit (`undoAutoCommit`); a regeneration that

@@ -148,6 +148,44 @@ export function untrackedPaths(git: GitRunner, root: string): string[] {
   return r.out.split("\0").filter((rel) => rel !== "" && !isMaestroStatePath(rel, prefix));
 }
 
+// ── bookkeeping the main checkout carries (`209`) ───────────────────────────
+
+/**
+ * The bookkeeping paths a merge commits for the user, in one separate commit, before it merges:
+ * the shared task tracker (`.claude/maestro-tasks/status.json`, named by `trackerRel`), everything
+ * under `.claude/epics/` (EPIC.md, state.json, inbox files) and everything under `scribe-output/`
+ * (code-graph's graphs). Nothing else is bookkeeping: a task file, a skill or a settings file is
+ * the user's to commit.
+ */
+export const BOOKKEEPING_DIRS: readonly string[] = [".claude/epics/", "scribe-output/"];
+
+/** Whether the repo path `rel` is bookkeeping (see `BOOKKEEPING_DIRS`) of the project at `projectPrefix`. */
+export function isBookkeepingPath(rel: string, projectPrefix: string, trackerRel: string): boolean {
+  const p = rel.replace(/\\/g, "/").replace(/^\.\//, "");
+  if (p === trackerRel) return true;
+  const prefix = projectPrefix.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/*$/, "");
+  const scoped = prefix ? `${prefix}/` : "";
+  return BOOKKEEPING_DIRS.some((d) => p.startsWith(`${scoped}${d}`));
+}
+
+/**
+ * Every bookkeeping path in the checkout `top` with a change (tracked, staged or not, or untracked and
+ * not ignored), repo paths sorted. Read at the top level so a project below it sees the whole list.
+ */
+export function bookkeepingChanges(git: GitRunner, top: string, projectPrefix: string, trackerRel: string): string[] {
+  const dirty = git(top, [...REPO_DIFF_NAMES, "HEAD"]);
+  const fresh = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z"]);
+  const names = [dirty, fresh].flatMap((r) => (r.ok ? r.out.split("\0") : []));
+  return [...new Set(names.map((rel) => rel.trim()).filter((rel) => rel !== ""))]
+    .filter((rel) => isBookkeepingPath(rel, projectPrefix, trackerRel))
+    .sort();
+}
+
+/** The subject of the commit `merge` makes of the bookkeeping, naming the branch it is about to merge. */
+export function bookkeepingSubject(branch: string): string {
+  return `chore: bookkeeping before merging ${branch}`;
+}
+
 // ── the merge target ────────────────────────────────────────────────────────
 
 export type TargetCheckoutVerdict =
@@ -172,7 +210,7 @@ export type TargetCheckoutVerdict =
 export function checkTargetCheckout(
   git: GitRunner,
   root: string,
-  options: { tolerate?: (rel: string) => boolean } = {}
+  options: { tolerate?: (rel: string) => boolean; bookkeeping?: (rel: string) => boolean } = {}
 ): TargetCheckoutVerdict {
   const branch = currentBranch(git, root);
   const def = defaultBranch(git, root);
@@ -191,11 +229,12 @@ export function checkTargetCheckout(
   const all = dirtyTrackedPaths(git, root);
   if (all === null) return no("unreadable", `could not read the status of ${root}`);
   const tolerated = options.tolerate ? all.filter(options.tolerate) : [];
-  const dirty = all.filter((rel) => !tolerated.includes(rel));
+  // `209`: bookkeeping is committed by the merge itself, so it never makes the checkout "dirty".
+  const dirty = all.filter((rel) => !tolerated.includes(rel) && !(options.bookkeeping && options.bookkeeping(rel)));
   if (dirty.length)
     return no(
       "dirty",
-      `the main checkout (${root}) has uncommitted changes to ${dirty.length} tracked path(s) (e.g. ${dirty[0]}) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files do not count)`,
+      `the main checkout (${root}) has uncommitted changes to ${dirty.length} tracked path(s) (e.g. ${dirty[0]}) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files and scribe-output/ do not count)`,
       dirty
     );
   return { ok: true, branch, defaultBranch: def, untracked: untrackedPaths(git, root), tolerated };

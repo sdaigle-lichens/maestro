@@ -401,7 +401,14 @@ Three protections keep a container from acting on a stale or shared view (`191`)
    `landing.lock_files` lock and rebuild conflicting `landing.regenerate` files, so give it a long
    timeout (600000 ms). It commits changes matching `landing.auto_commit_paths` as a separate
    `chore:` commit (changes matching `landing.never_commit_paths` are never committed, do not block
-   it and are kept as they are), and records `merged` or `refused` on the task.
+   it and are kept as they are), and records `merged` or `refused` on the task. Leftover bookkeeping
+   on the main checkout is not yours to commit first: before merging, `merge` itself commits any
+   changed or untracked `status.json`, `.claude/epics/**` and `scribe-output/**` file as one separate
+   `chore: bookkeeping before merging task-NNN` commit (no question asked, taken back if the merge
+   then does not happen). Any other dirty file still makes it refuse, naming only those files.
+   `rebase` first checks it can write every file it would rewrite; if not, it changes nothing and
+   prints the `!` command for the user. A rebase that fails for another reason is aborted and the
+   worktree put back, so its message never says "Nothing was rebased" over a changed tree.
 4. **Report back.** Send the worker the `VERIFY` line, or the refusal or conflict list, as printed
    (a file and a pointer line when long). A refusal or conflict is fixed in the worker's worktree and
    needs a new approval for the new commit. Never resolve it yourself. Then continue with **A merge**
