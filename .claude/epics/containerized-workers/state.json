@@ -1347,6 +1347,24 @@
       "file": "inbox/r034-209-merging-a-task-commits-main-s-leftover-bookkeeping-first-and-a-rebase-the-sandbox-would-block-touches-nothing.md",
       "at": "2026-12-01T21:34:12.384Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m024",
+      "task": "203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md",
+      "round": 1,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-203/.claude/maestro-tasks/203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.review.md",
+      "at": "2026-12-01T22:48:19.507Z",
+      "from": "containerized-workers-203"
+    },
+    {
+      "kind": "verdict",
+      "id": "m024",
+      "task": "203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-01T22:48:34.362Z",
+      "by": "containerized-workers"
     }
   ]
 }
