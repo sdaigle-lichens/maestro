@@ -146,12 +146,12 @@
     },
     {
       "name": "containerized-workers-205",
-      "pane": "wR:pN",
       "added_at": "2026-12-01T14:54:40.930Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": false,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-01T15:53:35.992Z"
     },
     {
       "name": "containerized-workers-204",

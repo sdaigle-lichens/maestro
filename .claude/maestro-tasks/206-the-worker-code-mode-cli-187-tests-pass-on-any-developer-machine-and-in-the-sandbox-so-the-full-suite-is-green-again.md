@@ -27,3 +27,4 @@ None — can start immediately
 ## Manager direction
 
 Added before launch (user decision): deleting a failing test is allowed when it isn't important, meaning it duplicates coverage another test already gives or checks nothing a user would notice. This overrides "never skip or delete" above. Name each deleted test in the review brief, with the reason and the test that still covers it. Fix a test that guards real behaviour (Code Mode not bypassing the guardrails or approval gates, the launch command's model and token handling) rather than deleting it.
+- Priority: task 204 is paused after its backend step and waits for this task to merge, so it can rebase onto a green suite before its test step. Keep the scope to the 187 tests and the landing-192 diagnosis; land as soon as it's done.
