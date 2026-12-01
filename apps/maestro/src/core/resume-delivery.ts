@@ -41,6 +41,7 @@ import {
   type ChannelEntry,
 } from "./handoff-channels.js";
 import type { PayloadRoute } from "./handoff-payload.js";
+import { resolvedEdgeLabel, type RouteRef } from "./handoff-route.js";
 import { SESSION_END_LOG_KIND } from "./session-paths.js";
 import { bareAgentName } from "./success-path.js";
 import type { HandoffIssueRecord, MaestroSession, ResumeDelivery } from "./types.js";
@@ -226,10 +227,13 @@ export function latestWorkflowHandoff(lines: unknown[]): LatestHandoff | null {
 export function expectedLoopbackPayloads(
   latest: LatestHandoff | null,
   senderRoutes: PayloadRoute[],
-  target: string
+  target: string,
+  allRoutes?: RouteRef[]
 ): PayloadRoute[] {
   if (!latest) return [];
-  const want = latest.label.toLowerCase();
+  // `198`: a label that fits exactly one edge is judged as that edge's label; `allRoutes` are the
+  // sender's routes in the active workflow (not only the payload ones).
+  const want = ((allRoutes && resolvedEdgeLabel(latest.label, allRoutes)) || latest.label).toLowerCase();
   const receiver = bareAgentName(target);
   return senderRoutes.filter((r) => r.label.toLowerCase() === want && r.receiver === receiver);
 }

@@ -36,6 +36,18 @@ The matching rule must be the same in the app's code and in the plugin runtime t
 - .claude/skills/maestro-architecture/sub-concepts/handoff-contract.md
 - Shares plugin.json, generated libs and the orchestrator template with containerized-workers' 188 and multi-epic-coordination's 193: whoever merges later rebases, rebuilds with pnpm refresh:runtime and takes the next patch
 
+## Notes
+
+### Why the test agent wrote `FAIL: backend code` (197 run)
+
+Established from the config, the injection code and the 197 report; the 197 agent transcript itself was not available, so the last link is an inference.
+
+- The Backend workflow's `test -> backend` edge is `FAIL: backend code (a test exposes a defect)` (`.claude/maestro.json`). The SubagentStart injection (`maestro-inject-agent-context.js`) did list it, as `- HANDOFF: FAIL: backend code (a test exposes a defect) - when that condition applies (routes to backend)`, so the label was shown.
+- Nothing told the agent to copy it whole. `.claude/agents/test.md` demands a verbatim label only for the `test -> refactor` edge, and the injection said only "the exact condition label" in general terms. The parenthetical reads like an explanation, and `FAIL: backend code` is also the stem of the reviewer's edge `FAIL: backend code (style, data layer, ...)`, a similar label the same agent family sees. The agent dropped the parenthetical.
+- Not the cause: no handoff seed, `.claude/handoffs/test/*.md` or agent file contains the short label; `FAIL: a simple backend code fix found while testing` belongs to another workflow.
+
+What changed: the injected routing block now ends its label list with "Copy the label after HANDOFF: exactly as listed above, in full, including any text in parentheses; never shorten, reword or reuse a label from another workflow, agent file or template." Routing is also tolerant of a unique near-miss (`handoff-route.ts`), so a label that still drifts follows its one matching edge and is reported as `routed <written> -> <edge>`.
+
 ## Blocked by
 
 - `191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md`

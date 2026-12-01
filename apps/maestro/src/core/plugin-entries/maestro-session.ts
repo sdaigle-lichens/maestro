@@ -254,6 +254,7 @@ export {
   type HumanReviewVerdict,
 } from "../human-review-gate.js";
 export {
+  normalizeHandoffLabel,
   lastHandoffLabel,
   sendMessageHandoff,
   handbackHandoff,
@@ -275,12 +276,16 @@ export {
   checkHandoff,
   checkRoute,
   checkPayload,
+  routedEdgeLabel,
   reportVerdict,
   BLOCKED_LABEL,
   type HandoffIssue,
   type HandoffIssueKind,
   type PayloadRouteRef,
 } from "../handoff-check.js";
+// Tolerant label matching (`198`): the one rule the route check, the payload check and the loop-back
+// expectation share. Pure, `fs`-free; the `node:sqlite` grep on this bundle stays 0.
+export { resolveHandoffRoute, resolvedEdgeLabel, type RouteResolution, type RouteRef } from "../handoff-route.js";
 export {
   payloadRoutes,
   payloadRequirement,

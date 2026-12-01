@@ -6,8 +6,9 @@
 // hook and the tests use. fs-free.
 
 import { lastHandoffLabel } from "./handoff-label.js";
+import { resolveHandoffRoute, resolvedEdgeLabel, type RouteRef } from "./handoff-route.js";
 
-export type HandoffIssueKind = "missing" | "contradiction" | "missing_payload" | "unrouted" | "blocked";
+export type HandoffIssueKind = "missing" | "contradiction" | "missing_payload" | "unrouted" | "blocked" | "near_miss";
 
 /**
  * The one label any workflow agent may end with when it cannot go on without the user: a setup or
@@ -29,6 +30,10 @@ export interface HandoffIssue {
   receivers?: string[];
   /** `missing_payload` only: the project-relative channel files that were not written. */
   files?: string[];
+  /** `near_miss` only (`198`): the exact label of the edge the written label was routed to. */
+  edge?: string;
+  /** `unrouted` only, when the label fit two or more edges (`198`): those edges' labels. */
+  candidates?: string[];
 }
 
 /** The slice of a `PayloadRoute` (handoff-payload.ts) this judgement needs. */
@@ -90,11 +95,13 @@ export function checkHandoff(msg: unknown): HandoffIssue | null {
  * `routes` must be the sender's routes in the ACTIVE workflow only — the caller skips this check
  * when the workflow fell back to a guess, where an absent edge proves nothing.
  */
-export function checkRoute(msg: unknown, routes: { label: string }[], workflow: string): HandoffIssue | null {
+export function checkRoute(msg: unknown, routes: RouteRef[], workflow: string): HandoffIssue | null {
   const label = lastHandoffLabel(msg);
   if (label === null || label.toLowerCase() === "success") return null;
   const want = label.toLowerCase();
-  if (routes.some((r) => r.label.toLowerCase() === want)) return null;
+  const verdict = reportVerdict(msg);
+  const res = resolveHandoffRoute(label, routes, verdict);
+  if (res.kind === "exact") return null;
   if (want === BLOCKED_LABEL) {
     return {
       kind: "blocked",
@@ -106,10 +113,44 @@ export function checkRoute(msg: unknown, routes: { label: string }[], workflow: 
         "agent_id). Do not route to a fix loop and do not dispatch another agent.",
     };
   }
+  if (res.kind === "near") {
+    return {
+      kind: "near_miss",
+      verdict,
+      label,
+      edge: res.route.label,
+      message:
+        "The subagent ended HANDOFF: " +
+        label +
+        ', which is not the exact label of any condition edge in workflow "' +
+        workflow +
+        '", but it fits exactly one: "' +
+        res.route.label +
+        '". Routed there: follow that edge as if the agent had ended with its exact label, and tell the user which label was written and which edge was taken.',
+    };
+  }
   const known = routes.filter((r) => r.label.toLowerCase() !== "success").map((r) => r.label);
+  if (res.kind === "ambiguous") {
+    const candidates = res.candidates.map((r) => r.label);
+    return {
+      kind: "unrouted",
+      verdict,
+      label,
+      candidates,
+      message:
+        "The subagent ended HANDOFF: " +
+        label +
+        ', which is not the exact label of any condition edge in workflow "' +
+        workflow +
+        '" and fits more than one: ' +
+        candidates.join("; ") +
+        ". Stop: do not pick one yourself. Tell the user what the agent could not do and ask which edge applies (or switch workflow, dispatch an agent outside it, or stop). " +
+        "Do not dispatch another agent on your own.",
+    };
+  }
   return {
     kind: "unrouted",
-    verdict: reportVerdict(msg),
+    verdict,
     label,
     message:
       "The subagent ended HANDOFF: " +
@@ -124,6 +165,17 @@ export function checkRoute(msg: unknown, routes: { label: string }[], workflow: 
 }
 
 /**
+ * The edge label a message's HANDOFF line routes to (`198`): the label itself when it matches an edge
+ * exactly, the chosen edge's label for a unique near-miss, else null. `routes` are ALL the sender's
+ * routes in the active workflow (not only those carrying a payload), so the rule sees every candidate.
+ */
+export function routedEdgeLabel(msg: unknown, routes: RouteRef[]): string | null {
+  const label = lastHandoffLabel(msg);
+  if (label === null) return null;
+  return resolvedEdgeLabel(label, routes, reportVerdict(msg));
+}
+
+/**
  * The third issue (`087`): the HANDOFF label the agent took names a route whose receiver expects a
  * payload, and the sender wrote no channel file for it during this run. Null when the message has
  * no HANDOFF line (that is `checkHandoff`'s `missing`), when no route with that label expects a
@@ -132,11 +184,13 @@ export function checkRoute(msg: unknown, routes: { label: string }[], workflow: 
 export function checkPayload<R extends PayloadRouteRef>(
   msg: unknown,
   routes: R[],
-  written: (route: R) => boolean
+  written: (route: R) => boolean,
+  allRoutes?: RouteRef[]
 ): HandoffIssue | null {
   const label = lastHandoffLabel(msg);
   if (label === null) return null;
-  const want = label.toLowerCase();
+  // `198`: judge against the RESOLVED edge's label when the caller passes every route of the sender.
+  const want = ((allRoutes && routedEdgeLabel(msg, allRoutes)) || label).toLowerCase();
   const unwritten = routes.filter((r) => r.label.toLowerCase() === want && !written(r));
   if (unwritten.length === 0) return null;
   const receivers = unwritten.map((r) => r.receiver);

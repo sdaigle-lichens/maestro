@@ -2323,13 +2323,21 @@ function judgeLandedHandback(stop, message, transcript, runSince, state) {
   if (!cfg || cfg.version !== 3) return null;
   const { searchList, activeWorkflowName } = resolveSearchList(cfg, state);
   const instances = cfg.workflow_instances || [];
+  // `198`: a unique near-miss is routed, non-blocking: keep it aside and still check the payload.
+  let nearMiss = null;
+  let activeRoutes;
   if (activeWorkflowName && searchList.length && searchList.every((w) => w.name === activeWorkflowName)) {
-    issue = checkRoute(message, routesFrom(handoffRoutes(searchList, instances), stop.agent), activeWorkflowName);
+    activeRoutes = routesFrom(handoffRoutes(searchList, instances), stop.agent);
+    issue = checkRoute(message, activeRoutes, activeWorkflowName);
+    if (issue && issue.kind === "near_miss") {
+      nearMiss = issue;
+      issue = null;
+    }
     if (issue) return issue;
   }
   const cwd = stop.cwd || projectDir;
   const scope = stop.scope;
-  if (!scope) return null;
+  if (!scope) return nearMiss;
   const sess = resolveSessionPaths(claudeDir);
   let since = null;
   try {
@@ -2338,11 +2346,16 @@ function judgeLandedHandback(stop, message, transcript, runSince, state) {
     since = null;
   }
   const prof = runProfile(transcript, runSince);
-  if (prof.resumed && !prof.wroteFiles) return null;
+  if (prof.resumed && !prof.wroteFiles) return nearMiss;
   const routes = routesFrom(handoffRoutes(searchList, instances), stop.agent);
   const hints = routesFrom(testHintRoutes(searchList, instances), stop.agent);
-  return checkPayload(message, payloadRoutes(cwd, scope, [...routes, ...hints], readGlobalHandoff), (r) =>
-    payloadWrittenSince(cwd, r, since)
+  return (
+    checkPayload(
+      message,
+      payloadRoutes(cwd, scope, [...routes, ...hints], readGlobalHandoff),
+      (r) => payloadWrittenSince(cwd, r, since),
+      activeRoutes
+    ) || nearMiss
   );
 }
 
@@ -2448,10 +2461,12 @@ function handoffIssuesCommand() {
       : i.kind === "missing_payload"
         ? `NO PAYLOAD written for HANDOFF: ${i.label}${i.agent_id ? ` (agent_id ${i.agent_id})` : ""}`
         : i.kind === "unrouted"
-          ? `NO ROUTE for HANDOFF: ${i.label}`
-          : i.kind === "blocked"
-            ? "BLOCKED on the user (setup or environment)"
-            : "verdict FAIL but HANDOFF: success";
+          ? `NO ROUTE for HANDOFF: ${i.label}${Array.isArray(i.candidates) && i.candidates.length ? ` (could be: ${i.candidates.join("; ")})` : ""}`
+          : i.kind === "near_miss"
+            ? `routed ${i.label} -> ${i.edge}`
+            : i.kind === "blocked"
+              ? "BLOCKED on the user (setup or environment)"
+              : "verdict FAIL but HANDOFF: success";
   const lines = issues.map(
     (i) => `  - ${i.agent}: ${what(i)}` + `${i.verdict ? ` (verdict ${i.verdict})` : ""}. ${i.message}`
   );

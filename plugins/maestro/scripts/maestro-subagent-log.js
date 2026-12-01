@@ -308,12 +308,21 @@ function parseHandoff(msg) {
         // (`maestro-task-status.cjs handoff-issues`). Only agents that map to a workflow instance
         // are judged: a generic Explore/general-purpose subagent never carries a HANDOFF line.
         let issue = null;
+        // `198`: a label that fits exactly one edge is routed there, non-blocking. It is kept aside so the
+        // payload check below still runs, against the edge's own label, and only reported when nothing worse is.
+        let nearMiss = null;
+        let activeRoutes;
         if (!inMeeting && !inOwnerRun && !interim && offeredSkills(claudeDir, agentType, sess.state)) {
           issue = checkHandoff(handoffMsg);
           // `108`: a condition label the active workflow has no edge for — stop and ask, never improvise.
           if (!issue) {
             const active = activeWorkflowRoutes(claudeDir, agentType, sess.state);
-            if (active) issue = checkRoute(handoffMsg, active.routes, active.workflow);
+            if (active) {
+              activeRoutes = active.routes;
+              const routeIssue = checkRoute(handoffMsg, active.routes, active.workflow);
+              if (routeIssue && routeIssue.kind === "near_miss") nearMiss = routeIssue;
+              else issue = routeIssue;
+            }
           }
           // `087`: the third issue — the route taken expects a payload and this run wrote none.
           // Checked BEFORE the stamping below; measured from this run's own dispatch entry, so a
@@ -336,12 +345,14 @@ function parseHandoff(msg) {
                 issue = checkPayload(
                   handoffMsg,
                   agentPayloadRoutes(cwd, scope, claudeDir, agentType, sess.state),
-                  (r) => payloadWrittenSince(cwd, r, since)
+                  (r) => payloadWrittenSince(cwd, r, since),
+                  activeRoutes
                 );
             } catch {
               // Best-effort — never fail the agent on a payload check.
             }
           }
+          if (!issue && nearMiss) issue = nearMiss;
         }
         // `088`: a RESUMED run was handed its current-run channel files by path, in the
         // orchestrator's SendMessage (`maestro-resume-target.cjs` recorded them), because a resume
@@ -432,6 +443,8 @@ function parseHandoff(msg) {
                     label: issue.label,
                     message: issue.message,
                     ...(issue.files ? { files: issue.files } : {}),
+                    ...(issue.edge ? { edge: issue.edge } : {}),
+                    ...(issue.candidates ? { candidates: issue.candidates } : {}),
                   },
                 }
               : {}),
@@ -486,6 +499,8 @@ function parseHandoff(msg) {
               label: issue.label,
               message: issue.message,
               ...(issue.files ? { files: issue.files } : {}),
+              ...(issue.edge ? { edge: issue.edge } : {}),
+              ...(issue.candidates ? { candidates: issue.candidates } : {}),
             });
             writeSession(sess.state, { ...session, handoff_issues: pending });
           } catch {
