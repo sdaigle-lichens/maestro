@@ -1109,11 +1109,10 @@
       "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "2 untracked file(s) in the main checkout (/Users/samueldaigle/Documents/gits/maestro) would be overwritten by the merge",
-      "at": "2026-12-01T23:27:14.314Z"
+      "result": "merged",
+      "sha": "4ce5b6539ef878d7318aa229083d62f36fdd6f0f",
+      "at": "2026-12-01T23:29:23.662Z"
     }
   },
   "204-a-host-epic-worker-starts-inside-its-own-task-worktree-with-the-commit-grant-ready-and-worker-launches-no-longer-turn-off-code-graph-s-auto-update.md": {
