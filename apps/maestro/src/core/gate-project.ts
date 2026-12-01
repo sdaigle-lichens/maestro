@@ -103,6 +103,15 @@ export function maestroProjectDirs(cwd: string, projectDirEnv?: string): string[
   );
 }
 
+/**
+ * The ONE Maestro project a writing hook acts on (`202`): the first of `maestroProjectDirs`, or null
+ * when none holds a `.claude/maestro.json`. A hook that builds `<cwd>/.claude/...` finds nothing from
+ * a subfolder; every hook that writes session state resolves its root through here instead.
+ */
+export function hookProjectDir(cwd: string, projectDirEnv?: string): string | null {
+  return maestroProjectDirs(cwd, projectDirEnv)[0] ?? null;
+}
+
 /** One `session.json` found for a session, and the checkout whose `.claude/` holds it. */
 export interface LocatedSession {
   root: string;

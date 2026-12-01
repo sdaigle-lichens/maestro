@@ -54,7 +54,10 @@ if [[ -n "$cwd" ]]; then
   node -e '
     const lib = require(process.argv[1]);
     const path = require("path");
-    const [, , cwd, sessionId, reason] = process.argv;
+    const [, , payloadCwd, sessionId, reason] = process.argv;
+    // `202`: the payload cwd may be a subfolder or a task worktree; act on the project root.
+    const cwd =
+      lib.hookProjectDir(payloadCwd, process.env.CLAUDE_PROJECT_DIR) || lib.enclosingProjectRoot(payloadCwd) || payloadCwd;
     const sid = lib.resolveSessionId(sessionId ? { session_id: sessionId } : null);
     try { lib.recordSessionRun(cwd, sid); } catch {}
     let scope = null;
