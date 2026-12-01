@@ -1104,7 +1104,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "9fe049a80ad23ac4fbf546cb974a2bac0a726560",
+      "at": "2026-12-01T17:47:19.674Z"
+    }
   },
   "205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md": {
     "status": "done",
@@ -1125,5 +1129,9 @@
       "sha": "f2782f647a183b344b3218cf3df6f3f977d0966d",
       "at": "2026-12-01T16:21:02.528Z"
     }
+  },
+  "207-the-desktop-app-s-task-list-shows-which-epic-each-task-belongs-to.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
