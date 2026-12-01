@@ -1081,7 +1081,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "75e8333466df9199ec889fd8f1eb2db14e4c3cd0",
+      "at": "2026-12-01T15:05:35.569Z"
+    }
   },
   "203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md": {
     "status": "blocked",
@@ -1097,6 +1101,11 @@
     "epic": "containerized-workers"
   },
   "205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
