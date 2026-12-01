@@ -128,12 +128,12 @@
     },
     {
       "name": "containerized-workers-201",
-      "pane": "wR:pH",
       "added_at": "2026-12-01T01:05:56.629Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": false,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-01T02:50:55.166Z"
     },
     {
       "name": "containerized-workers-202",
@@ -1015,6 +1015,24 @@
       "id": "r027",
       "file": "inbox/r027-201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md",
       "at": "2026-12-01T02:48:26.005Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m018",
+      "task": "202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.review.md",
+      "at": "2026-12-01T02:54:22.484Z",
+      "from": "containerized-workers-202"
+    },
+    {
+      "kind": "verdict",
+      "id": "m018",
+      "task": "202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-01T02:54:40.957Z",
       "by": "containerized-workers"
     }
   ]
