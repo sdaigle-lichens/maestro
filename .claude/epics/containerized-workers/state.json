@@ -1380,6 +1380,22 @@
       "file": "inbox/r035-203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md",
       "at": "2026-12-01T23:22:49.056Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n015",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "n012 covered by task 212 (merge sequence owned by land-the-task)",
+      "file": "inbox/n015-from-multi-epic-coordination.md",
+      "at": "2026-12-01T23:46:30.891Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n015",
+      "file": "inbox/n015-from-multi-epic-coordination.md",
+      "at": "2026-12-01T23:46:37.033Z",
+      "by": "containerized-workers"
     }
   ]
 }
