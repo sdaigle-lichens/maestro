@@ -1100,6 +1100,21 @@
       "file": "inbox/r029-202-every-maestro-hook-finds-the-project-root-when-the-session-runs-from-a-subfolder-and-channel-write-attempts-are-logged.md",
       "at": "2026-12-01T15:43:04.204Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r030",
+      "task": "205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md",
+      "file": "inbox/r030-205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md",
+      "at": "2026-12-01T15:50:26.551Z",
+      "from": "containerized-workers-205"
+    },
+    {
+      "kind": "ack",
+      "id": "r030",
+      "file": "inbox/r030-205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md",
+      "at": "2026-12-01T15:50:31.401Z",
+      "by": "containerized-workers"
     }
   ]
 }
