@@ -1175,5 +1175,10 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "multi-epic-coordination"
+  },
+  "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "multi-epic-coordination"
   }
 }
