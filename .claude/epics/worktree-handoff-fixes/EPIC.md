@@ -118,7 +118,12 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   End boundary ran after 198 (2026-12-01, `boundary/end-1/`): refactor-scout gave 5 advisory
   proposals (seed.ts, handoff-payload.ts, handoff-check.ts) for the user to sort through. The user
   took #2 (one implAgents fallback in seed.ts) and #3 (reuse splitHandoffId/handoffId in
-  handoff-payload.ts) as task 208. 208 not started yet. Declined (user, 2026-12-01); the scout has
+  handoff-payload.ts) as task 208. 208 started (user, 2026-12-01) in parallel with
+  containerized-workers' 200 (shared only plugin.json and generated libs): 200 merges first, 208
+  rebases, rebuilds and takes the next patch. 208 merged (2026-12-01) as 7e92ddf (task commit
+  e84bbb5, plugin 0.15.38); merged tree identical to e84bbb5, verify green there (4851 tests). The
+  worker's sandboxed rebase stopped half done; task 209 covers it. Epic complete again; the end
+  boundary already ran after 198 (re-run only with `--force`). Declined (user, 2026-12-01); the scout has
   no memory of declines, so dismiss these on sight if it proposes them again:
   - seed.ts `successChain(seq)` / edge-builder helper for the repeated success-chain loop: a
     one-line loop, `sideTracker` is already shared; cosmetic.

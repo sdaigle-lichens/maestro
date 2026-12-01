@@ -59,6 +59,16 @@
       "approvals_in_manager": false,
       "code_mode": false,
       "finished_at": "2026-12-01T17:15:47.313Z"
+    },
+    {
+      "name": "worktree-handoff-fixes-208",
+      "task": "208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md",
+      "added_at": "2026-12-01T18:42:12.898Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": false,
+      "code_mode": false,
+      "finished_at": "2026-12-01T19:16:11.000Z"
     }
   ],
   "log": [
@@ -537,6 +547,39 @@
       "file": "inbox/r012-198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md",
       "at": "2026-12-01T17:06:53.952Z",
       "by": "maestro-mgr-7637615f"
+    },
+    {
+      "kind": "review",
+      "id": "m010",
+      "task": "208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md",
+      "round": 1,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-208/.claude/maestro-tasks/208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.review.md",
+      "at": "2026-12-01T18:50:17.476Z",
+      "from": "worktree-handoff-fixes-208"
+    },
+    {
+      "kind": "verdict",
+      "id": "m010",
+      "task": "208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-01T18:50:27.529Z",
+      "by": "maestro-mgr-87f9f4c4"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md",
+      "file": "inbox/r013-208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md",
+      "at": "2026-12-01T19:13:18.729Z",
+      "from": "worktree-handoff-fixes-208"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md",
+      "at": "2026-12-01T19:13:27.843Z",
+      "by": "maestro-mgr-87f9f4c4"
     }
   ],
   "boundaries": {

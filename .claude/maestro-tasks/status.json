@@ -1066,11 +1066,16 @@
     }
   },
   "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "d7333a66a2b8d21b553b9acf96bed0f4a91a2913",
+      "at": "2026-12-01T19:06:29.789Z"
+    }
   },
   "201-epic-manager-and-worker-commands-fail-clearly-instead-of-crashing-and-a-docker-worker-reports-only-where-the-manager-reads.md": {
     "status": "done",
@@ -1093,7 +1098,7 @@
     }
   },
   "203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md",
       "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md"
@@ -1140,8 +1145,20 @@
     }
   },
   "208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "worktree-handoff-fixes"
+    "epic": "worktree-handoff-fixes",
+    "landing": {
+      "result": "merged",
+      "sha": "7e92ddf99dcb4de91cfac360e692370be9a5d4e5",
+      "at": "2026-12-01T19:14:58.373Z"
+    }
+  },
+  "209-merging-a-task-commits-main-s-leftover-bookkeeping-first-and-a-rebase-the-sandbox-would-block-touches-nothing.md": {
+    "status": "ready",
+    "blockedBy": [
+      "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md"
+    ],
+    "epic": "containerized-workers"
   }
 }
