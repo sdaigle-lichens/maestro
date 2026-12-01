@@ -80,8 +80,8 @@
       "type": "function",
       "name": "refusedReport",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 1185,
-      "end_line": 1207,
+      "start_line": 1187,
+      "end_line": 1209,
       "signature": "function refusedReport(projectRoot: string, root: string, refusal: ConfigRefusal): Promise<InstallReport>",
       "contentHash": "c932683014f6f183d8152665e0f82b47f8b6034f3690d7a83a9a99dcfc95de5a",
       "status": "live",
@@ -314,8 +314,8 @@
       "type": "function",
       "name": "installRuntime",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 968,
-      "end_line": 1182,
+      "start_line": 970,
+      "end_line": 1184,
       "signature": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
       "contentHash": "458f665446bf4337896c153932c0b27236e039a25fdecc3f41df66f37b193080",
       "status": "live",
@@ -404,8 +404,8 @@
       "type": "function",
       "name": "ensureRepoRootGitignore",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 843,
-      "end_line": 846,
+      "start_line": 845,
+      "end_line": 848,
       "signature": "function ensureRepoRootGitignore(repoRoot: string | null): boolean",
       "contentHash": "bf308681f2dfedfe22ce2125edeabe44c97ac0fbb75a61c5ec982a47455406d4",
       "status": "live",
@@ -854,8 +854,8 @@
       "type": "function",
       "name": "refreshStaleRuntime",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 1221,
-      "end_line": 1245,
+      "start_line": 1223,
+      "end_line": 1247,
       "signature": "function refreshStaleRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport | null>",
       "contentHash": "e5f2ab7d78e5b00e7275a17e542b59256914d1b3442a9a1faa6c182f9132e30a",
       "status": "live",
@@ -944,8 +944,8 @@
       "type": "function",
       "name": "runtimeDigest",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 857,
-      "end_line": 870,
+      "start_line": 859,
+      "end_line": 872,
       "signature": "function runtimeDigest(assets: RuntimeAsset[], read: (a: RuntimeAsset) => Buffer | null): string",
       "contentHash": "0fbc32722e5797d5bbc60b2aef1ebb08eb32b903b283d43e6839a83350ca2b0f",
       "status": "live",
@@ -1070,8 +1070,8 @@
       "type": "function",
       "name": "appendGitignoreEntries",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 810,
-      "end_line": 822,
+      "start_line": 812,
+      "end_line": 824,
       "signature": "function appendGitignoreEntries(gitignorePath: string, entries: string[]): boolean",
       "contentHash": "55890e1aaab66925416cc10654bfea891333f686a910d4aedb96ff59980d9d04",
       "status": "live",
@@ -1286,8 +1286,8 @@
       "type": "function",
       "name": "installStatus",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 872,
-      "end_line": 949,
+      "start_line": 874,
+      "end_line": 951,
       "signature": "function installStatus(projectRoot: string, pluginRoot?: string): Promise<InstallStatus>",
       "contentHash": "d631e5db7d08e5c1e2f2674c616bd3baddac8594048edd34087f678347d7a1e9",
       "status": "live",
@@ -2114,8 +2114,8 @@
       "type": "function",
       "name": "findRepoRoot",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 825,
-      "end_line": 835,
+      "start_line": 827,
+      "end_line": 837,
       "signature": "function findRepoRoot(startDir: string): string | null",
       "contentHash": "1feae0dc5add9560d26af2324d1cfc3b59bb180e28ad67af3063fac8f2101c7b",
       "status": "live",
@@ -2401,13 +2401,13 @@
       }
     },
     {
-      "_key": "045cc797df6109720aff68d8e4fd982b",
+      "_key": "0445e0a5a40964c7c58516b900e6abce",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/7ca23f3843ed122bb2e3388fb5a9d2b6",
+      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1017,
+      "line": 1135,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2440,13 +2440,26 @@
       }
     },
     {
-      "_key": "08105b05d5707eb34f0ad3b17d4086e9",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_key": "0609d8d1d75d7f23e515f7d41368b773",
+      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1236,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "08b7d30f2b0205e767a636a2a83b1b1e",
+      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1133,
+      "line": 1230,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2473,32 +2486,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 714,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0b0a419e1c8dd550c71e7a9aed38a649",
-      "_from": "vertices/0fc3d836018820e80a37d6a1f4a5fe22",
-      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1201,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0b65ecb7e5de39403642a1ad0afda139",
-      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
-      "_to": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1244,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2609,19 +2596,6 @@
       }
     },
     {
-      "_key": "121a3429c18a2d85f3114e7d3ab3abe5",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/0fc3d836018820e80a37d6a1f4a5fe22",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 991,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "127b3aafea065abf2b3fcfb5f19553c2",
       "_from": "vertices/95f5157ee56369a53815586174995970",
       "_to": "vertices/22d10ce5e86bdbdaee9e6575bfc920fd",
@@ -2629,6 +2603,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 299,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "13050fb18655e8de16e70093b67b0162",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/7ca23f3843ed122bb2e3388fb5a9d2b6",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1019,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2687,6 +2674,19 @@
       }
     },
     {
+      "_key": "16f9faf765e7b596a2f94c096326fe51",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1090,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "17f434a0fbcd6e3916aea04f3a2d7e72",
       "_from": "vertices/e49cfbc1704290615372c127d8937c14",
       "_to": "vertices/41aa1ad68cc68b3a82d3802fd5ba9ca2",
@@ -2726,19 +2726,6 @@
       }
     },
     {
-      "_key": "1a3684e55f1d33783efbcbeea608276a",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1015,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "1a3b9a9194cfbfd61d8d3d6ca4115ba4",
       "_from": "vertices/e7696b92e04eb715ad3a663eaaff25de",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -2752,13 +2739,13 @@
       }
     },
     {
-      "_key": "1b40b17ff2f91350989ba8b0302faf3c",
+      "_key": "1b74149dfd249004fb357644aa600e39",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "_to": "vertices/ba86c53e751e29f5136c5af1866904bc",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1063,
+      "crosses_concept": false,
+      "line": 1020,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2791,26 +2778,26 @@
       }
     },
     {
-      "_key": "1c162c728f0b52c4cef14bab6c583932",
+      "_key": "1d76f12c659f3c427a9fef958627565b",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/145ce06672871a0e3547ccce20a6b77f",
+      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1023,
+      "crosses_concept": true,
+      "line": 1000,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "1cdcc607090a471783c381672b50330e",
-      "_from": "vertices/2dd426daba1d708a28362de09be2bfd0",
-      "_to": "vertices/745f473992c9e786af15b93633c07511",
+      "_key": "1dc232df25b6e3cf4344360c3cfb2acb",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 845,
+      "crosses_concept": true,
+      "line": 990,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2869,19 +2856,6 @@
       }
     },
     {
-      "_key": "2055749cb1433bc77e410d70f3bb3eea",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1068,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "219d841a3b6136ca8bed00be99864b61",
       "_from": "vertices/145ce06672871a0e3547ccce20a6b77f",
       "_to": "vertices/02f2c777c417965559143dd7f8986fe8",
@@ -2908,26 +2882,13 @@
       }
     },
     {
-      "_key": "24a857a694816982a214669678fcc88e",
+      "_key": "258688180b1bf5fa30301a025d2aa355",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/2dd426daba1d708a28362de09be2bfd0",
+      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1045,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2597e74435f563b7f3ecd947ff9ecce2",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 879,
+      "crosses_concept": true,
+      "line": 1090,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2973,6 +2934,19 @@
       }
     },
     {
+      "_key": "292ad5e24883f885d1dae18538d7638a",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1017,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "29330b8c473564bd4979ba3feb31d64f",
       "_from": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -2980,6 +2954,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 854,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2a10043e682adec47c0d1fcb783fac10",
+      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1236,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3025,6 +3012,19 @@
       }
     },
     {
+      "_key": "2b75a4f751d8539c0b25a85d30be7712",
+      "_from": "vertices/745f473992c9e786af15b93633c07511",
+      "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 821,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2b83c04f5d6db1f1efdbe892190b9b42",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/156dac752e18cb677d5f5b21dd270404",
@@ -3045,19 +3045,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 326,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2cea6144aa55c55780de54df803bf394",
-      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
-      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1242,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3090,13 +3077,13 @@
       }
     },
     {
-      "_key": "306e5e8d543da3899ce190447cf10151",
-      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
-      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "_key": "312e2404af0984acf269ac75ebc18eaf",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1234,
+      "crosses_concept": false,
+      "line": 1041,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3129,19 +3116,6 @@
       }
     },
     {
-      "_key": "33c99bb6a7ebbdd7548e631387c07dcb",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 998,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "361105f745e592dc9b988a5d7a7ca5e7",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
@@ -3149,32 +3123,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 438,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3644af93221c46ffd6f3a117b13aff5a",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/1fa2e90c672132b3a71e5748c20d0647",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1074,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "37697c3484c5efdfc62e6cf99dbd9217",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 942,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3207,26 +3155,39 @@
       }
     },
     {
-      "_key": "3968e9c0a5782b06cf70e818a6a2a551",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/003dc6fc45745e55e31be371e6399970",
+      "_key": "38f6759f1b1bee3c00d91d49568c5b52",
+      "_from": "vertices/0fc3d836018820e80a37d6a1f4a5fe22",
+      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 980,
+      "line": 1203,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3bbc417bb097ea809a22e3fb25b868ed",
+      "_key": "39d2eb7de95aec7bb6cd70a857d7adb3",
+      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/1cf0fd28df006697f8c226098639f558",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1243,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3a178c48cbf2bfe638247c41fe3fb2f7",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/56eb9fa6820e423d1e608c9955659fa2",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1091,
+      "line": 1093,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3259,32 +3220,6 @@
       }
     },
     {
-      "_key": "3d274d7373473febfaae1c8d77702cdd",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/891c138e6dc050404dbc6b5e1a63df5e",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 982,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3d75db3046d4d4aea851ad303e479238",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1006,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "3dae80883fe8d3b813a3a395d821982f",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
       "_to": "vertices/0693d061ac966131db86706c8400a7aa",
@@ -3311,13 +3246,13 @@
       }
     },
     {
-      "_key": "3e09671a47141f3de6ad40179f24929e",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/0c3b74f7adbccfa69b6100b81cb85e43",
+      "_key": "3e4c7c608a766c6672453233c570f6b9",
+      "_from": "vertices/2dd426daba1d708a28362de09be2bfd0",
+      "_to": "vertices/745f473992c9e786af15b93633c07511",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1125,
+      "crosses_concept": false,
+      "line": 847,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3350,13 +3285,13 @@
       }
     },
     {
-      "_key": "417e47d661473fa22d11de28bd0356e8",
+      "_key": "4114205020ecde4724f926455d8d8757",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/e40495a205b64a6ab5442973869876fa",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1070,
+      "line": 1065,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3441,19 +3376,6 @@
       }
     },
     {
-      "_key": "480853c92f74c919c0b1a6223ad4378b",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/56eb9fa6820e423d1e608c9955659fa2",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1106,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4836439ceacad03e7d4eaa9b07ed1532",
       "_from": "vertices/9ed0c941c1e16ae3d405a11a6cce9840",
       "_to": "vertices/4607e70d0ac760c3aa65cefb42c94014",
@@ -3493,6 +3415,19 @@
       }
     },
     {
+      "_key": "4b6f1f3ed03a59d622782c30bcc4add3",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/145ce06672871a0e3547ccce20a6b77f",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1051,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4bebc457647a7f14fc7255d2aa3638a4",
       "_from": "vertices/d8ab7141f0cb9530987e546bb44eaab3",
       "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
@@ -3506,19 +3441,6 @@
       }
     },
     {
-      "_key": "4c288464afd5199e3d4cdfe44334a149",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/4b169b1254313e69eb29bc3b61e0c83e",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 911,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4c894aa72ba7d5947103015af2904073",
       "_from": "vertices/0693d061ac966131db86706c8400a7aa",
       "_to": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
@@ -3526,6 +3448,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 734,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4ce9e3ccc9bcb45979d57cb169b7cade",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/63589c555522ee22ce89232e6625ab13",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 943,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3597,6 +3532,19 @@
       }
     },
     {
+      "_key": "4f8ea6fbce9d147ec91d40e327c72066",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1106,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4faef9924c604903b3caae32ec1ee71f",
       "_from": "vertices/ac8ce0f0c43d84d8b86dea05f4f5ca6b",
       "_to": "vertices/d605c33b852857456542b71bccb79af5",
@@ -3636,6 +3584,32 @@
       }
     },
     {
+      "_key": "5228f53907206793cd9bfd4c28dba2e5",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1133,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "52b97a123610ee29a0042793de609d1d",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1104,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5402605f54348a1368a9f19a5d8676c7",
       "_from": "vertices/7e78a015a3b2fd35d56e9805ad05f4ca",
       "_to": "vertices/d1beaba394e0b3480cf9a18f831a0c6d",
@@ -3643,19 +3617,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 380,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "542854320359116a14c6707171b7126f",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/72ea91b586fb967caa96e3fbe1fb1d5f",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1116,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3727,13 +3688,13 @@
       }
     },
     {
-      "_key": "5d1018badde856e9632a4ee7b471277d",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/63589c555522ee22ce89232e6625ab13",
+      "_key": "5d80366f2d41dfac2ad136df18246be9",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 941,
+      "crosses_concept": true,
+      "line": 1104,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3753,6 +3714,19 @@
       }
     },
     {
+      "_key": "5d9aa7f2c8c34b230dded4b62561e1bd",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1133,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5e7f3758594030bd02bb4ce5df42c93a",
       "_from": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
       "_to": "vertices/b83b53122d3f808fcb65ae526f0adcc6",
@@ -3766,65 +3740,13 @@
       }
     },
     {
-      "_key": "5efdd4b7d476727eb848993c145acdfc",
-      "_from": "vertices/63589c555522ee22ce89232e6625ab13",
-      "_to": "vertices/3f5f641aca07d173e1bd9728cb218c2c",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 863,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "60a671065f9e16b9267bc7e88329f5ae",
+      "_key": "61857e32e68a9699f7ff30e750f9b72e",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/d4a2da2c00dcff26b6aa1eace361af48",
+      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 874,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "612fbf5b1ce257c89e39125a98143110",
-      "_from": "vertices/745f473992c9e786af15b93633c07511",
-      "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 819,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6142b07983a45ee8aebafea619827500",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1009,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6207da89f061445a845aae896f889b30",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1102,
+      "line": 881,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3857,13 +3779,13 @@
       }
     },
     {
-      "_key": "63192021dedf48f4cdb30ec069855260",
+      "_key": "62d9f9c22afe8fc997305d01be6292dd",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/d8ab7141f0cb9530987e546bb44eaab3",
+      "_to": "vertices/891c138e6dc050404dbc6b5e1a63df5e",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1025,
+      "line": 984,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3935,13 +3857,13 @@
       }
     },
     {
-      "_key": "6cf0e80462e1588934802fd7ea9de1ab",
+      "_key": "6c124236f1fec0bed57bcafc6e81b95a",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/3f5f641aca07d173e1bd9728cb218c2c",
+      "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1008,
+      "line": 979,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3974,6 +3896,19 @@
       }
     },
     {
+      "_key": "6e4f6aa134cb877fd2f137577dcb1f83",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1117,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6ef384e4fa1ada5139ba0c1e87ffb1b7",
       "_from": "vertices/7a0e5b4e9dbd5fb7ecbffb1c884b01e4",
       "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
@@ -3987,52 +3922,13 @@
       }
     },
     {
-      "_key": "6effb04aac564e3b936a480dfd6df78e",
+      "_key": "7184737e5ede38913b29cc766e583204",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/c445a280b4c4080b6d7915f0ffd5f485",
+      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1104,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6f668a8d7db676d6aac5f2b7a359b915",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/a970330211511f5fd1763da42a99030f",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1019,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "70e06d5b05588d273f2dd87c36019ecb",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 988,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "71d0f7f2f7490cf292b863e756b45745",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1131,
+      "line": 1070,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4052,6 +3948,19 @@
       }
     },
     {
+      "_key": "73891c7030bc0056b487e8038841f600",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 921,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "74995dba161f2d181f2988904d9280e1",
       "_from": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -4059,19 +3968,6 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 294,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7512da0e8321c50ef675276330b52f25",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/b6e955612307d95985c781e7d1d8ff5d",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1018,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4104,6 +4000,19 @@
       }
     },
     {
+      "_key": "758b919ec583dd0505378092a6db1dde",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/0c3b74f7adbccfa69b6100b81cb85e43",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1127,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7618b2ea43b37d82e842ac24b20e022e",
       "_from": "vertices/fa38e660dc2420cbcbe36c139156eb16",
       "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
@@ -4111,6 +4020,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 297,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "76eb5314189e3e5009c947cc8eb6aa37",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/d8ab7141f0cb9530987e546bb44eaab3",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1027,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4130,13 +4052,13 @@
       }
     },
     {
-      "_key": "7808ed0baea6606dd03db215c8e4b008",
+      "_key": "78f4ae8b8f19677d1e4ef20e7383c05f",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/5483c02a8519f9f61938faac157011ed",
+      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1050,
+      "crosses_concept": true,
+      "line": 1069,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4156,13 +4078,26 @@
       }
     },
     {
-      "_key": "7a7470515aefc7fb4bea8c7a59404fd6",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
-      "type": "has-type",
+      "_key": "79d765ff4d7d73f0225a8f15e264a782",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/003dc6fc45745e55e31be371e6399970",
+      "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 901,
+      "line": 982,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "79f0f82f0479bb16cc93f14d2e5a012a",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/63589c555522ee22ce89232e6625ab13",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 942,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4195,6 +4130,32 @@
       }
     },
     {
+      "_key": "7b473c3a20df8ff695ae4f94cb137a3a",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/fd5d6a2d0916d4e8f1e7123d1004fc23",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1022,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7bc345500243b2a596da8e8d7b2854b7",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1011,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7c4297be27d504e9b290e4c31b94a8ae",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/5483c02a8519f9f61938faac157011ed",
@@ -4208,19 +4169,6 @@
       }
     },
     {
-      "_key": "7c45519d90fcb586642066a4cead0b40",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/63589c555522ee22ce89232e6625ab13",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 940,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "7c5f825ea682e9075000e9ecf605f5e3",
       "_from": "vertices/936777ef272dc838fcb690a73822ac45",
       "_to": "vertices/57a14fe42936740a1482b82ba62628b0",
@@ -4228,6 +4176,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 171,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7d65196ef0aeaf373ab22c256cf71dbd",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/7a0e5b4e9dbd5fb7ecbffb1c884b01e4",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 998,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4273,6 +4234,19 @@
       }
     },
     {
+      "_key": "7fcc60cffbead10add4c736022ef4882",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/e40495a205b64a6ab5442973869876fa",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1072,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "81a257f6182ad2a3950911ec8ae500ff",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
       "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
@@ -4286,13 +4260,13 @@
       }
     },
     {
-      "_key": "832276b59c9a6a858e225ab011adaa4b",
+      "_key": "83d9724a4535164a0665d52cba47274d",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
+      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1131,
+      "crosses_concept": false,
+      "line": 1008,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4338,13 +4312,13 @@
       }
     },
     {
-      "_key": "873ac36d1fc5f614d51c6e65e41e247f",
+      "_key": "884ab2418f0832ca2fc8f41973c2e74f",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/7a0e5b4e9dbd5fb7ecbffb1c884b01e4",
+      "_to": "vertices/3f5f641aca07d173e1bd9728cb218c2c",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 996,
+      "line": 1010,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4390,39 +4364,13 @@
       }
     },
     {
-      "_key": "8a87f9c367ed718a06bfcd23bf24951a",
+      "_key": "8d650f223d523c9fbffc6ba1b97ebbc3",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/fd5d6a2d0916d4e8f1e7123d1004fc23",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1049,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8aef662b93496a88ec3de4e2164a5057",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/a80eb5e039fd645c63f83619f908069d",
+      "_to": "vertices/46c8a0c87287d19fa73ac2568daa6dd1",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 990,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8e397f127df7ea11371dd856deb85f7d",
-      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1234,
+      "line": 1075,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4442,13 +4390,13 @@
       }
     },
     {
-      "_key": "8fcfd323228a9b3b9c00ddc8fff9baef",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
+      "_key": "8f9e9a0cb49e370b213e23de88bbffca",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1088,
+      "line": 920,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4468,6 +4416,32 @@
       }
     },
     {
+      "_key": "914b29c796306b68366330c185022313",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/2dd426daba1d708a28362de09be2bfd0",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1047,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "92bdccbb731e239a1a24f42374f6230c",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 891,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "93c015cc5c865c378ab449626e9d54cd",
       "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
       "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
@@ -4481,13 +4455,13 @@
       }
     },
     {
-      "_key": "94f5be16864606740fc9b62ae98a364d",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/003dc6fc45745e55e31be371e6399970",
+      "_key": "94b6dbcdc63dfc23d92bb5fa5077cd2c",
+      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 900,
+      "line": 1246,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4520,26 +4494,13 @@
       }
     },
     {
-      "_key": "994b3044183b977b5cc5e326bea534fd",
-      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
-      "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1228,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9b49837d74cfa5938e8b09e313816272",
+      "_key": "9b46adb2f009a68fae32c9e006a58f6a",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 918,
+      "line": 936,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4559,32 +4520,6 @@
       }
     },
     {
-      "_key": "9cbe9de797a6d32e57dc78c0d4d5fddd",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 977,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9cc01b7a503d400ef531c786e537584c",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1039,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9d4e5a42f3859b6ec665d0181ee1471e",
       "_from": "vertices/be60ee889f8679a145181402ce406103",
       "_to": "vertices/3e08dccfdfc3adb78daf4a41bc0f029a",
@@ -4592,6 +4527,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 111,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9e357deefc177d4534f1b13b5bc17f6b",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/0fc3d836018820e80a37d6a1f4a5fe22",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 993,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4611,13 +4559,13 @@
       }
     },
     {
-      "_key": "9f73cb45d081648088eee9e539613568",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/e2befa86c08ef3320e7f7862a595e0c7",
+      "_key": "a199b80811cebc21de0514ff49fd5bac",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/3f5f641aca07d173e1bd9728cb218c2c",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1045,
+      "line": 886,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4631,6 +4579,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 362,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a4bbb4d1f5b3cd50c68875babf96ad09",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/5483c02a8519f9f61938faac157011ed",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1052,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4676,6 +4637,19 @@
       }
     },
     {
+      "_key": "a74c9078de22817919e5403ef0e1e335",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 920,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a75707f4f67cc68cc9c27af2c6b3f1f5",
       "_from": "vertices/ac8ce0f0c43d84d8b86dea05f4f5ca6b",
       "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
@@ -4702,13 +4676,13 @@
       }
     },
     {
-      "_key": "a81183d2c8c8aa9a8473278567cf0fcb",
-      "_from": "vertices/0fc3d836018820e80a37d6a1f4a5fe22",
-      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
+      "_key": "a7d533292bf08932361ab7c7aaa4d9ae",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/c445a280b4c4080b6d7915f0ffd5f485",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1195,
+      "crosses_concept": true,
+      "line": 1106,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4858,13 +4832,13 @@
       }
     },
     {
-      "_key": "b231018f4763cd2110622a6f338a721e",
+      "_key": "b1a3f74a2f7cc88dd66d1310c2f303d9",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/3f5f641aca07d173e1bd9728cb218c2c",
+      "_to": "vertices/003dc6fc45745e55e31be371e6399970",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 884,
+      "line": 902,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4884,19 +4858,6 @@
       }
     },
     {
-      "_key": "b251aa92de88da1ebea57bd64e2d25a1",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1102,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b2bf8b8a2f893c3f45d13791db97e025",
       "_from": "vertices/e49cfbc1704290615372c127d8937c14",
       "_to": "vertices/e8fba06801e0c1297a9bdd4b64e66809",
@@ -4904,6 +4865,45 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 261,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b41aa17bcee92aae57243cc7c91a037e",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/443311fb3734a1cf6bd8a417e8313d7e",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 985,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b5159cdc82c08348b6c0d331c697d5cf",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/56eb9fa6820e423d1e608c9955659fa2",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1108,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b5752d1fca49d02eb15b582b8c0cfea3",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/d4a2da2c00dcff26b6aa1eace361af48",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 996,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4936,19 +4936,6 @@
       }
     },
     {
-      "_key": "b805f5abdc204d396ea44c7d5a0ec01b",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 873,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b80ca76ced91848b237d1da59a5e4e87",
       "_from": "vertices/4607e70d0ac760c3aa65cefb42c94014",
       "_to": "vertices/d12473ff821617981ae474b234f411bc",
@@ -4956,32 +4943,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 349,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b82e889ba4e9f89918d74a868652cc9c",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1084,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ba14831346f09dfb461f9dbe2f8fc08e",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1115,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5040,13 +5001,13 @@
       }
     },
     {
-      "_key": "c023634c88530ab405b8f371b0e1f87a",
+      "_key": "bd4c5ead0bafabb13436998b3f97e218",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/fd5d6a2d0916d4e8f1e7123d1004fc23",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1020,
+      "line": 1051,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5073,6 +5034,32 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 349,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c16e4cf53351873a30b4ba55c820bc65",
+      "_from": "vertices/0fc3d836018820e80a37d6a1f4a5fe22",
+      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1197,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c3aef3a7bcb177b4f1f1f4fe7852190e",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/a80eb5e039fd645c63f83619f908069d",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 992,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5144,65 +5131,13 @@
       }
     },
     {
-      "_key": "c78502805160e66ee35acd0e1a7f01c1",
+      "_key": "ca47f82356870c3ea44a5016e9802b78",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/443311fb3734a1cf6bd8a417e8313d7e",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 981,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c78a4c8bb3e6f97b032db62edb9bc399",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
+      "_to": "vertices/72ea91b586fb967caa96e3fbe1fb1d5f",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1088,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c807cde738a3bd805c7a9fcd68991db2",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1064,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c85bab751fa5b1ef523c15db1bb955dc",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/ba86c53e751e29f5136c5af1866904bc",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1018,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c85c08a4ddb80fc284fb03192a2ff9cb",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1067,
+      "line": 1118,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5229,6 +5164,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 356,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cb235f1bace413533ca2513f2489fad3",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/4b169b1254313e69eb29bc3b61e0c83e",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 913,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5287,13 +5235,13 @@
       }
     },
     {
-      "_key": "ce4005abc492d0a8ccdeb36571eed123",
+      "_key": "ce40507042648ecffe52f06009c3b003",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/443311fb3734a1cf6bd8a417e8313d7e",
+      "_to": "vertices/fe568468efe23b2f1bae778df344a610",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 904,
+      "crosses_concept": true,
+      "line": 897,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5307,6 +5255,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 836,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cee1202880745f744b1fdcf8a93f16f7",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1066,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5365,6 +5326,19 @@
       }
     },
     {
+      "_key": "d4a7b50cad0eeb42c039cbe10441161c",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 944,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d4f41df34d603de58f920eafd38fa628",
       "_from": "vertices/ab07abe523402a31ad6fe3040d651477",
       "_to": "vertices/daa16c887e008d8b2b68f54c928727a8",
@@ -5417,19 +5391,6 @@
       }
     },
     {
-      "_key": "d8afa91425ef2cb99a6120e08d8dfc60",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1104,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d97e43c81d14faae88e3805f4ae767b1",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/e61d3d2a7b991830d6b5367cedeae8f7",
@@ -5437,19 +5398,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 401,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d9a92b152d167806b0efdd295321d84f",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 919,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5482,19 +5430,6 @@
       }
     },
     {
-      "_key": "dc2a7b35f4b517ebb3b721dd44c43cc2",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 934,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "dcf7abfd4f76de9f4efa7a1996d130ea",
       "_from": "vertices/7163e0beb5748cf515fe0b29b527582a",
       "_to": "vertices/928e77476519535b83f29d0649c50d3e",
@@ -5521,26 +5456,13 @@
       }
     },
     {
-      "_key": "dd2201175c95c5fc0f9519ec95007d06",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "_key": "de7def8ecf00c30720d6116075cdd664",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/e2befa86c08ef3320e7f7862a595e0c7",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 918,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e00904b2ddae0d151124bc95a4d0d23c",
-      "_from": "vertices/63589c555522ee22ce89232e6625ab13",
-      "_to": "vertices/36c1a50f4ce20117b3a45ca1d412d565",
-      "type": "has-type",
-      "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 857,
+      "line": 1047,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5573,19 +5495,6 @@
       }
     },
     {
-      "_key": "e01eb6285271038285e0b07cdf76c393",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 889,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e058e073e80c7ebea4050f5cc881d89a",
       "_from": "vertices/9ed0c941c1e16ae3d405a11a6cce9840",
       "_to": "vertices/c6c5e310679a98ec32af74f3a8f84f96",
@@ -5599,13 +5508,13 @@
       }
     },
     {
-      "_key": "e2217d251b0ee45e7b1fd92c335929ca",
-      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
-      "_to": "vertices/1cf0fd28df006697f8c226098639f558",
+      "_key": "e0cf3f4acad2229ec2f523c48266c92a",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/9bb13c9ca14d3b6c61ea93e4a50f899b",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1241,
+      "crosses_concept": true,
+      "line": 1123,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5625,13 +5534,52 @@
       }
     },
     {
-      "_key": "e3d19343389cc408adca04edeec441e6",
-      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
-      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
+      "_key": "e33112d20c54b4a55f63b3a879ddb576",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/d4a2da2c00dcff26b6aa1eace361af48",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1237,
+      "line": 876,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e406068f3c880fc4b929c4c962fb3397",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 903,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e48287e31a1d10d8e7c78cf9d24880de",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1086,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e641f013d4191b0c0c39a1580b3515e4",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/443311fb3734a1cf6bd8a417e8313d7e",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 906,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5690,39 +5638,39 @@
       }
     },
     {
-      "_key": "e97f556e76b7477c1b74966abc8213e2",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/46c8a0c87287d19fa73ac2568daa6dd1",
+      "_key": "ead1365f26e8df5b471afc883f0e9f2a",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/7163e0beb5748cf515fe0b29b527582a",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1073,
+      "crosses_concept": false,
+      "line": 923,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e9bf9c4a4fb9fdfdbf49aace74323f7c",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/5483c02a8519f9f61938faac157011ed",
+      "_key": "eb7655952f1cbc6d3a14aedc6bb26f97",
+      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/841af118914da1a73622e77a4cf367e0",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1033,
+      "line": 1239,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "ebae257fbc9450304bdbaef23bc0023f",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/145ce06672871a0e3547ccce20a6b77f",
-      "type": "calls",
+      "_key": "ec16ca6a3c7750ac793932f88df46e26",
+      "_from": "vertices/63589c555522ee22ce89232e6625ab13",
+      "_to": "vertices/36c1a50f4ce20117b3a45ca1d412d565",
+      "type": "has-type",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1049,
+      "line": 859,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5768,13 +5716,39 @@
       }
     },
     {
-      "_key": "f08cf1d737d852b47567f63b58699dc7",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/d4a2da2c00dcff26b6aa1eace361af48",
+      "_key": "eea6cdefc47eea38c10ed383dd9aec9d",
+      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 994,
+      "line": 875,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ef2f180b0f8738e6fe17f78361fd5137",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/a970330211511f5fd1763da42a99030f",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1021,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ef856d7060a296c1e74df59f059c4104",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/5483c02a8519f9f61938faac157011ed",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1035,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5846,6 +5820,19 @@
       }
     },
     {
+      "_key": "f6129201e333cc5645732142721c5e08",
+      "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
+      "_to": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1244,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f79bab3ee8568af8501e670265c72386",
       "_from": "vertices/61b8f02e935c69fff8645ea5db103892",
       "_to": "vertices/936777ef272dc838fcb690a73822ac45",
@@ -5872,13 +5859,13 @@
       }
     },
     {
-      "_key": "f820e69628c0d9ed288350a3a84e4188",
-      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
-      "_to": "vertices/9bb13c9ca14d3b6c61ea93e4a50f899b",
+      "_key": "f958a112d47124896e901694362d71ab",
+      "_from": "vertices/63589c555522ee22ce89232e6625ab13",
+      "_to": "vertices/3f5f641aca07d173e1bd9728cb218c2c",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1121,
+      "crosses_concept": false,
+      "line": 865,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5898,26 +5885,39 @@
       }
     },
     {
-      "_key": "fcefbc9619ae890df45b08a028044aef",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/fe568468efe23b2f1bae778df344a610",
+      "_key": "fc0cc88460a1c30932ae673595f52276",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/1fa2e90c672132b3a71e5748c20d0647",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 895,
+      "line": 1076,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "ffe54bd59046839b35968a6dc60fb554",
-      "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
-      "_to": "vertices/7163e0beb5748cf515fe0b29b527582a",
+      "_key": "fd366ad317cf9a6513e4256bc71f4410",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/b6e955612307d95985c781e7d1d8ff5d",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 921,
+      "line": 1020,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ff09318fa7e0c72b4e59bcb4f9073ca0",
+      "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
+      "_to": "vertices/145ce06672871a0e3547ccce20a6b77f",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1025,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5931,11 +5931,11 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.58",
-    "extracted_at": "2026-12-01T16:49:18.663Z",
+    "extracted_at": "2026-12-01T17:47:31.592Z",
     "files": {
       "apps/maestro/src/core/detect.ts": "sha256:05047829307f85a0bd19f8bb1a05c94de8366cccb10440a738c869c7a71aae7e",
       "apps/maestro/src/core/hook-arbitration.ts": "sha256:1a20d2f957fea372e6657af90b7d961682be6a8a318d0dbb53e043802ea09a48",
-      "apps/maestro/src/core/install.ts": "sha256:9089580b62f4912d1253b3b93efec573d29c7da8ef54df0c2d9a94e4a174a827",
+      "apps/maestro/src/core/install.ts": "sha256:e45e7f77b86c0b6684816d0e749236912787829d6192547818ec3ac349d1d8af",
       "apps/maestro/src/core/runtime-version.ts": "sha256:0a3795f6d0642f0657bde9a14d69a984a1bb3c9c70337c802770261d7a007a6c",
       "apps/maestro/src/core/uninstall.ts": "sha256:9d16822c8bb4960277a7894958dd72114c6932617ae147b2d8eb37331e079b5b",
       "apps/maestro/src/renderer/src/components/install-report-card.tsx": "sha256:a7bb682f53a65038771df851502ab0b85a17497c4cead1b2ecfc9af5ef58184c",
