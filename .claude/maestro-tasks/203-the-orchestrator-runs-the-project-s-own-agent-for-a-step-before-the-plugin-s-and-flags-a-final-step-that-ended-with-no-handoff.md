@@ -24,3 +24,12 @@ In task 190's run, the `test` step ended with no HANDOFF line and the orchestrat
 
 - `198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md`
 - `200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md`
+
+## Manager direction
+
+Added before launch. Main now has 198 (7fa93f1), 200 (d7333a6), 208 (7e92ddf) and 209 (0b4b8a8); plugin is 0.15.39.
+
+- Start from main: both blockers have merged, so no rebase is owed for them. Take the next plugin patch when you land (multi-epic-coordination's 193 may land first with a minor bump; whoever lands second rebases and takes the next version).
+- 198 added hand-off issue kinds (`near_miss`, `unrouted` with candidate edges) reported through `handoff-issues`. If the "final step ended with no HANDOFF" flag fits that mechanism, add it there as a new issue kind instead of a separate path, and say which you chose in the review brief.
+- 208 changed the implementation-agent fallback in `seed.ts` (`maestro-seed.cjs`). Read it before designing the project-copy-first agent lookup, so the two resolutions don't disagree.
+- Your session starts inside `maestro-task-203`, made by `worker-worktree` with the commit grant in its settings. Use `maestro-task-status.cjs rebase` (209's version checks writability first); if it prints a `!` command, hand it to the user rather than running git rebase yourself.
