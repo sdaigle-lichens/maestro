@@ -23,6 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { channelPathFor, channelRelPath, isGapReport, laneFor, readLane } from "./handoff-channels.js";
 import { resolveHandoff, type GlobalHandoffInput } from "./handoff-resolution.js";
+import { handoffId, splitHandoffId } from "./handoff-seeds.js";
 import type { HandoffRoute } from "./handoff-routes.js";
 
 export interface PayloadRoute {
@@ -46,9 +47,9 @@ export interface PayloadRoute {
 }
 
 /** `.claude/handoffs/<sender>/<receiver>.md`, trimmed, or null when absent or empty. */
-export function readProjectHandoff(projectDir: string, handoffId: string): string | null {
+export function readProjectHandoff(projectDir: string, id: string): string | null {
   try {
-    const [sender, receiver] = handoffId.split("/");
+    const { sender, receiver } = splitHandoffId(id);
     const body = fs.readFileSync(path.join(projectDir, ".claude", "handoffs", sender, `${receiver}.md`), "utf8").trim();
     return body || null;
   } catch {
@@ -72,7 +73,7 @@ export function payloadRoutes(
   const out: PayloadRoute[] = [];
   for (const r of routes) {
     if (!r.receiver) continue;
-    const id = `${r.sender}/${r.receiver}`;
+    const id = handoffId(r.sender, r.receiver);
     let global: GlobalHandoffInput | null = null;
     try {
       global = readGlobal(id);

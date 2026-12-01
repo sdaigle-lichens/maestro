@@ -277,8 +277,12 @@ export type SkillMap = Record<string, string[]>;
 // an application agent — gets the full six-workflow profile, with infra treated as an ordinary
 // implementation step. Kept private: the two entry points widen no signature and the choice is
 // never pushed out to a caller, several of which are separately-shipped copies that would drift.
-function isInfraOnlyChain(impl: string[]): boolean {
-  return impl.length === 1 && impl[0] === "infra";
+//
+// `chainProfile` also owns the other half of "the same decision": the fallback chain (detected agents,
+// else ["backend"]) is resolved here, once, so the two entry points cannot drift on it either.
+function chainProfile(implAgents: string[]): { impl: string[]; infraOnly: boolean } {
+  const impl = implAgents.length > 0 ? implAgents : ["backend"];
+  return { impl, infraOnly: impl.length === 1 && impl[0] === "infra" };
 }
 
 // The full set of agent names a seed for this impl chain will have instances for. For the
@@ -287,8 +291,8 @@ function isInfraOnlyChain(impl: string[]): boolean {
 // (tags→SkillMap, or the terminal install's best-fit flow) has the same "which agents actually
 // exist in this seed" answer `defaultV3Config` uses, rather than re-deriving the agent list itself.
 export function seededAgentNames(implAgents: string[]): string[] {
-  const impl = implAgents.length > 0 ? implAgents : ["backend"];
-  if (isInfraOnlyChain(impl)) return Array.from(new Set([...impl, "reviewer", "scribe"])).sort();
+  const { impl, infraOnly } = chainProfile(implAgents);
+  if (infraOnly) return Array.from(new Set([...impl, "reviewer", "scribe"])).sort();
   return Array.from(new Set([...impl, "test", "reviewer", "refactor", "scribe"])).sort();
 }
 
@@ -325,15 +329,14 @@ function buildInfraWorkflow(impl: string[], skillCount: SkillCount = () => 0): M
 //
 // A chain that is exactly the infra agent seeds the simple three-workflow profile (`default` +
 // `Review` + `Documentation`, no test/refactor anywhere); any other chain seeds the full six.
-// Both branches read `isInfraOnlyChain` — the same private decision `seededAgentNames` reads —
+// Both read `chainProfile` — the same private decision `seededAgentNames` reads —
 // so the instances built here always match the agent names that function reports.
 export function defaultV3Config(
   implAgents: string[],
   skillMap: SkillMap = {},
   seedSkills: SeedSkills = {}
 ): MaestroConfigV3 {
-  const impl = implAgents.length > 0 ? implAgents : ["backend"];
-  const infraOnly = isInfraOnlyChain(impl);
+  const { impl, infraOnly } = chainProfile(implAgents);
   // Defensive: only attach skills to instances that actually exist in this seed.
   const skillsFor = (agent: string): string[] => Array.from(new Set(skillMap[agent] ?? [])).filter(Boolean);
   // Install-time discovered skills seed as referenced (the default mode); promote in the canvas.
