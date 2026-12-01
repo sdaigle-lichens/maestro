@@ -1185,5 +1185,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "multi-epic-coordination"
+  },
+  "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md"
+    ],
+    "epic": "multi-epic-coordination"
   }
 }

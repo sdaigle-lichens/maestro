@@ -49,6 +49,26 @@
       "approvals_in_manager": false,
       "code_mode": false,
       "finished_at": "2026-12-01T22:11:17.598Z"
+    },
+    {
+      "name": "multi-epic-coordination-210",
+      "task": "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "added_at": "2026-12-01T23:37:49.969Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "pane": "wR:p11"
+    },
+    {
+      "name": "multi-epic-coordination-211",
+      "task": "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "added_at": "2026-12-01T23:37:50.104Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "pane": "wR:p12"
     }
   ],
   "log": [
