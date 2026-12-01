@@ -1170,5 +1170,10 @@
       "sha": "0b4b8a8f858c03fc6db7868b970a901a4b88ea36",
       "at": "2026-12-01T21:45:22.453Z"
     }
+  },
+  "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "multi-epic-coordination"
   }
 }
