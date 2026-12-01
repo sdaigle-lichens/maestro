@@ -35,3 +35,9 @@ Added after task 187 merged (plugin 0.15.31).
 - Held until worktree-handoff-fixes' task 198 merges (both may change the orchestrator template); rebase onto main after it.
 - Also fix the fail-open landing gate (187's reviewer warning): when `plugins/maestro/scripts/maestro-approval-guard.js` cannot load `lib/maestro-epic.cjs`, the `git commit` and `git merge` gate must return "ask" instead of allowing. Add a test. Same plugin patch bump as the rest of this task.
 - This worker runs on the host with the sandbox on and is the trial of the claude-tools 0.9.0 "Task worktree commits" grant (the user re-runs /setup-claude-guardrails with this worker's worktree and branch names). If a commit or rebase is still blocked, report the exact path that failed; don't widen the grant.
+
+Updated after 198 (7fa93f1, 0.15.35) and 204 (9fe049a, 0.15.36) merged.
+
+- 198 and 204 are both on main, so start from main: no rebase is owed for them. Take the next plugin patch (0.15.37, or whatever is next when you land).
+- 204 changed how you start. Your session starts inside `maestro-task-200`, which the manager created with `worker-worktree`, and that command wrote the commit grant into the worktree's `.claude/settings.local.json`. So the previous bullet's /setup-claude-guardrails re-run is no longer needed. Your orchestrator's `worktree` call must adopt this worktree and create no second one; if it doesn't, stop and report. You are the first live run of this flow: in your report, say whether `git add`, `commit` and `rebase` worked from the worktree without the user's help, and name the exact path of anything blocked.
+- Test timeouts: task 206 gave four `landing-192` overflow tests (in `landing-192-r7` and `landing-192-review3`) a local 30000 ms per-test timeout as a stopgap. Your shared timeout fix should cover them: remove those per-test overrides, and confirm they pass under full-suite load.

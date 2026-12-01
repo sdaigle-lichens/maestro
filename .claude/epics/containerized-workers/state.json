@@ -1217,6 +1217,27 @@
       "file": "inbox/r032-204-a-host-epic-worker-starts-inside-its-own-task-worktree-with-the-commit-grant-ready-and-worker-launches-no-longer-turn-off-code-graph-s-auto-update.md",
       "at": "2026-12-01T17:38:11.298Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "n011",
+      "file": "inbox/n011-from-worktree-handoff-fixes.md",
+      "at": "2026-12-01T17:47:58.889Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "n012",
+      "file": "inbox/n012-from-worktree-handoff-fixes.md",
+      "at": "2026-12-01T17:47:58.942Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "n013",
+      "file": "inbox/n013-from-worktree-handoff-fixes.md",
+      "at": "2026-12-01T17:47:58.993Z",
+      "by": "containerized-workers"
     }
   ]
 }
