@@ -103,7 +103,16 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   It also shares `land-the-task/SKILL.md` with 187. Then their 199 merged (0911dab, 0.15.32,
   note n007; worker runtime only), then their 201 (8264334, 0.15.33, note n008; epics.ts,
   landing-guards.ts, worker-runtime.ts, generated libs, manager skill; not the orchestrator
-  template): 198 takes whatever patch is next on main when it lands (0.15.34 or later). Since 187, a worker on a manager-routed stop
+  template): 198 takes whatever patch is next on main when it lands (0.15.34 or later).
+  198 started (user, 2026-12-01; worker worktree-handoff-fixes-198, pane wR:pR, Sonnet), in
+  parallel with containerized-workers' 204: shared only plugin.json, generated libs and perhaps
+  separate parts of the orchestrator template. Preferred order: 198 merges first, 204 rebases.
+  m009 on-track. r012: done on task-198 at c833103 (rebased on be0cc30, verify green, plugin
+  0.15.35), not merged; cause of the short label inferred (not told to copy the label whole).
+  Pre-merge routing note sent to all seven other epics. 198 merged (2026-12-01) as 7fa93f1 (task
+  commit c833103; plugin 0.15.35); manager's parity on merged main 44/44. 198's task text corrected
+  (it had named the reviewer's Tests-workflow label as the test→backend edge). containerized-workers
+  noted (n012): 200 can start, 204 rebases. Epic complete again. Since 187, a worker on a manager-routed stop
   must get APPROVED from approval-check before `git commit`/`git merge` (approval-guard gate).
 - 197's absolute channel rule (user, 2026-11-30, after manager escalation m007, option b): it goes
   in the gitignored `settings.local.json`; the committed `settings.json` keeps only the portable

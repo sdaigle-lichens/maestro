@@ -5,7 +5,7 @@ criterion below is met.
 
 ## What to build
 
-In task 197 (Backend workflow) the test agent ended with `HANDOFF: FAIL: backend code`. The workflow's edge from test back to backend has a longer label (in this repo's `.claude/maestro.json` it is `FAIL: a simple backend code fix found while testing`; `FAIL: backend code (a test exposes a defect)` is a label of another edge/workflow). The route check matches labels exactly (case-insensitive), so it reported that the workflow had no route for the label, and the user had to pick the next step by hand. This can happen on any agent and any workflow whenever an agent shortens or paraphrases a label.
+In task 197 (Backend workflow) the test agent ended with `HANDOFF: FAIL: backend code`. The workflow's edge from test back to backend has a longer label (in this repo's `.claude/maestro.json` it is `FAIL: backend code (a test exposes a defect)`; the reviewer's edge in the same workflow starts with the same stem, `FAIL: backend code (style, ...)`). The route check matches labels exactly (case-insensitive), so it reported that the workflow had no route for the label, and the user had to pick the next step by hand. This can happen on any agent and any workflow whenever an agent shortens or paraphrases a label.
 
 First establish why the agent wrote that label (assumed, unverified: it was not shown the exact labels of its own workflow, or it reused a label it saw elsewhere, e.g. in another workflow, its agent file or a handoff template). Then make routing tolerant of near-miss labels, bounded so it never guesses between two real options:
 

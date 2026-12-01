@@ -1042,11 +1042,16 @@
     }
   },
   "198-route-a-handoff-whose-label-is-close-to-but-not-exactly-one-of-the-workflow-s-edges.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "191-a-docker-worker-can-t-move-main-can-t-act-on-stale-task-records-and-its-approvals-count-only-its-own-commits-after-a-rebase.md"
     ],
-    "epic": "worktree-handoff-fixes"
+    "epic": "worktree-handoff-fixes",
+    "landing": {
+      "result": "merged",
+      "sha": "7fa93f16ef5b2b5d6939b78ba81bc39e6b1cc4b7",
+      "at": "2026-12-01T17:14:14.956Z"
+    }
   },
   "199-docker-workers-ref-guard-stale-file-refusals-and-resume-are-verified-live-in-a-real-container.md": {
     "status": "done",
@@ -1096,9 +1101,10 @@
     "epic": "containerized-workers"
   },
   "204-a-host-epic-worker-starts-inside-its-own-task-worktree-with-the-commit-grant-ready-and-worker-launches-no-longer-turn-off-code-graph-s-auto-update.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md": {
     "status": "done",

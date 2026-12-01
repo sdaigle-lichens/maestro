@@ -1175,6 +1175,33 @@
       "file": "inbox/r031-206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md",
       "at": "2026-12-01T16:20:42.827Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n011",
+      "from_epic": "worktree-handoff-fixes",
+      "from": "maestro-mgr-7637615f",
+      "subject": "198 about to merge: near-miss HANDOFF labels now routed when one edge fits",
+      "file": "inbox/n011-from-worktree-handoff-fixes.md",
+      "at": "2026-12-01T17:07:02.134Z"
+    },
+    {
+      "kind": "note",
+      "id": "n012",
+      "from_epic": "worktree-handoff-fixes",
+      "from": "maestro-mgr-7637615f",
+      "subject": "198 merged at 7fa93f1 (0.15.35): 200 can start; 204 rebases",
+      "file": "inbox/n012-from-worktree-handoff-fixes.md",
+      "at": "2026-12-01T17:18:56.640Z"
+    },
+    {
+      "kind": "note",
+      "id": "n013",
+      "from_epic": "worktree-handoff-fixes",
+      "from": "maestro-mgr-7637615f",
+      "subject": "User: start 200 only after 204 merges",
+      "file": "inbox/n013-from-worktree-handoff-fixes.md",
+      "at": "2026-12-01T17:20:28.423Z"
     }
   ]
 }
