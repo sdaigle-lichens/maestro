@@ -196,30 +196,35 @@ function findRepoRoot(startDir) {
 // across the whole tree from the repo-root .gitignore. The `**/` globs match
 // .claude/ at any depth (including the root), so a session log left behind in
 // any package is covered without a per-package .claude/.gitignore.
+// Mirrors `GITIGNORE_ENTRIES` in apps/maestro/src/core/install.ts (a test checks the two agree).
+const GITIGNORE_ENTRIES = [
+  "**/.claude/maestro_session.json",
+  "**/.claude/maestro_session.log.jsonl",
+  "**/.claude/maestro_session_tasks.json",
+  "**/.claude/channels/",
+  // `064`: the per-session replacement for the three flat names above. Appended at install time
+  // only, so `ensureSessionsRoot` ALSO writes a `.gitignore` containing "*" into the directory as
+  // it creates it — that is what covers a project installed before `064` and never re-installed.
+  "**/.claude/maestro_sessions/",
+  // `066`: task claims — nested under maestro-tasks/ (user-authored, committed content) rather
+  // than directly under .claude/, so it needs its own line rather than reusing that directory's
+  // rules. `ensureClaimsDir()`'s own `*` .gitignore, written into the directory as it's created,
+  // is the mechanism for a project installed before this line existed.
+  "**/.claude/maestro-tasks/claims/",
+  // `172`: the generated HTML plan pages /to-maestro-tasks writes (plan-view.md). Regenerated on
+  // demand, so never committed. Appended on a re-install too (`/maestro-update`), idempotently.
+  "**/.claude/maestro-tasks/views/",
+  // `080`: durable run metrics; recordRun also writes its own `*` .gitignore into the directory.
+  "**/.claude/maestro-metrics/",
+  // `197`: holds the machine-specific absolute channel allow rule, so it must never be committed.
+  "**/.claude/settings.local.json",
+  // `204`: the channel-write guard's log (`202`), written under `.claude/logs/`. Never committed.
+  "**/.claude/logs/",
+];
+
 function ensureRepoRootGitignore(repoRoot) {
   if (!repoRoot) return false;
-  return appendGitignoreEntries(path.join(repoRoot, ".gitignore"), [
-    "**/.claude/maestro_session.json",
-    "**/.claude/maestro_session.log.jsonl",
-    "**/.claude/maestro_session_tasks.json",
-    "**/.claude/channels/",
-    // `064`: the per-session replacement for the three flat names above. Appended at install time
-    // only, so `ensureSessionsRoot` ALSO writes a `.gitignore` containing "*" into the directory as
-    // it creates it — that is what covers a project installed before `064` and never re-installed.
-    "**/.claude/maestro_sessions/",
-    // `066`: task claims — nested under maestro-tasks/ (user-authored, committed content) rather
-    // than directly under .claude/, so it needs its own line rather than reusing that directory's
-    // rules. `ensureClaimsDir()`'s own `*` .gitignore, written into the directory as it's created,
-    // is the mechanism for a project installed before this line existed.
-    "**/.claude/maestro-tasks/claims/",
-    // `172`: the generated HTML plan pages /to-maestro-tasks writes (plan-view.md). Regenerated on
-    // demand, so never committed. Appended on a re-install too (`/maestro-update`), idempotently.
-    "**/.claude/maestro-tasks/views/",
-    // `080`: durable run metrics; recordRun also writes its own `*` .gitignore into the directory.
-    "**/.claude/maestro-metrics/",
-    // `197`: holds the machine-specific absolute channel allow rule, so it must never be committed.
-    "**/.claude/settings.local.json",
-  ]);
+  return appendGitignoreEntries(path.join(repoRoot, ".gitignore"), GITIGNORE_ENTRIES);
 }
 
 // `--ignore-mode ignored`: Maestro is installed but kept out of version control for everyone but this
@@ -1002,6 +1007,7 @@ function syncProjectHandoffs(configPath, projectDir, checkoutSeeds = false) {
 // ── the manifest is importable with no side effect; everything below runs the CLI only ──────────
 
 module.exports = {
+  GITIGNORE_ENTRIES,
   HOOK_REGISTRATIONS,
   RETIRED_HOOK_SCRIPTS,
   STATIC_ASSETS,
