@@ -37,8 +37,16 @@ The main checkout's task worktree and branch are kept until `mark-merged` (or re
 - **Marking a PR merged.** 192 makes `mark-merged` accept the commit the PR landed as (squash or rebase merge), checked against the local default branch. Use that interface. Don't require the PR head to be on the local default branch.
 - **From 192's review (m001).** Record `pr-opened` through 192's `land-result <task> pr-opened <url> --head <sha>`. Extend 192's exclusion of the landing skill from the Maestro end list to `land-the-task-with-pr` too. Writing the `pr-opened` record dirties `status.json` before the user pulls the merged PR, so that pull must not be blocked or conflicted by it.
 
+- **m007 redirect: the pull after a PR merge never discards status.json.** `status.json` is the shared tracker: other sessions' uncommitted records live in it too, and `mark-merged` needs the `pr-opened` record. So no step may tell the user to discard, restore or `git checkout` it. Aim for a landing in which the `pr-opened` record is already committed on the default branch by the time the user pulls, so the pull just works and `mark-merged` finds the record. The flow and its instructions must not require hand-resolving `status.json`. A test or a scripted check should show it. Out of scope: whether `mark-merged` removes the worktree and branch. The ticket allows either, so leave it as it is.
 - **Runs beside containerized-workers 209, merges after it.** 209 changes `maestro-task-status.cjs merge` (it commits main's leftover bookkeeping first) and `rebase`, the generated libs and `.claude/scripts` mirrors, the manager skill's merge text and plugin.json. When 209 is merged, rebase onto it, run `pnpm refresh:runtime` and take the next minor. Keep the manager-skill PR section apart from the merge paragraph so the rebase stays mechanical.
 
 ## Blocked by
 
 - `192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md`
+
+## Post-Mortem
+
+- **Problem:** The first design had the user `git checkout` status.json before pulling the merged PR, which loses the pr-opened record. The ticket's direction (from 192's m001) said the pull must not be blocked or conflicted by it, and the manager redirected (m007).
+  **Fix:** none
+- **Problem:** The landing rebase was sandbox-blocked and then hit conflicts in version stamps and generated scribe-output; the user had to resolve it by hand.
+  **Fix:** none

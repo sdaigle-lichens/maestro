@@ -39,6 +39,16 @@
       "manager_approval": true,
       "approvals_in_manager": false,
       "finished_at": "2026-11-30T02:59:22.757Z"
+    },
+    {
+      "name": "multi-epic-coordination-193",
+      "task": "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "pane": "wR:pZ",
+      "added_at": "2026-12-01T20:41:45.253Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": false,
+      "code_mode": false
     }
   ],
   "log": [
@@ -382,6 +392,74 @@
       "file": "inbox/n010-from-worktree-handoff-fixes.md",
       "at": "2026-12-01T17:53:03.626Z",
       "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "round": 1,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-193/.claude/maestro-tasks/193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.review.md",
+      "at": "2026-12-01T21:29:28.997Z",
+      "from": "multi-epic-coordination-193"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "verdict": "redirect",
+      "effective": "redirect",
+      "at": "2026-12-01T21:29:52.995Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "round": 2,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-193/.claude/maestro-tasks/193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.review-2.md",
+      "at": "2026-12-01T21:40:17.397Z",
+      "from": "multi-epic-coordination-193"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-01T21:40:27.122Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "note",
+      "id": "n011",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "209 merged at 0b4b8a8 (0.15.39): 193 can rebase",
+      "file": "inbox/n011-from-containerized-workers.md",
+      "at": "2026-12-01T21:48:10.693Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n011",
+      "file": "inbox/n011-from-containerized-workers.md",
+      "at": "2026-12-01T21:48:21.941Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "file": "inbox/r006-193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "at": "2026-12-01T22:06:30.537Z",
+      "from": "multi-epic-coordination-193"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
+      "at": "2026-12-01T22:06:37.215Z",
+      "by": "multi-epic-coordinator"
     }
-  ]
+  ],
+  "boundaries": {}
 }

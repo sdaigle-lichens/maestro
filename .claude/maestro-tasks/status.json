@@ -991,11 +991,12 @@
     "epic": "multi-epic-coordination"
   },
   "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md"
     ],
-    "epic": "multi-epic-coordination"
+    "epic": "multi-epic-coordination",
+    "unmerged": true
   },
   "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md": {
     "status": "done",
@@ -1155,10 +1156,15 @@
     }
   },
   "209-merging-a-task-commits-main-s-leftover-bookkeeping-first-and-a-rebase-the-sandbox-would-block-touches-nothing.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "0b4b8a8f858c03fc6db7868b970a901a4b88ea36",
+      "at": "2026-12-01T21:45:22.453Z"
+    }
   }
 }
