@@ -1124,6 +1124,24 @@
       "file": "inbox/r030-205-the-start-and-end-skills-picker-offers-a-plugin-skill-under-the-same-name-maestro-json-stores-without-a-doubled-plugin-prefix.md",
       "at": "2026-12-01T15:50:31.401Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m020",
+      "task": "206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.review.md",
+      "at": "2026-12-01T16:03:06.577Z",
+      "from": "containerized-workers-206"
+    },
+    {
+      "kind": "verdict",
+      "id": "m020",
+      "task": "206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-01T16:03:19.738Z",
+      "by": "containerized-workers"
     }
   ]
 }
