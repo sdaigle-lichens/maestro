@@ -191,12 +191,12 @@
     },
     {
       "name": "containerized-workers-203",
-      "pane": "wR:p0",
       "added_at": "2026-12-01T22:39:08.871Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": false,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-01T23:42:50.321Z"
     }
   ],
   "log": [
