@@ -225,12 +225,15 @@ export {
   CHANNEL_ONLY_AGENTS,
   type ChannelWriteVerdict,
 } from "../channel-write-guard.js";
+// The write guard's attempt log (`202`): `.claude/logs/channel-write-guard.jsonl` in the main checkout.
+export { logChannelWriteAttempt, channelWriteLogPath } from "../channel-write-log.js";
 // Which project a hook payload is about, from any folder inside it (`190`). `fs`/`path` only.
 export {
   projectRootCandidates,
   hasMaestroProject,
   checkoutRootOf,
   enclosingProjectRoot,
+  hookProjectDir,
   locateSessions,
   type LocatedSession,
   type SessionLookup,

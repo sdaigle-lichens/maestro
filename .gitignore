@@ -82,6 +82,7 @@ vite.config.ts.timestamp-*
 **/.claude/maestro-tasks/claims/
 **/.claude/maestro-tasks/views/
 **/.claude/maestro-metrics/
+**/.claude/logs/
 
 *storybook.log
 storybook-static

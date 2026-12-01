@@ -67,6 +67,7 @@ const {
   acknowledgeGaps,
   channelScopeOf,
   resolveSessionId,
+  hookProjectDir,
   appendHandoffIssue,
   readGlobalHandoff,
 } = require("./lib/maestro-session.cjs");
@@ -151,16 +152,19 @@ function parseHandoff(msg) {
     process.exit(0);
   }
 
-  const cwd = p.cwd || process.env.CLAUDE_PROJECT_DIR || "";
-  if (!cwd) process.exit(0);
+  const payloadCwd = p.cwd || process.env.CLAUDE_PROJECT_DIR || "";
+  if (!payloadCwd) process.exit(0);
 
   // Both delivery paths can register this hook. When the project registers its own copy, THIS
   // copy — the plugin's, running from the marketplace cache — stands down, so nothing fires twice.
   // A no-op in the copy installed into the project. See src/core/hook-arbitration.ts.
-  if (projectOwnsHook(__filename, cwd, p.hook_event_name)) process.exit(0);
+  if (projectOwnsHook(__filename, payloadCwd, p.hook_event_name)) process.exit(0);
 
+  // `202`: the payload's cwd may be any folder below the project (or a task worktree). `cwd` below
+  // is the PROJECT ROOT it resolves to: the log, the channels and the stamps all live there.
+  const cwd = hookProjectDir(payloadCwd, process.env.CLAUDE_PROJECT_DIR);
+  if (!cwd) process.exit(0);
   const claudeDir = path.join(cwd, ".claude");
-  if (!fs.existsSync(path.join(claudeDir, "maestro.json"))) process.exit(0);
 
   // `064`: which session's directory does this dispatch/handoff belong in? The payload's own
   // `session_id` (a subagent's payload carries the MAIN session's id, so one workflow run is one
