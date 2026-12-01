@@ -1288,7 +1288,7 @@
       "filepath": "apps/maestro/src/renderer/src/utils/install-context.tsx",
       "start_line": 168,
       "end_line": 172,
-      "signature": "function installBadge(status: InstallStatus | null): \"missing\" | \"none\" | \"stale\"",
+      "signature": "function installBadge(status: InstallStatus | null): \"none\" | \"missing\" | \"stale\"",
       "contentHash": "9b99bed5f3e9b4a9d332a0390879773b5a54e19a4ced908e7d7e35f3df4d94f0",
       "status": "live",
       "ast": {},
@@ -5948,8 +5948,8 @@
     "contentHash": "sha256:ae00961819215a48622998edf5a34335b4d7561561837a6329db93542ec9575d"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.54",
-    "extracted_at": "2026-11-30T23:15:41.501Z",
+    "extractor_version": "code-graph@0.3.44",
+    "extracted_at": "2026-12-01T00:44:29.099Z",
     "files": {
       "apps/maestro/src/core/detect.ts": "sha256:05047829307f85a0bd19f8bb1a05c94de8366cccb10440a738c869c7a71aae7e",
       "apps/maestro/src/core/hook-arbitration.ts": "sha256:1a20d2f957fea372e6657af90b7d961682be6a8a318d0dbb53e043802ea09a48",
