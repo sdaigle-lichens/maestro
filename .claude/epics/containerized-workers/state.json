@@ -1160,6 +1160,21 @@
       "effective": "on-track",
       "at": "2026-12-01T16:07:04.004Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r031",
+      "task": "206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md",
+      "file": "inbox/r031-206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md",
+      "at": "2026-12-01T16:20:37.559Z",
+      "from": "containerized-workers-206"
+    },
+    {
+      "kind": "ack",
+      "id": "r031",
+      "file": "inbox/r031-206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md",
+      "at": "2026-12-01T16:20:42.827Z",
+      "by": "containerized-workers"
     }
   ]
 }

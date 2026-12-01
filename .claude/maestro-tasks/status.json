@@ -1111,8 +1111,9 @@
     }
   },
   "206-the-worker-code-mode-cli-187-tests-pass-on-any-developer-machine-and-in-the-sandbox-so-the-full-suite-is-green-again.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   }
 }
