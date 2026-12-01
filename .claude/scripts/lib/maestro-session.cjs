@@ -2604,9 +2604,9 @@ function checkPayload(msg, routes, written, allRoutes) {
 // src/core/handoff-payload.ts
 var import_node_fs15 = __toESM(require("node:fs"), 1);
 var import_node_path13 = __toESM(require("node:path"), 1);
-function readProjectHandoff(projectDir, handoffId2) {
+function readProjectHandoff(projectDir, id) {
   try {
-    const [sender, receiver] = handoffId2.split("/");
+    const { sender, receiver } = splitHandoffId(id);
     const body = import_node_fs15.default.readFileSync(import_node_path13.default.join(projectDir, ".claude", "handoffs", sender, `${receiver}.md`), "utf8").trim();
     return body || null;
   } catch {
@@ -2617,7 +2617,7 @@ function payloadRoutes(projectDir, scope, routes, readGlobal, worktree) {
   const out = [];
   for (const r of routes) {
     if (!r.receiver) continue;
-    const id = `${r.sender}/${r.receiver}`;
+    const id = handoffId(r.sender, r.receiver);
     let global = null;
     try {
       global = readGlobal(id);

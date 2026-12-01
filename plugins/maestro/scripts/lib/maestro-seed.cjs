@@ -374,12 +374,13 @@ function buildTestsWorkflow(name, impl, skillCount = () => 0) {
   }
   return placeConditionLabels({ name, nodes, edges }, skillCount);
 }
-function isInfraOnlyChain(impl) {
-  return impl.length === 1 && impl[0] === "infra";
+function chainProfile(implAgents) {
+  const impl = implAgents.length > 0 ? implAgents : ["backend"];
+  return { impl, infraOnly: impl.length === 1 && impl[0] === "infra" };
 }
 function seededAgentNames(implAgents) {
-  const impl = implAgents.length > 0 ? implAgents : ["backend"];
-  if (isInfraOnlyChain(impl)) return Array.from(/* @__PURE__ */ new Set([...impl, "reviewer", "scribe"])).sort();
+  const { impl, infraOnly } = chainProfile(implAgents);
+  if (infraOnly) return Array.from(/* @__PURE__ */ new Set([...impl, "reviewer", "scribe"])).sort();
   return Array.from(/* @__PURE__ */ new Set([...impl, "test", "reviewer", "refactor", "scribe"])).sort();
 }
 function buildInfraWorkflow(impl, skillCount = () => 0) {
@@ -398,8 +399,7 @@ function buildInfraWorkflow(impl, skillCount = () => 0) {
   return placeConditionLabels({ name: "default", nodes, edges }, skillCount);
 }
 function defaultV3Config(implAgents, skillMap = {}, seedSkills = {}) {
-  const impl = implAgents.length > 0 ? implAgents : ["backend"];
-  const infraOnly = isInfraOnlyChain(impl);
+  const { impl, infraOnly } = chainProfile(implAgents);
   const skillsFor = (agent) => Array.from(new Set(skillMap[agent] ?? [])).filter(Boolean);
   const coreInstances = infraOnly ? CORE_INSTANCES.filter((i) => i.name === "reviewer" || i.name === "scribe") : CORE_INSTANCES;
   const instances = [
