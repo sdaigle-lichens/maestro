@@ -101,7 +101,9 @@ After the epic: task 157 (no epic, blocked by all five) runs standalone once the
   lands, note them so 200 can start.
   187 merged (5c04495, 0.15.31, note n006): 198 is ready; it rebases, rebuilds and takes 0.15.32.
   It also shares `land-the-task/SKILL.md` with 187. Then their 199 merged (0911dab, 0.15.32,
-  note n007; worker runtime only): 198 takes 0.15.33 instead. Since 187, a worker on a manager-routed stop
+  note n007; worker runtime only), then their 201 (8264334, 0.15.33, note n008; epics.ts,
+  landing-guards.ts, worker-runtime.ts, generated libs, manager skill; not the orchestrator
+  template): 198 takes whatever patch is next on main when it lands (0.15.34 or later). Since 187, a worker on a manager-routed stop
   must get APPROVED from approval-check before `git commit`/`git merge` (approval-guard gate).
 - 197's absolute channel rule (user, 2026-11-30, after manager escalation m007, option b): it goes
   in the gitignored `settings.local.json`; the committed `settings.json` keeps only the portable
