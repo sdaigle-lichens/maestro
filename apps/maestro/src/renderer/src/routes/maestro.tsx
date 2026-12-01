@@ -29,6 +29,7 @@ import ChannelLanes from "../components/channel-lanes";
 import SkillRefMark, { SkillRefNotice, SkillRefRecheck } from "../components/skill-ref-mark";
 import LandingSkillPicker from "../components/landing-skill-picker";
 import { getToolsData } from "../utils/tools";
+import { knownSkillIds, offeredSkillIds } from "../utils/skill-list-ids";
 import { bareSkillName, endSkillChoices, withLandingSkill } from "../utils/landing-skill";
 import type {
   AgentSyncSummary,
@@ -510,11 +511,6 @@ const SKILL_LISTS: { key: ListKey; label: string; blurb: React.ReactNode }[] = [
   },
 ];
 
-/** The id a list stores for a discovered skill: plugin skills are namespaced, project/user ones are bare. */
-function skillListId(s: { id: string; source: string }): string {
-  return s.source === "project" || s.source === "user" ? s.id : `${s.source}:${s.id}`;
-}
-
 function listsOf(lists: MaestroSkillListsSlice): Record<ListKey, string[]> {
   return {
     maestroStart: lists.start_skills.maestro,
@@ -687,10 +683,8 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
 
   if (!lists) return null;
 
-  // The bare `maestro` skill is the orchestrator these lists run inside; offering it would loop.
-  const available = skills.map(skillListId).filter((id) => id !== "maestro");
-  // A bare id also resolves for a plugin skill, so it is not flagged as missing.
-  const known = new Set([...available, ...skills.map((s) => s.id)]);
+  const available = offeredSkillIds(skills);
+  const known = knownSkillIds(skills);
 
   const save = async (next: MaestroSkillListsSlice) => {
     setBusy(true);
