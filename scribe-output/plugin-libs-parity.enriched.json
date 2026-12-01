@@ -43,6 +43,42 @@
       "hash_seen": "53d833941e43f6f8152c82b20f040f9aeed96e1b772ab7a178d748f4a4729626"
     },
     {
+      "_key": "0e7e31fa975292e0628486b7a4a209e3",
+      "purpose": "Type guard for a plain non-array, non-null object, so the skill-list reader tolerates any JSON.parse output.",
+      "inputs": [
+        "v: any value"
+      ],
+      "outputs": [
+        "boolean (narrows to Record<string, unknown>)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "never-throws",
+        "skill-lists"
+      ],
+      "sig_seen": "function isPlainObject(v: unknown): boolean",
+      "hash_seen": "51042a502f10e171b7676a8b8235b11cc42f3c3f6793d25e88732b0961f4bd4c"
+    },
+    {
+      "_key": "0eddf70c4279be5f55b37c9c280857e3",
+      "purpose": "Normalises a skill-id list: trimmed non-empty strings without internal whitespace, de-duplicated in first-seen order; anything else is dropped so the scripts' one-line output never breaks.",
+      "inputs": [
+        "v: any value from JSON.parse"
+      ],
+      "outputs": [
+        "clean skill ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "never-throws",
+        "skill-lists"
+      ],
+      "sig_seen": "function ids(v: unknown): string[]",
+      "hash_seen": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8"
+    },
+    {
       "_key": "19e08475a4db4eb61a450fe88c37bd37",
       "purpose": "Returns the distinct sender/receiver handoff ids a project wires, dropping routes with no receiver, for the handoff sync to materialize.",
       "inputs": [
@@ -100,6 +136,28 @@
       ],
       "sig_seen": "function normalizeHandoffLabel(raw: string): string",
       "hash_seen": "90ccb46f9d8cab85de5003f337d8583163078f6f9ccdc3613ca0dbdc3eb5a4cc"
+    },
+    {
+      "_key": "2090fe189f2bd6640063f00e13e20ceb",
+      "purpose": "Builds a seeded condition edge with a label, exiting the given left or right handle into the target's top handle.",
+      "inputs": [
+        "from: source node id",
+        "to: target node id",
+        "label: condition label",
+        "side: exit handle, right by default"
+      ],
+      "outputs": [
+        "MaestroEdgeV3 of kind condition"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "seed-workflow"
+      ],
+      "sig_seen": "cond(from: string, to: string, label: string, side: \"left\" | \"right\" = \"right\"): MaestroEdgeV3",
+      "hash_seen": "52fd551a27df8235079aa700f9edd55c3ea31bf6127481771fc9c5a5b6e0965b"
     },
     {
       "_key": "22fc657583fa0a3d897c061a7c3792eb",
@@ -166,6 +224,65 @@
       "hash_seen": "d3bd40c61102b2a8ef8c3dc78113455c6327cd148a11df205521526ee817aa90"
     },
     {
+      "_key": "29daca6f72378527f19ec0bf39d53a3a",
+      "purpose": "Keeps only the non-blank strings of an array, trimmed; anything that is not an array gives an empty list.",
+      "inputs": [
+        "v: any value from JSON.parse"
+      ],
+      "outputs": [
+        "trimmed non-empty strings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "never-throws",
+        "skill-availability"
+      ],
+      "sig_seen": "function strings(v: unknown): string[]",
+      "hash_seen": "25df1f9cf470235c206bc222133912563a1ce2e3637de7ff36794c2594fe3ef5"
+    },
+    {
+      "_key": "2e9b3cbbe3e00eb9b66b0656e27c0dd1",
+      "purpose": "Lays out a vertical column of seeded nodes at x 0, turning the human and manager review ids into review nodes and every other id into an agent node, and spacing each node by the skills attached to the one above.",
+      "inputs": [
+        "ids: node ids in order",
+        "skillCount: skills per instance, used only for spacing"
+      ],
+      "outputs": [
+        "MaestroNodeV3[] with positions"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "seed-workflow",
+        "layout"
+      ],
+      "sig_seen": "function columnNodes(ids: string[], skillCount: SkillCount = () => 0): MaestroNodeV3[]",
+      "hash_seen": "fb9e38abc635f90931c88d290528ce4d3a4ed6fd128005caee07be4f8476f6ca"
+    },
+    {
+      "_key": "3c553ee9fc2db49b23161c8ddd70f321",
+      "purpose": "Returns the fresh-seed start, end and landing skill lists: confidence-check (plus the design check when the project has one) before to-maestro-tasks, empty maestro and manager lists, and the built-in landing skill.",
+      "inputs": [
+        "seedSkills.designCheck: the project's design-check skill id, if any"
+      ],
+      "outputs": [
+        "MaestroSkillListsSlice"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "skill-lists",
+        "seed-workflow"
+      ],
+      "sig_seen": "function defaultSkillLists(seedSkills: SeedSkills = {}): MaestroSkillListsSlice",
+      "hash_seen": "f83239b0f1af79df995e35373a4aa51d4768368c1fa0d0c7b2b14bae0363586a"
+    },
+    {
       "_key": "3f569698ad78cb7ac4f1e7a5d7f98702",
       "purpose": "Derives payload-only test-hint routes from backend/frontend/mobile to @test when test runs later on their success path but no direct success edge reaches it; never merged into handoffRoutes.",
       "inputs": [
@@ -222,6 +339,23 @@
       ],
       "sig_seen": "function routesFrom(routes: HandoffRoute[], agent: string): HandoffRoute[]",
       "hash_seen": "7b7d1628b42e7257aff382ee2f2ddcb9afe2fb51d452aff83ac0c2eb22ec6ea2"
+    },
+    {
+      "_key": "54680c204b2ca6a480c7a71e640c6a8a",
+      "purpose": "True when a value is the built-in landing skill id (trimmed string match), used to migrate it out of end_skills.maestro.",
+      "inputs": [
+        "id: any list entry"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-lists"
+      ],
+      "sig_seen": "isBuiltInLandingSkill(id: unknown): boolean",
+      "hash_seen": "ca1e571fb6aa1096446ba81692ec334b28fddbb3d240c2d7bef23cafbc76245c"
     },
     {
       "_key": "54bbea79eb5be170267fc62eca71c0f0",
@@ -292,6 +426,23 @@
       "hash_seen": "78c323d843c0d76006f142c6ab0eba768b5a0c5f756ab441581a2f33cf2fcef4"
     },
     {
+      "_key": "5f7f5f0aef9fdbec9eeb8877cc13b3e2",
+      "purpose": "Type guard for a plain non-array, non-null object, used to skip settings values of the wrong type.",
+      "inputs": [
+        "v: any value"
+      ],
+      "outputs": [
+        "boolean (narrows to Record<string, unknown>)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "never-throws"
+      ],
+      "sig_seen": "function isObject(v: unknown): boolean",
+      "hash_seen": "b41a237c1ef8d7eafd3c15a79a1c2bf4913f652487c4b320e22afb13c78cccc9"
+    },
+    {
       "_key": "6413288fd0e543ee7cc68830f489637b",
       "purpose": "The single private decision whether an implementation chain is exactly the infra agent, selecting the three-workflow infra seed profile.",
       "inputs": [
@@ -332,6 +483,26 @@
       ],
       "sig_seen": "function runProfile(transcript: string, sinceMs: number | null = null): { resumed: boolean; wroteFiles: boolean; }",
       "hash_seen": "52c4794b966aaa490aeab726c8d25817f3d083657ae6d093b6b13a6e5dba84de"
+    },
+    {
+      "_key": "64721adacdab992ef11df588642d0732",
+      "purpose": "Decides whether a transcript entry opens a new agent run: a non-tool_result user entry whose promptId changed (or, without a promptId, any non-meta or coordinator-origin user entry), so a resumed agent's earlier hand-back call is not counted for the current run.",
+      "inputs": [
+        "e: the parsed transcript entry",
+        "state.prompt: promptId of the current run, updated in place",
+        "sawCall: whether a hand-back call was already seen"
+      ],
+      "outputs": [
+        "true when the entry starts a new run"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-parsing",
+        "run-boundary"
+      ],
+      "sig_seen": "function startsRun(e: Entry, state: { prompt: string | null }, sawCall: boolean): boolean",
+      "hash_seen": "52ab37ac89a8b7755f6e608c17f17a837b25d4f45d6cf0f009b2707ed945da9c"
     },
     {
       "_key": "68ccd6dc0cc6135029f3ab9dbf95452d",
@@ -462,6 +633,37 @@
       "hash_seen": "507e8c7e0a338d7635bd3973a97585a03769e43ca2406986d85f763552428731"
     },
     {
+      "_key": "7c957003088f3ec4948ac888ba22ec66",
+      "purpose": "The resolved start, end and landing skill lists the app and the runtime scripts both read: maestro start/end, to-maestro-tasks start, the landing skill (or null) and the maestro-manager start/end lists.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "skill-lists",
+        "shared-source"
+      ],
+      "sig_seen": "export interface ResolvedSkillLists {",
+      "hash_seen": "10155919f65727e5fc1041da7b937bbe87912559f6991959fdb0df3da8b96e49"
+    },
+    {
+      "_key": "849c9260fa85b9c6d5cfe28066402cc4",
+      "purpose": "Report of what seedMissingSkillLists filled in or dropped: whether start or end skills were seeded, whether a leftover gates key was removed, and the landing skill moved out of end_skills.maestro, if any.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "skill-lists"
+      ],
+      "sig_seen": "export interface SkillListsSeeded {",
+      "hash_seen": "b712b3fb6636e3de0b7566bb2339ab3836fe07b4671f497f1593d29b7b900ae2"
+    },
+    {
       "_key": "84f372ce52fc631454e09252567acb29",
       "purpose": "The one disable decision: returns skill-disabled for an off skillOverride (plugin-qualified key first) or plugin-not-enabled for a disabled owning plugin, else null.",
       "inputs": [
@@ -480,6 +682,25 @@
       ],
       "sig_seen": "function skillDisabledReason(sources: DisableRules, name: string, plugin?: string): UnavailableReason | null",
       "hash_seen": "5cbe90c31896aef2625472a3f6b3c7b82c8e7b86fb121244dc621898ae9df52d"
+    },
+    {
+      "_key": "88d4569ba7b122142b9edb2dd910fd9a",
+      "purpose": "True when a target path equals a root or sits under it (separator-aware prefix check).",
+      "inputs": [
+        "target: resolved path",
+        "root: resolved root"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "write-guard",
+        "path-resolution"
+      ],
+      "sig_seen": "within(target: string, root: string): boolean",
+      "hash_seen": "b89e961a27ac0e6832f3e5421db47cd2fff04c6be359d239ab1d27d1d16c22f3"
     },
     {
       "_key": "8dec0390a3b2ba9582fb127289cd7f1e",
@@ -523,6 +744,27 @@
       "hash_seen": "7985d1c143635cd8d72f45303d4dbbe569570512f9e9b0a0aed4566d09122c83"
     },
     {
+      "_key": "9dc1dc9912ba659049d2b5e406a12a73",
+      "purpose": "Returns a picker for a condition edge's exit side from the seeded x positions: toward the target's column when it differs, otherwise alternating left/right per source node so same-column back-routes do not pile up on one side.",
+      "inputs": [
+        "nodes: seeded workflow nodes with positions"
+      ],
+      "outputs": [
+        "function (from, to) => 'left' | 'right'"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "seed-workflow",
+        "layout"
+      ],
+      "sig_seen": "function sideTracker(nodes: MaestroNodeV3[]): (from: string, to: string) => \"left\" | \"right\"",
+      "hash_seen": "6a8aa37c5230836ebeb1d0a76e0766b9cb5c1af5da1564c4e3ac20848aa4431f"
+    },
+    {
       "_key": "9dc87e232419ca2dd72b6cfe1f946693",
       "purpose": "Seeds the Tests workflow (test → reviewer → scribe, with refactor and impl side nodes, fix routes back to test and the scribe → test follow-up edge); bundled into maestro-seed.",
       "inputs": [
@@ -563,6 +805,26 @@
       ],
       "sig_seen": "function carriesMalformedHandoff(input: unknown): boolean",
       "hash_seen": "901f204a65a81e750633a757727e2ff38808e579de448f44e2c14be1bb6f8988"
+    },
+    {
+      "_key": "a50c9fa3bc5478d6e4221c420008da9e",
+      "purpose": "Builds a seeded success edge from one workflow node to the next, exiting the bottom handle into the top handle.",
+      "inputs": [
+        "from: source node id",
+        "to: target node id"
+      ],
+      "outputs": [
+        "MaestroEdgeV3 of kind success"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "seed-workflow"
+      ],
+      "sig_seen": "succ(from: string, to: string): MaestroEdgeV3",
+      "hash_seen": "3e8865b0c91c5db59f6c3e5b66d7342bb94433374907809587a7c3eaec29d766"
     },
     {
       "_key": "b77df4d82549bbcfc76f6200f8300467",
@@ -625,6 +887,24 @@
       "hash_seen": "3f8110bba6932071191486069917bccf505bdda0654e7560b094389bebdce950"
     },
     {
+      "_key": "c316b76251a4dfa73535f711b0fb48c6",
+      "purpose": "Lists the plugin names whose merged enabledPlugins value equals the given on/off flag.",
+      "inputs": [
+        "plugins: merged enabledPlugins map by plugin name",
+        "on: the value to match"
+      ],
+      "outputs": [
+        "plugin names"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-availability"
+      ],
+      "sig_seen": "function namesWhere(plugins: Map<string, boolean>, on: boolean): string[]",
+      "hash_seen": "ebdf89d3e062bb02d49b4b19304f3df5763d3007654ea055bd1caa4990125d31"
+    },
+    {
       "_key": "c445a280b4c4080b6d7915f0ffd5f485",
       "purpose": "Install-time repair that fills missing start_skills or end_skills with seed defaults, drops a leftover gates key and moves the built-in landing skill out of end_skills.maestro, returning the same object when nothing changed.",
       "inputs": [
@@ -666,6 +946,41 @@
       ],
       "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null; } | null",
       "hash_seen": "ca6bdbbe3f4da179c65230c6837f751a9df5c7232caff1d30c13616c4ba3edf4"
+    },
+    {
+      "_key": "d68463d0d7a42eca3004578a7a8788f5",
+      "purpose": "Loose shape of one parsed Claude Code transcript line (type, message content, promptId, isMeta, origin, timestamp), every field unknown because it comes straight from JSON.parse.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-parsing"
+      ],
+      "sig_seen": "type Entry = {",
+      "hash_seen": "f24ac557106fe2da0f765ce8a11fe1499eb65d0def8d948c3345deec73944145"
+    },
+    {
+      "_key": "dc42a24576a8ee631312720d83abbb9c",
+      "purpose": "Builds a linear happy-path workflow from main-session through each step with success edges only, mapping review ids to review nodes, 'skill:<id>' to inline skill nodes and anything else to agent nodes, then places condition labels.",
+      "inputs": [
+        "name: workflow name",
+        "steps: ordered step ids",
+        "skillCount: skills per instance, for spacing"
+      ],
+      "outputs": [
+        "MaestroWorkflowV3"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "seed-workflow",
+        "layout"
+      ],
+      "sig_seen": "function linearWorkflow(name: string, steps: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
+      "hash_seen": "53c9a6da873cd1d55b94837b05e5d2c1362c21534da6002e37440862409cc598"
     },
     {
       "_key": "e40495a205b64a6ab5442973869876fa",
@@ -727,6 +1042,41 @@
       ],
       "sig_seen": "function lastHandoffLabel(msg: unknown): string | null",
       "hash_seen": "f60321db353ff2f091d8058da4a96237af0921b3d0300b761403935d8cae8051"
+    },
+    {
+      "_key": "f55458c415009f24e520e73d2ba04c33",
+      "purpose": "Reads and parses a JSON file, returning null when it is missing or malformed instead of throwing.",
+      "inputs": [
+        "file: path to the JSON file"
+      ],
+      "outputs": [
+        "parsed value or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "never-throws"
+      ],
+      "sig_seen": "function readJson(file: string): unknown",
+      "hash_seen": "eed1d31a8361670ab880b268f2382c9e302dfce573c60e0799e4da3cb022c348"
+    },
+    {
+      "_key": "fa09e199005b1e76223eff431a12cdd6",
+      "purpose": "Resolves a path through symlinks by realpath-ing its deepest existing ancestor and re-appending the not-yet-existing tail; null when the ancestor cannot be resolved.",
+      "inputs": [
+        "p: the path to resolve"
+      ],
+      "outputs": [
+        "real absolute path or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "write-guard",
+        "path-resolution"
+      ],
+      "sig_seen": "function realResolve(p: string): string | null",
+      "hash_seen": "2a123c4c38dd5c5206ccef7a6ce737f8d6b1e095cd873a9c9bfe92914b7453c8"
     }
   ],
   "edges": [
@@ -813,6 +1163,10 @@
     {
       "_key": "206aa710332694fd9d06bbf9ad976a57",
       "reason": "buildWorkflow labels each multi-agent test → impl failure edge with testFailLabel."
+    },
+    {
+      "_key": "22218143be2f1b9f7b7cb9354bdc8cb3",
+      "reason": "linearWorkflow takes a SkillCount callback to size each node's vertical spacing."
     },
     {
       "_key": "2767e025d60ed5457b90ad8004ba1702",
@@ -971,6 +1325,10 @@
       "reason": "checkWorktreeWrite tests whether the target is under a channels root."
     },
     {
+      "_key": "860ac28bdd6072be336ce43ac9d4d90d",
+      "reason": "linearWorkflow chains main-session and every step with success edges built by succ."
+    },
+    {
       "_key": "8bbdafbb60ddfd4a3fbe79e22c8e7b56",
       "reason": "testHintRoutes returns HandoffRoute[]."
     },
@@ -1015,6 +1373,10 @@
       "reason": "handoffRoutes normalizes a receiver node's agent id to its bare name."
     },
     {
+      "_key": "b5ac8e42a7dbcefc165eaae2c1feee76",
+      "reason": "startsRun reads each transcript line through the Entry shape."
+    },
+    {
       "_key": "b7736721e27253f1c8ed8fc2d87ffe83",
       "reason": "checkWorktreeWrite resolves the worktree path through symlinks."
     },
@@ -1029,6 +1391,10 @@
     {
       "_key": "bd859565225aa116fc9ad8fb8cfad42b",
       "reason": "testHintRoutes skips senders whose own success route already reaches @test, found via handoffRoutes."
+    },
+    {
+      "_key": "bdca49ae0a68c4be736467c7d1806eeb",
+      "reason": "columnNodes takes a SkillCount callback to size each node's vertical spacing."
     },
     {
       "_key": "c06edf5fc3cce14f040f53030ec42822",
@@ -1089,6 +1455,10 @@
     {
       "_key": "d84c2aca083292795621c76040b77345",
       "reason": "resolveSkillLists treats a non-object end_skills as empty."
+    },
+    {
+      "_key": "dba08fbcc2ccead61a9e1cb7665fbc07",
+      "reason": "defaultSkillLists reads the project's design-check skill from SeedSkills to add it to the to-maestro-tasks start list."
     },
     {
       "_key": "dc17987d044192cbd509002660c6c0fc",

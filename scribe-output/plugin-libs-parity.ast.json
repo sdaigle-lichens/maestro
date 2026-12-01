@@ -3881,7 +3881,7 @@
       "apps/maestro/src/core/plugin-entries/maestro-skill-regions.ts": "sha256:8fff00a30208bc85dca630ba604cd286515dfcdfa1d0050f20bced2e70881943",
       "apps/maestro/src/core/plugin-entries/maestro-skill-tags.ts": "sha256:0af0304d2d7a53edd437e248407acc38cd0033f81aee13e3483af126cf00e525",
       "apps/maestro/src/core/plugin-entries/maestro-team-meeting.ts": "sha256:b23313f72ec2e7d94f278b312b75586cf166a1a377f4cefc9c0058d8aa902c0b",
-      "apps/maestro/src/core/plugin-entries/maestro-worker-runtime.ts": "sha256:f424069ec5e70eb11a6f683a6346a32a72d9d5d51770bd39d531b5ab85d73709",
+      "apps/maestro/src/core/plugin-entries/maestro-worker-runtime.ts": "sha256:c0f2d7e02d48b51b7d15e86dc626c391b8794db84f8a9ecc62fcc54a06eb4db4",
       "apps/maestro/src/core/plugin-entries/maestro-workflow-spec.ts": "sha256:e06f42af73c8d5b4c3db76edbe5391fed4094804242d64495fb5ec7764694431",
       "apps/maestro/src/core/seed.ts": "sha256:2e9ab5eedbd5b16a66db49e23401457f93cd2819a248878d444c70b9ee7ea37a",
       "apps/maestro/src/core/skill-availability.ts": "sha256:082faaff0c230d36144759a642f0d22a03642e4ad381dfb928e813f183c8aa32",
