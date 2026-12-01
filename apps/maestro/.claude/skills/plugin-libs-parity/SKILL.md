@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.12"
-  last-update: b6d4468b1fd9f6a644d7caeb46a78e4a02d44979
+  version: "3.13"
+  last-update: 75e8333466df9199ec889fd8f1eb2db14e4c3cd0
 ---
 
 # Core ↔ plugin parity
@@ -320,6 +320,10 @@ rebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`.
 `isInMaestroRun`, `cannotTellReason` and `ReviewGateState`; `session-name.ts` and `hook-arbitration.ts`
 import the walk from `gate-project.ts`. Both are the shared source of truth, so editing either file
 without a rebuild leaves the hooks on the old walk. `fs`/`path`-only; the grep stays `0`.
+`202` adds two more to `maestro-session`: `hookProjectDir` (`gate-project.ts`, the hooks' project root
+from a subfolder session) and `logChannelWriteAttempt`/`channelWriteLogPath` (`channel-write-log.ts`, the
+write guard's attempt log at `.claude/logs/channel-write-guard.jsonl` in the main checkout). The new module
+imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 
 `187`–`194` add the following. The new modules import only `fs`/`path`/`crypto` and each other's
 `src/core` neighbours, and the `node:sqlite` grep stays `0` on `maestro-session`, `maestro-epic` and
