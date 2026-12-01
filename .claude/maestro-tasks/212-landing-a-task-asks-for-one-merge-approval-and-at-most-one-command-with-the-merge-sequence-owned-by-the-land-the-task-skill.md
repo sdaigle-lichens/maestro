@@ -42,3 +42,7 @@ Includes: real-git tests, rebuilt plugin libs (the user runs `! pnpm refresh:run
 ## Blocked by
 
 - `210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md`
+
+## Manager direction
+
+- Note n012 from containerized-workers reports the same incident: in the 203 merge a pre-merge stash of uncommitted `.claude/maestro.json` edits was never popped. `merge` itself never stashes, so the stash came from a hand-run step around the merge. Include their test: with `.claude/maestro.json` dirty on main, land a task by following the skill's sequence; afterwards the edit is still there, or the run stops and names the stash.
