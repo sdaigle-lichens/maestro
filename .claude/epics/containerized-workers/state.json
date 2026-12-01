@@ -1365,6 +1365,21 @@
       "effective": "on-track",
       "at": "2026-12-01T22:48:34.362Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r035",
+      "task": "203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md",
+      "file": "inbox/r035-203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md",
+      "at": "2026-12-01T23:22:38.974Z",
+      "from": "containerized-workers-203"
+    },
+    {
+      "kind": "ack",
+      "id": "r035",
+      "file": "inbox/r035-203-the-orchestrator-runs-the-project-s-own-agent-for-a-step-before-the-plugin-s-and-flags-a-final-step-that-ended-with-no-handoff.md",
+      "at": "2026-12-01T23:22:49.056Z",
+      "by": "containerized-workers"
     }
   ]
 }
