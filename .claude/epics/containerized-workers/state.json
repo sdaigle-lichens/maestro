@@ -164,12 +164,12 @@
     },
     {
       "name": "containerized-workers-206",
-      "pane": "wR:pQ",
       "added_at": "2026-12-01T15:55:00.250Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": false,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-01T16:24:33.701Z"
     }
   ],
   "log": [
