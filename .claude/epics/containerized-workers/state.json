@@ -179,6 +179,15 @@
       "approvals_in_manager": false,
       "code_mode": false,
       "finished_at": "2026-12-01T19:12:20.956Z"
+    },
+    {
+      "name": "containerized-workers-209",
+      "pane": "wR:pY",
+      "added_at": "2026-12-01T19:29:01.868Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": false,
+      "code_mode": false
     }
   ],
   "log": [
