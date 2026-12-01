@@ -1131,8 +1131,13 @@
     }
   },
   "207-the-desktop-app-s-task-list-shows-which-epic-each-task-belongs-to.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "landing": {
+      "result": "merged",
+      "sha": "e84f46cda07fb4558d7be429ab60098cf73a3b73",
+      "at": "2026-12-01T18:38:10.028Z"
+    }
   },
   "208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md": {
     "status": "ready",
