@@ -102,7 +102,7 @@ const cli = (args: string[], runtime?: "docker") =>
 const check = (stop: Stop, runtime?: "docker") =>
   cli(["approval-check", "--task", TASK, "--stop", stop, "--commit", commit], runtime);
 const request = (stop: Stop, runtime?: "docker", extra: string[] = []) =>
-  cli(["approval-request", "--task", TASK, "--stop", stop, "--commit", commit, ...extra], runtime);
+  cli(["approval-request", "--task", TASK, "--stop", stop, "--commit", commit, "--from", "w-194", ...extra], runtime);
 const escalate = (stop: Stop, reason = "user-approval") =>
   cli(["approval-escalate", "--task", TASK, "--stop", stop, "--commit", commit, "--reason", reason]);
 

@@ -190,7 +190,10 @@ in the main checkout — so the merge is one `git merge --no-ff` in the main che
   is resolved the same way; any other conflicting file still aborts. Other locally modified files the
   merge would overwrite make `merge` refuse before git does, naming each file, whether it matches the
   branch's copy, and the `git restore` (identical) or `git stash push` (different) command to run.
-  Nothing is restored, stashed or discarded by the CLI.
+  `201`: a path the branch has no copy of is never "identical". A file new in this checkout (not in
+  `HEAD`) gets `git add -- <paths> && git commit -m ... -- <paths>` instead of a restore, because a
+  restore would delete it. Each path is its own quoted argument. Nothing is restored, stashed,
+  committed or discarded by the CLI.
   - **Tracker backup (`173`).** The set-aside copy is also written to `maestro-tracker-before-merge.json`
     in the git directory (`git rev-parse --git-path`; never tracked, never in the work tree). The
     re-apply runs right after a successful merge, before worktree cleanup, and removes the backup only

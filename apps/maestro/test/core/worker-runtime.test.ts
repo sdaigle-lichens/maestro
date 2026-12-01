@@ -74,9 +74,11 @@ const spec = (over: Partial<ImageSpec> = {}): ImageSpec => ({
 
 describe("launch command per runtime (175)", () => {
   it("host is byte-identical to the pre-175 command, with or without a model", () => {
-    expect(launchCommandFor("e-001", "001-a.md")).toBe("claude -n 'e-001' '/maestro .claude/maestro-tasks/001-a.md'");
+    expect(launchCommandFor("e-001", "001-a.md")).toBe(
+      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e-001' '/maestro .claude/maestro-tasks/001-a.md'"
+    );
     expect(launchCommandFor("e-001", "001-a.md", "sonnet", "host")).toBe(
-      "claude -n 'e-001' --model 'sonnet' '/maestro .claude/maestro-tasks/001-a.md'"
+      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e-001' --model 'sonnet' '/maestro .claude/maestro-tasks/001-a.md'"
     );
   });
 
@@ -231,7 +233,9 @@ describe("workerMounts and workerRunArgs (175)", () => {
 
   it("184: host launch commands are unchanged (no --settings)", () => {
     expect(dockerLaunchCommandFor("n", "184-x.md")).not.toContain("--settings");
-    expect(launchCommandFor("n", "184-x.md")).toBe("claude -n 'n' '/maestro .claude/maestro-tasks/184-x.md'");
+    expect(launchCommandFor("n", "184-x.md")).toBe(
+      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'n' '/maestro .claude/maestro-tasks/184-x.md'"
+    );
   });
 
   it("184: the tag inputs label round-trips, and a missing image names each input that changed", () => {

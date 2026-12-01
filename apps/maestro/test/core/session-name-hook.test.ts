@@ -391,7 +391,7 @@ describe("the epic and claim CLIs record the stored name in preference to a pass
     expect(epicState(root, "billing").manager.name).toBe(M_NAME);
   });
 
-  it("add-worker run by the manager prefers the name on the worker's --task claim over the typed one", async () => {
+  it("add-worker run by the manager keeps the typed name over a generated name on the worker's --task claim (201)", async () => {
     const root = await epicWithTask();
     epic(root, ["create", "billing"], M);
     epic(root, ["link", "billing", "001-a.md"], M);
@@ -399,9 +399,14 @@ describe("the epic and claim CLIs record the stored name in preference to a pass
 
     const r = epic(root, ["add-worker", "billing", "worker-from-listing", "--task", "001-a.md"], M);
     expect(r.code).toBe(0);
-    expect(r.stdout).toContain(`recorded worker "${W_NAME}"`);
-    expect(r.stdout).toContain(`not "worker-from-listing"`);
-    expect(epicState(root, "billing").workers.map((w: { name: string }) => w.name)).toEqual([W_NAME]);
+    expect(r.stdout).toContain(`recorded worker "worker-from-listing"`);
+    expect(r.stdout).not.toContain("recorded name, not");
+    expect(epicState(root, "billing").workers.map((w: { name: string }) => w.name)).toEqual(["worker-from-listing"]);
+    // `show` flags the worker whose recorded name differs from its live claim's name.
+    const shown = epic(root, ["show", "billing"], M);
+    expect(shown.stdout).toContain("name mismatch");
+    expect(shown.stdout).toContain(`"worker-from-listing"`);
+    expect(shown.stdout).toContain(`"${W_NAME}"`);
     // The manager's own stored name was NOT recorded as a worker.
     expect(JSON.stringify(epicState(root, "billing").workers)).not.toContain(M_NAME);
   });
@@ -415,10 +420,25 @@ describe("the epic and claim CLIs record the stored name in preference to a pass
     expect(epicState(root, "billing").workers.map((w: { name: string }) => w.name)).toEqual(["typed-worker"]);
   });
 
-  it("add-worker run by the worker itself records its own stored name", async () => {
+  it("add-worker run by a worker whose stored name is only the generated one keeps the typed name (201)", async () => {
     const root = await epicWithTask();
     epic(root, ["create", "billing"], M);
     expect(epic(root, ["add-worker", "billing", "whatever"], W).code).toBe(0);
+    expect(epicState(root, "billing").workers.map((w: { name: string }) => w.name)).toEqual(["whatever"]);
+  });
+
+  it("add-worker run by a worker with a custom stored name still records that name", async () => {
+    const root = await epicWithTask();
+    epic(root, ["create", "billing"], M);
+    hook(root, submit(W, "x", root, { session_title: "billing-worker" }));
+    expect(epic(root, ["add-worker", "billing", "whatever"], W).code).toBe(0);
+    expect(epicState(root, "billing").workers.map((w: { name: string }) => w.name)).toEqual(["billing-worker"]);
+  });
+
+  it("add-worker with no typed name falls back to the generated stored name", async () => {
+    const root = await epicWithTask();
+    epic(root, ["create", "billing"], M);
+    expect(epic(root, ["add-worker", "billing"], W).code).toBe(0);
     expect(epicState(root, "billing").workers.map((w: { name: string }) => w.name)).toEqual([W_NAME]);
   });
 

@@ -32,7 +32,10 @@ scheme.
   the passed one, which is only a fallback. `add-worker`, run by the manager FOR a worker, prefers
   the caller's stored name only when the caller is a worker and not this epic's manager, else the
   `--task` claim's name (`taskClaimName`), else the typed name. This replaces `102`'s
-  compare-with-`ListAgents`-then-`set-manager` step before every ack.
+  compare-with-`ListAgents`-then-`set-manager` step before every ack. `201`: a generated name
+  (`maestro-<id8>`, `maestro-mgr-<id8>`) from the caller or the claim never replaces a typed name.
+  `show` prints a `name mismatch` line when a recorded worker's name differs from its live claim's
+  name (`EpicTaskView.nameMismatch`), because the reports arrive under the claim's name.
 - **A failed send is not a gone manager (`102`).** `report` and `note` print a `sendFailedHint` after
   the "message the manager" line: on a failed `SendMessage`, run `ListAgents`; if exactly one session
   plausibly matches, ask the user before messaging it; never conclude the manager is gone from one
@@ -62,7 +65,8 @@ scheme.
 - **The report is a step, not a memory (`100`).** `maestro-task-status.cjs done` prints the exact
   report command (`reportCommandFor`: epic slug, manager name or "no manager recorded",
   `report --task <t> --from "<claim session name>" --file -`); nothing is printed for a task in no
-  epic. The orchestrator's Step 6 "Report to the epic" runs it (end skills is Step 7, worktree merge
+  epic. `201`: in a container the printed step says to wait and send no SendMessage (the manager reads
+  only the inbox file); the host wording is unchanged. The orchestrator's Step 6 "Report to the epic" runs it (end skills is Step 7, worktree merge
   Step 8). `done` deletes the claim, so the name is read first and baked into the printed `--from`.
 - **The report guard (`170`, `checkReportCommit` in `landing-guards.ts`).** A report that declares the
   task done (tracker `done`, or an `Outcome:`/`Status:` done line) is REFUSED, exit 1, nothing written,
@@ -77,7 +81,9 @@ scheme.
   to `main` or `master`. A dangling `origin/HEAD` (set, but naming a branch that does not exist) gets
   no set-head hint; known, not handled.
 - **Sender fallback.** `report` without `--from` uses the claim's `session_name`
-  (`claimSessionName` in `claims.ts`), else leaves the sender unset.
+  (`claimSessionName` in `claims.ts`), else leaves the sender unset. `201`: `senderOrClaim` treats a
+  non-string sender (a bare flag parsed as `true`) as not passed, so it never reaches `.trim`.
+  `approval-request` with no session name and no claim name refuses, naming `--from`.
 - **`of <NNN-task.md>`** prints the task's epic slug, or nothing when it is in none (`epicOfTask`);
   a script's cheap "is this in an epic?" check.
 
@@ -170,7 +176,7 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
   `remove-worker`.
 - **Names and commands are derived, not stored.** `workerNameFor` → `<slug>-<NNN>` (or
   `<slug>-<basename>` with no number); `launchCommandFor` →
-  `claude -n '<name>' [--model '<m>'] '/maestro .claude/maestro-tasks/<task.md>'`, POSIX
+  `claude -n '<name>' [--model '<m>'] '/maestro .claude/maestro-tasks/<task.md>'`, prefixed since `201` with `CODE_GRAPH_AUTO_UPDATE=0 ` (see [Worker launch environment](#worker-launch-environment-201)), POSIX
   single-quoted; `--model` is the project's `worker_model` (`134`, `resolveWorkerModel`), omitted
   when unset. The
   `maestro-session-name` hook keeps a `claude -n` name (`113`).
@@ -476,6 +482,16 @@ claims; one line per outcome; and that the command, manager skill and core modul
     `--resume` it.
   - The live Docker checks (default and other branch refs refused from a container, the rebase miscount,
     which shared files go stale, each refusal) are the user's to run. They are not verified here.
+
+## Worker launch environment (`201`)
+
+- **`CODE_GRAPH_AUTO_UPDATE=0` on every worker.** The host launch prints it as a prefix
+  (`launchCommandFor`), and the container gets `-e CODE_GRAPH_AUTO_UPDATE=0` (`workerRunArgs`).
+  The constant is `CODE_GRAPH_AUTO_UPDATE_ENV` in `worker-runtime.ts`.
+- **Why.** The graph tool's auto-update would run from a worker and rewrite the main checkout's
+  `scribe-output`; in a container its nested `claude -p` has no login.
+- **It overrides.** A user's own value of the variable is replaced for workers only. A session on the
+  main checkout keeps the user's value.
 
 ## Tests
 

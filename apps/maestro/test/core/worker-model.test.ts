@@ -12,7 +12,7 @@ import type { MaestroConfigV3 } from "../../src/core/types.js";
 
 describe("launchCommandFor (134)", () => {
   it("is unchanged when no model is given", () => {
-    const expected = "claude -n 'e-001' '/maestro .claude/maestro-tasks/001-a.md'";
+    const expected = "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e-001' '/maestro .claude/maestro-tasks/001-a.md'";
     expect(launchCommandFor("e-001", "001-a.md")).toBe(expected);
     expect(launchCommandFor("e-001", "001-a.md", undefined)).toBe(expected);
     expect(launchCommandFor("e-001", "001-a.md", "  ")).toBe(expected);
@@ -20,13 +20,13 @@ describe("launchCommandFor (134)", () => {
 
   it("adds --model before the prompt when set", () => {
     expect(launchCommandFor("e-001", "001-a.md", "sonnet")).toBe(
-      "claude -n 'e-001' --model 'sonnet' '/maestro .claude/maestro-tasks/001-a.md'"
+      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e-001' --model 'sonnet' '/maestro .claude/maestro-tasks/001-a.md'"
     );
   });
 
   it("quotes shell-special characters", () => {
     expect(launchCommandFor("e-001", "001-a.md", "a b$(x)'`;")).toBe(
-      "claude -n 'e-001' --model 'a b$(x)'\\''`;' '/maestro .claude/maestro-tasks/001-a.md'"
+      "CODE_GRAPH_AUTO_UPDATE=0 claude -n 'e-001' --model 'a b$(x)'\\''`;' '/maestro .claude/maestro-tasks/001-a.md'"
     );
   });
 });

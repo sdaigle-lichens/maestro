@@ -236,6 +236,15 @@ export function resolveWorkerRuntime(cfg: MaestroConfigV3 | null): WorkerRuntime
 export const CODE_MODE_ENV = "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE";
 
 /**
+ * `201`: every worker launch (host `claude -n` command, Docker container) sets this to `0`, so
+ * the graph tool's auto-update runs only from sessions on the main checkout. In a container its nested
+ * `claude -p` has no login, and in any worker it resolves its folder from `CLAUDE_PROJECT_DIR`, the
+ * main checkout, so a worker's run would rewrite main's `scribe-output`. It OVERRIDES a user's own
+ * setting of the variable, for workers only.
+ */
+export const CODE_GRAPH_AUTO_UPDATE_ENV = "CODE_GRAPH_AUTO_UPDATE";
+
+/**
  * `187`: the one reader of `worker_code_mode`. True only for a version 3 config whose runtime is
  * `docker` and whose `worker_code_mode` is exactly the boolean `true`; anything else, a string "true"
  * included, is off. Code Mode is a container setting here: a host worker never gets it.
@@ -528,6 +537,7 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   args.push("-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", `${WORKER_RUNTIME_ENV}=docker`);
   // `187`: Code Mode is read from the environment only, so the launcher sets it here.
   if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
+  args.push("-e", `${CODE_GRAPH_AUTO_UPDATE_ENV}=0`);
   // `177`: the worker reads approval records from the read-only mount, wherever the host keeps them.
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);

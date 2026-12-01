@@ -22,7 +22,7 @@ const MANAGER = "maestro-mgr-abcd1234";
 const MANAGER_SID = "mgr-194-session";
 const WORKER_SID = "worker-194-session";
 const COMMIT = "4ff5480";
-const REQUEST = ["approval-request", "--task", TASK, "--stop", "human review", "--commit", COMMIT];
+const REQUEST = ["approval-request", "--task", TASK, "--stop", "human review", "--commit", COMMIT, "--from", "w-194"];
 const CHECK = ["approval-check", "--task", TASK, "--stop", "human review", "--commit", COMMIT];
 
 let tmp: string;
