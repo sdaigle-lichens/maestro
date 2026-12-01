@@ -996,11 +996,10 @@
       "192-landing-keeps-the-default-branch-clean-records-its-result-and-the-project-picks-exactly-one-landing-skill.md"
     ],
     "epic": "multi-epic-coordination",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "git could not write into the main checkout (sandbox)",
-      "at": "2026-12-01T22:08:25.741Z"
+      "result": "merged",
+      "sha": "6eee778d7b255f84abc13d9d8997b9deb20558d6",
+      "at": "2026-12-01T22:09:26.932Z"
     }
   },
   "194-workers-approval-stops-can-be-answered-by-the-user-in-the-manager-session-with-approvals-in-manager.md": {

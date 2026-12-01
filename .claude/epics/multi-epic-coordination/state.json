@@ -43,12 +43,12 @@
     {
       "name": "multi-epic-coordination-193",
       "task": "193-a-project-can-land-tasks-by-opening-a-pull-request-instead-of-merging-with-land-the-task-with-pr.md",
-      "pane": "wR:pZ",
       "added_at": "2026-12-01T20:41:45.253Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": false,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-01T22:11:17.598Z"
     }
   ],
   "log": [
@@ -461,5 +461,9 @@
       "by": "multi-epic-coordinator"
     }
   ],
-  "boundaries": {}
+  "boundaries": {
+    "end": {
+      "at": "2026-12-01T22:11:21.271Z"
+    }
+  }
 }
