@@ -1114,6 +1114,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f2782f647a183b344b3218cf3df6f3f977d0966d",
+      "at": "2026-12-01T16:21:02.528Z"
+    }
   }
 }
