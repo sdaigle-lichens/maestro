@@ -155,26 +155,18 @@ describe.each<Layout>(["top", "nested", "worktree"])(
       const local = fs.readFileSync(abs, "utf8");
       expect(local).toContain('"002-b.md"');
 
-      // 1. The first merge. A real post-merge hook makes the tracker a directory after the merge
-      //    lands, so the re-apply's own read throws EISDIR and the backup is the only copy left.
-      const hook = path.join(repo, ".git", "hooks", "post-merge");
-      fs.writeFileSync(hook, `#!/bin/sh\nrm -f '${abs}' && mkdir '${abs}'\n`, { mode: 0o755 });
+      // 1. The first merge. `209`: the main checkout's own tracker change is committed as bookkeeping
+      //    before the merge, so the merge itself no longer sets the tracker aside. The state an earlier
+      //    failed re-apply leaves behind (a backup holding the only copy of those changes) is put in place
+      //    by hand, as the refusal below is about the backup file, not about how it came to exist.
       const first = status(root, "merge", "001-a.md");
       expect(first.code, first.out).toBe(0);
       expect(first.out).toContain("merged task-001 into main");
-      expect(first.out).toContain("could not re-apply the main checkout's own task-tracker changes (EISDIR");
-      expect(first.out).toContain(`saved in ${backup}`);
-      expect(first.out).toContain("do NOT copy the backup over the tracker");
-      expect(first.out).toContain("only the entries the tracker lacks or holds in an older state");
-      expect(fs.readFileSync(backup, "utf8")).toBe(local);
+      expect(first.out).toContain("committed 1 bookkeeping path(s)");
       expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+      fs.writeFileSync(backup, local);
       const backupBytes = fs.readFileSync(backup);
 
-      // The cause is gone: the hook is removed, the directory it made goes, and git restores the
-      // tracker file from HEAD, as a user would before Maestro writes it again.
-      fs.rmSync(hook);
-      fs.rmSync(abs, { recursive: true, force: true });
-      git(root, "restore", "--source=HEAD", "--", ".claude/maestro-tasks/status.json");
       expect(tracker(root)["001-a.md"]?.status).toBe("done");
 
       // 2. A later Maestro write dirties status.json.

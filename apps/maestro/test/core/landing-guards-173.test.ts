@@ -160,11 +160,9 @@ describe("merge lands a task committed in the main checkout (173)", () => {
     const map = tracker(root);
     expect(map["001-a.md"]?.status).toBe("done");
     expect(map["002-b.md"]?.status).toBe("done");
-    // 002's change is still the main checkout's own, uncommitted: nothing was discarded or committed.
-    expect(git(root, "diff", "--name-only")).toContain(".claude/maestro-tasks/status.json");
-    expect(git(root, "show", "HEAD:.claude/maestro-tasks/status.json")).not.toMatch(
-      /"002-b\.md": \{\s*"status": "done"/
-    );
+    // `209`: 002's change was the main checkout's own bookkeeping: committed on its own before the merge.
+    expect(git(root, "log", "-1", "--format=%s", "HEAD^")).toBe("chore: bookkeeping before merging task-001");
+    expect(git(root, "show", "HEAD:.claude/maestro-tasks/status.json")).toMatch(/"002-b\.md": \{\s*"status": "done"/);
     // No backup is left behind in the git directory.
     expect(fs.existsSync(path.join(root, ".git", "maestro-tracker-before-merge.json"))).toBe(false);
   });
@@ -447,16 +445,14 @@ describe("the exit message names the tracker backup only when it survives (173)"
     expect(tracker(root)["002-b.md"]?.status).toBe("done");
   });
 
-  it("names the backup path on exit when the re-apply really throws after the merge, and keeps the local changes there", async () => {
+  it("makes no tracker backup when the main checkout's own tracker changes were committed first, even if a post-merge hook breaks the tracker (209)", async () => {
     const root = await project();
     workedInMainCheckout(root);
     expect(status(root, "done", "002-b.md").code).toBe(0);
     const abs = trackerPath(root);
-    const local = fs.readFileSync(abs, "utf8");
     const backup = path.join(root, ".git", "maestro-tracker-before-merge.json");
-    // A real git post-merge hook: git runs it once the merge commit has landed and before Maestro
-    // re-applies the main checkout's tracker changes. It replaces the tracker file with a directory,
-    // so the re-apply's own read throws EISDIR for real. Nothing is mocked.
+    // `209`: the tracker change is committed as bookkeeping before the merge, so nothing is set aside
+    // and there is no re-apply that could fail and leave a backup behind.
     fs.writeFileSync(path.join(root, ".git", "hooks", "post-merge"), `#!/bin/sh\nrm -f '${abs}' && mkdir '${abs}'\n`, {
       mode: 0o755,
     });
@@ -464,14 +460,8 @@ describe("the exit message names the tracker backup only when it survives (173)"
     const r = status(root, "merge", "001-a.md");
 
     expect(r.out).toContain("merged task-001 into main");
-    expect(r.out).toContain("could not re-apply the main checkout's own task-tracker changes (EISDIR");
-    expect(r.out).toContain(`saved in ${backup}`);
-    expect(r.out).toContain("do NOT copy the backup over the tracker");
-    expect(r.out).toContain("only the entries the tracker lacks or holds in an older state");
-    // The backup survived the failed re-apply and holds the local changes exactly as they were.
-    expect(fs.readFileSync(backup, "utf8")).toBe(local);
-    expect(fs.statSync(abs).isDirectory()).toBe(true);
-    // The merge itself landed, and the branch was deleted (no worktree to remove).
+    expect(r.out).not.toContain("could not re-apply");
+    expect(fs.existsSync(backup)).toBe(false);
     expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
     expect(branches(root)).not.toContain("task-001");
   });

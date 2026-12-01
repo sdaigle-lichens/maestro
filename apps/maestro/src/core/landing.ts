@@ -212,15 +212,31 @@ const firstLine = (r: { out: string; err?: string }) =>
 export function commitAutoPaths(
   git: GitRunner,
   top: string,
-  paths: string[]
+  paths: string[],
+  subject: string = AUTO_COMMIT_SUBJECT
 ): { ok: true; commit: AutoCommit } | { ok: false; reason: string } {
   const before = git(top, ["rev-parse", "HEAD"]);
   if (!before.ok) return { ok: false, reason: firstLine(before) };
   const index = git(top, ["ls-files", "-s", "-z", "--full-name", "--", ...literal(paths)]);
   if (!index.ok) return { ok: false, reason: firstLine(index) };
+  // `209`: a path with no index entry is untracked (bookkeeping); `commit -- <path>` needs it added first.
+  const tracked = new Set(
+    index.out
+      .split("\0")
+      .filter(Boolean)
+      .map((line) => /\t([\s\S]+)$/.exec(line)?.[1])
+  );
+  const fresh = paths.filter((p) => !tracked.has(p) && fs.existsSync(path.join(top, p)));
+  if (fresh.length) {
+    const added = git(top, ["add", "--", ...literal(fresh)]);
+    if (!added.ok) return { ok: false, reason: firstLine(added) };
+  }
   const body = paths.map((p) => `- ${p}`).join("\n");
-  const made = git(top, ["commit", "-m", AUTO_COMMIT_SUBJECT, "-m", body, "--", ...literal(paths)]);
-  if (!made.ok) return { ok: false, reason: firstLine(made) };
+  const made = git(top, ["commit", "-m", subject, "-m", body, "--", ...literal(paths)]);
+  if (!made.ok) {
+    if (fresh.length) git(top, ["rm", "--cached", "-q", "--", ...literal(fresh)]);
+    return { ok: false, reason: firstLine(made) };
+  }
   const sha = git(top, ["rev-parse", "HEAD"]).out.trim();
   const entries = index.out.split("\0").filter(Boolean);
   return { ok: true, commit: { sha, before: before.out.trim(), paths, index: entries } };

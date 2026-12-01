@@ -285,6 +285,8 @@ no window, no CDP. For writing or changing one of those, and especially for the 
 and `CLAUDE_CODE_SESSION_ID` must be pinned or deleted per spawn and never inherited (`064`), and
 for testing channel scopes (`144`), see `references/hook-script-tests.md`.
 
+The `unit` project in `apps/maestro/vitest.config.ts` sets `testTimeout: 60_000` (`200`, shared by every test under `test/`): the git-heavy tests spawn thousands of processes, and under parallel load vitest's 5 s default fails them.
+
 ## Reporting
 
 Report what you measured — the numbers, the before/after, the frame counts — and say plainly when

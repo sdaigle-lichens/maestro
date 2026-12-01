@@ -118,6 +118,12 @@
 //       A conflict confined to the `landing.regenerate` paths of .claude/maestro.json is resolved by
 //       running the configured command, and the rebase continues; any other conflict leaves the rebase
 //       stopped and lists the files. Refused in a containerized worker.
+//       `209`: before it starts it works out which files the rebase would rewrite in the worktree and
+//       checks this session can write each one (fs.accessSync W_OK on the file and its directory, which
+//       the macOS sandbox answers EPERM for .claude/scripts/**). If one cannot be written it changes
+//       nothing and prints the `!` command for the user. A rebase that then fails for a reason other than
+//       a conflict is aborted and the worktree put back; "Nothing was rebased" is said only over a
+//       worktree verified unchanged.
 //
 //       The landing result (`status.json` → `landing`: merged, pr-opened or refused) is written only by
 //       `merge`, `land-result` and `mark-merged`.
@@ -162,6 +168,11 @@
 //       Untracked and ignored files a regenerate command (or git) overwrites are put back when it
 //       fails; otherwise their earlier copies are saved in the git directory and named. `unchanged` is
 //       said only about what was read: node_modules, nested repositories and large files are not.
+//       `209`: the main checkout's leftover BOOKKEEPING is committed first, in one separate commit
+//       (`chore: bookkeeping before merging task-NNN`), taken back if the merge then does not happen.
+//       Bookkeeping is exactly: the task tracker status.json, everything under .claude/epics/ and
+//       everything under scribe-output/ (modified, staged or untracked); no question is asked. Any other
+//       dirty file still refuses, naming it.
 //       `173`: a task committed on its branch in the main checkout counts as done when the BRANCH's
 //       tracker says so, and the task tracker (status.json) is merged by Maestro itself, task by task,
 //       when both the main checkout and the branch changed it (a local change, or a conflict), so
@@ -289,6 +300,12 @@ const {
   reachableFromDefault,
   worktreeHolders,
   adoptionVerdict,
+  isBookkeepingPath,
+  bookkeepingChanges,
+  bookkeepingSubject,
+  checkRebaseWritable,
+  snapshotForRebase,
+  restoreAfterFailedRebase,
 } = require("./lib/maestro-session.cjs");
 
 // `074`: the QUEUE root is always the main checkout — even if this runs with a worktree as its
@@ -1194,6 +1211,8 @@ function refuse(message, extra) {
 // auto-commit a refusal or a failed merge takes back.
 let landingTask = null;
 let autoCommit = null;
+// `209`: the separate commit of the main checkout's bookkeeping, made before the auto-commit.
+let bookkeepingCommit = null;
 // The never-commit paths `merge` is holding; put back on every exit.
 let heldPaths = null;
 
@@ -1251,6 +1270,19 @@ function keepHeldAside() {
 // Returns the text to add to the message.
 function abandonMerge(reason) {
   let note = releaseHeld();
+  // Reverse order of making: the auto-commit sits on top of the bookkeeping commit.
+  const takeBackBookkeeping = () => {
+    if (!bookkeepingCommit) return "";
+    const { top, commit } = bookkeepingCommit;
+    bookkeepingCommit = null;
+    if (undoAutoCommit(gitTry, top, commit)) {
+      return `The bookkeeping commit made for this merge was taken back; its ${commit.paths.length} path(s) are uncommitted changes again.\n`;
+    }
+    // Soft undo only while HEAD is still exactly that commit; otherwise it is left alone and named.
+    return gitTry(top, ["rev-parse", "HEAD"]).out.trim() !== commit.sha
+      ? `note: the bookkeeping commit ${commit.sha} was left in place: HEAD has moved on since it was made, so it was not taken back.\n`
+      : `note: the bookkeeping commit ${commit.sha} made for this merge could not be taken back; it is still on the branch.\n`;
+  };
   if (autoCommit) {
     const { top, commit } = autoCommit;
     autoCommit = null;
@@ -1258,6 +1290,7 @@ function abandonMerge(reason) {
       ? `The auto-commit made for this merge was taken back; its ${commit.paths.length} path(s) are uncommitted changes again.\n`
       : `note: the auto-commit ${commit.sha} made for this merge could not be taken back; it is still on the branch.\n`;
   }
+  note += takeBackBookkeeping();
   if (landingTask) {
     const task = landingTask;
     landingTask = null;
@@ -1627,14 +1660,25 @@ function mergeWorktreeTask(arg) {
       "The tool holding the lock is still running, or left it behind. Ask for the merge again once it is released; only the user removes a left-over lock."
     );
   if (lock.waited) checked = mergePreconditions(merge);
-  const { target, wtPath, heldRels } = checked;
+  const { target, wtPath, heldRels, bookkeeping } = checked;
   const base = { out: target.branch };
 
   // `192`: what a failed merge has to leave behind: the checkout as it is right now.
   const start = snapshotCheckout(gitTry, top, prefix, settings);
 
+  // `209`: the main checkout's leftover bookkeeping (the tracker, .claude/epics/**, scribe-output/**) is
+  // committed first, on its own, naming the branch being merged. Nobody is asked: only these paths.
+  if (bookkeeping.length) {
+    const made = commitAutoPaths(gitTry, top, bookkeeping, bookkeepingSubject(branch));
+    if (!made.ok) refuse(`could not commit the bookkeeping (${made.reason})`, listed(bookkeeping));
+    bookkeepingCommit = { top, commit: made.commit };
+    say(
+      `committed ${bookkeeping.length} bookkeeping path(s) on ${target.branch} as ${made.commit.sha.slice(0, 12)} ("${bookkeepingSubject(branch)}")`
+    );
+  }
+
   // `192`: only now, with every precondition met, are the auto-commit paths committed, on their own.
-  const toCommit = target.tolerated.filter((rel) => !heldRels.includes(rel));
+  const toCommit = target.tolerated.filter((rel) => !heldRels.includes(rel) && !bookkeeping.includes(rel));
   if (toCommit.length) {
     const made = commitAutoPaths(gitTry, top, toCommit);
     if (!made.ok) refuse(`could not commit the auto-commit path(s) (${made.reason})`, listed(toCommit));
@@ -1806,6 +1850,7 @@ function mergeWorktreeTask(arg) {
   }
   // Landed: nothing from here on takes the auto-commit back or records a refusal.
   autoCommit = null;
+  bookkeepingCommit = null;
   landingTask = null;
   const mergeSha = gitTry(projectDir, ["rev-parse", "HEAD"]).out;
 
@@ -1892,7 +1937,10 @@ function mergePreconditions({ freeform, filename, status, branch, top, trackerRe
   refuseOverLeftBackup(top);
   const never = (rel) => isNeverCommitPath(rel, prefix, settings);
   const tolerate = (rel) => never(rel) || isAutoCommitPath(rel, prefix, settings);
-  const target = checkTargetCheckout(gitTry, projectDir, { tolerate });
+  // `209`: bookkeeping never makes the target "dirty"; `merge` commits it itself before merging.
+  const isBookkeeping = (rel) => isBookkeepingPath(rel, prefix, trackerRel);
+  const target = checkTargetCheckout(gitTry, projectDir, { tolerate, bookkeeping: isBookkeeping });
+  const bookkeeping = target.ok ? bookkeepingChanges(gitTry, top, prefix, trackerRel).filter((rel) => !never(rel)) : [];
   if (!target.ok) {
     // `173`: tracked changes the merge would overwrite are named one by one, each compared with the
     // branch's copy, with the commands that resolve them. Nothing is restored or stashed here.
@@ -1982,7 +2030,7 @@ function mergePreconditions({ freeform, filename, status, branch, top, trackerRe
   // auto-commit paths, which are committed before the merge.
   refuseOverwritten(top, branch, overwrittenByMerge(gitTry, top, branch, [trackerRel, ...target.tolerated]) || [], []);
   const heldRels = [...target.tolerated, ...untracked.map((c) => c.rel)].filter(never);
-  return { target, wtPath, heldRels };
+  return { target, wtPath, heldRels, bookkeeping };
 }
 
 // `170`: run the project's full verification on the merged result (verify_command in maestro.json,
@@ -2063,6 +2111,19 @@ function rebaseTask(arg) {
   const top = gitTopLevel(gitTry, checkout);
   const prefix = projectPrefixFor(gitTry, projectDir);
   const settings = readLandingSettings(projectDir);
+  // `209`: before anything is touched, check this session can write every file the rebase rewrites.
+  // A sandbox that cannot (git then stops halfway, with the worktree switched to the base's files)
+  // is told apart here, and the user gets the command to run on the host.
+  const writable = checkRebaseWritable(gitTry, checkout, top, branch, onto);
+  if (!writable.ok && writable.blocked === null)
+    return rebaseRefuse(`could not work out which files rebasing ${branch} onto ${onto} would rewrite`);
+  if (!writable.ok) {
+    process.stdout.write(
+      `Maestro tasks: rebase SANDBOX-BLOCKED — rebasing ${branch} onto ${onto} rewrites ${writable.blocked.length} path(s) this session cannot write (e.g. ${writable.blocked[0]}). ` +
+        `Nothing was changed and the rebase was not attempted. Do NOT retry it from this session; ask the user to run:\n  ${writable.command}\n`
+    );
+    return 1;
+  }
   // git rebases only a clean checkout: never-commit changes step aside and come back afterwards.
   const dirtyHeld = [...new Set([...(locallyModifiedPaths(gitTry, top) || []), ...stagedPaths(gitTry, top)])].filter(
     (rel) => isNeverCommitPath(rel, prefix, settings)
@@ -2071,6 +2132,12 @@ function rebaseTask(arg) {
   if (!hold.ok) return rebaseRefuse(hold.reason);
   // What git itself overwrites among the files it holds no copy of is saved and named at the end.
   const start = snapshotUserFiles(gitTry, top, prefix, settings.lockFiles);
+  // `209`: what a failure that is not a conflict puts back.
+  const before = snapshotForRebase(gitTry, top);
+  if (!before) {
+    process.stdout.write(putHeldBack(hold.held));
+    return rebaseRefuse(`could not read the state of ${checkout}`);
+  }
   let step = gitTry(checkout, ["rebase", onto]);
   const regenerated = new Set();
   let overwritten = "";
@@ -2104,17 +2171,43 @@ function rebaseTask(arg) {
     );
     return 1;
   };
-  if (!step.ok && !rebaseStateDir(checkout)) {
-    process.stdout.write(putHeldBack(hold.held));
-    return rebaseRefuse(`git could not start it (${(step.err || step.out).split("\n")[0] || "git refused"})`);
-  }
+  // `209`: a rebase that failed for a reason other than a conflict leaves the worktree as it was found:
+  // abort what git left, put the files back if it is no longer clean, and say what happened. "Nothing
+  // was rebased" is printed only when the worktree is verified unchanged.
+  const failed = (why) => {
+    const text = `${step.err}\n${step.out}`;
+    const restore = restoreAfterFailedRebase(gitTry, top, before, Boolean(rebaseStateDir(checkout)));
+    const sandboxHint = SANDBOX_DENIAL.test(text)
+      ? `This session cannot write some of the files git needed. Do NOT retry it here; ask the user to run:\n  ! git -C ${shellQuote(checkout)} rebase ${shellQuote(onto)}\n`
+      : "";
+    if (restore.restored) {
+      process.stdout.write(putHeldBack(hold.held));
+      if (!restore.changed) {
+        process.stdout.write(`Maestro tasks: rebase REFUSED — ${why}. Nothing was rebased.\n${sandboxHint}`);
+      } else {
+        process.stdout.write(
+          `Maestro tasks: rebase FAILED rebasing ${branch} onto ${onto} — ${why}. Git had already changed ${checkout}; the rebase was aborted and the worktree put back on ${branch} at ${before.head.slice(0, 12)}, clean. ${branch} was not rebased.\n${sandboxHint}` +
+            overwrittenNotes()
+        );
+      }
+      return 1;
+    }
+    const back = `! git -C ${shellQuote(checkout)} ${before.headRef ? `switch --force ${shellQuote(before.headRef.replace(/^refs\/heads\//, ""))} && git -C ${shellQuote(checkout)} ` : ""}reset --hard ${before.head}`;
+    process.stdout.write(
+      `Maestro tasks: rebase FAILED rebasing ${branch} onto ${onto} — ${why}. The worktree ${checkout} could NOT be fully put back; ${branch} was not rebased, but the worktree is not as it was:\n${listed(restore.remaining)}\n` +
+        `Show the user. They restore it with:\n  ${back}\n(then review \`git -C ${shellQuote(checkout)} status\` for untracked files git left behind).\n${sandboxHint}` +
+        leftAside(hold.held) +
+        overwrittenNotes()
+    );
+    return 1;
+  };
+  const firstLineOf = (r) => (r.err || r.out).split("\n")[0] || "";
+  if (!step.ok && !rebaseStateDir(checkout))
+    return failed(`git could not start it (${firstLineOf(step) || "git refused"})`);
   while (rebaseStateDir(checkout)) {
     const conflicts = conflictedPaths(gitTry, top);
     if (!conflicts.length)
-      return stopped(
-        `git stopped without a conflicted file (${(step.err || step.out).split("\n")[0] || "no message"})`,
-        []
-      );
+      return failed(`git stopped without a conflicted file (${firstLineOf(step) || "no message"})`);
     const r = regenerateConflicts({ git: gitTry, top, prefix, settings, conflicts, run: runRegenerate, log: say });
     if (!r.ok) {
       const other = r.files.filter((f) => !conflicts.includes(f));

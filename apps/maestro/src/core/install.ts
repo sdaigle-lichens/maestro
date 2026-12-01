@@ -228,6 +228,10 @@ const STATIC_ASSETS: RuntimeAsset[] = [
   // workflow with the seed workflow of the same name and prints what differs. Writes nothing, exits
   // 0. A project copy for the same $CLAUDE_PROJECT_DIR reason as every orchestrator-invoked script.
   { src: "scripts/maestro-workflow-drift.cjs", dest: ".claude/scripts/maestro-workflow-drift.cjs" },
+  // DELIBERATELY NOT HERE (`209`): scripts/maestro-write-tasks.cjs. The `to-maestro-tasks` skill runs
+  // it only as `node "${CLAUDE_PLUGIN_ROOT}/scripts/maestro-write-tasks.cjs"`, never by a
+  // $CLAUDE_PROJECT_DIR path, so no project copy exists to go stale and parity has nothing to compare.
+  // Its `./lib/maestro-tasks.cjs` is a copied asset below, resolved beside it in the plugin.
   // Shared libs every copied script requires via `./lib/…`.
   //
   // THE RULE THIS LIST ANSWERS TO: every `require("./lib/…")` reachable from a copied script has
