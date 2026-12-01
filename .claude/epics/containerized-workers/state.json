@@ -155,12 +155,12 @@
     },
     {
       "name": "containerized-workers-204",
-      "pane": "wR:pP",
       "added_at": "2026-12-01T15:46:12.884Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": false,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-01T17:50:58.957Z"
     },
     {
       "name": "containerized-workers-206",
@@ -170,6 +170,15 @@
       "approvals_in_manager": false,
       "code_mode": false,
       "finished_at": "2026-12-01T16:24:33.701Z"
+    },
+    {
+      "name": "containerized-workers-200",
+      "pane": "wR:pS",
+      "added_at": "2026-12-01T17:51:24.624Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": false,
+      "code_mode": false
     }
   ],
   "log": [
