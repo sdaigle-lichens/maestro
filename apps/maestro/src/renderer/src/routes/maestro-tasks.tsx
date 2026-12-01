@@ -17,6 +17,7 @@ import remarkGfm from "remark-gfm";
 import CopyableText from "@repo/ui/copyable-text";
 import { toast } from "@repo/ui/toast";
 import ClaudeRunDialog from "../components/claude-run-dialog";
+import EpicBadge from "../components/epic-badge";
 import TopNav from "../components/top-nav";
 import { callMain } from "../utils/call-main";
 import {
@@ -286,7 +287,10 @@ function MaestroTasksPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="font-mono text-[10px] text-maestro-muted truncate">{task.filename}</div>
-                    <StatusBadge status={task.status} />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <EpicBadge epic={task.epic} />
+                      <StatusBadge status={task.status} />
+                    </div>
                   </div>
                   <div className="text-[13px] text-maestro leading-snug mt-0.5">{task.title}</div>
                   {task.claim && (
@@ -325,6 +329,7 @@ function MaestroTasksPage() {
                     <div className="flex items-center gap-2">
                       <div className="font-mono text-[11px] text-maestro-muted truncate">{active.relativePath}</div>
                       <StatusBadge status={active.status} />
+                      <EpicBadge epic={active.epic} />
                       {active.claim && <ClaimBadge claim={active.claim} />}
                     </div>
                     <h2 className="text-[16px] font-semibold text-maestro mt-0.5 truncate">{active.title}</h2>
