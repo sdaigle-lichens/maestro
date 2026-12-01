@@ -1265,6 +1265,21 @@
       "effective": "on-track",
       "at": "2026-12-01T18:32:32.946Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r033",
+      "task": "200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md",
+      "file": "inbox/r033-200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md",
+      "at": "2026-12-01T19:05:33.704Z",
+      "from": "containerized-workers-200"
+    },
+    {
+      "kind": "ack",
+      "id": "r033",
+      "file": "inbox/r033-200-docker-workers-notice-a-stale-task-body-a-git-rewritten-epic-state-and-an-in-container-merge-of-main.md",
+      "at": "2026-12-01T19:05:45.162Z",
+      "by": "containerized-workers"
     }
   ]
 }
