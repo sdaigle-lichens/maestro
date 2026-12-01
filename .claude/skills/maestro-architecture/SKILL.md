@@ -3,7 +3,7 @@ name: maestro-architecture
 description: "Explains the Maestro runtime end-to-end: how a project goes from maestro.json to a live orchestrator, how the UserPromptExpansion/SubagentStart/PreToolUse/SessionEnd hooks behave at runtime — including the Step 0 readiness check, which is a hook rather than a step the orchestrator executes, and which copy of a hook fires when the plugin and a project-local install both register it, how skills + condition-edge handoffs are injected, the HANDOFF routing contract and the three-tier resolution (project file, global sqlite store, bundled seed) behind each route's handoff_details protocol, how a route's payload travels on an agent channel (`.claude/channels/<scope>/<receiver>/<sender>.1.md`, scoped per task or session since `144`) rather than through the orchestrator's own context, the run_id stamp that guards a delivery's freshness, the orchestrator skill's managed regions and its optional config-driven Step 1 gates and Step 4 task-routing nudge (`046` — both injected dynamic context, the same third delivery channel beside hooks and template prose), the dual-registered hook that auto-enables that nudge on a session's first `/to-maestro-tasks` invocation (`047`), the separate always-on Step 4 prompt asking once about `/maestro-post-mortem` after a rough session (`049` — static template prose, not script-injected, not config-gated), and the config + session state on disk: maestro.json, plus the PER-SESSION directory <project>/.claude/maestro_sessions/<session_id>/{log.jsonl,session.json,tasks.json} (`064`) that replaced the three flat per-project files, and how a caller resolves which session it is (payload session_id -> CLAUDE_CODE_SESSION_ID -> null). Use when the user is working inside apps/maestro or plugins/maestro and asks how Maestro works at runtime, what the orchestrator does, why a subagent did/didn't get its skills, how handoffs route, where a route's handoff_details payload shape comes from and how to add or change one, why a channel payload wasn't delivered or was delivered late, why /maestro ran (or skipped) the confidence and design gates, why a condition-edge loop-back resumed an agent instead of spawning a fresh Task, why a resumed subagent's injected context is five blocks shorter than a first run's (`040`), why a hand-edited config's duplicate agent type is reported as a banner, a `/maestro-update` warning and an install-report line rather than repaired (`041`), why two concurrent Claude Code sessions in the same project no longer overwrite each other's log, active workflow, run_id or task coverage (`064`), how team-meeting mode changes what the hooks do for a participant (the session.json `meeting` flag, meeting_leftovers and the stamp skip), or which maestro file is authoritative. For what the install writes and what a purge deletes, see the installing-maestro skill."
 metadata:
   type: concept-skill
-  version: "1.58"
+  version: "1.59"
   last-update: ad21a5a2e4a37750954fe42bca7c3a7210397bda
 ---
 
@@ -73,9 +73,12 @@ Orchestrator (.claude/skills/maestro/SKILL.md):
                                  maestro_sessions/<session_id>/session.json, and ends any
                                  team meeting in it (closeMeeting)
   Step 3  execute the workflow: the success path from the Maestro:HANDOFFS table,
-          TaskCreate per step, Task() each agent step. No TaskCreate (`083`): the path is
+          TaskCreate per step, Task() each agent step (`203`: the project's `.claude/agents/<name>.md`
+          first, `maestro:<name>` only when the plugin ships it; built-in and other plugins' agents keep
+          their name). No TaskCreate (`083`): the path is
           recorded with `maestro-task-status.cjs plan` / `plan-step` in session.json, and Step 4's
-          `done` refuses while a planned step (manager and human review included) is unfinished. In a worktree
+          `done` refuses while a planned step (manager and human review included) is unfinished, or while a
+          workflow agent's stop is still unflagged in `pending_interim` (`203`). In a worktree
           run Step 4 offers a user-approved commit before ever mentioning merge, and every command
           handed to the user carries absolute paths (the session's cwd IS the worktree). Step 3
           (`104`): a denied agent channel write is not retried by resuming — the orchestrator writes
@@ -112,7 +115,8 @@ SubagentHandback/SendMessage tool call — the SubagentStop hook recovers it fro
         ▼
 Orchestrator reads HANDOFF:  → `success` continues the success path; a matching label routes back
                                to that node (resuming that agent when it already ran this session)
-                               `handoff-issues` lists any judged problem (missing label, unknown route, missing payload)
+                               `handoff-issues` lists any judged problem (missing label, unknown route, missing payload);
+                               `handoff-issues --final` after the path's last agent step also flags that stop (`203`)
         │
    (every tool call, all agents)
         ▼

@@ -2754,7 +2754,7 @@ function readJsonFile(file) {
 }
 
 // Read-and-clear the handoff problems the SubagentStop hook recorded since the orchestrator last asked.
-function handoffIssuesCommand() {
+function handoffIssuesCommand(final = false) {
   const file = sessionStateFile();
   const state = file ? readSessionState(file) : {};
   // A `missing_payload` whose files are all in their lane now, stamped with THIS run's id, is
@@ -2766,18 +2766,23 @@ function handoffIssuesCommand() {
   // A hand-back that reached the transcript after the stop's bounded wait settles the marker instead,
   // judged like an on-time one: HANDOFF line, route in the active workflow, payload from the whole run.
   const settledAt = new Date().toISOString();
-  const settled = settleInterimStops(state.pending_interim, settledAt, (stop) => {
-    if (!stop.transcript_path) return null;
-    try {
-      const text = fs.readFileSync(stop.transcript_path, "utf8");
-      const runSince = typeof stop.run_since === "number" ? stop.run_since : null;
-      const landed = landedHandback(text, runSince);
-      if (!landed) return null;
-      return { issue: judgeLandedHandback(stop, landed.message, text, runSince, state), message: landed.message };
-    } catch {
-      return null;
-    }
-  });
+  const settled = settleInterimStops(
+    state.pending_interim,
+    settledAt,
+    (stop) => {
+      if (!stop.transcript_path) return null;
+      try {
+        const text = fs.readFileSync(stop.transcript_path, "utf8");
+        const runSince = typeof stop.run_since === "number" ? stop.run_since : null;
+        const landed = landedHandback(text, runSince);
+        if (!landed) return null;
+        return { issue: judgeLandedHandback(stop, landed.message, text, runSince, state), message: landed.message };
+      } catch {
+        return null;
+      }
+    },
+    final
+  );
   // `169`: session state drops a settled marker (and the printed issue below), so the session log
   // gets one durable `interim_settled` line per settlement, appended once the state write that
   // removes the marker has happened (a marker is settled, and recorded, exactly once).
@@ -2948,6 +2953,17 @@ try {
       );
       process.exit(1);
     }
+    // `203`: a workflow agent's stop with no HANDOFF line that was never judged is flagged, not skipped.
+    const unflagged = readSessionState(sessionStateFile() || "").pending_interim || {};
+    if (Object.keys(unflagged).length) {
+      process.stdout.write(
+        `Maestro tasks: done REFUSED — ${Object.values(unflagged)
+          .map((p) => p.agent)
+          .join(", ")} stopped without a HANDOFF line and was not flagged. ` +
+          "Run `node .claude/scripts/maestro-task-status.cjs handoff-issues --final`, tell the user which step ended with no HANDOFF, then run `done` again.\n"
+      );
+      process.exit(1);
+    }
     // `135`: a task whose worktree has no installed dependencies cannot have been tested there.
     const doneSession = ownSessionId();
     const doneWorktree = doneSession ? readWorktreePointer(path.join(projectDir, ".claude"), doneSession) : null;
@@ -3028,7 +3044,8 @@ try {
   }
 
   if (command === "handoff-issues") {
-    handoffIssuesCommand();
+    // `203`: `--final` after the path's last agent step, where no later check would flag a stop with no HANDOFF.
+    handoffIssuesCommand(process.argv.includes("--final"));
     process.exit(0);
   }
 

@@ -2789,7 +2789,7 @@ function noteDispatch(pending, agentId) {
   }
   return map;
 }
-function settleInterimStops(pending, nowIso, recheck) {
+function settleInterimStops(pending, nowIso, recheck, final = false) {
   const issues = [];
   const left = {};
   const settled = [];
@@ -2812,7 +2812,7 @@ function settleInterimStops(pending, nowIso, recheck) {
       }
       continue;
     }
-    if (p.moved_on || p.seen) {
+    if (final || p.moved_on || p.seen) {
       const base = checkHandoff(null);
       settled.push({ stop: p, as: "missing", label: null, issue: base });
       issues.push({
