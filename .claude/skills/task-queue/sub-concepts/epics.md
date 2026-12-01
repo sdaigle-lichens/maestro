@@ -406,6 +406,8 @@ commit only through reason `user-approval`.
 `Read` and `Edit` on the keys, `Edit` on the approvals) stop a worker session writing records or reading
 the key. It misses relative paths in Bash, command aliases, a `MAESTRO_APPROVALS_DIR` override, obfuscated
 commands, and a session renamed to the manager's name. Docker workers are isolated by their read-only mount.
+`200`: if `lib/maestro-epic.cjs` cannot load, the guard asks about a `git commit` or `git merge` through a shell
+tool instead of allowing it (fail closed); other calls are unaffected.
 
 ## Epic boundaries: `boundary` (`158`)
 
@@ -466,18 +468,17 @@ claims; one line per outcome; and that the command, manager skill and core modul
   `task-NNN` (`MAESTRO_WORKER_BRANCH`) and the rebase, stash, bisect and worktree refs. The default branch's
   loose ref file and `packed-refs` are mounted read-only, so the default branch is refused even without the hook.
   - Leftover pseudo-refs (`199`). Git deletes `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `REBASE_HEAD` and `AUTO_MERGE` through a ref transaction that locks the read-only `packed-refs`, so the delete fails with `Unable to create '.git/packed-refs.lock': Read-only file system` and the files stay. In a Docker worker the hook's `aborted` state removes them itself (a plain file delete). The launcher prints `REF_GUARD_LOCK_NOTE` once per launch. A worker launched before `199` keeps the old hook until it is relaunched.
-- **Stale shared files.** `status.json` and an epic's `state.json` are checked by stamp. A container refuses a
-  stale one with `out of date in this container` and writes nothing. A task file is checked only through
-  its `## Blocked by` against the tracker, so a change to a manager direction or other task text can still be
-  missed. The launcher stamps the current files before each container starts.
-- **Done reports.** The commit range excludes what the launch base, the default branch and each rebase target
-  already hold (see the landing-guards row in `task-queue/SKILL.md`), so only the task's own commits count.
+- **Stale shared files.** `status.json`, an epic's `state.json` and every task body are checked by stamp
+  (`200`; see [Task files](task-files.md), "Stamping"). A container refuses a stale one with
+  `out of date in this container` and writes nothing, so a manager direction added by hand is refused until
+  the host runs `sync`. The launcher stamps the current files before each container starts.
+- **Done reports.** The commit range excludes what the launch base, the default branch, each rebase target
+  and (`200`) each `merge <default>` tip in the branch's reflog already hold (see the landing-guards row in
+  `task-queue/SKILL.md`), so only the task's own commits count. A merge of another branch is not excluded.
 - **Limits, stated plainly:**
   - A process that unsets `MAESTRO_WORKER_RUNTIME`, runs `git -c core.hooksPath=...`, or writes a loose ref
     file under the writable `.git/refs/heads/` is not stopped by the hook.
   - `refs/remotes/*` stays blocked by the user's decision, so `git fetch` and `git tag` fail in a container.
-  - A `git merge` of a newer main inside the container is not excluded from the task's range (only
-    `rebase (finish)` is recognised). A git-rewritten epic `state.json` is not re-stamped.
   - A worker launched before `191` has no stamps, no hook and no `MAESTRO_WORKER_BRANCH`. Relaunch it, or
     `--resume` it.
   - The live Docker checks (default and other branch refs refused from a container, the rebase miscount,

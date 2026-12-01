@@ -531,6 +531,9 @@ function exclusionsFor(
   // rename stays stale in a running container), so the commit the worker rebased onto is read from the
   // branch's own reflog too (`logs` is writable and appended in place, so it is current).
   for (const onto of rebaseTargets(git, root, branch)) if (resolves(onto)) out.push(onto);
+  // `200`: a `git merge main` inside the container pulls in the same commits; the reflog records it as
+  // `merge main: ...`, and the merged-in tip (the merge's second parent, or the fast-forward's new tip) is main's.
+  for (const tip of mergedDefaultTips(git, root, def, branch)) if (resolves(tip)) out.push(tip);
   return out.length ? out : null;
 }
 
@@ -554,6 +557,33 @@ function rebaseTargets(git: GitRunner, root: string, branch: string): string[] {
     if (before && isAncestor(git, root, m[1], before)) return;
     out.push(m[1]);
   });
+  return out;
+}
+
+/**
+ * `200`: the tips a `git merge <default branch>` brought into `branch`, from its reflog
+ * (`merge main: Merge made by ...`, `merge origin/main: Fast-forward`). A true merge records the merged-in
+ * tip as the merge commit's second parent; a fast-forward moved the branch to that tip itself. A merge of
+ * any other name (a side branch of the task's own work) is not main's and is never excluded.
+ */
+function mergedDefaultTips(git: GitRunner, root: string, def: string, branch: string): string[] {
+  const r = git(root, ["reflog", "show", "--format=%H\t%gs", `refs/heads/${branch}`, "--"]);
+  if (!r.ok) return [];
+  const names = new Set([
+    def,
+    `origin/${def}`,
+    `refs/heads/${def}`,
+    `refs/remotes/origin/${def}`,
+    `remotes/origin/${def}`,
+  ]);
+  const out: string[] = [];
+  for (const line of r.out.split("\n")) {
+    const [sha, subject] = line.split("\t");
+    const m = /^merge (\S+): /.exec((subject ?? "").trim());
+    if (!sha || !m || !names.has(m[1])) continue;
+    const second = git(root, ["rev-parse", "--verify", "--quiet", `${sha.trim()}^2`]);
+    out.push(second.ok ? second.out.trim() : sha.trim());
+  }
   return out;
 }
 

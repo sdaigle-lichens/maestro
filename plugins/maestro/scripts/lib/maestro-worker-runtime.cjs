@@ -1159,12 +1159,34 @@ function stampExisting(file) {
     return;
   }
   const dir = import_node_path5.default.join(import_node_path5.default.dirname(file), STAMP_DIR);
+  const mine = stampName(file, text);
+  const have = stampsOf(file);
+  if (have.length === 1 && have[0] === mine) return;
   import_node_fs5.default.mkdirSync(dir, { recursive: true });
   const ignore = import_node_path5.default.join(dir, ".gitignore");
   if (!import_node_fs5.default.existsSync(ignore)) import_node_fs5.default.writeFileSync(ignore, "*\n");
-  const mine = stampName(file, text);
   import_node_fs5.default.writeFileSync(import_node_path5.default.join(dir, mine), "");
   for (const n of stampsOf(file)) if (n !== mine) import_node_fs5.default.rmSync(import_node_path5.default.join(dir, n), { force: true });
+}
+function taskBodyFiles(tasksDir) {
+  let names;
+  try {
+    names = import_node_fs5.default.readdirSync(tasksDir);
+  } catch {
+    return [];
+  }
+  return names.filter((n) => /^\d+-.+\.md$/.test(n) && !/\.review(-\d+)?\.md$/.test(n)).sort((a, b) => a.localeCompare(b)).filter((n) => {
+    try {
+      return /^##\s+Acceptance criteria/im.test(import_node_fs5.default.readFileSync(import_node_path5.default.join(tasksDir, n), "utf8"));
+    } catch {
+      return false;
+    }
+  }).map((n) => import_node_path5.default.join(tasksDir, n));
+}
+function stampTaskBodies(tasksDir) {
+  const files = taskBodyFiles(tasksDir);
+  for (const f of files) stampExisting(f);
+  return files;
 }
 function stampSharedFiles(repoRoot) {
   const files = [import_node_path5.default.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
@@ -1179,6 +1201,7 @@ function stampSharedFiles(repoRoot) {
     stampExisting(f);
     done.push(f);
   }
+  done.push(...stampTaskBodies(import_node_path5.default.join(repoRoot, ".claude", "maestro-tasks")));
   return done;
 }
 // Annotate the CommonJS export names for ESM import in node:

@@ -367,15 +367,23 @@ Three protections keep a container from acting on a stale or shared view (`191`)
   branch, and mounts `packed-refs` and the default branch's ref file read-only. The launcher says when
   it could not install the hook (a hooks path outside `.git/hooks`, or a hook the project already
   has: it never overwrites one); the read-only mounts still apply then.
-- **A report counts only the task's own commits.** After the worker rebased onto a host commit newer
-  than its launch base, commits already on the default branch are no longer counted as its own.
-- **A stale `status.json` or epic `state.json` is refused, never overwritten.** Docker Desktop
-  can keep showing the old content of a file the host replaced. A container command that reads one
-  that no longer matches the host's last write stops with `out of date in this container` and writes
-  nothing. A task file is checked only through its `## Blocked by` against the host's tracker, and a
-  mismatch is refused the same way. A manager direction or other task-file text can still be stale
-  without a refusal, so confirm it with the user when it decides what the worker does next. Fix a
-  refusal by stopping the worker and relaunching it with `--resume`, or run the command on the host.
+- **A report counts only the task's own commits.** After the worker rebased onto, or ran `git merge`
+  of, a host commit newer than its launch base, commits already on the default branch are no longer
+  counted as its own.
+- **A stale `status.json`, epic `state.json` or task file is refused, never overwritten.** Docker
+  Desktop can keep showing the old content of a file the host replaced. A container command that
+  reads one that no longer matches the host's last stamp stops with `out of date in this container`
+  and writes nothing. This covers the whole task body (a `## Manager direction` you added, a changed
+  acceptance criterion), not only `## Blocked by`. The host stamps every task file when it writes the
+  tracker, when a host git command finishes (`merge`, `switch-back`, `rebase`, `mark-merged`,
+  `land-result`; these also re-stamp every epic's `state.json`, which git may have rewritten) and when
+  a container launches. **After you edit a task file by hand, run `maestro-task-status.cjs sync` on
+  the host**: the edit is then in the stamp list, and a running container that still shows the old
+  text refuses instead of acting on it. Until that sync, an edit made in place is refused in a
+  container (its text matches no stamp) and an edit made by rename is invisible to it. A
+  container's own Maestro writes (`maestro-task-status.cjs post-mortem`, `maestro-write-tasks.cjs`) re-stamp
+  the file they wrote and are never refused; any other edit made inside a container is. Fix a refusal
+  by stopping the worker and relaunching it with `--resume`, or run the command on the host.
   The launcher stamps the current files at each launch, so a new container starts current.
 
 1. **Who runs it.** You run it only when the user asks you to, or approves it, in this session

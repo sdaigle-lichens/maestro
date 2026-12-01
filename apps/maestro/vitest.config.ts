@@ -39,6 +39,8 @@ export default defineConfig({
           include: ["test/**/*.test.ts"],
           // Pin HOME to a temp dir before any module computes `os.homedir()`-based defaults.
           setupFiles: ["test/setup-isolation.ts"],
+          // The git-heavy tests spawn thousands of processes: under parallel load the 5 s default fails them.
+          testTimeout: 60_000,
         },
       },
       {

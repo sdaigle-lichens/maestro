@@ -13,7 +13,7 @@ export type { MaestroTask, TaskStatus };
 import { mainCheckoutRoot } from "./worktree.js";
 import { parseLandingRecord, type LandingRecord } from "./landing-record.js";
 import { readClaims, deleteClaimIfAny, type TaskClaim } from "./claims.js";
-import { assertFreshShared, writeStamped } from "./shared-stamp.js";
+import { assertFreshShared, assertFreshTaskBodies, stampTaskBodies, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 export { CLAIMS_DIR_NAME, claimsDirFor, claimTask, releaseTask } from "./claims.js";
 export type { TaskClaim, ClaimResult, ReleaseResult } from "./claims.js";
@@ -99,6 +99,9 @@ function writeStatusMap(dir: string, statusMap: StatusMap): void {
   const target = path.join(dir, STATUS_FILE);
   // `191`: stamped, so a container can tell its view of the file is stale (shared-stamp.ts)
   writeStamped(target, `${JSON.stringify(ordered, null, 2)}\n`);
+  // `200`: the host also stamps the task bodies, so a hand edit (a manager's `## Manager direction`)
+  // is current in the stamp list the next time a stale container looks.
+  if (!isContainerWorker()) stampTaskBodies(dir);
 }
 
 function listTaskFiles(dir: string): string[] {
@@ -303,6 +306,7 @@ export function setTaskEpic(projectRoot: string, filenames: string[], epic: stri
   // `191`: `epic link` / `unlink` read the tracker, change it and write it back: a container whose
   // view of it is stale refuses instead of overwriting the host's newer entries (shared-stamp.ts).
   assertFreshShared(path.join(dir, STATUS_FILE), "the task tracker (status.json)", isContainerWorker());
+  assertFreshTaskBodies(dir, isContainerWorker());
   const map = readStatusMap(dir);
   const changed: string[] = [];
   const missing: string[] = [];
@@ -322,6 +326,33 @@ export function setTaskEpic(projectRoot: string, filenames: string[], epic: stri
   if (missing.length) return { changed: [], missing };
   if (changed.length) writeStatusMap(dir, map);
   return { changed, missing };
+}
+
+/**
+ * `200`: appends `text` (bullets) to a task file's `## Post-Mortem` section, creating the section when
+ * absent, and re-stamps the file it wrote, so a container's own Maestro write never locks it out of its
+ * next command. Any other edit made in a container stays refused until the host syncs. A stale task view
+ * is refused first. False for an unknown task. Twin of `appendPostMortem` in maestro-tasks.cjs.
+ */
+export function appendPostMortem(projectRoot: string, filename: string, text: string): boolean {
+  const dir = tasksDirFor(projectRoot);
+  assertFreshShared(path.join(dir, STATUS_FILE), "the task tracker (status.json)", isContainerWorker());
+  assertFreshTaskBodies(dir, isContainerWorker());
+  if (!listTaskFiles(dir).includes(filename)) return false;
+  const file = path.join(dir, filename);
+  const content = fs.readFileSync(file, "utf8");
+  const bullets = text.trim();
+  const section = sectionOf(content, /^##\s+Post-Mortem\s*$/m);
+  let next: string;
+  if (section === null) {
+    next = `${content.replace(/\s*$/, "\n")}\n## Post-Mortem\n\n${bullets}\n`;
+  } else {
+    const at = content.indexOf(section);
+    const after = content.slice(at + section.length);
+    next = `${content.slice(0, at)}${section.replace(/\s*$/, "\n")}${bullets}\n${after ? `\n${after}` : ""}`;
+  }
+  writeStamped(file, next);
+  return true;
 }
 
 export interface TrackerEntry {

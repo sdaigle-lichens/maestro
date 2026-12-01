@@ -125,7 +125,9 @@ describe("the stamp primitives (191)", () => {
 
     const done = stampSharedFiles(root);
 
-    expect(done).toEqual([statusFile(), stateFile()]);
+    // `200`: the task bodies are stamped too, after the tracker and the epic states
+    expect(done.slice(0, 2)).toEqual([statusFile(), stateFile()]);
+    expect(done.slice(2).map((f) => path.basename(f))).toEqual([TASK, "002-second.md"]);
     fs.writeFileSync(statusFile(), "{}\n");
     expect(isFreshShared(statusFile())).toBe(false);
   });
@@ -191,6 +193,9 @@ describe("maestro-task-status.cjs in a container with a stale task file (191)", 
   it("refuses when the file's blockers differ from the host's tracker, and writes nothing", () => {
     tasksLib.sync(root);
     const before = fs.readFileSync(statusFile(), "utf8");
+    // A host that never stamped the body (an older host): only the `## Blocked by` comparison can notice.
+    const stamps = path.join(root, ".claude", "maestro-tasks", STAMP_DIR);
+    for (const n of fs.readdirSync(stamps)) if (n.startsWith("002-second.md.")) fs.rmSync(path.join(stamps, n));
     fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "002-second.md"), BODY);
 
     const r = run("maestro-task-status.cjs", ["done", "002-second.md"], true);

@@ -194,7 +194,7 @@ describe("an ignored file past the copy limit", () => {
     expect(r.out).not.toContain("no longer exist");
     expect(r.out).not.toContain("zz.cache");
     expect(read(root, "zz.cache")).toBe("mine\n");
-  }, 30_000); // 5000+ files: slow under parallel load. Task 200 owns the global load timeouts.
+  });
 
   it("is named when the merge overwrites it, as a file whose content was not kept", async () => {
     const root = await crowded({ "zz.cache": "branch\n" });
@@ -202,5 +202,5 @@ describe("an ignored file past the copy limit", () => {
     expect(r.code, r.out).toBe(0);
     expect(r.out).toMatch(/could NOT be kept[^\n]*\n\s*(- )?zz\.cache\n/);
     expect(r.out).not.toContain("zz.cache/");
-  }, 30_000); // see above: task 200 owns the global load timeouts
+  });
 });
