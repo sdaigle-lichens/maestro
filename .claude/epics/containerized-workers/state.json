@@ -1307,6 +1307,22 @@
       "effective": "on-track",
       "at": "2026-12-01T20:36:15.535Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n014",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "193 started beside 209; 209 merges first, 193 rebases",
+      "file": "inbox/n014-from-multi-epic-coordination.md",
+      "at": "2026-12-01T20:41:48.013Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n014",
+      "file": "inbox/n014-from-multi-epic-coordination.md",
+      "at": "2026-12-01T20:41:54.445Z",
+      "by": "containerized-workers"
     }
   ]
 }
