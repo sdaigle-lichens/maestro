@@ -1,0 +1,19 @@
+{
+  "_provenance": "PostToolUse AskUserQuestion payload with the tool result as one sentence. Hand-written from the parser's documented shape, not captured live (task 219).",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "__QUESTION__",
+        "header": "Escalation",
+        "multiSelect": false,
+        "options": [
+          { "label": "Approve", "description": "Record the approval" },
+          { "label": "Reject", "description": "Stop the worker" }
+        ]
+      }
+    ]
+  },
+  "tool_response": "User has answered your questions: \"__QUESTION__\"=\"__ANSWER__\". You can now continue with the user's answers in mind."
+}
