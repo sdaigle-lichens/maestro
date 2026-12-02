@@ -1,25 +1,11 @@
 // `/maestro` under `?project=maestro`: an installed, current runtime. The values mirror this repo's
 // own install: its hook ids, `project_tags` and start/end skill lists.
+import { HOOK_REGISTRATIONS } from "../../../core/hook-registrations.js";
 import { maestroRoot } from "./projects";
 
-const hooks = [
-  "UserPromptExpansion:maestro-step0.cjs",
-  "UserPromptExpansion:maestro-enable-task-routing.cjs",
-  "UserPromptExpansion:maestro-post-mortem-context.cjs",
-  "UserPromptExpansion:maestro-session-name.cjs",
-  "PreToolUse:maestro-step0.cjs",
-  "PreToolUse:maestro-enable-task-routing.cjs",
-  "PreToolUse:maestro-post-mortem-context.cjs",
-  "PreToolUse:maestro-session-log.cjs",
-  "PreToolUse:maestro-session-name.cjs",
-  "UserPromptSubmit:maestro-session-name.cjs",
-  "SessionStart:maestro-session-name.cjs",
-  "SubagentStart:maestro-inject-agent-context.cjs",
-  "SubagentStart:maestro-subagent-log.cjs",
-  "SubagentStop:maestro-subagent-log.cjs",
-  "PostToolUse:maestro-validate-tasks.cjs",
-  "SessionEnd:maestro-session-cleanup.cjs",
-];
+// The ids come from the install's own registration list (a pure core module the renderer may
+// import), so the stub's hook set cannot drift from what a real install registers.
+const hooks = HOOK_REGISTRATIONS.map((reg) => reg.id);
 
 // Mutable so the picker round-trips within a browser session, like a save to maestro.json would.
 let workerModel = "";

@@ -9,7 +9,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { projectOwnsHook, projectTwinName, settingsRegisterScript } from "../../src/core/hook-arbitration.js";
+import {
+  projectOwnsHook,
+  projectTwinName,
+  removeHooksWhere,
+  scriptNameIn,
+  settingsRegisterScript,
+  type Settings,
+} from "../../src/core/hook-arbitration.js";
 
 let tmp: string;
 let project: string;
@@ -126,5 +133,45 @@ describe("projectOwnsHook", () => {
 
   it("is false with no cwd to check against", () => {
     expect(projectOwnsHook(PLUGIN_COPY(), "", "PreToolUse")).toBe(false);
+  });
+});
+
+describe("scriptNameIn", () => {
+  const names = new Set(["maestro-session-log.cjs"]);
+
+  it("needs both the .claude/scripts path and the whole basename", () => {
+    expect(scriptNameIn('node "$X/.claude/scripts/maestro-session-log.cjs"', names)).toBe("maestro-session-log.cjs");
+    expect(scriptNameIn("node ~/bin/maestro-session-log.cjs", names)).toBeNull();
+    expect(scriptNameIn("node .claude/scripts/maestro-session-log-wrapper.cjs", names)).toBeNull();
+    expect(scriptNameIn(42, names)).toBeNull();
+  });
+});
+
+describe("removeHooksWhere", () => {
+  const ours = (command: unknown) => scriptNameIn(command, new Set(["maestro-a.cjs"]));
+  const hook = (command: string) => ({ type: "command", command });
+
+  it("removes ours, prunes only what it emptied, and reports event:script", () => {
+    const settings = {
+      hooks: {
+        Stop: [{ hooks: [hook("node .claude/scripts/maestro-a.cjs")] }],
+        Start: [{ hooks: [hook("node .claude/scripts/maestro-a.cjs"), hook("node mine.js")] }, { hooks: [] }],
+        Idle: [{ hooks: [] }],
+      },
+    } as unknown as Settings;
+    expect(removeHooksWhere(settings, ours)).toEqual(["Stop:maestro-a.cjs", "Start:maestro-a.cjs"]);
+    expect(settings.hooks).toEqual({
+      Start: [{ hooks: [hook("node mine.js")] }, { hooks: [] }],
+      Idle: [{ hooks: [] }],
+    });
+  });
+
+  it("drops settings.hooks when the removal emptied it, and leaves an untouched one alone", () => {
+    const only = { hooks: { Stop: [{ hooks: [hook("node .claude/scripts/maestro-a.cjs")] }] } } as unknown as Settings;
+    removeHooksWhere(only, ours);
+    expect(only.hooks).toBeUndefined();
+    const none = { hooks: {} } as Settings;
+    expect(removeHooksWhere(none, ours)).toEqual([]);
+    expect(none.hooks).toEqual({});
   });
 });

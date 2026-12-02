@@ -74,6 +74,67 @@ export function settingsRegisterScript(settings: Settings, event: string, script
 }
 
 /**
+ * Every `.claude/scripts/<name>` reference in a command string. Stopping at quotes, whitespace and
+ * shell separators is what keeps the captured name a filename.
+ */
+const SCRIPT_REFERENCE = /\.claude[/\\]scripts[/\\]([^"'\s;|&]+)/g;
+
+/**
+ * Which of `names` does this command run? Both halves are required: path alone would claim a
+ * user's own script that happens to live in `.claude/scripts/`; name alone would claim
+ * `~/bin/maestro-session-log.cjs`, which is not ours to delete. The comparison is on the whole
+ * basename, not a substring, so a user's `maestro-session-log-wrapper.cjs` survives. Matched by
+ * pattern so a user who re-quoted or re-prefixed a command still gets it found.
+ */
+export function scriptNameIn(command: unknown, names: ReadonlySet<string>): string | null {
+  if (typeof command !== "string") return null;
+  for (const m of command.matchAll(SCRIPT_REFERENCE)) {
+    const name = path.posix.basename(m[1]);
+    if (names.has(name)) return name;
+  }
+  return null;
+}
+
+/**
+ * Strip every hook whose command `scriptIn` names from `settings` in place. Returns the ids
+ * (`<event>:<script>`) removed.
+ *
+ * Entries and event lists are pruned only where WE emptied them: an entry the user left empty, and
+ * an event we never matched, come out exactly as they went in. That is the difference between
+ * "removed our hooks" and "tidied the user's settings file", and only the first is ours to do.
+ * Shared by the installer (retired scripts) and the uninstaller (every Maestro script).
+ */
+export function removeHooksWhere(settings: Settings, scriptIn: (command: unknown) => string | null): string[] {
+  const removed: string[] = [];
+  const hooks = settings.hooks;
+  if (!hooks || typeof hooks !== "object") return removed;
+
+  for (const event of Object.keys(hooks)) {
+    const entries = hooks[event];
+    if (!Array.isArray(entries)) continue;
+    const emptied = new Set<unknown>();
+    for (const entry of entries) {
+      if (!entry || !Array.isArray(entry.hooks)) continue;
+      const kept = entry.hooks.filter((h) => {
+        const script = h && scriptIn(h.command);
+        if (script) removed.push(`${event}:${script}`);
+        return !script;
+      });
+      if (kept.length === entry.hooks.length) continue;
+      entry.hooks = kept;
+      if (kept.length === 0) emptied.add(entry);
+    }
+    if (emptied.size === 0) continue;
+    const keptEntries = entries.filter((e) => !emptied.has(e));
+    if (keptEntries.length === 0) delete hooks[event];
+    else hooks[event] = keptEntries;
+  }
+
+  if (removed.length > 0 && Object.keys(hooks).length === 0) delete settings.hooks;
+  return removed;
+}
+
+/**
  * The project-local twin of a plugin script: same stem, always `.cjs`.
  *
  * The installer renames every copied hook script to `.cjs` because a project's package.json may
@@ -98,14 +159,16 @@ export function projectTwinName(scriptPath: string): string {
  * is a legitimate answer of "not the same", so each side falls back to `resolve`.
  */
 function samePath(a: string, b: string): boolean {
-  const real = (p: string) => {
-    try {
-      return fs.realpathSync(path.resolve(p));
-    } catch {
-      return path.resolve(p);
-    }
-  };
-  return real(a) === real(b);
+  return realPathOrResolved(a) === realPathOrResolved(b);
+}
+
+/** `realpath` of `p`, or `path.resolve(p)` when it does not exist. Shared with install.ts. */
+export function realPathOrResolved(p: string): string {
+  try {
+    return fs.realpathSync(path.resolve(p));
+  } catch {
+    return path.resolve(p);
+  }
 }
 
 /**

@@ -8,7 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
-import { shellCommands, type ShellCommand } from "./shell-commands.js";
+import { inlineProgramText, isProgramText, shellCommands, type ShellCommand } from "./shell-commands.js";
+import { withinDirectory } from "./read-scope.js";
 
 /**
  * `key`, `recorder` and `dynamic`: refused for every session, the manager included (it must never
@@ -76,11 +77,6 @@ function realTarget(file: string, cwd: string, home: string): string {
       current = parent;
     }
   }
-}
-
-function isInside(target: string, dir: string): boolean {
-  const rel = path.relative(dir, target);
-  return rel === "" || (!rel.startsWith(`..${path.sep}`) && rel !== ".." && !path.isAbsolute(rel));
 }
 
 function escapeRe(text: string): string {
@@ -176,16 +172,10 @@ function judgeProgram(code: string, whole: string, args = ""): ShellHit {
  * word, wherever the flag or position) and the program fed to it. The shell inside it is not parsed.
  */
 function judgeOther(command: ShellCommand, name: string, args: string[], whole: string): ShellHit {
-  const isText = (word: string) => /[\s(]/.test(word);
-  const first = command.words.findIndex(isText);
+  const first = command.words.findIndex(isProgramText);
   const before = first === -1 ? command.words : command.words.slice(0, first);
   if (READERS.has(name) || before.some((w) => CHECKERS.test(baseName(w)))) return null;
-  const sources = [...command.piped, ...command.substituted];
-  const code = [
-    ...args.filter(isText),
-    ...command.heredocs,
-    ...sources.flatMap((p) => [...p.words.filter(isText), ...p.heredocs]),
-  ].join("\n");
+  const code = inlineProgramText(command, args);
   // `awk` runs another program only through `system()` or a pipe; without them it reads.
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
   return judgeProgram(code, whole);
@@ -278,7 +268,7 @@ export function approvalGuardHit(
     const file = typeof input.file_path === "string" ? input.file_path : input.notebook_path;
     if (typeof file !== "string" || !file) return null;
     const target = realTarget(file, cwd, dirs.home);
-    const within = (dir: string) => isInside(target, realTarget(dir, cwd, dirs.home));
+    const within = (dir: string) => withinDirectory(realTarget(dir, cwd, dirs.home), target);
     if (within(dirs.keys)) return "key";
     return within(dirs.approvals) ? "record" : null;
   }
@@ -366,12 +356,7 @@ function landingShell(text: string, into: Set<LandingStop>, depth: number): void
     } else if (INTERPRETER.test(name) || program.includes("$")) {
       landingInText(foldRepl(nodeCall(args, command).code, ""), into);
     } else if (!READERS.has(name)) {
-      const text = [
-        ...args.filter((w) => /[\s(]/.test(w)),
-        ...command.heredocs,
-        ...sources.flatMap((p) => [...p.words.filter((w) => /[\s(]/.test(w)), ...p.heredocs]),
-      ].join("\n");
-      landingInText(text, into);
+      landingInText(inlineProgramText(command, args), into);
     }
     // A substituted command runs too: `echo $(git commit)`.
     for (const source of sources) landingShell(source.words.join(" "), into, depth + 1);

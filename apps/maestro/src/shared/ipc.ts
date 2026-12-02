@@ -29,6 +29,7 @@ import type {
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
   MaestroProjectTagsSlice,
+  ConfigSlice,
   MaestroReportEntry,
   MaestroReportsSlice,
   DiscoveredDefinition,
@@ -167,6 +168,7 @@ export type {
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
   MaestroProjectTagsSlice,
+  ConfigSlice,
   MaestroReportEntry,
   MaestroReportsSlice,
   DiscoveredDefinition,
@@ -461,14 +463,7 @@ export interface WorkerLauncherResult {
   output: string;
 }
 
-export type SaveInput =
-  | { sliceType: "workflows"; slice: MaestroWorkflowsSlice }
-  | { sliceType: "rules"; slice: MaestroRulesSlice }
-  | { sliceType: "project-tags"; slice: MaestroProjectTagsSlice }
-  | { sliceType: "skill-lists"; slice: MaestroSkillListsSlice }
-  | { sliceType: "task-routing"; slice: MaestroTaskRoutingSlice }
-  | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
-  | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice };
+export type SaveInput = ConfigSlice;
 
 export const IPC = {
   projectGet: "project:get",

@@ -1,6 +1,47 @@
 import { FolderOpenIcon, WarningIcon } from "@phosphor-icons/react";
 import type { InstallReport } from "../../../shared/ipc";
 
+type SyncRecord = Pick<InstallReport["reportsSync"], "materialized" | "refreshed" | "staleCustomized">;
+
+/**
+ * The three lines one sync tier reports (materialized, refreshed, stale but customized), each only
+ * when it has entries. `staleCustomized` is worded per tier, so the caller supplies its lead.
+ */
+function SyncLines({
+  sync,
+  noun,
+  staleLead,
+}: {
+  sync: SyncRecord;
+  noun: string;
+  staleLead: (many: boolean) => string;
+}) {
+  const plural = (list: string[]) => (list.length === 1 ? "" : "s");
+  const names = (list: string[]) => <span className="font-mono text-maestro-muted">{list.join(", ")}</span>;
+  return (
+    <>
+      {sync.materialized.length > 0 && (
+        <li>
+          {noun}
+          {plural(sync.materialized)} materialized from the global default: {names(sync.materialized)}
+        </li>
+      )}
+      {sync.refreshed.length > 0 && (
+        <li>
+          {noun}
+          {plural(sync.refreshed)} refreshed from a newer global default: {names(sync.refreshed)}
+        </li>
+      )}
+      {sync.staleCustomized.length > 0 && (
+        <li>
+          {staleLead(sync.staleCustomized.length !== 1)} — left alone since you edited{" "}
+          {sync.staleCustomized.length === 1 ? "it" : "them"}: {names(sync.staleCustomized)}
+        </li>
+      )}
+    </>
+  );
+}
+
 /**
  * What the run did to the skill settings in `maestro.json`. Seeding a list, removing the old `gates`
  * key and migrating the landing skill (`192`) happen independently, so each is worded only when done.
@@ -96,50 +137,17 @@ export default function InstallReportCard({ report }: { report: InstallReport })
             </li>
           )}
           {report.gitignoreUpdated && <li>Session files added to the repo&rsquo;s .gitignore.</li>}
-          {report.reportsSync.materialized.length > 0 && (
-            <li>
-              Report{report.reportsSync.materialized.length === 1 ? "" : "s"} materialized from the global default:{" "}
-              <span className="font-mono text-maestro-muted">{report.reportsSync.materialized.join(", ")}</span>
-            </li>
-          )}
-          {report.reportsSync.refreshed.length > 0 && (
-            <li>
-              Report{report.reportsSync.refreshed.length === 1 ? "" : "s"} refreshed from a newer global default:{" "}
-              <span className="font-mono text-maestro-muted">{report.reportsSync.refreshed.join(", ")}</span>
-            </li>
-          )}
-          {report.reportsSync.staleCustomized.length > 0 && (
-            <li>
-              Stale but customized — left alone since you edited{" "}
-              {report.reportsSync.staleCustomized.length === 1 ? "it" : "them"}:{" "}
-              <span className="font-mono text-maestro-muted">{report.reportsSync.staleCustomized.join(", ")}</span>
-            </li>
-          )}
+          <SyncLines sync={report.reportsSync} noun="Report" staleLead={() => "Stale but customized"} />
           {/*
             The same three lines one tier over (`033`/`034`). Entries are `"<sender>/<receiver>"`
             handoff ids rather than agent names, and a wired route with no template at any tier
             appears in NO bucket — nothing was written, so there is nothing to report.
           */}
-          {report.handoffsSync.materialized.length > 0 && (
-            <li>
-              Handoff protocol{report.handoffsSync.materialized.length === 1 ? "" : "s"} materialized from the global
-              default:{" "}
-              <span className="font-mono text-maestro-muted">{report.handoffsSync.materialized.join(", ")}</span>
-            </li>
-          )}
-          {report.handoffsSync.refreshed.length > 0 && (
-            <li>
-              Handoff protocol{report.handoffsSync.refreshed.length === 1 ? "" : "s"} refreshed from a newer global
-              default: <span className="font-mono text-maestro-muted">{report.handoffsSync.refreshed.join(", ")}</span>
-            </li>
-          )}
-          {report.handoffsSync.staleCustomized.length > 0 && (
-            <li>
-              Handoff protocol{report.handoffsSync.staleCustomized.length === 1 ? "" : "s"} stale but customized — left
-              alone since you edited {report.handoffsSync.staleCustomized.length === 1 ? "it" : "them"}:{" "}
-              <span className="font-mono text-maestro-muted">{report.handoffsSync.staleCustomized.join(", ")}</span>
-            </li>
-          )}
+          <SyncLines
+            sync={report.handoffsSync}
+            noun="Handoff protocol"
+            staleLead={(many) => `Handoff protocol${many ? "s" : ""} stale but customized`}
+          />
           {report.skillListsSeeded && <SkillListsLines seeded={report.skillListsSeeded} />}
         </ul>
       )}

@@ -45,11 +45,13 @@ function bareAgentName(s) {
   return (s || "").split(":").pop() ?? "";
 }
 
-// src/core/skill-lists.ts
+// src/core/text.ts
 var DEFAULT_LANDING_SKILL = "maestro:land-the-task";
 var PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
-var BUILT_IN_LANDING_SKILLS = [DEFAULT_LANDING_SKILL, PR_LANDING_SKILL];
 var DEFAULT_PR_SKILL = "git:create-pr";
+
+// src/core/skill-lists.ts
+var BUILT_IN_LANDING_SKILLS = [DEFAULT_LANDING_SKILL, PR_LANDING_SKILL];
 function isPlainObject(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }

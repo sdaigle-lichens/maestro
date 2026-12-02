@@ -180,11 +180,16 @@ export interface PendingEscalation {
   ts: string;
 }
 
-function writeJson(file: string, value: unknown): void {
+/** Write `text` to `file` through a temp file and a rename, creating the folder first. */
+function writeAtomic(file: string, text: string): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`);
+  fs.writeFileSync(tmp, text);
   fs.renameSync(tmp, file);
+}
+
+function writeJson(file: string, value: unknown): void {
+  writeAtomic(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
 // ------------------------------------------------------------------------------- signing
@@ -231,12 +236,9 @@ export function ensureSigningKey(keys: string, root: string): crypto.KeyObject {
     }
   }
   const key = crypto.createPrivateKey(fs.readFileSync(file, "utf8"));
-  const pub = crypto.createPublicKey(key).export({ type: "spki", format: "pem" });
+  const pub = crypto.createPublicKey(key).export({ type: "spki", format: "pem" }).toString();
   const target = path.join(root, PUBLIC_KEY_FILE);
-  fs.mkdirSync(root, { recursive: true });
-  const tmp = `${target}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, pub);
-  fs.renameSync(tmp, target);
+  writeAtomic(target, pub);
   return key;
 }
 

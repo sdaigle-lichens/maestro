@@ -736,14 +736,14 @@ function projectTwinName(scriptPath) {
   return import_node_path4.default.basename(scriptPath).replace(/\.(js|cjs|sh)$/, "") + ".cjs";
 }
 function samePath(a, b) {
-  const real = (p) => {
-    try {
-      return import_node_fs4.default.realpathSync(import_node_path4.default.resolve(p));
-    } catch {
-      return import_node_path4.default.resolve(p);
-    }
-  };
-  return real(a) === real(b);
+  return realPathOrResolved(a) === realPathOrResolved(b);
+}
+function realPathOrResolved(p) {
+  try {
+    return import_node_fs4.default.realpathSync(import_node_path4.default.resolve(p));
+  } catch {
+    return import_node_path4.default.resolve(p);
+  }
 }
 var PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"];
 function pluginCopyStandsDown(scriptPath, where, event) {

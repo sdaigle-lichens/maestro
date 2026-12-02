@@ -5,19 +5,15 @@
 // `unknown` and never throws: the scripts feed it whatever JSON.parse returned, and an injected
 // command that fails aborts the whole skill invocation.
 
+import { DEFAULT_LANDING_SKILL, DEFAULT_PR_SKILL, PR_LANDING_SKILL } from "./text.js";
 import type { MaestroSkillListsSlice } from "./types.js";
 
-/** The built-in landing skill: the fresh-seed default, and the id `192` moves out of the end list. */
-export const DEFAULT_LANDING_SKILL = "maestro:land-the-task";
-
-/** `193`: the landing skill that opens a pull request instead of merging. Selectable in its place. */
-export const PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
+// The three skill-name constants live in text.ts, the one core module with no imports that the
+// renderer may also read; re-exported here so core importers are unchanged.
+export { DEFAULT_LANDING_SKILL, PR_LANDING_SKILL, DEFAULT_PR_SKILL };
 
 /** Both built-in landing skills: neither belongs in the end list, the landing setting names one. */
 export const BUILT_IN_LANDING_SKILLS: readonly string[] = [DEFAULT_LANDING_SKILL, PR_LANDING_SKILL];
-
-/** `193`: the skill `land-the-task-with-pr` hands the push and the PR to when `pr_skill` is not set. */
-export const DEFAULT_PR_SKILL = "git:create-pr";
 
 export interface ResolvedSkillLists {
   maestroStart: string[];

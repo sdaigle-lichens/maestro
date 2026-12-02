@@ -17,6 +17,15 @@ export function firstSentence(s: string): string {
   return m ? m[0].trim() : s.trim();
 }
 
+/** The built-in landing skill: the fresh-seed default, and the id `192` moves out of the end list. */
+export const DEFAULT_LANDING_SKILL = "maestro:land-the-task";
+
+/** `193`: the landing skill that opens a pull request instead of merging. Selectable in its place. */
+export const PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
+
+/** `193`: the skill `land-the-task-with-pr` hands the push and the PR to when `pr_skill` is not set. */
+export const DEFAULT_PR_SKILL = "git:create-pr";
+
 /** Drop a plugin/marketplace namespace prefix: "maestro:frontend" -> "frontend". */
 export function stripNamespace(name: string): string {
   const i = name.lastIndexOf(":");
