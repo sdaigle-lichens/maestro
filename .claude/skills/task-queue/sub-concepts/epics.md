@@ -428,13 +428,13 @@ past the highest number on disk, so a rerun never overwrites an earlier folder.
 | Phase | Due when | Scope |
 | --- | --- | --- |
 | `start` | At least one task, no recorded worker, no live claim, no task done | `## Touched surfaces` of the epic's tasks, existing files only |
-| `end` | At least one task, every task done **and merged**, no unacknowledged report or note | Files changed from `base` to HEAD, existing files only |
+| `end` | At least one task, every task done **and merged**, no unacknowledged report or note | Files changed from `base` to HEAD, existing files only; with no base, each merged task's landing commit (bookkeeping excluded) (`210`) |
 
 - **Once only.** A phase with a claim returns `already ran`. `--force` re-runs it in a new folder. On a
   phase never claimed it changes nothing, and the due checks still apply. A forced start keeps `base`.
 - **Base commit.** Recorded once at the start moment, even when the start list is empty and only the end
-  list is configured, so the end scope works. Not recorded when the start moment has passed.
-- **End fallback.** No base, an unreachable base or a non-git project uses the Touched surfaces rule.
+  list is configured, so the end scope works. Not recorded when the start moment has passed. `210`: also recorded on an epic task's first claim (`recordEpicBase`), so an end list configured later has one; a recorded base never moves.
+- **End fallback.** No base (`210`): each merged task's landing commit (`landing.sha`) gives its changed files, bookkeeping paths (`.claude/epics`, `.claude/maestro-tasks`) excluded; a task with no landing commit, or one that can't be diffed, contributes its Touched surfaces. An unreachable base or a non-git project uses the Touched surfaces rule.
 - **Touched surfaces.** Only a bare or backticked path counts. Annotations (any whitespace), globs,
   `~`, absolute paths and `..` add nothing.
 - **Scope paths.** Relative to the git root, or to the project when it is not in a repository. The end

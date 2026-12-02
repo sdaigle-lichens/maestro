@@ -22,7 +22,7 @@ either side's save gives a stable diff.
 **Merged vs done (`146`), epic tasks only.** A `status.json` entry may carry `unmerged: true` (done
 tasks only; absent = merged, so old entries need no migration). `maestro-task-status.cjs done` sets
 it when the task ran in a worktree (not a freeform one); `merge` and the new `mark-merged <task>`
-(refuses a task that is not done) clear it and recompute the cascade. `closeTask` (the UI close)
+(refuses a task that is not done) clear it and recompute the cascade. `mark-merged` also removes the task's worktree and branch, as `merge` does (`210`, see [Finishing](task-claims.md#finishing-a-worktree-task-076)). `closeTask` (the UI close)
 never sets it. Inside an epic a blocker satisfies a dependent only when it is done AND not
 `unmerged` (`blockersSatisfied` in `tasks.ts`, mirrored in `maestro-tasks.cjs`); a task outside an
 epic ignores the flag. Every rebuild preserves `unmerged`. `MaestroTask.unmergedBlockers` lists the

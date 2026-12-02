@@ -108,6 +108,7 @@ __export(maestro_epic_exports, {
   readEpicState: () => readEpicState,
   readPendingEscalation: () => readPendingEscalation,
   readyTasks: () => readyTasks,
+  recordEpicBase: () => recordEpicBase,
   recordReviewVerdict: () => recordReviewVerdict,
   recordUserAnswer: () => recordUserAnswer,
   recordedManagerApproval: () => recordedManagerApproval,
@@ -2258,6 +2259,12 @@ function changedSince(root, base) {
   const out = git(root, ["-c", "diff.relative=false", "diff", "--name-only", "-z", base, "HEAD", "--", "."]);
   return out === null ? null : out.split("\0").filter(Boolean);
 }
+var BOOKKEEPING = /(^|\/)(\.claude\/epics|\.claude\/maestro-tasks|scribe-output)\//;
+function changedByCommit(root, sha) {
+  if (!/^[0-9a-f]{7,64}$/.test(sha)) return null;
+  const out = git(root, ["-c", "diff.relative=false", "diff", "--name-only", "-z", `${sha}^1`, sha, "--", "."]);
+  return out === null ? null : out.split("\0").filter((p) => p && !BOOKKEEPING.test(p));
+}
 function surfacePath(line) {
   const entry = line.trim().replace(/^[-*+]\s+/, "").replace(/^`([^`]*)`$/, "$1");
   if (!entry || /[\s`*?{}]/.test(entry) || entry.startsWith("~") || import_node_path14.default.isAbsolute(entry)) return null;
@@ -2318,8 +2325,30 @@ function nextRunDir(epicDir, phase) {
 function buildScope(root, phase, commit, tasks) {
   const { base, prefix } = scopeBase(root);
   const changed = phase === "end" && commit ? changedSince(root, commit) : null;
-  const surfaces = () => touchedSurfaces(root, tasks).map((p) => isFile(import_node_path14.default.join(root, p)) ? import_node_path14.default.posix.join(prefix, p) : p);
-  return scopeEntries(base, changed ?? surfaces());
+  const surfaces = (names2) => touchedSurfaces(root, names2).map((p) => isFile(import_node_path14.default.join(root, p)) ? import_node_path14.default.posix.join(prefix, p) : p);
+  if (changed) return scopeEntries(base, changed);
+  if (phase !== "end") return scopeEntries(base, surfaces(tasks));
+  const tracker = readTaskTracker(root);
+  const landed = [];
+  const unlanded = [];
+  for (const task of tasks) {
+    const sha = tracker[task]?.landing?.result === "merged" ? tracker[task].landing.sha : void 0;
+    const files = sha ? changedByCommit(root, sha) : null;
+    if (files) landed.push(...files);
+    else unlanded.push(task);
+  }
+  return scopeEntries(base, [...landed, ...surfaces(unlanded)]);
+}
+function recordEpicBase(projectRoot, slug) {
+  const absoluteRoot = import_node_path14.default.resolve(projectRoot);
+  const current = readEpicState(absoluteRoot, slug);
+  if (!current || current.boundaries?.base) return;
+  const head = git(mainCheckoutRoot(absoluteRoot), ["rev-parse", "HEAD"])?.trim();
+  if (!head) return;
+  updateState(absoluteRoot, slug, (state) => {
+    const boundaries = state.boundaries ??= {};
+    boundaries.base ??= head;
+  });
 }
 function runEpicBoundary(projectRoot, slug, phase, options = {}) {
   if (phase !== "start" && phase !== "end") throw new Error(`"${String(phase)}" is not a boundary (start or end)`);
@@ -3058,6 +3087,7 @@ function approvalGuardReason(hit) {
   readEpicState,
   readPendingEscalation,
   readyTasks,
+  recordEpicBase,
   recordReviewVerdict,
   recordUserAnswer,
   recordedManagerApproval,

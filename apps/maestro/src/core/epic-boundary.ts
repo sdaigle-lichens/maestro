@@ -80,6 +80,19 @@ function changedSince(root: string, base: string): string[] | null {
   return out === null ? null : out.split("\0").filter(Boolean);
 }
 
+/** Bookkeeping a task's landing merge carries that is not the epic's own code. */
+const BOOKKEEPING = /(^|\/)(\.claude\/epics|\.claude\/maestro-tasks|scribe-output)\//;
+
+/**
+ * Files the first-parent diff of one landing commit changed, or null when it can't be diffed (an
+ * unknown commit, a root commit, no git). Same pathspec rules as `changedSince`.
+ */
+function changedByCommit(root: string, sha: string): string[] | null {
+  if (!/^[0-9a-f]{7,64}$/.test(sha)) return null;
+  const out = git(root, ["-c", "diff.relative=false", "diff", "--name-only", "-z", `${sha}^1`, sha, "--", "."]);
+  return out === null ? null : out.split("\0").filter((p) => p && !BOOKKEEPING.test(p));
+}
+
 /**
  * One `## Touched surfaces` entry as a normalised relative path, or null for anything that is not
  * a bare path: an annotation or prose (whitespace), a glob, an absolute path, or a `..` segment.
@@ -174,9 +187,39 @@ function nextRunDir(epicDir: string, phase: EpicBoundaryPhase): string {
 function buildScope(root: string, phase: EpicBoundaryPhase, commit: string | undefined, tasks: string[]): string[] {
   const { base, prefix } = scopeBase(root);
   const changed = phase === "end" && commit ? changedSince(root, commit) : null;
-  const surfaces = () =>
-    touchedSurfaces(root, tasks).map((p) => (isFile(path.join(root, p)) ? path.posix.join(prefix, p) : p));
-  return scopeEntries(base, changed ?? surfaces());
+  const surfaces = (names: string[]) =>
+    touchedSurfaces(root, names).map((p) => (isFile(path.join(root, p)) ? path.posix.join(prefix, p) : p));
+  if (changed) return scopeEntries(base, changed);
+  if (phase !== "end") return scopeEntries(base, surfaces(tasks));
+  // `210`: no base. Each merged task's recorded landing commit says exactly what it changed; a task
+  // without one (or whose commit can't be diffed) still contributes its touched surfaces.
+  const tracker = readTaskTracker(root);
+  const landed: string[] = [];
+  const unlanded: string[] = [];
+  for (const task of tasks) {
+    const sha = tracker[task]?.landing?.result === "merged" ? tracker[task].landing.sha : undefined;
+    const files = sha ? changedByCommit(root, sha) : null;
+    if (files) landed.push(...files);
+    else unlanded.push(task);
+  }
+  return scopeEntries(base, [...landed, ...surfaces(unlanded)]);
+}
+
+/**
+ * Record HEAD of the main checkout as the epic's base when it has none, so an end list configured
+ * later still has a real base. Called when a task of the epic is first claimed, never at open: the
+ * start boundary records its own start-moment base, which an earlier one would pre-empt. Never moves a recorded base; a failure to read git records nothing.
+ */
+export function recordEpicBase(projectRoot: string, slug: string): void {
+  const absoluteRoot = path.resolve(projectRoot);
+  const current = readEpicState(absoluteRoot, slug);
+  if (!current || current.boundaries?.base) return;
+  const head = git(mainCheckoutRoot(absoluteRoot), ["rev-parse", "HEAD"])?.trim();
+  if (!head) return;
+  updateState(absoluteRoot, slug, (state) => {
+    const boundaries = (state.boundaries ??= {});
+    boundaries.base ??= head;
+  });
 }
 
 /**

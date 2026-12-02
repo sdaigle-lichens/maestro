@@ -1888,21 +1888,7 @@ function mergeWorktreeTask(arg) {
 
   // Clean up: the worktree (no --force: git itself refuses if something is left), the
   // branch (-d: only deletes a fully merged branch), and any session pointer aimed at the worktree.
-  let rm = { ok: true };
-  if (wtPath) {
-    // `worktree` moved the session's state (log.jsonl included) into the worktree; removing it would
-    // delete the log before SessionEnd, leaving /maestro-post-mortem nothing to read. Bring it home.
-    const restored = restoreSessionsFrom(wtPath);
-    if (restored.error) notes.push(`could not copy session state back from the worktree (${restored.error})`);
-    rm = gitTry(projectDir, ["worktree", "remove", wtPath]);
-    if (!rm.ok)
-      notes.push(`could not remove worktree ${wtPath} (${rm.err.split("\n")[0]}) — remove it yourself when sure`);
-  }
-  if (rm.ok) {
-    const del = gitTry(projectDir, ["branch", "-d", branch]);
-    if (!del.ok) notes.push(`could not delete branch ${branch} (${del.err.split("\n")[0]})`);
-  }
-  if (wtPath && rm.ok) dropPointersTo(wtPath);
+  const { rm } = cleanUpTaskCheckout({ wtPath, branch, notes });
   if (target.untracked.length)
     notes.push(
       `the main checkout also holds ${target.untracked.length} untracked path(s) (e.g. ${target.untracked[0]}), so the verified tree is the merge plus those`
@@ -1931,6 +1917,42 @@ function mergeWorktreeTask(arg) {
   );
   // `170`: the merged result is verified here, with the project's own command, every time.
   return verifyMerged();
+}
+
+// `210`: the clean-up after a task's work is on the default branch, shared by `merge` and
+// `mark-merged`: the worktree (no --force: git itself refuses if something is left; session state is
+// brought home first), the branch (-d: only deletes a fully merged branch) and any session pointer
+// aimed at the worktree. `forceBranchHint` (a squash or rebase merge leaves the branch "not fully
+// merged") skips -d and names the exact `branch -D` command instead of forcing it; `hostCommands`
+// prints the exact `!` command when the worktree removal is blocked. Returns { rm }.
+function cleanUpTaskCheckout({ wtPath, branch, notes, forceBranchHint = false, hostCommands = false }) {
+  let rm = { ok: true };
+  if (wtPath) {
+    // `worktree` moved the session's state (log.jsonl included) into the worktree; removing it would
+    // delete the log before SessionEnd, leaving /maestro-post-mortem nothing to read. Bring it home.
+    const restored = restoreSessionsFrom(wtPath);
+    if (restored.error) notes.push(`could not copy session state back from the worktree (${restored.error})`);
+    rm = gitTry(projectDir, ["worktree", "remove", wtPath]);
+    if (!rm.ok) {
+      notes.push(`could not remove worktree ${wtPath} (${rm.err.split("\n")[0]}) — remove it yourself when sure`);
+      if (hostCommands)
+        notes.push(
+          `if the sandbox blocked it, run on the host:\n  ! git -C ${shellQuote(projectDir)} worktree remove ${shellQuote(wtPath)}`
+        );
+    }
+  }
+  if (rm.ok) {
+    if (forceBranchHint) {
+      notes.push(
+        `kept branch ${branch}: it was merged as a different commit (squash or rebase), so git sees it as not fully merged. Delete it yourself when sure:\n  git -C ${shellQuote(projectDir)} branch -D ${branch}`
+      );
+    } else {
+      const del = gitTry(projectDir, ["branch", "-d", branch]);
+      if (!del.ok) notes.push(`could not delete branch ${branch} (${del.err.split("\n")[0]})`);
+    }
+  }
+  if (wtPath && rm.ok) dropPointersTo(wtPath);
+  return { rm };
 }
 
 // Every check `merge` makes before it changes anything; refuses (and exits) on the first that fails.
@@ -2387,8 +2409,32 @@ function markMergedCommand(task) {
     return fail(
       `"${filename}" is ${result.known ? "not done" : "not in the queue"} — mark-merged only applies to a done task`
     );
+  // `210`: a task that ran in a worktree leaves it and its branch behind; clean up exactly as `merge` does.
+  const notes = [];
+  let removed = "";
+  const branch = worktreeBranchFor(filename);
+  const wtPath = branch ? worktreeForBranch(branch) : null;
+  if (branch && (wtPath || branchExists(branch))) {
+    // The PR head (or --merged-as) is a different commit than the branch tip when squashed or rebased.
+    const tip = gitTry(projectDir, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
+    const tipMerged = tip.ok && reachableFromDefault(gitTry, projectDir, tip.out.trim()).ok;
+    const { rm } = cleanUpTaskCheckout({
+      wtPath,
+      branch,
+      notes,
+      forceBranchHint: !tipMerged && (!!mergedAs || prOpen),
+      hostCommands: true,
+    });
+    if (rm.ok)
+      removed = wtPath
+        ? `; removed worktree ${wtPath}${tipMerged ? ` and branch ${branch}` : ""}`
+        : tipMerged
+          ? `; deleted branch ${branch}`
+          : "";
+  }
   process.stdout.write(
-    `Maestro tasks: "${filename}" ${result.cleared || prOpen ? "marked merged" : "was already merged"} — ${summary(result.map)}\n`
+    `Maestro tasks: "${filename}" ${result.cleared || prOpen ? "marked merged" : "was already merged"} — ${summary(result.map)}${removed}\n` +
+      (notes.length ? `  note: ${notes.join("\n  note: ")}\n` : "")
   );
   return 0;
 }
@@ -3071,6 +3117,15 @@ try {
         recordActiveTask(projectDir, sessionId, filename);
       } catch {
         // The orchestrator's set-session-workflow --task still records it.
+      }
+      // `210`: the first claim of an epic's task records the epic's base, even with no boundary skills
+      // configured, so a later-configured end list has a real base. Never moves one; best effort.
+      try {
+        const { epicOfTask, recordEpicBase } = require("./lib/maestro-epic.cjs");
+        const slug = epicOfTask(projectDir, filename);
+        if (slug) recordEpicBase(projectDir, slug);
+      } catch {
+        // the end scope then falls back to the tasks' landing commits
       }
       process.stdout.write(
         `Maestro tasks: claimed "${filename}" for session ${sessionId}` +
