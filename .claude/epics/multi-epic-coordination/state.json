@@ -632,6 +632,41 @@
       "file": "inbox/r014-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
       "at": "2026-12-02T00:15:50.590Z",
       "from": "multi-epic-coordination-210"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:24:40.547Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:24:40.549Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:24:40.550Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:24:40.551Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:24:40.552Z",
+      "by": "multi-epic-coordinator"
     }
   ],
   "boundaries": {
