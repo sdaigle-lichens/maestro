@@ -1594,6 +1594,35 @@
       "file": "inbox/r043-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
       "at": "2026-12-02T13:19:36.488Z",
       "from": "containerized-workers-216"
+    },
+    {
+      "kind": "report",
+      "id": "r044",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "file": "inbox/r044-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T15:12:55.099Z",
+      "from": "containerized-workers-216"
+    },
+    {
+      "kind": "ack",
+      "id": "r042",
+      "file": "inbox/r042-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T15:15:19.291Z",
+      "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "ack",
+      "id": "r043",
+      "file": "inbox/r043-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T15:15:19.302Z",
+      "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "ack",
+      "id": "r044",
+      "file": "inbox/r044-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T15:15:19.308Z",
+      "by": "maestro-mgr-c1a9c94e"
     }
   ],
   "boundaries": {
