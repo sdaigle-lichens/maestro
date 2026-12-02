@@ -1215,5 +1215,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
+    ],
+    "epic": "multi-epic-coordination"
   }
 }
