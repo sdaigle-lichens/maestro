@@ -111,6 +111,20 @@
       "hash_seen": "29ad70828a59e9c399df3267004952e820ebe8ebca86f7668fcf8f63ebd47d84"
     },
     {
+      "_key": "18078d1d49fb196e6b096de30ba562cb",
+      "purpose": "The shape of an epic's state.json; its `unreachable` map records, per task, the manager a worker failed to reach and, since 219, whether the manager's escalation to the user was found pending (`escalated`).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-state",
+        "approval-route"
+      ],
+      "sig_seen": "export interface EpicState {",
+      "hash_seen": "d58d2928acfc20d6d1cb4c4a90656e7e0e9f0cd9e802189239bc8513b2f8c324"
+    },
+    {
       "_key": "250aade7b331dbf112093a1d18c60d3d",
       "purpose": "The single source of cascade logic: recomputes a StatusMap for the task files from an authoritative done set. A task is done if in the set, ready if blockersSatisfied (a blocker gone or done, and inside an epic also merged), else blocked. Keeps each entry's epic link from the previous map and the unmerged flag on done tasks (146).",
       "inputs": [
@@ -214,6 +228,27 @@
       ],
       "sig_seen": "function tasksFromFiles(dir: string, files: string[], statusMap: StatusMap, claims: Map<string, TaskClaim> = new Map()): MaestroTask[]",
       "hash_seen": "167c95ea0c7386b198eb38dbf7de5a5372d9f1ce0c3e6f5747b1c420b2c2f403"
+    },
+    {
+      "_key": "3d3914dd5ca22841650963cd0c727d72",
+      "purpose": "Resolves which approval route a task's worker takes (manager-judges, ask-manager or ask-here) from the epic's state, config and manager liveness; passes `userFallback` when the task's unreachable record is escalated so manager-judges ends.",
+      "inputs": [
+        "projectRoot",
+        "task",
+        "cfg: resolved manager-approval config",
+        "containerWorker: whether the worker runs in Docker"
+      ],
+      "outputs": [
+        "TaskApprovalRoute: route, epic, manager, approvalsInManager, managerLive"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-route",
+        "manager-liveness"
+      ],
+      "sig_seen": "function approvalRouteForTask(projectRoot: string, task: string, cfg: Parameters<typeof resolveManagerApproval>[0], containerWorker: boolean): TaskApprovalRoute",
+      "hash_seen": "5498ecfdbe2b3db056b4eb49f709aff686f30d7f023ad706a74a70eb31696bf0"
     },
     {
       "_key": "4900be733905e0e3dff9b761ed1e194f",
@@ -340,6 +375,25 @@
       ],
       "sig_seen": "function ensureClaimsDir(tasksDir: string): string",
       "hash_seen": "24360ab3ced7723e71f8dc962ee4a865618b195323f932872c52b212cf66d69f"
+    },
+    {
+      "_key": "70decf89e929a0b4e204811c04533569",
+      "purpose": "Records in state.json that the worker on a task could not message the epic's manager; the optional `escalated` flag (set only by the CLI after finding the pending escalation) lets the user answer in the worker's pane.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "task",
+        "escalated: true only when the manager's escalation is pending"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-route",
+        "epic-state"
+      ],
+      "sig_seen": "function markManagerUnreachable(projectRoot: string, slug: string, task: string, escalated = false): void",
+      "hash_seen": "f9f898e220276edc36806a0d62400902a6df873058da7aa733b9dab8e40048a9"
     },
     {
       "_key": "759f9da661dccfa9ab5ab30b4cbc50be",
@@ -619,6 +673,27 @@
       "hash_seen": "48eece2fc7db41f28c4fb5c3b82f4830f9031891ca5602efb142bbd0bddd17d0"
     },
     {
+      "_key": "c2c9902ece96999d78d112e7c02d8158",
+      "purpose": "Marks a worker finished in the epic state and, for a docker worker, removes its transcript folder and (216) its container-only node_modules.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "name: worker name",
+        "home: user home, defaults to os.homedir()"
+      ],
+      "outputs": [
+        "{ removedTranscripts }: whether the transcript folder was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-lifecycle",
+        "docker-worker"
+      ],
+      "sig_seen": "function finishWorker(projectRoot: string, slug: string, name: string, home: string = os.homedir()): { removedTranscripts: boolean; }",
+      "hash_seen": "5f560c4e3caa49e3131ca183653ec68ba4844b3f600dbf1c1cf29f2ff305bf3e"
+    },
+    {
       "_key": "d8ff7806335d0f2e4754f451e5acfb32",
       "purpose": "Lists the task queue for a project by resolving the main checkout, then reading the task files, status.json and claims and building the task records.",
       "inputs": [
@@ -738,6 +813,10 @@
   ],
   "edges": [
     {
+      "_key": "037ee19f784ff3a91a72d543099f0570",
+      "reason": "Reads the epic's state, including the unreachable record, to decide the route."
+    },
+    {
       "_key": "04019b0c0dbeb1df6762d857ea5c260e",
       "reason": "The claims parameter is typed as a Map of TaskClaim records."
     },
@@ -752,6 +831,10 @@
     {
       "_key": "085c9b583427a45f8c363c5330428ede",
       "reason": "Each task's blockers come from its markdown."
+    },
+    {
+      "_key": "0bea580fb3c28b14c30b176403dd75d6",
+      "reason": "Reads the worker's recorded runtime before deciding what to clean up."
     },
     {
       "_key": "0e467caaf2fe6ba9fb00385bb9cc9b51",
@@ -928,6 +1011,14 @@
     {
       "_key": "43708a1958b92312eb2e0582ff4fc965",
       "reason": "reviewHistory returns the ReviewHistory type, so the type is referenced."
+    },
+    {
+      "_key": "44529d42a67a0f5cf79d1aef2c7df91d",
+      "reason": "Asks whether the manager's session is live before routing to ask-manager."
+    },
+    {
+      "_key": "45100205ada04e140cbefa5dee6bee5f",
+      "reason": "Writes the unreachable record under the epic's state lock."
     },
     {
       "_key": "478f3ea1610d16f706e6f2c71132657d",
@@ -1288,6 +1379,10 @@
     {
       "_key": "e0fb77a853ef26dc42680738a662fec2",
       "reason": "claimSessionName reads the claim file through readClaimFile to get the recorded session name."
+    },
+    {
+      "_key": "e2348168b17c8d313994d523773aa20d",
+      "reason": "Marks the worker finished under the epic's state lock."
     },
     {
       "_key": "e3706497318aa83211b8242b750d3753",
