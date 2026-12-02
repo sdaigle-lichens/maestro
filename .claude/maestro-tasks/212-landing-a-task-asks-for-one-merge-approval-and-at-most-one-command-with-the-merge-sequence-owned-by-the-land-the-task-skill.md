@@ -11,6 +11,8 @@ Architecture (the user's direction: most logic in the land-the-task skill, decou
 - New read-only script command `merge-plan <task>` in the task-status script (the app's landing-guards core, regenerated into the plugin libs). It writes nothing and prints one machine-readable report: READY or NEEDS. It classifies each local change: bookkeeping it auto-commits; identical to the branch (restore); different (set aside); new in this checkout (commit). It names the steps the sandbox would block. Every step carries its exact, already-quoted command. `merge` keeps its guards and still refuses on a dirty tree; its refusal text points to `merge-plan` instead of listing steps itself.
 - The land-the-task skill's merge step owns the sequencing: run merge-plan; ask the single merge approval, showing the plan; set aside the differing changes with a named stash; run merge; restore the stash (on a conflict keep the stash, name it and stop); whenever a step would be sandbox-blocked, join every remaining step's command from the plan with && into ONE `!` line for the user, then check the result with merge-plan and git stash list. The skill never composes git arguments itself, only joins the printed commands. A stash made for a merge is always restored or reported by name before the skill ends. A plan that changed after the approval needs a new approval.
 - The maestro-manager skill's 'Merging a containerized worker's task' section follows the same land-the-task merge sequence on the host instead of describing its own.
+- Rebasing a containerized task onto a newer main (added from the epic post-mortem). A container cannot rebase (read-only shared .git) and neither can a sandboxed manager (.git/worktrees is read-only), so in task 210 the manager asked the worker twice, the worker's rebase was left stuck halfway, and the user ran two separate `!` commands. The plan must cover this case: merge-plan reports when the task branch is behind the default branch and whether it merges cleanly (a read-only check such as git merge-tree), and lists the conflicting files. The skill then plans the rebase on the host from the start, never asks the container to rebase, and hands the user at most one `!` command to start the rebase plus one to stage the resolved files and continue it. The manager resolves the conflicts and runs the verification between those two commands. Generated lib or mirror conflicts keep the existing named resolution (refresh:runtime, parity test).
+- Readable merge output (added from the epic post-mortem). `merge` runs the verify command and prints its full output, about 200KB, which a session cannot read back easily. merge writes the full verification log to a file it names and prints only the verification summary (test files and tests counts, duration) followed by the VERIFY line.
 
 First, measure: count the approval prompts and `!` hand-offs per merge in the session logs (.claude/maestro_sessions/*/log.jsonl) of the last ~20 landed tasks, group them by cause, and report the before numbers. If a cause other than overwrite refusals and blocked steps dominates, say so and fix it within the same design.
 
@@ -25,6 +27,9 @@ Includes: real-git tests, rebuilt plugin libs (the user runs `! pnpm refresh:run
 - [ ] When any step is sandbox-blocked, the skill hands over exactly one ! command covering every remaining step
 - [ ] The maestro-manager skill's host merge for a containerized worker uses the same sequence
 - [ ] Tests that pinned the old refusal step text are replaced by merge-plan tests
+- [ ] For a task branch behind the default branch, merge-plan reports it as behind, says whether it merges cleanly and names the conflicting files. A real-git test covers a clean case and a conflicting one
+- [ ] The land-the-task and maestro-manager skill text never asks a containerized worker to rebase. A host rebase with conflicts costs the user at most two `!` commands (start, then stage and continue), with the conflict resolution and the verification between them
+- [ ] merge writes the full verification output to a file it names and prints only the summary and the VERIFY line. A test checks the printed output stays short and the log file holds the full output
 - [ ] Plugin libs rebuilt, parity test passes after the user's pnpm refresh:runtime, maestro plugin patch bump, just verify green
 
 ## Touched surfaces
@@ -37,6 +42,7 @@ Includes: real-git tests, rebuilt plugin libs (the user runs `! pnpm refresh:run
 - plugins/maestro/skills/maestro-manager/SKILL.md (Merging a containerized worker's task)
 - plugins/maestro/.claude-plugin/plugin.json (version, patch)
 - apps/maestro/test/core (merge-plan and sequence tests)
+- apps/maestro/src/core/verify-command.ts (summary and log file for merge's verification output)
 - blocked by 210 (same landing script, libs, manager skill and plugin.json); parallel OK with 211: merge order 210, then 211 and this task in merge order, the later one rebases, rebuilds the libs and takes the next patch
 
 ## Blocked by
