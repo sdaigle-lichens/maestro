@@ -1517,6 +1517,37 @@
       "file": "inbox/n018-from-multi-epic-coordination.md",
       "at": "2026-12-02T01:29:45.390Z",
       "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "report",
+      "id": "r039",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "file": "inbox/r039-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T02:33:44.461Z",
+      "from": "containerized-workers-216"
+    },
+    {
+      "kind": "note",
+      "id": "n019",
+      "from_epic": "multi-epic-coordination",
+      "from": "maestro-mgr-97061b2f",
+      "subject": "Host worker commit grant (204) does not let the worker commit on Linux bubblewrap",
+      "file": "inbox/n019-from-multi-epic-coordination.md",
+      "at": "2026-12-02T02:34:55.518Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r039",
+      "file": "inbox/r039-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T02:35:01.734Z",
+      "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "ack",
+      "id": "n019",
+      "file": "inbox/n019-from-multi-epic-coordination.md",
+      "at": "2026-12-02T02:35:11.652Z",
+      "by": "maestro-mgr-c1a9c94e"
     }
   ],
   "boundaries": {

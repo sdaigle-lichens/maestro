@@ -1226,12 +1226,20 @@
     "epic": "multi-epic-coordination"
   },
   "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md": {
     "status": "blocked",
+    "blockedBy": [
+      "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md": {
+    "status": "ready",
     "blockedBy": [
       "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
     ],
