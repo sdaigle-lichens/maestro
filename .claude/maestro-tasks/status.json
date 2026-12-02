@@ -1182,9 +1182,10 @@
     "epic": "multi-epic-coordination"
   },
   "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "multi-epic-coordination"
+    "epic": "multi-epic-coordination",
+    "unmerged": true
   },
   "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md": {
     "status": "blocked",
@@ -1192,5 +1193,13 @@
       "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md"
     ],
     "epic": "multi-epic-coordination"
+  },
+  "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
+    ],
+    "epic": "containerized-workers"
   }
 }
