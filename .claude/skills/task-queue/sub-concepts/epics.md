@@ -220,6 +220,17 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
   177's Docker run), plugin loading, worktree trust, the disabled sandbox and the read-block lift (`186`). Each stays unverified until
   a real worker run records it in the task's report.
 
+## Container dependencies and full verification (`216`)
+
+- **Order at start.** `prepareContainerDependencies` (in the plugin's `maestro-worker-runtime.cjs`) first runs `worker-worktree` in a throwaway container (`workerPrepareArgs`; git refuses a worktree over a mount point), then runs the install (`workerInstallArgs`) with each package folder of the worktree mounted over its `node_modules` (`moduleMounts`). The worker's own run adds the same mounts.
+- **Folders.** The host folder is `~/.cache/maestro/worker-modules/<project>-<hash8>/<worker>/`, one subfolder per package: `root` for the repository root, else the package path with `/` written as `__`. Package folders come from `pnpm-workspace.yaml`, else package.json `workspaces` (`workspaceModuleDirs`). The host's own `node_modules` is never mounted over.
+- **Install command.** `installCommandFor`: pnpm `install --frozen-lockfile` with `--store-dir /pnpm-store`; yarn `install --frozen-lockfile`; npm `ci`. Only pnpm gets the store volume (`pnpmStoreVolumeName`).
+- **Skip and failure.** `MAESTRO_WORKER_NO_INSTALL=1` skips the step. A failed prepare starts the worker with no container-only dependencies; a failed install starts it with whatever was installed. Both print a `maestro worker:` line.
+- **Timing.** Each start prints the worktree time, the install time and the total on stderr. No before/after figures are recorded yet.
+- **Cleanup.** `finish-worker` removes the worker's modules folder (`removeWorkerModules`).
+- **Image.** Layout 9 installs `rust-just@1.40.0` (`JUST_NPM_PACKAGE`) when the project has a justfile. Unverified against a real build.
+- **Unverified (tests only, no real container run yet).** `just verify` inside a container, store reuse by a second worker, the host verifying the same worktree after a container did, and the `check-worker-verify` real-Docker check. `worker-modules-216.test.ts` and `worker-launcher-lib-216.test.ts` cover the arguments, mounts and that every `rt.<name>` the launcher uses is exported.
+
 ## Finishing and pruning workers (`180`)
 
 - **`finish-worker <slug> <name>`** (`maestro-epic.cjs`, `finishWorker`) records a worker whose session the

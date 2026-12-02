@@ -25,6 +25,14 @@ export const WORKER_TOKEN_REL = path.join(".config", "maestro", "worker-token");
 export const CONTAINER_USER = "worker";
 export const CONTAINER_HOME = "/home/worker";
 export const BASE_IMAGE = "node:22-bookworm-slim";
+/**
+ * `216`: where the persistent pnpm store (a named docker volume shared by every worker of a project)
+ * appears in a container. The image creates it owned by the container user, so the volume starts
+ * writable by the worker; `pnpm install` then reuses every package an earlier worker fetched.
+ */
+export const CONTAINER_PNPM_STORE = "/pnpm-store";
+/** `216`: the `just` the image installs (from npm, prebuilt binary) when the project has a justfile. Unverified against a real build. */
+export const JUST_NPM_PACKAGE = "rust-just@1.40.0";
 /** `177`: where the host's approvals directory appears inside a worker container (read-only). */
 export const CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(path.sep).join("/")}`;
 
@@ -292,6 +300,8 @@ export function dockerLaunchCommandFor(name: string, filename: string, model?: s
 
 /** Where a worker's transcript directory is kept on the host, under the home directory. */
 export const WORKER_TRANSCRIPTS_REL = path.join(".cache", "maestro", "workers");
+/** `216`: relative to the host user's home: the container-only node_modules of each worker. */
+export const WORKER_MODULES_REL = path.join(".cache", "maestro", "worker-modules");
 
 /** A directory-safe form of a worker name. */
 function safeSegment(value: string): string {
@@ -438,6 +448,15 @@ export interface MountInput {
   transcriptDir?: string | null;
   /** `191`: the default branch's name; its loose ref file is mounted read-only when it exists. */
   defaultBranch?: string | null;
+  /**
+   * `216`: container-only dependencies. `hostDir` is a folder outside the repository (owned by the
+   * host user) whose subfolders are mounted over each `<dirs>/node_modules` of the task worktree, so the
+   * container installs and runs its own Linux packages while the host's node_modules stays untouched.
+   * `dirs` are worktree-relative package folders (`.` is the root). Needs `worktreePath`.
+   */
+  modules?: { hostDir: string; dirs: string[] } | null;
+  /** `216`: the named docker volume holding the pnpm store, mounted at `CONTAINER_PNPM_STORE`. */
+  pnpmStoreVolume?: string | null;
 }
 
 /**
@@ -475,7 +494,200 @@ export function workerMounts(input: MountInput): Mount[] {
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
   if (input.transcriptDir)
     mounts.push({ source: input.transcriptDir, target: containerTranscriptDir(repoRoot), readonly: false });
+  // `216`: after the worktree mount, so each lands over the host's own node_modules (a later mount wins).
+  if (input.worktreePath && input.modules)
+    for (const m of moduleMounts(input.worktreePath, input.modules.hostDir, input.modules.dirs)) mounts.push(m);
+  if (input.pnpmStoreVolume)
+    mounts.push({ source: input.pnpmStoreVolume, target: CONTAINER_PNPM_STORE, readonly: false });
   return mounts;
+}
+
+/** `216`: the host folder name for the container-only node_modules of package folder `rel`. */
+export function moduleFolderName(rel: string): string {
+  return rel === "." || rel === "" ? "root" : safeSegment(rel.split(/[\\/]+/).join("__"));
+}
+
+/** `216`: one writable mount per package folder, laid over `<worktree>/<rel>/node_modules`. */
+export function moduleMounts(worktreePath: string, hostDir: string, dirs: string[]): Mount[] {
+  return dirs.map((rel) => ({
+    source: path.join(hostDir, moduleFolderName(rel)),
+    target: path.join(worktreePath, rel, "node_modules"),
+    readonly: false,
+  }));
+}
+
+/**
+ * `216`: the host folder holding ONE worker's container-only node_modules:
+ * `<home>/.cache/maestro/worker-modules/<project>/<worker>`. A plain folder like the transcripts (`188`):
+ * owned by the host user, so the non-root container user can write it, and removed with the worker.
+ */
+export function workerModulesDir(home: string, projectRoot: string, workerName: string): string {
+  const project = `${safeSegment(path.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
+  return path.join(home, WORKER_MODULES_REL, project, safeSegment(workerName));
+}
+
+/** `216`: remove a finished worker's container-only node_modules. Returns whether something was removed. */
+export function removeWorkerModules(home: string, projectRoot: string, workerName: string): boolean {
+  const dir = workerModulesDir(home, projectRoot, workerName);
+  if (!fs.existsSync(dir)) return false;
+  fs.rmSync(dir, { recursive: true, force: true });
+  return true;
+}
+
+/** `216`: the named volume of a project's pnpm store; one per project, shared by its workers. */
+export function pnpmStoreVolumeName(projectRoot: string): string {
+  return `maestro-pnpm-store-${projectLabelFor(projectRoot).slice(0, 12)}`;
+}
+
+function listDirs(dir: string): string[] {
+  try {
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && e.name !== "node_modules" && !e.name.startsWith("."))
+      .map((e) => e.name);
+  } catch {
+    return [];
+  }
+}
+
+function workspacePatterns(root: string): string[] {
+  try {
+    const text = fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
+    const out: string[] = [];
+    let inPackages = false;
+    for (const line of text.split(/\r?\n/)) {
+      if (/^packages\s*:/.test(line)) {
+        inPackages = true;
+        continue;
+      }
+      if (inPackages && /^\S/.test(line) && !line.startsWith("#")) inPackages = false;
+      const m = inPackages ? /^\s*-\s*["']?([^"'#\s]+)["']?/.exec(line) : null;
+      if (m) out.push(m[1]!);
+    }
+    return out;
+  } catch {
+    // not a pnpm workspace: fall through to package.json
+  }
+  const pkg = readJsonFile(path.join(root, "package.json")) as { workspaces?: unknown } | null;
+  const ws = pkg?.workspaces;
+  const list = Array.isArray(ws) ? ws : isJsonObject(ws) && Array.isArray(ws.packages) ? ws.packages : [];
+  return list.filter((x): x is string => typeof x === "string");
+}
+
+function expandPattern(root: string, parts: string[], rel: string, out: Set<string>): void {
+  if (!parts.length) {
+    if (rel && fs.existsSync(path.join(root, rel, "package.json"))) out.add(rel);
+    return;
+  }
+  const [head, ...rest] = parts;
+  if (head === "*" || head === "**") {
+    for (const name of listDirs(path.join(root, rel))) {
+      const next = rel ? `${rel}/${name}` : name;
+      expandPattern(root, rest, next, out);
+      if (head === "**" && next.split("/").length < 4) expandPattern(root, parts, next, out);
+    }
+    return;
+  }
+  expandPattern(root, rest, rel ? `${rel}/${head}` : head!, out);
+}
+
+/**
+ * `216`: the folders of a worktree that get their own node_modules: `.` (the root) plus every
+ * workspace package (`pnpm-workspace.yaml` `packages`, else package.json `workspaces`; `*` and `**`
+ * segments, a `!` pattern excludes, only folders with a package.json). Sorted; empty when the
+ * worktree has no package.json.
+ */
+export function workspaceModuleDirs(root: string): string[] {
+  if (!fs.existsSync(path.join(root, "package.json"))) return [];
+  const found = new Set<string>();
+  const excluded = new Set<string>();
+  for (const pattern of workspacePatterns(root)) {
+    const negated = pattern.startsWith("!");
+    const parts = pattern.replace(/^!/, "").replace(/^\.\//, "").split("/").filter(Boolean);
+    expandPattern(root, parts, "", negated ? excluded : found);
+  }
+  return [".", ...[...found].filter((d) => !excluded.has(d)).sort()];
+}
+
+/** `216`: the package manager of a worktree: package.json `packageManager`, else the lockfile, else null. */
+export function worktreePackageManager(root: string): "pnpm" | "yarn" | "npm" | null {
+  const pkg = readJsonFile(path.join(root, "package.json")) as Record<string, unknown> | null;
+  const pm = parsePackageManager(pkg?.packageManager)?.split("@")[0];
+  if (pm === "pnpm" || pm === "yarn" || pm === "npm") return pm;
+  if (fs.existsSync(path.join(root, "pnpm-lock.yaml"))) return "pnpm";
+  if (fs.existsSync(path.join(root, "yarn.lock"))) return "yarn";
+  if (fs.existsSync(path.join(root, "package-lock.json"))) return "npm";
+  return null;
+}
+
+/** `216`: the in-container install, reproducible from the lockfile; null for a manager with no such command here. */
+export function installCommandFor(pm: string | null): string[] | null {
+  if (pm === "pnpm")
+    return [
+      "pnpm",
+      "install",
+      "--frozen-lockfile",
+      "--config.confirmModulesPurge=false",
+      "--store-dir",
+      CONTAINER_PNPM_STORE,
+    ];
+  if (pm === "yarn") return ["yarn", "install", "--frozen-lockfile"];
+  if (pm === "npm") return ["npm", "ci"];
+  return null;
+}
+
+export interface PrepareArgsInput {
+  tag: string;
+  name: string;
+  /** The task file's name (`216-foo.md`). */
+  filename: string;
+  repoRoot: string;
+  /** The mounts WITHOUT the container-only node_modules: the worktree path is still an empty mount point. */
+  mounts: Mount[];
+  /** `189`: the host's default-branch commit at launch (see `WORKER_BASE_ENV`). */
+  baseCommit?: string;
+}
+
+/**
+ * `216`: the `docker run` argument list (without `docker`) of the step that runs BEFORE the install:
+ * it makes the task worktree inside the container, exactly as the worker's own `worktree` command would
+ * (same mounts, same environment), so the checkout exists before the container-only node_modules are
+ * mounted over its folders. `git worktree add` refuses a folder that already holds a mount point, which
+ * is why the mounts cannot exist while the worktree is made. The worker's own `worktree` command then
+ * finds the registered worktree and adopts it.
+ */
+export function workerPrepareArgs(o: PrepareArgsInput): string[] {
+  const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-prepare`];
+  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`);
+  if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
+  const ownBranch = worktreeBranchFor(o.filename);
+  if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
+  for (const m of o.mounts) args.push("-v", mountArg(m));
+  args.push("-w", o.repoRoot, o.tag, "node", ".claude/scripts/maestro-task-status.cjs", "worker-worktree", o.filename);
+  return args;
+}
+
+export interface InstallArgsInput {
+  tag: string;
+  name: string;
+  worktreePath: string;
+  mounts: Mount[];
+  command: string[];
+}
+
+/**
+ * `216`: the `docker run` argument list (without `docker`) of the install step that runs BEFORE the
+ * worker's claude, in the same mounts, so the container-only node_modules and the store are filled.
+ * No token: an install needs none.
+ */
+export function workerInstallArgs(o: InstallArgsInput): string[] {
+  const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-install`];
+  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", "CI=true");
+  if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
+    args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
+  for (const m of o.mounts) args.push("-v", mountArg(m));
+  args.push("-w", o.worktreePath, o.tag, ...o.command);
+  return args;
 }
 
 export function mountArg(m: Mount): string {
@@ -532,6 +744,9 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
+  // `216`: a later `pnpm install` by the worker reuses the shared store.
+  if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
+    args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
   // `191`: the one branch the reference-transaction guard lets this worker move.
   const ownBranch = worktreeBranchFor(path.basename(o.taskRel));
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
@@ -618,9 +833,17 @@ export interface Toolchain {
   browsers: string[];
   /** Extra apt packages the `verify_command` names (`make`). Python3 is always installed. */
   apt: string[];
+  /** `216`: the project has a justfile, so its verification (`just verify`) needs `just` in the image. */
+  just: boolean;
 }
 
-export const EMPTY_TOOLCHAIN: Toolchain = { packageManager: null, playwright: null, browsers: [], apt: [] };
+export const EMPTY_TOOLCHAIN: Toolchain = {
+  packageManager: null,
+  playwright: null,
+  browsers: [],
+  apt: [],
+  just: false,
+};
 
 /** apt packages for a command word in `verify_command`. */
 const VERIFY_APT: Readonly<Record<string, string>> = { make: "make" };
@@ -695,6 +918,7 @@ export function detectToolchain(projectRoot: string, verifyCommand?: string | nu
     playwright: usable ? playwright : null,
     browsers: usable ? BROWSERS.filter((b) => browsers.has(b)) : [],
     apt: [...apt].sort(),
+    just: ["justfile", "Justfile", ".justfile"].some((n) => fs.existsSync(path.join(projectRoot, n))),
   };
 }
 
@@ -831,7 +1055,7 @@ function toolchainOf(spec: ImageSpec): Toolchain {
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 8,
+    layout: 9,
     toolchain: toolchainOf(spec),
     userPlugins: [...(spec.userPlugins ?? [])].sort(),
     base: spec.baseImage ?? BASE_IMAGE,
@@ -1121,11 +1345,14 @@ export function dockerfileFor(spec: ImageSpec): string {
     " && npm cache clean --force",
     "ENV NODE_PATH=/usr/local/lib/node_modules",
     ...packageManagerInstall(tc.packageManager),
+    ...(tc.just ? [`RUN npm install -g ${JUST_NPM_PACKAGE} && npm cache clean --force`] : []),
     ...browsers,
     "# The container user takes the host user's uid/gid so files written in the repo stay theirs.",
     `RUN (userdel -r node || true) \\`,
     ` && (getent group ${spec.gid} >/dev/null || groupadd -g ${spec.gid} ${CONTAINER_USER}) \\`,
     ` && useradd -m -u ${spec.uid} -g ${spec.gid} -d ${CONTAINER_HOME} -s /bin/bash ${CONTAINER_USER}`,
+    // `216`: the pnpm store volume copies this folder's owner on first use, so the worker can write it.
+    `RUN mkdir -p ${CONTAINER_PNPM_STORE} && chown ${own} ${CONTAINER_PNPM_STORE}`,
     "COPY managed-settings.json /etc/claude-code/managed-settings.json",
     `USER ${spec.uid}:${spec.gid}`,
     `ENV HOME=${CONTAINER_HOME}`,
