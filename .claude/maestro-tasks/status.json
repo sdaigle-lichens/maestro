@@ -1212,8 +1212,10 @@
     "epic": "containerized-workers"
   },
   "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md": {
-    "status": "ready",
-    "blockedBy": [],
+    "status": "blocked",
+    "blockedBy": [
+      "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
+    ],
     "epic": "containerized-workers"
   },
   "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md": {
@@ -1222,5 +1224,10 @@
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
     "epic": "multi-epic-coordination"
+  },
+  "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

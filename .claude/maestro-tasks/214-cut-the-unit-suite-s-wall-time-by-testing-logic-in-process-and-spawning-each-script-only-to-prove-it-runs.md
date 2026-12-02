@@ -40,4 +40,4 @@ This is test code plus at most small testability seams in source (an injected ru
 
 ## Blocked by
 
-None — can start immediately
+- `216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md`
