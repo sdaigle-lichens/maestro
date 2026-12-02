@@ -2,8 +2,8 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "containerized-workers",
-    "set_at": "2026-11-29T23:33:43.522Z"
+    "name": "maestro-mgr-c1a9c94e",
+    "set_at": "2026-12-02T00:36:04.496Z"
   },
   "workers": [
     {
@@ -197,6 +197,16 @@
       "approvals_in_manager": false,
       "code_mode": false,
       "finished_at": "2026-12-01T23:42:50.321Z"
+    },
+    {
+      "name": "containerized-workers-216",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "added_at": "2026-12-02T00:41:16.791Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "pane": "w9:p25"
     }
   ],
   "log": [
@@ -1428,6 +1438,72 @@
       "file": "inbox/n017-from-multi-epic-coordination.md",
       "at": "2026-12-02T00:28:00.712Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r036",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "file": "inbox/r036-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T00:46:05.745Z",
+      "from": "containerized-workers-216"
+    },
+    {
+      "kind": "report",
+      "id": "r037",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "file": "inbox/r037-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T00:46:10.769Z",
+      "from": "containerized-workers-216"
+    },
+    {
+      "kind": "report",
+      "id": "r038",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "file": "inbox/r038-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T00:46:22.887Z",
+      "from": "containerized-workers-216"
+    },
+    {
+      "kind": "ack",
+      "id": "r036",
+      "file": "inbox/r036-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T00:46:34.538Z",
+      "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "ack",
+      "id": "r037",
+      "file": "inbox/r037-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T00:46:34.908Z",
+      "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "ack",
+      "id": "r038",
+      "file": "inbox/r038-216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "at": "2026-12-02T00:46:35.255Z",
+      "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "review",
+      "id": "m025",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.review.md",
+      "at": "2026-12-02T01:08:00.291Z",
+      "from": "containerized-workers-216"
+    },
+    {
+      "kind": "verdict",
+      "id": "m025",
+      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-02T01:08:15.262Z",
+      "by": "maestro-mgr-c1a9c94e"
     }
-  ]
+  ],
+  "boundaries": {
+    "base": "e84b315c35aac8d37c90729f84bc4566c951b949"
+  }
 }

@@ -1229,5 +1229,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
+    ],
+    "epic": "containerized-workers"
   }
 }
