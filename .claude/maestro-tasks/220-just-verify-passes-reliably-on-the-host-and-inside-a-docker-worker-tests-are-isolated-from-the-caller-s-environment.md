@@ -15,6 +15,8 @@ The project's full verification (just verify) must give the same green result wh
 
 Verified from the reports: the existing pinned test environment helper already deletes some variables for spawned scripts; extend that one shared place rather than patching tests one by one (scrub MAESTRO_WORKER_*, CLAUDE_CODE_CHILD_SESSION and CLAUDE_PROJECT_DIR for spawned scripts unless a test sets them on purpose; give spawned git a fixed test identity). Fix the flaky test by waiting on the real condition with a bounded retry rather than a fixed delay, never by skipping it. For item 5, find why turbo hangs in the container (for example a TTY, daemon, cache or env-mode issue) and fix it or make the recipe avoid it in a container, naming the cause.
 
+Related, small: when the Docker launcher (216) prepares a worker, the worker-worktree step still prints its host-only "STOP: the worktree ... has no installed dependencies ... Ask the user to run ! pnpm ... install" block, although the launcher installs right after in a throwaway container (seen live launching worker 219). Suppress or reword that block when the launcher's own install follows.
+
 Also: a test that proves the scrub (a spawned script does not see a MAESTRO_WORKER_* or CLAUDE_PROJECT_DIR variable set in the parent); if any change touches plugins/, a plugin version bump (patch) and regenerated libs and mirrors. The live container check (item 5 and a full just verify inside a Docker worker) may not be runnable by the worker; if not, the done report gives the user exact host steps.
 
 ## Acceptance criteria

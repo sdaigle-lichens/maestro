@@ -207,6 +207,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "pane": "w9:p25"
+    },
+    {
+      "name": "containerized-workers-219",
+      "task": "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "pane": "w9:p26",
+      "added_at": "2026-12-02T15:36:14.249Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
