@@ -2,8 +2,8 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-c1a9c94e",
-    "set_at": "2026-12-02T00:36:04.496Z"
+    "name": "containerized-workers",
+    "set_at": "2026-12-02T20:28:04.767Z"
   },
   "workers": [
     {
@@ -211,8 +211,8 @@
     {
       "name": "containerized-workers-219",
       "task": ".claude/maestro-tasks/219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
-      "pane": "w9:p26",
-      "added_at": "2026-12-02T15:36:14.249Z",
+      "pane": "wR:p19",
+      "added_at": "2026-12-02T19:39:24.286Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -1666,6 +1666,96 @@
       "file": "inbox/r045-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
       "at": "2026-12-02T16:46:05.776Z",
       "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "report",
+      "id": "r046",
+      "task": "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "file": "inbox/r046-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T19:36:58.135Z",
+      "from": "containerized-workers-219"
+    },
+    {
+      "kind": "report",
+      "id": "r047",
+      "task": "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "file": "inbox/r047-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T19:37:02.492Z",
+      "from": "containerized-workers-219"
+    },
+    {
+      "kind": "ack",
+      "id": "r046",
+      "file": "inbox/r046-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T19:37:04.509Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r047",
+      "file": "inbox/r047-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T19:37:09.135Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r048",
+      "task": "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "file": "inbox/r048-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:27:37.701Z",
+      "from": "containerized-workers-219"
+    },
+    {
+      "kind": "ack",
+      "id": "r048",
+      "file": "inbox/r048-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:30:13.727Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r049",
+      "task": "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "file": "inbox/r049-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:30:43.665Z",
+      "from": "containerized-workers-219"
+    },
+    {
+      "kind": "report",
+      "id": "r050",
+      "task": "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "file": "inbox/r050-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:35:19.847Z",
+      "from": "containerized-workers-219"
+    },
+    {
+      "kind": "ack",
+      "id": "r050",
+      "file": "inbox/r050-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:40:29.578Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r051",
+      "task": "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "file": "inbox/r051-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:40:45.615Z",
+      "from": "containerized-workers-219"
+    },
+    {
+      "kind": "ack",
+      "id": "r049",
+      "file": "inbox/r049-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:40:52.241Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r051",
+      "file": "inbox/r051-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "at": "2026-12-02T20:40:52.438Z",
+      "by": "containerized-workers"
     }
   ],
   "boundaries": {

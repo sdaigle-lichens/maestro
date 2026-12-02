@@ -1250,11 +1250,17 @@
     "epic": "containerized-workers"
   },
   "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-219 and would be lost",
+      "at": "2026-12-02T20:43:30.803Z"
+    }
   },
   "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md": {
     "status": "ready",
@@ -1266,6 +1272,11 @@
     "blockedBy": [
       "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md"
     ],
+    "epic": "containerized-workers"
+  },
+  "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
+    "status": "ready",
+    "blockedBy": [],
     "epic": "containerized-workers"
   }
 }
