@@ -1412,6 +1412,22 @@
       "file": "inbox/n016-from-multi-epic-coordination.md",
       "at": "2026-12-02T00:03:42.305Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "note",
+      "id": "n017",
+      "from_epic": "multi-epic-coordination",
+      "from": "multi-epic-coordinator",
+      "subject": "Docker workers cannot run the test suite (post-mortem finding)",
+      "file": "inbox/n017-from-multi-epic-coordination.md",
+      "at": "2026-12-02T00:27:46.326Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n017",
+      "file": "inbox/n017-from-multi-epic-coordination.md",
+      "at": "2026-12-02T00:28:00.712Z",
+      "by": "containerized-workers"
     }
   ]
 }
