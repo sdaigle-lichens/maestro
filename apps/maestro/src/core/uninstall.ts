@@ -43,8 +43,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { maestroJsonPath } from "./config.js";
 import { orchestratorSkillPath } from "./render.js";
-import { tasksDirFor, CLAIMS_DIR_NAME } from "./tasks.js";
+import { tasksDirFor, CLAIMS_DIR_NAME, TASKS_SUBDIR } from "./tasks.js";
 import { SESSIONS_DIR_NAME } from "./session-paths.js";
+import { removeHooksWhere, scriptNameIn } from "./hook-arbitration.js";
 import {
   HOOK_REGISTRATIONS,
   RETIRED_HOOK_SCRIPTS,
@@ -82,8 +83,6 @@ export interface UninstallOptions {
   pluginRoot?: string;
 }
 
-const MAESTRO_TASKS_REL = ".claude/maestro-tasks";
-
 /**
  * What's in the file-based task queue right now, independent of which uninstall level runs — the
  * read that fills the plan's `maestroTasks`, so the UI can show the user what a follow-up
@@ -100,7 +99,7 @@ function findMaestroTasks(projectRoot: string): MaestroTasksFinding {
   } catch {
     files = [];
   }
-  return { dir: MAESTRO_TASKS_REL, files, hasStatusJson: fs.existsSync(path.join(dir, "status.json")) };
+  return { dir: TASKS_SUBDIR, files, hasStatusJson: fs.existsSync(path.join(dir, "status.json")) };
 }
 
 /**
@@ -145,30 +144,9 @@ const SESSION_FILES = [
 
 const HOOK_SCRIPT_NAMES = new Set([...HOOK_REGISTRATIONS.map((r) => r.script), ...RETIRED_HOOK_SCRIPTS]);
 
-/**
- * Every `.claude/scripts/<name>` reference in a command string.
- *
- * Matched by pattern rather than by exact string so a user who re-quoted or re-prefixed a command
- * still gets it removed — the same tolerance `hasHook` uses to decide a hook is already present.
- * Stopping at quotes, whitespace and shell separators is what keeps the captured name a filename.
- */
-const SCRIPT_REFERENCE = /\.claude[/\\]scripts[/\\]([^"'\s;|&]+)/g;
-
-/**
- * Does this command run one of the scripts we register?
- *
- * Both halves are required. Path alone would claim a user's own script that happens to live in
- * `.claude/scripts/`; name alone would claim `~/bin/maestro-session-log.cjs`, which is not ours to
- * delete. And the comparison is on the whole basename, not a substring, so a user's
- * `maestro-session-log-wrapper.cjs` survives.
- */
+/** Does this command run one of the scripts we register (or retired)? See `scriptNameIn`. */
 function maestroScriptIn(command: unknown): string | null {
-  if (typeof command !== "string") return null;
-  for (const m of command.matchAll(SCRIPT_REFERENCE)) {
-    const name = path.posix.basename(m[1]);
-    if (HOOK_SCRIPT_NAMES.has(name)) return name;
-  }
-  return null;
+  return scriptNameIn(command, HOOK_SCRIPT_NAMES);
 }
 
 /** Hook ids in `settings` that belong to Maestro, in the order they appear. */
@@ -189,41 +167,9 @@ function maestroHookIds(settings: Settings): string[] {
   return ids;
 }
 
-/**
- * Strip every Maestro hook from `settings` in place. Returns the ids removed.
- *
- * Entries and event lists are pruned only where WE emptied them: an entry the user left empty, and
- * an event we never matched, come out exactly as they went in. That is the difference between
- * "removed our hooks" and "tidied the user's settings file", and only the first is ours to do.
- */
+/** Strip every Maestro hook from `settings` in place. Returns the ids removed. */
 function removeMaestroHooks(settings: Settings): string[] {
-  const removed: string[] = [];
-  const hooks = settings.hooks;
-  if (!hooks || typeof hooks !== "object") return removed;
-
-  for (const event of Object.keys(hooks)) {
-    const entries = hooks[event];
-    if (!Array.isArray(entries)) continue;
-    const emptied = new Set<unknown>();
-    for (const entry of entries) {
-      if (!entry || !Array.isArray(entry.hooks)) continue;
-      const kept = entry.hooks.filter((h) => {
-        const script = h && maestroScriptIn(h.command);
-        if (script) removed.push(`${event}:${script}`);
-        return !script;
-      });
-      if (kept.length === entry.hooks.length) continue;
-      entry.hooks = kept;
-      if (kept.length === 0) emptied.add(entry);
-    }
-    if (emptied.size === 0) continue;
-    const keptEntries = entries.filter((e) => !emptied.has(e));
-    if (keptEntries.length === 0) delete hooks[event];
-    else hooks[event] = keptEntries;
-  }
-
-  if (removed.length > 0 && Object.keys(hooks).length === 0) delete settings.hooks;
-  return removed;
+  return removeHooksWhere(settings, maestroScriptIn);
 }
 
 // ── what a purge would delete ──────────────────────────────────────────────
@@ -418,7 +364,7 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   // directly under .claude/, so it can't just be another SESSION_FILES entry (that array's paths
   // are all `.claude/<file>`). Independent of `maestroTasksDeleted` below: claims/ is never user
   // content the way the task .md files and status.json are, so it goes even on a default uninstall.
-  const claimsRel = `${MAESTRO_TASKS_REL}/${CLAIMS_DIR_NAME}`;
+  const claimsRel = `${TASKS_SUBDIR}/${CLAIMS_DIR_NAME}`;
   const claimsAbs = projectPath(projectRoot, claimsRel);
   if (fs.existsSync(claimsAbs)) {
     fs.rmSync(claimsAbs, { recursive: true, force: true });
@@ -435,10 +381,10 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   // plain purge can't take it — only a purge that also opted into deleteMaestroTasks does.
   let maestroTasksDeleted = false;
   if (purge && deleteMaestroTasks) {
-    const tasksDir = projectPath(projectRoot, MAESTRO_TASKS_REL);
+    const tasksDir = projectPath(projectRoot, TASKS_SUBDIR);
     if (fs.existsSync(tasksDir)) {
       fs.rmSync(tasksDir, { recursive: true, force: true });
-      purged.push(MAESTRO_TASKS_REL);
+      purged.push(TASKS_SUBDIR);
       maestroTasksDeleted = true;
     }
   }

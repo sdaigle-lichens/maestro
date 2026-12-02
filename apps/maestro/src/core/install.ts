@@ -46,7 +46,14 @@ import { readAllSkillTags, skillMapFromTags, type AgentAttrs } from "./skill-tag
 import { maestroConfigRefusal, type ConfigRefusal } from "./config-usable.js";
 import { defaultV3Config, seededAgentNames, seedMissingSkillLists } from "./seed.js";
 import { seedSkillsFor } from "./skill-availability.js";
-import { settingsRegisterScript, type Settings } from "./hook-arbitration.js";
+import { HOOK_REGISTRATIONS, type HookRegistration } from "./hook-registrations.js";
+import {
+  realPathOrResolved,
+  removeHooksWhere,
+  scriptNameIn,
+  settingsRegisterScript,
+  type Settings,
+} from "./hook-arbitration.js";
 import { readAllProjectTags, DEFAULT_PROJECT_TAGS_DB_PATH } from "./project-tags.js";
 import { readAllAgentTypes } from "./agent-types.js";
 import { readAllAgentProjectTags } from "./agent-project-tags.js";
@@ -308,36 +315,6 @@ export function runtimeAssets(_pluginRoot?: string): RuntimeAsset[] {
 
 // ── the hooks ──────────────────────────────────────────────────────────────
 
-export type HookEvent =
-  | "UserPromptExpansion"
-  | "UserPromptSubmit"
-  | "SessionStart"
-  | "SubagentStart"
-  | "SubagentStop"
-  | "PreToolUse"
-  | "PostToolUse"
-  | "SessionEnd";
-
-export interface HookRegistration {
-  event: HookEvent;
-  /** Claude Code's tool/agent matcher. Mirrors plugins/maestro/hooks/hooks.json. */
-  matcher: string;
-  /** Basename of the target script — the idempotency key, and what the UI lists. */
-  script: string;
-  /** Exact `command` string written into settings.json. */
-  command: string;
-  /** `<Event>:<script>`; unique because one script is registered on two events. */
-  id: string;
-}
-
-/**
- * The scripts dir as a hook command spells it. Claude Code sets `$CLAUDE_PROJECT_DIR` to the
- * directory it was launched from, which in a monorepo can be a subfolder (apps/web) that has its own
- * `.claude/settings.json`; the repo-root settings still load, and a command rooted at the subfolder
- * then points at scripts that only exist at the repo root. The git toplevel is the same directory
- * everywhere in the repo; outside a git repo it falls back to `$CLAUDE_PROJECT_DIR`.
- */
-const SCRIPTS_VAR = '$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/scripts';
 /** The form earlier releases wrote; a re-install rewrites exactly this, never a user's own command. */
 const LEGACY_SCRIPTS_VAR = "$CLAUDE_PROJECT_DIR/.claude/scripts";
 
@@ -350,71 +327,16 @@ const LEGACY_SCRIPTS_VAR = "$CLAUDE_PROJECT_DIR/.claude/scripts";
  * still recognises these names so it can clean up a project that was never re-installed.
  */
 export const RETIRED_HOOK_SCRIPTS = ["bash-validation.sh"];
+const RETIRED_SCRIPT_NAMES: ReadonlySet<string> = new Set(RETIRED_HOOK_SCRIPTS);
 
-/** The /maestro and /maestro-manager entrances, as one UserPromptExpansion matcher (`113`). */
-export const SESSION_NAME_EXPANSION_MATCHER = "^(maestro|(maestro:)?maestro-manager)$";
-
-/** The file-write tools the channel write guard watches (`078`); identical to hooks.json. */
-export const CHANNEL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|REPL";
-
-/** `194`: the tools that could touch the approval records or the key; identical to hooks.json. */
-export const APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL";
-
-function nodeHook(event: HookEvent, matcher: string, script: string): HookRegistration {
-  return { event, matcher, script, command: `node "${SCRIPTS_VAR}/${script}"`, id: `${event}:${script}` };
-}
-
-/**
- * What the app registers in the project's `.claude/settings.json`.
- *
- * Mirrors the plugin's hooks.json one-for-one: every script hooks.json registers has a project
- * twin here, with the same event and matcher (the plugin's SessionEnd `.sh` twin is the `.cjs`).
- * The channel write guard was missing from this list for a while (`121`) even though this comment
- * claimed parity; it is registered now because a project-local install can run the reviewer and
- * refactor agents without the plugin, and the guard is the only thing confining them. If this list
- * and hooks.json ever differ again, that is a bug in one of them.
- *
- * SubagentStop IS included even though the plan lists only four events — without it the session log
- * has dispatch entries with no matching handoff, and /session-log renders half a conversation.
- *
- * UserPromptExpansion is back, for a different reason than the container launches M5 deleted: it is
- * the one event that fires when a user TYPES `/maestro`, matched on the command name, which is what
- * lets the readiness check run before the orchestrator's prompt reaches the model. Its PreToolUse
- * twin covers the other entrance — the model invoking the skill through the Skill tool — because
- * no expansion happens on that path. Both point at the same script.
- */
-export const HOOK_REGISTRATIONS: HookRegistration[] = [
-  nodeHook("UserPromptExpansion", "maestro", "maestro-step0.cjs"),
-  nodeHook("PreToolUse", "Skill", "maestro-step0.cjs"),
-  // `047`: the same two entrances, watching for /to-maestro-tasks instead of /maestro.
-  nodeHook("UserPromptExpansion", "to-maestro-tasks", "maestro-enable-task-routing.cjs"),
-  nodeHook("PreToolUse", "Skill", "maestro-enable-task-routing.cjs"),
-  // Same two entrances again, watching for /maestro-post-mortem.
-  nodeHook("UserPromptExpansion", "maestro-post-mortem", "maestro-post-mortem-context.cjs"),
-  nodeHook("PreToolUse", "Skill", "maestro-post-mortem-context.cjs"),
-  // `113`: session names. ONE UserPromptExpansion entry for both commands, not one per command:
-  // a registration is keyed on event + script (`hasHook`), so a second UserPromptExpansion entry
-  // for the same script would read as already registered and never be written. The anchored regex
-  // covers `maestro`, `maestro-manager` and the plugin-namespaced `maestro:maestro-manager`.
-  nodeHook("UserPromptExpansion", SESSION_NAME_EXPANSION_MATCHER, "maestro-session-name.cjs"),
-  nodeHook("PreToolUse", "Skill", "maestro-session-name.cjs"),
-  nodeHook("UserPromptSubmit", "", "maestro-session-name.cjs"),
-  nodeHook("SessionStart", "", "maestro-session-name.cjs"),
-  // `141`: the session heartbeat (claim liveness while the session waits on the user).
-  nodeHook("SessionStart", "", "maestro-session-heartbeat.cjs"),
-  nodeHook("SubagentStart", ".*", "maestro-inject-agent-context.cjs"),
-  nodeHook("SubagentStart", ".*", "maestro-subagent-log.cjs"),
-  nodeHook("SubagentStop", ".*", "maestro-subagent-log.cjs"),
-  nodeHook("PreToolUse", ".*", "maestro-session-log.cjs"),
-  nodeHook("PostToolUse", "TaskCreate", "maestro-validate-tasks.cjs"),
-  nodeHook("PreToolUse", CHANNEL_GUARD_MATCHER, "maestro-channel-write-guard.cjs"),
-  nodeHook("PreToolUse", APPROVAL_GUARD_MATCHER, "maestro-approval-guard.cjs"),
-  // `132`: also SendMessage, so a manager review request waits for that round's review file.
-  nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
-  // `177`: the same script records the user's answer to a manager's escalation question.
-  nodeHook("PostToolUse", "AskUserQuestion", "maestro-human-review-gate.cjs"),
-  nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs"),
-];
+export {
+  HOOK_REGISTRATIONS,
+  SESSION_NAME_EXPANSION_MATCHER,
+  CHANNEL_GUARD_MATCHER,
+  APPROVAL_GUARD_MATCHER,
+  type HookEvent,
+  type HookRegistration,
+} from "./hook-registrations.js";
 
 // Re-exported for uninstall.ts, which is this file's mirror: it has to read the same settings.json
 // with the same tolerance for keys neither module wrote.
@@ -478,25 +400,18 @@ export const LEGACY_CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
  * from a linked worktree still names the main checkout), else `projectRoot` itself. Symlinks resolved.
  */
 export function mainCheckoutRoot(projectRoot: string): string {
-  const real = (p: string): string => {
-    try {
-      return fs.realpathSync(p);
-    } catch {
-      return path.resolve(p);
-    }
-  };
   try {
     const common = execFileSync("git", ["rev-parse", "--git-common-dir"], {
       cwd: projectRoot,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
-    const abs = real(path.resolve(projectRoot, common));
+    const abs = realPathOrResolved(path.resolve(projectRoot, common));
     if (path.basename(abs) === ".git") return path.dirname(abs);
   } catch {
     // not a git checkout: fall through
   }
-  return real(projectRoot);
+  return realPathOrResolved(projectRoot);
 }
 
 /** The absolute (`//`) rule covering the main checkout's channels directory. */
@@ -532,15 +447,9 @@ export function addChannelAllowRules(
   rules: string[],
   drop: string[] = []
 ): { added: string[]; changed: boolean } {
-  const permissions = settings.permissions;
-  if (
-    permissions !== undefined &&
-    (permissions === null || typeof permissions !== "object" || Array.isArray(permissions))
-  )
-    return { added: [], changed: false };
-  const perms = (permissions ?? {}) as { allow?: unknown };
-  if (perms.allow !== undefined && !Array.isArray(perms.allow)) return { added: [], changed: false };
-  const before = (perms.allow ?? []) as unknown[];
+  const list = permissionList(settings, "allow");
+  if (!list) return { added: [], changed: false };
+  const { perms, rules: before } = list;
   // `drop`: rules that must not live in this file (the absolute rule in the committed settings.json,
   // where an earlier build put it); removed on every install so an update migrates them out.
   const allow = before.filter((r) => r !== LEGACY_CHANNEL_WRITE_ALLOW_RULE && !drop.includes(r as string));
@@ -552,21 +461,51 @@ export function addChannelAllowRules(
   return { added, changed };
 }
 
+type PermissionKey = "allow" | "deny";
+
+/**
+ * `settings.permissions[key]` for adding rules to: the (possibly new) permissions object and the
+ * current rule list, or null when `permissions` is not an object or the list is not an array (it is
+ * the user's, and not ours to repair).
+ */
+function permissionList(
+  settings: Settings,
+  key: PermissionKey
+): { perms: Partial<Record<PermissionKey, unknown>>; rules: unknown[] } | null {
+  const permissions = settings.permissions;
+  if (
+    permissions !== undefined &&
+    (permissions === null || typeof permissions !== "object" || Array.isArray(permissions))
+  )
+    return null;
+  const perms = (permissions ?? {}) as Partial<Record<PermissionKey, unknown>>;
+  if (perms[key] !== undefined && !Array.isArray(perms[key])) return null;
+  return { perms, rules: (perms[key] ?? []) as unknown[] };
+}
+
+/**
+ * Remove `ours` from `settings.permissions[key]` in place. The list and `permissions` are dropped
+ * only when WE emptied them, so nothing of the user's is tidied away. Returns whether any rule went.
+ */
+function removePermissionRules(settings: Settings, key: PermissionKey, ours: readonly string[]): boolean {
+  const perms = settings.permissions as Partial<Record<PermissionKey, unknown>> | null | undefined;
+  if (!perms || typeof perms !== "object" || !Array.isArray(perms[key])) return false;
+  const list = perms[key] as unknown[];
+  const kept = list.filter((r) => !ours.includes(r as string));
+  if (kept.length === list.length) return false;
+  if (kept.length > 0) perms[key] = kept;
+  else delete perms[key];
+  if (Object.keys(perms).length === 0) delete settings.permissions;
+  return true;
+}
+
 /**
  * Undo `addChannelAllowRule` in place (uninstall). Removes only the exact rule; `allow` and
  * `permissions` are dropped only when WE emptied them, so nothing of the user's is tidied away.
  * Returns whether the rule was removed.
  */
 export function removeChannelAllowRule(settings: Settings, projectRoot: string): boolean {
-  const perms = settings.permissions as { allow?: unknown } | null | undefined;
-  if (!perms || typeof perms !== "object" || !Array.isArray(perms.allow)) return false;
-  const ours = [LEGACY_CHANNEL_WRITE_ALLOW_RULE, ...channelAllowRules(projectRoot)];
-  const kept = perms.allow.filter((r) => !ours.includes(r as string));
-  if (kept.length === perms.allow.length) return false;
-  if (kept.length > 0) perms.allow = kept;
-  else delete perms.allow;
-  if (Object.keys(perms).length === 0) delete settings.permissions;
-  return true;
+  return removePermissionRules(settings, "allow", [LEGACY_CHANNEL_WRITE_ALLOW_RULE, ...channelAllowRules(projectRoot)]);
 }
 
 /**
@@ -584,15 +523,9 @@ export const APPROVAL_DENY_RULES = [
 
 /** Add the missing `APPROVAL_DENY_RULES` to `permissions.deny` in place. Returns the rules added. */
 export function addApprovalDenyRules(settings: Settings): string[] {
-  const permissions = settings.permissions;
-  if (
-    permissions !== undefined &&
-    (permissions === null || typeof permissions !== "object" || Array.isArray(permissions))
-  )
-    return [];
-  const perms = (permissions ?? {}) as { deny?: unknown };
-  if (perms.deny !== undefined && !Array.isArray(perms.deny)) return [];
-  const deny = (perms.deny ?? []) as unknown[];
+  const list = permissionList(settings, "deny");
+  if (!list) return [];
+  const { perms, rules: deny } = list;
   const missing = APPROVAL_DENY_RULES.filter((r) => !deny.includes(r));
   if (!missing.length) return [];
   perms.deny = [...deny, ...missing];
@@ -602,14 +535,7 @@ export function addApprovalDenyRules(settings: Settings): string[] {
 
 /** Undo `addApprovalDenyRules` in place (uninstall), as `removeChannelAllowRule` does. */
 export function removeApprovalDenyRules(settings: Settings): boolean {
-  const perms = settings.permissions as { deny?: unknown } | null | undefined;
-  if (!perms || typeof perms !== "object" || !Array.isArray(perms.deny)) return false;
-  const kept = perms.deny.filter((r) => !APPROVAL_DENY_RULES.includes(r as string));
-  if (kept.length === perms.deny.length) return false;
-  if (kept.length > 0) perms.deny = kept;
-  else delete perms.deny;
-  if (Object.keys(perms).length === 0) delete settings.permissions;
-  return true;
+  return removePermissionRules(settings, "deny", APPROVAL_DENY_RULES);
 }
 
 /**
@@ -664,41 +590,12 @@ function updateHookCommands(settings: Settings, regs: HookRegistration[] = HOOK_
 /**
  * Strip every retired script's hook from `settings` in place. Returns the ids removed.
  *
- * Same discipline as uninstall.ts: a command is ours only if it points into `.claude/scripts/` and
- * names a retired script, and an entry or event list is dropped only where WE emptied it.
+ * Same discipline as uninstall.ts, and the same shared helper: a command is ours only if it points
+ * into `.claude/scripts/` and names a retired script, and an entry or event list is dropped only
+ * where WE emptied it.
  */
 function removeRetiredHooks(settings: Settings): string[] {
-  const removed: string[] = [];
-  const hooks = settings.hooks;
-  if (!hooks || typeof hooks !== "object") return removed;
-  const retiredScriptIn = (command: unknown): string | null => {
-    if (typeof command !== "string") return null;
-    return RETIRED_HOOK_SCRIPTS.find((name) => command.includes(`.claude/scripts/${name}`)) ?? null;
-  };
-
-  for (const event of Object.keys(hooks)) {
-    const entries = hooks[event];
-    if (!Array.isArray(entries)) continue;
-    const emptied = new Set<unknown>();
-    for (const entry of entries) {
-      if (!entry || !Array.isArray(entry.hooks)) continue;
-      const kept = entry.hooks.filter((h) => {
-        const script = h && retiredScriptIn(h.command);
-        if (script) removed.push(`${event}:${script}`);
-        return !script;
-      });
-      if (kept.length === entry.hooks.length) continue;
-      entry.hooks = kept;
-      if (kept.length === 0) emptied.add(entry);
-    }
-    if (emptied.size === 0) continue;
-    const keptEntries = entries.filter((e) => !emptied.has(e));
-    if (keptEntries.length === 0) delete hooks[event];
-    else hooks[event] = keptEntries;
-  }
-
-  if (removed.length > 0 && Object.keys(hooks).length === 0) delete settings.hooks;
-  return removed;
+  return removeHooksWhere(settings, (command) => scriptNameIn(command, RETIRED_SCRIPT_NAMES));
 }
 
 export function settingsPathFor(projectRoot: string): string {

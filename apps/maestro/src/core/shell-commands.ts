@@ -18,6 +18,22 @@ export interface ShellCommand {
 }
 
 /** Every simple command in `text`, those inside substitutions and subshells included. */
+/** An argument that is program text rather than one plain word. */
+export const isProgramText = (word: string): boolean => /[\s(]/.test(word);
+
+/**
+ * The program text another language or runner is given: its arguments that are text, its heredocs,
+ * and the same from every piped or substituted command. Shared by the two judges that read it.
+ */
+export function inlineProgramText(command: ShellCommand, args: string[]): string {
+  const sources = [...command.piped, ...command.substituted];
+  return [
+    ...args.filter(isProgramText),
+    ...command.heredocs,
+    ...sources.flatMap((p) => [...p.words.filter(isProgramText), ...p.heredocs]),
+  ].join("\n");
+}
+
 export function shellCommands(text: string): ShellCommand[] {
   const out: ShellCommand[] = [];
   read(text, 0, "", out);

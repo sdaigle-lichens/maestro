@@ -18,7 +18,8 @@ import { isContainerWorker } from "./worker-runtime.js";
 export { CLAIMS_DIR_NAME, claimsDirFor, claimTask, releaseTask } from "./claims.js";
 export type { TaskClaim, ClaimResult, ReleaseResult } from "./claims.js";
 
-const TASKS_SUBDIR = path.join(".claude", "maestro-tasks");
+/** The queue's folder, project-relative with `/` separators; uninstall.ts names its purge target with it. */
+export const TASKS_SUBDIR = ".claude/maestro-tasks";
 const STATUS_FILE = "status.json";
 
 interface StatusEntry {
@@ -281,9 +282,20 @@ export function closeTask(projectRoot: string, filename: string): MaestroTask[] 
 
   const doneSet = new Set(files.filter((f) => existingStatus[f]?.status === "done"));
   doneSet.add(base);
+  deleteClaimIfAny(dir, base);
+  return rebuildAndList(projectRoot, dir, files, existingStatus, doneSet);
+}
+
+/** The shared tail of `closeTask` and `deleteTask`: rebuild the tracker, persist it, return the list. */
+function rebuildAndList(
+  projectRoot: string,
+  dir: string,
+  files: string[],
+  existingStatus: StatusMap,
+  doneSet: Set<string>
+): MaestroTask[] {
   const statusMap = buildStatusMap(dir, files, doneSet, existingStatus);
   writeStatusMap(dir, statusMap);
-  deleteClaimIfAny(dir, base);
   return tasksFromFiles(dir, files, statusMap, readClaims(projectRoot, dir));
 }
 
@@ -413,9 +425,7 @@ export function deleteTask(projectRoot: string, filename: string): MaestroTask[]
 
   const remainingFiles = files.filter((f) => f !== base);
   const doneSet = new Set(remainingFiles.filter((f) => existingStatus[f]?.status === "done"));
-  const statusMap = buildStatusMap(dir, remainingFiles, doneSet, existingStatus);
-  writeStatusMap(dir, statusMap);
-  return tasksFromFiles(dir, remainingFiles, statusMap, readClaims(projectRoot, dir));
+  return rebuildAndList(projectRoot, dir, remainingFiles, existingStatus, doneSet);
 }
 
 export interface TaskQueueTailEvents {

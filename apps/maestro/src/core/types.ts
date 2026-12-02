@@ -271,6 +271,20 @@ export interface MaestroWorkerRuntimeSlice {
 }
 
 /**
+ * One save of one slice of `maestro.json`: the input of the config merge in `config.ts` and, as
+ * `SaveInput`, of the renderer's save over IPC. Defined once here so a new slice cannot be added to
+ * one and missed in the other.
+ */
+export type ConfigSlice =
+  | { sliceType: "workflows"; slice: MaestroWorkflowsSlice }
+  | { sliceType: "rules"; slice: MaestroRulesSlice }
+  | { sliceType: "project-tags"; slice: MaestroProjectTagsSlice }
+  | { sliceType: "skill-lists"; slice: MaestroSkillListsSlice }
+  | { sliceType: "task-routing"; slice: MaestroTaskRoutingSlice }
+  | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
+  | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice };
+
+/**
  * One agent's report entry in the project's `reports` slice.
  *
  * `id` is always the agent's own name when created by the `/agents` page (see that route) — the

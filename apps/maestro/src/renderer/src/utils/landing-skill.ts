@@ -1,21 +1,16 @@
 // What the `/maestro` skill pickers may offer, so the project can never hold two landing skills
 // (`192`): the landing skill is one value of its own, and the Maestro end list never offers it.
 
+import { DEFAULT_LANDING_SKILL, DEFAULT_PR_SKILL, PR_LANDING_SKILL, stripNamespace } from "../../../core/text.js";
 import type { MaestroSkillListsSlice } from "../../../shared/ipc";
 
-// A copy of `DEFAULT_LANDING_SKILL` in `src/core/skill-lists.ts`, which the renderer may not import
-// (see the `src/core` boundary in `test/isolation.test.ts`). Keep the two equal.
-export const DEFAULT_LANDING_SKILL = "maestro:land-the-task";
-// `193`: the landing skill that opens a pull request; copies of `PR_LANDING_SKILL` and
-// `DEFAULT_PR_SKILL` in `src/core/skill-lists.ts`, kept equal for the same reason.
-export const PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
-export const DEFAULT_PR_SKILL = "git:create-pr";
+// One definition each, in `src/core/text.ts` (the renderer may not import `src/core/skill-lists.ts`;
+// see the `src/core` boundary in `test/isolation.test.ts`). Re-exported for the pickers.
+export { DEFAULT_LANDING_SKILL, PR_LANDING_SKILL, DEFAULT_PR_SKILL };
 const BUILT_IN_LANDING_SKILLS = [DEFAULT_LANDING_SKILL, PR_LANDING_SKILL];
 
 /** `plugin:skill` and `skill` name the same skill for a list's purposes: compare on what follows the last colon. */
-export function bareSkillName(id: string): string {
-  return id.slice(id.lastIndexOf(":") + 1);
-}
+export const bareSkillName = stripNamespace;
 
 /** The catalog without the landing skills (the built-in one and the selected one), for the end list. */
 export function endSkillChoices(available: string[], landingSkill: string | null): string[] {

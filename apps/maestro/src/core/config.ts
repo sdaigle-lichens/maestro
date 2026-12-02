@@ -9,16 +9,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import type {
-  MaestroConfigV3,
-  MaestroSkillListsSlice,
-  MaestroProjectTagsSlice,
-  MaestroRulesSlice,
-  MaestroTaskRoutingSlice,
-  MaestroWorkerModelSlice,
-  MaestroWorkerRuntimeSlice,
-  MaestroWorkflowsSlice,
-} from "./types.js";
+import type { ConfigSlice, MaestroConfigV3 } from "./types.js";
+
+export type { ConfigSlice };
 
 export function maestroJsonPath(projectRoot: string): string {
   return path.join(projectRoot, ".claude", "maestro.json");
@@ -87,15 +80,6 @@ export function writeRuntimeVersion(projectRoot: string, version: string): boole
   writeConfig(projectRoot, { ...cfg, runtimeVersion: version });
   return true;
 }
-
-export type ConfigSlice =
-  | { sliceType: "workflows"; slice: MaestroWorkflowsSlice }
-  | { sliceType: "rules"; slice: MaestroRulesSlice }
-  | { sliceType: "project-tags"; slice: MaestroProjectTagsSlice }
-  | { sliceType: "skill-lists"; slice: MaestroSkillListsSlice }
-  | { sliceType: "task-routing"; slice: MaestroTaskRoutingSlice }
-  | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
-  | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice };
 
 /**
  * The one reader of `worker_model`: the trimmed string, or `undefined` when the field is absent,

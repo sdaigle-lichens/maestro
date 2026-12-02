@@ -323,12 +323,15 @@ function approvalFile(root, key) {
 function escalationFile(root, key) {
   return import_node_path3.default.join(keyDir(root, key), `${stopSlug(key.stop)}.escalation.json`);
 }
-function writeJson(file, value) {
+function writeAtomic(file, text2) {
   import_node_fs3.default.mkdirSync(import_node_path3.default.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  import_node_fs3.default.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}
-`);
+  import_node_fs3.default.writeFileSync(tmp, text2);
   import_node_fs3.default.renameSync(tmp, file);
+}
+function writeJson(file, value) {
+  writeAtomic(file, `${JSON.stringify(value, null, 2)}
+`);
 }
 var KEYS_REL = import_node_path3.default.join(".config", "maestro", "keys");
 var SIGNING_KEY_FILE = "approval-signing.key";
@@ -363,12 +366,9 @@ function ensureSigningKey(keys, root) {
     }
   }
   const key = import_node_crypto2.default.createPrivateKey(import_node_fs3.default.readFileSync(file, "utf8"));
-  const pub = import_node_crypto2.default.createPublicKey(key).export({ type: "spki", format: "pem" });
+  const pub = import_node_crypto2.default.createPublicKey(key).export({ type: "spki", format: "pem" }).toString();
   const target = import_node_path3.default.join(root, PUBLIC_KEY_FILE);
-  import_node_fs3.default.mkdirSync(root, { recursive: true });
-  const tmp = `${target}.${process.pid}.tmp`;
-  import_node_fs3.default.writeFileSync(tmp, pub);
-  import_node_fs3.default.renameSync(tmp, target);
+  writeAtomic(target, pub);
   return key;
 }
 function verifyApprovalSignature(root, record) {
@@ -919,6 +919,13 @@ var import_node_fs7 = __toESM(require("node:fs"), 1);
 
 // src/core/session-usage.ts
 var import_node_fs6 = __toESM(require("node:fs"), 1);
+
+// src/core/text.ts
+var DEFAULT_LANDING_SKILL = "maestro:land-the-task";
+var PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
+var DEFAULT_PR_SKILL = "git:create-pr";
+
+// src/core/session-usage.ts
 var TAIL_CHUNK_BYTES = 64 * 1024;
 var MAX_TAIL_BYTES = 4 * 1024 * 1024;
 
@@ -1019,7 +1026,7 @@ function readClaims(projectRoot, tasksDir, now2 = Date.now()) {
 }
 
 // src/core/tasks.ts
-var TASKS_SUBDIR = import_node_path9.default.join(".claude", "maestro-tasks");
+var TASKS_SUBDIR = ".claude/maestro-tasks";
 var STATUS_FILE = "status.json";
 function tasksDirFor(projectRoot) {
   return import_node_path9.default.join(mainCheckoutRoot(projectRoot), TASKS_SUBDIR);
@@ -2176,10 +2183,7 @@ var import_node_fs16 = __toESM(require("node:fs"), 1);
 var import_node_path14 = __toESM(require("node:path"), 1);
 
 // src/core/skill-lists.ts
-var DEFAULT_LANDING_SKILL = "maestro:land-the-task";
-var PR_LANDING_SKILL = "maestro:land-the-task-with-pr";
 var BUILT_IN_LANDING_SKILLS = [DEFAULT_LANDING_SKILL, PR_LANDING_SKILL];
-var DEFAULT_PR_SKILL = "git:create-pr";
 function isPlainObject(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -2508,7 +2512,7 @@ function checkReportCommit(git2, root, input) {
 
 // src/core/approval-guard.ts
 var import_node_fs18 = __toESM(require("node:fs"), 1);
-var import_node_path16 = __toESM(require("node:path"), 1);
+var import_node_path17 = __toESM(require("node:path"), 1);
 
 // src/core/repl-code.ts
 var REPL_WRITE_WORDS = /\b(?:write|append|unlink|rename|copy|mkdir|rmdir|rm|truncate|chmod|symlink|link|exec|spawn|fork|cp|mv|tee|sed)\w*|\w*Write\w*|\bopen(?:Sync)?\s*\([^)]*['"`](?:[wa]|r\+)[^'"`]*['"`]|O_(?:WRONLY|RDWR|CREAT|APPEND|TRUNC)/i;
@@ -2573,6 +2577,15 @@ function replCannotBeJudged(code) {
 }
 
 // src/core/shell-commands.ts
+var isProgramText = (word) => /[\s(]/.test(word);
+function inlineProgramText(command, args) {
+  const sources = [...command.piped, ...command.substituted];
+  return [
+    ...args.filter(isProgramText),
+    ...command.heredocs,
+    ...sources.flatMap((p) => [...p.words.filter(isProgramText), ...p.heredocs])
+  ].join("\n");
+}
 function shellCommands(text2) {
   const out = [];
   read(text2, 0, "", out);
@@ -2697,6 +2710,14 @@ function read(text2, start, closer, out) {
   return i;
 }
 
+// src/core/read-scope.ts
+var import_node_path16 = __toESM(require("node:path"), 1);
+function withinDirectory(parent, child) {
+  if (!parent || !child) return false;
+  const rel = import_node_path16.default.relative(import_node_path16.default.resolve(parent), import_node_path16.default.resolve(child));
+  return rel === "" || !rel.startsWith(`..${import_node_path16.default.sep}`) && rel !== ".." && !import_node_path16.default.isAbsolute(rel);
+}
+
 // src/core/approval-guard.ts
 var FILE_TOOLS = /* @__PURE__ */ new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 var SHELL_TOOLS = /* @__PURE__ */ new Set(["Bash", "Monitor"]);
@@ -2721,31 +2742,27 @@ var MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
 var MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
 var WRITES = /(?:^|[\s;&|(`])(?:rm|mv|cp|tee|touch|mkdir|rmdir|ln|install|dd|rsync|truncate|chmod|chown|sed|perl|python3?|node|ruby|sh|bash|zsh)(?=$|[\s;&|)`])|>/;
 function realTarget(file, cwd, home) {
-  const expanded = file === "~" || file.startsWith("~/") ? import_node_path16.default.join(home, file.slice(1)) : file;
-  let current = import_node_path16.default.resolve(cwd, expanded);
+  const expanded = file === "~" || file.startsWith("~/") ? import_node_path17.default.join(home, file.slice(1)) : file;
+  let current = import_node_path17.default.resolve(cwd, expanded);
   const rest = [];
   for (; ; ) {
     try {
-      return import_node_path16.default.join(import_node_fs18.default.realpathSync(current), ...rest);
+      return import_node_path17.default.join(import_node_fs18.default.realpathSync(current), ...rest);
     } catch {
-      const parent = import_node_path16.default.dirname(current);
-      if (parent === current) return import_node_path16.default.join(current, ...rest);
-      rest.unshift(import_node_path16.default.basename(current));
+      const parent = import_node_path17.default.dirname(current);
+      if (parent === current) return import_node_path17.default.join(current, ...rest);
+      rest.unshift(import_node_path17.default.basename(current));
       current = parent;
     }
   }
-}
-function isInside(target, dir) {
-  const rel = import_node_path16.default.relative(dir, target);
-  return rel === "" || !rel.startsWith(`..${import_node_path16.default.sep}`) && rel !== ".." && !import_node_path16.default.isAbsolute(rel);
 }
 function escapeRe(text2) {
   return text2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function names(command, dir, home) {
   const spellings = [dir];
-  const rel = import_node_path16.default.relative(home, dir);
-  if (!rel.startsWith("..") && !import_node_path16.default.isAbsolute(rel))
+  const rel = import_node_path17.default.relative(home, dir);
+  if (!rel.startsWith("..") && !import_node_path17.default.isAbsolute(rel))
     for (const prefix of ["~", "$HOME", "${HOME}", '"$HOME"', '"${HOME}"']) spellings.push(`${prefix}/${rel}`);
   return spellings.some((s) => new RegExp(`${escapeRe(s)}(?![\\w.-])`).test(command));
 }
@@ -2805,16 +2822,10 @@ function judgeProgram(code, whole, args = "") {
   return /maestro-epic/.test(code) && /\b(?:approve|approval-escalate)\b/.test(`${code} ${args}`) ? "command" : null;
 }
 function judgeOther(command, name, args, whole) {
-  const isText = (word) => /[\s(]/.test(word);
-  const first = command.words.findIndex(isText);
+  const first = command.words.findIndex(isProgramText);
   const before = first === -1 ? command.words : command.words.slice(0, first);
   if (READERS.has(name) || before.some((w) => CHECKERS.test(baseName(w)))) return null;
-  const sources = [...command.piped, ...command.substituted];
-  const code = [
-    ...args.filter(isText),
-    ...command.heredocs,
-    ...sources.flatMap((p) => [...p.words.filter(isText), ...p.heredocs])
-  ].join("\n");
+  const code = inlineProgramText(command, args);
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
   return judgeProgram(code, whole);
 }
@@ -2875,7 +2886,7 @@ function approvalGuardHit(toolName, toolInput, cwd, dirs) {
     const file = typeof input.file_path === "string" ? input.file_path : input.notebook_path;
     if (typeof file !== "string" || !file) return null;
     const target = realTarget(file, cwd, dirs.home);
-    const within = (dir) => isInside(target, realTarget(dir, cwd, dirs.home));
+    const within = (dir) => withinDirectory(realTarget(dir, cwd, dirs.home), target);
     if (within(dirs.keys)) return "key";
     return within(dirs.approvals) ? "record" : null;
   }
@@ -2947,12 +2958,7 @@ function landingShell(text2, into, depth) {
     } else if (INTERPRETER.test(name) || program.includes("$")) {
       landingInText(foldRepl(nodeCall(args, command).code, ""), into);
     } else if (!READERS.has(name)) {
-      const text3 = [
-        ...args.filter((w) => /[\s(]/.test(w)),
-        ...command.heredocs,
-        ...sources.flatMap((p) => [...p.words.filter((w) => /[\s(]/.test(w)), ...p.heredocs])
-      ].join("\n");
-      landingInText(text3, into);
+      landingInText(inlineProgramText(command, args), into);
     }
     for (const source of sources) landingShell(source.words.join(" "), into, depth + 1);
   }

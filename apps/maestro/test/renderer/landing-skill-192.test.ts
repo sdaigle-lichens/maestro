@@ -1,15 +1,11 @@
 // QA for task 192's renderer side: the landing-skill utilities behind the `/maestro` page's end
 // picker and the landing dropdown, the dropdown's markup, the install report's migration wording,
-// and the pin that keeps the renderer's copy of DEFAULT_LANDING_SKILL equal to core's.
+// (the constants themselves are defined once, in core/text.ts).
 
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import fs from "node:fs";
-import { fileURLToPath } from "node:url";
-import path from "node:path";
 
-import { DEFAULT_LANDING_SKILL as CORE_DEFAULT } from "../../src/core/skill-lists.js";
 import {
   DEFAULT_LANDING_SKILL,
   bareSkillName,
@@ -20,20 +16,6 @@ import {
 import LandingSkillPicker from "../../src/renderer/src/components/landing-skill-picker.js";
 import InstallReportCard from "../../src/renderer/src/components/install-report-card.js";
 import type { InstallReport, MaestroSkillListsSlice } from "../../src/shared/ipc.js";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-
-describe("DEFAULT_LANDING_SKILL is the same in the renderer and in core", () => {
-  it("is equal, and is the built-in id", () => {
-    expect(DEFAULT_LANDING_SKILL).toBe(CORE_DEFAULT);
-    expect(CORE_DEFAULT).toBe("maestro:land-the-task");
-  });
-
-  it("the renderer's copy is literally declared with the same value (guards a rename on one side)", () => {
-    const src = fs.readFileSync(path.join(here, "../../src/renderer/src/utils/landing-skill.ts"), "utf8");
-    expect(src).toContain('export const DEFAULT_LANDING_SKILL = "maestro:land-the-task";');
-  });
-});
 
 describe("bareSkillName", () => {
   it("compares on what follows the last colon", () => {

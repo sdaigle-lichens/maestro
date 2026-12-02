@@ -1,20 +1,12 @@
 // `193`'s renderer side: the pull-request skill picker on the `/maestro` page (its markup and the
-// choices it offers), the lists helpers behind it, and the pin that keeps the renderer's copies of
-// the PR constants equal to core's. Rendered with renderToStaticMarkup, as the other renderer tests.
+// choices it offers), the lists helpers behind it. The skill-name
+// constants are defined once, in core/text.ts. Rendered with renderToStaticMarkup, as the other renderer tests.
 
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import {
-  DEFAULT_PR_SKILL as CORE_DEFAULT_PR,
-  PR_LANDING_SKILL as CORE_PR_LANDING,
-} from "../../src/core/skill-lists.js";
-import {
-  DEFAULT_PR_SKILL,
   PR_LANDING_SKILL,
   endSkillChoices,
   prSkillChoices,
@@ -23,8 +15,6 @@ import {
 } from "../../src/renderer/src/utils/landing-skill.js";
 import PrSkillPicker from "../../src/renderer/src/components/pr-skill-picker.js";
 import type { MaestroSkillListsSlice } from "../../src/shared/ipc.js";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
 
 const lists: MaestroSkillListsSlice = {
   start_skills: { maestro: [], to_maestro_tasks: [] },
@@ -44,21 +34,6 @@ const render = (props: Partial<Parameters<typeof PrSkillPicker>[0]>) =>
       ...props,
     })
   );
-
-describe("the PR skill constants are the same in the renderer and in core", () => {
-  it("are equal, and are the built-in ids", () => {
-    expect(DEFAULT_PR_SKILL).toBe(CORE_DEFAULT_PR);
-    expect(PR_LANDING_SKILL).toBe(CORE_PR_LANDING);
-    expect(CORE_DEFAULT_PR).toBe("git:create-pr");
-    expect(CORE_PR_LANDING).toBe("maestro:land-the-task-with-pr");
-  });
-
-  it("the renderer's copies are literally declared with the same values", () => {
-    const src = fs.readFileSync(path.join(here, "../../src/renderer/src/utils/landing-skill.ts"), "utf8");
-    expect(src).toContain('export const PR_LANDING_SKILL = "maestro:land-the-task-with-pr";');
-    expect(src).toContain('export const DEFAULT_PR_SKILL = "git:create-pr";');
-  });
-});
 
 describe("prSkillChoices (the dropdown's options)", () => {
   it("an empty catalog still offers the default and the stored value", () => {

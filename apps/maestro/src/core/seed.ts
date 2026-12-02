@@ -101,6 +101,21 @@ function columnNodes(ids: string[], skillCount: SkillCount = () => 0): MaestroNo
   });
 }
 
+// The happy path as success edges: main-session through every id of the column, in order.
+function successChain(column: string[]): MaestroEdgeV3[] {
+  const seq = ["main-session", ...column];
+  const edges: MaestroEdgeV3[] = [];
+  for (let i = 0; i < seq.length - 1; i++) edges.push(succ(seq[i], seq[i + 1]));
+  return edges;
+}
+
+// A condition-edge builder over `nodes`: each edge gets the side its curve should take from the
+// shared `sideTracker`, so one builder per workflow keeps the alternation state in one place.
+function conditionEdger(nodes: MaestroNodeV3[]): (from: string, to: string, label: string) => MaestroEdgeV3 {
+  const side = sideTracker(nodes);
+  return (from, to, label) => cond(from, to, label, side(from, to));
+}
+
 // @test's own FAIL route back to the implementer (default and Tests workflows). Without it a test
 // that finds a real defect has no route and the run stops for the user (`NO ROUTE for HANDOFF:
 // fail`). Not seeded in tdd: there @test runs before any implementation, so failing tests are the
@@ -131,13 +146,8 @@ export function buildWorkflow(
     { id: "refactor", type: "agent", instance: "refactor", position: { x: 360, y: reviewerY } },
   ];
 
-  // Success chain: main-session through the whole happy-path column.
-  const seq = ["main-session", ...column];
-  const edges: MaestroEdgeV3[] = [];
-  for (let i = 0; i < seq.length - 1; i++) edges.push(succ(seq[i], seq[i + 1]));
-
-  const side = sideTracker(nodes);
-  const c = (from: string, to: string, label: string) => cond(from, to, label, side(from, to));
+  const edges = successChain(column);
+  const c = conditionEdger(nodes);
 
   // Code-issue routes vary by workflow kind and impl-agent count.
   const reviewerCode: MaestroEdgeV3[] = [];
@@ -212,9 +222,7 @@ export function linearWorkflow(name: string, steps: string[], skillCount: SkillC
     y += BASE_STEP + skills * PER_SKILL_STEP;
     return node;
   });
-  const seq = ["main-session", ...nodes.map((n) => n.id)];
-  const edges: MaestroEdgeV3[] = [];
-  for (let i = 0; i < seq.length - 1; i++) edges.push(succ(seq[i], seq[i + 1]));
+  const edges = successChain(nodes.map((n) => n.id));
   return placeConditionLabels({ name, nodes, edges }, skillCount);
 }
 
@@ -239,12 +247,8 @@ export function buildTestsWorkflow(name: string, impl: string[], skillCount: Ski
   }
   const nodes: MaestroNodeV3[] = [...colNodes, ...sideNodes];
 
-  const seq = ["main-session", ...column];
-  const edges: MaestroEdgeV3[] = [];
-  for (let i = 0; i < seq.length - 1; i++) edges.push(succ(seq[i], seq[i + 1]));
-
-  const side = sideTracker(nodes);
-  const c = (from: string, to: string, label: string) => cond(from, to, label, side(from, to));
+  const edges = successChain(column);
+  const c = conditionEdger(nodes);
 
   // Bigger finding: reviewer delegates to refactor before the impl agent(s) re-do the code.
   edges.push(c("reviewer", "refactor", "FAIL: a finding big enough to delegate to the refactor agent"));
@@ -305,12 +309,8 @@ function buildInfraWorkflow(impl: string[], skillCount: SkillCount = () => 0): M
   const column = [infraAgent, "human_review-1", "reviewer", "scribe"];
   const nodes = columnNodes(column, skillCount);
 
-  const seq = ["main-session", ...column];
-  const edges: MaestroEdgeV3[] = [];
-  for (let i = 0; i < seq.length - 1; i++) edges.push(succ(seq[i], seq[i + 1]));
-
-  const side = sideTracker(nodes);
-  const c = (from: string, to: string, label: string) => cond(from, to, label, side(from, to));
+  const edges = successChain(column);
+  const c = conditionEdger(nodes);
 
   edges.push(
     c("reviewer", infraAgent, "FAIL: style, data layer, error handling, security, or persistence"),
