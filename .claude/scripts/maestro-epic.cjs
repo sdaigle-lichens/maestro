@@ -584,11 +584,22 @@ try {
           break;
         }
         if (flags.unreachable === true) {
-          epics.markManagerUnreachable(projectDir, epic, task);
-          if (routeNow().route === "manager-judges")
-            fail(
-              "manager_approval covers this worker: only the manager's record settles the stop. Send the request again"
+          if (routeNow().route === "manager-judges") {
+            // `219`: under manager_approval the user answers in this pane only for a stop the manager
+            // already escalated to the user, whose answer could not be recorded.
+            const commit = flags.commit || stopCommit(task, normalized);
+            const pending = commit && epics.readPendingEscalation(root, { project, epic, task, stop: normalized });
+            if (!pending || !epics.sameCommit(pending.commit, commit))
+              fail(
+                "manager_approval covers this worker: only the manager's record settles the stop, and the manager has not escalated this stop at this commit to the user. Send the request again"
+              );
+            epics.markManagerUnreachable(projectDir, epic, task, true);
+            fallback(
+              "the manager escalated this stop to the user and the answer could not be recorded; the user answers in this pane instead"
             );
+            break;
+          }
+          epics.markManagerUnreachable(projectDir, epic, task);
           fallback("the failed send is recorded, and the manager is treated as unreachable for this task");
           break;
         }

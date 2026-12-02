@@ -203,7 +203,9 @@ function recordEscalationAnswer(p, startDirs) {
     const check = epics.findApproval(dir, { project, epic, task: answer.task, stop: answer.stop }, result.commit, {
       userOnly: true,
     });
-    if (!check.ok) return fail(`the record was written but the worker's check would not accept it (${check.reason})`);
+    // A signed Reject is a recorded answer: findApproval reports it as code "rejected", not ok.
+    if (!check.ok && check.code !== "rejected")
+      return fail(`the record was written but the worker's check would not accept it (${check.reason})`);
     return {
       ok: true,
       text:

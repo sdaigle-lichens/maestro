@@ -291,7 +291,7 @@ function resolveApprovalsInManager(cfg) {
   return v === true;
 }
 function approvalRoute(input) {
-  if (input.containerWorker && input.managerApproval) return "manager-judges";
+  if (input.containerWorker && input.managerApproval && !input.userFallback) return "manager-judges";
   const reachable = !!input.manager?.trim() && !input.unreachable && input.managerLive !== false;
   return input.approvalsInManager && reachable ? "ask-manager" : "ask-here";
 }
@@ -1531,14 +1531,18 @@ function approvalRouteForTask(projectRoot, task, cfg, containerWorker) {
     approvalsInManager,
     manager,
     unreachable: !!manager && state?.unreachable?.[import_node_path13.default.basename(task)]?.manager === manager,
+    userFallback: !!manager && state?.unreachable?.[import_node_path13.default.basename(task)]?.manager === manager && state?.unreachable?.[import_node_path13.default.basename(task)]?.escalated === true,
     managerLive
   });
   return { route, epic, manager, approvalsInManager, managerLive };
 }
-function markManagerUnreachable(projectRoot, slug, task) {
+function markManagerUnreachable(projectRoot, slug, task, escalated = false) {
   updateState(projectRoot, slug, (s) => {
     if (!s.manager) return;
-    s.unreachable = { ...s.unreachable, [import_node_path13.default.basename(task)]: { manager: s.manager.name, at: now() } };
+    s.unreachable = {
+      ...s.unreachable,
+      [import_node_path13.default.basename(task)]: { manager: s.manager.name, at: now(), ...escalated ? { escalated: true } : {} }
+    };
   });
 }
 function clearManagerUnreachable(projectRoot, slug, task) {
