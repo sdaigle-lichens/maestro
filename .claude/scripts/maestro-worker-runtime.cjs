@@ -274,6 +274,70 @@ function createMountPoint(dir) {
   };
 }
 
+// `216`: steps before the worker's claude, each failing soft (the worker then starts as before, able
+// to run only targeted checks, and the user is told).
+const RUN_DOCKER = (args) => spawnSync("docker", args, { stdio: "inherit" });
+
+function prepareContainerDependencies({
+  rt,
+  home,
+  tag,
+  name,
+  taskRel,
+  root,
+  worktreePath,
+  mountInput,
+  baseCommit,
+  modulePoints,
+}) {
+  const none = {};
+  if (!worktreePath || process.env.MAESTRO_WORKER_NO_INSTALL === "1") return none;
+  const pm = rt.worktreePackageManager(root);
+  const command = rt.installCommandFor(pm);
+  if (!command) return none;
+  const say = (text) => console.error(`maestro worker: ${text}`);
+  const secs = (from, to = Date.now()) => `${((to - from) / 1000).toFixed(1)} s`;
+  const t0 = Date.now();
+  const prep = RUN_DOCKER(
+    rt.workerPrepareArgs({
+      tag,
+      name,
+      filename: path.basename(taskRel),
+      repoRoot: root,
+      mounts: rt.workerMounts(mountInput),
+      baseCommit,
+    })
+  );
+  if (prep.status !== 0 || !fs.existsSync(`${worktreePath}/package.json`)) {
+    say(
+      `could not prepare the task worktree before the install (exit ${prep.status}); starting without container-only dependencies, so the worker can run only targeted checks`
+    );
+    return none;
+  }
+  const dirs = rt.workspaceModuleDirs(worktreePath);
+  const hostDir = rt.workerModulesDir(home, root, name);
+  fs.mkdirSync(hostDir, { recursive: true, mode: 0o700 });
+  for (const m of rt.moduleMounts(worktreePath, hostDir, dirs)) {
+    fs.mkdirSync(m.source, { recursive: true });
+    if (!fs.existsSync(m.target)) {
+      fs.mkdirSync(m.target, { recursive: true });
+      modulePoints.push(m.target);
+    }
+  }
+  const extra = { modules: { hostDir, dirs }, pnpmStoreVolume: pm === "pnpm" ? rt.pnpmStoreVolumeName(root) : null };
+  const t1 = Date.now();
+  const install = RUN_DOCKER(
+    rt.workerInstallArgs({ tag, name, worktreePath, mounts: rt.workerMounts({ ...mountInput, ...extra }), command })
+  );
+  if (install.status !== 0) {
+    say(
+      `${command[0]} install failed in the container (exit ${install.status}); the worker starts with whatever was installed and may be unable to run the test suite`
+    );
+  }
+  say(`worktree ready in ${secs(t0, t1)}, dependencies installed in ${secs(t1)} (start total ${secs(t0)})`);
+  return extra;
+}
+
 // `180`: remove this project's superseded worker images and stopped worker containers. Never an
 // image a running container uses, another project's worker image, or a non-worker image. Always exits 0
 // when there is nothing to do (no docker, host workers only).
@@ -447,7 +511,8 @@ try {
         fail("usage: run --name <worker name> [--resume] [--model <model>] <.claude/maestro-tasks/NNN-task.md>");
       // `188`: the worker's kept transcript directory (the only part of ~/.claude that persists) and, for
       // --resume, the session in it. Checked before docker is touched: no transcript means nothing to resume.
-      const transcriptDir = rt.workerTranscriptDir(os.homedir(), root, name);
+      const home = os.homedir();
+      const transcriptDir = rt.workerTranscriptDir(home, root, name);
       let resumeSessionId;
       if (flags.resume) {
         resumeSessionId = rt.resumableSession(transcriptDir) || undefined;
@@ -563,7 +628,7 @@ try {
         installRefGuardForLaunch(root);
         // `191`: stamp the tracker and epic state as they are now, so the container can tell if the host changes them
         rt.stampSharedFiles(root);
-        const mounts = rt.workerMounts({
+        const mountInput = {
           defaultBranch: defaultBranchName(root),
           repoRoot: root,
           worktreePath,
@@ -572,7 +637,24 @@ try {
           exists: (p) => fs.existsSync(p),
           approvalsDir: approvals,
           transcriptDir,
+        };
+        const baseCommit = defaultBranchCommit(root);
+        // `216`: the worker's own node_modules (Linux) and a shared pnpm store, so the project's full
+        // verification runs in the container and the host's node_modules in the worktree stays untouched.
+        const modulePoints = [];
+        const deps = prepareContainerDependencies({
+          rt,
+          home,
+          tag,
+          name,
+          taskRel,
+          root,
+          worktreePath,
+          mountInput,
+          baseCommit,
+          modulePoints,
         });
+        const mounts = rt.workerMounts({ ...mountInput, ...deps });
         const args = rt.workerRunArgs({
           tag,
           name,
@@ -582,7 +664,7 @@ try {
           repoRoot: root,
           mounts,
           resumeSessionId,
-          baseCommit: defaultBranchCommit(root),
+          baseCommit,
           gitIdentity: {
             name: capture("git", ["-C", root, "config", "user.name"]) || undefined,
             email: capture("git", ["-C", root, "config", "user.email"]) || undefined,
@@ -618,6 +700,15 @@ try {
           process.exitCode = r.status === null ? 1 : r.status;
         } finally {
           removeEmptyMountPoint(dockerStatus);
+          // `216`: the empty node_modules folders made as mount points go again, so the host sees no
+          // empty node_modules where it never installed (rmdir never removes anything with content).
+          for (const p of modulePoints.reverse()) {
+            try {
+              fs.rmdirSync(p);
+            } catch {
+              // not empty (a host install) or already gone
+            }
+          }
         }
       } finally {
         fs.rmSync(tmp, { recursive: true, force: true });

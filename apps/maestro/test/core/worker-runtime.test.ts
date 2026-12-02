@@ -510,7 +510,7 @@ describe("image files (175)", () => {
   });
 
   it("the layout marker is part of the tag inputs", () => {
-    expect(imageTagInputs(spec()).layout).toBe(8);
+    expect(imageTagInputs(spec()).layout).toBe(9);
   });
 
   it("trusts the project and its parent, so a sibling <repo>-task-N worktree needs no prompt", () => {
@@ -653,6 +653,7 @@ describe("project toolchain in the image (179)", () => {
       playwright: "1.64.0",
       browsers: ["chromium"],
       apt: ["make"],
+      just: false,
     });
   });
 
@@ -668,7 +669,13 @@ describe("project toolchain in the image (179)", () => {
   it("the Dockerfile installs python3, the pinned package manager and the browser, and no identity", () => {
     const df = dockerfileFor(
       spec({
-        toolchain: { packageManager: "pnpm@12.10.1", playwright: "1.64.0", browsers: ["chromium"], apt: ["make"] },
+        toolchain: {
+          packageManager: "pnpm@12.10.1",
+          playwright: "1.64.0",
+          browsers: ["chromium"],
+          apt: ["make"],
+          just: false,
+        },
       })
     );
     expect(df).toMatch(/apt-get install -y --no-install-recommends git ca-certificates bash python3 make/);
@@ -686,7 +693,13 @@ describe("project toolchain in the image (179)", () => {
   });
 
   it("a different pinned package manager, browser or apt package changes the tag; the same input does not", () => {
-    const tc = { packageManager: "pnpm@12.10.1", playwright: "1.64.0", browsers: ["chromium"], apt: [] as string[] };
+    const tc = {
+      packageManager: "pnpm@12.10.1",
+      playwright: "1.64.0",
+      browsers: ["chromium"],
+      apt: [] as string[],
+      just: false,
+    };
     const base = imageTag(spec({ toolchain: tc }));
     expect(imageTag(spec({ toolchain: { ...tc } }))).toBe(base);
     expect(imageTag(spec({ toolchain: { ...tc, packageManager: "pnpm@12.10.2" } }))).not.toBe(base);

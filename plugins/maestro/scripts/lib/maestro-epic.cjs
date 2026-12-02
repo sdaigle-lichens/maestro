@@ -782,6 +782,7 @@ function dockerLaunchCommandFor(name, filename, model, resume = false) {
   return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${resume ? " --resume" : ""}${flag} ${shellQuote(rel)}`;
 }
 var WORKER_TRANSCRIPTS_REL = import_node_path4.default.join(".cache", "maestro", "workers");
+var WORKER_MODULES_REL = import_node_path4.default.join(".cache", "maestro", "worker-modules");
 function safeSegment(value) {
   return value.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
 }
@@ -808,6 +809,16 @@ function resumableSession(transcriptDir) {
 }
 function removeWorkerTranscripts(home, projectRoot, workerName) {
   const dir = workerTranscriptDir(home, projectRoot, workerName);
+  if (!import_node_fs4.default.existsSync(dir)) return false;
+  import_node_fs4.default.rmSync(dir, { recursive: true, force: true });
+  return true;
+}
+function workerModulesDir(home, projectRoot, workerName) {
+  const project = `${safeSegment(import_node_path4.default.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
+  return import_node_path4.default.join(home, WORKER_MODULES_REL, project, safeSegment(workerName));
+}
+function removeWorkerModules(home, projectRoot, workerName) {
+  const dir = workerModulesDir(home, projectRoot, workerName);
   if (!import_node_fs4.default.existsSync(dir)) return false;
   import_node_fs4.default.rmSync(dir, { recursive: true, force: true });
   return true;
@@ -1524,6 +1535,7 @@ function finishWorker(projectRoot, slug, name, home = import_node_os.default.hom
     w.finished_at ??= now();
   });
   const removedTranscripts = worker.runtime === "docker" ? removeWorkerTranscripts(home, mainCheckoutRoot(projectRoot), name) : false;
+  if (worker.runtime === "docker") removeWorkerModules(home, mainCheckoutRoot(projectRoot), name);
   return { removedTranscripts };
 }
 function resumeCommandFor(projectRoot, worker, filename, model, runtime, home = import_node_os.default.homedir()) {

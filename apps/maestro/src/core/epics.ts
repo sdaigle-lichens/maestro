@@ -45,6 +45,7 @@ import { readConfig, resolveWorkerModel } from "./config.js";
 import {
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
+  removeWorkerModules,
   resolveWorkerCodeMode,
   resolveWorkerRuntime,
   resumableSession,
@@ -610,6 +611,8 @@ export function finishWorker(
   // A host worker has no such directory.
   const removedTranscripts =
     worker.runtime === "docker" ? removeWorkerTranscripts(home, mainCheckoutRoot(projectRoot), name) : false;
+  // `216`: and its container-only node_modules.
+  if (worker.runtime === "docker") removeWorkerModules(home, mainCheckoutRoot(projectRoot), name);
   return { removedTranscripts };
 }
 

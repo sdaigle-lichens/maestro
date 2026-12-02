@@ -199,6 +199,14 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
          app's `/maestro` page (it also offers the manager-approval switch, the image rebuild and
          the readiness checks for the Docker daemon and the token file).
 
+      **Dependencies in the container (`216`).** Before the worker starts, the launcher makes the task
+      worktree, mounts a container-only `node_modules` over each workspace package's folder (host-owned
+      folders under `~/.cache/maestro/worker-modules/`, never the host's own `node_modules`) and installs
+      from the lockfile with a shared pnpm store volume. So a Docker worker runs the full verification
+      (`just verify`) in its container, and the host's `node_modules` stays intact. The first start is
+      slower (a full install); later starts reuse the store. `MAESTRO_WORKER_NO_INSTALL=1` skips the
+      install. A failed install prints a `maestro worker:` line and the worker still starts.
+
       **When a setting takes effect.** `worker_runtime`, `manager_approval` and
       `approvals_in_manager` are recorded for each worker when it is launched (in the epic's worker record, written by the launcher and kept by
       `add-worker`). A worker's stops are approved by the value recorded for that worker, never the
