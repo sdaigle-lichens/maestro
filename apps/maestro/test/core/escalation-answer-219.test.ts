@@ -26,6 +26,7 @@ import {
   makeProject,
   removeProject,
   runPost,
+  setWorkerRoute,
   type Ctx,
 } from "../helpers/escalation-219.js";
 
@@ -140,5 +141,63 @@ describe("an answer given in the manager session is recorded and the worker's ch
     expect(hookOut(r.stdout)?.systemMessage).toMatch(/NOT recorded/);
     expect(readApproval(ctx.approvals, key(ctx))).toBeNull();
     expect(readPendingEscalation(ctx.approvals, key(ctx))).not.toBeNull();
+  });
+});
+
+describe("a Reject is recorded on every route that escalates, and its reason survives in full (219)", () => {
+  it("ask-here: the manager is not asked, so approval-escalate refuses the stop", () => {
+    setWorkerRoute(ctx, "ask-here");
+    const r = cli(ctx, [
+      "approval-escalate",
+      "--task",
+      TASK,
+      "--stop",
+      "commit",
+      "--commit",
+      ctx.commit,
+      "--reason",
+      "user-approval",
+    ]);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr + r.stdout).toMatch(/manager_approval is not enabled/);
+  });
+
+  it.each(["ask-manager", "manager-judges"] as const)(
+    "%s: the Reject is recorded, the hook says so, and approval-check from the worker runtime reports the rejection with its reason",
+    (route) => {
+      const runtime = setWorkerRoute(ctx, route);
+      // The manager escalates on the host; only the worker's approval-check runs in its container.
+      const question = escalate(ctx, "commit");
+      const r = runPost(ctx, captured(ctx, "answers-map.json", question, `Reject: ${REJECT_REASON}`));
+      expect(r.status).toBe(0);
+      expect(hookOut(r.stdout)?.systemMessage).toBeUndefined();
+      expect(hookOut(r.stdout)?.hookSpecificOutput?.additionalContext).toContain("Recorded");
+
+      expect(readApproval(ctx.approvals, key(ctx))).toMatchObject({ source: "user", decision: "rejected" });
+      const check = cli(ctx, ["approval-check", "--task", TASK, "--stop", "commit", "--commit", ctx.commit], runtime);
+      expect(check.status).toBe(2);
+      expect(check.stdout).toMatch(/^NOT APPROVED \(rejected\)/);
+      expect(check.stdout).toContain(REJECT_REASON);
+    }
+  );
+
+  it("a multi-line Reject reason is kept whole in the record and in approval-check's output", () => {
+    const first = "the tests do not cover the new branch";
+    const second = "and the second line names the commit to fix";
+    const question = escalate(ctx, "commit");
+    const r = runPost(ctx, captured(ctx, "answers-map.json", question, `Reject: ${first}\n${second}`));
+    expect(r.status).toBe(0);
+    expect(hookOut(r.stdout)?.systemMessage).toBeUndefined();
+    expect(hookOut(r.stdout)?.hookSpecificOutput?.additionalContext).toContain("Recorded");
+
+    const record = readApproval(ctx.approvals, key(ctx));
+    expect(record).toMatchObject({ source: "user", decision: "rejected" });
+    expect(record?.answer).toContain(first);
+    expect(record?.answer).toContain(second);
+    const check = cli(ctx, ["approval-check", "--task", TASK, "--stop", "commit", "--commit", ctx.commit]);
+    expect(check.status).toBe(2);
+    expect(check.stdout).toMatch(/^NOT APPROVED \(rejected\)/);
+    expect(check.stdout).toContain(first);
+    expect(check.stdout).toContain(second);
   });
 });

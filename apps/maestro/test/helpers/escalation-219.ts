@@ -1,13 +1,14 @@
 // `219`: shared fixtures for the escalation-answer tests. A real git checkout, an epic with a manager
 // session, and the plugin's own scripts run as children with a pinned HOME, so nothing touches the
-// developer's approvals or keys. The PostToolUse payloads come from the captured-shape fixtures in
-// test/fixtures/escalation-answer-219/.
+// developer's approvals or keys. The PostToolUse payloads come from the hand-built fixtures in
+// test/fixtures/escalation-answer-219/ (built from the documented tool_response shape, not captured live).
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 
+import { addWorker, removeWorker } from "../../src/core/epics.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "./env.js";
 
@@ -56,7 +57,11 @@ export function makeProject(prefix: string): Ctx {
     path.join(epicDir, "state.json"),
     JSON.stringify({ created_at: "2026-01-01T00:00:00.000Z", manager: { name: MANAGER }, workers: [], log: [] })
   );
-  writeSession(ctx, MANAGER_SID, { session_name: MANAGER, session_name_role: "manager" });
+  // A live manager: the recorded manager name is held by a session whose log was just written
+  // (isSessionLive reads the log's mtime when there is no heartbeat). Without it the worker's route is
+  // ask-here, and approval-check answers NOT-APPLICABLE, which is not the case these tests cover.
+  const managerPaths = writeSession(ctx, MANAGER_SID, { session_name: MANAGER, session_name_role: "manager" });
+  fs.writeFileSync(managerPaths.log, "");
   return ctx;
 }
 
@@ -111,7 +116,25 @@ export function escalate(ctx: Ctx, stop: "human review" | "commit" | "merge", co
   return m[1]!.trim();
 }
 
-/** A PostToolUse payload built from a captured-shape fixture, with `question` and `answer` filled in. */
+export type Route = "ask-manager" | "ask-here" | "manager-judges";
+
+// The worker launch settings that give each approval route (approvalRoute). manager-judges is a
+// containerized worker under manager_approval, so its commands run with the docker runtime.
+const WORKER_BY_ROUTE = {
+  "ask-manager": { runtime: "host", manager_approval: false, approvals_in_manager: true },
+  "ask-here": { runtime: "host", manager_approval: false, approvals_in_manager: false },
+  "manager-judges": { runtime: "docker", manager_approval: true, approvals_in_manager: true },
+} as const;
+
+/** Re-records the epic's worker for route, through the same API the setup uses. Returns the runtime its commands run with. */
+export function setWorkerRoute(ctx: Ctx, route: Route): "docker" | undefined {
+  const settings = WORKER_BY_ROUTE[route];
+  removeWorker(ctx.root, EPIC, "w-219");
+  addWorker(ctx.root, EPIC, "w-219", TASK, undefined, settings);
+  return settings.runtime === "docker" ? "docker" : undefined;
+}
+
+/** A PostToolUse payload built from a hand-built fixture (documented tool_response shape, not captured live), with `question` and `answer` filled in. */
 export function captured(ctx: Ctx, name: string, question: string, answer: string, session = MANAGER_SID) {
   const esc = (s: string) => JSON.stringify(s).slice(1, -1);
   const raw = fs

@@ -334,11 +334,12 @@ which case it is: "The user answers this one" (below) or "Judge it" (**Rules tha
 4. **Confirm before you tell the worker.** After the answer, the recording hook adds a line to this
    session saying the answer was recorded or why it was not. Then run
    `node .claude/scripts/maestro-epic.cjs approval-check --task <task.md> --stop "<stop>" --commit <sha>`.
-   Only if it accepts the record, tell the worker an answer is recorded, in one line starting
+   If it accepts the record, tell the worker an answer is recorded, in one line starting
    `[manager message]` (`SendMessage` for a host worker, its pane for a containerized one). Do not
-   state it as an approval: the worker reads the signed record with `approval-check`. Then
-   acknowledge the report.
-5. **If `approval-check` prints NOT APPROVED (missing) or the hook said the answer was not recorded,
+   state it as an approval: the worker reads the signed record with `approval-check`. If it prints
+   `NOT APPROVED (rejected)` with a reason, that is a recorded answer too: tell the worker it was
+   rejected, with the reason, and do not offer the fallback of step 5. Then acknowledge the report.
+5. **If `approval-check` prints NOT APPROVED (missing) (not `rejected`) or the hook said the answer was not recorded,
    do not tell the worker an answer is recorded.** Tell the user what the hook said, and offer the
    fallback: they tell the worker, in its own pane, to run `approval-request --unreachable --task
    <task.md> --stop "<stop>" --commit <sha>` and answer there. This works under both
