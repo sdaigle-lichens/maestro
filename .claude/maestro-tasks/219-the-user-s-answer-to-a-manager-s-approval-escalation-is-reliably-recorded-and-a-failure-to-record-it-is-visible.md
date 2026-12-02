@@ -36,3 +36,11 @@ Also: tests that feed the hook the real current PostToolUse payload shape (captu
 ## Blocked by
 
 - `216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md`
+
+## Manager direction
+
+m026 (round 1), on-track, with three points:
+
+1. **Removing the config gate on the recording path is acceptable on one condition:** a user record is still written only for a stop that has a pending escalation created by `approval-escalate` for that exact task, stop and commit. `approval-escalate` must itself refuse a task whose worker has no manager route (neither manager_approval nor approvals_in_manager recorded at launch). If that does not hold, keep a gate equivalent to it. A likely explanation for the 216 failure is exactly this gate disagreeing with the route (on the host, approval-check named the approvals-in-manager route, while the worker named manager_approval). Say in the done report whether that is the cause you found.
+2. **The fallback must work for a manager-approval worker.** In the 216 incident `approval-request --unreachable` was refused for a worker under manager_approval ("only the manager's record settles the stop"), so the skill's fallback was a dead end and the user had to commit and merge by hand. The skill's fallback must name a path that works for both routes. Choosing that path is yours; the user must never be left with only a hand commit.
+3. **The root cause stays open until confirmed live.** No payload could be captured in the container, so the visible failure message is how it gets confirmed. The done report gives exact steps for the manager and the user to run one live escalation after the merge (escalate, answer, `approval-check`) and to read the message if it fails.
