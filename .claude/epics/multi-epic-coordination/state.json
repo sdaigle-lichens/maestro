@@ -68,7 +68,7 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true,
-      "pane": "wR:p12"
+      "finished_at": "2026-12-02T00:05:51.748Z"
     }
   ],
   "log": [
@@ -592,6 +592,46 @@
       "file": "inbox/r009-211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
       "at": "2026-12-02T00:04:45.694Z",
       "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "file": "inbox/r010-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:06:20.038Z",
+      "from": "multi-epic-coordination-210"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "file": "inbox/r011-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:11:04.075Z",
+      "from": "multi-epic-coordination-210"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "file": "inbox/r012-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:15:09.684Z",
+      "from": "multi-epic-coordination-210"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "file": "inbox/r013-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:15:15.790Z",
+      "from": "multi-epic-coordination-210"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "file": "inbox/r014-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
+      "at": "2026-12-02T00:15:50.590Z",
+      "from": "multi-epic-coordination-210"
     }
   ],
   "boundaries": {

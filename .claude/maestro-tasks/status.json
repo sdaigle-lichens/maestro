@@ -1177,9 +1177,10 @@
     }
   },
   "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "multi-epic-coordination"
+    "epic": "multi-epic-coordination",
+    "unmerged": true
   },
   "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md": {
     "status": "done",
