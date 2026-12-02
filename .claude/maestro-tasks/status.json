@@ -1180,7 +1180,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "multi-epic-coordination",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "b6d82f006dcf2d419fc8c43aab77509c66f84775",
+      "at": "2026-12-02T00:22:03.730Z"
+    }
   },
   "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md": {
     "status": "done",
@@ -1193,7 +1197,7 @@
     }
   },
   "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md"
     ],
