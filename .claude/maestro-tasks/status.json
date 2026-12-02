@@ -1229,7 +1229,12 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "worktree /home/superadmin/gits/maestro-task-216 has uncommitted changes (22 path(s), e.g. MM .claude/maestro.json) — commit or discard them first",
+      "at": "2026-12-02T13:21:12.722Z"
+    }
   },
   "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md": {
     "status": "blocked",
@@ -1246,7 +1251,7 @@
     "epic": "containerized-workers"
   },
   "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md": {
-    "status": "ready",
+    "status": "blocked",
     "blockedBy": [
       "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
     ],

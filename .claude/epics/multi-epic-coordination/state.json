@@ -2,8 +2,8 @@
   "slug": "multi-epic-coordination",
   "created_at": "2026-11-28T15:52:48.839Z",
   "manager": {
-    "name": "multi-epic-coordinator",
-    "set_at": "2026-11-29T23:32:08.848Z"
+    "name": "maestro-mgr-97061b2f",
+    "set_at": "2026-12-02T00:46:51.273Z"
   },
   "workers": [
     {
@@ -58,7 +58,7 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true,
-      "pane": "wR:p11"
+      "finished_at": "2026-12-02T00:47:54.449Z"
     },
     {
       "name": "multi-epic-coordination-211",
