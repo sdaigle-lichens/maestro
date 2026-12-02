@@ -1185,7 +1185,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "multi-epic-coordination",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "298fc060db111fe537e8361de717d3d416d189a4",
+      "at": "2026-12-02T00:04:55.844Z"
+    }
   },
   "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md": {
     "status": "blocked",
@@ -1200,6 +1204,11 @@
       "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
+    "epic": "containerized-workers"
+  },
+  "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md": {
+    "status": "ready",
+    "blockedBy": [],
     "epic": "containerized-workers"
   }
 }
