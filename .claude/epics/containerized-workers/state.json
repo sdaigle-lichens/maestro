@@ -200,7 +200,7 @@
     },
     {
       "name": "containerized-workers-216",
-      "task": "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
+      "task": ".claude/maestro-tasks/216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
       "added_at": "2026-12-02T00:41:16.791Z",
       "runtime": "docker",
       "manager_approval": true,
@@ -1500,6 +1500,22 @@
       "verdict": "on-track",
       "effective": "on-track",
       "at": "2026-12-02T01:08:15.262Z",
+      "by": "maestro-mgr-c1a9c94e"
+    },
+    {
+      "kind": "note",
+      "id": "n018",
+      "from_epic": "multi-epic-coordination",
+      "from": "maestro-mgr-97061b2f",
+      "subject": "212 waits for 216 to merge; please tell us when it lands",
+      "file": "inbox/n018-from-multi-epic-coordination.md",
+      "at": "2026-12-02T01:29:16.635Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n018",
+      "file": "inbox/n018-from-multi-epic-coordination.md",
+      "at": "2026-12-02T01:29:45.390Z",
       "by": "maestro-mgr-c1a9c94e"
     }
   ],
