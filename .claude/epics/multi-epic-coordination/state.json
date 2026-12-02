@@ -531,6 +531,67 @@
       "file": "inbox/n012-from-containerized-workers.md",
       "at": "2026-12-01T23:46:16.771Z",
       "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "file": "inbox/r007-211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "at": "2026-12-01T23:52:58.639Z",
+      "from": "multi-epic-coordination-211"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "at": "2026-12-01T23:53:06.715Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "note",
+      "id": "n013",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "task 213 builds on 211 (shared helpers), blocked by 211 and 212",
+      "file": "inbox/n013-from-containerized-workers.md",
+      "at": "2026-12-02T00:03:21.456Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n013",
+      "file": "inbox/n013-from-containerized-workers.md",
+      "at": "2026-12-02T00:03:33.344Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "file": "inbox/r008-211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "at": "2026-12-02T00:04:12.925Z",
+      "from": "multi-epic-coordination-211"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "file": "inbox/r009-211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "at": "2026-12-02T00:04:18.129Z",
+      "from": "multi-epic-coordination-211"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "at": "2026-12-02T00:04:22.540Z",
+      "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
+      "at": "2026-12-02T00:04:45.694Z",
+      "by": "multi-epic-coordinator"
     }
   ],
   "boundaries": {
