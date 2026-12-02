@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.18"
-  last-update: c2376133e9111e529b51cf0b7fa8b4f2ec945ff3
+  version: "3.19"
+  last-update: e84b315c35aac8d37c90729f84bc4566c951b949
 ---
 
 # Core ↔ plugin parity
@@ -357,6 +357,12 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   undo a failed start. The git runner is injected; `fs`/`path` only, the grep stays `0`. A script the
   skill runs only as `${CLAUDE_PLUGIN_ROOT}/scripts/…` (`maestro-write-tasks.cjs`) is deliberately
   absent from `STATIC_ASSETS`: no project copy exists, so there is no mirror for parity to compare.
+- `210`: `maestro-epic` adds `recordEpicBase` (`epic-boundary.ts`: records the main checkout's HEAD as
+  the epic's base the first time one of its tasks is claimed, never moving a recorded base). Only
+  `maestro-task-status.cjs claim` requires it, lazily and inside a try/catch, so an older epic bundle
+  without the export leaves the base unrecorded instead of failing the claim. The end boundary now
+  scopes from each task's landing commit, all inside `epic-boundary.ts`, so no other export changed.
+  The grep stays `0`.
 
 ## Why the build is so specific
 

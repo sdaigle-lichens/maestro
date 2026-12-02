@@ -161,11 +161,11 @@
     },
     {
       "_key": "22fc657583fa0a3d897c061a7c3792eb",
-      "purpose": "Builds the first-install maestro.json v3 config: instances, available agents and skills, and either the infra-only three workflows or the full six, plus default skill lists.",
+      "purpose": "Returns the first-install maestro.json: seeded instances with their install-time skills, agents_available and skills_available, and either the infra-only three workflows or the full six, plus the default skill lists; the app and the terminal install (through the maestro-seed bundle) must produce the same seed.",
       "inputs": [
-        "implAgents",
-        "skillMap: discovered skills per agent",
-        "seedSkills: optional skills the project can invoke"
+        "implAgents: detected implementation agents",
+        "skillMap: install-time skills per agent",
+        "seedSkills: optional skills the project can invoke (the design check)"
       ],
       "outputs": [
         "MaestroConfigV3"
@@ -177,10 +177,29 @@
       "document_ref": null,
       "tags": [
         "maestro-seed-bundle",
-        "seed-profile"
+        "shared-with-app",
+        "chain-profile",
+        "stale-bundle-risk"
       ],
       "sig_seen": "function defaultV3Config(implAgents: string[], skillMap: SkillMap = {}, seedSkills: SeedSkills = {}): MaestroConfigV3",
-      "hash_seen": "e312a93c0322a8d80f06b52f619a8f5fd2153c2f92852a4ad0c6fc74dfd84cd8"
+      "hash_seen": "4c5761c88a1f3b2730cae2408aa0f2d7a6c26448704dbf0b448a9f9cf1fc1890"
+    },
+    {
+      "_key": "24a8e5718c40051b1912918494c66571",
+      "purpose": "Returns a condition-edge builder for one workflow that asks a shared side tracker which side each edge's curve takes, keeping the alternation state in one place.",
+      "inputs": [
+        "nodes: the workflow's nodes"
+      ],
+      "outputs": [
+        "(from, to, label) => MaestroEdgeV3"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle"
+      ],
+      "sig_seen": "function conditionEdger(nodes: MaestroNodeV3[]): (from: string, to: string, label: string) => MaestroEdgeV3",
+      "hash_seen": "8b03c4b41c140465a4504b3fbb5c1e9f373f9dd5ade286fc9855867207d46952"
     },
     {
       "_key": "25d34773fac17adb7a1527ee03f0827c",
@@ -206,9 +225,9 @@
     },
     {
       "_key": "289cd5ad3512147542be0d62be7034cd",
-      "purpose": "Never-throwing reader of maestro.json's start and end skill lists and its landing skill, returning empty lists and no landing skill for degenerate input and keeping the landing skill out of maestroEnd; shared by the app and the runtime scripts through a generated bundle.",
+      "purpose": "Resolves a parsed config into ResolvedSkillLists, keeping the landing skill and both built-in landing skills out of the end list and returning empty lists for any degenerate input; ships in the maestro-skill-lists bundle behind the Step-1/end-skills scripts and also reaches maestro-seed.",
       "inputs": [
-        "cfg (unknown, usually raw JSON.parse output)"
+        "cfg: parsed maestro.json (any shape)"
       ],
       "outputs": [
         "ResolvedSkillLists"
@@ -218,10 +237,13 @@
       ],
       "document_ref": null,
       "tags": [
-        "shared-with-runtime"
+        "skill-lists",
+        "maestro-skill-lists-bundle",
+        "shared-with-app",
+        "never-throws"
       ],
       "sig_seen": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
-      "hash_seen": "d3bd40c61102b2a8ef8c3dc78113455c6327cd148a11df205521526ee817aa90"
+      "hash_seen": "706a139a41b7e5914a99fb4197ba6298e7a00b1f6aa4cee70447c086a83c8bc2"
     },
     {
       "_key": "29daca6f72378527f19ec0bf39d53a3a",
@@ -261,6 +283,55 @@
       ],
       "sig_seen": "function columnNodes(ids: string[], skillCount: SkillCount = () => 0): MaestroNodeV3[]",
       "hash_seen": "fb9e38abc635f90931c88d290528ce4d3a4ed6fd128005caee07be4f8476f6ca"
+    },
+    {
+      "_key": "2f9832bcf1794646654c4be48f4e4dd9",
+      "purpose": "Returns `pr_skill` when it is a usable skill id, else the default PR skill.",
+      "inputs": [
+        "value: the raw pr_skill field"
+      ],
+      "outputs": [
+        "string skill id"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-lists",
+        "never-throws"
+      ],
+      "sig_seen": "function prSkillOf(value: unknown): string",
+      "hash_seen": "9927fd7350de566617cae250ce63798183af6b29671575c7c92ea19c77b4cd4d"
+    },
+    {
+      "_key": "38d9198f7224b5f60068b37718b098ce",
+      "purpose": "One route a workflow allows: the bare sender, the bare receiver (null when the edge reaches no agent, e.g. into a review node) and the label (`success` or the condition edge's text).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-session-bundle",
+        "route-walk",
+        "fs-free"
+      ],
+      "sig_seen": "export interface HandoffRoute {",
+      "hash_seen": "ba61df4b39eb338791ee474223a21152f2dd68f304efe01522afde4245a2a5a0"
+    },
+    {
+      "_key": "3ba86c797cfa744bd5e923ae2b2ffd4a",
+      "purpose": "Everything skill availability is decided from: project, user and installed-plugin skill ids, enabled and disabled plugins, merged skillOverrides and disableBundledSkills.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "shared-with-app"
+      ],
+      "sig_seen": "export interface SkillSources {",
+      "hash_seen": "8b8266f4cad03c99294c7bcad8899c0f6263eaec68b0240b76cbbc7930e64a24"
     },
     {
       "_key": "3c553ee9fc2db49b23161c8ddd70f321",
@@ -319,6 +390,25 @@
       "tags": [],
       "sig_seen": "function landingSkillOf(value: unknown, end: string[]): string | null",
       "hash_seen": "f280348979b0eccc386aab2993524ff7d5510fa65f115d028eff3a889af9c5be"
+    },
+    {
+      "_key": "47f61d9cf4114bc5c1d26cd45152c641",
+      "purpose": "Returns the plugin names whose merged enabledPlugins value (user, project, project-local settings) is true.",
+      "inputs": [
+        "projectRoot",
+        "homeDir: defaults to os.homedir(), overridable in tests"
+      ],
+      "outputs": [
+        "string[] of plugin names"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "never-throws"
+      ],
+      "sig_seen": "function readEnabledPlugins(projectRoot: string, homeDir: string = os.homedir()): string[]",
+      "hash_seen": "efc762e28c6848db306fb7de82700e4f782bab5b60442db4ac878b4dc1213395"
     },
     {
       "_key": "4e3a598c4f5e3231e2aba704a41a8385",
@@ -524,24 +614,42 @@
     },
     {
       "_key": "6934f1a0f79be4dd3be65d3a8e4c3acc",
-      "purpose": "Builds the infra-only profile's default workflow (main-session, infra, human review, reviewer, scribe) with reviewer and human-review fix routes looping back to the infra agent.",
+      "purpose": "Builds the infra-only profile's `default` workflow (infra → human review → reviewer → scribe, no test or refactor) with the reviewer FAIL and the human-review correction both looping back to the infra agent.",
       "inputs": [
-        "impl",
-        "skillCount: layout spacing callback"
+        "impl: a chain whose only agent is infra",
+        "skillCount: per-agent skill count for vertical spacing"
       ],
       "outputs": [
-        "MaestroWorkflowV3"
+        "MaestroWorkflowV3 named default"
       ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "maestro-seed-bundle",
-        "seed-profile"
+        "chain-profile"
       ],
       "sig_seen": "function buildInfraWorkflow(impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "hash_seen": "b5acbe244997ac5f9486a2e0023ebe3b39750645a19796868d5e64032959bda0"
+      "hash_seen": "e57896871a10f3d724fe76050119cf88a7e66994e394ce00a18fc17c1e7fe844"
+    },
+    {
+      "_key": "6969cd415548e8aabab79f3756b3a35a",
+      "purpose": "Reads every skill source once (project skill walk, ~/.claude/skills, installed_plugins.json, merged settings) into a SkillSources record.",
+      "inputs": [
+        "projectRoot",
+        "homeDir: defaults to os.homedir(), overridable in tests"
+      ],
+      "outputs": [
+        "SkillSources"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "shared-with-app",
+        "never-throws"
+      ],
+      "sig_seen": "function readSkillSources(projectRoot: string, homeDir: string = os.homedir()): SkillSources",
+      "hash_seen": "72cbd9083b7a92d591853938d13457a17219d98277b195af4b2864807e9c8c6e"
     },
     {
       "_key": "6e41be76b83764e6854f356523ec8706",
@@ -610,31 +718,30 @@
     },
     {
       "_key": "76b0e4b00a9902c638af8b34a9e40007",
-      "purpose": "Seeds the default or tdd workflow graph (happy-path column, refactor side node, condition edges including the scribe → test follow-up and manager-review loop-backs); bundled into maestro-seed, so its imported label modules must be rebuilt with it.",
+      "purpose": "Builds the seeded `default` or `tdd` workflow: the impl chain, manager review, test, reviewer and scribe on the happy path, plus the condition routes (code FAILs split per impl agent when there are several, the scribe → test follow-up, the manager-review loop-backs).",
       "inputs": [
         "name: workflow name",
-        "kind: default | tdd",
-        "impl: implementation agent chain",
-        "skillCount: per-agent skill count for layout"
+        "kind: \"default\" (impl first) or \"tdd\" (tests first)",
+        "impl: implementation-agent chain",
+        "skillCount: per-agent skill count for vertical spacing"
       ],
       "outputs": [
-        "MaestroWorkflowV3"
+        "MaestroWorkflowV3 with placed condition labels"
       ],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "maestro-architecture"
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "maestro-seed",
-        "rebuild-trigger"
+        "maestro-seed-bundle",
+        "shared-with-app"
       ],
       "sig_seen": "function buildWorkflow(name: string, kind: \"default\" | \"tdd\", impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "hash_seen": "507e8c7e0a338d7635bd3973a97585a03769e43ca2406986d85f763552428731"
+      "hash_seen": "78b2a4945b560cb8970b05b64730293d83996d0ff311451a5d92795dc6dd5ef8"
     },
     {
       "_key": "7c957003088f3ec4948ac888ba22ec66",
-      "purpose": "The resolved start, end and landing skill lists the app and the runtime scripts both read: maestro start/end, to-maestro-tasks start, the landing skill (or null) and the maestro-manager start/end lists.",
+      "purpose": "The resolved skill lists: start lists for /maestro and /to-maestro-tasks, the end list without the landing skill, the landing skill (or null), the PR skill, and the manager's start and end lists.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -643,10 +750,10 @@
       "document_ref": null,
       "tags": [
         "skill-lists",
-        "shared-source"
+        "maestro-skill-lists-bundle"
       ],
       "sig_seen": "export interface ResolvedSkillLists {",
-      "hash_seen": "10155919f65727e5fc1041da7b937bbe87912559f6991959fdb0df3da8b96e49"
+      "hash_seen": "009ea5e84378c4b0db38051e3eca566faf7e567b8820fed1e3f76bdee2aee76d"
     },
     {
       "_key": "849c9260fa85b9c6d5cfe28066402cc4",
@@ -703,23 +810,43 @@
       "hash_seen": "b89e961a27ac0e6832f3e5421db47cd2fff04c6be359d239ab1d27d1d16c22f3"
     },
     {
-      "_key": "8dec0390a3b2ba9582fb127289cd7f1e",
-      "purpose": "Collects every skill id a config of any shape references (available list, instances, skill lists, landing skill, workflow skill nodes) with where each is used.",
+      "_key": "8c509a12f8edf61f36b1a3e3c5db69f5",
+      "purpose": "Says why a skill id does not resolve (switched off, plugin not installed or enabled, skill not in plugin, bundled skills disabled, not found) or returns null when it does; the single availability verdict the seed, the stale-reference check and `planPrLanding` share.",
       "inputs": [
-        "cfg (unknown)"
+        "sources: SkillSources",
+        "id: bare or plugin:skill id"
       ],
       "outputs": [
-        "Map of skill id to usage locations"
+        "UnavailableReason | null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "shared-with-app"
+      ],
+      "sig_seen": "function whyUnavailable(sources: SkillSources, id: string): UnavailableReason | null",
+      "hash_seen": "21b75a4a3b7cce24687c9350927358952ab1295dc81e455ba128d3a4dbb3a53e"
+    },
+    {
+      "_key": "8dec0390a3b2ba9582fb127289cd7f1e",
+      "purpose": "Collects every skill id a parsed config references with where it appears: skills_available, instance loaded/referenced skills, start/end skill lists, landing_skill, pr_skill and workflow skill nodes; tolerates any shape.",
+      "inputs": [
+        "cfg: JSON.parse output of maestro.json"
+      ],
+      "outputs": [
+        "Map<skill id, locations[]>"
       ],
       "cross_concept_refs": [
         "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "shared-with-runtime"
+        "maestro-skill-availability-bundle",
+        "never-throws"
       ],
       "sig_seen": "function collectSkillRefs(cfg: unknown): Map<string, string[]>",
-      "hash_seen": "06ea069d8d054f19530f08d76b9636198210c9d03cd70b2ff86844209ca790bf"
+      "hash_seen": "92b7adf907fe7613b5d574764e270124962755898e02e7d93cc57aa7fdf05c54"
     },
     {
       "_key": "8f0c9cb0b9b75388707a7ae93647d936",
@@ -766,26 +893,25 @@
     },
     {
       "_key": "9dc87e232419ca2dd72b6cfe1f946693",
-      "purpose": "Seeds the Tests workflow (test → reviewer → scribe, with refactor and impl side nodes, fix routes back to test and the scribe → test follow-up edge); bundled into maestro-seed.",
+      "purpose": "Builds the seeded `Tests` workflow: test → reviewer → scribe, with a refactor side node and reviewer/test/refactor fix routes through the impl agent(s), each of which routes back to @test once the fix lands.",
       "inputs": [
         "name: workflow name",
-        "impl: implementation agent chain",
-        "skillCount: per-agent skill count for layout"
+        "impl: implementation-agent chain",
+        "skillCount: per-agent skill count for vertical spacing"
       ],
       "outputs": [
         "MaestroWorkflowV3"
       ],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "maestro-architecture"
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "maestro-seed",
-        "rebuild-trigger"
+        "maestro-seed-bundle",
+        "shared-with-app"
       ],
       "sig_seen": "function buildTestsWorkflow(name: string, impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "hash_seen": "51c19bd604576b4a2c6182c9f4514daffa216ad9a39eb48e2d91282bfce7ca0a"
+      "hash_seen": "b2391367631705dd3a7e8f13d8b59240a10762675ab0a177cf4aa90a3044c8f6"
     },
     {
       "_key": "a131dd421044c70768c485ee012aabe8",
@@ -828,9 +954,9 @@
     },
     {
       "_key": "b77df4d82549bbcfc76f6200f8300467",
-      "purpose": "Returns the resolved skill lists and landing skill in the shape maestro.json stores them.",
+      "purpose": "Returns the resolved lists in the shape maestro.json stores (start_skills, end_skills, landing_skill, pr_skill), which the app reads and writes.",
       "inputs": [
-        "cfg (unknown)"
+        "cfg: parsed maestro.json"
       ],
       "outputs": [
         "Required<MaestroSkillListsSlice>"
@@ -839,9 +965,12 @@
         "maestro-config-model"
       ],
       "document_ref": null,
-      "tags": [],
+      "tags": [
+        "skill-lists",
+        "shared-with-app"
+      ],
       "sig_seen": "function skillListsSlice(cfg: unknown): Required<MaestroSkillListsSlice>",
-      "hash_seen": "0fef1f21bd167df8acc00cfccfcb102ccc497e80eee8dfeb14e7361ee4e0f9e4"
+      "hash_seen": "985362d52b23a65047a8ac8534a54b7d95c095c1c03832596de9f7aec03dd772"
     },
     {
       "_key": "bbbf256834b192acce958b16e78ed27e",
@@ -862,6 +991,23 @@
       ],
       "sig_seen": "function isSkillListed(sources: DisableRules, name: string, plugin?: string): boolean",
       "hash_seen": "7a9b5a8b1e23c70187ea56464a9c80a239c4602ebd8e40e372e49e03ff638ce1"
+    },
+    {
+      "_key": "bea8da6ccb5cf476c5be1bc72ecca6ef",
+      "purpose": "Turns a column of node ids into the happy path's success edges, starting from main-session.",
+      "inputs": [
+        "column: node ids in order"
+      ],
+      "outputs": [
+        "MaestroEdgeV3[] of success edges"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle"
+      ],
+      "sig_seen": "function successChain(column: string[]): MaestroEdgeV3[]",
+      "hash_seen": "f3e80ea6e8f5db64ca31b16e3aa237e733b1bf2a7ab513d5231a1f1e01dd19c5"
     },
     {
       "_key": "c1e811153eac03ecc796b62709067e43",
@@ -962,34 +1108,14 @@
     },
     {
       "_key": "dc42a24576a8ee631312720d83abbb9c",
-      "purpose": "Builds a linear happy-path workflow from main-session through each step with success edges only, mapping review ids to review nodes, 'skill:<id>' to inline skill nodes and anything else to agent nodes, then places condition labels.",
+      "purpose": "Builds a linear success-only workflow from a list of step ids, mapping human/manager review ids to review nodes, `skill:<id>` to an inline skill node and anything else to an agent node.",
       "inputs": [
         "name: workflow name",
         "steps: ordered step ids",
-        "skillCount: skills per instance, for spacing"
+        "skillCount: per-agent skill count for vertical spacing"
       ],
       "outputs": [
-        "MaestroWorkflowV3"
-      ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
-      "document_ref": null,
-      "tags": [
-        "seed-workflow",
-        "layout"
-      ],
-      "sig_seen": "function linearWorkflow(name: string, steps: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "hash_seen": "53c9a6da873cd1d55b94837b05e5d2c1362c21534da6002e37440862409cc598"
-    },
-    {
-      "_key": "e40495a205b64a6ab5442973869876fa",
-      "purpose": "Returns the sorted agent names a seed for this chain will have instances for, dropping test and refactor in the infra-only profile.",
-      "inputs": [
-        "implAgents"
-      ],
-      "outputs": [
-        "string[]"
+        "MaestroWorkflowV3 with only success edges"
       ],
       "cross_concept_refs": [
         "maestro-config-model"
@@ -997,10 +1123,49 @@
       "document_ref": null,
       "tags": [
         "maestro-seed-bundle",
-        "seed-profile"
+        "shared-with-app"
+      ],
+      "sig_seen": "function linearWorkflow(name: string, steps: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
+      "hash_seen": "d1ebe642a3263eedb6e4f8fed46d98741d95b86657814a799ec39108debfdd05"
+    },
+    {
+      "_key": "de95a0cbb17442bd745111ab13a67cb6",
+      "purpose": "Reports the config's skill references that do not resolve, each with a fix-it suggestion, plus suggestions for a missing start_skills block and for a code-graph project whose plugin is off; advisory only.",
+      "inputs": [
+        "projectRoot",
+        "cfg: parsed maestro.json",
+        "homeDir: optional override"
+      ],
+      "outputs": [
+        "{ dangling, suggestions }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability-bundle",
+        "shared-with-app"
+      ],
+      "sig_seen": "function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string): SkillRefReport",
+      "hash_seen": "98d56d9ab0077d049c40cb930ecaa42a21c529e60726f50a36666cdee991c1ad"
+    },
+    {
+      "_key": "e40495a205b64a6ab5442973869876fa",
+      "purpose": "Returns the sorted agent names a seed for this impl chain has instances for: impl plus reviewer/scribe for the infra-only profile, impl plus test/reviewer/refactor/scribe otherwise; reads the same `chainProfile` decision as `defaultV3Config` so the two never disagree.",
+      "inputs": [
+        "implAgents: detected implementation agents (empty falls back to backend)"
+      ],
+      "outputs": [
+        "string[] of agent names"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle",
+        "shared-with-app",
+        "chain-profile"
       ],
       "sig_seen": "function seededAgentNames(implAgents: string[]): string[]",
-      "hash_seen": "7d55d221c3ba4c43eaa4b9210487ca988c0d6a5b5c8547881e5717faaa11a22c"
+      "hash_seen": "27058c02c7a4835f260f8432a29a417b30a1ef1522e46eb4d341b8a9fdaae227"
     },
     {
       "_key": "eb13199d6d91056c34b402dac9fa2ef3",
@@ -1059,6 +1224,24 @@
       ],
       "sig_seen": "function readJson(file: string): unknown",
       "hash_seen": "eed1d31a8361670ab880b268f2382c9e302dfce573c60e0799e4da3cb022c348"
+    },
+    {
+      "_key": "f708dcf2adbc0cbf2f216ad781ac90fa",
+      "purpose": "The one private profile decision: resolves the fallback chain (else [\"backend\"]) and whether it is exactly the infra agent, read by both `seededAgentNames` and `defaultV3Config`.",
+      "inputs": [
+        "implAgents: detected implementation agents"
+      ],
+      "outputs": [
+        "{ impl, infraOnly }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-seed-bundle",
+        "chain-profile"
+      ],
+      "sig_seen": "function chainProfile(implAgents: string[]): { impl: string[]; infraOnly: boolean; }",
+      "hash_seen": "16b35b044fd6a1ba9e4358620f7cea848365735545dc792e601e5a2b36ca78b9"
     },
     {
       "_key": "fa09e199005b1e76223eff431a12cdd6",
