@@ -226,7 +226,7 @@ export interface EpicState {
    * `194`: tasks whose worker's message to the manager failed, with the manager it failed to reach.
    * While that manager is still the recorded one, the worker asks the user in its own session.
    */
-  unreachable?: Record<string, { manager: string; at: string }>;
+  unreachable?: Record<string, { manager: string; at: string; escalated?: boolean }>;
 }
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -547,16 +547,24 @@ export function approvalRouteForTask(
     approvalsInManager,
     manager,
     unreachable: !!manager && state?.unreachable?.[path.basename(task)]?.manager === manager,
+    userFallback:
+      !!manager &&
+      state?.unreachable?.[path.basename(task)]?.manager === manager &&
+      state?.unreachable?.[path.basename(task)]?.escalated === true,
     managerLive,
   });
   return { route, epic, manager, approvalsInManager, managerLive };
 }
 
 /** `194`: record that the worker on `task` could not message the epic's manager. */
-export function markManagerUnreachable(projectRoot: string, slug: string, task: string): void {
+export function markManagerUnreachable(projectRoot: string, slug: string, task: string, escalated = false): void {
   updateState(projectRoot, slug, (s) => {
     if (!s.manager) return;
-    s.unreachable = { ...s.unreachable, [path.basename(task)]: { manager: s.manager.name, at: now() } };
+    // `219`: `escalated` is set only by the CLI, after it found the manager's pending escalation.
+    s.unreachable = {
+      ...s.unreachable,
+      [path.basename(task)]: { manager: s.manager.name, at: now(), ...(escalated ? { escalated: true } : {}) },
+    };
   });
 }
 

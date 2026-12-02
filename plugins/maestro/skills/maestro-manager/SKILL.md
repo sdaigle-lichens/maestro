@@ -35,7 +35,9 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
   finding, a second redirect on the same ticket. For these run `maestro-epic.cjs approval-escalate
   --task <t> --stop <s> --commit <sha> --reason <reason>`, then ask the user with `AskUserQuestion`
   using the question it prints (it carries an `approval-escalation:` marker) and options starting
-  `Approve` / `Reject`; a hook records the user's answer. `approve` refuses while that escalation is
+  `Approve` / `Reject`; a hook records the user's answer and tells this session whether it did.
+  Run `approval-check` before telling the worker anything is recorded (**Answering an approval
+  request**, steps 4 and 5). `approve` refuses while that escalation is
   pending, and you cannot write the user's record yourself.
 - **Approvals in this session (`approvals_in_manager`): you relay, the user answers.** With that
   setting on when a worker was launched (host or containerized), its human-review, commit and merge
@@ -329,9 +331,21 @@ which case it is: "The user answers this one" (below) or "Judge it" (**Rules tha
 3. Ask with `AskUserQuestion`, options `Approve` and `Reject` (their reason through the free-text
    option), using the printed question exactly, marker and commit included. Pass no `answers`: a hook
    denies a marked question that arrives already answered, and records only what the user picks.
-4. Tell the worker an answer is recorded, in one line starting `[manager message]` (`SendMessage` for
-   a host worker, its pane for a containerized one). Do not state it as an approval: the worker reads
-   the signed record with `approval-check`. Then acknowledge the report.
+4. **Confirm before you tell the worker.** After the answer, the recording hook adds a line to this
+   session saying the answer was recorded or why it was not. Then run
+   `node .claude/scripts/maestro-epic.cjs approval-check --task <task.md> --stop "<stop>" --commit <sha>`.
+   Only if it accepts the record, tell the worker an answer is recorded, in one line starting
+   `[manager message]` (`SendMessage` for a host worker, its pane for a containerized one). Do not
+   state it as an approval: the worker reads the signed record with `approval-check`. Then
+   acknowledge the report.
+5. **If `approval-check` prints NOT APPROVED (missing) or the hook said the answer was not recorded,
+   do not tell the worker an answer is recorded.** Tell the user what the hook said, and offer the
+   fallback: they tell the worker, in its own pane, to run `approval-request --unreachable --task
+   <task.md> --stop "<stop>" --commit <sha>` and answer there. This works under both
+   `manager_approval` and `approvals_in_manager`: under `manager_approval` it is accepted only
+   because you already ran `approval-escalate` for that exact stop and commit (it refuses with no
+   pending escalation), and it then lets the worker ask the user in its own pane. Never write the
+   record yourself, and do not clear the escalation first.
 
 If the question cannot be asked (no `AskUserQuestion`), tell the worker to ask in its own session
 (`approval-request --unreachable`). Never run `approve` for such a worker, and never write or edit

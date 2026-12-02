@@ -1,0 +1,32 @@
+{
+  "_provenance": "PostToolUse AskUserQuestion payload written by hand from the shape the answer parser reads (answers map keyed by question text). Not captured live from Claude Code: no live capture was possible in the container (task 219).",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "__QUESTION__",
+        "header": "Escalation",
+        "multiSelect": false,
+        "options": [
+          { "label": "Approve", "description": "Record the approval" },
+          { "label": "Reject", "description": "Stop the worker" }
+        ]
+      }
+    ]
+  },
+  "tool_response": {
+    "questions": [
+      {
+        "question": "__QUESTION__",
+        "header": "Escalation",
+        "multiSelect": false,
+        "options": [
+          { "label": "Approve", "description": "Record the approval" },
+          { "label": "Reject", "description": "Stop the worker" }
+        ]
+      }
+    ],
+    "answers": { "__QUESTION__": "__ANSWER__" }
+  }
+}

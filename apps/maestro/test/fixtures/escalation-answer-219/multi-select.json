@@ -1,0 +1,32 @@
+{
+  "_provenance": "PostToolUse AskUserQuestion payload for a multi-select question, answer as a list. Hand-written from the parser's documented shape, not captured live (task 219).",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "__QUESTION__",
+        "header": "Escalation",
+        "multiSelect": true,
+        "options": [
+          { "label": "Approve", "description": "Record the approval" },
+          { "label": "Reject", "description": "Stop the worker" }
+        ]
+      }
+    ]
+  },
+  "tool_response": {
+    "questions": [
+      {
+        "question": "__QUESTION__",
+        "header": "Escalation",
+        "multiSelect": true,
+        "options": [
+          { "label": "Approve", "description": "Record the approval" },
+          { "label": "Reject", "description": "Stop the worker" }
+        ]
+      }
+    ],
+    "answers": { "__QUESTION__": ["__ANSWER__"] }
+  }
+}

@@ -83,8 +83,14 @@ export function approvalRoute(input: {
    * absent means it cannot be told (a containerized worker): the recorded manager counts as live.
    */
   managerLive?: boolean | null;
+  /**
+   * `219`: the manager escalated this worker's stop to the user and the user's answer could not be
+   * recorded, so the user answers in the worker's own pane (`approval-request --unreachable`, accepted
+   * under `manager_approval` only while that escalation is pending). It ends `manager-judges`.
+   */
+  userFallback?: boolean;
 }): ApprovalRoute {
-  if (input.containerWorker && input.managerApproval) return "manager-judges";
+  if (input.containerWorker && input.managerApproval && !input.userFallback) return "manager-judges";
   const reachable = !!input.manager?.trim() && !input.unreachable && input.managerLive !== false;
   return input.approvalsInManager && reachable ? "ask-manager" : "ask-here";
 }
@@ -564,14 +570,58 @@ export interface EscalationAnswer {
   question?: string;
 }
 
+/** One answer value: a label, a list of labels (multi-select) or an object carrying the label. */
+function answerValue(v: unknown): string[] {
+  if (typeof v === "string") return [v];
+  if (Array.isArray(v)) return v.flatMap(answerValue);
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    for (const k of ["answer", "label", "value", "text"]) if (typeof o[k] === "string") return [o[k] as string];
+  }
+  return [];
+}
+
+/**
+ * `219`: the pairs of a tool-result sentence such as
+ * `User has answered your questions: "<question>"="Approve". You can now continue...`, or [] when the
+ * text carries none (a bare label such as `Approve`).
+ */
+function quotedAnswers(text: string): string[] {
+  const out: string[] = [];
+  const re = /"(?:[^"\\]|\\.)*"\s*=\s*"((?:[^"\\]|\\.)*)"/g;
+  for (let m = re.exec(text); m; m = re.exec(text)) out.push((m[1] as string).replace(/\\(.)/g, "$1"));
+  return out;
+}
+
+/**
+ * The answer texts of a PostToolUse `tool_response`. The answer has come as an `answers` map keyed by
+ * question text, as a bare string, as the result sentence above and as content blocks; all are read.
+ * A shape none of these fits returns its JSON, which reads as no decision.
+ */
 function answerTexts(toolResponse: unknown, question: string): string[] {
-  if (typeof toolResponse === "string") return [toolResponse];
+  if (typeof toolResponse === "string") {
+    const quoted = quotedAnswers(toolResponse);
+    return quoted.length ? quoted : [toolResponse];
+  }
+  if (Array.isArray(toolResponse)) {
+    const texts = toolResponse.flatMap((b) => answerTexts(b, question));
+    return texts.length ? texts : [JSON.stringify(toolResponse)];
+  }
   if (!toolResponse || typeof toolResponse !== "object") return [];
-  const answers = (toolResponse as { answers?: unknown }).answers;
+  const o = toolResponse as Record<string, unknown>;
+  const answers = o.answers;
   if (answers && typeof answers === "object" && !Array.isArray(answers)) {
     const map = answers as Record<string, unknown>;
-    if (typeof map[question] === "string") return [map[question] as string];
-    return Object.values(map).filter((v): v is string => typeof v === "string");
+    const mine = answerValue(map[question]);
+    if (mine.length) return mine;
+    const all = Object.values(map).flatMap(answerValue);
+    if (all.length) return all;
+  }
+  for (const k of ["content", "text", "result", "output", "answer"]) {
+    if (typeof o[k] === "string" || Array.isArray(o[k])) {
+      const texts = answerTexts(o[k], question);
+      if (texts.length && texts[0] !== JSON.stringify(o[k])) return texts;
+    }
   }
   return [JSON.stringify(toolResponse)];
 }
@@ -854,7 +904,7 @@ export function escalateStop(
 export function recordUserAnswer(
   root: string,
   input: { project: string; epic: string; answer: EscalationAnswer; keysDir: string }
-): { ok: true; file: string } | { ok: false; message: string } {
+): { ok: true; file: string; commit: string } | { ok: false; message: string } {
   const { answer } = input;
   if (!answer.decision) return { ok: false, message: "the answer is not a clear Approve or Reject" };
   const key: ApprovalKey = { project: input.project, epic: input.epic, task: answer.task, stop: answer.stop };
@@ -872,5 +922,5 @@ export function recordUserAnswer(
     answer: answer.answer,
     signWith: ensureSigningKey(input.keysDir, root),
   });
-  return { ok: true, file };
+  return { ok: true, file, commit: pending.commit };
 }

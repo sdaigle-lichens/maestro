@@ -566,14 +566,45 @@ function escalationMarker(task, stop) {
   return `approval-escalation:${import_node_path3.default.basename(task)}:${stopSlug(stop)}`;
 }
 var MARKER_RE = /approval-escalation:([^\s:]+\.md):(human-review|commit|merge)/;
+function answerValue(v) {
+  if (typeof v === "string") return [v];
+  if (Array.isArray(v)) return v.flatMap(answerValue);
+  if (v && typeof v === "object") {
+    const o = v;
+    for (const k of ["answer", "label", "value", "text"]) if (typeof o[k] === "string") return [o[k]];
+  }
+  return [];
+}
+function quotedAnswers(text2) {
+  const out = [];
+  const re = /"(?:[^"\\]|\\.)*"\s*=\s*"((?:[^"\\]|\\.)*)"/g;
+  for (let m = re.exec(text2); m; m = re.exec(text2)) out.push(m[1].replace(/\\(.)/g, "$1"));
+  return out;
+}
 function answerTexts(toolResponse, question) {
-  if (typeof toolResponse === "string") return [toolResponse];
+  if (typeof toolResponse === "string") {
+    const quoted = quotedAnswers(toolResponse);
+    return quoted.length ? quoted : [toolResponse];
+  }
+  if (Array.isArray(toolResponse)) {
+    const texts = toolResponse.flatMap((b) => answerTexts(b, question));
+    return texts.length ? texts : [JSON.stringify(toolResponse)];
+  }
   if (!toolResponse || typeof toolResponse !== "object") return [];
-  const answers = toolResponse.answers;
+  const o = toolResponse;
+  const answers = o.answers;
   if (answers && typeof answers === "object" && !Array.isArray(answers)) {
     const map = answers;
-    if (typeof map[question] === "string") return [map[question]];
-    return Object.values(map).filter((v) => typeof v === "string");
+    const mine = answerValue(map[question]);
+    if (mine.length) return mine;
+    const all = Object.values(map).flatMap(answerValue);
+    if (all.length) return all;
+  }
+  for (const k of ["content", "text", "result", "output", "answer"]) {
+    if (typeof o[k] === "string" || Array.isArray(o[k])) {
+      const texts = answerTexts(o[k], question);
+      if (texts.length && texts[0] !== JSON.stringify(o[k])) return texts;
+    }
   }
   return [JSON.stringify(toolResponse)];
 }
@@ -747,7 +778,7 @@ function recordUserAnswer(root, input) {
     answer: answer.answer,
     signWith: ensureSigningKey(input.keysDir, root)
   });
-  return { ok: true, file };
+  return { ok: true, file, commit: pending.commit };
 }
 
 // src/core/worker-runtime.ts

@@ -1,0 +1,19 @@
+{
+  "_provenance": "PostToolUse AskUserQuestion payload in a response shape the parser does not know. Hand-written for the no-decision case (task 219).",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "__QUESTION__",
+        "header": "Escalation",
+        "multiSelect": false,
+        "options": [
+          { "label": "Approve", "description": "Record the approval" },
+          { "label": "Reject", "description": "Stop the worker" }
+        ]
+      }
+    ]
+  },
+  "tool_response": { "status": "submitted", "result": { "choice": 1 } }
+}
