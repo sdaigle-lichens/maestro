@@ -420,7 +420,8 @@ A project whose landing skill is `land-the-task-with-pr` ends each task with an 
 a merge. The worker records `pr-opened <url>` (a containerized worker sends you a `PR request:` report
 with the host commands; run them on the host or hand them to the user), and the task's dependents wait
 (`waiting on merge: PR <url> open`). Its worktree and `task-NNN` branch stay until `mark-merged`; never
-remove them while the PR is open.
+remove them while the PR is open. `mark-merged` then removes the worktree (restoring the session state
+from it first) and deletes the branch, as `merge` does, and prints what it removed.
 
 - **The push and the PR are the user's to approve, in the worker's session.** Never write an
   `approve` record for them, and never answer a worker's `Push ...` question for the user.
@@ -433,7 +434,10 @@ remove them while the PR is open.
 - **Squash or rebase merge.** The PR head is then not on the default branch: run
   `mark-merged "<NNN-filename.md>" --merged-as <sha>`, with the commit the PR landed as, which must be
   on the local default branch (the user reads it from the default branch's log). `mark-merged` refuses
-  rather than guess.
+  rather than guess. A squash or rebase leaves the branch "not fully merged", so `mark-merged`
+  removes the worktree but keeps the branch and prints the exact `git branch -D task-NNN` command for the
+  user to run; never force-delete it yourself. If the sandbox blocks the worktree removal, it prints the
+  exact `!` command instead.
 - After `mark-merged`, run `ready <slug>` again: the dependents unblock. Then continue with the loop's
   clean-up of the finished worker.
 

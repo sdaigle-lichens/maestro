@@ -142,8 +142,9 @@ describe("land-result --commit-record", () => {
     expect(tracker(root)["001-a.md"].landing.result).toBe("merged");
     expect(tracker(root)["002-b.md"].status).toBe("ready");
     expect(git(root, "merge-base", "--is-ancestor", mergeCommit, "main")).toBe("");
-    expect(fs.existsSync(wt)).toBe(true);
-    expect(git(root, "branch", "--list", "task-001")).toContain("task-001");
+    // 210: the merged PR's head is on the default branch, so mark-merged removes the worktree and deletes the branch with -d.
+    expect(fs.existsSync(wt)).toBe(false);
+    expect(git(root, "branch", "--list", "task-001")).toBe("");
   });
 
   it("a squash merge is marked with --merged-as, again with no change to discard", async () => {

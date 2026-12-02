@@ -72,7 +72,7 @@ export { gateManagerApproval } from "../human-review-gate.js";
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).
 export { isContainerWorker, refreshRuntimeWords, WORKER_BASE_ENV } from "../worker-runtime.js";
 
-export { runEpicBoundary, formatBoundary } from "../epic-boundary.js";
+export { runEpicBoundary, formatBoundary, recordEpicBase } from "../epic-boundary.js";
 
 // `170`: `report` refuses a done report that names no commit on the task's branch. The git runner
 // is injected by the CLI; `fs`/`path` only.
