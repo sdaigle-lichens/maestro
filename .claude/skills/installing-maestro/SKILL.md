@@ -3,8 +3,8 @@ name: installing-maestro
 description: "Explains how Maestro's runtime gets into and out of a project: the two implementations that must agree (the app's installRuntime() and the plugin's maestro-install.js), the asset + hook manifest they both write, why the install is project-local rather than global, how staleness is decided, which copy of a hook runs when the plugin and a project-local install are both live, and the two-level uninstall that separates 'stop the hooks' from 'delete my workflow graph'. Use when changing what an install writes, adding a runtime script or a hook, wondering why the plugin's copy of a hook did or didn't fire, wondering why a re-install changed nothing or reported the project stale, why a project's settings.json carries hooks and the channel Edit allow rules (one anchored in settings.json, one absolute in the gitignored settings.local.json), or what --purge actually deletes."
 metadata:
   type: concept-skill
-  version: "3.11"
-  last-update: ad21a5a2e4a37750954fe42bca7c3a7210397bda
+  version: "3.12"
+  last-update: c2376133e9111e529b51cf0b7fa8b4f2ec945ff3
 ---
 
 # Installing Maestro
@@ -115,9 +115,10 @@ refuses cleanly. Both write nothing; only the shape differs.
 
 | File                                                         | Lines | What it owns                                                                                  |
 | ------------------------------------------------------------ | ----- | --------------------------------------------------------------------------------------------- |
-| `apps/maestro/src/core/install.ts`                           | 1099  | The manifest (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `HOOK_REGISTRATIONS`, `RETIRED_HOOK_SCRIPTS`), `installStatus`, `installRuntime`, `refreshStaleRuntime`. |
-| `apps/maestro/src/core/uninstall.ts`                         | 465   | The mirror — `uninstallPlan`, `purgeTargets`, `uninstallRuntime`.                             |
-| `apps/maestro/src/core/hook-arbitration.ts`                  | 173   | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook` and (`185`) the session-name hook's `pluginCopyStandsDown`. |
+| `apps/maestro/src/core/install.ts`                           | —     | The manifest (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `RETIRED_HOOK_SCRIPTS`), `installStatus`, `installRuntime`, `refreshStaleRuntime`. It **re-exports** `HOOK_REGISTRATIONS`, the matcher constants and the `HookEvent`/`HookRegistration` types from `hook-registrations.ts`, so importers are unchanged. Permission-rule edits share `permissionList` / `removePermissionRules` (allow and deny); retired-hook removal is `removeHooksWhere`. |
+| `apps/maestro/src/core/hook-registrations.ts`                | 102   | The `HOOK_REGISTRATIONS` list itself (and `SESSION_NAME_EXPANSION_MATCHER`, `CHANNEL_GUARD_MATCHER`, `APPROVAL_GUARD_MATCHER`). **Pure on purpose: no imports**, so the renderer's dev-stub install report reads the same ids a real install writes; `test/isolation.test.ts` holds the no-imports rule. Edit the list here, not in `install.ts`. Not in this concept's globs. |
+| `apps/maestro/src/core/uninstall.ts`                         | —     | The mirror — `uninstallPlan`, `purgeTargets`, `uninstallRuntime`. Hook removal is `removeHooksWhere` over `scriptNameIn(command, HOOK_SCRIPT_NAMES)`; the tasks folder is named by `TASKS_SUBDIR` from `tasks.ts`. |
+| `apps/maestro/src/core/hook-arbitration.ts`                  | —     | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook` and (`185`) the session-name hook's `pluginCopyStandsDown`. Also the helpers install and uninstall share: `scriptNameIn` (is this command one of our scripts: `.claude/scripts/` path **and** whole-basename match), `removeHooksWhere` (strip matching hooks, pruning only entries and events WE emptied) and `realPathOrResolved`. |
 | `apps/maestro/src/core/approval-guard.ts`                    | —     | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`) behind `maestro-approval-guard.js`. Not a manifest file. |
 | `apps/maestro/src/core/shell-commands.ts`                    | —     | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. Not a manifest file. |
 | `apps/maestro/src/core/skill-resolve.ts`                     | 91    | `walkProjectSkillIds`/`resolveProjectSkillPath`/`isRootSkillPath` (`061`) — see the skill-discovery sub-concept. |
@@ -147,7 +148,8 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
 (`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of
 `decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,
 `test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,
-`test/core/install-unusable-config.test.ts` (both paths), `test/renderer/install-report-card.test.ts`.
+`test/core/install-unusable-config.test.ts` (both paths), `test/renderer/install-report-card.test.ts`,
+`test/renderer/dev-stub-install-hooks.test.ts` (the stub's hook ids equal `HOOK_REGISTRATIONS`).
 
 ## Things that bite
 
@@ -159,11 +161,14 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   The plugin's copy stands down for exactly the hooks the project registers (the session-name hook
   also needs the project copy's file on disk, `185`), so removing a
   registration hands that hook back to the plugin rather than turning it off. Read the
-  hook-arbitration sub-concept before changing `HOOK_REGISTRATIONS` or how `hasHook()` matches. A
+  hook-arbitration sub-concept before changing `HOOK_REGISTRATIONS` (in `hook-registrations.ts`) or how `hasHook()` matches. A
   hook the plugin registers that is not in `HOOK_REGISTRATIONS` would have no project copy to
   arbitrate and always run from the plugin; none exists today — `maestro-channel-write-guard.js` was
   the last, closed by `121`. (It is also registered by the install, but deliberately never stands
   down — `122`.) Keep `hooks.json` and `HOOK_REGISTRATIONS` identical.
+- **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install
+  report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks
+  the renderer bundle; `test/isolation.test.ts` fails first.
 - **The install writes HOOKS into `settings.json`, the channel allow rules, and three deny rules.** `032` kept its
   grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel
   pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`
@@ -185,7 +190,9 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   `HOOK_REGISTRATIONS`/`runtimeAssets` only stops new installs getting it; an already-installed
   project keeps the `settings.json` entry and the file, firing at a script nothing refreshes. Install
   removes both (`hooksRemoved`, `retiredScriptsRemoved`) and uninstall still recognises the name.
-  `bash-validation.sh` (the old secrets-file read guard) is the first entry.
+  `bash-validation.sh` (the old secrets-file read guard) is the first entry. The matching is now
+  uniform: install and uninstall both go through `scriptNameIn` + `removeHooksWhere`, so a retired
+  script is matched by whole basename under `.claude/scripts/`, exactly like a live one.
 - **Handoff templates are no longer copied assets at all (`033`).** `handoffAssets()` is gone;
   `.claude/templates/handoffs/` is dead. What an install produces is
   `.claude/handoffs/<sender>/<receiver>.md` via `syncProjectHandoffs()` — a sync, not a blind copy,

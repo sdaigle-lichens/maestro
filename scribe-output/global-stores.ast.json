@@ -62,8 +62,8 @@
       "type": "function",
       "name": "skillListsSlice",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 112,
-      "end_line": 124,
+      "start_line": 108,
+      "end_line": 120,
       "signature": "function skillListsSlice(cfg: unknown): Required<MaestroSkillListsSlice>",
       "contentHash": "985362d52b23a65047a8ac8534a54b7d95c095c1c03832596de9f7aec03dd772",
       "status": "live",
@@ -278,8 +278,8 @@
       "type": "type-def",
       "name": "ResolvedSkillLists",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 22,
-      "end_line": 35,
+      "start_line": 18,
+      "end_line": 31,
       "signature": "export interface ResolvedSkillLists {",
       "contentHash": "009ea5e84378c4b0db38051e3eca566faf7e567b8820fed1e3f76bdee2aee76d",
       "status": "live",
@@ -368,8 +368,8 @@
       "type": "function",
       "name": "resolveSkillLists",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 84,
-      "end_line": 109,
+      "start_line": 80,
+      "end_line": 105,
       "signature": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
       "contentHash": "706a139a41b7e5914a99fb4197ba6298e7a00b1f6aa4cee70447c086a83c8bc2",
       "status": "live",
@@ -656,8 +656,8 @@
       "type": "function",
       "name": "landingSkillOf",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 62,
-      "end_line": 66,
+      "start_line": 58,
+      "end_line": 62,
       "signature": "function landingSkillOf(value: unknown, end: string[]): string | null",
       "contentHash": "f280348979b0eccc386aab2993524ff7d5510fa65f115d028eff3a889af9c5be",
       "status": "live",
@@ -926,8 +926,8 @@
       "type": "function",
       "name": "prSkillOf",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 69,
-      "end_line": 72,
+      "start_line": 65,
+      "end_line": 68,
       "signature": "function prSkillOf(value: unknown): string",
       "contentHash": "9927fd7350de566617cae250ce63798183af6b29671575c7c92ea19c77b4cd4d",
       "status": "live",
@@ -1016,8 +1016,8 @@
       "type": "function",
       "name": "ids",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 46,
-      "end_line": 55,
+      "start_line": 42,
+      "end_line": 51,
       "signature": "function ids(v: unknown): string[]",
       "contentHash": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8",
       "status": "live",
@@ -1160,8 +1160,8 @@
       "type": "function",
       "name": "isPlainObject",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 37,
-      "end_line": 39,
+      "start_line": 33,
+      "end_line": 35,
       "signature": "function isPlainObject(v: unknown): boolean",
       "contentHash": "51042a502f10e171b7676a8b8235b11cc42f3c3f6793d25e88732b0961f4bd4c",
       "status": "live",
@@ -1630,19 +1630,6 @@
       }
     },
     {
-      "_key": "0905d68b9626736bfee314870c0e91c0",
-      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "_to": "vertices/22bea404c1576c7398e25672b7c7866f",
-      "type": "has-type",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 84,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0a312927fa4c8e2c03bb7e30d1d3d5d7",
       "_from": "vertices/f45e1fac13883706af7c32413a63a715",
       "_to": "vertices/49d94cf02c24bb7d75ed373039b5e121",
@@ -1656,19 +1643,6 @@
       }
     },
     {
-      "_key": "0d9690f6e3826a677a784da26df8972e",
-      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "_to": "vertices/c38ac0ffc6e15d1d4d332933b3da259e",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 85,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "1481ba7faef05919e1e506f5a7900b93",
       "_from": "vertices/f29bf12a50080e9f95a08884773bc081",
       "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
@@ -1676,6 +1650,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 728,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1a069fb03326888cbcddd9ad1ad7471f",
+      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
+      "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 94,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1702,6 +1689,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 68,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1da3c6a3589432c08dc376b5827348c1",
+      "_from": "vertices/54ccd2303ea53eb7c6956acf3acb9b82",
+      "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 60,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1747,19 +1747,6 @@
       }
     },
     {
-      "_key": "22b790ffe9de908e92b08bbc3ed1724b",
-      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "_to": "vertices/54ccd2303ea53eb7c6956acf3acb9b82",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 99,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "27bbd8cafc27380f0901ff307a592c4e",
       "_from": "vertices/f4e6b19b89bb178782bd80847257787e",
       "_to": "vertices/33bec586f490a9fbfe745d72e6c99b9b",
@@ -1780,6 +1767,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 108,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2a4ad6d013081ce88f951641caed0c26",
+      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
+      "_to": "vertices/22bea404c1576c7398e25672b7c7866f",
+      "type": "has-type",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 80,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1903,6 +1903,19 @@
       }
     },
     {
+      "_key": "4d05b8ca0a296f2a9ec45eaf18c4eaa0",
+      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
+      "_to": "vertices/99c92645929c0e28bb08d10f47fbd302",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 101,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4e9d7eb1b6b42a5900cfbe7c74a26a47",
       "_from": "vertices/e4930ce06d27cd7cb2d69768c20fd36a",
       "_to": "vertices/9563ac9e755a9e05d25bb2e21715c64c",
@@ -1968,13 +1981,13 @@
       }
     },
     {
-      "_key": "5ad9cbc46b3b0ead844d80a03f1a37c2",
+      "_key": "59eeb32421634d6230c92d857522ea97",
       "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
       "_to": "vertices/c38ac0ffc6e15d1d4d332933b3da259e",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 96,
+      "line": 93,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2098,19 +2111,6 @@
       }
     },
     {
-      "_key": "7a311adeb37adca1bb729a4d1f63f4e1",
-      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "_to": "vertices/99c92645929c0e28bb08d10f47fbd302",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 105,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "7b24b1e75df2c31275f416f7e08477f6",
       "_from": "vertices/6a0caf098a3c364966f18873d08278b6",
       "_to": "vertices/d84d78b05f48ef906551b02e7392cc73",
@@ -2124,13 +2124,26 @@
       }
     },
     {
-      "_key": "837d7a7c48042ccebc2d13dbea14bb2a",
+      "_key": "7d9f08c7bd274c656b9859110eb884fe",
       "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
+      "_to": "vertices/c38ac0ffc6e15d1d4d332933b3da259e",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 106,
+      "line": 81,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "87367130eabdac69b36e50bfe353393f",
+      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
+      "_to": "vertices/54ccd2303ea53eb7c6956acf3acb9b82",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 95,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2176,13 +2189,13 @@
       }
     },
     {
-      "_key": "8d963875731bbf9a21f6d8f416b10b6e",
+      "_key": "8cc49e362221a5179d9185629c530dd2",
       "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
       "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 101,
+      "line": 103,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2241,19 +2254,6 @@
       }
     },
     {
-      "_key": "9b1a55fee37583ad53e4fb619acdaf38",
-      "_from": "vertices/54ccd2303ea53eb7c6956acf3acb9b82",
-      "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 64,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9daeeccc8b87f0ce789b63c383b0ce40",
       "_from": "vertices/cb9ffc016121bb2ab5552933df451847",
       "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
@@ -2287,19 +2287,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 254,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a2629b162c721212f01b6cc6ca3c2925",
-      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "_to": "vertices/c38ac0ffc6e15d1d4d332933b3da259e",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 97,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2423,19 +2410,6 @@
       }
     },
     {
-      "_key": "c4352751bdb5c2ed2dd2b91f23f279b0",
-      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 107,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c4a6a6303101a08f35db5de3170c7ffd",
       "_from": "vertices/532f28c2035f51222e1c693de921b99f",
       "_to": "vertices/0c887df3df87deb073cb90d7782e875e",
@@ -2449,13 +2423,13 @@
       }
     },
     {
-      "_key": "c7ceb24b9c3926536dfd2040544fbfc9",
+      "_key": "c4cf1d43a44bf407642343e1e9fb3e43",
       "_from": "vertices/99c92645929c0e28bb08d10f47fbd302",
       "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 70,
+      "line": 66,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2469,6 +2443,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 172,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d10ccdb60184223f6dd837711d8e4dd7",
+      "_from": "vertices/0475686894c2d7194d8cb5a08bc2894d",
+      "_to": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 109,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2495,6 +2482,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 223,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d6f03cd933d063efe8dce70271a2a14d",
+      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
+      "_to": "vertices/a1ffb6089c936d7d9001ad9547257cc9",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 97,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2579,6 +2579,19 @@
       }
     },
     {
+      "_key": "e6dc508a4489fc9d4df09ad074fb44ee",
+      "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
+      "_to": "vertices/c38ac0ffc6e15d1d4d332933b3da259e",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 92,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e9e9cc26eeda08e98791be1c22b7575d",
       "_from": "vertices/2145a9d0a677287d7f9eae607b77e798",
       "_to": "vertices/c540938cf2bee1e9e2c1429d1ff433f5",
@@ -2586,19 +2599,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 44,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ea50f2d0e4610f2a51685f3d4e7fa20d",
-      "_from": "vertices/0475686894c2d7194d8cb5a08bc2894d",
-      "_to": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 113,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2729,7 +2729,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.58",
-    "extracted_at": "2026-12-01T22:52:25.184Z",
+    "extracted_at": "2026-12-02T00:07:21.907Z",
     "files": {
       "apps/maestro/src/core/agent-project-tags.ts": "sha256:f85eba64471a0c2cf29b7d2f0085bd70d8114700b46844497b80f0f8ad19db0c",
       "apps/maestro/src/core/agent-types.ts": "sha256:27a118dfadf30099855371796a61f5e1f47f9f12c24a37f84c4623c7d0f661c3",
@@ -2738,7 +2738,7 @@
       "apps/maestro/src/core/handoff-seeds.ts": "sha256:4718f9c215f2d77f32040124e00cca0bfca190de56732845259b016e092dc98c",
       "apps/maestro/src/core/project-tags.ts": "sha256:3fea889f4f272a834a6ebcf144913de57154889c9b4227b01c459b568d373b06",
       "apps/maestro/src/core/report-defaults.ts": "sha256:231d5edf8909fbbbfbbdd8365fdb609fbb5773b3bd5d05744dce63c22dc0bb55",
-      "apps/maestro/src/core/skill-lists.ts": "sha256:ed676583876868ab585e304a7fe92b5ece970aee07a2fce05750b7190134e8db",
+      "apps/maestro/src/core/skill-lists.ts": "sha256:cc106a756d95eefae8e26f8b730513ed2c31ab0c042b69d89af19ea8841e59c8",
       "apps/maestro/src/core/skill-tags.ts": "sha256:bee4976107be303aa9899d5cc9d9d5ff17f42db1ea6f5bf4335ae29db28b1f61",
       "apps/maestro/src/main/project-store.ts": "sha256:515390f1bb2ca284e7be283ede46e3af3287f00157ae0b81feb86b23ca7895c4"
     }

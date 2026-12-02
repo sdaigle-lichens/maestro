@@ -44,8 +44,8 @@
       "type": "function",
       "name": "isPlainObject",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 37,
-      "end_line": 39,
+      "start_line": 33,
+      "end_line": 35,
       "signature": "function isPlainObject(v: unknown): boolean",
       "contentHash": "51042a502f10e171b7676a8b8235b11cc42f3c3f6793d25e88732b0961f4bd4c",
       "status": "live",
@@ -62,8 +62,8 @@
       "type": "function",
       "name": "ids",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 46,
-      "end_line": 55,
+      "start_line": 42,
+      "end_line": 51,
       "signature": "function ids(v: unknown): string[]",
       "contentHash": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8",
       "status": "live",
@@ -254,6 +254,24 @@
       }
     },
     {
+      "_key": "24a8e5718c40051b1912918494c66571",
+      "displayKey": "plugin-libs-parity::function::conditionEdger",
+      "concept": "plugin-libs-parity",
+      "type": "function",
+      "name": "conditionEdger",
+      "filepath": "apps/maestro/src/core/seed.ts",
+      "start_line": 114,
+      "end_line": 117,
+      "signature": "function conditionEdger(nodes: MaestroNodeV3[]): (from: string, to: string, label: string) => MaestroEdgeV3",
+      "contentHash": "8b03c4b41c140465a4504b3fbb5c1e9f373f9dd5ade286fc9855867207d46952",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "25d34773fac17adb7a1527ee03f0827c",
       "displayKey": "plugin-libs-parity::function::handbackHandoff",
       "concept": "plugin-libs-parity",
@@ -278,8 +296,8 @@
       "type": "function",
       "name": "resolveSkillLists",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 84,
-      "end_line": 109,
+      "start_line": 80,
+      "end_line": 105,
       "signature": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
       "contentHash": "706a139a41b7e5914a99fb4197ba6298e7a00b1f6aa4cee70447c086a83c8bc2",
       "status": "live",
@@ -368,8 +386,8 @@
       "type": "function",
       "name": "prSkillOf",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 69,
-      "end_line": 72,
+      "start_line": 65,
+      "end_line": 68,
       "signature": "function prSkillOf(value: unknown): string",
       "contentHash": "9927fd7350de566617cae250ce63798183af6b29671575c7c92ea19c77b4cd4d",
       "status": "live",
@@ -530,8 +548,8 @@
       "type": "function",
       "name": "landingSkillOf",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 62,
-      "end_line": 66,
+      "start_line": 58,
+      "end_line": 62,
       "signature": "function landingSkillOf(value: unknown, end: string[]): string | null",
       "contentHash": "f280348979b0eccc386aab2993524ff7d5510fa65f115d028eff3a889af9c5be",
       "status": "live",
@@ -692,8 +710,8 @@
       "type": "function",
       "name": "testFailLabel",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 109,
-      "end_line": 109,
+      "start_line": 124,
+      "end_line": 124,
       "signature": "testFailLabel(agent: string): string",
       "contentHash": "029baca1bfb46dc4a776a4283f9b2266dbbf541314ad2ea682b0d254d2dec5fc",
       "status": "live",
@@ -818,10 +836,10 @@
       "type": "function",
       "name": "buildInfraWorkflow",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 303,
+      "start_line": 307,
       "end_line": 321,
       "signature": "function buildInfraWorkflow(impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "contentHash": "b5acbe244997ac5f9486a2e0023ebe3b39750645a19796868d5e64032959bda0",
+      "contentHash": "e57896871a10f3d724fe76050119cf88a7e66994e394ce00a18fc17c1e7fe844",
       "status": "live",
       "ast": {},
       "agent": {
@@ -854,8 +872,8 @@
       "type": "type-def",
       "name": "SkillMap",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 271,
-      "end_line": 271,
+      "start_line": 275,
+      "end_line": 275,
       "signature": "export type SkillMap = Record<string, string[]>;",
       "contentHash": "ef4156fe5c6126dbd6ec9019fd25bf0f39acb1b20fac7f8f00982d31619de56d",
       "status": "live",
@@ -926,10 +944,10 @@
       "type": "function",
       "name": "buildWorkflow",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 117,
-      "end_line": 190,
+      "start_line": 132,
+      "end_line": 200,
       "signature": "function buildWorkflow(name: string, kind: \"default\" | \"tdd\", impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "contentHash": "507e8c7e0a338d7635bd3973a97585a03769e43ca2406986d85f763552428731",
+      "contentHash": "78b2a4945b560cb8970b05b64730293d83996d0ff311451a5d92795dc6dd5ef8",
       "status": "live",
       "ast": {},
       "agent": {
@@ -944,8 +962,8 @@
       "type": "type-def",
       "name": "ResolvedSkillLists",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 22,
-      "end_line": 35,
+      "start_line": 18,
+      "end_line": 31,
       "signature": "export interface ResolvedSkillLists {",
       "contentHash": "009ea5e84378c4b0db38051e3eca566faf7e567b8820fed1e3f76bdee2aee76d",
       "status": "live",
@@ -1160,10 +1178,10 @@
       "type": "function",
       "name": "buildTestsWorkflow",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 226,
-      "end_line": 266,
+      "start_line": 234,
+      "end_line": 270,
       "signature": "function buildTestsWorkflow(name: string, impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "contentHash": "51c19bd604576b4a2c6182c9f4514daffa216ad9a39eb48e2d91282bfce7ca0a",
+      "contentHash": "b2391367631705dd3a7e8f13d8b59240a10762675ab0a177cf4aa90a3044c8f6",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1250,8 +1268,8 @@
       "type": "function",
       "name": "skillListsSlice",
       "filepath": "apps/maestro/src/core/skill-lists.ts",
-      "start_line": 112,
-      "end_line": 124,
+      "start_line": 108,
+      "end_line": 120,
       "signature": "function skillListsSlice(cfg: unknown): Required<MaestroSkillListsSlice>",
       "contentHash": "985362d52b23a65047a8ac8534a54b7d95c095c1c03832596de9f7aec03dd772",
       "status": "live",
@@ -1272,6 +1290,24 @@
       "end_line": 202,
       "signature": "function isSkillListed(sources: DisableRules, name: string, plugin?: string): boolean",
       "contentHash": "7a9b5a8b1e23c70187ea56464a9c80a239c4602ebd8e40e372e49e03ff638ce1",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "bea8da6ccb5cf476c5be1bc72ecca6ef",
+      "displayKey": "plugin-libs-parity::function::successChain",
+      "concept": "plugin-libs-parity",
+      "type": "function",
+      "name": "successChain",
+      "filepath": "apps/maestro/src/core/seed.ts",
+      "start_line": 105,
+      "end_line": 110,
+      "signature": "function successChain(column: string[]): MaestroEdgeV3[]",
+      "contentHash": "f3e80ea6e8f5db64ca31b16e3aa237e733b1bf2a7ab513d5231a1f1e01dd19c5",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1412,10 +1448,10 @@
       "type": "function",
       "name": "linearWorkflow",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 195,
-      "end_line": 219,
+      "start_line": 205,
+      "end_line": 227,
       "signature": "function linearWorkflow(name: string, steps: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "contentHash": "53c9a6da873cd1d55b94837b05e5d2c1362c21534da6002e37440862409cc598",
+      "contentHash": "d1ebe642a3263eedb6e4f8fed46d98741d95b86657814a799ec39108debfdd05",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1466,8 +1502,8 @@
       "type": "function",
       "name": "seededAgentNames",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 293,
-      "end_line": 297,
+      "start_line": 297,
+      "end_line": 301,
       "signature": "function seededAgentNames(implAgents: string[]): string[]",
       "contentHash": "27058c02c7a4835f260f8432a29a417b30a1ef1522e46eb4d341b8a9fdaae227",
       "status": "live",
@@ -1574,8 +1610,8 @@
       "type": "function",
       "name": "chainProfile",
       "filepath": "apps/maestro/src/core/seed.ts",
-      "start_line": 283,
-      "end_line": 286,
+      "start_line": 287,
+      "end_line": 290,
       "signature": "function chainProfile(implAgents: string[]): { impl: string[]; infraOnly: boolean; }",
       "contentHash": "16b35b044fd6a1ba9e4358620f7cea848365735545dc792e601e5a2b36ca78b9",
       "status": "live",
@@ -1658,19 +1694,6 @@
       }
     },
     {
-      "_key": "060d829ae8c16f6e23cee0a6f26c1971",
-      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
-      "_to": "vertices/59a39fb7217c2765cfacb623887fc44f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 259,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "06b2709ef503339b4d20e746ce51ce71",
       "_from": "vertices/de95a0cbb17442bd745111ab13a67cb6",
       "_to": "vertices/9fbfd2bb4d7d1402cf5a0b2d8928ef11",
@@ -1678,19 +1701,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 377,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "078e0ca5a415936fa76bae6b3bc27046",
-      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
-      "_to": "vertices/2090fe189f2bd6640063f00e13e20ceb",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 140,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1749,19 +1759,6 @@
       }
     },
     {
-      "_key": "0c79de3719084c478a4a95a9c3f83e3b",
-      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
-      "_to": "vertices/59a39fb7217c2765cfacb623887fc44f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 163,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0eebdc5966154cb4b4d21f5c3fd6a099",
       "_from": "vertices/04d7761615c1c3c6624910bf901fa83c",
       "_to": "vertices/c316b76251a4dfa73535f711b0fb48c6",
@@ -1769,19 +1766,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 207,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0fbadaaab8fbf43fa1e49da93c8f6e5f",
-      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
-      "_to": "vertices/9dc1dc9912ba659049d2b5e406a12a73",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 139,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1905,19 +1889,6 @@
       }
     },
     {
-      "_key": "22218143be2f1b9f7b7cb9354bdc8cb3",
-      "_from": "vertices/dc42a24576a8ee631312720d83abbb9c",
-      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
-      "type": "has-type",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 195,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "24e1940fc8524712eecc048244cdee4a",
       "_from": "vertices/8dec0390a3b2ba9582fb127289cd7f1e",
       "_to": "vertices/29daca6f72378527f19ec0bf39d53a3a",
@@ -1970,6 +1941,19 @@
       }
     },
     {
+      "_key": "2a2dbf119ee85d7af98d18eed961f5f0",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/7c957003088f3ec4948ac888ba22ec66",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 80,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2a7e1785f718e4595df8de675442a398",
       "_from": "vertices/c4b290a379d75cdc6ae8f8c353e9e7ed",
       "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
@@ -1996,13 +1980,26 @@
       }
     },
     {
-      "_key": "2b3796a37cf551d0a43c3306c9988f24",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/7c957003088f3ec4948ac888ba22ec66",
+      "_key": "2cff2537014488392f3cf9e07ae9b51c",
+      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
+      "_to": "vertices/24a8e5718c40051b1912918494c66571",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 251,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2df71957df9e7c13f368350bbe6e2ab2",
+      "_from": "vertices/dc42a24576a8ee631312720d83abbb9c",
+      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
       "type": "has-type",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 84,
+      "line": 205,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2016,45 +2013,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 443,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "325bed8193920e563b19d74f4c77e39e",
-      "_from": "vertices/e40495a205b64a6ab5442973869876fa",
-      "_to": "vertices/f708dcf2adbc0cbf2f216ad781ac90fa",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 294,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "329aea729f75f089e6ce8b4916bd3b01",
-      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
-      "_to": "vertices/2e9b3cbbe3e00eb9b66b0656e27c0dd1",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 228,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "33069e0dbcda62f53a5805d00e145b62",
-      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
-      "_to": "vertices/2e9b3cbbe3e00eb9b66b0656e27c0dd1",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 306,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2100,19 +2058,6 @@
       }
     },
     {
-      "_key": "36fdad83616d09a7f595d1f305784258",
-      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
-      "_to": "vertices/2090fe189f2bd6640063f00e13e20ceb",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 313,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "382c41e9c672dadc8d8557e74c0c0040",
       "_from": "vertices/22fc657583fa0a3d897c061a7c3792eb",
       "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
@@ -2139,6 +2084,19 @@
       }
     },
     {
+      "_key": "38fddfcef14e670bc9c344f725552d23",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 94,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3b5792621808b835d6472893c6fb2e2a",
       "_from": "vertices/a0ffedb087403921369b0cabd064b5dd",
       "_to": "vertices/37b1de21e728fe0e31a57c670a9482ca",
@@ -2146,6 +2104,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 274,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3badb0ea294c644df96ef59111d7be1c",
+      "_from": "vertices/24a8e5718c40051b1912918494c66571",
+      "_to": "vertices/9dc1dc9912ba659049d2b5e406a12a73",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 115,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2256,6 +2227,32 @@
       }
     },
     {
+      "_key": "4a5bda5009ddc520efa49a9828985ab1",
+      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
+      "_to": "vertices/59a39fb7217c2765cfacb623887fc44f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 263,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4b103252f0a5df15b513fd118ddd8294",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 97,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4b52c8e50dfca33abee47e4ba3416eab",
       "_from": "vertices/8c509a12f8edf61f36b1a3e3c5db69f5",
       "_to": "vertices/84f372ce52fc631454e09252567acb29",
@@ -2289,19 +2286,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 319,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4fb244282e1777cc1a736255fd85c628",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/2f9832bcf1794646654c4be48f4e4dd9",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 105,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2347,26 +2331,13 @@
       }
     },
     {
-      "_key": "5223d3b0973b4041a5184d939e536ff1",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
+      "_key": "52a371378699ec2db9bbeecfbe174873",
+      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
+      "_to": "vertices/2e9b3cbbe3e00eb9b66b0656e27c0dd1",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 97,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5343100f52d9386d4908e071b127d044",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 106,
+      "line": 236,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2386,13 +2357,13 @@
       }
     },
     {
-      "_key": "559f075f2b7df785ebf3cded47e7e8bb",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
+      "_key": "551bf2548b1430e7ce77fcc3d2e0b731",
+      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
+      "_to": "vertices/24a8e5718c40051b1912918494c66571",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 107,
+      "line": 150,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2529,6 +2500,19 @@
       }
     },
     {
+      "_key": "65da23013e8f837a5bb4ca2d2d24d2dd",
+      "_from": "vertices/b77df4d82549bbcfc76f6200f8300467",
+      "_to": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 109,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "69197b9e255cc0427e305248be94821d",
       "_from": "vertices/8dec0390a3b2ba9582fb127289cd7f1e",
       "_to": "vertices/5f7f5f0aef9fdbec9eeb8877cc13b3e2",
@@ -2542,6 +2526,19 @@
       }
     },
     {
+      "_key": "6932e41858d7c167a4fa58a63da5311e",
+      "_from": "vertices/2f9832bcf1794646654c4be48f4e4dd9",
+      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 66,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6aa21bdcfc10ea984a653669a897aa9c",
       "_from": "vertices/8c509a12f8edf61f36b1a3e3c5db69f5",
       "_to": "vertices/84f372ce52fc631454e09252567acb29",
@@ -2549,6 +2546,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 245,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6b891b084ccea4ebaf4f0a1a4fe925f6",
+      "_from": "vertices/bea8da6ccb5cf476c5be1bc72ecca6ef",
+      "_to": "vertices/a50c9fa3bc5478d6e4221c420008da9e",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 108,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2607,6 +2617,19 @@
       }
     },
     {
+      "_key": "7785c91cc42f3a152a4438d261d5903e",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 92,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7800ce29751cf6412c9cdce74be7cc72",
       "_from": "vertices/72888926b2b59bc9906b9b36886272f5",
       "_to": "vertices/fc29cef8616082a26da6a763fb1b2d2a",
@@ -2633,13 +2656,13 @@
       }
     },
     {
-      "_key": "79828bb304b583beab06ac9e8e698d45",
-      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
-      "_to": "vertices/a50c9fa3bc5478d6e4221c420008da9e",
-      "type": "calls",
+      "_key": "79960fcb49a849ecd147e48f6f446721",
+      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
+      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
+      "type": "has-type",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 310,
+      "line": 136,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2698,13 +2721,13 @@
       }
     },
     {
-      "_key": "7f88c3a98cee9198cddb9f7461346ea8",
-      "_from": "vertices/b77df4d82549bbcfc76f6200f8300467",
-      "_to": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_key": "8057d0d9507ca2b15079c899f2e97a92",
+      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
+      "_to": "vertices/bea8da6ccb5cf476c5be1bc72ecca6ef",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 113,
+      "line": 250,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2763,26 +2786,13 @@
       }
     },
     {
-      "_key": "860ac28bdd6072be336ce43ac9d4d90d",
-      "_from": "vertices/dc42a24576a8ee631312720d83abbb9c",
-      "_to": "vertices/a50c9fa3bc5478d6e4221c420008da9e",
+      "_key": "869c11b2d1f42f8d31534ec2931dde14",
+      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
+      "_to": "vertices/bea8da6ccb5cf476c5be1bc72ecca6ef",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 217,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "87c0e848f661ddd1a549d73292e55ee8",
-      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
-      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
-      "type": "has-type",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 303,
+      "line": 149,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2802,13 +2812,13 @@
       }
     },
     {
-      "_key": "899ac39e3f57c816c34bff16c5d97233",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_key": "89b675a430480f456769fd3aa8e9ae10",
+      "_from": "vertices/439f15ea035f0f59c8685b85deb6a1de",
       "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 101,
+      "line": 60,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2880,19 +2890,6 @@
       }
     },
     {
-      "_key": "8f1070d033214150c0c29bf7e979fcfc",
-      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
-      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
-      "type": "has-type",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 226,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8fab663f37ba64a57f061b38f06366c4",
       "_from": "vertices/6969cd415548e8aabab79f3756b3a35a",
       "_to": "vertices/43c85beaffd540a451bc4ea18736dc19",
@@ -2906,13 +2903,13 @@
       }
     },
     {
-      "_key": "90c8676e95a49bd46dc293035fc8ba54",
+      "_key": "91aed7174062491f37783e638463fb4e",
       "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
-      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
-      "type": "has-type",
+      "_to": "vertices/59a39fb7217c2765cfacb623887fc44f",
+      "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 121,
+      "line": 173,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2939,6 +2936,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 53,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "95eaf1dd416c1aa57388e8149d2f8abc",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 93,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2984,6 +2994,19 @@
       }
     },
     {
+      "_key": "9ddb58df649c43fd2982918000dde15d",
+      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
+      "_to": "vertices/2e9b3cbbe3e00eb9b66b0656e27c0dd1",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 310,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "9e2fe3e02f183e89de040a22c3ab499b",
       "_from": "vertices/8744af58600d8520844bd71e388089f2",
       "_to": "vertices/5616b6249ea931326e094c5707faf9c1",
@@ -2991,6 +3014,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 50,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9f0238f29dc42c117be1d7ea738edd41",
+      "_from": "vertices/dc42a24576a8ee631312720d83abbb9c",
+      "_to": "vertices/bea8da6ccb5cf476c5be1bc72ecca6ef",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 225,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3017,6 +3053,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 128,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a4ead386bbe3ab34d499054877b1c0dd",
+      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
+      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 234,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3127,32 +3176,6 @@
       }
     },
     {
-      "_key": "af4d794bcd206fe7ff17795beccd630b",
-      "_from": "vertices/439f15ea035f0f59c8685b85deb6a1de",
-      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 64,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b073be12848f5484c5b9d44891acabd2",
-      "_from": "vertices/2f9832bcf1794646654c4be48f4e4dd9",
-      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 70,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b248bccefbcefc8d34000bc7cc748f2c",
       "_from": "vertices/6969cd415548e8aabab79f3756b3a35a",
       "_to": "vertices/c316b76251a4dfa73535f711b0fb48c6",
@@ -3173,6 +3196,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": true,
       "line": 78,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b30f7324266e4ee823987366b5fa2620",
+      "_from": "vertices/e40495a205b64a6ab5442973869876fa",
+      "_to": "vertices/f708dcf2adbc0cbf2f216ad781ac90fa",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 298,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3205,6 +3241,19 @@
       }
     },
     {
+      "_key": "b64b75f343b4a0be3fd7bf70c03a5142",
+      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
+      "_to": "vertices/bea8da6ccb5cf476c5be1bc72ecca6ef",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 312,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "b7736721e27253f1c8ed8fc2d87ffe83",
       "_from": "vertices/72888926b2b59bc9906b9b36886272f5",
       "_to": "vertices/fa09e199005b1e76223eff431a12cdd6",
@@ -3212,19 +3261,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 94,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b8a518b625f3b35de231c6f0d68908b3",
-      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
-      "_to": "vertices/2e9b3cbbe3e00eb9b66b0656e27c0dd1",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 127,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3335,6 +3371,19 @@
       }
     },
     {
+      "_key": "beea6a0c6bc30ca32e940ae7649e4261",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/2f9832bcf1794646654c4be48f4e4dd9",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 101,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "bf173c2bde8d0433eb8b82e83bd56339",
       "_from": "vertices/719473e6712cfe0e67e38830c500942f",
       "_to": "vertices/f55458c415009f24e520e73d2ba04c33",
@@ -3348,6 +3397,19 @@
       }
     },
     {
+      "_key": "bff570c5301d7f18db31b4bc85cf4d04",
+      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
+      "_to": "vertices/24a8e5718c40051b1912918494c66571",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 313,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c06edf5fc3cce14f040f53030ec42822",
       "_from": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
       "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
@@ -3355,19 +3417,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 151,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c116f0c506aef4ec2f6a7791528b0833",
-      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
-      "_to": "vertices/a50c9fa3bc5478d6e4221c420008da9e",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 137,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3465,13 +3514,13 @@
       }
     },
     {
-      "_key": "ca16670c25f8d544e1b6e79cb0987a73",
-      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
-      "_to": "vertices/2090fe189f2bd6640063f00e13e20ceb",
+      "_key": "cb5209bb0b53db5588357deefb58dc5e",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/439f15ea035f0f59c8685b85deb6a1de",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 247,
+      "line": 95,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3556,19 +3605,6 @@
       }
     },
     {
-      "_key": "d1010c1d9b9f86d8c278ecc4082d29d9",
-      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
-      "_to": "vertices/9dc1dc9912ba659049d2b5e406a12a73",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 312,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d2c308690ae5545416bd0713e7456db0",
       "_from": "vertices/04d7761615c1c3c6624910bf901fa83c",
       "_to": "vertices/68ccd6dc0cc6135029f3ab9dbf95452d",
@@ -3576,19 +3612,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 206,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d577e810e570b37bb135ed96eadb9282",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/439f15ea035f0f59c8685b85deb6a1de",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 99,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3673,26 +3696,26 @@
       }
     },
     {
-      "_key": "e1090defa538b4a8d768d3c77ea7bdbc",
-      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
-      "_to": "vertices/9dc1dc9912ba659049d2b5e406a12a73",
+      "_key": "dfd6d4d0de8553e4d724fe63e305a59c",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 246,
+      "line": 81,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e12e14b5f7f59f147d393c31e49e817e",
-      "_from": "vertices/9dc87e232419ca2dd72b6cfe1f946693",
-      "_to": "vertices/a50c9fa3bc5478d6e4221c420008da9e",
+      "_key": "e29c1c12b63c8b608920b6d154369563",
+      "_from": "vertices/24a8e5718c40051b1912918494c66571",
+      "_to": "vertices/2090fe189f2bd6640063f00e13e20ceb",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 244,
+      "line": 116,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3751,19 +3774,6 @@
       }
     },
     {
-      "_key": "ebcfff970de26e3783e227d05dcfab07",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 96,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "ee30fce84e3522b3fb1f0b16c03d45e1",
       "_from": "vertices/6969cd415548e8aabab79f3756b3a35a",
       "_to": "vertices/7ce91a5b2ed8edf3efb4cf6d798be701",
@@ -3777,19 +3787,6 @@
       }
     },
     {
-      "_key": "eed516fa10717e5a95c2dd1f14d0c808",
-      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
-      "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 85,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f08a6dc3e525ffbd2502d57eb843087c",
       "_from": "vertices/c445a280b4c4080b6d7915f0ffd5f485",
       "_to": "vertices/54680c204b2ca6a480c7a71e640c6a8a",
@@ -3797,6 +3794,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 464,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f123747795d17c53d4af7661f8ad7b25",
+      "_from": "vertices/6934f1a0f79be4dd3be65d3a8e4c3acc",
+      "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 307,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3829,6 +3839,19 @@
       }
     },
     {
+      "_key": "f4165247af4f77a962697880d259f7bc",
+      "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
+      "_to": "vertices/0eddf70c4279be5f55b37c9c280857e3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 103,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f45c0ba8cf2d06a19b84a4e069d070a2",
       "_from": "vertices/8dec0390a3b2ba9582fb127289cd7f1e",
       "_to": "vertices/29daca6f72378527f19ec0bf39d53a3a",
@@ -3836,6 +3859,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 307,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f71daf9aa9e40d45b9e2cf63d74a45a5",
+      "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
+      "_to": "vertices/2e9b3cbbe3e00eb9b66b0656e27c0dd1",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 142,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3901,7 +3937,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.58",
-    "extracted_at": "2026-12-01T22:52:25.335Z",
+    "extracted_at": "2026-12-02T00:07:22.685Z",
     "files": {
       "apps/maestro/src/core/agent-runs.ts": "sha256:3d88951ed3d496e0224e3426f717f00fc3b0ccfb894ec37a1ee4faa3ad4712c5",
       "apps/maestro/src/core/config-usable.ts": "sha256:5c737f4eabdc2bdb4d4caf95cb3016b09ffe2b66c0e1d4654b1314866bee929a",
@@ -3927,9 +3963,9 @@
       "apps/maestro/src/core/plugin-entries/maestro-team-meeting.ts": "sha256:b23313f72ec2e7d94f278b312b75586cf166a1a377f4cefc9c0058d8aa902c0b",
       "apps/maestro/src/core/plugin-entries/maestro-worker-runtime.ts": "sha256:c0f2d7e02d48b51b7d15e86dc626c391b8794db84f8a9ecc62fcc54a06eb4db4",
       "apps/maestro/src/core/plugin-entries/maestro-workflow-spec.ts": "sha256:e06f42af73c8d5b4c3db76edbe5391fed4094804242d64495fb5ec7764694431",
-      "apps/maestro/src/core/seed.ts": "sha256:4636a0256f3da2fac94080d4734985653540622b99a76b8c8489419a36f55712",
+      "apps/maestro/src/core/seed.ts": "sha256:c903557661d02766ccd95675b3eeb00a3f5a60e25081319fb4e723ac841689f9",
       "apps/maestro/src/core/skill-availability.ts": "sha256:09195e87bc5c033d50cbdc883ca661eb94ebc876efcb8caf1156dd53a4b1e9ff",
-      "apps/maestro/src/core/skill-lists.ts": "sha256:ed676583876868ab585e304a7fe92b5ece970aee07a2fce05750b7190134e8db",
+      "apps/maestro/src/core/skill-lists.ts": "sha256:cc106a756d95eefae8e26f8b730513ed2c31ab0c042b69d89af19ea8841e59c8",
       "apps/maestro/src/core/worktree-write-guard.ts": "sha256:6fedf08eeae3df2b271676f756a43a0099f415ba9ddfabaff22d2e61f02d87a5"
     }
   }
