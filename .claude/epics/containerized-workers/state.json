@@ -199,20 +199,19 @@
       "finished_at": "2026-12-01T23:42:50.321Z"
     },
     {
-      "name": "containerized-workers-216",
-      "task": ".claude/maestro-tasks/216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md",
-      "added_at": "2026-12-02T00:41:16.791Z",
+      "name": "containerized-workers-219",
+      "task": ".claude/maestro-tasks/219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
+      "added_at": "2026-12-02T19:39:24.286Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true,
-      "pane": "w9:p25"
+      "finished_at": "2026-12-02T20:55:35.873Z"
     },
     {
-      "name": "containerized-workers-219",
-      "task": ".claude/maestro-tasks/219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
-      "pane": "wR:p19",
-      "added_at": "2026-12-02T19:39:24.286Z",
+      "name": "containerized-workers-220",
+      "task": ".claude/maestro-tasks/220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "added_at": "2026-12-03T00:35:13.462Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -1756,6 +1755,92 @@
       "file": "inbox/r051-219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md",
       "at": "2026-12-02T20:40:52.438Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m027",
+      "task": "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.review.md",
+      "at": "2026-12-03T00:54:09.200Z",
+      "from": "containerized-workers-220"
+    },
+    {
+      "kind": "verdict",
+      "id": "m027",
+      "task": "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-03T01:00:13.937Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r052",
+      "task": "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "file": "inbox/r052-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:18:36.255Z",
+      "from": "containerized-workers-220"
+    },
+    {
+      "kind": "ack",
+      "id": "r052",
+      "file": "inbox/r052-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:32:43.436Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r053",
+      "task": "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "file": "inbox/r053-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:36:57.637Z",
+      "from": "containerized-workers-220"
+    },
+    {
+      "kind": "ack",
+      "id": "r053",
+      "file": "inbox/r053-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:48:10.362Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r054",
+      "task": "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "file": "inbox/r054-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:48:24.865Z",
+      "from": "containerized-workers-220"
+    },
+    {
+      "kind": "report",
+      "id": "r055",
+      "task": "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "file": "inbox/r055-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:48:31.797Z",
+      "from": "containerized-workers-220"
+    },
+    {
+      "kind": "ack",
+      "id": "r054",
+      "file": "inbox/r054-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:57:26.344Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r055",
+      "file": "inbox/r055-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:57:26.347Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r056",
+      "task": "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "file": "inbox/r056-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:57:37.570Z",
+      "from": "containerized-workers-220"
     }
   ],
   "boundaries": {

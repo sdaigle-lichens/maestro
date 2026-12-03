@@ -1255,26 +1255,36 @@
       "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-219 and would be lost",
-      "at": "2026-12-02T20:43:30.803Z"
+      "result": "merged",
+      "sha": "7e4f2f6e8082237e988a0bec298f17ab5fa812ea",
+      "at": "2026-12-02T20:43:46.446Z"
     }
   },
   "220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md"
     ],
     "epic": "containerized-workers"
   },
   "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
