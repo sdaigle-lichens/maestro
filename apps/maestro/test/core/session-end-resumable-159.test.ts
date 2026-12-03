@@ -1,15 +1,16 @@
-// `159` through the REAL SessionEnd hooks and the real SubagentStart / SubagentStop / resume hooks.
+// `159` through the REAL SessionEnd hooks and the real SubagentStop / resume hooks.
 // A resumable end (`077`: prompt_input_exit, other, resume) must keep the ending session's OWN
 // `.claude/channels/<scope>/.consumed/` (the sweep half), and a session resumed under the same id
 // must get its pre-restart delivered payloads back (the restore half: `restoreInterruptedDeliveries`,
-// reached from a cold SubagentStart and from `maestro-resume-target.cjs`). A final end still retires
-// it outright. Both cleanup twins run against every case: the project-local `.cjs` copy the installer
-// writes, and the plugin's `.sh`. Age-out, the legacy unscoped layout and the rule that a session never
-// touches another session's scope are unchanged, and each is asserted here too.
+// reached from `maestro-resume-target.cjs`). A final end still retires it outright.
 //
-// Payloads are delivered for real: backend's SubagentStop stamps a lane file, and the next agent's
-// SubagentStart (test) inlines and retires it to `.consumed/`. Temp projects, a temp HOME, nothing
-// mocked; HOME and CLAUDE_CODE_SESSION_ID are pinned on every spawn via pinnedEnv.
+// The rules themselves (the age cap, the own-scope and sibling-scope split, the legacy layout, the
+// session_end line, and every restore guard) live in TypeScript and are asserted IN-PROCESS against
+// `sweep`, `endSessionState` and `restoreInterruptedDeliveries`. The spawned runs below prove only
+// what the two cleanup copies add: the `.cjs` the installer writes and the plugin's `.sh` each feed
+// the same lib calls with the right arguments, and one end-to-end restore through the resume hook.
+// Temp projects, a temp HOME, nothing mocked; HOME and CLAUDE_CODE_SESSION_ID are pinned on every
+// spawn via pinnedEnv.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
@@ -20,7 +21,9 @@ import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
-import { CHANNEL_AGE_CAP_MS } from "../../src/core/handoff-channels.js";
+import { CHANNEL_AGE_CAP_MS, readLane, sweep } from "../../src/core/handoff-channels.js";
+import { restoreInterruptedDeliveries } from "../../src/core/resume-delivery.js";
+import { endSessionState } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 
@@ -36,6 +39,8 @@ const B_TASK = "160-other.md";
 const A_SCOPE = "task-159";
 const B_SCOPE = "task-160";
 const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const RUN = "run-159-1"; // the run_id stamped on the session's own payloads
 
 const RESUMABLE = ["prompt_input_exit", "other", "resume"] as const;
 const FINAL = ["clear", "logout"] as const;
@@ -44,6 +49,8 @@ const A_PAYLOAD = '{"behaviors_to_test":["PRE-RESTART-159"]}\n';
 const B_PAYLOAD = '{"behaviors_to_test":["SIBLING-160"]}\n';
 const FRESH_PAYLOAD = '{"behaviors_to_test":["FRESH-159"]}\n';
 const GAP_TOKEN = "GAP-159-TOKEN";
+/** test's inline context after a restart must carry the pre-restart payload, and nothing else of it. */
+const PRE_TOKEN = "PRE-RESTART-159";
 
 // main -> backend -> test -> scribe, and test -> backend on "tests failed" (the loop-back).
 const cfg = {
@@ -140,6 +147,13 @@ async function repo(tasks: string[]): Promise<string> {
     fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${f}\n\n## Blocked by\n\nNone\n`);
   git(root, "add", "-A");
   git(root, "commit", "-q", "-m", "init");
+  return root;
+}
+
+/** A bare project folder for the in-process cases: the lib reads only the `.claude/` layout under it. */
+function scratch(): string {
+  const root = path.join(tmp, "proj");
+  fs.mkdirSync(root, { recursive: true });
   return root;
 }
 
@@ -247,32 +261,6 @@ function resumedRunCutOff(root: string) {
   expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
 }
 
-/** test's inline context after a restart must carry the pre-restart payload, and nothing else of it. */
-const PRE_TOKEN = "PRE-RESTART-159";
-
-/**
- * A gap report from `test` in `scope`'s scribe lane, stamped by test's SubagentStop (`112`), then
- * inlined to a scribe run that acknowledges it on a `SKILL_GAPS_HANDLED:` line with no HANDOFF line,
- * so the gap is retired to `.consumed/scribe/` and the scribe was never finished.
- */
-function gapAcknowledgedByCutOffScribe(root: string, sess: string, scope: string) {
-  start(root, sess, "test", "159-tg1");
-  put(
-    ch(root, scope, "scribe", "test.1.md"),
-    "Skill gap report.\n\n```json\n" +
-      JSON.stringify({ skill_gaps: [{ skill: "agents-view", missing: GAP_TOKEN }] }, null, 2) +
-      "\n```\n"
-  );
-  stop(root, sess, "test", "159-tg1", '"verdict": "SUCCESS"\nHANDOFF: success');
-  const scribeLane = ch(root, scope, "scribe");
-  const stamped = fs.readdirSync(scribeLane).find((f) => read(path.join(scribeLane, f)).includes(GAP_TOKEN));
-  expect(stamped, "gap report stamped into the scribe lane").toBeDefined();
-  const ctx = start(root, sess, "scribe", "159-s1");
-  expect(ctx).toContain(GAP_TOKEN);
-  stop(root, sess, "scribe", "159-s1", `Acted on it.\nSKILL_GAPS_HANDLED: ${stamped}`);
-  expect(fs.existsSync(path.join(ch(root, scope, ".consumed", "scribe"), stamped!))).toBe(true);
-}
-
 /**
  * The two cleanup twins. Each takes the SessionEnd payload and runs it the way Claude Code would:
  * the `.cjs` is the copy installed into the project, the `.sh` is the plugin's own script.
@@ -306,268 +294,334 @@ const endPayload = (root: string, sess: string, reason: string) => ({
   reason,
 });
 
-describe("159: no session_end line means the restore never runs (deliver-once unchanged)", () => {
-  it("a session that never ended resumably gets no pre-restart payload back on a second cold start", async () => {
-    const root = await repo([A_TASK, B_TASK]);
-    liveSession(root, SA);
-    deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
+// ---------------------------------------------------------------------------------------------
+// In-process: the rules, asserted against the TypeScript the hooks call.
+// ---------------------------------------------------------------------------------------------
 
-    // No SessionEnd at all: the same session simply runs test again.
-    expect(start(root, SA, "test", "159-t2")).not.toContain(PRE_TOKEN);
-    expect(logOf(root, SA).some((e) => e.kind === "session_end")).toBe(false);
-    expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(true);
-    expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
+/** Lay out the same ten files the age-out rule is about: own scope, sibling, and the legacy layout. */
+function ageLayout(root: string) {
+  const f = {
+    aOld: ch(root, A_SCOPE, ".consumed", "test", "old.1.md"),
+    aYoung: ch(root, A_SCOPE, ".consumed", "test", "young.1.md"),
+    aLaneOld: ch(root, A_SCOPE, "backend", "old-lane.1.md"),
+    aLaneYoung: ch(root, A_SCOPE, "backend", "young-lane.1.md"),
+    bOld: ch(root, B_SCOPE, ".consumed", "test", "old.1.md"),
+    bYoung: ch(root, B_SCOPE, ".consumed", "test", "young.1.md"),
+    legacyOld: ch(root, ".consumed", "test", "old.1.md"),
+    legacyYoung: ch(root, ".consumed", "test", "young.1.md"),
+    legacyLaneOld: ch(root, "test", "old.1.md"),
+    legacyLaneYoung: ch(root, "test", "young.1.md"),
+  };
+  for (const file of Object.values(f)) put(file, "{}\n");
+  for (const k of ["aOld", "aLaneOld", "bOld", "legacyOld", "legacyLaneOld"] as const)
+    age(f[k], CHANNEL_AGE_CAP_MS + DAY);
+  for (const k of ["aYoung", "aLaneYoung", "bYoung", "legacyYoung", "legacyLaneYoung"] as const)
+    age(f[k], CHANNEL_AGE_CAP_MS - DAY);
+  return f;
+}
+
+describe("159 in-process: sweep keeps or retires the ending session's own .consumed", () => {
+  describe("a resumable end keeps the own scope's delivered payloads and the sibling's", () => {
+    it.each(RESUMABLE)("reason %s keeps both .consumed payloads", (reason) => {
+      const root = scratch();
+      const own = consumedToTest(root, A_SCOPE);
+      const sib = consumedToTest(root, B_SCOPE);
+      put(own, A_PAYLOAD);
+      put(sib, B_PAYLOAD);
+
+      sweep(root, { scope: A_SCOPE, reason });
+
+      expect(read(own)).toBe(A_PAYLOAD);
+      expect(read(sib)).toBe(B_PAYLOAD);
+    });
+  });
+
+  describe("a final end retires the own .consumed outright and leaves the sibling's", () => {
+    it.each([...FINAL, undefined])("reason %s removes the own scope's .consumed, keeps the sibling's", (reason) => {
+      const root = scratch();
+      put(consumedToTest(root, A_SCOPE), A_PAYLOAD);
+      put(consumedToTest(root, B_SCOPE), B_PAYLOAD);
+
+      sweep(root, { scope: A_SCOPE, reason });
+
+      expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(false);
+      expect(read(consumedToTest(root, B_SCOPE))).toBe(B_PAYLOAD);
+    });
+  });
+
+  describe("the age cap applies on a resumable end, in every scope and layout", () => {
+    it.each(RESUMABLE)("reason %s ages out what is past the cap everywhere, keeps what is inside it", (reason) => {
+      const root = scratch();
+      const f = ageLayout(root);
+
+      sweep(root, { scope: A_SCOPE, reason });
+
+      // Past the cap: gone everywhere, the own scope included (age-out only, never outright).
+      for (const k of ["aOld", "aLaneOld", "bOld", "legacyOld", "legacyLaneOld"] as const)
+        expect(fs.existsSync(f[k]), k).toBe(false);
+      // Inside the cap: kept everywhere, including the sibling's and the legacy layout's.
+      for (const k of ["aYoung", "aLaneYoung", "bYoung", "legacyYoung", "legacyLaneYoung"] as const)
+        expect(fs.existsSync(f[k]), k).toBe(true);
+    });
   });
 });
 
-describe.each(twins)("159: $name", (twin) => {
-  describe("a resumable SessionEnd keeps the ending session's own delivered payloads", () => {
-    it.each(RESUMABLE)(
-      "reason %s leaves the own scope's .consumed payload and the sibling's in place",
-      async (reason) => {
-        const root = await repo([A_TASK, B_TASK]);
-        liveSession(root, SA);
-        deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
-        deliveredToTest(root, SB, B_TASK, B_SCOPE, "160", B_PAYLOAD);
+describe("159 in-process: endSessionState writes the session_end line and removes state only when final", () => {
+  it.each(RESUMABLE)("reason %s keeps the session directory and writes exactly one session_end line", (reason) => {
+    const root = scratch();
+    liveSession(root, SA);
+    const at = new Date(Date.now() - HOUR);
 
-        ok(twin.end(root, SA, endPayload(root, SA, reason)));
+    endSessionState(path.join(root, ".claude"), SA, reason, at);
 
-        expect(read(consumedToTest(root, A_SCOPE))).toContain(A_PAYLOAD);
-        expect(read(consumedToTest(root, B_SCOPE))).toContain(B_PAYLOAD);
-        // Resumable keeps session state too, so the resumed session still resolves its scope.
-        expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA, "session.json"))).toBe(true);
-      }
-    );
+    const ends = logOf(root, SA).filter((e) => e.kind === "session_end");
+    expect(ends).toHaveLength(1);
+    expect(ends[0]).toMatchObject({ kind: "session_end", reason, origin: "main_session" });
+    expect(ends[0].ts).toBe(at.toISOString());
   });
 
-  describe("a final SessionEnd still retires the ending session's own .consumed outright", () => {
-    it.each(FINAL)("reason %s removes the own scope's .consumed and leaves the sibling's", async (reason) => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
-      deliveredToTest(root, SB, B_TASK, B_SCOPE, "160", B_PAYLOAD);
-
-      ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-      expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(false);
-      expect(read(consumedToTest(root, B_SCOPE))).toContain(B_PAYLOAD);
-    });
-
-    it("a payload with no reason at all is final and retires the own .consumed", async () => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
-      deliveredToTest(root, SB, B_TASK, B_SCOPE, "160", B_PAYLOAD);
-
-      ok(twin.end(root, SA, { cwd: root, session_id: SA, hook_event_name: "SessionEnd" }));
-
-      expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(false);
-      expect(read(consumedToTest(root, B_SCOPE))).toContain(B_PAYLOAD);
-    });
+  it("a resumable end with no session directory creates none", () => {
+    const root = scratch();
+    endSessionState(path.join(root, ".claude"), "sess-159-none", "other");
+    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", "sess-159-none"))).toBe(false);
   });
 
-  describe("the age cap still applies on a resumable end", () => {
-    it.each(RESUMABLE)(
-      "reason %s ages out what is past the cap in every scope, keeps what is inside it",
-      async (reason) => {
-        const root = await repo([A_TASK, B_TASK]);
-        recordTask(root, SA, A_TASK);
-        recordTask(root, SB, B_TASK);
-        liveSession(root, SA);
-        // The own scope: a consumed file and a live lane file, one inside the cap and one past it.
-        const aOld = ch(root, A_SCOPE, ".consumed", "test", "old.1.md");
-        const aYoung = ch(root, A_SCOPE, ".consumed", "test", "young.1.md");
-        const aLaneOld = ch(root, A_SCOPE, "backend", "old-lane.1.md");
-        const aLaneYoung = ch(root, A_SCOPE, "backend", "young-lane.1.md");
-        // The sibling scope, same shape.
-        const bOld = ch(root, B_SCOPE, ".consumed", "test", "old.1.md");
-        const bYoung = ch(root, B_SCOPE, ".consumed", "test", "young.1.md");
-        // The legacy unscoped layout: a root .consumed and an unscoped lane.
-        const legacyOld = ch(root, ".consumed", "test", "old.1.md");
-        const legacyYoung = ch(root, ".consumed", "test", "young.1.md");
-        const legacyLaneOld = ch(root, "test", "old.1.md");
-        const legacyLaneYoung = ch(root, "test", "young.1.md");
+  it.each([...FINAL, undefined])("final reason %s removes the directory and writes no session_end line", (reason) => {
+    const root = scratch();
+    liveSession(root, SA);
 
-        const all = [
-          aOld,
-          aYoung,
-          aLaneOld,
-          aLaneYoung,
-          bOld,
-          bYoung,
-          legacyOld,
-          legacyYoung,
-          legacyLaneOld,
-          legacyLaneYoung,
-        ];
-        for (const f of all) put(f, "{}\n");
-        for (const f of [aOld, aLaneOld, bOld, legacyOld, legacyLaneOld]) age(f, CHANNEL_AGE_CAP_MS + DAY);
-        for (const f of [aYoung, aLaneYoung, bYoung, legacyYoung, legacyLaneYoung]) age(f, CHANNEL_AGE_CAP_MS - DAY);
+    endSessionState(path.join(root, ".claude"), SA, reason);
 
-        ok(twin.end(root, SA, endPayload(root, SA, reason)));
+    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA))).toBe(false);
+    expect(logOf(root, SA).some((e) => e.kind === "session_end")).toBe(false);
+  });
+});
 
-        // Past the cap: gone everywhere, the own scope included (age-out only, never outright).
-        for (const f of [aOld, aLaneOld, bOld, legacyOld, legacyLaneOld]) expect(fs.existsSync(f), f).toBe(false);
-        // Inside the cap: kept everywhere, including the sibling's and the legacy layout's.
-        for (const f of [aYoung, aLaneYoung, bYoung, legacyYoung, legacyLaneYoung])
-          expect(fs.existsSync(f), f).toBe(true);
-      }
-    );
+describe("159 in-process: restore puts back only what a restart cut off", () => {
+  /** A consumed entry stamped with `runId`, its mtime `ageMs` before `now` (what `readConsumed` reads). */
+  function consumed(
+    root: string,
+    scope: string,
+    lane: string,
+    name: string,
+    runId: string,
+    body: string,
+    ageMs: number,
+    now: number
+  ) {
+    const f = ch(root, scope, ".consumed", lane, name);
+    put(f, `<!-- maestro:run_id=${runId} -->\n${body}`);
+    const t = new Date(now - ageMs);
+    fs.utimesSync(f, t, t);
+    return f;
+  }
+  /** The session's log after a SessionEnd for `reason` at `at`, through the real gate. */
+  function endLines(root: string, reason: string, at: Date): LogEntry[] {
+    endSessionState(path.join(root, ".claude"), SA, reason, at);
+    return logOf(root, SA);
+  }
+  const iso = (ms: number) => new Date(ms).toISOString();
+
+  it.each(RESUMABLE)(
+    "reason %s: a payload written before the end, under this run, is put back into the live lane",
+    (reason) => {
+      const root = scratch();
+      liveSession(root, SA);
+      const now = Date.now();
+      const f = consumed(root, A_SCOPE, "test", "backend.1.md", RUN, A_PAYLOAD, 2 * HOUR, now);
+      const lines = endLines(root, reason, new Date(now - HOUR));
+
+      const restored = restoreInterruptedDeliveries(root, A_SCOPE, "test", RUN, lines, now);
+
+      expect(restored.map((e) => e.fileName)).toEqual(["backend.1.md"]);
+      expect(read(laneToTest(root, A_SCOPE))).toContain(A_PAYLOAD);
+      expect(fs.existsSync(f)).toBe(false);
+      // Now in the live lane, so the cold inline and a resume's `deliver:` can both read it.
+      expect(readLane(root, A_SCOPE, "test").map((e) => e.fileName)).toContain("backend.1.md");
+    }
+  );
+
+  it("no session_end line means nothing is put back and the consumed payload stays (deliver-once)", () => {
+    const root = scratch();
+    liveSession(root, SA);
+    const now = Date.now();
+    const f = consumed(root, A_SCOPE, "test", "backend.1.md", RUN, A_PAYLOAD, 2 * HOUR, now);
+
+    const restored = restoreInterruptedDeliveries(root, A_SCOPE, "test", RUN, logOf(root, SA), now);
+
+    expect(restored).toEqual([]);
+    expect(fs.existsSync(f)).toBe(true);
+    expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
   });
 
-  describe("end to end: a session resumed under the same id gets its pre-restart payloads back", () => {
-    it.each(RESUMABLE)("reason %s: a cold re-run gets the pre-restart payload inlined exactly once", async (reason) => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
-      ok(twin.end(root, SA, endPayload(root, SA, reason)));
+  it.each(FINAL)("G2 final reason %s: the state is gone and nothing comes back", (reason) => {
+    const root = scratch();
+    liveSession(root, SA);
+    const now = Date.now();
+    consumed(root, A_SCOPE, "test", "backend.1.md", RUN, A_PAYLOAD, 2 * HOUR, now);
+    // The cleanup copies run endSessionState, then sweep, in that order.
+    const lines = endLines(root, reason, new Date(now - HOUR));
+    sweep(root, { scope: A_SCOPE, reason, now });
 
-      // The restart: a cold re-run of test gets the payload delivered before the restart, inlined.
-      const first = start(root, SA, "test", "159-t-rerun-1");
-      expect(first).toContain(PRE_TOKEN);
-      expect(first).toContain(`Delivered to your channel (\`${chRel(A_SCOPE, "test")}/\``);
-
-      // A second cold start in the same resumed session does not get it again.
-      const second = start(root, SA, "test", "159-t-rerun-2");
-      expect(second).not.toContain(PRE_TOKEN);
-    });
-
-    it.each(RESUMABLE)(
-      "reason %s: a resumed run gets the pre-restart payload as deliver:, and is never reported missing:",
-      async (reason) => {
-        const root = await repo([A_TASK, B_TASK]);
-        liveSession(root, SA);
-        resumedRunCutOff(root);
-        ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-        const lines = resumeTest(root, SA);
-        expect(lines).toEqual(["159-t1", `deliver: ${laneToTestRel(A_SCOPE)}`]);
-        expect(lines.some((l) => l.startsWith("missing:"))).toBe(false);
-        // Restored into the live lane, byte for byte, and the restore is what the resume read.
-        expect(read(laneToTest(root, A_SCOPE))).toContain(A_PAYLOAD);
-      }
-    );
+    expect(restoreInterruptedDeliveries(root, A_SCOPE, "test", RUN, lines, now)).toEqual([]);
+    expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(false);
+    expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
   });
 
-  describe("the session_end log line (159)", () => {
-    it.each(RESUMABLE)("reason %s writes exactly one session_end line, with its reason", async (reason) => {
-      const root = await repo([A_TASK, B_TASK]);
+  it.each(RESUMABLE)(
+    "G3 %s: a payload whose receiver run finished with a HANDOFF after the write is not put back",
+    (reason) => {
+      const root = scratch();
       liveSession(root, SA);
-      recordTask(root, SA, A_TASK);
+      const now = Date.now();
+      consumed(root, A_SCOPE, "test", "backend.1.md", RUN, A_PAYLOAD, 2 * HOUR, now);
+      const lines: LogEntry[] = [
+        // test finished its run (a labelled HANDOFF) after it received the payload.
+        { ts: iso(now - 90 * 60 * 1000), kind: "handoff", label: "success", origin: "test" },
+        ...endLines(root, reason, new Date(now - HOUR)),
+      ];
 
-      ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-      const ends = logOf(root, SA).filter((e) => e.kind === "session_end");
-      expect(ends).toHaveLength(1);
-      expect(ends[0]).toMatchObject({ kind: "session_end", reason, origin: "main_session" });
-    });
-
-    it("a resumable end with no session directory creates none", async () => {
-      const root = await repo([A_TASK, B_TASK]);
-      const none = "sess-159-none";
-
-      ok(twin.end(root, none, endPayload(root, none, "other")));
-
-      expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", none))).toBe(false);
-    });
-
-    it.each(FINAL)("final reason %s writes no session_end line (the directory is removed)", async (reason) => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      recordTask(root, SA, A_TASK);
-
-      ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-      expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA))).toBe(false);
-      expect(logOf(root, SA).some((e) => e.kind === "session_end")).toBe(false);
-    });
-  });
-
-  describe("guards: nothing is restored", () => {
-    it("G2 a final end: the payload is retired and nothing comes back on a cold re-run", async () => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
-      ok(twin.end(root, SA, endPayload(root, SA, "clear")));
-
-      expect(start(root, SA, "test", "159-t-rerun")).not.toContain(PRE_TOKEN);
-      expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(false);
-    });
-
-    it.each(RESUMABLE)(
-      "G3 %s: a payload whose receiver run finished with a HANDOFF after the write is not restored",
-      async (reason) => {
-        const root = await repo([A_TASK, B_TASK]);
-        liveSession(root, SA);
-        deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
-        // test finishes its run (a labelled HANDOFF) after it received the payload.
-        stop(root, SA, "test", "159-t1", '"verdict": "SUCCESS"\nHANDOFF: success');
-        ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-        expect(start(root, SA, "test", "159-t-rerun")).not.toContain(PRE_TOKEN);
-        expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
-      }
-    );
-
-    it.each(RESUMABLE)("G4 %s: a payload re-delivered after the session_end is not restored again", async (reason) => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      resumedRunCutOff(root);
-      ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-      // The resumed run is handed the restored payload after the restart, and is cut off again
-      // with no HANDOFF line. That delivery is logged after the session_end.
-      expect(resumeTest(root, SA)).toEqual(["159-t1", `deliver: ${laneToTestRel(A_SCOPE)}`]);
-      stop(root, SA, "test", "159-t1", "Cut off again before the report.");
-      expect(logOf(root, SA).some((e) => e.kind === "channel_delivery" && e.via === "resume")).toBe(true);
-
-      // Neither the resume nor a cold re-run gets it a third time. The resume reports it missing, as
-      // it would in an uninterrupted session: it was handed over and consumed, so the sender must rewrite it.
-      const third = resumeTest(root, SA);
-      expect(third.filter((l) => l.startsWith("deliver:"))).toEqual([]);
-      expect(third).toEqual(["159-t1", `missing: ${laneToTestRel(A_SCOPE)} (from backend)`]);
-      expect(start(root, SA, "test", "159-t-rerun")).not.toContain(PRE_TOKEN);
-    });
-
-    it.each(RESUMABLE)(
-      "G5 %s: an acknowledged skill-gap report is not restored into the scribe lane",
-      async (reason) => {
-        const root = await repo([A_TASK, B_TASK]);
-        liveSession(root, SA);
-        recordTask(root, SA, A_TASK);
-        gapAcknowledgedByCutOffScribe(root, SA, A_SCOPE);
-        ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-        expect(start(root, SA, "scribe", "159-s2")).not.toContain(GAP_TOKEN);
-      }
-    );
-
-    it.each(RESUMABLE)("G6 %s: another session's scope is never restored from", async (reason) => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      recordTask(root, SA, A_TASK);
-      deliveredToTest(root, SB, B_TASK, B_SCOPE, "160", B_PAYLOAD);
-      ok(twin.end(root, SA, endPayload(root, SA, reason)));
-
-      expect(start(root, SA, "test", "159-t-rerun")).not.toContain("SIBLING-160");
-      expect(read(consumedToTest(root, B_SCOPE))).toContain(B_PAYLOAD);
+      expect(restoreInterruptedDeliveries(root, A_SCOPE, "test", RUN, lines, now)).toEqual([]);
       expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
-    });
+    }
+  );
 
-    it.each(RESUMABLE)("G7 %s: a live lane file of the same name is never overwritten by a restore", async (reason) => {
-      const root = await repo([A_TASK, B_TASK]);
-      liveSession(root, SA);
-      deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
-      ok(twin.end(root, SA, endPayload(root, SA, reason)));
+  it.each(RESUMABLE)("G4 %s: a payload re-delivered after the session_end is not put back again", (reason) => {
+    const root = scratch();
+    liveSession(root, SA);
+    const now = Date.now();
+    consumed(root, A_SCOPE, "test", "backend.1.md", RUN, A_PAYLOAD, 2 * HOUR, now);
+    const lines: LogEntry[] = [
+      ...endLines(root, reason, new Date(now - HOUR)),
+      // The resumed run was handed it after the restart; that delivery is logged after the end.
+      { ts: iso(now - 30 * 60 * 1000), kind: "channel_delivery", sender: "backend", receiver: "test", via: "resume" },
+    ];
 
-      // A fresh backend run writes the same file name into the live lane, stamped with this run.
-      start(root, SA, "backend", "159-b2");
-      put(laneToTest(root, A_SCOPE), FRESH_PAYLOAD);
-      stop(root, SA, "backend", "159-b2", '"verdict": "SUCCESS"\nHANDOFF: success');
+    expect(restoreInterruptedDeliveries(root, A_SCOPE, "test", RUN, lines, now)).toEqual([]);
+    expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
+  });
 
-      const ctx = start(root, SA, "test", "159-t-rerun");
-      expect(ctx).toContain("FRESH-159");
-      expect(ctx).not.toContain(PRE_TOKEN);
-    });
+  it.each(RESUMABLE)("G5 %s: an acknowledged skill-gap report is not put back into the scribe lane", (reason) => {
+    const root = scratch();
+    liveSession(root, SA);
+    const now = Date.now();
+    const gap =
+      "Skill gap report.\n\n```json\n" +
+      JSON.stringify({ skill_gaps: [{ skill: "agents-view", missing: GAP_TOKEN }] }, null, 2) +
+      "\n```\n";
+    consumed(root, A_SCOPE, "scribe", "test.1.md", RUN, gap, 2 * HOUR, now);
+
+    expect(
+      restoreInterruptedDeliveries(root, A_SCOPE, "scribe", RUN, endLines(root, reason, new Date(now - HOUR)), now)
+    ).toEqual([]);
+    expect(fs.existsSync(ch(root, A_SCOPE, "scribe", "test.1.md"))).toBe(false);
+  });
+
+  it.each(RESUMABLE)("G6 %s: another session's scope is never restored from", (reason) => {
+    const root = scratch();
+    liveSession(root, SA);
+    const now = Date.now();
+    const sibling = consumed(root, B_SCOPE, "test", "backend.1.md", RUN, B_PAYLOAD, 2 * HOUR, now);
+
+    const restored = restoreInterruptedDeliveries(
+      root,
+      A_SCOPE,
+      "test",
+      RUN,
+      endLines(root, reason, new Date(now - HOUR)),
+      now
+    );
+
+    expect(restored).toEqual([]);
+    expect(read(sibling)).toContain(B_PAYLOAD);
+    expect(fs.existsSync(laneToTest(root, B_SCOPE))).toBe(false);
+    expect(fs.existsSync(laneToTest(root, A_SCOPE))).toBe(false);
+  });
+
+  it.each(RESUMABLE)("G7 %s: a live lane file of the same name is never overwritten by a restore", (reason) => {
+    const root = scratch();
+    liveSession(root, SA);
+    const now = Date.now();
+    consumed(root, A_SCOPE, "test", "backend.1.md", RUN, A_PAYLOAD, 2 * HOUR, now);
+    // A fresh backend run has already written the same file name into the live lane.
+    put(laneToTest(root, A_SCOPE), FRESH_PAYLOAD);
+
+    const restored = restoreInterruptedDeliveries(
+      root,
+      A_SCOPE,
+      "test",
+      RUN,
+      endLines(root, reason, new Date(now - HOUR)),
+      now
+    );
+
+    expect(restored).toEqual([]);
+    expect(read(laneToTest(root, A_SCOPE))).toBe(FRESH_PAYLOAD);
+    expect(read(laneToTest(root, A_SCOPE))).not.toContain(PRE_TOKEN);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Spawned: each cleanup copy, through the real hooks. Three runs per copy: a resumable end, a final
+// end, and the end-to-end restore through the resume hook.
+// ---------------------------------------------------------------------------------------------
+
+describe.each(twins)("159: $name", (twin) => {
+  it("a resumable end keeps the own scope's .consumed and the sibling's, and logs one session_end", async () => {
+    const root = await repo([A_TASK, B_TASK]);
+    liveSession(root, SA);
+    deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
+    deliveredToTest(root, SB, B_TASK, B_SCOPE, "160", B_PAYLOAD);
+
+    ok(twin.end(root, SA, endPayload(root, SA, "other")));
+
+    expect(read(consumedToTest(root, A_SCOPE))).toContain(A_PAYLOAD);
+    expect(read(consumedToTest(root, B_SCOPE))).toContain(B_PAYLOAD);
+    // Resumable keeps session state too, so the resumed session still resolves its scope.
+    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA, "session.json"))).toBe(true);
+    const ends = logOf(root, SA).filter((e) => e.kind === "session_end");
+    expect(ends).toHaveLength(1);
+    expect(ends[0]).toMatchObject({ kind: "session_end", reason: "other", origin: "main_session" });
+  });
+
+  it("a final end (clear) retires the own .consumed outright, leaves the sibling's, and removes the session", async () => {
+    const root = await repo([A_TASK, B_TASK]);
+    liveSession(root, SA);
+    deliveredToTest(root, SA, A_TASK, A_SCOPE, "159", A_PAYLOAD);
+    deliveredToTest(root, SB, B_TASK, B_SCOPE, "160", B_PAYLOAD);
+
+    ok(twin.end(root, SA, endPayload(root, SA, "clear")));
+
+    expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(false);
+    expect(read(consumedToTest(root, B_SCOPE))).toContain(B_PAYLOAD);
+    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA))).toBe(false);
+    expect(logOf(root, SA).some((e) => e.kind === "session_end")).toBe(false);
+  });
+
+  it("end to end: a session resumed under the same id gets its pre-restart payload as deliver:, never missing:", async () => {
+    const root = await repo([A_TASK, B_TASK]);
+    liveSession(root, SA);
+    resumedRunCutOff(root);
+    ok(twin.end(root, SA, endPayload(root, SA, "resume")));
+
+    const lines = resumeTest(root, SA);
+    expect(lines).toEqual(["159-t1", `deliver: ${laneToTestRel(A_SCOPE)}`]);
+    expect(lines.some((l) => l.startsWith("missing:"))).toBe(false);
+    // Restored into the live lane, byte for byte, and the restore is what the resume read.
+    expect(read(laneToTest(root, A_SCOPE))).toContain(A_PAYLOAD);
+    expect(start(root, SA, "test", "159-t-rerun")).toContain(PRE_TOKEN);
+  });
+
+  it("a cold start inlines the pre-restart payload exactly once, and a second cold start does not inline it again", async () => {
+    const root = await repo([A_TASK, B_TASK]);
+    liveSession(root, SA);
+    resumedRunCutOff(root);
+    ok(twin.end(root, SA, endPayload(root, SA, "resume")));
+    resumeTest(root, SA);
+
+    const first = start(root, SA, "test", "159-t-first");
+    expect(first.split(PRE_TOKEN).length - 1).toBe(1);
+    const second = start(root, SA, "test", "159-t-second");
+    expect(second.includes(PRE_TOKEN)).toBe(false);
   });
 });

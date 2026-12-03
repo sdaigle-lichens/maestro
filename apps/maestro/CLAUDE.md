@@ -19,7 +19,7 @@ src/shared/    ipc.ts — the typed channel contract, imported by all three.
 ```
 
 `src/main/ipc.ts` is a list of thin adapters over `src/core/`; the logic is tested under
-`test/core/` with no Electron runtime, keeping a 200-test suite running in about a second. Handler decisions are injected-callback
+`test/core/` with no Electron runtime, keeping the unit suite (5,007 tests) running in about 75 s wall. Measured in the container with `pnpm --dir <worktree>/apps/maestro exec vitest run --project unit --reporter=json --outputFile=<file>`, the final run took 75 s wall and 490 s summed across files, against 80 s wall and 534 s summed before task 214 (5,038 tests then). Handler decisions are injected-callback
 functions in core (e.g. `session-ipc.ts`); `ipc.ts` only supplies state and side effects.
 
 ## Commands

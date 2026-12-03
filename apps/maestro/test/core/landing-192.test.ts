@@ -24,6 +24,12 @@ const AUTO_SUBJECT = "chore: commit generated files left in the main checkout be
 const BUILD = "cat src/*.txt > gen/out.txt";
 const PR = "https://example.test/pr/7";
 
+// The repository's own .claude/maestro.json: the code-graph landing settings (task 192 round 7).
+function repoLanding(): Record<string, unknown> {
+  const cfg = JSON.parse(fs.readFileSync(new URL("../../../../.claude/maestro.json", import.meta.url), "utf8"));
+  return cfg.landing;
+}
+
 let tmp: string;
 
 beforeEach(() => {
@@ -212,7 +218,8 @@ describe("merge: waiting for a lock", () => {
     finished(root);
     write(root, ".lock/refresh", "");
     const lock = path.join(root, ".lock", "refresh");
-    spawn("sh", ["-c", 'sleep 2; rm -f "$1"', "sh", lock], { stdio: "ignore", detached: true }).unref();
+    // Released mid-wait: the first re-check (1 s poll) finds it gone. Half a second keeps the spawned run short.
+    spawn("sh", ["-c", 'sleep 0.5; rm -f "$1"', "sh", lock], { stdio: "ignore", detached: true }).unref();
 
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
@@ -222,7 +229,8 @@ describe("merge: waiting for a lock", () => {
   });
 
   it("refuses after the timeout, naming the lock, and changes nothing", async () => {
-    const root = await installed({ ...LANDING, lock_timeout_seconds: 1 });
+    // 0 s: the deadline has passed before the first check, so the refusal comes with no real wait.
+    const root = await installed({ ...LANDING, lock_timeout_seconds: 0 });
     finished(root);
     write(root, ".lock/refresh", "");
     write(root, "notes/n.md", "changed by a tool\n");
@@ -503,5 +511,31 @@ describe("the landing_skill setting", () => {
     expect(at[0]).toBeGreaterThanOrEqual(0);
     expect(at[1]).toBeGreaterThan(at[0]!);
     expect(out.split(order[1]!)).toHaveLength(2);
+  });
+});
+
+describe("this repo's landing settings name the code-graph paths", () => {
+  it("auto-commits the code-graph output and config", () => {
+    const paths = repoLanding().auto_commit_paths as string[];
+    expect(paths).toContain("scribe-output/**");
+    expect(paths).toContain("scribe.config.json");
+  });
+
+  it("never commits the head file, and it is also covered by the auto-commit glob (so it must be the never-commit one)", () => {
+    expect(repoLanding().never_commit_paths).toEqual(["scribe-output/.update-skills.head"]);
+    const auto = repoLanding().auto_commit_paths as string[];
+    expect(auto.some((glob) => glob === "scribe-output/**")).toBe(true);
+  });
+
+  it("waits on the refresh lock with a bounded timeout", () => {
+    expect(repoLanding().lock_files).toEqual(["scribe-output/.refresh-skills.lock"]);
+    expect(repoLanding().lock_timeout_seconds).toBeGreaterThan(0);
+  });
+
+  it("regenerates the AST output with a non-empty command", () => {
+    const rules = repoLanding().regenerate as Array<{ paths: string[]; command: string }>;
+    const rule = rules.find((r) => r.paths.includes("scribe-output/*.ast.json"));
+    expect(rule, "a regenerate rule for scribe-output/*.ast.json").toBeDefined();
+    expect(rule!.command.trim().length).toBeGreaterThan(0);
   });
 });

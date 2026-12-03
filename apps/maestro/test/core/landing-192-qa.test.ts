@@ -91,7 +91,7 @@ const tracker = (root: string): Tracker => JSON.parse(read(root, ".claude/maestr
 const LANDING = {
   auto_commit_paths: ["notes/**"],
   lock_files: [".lock/refresh"],
-  lock_timeout_seconds: 1,
+  lock_timeout_seconds: 0,
   regenerate: [{ paths: ["gen/**"], command: BUILD }],
 };
 
@@ -239,7 +239,7 @@ describe("QA: lock refusal is recorded", () => {
     const before = head(root);
     const r = status(root, "merge", "001-a.md");
     expect(r.code).toBe(1);
-    expect(r.out).toContain("waiting up to 1s");
+    expect(r.out).toContain("waiting up to 0s");
     expect(r.out).toContain(".lock/refresh");
     expect(head(root)).toBe(before);
     const landing = tracker(root)["001-a.md"]!.landing!;

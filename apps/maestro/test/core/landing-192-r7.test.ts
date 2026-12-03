@@ -187,6 +187,25 @@ describe("r7 (1): an auto-commit and an unrestored never-commit file in the same
     const dir = /saved in (\S*maestro-held\S*)/.exec(r.out)![1]!;
     expect(read(dir, HEADFILE)).toBe("local\n");
   });
+
+  it("keeps the saved-copy report next to the auto-commit one when an index lock appears after the abort", async () => {
+    const root = await installed({ never_commit_paths: [HEADFILE], auto_commit_paths: [AUTOFILE] });
+    finishedThenMainMoves(root, CONFLICT, MAIN_CONFLICT);
+    write(root, HEADFILE, "local\n");
+    git(root, "add", HEADFILE);
+    write(root, AUTOFILE, "changed\n");
+    // A background tool takes the index lock right after the abort, so the restore cannot write the index.
+    const lock = ".git/index.lock";
+    const bin = gitShim(
+      `if [ "$*" = "merge --abort" ]; then "${REAL_GIT}" "$@" || exit $?; : > "${root}/${lock}"; exit 0; fi`
+    );
+    const r = status(root, ["merge", "001-a.md"], bin);
+    expect(r.code, r.out).not.toBe(0);
+    expect(r.out).toContain("auto-commit");
+    expect(r.out).toContain("NOT put back");
+    const dir = /saved in (\S*maestro-held\S*)/.exec(r.out)![1]!;
+    expect(read(dir, HEADFILE)).toBe("local\n");
+  });
 });
 
 describe("r7 (2): a failed merge --abort never says the merge was aborted", () => {

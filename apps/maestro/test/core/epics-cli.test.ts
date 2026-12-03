@@ -3,7 +3,7 @@
 // spawned against temp projects exactly as a session would run them. Same harness rules as
 // task-claims-cli.test.ts: HOME pinned, CLAUDE_CODE_SESSION_ID always set or deleted, never inherited.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -28,18 +28,32 @@ afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-async function installed(): Promise<string> {
-  const root = path.join(tmp, "p");
+// The runtime is installed once per file into a template, and each test gets a copy of it: the same
+// real install, without re-running installRuntime's writes and sqlite opens for every test.
+let templateDir = "";
+let template = "";
+beforeAll(async () => {
+  templateDir = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-084-template-"));
+  const root = path.join(templateDir, "p");
   fs.mkdirSync(root, { recursive: true });
   execFileSync("git", ["init", "-q"], { cwd: root });
   writeConfig(root, defaultish);
   await installRuntime(
     root,
     PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
+    path.join(templateDir, "report-defaults.sqlite"),
+    path.join(templateDir, "project-tags.sqlite"),
+    path.join(templateDir, "handoff-defaults.sqlite")
   );
+  template = root;
+});
+afterAll(() => {
+  fs.rmSync(templateDir, { recursive: true, force: true });
+});
+
+async function installed(): Promise<string> {
+  const root = path.join(tmp, "p");
+  fs.cpSync(template, root, { recursive: true });
   return root;
 }
 

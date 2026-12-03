@@ -14,7 +14,7 @@
 // a green run would prove nothing. `hookEnv` below therefore always SETS the variable to a pinned
 // id or DELETES it outright — no test in this file reads the ambient one.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -34,15 +34,8 @@ const SESSION_A = "sess-aaa-111";
 const SESSION_B = "sess-bbb-222";
 
 let tmp: string;
-let REPORTS_DB: string;
-let PROJECT_TAGS_DB: string;
-let HANDOFFS_DB: string;
-
 beforeEach(() => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-064-"));
-  REPORTS_DB = path.join(tmp, "report-defaults.sqlite");
-  PROJECT_TAGS_DB = path.join(tmp, "project-tags.sqlite");
-  HANDOFFS_DB = path.join(tmp, "handoff-defaults.sqlite");
 });
 
 afterEach(() => {
@@ -50,17 +43,30 @@ afterEach(() => {
 });
 
 /** A git repo, because the install's .gitignore step resolves the repo root with `git rev-parse`. */
-function makeProject(name: string): string {
-  const root = path.join(tmp, name);
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  return root;
-}
+// The runtime is installed ONCE into a template (the install is the slow part); each test copies it.
+let templateDir = "";
+let template = "";
+beforeAll(async () => {
+  templateDir = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-064-template-"));
+  template = path.join(templateDir, "p");
+  fs.mkdirSync(template, { recursive: true });
+  execFileSync("git", ["init", "-q"], { cwd: template });
+  writeConfig(template, defaultish);
+  await installRuntime(
+    template,
+    PLUGIN_ROOT,
+    path.join(templateDir, "report-defaults.sqlite"),
+    path.join(templateDir, "project-tags.sqlite"),
+    path.join(templateDir, "handoff-defaults.sqlite")
+  );
+});
+afterAll(() => {
+  fs.rmSync(templateDir, { recursive: true, force: true });
+});
 
 async function installed(name = "p"): Promise<string> {
-  const root = makeProject(name);
-  writeConfig(root, defaultish);
-  await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+  const root = path.join(tmp, name);
+  fs.cpSync(template, root, { recursive: true });
   return root;
 }
 
