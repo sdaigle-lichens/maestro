@@ -1218,9 +1218,9 @@
     ],
     "epic": "containerized-workers",
     "landing": {
-      "result": "refused",
-      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-214 and would be lost",
-      "at": "2026-12-03T20:05:56.356Z"
+      "result": "merged",
+      "sha": "56cec26d5c6f49b83dfef6745d9c317ea60022eb",
+      "at": "2026-12-03T20:06:02.576Z"
     }
   },
   "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md": {
