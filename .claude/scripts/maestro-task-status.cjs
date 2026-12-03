@@ -1039,6 +1039,14 @@ function finishPrepare({ branch, wtPath, subject, created, claudeDir, startedFro
     "The grant is loaded when the session starts, so launch only now, not before.\n";
   process.stdout.write(out);
   if (excludedNotice) process.stdout.write(excludedNotice);
+  // `220`: the Docker launcher's prepare step runs only when its own in-container install follows, so
+  // the host-only "ask the user to run ! pnpm install" block would be wrong here.
+  if (process.env.MAESTRO_WORKER_INSTALL_FOLLOWS === "1") {
+    process.stdout.write(
+      "  dependencies: the launcher installs them in the worker container next; nothing for the user to run.\n"
+    );
+    return;
+  }
   const notice = missingDependenciesNotice(wtPath);
   if (notice) process.stdout.write(notice);
 }
