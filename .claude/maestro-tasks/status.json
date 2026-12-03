@@ -1219,8 +1219,8 @@
     "epic": "containerized-workers",
     "landing": {
       "result": "merged",
-      "sha": "56cec26d5c6f49b83dfef6745d9c317ea60022eb",
-      "at": "2026-12-03T20:06:02.576Z"
+      "sha": "0d28ba5ba12611edfc864a8a6067c0633c7784a7",
+      "at": "2026-12-03T20:06:52.758Z"
     }
   },
   "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md": {
@@ -1294,6 +1294,11 @@
     "epic": "containerized-workers"
   },
   "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"

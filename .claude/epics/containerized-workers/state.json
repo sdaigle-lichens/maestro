@@ -225,6 +225,16 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-03T21:30:40.218Z"
+    },
+    {
+      "name": "containerized-workers-223",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "added_at": "2026-12-03T21:36:00.285Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
       "code_mode": true
     }
   ],
