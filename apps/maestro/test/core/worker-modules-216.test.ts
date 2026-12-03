@@ -208,6 +208,7 @@ describe("the prepare and install steps (216)", () => {
     });
     expect(args).toContain("MAESTRO_WORKER_RUNTIME=docker");
     expect(args).toContain("MAESTRO_WORKER_BASE=abc123");
+    expect(args).toContain("MAESTRO_WORKER_INSTALL_FOLLOWS=1"); // 220
     expect(args.some((a) => a.includes("node_modules"))).toBe(false);
     expect(args.slice(-5)).toEqual([
       "img",

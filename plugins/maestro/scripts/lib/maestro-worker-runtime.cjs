@@ -285,6 +285,7 @@ function installRefGuard(hooksDir) {
 }
 var GIT_REQUIRED_DIRS = [".git/objects", ".git/refs", ".git/logs", ".git/worktrees"];
 var WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
+var WORKER_INSTALL_FOLLOWS_ENV = "MAESTRO_WORKER_INSTALL_FOLLOWS";
 var KNOWN_HOOK_PACKAGES = {
   "ts-morph": "28.0.0"
 };
@@ -536,7 +537,7 @@ function installCommandFor(pm) {
 }
 function workerPrepareArgs(o) {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-prepare`];
-  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`);
+  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", `${WORKER_INSTALL_FOLLOWS_ENV}=1`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
   const ownBranch = worktreeBranchFor(o.filename);
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);

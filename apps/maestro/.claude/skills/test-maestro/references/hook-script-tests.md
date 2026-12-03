@@ -28,6 +28,9 @@ Since `082` two things enforce this for you: `test/setup-isolation.ts` (a vitest
 entry) points `HOME`/`USERPROFILE` at a temp dir and deletes `CLAUDE_CODE_SESSION_ID` before any
 module computes an `os.homedir()` default, and `test/helpers/env.ts`'s `pinnedEnv(home, extra)`
 builds a spawned process's env the same way. Use `pinnedEnv` rather than spreading `process.env`.
+`220`: `pinnedEnv` also deletes `CLAUDE_CODE_CHILD_SESSION`, `CLAUDE_PROJECT_DIR` and every `MAESTRO_WORKER_*`
+unless the test passes them in `extra`, and sets a fixed git identity (`TEST_GIT_IDENTITY`) so commits do not
+read the host's `GIT_AUTHOR_*`/`GIT_COMMITTER_*`. `setup-isolation.ts` clears the same variables from `process.env`.
 Without the setup file, the first-install seed in `installRuntime` read the developer's real
 `~/.claude` and 24 install/uninstall/discovery tests failed in the sandbox.
 
@@ -35,6 +38,10 @@ Without the setup file, the first-install seed in `installRuntime` read the deve
 on `ENOENT mkdir /tmp/<rand>/ssr`. Turbo's strict env mode strips `TMPDIR`, so vite falls back to
 `/tmp`, which the sandbox denies. Run `TURBO_ENV_MODE=loose pnpm verify`, or
 `pnpm --filter maestro test` directly; both pass `TMPDIR` through.
+`220`: the commit tests no longer depend on the host's `GIT_*` variables (see the pinned identity above).
+**Unverified:** the cause of `pnpm test` (turbo) hanging inside a Docker worker's container is not named yet. `scripts/with-verify-slot.mjs`
+sets `TURBO_DAEMON=false`, `TURBO_UI=false`, `TURBO_TELEMETRY_DISABLED=1`, `TURBO_NO_UPDATE_NOTIFIER=1` and `DO_NOT_TRACK=1`
+when `MAESTRO_WORKER_RUNTIME=docker`, as a precaution only; it is not a confirmed fix.
 
 ## The `CLAUDE_CODE_SESSION_ID` rule, because nothing about a green run reveals a violation
 

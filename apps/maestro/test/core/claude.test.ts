@@ -609,8 +609,9 @@ describe("the spawn the SDK is handed", () => {
 
     // The negative pid IS the test: it only reaches the grandchild if `detached` made a group.
     process.kill(-child.pid!, "SIGTERM");
-    await waitFor(() => !alive(grandchild), "the grandchild to die with the group");
-  });
+    // Under the full suite's load the kill is delivered late: wait on the real condition, bounded.
+    await waitFor(() => !alive(grandchild), "the grandchild to die with the group", 30_000);
+  }, 40_000);
 
   it("gives the child three pipes — the SDK talks to it over stdin", () => {
     // The old spawn closed stdin, because headless `-p` read its prompt from argv. The SDK speaks

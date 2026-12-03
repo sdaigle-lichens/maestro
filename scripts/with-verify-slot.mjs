@@ -86,7 +86,22 @@ const beat = dir
     }, TOUCH_MS)
   : null;
 
-const child = spawn(cmd, args, { stdio: "inherit" });
+// 220: inside a Docker worker's container turbo is run with no daemon, no telemetry or update check
+// and plain streamed output: a container has no TTY for its terminal UI and no use for a background
+// daemon that outlives the run (a daemon holding the output pipe keeps a non-interactive caller
+// waiting). The hang itself was not reproduced; these are the inputs a headless container can change.
+const inContainer = (process.env.MAESTRO_WORKER_RUNTIME ?? "").trim().toLowerCase() === "docker";
+const env = inContainer
+  ? {
+      TURBO_DAEMON: "false",
+      TURBO_TELEMETRY_DISABLED: "1",
+      TURBO_NO_UPDATE_NOTIFIER: "1",
+      TURBO_UI: "false",
+      DO_NOT_TRACK: "1",
+      ...process.env,
+    }
+  : process.env;
+const child = spawn(cmd, args, { stdio: "inherit", env });
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => child.kill(sig));
 child.on("close", (code, signal) => {
   if (beat) clearInterval(beat);

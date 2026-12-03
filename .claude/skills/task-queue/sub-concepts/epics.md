@@ -198,6 +198,9 @@ the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an inte
     `worktree` accepts the empty directory and creates the worktree with `--no-track` (`.git/config` is read-only);
   - `CLAUDE_CODE_OAUTH_TOKEN` read from `~/.config/maestro/worker-token` and passed by environment
     name only, never printed or put in argv. A missing file stops the launch before any container starts.
+  - `MAESTRO_WORKER_INSTALL_FOLLOWS=1` (`220`): set only on the prepare step (`workerPrepareArgs`), which runs only when
+    the launcher's own in-container install follows. `worktree` then prints one line in place of the host-only
+    "install the dependencies yourself" STOP block; every other run keeps the block.
   - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath)`): the container's claude starts
     with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
     `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).

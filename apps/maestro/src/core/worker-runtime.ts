@@ -192,6 +192,12 @@ export const GIT_REQUIRED_DIRS = [".git/objects", ".git/refs", ".git/logs", ".gi
 export const WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
 
 /**
+ * 220: set only on the launcher's prepare step, which runs only when the launcher's own in-container
+ * install follows. worker-worktree then leaves out its "install the dependencies yourself" STOP block.
+ */
+export const WORKER_INSTALL_FOLLOWS_ENV = "MAESTRO_WORKER_INSTALL_FOLLOWS";
+
+/**
  * npm packages a hook can need at runtime that the container does not have, with the version the
  * image pins. A plugin or project hook that names one of them (`require("ts-morph")` in its
  * scripts) gets it installed globally; Node finds a global package through `NODE_PATH`. A Stop hook
@@ -658,7 +664,7 @@ export interface PrepareArgsInput {
  */
 export function workerPrepareArgs(o: PrepareArgsInput): string[] {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-prepare`];
-  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`);
+  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", `${WORKER_INSTALL_FOLLOWS_ENV}=1`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
   const ownBranch = worktreeBranchFor(o.filename);
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
