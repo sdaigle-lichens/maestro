@@ -97,11 +97,18 @@ describe("transcript title", () => {
       { type: "ai-title", aiTitle: "AI later" },
     ]);
     expect(resolveSessionTitle(proj, ID)).toBe("My rename");
-    writeTranscript([
-      { type: "agent-name", agentName: "renamed-agent" },
-      { type: "ai-title", aiTitle: "AI later" },
-    ]);
-    expect(resolveSessionTitle(proj, ID)).toBe("renamed-agent");
+    // A second session id: the title cache is keyed by file, mtime and size, and two writes of the same
+    // size inside one mtime tick (a coarse-mtime filesystem, such as a container's bind mount) would
+    // otherwise return the first answer.
+    const other = "22222222-aaaa-bbbb-cccc-333333333333";
+    writeTranscript(
+      [
+        { type: "agent-name", agentName: "renamed-agent" },
+        { type: "ai-title", aiTitle: "AI later" },
+      ],
+      other
+    );
+    expect(resolveSessionTitle(proj, other)).toBe("renamed-agent");
   });
 
   it("falls back to summary when there is no other title", () => {
