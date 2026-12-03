@@ -3,7 +3,7 @@
 // maestro-task-status.cjs) preferring the name that hook stored over a passed-in one. Spawned against
 // temp projects; HOME pinned and CLAUDE_CODE_SESSION_ID always set or deleted, never inherited.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -33,18 +33,31 @@ afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
+// The runtime is installed ONCE into a template (the install is the slow part); each test copies it.
+// Same approach as epics-cli.test.ts: the copy keeps the .git and the installed scripts intact.
+let templateDir = "";
+let template = "";
+beforeAll(async () => {
+  templateDir = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-113-template-"));
+  template = path.join(templateDir, "p");
+  fs.mkdirSync(template, { recursive: true });
+  execFileSync("git", ["init", "-q"], { cwd: template });
+  writeConfig(template, defaultish);
+  await installRuntime(
+    template,
+    PLUGIN_ROOT,
+    path.join(templateDir, "report-defaults.sqlite"),
+    path.join(templateDir, "project-tags.sqlite"),
+    path.join(templateDir, "handoff-defaults.sqlite")
+  );
+});
+afterAll(() => {
+  fs.rmSync(templateDir, { recursive: true, force: true });
+});
+
 async function installed(name = "p"): Promise<string> {
   const root = path.join(tmp, name);
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
+  fs.cpSync(template, root, { recursive: true });
   return root;
 }
 

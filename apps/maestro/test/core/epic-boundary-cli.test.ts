@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runEpicBoundary } from "../../src/core/epic-boundary.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -286,7 +287,7 @@ describe("boundary end: due once the epic is finished", () => {
     expect(cli(root, ["report", "--task", "001-a.md", "--file", "-"], `Verified commit ${sha}`).code).toBe(0);
     expect(boundary(root, "end").stdout).toContain("not due: not acknowledged: r001");
     cli(root, ["ack", "e1", "r001"]);
-    expect(boundary(root, "end").stdout).toContain("run sweep");
+    expect(runEpicBoundary(root, "e1", "end").outcome).toBe("run");
   });
 
   it("is not due with an unacknowledged note", async () => {
@@ -315,11 +316,14 @@ describe("boundary end: due once the epic is finished", () => {
     expect(boundary(root, "end").stdout).toContain("run sweep");
     expect(boundary(root, "end").stdout).toContain("already ran");
 
+    // The decision itself, in-process: the same function the CLI re-exports (plugin-entries/maestro-epic.ts).
     addTasks(root, { "003-c.md": null });
-    expect(boundary(root, "end").stdout).toContain("already ran");
-    const forced = boundary(root, "end", "--force");
-    expect(forced.stdout).toContain("run sweep");
-    expect(scopeOf(forced.stdout).file).toBe(path.join(epicDir(root), "boundary", "end-2", "scope.txt"));
+    expect(runEpicBoundary(root, "e1", "end").outcome).toBe("already-ran");
+    const forced = runEpicBoundary(root, "e1", "end", { force: true });
+    expect(forced.outcome).toBe("run");
+    expect(forced.outcome === "run" && forced.scopeFile).toBe(
+      path.join(epicDir(root), "boundary", "end-2", "scope.txt")
+    );
   });
 });
 

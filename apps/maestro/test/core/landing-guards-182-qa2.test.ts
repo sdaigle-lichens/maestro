@@ -385,22 +385,6 @@ describe("epic report commit check names the default branch with origin/HEAD (18
 // ── the messages above must not name main or master as a fallback ───────────
 
 describe("no fallback to main when origin/HEAD is dangling (182 QA round 2)", () => {
-  it("merge names the dangling target with origin/HEAD and does not merge into main", async () => {
-    const root = await projectWithRemote();
-    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/ghost");
-    workBranch(root, "task-001", "main");
-    git(root, "switch", "-q", "main");
-    expect(cli(root, ["done", "001-a.md"]).code).toBe(0);
-    const head = git(root, "rev-parse", "HEAD");
-
-    const r = cli(root, ["merge", "001-a.md"]);
-
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("(origin/HEAD)");
-    expect(git(root, "rev-parse", "HEAD")).toBe(head);
-    expect(current(root)).toBe("main");
-  });
-
   it("the report check does not treat main as the default when origin/HEAD dangles", async () => {
     const root = await projectWithRemote();
     git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/ghost");

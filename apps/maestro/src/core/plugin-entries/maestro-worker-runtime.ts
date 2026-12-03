@@ -110,6 +110,9 @@ export {
 
 // `191`: the launcher stamps the tracker and epic state before a container starts. `fs`/`path`/`crypto` only.
 export { stampSharedFiles } from "../shared-stamp.js";
+// `180`: the prune's docker side, with the runner injected (the launcher passes spawnSync; tests pass a fake).
+export { runPrune, PRUNE_INSPECT_FORMAT } from "../worker-prune.js";
+export type { DockerRun, DockerResult, PruneRequest, PruneOutcome } from "../worker-prune.js";
 
 // `177`, `194`: the launcher mounts the approvals directory only when `manager_approval` or
 // `approvals_in_manager` is on.

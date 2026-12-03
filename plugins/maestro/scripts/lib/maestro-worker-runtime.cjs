@@ -42,6 +42,7 @@ __export(maestro_worker_runtime_exports, {
   JUST_NPM_PACKAGE: () => JUST_NPM_PACKAGE,
   KNOWN_HOOK_PACKAGES: () => KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL: () => PROJECT_LABEL,
+  PRUNE_INSPECT_FORMAT: () => PRUNE_INSPECT_FORMAT,
   READONLY_PATHS: () => READONLY_PATHS,
   REF_GUARD_LOCK_NOTE: () => REF_GUARD_LOCK_NOTE,
   REF_GUARD_MARKER: () => REF_GUARD_MARKER,
@@ -116,6 +117,7 @@ __export(maestro_worker_runtime_exports, {
   resolveWorkerCodeMode: () => resolveWorkerCodeMode,
   resolveWorkerRuntime: () => resolveWorkerRuntime,
   resumableSession: () => resumableSession,
+  runPrune: () => runPrune,
   stampSharedFiles: () => stampSharedFiles,
   tagInputsLabelValue: () => tagInputsLabelValue,
   tokenSetupMessage: () => tokenSetupMessage,
@@ -1357,6 +1359,109 @@ function stampSharedFiles(repoRoot) {
   done.push(...stampTaskBodies(import_node_path5.default.join(repoRoot, ".claude", "maestro-tasks")));
   return done;
 }
+
+// src/core/worker-prune.ts
+function queryOf(docker, args) {
+  const r = docker(args);
+  if (r.error || r.status !== 0) {
+    const reason = String(r.error || r.stderr || `exit ${r.status}`).trim().split("\n")[0];
+    return { lines: null, reason };
+  }
+  return {
+    lines: String(r.stdout).split("\n").map((l) => l.trim()).filter(Boolean)
+  };
+}
+var PRUNE_INSPECT_FORMAT = "{{.Id}}|{{.Size}}|{{json .Config}}";
+function runPrune(docker, req) {
+  if (!queryAvailable(docker)) {
+    return { stdout: "maestro worker prune: nothing needed removing (docker is not available)\n", exitCode: 0 };
+  }
+  const listed = queryOf(docker, ["image", "ls", "--format", "{{.Repository}}:{{.Tag}}"]).lines;
+  if (listed === null) {
+    return {
+      stdout: "maestro worker prune: nothing was checked or removed (docker could not be reached)\n",
+      exitCode: 0
+    };
+  }
+  const refs = listed.filter((r) => r.startsWith(WORKER_IMAGE_PREFIX) && !r.endsWith(":<none>"));
+  const images = [];
+  const queryFailures = [];
+  const currentTag = req.currentTag();
+  let currentUninspected = false;
+  for (const ref of refs) {
+    const q = queryOf(docker, ["image", "inspect", "--format", PRUNE_INSPECT_FORMAT, ref]);
+    const line = q.lines && q.lines[0];
+    const unreadable = (why) => {
+      queryFailures.push(`could not inspect image ${ref}: ${why}`);
+      if (ref === currentTag) currentUninspected = true;
+    };
+    if (!line) {
+      unreadable(q.reason || "no output");
+      continue;
+    }
+    const first = line.indexOf("|");
+    const second = first < 0 ? -1 : line.indexOf("|", first + 1);
+    let config = null;
+    if (second > 0) {
+      try {
+        config = JSON.parse(line.slice(second + 1));
+      } catch {
+        config = null;
+      }
+    }
+    const id = second > 0 ? line.slice(0, first) : "";
+    if (!id || !config || typeof config !== "object" || Array.isArray(config)) {
+      unreadable("unreadable inspect output");
+      continue;
+    }
+    const size = line.slice(first + 1, second);
+    const labels = config.Labels;
+    const labelMap = labels && typeof labels === "object" ? labels : null;
+    const label = labelMap && typeof labelMap[PROJECT_LABEL] === "string" ? labelMap[PROJECT_LABEL] : "";
+    images.push({ ref, id, bytes: Number(size) || 0, label: label || null });
+  }
+  const ps = queryOf(docker, ["ps", "-a", "--format", "{{.Names}}|{{.Image}}|{{.State}}"]);
+  const containers = (ps.lines || []).map((l) => {
+    const [name, image, state] = l.split("|");
+    return { name: name ?? "", image: image ?? "", running: state === "running" };
+  });
+  const blind = ps.lines === null || currentUninspected;
+  if (ps.lines === null)
+    queryFailures.push(`docker ps failed: ${ps.reason}; could not list containers, so no image removed`);
+  if (currentUninspected) queryFailures.push("the current image could not be inspected; no image removed");
+  const plan = planPrune({
+    currentTag,
+    projectLabel: req.projectLabel,
+    images: blind ? [] : images,
+    containers: blind ? [] : containers
+  });
+  plan.queryFailures = queryFailures;
+  let exitCode = queryFailures.length ? 1 : 0;
+  const note = currentTag === null && images.length ? "no image removed: this project's current image tag could not be computed" : void 0;
+  if (!req.dryRun) {
+    const failed = [];
+    const tryRemove = (kind, name, args) => {
+      const r = docker(args);
+      if (!r.error && r.status === 0) return true;
+      const reason = String(r.error || r.stderr || "").trim().split("\n")[0];
+      failed.push({ kind, name, reason: reason ?? "" });
+      return false;
+    };
+    const goneContainers = plan.removeContainers.filter((c) => tryRemove("container", c.name, ["rm", c.name]));
+    const goneImages = plan.removeImages.filter((i) => tryRemove("image", i.ref, ["image", "rm", i.ref]));
+    const byId = new Map(goneImages.map((i) => [i.id, i.bytes]));
+    plan.removeContainers = goneContainers;
+    plan.removeImages = goneImages;
+    plan.bytes = [...byId.values()].reduce((n, b) => n + b, 0);
+    plan.failed = failed;
+    if (failed.length) exitCode = 1;
+  }
+  return { stdout: formatPrune(plan, req.dryRun, note), exitCode };
+}
+function queryAvailable(docker) {
+  const r = docker(["--version"]);
+  return !r.error && r.status === 0;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CODE_MODE_ENV,
@@ -1368,6 +1473,7 @@ function stampSharedFiles(repoRoot) {
   JUST_NPM_PACKAGE,
   KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL,
+  PRUNE_INSPECT_FORMAT,
   READONLY_PATHS,
   REF_GUARD_LOCK_NOTE,
   REF_GUARD_MARKER,
@@ -1442,6 +1548,7 @@ function stampSharedFiles(repoRoot) {
   resolveWorkerCodeMode,
   resolveWorkerRuntime,
   resumableSession,
+  runPrune,
   stampSharedFiles,
   tagInputsLabelValue,
   tokenSetupMessage,

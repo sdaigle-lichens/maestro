@@ -91,9 +91,11 @@ function runPluginGuard(cwd: string, file: string): string {
 }
 
 function runProjectGuard(root: string, cwd: string, file: string): string {
+  // stderr is piped, not inherited: a missing module is expected here and its stack must not reach the run's output.
   return execFileSync("node", [path.join(root, ".claude", "scripts", `${SCRIPT}.cjs`)], {
     input: JSON.stringify(payload(cwd, file)),
     encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root }),
   });
 }
