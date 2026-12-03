@@ -1212,11 +1212,16 @@
     "epic": "containerized-workers"
   },
   "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "refused",
+      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-214 and would be lost",
+      "at": "2026-12-03T20:05:56.356Z"
+    }
   },
   "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md": {
     "status": "blocked",
@@ -1267,8 +1272,8 @@
     "epic": "containerized-workers",
     "landing": {
       "result": "merged",
-      "sha": "66346fc6abc7b6b372bcde3537063b7d1dff7eae",
-      "at": "2026-12-03T01:57:57.138Z"
+      "sha": "26dce68abd98b6331b9a0cc06c4bee375ca8499c",
+      "at": "2026-12-03T01:58:00.378Z"
     }
   },
   "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md": {

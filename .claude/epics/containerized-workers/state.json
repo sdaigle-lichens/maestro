@@ -215,6 +215,16 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-03T02:04:13.227Z"
+    },
+    {
+      "name": "containerized-workers-214",
+      "task": ".claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "added_at": "2026-12-03T17:50:53.612Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
       "code_mode": true
     }
   ],
@@ -1841,6 +1851,103 @@
       "file": "inbox/r056-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
       "at": "2026-12-03T01:57:37.570Z",
       "from": "containerized-workers-220"
+    },
+    {
+      "kind": "ack",
+      "id": "r056",
+      "file": "inbox/r056-220-just-verify-passes-reliably-on-the-host-and-inside-a-docker-worker-tests-are-isolated-from-the-caller-s-environment.md",
+      "at": "2026-12-03T01:58:11.666Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r057",
+      "task": "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "file": "inbox/r057-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:30:48.542Z",
+      "from": "containerized-workers-214"
+    },
+    {
+      "kind": "ack",
+      "id": "r057",
+      "file": "inbox/r057-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:31:15.127Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r058",
+      "task": "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "file": "inbox/r058-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:39:56.070Z",
+      "from": "containerized-workers-214"
+    },
+    {
+      "kind": "report",
+      "id": "r059",
+      "task": "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "file": "inbox/r059-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:43:35.150Z",
+      "from": "containerized-workers-214"
+    },
+    {
+      "kind": "report",
+      "id": "r060",
+      "task": "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "file": "inbox/r060-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:47:47.527Z",
+      "from": "containerized-workers-214"
+    },
+    {
+      "kind": "ack",
+      "id": "r058",
+      "file": "inbox/r058-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:56:20.025Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r059",
+      "file": "inbox/r059-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:56:20.032Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r060",
+      "file": "inbox/r060-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:56:20.035Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r061",
+      "task": "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "file": "inbox/r061-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:56:38.082Z",
+      "from": "containerized-workers-214"
+    },
+    {
+      "kind": "report",
+      "id": "r062",
+      "task": "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "file": "inbox/r062-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T19:56:41.876Z",
+      "from": "containerized-workers-214"
+    },
+    {
+      "kind": "ack",
+      "id": "r061",
+      "file": "inbox/r061-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T20:05:55.849Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r062",
+      "file": "inbox/r062-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
+      "at": "2026-12-03T20:05:55.853Z",
+      "by": "containerized-workers"
     }
   ],
   "boundaries": {
