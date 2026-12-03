@@ -1265,7 +1265,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "66346fc6abc7b6b372bcde3537063b7d1dff7eae",
+      "at": "2026-12-03T01:57:57.138Z"
+    }
   },
   "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md": {
     "status": "ready",
