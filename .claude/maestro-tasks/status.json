@@ -1292,11 +1292,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "conflict merging task-223: .claude/skills/maestro-architecture/SKILL.md, scribe-output/maestro-architecture.ast.json",
-      "at": "2026-12-04T13:35:44.498Z"
+      "result": "merged",
+      "sha": "01291df5c9902c28a3568983ff3ca4f7a5eb0248",
+      "at": "2026-12-04T14:09:20.035Z"
     }
   },
   "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md": {
