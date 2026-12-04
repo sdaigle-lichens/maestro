@@ -11,6 +11,7 @@ Two edits to the published maestro-post-mortem skill (plugins/maestro/skills/mae
 
 - [ ] Step 5 of the post-mortem skill tells the reader, before proposing a fix, to consult the concept skill for the area, earlier task files and docs for a deliberate decision on the same behaviour, and to propose investigating why a fix failed rather than reverting such a decision
 - [ ] The text names sources to check but no project-specific file or task number
+- [ ] The same check also asks whether the project's own skills or the runtime already handle the behaviour a proposed fix would add (a proposal for something already covered is dropped and reported as "already covered by <skill>"), and when the project has no skill for the area the proposal is marked "unchecked" rather than presented as verified; the wording works in a project that has none of this repo's concept skills
 - [ ] The skill describes digesting a stopped session's log through the helper's project path and --session options, and that claim is checked by running the helper on a real log path before it is written
 - [ ] If the helper cannot do that, the cause and the smallest fix are named in the task notes and applied
 - [ ] The plugin version gets a patch bump, pnpm refresh:runtime mirrors are current, the parity test passes and the full suite is green
@@ -23,6 +24,10 @@ Two edits to the published maestro-post-mortem skill (plugins/maestro/skills/mae
 - plugins/maestro/.claude-plugin/plugin.json (version, patch bump, shared)
 - plugins/maestro/scripts/lib/*.cjs (generated) and the .claude/scripts mirrors (shared, only if a script changes)
 - Overlap with tasks 218, 220, 222 and 223 on the plugin version: parallel OK, whoever merges second rebases and takes the next patch version; a docs-only change, so no merge order is needed beyond that
+
+## Manager direction
+
+- Added after the task 221 post-mortem (r076): a worker proposed "write your payload before ending", but the SubagentStart hook already injects that requirement on every pass, found only when the manager checked the concept skill. So edit (1) also covers "already handled by a skill or the runtime", worded for any project (the maestro-architecture skill is this repo's developer doc and must not be named in the published text). See the new acceptance criterion.
 
 ## Blocked by
 

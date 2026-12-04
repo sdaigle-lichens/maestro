@@ -1282,11 +1282,10 @@
       "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-221 and would be lost",
-      "at": "2026-12-04T18:35:42.800Z"
+      "result": "merged",
+      "sha": "6f74e9003644be5b3e2c39127b7263339571ae30",
+      "at": "2026-12-04T18:36:06.584Z"
     }
   },
   "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
@@ -1328,5 +1327,15 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "install-update-hygiene"
+  },
+  "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "229-a-blocked-stop-of-a-worker-that-has-an-epic-manager-goes-to-the-manager-first-and-the-backend-agent-knows-to-check-the-built-scripts-as-well-as-the-typescript.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

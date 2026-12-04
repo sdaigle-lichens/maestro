@@ -25,3 +25,12 @@ Reported by another session's manager (walking-skeleton-manager, project acces-p
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** The test agent was blocked by the Maestro approval guard (PreToolUse on REPL), which rejected every script that inserted the layer-precedence tests; the orchestrator wrote them after the user said so.
+  **Fix:** none
+- **Problem:** The first test round found a real defect (seedSkillsFor treated an unconfirmed plugin as available), so the work looped back to the backend once.
+  **Fix:** none
+- **Problem:** The backend and reviewer ended HANDOFF: success without writing their channel payloads; the orchestrator wrote them from the returned JSON.
+  **Fix:** none

@@ -2192,6 +2192,27 @@
       "file": "inbox/r076-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
       "at": "2026-12-04T18:35:42.618Z",
       "from": "containerized-workers-221"
+    },
+    {
+      "kind": "ack",
+      "id": "r074",
+      "file": "inbox/r074-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:36:16.097Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r075",
+      "file": "inbox/r075-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:36:16.295Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r076",
+      "file": "inbox/r076-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T20:01:51.781Z",
+      "by": "containerized-workers"
     }
   ],
   "boundaries": {
