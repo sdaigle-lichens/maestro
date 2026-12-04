@@ -3333,6 +3333,63 @@ var WRITERS = /\b(?:recordUserAnswer|ensureSigningKey|writeApproval)\b/;
 var MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
 var MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
 var EPIC_CLI_PIECE = "maestro-epic(?:\\.c?js|\\.\\*)?";
+var OTHER_INTERPRETER = /^(?:python[\d.]*|pypy3?|ruby|perl|php|lua|Rscript)(?:\.exe)?$/;
+var MAX_SCRIPT_BYTES = 1e6;
+var scriptBase = { cwd: "", home: "" };
+function readScript(file) {
+  if (!file || file.includes("$")) return null;
+  try {
+    const expanded = file === "~" || file.startsWith("~/") ? import_node_path17.default.join(scriptBase.home, file.slice(1)) : file;
+    const abs = import_node_path17.default.resolve(scriptBase.cwd, expanded);
+    const stat = import_node_fs18.default.statSync(abs);
+    return stat.isFile() && stat.size <= MAX_SCRIPT_BYTES ? import_node_fs18.default.readFileSync(abs, "utf8") : null;
+  } catch {
+    return null;
+  }
+}
+var REPL_RUN = /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
+function withoutComments(text2, file) {
+  const ext = import_node_path17.default.extname(file).toLowerCase();
+  const slashes = [".js", ".cjs", ".mjs", ".ts", ".mts", ".cts"].includes(ext);
+  const hashes = ext === ".py";
+  if (!slashes && !hashes) return text2;
+  if (/`|"""|'''|<<|\\\n/.test(text2)) return text2;
+  if (/[\r\u{2028}\u{2029}]/u.test(text2)) return text2;
+  if (hashes) return text2.replace(/^[ \t]*#[^\n]*$/gm, "");
+  return text2.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, " ").replace(/^[ \t]*\/\/[^\n]*$/gm, "");
+}
+var CLI_NAME = ["maestro", "epic.cjs"].join("-");
+function realCliPlaces() {
+  if (typeof __dirname !== "string") return [];
+  const places = [
+    import_node_path17.default.join(__dirname, CLI_NAME),
+    import_node_path17.default.join(__dirname, "..", CLI_NAME),
+    import_node_path17.default.join(__dirname, "lib", CLI_NAME)
+  ];
+  if (__dirname.endsWith(import_node_path17.default.join("apps", "maestro", "src", "core"))) {
+    const scripts = import_node_path17.default.join(__dirname, "..", "..", "..", "..", "plugins", "maestro", "scripts");
+    places.push(import_node_path17.default.join(scripts, CLI_NAME), import_node_path17.default.join(scripts, "lib", CLI_NAME));
+  }
+  return places;
+}
+function isRealEpicCli(text2) {
+  for (const place of realCliPlaces()) {
+    try {
+      if (import_node_fs18.default.readFileSync(place, "utf8") === text2) return true;
+    } catch {
+    }
+  }
+  return false;
+}
+function judgeScriptFile(file, shell, depth, args = "") {
+  if (depth > 4) return null;
+  const text2 = readScript(file);
+  if (text2 === null) return null;
+  if (EPIC_CLI.test(baseName(file)) && isRealEpicCli(text2)) return null;
+  if (shell) return judgeShell(text2, text2.replace(/\\\n|[\\'"]/g, ""), depth + 1);
+  const code = withoutComments(text2, file);
+  return judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
+}
 var WRITES = /(?:^|[\s;&|(`])(?:rm|mv|cp|tee|touch|mkdir|rmdir|ln|install|dd|rsync|truncate|chmod|chown|sed|perl|python3?|node|ruby|sh|bash|zsh)(?=$|[\s;&|)`])|>/;
 function realTarget(file, cwd, home) {
   const expanded = file === "~" || file.startsWith("~/") ? import_node_path17.default.join(home, file.slice(1)) : file;
@@ -3430,7 +3487,10 @@ function judgeOther(command, name, args, whole) {
   if (READERS.has(name) || before.some((w) => CHECKERS.test(baseName(w)))) return null;
   const code = inlineProgramText(command, args);
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
-  return judgeProgram(code, whole);
+  const inline = judgeProgram(code, whole);
+  if (inline || !OTHER_INTERPRETER.test(name)) return inline;
+  const script = args.find((a) => !a.startsWith("-"));
+  return script === void 0 ? null : judgeScriptFile(script, false, 0, args.join(" "));
 }
 function judgeCommand(command, whole, depth) {
   const at = programAt(command.words);
@@ -3447,7 +3507,8 @@ function judgeCommand(command, whole, depth) {
     const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
     if (flag !== -1) return judgeShell(args[flag + 1] ?? "", whole, depth + 1);
     const script = args.find((a) => !a.startsWith("-"));
-    if (script !== void 0) return RECORDER.test(baseName(script)) ? "recorder" : null;
+    if (script !== void 0)
+      return RECORDER.test(baseName(script)) ? "recorder" : judgeScriptFile(script, true, depth, args.join(" "));
     return judgeShell([...command.heredocs, ...command.inputs].join("\n"), whole, depth + 1);
   }
   if (RECORDER.test(name)) return "recorder";
@@ -3457,7 +3518,15 @@ function judgeCommand(command, whole, depth) {
   if (call.runs.some((r) => RECORDER.test(baseName(r)))) return "recorder";
   const inline = judgeProgram(call.code, whole, args.join(" "));
   if (inline === "recorder") return inline;
-  return call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0]) ? "command" : inline;
+  if (call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0])) return "command";
+  if (inline) return inline;
+  let found = null;
+  for (const run of call.runs) {
+    const hit = judgeScriptFile(run, false, depth, call.args.join(" "));
+    if (hit === "recorder") return hit;
+    found ??= hit;
+  }
+  return found;
 }
 function judgeShell(text2, whole, depth = 0) {
   if (depth > 4) return null;
@@ -3475,6 +3544,11 @@ function replGuardHit(code, dirs) {
   if (names(code, dirs.keys, dirs.home) || names(folded, dirs.keys, dirs.home)) return "key";
   const hit = judgeProgram(code, wholeOf(code)) ?? (folded === code ? null : judgeProgram(folded, wholeOf(folded)));
   if (hit) return hit;
+  for (const m of code.matchAll(REPL_RUN)) {
+    const shell = SHELL.test(m[1]);
+    const fileHit = judgeScriptFile(m[2], shell, 0);
+    if (fileHit) return fileHit;
+  }
   if ((names(code, dirs.approvals, dirs.home) || names(folded, dirs.approvals, dirs.home)) && REPL_WRITES.test(code))
     return "record";
   return replCannotBeJudged(code) ? "dynamic" : null;
@@ -3482,6 +3556,8 @@ function replGuardHit(code, dirs) {
 function approvalGuardHit(toolName, toolInput, cwd, dirs) {
   const input = toolInput ?? {};
   if (typeof toolName !== "string") return null;
+  scriptBase.cwd = cwd;
+  scriptBase.home = dirs.home;
   if (toolName === "REPL") {
     return typeof input.code === "string" ? replGuardHit(input.code, dirs) : null;
   }

@@ -661,6 +661,9 @@ try {
       // `194`: a session known by name must be this epic's manager, whatever the guard hook saw.
       const manager = epics.readEpicState(projectDir, epic)?.manager?.name ?? null;
       const callers = callerNames();
+      // 228: inside a Claude Code session (a session id is set) the caller must be the recorded manager;
+      // a session with no stored name is refused too. No session id at all is the user's own terminal.
+      if (!callers.length && resolveSessionId(null)) callers.push("(no stored name)");
       if (callers.length && !callers.includes(manager))
         fail(
           `only the manager session of "${epic}" ("${manager ?? "none recorded"}") runs ${command}; this session is "${callers[0]}". A worker asks with approval-request (a renamed manager re-runs set-manager)`

@@ -64,6 +64,106 @@ const EPIC_CLI_PIECE = "maestro-epic(?:\\.c?js|\\.\\*)?";
 
 type ShellHit = "recorder" | "command" | null;
 
+// 228: a file run through an interpreter is judged where it runs. The guard reads its text at that
+// moment (a script written earlier and run later is still caught) and applies the same judgement as to
+// an inline program. Known limits, pinned by a test and named in the concept skill: a script that builds
+// the command from pieces, and code a test runner executes without the call naming its file, are not seen.
+const OTHER_INTERPRETER = /^(?:python[\d.]*|pypy3?|ruby|perl|php|lua|Rscript)(?:\.exe)?$/;
+const MAX_SCRIPT_BYTES = 1_000_000;
+/** Where relative script names resolve, and the home a ~ stands for: set for the length of one judgement. */
+const scriptBase = { cwd: "", home: "" };
+
+/** The text of a script file the call runs, or null when it is not a readable regular file of sane size. */
+function readScript(file: string): string | null {
+  if (!file || file.includes("$")) return null;
+  try {
+    const expanded = file === "~" || file.startsWith("~/") ? path.join(scriptBase.home, file.slice(1)) : file;
+    const abs = path.resolve(scriptBase.cwd, expanded);
+    const stat = fs.statSync(abs);
+    return stat.isFile() && stat.size <= MAX_SCRIPT_BYTES ? fs.readFileSync(abs, "utf8") : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A Code Mode snippet that names an interpreter and then a file: `node file.js`, `bash run.sh`, `["python3", "x.py"]`. */
+const REPL_RUN =
+  /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
+
+/**
+ * A program text without the comments that are CERTAINLY comments, by the file's language: a block comment
+ * that opens a line and a line that is only `//` (script languages with that marker: js, cjs, mjs, ts), or a
+ * line that is only `#` (py). Any other language (perl, ruby, php, lua, R, no extension...) is never stripped:
+ * a double-quoted string there can span lines, so a line that starts with a marker could be inside it and run.
+ * A text with a template literal, a triple-quoted string, a heredoc or a line continued by a backslash is
+ * never stripped either, for the same reason, as is a text with a carriage return or a Unicode line or paragraph separator (they end a comment line where the line regexes see none).
+ */
+function withoutComments(text: string, file: string): string {
+  const ext = path.extname(file).toLowerCase();
+  const slashes = [".js", ".cjs", ".mjs", ".ts", ".mts", ".cts"].includes(ext);
+  const hashes = ext === ".py";
+  if (!slashes && !hashes) return text;
+  if (/`|"""|'''|<<|\\\n/.test(text)) return text;
+  // A lone carriage return, the line separator and the paragraph separator also end a js line comment (a lone
+  // CR ends a py one): the line regexes below know only the newline, so a text holding one is judged whole.
+  // (Vertical tab, form feed and NEL are whitespace, not line ends, in js and py.)
+  if (/[\r\u{2028}\u{2029}]/u.test(text)) return text;
+  if (hashes) return text.replace(/^[ \t]*#[^\n]*$/gm, "");
+  return text.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, " ").replace(/^[ \t]*\/\/[^\n]*$/gm, "");
+}
+
+const CLI_NAME = ["maestro", "epic.cjs"].join("-");
+
+/**
+ * Where the real epic CLI and its library bundle may sit: only this guard's own folder, its parent and its
+ * lib sibling. Never an ancestor further up (the project root is a folder a session can write), never the
+ * call's folder. When the guard runs from the app's source tree (tests), the plugin's scripts folder of that
+ * same checkout is added; the source-tree check keeps that from applying to an installed guard.
+ */
+function realCliPlaces(): string[] {
+  if (typeof __dirname !== "string") return [];
+  const places = [
+    path.join(__dirname, CLI_NAME),
+    path.join(__dirname, "..", CLI_NAME),
+    path.join(__dirname, "lib", CLI_NAME),
+  ];
+  if (__dirname.endsWith(path.join("apps", "maestro", "src", "core"))) {
+    const scripts = path.join(__dirname, "..", "..", "..", "..", "plugins", "maestro", "scripts");
+    places.push(path.join(scripts, CLI_NAME), path.join(scripts, "lib", CLI_NAME));
+  }
+  return places;
+}
+
+/**
+ * Is this text the REAL epic CLI (or its library bundle)? Only when it is byte-identical to the copy that
+ * ships beside this guard (see realCliPlaces). A file merely named like the CLI is never taken for it: its
+ * text is judged like any other script's. (A project copy from an older plugin version differs and is
+ * judged: refresh the runtime.)
+ */
+function isRealEpicCli(text: string): boolean {
+  for (const place of realCliPlaces()) {
+    try {
+      if (fs.readFileSync(place, "utf8") === text) return true;
+    } catch {
+      // not there: try the next place
+    }
+  }
+  return false;
+}
+
+/** Judge a script file as its language: shell text as a command line, any other as a program. */
+function judgeScriptFile(file: string, shell: boolean, depth: number, args = ""): ShellHit {
+  if (depth > 4) return null;
+  const text = readScript(file);
+  if (text === null) return null;
+  if (EPIC_CLI.test(baseName(file)) && isRealEpicCli(text)) return null;
+  if (shell) return judgeShell(text, text.replace(/\\\n|[\\'"]/g, ""), depth + 1);
+  // A comment is documentation, never a run: a script's usage notes may show a command line. Only
+  // certain comments are stripped (see withoutComments); any doubt leaves the text whole.
+  const code = withoutComments(text, file);
+  return judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
+}
+
 /** A program or redirection that can change a file. */
 const WRITES =
   /(?:^|[\s;&|(`])(?:rm|mv|cp|tee|touch|mkdir|rmdir|ln|install|dd|rsync|truncate|chmod|chown|sed|perl|python3?|node|ruby|sh|bash|zsh)(?=$|[\s;&|)`])|>/;
@@ -203,7 +303,10 @@ function judgeOther(command: ShellCommand, name: string, args: string[], whole: 
   const code = inlineProgramText(command, args);
   // `awk` runs another program only through `system()` or a pipe; without them it reads.
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
-  return judgeProgram(code, whole);
+  const inline = judgeProgram(code, whole);
+  if (inline || !OTHER_INTERPRETER.test(name)) return inline;
+  const script = args.find((a) => !a.startsWith("-"));
+  return script === undefined ? null : judgeScriptFile(script, false, 0, args.join(" "));
 }
 
 /** Judge one simple command. `whole` is the entire command line, quoting removed. */
@@ -224,7 +327,8 @@ function judgeCommand(command: ShellCommand, whole: string, depth: number): Shel
     const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
     if (flag !== -1) return judgeShell(args[flag + 1] ?? "", whole, depth + 1);
     const script = args.find((a) => !a.startsWith("-"));
-    if (script !== undefined) return RECORDER.test(baseName(script)) ? "recorder" : null;
+    if (script !== undefined)
+      return RECORDER.test(baseName(script)) ? "recorder" : judgeScriptFile(script, true, depth, args.join(" "));
     return judgeShell([...command.heredocs, ...command.inputs].join("\n"), whole, depth + 1);
   }
   if (RECORDER.test(name)) return "recorder";
@@ -236,7 +340,16 @@ function judgeCommand(command: ShellCommand, whole: string, depth: number): Shel
   if (call.runs.some((r) => RECORDER.test(baseName(r)))) return "recorder";
   const inline = judgeProgram(call.code, whole, args.join(" "));
   if (inline === "recorder") return inline;
-  return call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0]) ? "command" : inline;
+  if (call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0])) return "command";
+  if (inline) return inline;
+  // 228: the script itself, and every preloaded module, are read now and judged like inline code.
+  let found: ShellHit = null;
+  for (const run of call.runs) {
+    const hit = judgeScriptFile(run, false, depth, call.args.join(" "));
+    if (hit === "recorder") return hit;
+    found ??= hit;
+  }
+  return found;
 }
 
 /** Does this command line run the recording hook, a record writer, or a manager-only subcommand? */
@@ -264,6 +377,14 @@ function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit |
   if (names(code, dirs.keys, dirs.home) || names(folded, dirs.keys, dirs.home)) return "key";
   const hit = judgeProgram(code, wholeOf(code)) ?? (folded === code ? null : judgeProgram(folded, wholeOf(folded)));
   if (hit) return hit;
+  // 228: a file the snippet runs through an interpreter is read now and judged like the snippet.
+  // The epic CLI's own file is not a run of a subcommand: its text holds the dispatch table and the
+  // library calls it makes itself. The command line (and the snippet's own text) is judged above.
+  for (const m of code.matchAll(REPL_RUN)) {
+    const shell = SHELL.test(m[1] as string);
+    const fileHit = judgeScriptFile(m[2] as string, shell, 0);
+    if (fileHit) return fileHit;
+  }
   if ((names(code, dirs.approvals, dirs.home) || names(folded, dirs.approvals, dirs.home)) && REPL_WRITES.test(code))
     return "record";
   return replCannotBeJudged(code) ? "dynamic" : null;
@@ -283,6 +404,8 @@ export function approvalGuardHit(
     code?: unknown;
   };
   if (typeof toolName !== "string") return null;
+  scriptBase.cwd = cwd;
+  scriptBase.home = dirs.home;
   if (toolName === "REPL") {
     // Code Mode: a JavaScript snippet, not a shell line. Its inner tool calls reach the hooks one by
     // one, but the snippet can also reach files or processes itself, so its text is read conservatively.
