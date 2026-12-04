@@ -3,40 +3,39 @@
   "vertices": [
     {
       "_key": "05a3e61634be359f37425915d6de3537",
-      "purpose": "Writes status.json with keys sorted, creating the directory if needed, by writing a per-process temp file and renaming it over the target.",
+      "purpose": "Writes status.json with sorted keys through writeStamped (191), and on the host also re-stamps every task body (200) so a stale container can detect hand edits.",
       "inputs": [
-        "dir: tasks directory; created if missing",
-        "statusMap: map from task filename to its status entry"
+        "dir",
+        "statusMap"
       ],
-      "outputs": [
-        "none (void)"
-      ],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "status-json"
+        "status-json",
+        "stale-shared-files"
       ],
       "sig_seen": "function writeStatusMap(dir: string, statusMap: StatusMap): void",
-      "hash_seen": "fcd492525e25a8a6cd3205b85c40accf13f9651616682c9512ffda0caa4b386a"
+      "hash_seen": "255827de71e0974ab0bb08bfdd9fe40db1d4d229b70c08cacf4aab2f595abd38"
     },
     {
       "_key": "0c030394bf7b0d306056206f01085c16",
-      "purpose": "Looks up which epic a task belongs to in the task tracker, returning null when it belongs to none.",
+      "purpose": "Returns the epic a task belongs to from the tracker's epic field, or null; 221: reads the tracker without a freshness check, since a task's epic never changes while its worker runs.",
       "inputs": [
-        "projectRoot: the project root",
-        "filename: the task file name"
+        "projectRoot",
+        "filename"
       ],
       "outputs": [
-        "epic slug string or null"
+        "epic slug | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic",
-        "tracker"
+        "epic-membership",
+        "stale-container-view"
       ],
       "sig_seen": "function epicOfTask(projectRoot: string, filename: string): string | null",
-      "hash_seen": "98eddd1fc5a4577a31de358652cbcca42c49679e50621cf58a400473ceb2a84c"
+      "hash_seen": "05006465653afefc781af1c0b4f62b1b2b5b81c282bc219859ca696087c0890a"
     },
     {
       "_key": "0dc7bd142d696f521309be415905428a",
@@ -125,13 +124,33 @@
       "hash_seen": "d58d2928acfc20d6d1cb4c4a90656e7e0e9f0cd9e802189239bc8513b2f8c324"
     },
     {
-      "_key": "250aade7b331dbf112093a1d18c60d3d",
-      "purpose": "The single source of cascade logic: recomputes a StatusMap for the task files from an authoritative done set. A task is done if in the set, ready if blockersSatisfied (a blocker gone or done, and inside an epic also merged), else blocked. Keeps each entry's epic link from the previous map and the unmerged flag on done tasks (146).",
+      "_key": "1dfcbd34fe80b0eb291258f3d46fea11",
+      "purpose": "221: acknowledges a task's unacknowledged merge-request reports once the host's merge acted on them, returning the acked ids; leaves state.json untouched when none wait.",
       "inputs": [
-        "tasks dir",
-        "task filenames",
-        "done set",
-        "previous StatusMap"
+        "projectRoot",
+        "task",
+        "by"
+      ],
+      "outputs": [
+        "acknowledged ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "inbox",
+        "merge"
+      ],
+      "sig_seen": "function acknowledgeMergeRequestReports(projectRoot: string, task: string, by?: string): string[]",
+      "hash_seen": "d18ec9bd7c7abb3ccebaaf63f474b50d19f7a2b32d2ac1cf0a7dad8016a1e7e5"
+    },
+    {
+      "_key": "250aade7b331dbf112093a1d18c60d3d",
+      "purpose": "The single source of cascade logic: recomputes status.json entries from the files and an authoritative done set (ready when blockersSatisfied, else blocked), carrying over epic, unmerged on done tasks and the landing record.",
+      "inputs": [
+        "dir",
+        "files",
+        "doneSet",
+        "previous"
       ],
       "outputs": [
         "StatusMap"
@@ -139,20 +158,37 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "tasks",
         "cascade",
-        "status"
+        "status-json"
       ],
       "sig_seen": "function buildStatusMap(dir: string, files: string[], doneSet: Set<string>, previous: StatusMap = {}): StatusMap",
-      "hash_seen": "4359fd717ac64324024581dafbd66055bce5644872ab87fbe5f391194814ac21"
+      "hash_seen": "e3f6e1fea87dc2986ec45d38b8683ccd4cf37a48993ba90ba4f2e82e1bec364d"
+    },
+    {
+      "_key": "2a3b8487e38a78977744aa2d4f865055",
+      "purpose": "221: true when running as a container worker and the epic's state.json is not fresh by stamp, i.e. this view is behind the host's.",
+      "inputs": [
+        "dir"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stale-container-view"
+      ],
+      "sig_seen": "function viewIsStale(dir: string): boolean",
+      "hash_seen": "5e5f9e549304e167955e7dc8e9e3ec9bd59999a197e0dfd5f1c09365d52f43c4"
     },
     {
       "_key": "335af66abc36f49a90289999fb1dd3c6",
-      "purpose": "Computes an epic's spawn view: its non-done tasks split into running (live claim), pending (recorded on an unfinished worker), waitingOnMerge (blockers done but unmerged, 146) and ready (status ready, every blocker done or gone), each ready task carrying its worker name and launch command built from the configured worker model and runtime; plus free slots under the spawn cap.",
+      "purpose": "Computes an epic's spawn view: unfinished tasks split into running (live claim), pending (recorded worker), waitingOnMerge (blockers done but unmerged or PR open) and ready, each ready task with its worker name, launch and prepare commands, plus free slots under the cap.",
       "inputs": [
         "projectRoot",
-        "epic slug",
-        "spawn cap (default DEFAULT_SPAWN_CAP)"
+        "slug",
+        "cap",
+        "home"
       ],
       "outputs": [
         "EpicReadyView"
@@ -160,13 +196,11 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epics",
-        "spawn",
-        "ready",
-        "workers"
+        "spawn-list",
+        "epic-state"
       ],
-      "sig_seen": "function readyTasks(projectRoot: string, slug: string, cap: number = DEFAULT_SPAWN_CAP): EpicReadyView",
-      "hash_seen": "ca99fa7c7e33813f3060461a9154ef1e1d298cbcd16badafa374fb0c154f27f9"
+      "sig_seen": "function readyTasks(projectRoot: string, slug: string, cap: number = DEFAULT_SPAWN_CAP, home: string = os.homedir()): EpicReadyView",
+      "hash_seen": "ecfa8c1c819f2f4dfc5fe9c125310a6efdbabaf3ff2eac868bbc2cd4657a4ad6"
     },
     {
       "_key": "3538e1408c267711a69ab51161744377",
@@ -208,12 +242,12 @@
     },
     {
       "_key": "36dd167f0bae91ed3b9ed2a4db6c6597",
-      "purpose": "Turns task filenames into MaestroTask records: status taken from status.json when materialised, else derived from the done set and blockedBy; computes an epic task's unmergedBlockers and downgrades a stale ready to blocked while any remain; attaches epic and any claim.",
+      "purpose": "Turns task filenames into MaestroTask records: status from status.json when present, else derived; lists unmerged or PR-open blockers and downgrades a stale ready to blocked while any remain; attaches epic and claim.",
       "inputs": [
-        "tasks dir",
-        "task filenames",
-        "StatusMap",
-        "claims map"
+        "dir",
+        "files",
+        "statusMap",
+        "claims"
       ],
       "outputs": [
         "MaestroTask[]"
@@ -221,34 +255,32 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "tasks",
-        "list",
-        "status",
-        "claims"
+        "cascade",
+        "task-files"
       ],
       "sig_seen": "function tasksFromFiles(dir: string, files: string[], statusMap: StatusMap, claims: Map<string, TaskClaim> = new Map()): MaestroTask[]",
-      "hash_seen": "167c95ea0c7386b198eb38dbf7de5a5372d9f1ce0c3e6f5747b1c420b2c2f403"
+      "hash_seen": "81fe4662960acd72731a83d5073677121e7fea10c598d5d94f04042aaa859e8f"
     },
     {
       "_key": "3d3914dd5ca22841650963cd0c727d72",
-      "purpose": "Resolves which approval route a task's worker takes (manager-judges, ask-manager or ask-here) from the epic's state, config and manager liveness; passes `userFallback` when the task's unreachable record is escalated so manager-judges ends.",
+      "purpose": "Resolves a task worker's approval route (manager-judges, ask-manager or ask-here) from the epic's recorded manager and settings, read loosely (221) so a container with an older state.json still routes; only a host worker checks manager liveness.",
       "inputs": [
         "projectRoot",
         "task",
-        "cfg: resolved manager-approval config",
-        "containerWorker: whether the worker runs in Docker"
+        "cfg",
+        "containerWorker"
       ],
       "outputs": [
-        "TaskApprovalRoute: route, epic, manager, approvalsInManager, managerLive"
+        "TaskApprovalRoute"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "approval-route",
-        "manager-liveness"
+        "stale-container-view"
       ],
       "sig_seen": "function approvalRouteForTask(projectRoot: string, task: string, cfg: Parameters<typeof resolveManagerApproval>[0], containerWorker: boolean): TaskApprovalRoute",
-      "hash_seen": "5498ecfdbe2b3db056b4eb49f709aff686f30d7f023ad706a74a70eb31696bf0"
+      "hash_seen": "5cc79285811209e17896851e3042fd5e8ca8861f316d3dff0dcaf849e321eec2"
     },
     {
       "_key": "4900be733905e0e3dff9b761ed1e194f",
@@ -304,6 +336,25 @@
       "hash_seen": "ddc00feb47c83d99c84caec22507354bccbde9469b8295ddbe7d7bb96b3fb0e5"
     },
     {
+      "_key": "4e735a1964d429efa4a2d04cf64679e0",
+      "purpose": "Lists the inbox entries still waiting for the manager: unacked reports and notes, plus each task's latest review request with no verdict; 221: a .verdicts/ file also counts as deciding a request, and orphan inbox files are included.",
+      "inputs": [
+        "state",
+        "epicDir"
+      ],
+      "outputs": [
+        "EpicInboxEntry[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "inbox",
+        "manager-review"
+      ],
+      "sig_seen": "function unacknowledgedReports(state: EpicState, epicDir?: string | null): EpicInboxEntry[]",
+      "hash_seen": "1dc36394f0f39f41c97d9a784a76332f14219d211b45a095d9323413dc1081e3"
+    },
+    {
       "_key": "4f778e78a0d4ef3071efed32f696c208",
       "purpose": "Returns the session name recorded on a task's claim file, or null when there is no claim or the claim is unnamed.",
       "inputs": [
@@ -323,40 +374,41 @@
     },
     {
       "_key": "53c2dc3252dea6e963f79032a744c8c7",
-      "purpose": "Sets or clears the epic field on the status.json entries for the named task files, writing nothing if any name is unknown.",
+      "purpose": "Links or unlinks tasks to an epic by setting only their tracker epic field, all-or-nothing on unknown names; refuses a container's stale tracker or task bodies first.",
       "inputs": [
-        "projectRoot: project path",
-        "filenames: task filenames to update; basenames are used",
-        "epic: epic slug to set, or null to clear the field"
+        "projectRoot",
+        "filenames",
+        "epic"
       ],
       "outputs": [
-        "SetEpicResult with changed (names written) and missing (unknown names); changed is empty when any name is missing"
+        "SetEpicResult"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-membership"
+        "epic-membership",
+        "status-json",
+        "stale-shared-files"
       ],
       "sig_seen": "function setTaskEpic(projectRoot: string, filenames: string[], epic: string | null): SetEpicResult",
-      "hash_seen": "f6028dc7c7318c1cd85633115b9561b85314c5fcb4aae8387e0549917f5e7c2d"
+      "hash_seen": "56c7fd246149b6a95abca81e50048179e2a7e84c181e41cb75b639330dfe1071"
     },
     {
       "_key": "540f0b68de78d81852395d53e079208c",
-      "purpose": "Lists the .md task files in a tasks directory, skipping review files, sorted with localeCompare so numbered files come out in run order.",
+      "purpose": "Lists the task .md files in the tasks directory in run order, skipping review files and same-numbered side files (withoutSideFiles); empty on a read error.",
       "inputs": [
-        "dir: the tasks directory"
+        "dir"
       ],
       "outputs": [
-        "array of task file names, empty on read error"
+        "string[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "task-files",
-        "ordering"
+        "task-files"
       ],
       "sig_seen": "function listTaskFiles(dir: string): string[]",
-      "hash_seen": "760a16d8dad852e418340f65d219dc2cbf5fe745712251bf92f2dea2a9c65bdc"
+      "hash_seen": "5a9ce91ce58c92273f5a43ab0a9b19f114575ff0137457a6e591c3dff62bfc2d"
     },
     {
       "_key": "627a9bbeefce5d5fadb7a59592a35a1d",
@@ -418,44 +470,42 @@
     },
     {
       "_key": "77cb22333b4b2f151862b2cc65bc70ed",
-      "purpose": "Projects status.json, read fresh, into a per-file tracker record of status, epic, unmerged and blockedBy (normalised to an array) — the view the epic module needs.",
+      "purpose": "Projects status.json into a per-file tracker record (status, epic, unmerged, blockedBy, parsed landing record) for the epic module; does no freshness check itself.",
       "inputs": [
         "projectRoot"
       ],
       "outputs": [
-        "Record<filename, TrackerEntry>"
+        "Record<string, TrackerEntry>"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "tasks",
-        "tracker",
-        "epics"
+        "status-json",
+        "epic-membership"
       ],
       "sig_seen": "function readTaskTracker(projectRoot: string): Record<string, TrackerEntry>",
-      "hash_seen": "0b8d6bd1ffb3241d2bce31b444156bd34d66e9ec87113e899f18a7832de7f8c4"
+      "hash_seen": "c4d376e46a745cae7ede588e109f404eda394f881b0d23c6ce0a08cd97aa4969"
     },
     {
       "_key": "8053d1c598cd7b816c1cdc5b1c3fabbf",
-      "purpose": "Read-modify-write of an epic's state.json under the epic directory lock: throws if the epic or its state file is missing or unreadable, applies fn to the state as it is on disk now, then writes it back atomically; a throw from fn writes nothing. Exported for epic-boundary.ts only, not part of the plugin lib.",
+      "purpose": "Read-modify-write of an epic's state.json under the epic lock: throws for a missing epic, refuses a container's stale view (191), applies fn to the state on disk now and writes it back stamped; a throw from fn writes nothing. Exported for epic-boundary.ts.",
       "inputs": [
         "projectRoot",
-        "epic slug",
-        "mutation fn"
+        "slug",
+        "fn"
       ],
       "outputs": [
-        "whatever fn returns"
+        "fn's result"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epics",
-        "state",
+        "epic-state",
         "lock",
-        "write"
+        "stale-shared-files"
       ],
       "sig_seen": "function updateState(projectRoot: string, slug: string, fn: (state: EpicState) => T): T",
-      "hash_seen": "8033e2ee5274b3ebc5c63a27637eba66a7557bbfcbc720c3a75d89db35fb33af"
+      "hash_seen": "919640cb460c2bfd4aecd51b57495c579bc9a509a7ab0617ee1bee6c8d7141c5"
     },
     {
       "_key": "8509cae44807ec761925913fb3eb8e0c",
@@ -513,6 +563,24 @@
       ],
       "sig_seen": "function nameOf(claim: ClaimFile): { sessionName?: string; }",
       "hash_seen": "e1a66a1a2c27fffcd85c66ef8e135d260510386edcbfca5418ab7fcd67847f5a"
+    },
+    {
+      "_key": "894dabc5af292e0d4aba83eefc49d216",
+      "purpose": "Adds to the state's log every review-request inbox pointer (mNNN) the log does not name, so the host adopts requests a stale container filed as files only.",
+      "inputs": [
+        "s",
+        "dir"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stale-container-view",
+        "manager-review",
+        "inbox"
+      ],
+      "sig_seen": "function adoptOrphanReviews(s: EpicState, dir: string): void",
+      "hash_seen": "4e9a7a4c1db66a3c74bce251a1dbfd3a44668dbadf0636dea17f7b5d67cb77e0"
     },
     {
       "_key": "895550bdf313f084c082c3d882e174e4",
@@ -635,6 +703,25 @@
       "hash_seen": "aadfaa0d7f5388536059d03c486268b186edf42aceea042464e5c356969e82b4"
     },
     {
+      "_key": "ade5b61a38a3561c4db92da4c2f0e516",
+      "purpose": "221: builds the epic as a stale container can know it: the loose state plus orphan review pointers and .verdicts/ files; used only for writes to new files and never written back.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "dir"
+      ],
+      "outputs": [
+        "EpicState"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stale-container-view"
+      ],
+      "sig_seen": "function looseViewOf(projectRoot: string, slug: string, dir: string): EpicState",
+      "hash_seen": "3a3ffb5cd988094cc04b157562354cf3bd8574ff078f9f066b21746dece305b5"
+    },
+    {
       "_key": "b2d02b1a58254edd866781ddeb6a4857",
       "purpose": "Returns the '## Post-Mortem' section (heading included) of a task file, up to the next level-2 heading and trimmed, or null when absent; cut by the same sectionOf as parseBlockedBy.",
       "inputs": [
@@ -713,44 +800,60 @@
     },
     {
       "_key": "e0c9d8bebb72839f0883e4a773e76464",
-      "purpose": "Reads an epic's state.json and returns it normalised as an EpicState (slug, created_at, manager, workers, log, and boundaries when present), or null if the epic directory is missing or the file is unreadable or not an object.",
+      "purpose": "Reads an epic's state.json through parseEpicState, first refusing in a container whose view of the file is stale (191), so show, reports, ready and list never print an old state; null when the epic directory is missing or the file is unreadable.",
       "inputs": [
         "projectRoot",
-        "epic slug"
+        "slug"
       ],
       "outputs": [
-        "EpicState or null"
+        "EpicState | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epics",
-        "state",
-        "read"
+        "stale-shared-files",
+        "epic-state"
       ],
       "sig_seen": "function readEpicState(projectRoot: string, slug: string): EpicState | null",
-      "hash_seen": "ac56e4ff5e0f5fe50e0b42805ee93fcff25ed980d1d96c2ce7ddda210d4fe782"
+      "hash_seen": "e1e32e4166b3374e341b3d684e46c14e8d7f537c92aaea213a8e36a784e7e83b"
     },
     {
       "_key": "e2c57759878018a7a3f06ac467bb3e1a",
-      "purpose": "Deletes a task file, appends its Post-Mortem section to postmortems.log when present, removes its claim, rebuilds the status map for the remaining files, and returns the refreshed queue.",
+      "purpose": "Deletes a task file, first appending its Post-Mortem section to postmortems.log, removes its claim, rebuilds the cascade over the remaining files and returns the queue.",
       "inputs": [
-        "projectRoot: project path, resolved to the main checkout",
-        "filename: task file to delete; basename is used"
+        "projectRoot",
+        "filename"
       ],
       "outputs": [
-        "MaestroTask[] for the remaining files; the unchanged queue when the filename is not a known task file, or [] when projectRoot is empty"
+        "MaestroTask[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "postmortems-log",
-        "blockedBy-cascade",
-        "claims-overlay",
-        "main-checkout-root"
+        "post-mortem",
+        "cascade"
       ],
       "sig_seen": "function deleteTask(projectRoot: string, filename: string): MaestroTask[]",
-      "hash_seen": "282af79b23723f042cc2c750657aa23c42a20b1c0f3c5c405aae6a2f57ab4f59"
+      "hash_seen": "a827460acd1ffd06c3063e725d02963e989102e2582fa7dd31f29d79089aade3"
+    },
+    {
+      "_key": "e3322f6662e0a53bab96fbe552881232",
+      "purpose": "221: reads an epic's state.json with no freshness check, for read-only callers that tolerate an older view (task's epic, recorded worker, approval route, the inbox-only writes); never used for a write back.",
+      "inputs": [
+        "projectRoot",
+        "slug"
+      ],
+      "outputs": [
+        "EpicState | null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stale-container-view",
+        "epic-state"
+      ],
+      "sig_seen": "function readEpicStateLoose(projectRoot: string, slug: string): EpicState | null",
+      "hash_seen": "a86e75654548f588764e8d722cc2a2e5ae3c88370876258755a0623f35ac7304"
     },
     {
       "_key": "e6038e473146f4b3f0edc7f2183246e4",
@@ -773,23 +876,22 @@
     },
     {
       "_key": "ecc6d29d0257ec7f171713d246611a1e",
-      "purpose": "Marks one task file done in status.json, rebuilds the status map so tasks it unblocks become ready, drops its claim, and returns the refreshed queue.",
+      "purpose": "Marks one task done, drops its claim, rebuilds and persists the cascade so dependents can become ready, and returns the refreshed queue; an unknown file returns the queue unchanged.",
       "inputs": [
-        "projectRoot: project path, resolved to the main checkout",
-        "filename: task file to close; basename is used"
+        "projectRoot",
+        "filename"
       ],
       "outputs": [
-        "MaestroTask[] after the close; the unchanged queue when the filename is not a known task file, or [] when projectRoot is empty"
+        "MaestroTask[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "blockedBy-cascade",
-        "claims-overlay",
-        "main-checkout-root"
+        "cascade",
+        "claims"
       ],
       "sig_seen": "function closeTask(projectRoot: string, filename: string): MaestroTask[]",
-      "hash_seen": "50cf92fe78dc0c4e872d91550e41d4100ac26b0b2c067fdc8b0d69ea8b5bcae9"
+      "hash_seen": "b2ac92e93a7ae9759ed7a627ac02a173cca01b1bd18c41ccbadcfaccddc41999"
     },
     {
       "_key": "f0e6e0ce829f9ba2613e24eabddf6855",
@@ -809,6 +911,23 @@
       ],
       "sig_seen": "function closeMaestroTask({ data }: { data: { filename: string } }): Promise<MaestroTask[]>",
       "hash_seen": "097b8534b0f2374945cff37da499429a1a861a862ff8c808917cc25de179e5b1"
+    },
+    {
+      "_key": "fa8ce2d79de1153a8c1272b61a9be273",
+      "purpose": "221: writes a recorded review verdict as its own file .verdicts/<id>-<task>.json in the epic directory (folder git-ignored), so a container that cannot see the host's renamed state.json still sees the verdict.",
+      "inputs": [
+        "dir",
+        "entry"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stale-container-view",
+        "manager-review"
+      ],
+      "sig_seen": "function persistVerdict(dir: string, entry: EpicVerdictEntry): void",
+      "hash_seen": "555c71e7009da4928f6cc6462b4748f95dab5bacb0db855e03be5a80fa803d78"
     }
   ],
   "edges": [
@@ -877,6 +996,10 @@
       "reason": "deleteTask extracts the Post-Mortem section to archive it to postmortems.log."
     },
     {
+      "_key": "1a0f5908fa02d272454106ab9f91ea13",
+      "reason": "221: a .verdicts/ file settles a review request the log does not show decided."
+    },
+    {
       "_key": "1a3df386c684e384f3efe123e9a22155",
       "reason": "nextInboxId takes an EpicState parameter, so its type is referenced here."
     },
@@ -937,6 +1060,10 @@
       "reason": "readClaimFile uses the ClaimFile type in its cast at line 92."
     },
     {
+      "_key": "2a3e994436c136c47ec29266a03cf25a",
+      "reason": "221: the route is decided from a loose read so a stale container still routes."
+    },
+    {
       "_key": "2ded5452b029834a3e94b441884615dd",
       "reason": "The return type annotation of readStatusMap names the StatusMap type."
     },
@@ -983,6 +1110,10 @@
     {
       "_key": "3b760a16d646ae2e2cf6904693f9de31",
       "reason": "Return type: running, pending, ready, waitingOnMerge and slots."
+    },
+    {
+      "_key": "3dc903708729fd46f6e45707660ac787",
+      "reason": "The loose view starts from the unchecked state."
     },
     {
       "_key": "3ef397e2ca5ca70d5f596ac8d16825ba",
@@ -1041,6 +1172,10 @@
       "reason": "readyTasks loads the epic state to get its workers and to reject unknown slugs."
     },
     {
+      "_key": "4fdf062f4b57762dd897f09bcb6c4128",
+      "reason": "readEpicState parses the file after its freshness check."
+    },
+    {
       "_key": "4fe28aa92dcd1df2615cab7279e70035",
       "reason": "readClaims calls isSessionLive to decide whether each claim is still live."
     },
@@ -1061,6 +1196,10 @@
       "reason": "The statusMap parameter of writeStatusMap is typed as StatusMap."
     },
     {
+      "_key": "52b0788580678af6ab032de3bc619dde",
+      "reason": "The loose read shares the same parser without the freshness check."
+    },
+    {
       "_key": "57206a5f2b82c3c10dcbfeeba31a57d0",
       "reason": "claimPathFor builds the claim file path from the claims directory returned by claimsDirFor."
     },
@@ -1069,8 +1208,16 @@
       "reason": "Takes the previous map and returns the rebuilt one."
     },
     {
+      "_key": "5a79d0f20f9caa8739ee5079339a1fc4",
+      "reason": "Each task's ready/blocked state comes from blockersSatisfied."
+    },
+    {
       "_key": "5ba43c13f27bd76f7f3dbe0fbead916b",
       "reason": "deleteTask removes the deleted task's claim file."
+    },
+    {
+      "_key": "5c64c717a134f35d6c24f76d305659fa",
+      "reason": "The spawn list reads a fresh tracker."
     },
     {
       "_key": "5ca10dcd430f1ca7ccfff3934f279847",
@@ -1117,8 +1264,16 @@
       "reason": "The statusMap parameter is typed as StatusMap."
     },
     {
+      "_key": "71122b1e4e28feb560a1c34d05c0c25a",
+      "reason": "A loose pre-check avoids touching state.json when nothing waits."
+    },
+    {
       "_key": "73c374088c901d8464bf0d7b463e50f2",
       "reason": "closeTask removes the closed task's claim file."
+    },
+    {
+      "_key": "73ef62e0b20fb469392d11f637022f55",
+      "reason": "Excludes reports and notes already acknowledged."
     },
     {
       "_key": "76329dadbaee60a0d85e2daf9650f5e8",
@@ -1127,6 +1282,10 @@
     {
       "_key": "764bd90d9b4ef3d056ad97929947fc85",
       "reason": "readClaims calls nameOf to attach the optional sessionName to each returned claim."
+    },
+    {
+      "_key": "77c59868d793b26be0f96fe450afeff5",
+      "reason": "Adds verdicts the host recorded as .verdicts/ files."
     },
     {
       "_key": "7a4bdbb385af28446cd1287799b13536",
@@ -1169,6 +1328,14 @@
       "reason": "Reads each task file, empty on error."
     },
     {
+      "_key": "8676386184d1ac78c90b99e53694893b",
+      "reason": "The read-modify-write runs under the epic lock."
+    },
+    {
+      "_key": "8bf16f957beba886fa05be57c5fc0e8b",
+      "reason": "Locates the epic directory in the main checkout."
+    },
+    {
       "_key": "8c9363731e856058aec38f0da19046da",
       "reason": "Decides ready versus blocked, including the epic merge rule."
     },
@@ -1197,12 +1364,20 @@
       "reason": "Treats the parsed JSON as a partial EpicState to normalise field by field."
     },
     {
+      "_key": "99ab68bdb2eea01840539f8ff741c33a",
+      "reason": "221: the task's epic is read from the tracker without a freshness check."
+    },
+    {
       "_key": "9ac7c309fc9f0ae64268a8ae63a03eb1",
       "reason": "claimTask types the payload it writes as a ClaimFile at line 198."
     },
     {
       "_key": "9cc6dbc9a59fe53031afdb0e12613966",
       "reason": "Locates the tasks directory holding status.json."
+    },
+    {
+      "_key": "9d38ea93f1f704cb2e6156d3c078beba",
+      "reason": "Inbox entries include orphan files the log no longer names."
     },
     {
       "_key": "9ffa755bf1f89cae07ff451d7316212a",
@@ -1219,6 +1394,10 @@
     {
       "_key": "a2e4570f9a808e59a2fb61c20fad909c",
       "reason": "closeTask returns the refreshed queue built by tasksFromFiles after writing the status map."
+    },
+    {
+      "_key": "a39fefc50857557ff295fb1ec3b338fa",
+      "reason": "Writes the modified state back, stamped."
     },
     {
       "_key": "a429eb1a2f1a06c721c699d62d168592",
@@ -1265,8 +1444,16 @@
       "reason": "readTaskTracker reads the status map to project into tracker records."
     },
     {
+      "_key": "b001a482553aa94481fede1ef737f50a",
+      "reason": "setTaskEpic persists only the changed epic fields."
+    },
+    {
       "_key": "b14f1c6a0e8d012dda17f90717dae0b3",
       "reason": "readyTasks initialises its view typed as EpicReadyView."
+    },
+    {
+      "_key": "b17990f0dc8b144d220cf4c5c18b6c04",
+      "reason": "The acknowledgements are written under the lock."
     },
     {
       "_key": "b1bbdc86a03e4c2fc717a19a3189b2b3",
@@ -1341,12 +1528,20 @@
       "reason": "readClaimFile uses the ClaimFile type in its cast at line 91."
     },
     {
+      "_key": "d001c6f5573f543be45b9b495150ef80",
+      "reason": "deleteTask shares the rebuild-persist-list tail with closeTask."
+    },
+    {
       "_key": "d00c54a972b8640f2fecf5a7cdb4afe5",
       "reason": "Each task file's content is loaded from dir before parsing."
     },
     {
       "_key": "d2237b6f5b635772c10cdd9b714f2096",
       "reason": "setTaskEpic reads the current status map so it can update epic fields in place."
+    },
+    {
+      "_key": "d349012b16d542948de974ef631aec74",
+      "reason": "The Post-Mortem section is saved to postmortems.log before deletion."
     },
     {
       "_key": "d4239863816c40ecf3c6c57aa4a21996",
@@ -1397,6 +1592,10 @@
       "reason": "readClaims declares TaskClaim as the Map value type in its return type at line 140."
     },
     {
+      "_key": "e83a87329c6eeb86a94aba9186dc720d",
+      "reason": "closeTask shares the rebuild-persist-list tail with deleteTask."
+    },
+    {
       "_key": "e93d8acc4228f252076d6fc93137d9ac",
       "reason": "blockedBy is parsed from the file content when status.json has no entry for that file."
     },
@@ -1409,6 +1608,10 @@
       "reason": "deleteTask lists task files to find the deleted one and the remaining ones."
     },
     {
+      "_key": "ef0d642f424cc496011419f024856c42",
+      "reason": "Adds review requests filed as inbox pointers only."
+    },
+    {
       "_key": "efd02177ec872f2d29d8b534e0395e4d",
       "reason": "closeTask reads the existing status.json entries before applying the close."
     },
@@ -1417,12 +1620,20 @@
       "reason": "Finds unmerged done blockers for epic tasks."
     },
     {
+      "_key": "f0c080a66d61be0730daaa210e65f977",
+      "reason": "The spawn list reads the epic state with the freshness check."
+    },
+    {
       "_key": "f4e82a6430d9dc7586f8dc3ce9572c5a",
       "reason": "listTasks loads claim records to attach to the tasks."
     },
     {
       "_key": "f56afcbfdaf4cd6f4ff1e163aba73541",
       "reason": "deleteTask rebuilds the status map for the remaining files after the delete."
+    },
+    {
+      "_key": "f7463a5933717c039aae6ec45ba58aeb",
+      "reason": "updateState rereads the state under the lock before applying fn."
     },
     {
       "_key": "f7a5b5f46555ef7972e2e55797f2aa59",
@@ -1435,6 +1646,10 @@
     {
       "_key": "fe6522d85bc88b590f6e1d762b9dc479",
       "reason": "Carries forward which done tasks are still unmerged."
+    },
+    {
+      "_key": "ff22625aa145155b6fa62fb20874a8ab",
+      "reason": "Orphan inbox files are where a stale container's review requests live."
     }
   ]
 }
