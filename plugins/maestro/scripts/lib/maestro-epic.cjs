@@ -3348,12 +3348,47 @@ function readScript(file) {
   }
 }
 var REPL_RUN = /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
+function withoutComments(text2, file) {
+  const ext = import_node_path17.default.extname(file).toLowerCase();
+  const slashes = [".js", ".cjs", ".mjs", ".ts", ".mts", ".cts"].includes(ext);
+  const hashes = ext === ".py";
+  if (!slashes && !hashes) return text2;
+  if (/`|"""|'''|<<|\\\n/.test(text2)) return text2;
+  if (/[\r\u{2028}\u{2029}]/u.test(text2)) return text2;
+  if (hashes) return text2.replace(/^[ \t]*#[^\n]*$/gm, "");
+  return text2.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, " ").replace(/^[ \t]*\/\/[^\n]*$/gm, "");
+}
+var CLI_NAME = ["maestro", "epic.cjs"].join("-");
+function realCliPlaces() {
+  if (typeof __dirname !== "string") return [];
+  const places = [
+    import_node_path17.default.join(__dirname, CLI_NAME),
+    import_node_path17.default.join(__dirname, "..", CLI_NAME),
+    import_node_path17.default.join(__dirname, "lib", CLI_NAME)
+  ];
+  if (__dirname.endsWith(import_node_path17.default.join("apps", "maestro", "src", "core"))) {
+    const scripts = import_node_path17.default.join(__dirname, "..", "..", "..", "..", "plugins", "maestro", "scripts");
+    places.push(import_node_path17.default.join(scripts, CLI_NAME), import_node_path17.default.join(scripts, "lib", CLI_NAME));
+  }
+  return places;
+}
+function isRealEpicCli(text2) {
+  for (const place of realCliPlaces()) {
+    try {
+      if (import_node_fs18.default.readFileSync(place, "utf8") === text2) return true;
+    } catch {
+    }
+  }
+  return false;
+}
 function judgeScriptFile(file, shell, depth, args = "") {
   if (depth > 4) return null;
   const text2 = readScript(file);
   if (text2 === null) return null;
-  const whole = text2.replace(/\\\n|[\\'"]/g, "");
-  return shell ? judgeShell(text2, whole, depth + 1) : judgeProgram(text2, whole, args);
+  if (EPIC_CLI.test(baseName(file)) && isRealEpicCli(text2)) return null;
+  if (shell) return judgeShell(text2, text2.replace(/\\\n|[\\'"]/g, ""), depth + 1);
+  const code = withoutComments(text2, file);
+  return judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
 }
 var WRITES = /(?:^|[\s;&|(`])(?:rm|mv|cp|tee|touch|mkdir|rmdir|ln|install|dd|rsync|truncate|chmod|chown|sed|perl|python3?|node|ruby|sh|bash|zsh)(?=$|[\s;&|)`])|>/;
 function realTarget(file, cwd, home) {
@@ -3487,7 +3522,6 @@ function judgeCommand(command, whole, depth) {
   if (inline) return inline;
   let found = null;
   for (const run of call.runs) {
-    if (EPIC_CLI.test(baseName(run))) continue;
     const hit = judgeScriptFile(run, false, depth, call.args.join(" "));
     if (hit === "recorder") return hit;
     found ??= hit;

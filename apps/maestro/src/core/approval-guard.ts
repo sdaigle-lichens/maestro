@@ -90,13 +90,78 @@ function readScript(file: string): string | null {
 const REPL_RUN =
   /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
 
+/**
+ * A program text without the comments that are CERTAINLY comments, by the file's language: a block comment
+ * that opens a line and a line that is only `//` (script languages with that marker: js, cjs, mjs, ts), or a
+ * line that is only `#` (py). Any other language (perl, ruby, php, lua, R, no extension...) is never stripped:
+ * a double-quoted string there can span lines, so a line that starts with a marker could be inside it and run.
+ * A text with a template literal, a triple-quoted string, a heredoc or a line continued by a backslash is
+ * never stripped either, for the same reason, as is a text with a carriage return or a Unicode line or paragraph separator (they end a comment line where the line regexes see none).
+ */
+function withoutComments(text: string, file: string): string {
+  const ext = path.extname(file).toLowerCase();
+  const slashes = [".js", ".cjs", ".mjs", ".ts", ".mts", ".cts"].includes(ext);
+  const hashes = ext === ".py";
+  if (!slashes && !hashes) return text;
+  if (/`|"""|'''|<<|\\\n/.test(text)) return text;
+  // A lone carriage return, the line separator and the paragraph separator also end a js line comment (a lone
+  // CR ends a py one): the line regexes below know only the newline, so a text holding one is judged whole.
+  // (Vertical tab, form feed and NEL are whitespace, not line ends, in js and py.)
+  if (/[\r\u{2028}\u{2029}]/u.test(text)) return text;
+  if (hashes) return text.replace(/^[ \t]*#[^\n]*$/gm, "");
+  return text.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, " ").replace(/^[ \t]*\/\/[^\n]*$/gm, "");
+}
+
+const CLI_NAME = ["maestro", "epic.cjs"].join("-");
+
+/**
+ * Where the real epic CLI and its library bundle may sit: only this guard's own folder, its parent and its
+ * lib sibling. Never an ancestor further up (the project root is a folder a session can write), never the
+ * call's folder. When the guard runs from the app's source tree (tests), the plugin's scripts folder of that
+ * same checkout is added; the source-tree check keeps that from applying to an installed guard.
+ */
+function realCliPlaces(): string[] {
+  if (typeof __dirname !== "string") return [];
+  const places = [
+    path.join(__dirname, CLI_NAME),
+    path.join(__dirname, "..", CLI_NAME),
+    path.join(__dirname, "lib", CLI_NAME),
+  ];
+  if (__dirname.endsWith(path.join("apps", "maestro", "src", "core"))) {
+    const scripts = path.join(__dirname, "..", "..", "..", "..", "plugins", "maestro", "scripts");
+    places.push(path.join(scripts, CLI_NAME), path.join(scripts, "lib", CLI_NAME));
+  }
+  return places;
+}
+
+/**
+ * Is this text the REAL epic CLI (or its library bundle)? Only when it is byte-identical to the copy that
+ * ships beside this guard (see realCliPlaces). A file merely named like the CLI is never taken for it: its
+ * text is judged like any other script's. (A project copy from an older plugin version differs and is
+ * judged: refresh the runtime.)
+ */
+function isRealEpicCli(text: string): boolean {
+  for (const place of realCliPlaces()) {
+    try {
+      if (fs.readFileSync(place, "utf8") === text) return true;
+    } catch {
+      // not there: try the next place
+    }
+  }
+  return false;
+}
+
 /** Judge a script file as its language: shell text as a command line, any other as a program. */
 function judgeScriptFile(file: string, shell: boolean, depth: number, args = ""): ShellHit {
   if (depth > 4) return null;
   const text = readScript(file);
   if (text === null) return null;
-  const whole = text.replace(/\\\n|[\\'"]/g, "");
-  return shell ? judgeShell(text, whole, depth + 1) : judgeProgram(text, whole, args);
+  if (EPIC_CLI.test(baseName(file)) && isRealEpicCli(text)) return null;
+  if (shell) return judgeShell(text, text.replace(/\\\n|[\\'"]/g, ""), depth + 1);
+  // A comment is documentation, never a run: a script's usage notes may show a command line. Only
+  // certain comments are stripped (see withoutComments); any doubt leaves the text whole.
+  const code = withoutComments(text, file);
+  return judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
 }
 
 /** A program or redirection that can change a file. */
@@ -280,7 +345,6 @@ function judgeCommand(command: ShellCommand, whole: string, depth: number): Shel
   // 228: the script itself, and every preloaded module, are read now and judged like inline code.
   let found: ShellHit = null;
   for (const run of call.runs) {
-    if (EPIC_CLI.test(baseName(run))) continue;
     const hit = judgeScriptFile(run, false, depth, call.args.join(" "));
     if (hit === "recorder") return hit;
     found ??= hit;
@@ -314,6 +378,8 @@ function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit |
   const hit = judgeProgram(code, wholeOf(code)) ?? (folded === code ? null : judgeProgram(folded, wholeOf(folded)));
   if (hit) return hit;
   // 228: a file the snippet runs through an interpreter is read now and judged like the snippet.
+  // The epic CLI's own file is not a run of a subcommand: its text holds the dispatch table and the
+  // library calls it makes itself. The command line (and the snippet's own text) is judged above.
   for (const m of code.matchAll(REPL_RUN)) {
     const shell = SHELL.test(m[1] as string);
     const fileHit = judgeScriptFile(m[2] as string, shell, 0);
