@@ -2651,6 +2651,267 @@ function replCannotBeJudged(code) {
   const folded = joinLiterals(code).replace(/\s*\+\s*/g, "");
   return [...folded.matchAll(/\bgit\b/g)].some((m) => !SAFE_GIT.test(folded.slice((m.index ?? 0) + 3)));
 }
+var CHECK_RECIPES = ["test", "lint", "typecheck", "check", "verify"];
+var SCRIPTS = new Set(CHECK_RECIPES);
+var TOOLS = {
+  vitest: {
+    flags: ["--silent", "--no-color", "--run"],
+    values: { "--reporter": "vreporter", "--project": "word", "-t": "text", "--testNamePattern": "text" },
+    ops: "paths"
+  },
+  eslint: {
+    flags: ["--quiet", "--no-warn-ignored", "--no-color", "--color"],
+    values: { "--max-warnings": "num", "--format": "fmt", "-f": "fmt" },
+    ops: "paths"
+  },
+  prettier: {
+    flags: ["--check", "-c", "--list-different", "-l", "--no-color", "--ignore-unknown"],
+    need: ["--check", "-c", "--list-different", "-l"],
+    ops: "paths"
+  },
+  tsc: {
+    flags: ["--noEmit", "--skipLibCheck"],
+    values: { "-p": "path", "--project": "path" },
+    need: ["--noEmit"],
+    ops: []
+  },
+  turbo: { values: { "--filter": "word" }, ops: ["run", ...CHECK_RECIPES] }
+};
+var GIT_REV = [
+  "--stat",
+  "--shortstat",
+  "--numstat",
+  "--name-only",
+  "--name-status",
+  "--no-color",
+  "--summary",
+  "-p",
+  "--patch"
+];
+var GIT = {
+  status: { flags: ["-s", "--short", "-b", "--branch", "--porcelain"], ops: "text", dashdash: true },
+  diff: {
+    flags: [
+      ...GIT_REV,
+      "--cached",
+      "--staged",
+      "-w",
+      "--ignore-all-space",
+      "--check",
+      "--no-ext-diff",
+      "--minimal",
+      "--word-diff"
+    ],
+    values: { "-U": "num", "--unified": "num", "--diff-filter": "word", "--word-diff": "word" },
+    ops: "text",
+    dashdash: true
+  },
+  log: {
+    flags: [
+      ...GIT_REV,
+      "-N",
+      "--oneline",
+      "--graph",
+      "--decorate",
+      "--no-decorate",
+      "--all",
+      "--no-merges",
+      "--merges",
+      "--reverse",
+      "--abbrev-commit",
+      "--first-parent",
+      "--follow"
+    ],
+    values: {
+      "-n": "num",
+      "--max-count": "num",
+      "--format": "text",
+      "--pretty": "text",
+      "--since": "text",
+      "--until": "text",
+      "--author": "text",
+      "--grep": "text",
+      "--diff-filter": "word",
+      "--date": "word",
+      "-S": "text",
+      "-G": "text"
+    },
+    ops: "text",
+    dashdash: true
+  },
+  show: {
+    flags: [...GIT_REV, "--oneline", "--no-patch", "-s"],
+    values: { "--format": "text", "--pretty": "text" },
+    ops: "text",
+    dashdash: true
+  },
+  "rev-parse": {
+    flags: [
+      "--show-toplevel",
+      "--abbrev-ref",
+      "--short",
+      "--verify",
+      "--git-dir",
+      "--is-inside-work-tree",
+      "--show-prefix",
+      "--symbolic-full-name",
+      "--git-common-dir",
+      "--absolute-git-dir"
+    ],
+    ops: "text"
+  },
+  branch: {
+    flags: ["-a", "-r", "-v", "-vv", "--all", "--remotes", "--list", "-l", "--show-current"],
+    values: { "--contains": "text", "--merged": "text", "--no-merged": "text", "--points-at": "text" },
+    ops: "text",
+    listOnly: true
+  },
+  "ls-files": {
+    flags: [
+      "-m",
+      "-o",
+      "-d",
+      "-s",
+      "-c",
+      "--cached",
+      "--others",
+      "--modified",
+      "--deleted",
+      "--stage",
+      "--exclude-standard",
+      "--full-name",
+      "--error-unmatch"
+    ],
+    ops: "text",
+    dashdash: true
+  },
+  grep: {
+    flags: ["-n", "-i", "-l", "-L", "-c", "-w", "-v", "-E", "-F", "-P", "-I", "-h", "-H", "-o", "-q", "--no-color"],
+    values: { "-e": "text", "-A": "num", "-B": "num", "-C": "num", "-m": "num", "--max-count": "num" },
+    pattern: true,
+    ops: "text",
+    dashdash: true
+  },
+  blame: {
+    flags: ["-w", "-s", "-e", "-l", "--porcelain", "--line-porcelain"],
+    values: { "-L": "range" },
+    ops: "text",
+    dashdash: true
+  },
+  "ls-tree": { flags: ["-r", "-d", "-l", "--name-only", "--full-name"], ops: "text" },
+  "cat-file": { flags: ["-p", "-t", "-s", "-e"], ops: "text" },
+  "merge-base": { flags: ["--is-ancestor", "--fork-point", "--all"], ops: "text" },
+  "rev-list": {
+    flags: ["--count", "--reverse", "--no-merges", "--all", "--oneline"],
+    values: { "-n": "num", "--max-count": "num" },
+    ops: "text",
+    dashdash: true
+  },
+  "stash list": { flags: ["--stat"], ops: [] },
+  "stash show": { flags: ["--stat", "-p"], ops: "text" },
+  "worktree list": { flags: ["--porcelain"], ops: [] },
+  remote: { flags: ["-v"], ops: [] }
+};
+var GREP_FLAGS = ["-n", "-i", "-c", "-l", "-L", "-w", "-v", "-F", "-H", "-h", "-o", "-q", "-s", "-x", "-I"];
+var GREP = {
+  flags: [...GREP_FLAGS, "-E", "-r", "-R"],
+  values: {
+    "-e": "text",
+    "-A": "num",
+    "-B": "num",
+    "-C": "num",
+    "-m": "num",
+    "--include": "glob",
+    "--exclude": "glob",
+    "--exclude-dir": "glob"
+  },
+  pattern: true,
+  ops: "paths"
+};
+var READ = {
+  cat: { flags: ["-n", "-b", "-s", "-A", "-E", "-T"], ops: "paths" },
+  head: { flags: ["-N"], values: { "-n": "num", "-c": "num" }, ops: "paths" },
+  tail: { flags: ["-N"], values: { "-n": "num", "-c": "num" }, ops: "paths" },
+  ls: { flags: ["-l", "-a", "-A", "-1", "-h", "-R", "-d", "-t", "-S", "-r", "-F"], ops: "paths" },
+  wc: { flags: ["-l", "-w", "-c", "-m"], ops: "paths" },
+  grep: GREP,
+  egrep: GREP,
+  fgrep: GREP,
+  rg: {
+    flags: [...GREP_FLAGS, "-S", "-N", "-U", "--no-heading", "--files", "--hidden", "--no-line-number"],
+    values: {
+      "-e": "text",
+      "-A": "num",
+      "-B": "num",
+      "-C": "num",
+      "-m": "num",
+      "-g": "text",
+      "--glob": "text",
+      "-t": "word",
+      "--type": "word"
+    },
+    pattern: true,
+    ops: "paths"
+  },
+  sort: {
+    flags: ["-n", "-r", "-u", "-f", "-h", "-V", "-b", "-s"],
+    values: { "-k": "word", "-t": "word" },
+    ops: "paths"
+  },
+  uniq: { flags: ["-c", "-d", "-u", "-i"], ops: "paths", max: 1 },
+  find: {
+    flags: ["-print", "-empty", "-o", "-a", "-not", "!", "(", ")"],
+    values: {
+      "-name": "text",
+      "-iname": "text",
+      "-path": "text",
+      "-ipath": "text",
+      "-type": "word",
+      "-maxdepth": "num",
+      "-mindepth": "num",
+      "-newer": "path"
+    },
+    ops: "paths"
+  },
+  echo: { flags: ["-n"], ops: "any" },
+  printf: { ops: "any" },
+  pwd: { ops: [] },
+  true: { ops: [] },
+  false: { ops: [] },
+  sleep: { ops: "any" },
+  test: { ops: "any" },
+  "[": { ops: "any" },
+  diff: { flags: ["-u", "-q", "-r", "-w", "-b"], ops: "paths" },
+  stat: { flags: ["-L"], values: { "-c": "text" }, ops: "paths" },
+  file: { flags: ["-b", "-i", "-L"], ops: "paths" },
+  which: { flags: ["-a"], ops: "text" },
+  tr: { flags: ["-d", "-s", "-c"], ops: "any" },
+  cut: { values: { "-d": "text", "-f": "word", "-c": "word" }, ops: "paths" },
+  nl: { ops: "paths" },
+  basename: { ops: "text" },
+  dirname: { ops: "text" },
+  realpath: { flags: ["-e", "-m", "-s", "-q"], ops: "text" },
+  uname: { flags: ["-s", "-n", "-r", "-m", "-a", "-o", "-p", "-v"], ops: [] },
+  date: { flags: ["-u", "-R", "-I"], ops: "text" },
+  du: { flags: ["-h", "-s", "-a", "-c", "-k"], values: { "-d": "num", "--max-depth": "num" }, ops: "paths" },
+  df: { flags: ["-h", "-k", "-T"], ops: "paths" }
+};
+var TICK = String.fromCharCode(96);
+var BACKSLASH = String.fromCharCode(92);
+var NEWLINE = String.fromCharCode(10);
+var JS_ESCAPES = {
+  n: NEWLINE,
+  t: "	",
+  r: "\r",
+  b: "\b",
+  f: "\f",
+  v: "\v",
+  "\\": BACKSLASH,
+  "'": "'",
+  '"': '"',
+  $: "$"
+};
+JS_ESCAPES[TICK] = TICK;
 
 // src/core/shell-commands.ts
 var isProgramText = (word) => /[\s(]/.test(word);

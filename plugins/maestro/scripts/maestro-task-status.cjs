@@ -233,6 +233,7 @@ const {
   storedName,
   missingDependenciesNotice,
   pendingResumeDeliveries,
+  fallbackDeliveries,
   dropResolvedMissingPayloads,
   channelFileMtime,
   isChannelScope,
@@ -2881,6 +2882,9 @@ function handoffIssuesCommand(final = false) {
       }
       for (const { scope, receiver } of lanes.values()) {
         present.push(...pendingResumeDeliveries(projectDir, scope, receiver, state.run_id));
+        // `223`: a file the orchestrator wrote from the agent's message (104) is unstamped; it still
+        // counts as delivered once it is newer than the warning.
+        present.push(...fallbackDeliveries(projectDir, scope, receiver));
       }
       // `156`: only a file written after the warning resolves it; an earlier run's file of the
       // same session carries the same run_id and must not.
@@ -2922,9 +2926,14 @@ function handoffIssuesCommand(final = false) {
   // checkout) is intermittently denied by the auto-mode classifier — not by a Maestro hook, whose
   // guard allows this session's .claude/channels/<scope>/. Resuming the agent to retry the write just meets the same
   // judgement, so the sanctioned path is: the agent returns the payload, the orchestrator writes it.
+  // `223`: the quiet, do-not-stop wording is for a Docker worker; a host worktree run prints what it always did.
+  const dockerWorker = process.env.MAESTRO_WORKER_RUNTIME === "docker";
+  const worktreeLead = dockerWorker
+    ? '\nWorktree run (a Docker worker) — the missing-payload advice above ("resume this agent and ask it to write that file") is replaced by this (do it quietly; do not stop):\n'
+    : '\nWorktree run — the missing-payload advice above ("resume this agent and ask it to write that file") is replaced by this:\n';
   const worktreeNote =
     inWorktree && payloadIssues.length
-      ? '\nWorktree run — the missing-payload advice above ("resume this agent and ask it to write that file") is replaced by this:\n' +
+      ? worktreeLead +
         "  - Writing into the main checkout's .claude/channels/<scope>/ from a worktree is intermittently denied by the permission classifier. The sanctioned path is that YOU write the channel file for the agent.\n" +
         "  - Find the payload in the agent's final message (the JSON block it returned). Write its body (no stamp line) with the Write tool to exactly the named file — its .claude/channels/<scope>/<receiver>/ path, scope included — under the MAIN checkout (absolute path)" +
         `${wt.main_root ? ` — ${wt.main_root}/<that path>` : ""}. This is a Maestro-sanctioned write; it needs no user approval, so do not ask the user.\n` +
