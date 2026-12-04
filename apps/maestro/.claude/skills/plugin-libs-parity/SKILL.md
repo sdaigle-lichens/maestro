@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.23"
-  last-update: 89365f642dfbf0459dd3e406b07bc622955f84b0
+  version: "3.24"
+  last-update: 01291df5c9902c28a3568983ff3ca4f7a5eb0248
 ---
 
 # Core ↔ plugin parity
@@ -180,7 +180,8 @@ only and every hook already requires this bundle" argument:
 - `088` — all of `resume-delivery.ts` (`pendingResumeDeliveries`, `recordResumeDeliveries`,
   `retireResumeDeliveries`, `latestWorkflowHandoff`, `expectedLoopbackPayloads`,
   `missingLoopbackPayload`, `appendHandoffIssue`), read by `maestro-resume-target.cjs` and the
-  SubagentStop hook. `fs`/`path` only; the grep is still `0`.
+  SubagentStop hook. `fs`/`path` only; the grep is still `0`. `223` adds `fallbackDeliveries` and
+  `payloadDeliveredAfter` (see the `223` bullet below).
 - `112` — `isGapReport`, `acknowledgeGaps` and `parseGapsHandled` from `handoff-channels.ts`, read
   by the SubagentStart delivery block and the SubagentStop hook. `fs`/`path` only.
 - `113` — all of `session-name.ts` (`sessionNameFor`, `entranceRoleFor`, `promptEntranceRole`,
@@ -365,6 +366,13 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   without the export leaves the base unrecorded instead of failing the claim. The end boundary now
   scopes from each task's landing commit, all inside `epic-boundary.ts`, so no other export changed.
   The grep stays `0`.
+- `223`: `maestro-session` adds `fallbackDeliveries` and `payloadDeliveredAfter` (`resume-delivery.ts`).
+  The orchestrator's own fallback payload carries no run stamp, so `pendingResumeDeliveries` never lists
+  it. `maestro-resume-target.cjs` adds `fallbackDeliveries` to the deliveries it counts, and
+  `maestro-post-mortem.js` uses `payloadDeliveredAfter`, so a payload the fallback delivered is not
+  reported as missing. The same task grew `repl-code.ts` (the channel-only Code Mode guard, read by
+  `channel-write-guard.ts`), so `maestro-epic` and `maestro-session` both regenerated, as `187` predicts.
+  `repl-code.ts` still imports nothing; the grep stays `0` on both bundles.
 
 ## Why the build is so specific
 
