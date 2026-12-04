@@ -1331,9 +1331,15 @@
     "epic": "install-update-hygiene"
   },
   "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-228 and would be lost",
+      "at": "2026-12-04T23:31:28.236Z"
+    }
   },
   "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md": {
     "status": "ready",
