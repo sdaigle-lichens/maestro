@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.26"
-  last-update: 6f74e9003644be5b3e2c39127b7263339571ae30
+  version: "3.28"
+  last-update: 48c4a3ffc5f7efa26a664508239faa36cbf44008
 ---
 
 # Core ↔ plugin parity
@@ -416,6 +416,10 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 - `installing-maestro`'s **hook arbitration** sub-concept — `projectOwnsHook` ships through the
   `maestro-session` bundle, so editing `hook-arbitration.ts` without re-running the build leaves the
   plugin's hooks arbitrating with the old rule.
+
+## The approval guard and its bundle (`228`)
+
+`approval-guard.ts` rides the `maestro-epic` bundle, and `maestro-approval-guard.js` (hand-written) requires it, so an edit to the guard needs `just plugin-libs`, a plugin version bump (0.16.11) and, on the host, `pnpm refresh:runtime` for the `.claude/scripts` mirrors (the parity test names them). The guard now reads a file an interpreter runs (`readScript`, size-capped, relative to the call's cwd), so it touches `fs` at judgement time, still `fs`/`path` only: `grep -c "node:sqlite"` stays `0`. The hook script's pre-filter also lets any command naming an interpreter through to the bundle. Known limits: a script that builds the command from pieces, and code a test runner runs without the call naming its file, are not seen (the guard's tests pin both). Fails open for a script that is missing, unreadable, not a regular file, over 1 MB, or whose path contains `$`.
 
 ## Sub-concepts
 

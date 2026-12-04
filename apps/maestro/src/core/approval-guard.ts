@@ -64,6 +64,41 @@ const EPIC_CLI_PIECE = "maestro-epic(?:\\.c?js|\\.\\*)?";
 
 type ShellHit = "recorder" | "command" | null;
 
+// 228: a file run through an interpreter is judged where it runs. The guard reads its text at that
+// moment (a script written earlier and run later is still caught) and applies the same judgement as to
+// an inline program. Known limits, pinned by a test and named in the concept skill: a script that builds
+// the command from pieces, and code a test runner executes without the call naming its file, are not seen.
+const OTHER_INTERPRETER = /^(?:python[\d.]*|pypy3?|ruby|perl|php|lua|Rscript)(?:\.exe)?$/;
+const MAX_SCRIPT_BYTES = 1_000_000;
+/** Where relative script names resolve, and the home a ~ stands for: set for the length of one judgement. */
+const scriptBase = { cwd: "", home: "" };
+
+/** The text of a script file the call runs, or null when it is not a readable regular file of sane size. */
+function readScript(file: string): string | null {
+  if (!file || file.includes("$")) return null;
+  try {
+    const expanded = file === "~" || file.startsWith("~/") ? path.join(scriptBase.home, file.slice(1)) : file;
+    const abs = path.resolve(scriptBase.cwd, expanded);
+    const stat = fs.statSync(abs);
+    return stat.isFile() && stat.size <= MAX_SCRIPT_BYTES ? fs.readFileSync(abs, "utf8") : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A Code Mode snippet that names an interpreter and then a file: `node file.js`, `bash run.sh`, `["python3", "x.py"]`. */
+const REPL_RUN =
+  /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
+
+/** Judge a script file as its language: shell text as a command line, any other as a program. */
+function judgeScriptFile(file: string, shell: boolean, depth: number, args = ""): ShellHit {
+  if (depth > 4) return null;
+  const text = readScript(file);
+  if (text === null) return null;
+  const whole = text.replace(/\\\n|[\\'"]/g, "");
+  return shell ? judgeShell(text, whole, depth + 1) : judgeProgram(text, whole, args);
+}
+
 /** A program or redirection that can change a file. */
 const WRITES =
   /(?:^|[\s;&|(`])(?:rm|mv|cp|tee|touch|mkdir|rmdir|ln|install|dd|rsync|truncate|chmod|chown|sed|perl|python3?|node|ruby|sh|bash|zsh)(?=$|[\s;&|)`])|>/;
@@ -203,7 +238,10 @@ function judgeOther(command: ShellCommand, name: string, args: string[], whole: 
   const code = inlineProgramText(command, args);
   // `awk` runs another program only through `system()` or a pipe; without them it reads.
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
-  return judgeProgram(code, whole);
+  const inline = judgeProgram(code, whole);
+  if (inline || !OTHER_INTERPRETER.test(name)) return inline;
+  const script = args.find((a) => !a.startsWith("-"));
+  return script === undefined ? null : judgeScriptFile(script, false, 0, args.join(" "));
 }
 
 /** Judge one simple command. `whole` is the entire command line, quoting removed. */
@@ -224,7 +262,8 @@ function judgeCommand(command: ShellCommand, whole: string, depth: number): Shel
     const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
     if (flag !== -1) return judgeShell(args[flag + 1] ?? "", whole, depth + 1);
     const script = args.find((a) => !a.startsWith("-"));
-    if (script !== undefined) return RECORDER.test(baseName(script)) ? "recorder" : null;
+    if (script !== undefined)
+      return RECORDER.test(baseName(script)) ? "recorder" : judgeScriptFile(script, true, depth, args.join(" "));
     return judgeShell([...command.heredocs, ...command.inputs].join("\n"), whole, depth + 1);
   }
   if (RECORDER.test(name)) return "recorder";
@@ -236,7 +275,17 @@ function judgeCommand(command: ShellCommand, whole: string, depth: number): Shel
   if (call.runs.some((r) => RECORDER.test(baseName(r)))) return "recorder";
   const inline = judgeProgram(call.code, whole, args.join(" "));
   if (inline === "recorder") return inline;
-  return call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0]) ? "command" : inline;
+  if (call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0])) return "command";
+  if (inline) return inline;
+  // 228: the script itself, and every preloaded module, are read now and judged like inline code.
+  let found: ShellHit = null;
+  for (const run of call.runs) {
+    if (EPIC_CLI.test(baseName(run))) continue;
+    const hit = judgeScriptFile(run, false, depth, call.args.join(" "));
+    if (hit === "recorder") return hit;
+    found ??= hit;
+  }
+  return found;
 }
 
 /** Does this command line run the recording hook, a record writer, or a manager-only subcommand? */
@@ -264,6 +313,12 @@ function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit |
   if (names(code, dirs.keys, dirs.home) || names(folded, dirs.keys, dirs.home)) return "key";
   const hit = judgeProgram(code, wholeOf(code)) ?? (folded === code ? null : judgeProgram(folded, wholeOf(folded)));
   if (hit) return hit;
+  // 228: a file the snippet runs through an interpreter is read now and judged like the snippet.
+  for (const m of code.matchAll(REPL_RUN)) {
+    const shell = SHELL.test(m[1] as string);
+    const fileHit = judgeScriptFile(m[2] as string, shell, 0);
+    if (fileHit) return fileHit;
+  }
   if ((names(code, dirs.approvals, dirs.home) || names(folded, dirs.approvals, dirs.home)) && REPL_WRITES.test(code))
     return "record";
   return replCannotBeJudged(code) ? "dynamic" : null;
@@ -283,6 +338,8 @@ export function approvalGuardHit(
     code?: unknown;
   };
   if (typeof toolName !== "string") return null;
+  scriptBase.cwd = cwd;
+  scriptBase.home = dirs.home;
   if (toolName === "REPL") {
     // Code Mode: a JavaScript snippet, not a shell line. Its inner tool calls reach the hooks one by
     // one, but the snippet can also reach files or processes itself, so its text is read conservatively.
