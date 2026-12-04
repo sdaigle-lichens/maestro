@@ -29,6 +29,18 @@ alone; 162 lands on `feat/formatter-ignore-managed-files` (rebased onto it, 0.13
 Report step 9), the full suite is re-run on the combined head, then the user opens one PR with
 `create-pr`.
 
+### Merge plan, second batch (226, 227; added 2026-12-04 from containerized-workers note n006)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| 1 | 226 stale-ref unreadable settings | `main` (origin/HEAD) | Worker bumps patch on its branch | `plugins/maestro/.claude-plugin/plugin.json`, `plugins/maestro/skills/maestro-update/SKILL.md`, generated `scripts/lib/*.cjs` + `.claude/scripts/` mirrors |
+| 2 | 227 scribe-to-test seeded route | `main` (origin/HEAD) | Worker bumps patch; on rebase after 226 (or any containerized-workers merge) take the next patch | same as 226, plus seeded workflows/handoff seeds in `apps/maestro/src/core`, `maestro-workflow-drift.cjs`, orchestrator template HANDOFFS/STEPS, `.claude/skills/maestro-architecture` |
+
+Both start in parallel from `main` (no `blockedBy`): they edit different sections of the
+maestro-update skill (stale-ref check vs. drift step). Also overlaps containerized-workers 218, 221,
+222, 223, 225 on `plugin.json` and libs. Whoever merges later rebases, runs `pnpm refresh:runtime`
+(never hand-merges a mirror or bundle), takes the next patch, re-runs parity and full verify.
+
 ## Follow-ups (remind the user)
 
 - [x] (PR #25 merged; report run and shown to the user, applying is theirs) **After the 161+162 PR merges:** remind the user to run

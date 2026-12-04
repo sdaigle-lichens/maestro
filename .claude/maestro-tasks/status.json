@@ -1302,5 +1302,21 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "install-update-hygiene",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-226 and would be lost",
+      "at": "2026-12-04T01:55:18.071Z"
+    }
+  },
+  "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
   }
 }

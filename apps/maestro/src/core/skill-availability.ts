@@ -19,7 +19,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { walkProjectSkillIds } from "./skill-resolve.js";
-import type { UnavailableReason, DanglingSkillRef, SkillRefReport } from "./contracts.js";
+import type { UnavailableReason, DanglingSkillRef, UnconfirmedSkillRef, SkillRefReport } from "./contracts.js";
 
 /** Everything availability is decided from. Built once per question by `readSkillSources`. */
 export interface SkillSources {
@@ -37,6 +37,21 @@ export interface SkillSources {
   skillOverrides: Record<string, string>;
   /** Merged `disableBundledSkills`: Claude Code's own built-in skills are switched off. */
   disableBundledSkills: boolean;
+  /**
+   * Settings files that exist but could not be read (permission error, not just missing and not
+   * just unparseable). While any is listed, "plugin not enabled" is a guess, not a finding.
+   */
+  unreadableSettings: UnreadableFile[];
+  /** For each plugin a readable settings file mentions, the highest layer that did (see `UnreadableFile.layer`). */
+  pluginSettingLayer: Record<string, number>;
+}
+
+/** A file that exists but could not be read, and the error code the read failed with (e.g. EPERM). */
+export interface UnreadableFile {
+  file: string;
+  reason: string;
+  /** Position in the merge order (0 user, 1 project, 2 project local): a higher one overrides a lower. */
+  layer: number;
 }
 
 /** What decides whether a skill is switched off. A subset of `SkillSources`. */
@@ -47,6 +62,26 @@ function readJson(file: string): unknown {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
     return null;
+  }
+}
+
+/**
+ * Like `readJson`, but tells "unreadable" apart: a missing file (ENOENT/ENOTDIR) and an unparseable
+ * one are `json: null` as before; any other read error (EPERM, EACCES, ...) is also reported.
+ */
+function readJsonChecked(file: string, layer: number): { json: unknown; unreadable: UnreadableFile | null } {
+  let text: string;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === "ENOENT" || code === "ENOTDIR") return { json: null, unreadable: null };
+    return { json: null, unreadable: { file, reason: code ?? "read error", layer } };
+  }
+  try {
+    return { json: JSON.parse(text), unreadable: null };
+  } catch {
+    return { json: null, unreadable: null };
   }
 }
 
@@ -76,6 +111,8 @@ export interface SkillSettings {
   plugins: Map<string, boolean>;
   skillOverrides: Record<string, string>;
   disableBundledSkills: boolean;
+  unreadable: UnreadableFile[];
+  pluginLayer: Record<string, number>;
 }
 
 /**
@@ -84,18 +121,28 @@ export interface SkillSettings {
  * on and the reverse. An unreadable or malformed file, or a value of the wrong type, is skipped.
  */
 export function readSkillSettings(projectRoot: string, homeDir: string = os.homedir()): SkillSettings {
-  const out: SkillSettings = { plugins: new Map(), skillOverrides: {}, disableBundledSkills: false };
+  const out: SkillSettings = {
+    plugins: new Map(),
+    skillOverrides: {},
+    disableBundledSkills: false,
+    unreadable: [],
+    pluginLayer: {},
+  };
   const files = [
     path.join(homeDir, ".claude", "settings.json"),
     path.join(projectRoot, ".claude", "settings.json"),
     path.join(projectRoot, ".claude", "settings.local.json"),
   ];
-  for (const file of files) {
-    const json = readJson(file);
+  for (const [layer, file] of files.entries()) {
+    const { json, unreadable } = readJsonChecked(file, layer);
+    if (unreadable) out.unreadable.push(unreadable);
     if (!isObject(json)) continue;
     if (isObject(json.enabledPlugins)) {
       for (const [key, value] of Object.entries(json.enabledPlugins)) {
-        if (typeof value === "boolean") out.plugins.set(pluginName(key), value);
+        if (typeof value === "boolean") {
+          out.plugins.set(pluginName(key), value);
+          out.pluginLayer[pluginName(key)] = layer;
+        }
       }
     }
     if (isObject(json.skillOverrides)) {
@@ -143,6 +190,8 @@ export function readSkillSources(projectRoot: string, homeDir: string = os.homed
     disabledPlugins: namesWhere(settings.plugins, false),
     skillOverrides: settings.skillOverrides,
     disableBundledSkills: settings.disableBundledSkills,
+    unreadableSettings: settings.unreadable,
+    pluginSettingLayer: settings.pluginLayer,
   };
 }
 
@@ -220,6 +269,28 @@ export function readDisableRules(projectRoot: string, homeDir: string = os.homed
  *    unless `disableBundledSkills`.
  */
 export function whyUnavailable(sources: SkillSources, id: string): UnavailableReason | null {
+  const reason = whyUnavailableRaw(sources, id);
+  // A settings file we could not read may be the one that enables the plugin: "not enabled" is then
+  // unconfirmed, and (as for an unreadable installed-plugin list) a missed warning beats a false one.
+  return isUnconfirmed(sources, id, reason) ? null : reason;
+}
+
+/**
+ * True when `reason` ("plugin not enabled/installed" for a `plugin:skill` id) rests on settings we
+ * could not fully read: some unreadable file sits ABOVE every readable file that mentions the
+ * plugin (or none mentions it), so it could still change the answer. A readable project file that
+ * names the plugin outranks an unreadable user file, so that answer is definitive.
+ */
+function isUnconfirmed(sources: SkillSources, id: string, reason: UnavailableReason | null): boolean {
+  if (reason !== "plugin-not-enabled" && reason !== "plugin-not-installed") return false;
+  const colon = id.indexOf(":");
+  if (colon <= 0) return false;
+  const setAt = sources.pluginSettingLayer[id.slice(0, colon)] ?? -1;
+  return sources.unreadableSettings.some((u) => u.layer > setAt);
+}
+
+/** `whyUnavailable` before the unreadable-settings caveat: what the files we could read say. */
+function whyUnavailableRaw(sources: SkillSources, id: string): UnavailableReason | null {
   const colon = id.indexOf(":");
   if (colon > 0) {
     const plugin = id.slice(0, colon);
@@ -249,7 +320,8 @@ export function whyUnavailable(sources: SkillSources, id: string): UnavailableRe
 
 /** The first candidate that resolves, or null. Order is preference. */
 export function firstAvailableSkill(sources: SkillSources, candidates: string[]): string | null {
-  return candidates.find((id) => whyUnavailable(sources, id) === null) ?? null;
+  // Strict: a plugin skill we could not confirm is not named by a seed (a seed must never dangle).
+  return candidates.find((id) => whyUnavailableRaw(sources, id) === null) ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -281,6 +353,12 @@ export function seedSkillsFor(projectRoot: string, homeDir?: string): SeedSkills
 
 export type { DanglingSkillRef };
 export type StaleRefsReport = SkillRefReport;
+
+/** The one printed line for ids that cannot be confirmed because a settings file is unreadable. */
+function unconfirmedNote(files: UnreadableFile[], ids: string[]): string {
+  const named = files.map((u) => `${u.file} (${u.reason})`).join(", ");
+  return `Cannot confirm, settings unreadable: ${named}. These plugin skills may be enabled there, so they are not reported as dangling: ${ids.join(", ")}.`;
+}
 
 function strings(v: unknown): string[] {
   return Array.isArray(v)
@@ -377,9 +455,12 @@ function missingListsSuggestions(cfg: unknown): string[] {
 export function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string): StaleRefsReport {
   const sources = readSkillSources(projectRoot, homeDir);
   const dangling: DanglingSkillRef[] = [];
+  const unconfirmed: UnconfirmedSkillRef[] = [];
   for (const [id, where] of collectSkillRefs(cfg)) {
-    const reason = whyUnavailable(sources, id);
-    if (reason) dangling.push({ id, reason, where });
+    const reason = whyUnavailableRaw(sources, id);
+    if (!reason) continue;
+    if (isUnconfirmed(sources, id, reason)) unconfirmed.push({ id, where });
+    else dangling.push({ id, reason, where });
   }
   const suggestions = dangling.map((d) => {
     const used = d.where.join(", ");
@@ -398,8 +479,16 @@ export function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: 
         return `"${d.id}" (${used}) is not a project, user or installed-plugin skill. Remove the reference in the Maestro app, or add the skill.`;
     }
   });
-  return {
+  const report: StaleRefsReport = {
     dangling,
     suggestions: [...suggestions, ...missingListsSuggestions(cfg), ...pluginSuggestions(projectRoot, sources)],
   };
+  if (unconfirmed.length > 0) {
+    report.unconfirmed = unconfirmed;
+    report.unconfirmedNote = unconfirmedNote(
+      sources.unreadableSettings,
+      unconfirmed.map((u) => u.id)
+    );
+  }
+  return report;
 }

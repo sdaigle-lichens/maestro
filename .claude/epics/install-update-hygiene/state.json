@@ -2,19 +2,31 @@
   "slug": "install-update-hygiene",
   "created_at": "2026-11-07T16:43:15.728Z",
   "manager": {
-    "name": "maestro-mgr-505f2630",
-    "set_at": "2026-11-07T16:43:15.732Z"
+    "name": "maestro-mgr-7cd8d434",
+    "set_at": "2026-12-04T01:13:56.064Z"
   },
   "workers": [
     {
       "name": "install-update-hygiene-161",
       "task": "161-keep-formatters-off-maestro-managed-files-via-maestro-install-and-maestro-update.md",
-      "added_at": "2026-11-07T16:46:40.002Z"
+      "added_at": "2026-11-07T16:46:40.002Z",
+      "finished_at": "2026-12-04T01:18:28.539Z"
     },
     {
       "name": "install-update-hygiene-162",
       "task": "162-report-how-far-each-workflow-has-drifted-from-the-seed-in-maestro-update.md",
-      "added_at": "2026-11-07T16:46:43.232Z"
+      "added_at": "2026-11-07T16:46:43.232Z",
+      "finished_at": "2026-12-04T01:18:28.830Z"
+    },
+    {
+      "name": "install-update-hygiene-226",
+      "task": ".claude/maestro-tasks/226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "pane": "wR:p1G",
+      "added_at": "2026-12-04T01:15:45.064Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -140,6 +152,116 @@
       "subject": "198 about to merge: near-miss HANDOFF labels now routed when one edge fits",
       "file": "inbox/n005-from-worktree-handoff-fixes.md",
       "at": "2026-12-01T17:07:02.189Z"
+    },
+    {
+      "kind": "note",
+      "id": "n006",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "Tickets 226 and 227 added to your epic",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-12-04T01:10:04.481Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-worktree-handoff-fixes.md",
+      "at": "2026-12-04T01:14:23.564Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-worktree-handoff-fixes.md",
+      "at": "2026-12-04T01:14:23.615Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-containerized-workers.md",
+      "at": "2026-12-04T01:14:23.668Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-12-04T01:14:23.720Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-worktree-handoff-fixes.md",
+      "at": "2026-12-04T01:14:23.774Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-12-04T01:14:23.829Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.review.md",
+      "at": "2026-12-04T01:21:56.029Z",
+      "from": "install-update-hygiene-226"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-04T01:22:06.006Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "file": "inbox/r004-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "at": "2026-12-04T01:48:58.378Z",
+      "from": "install-update-hygiene-226"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "at": "2026-12-04T01:52:35.304Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "file": "inbox/r005-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "at": "2026-12-04T01:54:16.034Z",
+      "from": "install-update-hygiene-226"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "at": "2026-12-04T01:54:24.155Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "file": "inbox/r006-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "at": "2026-12-04T01:54:31.829Z",
+      "from": "install-update-hygiene-226"
     }
-  ]
+  ],
+  "boundaries": {
+    "base": "9b11fe4dbc86f22c84fb8e1d9b30651605fc41f0"
+  }
 }

@@ -2,8 +2,160 @@
   "concept": "maestro-config-model",
   "vertices": [
     {
+      "_key": "1b14fff59895f23704423d7b5b43042e",
+      "purpose": "Builds an empty version-3 config with empty agent, skill, instance, workflow and rule lists.",
+      "inputs": [],
+      "outputs": [
+        "MaestroConfigV3"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function blankConfig(): MaestroConfigV3",
+      "hash_seen": "7c6ed85c2f3ae948f13051a6a59d7ae8f135569f123e7971d96691458e9330ad"
+    },
+    {
+      "_key": "1f40d8e8a0f118d55a037c4320c177f1",
+      "purpose": "The whole save path: merges the slice into the stored config, writes it, re-renders the orchestrator and applies rules, collecting warnings instead of failing.",
+      "inputs": [
+        "projectRoot",
+        "input: the ConfigSlice being saved"
+      ],
+      "outputs": [
+        "SaveResult with configPath, config, render, rules, warnings"
+      ],
+      "cross_concept_refs": [
+        "rule-view",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "save-path",
+        "slice-merge"
+      ],
+      "sig_seen": "function saveConfig(projectRoot: string, input: ConfigSlice): Promise<SaveResult>",
+      "hash_seen": "fae3fb19161b977ac81ce9bcef24dcf4100b9cfadbbb24ec41deecb28a955623"
+    },
+    {
+      "_key": "22361e4fdd4574f3ef23a3caa44033bb",
+      "purpose": "Merges one editor's slice into a config with an explicit arm per sliceType and no fallthrough, so one view's save can never clobber another view's fields.",
+      "inputs": [
+        "current: the stored config",
+        "input: the ConfigSlice being saved"
+      ],
+      "outputs": [
+        "the next MaestroConfigV3"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "slice-merge",
+        "no-clobber"
+      ],
+      "sig_seen": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
+      "hash_seen": "e559a532f5c0ca5e39c4e8d65d66a785a75d4155800fc7ad271ddcd496085bb9"
+    },
+    {
+      "_key": "35d667bd51a29b28c7490c9d6d457cb6",
+      "purpose": "A plugin skill id that could not be checked because a settings file was unreadable, with where it is referenced; reported apart from dangling refs, not as an error.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "skill-ref-report",
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface UnconfirmedSkillRef {",
+      "hash_seen": "3ddb65c74b17483b62d9252434a4c303f4a7c2bcf3777b168b49dca3dea35dfc"
+    },
+    {
+      "_key": "3932ce0b7d5a8155966f1fb284ef4d95",
+      "purpose": "Reads and parses a JSON file, returning null on any read or parse error.",
+      "inputs": [
+        "p: file path"
+      ],
+      "outputs": [
+        "parsed T or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function readJsonSafe(p: string): T | null",
+      "hash_seen": "49eea3b54938a116716c5d7dcde3c10326ac79fcf80d64209ac459c17a4764f3"
+    },
+    {
+      "_key": "3ee3b0dac7f1470a7bcfaeea536148e2",
+      "purpose": "The aggregate seam for config-hygiene checks; today it returns only duplicateAgentTypes' issues.",
+      "inputs": [
+        "cfg: the config, or null"
+      ],
+      "outputs": [
+        "ConfigIssue[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "validation",
+        "report-only"
+      ],
+      "sig_seen": "function validateConfig(cfg: MaestroConfigV3 | null): ConfigIssue[]",
+      "hash_seen": "3a1fd55a54792289bb18dfd5593b5c5e499c54100d2893dd515df20d0a9992e8"
+    },
+    {
+      "_key": "43c01d04f5824f20d2cc14cc41966a4e",
+      "purpose": "Serializes a config in the canonical on-disk format: two-space JSON with no trailing newline.",
+      "inputs": [
+        "cfg"
+      ],
+      "outputs": [
+        "string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "on-disk-format"
+      ],
+      "sig_seen": "function serializeConfig(cfg: MaestroConfigV3): string",
+      "hash_seen": "49deeba2d1dfea5e015f6f9a783dcd1ef4d7b70f0f0e57f8c04ec98e82a4b84f"
+    },
+    {
+      "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
+      "purpose": "The version-3 schema of .claude/maestro.json: available agents and skills, workflow instances, workflows, rules and every optional per-slice field.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "schema"
+      ],
+      "sig_seen": "export interface MaestroConfigV3 {",
+      "hash_seen": "a8cf85e4a0b595f9b309401a08f59c398e4cea1d9e2bba14f37c0c77746555d9"
+    },
+    {
+      "_key": "56eb9fa6820e423d1e608c9955659fa2",
+      "purpose": "Writes a config to .claude/maestro.json in the canonical format, creating .claude when needed, and returns the path.",
+      "inputs": [
+        "projectRoot",
+        "cfg"
+      ],
+      "outputs": [
+        "the written file path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "write-path",
+        "on-disk-format"
+      ],
+      "sig_seen": "function writeConfig(projectRoot: string, cfg: MaestroConfigV3): string",
+      "hash_seen": "1438f99b2c4caf67dbac8defdde932103c64eafe0e4cb5fb730a334bd52925b5"
+    },
+    {
       "_key": "5a3a3a7dece736bc5b19264afb59c493",
-      "purpose": "One handoff problem the SubagentStop hook recorded for the orchestrator to read: kind missing, contradiction, missing_payload, unrouted or blocked, with the verdict, label, message and any channel files involved.",
+      "purpose": "One handoff problem the SubagentStop hook recorded for the orchestrator: kind missing, contradiction, missing_payload, unrouted, blocked or near_miss, with verdict, label, message, and optionally the channel files, the edge taken or the candidate edges.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -11,12 +163,140 @@
       ],
       "document_ref": null,
       "tags": [
-        "types",
-        "handoff",
-        "issues"
+        "session-state"
       ],
       "sig_seen": "export interface HandoffIssueRecord {",
-      "hash_seen": "740476e13f6d50ec484df05b7f3ca48b1b01a32aabb0e696c95c736f31f292ea"
+      "hash_seen": "74a49b54a0ec674ef5bfd2095a6f8b715e200155cae094dda88797011d0d9fed"
+    },
+    {
+      "_key": "5d118b6e8bef976fbe882e926ab7ce5f",
+      "purpose": "The one reader of use_maestro_tasks: true only for a version-3 config whose field is strictly true; mirrored by maestro-step4-gate.cjs.",
+      "inputs": [
+        "cfg: the config, or null"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "strict-reader",
+        "task-routing"
+      ],
+      "sig_seen": "function resolveUseMaestroTasks(cfg: MaestroConfigV3 | null): boolean",
+      "hash_seen": "45a5595dec5b2aa92b0f0bb22de70b4be59c7342258f679d3b9a44d0dc0865fd"
+    },
+    {
+      "_key": "72ea91b586fb967caa96e3fbe1fb1d5f",
+      "purpose": "Stamps runtimeVersion into an existing maestro.json without touching any other field; a no-op returning false when the file is absent or already current.",
+      "inputs": [
+        "projectRoot",
+        "version"
+      ],
+      "outputs": [
+        "true when it wrote"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "write-path"
+      ],
+      "sig_seen": "function writeRuntimeVersion(projectRoot: string, version: string): boolean",
+      "hash_seen": "6f165f81d0698a86878994ca02c2226ff26f2e9fb9194cab1f6ff6c748dd77a3"
+    },
+    {
+      "_key": "85b27ae177e8e17db38e0a1d95c8dc10",
+      "purpose": "The IPC shape of the dangling-skill report: dangling refs, user-facing suggestions, and optionally the ids left unconfirmed because a settings file could not be read plus one note naming that file.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "skill-ref-report",
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface SkillRefReport {",
+      "hash_seen": "abcb772cafa71f85bfed7ded70cec85ef5fc195a786010afd83461edda55ce08"
+    },
+    {
+      "_key": "8934739e0d84ccbb02a5564ee6c05e51",
+      "purpose": "Reads a project's maestro.json: null when the file is missing, a blank config when it is corrupt or not version 3, never a half-parsed object.",
+      "inputs": [
+        "projectRoot"
+      ],
+      "outputs": [
+        "MaestroConfigV3 | null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "read-path"
+      ],
+      "sig_seen": "function readConfig(projectRoot: string): MaestroConfigV3 | null",
+      "hash_seen": "f6b240b71dc9f26ce75ceae0d62bfadb318c052d20c2cd58693a564dd1b617a3"
+    },
+    {
+      "_key": "8b0810a5dbbdf6305923a36bc5096137",
+      "purpose": "Polls the raw maestro.json text on an interval and calls onChange whenever it differs from the last poll (creation and deletion included); never throws and returns an unsubscribe.",
+      "inputs": [
+        "projectRoot",
+        "onChange: listener",
+        "intervalMs: poll interval, default 1000"
+      ],
+      "outputs": [
+        "unsubscribe function"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "external-change",
+        "polling"
+      ],
+      "sig_seen": "function watchConfigFile(projectRoot: string, onChange: () => void, intervalMs = 1000): () => void",
+      "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
+    },
+    {
+      "_key": "a4fc3b8f01a46ca932c97416bea883b0",
+      "purpose": "Returns the project's agents_available from maestro.json, or an empty list when the project has no config.",
+      "inputs": [
+        "projectRoot"
+      ],
+      "outputs": [
+        "string[] of agent names"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "read-path"
+      ],
+      "sig_seen": "function readAgentsAvailable(projectRoot: string): string[]",
+      "hash_seen": "a3e01d524cfeb8c71a5b814ababfa825ac13cbd4a5bb782b61bcb8e5181d5d2a"
+    },
+    {
+      "_key": "a80eb5e039fd645c63f83619f908069d",
+      "purpose": "Judges the raw text of an existing maestro.json and returns null when it is a usable version-3 config, otherwise an unparseable or unsupported-version refusal with a ready-to-show message.",
+      "inputs": [
+        "raw: the existing file's text"
+      ],
+      "outputs": [
+        "ConfigRefusal | null"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "install-refusal",
+        "pure"
+      ],
+      "sig_seen": "function maestroConfigRefusal(raw: string): ConfigRefusal | null",
+      "hash_seen": "b02c82803027393f06438da2e0a7f0d618847def8bab5a0f401625d1d8703098"
     },
     {
       "_key": "b0b1a8cf1c309ff83de6eed7691b2dbe",
@@ -34,6 +314,24 @@
       ],
       "sig_seen": "export interface MaestroSession {",
       "hash_seen": "46e1aae136d1aaeb4213f9dab5e8f96a835d5acd07585e4d8bfe608e5835deac"
+    },
+    {
+      "_key": "bed59054255379222033363425fea095",
+      "purpose": "Mounted once at the renderer root, subscribes to main's maestro.json change broadcast and invalidates the router so every loader-based route re-reads.",
+      "inputs": [
+        "children"
+      ],
+      "outputs": [
+        "children unchanged"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "external-change",
+        "renderer"
+      ],
+      "sig_seen": "function ConfigWatchProvider({ children }: { children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "864b32521286f9b5896a3f8914c559fa425c301726f8ba4822271f73838e2093"
     },
     {
       "_key": "bf3475926dbeab90754e8f28b9874086",
@@ -69,7 +367,194 @@
       ],
       "sig_seen": "export interface ChannelDelivery {",
       "hash_seen": "7809b2ad4de02a8b3758192d03138d05790cc02ecdcd1e6224d483615fd8cca2"
+    },
+    {
+      "_key": "dc8b2a5b5827f10716ba152db27344ff",
+      "purpose": "Returns the path of a project's .claude/maestro.json.",
+      "inputs": [
+        "projectRoot"
+      ],
+      "outputs": [
+        "absolute path string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function maestroJsonPath(projectRoot: string): string",
+      "hash_seen": "39112c5c53c89e8c7a12c8e15babd94b3840b1db0558417c8d7779078eeb34ae"
+    },
+    {
+      "_key": "f65eef14ef01202500fd43ed1d5f97dd",
+      "purpose": "Reports, per workflow, every bare agent carried by two or more placed instances, the collision the canvas refuses to create; report only, never repairs.",
+      "inputs": [
+        "cfg: the config, or null"
+      ],
+      "outputs": [
+        "ConfigIssue[] of kind duplicate-agent-type"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "validation",
+        "report-only",
+        "pure"
+      ],
+      "sig_seen": "function duplicateAgentTypes(cfg: MaestroConfigV3 | null): ConfigIssue[]",
+      "hash_seen": "5ac206f14373e63df7a3557dade5a2b7f17a624148282e11d41f0d8080795982"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "_key": "0855477869d193ab7626177f0ae1042c",
+      "reason": "Falls back to a blank config when the file does not parse."
+    },
+    {
+      "_key": "11453b84c8f0ec0a1901e19dafe99c1d",
+      "reason": "Merges the edited slice into the stored config."
+    },
+    {
+      "_key": "19710632b3f0097d7fcece649d7f3b3e",
+      "reason": "Resolves which file to poll."
+    },
+    {
+      "_key": "231dea55946da582f5b7711834dc0c48",
+      "reason": "Takes the config to validate."
+    },
+    {
+      "_key": "25d35034b114e79921af7672b24062b6",
+      "reason": "Builds a minimal config so the worker-model arm can reuse the strict reader."
+    },
+    {
+      "_key": "25dda8c41cf31ab0d07cfba885ecf8d5",
+      "reason": "Falls back to a blank config when the file is not version 3."
+    },
+    {
+      "_key": "294d8fd79a4f1c74e147c5988b6faf99",
+      "reason": "Formats the found version for the unsupported-version refusal message."
+    },
+    {
+      "_key": "2e777b1d2a60c27d7eb9aeab5dfff785",
+      "reason": "Returns a ConfigRefusal when the file is not installable over."
+    },
+    {
+      "_key": "320b3c0fd9c82405768b9eea36bd7a86",
+      "reason": "Reads use_maestro_tasks from the config."
+    },
+    {
+      "_key": "34bbb4eb35c63ccaee7c941223069d1c",
+      "reason": "Writes in the canonical on-disk format."
+    },
+    {
+      "_key": "44f5cfbcf787a23846f26f417fc1ea0c",
+      "reason": "Resolves the file to read."
+    },
+    {
+      "_key": "45fc6e40f04bc1a23b33249852eca3af",
+      "reason": "Starts from a blank config when the project has none yet."
+    },
+    {
+      "_key": "4b31f7b00b7d8131e14b22488588a862",
+      "reason": "Parses the file without throwing."
+    },
+    {
+      "_key": "4dfcf888718dfd3cd6dbbad4c7c91c57",
+      "reason": "Takes the slice being saved, discriminated by sliceType."
+    },
+    {
+      "_key": "4e319e3e56b90ba038ee573690048c4a",
+      "reason": "Returns an empty config of the schema type."
+    },
+    {
+      "_key": "5138cc6525ac691996a606e1c1ce78a9",
+      "reason": "Resolves the file to write."
+    },
+    {
+      "_key": "54ce2b57fed3f9208942074161b3162f",
+      "reason": "Takes the config to write."
+    },
+    {
+      "_key": "5b873228d3a885e6b83e98591b472215",
+      "reason": "Returns the aggregated issues."
+    },
+    {
+      "_key": "6588008464ddab8caa32b1b0ad160276",
+      "reason": "Takes the config to serialize."
+    },
+    {
+      "_key": "73825ee9f5791cf2cb3b4f4686c392e7",
+      "reason": "Copies the current config as the base of the result."
+    },
+    {
+      "_key": "74f3e5f06bf0ca903e58384bad6e53d9",
+      "reason": "Reads the existing config, so an absent file is a no-op."
+    },
+    {
+      "_key": "82507152099f55e5b718b0726474ea07",
+      "reason": "Returns the save outcome with its warnings."
+    },
+    {
+      "_key": "8f6d457fa4afc205064648b9f7590845",
+      "reason": "Writes the merged config to disk."
+    },
+    {
+      "_key": "9547914a34b5d07c108e46653781aafd",
+      "reason": "Takes and returns the whole config."
+    },
+    {
+      "_key": "9be22bd710715282c20993769c0c6a75",
+      "reason": "Accumulates the issues it finds in a ConfigIssue list."
+    },
+    {
+      "_key": "a7d450ce74a0a64bb664a94f73591dfc",
+      "reason": "Re-renders the orchestrator's handoff table from the saved config."
+    },
+    {
+      "_key": "a82184548f96ea4537832143e7a04f01",
+      "reason": "Takes the slice being saved."
+    },
+    {
+      "_key": "ab180d45f84cd9646b5a729edf2d927f",
+      "reason": "The duplicate-agent check is the only check the aggregate runs."
+    },
+    {
+      "_key": "ae3291c07503bfb10ede082b63a2a2be",
+      "reason": "Applies the saved rule assignments."
+    },
+    {
+      "_key": "b1cd4a972fbd961834ab21a0e199ecc1",
+      "reason": "Normalizes namespaced and bare agent spellings so they compare equal."
+    },
+    {
+      "_key": "bc5e96375401f29d84f9b4bb110ae3e9",
+      "reason": "Reads the config to get its agents_available."
+    },
+    {
+      "_key": "c97acc6bd4a0f2b2a24dae386f436d1e",
+      "reason": "Types the parsed file as the schema before the version check."
+    },
+    {
+      "_key": "cad61f544dece832fa5cf4612bc5b28f",
+      "reason": "Writes the config back with only runtimeVersion changed."
+    },
+    {
+      "_key": "d42549d3455cc80e972435f20872ad36",
+      "reason": "Takes the config whose workflows it scans."
+    },
+    {
+      "_key": "dfb76c1616caf721275df18fcefe650d",
+      "reason": "Reads the stored config to merge into."
+    },
+    {
+      "_key": "e73ba1bde2cb800db96ae2ea8e0a1a1c",
+      "reason": "Returns the duplicate-agent-type issues."
+    },
+    {
+      "_key": "f98cd0f16195eefc9f7b659070c0ce55",
+      "reason": "Returns the schema type, or null for a missing file."
+    },
+    {
+      "_key": "fe0652bd60b768cdd48e060a20565262",
+      "reason": "Normalizes the saved worker_model with the same rule its reader uses."
+    }
+  ]
 }

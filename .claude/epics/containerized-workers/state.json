@@ -230,7 +230,7 @@
     },
     {
       "name": "containerized-workers-223",
-      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "task": ".claude/maestro-tasks/223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
       "added_at": "2026-12-03T21:36:00.285Z",
       "runtime": "docker",
       "manager_approval": true,
@@ -1957,6 +1957,24 @@
       "id": "r062",
       "file": "inbox/r062-214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md",
       "at": "2026-12-03T20:05:55.853Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m028",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.review.md",
+      "at": "2026-12-03T22:09:43.356Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "verdict",
+      "id": "m028",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-03T22:14:09.527Z",
       "by": "containerized-workers"
     }
   ],
