@@ -308,7 +308,7 @@ describe("other containerized commands and writers (200)", () => {
       run("maestro-task-status.cjs", [command, TASK], false);
       fs.writeFileSync(stateFile(), seen); // the container's older view
 
-      expect(run("maestro-epic.cjs", ["show", "e1"], true).out).toContain(STALE);
+      expect(run("maestro-epic.cjs", ["add-worker", "e1", "w9"], true).out).toContain(STALE);
     }
   );
 });

@@ -119,16 +119,17 @@ describe("epic commands that act on a stale file in a containerized worker (191)
     setTaskEpic(root, [TASK], "e1");
   });
 
-  it("report refuses on a stale tracker and writes no inbox entry", () => {
+  it("report on a stale tracker writes only its inbox entry and no tracker byte (221)", () => {
     goStale(statusFile(), () => tasksLib.markDone(root, OTHER));
     const body = bodyFile("progress\n");
+    const status = fs.readFileSync(statusFile(), "utf8");
 
     const r = run("maestro-epic.cjs", ["report", "--task", TASK, "--file", body, "--from", "w1"], true);
 
-    expect(r.code).toBe(1);
-    expect(r.out).toContain(STALE);
+    expect(r.code, r.out).toBe(0);
+    expect(fs.readFileSync(statusFile(), "utf8")).toBe(status);
     const inbox = path.join(root, ".claude", "epics", "e1", "inbox");
-    expect(fs.existsSync(inbox) ? fs.readdirSync(inbox).filter((f) => f.endsWith(".md")) : []).toEqual([]);
+    expect(fs.readdirSync(inbox).filter((f) => f.endsWith(".md"))).toHaveLength(1);
   });
 
   it("add-worker refuses on a stale state.json and keeps the host's workers", () => {
@@ -160,12 +161,12 @@ describe("epic commands that act on a stale file in a containerized worker (191)
     const r = run("maestro-epic.cjs", ["review-verdict", "--task", TASK, "on-track"], true);
 
     expect(r.code).toBe(1);
-    expect(r.out).toContain(STALE);
+    expect(r.out).toContain("[manager message]");
     expect(fs.readFileSync(stateFile(), "utf8")).toBe(state);
     expect(r.out).not.toContain("verdict on");
   });
 
-  it("approval-check refuses on a stale state.json instead of routing on it", () => {
+  it("approval-check on a stale state.json never approves (221: it reads loosely and falls back to the user)", () => {
     goStale(stateFile(), () => {
       expect(run("maestro-epic.cjs", ["add-worker", "e1", "w-host"], false).code).toBe(0);
     });
@@ -176,9 +177,8 @@ describe("epic commands that act on a stale file in a containerized worker (191)
       true
     );
 
-    expect(r.code).toBe(1);
-    expect(r.out).toContain(STALE);
-    expect(r.out).not.toMatch(/^(APPROVED|NOT APPROVED|NOT-APPLICABLE)/m);
+    expect(r.code).not.toBe(0);
+    expect(r.out).not.toMatch(/^APPROVED/m);
   });
 });
 

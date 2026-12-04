@@ -231,15 +231,26 @@ describe("epic report guard (170)", () => {
     expect(r.out).toContain("written to");
   });
 
-  it("checks a task the tracker marks done even when the body has no done line", async () => {
+  it("lets a non-done report on a done task through without a findable commit (221)", async () => {
     const root = await project();
     workBranch(root, "task-001");
     expect(status(root, "done", "001-a.md").code).toBe(0);
 
     const r = epicWithBody(root, "Ran the suite. Everything passed.\n", "report", "--task", "001-a.md", "--file", "-");
 
+    expect(r.code, r.out).toBe(0);
+  });
+
+  it("still refuses a done report with no commit, and says what to do instead (221)", async () => {
+    const root = await project();
+    workBranch(root, "task-001");
+    expect(status(root, "done", "001-a.md").code).toBe(0);
+
+    const r = epicWithBody(root, "Status: done\nEverything passed.\n", "report", "--task", "001-a.md", "--file", "-");
+
     expect(r.code).toBe(1);
     expect(r.out).toContain("names no commit SHA");
+    expect(r.out).toMatch(/note|interim|post-mortem/i);
   });
 
   // PROBE (gap): an uppercase SHA is not a SHA candidate (SHA_CANDIDATE is lowercase only), so a

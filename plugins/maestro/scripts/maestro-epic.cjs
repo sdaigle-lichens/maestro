@@ -398,7 +398,6 @@ try {
       const guard = epics.checkReportCommit(gitRunner, projectDir, {
         task,
         body,
-        trackerDone: epics.taskStatusOf(projectDir, task) === "done",
         // `189`: a container's own view of the default branch can be stale.
         defaultRef: epics.isContainerWorker() ? process.env[epics.WORKER_BASE_ENV] : undefined,
       });
@@ -468,6 +467,12 @@ try {
           ? `${head} was already recorded: ${r.effective}${capped}. Act on the recorded verdict.\n`
           : `${head}: ${r.effective}${capped}\n`) + `  Manager redirects on this ticket: ${r.redirects} of ${r.cap}.\n`
       );
+      // `221`: the host types the verdict into a containerized worker's pane (it has no other way to
+      // learn it). A container only confirms what the host recorded; a host worker is reached by SendMessage.
+      if (!r.already && !epics.isContainerWorker()) {
+        const line = epics.verdictMessage(r.task, r.id, r.round, r.verdict, r.effective, r.capped);
+        process.stdout.write(epics.deliveryReport(epics.deliverToWorker(projectDir, r.task, line), r.task));
+      }
       break;
     }
     case "reports": {
@@ -517,6 +522,8 @@ try {
       const timer = setInterval(poll, everySeconds * 1000);
       setTimeout(() => {
         clearInterval(timer);
+        // `221`: the last line names how many entries still wait and how to re-arm.
+        process.stdout.write(`${epics.watchEndLine(slug, epics.waitingInboxCount(projectDir, slug), forSeconds)}\n`);
         process.exit(0);
       }, forSeconds * 1000);
       break;
@@ -668,7 +675,8 @@ try {
         process.stdout.write(
           `Maestro epic: escalation recorded for the user (${r.file}).\n` +
             `Ask the user with AskUserQuestion, options "Approve" and "Reject" (their reason through the free-text option), keeping this marker in the question text:\n  ${r.question}\n` +
-            "The user's answer is recorded by a hook; never record it yourself.\n"
+            "The user's answer is recorded by a hook; never record it yourself.\n" +
+            "Ask one stop per question call. With two marked questions in one call, each answer is recorded only when it comes back paired with its own question; one that cannot be paired is not recorded, so ask that stop again alone.\n"
         );
         break;
       }

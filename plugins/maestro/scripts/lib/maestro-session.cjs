@@ -2078,7 +2078,7 @@ var CODE_EXEC = /\beval\s*\(|\bnew\s+Function\b|\bFunction\s*\(|\bvm\s*\.\s*(?:r
 var PROCESS_START = /\bchild_process\b|\bexec(?:Sync|File|FileSync)?\s*\(|\bspawn(?:Sync)?\s*\(|\bfork\s*\(/;
 var EMPTY_JOIN = /\.join\s*\(\s*(['"`])\1\s*\)/;
 var BUILT = /\$\{|['"`]\s*\+|\+\s*['"`]|\b(?:path\s*\.\s*)?(?:join|resolve)\s*\(|\.join\s*\(\s*['"`]{2}\s*\)/;
-var SENSITIVE_HINT = /\.config|[\\/](?:keys|approvals)\b|\b(?:keys|approvals)[\\/]|approv|signing|maestro-(?:e|h)|APPROVALS_DIR/i;
+var SENSITIVE_HINT = /\.config|[\\/](?:keys|approvals)\b|\b(?:keys|approvals)[\\/]|\bapprovals\b|signing|maestro-(?:e|h)|APPROVALS_DIR/i;
 var SAFE_GIT = /^\s+(?:-\S+\s+)*(?:status|log|diff|show|rev-parse|rev-list|branch|ls-files|ls-tree|cat-file|describe|blame|grep|remote|config\s+--get|worktree\s+list|stash\s+list|merge-base|fetch|add)(?![\w-])/;
 function joinLiterals(code) {
   return code.replace(/['"`]\s*\+\s*['"`]/g, "").replace(/['"`]/g, "");

@@ -38,7 +38,7 @@ const BUILT = /\$\{|['"`]\s*\+|\+\s*['"`]|\b(?:path\s*\.\s*)?(?:join|resolve)\s*
 
 /** What makes a built path worth refusing: it may be aimed at the approvals, the key or the manager's commands. */
 const SENSITIVE_HINT =
-  /\.config|[\\/](?:keys|approvals)\b|\b(?:keys|approvals)[\\/]|approv|signing|maestro-(?:e|h)|APPROVALS_DIR/i;
+  /\.config|[\\/](?:keys|approvals)\b|\b(?:keys|approvals)[\\/]|\bapprovals\b|signing|maestro-(?:e|h)|APPROVALS_DIR/i;
 
 /** A read-only git subcommand written out in full; any other `git` beside a built string is not judged. */
 const SAFE_GIT =

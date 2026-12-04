@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.24"
-  last-update: 01291df5c9902c28a3568983ff3ca4f7a5eb0248
+  version: "3.25"
+  last-update: 3617cd63b15c4fb48b8c4991557cf8d8eb1cc8c2
 ---
 
 # Core ↔ plugin parity
@@ -345,7 +345,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `skill-lists.ts` export (`prSkill`) reaches both `maestro-skill-lists` and `maestro-seed`.
 - `194`: `maestro-epic` adds the approval-routing exports and `approvalGuardHit`/`approvalGuardReason`
   (`approval-guard.ts`, with `shell-commands.ts`), which `maestro-approval-guard.js` requires from the
-  epic bundle; `maestro-worker-runtime` adds `resolveApprovalsInManager`.
+  epic bundle; `maestro-worker-runtime` adds `resolveApprovalsInManager`. `221`: `maestro-epic` adds `worker-delivery.ts` (`deliverToWorker`, `deliveryReport`, `managerMessageLine`, `verdictMessage`, `mergeOutcomeMessage`, `herdrPaneRunner`), `isMergeRequestReport` from `landing-guards.ts`, `acknowledgeMergeRequestReports`, `watchEndLine`, `waitingInboxCount` and `parseEscalationAnswers`; the bundle's built-ins are unchanged and `grep -c "node:sqlite"` stays `0`.
 - `187`: `maestro-epic` adds `landingStops`; `repl-code.ts` is imported by both `approval-guard.ts`
   and `channel-write-guard.ts`, so an edit there reaches `maestro-epic` and `maestro-session`.
   `maestro-worker-runtime` adds `resolveWorkerCodeMode`, `resolveCodeModeModel` and `CODE_MODE_ENV`.

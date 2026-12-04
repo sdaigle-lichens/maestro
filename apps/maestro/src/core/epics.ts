@@ -26,7 +26,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { mainCheckoutRoot, worktreePathFor } from "./worktree.js";
-import { assertFreshShared, writeStamped } from "./shared-stamp.js";
+import { assertFreshShared, isFreshShared, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import { gateManagerApproval, isReviewFile, LATE_VERDICT_NOTE } from "./human-review-gate.js";
 import {
@@ -38,6 +38,7 @@ import {
 import { readTaskTracker, setTaskEpic, tasksDirFor, type SetEpicResult, type TrackerEntry } from "./tasks.js";
 import { claimSessionName, isSessionLive, readClaims } from "./claims.js";
 import { formatLandingRecord, type LandingRecord } from "./landing-record.js";
+import { declaresDone, isMergeRequestReport } from "./landing-guards.js";
 import { projectRootCandidates } from "./gate-project.js";
 import { listSessionIds } from "./session-paths.js";
 import { storedName } from "./session-name.js";
@@ -295,6 +296,20 @@ export function readEpicState(projectRoot: string, slug: string): EpicState | nu
   // `show`, `reports`, `ready` and `list` never print the old state (shared-stamp.ts). Outside the try:
   // the refusal must not become "no such epic".
   assertFreshShared(path.join(dir, STATE_FILE), `epic "${slug}" state`, isContainerWorker());
+  return parseEpicState(dir, slug);
+}
+
+/**
+ * `221`: the epic state as this checkout shows it, with no freshness check. In a container it can be
+ * older than the host's; only a caller that never writes it back and treats it as possibly old (the
+ * inbox-only writes below) may use it.
+ */
+function readEpicStateLoose(projectRoot: string, slug: string): EpicState | null {
+  const dir = epicDirFor(projectRoot, slug);
+  return dir ? parseEpicState(dir, slug) : null;
+}
+
+function parseEpicState(dir: string, slug: string): EpicState | null {
   try {
     const data: unknown = JSON.parse(fs.readFileSync(path.join(dir, STATE_FILE), "utf8"));
     if (!data || typeof data !== "object") return null;
@@ -478,7 +493,9 @@ export function addWorker(
 export function recordedWorker(projectRoot: string, task: string): EpicWorker | null {
   const slug = epicOfTask(projectRoot, task);
   if (!slug) return null;
-  const state = readEpicState(projectRoot, slug);
+  // `221`: read-only, and a worker's launch settings are written once, so a container whose view of
+  // state.json is behind the host's still reads the right record (the approval route and check).
+  const state = readEpicStateLoose(projectRoot, slug);
   if (!state) return null;
   const base = path.basename(task);
   const mine = state.workers.filter((w) => w.task && path.basename(w.task) === base);
@@ -535,7 +552,9 @@ export function approvalRouteForTask(
   containerWorker: boolean
 ): TaskApprovalRoute {
   const epic = epicOfTask(projectRoot, task);
-  const state = epic ? readEpicState(projectRoot, epic) : null;
+  // `221`: a read that decides the route and writes nothing: a container with an older state.json
+  // than the host's still routes by the manager and settings recorded there.
+  const state = epic ? readEpicStateLoose(projectRoot, epic) : null;
   const manager = state?.manager?.name ?? null;
   const approvalsInManager = !!state && approvalsInManagerForTask(projectRoot, task, cfg);
   // A container holds no view of the host's sessions, so only a host worker checks.
@@ -682,7 +701,9 @@ function freshTracker(projectRoot: string): ReturnType<typeof readTaskTracker> {
 
 /** The epic a task belongs to, from the tracker; null when it belongs to none. */
 export function epicOfTask(projectRoot: string, filename: string): string | null {
-  return freshTracker(projectRoot)[path.basename(filename)]?.epic ?? null;
+  // `221`: only the task's epic is read, and it never changes while the worker runs, so a tracker the
+  // host has rewritten since this container started still answers it. Nothing here is written back.
+  return readTaskTracker(projectRoot)[path.basename(filename)]?.epic ?? null;
 }
 
 /** A task's tracker status (`done`, `ready`, `blocked`, ...), or null when it is not in the tracker (`170`). */
@@ -755,9 +776,9 @@ export function writeReport(projectRoot: string, task: string, body: string, sen
   const root = mainCheckoutRoot(projectRoot);
   const from = senderOrClaim(sender, root, base);
   const dir = epicDirFor(projectRoot, slug);
-  if (!dir || !readEpicState(projectRoot, slug))
+  if (!dir || !readEpicStateLoose(projectRoot, slug))
     throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
-  return updateState(projectRoot, slug, (s) => {
+  const put = (s: EpicState, logIt: boolean): WrittenReport => {
     const id = nextInboxId(s, "report", path.join(dir, INBOX_DIR));
     const rel = path.posix.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`);
     const at = now();
@@ -765,9 +786,14 @@ export function writeReport(projectRoot: string, task: string, body: string, sen
     fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
     // `wx`: a fresh id names a file that cannot exist yet; never overwrite one that somehow does.
     fs.writeFileSync(path.join(dir, rel), `${header}${body.trim()}\n`, { flag: "wx" });
-    s.log.push({ kind: "report", id, task: base, file: rel, at, ...(from ? { from } : {}) });
+    if (logIt) s.log.push({ kind: "report", id, task: base, file: rel, at, ...(from ? { from } : {}) });
     return { epic: slug, id, file: path.join(dir, rel), manager: s.manager?.name ?? null };
-  });
+  };
+  // `221`: a container whose state.json is behind the host's (the manager recorded a verdict, say)
+  // writes the report as a NEW inbox file only, never rewriting state.json. The manager lists a report
+  // file the log does not name (`orphanInboxEntries`), so nothing is lost.
+  if (viewIsStale(dir)) return withLock(dir, () => put(looseViewOf(projectRoot, slug, dir), false));
+  return updateState(projectRoot, slug, (s) => put(s, true));
 }
 
 /**
@@ -849,6 +875,78 @@ export function writeNote(projectRoot: string, toSlug: string, body: string, opt
   });
 }
 
+const VERDICTS_DIR = ".verdicts";
+
+/** `221`: the inbox file that points at review request `e` (`m001-<task>.md`), relative to the epic directory. */
+function reviewPointerFile(e: EpicReviewEntry): string {
+  return path.posix.join(INBOX_DIR, `${e.id}-${e.task.replace(/\.md$/, "")}.md`);
+}
+
+/**
+ * `221`: a recorded verdict as its own file, `.verdicts/<id>-<task>.json`, beside the state. A file the
+ * host replaces by rename (state.json) can keep its old content inside a running container, but a NEW
+ * file is always visible there, so this is how a containerized worker learns a verdict without ever
+ * rewriting state.json. Written in place and never committed; the log in state.json stays the record.
+ */
+function persistVerdict(dir: string, entry: EpicVerdictEntry): void {
+  const folder = path.join(dir, VERDICTS_DIR);
+  fs.mkdirSync(folder, { recursive: true });
+  const ignore = path.join(folder, ".gitignore");
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
+  const name = `${entry.id}-${entry.task.replace(/\.md$/, "")}.json`;
+  fs.writeFileSync(path.join(folder, name), `${JSON.stringify(entry, null, 2)}\n`);
+}
+
+/** `221`: the verdicts recorded as files (see `persistVerdict`); unreadable or malformed ones are skipped. */
+function verdictFileEntries(dir: string): EpicVerdictEntry[] {
+  let names: string[];
+  try {
+    names = fs.readdirSync(path.join(dir, VERDICTS_DIR)).filter((n) => n.endsWith(".json"));
+  } catch {
+    return [];
+  }
+  const out: EpicVerdictEntry[] = [];
+  for (const name of names.sort()) {
+    try {
+      const data = JSON.parse(fs.readFileSync(path.join(dir, VERDICTS_DIR, name), "utf8")) as Partial<EpicVerdictEntry>;
+      if (
+        data.kind === "verdict" &&
+        typeof data.id === "string" &&
+        typeof data.task === "string" &&
+        isReviewVerdict(data.verdict) &&
+        isReviewVerdict(data.effective)
+      )
+        out.push(data as EpicVerdictEntry);
+    } catch {
+      // a file being written, or not ours: skip it
+    }
+  }
+  return out;
+}
+
+/** `221`: true in a container whose view of this epic's state.json is behind the host's. */
+function viewIsStale(dir: string): boolean {
+  return isContainerWorker() && !isFreshShared(path.join(dir, STATE_FILE));
+}
+
+/** Adds the review requests whose inbox file the log does not name (see `orphanInboxEntries`) to `s.log`. */
+function adoptOrphanReviews(s: EpicState, dir: string): void {
+  for (const o of orphanInboxEntries(s, dir)) if (o.kind === "review") s.log.push(o);
+}
+
+/**
+ * `221`: the epic as a container with a stale state.json can know it, for a write that goes to NEW
+ * files only: the old state, the review requests its inbox files add and the verdicts its
+ * `.verdicts/` files add. Never written back, so the host's newer state.json is never overwritten.
+ */
+function looseViewOf(projectRoot: string, slug: string, dir: string): EpicState {
+  const s = readEpicStateLoose(projectRoot, slug);
+  if (!s) throw new Error(`epic "${slug}" has an unreadable ${STATE_FILE}`);
+  adoptOrphanReviews(s, dir);
+  for (const v of verdictFileEntries(dir)) if (!s.log.some((e) => e.kind === "verdict" && e.id === v.id)) s.log.push(v);
+  return s;
+}
+
 function isInboxEntry(e: EpicLogEntry): e is EpicInboxEntry {
   return e.kind === "report" || e.kind === "note" || e.kind === "review";
 }
@@ -900,17 +998,23 @@ function matchInboxEntries(log: readonly EpicLogEntry[], selector: string): Epic
  * sees it again. Each comes back as the entry its file describes (id and task from the name, time and
  * sender from the header it was written with), oldest first, so it lists and acks like any other.
  */
-function orphanInboxEntries(state: EpicState, epicDir: string): Array<EpicReportEntry | EpicNoteEntry> {
+function orphanInboxEntries(
+  state: EpicState,
+  epicDir: string
+): Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry> {
   let names: string[];
   try {
     names = fs.readdirSync(path.join(epicDir, INBOX_DIR));
   } catch {
     return [];
   }
-  const named = new Set(state.log.filter(isInboxEntry).map((e) => e.file));
-  const out: Array<EpicReportEntry | EpicNoteEntry> = [];
+  // A review entry's `file` is the review file; its inbox pointer is named from its id and task.
+  const named = new Set(
+    state.log.filter(isInboxEntry).map((e) => (e.kind === "review" ? reviewPointerFile(e) : e.file))
+  );
+  const out: Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry> = [];
   for (const name of names.sort()) {
-    const m = /^([rn])(\d+)-(.+)\.md$/.exec(name);
+    const m = /^([rnm])(\d+)-(.+)\.md$/.exec(name);
     if (!m) continue;
     const file = path.posix.join(INBOX_DIR, name);
     if (named.has(file)) continue;
@@ -926,7 +1030,20 @@ function orphanInboxEntries(state: EpicState, epicDir: string): Array<EpicReport
     const from = header("From session");
     const rest = m[3] as string;
     if (m[1] === "r") out.push({ kind: "report", id, task: `${rest}.md`, file, at, ...(from ? { from } : {}) });
-    else
+    else if (m[1] === "m") {
+      // `221`: a review request a container wrote while its state.json was stale (see `writeReviewRequest`).
+      const reviewFile = header("Review file");
+      if (!reviewFile) continue;
+      out.push({
+        kind: "review",
+        id,
+        task: `${rest}.md`,
+        round: Number(header("Round")) || 1,
+        file: reviewFile,
+        at,
+        ...(from ? { from } : {}),
+      });
+    } else
       out.push({
         kind: "note",
         id,
@@ -983,6 +1100,38 @@ export function acknowledgeReport(
 }
 
 /**
+ * `221`: acknowledges the task's merge-request reports once the host has acted on them (merged,
+ * refused or failed verification), so the manager's `reports` does not list them again. Returns the
+ * ids acknowledged; nothing when the task is in no epic or has no such unacknowledged report.
+ */
+export function acknowledgeMergeRequestReports(projectRoot: string, task: string, by?: string): string[] {
+  const base = path.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  const dir = slug ? epicDirFor(projectRoot, slug) : null;
+  if (!slug || !dir) return [];
+  // Nothing waiting: leave state.json (and its stamp) alone.
+  const seen = readEpicStateLoose(projectRoot, slug);
+  if (seen && !unacknowledgedReports(seen, dir).some((e) => e.kind === "report" && e.task === base)) return [];
+  return updateState(projectRoot, slug, (s) => {
+    const done: string[] = [];
+    for (const e of unacknowledgedReports(s, dir)) {
+      if (e.kind !== "report" || e.task !== base) continue;
+      let body = "";
+      try {
+        body = fs.readFileSync(path.join(dir, e.file), "utf8");
+      } catch {
+        continue;
+      }
+      if (!isMergeRequestReport(body.replace(/^# Report[^\n]*\n\n(?:- [^\n]*\n)+\n/, ""))) continue;
+      if (!s.log.includes(e)) s.log.push(e);
+      s.log.push({ kind: "ack", id: e.id, file: e.file, at: now(), ...(by ? { by } : {}) });
+      done.push(e.id);
+    }
+    return done;
+  });
+}
+
+/**
  * `171`: what to type after `ack` to name `entry` alone. Its id when no other entry in `inbox` shares
  * it; otherwise the id plus the first part of the file name that sets it apart (`r009-167`), or the
  * whole file name when nothing shorter does.
@@ -1010,10 +1159,15 @@ export function inboxHandle(entry: EpicInboxEntry, inbox: readonly EpicInboxEntr
  */
 export function unacknowledgedReports(state: EpicState, epicDir?: string | null): EpicInboxEntry[] {
   const acked = ackedEntries(state);
-  const decided = new Set(state.log.filter((e) => e.kind === "verdict").map((e) => e.id));
+  const all = inboxLog(state, epicDir);
+  // `221`: a verdict the host recorded is also a file in `.verdicts/`, which settles a request that
+  // the log of an older state.json does not show decided.
+  const decided = new Set(
+    [...state.log, ...(epicDir ? verdictFileEntries(epicDir) : [])].filter((e) => e.kind === "verdict").map((e) => e.id)
+  );
   const latest = new Map<string, string>();
-  for (const e of state.log) if (e.kind === "review") latest.set(e.task, e.id);
-  return inboxLog(state, epicDir).filter((e): e is EpicInboxEntry => {
+  for (const e of all) if (e.kind === "review") latest.set(e.task, e.id);
+  return all.filter((e): e is EpicInboxEntry => {
     if (!isInboxEntry(e)) return false;
     if (e.kind === "review") return !decided.has(e.id) && latest.get(e.task) === e.id;
     return !acked.has(e);
@@ -1093,7 +1247,8 @@ export function writeReviewRequest(
   const base = path.basename(task);
   const slug = epicOfTask(projectRoot, base);
   if (!slug) return null;
-  if (!readEpicState(projectRoot, slug)) throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  if (!readEpicStateLoose(projectRoot, slug))
+    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
   const root = mainCheckoutRoot(projectRoot);
   const abs = path.resolve(projectRoot, file);
   const name = path.basename(abs);
@@ -1105,8 +1260,9 @@ export function writeReviewRequest(
   const rel = path.relative(root, abs);
   const stored = rel.startsWith("..") || path.isAbsolute(rel) ? abs : rel.split(path.sep).join("/");
   const from = senderOrClaim(sender, root, base);
-  const inbox = path.join(epicDirFor(projectRoot, slug) as string, INBOX_DIR);
-  return updateState(projectRoot, slug, (s) => {
+  const epicDir = epicDirFor(projectRoot, slug) as string;
+  const inbox = path.join(epicDir, INBOX_DIR);
+  const put = (s: EpicState, logIt: boolean): WrittenReviewRequest => {
     const history = reviewHistory(s, base);
     const manager = s.manager?.name ?? null;
     const common = { epic: slug, task: base, manager, redirects: history.redirects, cap: MANAGER_REDIRECT_CAP };
@@ -1125,8 +1281,15 @@ export function writeReviewRequest(
         `- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}`,
       { flag: "wx" }
     );
-    s.log.push({ kind: "review", id, task: base, round, file: stored, at, ...(from ? { from } : {}) });
+    if (logIt) s.log.push({ kind: "review", id, task: base, round, file: stored, at, ...(from ? { from } : {}) });
     return { ...common, id, round, file: abs, already: false };
+  };
+  // `221`: a container with a stale state.json files the request as a NEW inbox pointer only; the
+  // manager lists it as an orphan entry. The host path logs it and adopts any such pointer.
+  if (viewIsStale(epicDir)) return withLock(epicDir, () => put(looseViewOf(projectRoot, slug, epicDir), false));
+  return updateState(projectRoot, slug, (s) => {
+    adoptOrphanReviews(s, epicDir);
+    return put(s, true);
   });
 }
 
@@ -1167,12 +1330,39 @@ export function recordReviewVerdict(
   const base = path.basename(task);
   const slug = epicOfTask(projectRoot, base);
   if (!slug) throw new Error(`task "${base}" belongs to no epic, so it has no manager review`);
+  const epicDir = epicDirFor(projectRoot, slug);
+  // `221`: a container whose state.json is behind the host's only CONFIRMS: it reads the verdict the
+  // host recorded (the log, or the `.verdicts/` file) and never rewrites state.json.
+  if (epicDir && viewIsStale(epicDir)) {
+    const loose = looseViewOf(projectRoot, slug, epicDir);
+    const history = reviewHistory(loose, base);
+    const latest = history.requests.at(-1);
+    const prior = latest ? history.verdicts.find((v) => v.id === latest.id) : undefined;
+    if (!latest || !prior)
+      throw new Error(
+        `task "${base}": no verdict is recorded for its manager review yet. This container cannot record one (its view of the epic is behind the host's): wait for the manager's [manager message] line in this pane, then run this again.`
+      );
+    return {
+      epic: slug,
+      id: latest.id,
+      task: base,
+      round: latest.round,
+      cap: MANAGER_REDIRECT_CAP,
+      verdict: prior.verdict,
+      effective: prior.effective,
+      capped: prior.capped === true,
+      redirects: history.redirects,
+      already: true,
+    };
+  }
   return updateState(projectRoot, slug, (s) => {
+    if (epicDir) adoptOrphanReviews(s, epicDir);
     const history = reviewHistory(s, base);
     const latest = history.requests.at(-1);
     if (!latest) throw new Error(`task "${base}" has no manager review request in epic "${slug}"`);
     const common = { epic: slug, id: latest.id, task: base, round: latest.round, cap: MANAGER_REDIRECT_CAP };
     const prior = history.verdicts.find((v) => v.id === latest.id);
+    if (prior && epicDir) persistVerdict(epicDir, prior);
     if (prior)
       return {
         ...common,
@@ -1184,7 +1374,7 @@ export function recordReviewVerdict(
       };
     const capped = verdict === "redirect" && history.redirects >= MANAGER_REDIRECT_CAP;
     const effective: ReviewVerdict = capped ? "escalate" : verdict;
-    s.log.push({
+    const entry: EpicVerdictEntry = {
       kind: "verdict",
       id: latest.id,
       task: base,
@@ -1193,7 +1383,9 @@ export function recordReviewVerdict(
       ...(capped ? { capped: true } : {}),
       at: now(),
       ...(by ? { by } : {}),
-    });
+    };
+    s.log.push(entry);
+    if (epicDir) persistVerdict(epicDir, entry);
     return {
       ...common,
       verdict,
@@ -1385,9 +1577,48 @@ export function newInboxAnnouncements(projectRoot: string, slug: string, seen: S
     const key = announceKey(view);
     if (seen.has(key)) continue;
     seen.add(key);
-    lines.push(inboxPointer(view));
+    lines.push(announcement(view, slug, dir));
   }
   return lines;
+}
+
+/** `221`: what kind of entry `view` is and, for a report, which stop it came from, in a few words. */
+function announcedKind(view: EpicInboxView, dir: string): string {
+  if (view.kind === "review") return `manager review request, round ${view.round}`;
+  if (view.kind === "note") return "note";
+  let body = "";
+  try {
+    body = fs.readFileSync(path.join(dir, view.file), "utf8");
+  } catch {
+    // unreadable: name it a report
+  }
+  if (isMergeRequestReport(body.replace(/^# Report[^\n]*\n\n(?:- [^\n]*\n)+\n/, ""))) return "merge request report";
+  return declaresDone(body) ? "done report" : "report";
+}
+
+/**
+ * `221`: the watcher's line for one entry: the pointer, then the kind, task and stop, then what the
+ * manager does with it. The line alone is not the report: the manager runs `reports` and reads the
+ * entry before it replies or ends its turn.
+ */
+function announcement(view: EpicInboxView, slug: string, dir: string): string {
+  const about = view.kind === "note" ? `from epic ${view.from_epic}` : `task ${view.task}`;
+  return `${inboxPointer(view)} [${announcedKind(view, dir)}; ${about}]. Run \`reports ${slug}\` (maestro-epic.cjs) and read it before replying.`;
+}
+
+/** `221`: the line a watcher ends with: how many entries still wait, and how to re-arm. */
+export function watchEndLine(slug: string, waiting: number, seconds: number): string {
+  const wait = waiting
+    ? `${waiting} entr${waiting === 1 ? "y is" : "ies are"} still unacknowledged: run \`reports ${slug}\` now.`
+    : "nothing is waiting.";
+  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
+}
+
+/** `221`: how many inbox entries still wait for the manager (for the watcher's end line). */
+export function waitingInboxCount(projectRoot: string, slug: string): number {
+  const state = readEpicState(projectRoot, slug);
+  const dir = epicDirFor(projectRoot, slug);
+  return state && dir ? unacknowledgedReports(state, dir).length : 0;
 }
 
 /** `176`: the longest a watcher runs, below Monitor's 30-minute limit; the manager re-arms it. */

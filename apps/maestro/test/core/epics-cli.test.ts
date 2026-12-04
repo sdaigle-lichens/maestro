@@ -1369,6 +1369,8 @@ describe("the worker's herdr pane id (176)", () => {
 
 describe("watch (176)", () => {
   const lines = (s: string) => s.split("\n").filter(Boolean);
+  /** `221`: every run ends with one line saying how many entries wait; the rest are announcements. */
+  const announced = (s: string) => lines(s).filter((l) => !l.includes("ended after"));
   const watch = (root: string) => epicIn(root, ["watch", "e1", "--for", "0.3", "--interval", "0.1"]);
 
   it("announces what is already in the inbox, each once, and exits 0 after --for", async () => {
@@ -1382,10 +1384,26 @@ describe("watch (176)", () => {
 
     const w = watch(root);
     expect(w.code).toBe(0);
-    const out = lines(w.stdout);
+    const out = announced(w.stdout);
     expect(out).toHaveLength(2);
     expect(out.some((l) => l.includes("report r001") && l.includes("001-a.md"))).toBe(true);
     expect(out.some((l) => l.includes("review") && l.includes("002-b.md"))).toBe(true);
+  });
+
+  it("names the report type, the task and what to run on every announcement, and ends with a re-arm line (221)", async () => {
+    const root = await withTasks("001-a.md");
+    epic(root, ["create", "e1"]);
+    epic(root, ["link", "e1", "001-a.md"]);
+    epic(root, ["report", "--task", "001-a.md"], "one");
+
+    const w = watch(root);
+
+    const [line] = announced(w.stdout);
+    expect(line).toContain("[report; task 001-a.md]");
+    expect(line).toContain("Run `reports e1`");
+    const end = lines(w.stdout).at(-1) ?? "";
+    expect(end).toContain("1 entry is still unacknowledged");
+    expect(end).toContain("Re-arm `watch e1`");
   });
 
   it("does not announce an acknowledged report or an answered review, and loses nothing on a restart", async () => {
@@ -1401,14 +1419,15 @@ describe("watch (176)", () => {
     epic(root, ["ack", "e1", "r001"]);
     expect(epic(root, ["review-verdict", "--task", "002-b.md", "on-track"]).code).toBe(0);
 
-    const first = lines(watch(root).stdout);
+    const first = announced(watch(root).stdout);
     expect(first).toHaveLength(1);
     expect(first[0]).toContain("003-c.md");
 
     // A restarted watcher announces the still-unacknowledged entry again, and only it.
-    expect(lines(watch(root).stdout)).toEqual(first);
+    expect(announced(watch(root).stdout)).toEqual(first);
     epic(root, ["ack", "e1", "r002"]);
-    expect(watch(root).stdout).toBe("");
+    expect(announced(watch(root).stdout)).toEqual([]);
+    expect(watch(root).stdout).toContain("nothing is waiting");
   });
 
   it("announces an arrival while it runs, once, and writes nothing to the epic", async () => {
@@ -1478,7 +1497,7 @@ describe("containerized notes and reports reach the watcher (176)", () => {
 
     const w = epicIn(root, ["watch", "billing", "--for", "0.3", "--interval", "0.1"]);
     expect(w.code).toBe(0);
-    const out = w.stdout.split("\n").filter(Boolean);
+    const out = w.stdout.split("\n").filter((l) => l && !l.includes("ended after"));
     expect(out).toEqual([expect.stringContaining("report r001 for 001-a.md is in")]);
   });
 
@@ -1491,7 +1510,7 @@ describe("containerized notes and reports reach the watcher (176)", () => {
     ).toBe(0);
 
     const w = epicIn(root, ["watch", "search", "--for", "0.3", "--interval", "0.1"]);
-    expect(w.stdout.split("\n").filter(Boolean)).toEqual([
+    expect(w.stdout.split("\n").filter((l) => l && !l.includes("ended after"))).toEqual([
       expect.stringContaining("note n001 from epic billing is in"),
     ]);
   });

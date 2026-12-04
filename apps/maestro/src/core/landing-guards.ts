@@ -536,6 +536,16 @@ export function declaresDone(body: string): boolean {
   return DONE_LINE.test(body);
 }
 
+/**
+ * `221`: the body starts with `Merge request:` (markdown emphasis or a heading mark allowed before
+ * it), the report a containerized worker sends to ask the host to merge. It names the commit to merge.
+ */
+const MERGE_REQUEST_START = /^[\s>*_#-]*merge request[\s*_]*:/i;
+
+export function isMergeRequestReport(body: string): boolean {
+  return MERGE_REQUEST_START.test(body);
+}
+
 export type ReportCommitVerdict =
   | { ok: true; checked: false }
   | { ok: true; checked: true; sha: string; on: string }
@@ -650,9 +660,10 @@ function branchExists(git: GitRunner, root: string, branch: string): boolean {
 }
 
 /**
- * Whether a report about `task` may be written. A report counts as declaring the task done when
- * the tracker already says `done` (`trackerDone`: the orchestrator reports after `done`) or the body
- * has a done line (`declaresDone`). Such a report must name a commit that:
+ * Whether a report about `task` may be written. A report needs a commit when its body has a done line
+ * (`declaresDone`) or starts `Merge request:` (`isMergeRequestReport`). `221`: the tracker saying `done`
+ * no longer makes every report one: a note, an interim or a post-mortem report on a done task is not
+ * about a commit, and a container often cannot see the merged one. Such a report must name a commit that:
  *
  *   1. exists (`git rev-parse --verify <sha>^{commit}`), and
  *   2. while `task-NNN` has commits the default branch lacks: is on `task-NNN` and NOT already on
@@ -661,7 +672,7 @@ function branchExists(git: GitRunner, root: string, branch: string): boolean {
  *      is on the default branch AND its message names `task-NNN` or the task file (the
  *      `Merge task-NNN (...)` commit `merge` writes, a squash, a hand-merged or fast-forwarded one).
  *
- * Any candidate that passes is enough. A report that does not declare the task done passes unchecked.
+ * Any candidate that passes is enough. A report that is neither a done nor a merge report passes unchecked.
  *
  * `189`: `defaultRef` is the commit the task branch is measured against instead of the default
  * branch's name: a containerized worker passes the host's commit from its launch, because its own view
@@ -670,17 +681,20 @@ function branchExists(git: GitRunner, root: string, branch: string): boolean {
 export function checkReportCommit(
   git: GitRunner,
   root: string,
-  input: { task: string; body: string; trackerDone: boolean; defaultRef?: string }
+  input: { task: string; body: string; trackerDone?: boolean; defaultRef?: string }
 ): ReportCommitVerdict {
   const base = path.basename(input.task);
-  if (!input.trackerDone && !declaresDone(input.body)) return { ok: true, checked: false };
+  const done = declaresDone(input.body);
+  if (!done && !isMergeRequestReport(input.body)) return { ok: true, checked: false };
   const refuse = (missing: Extract<ReportCommitVerdict, { ok: false }>["missing"], why: string) =>
     ({
       ok: false,
       missing,
       message:
-        `report REFUSED — "${base}" is done, but ${why}. A done report must name the commit holding the task's work. ` +
-        `Commit it on the task branch first (the user approves the commit), put that commit's SHA in the report, then run this again. Nothing was written.`,
+        `report REFUSED — "${base}" ${done ? "is done" : "has a merge request"}, but ${why}. A done report and a merge request must name the commit holding the task's work. ` +
+        `Commit it on the task branch first (the user approves the commit), put that commit's SHA in the report, then run this again. ` +
+        `If this report is only a note, an interim or a post-mortem, leave out its \`Outcome: done\` line and its \`Merge request:\` start: it needs no commit. ` +
+        `If the host already merged this task, the merge request is moot: wait for the host's outcome line instead. Nothing was written.`,
     }) as const;
 
   const candidates = shaCandidates(input.body);

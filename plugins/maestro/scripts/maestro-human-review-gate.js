@@ -172,15 +172,11 @@ function describeResponse(r) {
   }`;
 }
 
-function recordEscalationAnswer(p, startDirs) {
-  const marked = JSON.stringify(p.tool_input ?? "").includes("approval-escalation:");
-  if (!marked) return null;
+function recordOneEscalationAnswer(p, startDirs, answer) {
   const fail = (why) => ({ ok: false, text: why });
   try {
     const epics = epicsLib();
     if (!epics) return fail("the epic bundle (lib/maestro-epic.cjs) is missing or stale in this install");
-    const answer = epics.parseEscalationAnswer(p.tool_input, p.tool_response);
-    if (!answer) return fail("the question's approval-escalation marker could not be read");
     if (!answer.decision)
       return fail(
         `the answer was not read as a clear Approve or Reject (saw ${JSON.stringify(answer.answer.slice(0, 160))}, from ${describeResponse(p.tool_response)})`
@@ -217,10 +213,28 @@ function recordEscalationAnswer(p, startDirs) {
   }
 }
 
-// The PostToolUse output for a recording outcome: context for the manager, and a visible warning
-// for the user when nothing was recorded.
-function emitRecording(outcome) {
-  if (!outcome) return;
+// `221`: one question call can carry several marked questions (two stops escalated together). Each
+// marked question's answer is recorded on its own; the result is one outcome per question.
+function recordEscalationAnswers(p, startDirs) {
+  if (!JSON.stringify(p.tool_input ?? "").includes("approval-escalation:")) return [];
+  try {
+    const epics = epicsLib();
+    if (!epics)
+      return [{ ok: false, text: "the epic bundle (lib/maestro-epic.cjs) is missing or stale in this install" }];
+    const answers = epics.parseEscalationAnswers(p.tool_input, p.tool_response);
+    if (!answers.length) return [{ ok: false, text: "the question's approval-escalation marker could not be read" }];
+    return answers.map((answer) => recordOneEscalationAnswer(p, startDirs, answer));
+  } catch (err) {
+    return [{ ok: false, text: `recording failed: ${err && err.message}` }];
+  }
+}
+
+// The PostToolUse output for the recording outcomes: context for the manager, and a visible warning
+// for the user when something was not recorded.
+function emitRecording(outcomes) {
+  if (!outcomes.length) return;
+  const failed = outcomes.filter((o) => !o.ok);
+  const outcome = { ok: failed.length === 0, text: outcomes.map((o) => o.text).join(" ") };
   const text = outcome.ok
     ? outcome.text
     : `Maestro: the user's answer to the approval escalation question was NOT recorded: ${outcome.text}. ` +
@@ -332,7 +346,7 @@ function readStdin() {
     if (lib.projectOwnsHook(__filename, p.cwd || process.env.CLAUDE_PROJECT_DIR || "", p.hook_event_name))
       process.exit(0);
     if (p.hook_event_name === "PostToolUse") {
-      if (p.tool_name === "AskUserQuestion") emitRecording(recordEscalationAnswer(p, startDirs));
+      if (p.tool_name === "AskUserQuestion") emitRecording(recordEscalationAnswers(p, startDirs));
       process.exit(0);
     }
     const verdict = reviewVerdict(p, startDirs);
@@ -340,10 +354,9 @@ function readStdin() {
   } catch (err) {
     // `219`: the recording path failed before it could run (a stale or missing bundle): say so.
     if (p.hook_event_name === "PostToolUse" && JSON.stringify(p.tool_input ?? "").includes("approval-escalation:"))
-      emitRecording({
-        ok: false,
-        text: `the hook failed (${err && err.message}); /maestro-update refreshes the scripts`,
-      });
+      emitRecording([
+        { ok: false, text: `the hook failed (${err && err.message}); /maestro-update refreshes the scripts` },
+      ]);
     if (p.hook_event_name !== "PostToolUse" && inMaestroProject([p.cwd, process.env.CLAUDE_PROJECT_DIR]))
       emit(
         "ask",
