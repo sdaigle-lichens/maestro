@@ -49,11 +49,21 @@ export interface DanglingSkillRef {
   where: string[];
 }
 
+/** A plugin skill id that could not be checked because a settings file was unreadable. Not an error. */
+export interface UnconfirmedSkillRef {
+  id: string;
+  where: string[];
+}
+
 /** Dangling skill references in a config, plus project-level suggestions (`090`, `091`). */
 export interface SkillRefReport {
   dangling: DanglingSkillRef[];
   /** One sentence each, ready to show a user. Includes the code-graph plugin hint. */
   suggestions: string[];
+  /** Ids not reported as dangling because a settings file could not be read. Absent when none. */
+  unconfirmed?: UnconfirmedSkillRef[];
+  /** The one line naming the unreadable file(s) and the reason, apart from `suggestions`. */
+  unconfirmedNote?: string;
 }
 
 /**

@@ -12,6 +12,10 @@
 // maestro.json is reported as "nothing to check", never as a failure:
 //   { "checked": true,  "dangling": [{ "id", "reason", "where": [...] }], "suggestions": ["..."] }
 //   { "checked": false, "dangling": [], "suggestions": [] }
+// Optional, `226`: "unconfirmed": [{ "id", "where": [...] }] and "unconfirmedNote": "..." are added to a
+// "checked": true object only when a settings file exists but cannot be read (EPERM and the like). Those
+// plugin skills are not in "dangling", because that file may enable the plugin. A missing or unparseable
+// file adds nothing.
 //
 // The logic is lib/maestro-skill-availability.cjs, generated from
 // apps/maestro/src/core/skill-availability.ts — the same function the installers use to decide

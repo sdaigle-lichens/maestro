@@ -142,7 +142,12 @@ place the refresh procedure is written down.
    node "${CLAUDE_PLUGIN_ROOT}/scripts/maestro-stale-refs.cjs" .
    ```
 
-   It prints `{"checked", "dangling": [{"id","reason","where"}], "suggestions": [...]}`. When
+   It prints `{"checked", "dangling": [{"id","reason","where"}], "suggestions": [...]}`, plus
+   `"unconfirmed"` and `"unconfirmedNote"` when a settings file exists but could not be read (a
+   permission error, as in a sandbox that blocks `~/.claude/settings.json`; a missing or unparseable
+   file does not count). Then plugin skills are not reported as dangling, because that file may enable
+   the plugin; relay `unconfirmedNote` as its own line ("cannot confirm, settings unreadable"), apart
+   from the dangling references, and do not count it as a problem. When
    `dangling` or `suggestions` is non-empty, show each suggestion to the user as it is written. Do
    not edit `maestro.json` to remove a reference yourself: the references are the user's graph, and
    removing one is a decision for the Maestro app's workflow view. A suggestion saying `maestro.json`
