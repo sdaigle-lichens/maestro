@@ -2,8 +2,9 @@
 // rule lives in plugins/maestro/agents/reviewer.md, so this pins the documented rule in the real file.
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const REVIEWER = "/Users/samueldaigle/Documents/gits/maestro-task-223/plugins/maestro/agents/reviewer.md";
+const REVIEWER = fileURLToPath(new URL("../../../../plugins/maestro/agents/reviewer.md", import.meta.url));
 const text = readFileSync(REVIEWER, "utf8");
 
 describe("the reviewer ends BLOCKED when a check could not run (223)", () => {
