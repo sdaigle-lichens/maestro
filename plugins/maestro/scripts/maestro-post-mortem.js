@@ -24,7 +24,13 @@
 
 const fs = require("fs");
 const path = require("path");
-const { readJson, resolveSessionPaths, sessionPathsFor, listSessionIds } = require("./lib/maestro-session.cjs");
+const {
+  readJson,
+  resolveSessionPaths,
+  sessionPathsFor,
+  listSessionIds,
+  payloadDeliveredAfter,
+} = require("./lib/maestro-session.cjs");
 
 // --- tuning knobs (candidate thresholds, intentionally loose) -----------------
 const REPEAT_READ_MIN = 3; // same file Read this many times → flag
@@ -128,7 +134,7 @@ function interimNote(s) {
   return "";
 }
 
-function analyze(entries, session) {
+function analyze(entries, session, root) {
   const toolCalls = entries.filter((e) => !e.kind);
   // Team-meeting turns (`meeting: true`, written by maestro-subagent-log.js) are not workflow
   // runs: kept out of the timeline and the outcome tally — a resumed participant's meeting handoff
@@ -201,7 +207,17 @@ function analyze(entries, session) {
     // The judged issue of the run's final outcome, on-time and late alike: the settle record's for a
     // settled interim stop, else the final stop's own (the hook never judges an interim stop).
     const issue = rec ? rec.handoff_issue : h && !interim ? h.handoff_issue : null;
-    if (issue && issue.kind) {
+    // `223`: a payload the orchestrator wrote from the agent's message after the stop (the 104
+    // fallback) was delivered; the stop-time judgement is no longer a problem of the run.
+    const stopTs = (rec && rec.ts) || (h && h.ts) || null;
+    const deliveredLater =
+      issue &&
+      issue.kind === "missing_payload" &&
+      root &&
+      stopTs &&
+      Array.isArray(issue.files) &&
+      payloadDeliveredAfter(root, issue.files, stopTs);
+    if (issue && issue.kind && !deliveredLater) {
       s.handoff_issue = issue.kind;
       if (issue.message) s.handoff_issue_message = issue.message;
     }
@@ -487,7 +503,7 @@ function main() {
   }
 
   const session = readJson(sess.state);
-  const a = analyze(entries, session);
+  const a = analyze(entries, session, root);
   if (asJson) {
     process.stdout.write(JSON.stringify(a, null, 2) + "\n");
   } else {

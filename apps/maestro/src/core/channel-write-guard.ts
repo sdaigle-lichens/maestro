@@ -26,7 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isChannelScope } from "./handoff-channels.js";
-import { REPL_WRITE_WORDS, replCannotBeJudged } from "./repl-code.js";
+import { REPL_WRITE_WORDS, confinedReplRefusal, replCannotBeJudged } from "./repl-code.js";
 import { bareAgentName } from "./success-path.js";
 
 /** Agents whose writes are confined to `.claude/channels/`. */
@@ -39,6 +39,10 @@ const WRITE_TOOL_PATH_KEYS: Record<string, string> = {
   MultiEdit: "file_path",
   NotebookEdit: "notebook_path",
 };
+
+/** The refusal a channel-only agent gets for a Code Mode snippet (223). */
+const REPL_REFUSAL =
+  "Blocked: this agent's file writes are confined (<WHY>). In a REPL snippet you may run read-only checks (test, lint, typecheck, read-only git) written out as a literal command, and call tools.Write for your own channel file. Anything that changes files stays refused.";
 
 export type ChannelWriteVerdict = { allow: true } | { allow: false; reason: string };
 
@@ -162,7 +166,7 @@ export function checkChannelWrite(input: {
   const code = toolInput?.code;
   if (
     toolName === "REPL" &&
-    (meetingDir || isChannelOnlyAgent(agentType)) &&
+    meetingDir &&
     (typeof code !== "string" || REPL_WRITE_WORDS.test(code) || replCannotBeJudged(code))
   ) {
     return {
@@ -171,6 +175,19 @@ export function checkChannelWrite(input: {
         "Blocked: this agent's file writes are confined, and a Code Mode REPL snippet cannot be checked for them. " +
         "Use the Write tool for the one file you may write.",
     };
+  }
+
+  // 223: a channel-only agent may run read-only checks and call the Write tool inside a snippet; only a
+  // snippet that changes files or starts a process by a route no hook sees, or runs a shell command that
+  // is not a read-only check, is refused. A meeting participant stays on the strict word check above.
+  if (toolName === "REPL" && !meetingDir && isChannelOnlyAgent(agentType)) {
+    const why = typeof code === "string" ? confinedReplRefusal(code) : "it has no code";
+    if (why !== null) {
+      return {
+        allow: false,
+        reason: REPL_REFUSAL.replace("<WHY>", () => why),
+      };
+    }
   }
 
   if (meetingDir) {

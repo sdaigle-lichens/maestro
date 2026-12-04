@@ -313,6 +313,39 @@ export function dropResolvedMissingPayloads(
   );
 }
 
+/**
+ * 223: unstamped files in `receiver`'s lane IN `scope`. A payload the orchestrator wrote itself after the
+ * sender's SubagentStop (the 104 fallback, which a Docker worker always needs when the agent's write was
+ * denied) carries no run stamp, so `pendingResumeDeliveries` never lists it. Passed beside those as
+ * `present` to `dropResolvedMissingPayloads`, whose mtime check still decides whether the file is newer
+ * than the warning.
+ */
+export function fallbackDeliveries(projectDir: string, scope: string, receiver: string): ResumeDelivery[] {
+  const bare = bareAgentName(receiver);
+  return readLane(projectDir, scope, bare)
+    .filter((e) => e.runId === null)
+    .map((e) => ({ file: channelRelPath(scope, bare, e.fileName), sender: e.sender, run_id: "" }));
+}
+
+/**
+ * 223: were ALL of these project-relative channel files written at or after `sinceIso`, whether they are
+ * still in the lane or already moved to `.consumed/`? The post-mortem uses it so a payload the fallback
+ * delivered is not judged missing. False for an unparseable time, no files, or any file not found.
+ */
+export function payloadDeliveredAfter(projectDir: string, files: string[], sinceIso: string | undefined): boolean {
+  const since = Date.parse(sinceIso ?? "");
+  if (!Number.isFinite(since) || files.length === 0) return false;
+  const now = Date.now();
+  return files.every((f) => {
+    const m = /^\.claude\/channels\/([^/]+)\/([^/]+)\/([^/]+)$/.exec(f);
+    if (!m) return false;
+    const scope = m[1] as string;
+    const receiver = m[2] as string;
+    const entries = [...readLane(projectDir, scope, receiver, now), ...readConsumed(projectDir, scope, receiver, now)];
+    return entries.some((e) => e.fileName === m[3] && now - e.ageMs >= since - RESOLVED_SLACK_MS);
+  });
+}
+
 /** `issues` plus `issue`, unless an equal one (same kind, agent_id, files) is already pending. */
 export function appendHandoffIssue(
   issues: HandoffIssueRecord[] | undefined,

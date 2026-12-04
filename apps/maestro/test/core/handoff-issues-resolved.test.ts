@@ -107,11 +107,31 @@ describe("handoff-issues drops a missing_payload resolved by a this-run file (13
     expect(out).toContain(BACKEND_FILE);
   });
 
-  it("an unstamped file is not resolved: still reported", () => {
-    writeState({ run_id: RUN, handoff_issues: [issue([BACKEND_FILE])] });
+  // 223: an unstamped file (the orchestrator's 104 fallback) counts as delivered only when it was written
+  // AFTER the warning. This one is written after it, so the issue resolves.
+  it("an unstamped file written after the warning resolves it (223 fallback)", () => {
+    const warned = new Date().toISOString();
+    writeState({ run_id: RUN, handoff_issues: [issue([BACKEND_FILE], { ts: warned })] });
     lane(BACKEND_FILE, null);
 
-    expect(issues()).toContain("NO PAYLOAD written");
+    const out = issues();
+    expect(out).toContain("no problems recorded");
+    expect(out).not.toContain("NO PAYLOAD");
+    expect(readState().handoff_issues).toBeUndefined();
+  });
+
+  // 223 (manager point 1): an OLDER unstamped file, written before the warning, is not this agent's
+  // delivery. It is still reported missing, and the report names the file.
+  it("an OLDER unstamped file is not a delivery: still reported missing (223)", () => {
+    const warned = new Date().toISOString();
+    writeState({ run_id: RUN, handoff_issues: [issue([BACKEND_FILE], { ts: warned })] });
+    lane(BACKEND_FILE, null);
+    const older = new Date(Date.parse(warned) - 120_000);
+    fs.utimesSync(path.join(root, ...BACKEND_FILE.split("/")), older, older);
+
+    const out = issues();
+    expect(out).toContain("NO PAYLOAD written");
+    expect(out).toContain(BACKEND_FILE);
   });
 
   it("the file is absent: still reported", () => {

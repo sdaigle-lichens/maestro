@@ -321,6 +321,8 @@ export {
   expectedLoopbackPayloads,
   missingLoopbackPayload,
   dropResolvedMissingPayloads,
+  fallbackDeliveries,
+  payloadDeliveredAfter,
   channelFileMtime,
   appendHandoffIssue,
   type LatestHandoff,
