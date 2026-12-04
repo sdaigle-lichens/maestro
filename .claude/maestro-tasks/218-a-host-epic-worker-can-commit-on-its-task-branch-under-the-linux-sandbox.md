@@ -35,6 +35,11 @@ Also: tests for the grant (the paths written, including any pre-created ones) an
 - tests under apps/maestro/test
 - version and mirrors overlap 216, 217, 213 and multi-epic-coordination 212: merges after 216; whoever merges second rebases and rebuilds
 
+## Manager direction
+
+- Added after the manager's ticket review (2026-12-04, user-agreed): this project's host is macOS and a Docker worker runs with the Claude Code sandbox off (bubblewrap inside the container would need privileges), so no worker here can confirm the root cause. Start this task only on a Linux host with the sandbox on (for example the machine where code-graph hit it), or after the user has run the cause check there and recorded the result in this file.
+- Of the candidate directions, prefer the narrow helper command if the file-level grant cannot work: it matches the existing pattern of sandbox-excluded `node .claude/scripts/...` commands (as `approval-check` is), and it can refuse any ref but the worker's own `task-NNN`.
+
 ## Blocked by
 
 - `216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md`

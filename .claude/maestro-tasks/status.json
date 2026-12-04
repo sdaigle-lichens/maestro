@@ -1309,8 +1309,10 @@
     "epic": "containerized-workers"
   },
   "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
-    "status": "ready",
-    "blockedBy": [],
+    "status": "blocked",
+    "blockedBy": [
+      "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md"
+    ],
     "epic": "containerized-workers"
   },
   "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md": {
@@ -1333,7 +1335,7 @@
     "blockedBy": [],
     "epic": "containerized-workers"
   },
-  "229-a-blocked-stop-of-a-worker-that-has-an-epic-manager-goes-to-the-manager-first-and-the-backend-agent-knows-to-check-the-built-scripts-as-well-as-the-typescript.md": {
+  "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"

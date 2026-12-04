@@ -5,24 +5,45 @@ criterion below is met.
 
 ## What to build
 
-Seen live in the task 214 Docker worker post-mortem (2026-12-03): the test agent ran out of room and stopped without a HANDOFF line several times, and 621 of that session's 855 tool calls were the test agent's. Change the orchestrator's Step 3 guidance (the published orchestrator template and the rendered STEPS region of the project's orchestrator skill) so that: (1) the test agent is dispatched in narrower batches, one target (one test file or one concern) per dispatch, rather than one dispatch for a whole task's test work; (2) a subagent that stops without a HANDOFF line, including an interim stop, is settled as a missing HANDOFF: the orchestrator resumes it with the remaining work or splits the remaining batch across fresh dispatches, and never treats the step as done or moves on. Keep it guidance text with no new mechanism, unless the check below shows the existing missing-HANDOFF handling cannot resume a stopped test agent; in that case name the cause and the smallest fix in the task notes and apply it. Check first, and mark each as assumed until confirmed: where Step 3 guidance lives (assumed: the orchestrator template in apps/maestro/src/core and its rendered copy, with pnpm refresh:runtime re-syncing the STEPS region, since maestro-render-orchestrator.cjs alone does not); whether guidance for batching or for a missing HANDOFF already exists (task 203 flags a final step that ended with no handoff: extend that wording, do not duplicate it); and that task 224 (post-mortem skill text only) does not cover this. Includes the template and rendered-guidance edit, a patch version bump of the plugin, regenerated libs, refresh:runtime mirrors, the parity test, and any test that pins the guidance text. No messages in source code change unless the existing missing-HANDOFF message is reworded, in which case include it.
+Three guidance changes to the orchestrator's Step 3 (the published orchestrator template and the rendered STEPS region of this project's orchestrator skill), plus one rule in this project's own test agent and one in a developer concept skill. All of it is text: no workflow edge, no new mechanism.
+
+(1) **An interim stop is resumed with the remaining work.** Seen live in the task 214 Docker worker post-mortem (2026-12-03): the test agent ran out of room and stopped without a HANDOFF line several times. The template already handles a missing HANDOFF line (Step 3, the `handoff-issues` bullet, from task 203: never default to success, resume the agent or pick the matching edge, tell the user). Extend that bullet with one sentence, do not add a second rule: when the agent stopped part-way (it says or shows that work remains), resume the same agent with `SendMessage` and the remaining work, rather than treating the step as done or starting the next step. Keep it general: the template ships to every project and many workflows have no test step, so do not name the test agent there. First confirm what "ran out of room" was in 214 if the evidence allows (context, turn limit or output length) and record it in the task notes; if it cannot be told, say so.
+
+(2) **The test agent works in focused passes.** In this project's own test agent (`.claude/agents/test.md`, not published), add a short rule: work one test file or one concern at a time, run it, and end with a HANDOFF line before the context runs out, naming what is left if anything is. Do not add per-step multi-dispatch to the template: a success-path step is one task node and one agent, and several dispatches of one step would make the resume lookup (by agent type) and the single channel payload to the next step ambiguous.
+
+(3) **A blocked stop in an epic goes to the manager first.** The template's `blocked` rule (an agent hit a setup or environment problem only someone outside it can fix) says today: stop, tell the user, resume the agent after they confirm. For a session whose task belongs to an epic with a manager (`maestro-epic.cjs of` prints a slug), the orchestrator first sends the manager a report naming the blocked agent, what it needs and why, and waits for the manager's answer (a `[manager message]` line for a containerized worker). The manager resolves an environment problem it can fix without doing task work, or relays it to the user; the manager never does the task's own work (the manager skill's rule that it never implements a task stands, so a missing source or test file is not something it writes). A session with no epic manager keeps asking the user as today. The manager's message is never the user's approval.
+
+(4) **Update the guard sentence once task 228 has landed.** Template Step 3's approvals paragraph says a command the guard cannot read, "such as a script file the session wrote, gets past it". After task 228 a file run through an interpreter is judged; reword it to the limits that remain (a command built from pieces, code a test runner executes without naming its file), matching what 228 wrote in the maestro-architecture skill.
+
+(5) **The backend agent checks the hand-written scripts too.** In the project's own developer concept skill that covers the plugin's generated libs versus its hand-written scripts, add one rule for the backend agent: before concluding that a subcommand or option does not exist, search the hand-written and built scripts under the plugin as well as the TypeScript entries (in task 221 the backend wrote a wrong subcommand name in the manager skill because a search of the entries missed one defined in a hand-written script). The backend instance in `.claude/maestro.json` loads no skills up front and lists `plugin-libs-parity` among its referenced skills: put the rule where the backend actually reaches it, and say in the task notes which skill and why.
+
+Do not add a payload-timing rule: the SubagentStart hook already injects the payload requirement on every pass. Includes the template edit, the patch version bump, regenerated libs, refresh:runtime mirrors (STEPS region included), the parity test and any test that pins the edited template text.
 
 ## Acceptance criteria
 
-- [ ] The orchestrator's Step 3 guidance tells the orchestrator to dispatch the test agent one target (one test file or one concern) per dispatch, and says why (a large batch can exhaust the agent before it ends with a HANDOFF line)
-- [ ] The guidance says a subagent that stops without a HANDOFF line, including an interim stop, settles as a missing HANDOFF: the orchestrator resumes it with the remaining work or splits the batch, and does not treat the step as done
-- [ ] The new text extends what task 203 already says about a final step with no handoff instead of repeating it; the check of where the guidance lives and what already exists is recorded in the task notes
-- [ ] If the existing missing-HANDOFF handling cannot resume a stopped test agent, the cause and the smallest fix are named in the task notes and applied; otherwise nothing but guidance text is added
+- [ ] The template's existing missing-HANDOFF bullet gains one sentence on an interim stop (resume the same agent with the remaining work, never treat the step as done); no second rule is added and the test agent is not named in the template
+- [ ] What "ran out of room" was in task 214 is recorded in the task notes, or that it cannot be told
+- [ ] `.claude/agents/test.md` tells the test agent to work one test file or concern at a time and to end with a HANDOFF line naming what is left before its context runs out
+- [ ] The template's `blocked` rule sends a session in an epic with a manager to the manager first (agent, need, reason) and waits; the text says the manager fixes only environment problems it can fix without task work and otherwise relays to the user; a session with no manager keeps the current rule
+- [ ] The approvals paragraph's guard sentence names the limits left after task 228, not "a script file the session wrote"
+- [ ] The rule to search the hand-written and built scripts is in the developer skill the backend reaches, and the task notes say which one and why
+- [ ] No payload-timing rule is added anywhere
 - [ ] The plugin version gets a patch bump, libs are regenerated, pnpm refresh:runtime mirrors are current (including the rendered STEPS region), the parity test passes and the full suite is green
 
 ## Touched surfaces
 
-- apps/maestro/src/core/render.ts or the orchestrator template it renders (Step 3 guidance), and the rendered .claude/skills/maestro/SKILL.md STEPS region
+- plugins/maestro/templates/maestro/SKILL.md (Step 3) and the rendered .claude/skills/maestro/SKILL.md STEPS region
+- .claude/agents/test.md (project agent, not published)
+- apps/maestro/.claude/skills/plugin-libs-parity or the skill the backend reaches (developer docs, not published)
 - plugins/maestro/.claude-plugin/plugin.json (version, patch bump, shared)
 - plugins/maestro/scripts/lib/*.cjs (generated) and the .claude/scripts mirrors (shared)
 - tests under apps/maestro/test that pin the orchestrator guidance text, if any
-- Overlap with tasks 218, 221, 222, 223 and 224 on the plugin version and generated libs: parallel OK, whoever merges second rebases, rebuilds the libs and takes the next patch version
+- Overlap with task 228 on the template's guard sentence and the maestro-architecture skill: merge order 228 then this task. Overlap with 217, 218, 222 and 224 on the plugin version and generated libs: parallel OK, whoever merges second rebases, rebuilds the libs and takes the next patch version
+
+## Manager direction
+
+- Rewritten after the manager's ticket review (2026-12-04, user-agreed): task 229 is folded in as parts (3) and (5), since both edit Step 3 of the template and needed the same bump and refresh; the per-dispatch batching rule moved from the template to the project's own test agent; the guard sentence (4) follows task 228. The title is kept for the file name.
 
 ## Blocked by
 
-None — can start immediately
+- `228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md`

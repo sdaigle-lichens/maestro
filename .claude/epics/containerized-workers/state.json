@@ -245,6 +245,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "containerized-workers-228",
+      "task": ".claude/maestro-tasks/228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md",
+      "pane": "wR:p1K",
+      "added_at": "2026-12-04T20:03:47.167Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2212,6 +2222,24 @@
       "id": "r076",
       "file": "inbox/r076-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
       "at": "2026-12-04T20:01:51.781Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m030",
+      "task": "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.review.md",
+      "at": "2026-12-04T20:10:15.291Z",
+      "from": "containerized-workers-228"
+    },
+    {
+      "kind": "verdict",
+      "id": "m030",
+      "task": "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-04T20:10:56.581Z",
       "by": "containerized-workers"
     }
   ],
