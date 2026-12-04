@@ -236,6 +236,15 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "containerized-workers-221",
+      "task": ".claude/maestro-tasks/221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "added_at": "2026-12-04T15:50:46.295Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2074,6 +2083,115 @@
       "file": "inbox/r069-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
       "at": "2026-12-04T14:48:17.700Z",
       "from": "containerized-workers-223"
+    },
+    {
+      "kind": "report",
+      "id": "r070",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "file": "inbox/r070-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:54:46.679Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "ack",
+      "id": "r069",
+      "file": "inbox/r069-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:55:58.211Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r070",
+      "file": "inbox/r070-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:55:58.615Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m029",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.review.md",
+      "at": "2026-12-04T16:30:41.585Z",
+      "from": "containerized-workers-221"
+    },
+    {
+      "kind": "verdict",
+      "id": "m029",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-04T16:38:40.494Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r071",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "file": "inbox/r071-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T17:22:46.041Z",
+      "from": "containerized-workers-221"
+    },
+    {
+      "kind": "ack",
+      "id": "r071",
+      "file": "inbox/r071-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T17:32:04.856Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r072",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "file": "inbox/r072-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T17:45:04.993Z",
+      "from": "containerized-workers-221"
+    },
+    {
+      "kind": "ack",
+      "id": "r072",
+      "file": "inbox/r072-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:08:46.532Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r073",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "file": "inbox/r073-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:14:15.452Z",
+      "from": "containerized-workers-221"
+    },
+    {
+      "kind": "ack",
+      "id": "r073",
+      "file": "inbox/r073-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:24:55.571Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r074",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "file": "inbox/r074-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:27:12.549Z",
+      "from": "containerized-workers-221"
+    },
+    {
+      "kind": "report",
+      "id": "r075",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "file": "inbox/r075-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:27:20.594Z",
+      "from": "containerized-workers-221"
+    },
+    {
+      "kind": "report",
+      "id": "r076",
+      "task": "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "file": "inbox/r076-221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md",
+      "at": "2026-12-04T18:35:42.618Z",
+      "from": "containerized-workers-221"
     }
   ],
   "boundaries": {

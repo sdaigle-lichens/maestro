@@ -1277,11 +1277,17 @@
     }
   },
   "221-a-docker-worker-carries-on-after-its-manager-s-review-verdict-without-being-restarted.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-221 and would be lost",
+      "at": "2026-12-04T18:35:42.800Z"
+    }
   },
   "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
     "status": "ready",
@@ -1294,8 +1300,8 @@
     "epic": "containerized-workers",
     "landing": {
       "result": "merged",
-      "sha": "01291df5c9902c28a3568983ff3ca4f7a5eb0248",
-      "at": "2026-12-04T14:09:20.035Z"
+      "sha": "edf3874420f25f88b6b39bd7a3a9cd8850e37484",
+      "at": "2026-12-04T14:52:01.410Z"
     }
   },
   "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md": {
