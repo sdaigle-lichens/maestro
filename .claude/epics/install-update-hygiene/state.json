@@ -2,8 +2,8 @@
   "slug": "install-update-hygiene",
   "created_at": "2026-11-07T16:43:15.728Z",
   "manager": {
-    "name": "maestro-mgr-505f2630",
-    "set_at": "2026-11-07T16:43:15.732Z"
+    "name": "maestro-mgr-7cd8d434",
+    "set_at": "2026-12-04T01:13:56.064Z"
   },
   "workers": [
     {
@@ -140,6 +140,58 @@
       "subject": "198 about to merge: near-miss HANDOFF labels now routed when one edge fits",
       "file": "inbox/n005-from-worktree-handoff-fixes.md",
       "at": "2026-12-01T17:07:02.189Z"
+    },
+    {
+      "kind": "note",
+      "id": "n006",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers",
+      "subject": "Tickets 226 and 227 added to your epic",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-12-04T01:10:04.481Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-worktree-handoff-fixes.md",
+      "at": "2026-12-04T01:14:23.564Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-worktree-handoff-fixes.md",
+      "at": "2026-12-04T01:14:23.615Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-containerized-workers.md",
+      "at": "2026-12-04T01:14:23.668Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-12-04T01:14:23.720Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-worktree-handoff-fixes.md",
+      "at": "2026-12-04T01:14:23.774Z",
+      "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-12-04T01:14:23.829Z",
+      "by": "maestro-mgr-7cd8d434"
     }
-  ]
+  ],
+  "boundaries": {}
 }

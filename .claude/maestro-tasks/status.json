@@ -1302,5 +1302,15 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
+  },
+  "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
   }
 }
