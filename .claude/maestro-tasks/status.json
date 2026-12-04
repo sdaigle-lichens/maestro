@@ -1289,9 +1289,15 @@
     "epic": "containerized-workers"
   },
   "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "conflict merging task-223: .claude/skills/maestro-architecture/SKILL.md, scribe-output/maestro-architecture.ast.json",
+      "at": "2026-12-04T13:35:44.498Z"
+    }
   },
   "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md": {
     "status": "ready",
@@ -1307,11 +1313,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-226 and would be lost",
-      "at": "2026-12-04T01:55:18.071Z"
+      "result": "merged",
+      "sha": "89365f642dfbf0459dd3e406b07bc622955f84b0",
+      "at": "2026-12-04T01:55:34.807Z"
     }
   },
   "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md": {

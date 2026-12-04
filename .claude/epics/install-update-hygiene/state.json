@@ -21,12 +21,12 @@
     {
       "name": "install-update-hygiene-226",
       "task": ".claude/maestro-tasks/226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
-      "pane": "wR:p1G",
       "added_at": "2026-12-04T01:15:45.064Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-04T02:00:16.826Z"
     }
   ],
   "log": [
@@ -259,6 +259,13 @@
       "file": "inbox/r006-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
       "at": "2026-12-04T01:54:31.829Z",
       "from": "install-update-hygiene-226"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
+      "at": "2026-12-04T02:00:21.377Z",
+      "by": "maestro-mgr-7cd8d434"
     }
   ],
   "boundaries": {

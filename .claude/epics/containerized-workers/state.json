@@ -1976,6 +1976,96 @@
       "effective": "on-track",
       "at": "2026-12-03T22:14:09.527Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r063",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "file": "inbox/r063-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T13:10:51.401Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "ack",
+      "id": "r063",
+      "file": "inbox/r063-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T13:17:09.944Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r064",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "file": "inbox/r064-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T13:17:23.152Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "report",
+      "id": "r065",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "file": "inbox/r065-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T13:22:04.113Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "ack",
+      "id": "r064",
+      "file": "inbox/r064-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T13:35:43.266Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r065",
+      "file": "inbox/r065-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T13:35:43.452Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r066",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "file": "inbox/r066-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T13:47:29.730Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "ack",
+      "id": "r066",
+      "file": "inbox/r066-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:01:41.439Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r067",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "file": "inbox/r067-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:01:50.540Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "report",
+      "id": "r068",
+      "task": "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "file": "inbox/r068-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:01:50.705Z",
+      "from": "containerized-workers-223"
+    },
+    {
+      "kind": "ack",
+      "id": "r067",
+      "file": "inbox/r067-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:09:16.258Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r068",
+      "file": "inbox/r068-223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md",
+      "at": "2026-12-04T14:09:16.452Z",
+      "by": "containerized-workers"
     }
   ],
   "boundaries": {
