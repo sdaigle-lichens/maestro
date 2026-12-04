@@ -61,6 +61,7 @@ afterEach(() => {
 });
 
 const statusFile = () => tasksLib.statusPath(root);
+const inboxDir = () => `${root}/.claude/epics/e1/inbox`;
 const stateFile = () => path.join(root, ".claude", "epics", "e1", "state.json");
 
 /** Runs `change` as the host would, then puts the file back to what the container still shows. */
@@ -229,11 +230,6 @@ describe("maestro-epic.cjs in a container with a stale state.json (191)", () => 
   });
 
   const cases: [string, string[]][] = [
-    ["report", ["report", "--task", TASK, "--file", "BODY", "--from", "w1"]],
-    [
-      "review-request",
-      ["review-request", "--task", TASK, "--file", ".claude/maestro-tasks/001-first.review.md", "--from", "w1"],
-    ],
     ["add-worker", ["add-worker", "e1", "w2"]],
     ["remove-worker", ["remove-worker", "e1", "w0"]],
     ["finish-worker", ["finish-worker", "e1", "w0"]],
@@ -258,6 +254,26 @@ describe("maestro-epic.cjs in a container with a stale state.json (191)", () => 
     });
   }
 
+  it.each([
+    ["report", ["report", "--task", TASK, "--file", "BODY", "--from", "w1"]],
+    [
+      "review-request",
+      ["review-request", "--task", TASK, "--file", ".claude/maestro-tasks/001-first.review.md", "--from", "w1"],
+    ],
+  ])("%s writes only its new inbox file, never the stale state.json (221)", (_name, args) => {
+    const staleText = fs.readFileSync(stateFile(), "utf8");
+
+    const r = run(
+      "maestro-epic.cjs",
+      args.map((a) => (a === "BODY" ? body : a)),
+      true
+    );
+
+    expect(r.code, r.out).toBe(0);
+    expect(fs.readFileSync(stateFile(), "utf8")).toBe(staleText);
+    expect(fs.readdirSync(inboxDir()).filter((f) => f.endsWith(".md"))).toHaveLength(1);
+  });
+
   it("the same report on the host goes through and does not lose the host's worker", () => {
     fs.writeFileSync(stateFile(), hostState); // on the host the file is what the host wrote
     const r = run("maestro-epic.cjs", ["report", "--task", TASK, "--file", body, "--from", "w1"], false);
@@ -275,20 +291,20 @@ describe("maestro-epic.cjs reads of a stale tracker in a container (191)", () =>
     goStale(statusFile(), () => tasksLib.markDone(root, TASK));
   });
 
-  it("report refuses instead of judging the task from the old status", () => {
+  it("a stale tracker never judges a done report: one with no commit is still refused (221)", () => {
     const body = path.join(tmp, "body.md");
-    fs.writeFileSync(body, "done\n");
+    fs.writeFileSync(body, "Status: done\n");
 
     const r = run("maestro-epic.cjs", ["report", "--task", TASK, "--file", body], true);
 
     expect(r.code).toBe(1);
-    expect(r.out).toContain(STALE);
+    expect(r.out).not.toContain(STALE);
   });
 
   it("the epic and status lookups refuse in a container and answer on the host", () => {
     process.env.MAESTRO_WORKER_RUNTIME = "docker";
     try {
-      expect(() => epicOfTask(root, TASK)).toThrow(STALE);
+      expect(epicOfTask(root, TASK)).toBe("e1"); // 221: a routing read is loose
       expect(() => taskStatusOf(root, TASK)).toThrow(STALE);
       expect(() => showEpic(root, "e1", home)).toThrow(STALE);
     } finally {

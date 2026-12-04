@@ -626,30 +626,67 @@ function answerTexts(toolResponse: unknown, question: string): string[] {
   return [JSON.stringify(toolResponse)];
 }
 
+/** `221`: the `"<question>"="<answer>"` pairs of a tool-result sentence, by question text. */
+function quotedPairs(text: string, into: Map<string, string[]>): void {
+  const re = /"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"/g;
+  for (let m = re.exec(text); m; m = re.exec(text))
+    into.set((m[1] as string).replace(/\\(.)/g, "$1"), [(m[2] as string).replace(/\\(.)/g, "$1")]);
+}
+
+/** `221`: the answers a tool response gives, by question text: an `answers` map or the result sentence's pairs. */
+function pairedAnswers(toolResponse: unknown, into: Map<string, string[]> = new Map()): Map<string, string[]> {
+  if (typeof toolResponse === "string") quotedPairs(toolResponse, into);
+  else if (Array.isArray(toolResponse)) for (const b of toolResponse) pairedAnswers(b, into);
+  else if (toolResponse && typeof toolResponse === "object") {
+    const o = toolResponse as Record<string, unknown>;
+    const answers = o.answers;
+    if (answers && typeof answers === "object" && !Array.isArray(answers))
+      for (const [k, v] of Object.entries(answers as Record<string, unknown>)) into.set(k, answerValue(v));
+    for (const k of ["content", "text", "result", "output"])
+      if (typeof o[k] === "string" || Array.isArray(o[k])) pairedAnswers(o[k], into);
+  }
+  return into;
+}
+
+/**
+ * `221`: the answer texts for one marked question. With one marked question the response is read as
+ * always. With several (two stops escalated in one call) the answer must be the one given to THAT
+ * question; one that cannot be paired to it reads as no answer, never as another question's.
+ */
+function answersFor(toolResponse: unknown, question: string, marked: readonly unknown[]): string[] {
+  return marked.length > 1 ? (pairedAnswers(toolResponse).get(question) ?? []) : answerTexts(toolResponse, question);
+}
+
 /**
  * Read the user's answer to a marked AskUserQuestion. `decision` is `approved` or `rejected` only
  * when every answer starts with the same option label, "Approve" or "Reject"; anything else
  * (free text, a mix, no answer) is null and records nothing.
  */
 export function parseEscalationAnswer(toolInput: unknown, toolResponse: unknown): EscalationAnswer | null {
+  return parseEscalationAnswers(toolInput, toolResponse)[0] ?? null;
+}
+
+export function parseEscalationAnswers(toolInput: unknown, toolResponse: unknown): EscalationAnswer[] {
   const questions = (toolInput as { questions?: unknown } | null)?.questions;
-  if (!Array.isArray(questions)) return null;
-  for (const q of questions) {
+  if (!Array.isArray(questions)) return [];
+  const marked = questions.filter((q) => MARKER_RE.test(String((q as { question?: unknown })?.question ?? "")));
+  const out: EscalationAnswer[] = [];
+  for (const q of marked) {
     const text =
       typeof (q as { question?: unknown })?.question === "string" ? (q as { question: string }).question : "";
     const m = MARKER_RE.exec(text);
     if (!m) continue;
     const stop = normalizeStop((m[2] as string).replace(/-/g, " "));
     if (!stop) continue;
-    const texts = answerTexts(toolResponse, text).map((t) => t.trim());
+    const texts = answersFor(toolResponse, text, marked).map((t) => t.trim());
     // An answer is a decision only when it STARTS with the option label, so "do not approve" is not one.
     const decisions = new Set(
       texts.map((t) => (/^approve\b/i.test(t) ? "approved" : /^reject\b/i.test(t) ? "rejected" : null))
     );
     const only = decisions.size === 1 ? [...decisions][0] : null;
-    return { task: m[1] as string, stop, decision: only ?? null, answer: texts.join(" | "), question: text };
+    out.push({ task: m[1] as string, stop, decision: only ?? null, answer: texts.join(" | "), question: text });
   }
-  return null;
+  return out;
 }
 
 /** Does the question name `commit`, in full or abbreviated to at least 7 characters? */

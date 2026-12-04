@@ -80,7 +80,10 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
    don't message it, and keep it in the epic. Record new sessions with
    `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" add-worker <slug> "<name>" --task <task.md>`; the name the worker's claim
    recorded wins over the one you type.
-4. Arm the inbox watcher (**Watching the inbox**) when any worker runs in a container; it announces
+4. Read the unacknowledged reports (`node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" reports <slug>`) before you reply to the user, and again before you end a
+   turn while any worker is active. Do not rely on the completion notification alone: it can be missed,
+   and an unacknowledged report waits there until you read it.
+   Arm the inbox watcher (**Watching the inbox**) when any worker runs in a container; it announces
    everything already unacknowledged. Handle every unacknowledged report and note, oldest first: reports through the loop below, notes
    as in **Other epics**, review requests (`mNNN`) as in **Manager review requests**.
 5. Run **Spawning workers** below for the tasks no session is working on yet.
@@ -299,8 +302,10 @@ text arrives in the worker as typed user input, so:
 - **One short line.** When the content is long (a redirect's direction, a verdict note), put it in a
   file (the task file, or one under the epic) and send a line pointing at it: `[manager message]
   redirect for 087-...: read <path>`.
-- Your **ack reply, review verdict and direction note** all go this way. The verdict is also recorded
-  with `review-verdict`; the worker records the same one and acts on it.
+- Your **ack reply and direction note** go this way. A **review verdict** does not: `review-verdict` and
+  `merge` type the `[manager message]` line into a Docker worker's pane themselves (through the pane
+  recorded by `add-worker`), so you do not run `herdr pane run` for them. The worker only confirms the
+  verdict that is already recorded and acts on it.
 - A worker with no recorded pane: tell the user which message is needed. Never mount the herdr socket
   into a container, and never use a pane to answer an approval prompt for the worker.
 

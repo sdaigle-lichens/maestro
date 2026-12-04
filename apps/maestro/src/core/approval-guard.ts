@@ -56,6 +56,12 @@ const WRITERS = /\b(?:recordUserAnswer|ensureSigningKey|writeApproval)\b/;
 const MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
 const MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
 
+// `221`: the epic CLI's manager-only subcommands count as USED only when the word stands as an
+// argument right after the CLI's name: within a short stretch of the same statement, with no sentence
+// end or blank line between. Prose, a report body or a comment that merely mentions the word, further
+// off or in another sentence, is not a use. Built from two pieces so neither is a bare mention.
+const EPIC_CLI_PIECE = "maestro-epic(?:\\.c?js|\\.\\*)?";
+
 type ShellHit = "recorder" | "command" | null;
 
 /** A program or redirection that can change a file. */
@@ -164,7 +170,26 @@ function judgeProgram(code: string, whole: string, args = ""): ShellHit {
   if (/maestro-human-review-gate/.test(code)) return "recorder";
   if (WRITERS.test(code) && whole.includes("maestro")) return "recorder";
   if (MANAGER_CALLS.test(code) && whole.includes("maestro")) return "command";
-  return /maestro-epic/.test(code) && /\b(?:approve|approval-escalate)\b/.test(`${code} ${args}`) ? "command" : null;
+  return managerSubcommandUsed(code, args) ? "command" : null;
+}
+
+const MANAGER_WORD = "(?<![\\w-])(?:approve|approval-escalate)(?![\\w-])";
+const MANAGER_USE = new RegExp(`${EPIC_CLI_PIECE}(?:(?![.!?;]\\s|\\n\\s*\\n)[\\s\\S]){0,200}?${MANAGER_WORD}`);
+const MANAGER_ARG = new RegExp(MANAGER_WORD);
+// A snippet that names the CLI in one statement and passes the word in a later one (a quoted argument,
+// or the word before a --task flag) is a use too: neither shape is prose.
+const MANAGER_QUOTED = new RegExp(`(["'\\x60])${MANAGER_WORD}\\1`);
+const MANAGER_FLAGGED = new RegExp(`${MANAGER_WORD}\\s+--task\\b`);
+
+/**
+ * `221`: does a program text run the epic CLI's manager-only subcommand? The word must follow the
+ * CLI's name as an argument (`MANAGER_USE`), or be one of the real command-line `args` of a program
+ * that names the CLI. A program that only mentions the word elsewhere is not using it.
+ */
+function managerSubcommandUsed(code: string, args: string): boolean {
+  if (MANAGER_USE.test(code)) return true;
+  if (!new RegExp(EPIC_CLI_PIECE).test(code)) return false;
+  return MANAGER_ARG.test(args) || MANAGER_QUOTED.test(code) || MANAGER_FLAGGED.test(code);
 }
 
 /**
@@ -237,8 +262,7 @@ function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit |
   const folded = foldRepl(code, dirs.home);
   const wholeOf = (text: string) => text.replace(/\\\n|[\\'"`]/g, "");
   if (names(code, dirs.keys, dirs.home) || names(folded, dirs.keys, dirs.home)) return "key";
-  const hit =
-    judgeProgram(code, wholeOf(code), code) ?? (folded === code ? null : judgeProgram(folded, wholeOf(folded), folded));
+  const hit = judgeProgram(code, wholeOf(code)) ?? (folded === code ? null : judgeProgram(folded, wholeOf(folded)));
   if (hit) return hit;
   if ((names(code, dirs.approvals, dirs.home) || names(folded, dirs.approvals, dirs.home)) && REPL_WRITES.test(code))
     return "record";

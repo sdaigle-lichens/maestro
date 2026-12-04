@@ -46,6 +46,7 @@ export {
   reviewHistory,
   writeReviewRequest,
   recordReviewVerdict,
+  acknowledgeMergeRequestReports,
   unacknowledgedReports,
   showEpic,
   formatEpic,
@@ -59,6 +60,8 @@ export {
   isValidPaneId,
   inboxPointer,
   newInboxAnnouncements,
+  watchEndLine,
+  waitingInboxCount,
   deliveryWords,
   reviewDeliveryWords,
   WATCH_MAX_SECONDS,
@@ -76,7 +79,23 @@ export { runEpicBoundary, formatBoundary, recordEpicBase } from "../epic-boundar
 
 // `170`: `report` refuses a done report that names no commit on the task's branch. The git runner
 // is injected by the CLI; `fs`/`path` only.
-export { checkReportCommit, shaCandidates, declaresDone, type ReportCommitVerdict } from "../landing-guards.js";
+export {
+  checkReportCommit,
+  shaCandidates,
+  declaresDone,
+  isMergeRequestReport,
+  type ReportCommitVerdict,
+} from "../landing-guards.js";
+
+// `221`: the manager's typed message to a containerized worker (a verdict, a merge outcome).
+export {
+  deliverToWorker,
+  deliveryReport,
+  managerMessageLine,
+  verdictMessage,
+  mergeOutcomeMessage,
+  herdrPaneRunner,
+} from "../worker-delivery.js";
 
 // `177`: manager approval. The epic CLI's approve / approval-escalate / approval-check commands and
 // the human-review gate hook (and its AskUserQuestion recorder) read and write approval records.
@@ -104,6 +123,7 @@ export {
   isEscalationReason,
   escalationMarker,
   parseEscalationAnswer,
+  parseEscalationAnswers,
   approvalGuidance,
   // `194`: approvals answered by the user in the manager session.
   resolveApprovalsInManager,
