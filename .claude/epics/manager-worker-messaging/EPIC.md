@@ -13,6 +13,7 @@ Covers:
 - Retiring the manager's background `watch` / Monitor arming and its re-arm rules, and the user-started inbox-ping loop, once a replacement is proven.
 - Whether host workers keep `SendMessage` as a second report path or use the inbox only.
 - Manager-to-worker delivery (`herdr pane run "[manager message] ..."`): kept as is unless the work shows a problem, including text landing in a pane while the user types.
+- Opening a closed manager: when a manager sends a cross-epic note that needs an answer and the receiving epic's manager is not running, the sender can open it (resumed session, new herdr tab), governed by a `maestro.json` setting.
 
 Out of scope: the approval rules (approvals still come only from the user's recorded answers or the manager's `approve` record); container isolation (no herdr socket, host port or new mount in the container).
 
@@ -44,3 +45,10 @@ Expansion: deferred — the user wants more thinking first (2026-12-05). The des
 ## Decisions
 
 - 2026-12-05: split out of containerized-workers' post-mortem as its own epic at the user's request; deferred for more thinking. The inbox-ping loop remains the workaround meanwhile.
+- 2026-12-05: priority is a fully autonomous Maestro **running locally** (the user keeps the machine on). Cloud workers and cloud managers are out of scope for this epic; the user values the current control over workers and managers.
+- 2026-12-05: the manager stays a host session, never containerized: it needs herdr, the Docker daemon, host git and the approval records, and gains little from isolation.
+- 2026-12-05: rejected the Redis + WebSocket + Agent SDK design (`claude-code-multi-manager-architecture.md`): it drops the approval gates (`bypassPermissions`), needs a host port reachable from the container, and replaces the session-based manager. Ideas kept for a possible later cloud epic: worker-initiated outbound connection, one spawn/stop provider interface.
+- 2026-12-05: direction (not yet adopted, pending the checks below): the inbox stays the source of truth; a manager-side channel ("doorbell") is the single wake-up for every worker kind; host workers keep `SendMessage` as a second path until the channel is proven.
+- 2026-12-05: closed managers get opened on demand. Only a note that needs an answer triggers it (FYI notes wait in the inbox). Setting `ask | auto | never` in `maestro.json`, default `ask` (the sender asks the user: Yes / Yes, always for that epic / No). The opened manager resumes normally and handles everything waiting, not just the note: opening on demand should keep that backlog small.
+- 2026-12-05: a note asks for an answer with a `--needs-reply` flag on `maestro-epic.cjs note`, set by the sending manager; only such a note can open a closed manager. Plain notes never do.
+- 2026-12-05: "Yes, always for that epic" is stored in `maestro.json` as `open_closed_managers_always: [<slug>, ...]`, beside `open_closed_managers: "ask" | "auto" | "never"`. Both are editable on the project's `/maestro` page in the desktop app (the mode and the per-epic list, including removing an epic from it).

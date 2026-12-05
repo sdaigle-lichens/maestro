@@ -1420,5 +1420,9 @@
   "243-check-on-the-current-maestro-whether-the-approval-guard-still-refuses-a-worker-s-read-only-epic-calls-and-whether-a-refused-epic-lookup-is-still-read-as-no-epic-and-fix-what-is-still-real.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "244-a-manager-can-start-a-host-worker-in-a-project-installed-in-ignored-mode-where-git-ignores-the-task-file.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
