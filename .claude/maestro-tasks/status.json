@@ -1309,7 +1309,7 @@
     "epic": "containerized-workers"
   },
   "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md"
     ],
@@ -1334,16 +1334,37 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "1 ignored path(s) exist only in the worktree /Users/samueldaigle/Documents/gits/maestro-task-228 and would be lost",
-      "at": "2026-12-04T23:31:28.236Z"
+      "result": "merged",
+      "sha": "da7a3966be431eba5a386ea7b724b53c8914cf6c",
+      "at": "2026-12-04T23:31:38.655Z"
     }
   },
   "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md": {
     "status": "ready",
     "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md"
+    ],
     "epic": "containerized-workers"
   }
 }
