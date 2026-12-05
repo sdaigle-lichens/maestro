@@ -302,6 +302,7 @@ ListAgents lines (`deliveryWords`, `reviewDeliveryWords`), chosen by `isContaine
 
 | Piece | What it does |
 | --- | --- |
+| `watch_epic` (MCP tool of the `epic` server, `246`) | Not a CLI command: the doorbell. Starts a 5 s poll of the epic's inbox, returns the channel flag state and every waiting entry, and sends one channel event per new unacknowledged entry (`newInboxViews`, same rules as `watch`). When the flag is off, the `watch` loop is the fallback. |
 | `watch <slug> [--for s] [--interval s]` | Read-only. Prints an `inboxPointer` line for each unacknowledged report or note and each unanswered review request, already-waiting ones first, each once per run (`newInboxAnnouncements`). Default 25 min, capped at 29 min (under Monitor's 30); the manager re-arms it. An acked entry is never announced. |
 | `add-worker ... --pane <id>` | Records `EpicWorker.pane` (`state.json`, optional; `isValidPaneId`). `show` prints `(pane <id>)`. |
 | Manager reply | `herdr pane run <pane> "[manager message] ..."`. The worker receives it as typed input. |

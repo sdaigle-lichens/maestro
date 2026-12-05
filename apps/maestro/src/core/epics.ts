@@ -1600,17 +1600,35 @@ export function inboxPointer(entry: EpicInboxView): string {
  * the first call announces everything already waiting.
  */
 export function newInboxAnnouncements(projectRoot: string, slug: string, seen: Set<string>): string[] {
-  const state = readEpicState(projectRoot, slug);
   const dir = epicDirFor(projectRoot, slug);
-  if (!state || !dir) throw new Error(`no epic "${slug}"`);
-  const lines: string[] = [];
-  for (const view of pendingInboxViews(state, dir, mainCheckoutRoot(projectRoot))) {
+  return newInboxViews(projectRoot, slug, seen).map((view) => announcement(view, slug, dir as string));
+}
+
+/**
+ * `246`: the structured form of `newInboxAnnouncements`: the inbox entries (views with their file
+ * path) still waiting for the manager that `seen` has not announced yet, adding each to `seen`. The
+ * doorbell channel server turns each into one event of ids and a path; same rules as the watcher
+ * (read-only, an entry acknowledged since an earlier poll stops appearing, the first call returns
+ * everything already waiting).
+ */
+export function newInboxViews(projectRoot: string, slug: string, seen: Set<string>): EpicInboxView[] {
+  const views = waitingInboxViews(projectRoot, slug);
+  const fresh: EpicInboxView[] = [];
+  for (const view of views) {
     const key = announceKey(view);
     if (seen.has(key)) continue;
     seen.add(key);
-    lines.push(announcement(view, slug, dir));
+    fresh.push(view);
   }
-  return lines;
+  return fresh;
+}
+
+/** `246`: every inbox entry still waiting for the manager of `slug`, oldest first, with its file path. */
+export function waitingInboxViews(projectRoot: string, slug: string): EpicInboxView[] {
+  const state = readEpicState(projectRoot, slug);
+  const dir = epicDirFor(projectRoot, slug);
+  if (!state || !dir) throw new Error(`no epic "${slug}"`);
+  return pendingInboxViews(state, dir, mainCheckoutRoot(projectRoot));
 }
 
 /** `221`: what kind of entry `view` is and, for a report, which stop it came from, in a few words. */

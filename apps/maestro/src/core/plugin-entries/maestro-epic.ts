@@ -64,6 +64,8 @@ export {
   isValidPaneId,
   inboxPointer,
   newInboxAnnouncements,
+  newInboxViews,
+  waitingInboxViews,
   watchEndLine,
   waitingInboxCount,
   deliveryWords,
