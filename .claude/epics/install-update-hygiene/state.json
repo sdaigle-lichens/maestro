@@ -2,8 +2,8 @@
   "slug": "install-update-hygiene",
   "created_at": "2026-11-07T16:43:15.728Z",
   "manager": {
-    "name": "maestro-mgr-7cd8d434",
-    "set_at": "2026-12-04T01:13:56.064Z"
+    "name": "install-update-hygiene-manager",
+    "set_at": "2026-12-05T15:23:13.699Z"
   },
   "workers": [
     {

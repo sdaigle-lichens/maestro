@@ -235,7 +235,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-05T14:31:17.521Z"
     },
     {
       "name": "containerized-workers-221",
@@ -244,17 +245,18 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-05T14:31:20.949Z"
     },
     {
       "name": "containerized-workers-228",
       "task": ".claude/maestro-tasks/228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md",
-      "pane": "wR:p1K",
       "added_at": "2026-12-04T20:03:47.167Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-05T14:31:13.196Z"
     },
     {
       "name": "containerized-workers-231",
@@ -264,7 +266,17 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true,
-      "pane": "wR:p1N"
+      "finished_at": "2026-12-05T14:29:30.984Z"
+    },
+    {
+      "name": "containerized-workers-233",
+      "task": ".claude/maestro-tasks/233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "pane": "wR:p1R",
+      "added_at": "2026-12-05T14:36:05.379Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2529,6 +2541,106 @@
       "file": "inbox/r094-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
       "at": "2026-12-05T14:13:28.057Z",
       "from": "containerized-workers-231"
+    },
+    {
+      "kind": "report",
+      "id": "r095",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r095-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:19:20.633Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "ack",
+      "id": "r094",
+      "file": "inbox/r094-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:19:42.840Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r095",
+      "file": "inbox/r095-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:26:39.773Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r096",
+      "task": "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "file": "inbox/r096-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T14:51:33.192Z",
+      "from": "containerized-workers-233"
+    },
+    {
+      "kind": "ack",
+      "id": "r096",
+      "file": "inbox/r096-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T14:52:03.008Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "review",
+      "id": "m032",
+      "task": "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.review.md",
+      "at": "2026-12-05T14:55:33.403Z",
+      "from": "containerized-workers-233"
+    },
+    {
+      "kind": "verdict",
+      "id": "m032",
+      "task": "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-05T14:55:52.093Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r097",
+      "task": "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "file": "inbox/r097-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T15:52:09.789Z",
+      "from": "containerized-workers-233"
+    },
+    {
+      "kind": "ack",
+      "id": "r097",
+      "file": "inbox/r097-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T15:52:46.448Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r098",
+      "task": "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "file": "inbox/r098-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T15:53:01.242Z",
+      "from": "containerized-workers-233"
+    },
+    {
+      "kind": "report",
+      "id": "r099",
+      "task": "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "file": "inbox/r099-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T15:53:08.470Z",
+      "from": "containerized-workers-233"
+    },
+    {
+      "kind": "ack",
+      "id": "r098",
+      "file": "inbox/r098-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T15:53:10.813Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r099",
+      "file": "inbox/r099-233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md",
+      "at": "2026-12-05T15:53:20.104Z",
+      "by": "containerized-workers"
     }
   ],
   "boundaries": {
