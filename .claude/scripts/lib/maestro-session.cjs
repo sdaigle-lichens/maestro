@@ -3891,6 +3891,7 @@ function ignoredOnlyInWorktree(git, mainRoot, wtPath) {
   const out = [];
   for (const rel of ignoredPaths(git, wtPath)) {
     if (isBookkeeping(rel)) continue;
+    if (rel.split("/").includes("node_modules")) continue;
     if (import_node_fs18.default.existsSync(import_node_path16.default.join(mainRoot, rel))) continue;
     out.push(rel);
   }
