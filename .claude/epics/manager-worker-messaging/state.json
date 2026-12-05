@@ -88,6 +88,13 @@
       "file": "inbox/r003-245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md",
       "at": "2026-12-05T19:46:05.408Z",
       "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md",
+      "at": "2026-12-05T20:06:00.128Z",
+      "by": "maestro-mgr-b3b9ff58"
     }
   ],
   "boundaries": {

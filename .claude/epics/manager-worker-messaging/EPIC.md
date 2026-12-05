@@ -33,6 +33,20 @@ Expansion: deferred — the user wants more thinking first (2026-12-05). The des
 - Fallback if channels are blocked: a background `asyncRewake` Stop hook running `watch --once` (one-shot, has a timeout, needs a per-session lock).
 - Rejected: Monitor/background `watch`, the relay loop, the manager typing into its own pane, a herdr socket in the container, a webhook the container posts to, SendMessage for containers, FileChanged / Notification hooks, scheduled polling, Remote Control.
 
+## Doorbell timing test (2026-12-05) — result
+
+Test channel (`server:doorbell`, a throwaway HOME, Claude Code 2.1.337, auto mode) in a session idle after one prompt at 19:04:26 UTC:
+
+| Ring | Idle for | Sent | Reply | Delay |
+|---|---|---|---|---|
+| 1 | 34.6 min | 19:39:05.754 | 19:39:07.544 | 1.8 s |
+| 2 | 64.6 min | 20:09:05.767 | 20:09:07.356 | 1.6 s |
+
+- Check 1 **passed**: a long-idle session is woken within 2 s; the event arrives as its own turn (`origin: channel`, `isMeta`).
+- Check 3 **answered: no**. The initialize request is the same with or without the channel flag, so the manager skill must detect a missing flag itself.
+- Check 2 (draft survival): not observed from the transcript; still open.
+- Checks 4 (two flag entries) and 5 (tool prompt in auto mode): left to task 246's design.
+
 ## Merge plan
 
 Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin version (patch) in its own branch; a later task rebases onto the merged one and bumps again from there (amended 2026-12-05 at 245's review: the tasks merge strictly in order, so the bumps never collide).
