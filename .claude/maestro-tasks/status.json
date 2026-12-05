@@ -1387,9 +1387,15 @@
     "blockedBy": []
   },
   "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "conflict merging task-237: .claude/skills/maestro-architecture/SKILL.md",
+      "at": "2026-12-05T22:19:03.167Z"
+    }
   },
   "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md": {
     "status": "ready",
@@ -1429,14 +1435,24 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-worker-messaging",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0b38b07350aff3b0483f867c387eb0f5d29ec316",
+      "at": "2026-12-05T19:46:35.189Z"
+    }
   },
   "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md": {
-    "status": "blocked",
+    "status": "done",
     "blockedBy": [
       "245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md"
     ],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "conflict merging task-246: .claude/skills/maestro-architecture/SKILL.md, scribe-output/maestro-architecture.ast.json",
+      "at": "2026-12-05T22:21:13.478Z"
+    }
   },
   "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
     "status": "blocked",

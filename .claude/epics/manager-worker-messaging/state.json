@@ -15,6 +15,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "manager-worker-messaging-246",
+      "task": ".claude/maestro-tasks/246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "pane": "wR:p1Y",
+      "added_at": "2026-12-05T20:09:27.372Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -94,6 +104,84 @@
       "id": "r004",
       "file": "inbox/r004-245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md",
       "at": "2026-12-05T20:06:00.128Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.review.md",
+      "at": "2026-12-05T20:24:22.033Z",
+      "from": "manager-worker-messaging-246"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-05T20:24:34.125Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "file": "inbox/r005-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:00:43.556Z",
+      "from": "manager-worker-messaging-246"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:17:52.897Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "file": "inbox/r006-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:18:16.634Z",
+      "from": "manager-worker-messaging-246"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "file": "inbox/r007-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:18:24.800Z",
+      "from": "manager-worker-messaging-246"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:18:55.325Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:19:35.636Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "file": "inbox/r008-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:21:22.332Z",
+      "from": "manager-worker-messaging-246"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "at": "2026-12-05T22:21:34.117Z",
       "by": "maestro-mgr-b3b9ff58"
     }
   ],
