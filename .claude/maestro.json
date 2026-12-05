@@ -26,6 +26,7 @@
     "agents-view",
     "log-view",
     "test-maestro-desktop",
+    "fast-tests",
     "code-graph:scribe",
     "react-stack:react-stack"
   ],
@@ -62,7 +63,7 @@
     {
       "name": "test",
       "agent": "test",
-      "loaded_skills": [],
+      "loaded_skills": ["fast-tests"],
       "referenced_skills": [
         "test-maestro-desktop"
       ]
