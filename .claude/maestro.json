@@ -1459,7 +1459,7 @@
     "backend/reviewer": {
       "id": "backend/reviewer",
       "syncedFrom": {
-        "version": 1,
+        "version": 2,
         "hash": "cc1d2e4240cf2b39e06e5765f29e33f8a2841dfe3fcb70d379c4a9f84324d895"
       }
     }
