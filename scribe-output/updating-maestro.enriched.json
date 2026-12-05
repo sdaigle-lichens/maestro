@@ -26,22 +26,22 @@
     },
     {
       "_key": "0f06f1059a7f23206d45ea44e0f0d175",
-      "purpose": "Compares two filesystem paths after resolving symlinks on both sides, so the same directory reached through different spellings (e.g. /tmp vs /private/tmp) counts as equal.",
+      "purpose": "Compares two filesystem paths by their realpath on both sides, so the same directory reached through a symlinked ancestor (e.g. /tmp vs /private/tmp) counts as equal and a project copy of a hook still recognises itself.",
       "inputs": [
         "a: first path",
         "b: second path"
       ],
       "outputs": [
-        "true when both paths resolve to the same real location, false otherwise"
+        "true when both resolve to the same real path"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "hook-arbitration",
-        "symlink-safe-path"
+        "symlink-safe"
       ],
       "sig_seen": "function samePath(a: string, b: string): boolean",
-      "hash_seen": "5cb25e7884e9dc2084b0e52372c5b23abfb85211e74346ab94d7a97b697e0547"
+      "hash_seen": "9c0b0b8c15b6ff1d22c4053389fec2e0939c6a4b934b97a4cecfc3944735a5ae"
     },
     {
       "_key": "2265c53e78ff698fc668a519c51eb4a4",
@@ -170,6 +170,26 @@
       "hash_seen": "db31de156a427534ccb60f7844c92568425e7c791268a14087f800f9cf64f042"
     },
     {
+      "_key": "a1c3c1a119388ef3cd416382dfa7baa3",
+      "purpose": "Returns the realpath of a path, or its path.resolve form when the path does not exist; shared with install.ts.",
+      "inputs": [
+        "p: a filesystem path"
+      ],
+      "outputs": [
+        "the real or resolved absolute path"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "symlink-safe"
+      ],
+      "sig_seen": "function realPathOrResolved(p: string): string",
+      "hash_seen": "fa7cb998043fc69fde1bfbaf9213de2cc1b20b4b59810e1a020a8fc6eacf6a80"
+    },
+    {
       "_key": "b69160d43445f6b4c17a9812b1429749",
       "purpose": "Returns the path of the project's rendered orchestrator skill, .claude/skills/maestro/SKILL.md.",
       "inputs": [
@@ -226,6 +246,26 @@
       ],
       "sig_seen": "function projectOwnsHook(scriptPath: string, cwd: string, event?: string): boolean",
       "hash_seen": "e1a3d4764117b253c4d452ecef66439cda2f36175c228aaf88fbecb6cdc2fb56"
+    },
+    {
+      "_key": "f06dbf1975525404fe1fb32c34d2ad31",
+      "purpose": "Decides whether the plugin's copy of a hook whose project is not the payload's cwd (the session-name hook) stands down: a project .cjs copy never does, and the plugin copy does only when the checkout running the command has the project twin file and the hook is registered in that checkout, the record's checkout or CLAUDE_PROJECT_DIR.",
+      "inputs": [
+        "scriptPath: the running hook script",
+        "where: cwd, recordDir and optional projectDirEnv",
+        "event: optional hook event name"
+      ],
+      "outputs": [
+        "true when this plugin copy should exit without acting"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "stand-down"
+      ],
+      "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir: string; projectDirEnv?: string }, event?: string): boolean",
+      "hash_seen": "c4c087e8a073d7bf597f544034bdd64b4e81dc5991308d86b2a78908bd81644d"
     }
   ],
   "edges": [
@@ -244,6 +284,10 @@
     {
       "_key": "09029afb15b636da0e5d90921601a4e2",
       "reason": "installRuntime calls ensureDir at line 840 to create the destination directory before writing a script."
+    },
+    {
+      "_key": "0a611198b9e41024b2bb1d6d7fea2d3d",
+      "reason": "Once the project twin file exists, the stand-down defers to projectOwnsHook for each candidate checkout to see whether the hook is registered there."
     },
     {
       "_key": "0d48df3c1be7b56a085a5c3f43ab7d79",
@@ -364,6 +408,10 @@
     {
       "_key": "732159b312836f6ab78e3822d1a79f0c",
       "reason": "installRuntime calls a helper at line 930 (writeRuntimeVersion) to stamp runtimeVersion into maestro.json."
+    },
+    {
+      "_key": "74f38f1d9bdf27587902eefec5891eb0",
+      "reason": "Computes the installer's .cjs name for this script, both to detect that it is itself the project copy and to check the twin file exists."
     },
     {
       "_key": "79f4158da8a74c1d131aca1b23c4f9a1",
@@ -504,6 +552,10 @@
     {
       "_key": "c20fabdbc044fead7873c1aee040a00b",
       "reason": "installRuntime calls syncProjectReports at line 935 to sync report defaults into the project's config."
+    },
+    {
+      "_key": "c556987db4a29288d84c8717b524ea1c",
+      "reason": "samePath resolves each side through realPathOrResolved so a missing path still compares as resolved instead of throwing."
     },
     {
       "_key": "d64ea12057a444d8e2df1ab8412becbd",

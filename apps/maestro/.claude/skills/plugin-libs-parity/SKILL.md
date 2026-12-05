@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.28"
-  last-update: 48c4a3ffc5f7efa26a664508239faa36cbf44008
+  version: "3.29"
+  last-update: 367d85d7eced29caf920abe7cf8242dbeb0d61fc
 ---
 
 # Core ↔ plugin parity
@@ -373,6 +373,11 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   reported as missing. The same task grew `repl-code.ts` (the channel-only Code Mode guard, read by
   `channel-write-guard.ts`), so `maestro-epic` and `maestro-session` both regenerated, as `187` predicts.
   `repl-code.ts` still imports nothing; the grep stays `0` on both bundles.
+- `233`: `maestro-worker-runtime` adds `secretFileDenyRules` and `SECRET_FILE_PATTERNS` (`worker-runtime.ts`:
+  the `Read(...)`/`Edit(...)` deny rules a Docker worker's managed settings carry for `.env*` and the common
+  secret files). No new imports; the grep stays `0`. The hook half, `maestro-secret-guard.js`, is
+  self-contained and requires no bundle, so editing its patterns does not need a rebuild, but its list and
+  `SECRET_FILE_PATTERNS` must be kept in step by hand.
 
 ## Why the build is so specific
 
