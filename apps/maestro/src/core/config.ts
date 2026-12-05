@@ -11,6 +11,11 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ConfigSlice, MaestroConfigV3 } from "./types.js";
 
+export const OPEN_CLOSED_MANAGER_MODES = ["ask", "auto", "never"] as const;
+export type OpenClosedManagerMode = (typeof OPEN_CLOSED_MANAGER_MODES)[number];
+/** What the sender of a `--needs-reply` note does for a closed manager (`245`). */
+export type OpenPolicy = "ask" | "open" | "never";
+
 export type { ConfigSlice };
 
 export function maestroJsonPath(projectRoot: string): string {
@@ -109,6 +114,61 @@ export function resolveConfiguredVerifyCommand(
 }
 
 /**
+ * The one reader of `open_closed_managers` (`245`): "ask", "auto" or "never". Absent, blank, not a
+ * string, an unknown word, or a null / non-v3 config all read as "ask".
+ */
+export function resolveOpenClosedManagers(cfg: MaestroConfigV3 | null): OpenClosedManagerMode {
+  if (!cfg || cfg.version !== 3) return "ask";
+  const v: unknown = cfg.open_closed_managers;
+  if (typeof v !== "string") return "ask";
+  const t = v.trim().toLowerCase();
+  return t === "auto" || t === "never" ? t : "ask";
+}
+
+/** The one reader of `open_closed_managers_always` (`245`): the trimmed, de-duplicated slugs; `[]` when absent or not a list. */
+export function resolveOpenClosedManagersAlways(cfg: MaestroConfigV3 | null): string[] {
+  if (!cfg || cfg.version !== 3 || !Array.isArray(cfg.open_closed_managers_always)) return [];
+  const out: string[] = [];
+  for (const v of cfg.open_closed_managers_always as unknown[]) {
+    if (typeof v !== "string") continue;
+    const t = v.trim();
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out;
+}
+
+/**
+ * `245`: what to do for the closed manager of epic `slug`: "never" when the mode is never (the
+ * always-list is then ignored), "open" for mode auto or an epic in the always-list, else "ask".
+ */
+export function resolveOpenClosedManagerPolicy(cfg: MaestroConfigV3 | null, slug: string): OpenPolicy {
+  const mode = resolveOpenClosedManagers(cfg);
+  if (mode === "never") return "never";
+  if (mode === "auto" || resolveOpenClosedManagersAlways(cfg).includes(slug)) return "open";
+  return "ask";
+}
+
+/**
+ * `245`: "Yes, always for that epic": add `slug` to `open_closed_managers_always`, writing only that
+ * key. Returns false (writes nothing) when it is already listed; throws when the project has no
+ * `maestro.json`. The one writer besides the /maestro page's slice, so nobody hand-edits the file.
+ */
+export function addOpenClosedManagerAlways(projectRoot: string, slug: string): boolean {
+  const cfg = readConfig(projectRoot);
+  if (!cfg) throw new Error("this project has no .claude/maestro.json: install Maestro first");
+  const list = resolveOpenClosedManagersAlways(cfg);
+  if (list.includes(slug)) return false;
+  writeConfig(
+    projectRoot,
+    mergeSlice(cfg, {
+      sliceType: "open-closed-managers",
+      slice: { open_closed_managers: resolveOpenClosedManagers(cfg), open_closed_managers_always: [...list, slug] },
+    })
+  );
+  return true;
+}
+
+/**
  * The one reader of `use_maestro_tasks`. Strict `=== true` comparison: an
  * absent field, a corrupt/null config, a `version !== 3` config, and a non-boolean value (a
  * string, a number, `null`) all resolve to `false` rather than to something truthy.
@@ -187,6 +247,21 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     if (next.worker_runtime !== "docker") delete next.worker_code_mode;
     else if (codeMode === true) next.worker_code_mode = true;
     else if (codeMode !== undefined) delete next.worker_code_mode;
+  } else if (input.sliceType === "open-closed-managers") {
+    // `245`: only these two keys. The defaults (ask, empty list) are stored as absence; the readers
+    // are strict, so an unknown mode saves as ask.
+    const mode = resolveOpenClosedManagers({
+      version: 3,
+      open_closed_managers: input.slice.open_closed_managers,
+    } as MaestroConfigV3);
+    if (mode === "ask") delete next.open_closed_managers;
+    else next.open_closed_managers = mode;
+    const list = resolveOpenClosedManagersAlways({
+      version: 3,
+      open_closed_managers_always: input.slice.open_closed_managers_always,
+    } as MaestroConfigV3);
+    if (list.length === 0) delete next.open_closed_managers_always;
+    else next.open_closed_managers_always = list;
   }
   return next;
 }

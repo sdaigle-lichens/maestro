@@ -50,6 +50,7 @@ import type {
   WorkerLauncherResult,
   WorkerReadinessData,
   WorkerRuntimeData,
+  OpenClosedManagersData,
   DiscoveredDefinition,
   MaestroSkillListsSlice,
 } from "../../../shared/ipc";
@@ -914,6 +915,119 @@ function WorkerModelCard({ viewedRoot }: { viewedRoot: string }) {
 }
 
 /**
+ * Closed managers (`245`): `open_closed_managers` (ask, auto or never) and
+ * `open_closed_managers_always` (epic slugs) in `maestro.json`. Saving writes only these two keys
+ * through the `open-closed-managers` slice; removing an epic from the list is a save without it.
+ */
+const CLOSED_MANAGER_MODES: { value: OpenClosedManagersData["mode"]; label: string }[] = [
+  { value: "ask", label: "Ask me (default)" },
+  { value: "auto", label: "Open without asking" },
+  { value: "never", label: "Never open" },
+];
+
+function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }) {
+  const [saved, setSaved] = useState<OpenClosedManagersData | null>(null);
+  const [draft, setDraft] = useState<OpenClosedManagersData>({ mode: "ask", always: [] });
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.data.openClosedManagers()).then((res) => {
+      if (cancelled || !res.ok) return;
+      setSaved(res.value);
+      setDraft(res.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedRoot]);
+
+  if (saved === null) return null;
+
+  const dirty = draft.mode !== saved.mode || draft.always.join("\n") !== saved.always.join("\n");
+
+  const save = async () => {
+    if (!dirty || busy) return;
+    setBusy(true);
+    try {
+      const res = await callMain(() => window.maestro.project.openClosedManagers.set(draft));
+      if (!res.ok) {
+        toast(<>Could not save closed managers: {res.error}</>, { variant: "error" });
+        return;
+      }
+      setSaved(res.value);
+      setDraft(res.value);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
+      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
+        <PowerIcon size={12} /> Closed managers
+      </div>
+      <p className="text-[12px] text-maestro-muted m-0">
+        When a manager sends another epic a note that needs a reply and that epic&apos;s manager is not open, this
+        decides whether to open it. A plain note never opens a manager. Saved to{" "}
+        <span className="font-mono">.claude/maestro.json</span>. Your answer only chooses whether to open a session; it
+        is not an approval of any commit, merge or push.
+      </p>
+      <div className="flex items-center gap-2">
+        <select
+          aria-label="Open closed managers"
+          value={draft.mode}
+          disabled={busy}
+          onChange={(e) => {
+            const mode = CLOSED_MANAGER_MODES.find((m) => m.value === e.target.value)?.value ?? "ask";
+            setDraft({ ...draft, mode });
+          }}
+          className="px-2 py-1 rounded border border-maestro bg-maestro text-[12px]"
+        >
+          {CLOSED_MANAGER_MODES.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+        <Button variant="primary" loading={busy} disabled={busy || !dirty} onClick={() => void save()}>
+          Save
+        </Button>
+      </div>
+      <div className="flex flex-col gap-1">
+        <div className="text-[12px] font-semibold">Always open</div>
+        {draft.always.length === 0 ? (
+          <div className="text-[12px] text-maestro-muted">
+            No epics. Answering &quot;Yes, always&quot; to the question adds one here.
+          </div>
+        ) : (
+          <ul className="m-0 p-0 list-none flex flex-col gap-1">
+            {draft.always.map((slug) => (
+              <li key={slug} className="flex items-center gap-2 text-[12px]">
+                <span className="font-mono">{slug}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${slug} from always open`}
+                  disabled={busy}
+                  onClick={() => setDraft({ ...draft, always: draft.always.filter((s) => s !== slug) })}
+                  className="p-0.5 rounded text-maestro-muted hover:text-maestro-danger cursor-pointer"
+                >
+                  <XIcon size={12} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="text-[12px] text-maestro-muted">
+          In auto mode and for these epics the manager opens without asking; with never, nothing opens. Removing an epic
+          takes effect when you save.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Worker runtime (`181`): `worker_runtime` (host default, or docker), `approvals_in_manager` (`194`, both
  * runtimes) and, with docker, `manager_approval` in `maestro.json`. Saving writes only these fields
  * through the `worker-runtime` slice. Readiness
@@ -1505,6 +1619,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <TaskRoutingCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerModelCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerRuntimeCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
 
           <div className="flex items-center gap-2">
             <Button

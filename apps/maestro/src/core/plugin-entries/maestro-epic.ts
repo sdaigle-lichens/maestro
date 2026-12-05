@@ -39,6 +39,10 @@ export {
   reportCommandFor,
   checkNoteRoute,
   writeNote,
+  openManagerPlan,
+  formatOpenManagerPlan,
+  openPolicyFor,
+  isManagerSessionLive,
   acknowledgeReport,
   MANAGER_REDIRECT_CAP,
   REVIEW_VERDICTS,
@@ -70,6 +74,8 @@ export {
 } from "../epics.js";
 
 // `181`: the gate's pure rule (a worker's RECORDED manager_approval wins over the live config).
+export { addOpenClosedManagerAlways } from "../config.js";
+
 export { gateManagerApproval } from "../human-review-gate.js";
 
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).

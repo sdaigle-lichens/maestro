@@ -21,6 +21,8 @@ import {
   resolveWorkerCodeMode,
   resolveManagerApproval,
   resolveApprovalsInManager,
+  resolveOpenClosedManagers,
+  resolveOpenClosedManagersAlways,
   computeWorkerReadiness,
   probeDockerDaemon,
   rebuildWorkerImage,
@@ -159,6 +161,7 @@ import type {
   TaskRoutingData,
   WorkerModelData,
   WorkerRuntimeData,
+  OpenClosedManagersData,
   WorkerReadinessData,
   WorkerLauncherResult,
   RulesData,
@@ -672,6 +675,14 @@ export function registerIpc(): void {
     };
   });
 
+  // `245`: the resolved closed-manager mode and always-list. Never rejects: no project reads the defaults.
+  ipcMain.handle(IPC.openClosedManagersData, (): OpenClosedManagersData => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) return { mode: "ask", always: [] };
+    const cfg = readConfig(projectRoot);
+    return { mode: resolveOpenClosedManagers(cfg), always: resolveOpenClosedManagersAlways(cfg) };
+  });
+
   // `181`: Docker readiness, computed here in the main process. Never rejects (a failed probe is a
   // "not reachable" line). The token file is stat-ed, never read.
   ipcMain.handle(IPC.workerReadiness, (): Promise<WorkerReadinessData> =>
@@ -836,6 +847,30 @@ export function registerIpc(): void {
       workerCodeMode: resolveWorkerCodeMode(saved),
     };
   });
+
+  // `245`: one slice write (only open_closed_managers and open_closed_managers_always). The payload is
+  // re-resolved here, not trusted: an unknown mode is stored as ask, a non-list as empty.
+  ipcMain.handle(
+    IPC.openClosedManagersSet,
+    async (_e, value: OpenClosedManagersData): Promise<OpenClosedManagersData> => {
+      const projectRoot = currentRoot();
+      if (!projectRoot) throw new Error("No project is open.");
+      const asked = {
+        version: 3,
+        open_closed_managers: value?.mode,
+        open_closed_managers_always: value?.always,
+      } as unknown as MaestroConfigV3;
+      await saveConfig(projectRoot, {
+        sliceType: "open-closed-managers",
+        slice: {
+          open_closed_managers: resolveOpenClosedManagers(asked),
+          open_closed_managers_always: resolveOpenClosedManagersAlways(asked),
+        },
+      });
+      const saved = readConfig(projectRoot);
+      return { mode: resolveOpenClosedManagers(saved), always: resolveOpenClosedManagersAlways(saved) };
+    }
+  );
 
   ipcMain.handle(IPC.projectTagsSet, async (_e, tags: string[]): Promise<string[]> => {
     const projectRoot = currentRoot();

@@ -40,9 +40,9 @@ import { claimSessionName, isSessionLive, readClaims } from "./claims.js";
 import { formatLandingRecord, type LandingRecord } from "./landing-record.js";
 import { declaresDone, isMergeRequestReport } from "./landing-guards.js";
 import { projectRootCandidates } from "./gate-project.js";
-import { listSessionIds } from "./session-paths.js";
+import { isValidSessionId, listSessionIds } from "./session-paths.js";
 import { storedName } from "./session-name.js";
-import { readConfig, resolveWorkerModel } from "./config.js";
+import { readConfig, resolveOpenClosedManagerPolicy, resolveWorkerModel, type OpenPolicy } from "./config.js";
 import {
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
@@ -142,6 +142,8 @@ export interface EpicNoteEntry {
   /** Name of the sending session, when it knew its own. */
   from?: string;
   subject?: string;
+  /** `245`: the sender asked for an answer; only such a note can open a closed manager. */
+  needs_reply?: true;
   /** Path of the note file relative to the epic directory. */
   file: string;
   at: string;
@@ -219,7 +221,12 @@ export interface EpicBoundaries {
 export interface EpicState {
   slug: string;
   created_at: string;
-  manager: { name: string; set_at: string } | null;
+  /**
+   * The manager session's NAME and, when the creating / re-registering command ran inside a Claude
+   * Code session, its session id (`245`): what `claude --resume` takes to reopen a closed manager.
+   * A rename keeps the recorded id unless the caller passes another.
+   */
+  manager: { name: string; set_at: string; session_id?: string } | null;
   workers: EpicWorker[];
   log: EpicLogEntry[];
   boundaries?: EpicBoundaries;
@@ -355,6 +362,8 @@ export function updateState<T>(projectRoot: string, slug: string, fn: (state: Ep
 export interface CreateEpicOptions {
   goal?: string;
   manager?: string;
+  /** `245`: the creating session's id, recorded beside the manager name. */
+  sessionId?: string;
 }
 
 /** Create the epic directory, its EPIC.md and state.json. Refuses an existing epic or a bad slug. */
@@ -377,7 +386,13 @@ export function createEpic(projectRoot: string, slug: string, options: CreateEpi
   const state: EpicState = {
     slug,
     created_at: now(),
-    manager: options.manager ? { name: options.manager, set_at: now() } : null,
+    manager: options.manager
+      ? {
+          name: options.manager,
+          set_at: now(),
+          ...(validSessionId(options.sessionId) ? { session_id: options.sessionId } : {}),
+        }
+      : null,
     workers: [],
     log: [],
   };
@@ -421,9 +436,18 @@ export function listEpicSummaries(projectRoot: string): EpicSummary[] {
   });
 }
 
-export function setManager(projectRoot: string, slug: string, name: string): void {
+function validSessionId(id: unknown): id is string {
+  return isValidSessionId(id);
+}
+
+/**
+ * Record the epic's manager. `245`: `sessionId` (the calling session's id, when there is one) is
+ * stored beside the name; left out, the id already recorded is kept, so a rename never loses it.
+ */
+export function setManager(projectRoot: string, slug: string, name: string, sessionId?: string | null): void {
   updateState(projectRoot, slug, (s) => {
-    s.manager = { name, set_at: now() };
+    const id = validSessionId(sessionId) ? sessionId : s.manager?.session_id;
+    s.manager = { name, set_at: now(), ...(validSessionId(id) ? { session_id: id } : {}) };
   });
 }
 
@@ -824,6 +848,8 @@ export interface NoteOptions {
   /** Name of the sending session. */
   from?: string;
   subject?: string;
+  /** `245`: the note needs an answer (`--needs-reply`). */
+  needsReply?: boolean;
 }
 
 /** Same shape as a written report: the receiving epic, the note id, its file, the manager to message. */
@@ -859,7 +885,7 @@ export function writeNote(projectRoot: string, toSlug: string, body: string, opt
     const at = now();
     const header =
       `# Note ${id} from epic ${fromEpic}\n\n- From epic: ${fromEpic}\n` +
-      `${from ? `- From session: ${from}\n` : ""}${subject ? `- Subject: ${subject}\n` : ""}- Written: ${at}\n\n`;
+      `${from ? `- From session: ${from}\n` : ""}${subject ? `- Subject: ${subject}\n` : ""}${options.needsReply ? "- Needs reply: yes\n" : ""}- Written: ${at}\n\n`;
     fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), `${header}${body.trim()}\n`, { flag: "wx" });
     s.log.push({
@@ -868,6 +894,7 @@ export function writeNote(projectRoot: string, toSlug: string, body: string, opt
       from_epic: fromEpic,
       ...(from ? { from } : {}),
       ...(subject ? { subject } : {}),
+      ...(options.needsReply ? { needs_reply: true as const } : {}),
       file: rel,
       at,
     });
@@ -1453,6 +1480,8 @@ export interface EpicView {
   dir: string;
   goalFile: string;
   manager: string | null;
+  /** `245`: the manager's recorded session id, or null (resume it with `claude --resume`). */
+  managerSessionId: string | null;
   /** Active workers only (`180`): a finished one is in `finishedWorkers`, with no pane. */
   workers: EpicWorker[];
   finishedWorkers: EpicWorker[];
@@ -1526,6 +1555,7 @@ export function showEpic(projectRoot: string, slug: string, home: string = os.ho
     dir,
     goalFile: path.join(dir, EPIC_FILE),
     manager: state.manager?.name ?? null,
+    managerSessionId: state.manager?.session_id ?? null,
     workers: state.workers.filter((w) => !w.finished_at),
     finishedWorkers: state.workers.filter((w) => w.finished_at),
     tasks,
@@ -1557,7 +1587,8 @@ export function inboxPointer(entry: EpicInboxView): string {
   if (entry.kind === "review")
     return `manager review ${entry.id} (round ${entry.round}) for ${entry.task} is in ${entry.path}`;
   const handle = entry.handle ?? entry.id;
-  if (entry.kind === "note") return `note ${handle} from epic ${entry.from_epic} is in ${entry.path}`;
+  if (entry.kind === "note")
+    return `note ${handle}${entry.needs_reply ? " (NEEDS A REPLY)" : ""} from epic ${entry.from_epic} is in ${entry.path}`;
   return `report ${handle} for ${entry.task} is in ${entry.path}`;
 }
 
@@ -1585,7 +1616,7 @@ export function newInboxAnnouncements(projectRoot: string, slug: string, seen: S
 /** `221`: what kind of entry `view` is and, for a report, which stop it came from, in a few words. */
 function announcedKind(view: EpicInboxView, dir: string): string {
   if (view.kind === "review") return `manager review request, round ${view.round}`;
-  if (view.kind === "note") return "note";
+  if (view.kind === "note") return view.needs_reply ? "note, needs a reply" : "note";
   let body = "";
   try {
     body = fs.readFileSync(path.join(dir, view.file), "utf8");
@@ -1932,7 +1963,7 @@ export function formatInboxEntry(
   }
   const handle = entry.handle ?? entry.id;
   if (entry.kind === "note")
-    return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}  ${entry.path}`;
+    return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}${entry.needs_reply ? "  NEEDS REPLY" : ""}  ${entry.path}`;
   return `${handle}  ${entry.task}  ${entry.path}`;
 }
 
@@ -1949,6 +1980,7 @@ export function formatEpic(view: EpicView): string {
     `Epic ${view.slug}`,
     `  goal file: ${view.goalFile}`,
     `  manager:   ${view.manager ?? "(none recorded)"}`,
+    ...(view.managerSessionId ? [`  manager session: ${view.managerSessionId}`] : []),
     `  workers:   ${view.workers.length ? view.workers.map((w) => (w.pane ? `${w.name} (pane ${w.pane})` : w.name)).join(", ") : "(none recorded)"}`,
     ...(view.finishedWorkers.length
       ? [`  finished:  ${view.finishedWorkers.map((w) => w.name).join(", ")} (session stopped)`]
@@ -1973,4 +2005,67 @@ export function formatEpic(view: EpicView): string {
   lines.push(`  cross-epic dependencies (${view.crossEpic.length}):`);
   for (const e of view.crossEpic) lines.push(`    ${formatCrossEpicEdge(e)}`);
   return lines.join("\n");
+}
+
+/**
+ * `245`: how to open an epic's manager when no session of it is running.
+ * `resume` when its session id is recorded (`claude --resume <id>`), else `fresh`: a new
+ * `/maestro-manager <slug>` session, named with the recorded manager name when there is one. Both run
+ * from the MAIN checkout. Throws when the epic does not exist or its manager is live (never a second
+ * session of the same manager). The caller starts it (a herdr tab, else the command printed).
+ */
+export interface OpenManagerPlan {
+  slug: string;
+  mode: "resume" | "fresh";
+  manager: string | null;
+  sessionId: string | null;
+  command: string;
+  launchFrom: string;
+  /** The herdr tab label. */
+  label: string;
+}
+
+export function openManagerPlan(projectRoot: string, slug: string, at: number = Date.now()): OpenManagerPlan {
+  const state = readEpicState(projectRoot, slug);
+  if (!state) throw new Error(`no epic "${slug}"`);
+  const manager = state.manager?.name ?? null;
+  const sessionId = validSessionId(state.manager?.session_id) ? state.manager.session_id : null;
+  if (manager && isManagerSessionLive(projectRoot, manager, at))
+    throw new Error(
+      `the manager of "${slug}" ("${manager}") is live: message it instead of opening a second session of it`
+    );
+  const command = sessionId
+    ? `claude --resume ${shellQuote(sessionId)}`
+    : `claude${manager ? ` -n ${shellQuote(manager)}` : ""} ${shellQuote(`/maestro-manager ${slug}`)}`;
+  return {
+    slug,
+    mode: sessionId ? "resume" : "fresh",
+    manager,
+    sessionId,
+    command,
+    launchFrom: mainCheckoutRoot(projectRoot),
+    label: manager ?? `manager-${slug}`,
+  };
+}
+
+/** `245`: the plan as the lines the CLI prints. */
+export function formatOpenManagerPlan(plan: OpenManagerPlan): string {
+  return (
+    `Maestro epic: the manager of "${plan.slug}" is not live; open it ${
+      plan.mode === "resume"
+        ? `by resuming its recorded session ${plan.sessionId}`
+        : "as a fresh session (no session id is recorded)"
+    }.\n` +
+    `  1. launch from: ${plan.launchFrom}\n  2. tab label:   ${plan.label}\n  3. command:     ${plan.command}\n` +
+    '  In herdr: herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <launch from> --label <tab label> --no-focus, then herdr pane run <pane id> "<command>". ' +
+    "Without herdr, print the command for the user to run from that directory. The opened manager handles everything waiting in its inbox.\n"
+  );
+}
+
+/**
+ * `245`: what the sender of a `--needs-reply` note does when the receiving manager is not live:
+ * `never` (the note waits), `open` (mode auto, or the epic is in the always-list) or `ask` the user.
+ */
+export function openPolicyFor(projectRoot: string, slug: string): OpenPolicy {
+  return resolveOpenClosedManagerPolicy(readConfig(mainCheckoutRoot(projectRoot)), slug);
 }

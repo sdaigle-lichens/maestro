@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas."
 metadata:
   type: concept-skill
-  version: "2.14"
-  last-update: 89365f642dfbf0459dd3e406b07bc622955f84b0
+  version: "2.15"
+  last-update: 37b75cd72502bb3537a3e76fe538f7806e6645af
 ---
 
 # Maestro config model (v3)
@@ -39,22 +39,24 @@ entry point the IPC layer calls.
 | `manager_approval?`                     | `true` only (`177`). **Absent or any other value means off.** With `worker_runtime: "docker"`, the epic's manager approves a containerized worker's human-review, commit and merge stops from approval records. Sole reader `resolveManagerApproval` (`manager-approval.ts`). Written only by the `worker-runtime` slice (`181`); `false` removes the key. A worker records the value at launch, so a later change affects only workers started afterwards. Host workers always ask the user. |
 | `approvals_in_manager?`                 | `true` only (`194`). **Absent or any other value means off.** Routes a worker's human-review, commit and merge stops to the epic's manager session when a manager is live (host and containerized); the user answers there and only a signed record of that answer settles the stop. Sole reader `resolveApprovalsInManager` (`manager-approval.ts`); recorded per worker at launch like `manager_approval`. Written by the `worker-runtime` slice for either runtime: omitted keeps the stored value, `false` removes the key. Its host protection is permission-level, not isolation. |
 | `worker_code_mode?`                     | `true` only (`187`). **Absent or any other value means off**, and it reads off unless `worker_runtime` is `"docker"`. Starts a containerized worker with Claude Code's Code Mode on (`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` in the container); guardrails and approval gates are unchanged (the gates match `REPL`). Needs a full model id: an alias is resolved by `resolveCodeModeModel`, anything else refuses the launch before docker is touched. Sole reader `resolveWorkerCodeMode` (`worker-runtime.ts`). Written only by the `worker-runtime` slice; saving Host removes it. Recorded per worker at launch like `manager_approval`; a resume keeps the recorded value. |
+| `open_closed_managers?` | `ask` (default), `auto` or `never` (`245`). Absent means `ask`; `ask` is stored as absence. What the sender of a `--needs-reply` note does when the receiving epic's manager is not live. Sole reader `resolveOpenClosedManagers` (`config.ts`); `resolveOpenClosedManagerPolicy` combines it with the always-list into `ask`, `open` or `never` (`openPolicyFor`, `epics.ts`). Written only by the `open-closed-managers` slice (IPC `data:open-closed-managers` / `project:open-closed-managers:set`, `OpenClosedManagersCard` on `/maestro`). |
+| `open_closed_managers_always?` | Epic slugs (`245`) whose closed manager a `--needs-reply` note opens without asking, unless the mode is `never`. Trimmed and de-duplicated; an empty list deletes the key. Sole reader `resolveOpenClosedManagersAlways` (`config.ts`). Written by the same slice, and by `maestro-epic.cjs open-always` through `addOpenClosedManagerAlways`, which writes only this key. |
 | `use_maestro_tasks?`                    | A SIBLING of the skill lists, not nested in them (`046`) — the orchestrator's optional Step 4 nudge toward `/to-maestro-tasks`. **Absent means off**.                               |
 
 ## Slice merges are the load-bearing rule
 
-Saves never write the whole file. `ConfigSlice` is a union of exactly seven shapes — `workflows`,
-`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`) — and `mergeSlice` copies only that slice's
+Saves never write the whole file. `ConfigSlice` is a union of exactly eight shapes — `workflows`,
+`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `open-closed-managers` (`245`) — and `mergeSlice` copies only that slice's
 fields onto the current config. The comment on it is explicit about why: **this separation is the
 reason `/workflows` saves can't clobber `/rules` assignments and vice versa, and widening any branch
 to write another's fields reintroduces that bug.** Adding a field means deciding which slice owns
 it, not appending to whichever save path is nearest.
 
-**`mergeSlice` has seven explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
+**`mergeSlice` has eight explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
 used to end in a catch-all `else` that happened to mean `project-tags`; that is a latent instance of
 exactly the clobbering bug the function's own header warns about, because the _next_ slice added
 would have silently inherited the previous one's write. `046`'s `task-routing` arm writes only
-`use_maestro_tasks`. An eighth slice must add an eighth test — being forgotten should be a no-op, never
+`use_maestro_tasks`. The next slice must add its own test — being forgotten should be a no-op, never
 a wrong write.
 
 **`reports` and `handoffs` have no `mergeSlice` arm at all, and that is not an omission.** They are

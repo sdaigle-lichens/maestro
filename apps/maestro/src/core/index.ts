@@ -56,6 +56,13 @@ export {
   resolveUseMaestroTasks,
   resolveWorkerModel,
   readAgentsAvailable,
+  resolveOpenClosedManagers,
+  resolveOpenClosedManagersAlways,
+  resolveOpenClosedManagerPolicy,
+  addOpenClosedManagerAlways,
+  OPEN_CLOSED_MANAGER_MODES,
+  type OpenClosedManagerMode,
+  type OpenPolicy,
   type ConfigSlice,
 } from "./config.js";
 export { resolveSkillLists, skillListsSlice, DEFAULT_LANDING_SKILL, type ResolvedSkillLists } from "./skill-lists.js";
