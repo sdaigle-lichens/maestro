@@ -173,6 +173,8 @@ const HOOK_SCRIPTS = [
   "maestro-channel-write-guard",
   // `194`: keeps sessions off the approval records and the signing key (the manager excepted).
   "maestro-approval-guard",
+  // `233`: refuses file tools and commands naming .env and other secret files, in a Docker worker only.
+  "maestro-secret-guard",
   // Denies AskUserQuestion at a human review until that round's review file exists (`130`).
   "maestro-human-review-gate",
   // SessionStart: spawns the detached heartbeat that keeps an open session's claim live while it

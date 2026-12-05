@@ -114,6 +114,15 @@
             "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || echo \"$CLAUDE_PROJECT_DIR\")/.claude/scripts/maestro-approval-guard.cjs\""
           }
         ]
+      },
+      {
+        "matcher": "Read|Edit|MultiEdit|Write|NotebookEdit|Bash|Monitor|REPL",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || echo \"$CLAUDE_PROJECT_DIR\")/.claude/scripts/maestro-secret-guard.cjs\""
+          }
+        ]
       }
     ],
     "SubagentStart": [

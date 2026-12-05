@@ -892,6 +892,16 @@ function removeWorkerModules(home, projectRoot, workerName) {
   return true;
 }
 var SCAN_MAX_BYTES = 8 * 1024 * 1024;
+var SECRET_FILE_PATTERNS = [
+  "**/.env",
+  ...["local", "development", "dev", "production", "prod", "staging", "stage", "test", "ci", "*.local"].map(
+    (n) => `**/.env.${n}`
+  ),
+  "**/.credentials.json",
+  "**/*.pem",
+  "**/id_rsa*",
+  "**/.npmrc"
+];
 function projectLabelFor(projectRoot) {
   return import_node_crypto3.default.createHash("sha256").update(projectRoot).digest("hex").slice(0, 12);
 }

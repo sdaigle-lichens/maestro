@@ -435,6 +435,8 @@ const HOOK_REGISTRATIONS = [
   nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|REPL", "maestro-channel-write-guard.cjs"),
   // `194`: the approval guard.
   nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL", "maestro-approval-guard.cjs"),
+  // `233`: the secret-file guard (acts only in a Docker worker).
+  nodeHook("PreToolUse", "Read|Edit|MultiEdit|Write|NotebookEdit|Bash|Monitor|REPL", "maestro-secret-guard.cjs"),
   // `130`: denies AskUserQuestion at a human review until that round's review file exists; `132`:
   // at a manager review, a SendMessage to the epic's manager too.
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
@@ -716,6 +718,8 @@ const HOOK_SCRIPTS = [
   "maestro-channel-write-guard",
   // Keeps sessions off the approval records and the signing key, the manager excepted (194).
   "maestro-approval-guard",
+  // Refuses file tools and commands naming .env and other secret files, in a Docker worker only (233).
+  "maestro-secret-guard",
   // Blocks AskUserQuestion at a human review until the round's review file exists (130).
   "maestro-human-review-gate",
   // SessionStart: spawns the detached session heartbeat that keeps an open session's claim live (141).

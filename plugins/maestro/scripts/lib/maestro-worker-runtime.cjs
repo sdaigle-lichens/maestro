@@ -47,6 +47,7 @@ __export(maestro_worker_runtime_exports, {
   REF_GUARD_LOCK_NOTE: () => REF_GUARD_LOCK_NOTE,
   REF_GUARD_MARKER: () => REF_GUARD_MARKER,
   REF_GUARD_READONLY_PATHS: () => REF_GUARD_READONLY_PATHS,
+  SECRET_FILE_PATTERNS: () => SECRET_FILE_PATTERNS,
   TAG_INPUTS_LABEL: () => TAG_INPUTS_LABEL,
   WORKER_BASE_ENV: () => WORKER_BASE_ENV,
   WORKER_BRANCH_ENV: () => WORKER_BRANCH_ENV,
@@ -118,6 +119,7 @@ __export(maestro_worker_runtime_exports, {
   resolveWorkerRuntime: () => resolveWorkerRuntime,
   resumableSession: () => resumableSession,
   runPrune: () => runPrune,
+  secretFileDenyRules: () => secretFileDenyRules,
   stampSharedFiles: () => stampSharedFiles,
   tagInputsLabelValue: () => tagInputsLabelValue,
   tokenSetupMessage: () => tokenSetupMessage,
@@ -773,6 +775,9 @@ function imageTagInputs(spec) {
   return {
     // Bump when the image's layout changes without any other input changing.
     layout: 9,
+    // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
+    // to them must change the tag. Hashed to keep the label small.
+    managedSettings: import_node_crypto.default.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
     toolchain: toolchainOf(spec),
     userPlugins: [...spec.userPlugins ?? []].sort(),
     base: spec.baseImage ?? BASE_IMAGE,
@@ -877,8 +882,21 @@ function userSettingsJsonFor(pluginIds) {
   return `${JSON.stringify({ enabledPlugins }, null, 2)}
 `;
 }
+var SECRET_FILE_PATTERNS = [
+  "**/.env",
+  ...["local", "development", "dev", "production", "prod", "staging", "stage", "test", "ci", "*.local"].map(
+    (n) => `**/.env.${n}`
+  ),
+  "**/.credentials.json",
+  "**/*.pem",
+  "**/id_rsa*",
+  "**/.npmrc"
+];
+function secretFileDenyRules() {
+  return ["Read", "Edit"].flatMap((tool) => SECRET_FILE_PATTERNS.map((p) => `${tool}(${p})`));
+}
 function managedSettingsJson() {
-  return `${JSON.stringify({ sandbox: { enabled: false } }, null, 2)}
+  return `${JSON.stringify({ sandbox: { enabled: false }, permissions: { deny: secretFileDenyRules() } }, null, 2)}
 `;
 }
 function pluginParts(id) {
@@ -1478,6 +1496,7 @@ function queryAvailable(docker) {
   REF_GUARD_LOCK_NOTE,
   REF_GUARD_MARKER,
   REF_GUARD_READONLY_PATHS,
+  SECRET_FILE_PATTERNS,
   TAG_INPUTS_LABEL,
   WORKER_BASE_ENV,
   WORKER_BRANCH_ENV,
@@ -1549,6 +1568,7 @@ function queryAvailable(docker) {
   resolveWorkerRuntime,
   resumableSession,
   runPrune,
+  secretFileDenyRules,
   stampSharedFiles,
   tagInputsLabelValue,
   tokenSetupMessage,
