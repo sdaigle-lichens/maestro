@@ -159,6 +159,36 @@ branch's commit on the host at launch. A worker never merges: `merge` and `switc
 container and print the command for the host, which the manager or the user runs. The herdr socket is
 never mounted: pane input stays the only way the manager reaches a worker.
 
+### Secrets in a worker
+
+A worker container sees the whole repository, so a project's `.env` is readable from inside it. Keep
+only **temporary, least-privilege** credentials there: keys that expire soon and can do only what the
+workers need. The protection below stops accidental reads and keys in logs. It does not stop a
+determined or prompt-injected agent, and **prompt injection remains a known risk** this does not cover.
+
+The worker image carries managed settings that deny `Read` and `Edit` on `.env*` (the `.example`,
+`.sample`, `.template` and `.dist` copies stay readable), `.credentials.json`, `*.pem`, `id_rsa*` and
+`.npmrc`. A PreToolUse hook, `maestro-secret-guard.js`, runs only in a container: it refuses a file tool
+aimed at one of those files, and a Bash, Monitor or REPL command that names one. The refusal tells the
+agent to ask you for the variable **names**, never the values, or to read the `.env.example`.
+
+Tools that load `.env` themselves (test runners, dotenv, the AWS SDK) keep working, because the worker
+never opens the file, as long as the command does not name it.
+
+Limits, stated plainly:
+
+- A loader argument or variable assignment that names the file (`node --env-file=.env`,
+  `DOTENV_CONFIG_PATH=.env`) is refused on purpose, so it fails closed.
+- A command that only mentions a secret name in text, such as a commit message or `git grep`, is refused too.
+- A file name built at run time, or a glob such as `cat .env*`, is not caught.
+- `.envrc` is not covered.
+- The hook does not cover Grep. The `Read` rules are meant to cover Grep and Glob on a best-effort basis
+  (see Claude Code's permissions docs, "What Read and Edit rules cover"). This is not tested in a live worker.
+
+The rules live in the image. The image tag changes with the plugin version and with the managed settings, so
+after you update the plugin, run step 1 again to build the new image. If your launcher still reuses an old
+image, force a rebuild: `docker image rm <tag>`, then run step 1 again.
+
 ## If herdr is missing, unreachable or not around the manager
 
 Nothing fails. This covers herdr not being installed, the server not running, the sandbox blocking

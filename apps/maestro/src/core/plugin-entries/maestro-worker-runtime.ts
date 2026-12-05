@@ -74,6 +74,8 @@ export {
   dockerignoreText,
   knownMarketplacesJsonFor,
   managedSettingsJson,
+  secretFileDenyRules,
+  SECRET_FILE_PATTERNS,
   installedPluginsJsonFor,
   userSettingsJsonFor,
   imagePluginProbe,

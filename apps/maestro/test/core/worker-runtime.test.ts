@@ -5,6 +5,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 
 import { launchCommandFor } from "../../src/core/epics.js";
 import { blankConfig } from "../../src/core/config.js";
@@ -28,6 +29,7 @@ import {
   hookPackagesFor,
   imageTag,
   imageTagInputs,
+  managedSettingsJson,
   imagePluginProbe,
   installedPluginsJsonFor,
   isContainerWorker,
@@ -314,6 +316,13 @@ describe("image tag inputs (175)", () => {
     expect(inputs.plugins).toEqual(["code-graph@code-graph@1.2.3"]);
     expect(inputs.npm).toEqual(["ts-morph@28.0.0"]);
     expect(JSON.stringify(inputs)).not.toMatch(/token|secret/i);
+  });
+
+  it("the tag inputs carry a hash of the managed settings baked into the image (233)", () => {
+    const hash = crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16);
+    expect(imageTagInputs(spec()).managedSettings).toBe(hash);
+    expect(tagInputsLabelValue(spec())).toContain(hash);
+    expect(imageTagInputs(spec()).layout).toBe(9);
   });
 
   it("pins enabled plugins to the installed version and reports ones with no install", () => {

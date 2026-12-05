@@ -132,6 +132,16 @@
         ]
       },
       {
+        "matcher": "Read|Edit|MultiEdit|Write|NotebookEdit|Bash|Monitor|REPL",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/maestro-secret-guard.js"]
+          }
+        ]
+      },
+      {
         "matcher": "AskUserQuestion|SendMessage",
         "hooks": [
           {

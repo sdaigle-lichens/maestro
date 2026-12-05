@@ -44,6 +44,8 @@ export const CHANNEL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|REPL";
 
 /** `194`: the tools that could touch the approval records or the key; identical to hooks.json. */
 export const APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL";
+/** `233`: the secret-file guard also judges Read. */
+export const SECRET_GUARD_MATCHER = "Read|Edit|MultiEdit|Write|NotebookEdit|Bash|Monitor|REPL";
 
 function nodeHook(event: HookEvent, matcher: string, script: string): HookRegistration {
   return { event, matcher, script, command: `node "${SCRIPTS_VAR}/${script}"`, id: `${event}:${script}` };
@@ -94,6 +96,8 @@ export const HOOK_REGISTRATIONS: HookRegistration[] = [
   nodeHook("PostToolUse", "TaskCreate", "maestro-validate-tasks.cjs"),
   nodeHook("PreToolUse", CHANNEL_GUARD_MATCHER, "maestro-channel-write-guard.cjs"),
   nodeHook("PreToolUse", APPROVAL_GUARD_MATCHER, "maestro-approval-guard.cjs"),
+  // `233`: refuses file tools and commands that name a secret file; acts only in a Docker worker.
+  nodeHook("PreToolUse", SECRET_GUARD_MATCHER, "maestro-secret-guard.cjs"),
   // `132`: also SendMessage, so a manager review request waits for that round's review file.
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
   // `177`: the same script records the user's answer to a manager's escalation question.

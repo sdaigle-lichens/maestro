@@ -1062,6 +1062,9 @@ export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
     layout: 9,
+    // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
+    // to them must change the tag. Hashed to keep the label small.
+    managedSettings: crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
     toolchain: toolchainOf(spec),
     userPlugins: [...(spec.userPlugins ?? [])].sort(),
     base: spec.baseImage ?? BASE_IMAGE,
@@ -1227,9 +1230,36 @@ export function userSettingsJsonFor(pluginIds: string[]): string {
   return `${JSON.stringify({ enabledPlugins }, null, 2)}\n`;
 }
 
-/** Managed settings baked in: the container is the isolation, so Claude Code's own sandbox is off. */
+/**
+ * `233`: the secret files a worker is kept off by accident, as permission-rule path patterns. A deny
+ * rule beats any allow rule and the rule syntax has no negation, so `.env*` cannot be denied whole
+ * while `.env*.example` stays readable: the common environment names are listed here and the
+ * PreToolUse guard (`maestro-secret-guard.js`) judges every other `.env.<name>` by the same
+ * allow/deny matrix (the `.example`, `.sample`, `.template` and `.dist` suffixes stay allowed).
+ */
+export const SECRET_FILE_PATTERNS: readonly string[] = [
+  "**/.env",
+  ...["local", "development", "dev", "production", "prod", "staging", "stage", "test", "ci", "*.local"].map(
+    (n) => `**/.env.${n}`
+  ),
+  "**/.credentials.json",
+  "**/*.pem",
+  "**/id_rsa*",
+  "**/.npmrc",
+];
+
+/** `233`: the Read and Edit deny rules for {@link SECRET_FILE_PATTERNS}. */
+export function secretFileDenyRules(): string[] {
+  return ["Read", "Edit"].flatMap((tool) => SECRET_FILE_PATTERNS.map((p) => `${tool}(${p})`));
+}
+
+/**
+ * Managed settings baked in: the container is the isolation, so Claude Code's own sandbox is off, and
+ * the host's secret-file protection (a user-level hook and the sandbox read deny, neither of which
+ * reaches the image) is replaced by deny rules (`233`).
+ */
 export function managedSettingsJson(): string {
-  return `${JSON.stringify({ sandbox: { enabled: false } }, null, 2)}\n`;
+  return `${JSON.stringify({ sandbox: { enabled: false }, permissions: { deny: secretFileDenyRules() } }, null, 2)}\n`;
 }
 
 function pluginParts(id: string): { name: string; marketplace: string } {
