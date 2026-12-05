@@ -267,7 +267,7 @@ entry. Maestro's own `.claude/maestro_sessions`, `.claude/channels` and `.claude
 | `merge <task or freeform-id>` | Refuses (`REFUSED`), changing nothing, while the list is non-empty, unless `--accept-ignored` is passed. |
 
 The notice offers three exits: commit them with `git add -f <path>` in the worktree (the user approves
-the commit), delete them, or waive with `--accept-ignored`. The waiver is the user's decision. The
+the commit), delete them, or waive with `--accept-ignored`. `231`: a dependency folder (`node_modules` at any depth) is skipped by this check, since a host-side install puts one there and a commit never carries it. The waiver is the user's decision. The
 orchestrator never passes `--accept-ignored`, never runs `git add -f`, and never deletes these itself.
 
 - **Why compare with the main checkout, not verify a clean checkout.** A clean-checkout check would need

@@ -3458,7 +3458,10 @@ function nodeCall(args, command) {
     else if (arg === "-") {
       i += 1;
       break;
-    } else if (!arg.startsWith("-") && arg !== "run") script = arg;
+    } else if (!arg.startsWith("-") && arg !== "run") {
+      if (inline.length) break;
+      script = arg;
+    }
   }
   if (script !== void 0 && !syntaxOnly) runs.push(script);
   const sources = [...command.piped, ...command.substituted];
@@ -3489,8 +3492,14 @@ function judgeOther(command, name, args, whole) {
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
   const inline = judgeProgram(code, whole);
   if (inline || !OTHER_INTERPRETER.test(name)) return inline;
+  if (args.some((a) => inlineFlag(name).test(a))) return null;
   const script = args.find((a) => !a.startsWith("-"));
   return script === void 0 ? null : judgeScriptFile(script, false, 0, args.join(" "));
+}
+function inlineFlag(name) {
+  if (/^(?:python|pypy)/.test(name)) return /^-[a-zA-Z]*c$/;
+  if (/^php/.test(name)) return /^-[a-zA-Z]*r$/;
+  return /^(?:-[a-zA-Z]*[eE]|--eval)$/;
 }
 function judgeCommand(command, whole, depth) {
   const at = programAt(command.words);
@@ -3553,11 +3562,44 @@ function replGuardHit(code, dirs) {
     return "record";
   return replCannotBeJudged(code) ? "dynamic" : null;
 }
+function containerProtections(dirs) {
+  const code = (e) => String(e?.code ?? "error");
+  try {
+    import_node_fs18.default.accessSync(dirs.approvals, import_node_fs18.default.constants.W_OK);
+    return { holds: false, reason: "the approvals folder is writable" };
+  } catch (e) {
+    if (!["EROFS", "EACCES", "EPERM"].includes(code(e)))
+      return { holds: false, reason: "the approvals folder cannot be checked: it is missing or the check failed" };
+  }
+  try {
+    import_node_fs18.default.accessSync(import_node_path17.default.format({ dir: dirs.keys, base: "approval-signing.key" }), import_node_fs18.default.constants.R_OK);
+    return { holds: false, reason: "the signing key is readable" };
+  } catch (e) {
+    if (!["ENOENT", "EACCES", "EPERM", "ENOTDIR"].includes(code(e)))
+      return { holds: false, reason: "the signing key cannot be checked: the check failed" };
+  }
+  return { holds: true, reason: "the approvals folder is read-only and the signing key is not readable" };
+}
+function pathOnlyHit(toolName, input, dirs) {
+  if (toolName === "REPL") {
+    if (typeof input.code !== "string") return null;
+    const folded = foldRepl(input.code, dirs.home);
+    if (names(input.code, dirs.keys, dirs.home) || names(folded, dirs.keys, dirs.home)) return "key";
+    const near = names(input.code, dirs.approvals, dirs.home) || names(folded, dirs.approvals, dirs.home);
+    return near && REPL_WRITES.test(input.code) ? "record" : null;
+  }
+  if (typeof input.command !== "string") return null;
+  if (names(input.command, dirs.keys, dirs.home)) return "key";
+  const quiet = input.command.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
+  return names(input.command, dirs.approvals, dirs.home) && WRITES.test(quiet) ? "record" : null;
+}
 function approvalGuardHit(toolName, toolInput, cwd, dirs) {
   const input = toolInput ?? {};
   if (typeof toolName !== "string") return null;
   scriptBase.cwd = cwd;
   scriptBase.home = dirs.home;
+  if ((toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
+    return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {
     return typeof input.code === "string" ? replGuardHit(input.code, dirs) : null;
   }

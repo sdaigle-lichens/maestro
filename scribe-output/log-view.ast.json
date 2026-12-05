@@ -1250,8 +1250,8 @@
       "type": "function",
       "name": "provisionExcludedDirs",
       "filepath": "apps/maestro/src/core/worktree-footprint.ts",
-      "start_line": 79,
-      "end_line": 128,
+      "start_line": 81,
+      "end_line": 130,
       "signature": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): { copied: string[]; warned: string[]; }",
       "contentHash": "806f452dc13f7c2d7801cdb8ef014c5f6c35b8dcc163013f8f4f73d1302eae0b",
       "status": "live",
@@ -1286,8 +1286,8 @@
       "type": "function",
       "name": "formatExcludedProvision",
       "filepath": "apps/maestro/src/core/worktree-footprint.ts",
-      "start_line": 131,
-      "end_line": 145,
+      "start_line": 133,
+      "end_line": 147,
       "signature": "function formatExcludedProvision(r: { copied: string[]; warned: string[] }): string",
       "contentHash": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a",
       "status": "live",
@@ -1323,9 +1323,9 @@
       "name": "ignoredOnlyInWorktree",
       "filepath": "apps/maestro/src/core/worktree-footprint.ts",
       "start_line": 40,
-      "end_line": 48,
+      "end_line": 50,
       "signature": "function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: string): string[]",
-      "contentHash": "8f4615c39a650fe1ee81490bc949a8b346f533fdfb053b165fead94ed9cfab8a",
+      "contentHash": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1376,8 +1376,8 @@
       "type": "function",
       "name": "nestedClaudeEntry",
       "filepath": "apps/maestro/src/core/worktree-footprint.ts",
-      "start_line": 67,
-      "end_line": 70,
+      "start_line": 69,
+      "end_line": 72,
       "signature": "function nestedClaudeEntry(rel: string): boolean",
       "contentHash": "ecdf8ce932a2314936b41f6d3b85093d5ae1a4434fdf64baad4bd660c3ea86ae",
       "status": "live",
@@ -2006,8 +2006,8 @@
       "type": "function",
       "name": "formatIgnoredNotice",
       "filepath": "apps/maestro/src/core/worktree-footprint.ts",
-      "start_line": 51,
-      "end_line": 64,
+      "start_line": 53,
+      "end_line": 66,
       "signature": "function formatIgnoredNotice(list: string[], wtPath: string): string",
       "contentHash": "50c74036441d0c96702a9447f294bf0b692d05754dad0902b91cf49815c22bfb",
       "status": "live",
@@ -2575,6 +2575,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 102,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2486c8284c57992fb6d494c445bbf840",
+      "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
+      "_to": "vertices/96c77398f0775d8e2f7364103ad5d271",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 88,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3257,32 +3270,6 @@
       }
     },
     {
-      "_key": "66ec2b2d19f23cd46dda37546d89569e",
-      "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
-      "_to": "vertices/96c77398f0775d8e2f7364103ad5d271",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 86,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "68aed659869f0fdeee954c4cf897e925",
-      "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
-      "_to": "vertices/faf7fc0db40c3e58edc4944e40330992",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 86,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "68dd38d2c9ebf87bb87e047e3c6229ac",
       "_from": "vertices/350498509edc630746dc847aef4feaf3",
       "_to": "vertices/329c638aa28dc3c0ac533ac20d3e088d",
@@ -3634,19 +3621,6 @@
       }
     },
     {
-      "_key": "851aa808b721567441706120e24fd751",
-      "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
-      "_to": "vertices/5254c7b4159633d6a7f2fe24f33219c2",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 80,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "869269adec4f23dfbc9e88ab2e22d15a",
       "_from": "vertices/68297290314be98d06d2802b351c4916",
       "_to": "vertices/d63fa60afe85b89ead72beec271069e6",
@@ -3875,6 +3849,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 120,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "99759b757416372e94af9e116eb63985",
+      "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
+      "_to": "vertices/faf7fc0db40c3e58edc4944e40330992",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 88,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4187,6 +4174,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 76,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b677341c0f4fb386021f8b0b873f94f6",
+      "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
+      "_to": "vertices/5254c7b4159633d6a7f2fe24f33219c2",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 82,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4914,14 +4914,14 @@
     "contentHash": "sha256:b892e030a2c061e9c79d42a92d8751c82d8acc0e65ed0e4d559590f46a890b53"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.54",
-    "extracted_at": "2026-11-30T23:15:38.806Z",
+    "extractor_version": "code-graph@0.3.61",
+    "extracted_at": "2026-12-05T14:19:21.945Z",
     "files": {
       "apps/maestro/src/core/agent-runs.ts": "sha256:3d88951ed3d496e0224e3426f717f00fc3b0ccfb894ec37a1ee4faa3ad4712c5",
       "apps/maestro/src/core/session-log.ts": "sha256:a01fe0fae2f0f9507a7235f5187e9a61779d51bb40e078c8c3e2f2968001a0cc",
       "apps/maestro/src/core/worktree-adoption.ts": "sha256:b84266ecf0ac33ade618890991e9b44cca1428f175c1e3419a7ed5ddb698651c",
       "apps/maestro/src/core/worktree-deps.ts": "sha256:187409556070103af7decf37c0cf1f2f6785543b7600c71af7d596286310aae6",
-      "apps/maestro/src/core/worktree-footprint.ts": "sha256:ed0dcc612460d89fbdab6f7ebd9874a232e912527ebb34cc897b1a7f5130e2a3",
+      "apps/maestro/src/core/worktree-footprint.ts": "sha256:ec683630708659978b15c2efcc8a38cdab0bc1ac6c141d581fe87a8a47153593",
       "apps/maestro/src/core/worktree-list.ts": "sha256:1be195b697a83b31209cc12dc69d30919ce2c1833af125bd4ec3ca84b54254e5",
       "apps/maestro/src/core/worktree-tabs.ts": "sha256:e33af3101a134931a598533da6ec9b18435649a02990061dd3da51936d4d6796",
       "apps/maestro/src/core/worktree-write-guard.ts": "sha256:6fedf08eeae3df2b271676f756a43a0099f415ba9ddfabaff22d2e61f02d87a5",
