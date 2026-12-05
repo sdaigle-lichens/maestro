@@ -41,6 +41,8 @@ export function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: 
   const out: string[] = [];
   for (const rel of ignoredPaths(git, wtPath)) {
     if (isBookkeeping(rel)) continue;
+    // 231: a dependency folder (node_modules at any depth) is environment, not something a commit would lose.
+    if (rel.split("/").includes("node_modules")) continue;
     if (fs.existsSync(path.join(mainRoot, rel))) continue;
     out.push(rel);
   }

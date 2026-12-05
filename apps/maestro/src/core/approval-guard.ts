@@ -254,7 +254,11 @@ function nodeCall(args: string[], command: ShellCommand): NodeCall {
     else if (arg === "-") {
       i += 1;
       break;
-    } else if (!arg.startsWith("-") && arg !== "run") script = arg;
+    } else if (!arg.startsWith("-") && arg !== "run") {
+      // 231: after inline code (-e, -p) the words that follow are arguments to that code, not a script.
+      if (inline.length) break;
+      script = arg;
+    }
   }
   if (script !== undefined && !syntaxOnly) runs.push(script);
   const sources = [...command.piped, ...command.substituted];
@@ -305,8 +309,17 @@ function judgeOther(command: ShellCommand, name: string, args: string[], whole: 
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
   const inline = judgeProgram(code, whole);
   if (inline || !OTHER_INTERPRETER.test(name)) return inline;
+  // 231: with an inline-code flag the words after it are arguments to that code, not a script to read.
+  if (args.some((a) => inlineFlag(name).test(a))) return null;
   const script = args.find((a) => !a.startsWith("-"));
   return script === undefined ? null : judgeScriptFile(script, false, 0, args.join(" "));
+}
+
+/** The flag that gives an interpreter its program as an argument: python -c, ruby -e, php -r. */
+function inlineFlag(name: string): RegExp {
+  if (/^(?:python|pypy)/.test(name)) return /^-[a-zA-Z]*c$/;
+  if (/^php/.test(name)) return /^-[a-zA-Z]*r$/;
+  return /^(?:-[a-zA-Z]*[eE]|--eval)$/;
 }
 
 /** Judge one simple command. `whole` is the entire command line, quoting removed. */
@@ -390,6 +403,45 @@ function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit |
   return replCannotBeJudged(code) ? "dynamic" : null;
 }
 
+/**
+ * 231: do this container's own protections hold, judged from what this process can do, never from an
+ * environment variable? Both must be seen: the approvals folder refuses writes (a write-access test, no
+ * record is written) and the signing key cannot be read. Anything else leaves the text checks on.
+ */
+export function containerProtections(dirs: ApprovalGuardDirs): { holds: boolean; reason: string } {
+  const code = (e: unknown): string => String((e as NodeJS.ErrnoException | null)?.code ?? "error");
+  try {
+    fs.accessSync(dirs.approvals, fs.constants.W_OK);
+    return { holds: false, reason: "the approvals folder is writable" };
+  } catch (e) {
+    if (!["EROFS", "EACCES", "EPERM"].includes(code(e)))
+      return { holds: false, reason: "the approvals folder cannot be checked: it is missing or the check failed" };
+  }
+  try {
+    fs.accessSync(path.format({ dir: dirs.keys, base: "approval-signing.key" }), fs.constants.R_OK);
+    return { holds: false, reason: "the signing key is readable" };
+  } catch (e) {
+    if (!["ENOENT", "EACCES", "EPERM", "ENOTDIR"].includes(code(e)))
+      return { holds: false, reason: "the signing key cannot be checked: the check failed" };
+  }
+  return { holds: true, reason: "the approvals folder is read-only and the signing key is not readable" };
+}
+
+/** 231: with the container's protections holding, only the path checks stay (keys folder, writes beside the approvals). */
+function pathOnlyHit(toolName: string, input: { code?: unknown; command?: unknown }, dirs: ApprovalGuardDirs) {
+  if (toolName === "REPL") {
+    if (typeof input.code !== "string") return null;
+    const folded = foldRepl(input.code, dirs.home);
+    if (names(input.code, dirs.keys, dirs.home) || names(folded, dirs.keys, dirs.home)) return "key";
+    const near = names(input.code, dirs.approvals, dirs.home) || names(folded, dirs.approvals, dirs.home);
+    return near && REPL_WRITES.test(input.code) ? "record" : null;
+  }
+  if (typeof input.command !== "string") return null;
+  if (names(input.command, dirs.keys, dirs.home)) return "key";
+  const quiet = input.command.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
+  return names(input.command, dirs.approvals, dirs.home) && WRITES.test(quiet) ? "record" : null;
+}
+
 /** Judge one tool call; null when it touches neither the records nor the key. */
 export function approvalGuardHit(
   toolName: unknown,
@@ -406,6 +458,8 @@ export function approvalGuardHit(
   if (typeof toolName !== "string") return null;
   scriptBase.cwd = cwd;
   scriptBase.home = dirs.home;
+  if ((toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
+    return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {
     // Code Mode: a JavaScript snippet, not a shell line. Its inner tool calls reach the hooks one by
     // one, but the snippet can also reach files or processes itself, so its text is read conservatively.
