@@ -1416,5 +1416,9 @@
   "242-ci-runs-the-two-pre-160-negative-control-test-files-instead-of-failing-on-a-shallow-checkout.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "243-check-on-the-current-maestro-whether-the-approval-guard-still-refuses-a-worker-s-read-only-epic-calls-and-whether-a-refused-epic-lookup-is-still-read-as-no-epic-and-fix-what-is-still-real.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
