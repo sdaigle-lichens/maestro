@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "epic": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/maestro-epic-channel.cjs"]
+    }
+  }
+}

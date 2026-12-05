@@ -109,6 +109,7 @@ __export(maestro_epic_exports, {
   markManagerUnreachable: () => markManagerUnreachable,
   mergeOutcomeMessage: () => mergeOutcomeMessage,
   newInboxAnnouncements: () => newInboxAnnouncements,
+  newInboxViews: () => newInboxViews,
   noStopCommitReason: () => noStopCommitReason,
   normalizeStop: () => normalizeStop,
   openManagerPlan: () => openManagerPlan,
@@ -146,6 +147,7 @@ __export(maestro_epic_exports, {
   verdictMessage: () => verdictMessage,
   verifyApprovalSignature: () => verifyApprovalSignature,
   waitingInboxCount: () => waitingInboxCount,
+  waitingInboxViews: () => waitingInboxViews,
   watchEndLine: () => watchEndLine,
   workerNameFor: () => workerNameFor,
   writeNote: () => writeNote,
@@ -2446,17 +2448,25 @@ function inboxPointer(entry) {
   return `report ${handle} for ${entry.task} is in ${entry.path}`;
 }
 function newInboxAnnouncements(projectRoot, slug, seen) {
-  const state = readEpicState(projectRoot, slug);
   const dir = epicDirFor(projectRoot, slug);
-  if (!state || !dir) throw new Error(`no epic "${slug}"`);
-  const lines = [];
-  for (const view of pendingInboxViews(state, dir, mainCheckoutRoot(projectRoot))) {
+  return newInboxViews(projectRoot, slug, seen).map((view) => announcement(view, slug, dir));
+}
+function newInboxViews(projectRoot, slug, seen) {
+  const views = waitingInboxViews(projectRoot, slug);
+  const fresh = [];
+  for (const view of views) {
     const key = announceKey(view);
     if (seen.has(key)) continue;
     seen.add(key);
-    lines.push(announcement(view, slug, dir));
+    fresh.push(view);
   }
-  return lines;
+  return fresh;
+}
+function waitingInboxViews(projectRoot, slug) {
+  const state = readEpicState(projectRoot, slug);
+  const dir = epicDirFor(projectRoot, slug);
+  if (!state || !dir) throw new Error(`no epic "${slug}"`);
+  return pendingInboxViews(state, dir, mainCheckoutRoot(projectRoot));
 }
 function announcedKind(view, dir) {
   if (view.kind === "review") return `manager review request, round ${view.round}`;
@@ -3937,6 +3947,7 @@ function approvalGuardReason(hit) {
   markManagerUnreachable,
   mergeOutcomeMessage,
   newInboxAnnouncements,
+  newInboxViews,
   noStopCommitReason,
   normalizeStop,
   openManagerPlan,
@@ -3974,6 +3985,7 @@ function approvalGuardReason(hit) {
   verdictMessage,
   verifyApprovalSignature,
   waitingInboxCount,
+  waitingInboxViews,
   watchEndLine,
   workerNameFor,
   writeNote,
