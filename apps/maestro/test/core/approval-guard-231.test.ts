@@ -6,7 +6,7 @@
 // Real files under os.tmpdir(); nothing is mocked. The manager-only words are built from pieces so this
 // source reads as data, not as a use.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -62,6 +62,10 @@ const readableKey = () => {
   fs.writeFileSync(keyFile, "-----BEGIN PRIVATE KEY-----\n", { mode: 0o600 });
 };
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 const repl = (code: string) => approvalGuardHit("REPL", { code }, tmp, dirs);
 const bash = (command: string) => approvalGuardHit("Bash", { command }, tmp, dirs);
 
@@ -70,6 +74,8 @@ describe("containerProtections: the guard decides from its own file access (231)
     const check = containerProtections(dirs);
     expect(check.holds).toBe(false);
     expect(check.reason).toMatch(/writable/);
+    expect(check.failed).toBe("approvals");
+    expect(check.reason).toMatch(/approvals-folder check failed/);
   });
 
   it.skipIf(!canChmod)("a read-only approvals folder with a readable key keeps the text checks on", () => {
@@ -78,13 +84,16 @@ describe("containerProtections: the guard decides from its own file access (231)
     const check = containerProtections(dirs);
     expect(check.holds).toBe(false);
     expect(check.reason).toMatch(/signing key is readable/);
+    expect(check.failed).toBe("key");
+    expect(check.reason).toMatch(/signing-key check failed/);
   });
 
-  it("an approvals folder that is missing cannot be checked, so the text checks stay on", () => {
+  it("an approvals folder that is missing never counts as protected, so the text checks stay on (237)", () => {
     fs.rmSync(dirs.approvals, { recursive: true, force: true });
     const check = containerProtections(dirs);
     expect(check.holds).toBe(false);
-    expect(check.reason).toMatch(/cannot be checked/);
+    expect(check.failed).toBe("approvals");
+    expect(check.reason).toMatch(/approvals folder is missing/);
   });
 
   it.skipIf(!canChmod)("a read-only approvals folder with no key file at all holds", () => {
@@ -107,6 +116,7 @@ describe("containerProtections: the guard decides from its own file access (231)
 
 describe("Docker worker with both protections holding (231)", () => {
   beforeEach(() => {
+    vi.stubEnv("MAESTRO_WORKER_RUNTIME", "docker");
     // Only meaningful where permissions bite; the skip keeps root runs honest.
     if (canChmod) protectedContainer();
   });

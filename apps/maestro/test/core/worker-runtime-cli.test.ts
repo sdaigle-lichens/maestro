@@ -18,6 +18,7 @@ import { defaultish } from "./fixtures/configs.js";
 import {
   containerSettingsOverride,
   containerTranscriptDir,
+  CONTAINER_APPROVALS_DIR,
   PROJECT_LABEL,
   TAG_INPUTS_LABEL,
   projectLabelFor,
@@ -480,10 +481,15 @@ describe("the launcher's resume mode and kept transcript (188)", () => {
 
     const mounts = argv.filter((_, i) => argv[i - 1] === "-v");
     expect(mounts).toContain(`${dir}:${containerTranscriptDir(root)}`);
-    // the container's home is not mounted beyond the transcript directory: no ~/.claude.json, no plugins
-    expect(mounts.filter((m) => m.includes(":/home/worker")).map((m) => m.split(":")[1])).toEqual([
-      containerTranscriptDir(root),
-    ]);
+    // the container's home is not mounted beyond the transcript directory and (237) the read-only approvals
+    // folder, always mounted so the approval guard sees the container's protections hold: no ~/.claude.json, no plugins
+    expect(
+      mounts
+        .filter((m) => m.includes(":/home/worker"))
+        .map((m) => m.split(":")[1])
+        .sort()
+    ).toEqual([containerTranscriptDir(root), CONTAINER_APPROVALS_DIR].sort());
+    expect(mounts.some((m) => m.endsWith(`:${CONTAINER_APPROVALS_DIR}:ro`))).toBe(true);
     expect(mounts.some((m) => m.includes(".claude.json"))).toBe(false);
   });
 

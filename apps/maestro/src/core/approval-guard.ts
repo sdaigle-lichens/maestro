@@ -404,27 +404,63 @@ function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit |
 }
 
 /**
- * 231: do this container's own protections hold, judged from what this process can do, never from an
- * environment variable? Both must be seen: the approvals folder refuses writes (a write-access test, no
- * record is written) and the signing key cannot be read. Anything else leaves the text checks on.
+ * 231, 237: do this container's own protections hold, judged from what this process can do, never from an
+ * environment variable? Both checks must pass: the APPROVALS check (the folder exists and refuses writes; a missing folder never counts,
+ * since a process that can create it can write records in it) and the KEY
+ * check (the signing key cannot be read). Anything else leaves the text checks on, and `reason` names which
+ * check failed and why (`failed`), so a refusal can say it.
  */
-export function containerProtections(dirs: ApprovalGuardDirs): { holds: boolean; reason: string } {
+export type ProtectionCheck =
+  { holds: true; reason: string; failed: null } | { holds: false; reason: string; failed: "approvals" | "key" };
+
+export function containerProtections(dirs: ApprovalGuardDirs): ProtectionCheck {
   const code = (e: unknown): string => String((e as NodeJS.ErrnoException | null)?.code ?? "error");
+  const approvals = (why: string): ProtectionCheck => ({
+    holds: false,
+    failed: "approvals",
+    reason: `the approvals-folder check failed: ${why}`,
+  });
+  const key = (why: string): ProtectionCheck => ({
+    holds: false,
+    failed: "key",
+    reason: `the signing-key check failed: ${why}`,
+  });
   try {
     fs.accessSync(dirs.approvals, fs.constants.W_OK);
-    return { holds: false, reason: "the approvals folder is writable" };
+    return approvals("the approvals folder is writable, so a record could be written");
   } catch (e) {
-    if (!["EROFS", "EACCES", "EPERM"].includes(code(e)))
-      return { holds: false, reason: "the approvals folder cannot be checked: it is missing or the check failed" };
+    const c = code(e);
+    if (!["EROFS", "EACCES", "EPERM"].includes(c))
+      return approvals(
+        c === "ENOENT" || c === "ENOTDIR"
+          ? "the approvals folder is missing, so it could be created and written"
+          : `the approvals folder could not be checked (${c})`
+      );
   }
   try {
     fs.accessSync(path.format({ dir: dirs.keys, base: "approval-signing.key" }), fs.constants.R_OK);
-    return { holds: false, reason: "the signing key is readable" };
+    return key("the signing key is readable");
   } catch (e) {
     if (!["ENOENT", "EACCES", "EPERM", "ENOTDIR"].includes(code(e)))
-      return { holds: false, reason: "the signing key cannot be checked: the check failed" };
+      return key(`the signing key could not be checked (${code(e)})`);
   }
-  return { holds: true, reason: "the approvals folder is read-only and the signing key is not readable" };
+  return {
+    holds: true,
+    failed: null,
+    reason: "the approvals folder refuses writes and the signing key is not readable",
+  };
+}
+
+/**
+ * 237: the sentence a refusal carries when it came from the text checks inside a container that did not
+ * pass `containerProtections`: empty when the call was judged by path alone or the protections hold.
+ */
+export function textChecksNote(toolName: unknown, dirs: ApprovalGuardDirs): string {
+  if (toolName !== "REPL" && !(typeof toolName === "string" && SHELL_TOOLS.has(toolName))) return "";
+  const check = containerProtections(dirs);
+  return check.holds
+    ? ""
+    : `Why the text checks are on in this container: the container's protections did not count, because ${check.reason}. If that is wrong, the container is mis-detected: tell the manager.`;
 }
 
 /** 231: with the container's protections holding, only the path checks stay (keys folder, writes beside the approvals). */
@@ -458,7 +494,13 @@ export function approvalGuardHit(
   if (typeof toolName !== "string") return null;
   scriptBase.cwd = cwd;
   scriptBase.home = dirs.home;
-  if ((toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
+  // 237: the shortcut belongs to a Docker worker only. The runtime flag can only keep the text checks ON (a
+  // host never gets the shortcut, whatever its folders look like); it never turns them off by itself.
+  if (
+    process.env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker" &&
+    (toolName === "REPL" || SHELL_TOOLS.has(toolName)) &&
+    containerProtections(dirs).holds
+  )
     return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {
     // Code Mode: a JavaScript snippet, not a shell line. Its inner tool calls reach the hooks one by
@@ -590,6 +632,6 @@ const GUARD_REASONS: Record<ApprovalGuardHit, string> = {
     "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected",
 };
 
-export function approvalGuardReason(hit: ApprovalGuardHit): string {
-  return `Maestro approval guard: ${GUARD_REASONS[hit]}. Do not work around this.`;
+export function approvalGuardReason(hit: ApprovalGuardHit, note = ""): string {
+  return `Maestro approval guard: ${GUARD_REASONS[hit]}. Do not work around this.${note ? ` ${note}` : ""}`;
 }

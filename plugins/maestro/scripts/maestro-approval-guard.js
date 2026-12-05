@@ -133,8 +133,13 @@ function isManagerSession(p, epics) {
       approvals: epics.approvalsDir(home),
       keys: epics.keysDir(home),
     });
-    if (hit && (hit === "key" || hit === "recorder" || hit === "dynamic" || !isManagerSession(p, epics)))
-      reason = epics.approvalGuardReason(hit);
+    if (hit && (hit === "key" || hit === "recorder" || hit === "dynamic" || !isManagerSession(p, epics))) {
+      // 237: inside a container, a refusal from the text checks says which protection check failed.
+      const note = epics.isContainerWorker()
+        ? epics.textChecksNote(p.tool_name, { home, approvals: epics.approvalsDir(home), keys: epics.keysDir(home) })
+        : "";
+      reason = epics.approvalGuardReason(hit, note);
+    }
   } catch (err) {
     // Fail closed only for a call that visibly names the records or the key.
     if (/\.config[\\/]+maestro[\\/]+(approvals|keys)/.test(JSON.stringify(p.tool_input ?? {})))

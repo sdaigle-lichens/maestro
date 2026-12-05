@@ -342,7 +342,7 @@ to a containerized worker (`managerApprovalApplies`): a host worker always asks 
 | Piece | Where |
 | --- | --- |
 | Record directory | `~/.config/maestro/approvals/` (`MAESTRO_APPROVALS_DIR` overrides). Outside the repo. Files: `<project>/<epic>/<task stem>/<stop>.json`. |
-| Container mount | Read-only at `/home/worker/.config/maestro/approvals`, added only when the setting is on (`workerMounts`); `MAESTRO_APPROVALS_DIR` points there. A worker reads records, never writes one. |
+| Container mount | Read-only at `/home/worker/.config/maestro/approvals`, always mounted by the launcher since `237` (the host creates the folder, whatever the settings); `MAESTRO_APPROVALS_DIR` points there. A worker launched before `237` with both approval settings off has no mount and must be relaunched. A worker reads records, never writes one. |
 | Manager's decision | `maestro-epic.cjs approve --task <t> --stop <stop> --commit <sha> --decision approved\|rejected`, `source: "manager"`. |
 | Escalation | `approval-escalate` writes `<stop>.escalation.json` and prints the question to ask the user. |
 | User's answer | PostToolUse `AskUserQuestion` on `maestro-human-review-gate` (`source: "user"`). Records only in the epic's manager session (its stored name equals the recorded manager), only for a question carrying the `approval-escalation:<task>:<stop>` marker, and only for an answer starting "Approve" or "Reject". |
