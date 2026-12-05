@@ -1,6 +1,6 @@
 ---
 name: maestro-manager
-description: "Coordinates one epic: related Maestro tasks that several /maestro sessions work on at once. Opens or resumes the epic, finds the live sessions by name, spawns workers for ready, unclaimed tasks in herdr tabs (up to 5 at once; without herdr it prints the claude -n commands to run), then loops on worker reports: acknowledges each, rewires or adds tickets with to-maestro-tasks, offers maestro-post-mortem or a maestro-team-meeting, messages the sibling sessions affected, and notifies other epics' managers through a durable cross-epic note. Use when the user wants to manage, coordinate, open or resume an epic, asks a session to manage a set of tasks, a worker session sends a report or a manager review request (direction only: on-track, redirect or escalate) to its manager, or another epic's manager sends a note."
+description: "Coordinates one epic: related Maestro tasks that several /maestro sessions work on at once. Opens or resumes the epic, finds the live sessions by name, spawns workers for ready, unclaimed tasks in herdr tabs (up to 5 at once; without herdr it prints the claude -n commands to run), then loops on worker reports: acknowledges each, rewires or adds tickets with to-maestro-tasks, offers maestro-post-mortem or a maestro-team-meeting, messages the sibling sessions affected, and notifies other epics' managers through a durable cross-epic note, and opens another epic's closed manager when a note asks for a reply. Use when the user wants to manage, coordinate, open or resume an epic, asks a session to manage a set of tasks, a worker session sends a report or a manager review request (direction only: on-track, redirect or escalate) to its manager, or another epic's manager sends a note."
 ---
 
 # Maestro Manager
@@ -73,6 +73,8 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
      scope and decisions with the user.
    - **Existing** (`node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" list`): `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" set-manager <slug>`, in case the epic still
      records an older name for its manager.
+   - `create` and `set-manager` also record this session's id beside the name (`show` prints it as `manager session`),
+     which is how a closed manager is resumed (**A manager that is closed**). A rename keeps the id.
 2. `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" show <slug>` prints the manager and workers, each task's status with the session name that
    claimed it (`(unnamed)` if none), the unacknowledged reports and notes, the manager review
    requests waiting for a verdict, and the cross-epic dependencies. Read `EPIC.md` too.
@@ -592,15 +594,51 @@ declare their files.
 
 **How.** Write the note first, then message:
 
-1. `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" note <other-slug> --from-epic <slug> --subject "<one line>" --file -`
-   with the body on stdin. It writes the other epic's inbox and prints the note id, its file and the
+1. `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" note <other-slug> --from-epic <slug> --subject "<one line>" [--needs-reply] --file -`
+   with the body on stdin. Add `--needs-reply` only when you need an answer from that manager; `reports`, `show` and
+   `watch` then mark the note NEEDS REPLY. Without it the note is a plain note. It writes the other epic's inbox and prints the note id, its file and the
    manager to message, or says none is recorded.
 2. If that manager is live in `ListAgents`, send it one short line: `note n002 from <slug> is in
-   <file>`. If not, don't message it; the note waits unacknowledged for its resume.
+   <file>`. If not, don't message it; the note waits unacknowledged for its resume. A note sent with
+   `--needs-reply` to a manager that is not live also follows **A manager that is closed**.
 
 **Receiving.** Notes arrive with reports, on resume and in the loop. Read the file, run
 `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" ack <slug> <nNNN>`, reply one line to the sending manager, then decide
 whether your own tickets or sessions change.
+
+## A manager that is closed
+
+**When.** Only after you sent a `--needs-reply` note and the receiving epic's manager has no entry in `ListAgents`.
+A plain note never opens a manager: it waits in the inbox, as before.
+
+**Which action.** Run `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" open-policy <other-slug>`. It reads the project's
+`open_closed_managers` (`ask` by default; an unknown value reads as `ask`) and `open_closed_managers_always`, both
+edited on the desktop app's `/maestro` page:
+
+| Setting | Action |
+| --- | --- |
+| `never` | Do nothing. The note waits for the manager's next resume. |
+| `ask`, or the epic is not in the always-list | Ask the user (below). |
+| `auto`, or the epic is in `open_closed_managers_always` | Open it without asking. |
+
+**The question.** One `AskUserQuestion`, naming the epic and the note, with the options **Yes**, **Yes, always for that epic**
+and **No**.
+
+- **Yes**: open it this once.
+- **Yes, always for that epic**: run `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" open-always <other-slug>`, then open it.
+  Never edit `.claude/maestro.json` by hand.
+- **No**: do nothing; the note waits.
+
+The answer is a choice about opening a session. It is not an approval of any commit, merge or push, and nothing about the
+approval rules changes.
+
+**Opening it.** `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" open-manager <other-slug>` prints the launch directory (the main
+checkout), a tab label and one command: `claude --resume <recorded session id>`, or, when the epic records no session id, a fresh
+`claude -n <recorded name> '/maestro-manager <other-slug>'`. It refuses when that manager is live. Then start it the way
+**Spawning workers** starts a worker, including its herdr checks: `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <launch
+directory> --label <tab label> --no-focus`, then `herdr pane run <pane id> "<command>"`. Without herdr, or not inside herdr, print the
+command and the directory for the user to run. Do not add the pane to the other epic: that manager records itself. The opened manager resumes
+normally and handles everything waiting in its inbox, not only your note. Do not message it until it appears in `ListAgents`.
 
 ## What you do not do
 

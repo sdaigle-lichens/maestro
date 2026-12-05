@@ -93,6 +93,23 @@ function resolveWorkerModel(cfg) {
   const t = v.trim();
   return t === "" ? void 0 : t;
 }
+function resolveOpenClosedManagers(cfg) {
+  if (!cfg || cfg.version !== 3) return "ask";
+  const v = cfg.open_closed_managers;
+  if (typeof v !== "string") return "ask";
+  const t = v.trim().toLowerCase();
+  return t === "auto" || t === "never" ? t : "ask";
+}
+function resolveOpenClosedManagersAlways(cfg) {
+  if (!cfg || cfg.version !== 3 || !Array.isArray(cfg.open_closed_managers_always)) return [];
+  const out = [];
+  for (const v of cfg.open_closed_managers_always) {
+    if (typeof v !== "string") continue;
+    const t = v.trim();
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out;
+}
 function mergeSlice(current, input) {
   const next = { ...current, version: 3 };
   if (input.sliceType === "workflows") {
@@ -129,6 +146,19 @@ function mergeSlice(current, input) {
     if (next.worker_runtime !== "docker") delete next.worker_code_mode;
     else if (codeMode === true) next.worker_code_mode = true;
     else if (codeMode !== void 0) delete next.worker_code_mode;
+  } else if (input.sliceType === "open-closed-managers") {
+    const mode = resolveOpenClosedManagers({
+      version: 3,
+      open_closed_managers: input.slice.open_closed_managers
+    });
+    if (mode === "ask") delete next.open_closed_managers;
+    else next.open_closed_managers = mode;
+    const list = resolveOpenClosedManagersAlways({
+      version: 3,
+      open_closed_managers_always: input.slice.open_closed_managers_always
+    });
+    if (list.length === 0) delete next.open_closed_managers_always;
+    else next.open_closed_managers_always = list;
   }
   return next;
 }

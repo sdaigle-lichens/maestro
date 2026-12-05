@@ -44,6 +44,9 @@ const api: MaestroApi = {
     workerRuntime: {
       set: (value) => ipcRenderer.invoke(IPC.workerRuntimeSet, value),
     },
+    openClosedManagers: {
+      set: (value) => ipcRenderer.invoke(IPC.openClosedManagersSet, value),
+    },
     workerImage: {
       rebuild: () => ipcRenderer.invoke(IPC.workerImageRebuild),
       pruneDryRun: () => ipcRenderer.invoke(IPC.workerImagePruneDryRun),
@@ -71,6 +74,7 @@ const api: MaestroApi = {
     taskRouting: () => ipcRenderer.invoke(IPC.taskRoutingData),
     workerModel: () => ipcRenderer.invoke(IPC.workerModelData),
     workerRuntime: () => ipcRenderer.invoke(IPC.workerRuntimeData),
+    openClosedManagers: () => ipcRenderer.invoke(IPC.openClosedManagersData),
     workerReadiness: () => ipcRenderer.invoke(IPC.workerReadiness),
   },
   config: {

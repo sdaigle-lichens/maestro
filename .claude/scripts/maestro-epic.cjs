@@ -67,6 +67,19 @@
 //       note path and the receiving manager's session name to message, or says none is recorded
 //       and a resumed manager will list it. Refuses an unknown epic on either side, a note to the
 //       sender's own epic, and an empty body. A note is a teammate's request, never the user's approval.
+//       `245`: --needs-reply marks the note as needing an answer: recorded in the note file header
+//       (`- Needs reply: yes`) and its log entry (`needs_reply`), and marked NEEDS REPLY by `show`,
+//       `reports` and `watch`. Without it the note behaves as before. Only such a note can open a
+//       closed manager (see open-policy / open-manager).
+//   node maestro-epic.cjs open-policy <slug>
+//       `245`: what to do when the epic's manager is not live after a --needs-reply note: the project's
+//       open_closed_managers (ask|auto|never, default ask) and open_closed_managers_always decide.
+//   node maestro-epic.cjs open-manager <slug> [--json]
+//       `245`: prints how to open the epic's closed manager (from the MAIN checkout): `claude --resume
+//       <recorded session id>`, else a fresh `claude -n <name> '/maestro-manager <slug>'`. Refuses (exit 1)
+//       when that manager is live. The manager skill runs it in a herdr tab, else prints it for the user.
+//   node maestro-epic.cjs open-always <slug>
+//       `245`: adds the slug to open_closed_managers_always in maestro.json (never hand-edit the file).
 //   node maestro-epic.cjs review-request --task <NNN-task.md> --file <review file> [--from "<session name>"]
 //       `132`: a worker at a `manager review` stop records its direction brief (the round's review
 //       file, which must already exist) as a review request mNNN, numbered as the ticket's next
@@ -207,6 +220,7 @@ function parse(args) {
     if (args[i] === "--json") flags.json = true;
     else if (args[i] === "--force") flags.force = true;
     else if (args[i] === "--unreachable") flags.unreachable = true;
+    else if (args[i] === "--needs-reply") flags.needsReply = true;
     else if (args[i].startsWith("--") && i + 1 < args.length) {
       flags[args[i].slice(2)] = args[i + 1];
       i += 1;
@@ -266,7 +280,9 @@ try {
       const slug = need(positional[0], "create <slug> [--goal <text>] [--manager <name>]");
       // The creating session is the manager: see managerName for which name is recorded.
       const manager = managerName(flags.manager);
-      const { dir } = epics.createEpic(projectDir, slug, { goal: flags.goal, manager });
+      // `245`: the creating session's id is recorded beside the name, so a closed manager can be resumed.
+      const sessionId = manager ? (resolveSessionId(null) ?? undefined) : undefined;
+      const { dir } = epics.createEpic(projectDir, slug, { goal: flags.goal, manager, sessionId });
       process.stdout.write(
         `Maestro epic: created "${slug}" at ${dir}\n  edit ${path.join(dir, "EPIC.md")} for the goal, scope and decisions\n` +
           (manager ? `  manager: "${manager}"${overrideNote(flags.manager, manager)}\n` : "")
@@ -329,7 +345,9 @@ try {
         fail(
           `"${worker}" is a recorded worker of "${slug}": a worker is never its manager. If the user wants this session to manage the epic, they confirm it, then remove-worker ${slug} "${worker}" first`
         );
-      epics.setManager(projectDir, slug, name);
+      // `245`: the calling session's id is recorded beside the name; with none (a plain terminal) the
+      // id already recorded is kept.
+      epics.setManager(projectDir, slug, name, resolveSessionId(null));
       process.stdout.write(`Maestro epic: manager of "${slug}" is now "${name}"${overrideNote(positional[1], name)}\n`);
       break;
     }
@@ -411,7 +429,8 @@ try {
       break;
     }
     case "note": {
-      const usage = 'note <to-slug> --from-epic <slug> [--from "<session name>"] [--subject "<text>"] --file <path>|-';
+      const usage =
+        'note <to-slug> --from-epic <slug> [--from "<session name>"] [--subject "<text>"] [--needs-reply] --file <path>|-';
       const to = need(positional[0], usage);
       const fromEpic = need(flags["from-epic"], usage);
       const file = need(flags.file, usage);
@@ -421,10 +440,46 @@ try {
         fromEpic,
         from: preferOwn(flags.from),
         subject: flags.subject,
+        needsReply: flags.needsReply === true,
       });
       process.stdout.write(
-        `Maestro epic: note ${r.id} from "${fromEpic}" to "${r.epic}" written to ${r.file}\n` +
-          epics.deliveryWords("note", r, { fromEpic }, epics.isContainerWorker())
+        `Maestro epic: note ${r.id}${flags.needsReply === true ? " (needs a reply)" : ""} from "${fromEpic}" to "${r.epic}" written to ${r.file}\n` +
+          epics.deliveryWords("note", r, { fromEpic }, epics.isContainerWorker()) +
+          (flags.needsReply === true
+            ? `  This note needs a reply. If "${r.epic}"'s manager is not live (no ListAgents entry), run \`open-policy ${r.epic}\` and follow the maestro-manager skill's "A manager that is closed" section; a plain note never opens a manager.\n`
+            : "")
+      );
+      break;
+    }
+    case "open-policy": {
+      // `245`: what the sender of a --needs-reply note does when the receiving manager is not live.
+      const slug = need(positional[0], "open-policy <slug>");
+      if (!epics.readEpicState(projectDir, slug)) fail(`no epic "${slug}"`);
+      const policy = epics.openPolicyFor(projectDir, slug);
+      const words = {
+        never: "never: do nothing, the note waits in the inbox until the manager is opened",
+        ask: "ask: ask the user (Yes / Yes, always for that epic / No) before opening it",
+        open: "open: open the manager without asking",
+      };
+      process.stdout.write(`Maestro epic: open policy for "${slug}": ${words[policy]}\n`);
+      break;
+    }
+    case "open-manager": {
+      // `245`: open (print the command to open) a closed epic manager. Refuses a live one.
+      const slug = need(positional[0], "open-manager <slug> [--json]");
+      const plan = epics.openManagerPlan(projectDir, slug);
+      process.stdout.write(flags.json ? `${JSON.stringify(plan)}\n` : epics.formatOpenManagerPlan(plan));
+      break;
+    }
+    case "open-always": {
+      // `245`: "Yes, always for that epic": the only way the list is written besides the /maestro page.
+      const slug = need(positional[0], "open-always <slug>");
+      if (!epics.readEpicState(projectDir, slug)) fail(`no epic "${slug}"`);
+      const added = epics.addOpenClosedManagerAlways(mainCheckoutRoot(projectDir), slug);
+      process.stdout.write(
+        added
+          ? `Maestro epic: "${slug}" added to open_closed_managers_always: its closed manager now opens without asking (unless open_closed_managers is never)\n`
+          : `Maestro epic: "${slug}" is already in open_closed_managers_always\n`
       );
       break;
     }
@@ -734,7 +789,8 @@ try {
       fail(
         "unknown command. Usage:\n  create <slug>\n  list [--json]\n  link <slug> <task.md>...\n  unlink <task.md>...\n  show <slug> [--json]\n  ready <slug> [--cap <n>] [--json]\n" +
           "  set-manager <slug> <name>\n  add-worker <slug> <name>\n  remove-worker <slug> <name>\n  finish-worker <slug> <name>\n  report --task <task.md> [--file <path>|-]\n" +
-          "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] --file <path>|-\n" +
+          "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] [--needs-reply] --file <path>|-\n" +
+          "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n" +
           "  review-request --task <task.md> --file <review file> [--from <name>]\n" +
           "  review-verdict --task <task.md> <on-track|redirect|escalate> [--by <name>]\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
           "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected>\n" +

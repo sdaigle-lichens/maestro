@@ -28,6 +28,7 @@ import type {
   MaestroTaskRoutingSlice,
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
+  MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
   MaestroReportEntry,
@@ -167,6 +168,7 @@ export type {
   MaestroTaskRoutingSlice,
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
+  MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
   MaestroReportEntry,
@@ -408,6 +410,16 @@ export interface WorkerModelData {
  * (`resolveWorkerRuntime`, `resolveManagerApproval`): an absent, blank or unknown `worker_runtime`
  * reads back "host", and anything but boolean `true` reads back `managerApproval: false`.
  */
+/**
+ * `245`: what the /maestro page's "Closed managers" control needs. `mode` is RESOLVED
+ * (`resolveOpenClosedManagers`: absent or unknown reads "ask"); `always` is the resolved slug list.
+ * `set` writes the `open-closed-managers` slice (only those two keys) and returns what is stored.
+ */
+export interface OpenClosedManagersData {
+  mode: "ask" | "auto" | "never";
+  always: string[];
+}
+
 export interface WorkerRuntimeData {
   workerRuntime: "host" | "docker";
   managerApproval: boolean;
@@ -523,6 +535,11 @@ export const IPC = {
   // resolve a `WorkerLauncherResult` and never reject on a failed run.
   workerRuntimeData: "data:worker-runtime",
   workerRuntimeSet: "project:worker-runtime:set",
+  // `245`: opening a closed epic manager. `data:open-closed-managers` reads the resolved mode and
+  // always-list; `project:open-closed-managers:set` writes the `open-closed-managers` slice (only
+  // `open_closed_managers` and `open_closed_managers_always`) and returns what is now stored.
+  openClosedManagersData: "data:open-closed-managers",
+  openClosedManagersSet: "project:open-closed-managers:set",
   workerReadiness: "data:worker-readiness",
   workerImageRebuild: "project:worker-image:rebuild",
   workerImagePruneDryRun: "project:worker-image:prune-dry-run",
@@ -870,6 +887,15 @@ export interface MaestroApi {
        */
       set(value: WorkerRuntimeData): Promise<WorkerRuntimeData>;
     };
+    openClosedManagers: {
+      /**
+       * `245`: set the OPEN project's `open_closed_managers` mode and `open_closed_managers_always`
+       * list together. Saves the `open-closed-managers` slice and nothing else ("ask" and an empty
+       * list remove their keys). Removing an epic from the list is a save without it. Returns what is
+       * now stored, resolved. Rejects when no project is open.
+       */
+      set(value: OpenClosedManagersData): Promise<OpenClosedManagersData>;
+    };
     workerImage: {
       /**
        * `181`: build (or reuse) the open project's worker image through the project's launcher
@@ -969,6 +995,11 @@ export interface MaestroApi {
      * `{ workerRuntime: "host", managerApproval: false, approvalsInManager: false }`.
      */
     workerRuntime(): Promise<WorkerRuntimeData>;
+    /**
+     * `245`: the open project's RESOLVED `open_closed_managers` and `open_closed_managers_always`.
+     * Never rejects: no project open, or absent values, read back `{ mode: "ask", always: [] }`.
+     */
+    openClosedManagers(): Promise<OpenClosedManagersData>;
     /**
      * `181`: Docker readiness, computed in the main process: whether the Docker daemon answers
      * (`docker info`) and whether the worker token file exists (existence only; the token is never

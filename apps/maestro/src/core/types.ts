@@ -206,6 +206,18 @@ export interface MaestroConfigV3 {
    */
   worker_code_mode?: boolean;
   /**
+   * `245`: what a manager does after sending a `--needs-reply` note to an epic whose manager is not
+   * live: "ask" the user (default; absent or any unknown value reads as "ask"), "auto" open it, or
+   * "never" (the note waits). Written by the `open-closed-managers` slice;
+   * `resolveOpenClosedManagers` in `config.ts` is the one reader.
+   */
+  open_closed_managers?: "ask" | "auto" | "never";
+  /**
+   * `245`: epic slugs whose closed manager opens without asking ("Yes, always for that epic").
+   * Written by the `open-closed-managers` slice and by `maestro-epic.cjs open-always`, never by hand.
+   */
+  open_closed_managers_always?: string[];
+  /**
    * The project's full verification command (`170`), run by `maestro-task-status.cjs merge` on the
    * merged result, as a shell command line in the main checkout (e.g. `pnpm verify`, `make check`).
    * Absent means "detect it" (`resolveVerifyCommand` in `verify-command.ts`: a package.json `verify`
@@ -271,6 +283,15 @@ export interface MaestroWorkerRuntimeSlice {
 }
 
 /**
+ * The `open-closed-managers` slice (`245`): writes only `open_closed_managers` and
+ * `open_closed_managers_always`. "ask" (the default) and an empty list remove their key.
+ */
+export interface MaestroOpenClosedManagersSlice {
+  open_closed_managers: "ask" | "auto" | "never";
+  open_closed_managers_always: string[];
+}
+
+/**
  * One save of one slice of `maestro.json`: the input of the config merge in `config.ts` and, as
  * `SaveInput`, of the renderer's save over IPC. Defined once here so a new slice cannot be added to
  * one and missed in the other.
@@ -282,7 +303,8 @@ export type ConfigSlice =
   | { sliceType: "skill-lists"; slice: MaestroSkillListsSlice }
   | { sliceType: "task-routing"; slice: MaestroTaskRoutingSlice }
   | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
-  | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice };
+  | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice }
+  | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice };
 
 /**
  * One agent's report entry in the project's `reports` slice.

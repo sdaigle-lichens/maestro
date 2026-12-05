@@ -47,6 +47,7 @@ __export(maestro_epic_exports, {
   WORKER_BASE_ENV: () => WORKER_BASE_ENV,
   acknowledgeMergeRequestReports: () => acknowledgeMergeRequestReports,
   acknowledgeReport: () => acknowledgeReport,
+  addOpenClosedManagerAlways: () => addOpenClosedManagerAlways,
   addWorker: () => addWorker,
   approvalFile: () => approvalFile,
   approvalGuardHit: () => approvalGuardHit,
@@ -82,6 +83,7 @@ __export(maestro_epic_exports, {
   formatBoundary: () => formatBoundary,
   formatEpic: () => formatEpic,
   formatInboxEntry: () => formatInboxEntry,
+  formatOpenManagerPlan: () => formatOpenManagerPlan,
   formatReady: () => formatReady,
   gateManagerApproval: () => gateManagerApproval,
   herdrPaneRunner: () => herdrPaneRunner,
@@ -90,6 +92,7 @@ __export(maestro_epic_exports, {
   isContainerWorker: () => isContainerWorker,
   isEscalationQuestion: () => isEscalationQuestion,
   isEscalationReason: () => isEscalationReason,
+  isManagerSessionLive: () => isManagerSessionLive,
   isMergeRequestReport: () => isMergeRequestReport,
   isReviewVerdict: () => isReviewVerdict,
   isValidEpicSlug: () => isValidEpicSlug,
@@ -108,6 +111,8 @@ __export(maestro_epic_exports, {
   newInboxAnnouncements: () => newInboxAnnouncements,
   noStopCommitReason: () => noStopCommitReason,
   normalizeStop: () => normalizeStop,
+  openManagerPlan: () => openManagerPlan,
+  openPolicyFor: () => openPolicyFor,
   parseEscalationAnswer: () => parseEscalationAnswer,
   parseEscalationAnswers: () => parseEscalationAnswers,
   prefilledMarkedAnswer: () => prefilledMarkedAnswer,
@@ -1485,12 +1490,111 @@ function readConfig(projectRoot) {
   if (!parsed) return blankConfig();
   return parsed.version === 3 ? parsed : blankConfig();
 }
+function serializeConfig(cfg) {
+  return JSON.stringify(cfg, null, 2);
+}
+function writeConfig(projectRoot, cfg) {
+  const claudeDir = import_node_path13.default.join(projectRoot, ".claude");
+  if (!import_node_fs15.default.existsSync(claudeDir)) import_node_fs15.default.mkdirSync(claudeDir, { recursive: true });
+  const p = maestroJsonPath(projectRoot);
+  import_node_fs15.default.writeFileSync(p, serializeConfig(cfg));
+  return p;
+}
 function resolveWorkerModel(cfg) {
   if (!cfg || cfg.version !== 3) return void 0;
   const v = cfg.worker_model;
   if (typeof v !== "string") return void 0;
   const t = v.trim();
   return t === "" ? void 0 : t;
+}
+function resolveOpenClosedManagers(cfg) {
+  if (!cfg || cfg.version !== 3) return "ask";
+  const v = cfg.open_closed_managers;
+  if (typeof v !== "string") return "ask";
+  const t = v.trim().toLowerCase();
+  return t === "auto" || t === "never" ? t : "ask";
+}
+function resolveOpenClosedManagersAlways(cfg) {
+  if (!cfg || cfg.version !== 3 || !Array.isArray(cfg.open_closed_managers_always)) return [];
+  const out = [];
+  for (const v of cfg.open_closed_managers_always) {
+    if (typeof v !== "string") continue;
+    const t = v.trim();
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out;
+}
+function resolveOpenClosedManagerPolicy(cfg, slug) {
+  const mode = resolveOpenClosedManagers(cfg);
+  if (mode === "never") return "never";
+  if (mode === "auto" || resolveOpenClosedManagersAlways(cfg).includes(slug)) return "open";
+  return "ask";
+}
+function addOpenClosedManagerAlways(projectRoot, slug) {
+  const cfg = readConfig(projectRoot);
+  if (!cfg) throw new Error("this project has no .claude/maestro.json: install Maestro first");
+  const list = resolveOpenClosedManagersAlways(cfg);
+  if (list.includes(slug)) return false;
+  writeConfig(
+    projectRoot,
+    mergeSlice(cfg, {
+      sliceType: "open-closed-managers",
+      slice: { open_closed_managers: resolveOpenClosedManagers(cfg), open_closed_managers_always: [...list, slug] }
+    })
+  );
+  return true;
+}
+function mergeSlice(current, input) {
+  const next = { ...current, version: 3 };
+  if (input.sliceType === "workflows") {
+    next.agents_available = input.slice.agents_available;
+    next.skills_available = input.slice.skills_available;
+    next.workflow_instances = input.slice.workflow_instances;
+    next.workflows = input.slice.workflows;
+  } else if (input.sliceType === "rules") {
+    next.rules = input.slice.rules;
+  } else if (input.sliceType === "project-tags") {
+    next.project_tags = input.slice.project_tags;
+  } else if (input.sliceType === "skill-lists") {
+    next.start_skills = input.slice.start_skills;
+    next.end_skills = input.slice.end_skills;
+    if (input.slice.landing_skill !== void 0) next.landing_skill = input.slice.landing_skill;
+    if (input.slice.pr_skill !== void 0) next.pr_skill = input.slice.pr_skill;
+  } else if (input.sliceType === "task-routing") {
+    next.use_maestro_tasks = input.slice.use_maestro_tasks;
+  } else if (input.sliceType === "worker-model") {
+    const model = resolveWorkerModel({ version: 3, worker_model: input.slice.worker_model });
+    if (model === void 0) delete next.worker_model;
+    else next.worker_model = model;
+  } else if (input.sliceType === "worker-runtime") {
+    const inManager = input.slice.approvals_in_manager;
+    if (inManager === true) next.approvals_in_manager = true;
+    else if (inManager !== void 0) delete next.approvals_in_manager;
+    const runtime = input.slice.worker_runtime;
+    if (typeof runtime === "string" && runtime.trim().toLowerCase() === "docker") next.worker_runtime = "docker";
+    else delete next.worker_runtime;
+    if (next.worker_runtime === "docker" && input.slice.manager_approval === true)
+      next.manager_approval = true;
+    else delete next.manager_approval;
+    const codeMode = input.slice.worker_code_mode;
+    if (next.worker_runtime !== "docker") delete next.worker_code_mode;
+    else if (codeMode === true) next.worker_code_mode = true;
+    else if (codeMode !== void 0) delete next.worker_code_mode;
+  } else if (input.sliceType === "open-closed-managers") {
+    const mode = resolveOpenClosedManagers({
+      version: 3,
+      open_closed_managers: input.slice.open_closed_managers
+    });
+    if (mode === "ask") delete next.open_closed_managers;
+    else next.open_closed_managers = mode;
+    const list = resolveOpenClosedManagersAlways({
+      version: 3,
+      open_closed_managers_always: input.slice.open_closed_managers_always
+    });
+    if (list.length === 0) delete next.open_closed_managers_always;
+    else next.open_closed_managers_always = list;
+  }
+  return next;
 }
 
 // src/core/epics.ts
@@ -1630,7 +1734,11 @@ _Record decisions here as the manager makes them._
   const state = {
     slug,
     created_at: now(),
-    manager: options.manager ? { name: options.manager, set_at: now() } : null,
+    manager: options.manager ? {
+      name: options.manager,
+      set_at: now(),
+      ...validSessionId(options.sessionId) ? { session_id: options.sessionId } : {}
+    } : null,
     workers: [],
     log: []
   };
@@ -1658,9 +1766,13 @@ function listEpicSummaries(projectRoot) {
     ];
   });
 }
-function setManager(projectRoot, slug, name) {
+function validSessionId(id) {
+  return isValidSessionId(id);
+}
+function setManager(projectRoot, slug, name, sessionId) {
   updateState(projectRoot, slug, (s) => {
-    s.manager = { name, set_at: now() };
+    const id = validSessionId(sessionId) ? sessionId : s.manager?.session_id;
+    s.manager = { name, set_at: now(), ...validSessionId(id) ? { session_id: id } : {} };
   });
 }
 function currentLaunchSettings(projectRoot) {
@@ -1891,7 +2003,7 @@ function writeNote(projectRoot, toSlug, body, options) {
 - From epic: ${fromEpic}
 ${from ? `- From session: ${from}
 ` : ""}${subject ? `- Subject: ${subject}
-` : ""}- Written: ${at}
+` : ""}${options.needsReply ? "- Needs reply: yes\n" : ""}- Written: ${at}
 
 `;
     import_node_fs16.default.mkdirSync(import_node_path14.default.join(dir, INBOX_DIR), { recursive: true });
@@ -1903,6 +2015,7 @@ ${from ? `- From session: ${from}
       from_epic: fromEpic,
       ...from ? { from } : {},
       ...subject ? { subject } : {},
+      ...options.needsReply ? { needs_reply: true } : {},
       file: rel,
       at
     });
@@ -2308,6 +2421,7 @@ function showEpic(projectRoot, slug, home = import_node_os.default.homedir()) {
     dir,
     goalFile: import_node_path14.default.join(dir, EPIC_FILE),
     manager: state.manager?.name ?? null,
+    managerSessionId: state.manager?.session_id ?? null,
     workers: state.workers.filter((w) => !w.finished_at),
     finishedWorkers: state.workers.filter((w) => w.finished_at),
     tasks,
@@ -2327,7 +2441,8 @@ function inboxPointer(entry) {
   if (entry.kind === "review")
     return `manager review ${entry.id} (round ${entry.round}) for ${entry.task} is in ${entry.path}`;
   const handle = entry.handle ?? entry.id;
-  if (entry.kind === "note") return `note ${handle} from epic ${entry.from_epic} is in ${entry.path}`;
+  if (entry.kind === "note")
+    return `note ${handle}${entry.needs_reply ? " (NEEDS A REPLY)" : ""} from epic ${entry.from_epic} is in ${entry.path}`;
   return `report ${handle} for ${entry.task} is in ${entry.path}`;
 }
 function newInboxAnnouncements(projectRoot, slug, seen) {
@@ -2345,7 +2460,7 @@ function newInboxAnnouncements(projectRoot, slug, seen) {
 }
 function announcedKind(view, dir) {
   if (view.kind === "review") return `manager review request, round ${view.round}`;
-  if (view.kind === "note") return "note";
+  if (view.kind === "note") return view.needs_reply ? "note, needs a reply" : "note";
   let body = "";
   try {
     body = import_node_fs16.default.readFileSync(import_node_path14.default.join(dir, view.file), "utf8");
@@ -2538,7 +2653,7 @@ function formatInboxEntry(entry) {
   }
   const handle = entry.handle ?? entry.id;
   if (entry.kind === "note")
-    return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}  ${entry.path}`;
+    return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}${entry.needs_reply ? "  NEEDS REPLY" : ""}  ${entry.path}`;
   return `${handle}  ${entry.task}  ${entry.path}`;
 }
 function formatCrossEpicEdge(edge) {
@@ -2550,6 +2665,7 @@ function formatEpic(view) {
     `Epic ${view.slug}`,
     `  goal file: ${view.goalFile}`,
     `  manager:   ${view.manager ?? "(none recorded)"}`,
+    ...view.managerSessionId ? [`  manager session: ${view.managerSessionId}`] : [],
     `  workers:   ${view.workers.length ? view.workers.map((w) => w.pane ? `${w.name} (pane ${w.pane})` : w.name).join(", ") : "(none recorded)"}`,
     ...view.finishedWorkers.length ? [`  finished:  ${view.finishedWorkers.map((w) => w.name).join(", ")} (session stopped)`] : [],
     `  tasks (${view.tasks.length}):`
@@ -2570,6 +2686,37 @@ function formatEpic(view) {
   lines.push(`  cross-epic dependencies (${view.crossEpic.length}):`);
   for (const e of view.crossEpic) lines.push(`    ${formatCrossEpicEdge(e)}`);
   return lines.join("\n");
+}
+function openManagerPlan(projectRoot, slug, at = Date.now()) {
+  const state = readEpicState(projectRoot, slug);
+  if (!state) throw new Error(`no epic "${slug}"`);
+  const manager = state.manager?.name ?? null;
+  const sessionId = validSessionId(state.manager?.session_id) ? state.manager.session_id : null;
+  if (manager && isManagerSessionLive(projectRoot, manager, at))
+    throw new Error(
+      `the manager of "${slug}" ("${manager}") is live: message it instead of opening a second session of it`
+    );
+  const command = sessionId ? `claude --resume ${shellQuote(sessionId)}` : `claude${manager ? ` -n ${shellQuote(manager)}` : ""} ${shellQuote(`/maestro-manager ${slug}`)}`;
+  return {
+    slug,
+    mode: sessionId ? "resume" : "fresh",
+    manager,
+    sessionId,
+    command,
+    launchFrom: mainCheckoutRoot(projectRoot),
+    label: manager ?? `manager-${slug}`
+  };
+}
+function formatOpenManagerPlan(plan) {
+  return `Maestro epic: the manager of "${plan.slug}" is not live; open it ${plan.mode === "resume" ? `by resuming its recorded session ${plan.sessionId}` : "as a fresh session (no session id is recorded)"}.
+  1. launch from: ${plan.launchFrom}
+  2. tab label:   ${plan.label}
+  3. command:     ${plan.command}
+  In herdr: herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <launch from> --label <tab label> --no-focus, then herdr pane run <pane id> "<command>". Without herdr, print the command for the user to run from that directory. The opened manager handles everything waiting in its inbox.
+`;
+}
+function openPolicyFor(projectRoot, slug) {
+  return resolveOpenClosedManagerPolicy(readConfig(mainCheckoutRoot(projectRoot)), slug);
 }
 
 // src/core/epic-boundary.ts
@@ -3728,6 +3875,7 @@ function approvalGuardReason(hit) {
   WORKER_BASE_ENV,
   acknowledgeMergeRequestReports,
   acknowledgeReport,
+  addOpenClosedManagerAlways,
   addWorker,
   approvalFile,
   approvalGuardHit,
@@ -3763,6 +3911,7 @@ function approvalGuardReason(hit) {
   formatBoundary,
   formatEpic,
   formatInboxEntry,
+  formatOpenManagerPlan,
   formatReady,
   gateManagerApproval,
   herdrPaneRunner,
@@ -3771,6 +3920,7 @@ function approvalGuardReason(hit) {
   isContainerWorker,
   isEscalationQuestion,
   isEscalationReason,
+  isManagerSessionLive,
   isMergeRequestReport,
   isReviewVerdict,
   isValidEpicSlug,
@@ -3789,6 +3939,8 @@ function approvalGuardReason(hit) {
   newInboxAnnouncements,
   noStopCommitReason,
   normalizeStop,
+  openManagerPlan,
+  openPolicyFor,
   parseEscalationAnswer,
   parseEscalationAnswers,
   prefilledMarkedAnswer,
