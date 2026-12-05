@@ -3,7 +3,7 @@
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
     "name": "containerized-workers",
-    "set_at": "2026-12-02T20:28:04.767Z"
+    "set_at": "2026-12-05T14:09:28.863Z"
   },
   "workers": [
     {
@@ -255,6 +255,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "containerized-workers-231",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "added_at": "2026-12-05T01:49:16.679Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "pane": "wR:p1N"
     }
   ],
   "log": [
@@ -2391,6 +2401,134 @@
       "file": "inbox/r086-228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md",
       "at": "2026-12-04T23:31:23.836Z",
       "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r087",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r087-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T01:50:50.681Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "ack",
+      "id": "r087",
+      "file": "inbox/r087-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T01:54:23.444Z"
+    },
+    {
+      "kind": "report",
+      "id": "r088",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r088-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T01:59:51.739Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "ack",
+      "id": "r088",
+      "file": "inbox/r088-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T03:14:36.405Z"
+    },
+    {
+      "kind": "review",
+      "id": "m031",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.review.md",
+      "at": "2026-12-05T13:40:13.802Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "verdict",
+      "id": "m031",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-05T13:40:34.774Z"
+    },
+    {
+      "kind": "report",
+      "id": "r089",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r089-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T13:54:08.244Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "ack",
+      "id": "r089",
+      "file": "inbox/r089-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:01:27.503Z",
+      "by": "maestro-mgr-63b542b9"
+    },
+    {
+      "kind": "report",
+      "id": "r090",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r090-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:01:43.392Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "report",
+      "id": "r091",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r091-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:05:08.155Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "ack",
+      "id": "r090",
+      "file": "inbox/r090-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:05:16.672Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r091",
+      "file": "inbox/r091-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:09:46.333Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r092",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r092-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:10:03.920Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "report",
+      "id": "r093",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r093-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:10:11.731Z",
+      "from": "containerized-workers-231"
+    },
+    {
+      "kind": "ack",
+      "id": "r092",
+      "file": "inbox/r092-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:10:56.864Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "ack",
+      "id": "r093",
+      "file": "inbox/r093-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:11:05.086Z",
+      "by": "containerized-workers"
+    },
+    {
+      "kind": "report",
+      "id": "r094",
+      "task": "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "file": "inbox/r094-231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
+      "at": "2026-12-05T14:13:28.057Z",
+      "from": "containerized-workers-231"
     }
   ],
   "boundaries": {
