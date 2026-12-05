@@ -33,6 +33,16 @@ Expansion: deferred — the user wants more thinking first (2026-12-05). The des
 - Fallback if channels are blocked: a background `asyncRewake` Stop hook running `watch --once` (one-shot, has a timeout, needs a per-session lock).
 - Rejected: Monitor/background `watch`, the relay loop, the manager typing into its own pane, a herdr socket in the container, a webhook the container posts to, SendMessage for containers, FileChanged / Notification hooks, scheduled polling, Remote Control.
 
+## Merge plan
+
+Base branch: the default branch (`origin/HEAD`). Workers never bump the plugin version; whoever merges bumps.
+
+| Order | Task | Base | Shared surfaces |
+|---|---|---|---|
+| 1 | 245 reply + open closed managers | default branch | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
+| 2 | 246 doorbell (also waits for the test result) | default branch, after 245 merged | manager SKILL.md, generated libs + mirrors, plugin version |
+| 3 | 247 retire watch (also waits for real use) | default branch, after 246 merged | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
+
 ## Unverified, check before expanding
 
 1. A channel event wakes a long-idle manager promptly (cheapest: a session with the design-studio channel, idle 30+ minutes, then Make real; time the response).
@@ -52,3 +62,5 @@ Expansion: deferred — the user wants more thinking first (2026-12-05). The des
 - 2026-12-05: closed managers get opened on demand. Only a note that needs an answer triggers it (FYI notes wait in the inbox). Setting `ask | auto | never` in `maestro.json`, default `ask` (the sender asks the user: Yes / Yes, always for that epic / No). The opened manager resumes normally and handles everything waiting, not just the note: opening on demand should keep that backlog small.
 - 2026-12-05: a note asks for an answer with a `--needs-reply` flag on `maestro-epic.cjs note`, set by the sending manager; only such a note can open a closed manager. Plain notes never do.
 - 2026-12-05: "Yes, always for that epic" is stored in `maestro.json` as `open_closed_managers_always: [<slug>, ...]`, beside `open_closed_managers: "ask" | "auto" | "never"`. Both are editable on the project's `/maestro` page in the desktop app (the mode and the per-epic list, including removing an epic from it).
+- 2026-12-05: an opened manager **resumes** its recorded session (the epic starts recording the manager's session id); a fresh `/maestro-manager <slug>` session only when no id is recorded.
+- 2026-12-05: expanded into 245 (reply + open, starts now), 246 (doorbell, waits for the timing test) and 247 (retire watch, waits for real use).

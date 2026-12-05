@@ -1424,5 +1424,24 @@
   "244-a-manager-can-start-a-host-worker-in-a-project-installed-in-ignored-mode-where-git-ignores-the-task-file.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-worker-messaging"
+  },
+  "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md"
+    ],
+    "epic": "manager-worker-messaging"
+  },
+  "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md"
+    ],
+    "epic": "manager-worker-messaging"
   }
 }
