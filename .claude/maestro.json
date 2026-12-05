@@ -1004,7 +1004,11 @@
           "kind": "condition",
           "label": "FAIL: backend code (a test exposes a defect)",
           "sourceHandle": "left",
-          "targetHandle": "top"
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
         },
         {
           "from": "test",
@@ -1014,8 +1018,8 @@
           "sourceHandle": "right",
           "targetHandle": "top",
           "label_offset": {
-            "x": 110,
-            "y": 0
+            "x": -90,
+            "y": -80
           }
         },
         {
@@ -1024,7 +1028,47 @@
           "kind": "condition",
           "label": "test change needed that scribe cannot make",
           "sourceHandle": "right",
-          "targetHandle": "top"
+          "targetHandle": "top",
+          "label_offset": {
+            "x": 110,
+            "y": 0
+          }
+        },
+        {
+          "from": "backend",
+          "to": "test",
+          "kind": "condition",
+          "label": "PARTIAL: a test file or test run the backend could not write or make",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "scribe",
+          "to": "backend",
+          "kind": "condition",
+          "label": "PARTIAL: a code change or published plugin doc the scribe may not make",
+          "sourceHandle": "right",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": 110,
+            "y": 40
+          }
+        },
+        {
+          "from": "backend",
+          "to": "reviewer",
+          "kind": "condition",
+          "label": "a fix asked for after the review (by reviewer, refactor or scribe) is done: re-review",
+          "sourceHandle": "right",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": 110,
+            "y": 160
+          }
         }
       ]
     },

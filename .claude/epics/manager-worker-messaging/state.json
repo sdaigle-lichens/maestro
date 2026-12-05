@@ -1,0 +1,11 @@
+{
+  "slug": "manager-worker-messaging",
+  "created_at": "2026-12-05T16:31:09.639Z",
+  "manager": {
+    "name": "maestro-mgr-b3b9ff58",
+    "set_at": "2026-12-05T16:33:51.388Z"
+  },
+  "workers": [],
+  "log": [],
+  "boundaries": {}
+}

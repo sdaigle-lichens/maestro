@@ -17,6 +17,10 @@ Three guidance changes to the orchestrator's Step 3 (the published orchestrator 
 
 (5) **The backend agent checks the hand-written scripts too.** In the project's own developer concept skill that covers the plugin's generated libs versus its hand-written scripts, add one rule for the backend agent: before concluding that a subcommand or option does not exist, search the hand-written and built scripts under the plugin as well as the TypeScript entries (in task 221 the backend wrote a wrong subcommand name in the manager skill because a search of the entries missed one defined in a hand-written script). The backend instance in `.claude/maestro.json` loads no skills up front and lists `plugin-libs-parity` among its referenced skills: put the rule where the backend actually reaches it, and say in the task notes which skill and why.
 
+(6) **A missing payload seen again after task 223.** In the task 233 Docker worker (2026-12-05), the handoff check flagged `missing_payload` twice although task 223 was meant to let a Docker worker's subagents write their channel payloads, or have the orchestrator's fallback hand them over without a stop. First find out from that evidence (the epic's post-mortem notes; the worker log is gone, so say if it cannot be told) whether the agent never wrote the payload, wrote it to the wrong place, or the orchestrator did not use 223's fallback. If the template's guidance on the fallback is what was missed, tighten that one bullet; if it is a code defect in 223's path, record it in the task notes as a follow-up for the manager instead of fixing it here. This is not a payload-timing rule.
+
+(7) **Sequencing: the scribe runs on final code, and a change after the review is re-reviewed.** In task 233 the reviewer ran before a later fix to the image tag, and the scribe was dispatched in parallel with a backend fix, so the review did not cover the final code and the docs could describe code that changed under them. Add to template Step 3, as guidance: start the documentation step only once the code steps it describes are final (no code step still running or pending a fix loop); when a code change lands after the review step has passed, route back to the review step for a re-review before the documentation and landing steps. Keep it general (no agent names); a workflow edge for the re-review is a separate task (239) and this guidance must not depend on it.
+
 Do not add a payload-timing rule: the SubagentStart hook already injects the payload requirement on every pass. Includes the template edit, the patch version bump, regenerated libs, refresh:runtime mirrors (STEPS region included), the parity test and any test that pins the edited template text.
 
 ## Acceptance criteria
@@ -28,6 +32,8 @@ Do not add a payload-timing rule: the SubagentStart hook already injects the pay
 - [ ] The approvals paragraph's guard sentence names the limits left after task 228, not "a script file the session wrote"
 - [ ] The rule to search the hand-written and built scripts is in the developer skill the backend reaches, and the task notes say which one and why
 - [ ] No payload-timing rule is added anywhere
+- [ ] The cause of the two `missing_payload` flags in task 233 is recorded in the task notes (or that it cannot be told); a template gap is fixed in the existing fallback bullet, a code defect is recorded as a follow-up for the manager
+- [ ] Template Step 3 says the documentation step starts only on final code and that a code change after a passed review goes back to the review step before documentation and landing, without naming agents
 - [ ] The plugin version gets a patch bump, libs are regenerated, pnpm refresh:runtime mirrors are current (including the rendered STEPS region), the parity test passes and the full suite is green
 
 ## Touched surfaces
@@ -43,6 +49,7 @@ Do not add a payload-timing rule: the SubagentStart hook already injects the pay
 ## Manager direction
 
 - Rewritten after the manager's ticket review (2026-12-04, user-agreed): task 229 is folded in as parts (3) and (5), since both edit Step 3 of the template and needed the same bump and refresh; the per-dispatch batching rule moved from the template to the project's own test agent; the guard sentence (4) follows task 228. The title is kept for the file name.
+- Amended after the containerized-workers post-mortem (2026-12-05, user-agreed): parts (6) `missing_payload` after 223 and (7) sequencing of the documentation and re-review steps added; both are Step 3 template text with the same bump and refresh.
 
 ## Blocked by
 
