@@ -1364,7 +1364,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "831595a62de29df11ad5fc16396858725b35b727",
+      "at": "2026-12-05T15:54:37.220Z"
+    }
   },
   "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md": {
     "status": "ready",

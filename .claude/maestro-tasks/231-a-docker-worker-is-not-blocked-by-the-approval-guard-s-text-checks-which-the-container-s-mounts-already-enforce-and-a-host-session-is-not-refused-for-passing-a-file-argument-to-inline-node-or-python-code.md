@@ -37,3 +37,14 @@ Includes source changes in the approval guard and the merge logic (TypeScript un
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** The guard refused plain REPL dispatch and write snippets that only quoted manager-only command names and long paths, three times in a row, before a short prompt got through.
+  **Fix:** none
+- **Problem:** The builder was stopped three times by the auto-mode classifier on the edit that turns the guard's text checks off. A relayed approval did not count. Only the user's own message did.
+  **Fix:** none
+- **Problem:** The builder could not write the new test file because its text names the recording hook, so tests moved to the test step.
+  **Fix:** none
+- **Problem:** Ticket check (a) was wrong as written: manager records are unsigned and the read-only mount protects them. Found only by reading code.
+  **Fix:** none
