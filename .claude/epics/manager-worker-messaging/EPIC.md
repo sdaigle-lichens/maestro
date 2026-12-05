@@ -35,7 +35,7 @@ Expansion: deferred — the user wants more thinking first (2026-12-05). The des
 
 ## Merge plan
 
-Base branch: the default branch (`origin/HEAD`). Workers never bump the plugin version; whoever merges bumps.
+Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin version (patch) in its own branch; a later task rebases onto the merged one and bumps again from there (amended 2026-12-05 at 245's review: the tasks merge strictly in order, so the bumps never collide).
 
 | Order | Task | Base | Shared surfaces |
 |---|---|---|---|

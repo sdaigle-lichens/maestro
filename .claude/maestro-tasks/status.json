@@ -1426,9 +1426,10 @@
     "blockedBy": []
   },
   "245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true
   },
   "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md": {
     "status": "blocked",
