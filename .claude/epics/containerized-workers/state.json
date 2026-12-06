@@ -2738,6 +2738,44 @@
       "file": "inbox/r104-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
       "at": "2026-12-05T22:22:01.312Z",
       "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "ack",
+      "id": "r103",
+      "file": "inbox/r103-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "at": "2026-12-05T22:27:12.713Z",
+      "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "report",
+      "id": "r105",
+      "task": "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "file": "inbox/r105-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "at": "2026-12-06T02:23:29.357Z",
+      "from": "containerized-workers-237"
+    },
+    {
+      "kind": "ack",
+      "id": "r105",
+      "file": "inbox/r105-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "at": "2026-12-06T02:24:25.066Z",
+      "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "report",
+      "id": "r106",
+      "task": "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "file": "inbox/r106-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "at": "2026-12-06T02:24:34.245Z",
+      "from": "containerized-workers-237"
+    },
+    {
+      "kind": "report",
+      "id": "r107",
+      "task": "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "file": "inbox/r107-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "at": "2026-12-06T02:24:38.608Z",
+      "from": "containerized-workers-237"
     }
   ],
   "boundaries": {

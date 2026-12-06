@@ -1393,8 +1393,8 @@
     "unmerged": true,
     "landing": {
       "result": "refused",
-      "reason": "conflict merging task-237: .claude/skills/maestro-architecture/SKILL.md",
-      "at": "2026-12-05T22:19:03.167Z"
+      "reason": "conflict merging task-237: .claude/skills/maestro-architecture/SKILL.md, .claude/skills/task-queue/SKILL.md",
+      "at": "2026-12-05T22:22:57.436Z"
     }
   },
   "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md": {
@@ -1447,15 +1447,14 @@
       "245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md"
     ],
     "epic": "manager-worker-messaging",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "conflict merging task-246: .claude/skills/maestro-architecture/SKILL.md, scribe-output/maestro-architecture.ast.json",
-      "at": "2026-12-05T22:21:13.478Z"
+      "result": "merged",
+      "sha": "99e88efc1302c72c294d641636d0559aec088a94",
+      "at": "2026-12-05T22:22:26.769Z"
     }
   },
   "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md"
     ],

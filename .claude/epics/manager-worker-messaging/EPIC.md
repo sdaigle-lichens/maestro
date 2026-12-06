@@ -47,6 +47,12 @@ Test channel (`server:doorbell`, a throwaway HOME, Claude Code 2.1.337, auto mod
 - Check 2 (draft survival): not observed from the transcript; still open.
 - Checks 4 (two flag entries) and 5 (tool prompt in auto mode): left to task 246's design.
 
+## First real use (2026-12-05, after 246 merged)
+
+- `claude --dangerously-load-development-channels plugin:maestro@maestro` in the user's own login printed: "blocked by org policy (plugin:maestro@maestro). Inbound messages will be silently dropped. Have an administrator set channelsEnabled: true in managed settings to enable."
+- So the doorbell is off for the user's account until an org admin sets `channelsEnabled: true`. The timing test passed under a different login (the worker token in a throwaway HOME); why that login was not blocked is unverified.
+- The `watch` fallback stays the only wake-up path meanwhile; 247 cannot retire it.
+
 ## Merge plan
 
 Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin version (patch) in its own branch; a later task rebases onto the merged one and bumps again from there (amended 2026-12-05 at 245's review: the tasks merge strictly in order, so the bumps never collide).

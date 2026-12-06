@@ -9,22 +9,22 @@
     {
       "name": "manager-worker-messaging-245",
       "task": ".claude/maestro-tasks/245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md",
-      "pane": "wR:p1V",
       "added_at": "2026-12-05T19:15:49.823Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-06T02:21:22.642Z"
     },
     {
       "name": "manager-worker-messaging-246",
       "task": ".claude/maestro-tasks/246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
-      "pane": "wR:p1Y",
       "added_at": "2026-12-05T20:09:27.372Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-06T02:21:22.853Z"
     }
   ],
   "log": [
