@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.30"
-  last-update: 0b38b07350aff3b0483f867c387eb0f5d29ec316
+  version: "3.31"
+  last-update: 99e88efc1302c72c294d641636d0559aec088a94
 ---
 
 # Core ↔ plugin parity
@@ -378,6 +378,11 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   secret files). No new imports; the grep stays `0`. The hook half, `maestro-secret-guard.js`, is
   self-contained and requires no bundle, so editing its patterns does not need a rebuild, but its list and
   `SECRET_FILE_PATTERNS` must be kept in step by hand.
+- `246`: `maestro-epic` adds `newInboxViews` and `waitingInboxViews` (`epics.ts`: the inbox entries still
+  waiting for an epic's manager, with their file paths). Their caller is `maestro-epic-channel.cjs`, the
+  doorbell MCP server started from the plugin's `.mcp.json` as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. It
+  requires `./lib/maestro-epic.cjs` from the plugin, is not in `STATIC_ASSETS`, and so has no project
+  mirror. No new imports; the grep stays `0`.
 
 ## Why the build is so specific
 
