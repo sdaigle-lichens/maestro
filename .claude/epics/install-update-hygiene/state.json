@@ -276,6 +276,69 @@
       "file": "inbox/r006-226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md",
       "at": "2026-12-04T02:00:21.377Z",
       "by": "maestro-mgr-7cd8d434"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.review.md",
+      "at": "2026-12-06T02:47:58.224Z",
+      "from": "install-update-hygiene-227"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-06T02:48:14.490Z",
+      "by": "install-update-hygiene-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "file": "inbox/r007-227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "at": "2026-12-06T03:39:26.479Z",
+      "from": "install-update-hygiene-227"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "at": "2026-12-06T03:39:41.566Z",
+      "by": "install-update-hygiene-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "file": "inbox/r008-227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "at": "2026-12-06T03:42:20.684Z",
+      "from": "install-update-hygiene-227"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "at": "2026-12-06T03:42:26.722Z",
+      "by": "install-update-hygiene-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "file": "inbox/r009-227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "at": "2026-12-06T03:42:34.681Z",
+      "from": "install-update-hygiene-227"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
+      "at": "2026-12-06T03:42:41.803Z",
+      "by": "install-update-hygiene-manager"
     }
   ],
   "boundaries": {
