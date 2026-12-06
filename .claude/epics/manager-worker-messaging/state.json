@@ -449,6 +449,51 @@
       "effective": "on-track",
       "at": "2026-12-06T22:01:26.898Z",
       "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "file": "inbox/r016-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T22:02:18.139Z",
+      "from": "manager-worker-messaging-250"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T22:02:40.494Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "file": "inbox/r017-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T22:06:45.717Z",
+      "from": "manager-worker-messaging-250"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T22:16:15.124Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "file": "inbox/r018-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T22:16:54.715Z",
+      "from": "manager-worker-messaging-250"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T22:17:01.989Z",
+      "by": "maestro-mgr-b3b9ff58"
     }
   ],
   "boundaries": {
