@@ -494,6 +494,59 @@
       "file": "inbox/r018-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
       "at": "2026-12-06T22:17:01.989Z",
       "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r019",
+      "task": "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "file": "inbox/r019-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "at": "2026-12-06T22:25:25.787Z",
+      "from": "manager-worker-messaging-249"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "at": "2026-12-06T22:25:38.142Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r020",
+      "task": "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "file": "inbox/r020-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "at": "2026-12-06T22:27:50.477Z",
+      "from": "manager-worker-messaging-249"
+    },
+    {
+      "kind": "ack",
+      "id": "r020",
+      "file": "inbox/r020-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "at": "2026-12-06T22:29:43.520Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r021",
+      "task": "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "file": "inbox/r021-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "at": "2026-12-06T22:31:36.803Z",
+      "from": "manager-worker-messaging-249"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "at": "2026-12-06T22:31:43.175Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r022",
+      "task": "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "file": "inbox/r022-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "at": "2026-12-06T22:31:49.369Z",
+      "from": "manager-worker-messaging-249"
     }
   ],
   "boundaries": {
