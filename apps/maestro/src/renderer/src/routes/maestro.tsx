@@ -30,6 +30,7 @@ import SkillRefMark, { SkillRefNotice, SkillRefRecheck } from "../components/ski
 import LandingSkillPicker from "../components/landing-skill-picker";
 import PrSkillPicker from "../components/pr-skill-picker";
 import { getToolsData } from "../utils/tools";
+import { parseMaxParallelWorkers } from "../utils/manager-spawn";
 import { knownSkillIds, offeredSkillIds } from "../utils/skill-list-ids";
 import {
   DEFAULT_PR_SKILL,
@@ -51,6 +52,7 @@ import type {
   WorkerReadinessData,
   WorkerRuntimeData,
   OpenClosedManagersData,
+  ManagerSpawnData,
   DiscoveredDefinition,
   MaestroSkillListsSlice,
 } from "../../../shared/ipc";
@@ -1028,6 +1030,96 @@ function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }) {
 }
 
 /**
+ * Worker spawning (`251`): `auto_spawn_workers` and `max_parallel_workers` in `maestro.json`. Saved together
+ * through the `manager-spawn` slice; main re-validates, so the card re-renders from the returned value.
+ */
+function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }) {
+  const [saved, setSaved] = useState<ManagerSpawnData | null>(null);
+  const [auto, setAuto] = useState(false);
+  const [maxText, setMaxText] = useState("5");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.data.managerSpawn()).then((res) => {
+      if (cancelled || !res.ok) return;
+      setSaved(res.value);
+      setAuto(res.value.autoSpawnWorkers);
+      setMaxText(String(res.value.maxParallelWorkers));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedRoot]);
+
+  if (saved === null) return null;
+
+  const parsed = parseMaxParallelWorkers(maxText);
+  const dirty = auto !== saved.autoSpawnWorkers || (parsed.ok && parsed.value !== saved.maxParallelWorkers);
+
+  const save = async () => {
+    if (!parsed.ok || !dirty || busy) return;
+    const value: ManagerSpawnData = { autoSpawnWorkers: auto, maxParallelWorkers: parsed.value };
+    setBusy(true);
+    try {
+      const res = await callMain(() => window.maestro.project.managerSpawn.set(value));
+      if (!res.ok) {
+        toast(<>Could not save worker spawning: {res.error}</>, { variant: "error" });
+        return;
+      }
+      setSaved(res.value);
+      setAuto(res.value.autoSpawnWorkers);
+      setMaxText(String(res.value.maxParallelWorkers));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
+      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
+        <PowerIcon size={12} /> Worker spawning
+      </div>
+      <p className="text-[12px] text-maestro-muted m-0">
+        When on, the manager starts ready tasks on its own, up to the number of parallel workers below, without asking
+        each time. Saved to <span className="font-mono">.claude/maestro.json</span>.
+      </p>
+      <label className="flex items-center gap-2 text-[12px]">
+        <input
+          type="checkbox"
+          aria-label="Start ready tasks automatically"
+          checked={auto}
+          disabled={busy}
+          onChange={(e) => setAuto(e.target.checked)}
+        />
+        Start ready tasks automatically
+      </label>
+      <div className="flex items-center gap-2">
+        <label className="flex items-center gap-2 text-[12px]">
+          Parallel workers
+          <input
+            type="number"
+            min={1}
+            step={1}
+            aria-label="Maximum parallel workers"
+            aria-invalid={!parsed.ok}
+            value={maxText}
+            disabled={busy}
+            onChange={(e) => setMaxText(e.target.value)}
+            className="w-16 px-2 py-1 rounded border border-maestro bg-maestro text-[12px]"
+          />
+        </label>
+        <Button variant="primary" loading={busy} disabled={busy || !dirty || !parsed.ok} onClick={() => void save()}>
+          Save
+        </Button>
+      </div>
+      {!parsed.ok && <div className="text-[12px] text-maestro-danger">{parsed.error}</div>}
+      <div className="text-[12px] text-maestro-muted">Default is off and 5 workers.</div>
+    </div>
+  );
+}
+
+/**
  * Worker runtime (`181`): `worker_runtime` (host default, or docker), `approvals_in_manager` (`194`, both
  * runtimes) and, with docker, `manager_approval` in `maestro.json`. Saving writes only these fields
  * through the `worker-runtime` slice. Readiness
@@ -1620,6 +1712,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <WorkerModelCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerRuntimeCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}
 
           <div className="flex items-center gap-2">
             <Button

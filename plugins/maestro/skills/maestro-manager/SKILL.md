@@ -89,7 +89,7 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
    to run with the channel flag, also arm the inbox watcher when any worker runs in a container; both
    announce everything already unacknowledged. Handle every unacknowledged report and note, oldest first: reports through the loop below, notes
    as in **Other epics**, review requests (`mNNN`) as in **Manager review requests**.
-5. Run **Spawning workers** below for the tasks no session is working on yet.
+5. Run **Spawning workers** below for the tasks no session is working on yet (with `auto_spawn_workers` on, it starts them without asking).
 6. Run the end step of **Epic boundaries** below: the epic may have finished while you were away.
 
 ## Epic boundaries
@@ -116,7 +116,7 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
 
    Then run the start step of **Epic boundaries**, after the merge plan and before anything spawns. It is due only just before the first workers; on a resume it prints that it is not due or already ran, and you carry on.
 1. **List what can start:** `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" ready <slug>`
-   (add `--cap <n>` only when the user asked for a different limit; the default is 5). It prints the
+   (add `--cap <n>` only when the user asked for a different limit; without it the cap is the project's `max_parallel_workers` in `.claude/maestro.json`, default 5, which the command reads itself). It prints the
    ready tasks no session has claimed, oldest first, each with its worker name and exact launch
    command, marked `[spawn]` while a slot is free and `[waits for a slot]` after that. Running
    tasks and tasks already spawned but not claimed yet count against the cap and are never listed
@@ -153,8 +153,18 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       contains the line `status: running`. Anything else (`status: not running`, an error, a socket
       the sandbox blocks) means the fallback. Never go by the exit code, because the command exits 0
       even when the server is down.
-3. **Ask once**, naming the `[spawn]` tasks and their worker names, whether to start them now. Never
-   spawn more than the `[spawn]` lines, and never more than the user agreed to.
+3. **Ask once, or start without asking.** Read `auto_spawn_workers` in `.claude/maestro.json` (only the
+   boolean `true` is on; absent or anything else is off).
+   - **Off (default):** ask once, naming the `[spawn]` tasks and their worker names, whether to start
+     them now. Never spawn more than the `[spawn]` lines, and never more than the user agreed to.
+   - **On:** do not ask. Start every task `ready` marks `[spawn]`, nothing else: the merge plan's order,
+     the epic start boundary (step 0), the cap, and the merge waits all still decide what that is, and a
+     task `waiting on merge` or `[waits for a slot]` stays unstarted. A launch the user must finish is
+     still handed to the user: the `! git ... worktree add ...` command of step 4.0, a missing token or
+     image, and every fallback below; record nothing for it until the user says it ran. When you have
+     started workers, tell the user in one line which ones (names and tasks), for example "Started
+     workers 251-a (task 251) and 252-b (task 252)." This applies when you open or resume the epic and
+     each time a finished task frees a slot (**The loop**, step 5).
 4. **For each task you start**, one command per call, in this order:
    0. **Host workers only: make the task's worktree first.** `ready` prints a `1. prepare` line for
       each host task. Make sure the task file is committed on the default branch (the worktree starts
@@ -541,8 +551,9 @@ For each worker message ("report r003 for 087-... is in <file>", or the same lin
    the user which sessions need which message.
 5. **Offer the next task.** A finished task frees its slot and may have unblocked others: run
    `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" ready <slug>` again and, when a task is
-   marked `[spawn]`, offer to start it through **Spawning workers** (steps 2 to 5). Only `[spawn]`
-   tasks, so the cap still holds; offer, never spawn without the user's yes.
+   marked `[spawn]`, start it through **Spawning workers** (steps 2 to 5): with `auto_spawn_workers` on,
+   without asking and then tell the user in one line which workers you started; with it off, offer
+   and never spawn without the user's yes. Only `[spawn]` tasks, so the cap still holds.
 6. **Clean up after a verified merge.** Once the merge is verified on the merged result (step 3, **A merge**), run **Cleaning up after a finished worker** for that worker.
 7. **Check the end boundary.** Run the end step of **Epic boundaries**. It comes last because step 3 may have added tickets. The last acknowledgement normally lands before the last merge, so also run it whenever you learn a merge landed; until then it reports not due. Run the prune of **Cleaning up after a finished worker** again at that boundary.
 

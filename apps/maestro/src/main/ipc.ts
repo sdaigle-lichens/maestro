@@ -22,6 +22,9 @@ import {
   resolveManagerApproval,
   resolveApprovalsInManager,
   resolveOpenClosedManagers,
+  resolveAutoSpawnWorkers,
+  resolveMaxParallelWorkers,
+  DEFAULT_MAX_PARALLEL_WORKERS,
   resolveOpenClosedManagersAlways,
   computeWorkerReadiness,
   probeDockerDaemon,
@@ -162,6 +165,7 @@ import type {
   WorkerModelData,
   WorkerRuntimeData,
   OpenClosedManagersData,
+  ManagerSpawnData,
   WorkerReadinessData,
   WorkerLauncherResult,
   RulesData,
@@ -683,6 +687,14 @@ export function registerIpc(): void {
     return { mode: resolveOpenClosedManagers(cfg), always: resolveOpenClosedManagersAlways(cfg) };
   });
 
+  // `251`: the resolved auto-spawn flag and parallel-worker cap. Never rejects: no project reads the defaults.
+  ipcMain.handle(IPC.managerSpawnData, (): ManagerSpawnData => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) return { autoSpawnWorkers: false, maxParallelWorkers: DEFAULT_MAX_PARALLEL_WORKERS };
+    const cfg = readConfig(projectRoot);
+    return { autoSpawnWorkers: resolveAutoSpawnWorkers(cfg), maxParallelWorkers: resolveMaxParallelWorkers(cfg) };
+  });
+
   // `181`: Docker readiness, computed here in the main process. Never rejects (a failed probe is a
   // "not reachable" line). The token file is stat-ed, never read.
   ipcMain.handle(IPC.workerReadiness, (): Promise<WorkerReadinessData> =>
@@ -871,6 +883,26 @@ export function registerIpc(): void {
       return { mode: resolveOpenClosedManagers(saved), always: resolveOpenClosedManagersAlways(saved) };
     }
   );
+
+  // `251`: one slice write (only auto_spawn_workers and max_parallel_workers), re-resolved, not trusted.
+  ipcMain.handle(IPC.managerSpawnSet, async (_e, value: ManagerSpawnData): Promise<ManagerSpawnData> => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) throw new Error("No project is open.");
+    const asked = {
+      version: 3,
+      auto_spawn_workers: value?.autoSpawnWorkers,
+      max_parallel_workers: value?.maxParallelWorkers,
+    } as unknown as MaestroConfigV3;
+    await saveConfig(projectRoot, {
+      sliceType: "manager-spawn",
+      slice: {
+        auto_spawn_workers: resolveAutoSpawnWorkers(asked),
+        max_parallel_workers: resolveMaxParallelWorkers(asked),
+      },
+    });
+    const saved = readConfig(projectRoot);
+    return { autoSpawnWorkers: resolveAutoSpawnWorkers(saved), maxParallelWorkers: resolveMaxParallelWorkers(saved) };
+  });
 
   ipcMain.handle(IPC.projectTagsSet, async (_e, tags: string[]): Promise<string[]> => {
     const projectRoot = currentRoot();

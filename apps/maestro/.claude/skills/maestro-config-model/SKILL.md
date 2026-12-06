@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas."
 metadata:
   type: concept-skill
-  version: "2.16"
-  last-update: 0b38b07350aff3b0483f867c387eb0f5d29ec316
+  version: "2.17"
+  last-update: bd134574ccdf6588ea652030b747f2f2f1cf872b
 ---
 
 # Maestro config model (v3)
@@ -41,18 +41,20 @@ entry point the IPC layer calls.
 | `worker_code_mode?`                     | `true` only (`187`). **Absent or any other value means off**, and it reads off unless `worker_runtime` is `"docker"`. Starts a containerized worker with Claude Code's Code Mode on (`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` in the container); guardrails and approval gates are unchanged (the gates match `REPL`). Needs a full model id: an alias is resolved by `resolveCodeModeModel`, anything else refuses the launch before docker is touched. Sole reader `resolveWorkerCodeMode` (`worker-runtime.ts`). Written only by the `worker-runtime` slice; saving Host removes it. Recorded per worker at launch like `manager_approval`; a resume keeps the recorded value. |
 | `open_closed_managers?` | `ask` (default), `auto` or `never` (`245`). Absent means `ask`; `ask` is stored as absence. What the sender of a `--needs-reply` note does when the receiving epic's manager is not live. Sole reader `resolveOpenClosedManagers` (`config.ts`); `resolveOpenClosedManagerPolicy` combines it with the always-list into `ask`, `open` or `never` (`openPolicyFor`, `epics.ts`). Written only by the `open-closed-managers` slice (IPC `data:open-closed-managers` / `project:open-closed-managers:set`, `OpenClosedManagersCard` on `/maestro`). |
 | `open_closed_managers_always?` | Epic slugs (`245`) whose closed manager a `--needs-reply` note opens without asking, unless the mode is `never`. Trimmed and de-duplicated; an empty list deletes the key. Sole reader `resolveOpenClosedManagersAlways` (`config.ts`). Written by the same slice, and by `maestro-epic.cjs open-always` through `addOpenClosedManagerAlways`, which writes only this key. |
+| `auto_spawn_workers?` | `true` only (`251`). **Absent or any other value means off**: the manager asks before spawning, as before. When on, the epic manager starts every `[spawn]` task without asking, on open or resume and when a finished task frees a slot, in merge-plan order. Sole reader `resolveAutoSpawnWorkers` (`config.ts`). Written only by the `manager-spawn` slice (IPC `data:manager-spawn` / `project:manager-spawn:set`, a card on `/maestro`); `false` removes the key. |
+| `max_parallel_workers?` | A whole number of at least 1 (`251`). **Absent or anything else means 5.** The cap `maestro-epic.cjs ready` uses when `--cap` is not given; `--cap` still wins. Sole reader `resolveMaxParallelWorkers` (`config.ts`). Written only by the `manager-spawn` slice (same IPC pair); `5` removes the key. |
 | `use_maestro_tasks?`                    | A SIBLING of the skill lists, not nested in them (`046`) — the orchestrator's optional Step 4 nudge toward `/to-maestro-tasks`. **Absent means off**.                               |
 
 ## Slice merges are the load-bearing rule
 
-Saves never write the whole file. `ConfigSlice` is a union of exactly eight shapes — `workflows`,
-`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `open-closed-managers` (`245`) — and `mergeSlice` copies only that slice's
+Saves never write the whole file. `ConfigSlice` is a union of exactly nine shapes — `workflows`,
+`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `open-closed-managers` (`245`), `manager-spawn` (`251`) — and `mergeSlice` copies only that slice's
 fields onto the current config. The comment on it is explicit about why: **this separation is the
 reason `/workflows` saves can't clobber `/rules` assignments and vice versa, and widening any branch
 to write another's fields reintroduces that bug.** Adding a field means deciding which slice owns
 it, not appending to whichever save path is nearest.
 
-**`mergeSlice` has eight explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
+**`mergeSlice` has nine explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
 used to end in a catch-all `else` that happened to mean `project-tags`; that is a latent instance of
 exactly the clobbering bug the function's own header warns about, because the _next_ slice added
 would have silently inherited the previous one's write. `046`'s `task-routing` arm writes only

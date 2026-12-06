@@ -42,7 +42,14 @@ import { declaresDone, isMergeRequestReport } from "./landing-guards.js";
 import { projectRootCandidates } from "./gate-project.js";
 import { isValidSessionId, listSessionIds } from "./session-paths.js";
 import { storedName } from "./session-name.js";
-import { readConfig, resolveOpenClosedManagerPolicy, resolveWorkerModel, type OpenPolicy } from "./config.js";
+import {
+  DEFAULT_MAX_PARALLEL_WORKERS,
+  readConfig,
+  resolveMaxParallelWorkers,
+  resolveOpenClosedManagerPolicy,
+  resolveWorkerModel,
+  type OpenPolicy,
+} from "./config.js";
 import {
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
@@ -1760,7 +1767,7 @@ export function reviewDeliveryWords(
 }
 
 /** How many workers the manager's spawn step runs at once unless told otherwise (`125`). */
-export const DEFAULT_SPAWN_CAP = 5;
+export const DEFAULT_SPAWN_CAP = DEFAULT_MAX_PARALLEL_WORKERS;
 
 /** A task the manager may spawn a worker session for, with the name and command to use. */
 export interface SpawnableTask {
@@ -1848,16 +1855,18 @@ export function prepareCommandFor(filename: string): string {
 export function readyTasks(
   projectRoot: string,
   slug: string,
-  cap: number = DEFAULT_SPAWN_CAP,
+  capArg: number | undefined = undefined,
   home: string = os.homedir()
 ): EpicReadyView {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
-  if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
   const root = mainCheckoutRoot(projectRoot);
+  const config = readConfig(root);
+  // `251`: an explicit cap wins; without one the project's `max_parallel_workers` (default 5) is the cap.
+  const cap = capArg ?? resolveMaxParallelWorkers(config);
+  if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
   const tracker = freshTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
-  const config = readConfig(root);
   const model = resolveWorkerModel(config);
   const runtime = resolveWorkerRuntime(config);
   const workerOf = new Map<string, EpicWorker>();

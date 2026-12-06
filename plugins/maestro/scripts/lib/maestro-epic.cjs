@@ -1511,6 +1511,17 @@ function resolveWorkerModel(cfg) {
   const t = v.trim();
   return t === "" ? void 0 : t;
 }
+var DEFAULT_MAX_PARALLEL_WORKERS = 5;
+function resolveAutoSpawnWorkers(cfg) {
+  if (!cfg || cfg.version !== 3) return false;
+  const v = cfg.auto_spawn_workers;
+  return v === true;
+}
+function resolveMaxParallelWorkers(cfg) {
+  if (!cfg || cfg.version !== 3) return DEFAULT_MAX_PARALLEL_WORKERS;
+  const v = cfg.max_parallel_workers;
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 ? v : DEFAULT_MAX_PARALLEL_WORKERS;
+}
 function resolveOpenClosedManagers(cfg) {
   if (!cfg || cfg.version !== 3) return "ask";
   const v = cfg.open_closed_managers;
@@ -1597,6 +1608,13 @@ function mergeSlice(current, input) {
     });
     if (list.length === 0) delete next.open_closed_managers_always;
     else next.open_closed_managers_always = list;
+  } else if (input.sliceType === "manager-spawn") {
+    const cfgOf = { version: 3, ...input.slice };
+    if (resolveAutoSpawnWorkers(cfgOf)) next.auto_spawn_workers = true;
+    else delete next.auto_spawn_workers;
+    const max = resolveMaxParallelWorkers(cfgOf);
+    if (max === DEFAULT_MAX_PARALLEL_WORKERS) delete next.max_parallel_workers;
+    else next.max_parallel_workers = max;
   }
   return next;
 }
@@ -2538,7 +2556,7 @@ function reviewDeliveryWords(r, containerized) {
   If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}
 `;
 }
-var DEFAULT_SPAWN_CAP = 5;
+var DEFAULT_SPAWN_CAP = DEFAULT_MAX_PARALLEL_WORKERS;
 function workerNameFor(slug, filename) {
   const base = import_node_path14.default.basename(filename).replace(/\.md$/, "");
   const num = /^(\d+)-/.exec(base);
@@ -2553,14 +2571,15 @@ function launchCommandFor(name, filename, model, runtime = "host") {
 function prepareCommandFor(filename) {
   return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${shellQuote(import_node_path14.default.basename(filename))}`;
 }
-function readyTasks(projectRoot, slug, cap = DEFAULT_SPAWN_CAP, home = import_node_os.default.homedir()) {
+function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os.default.homedir()) {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
-  if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
   const root = mainCheckoutRoot(projectRoot);
+  const config = readConfig(root);
+  const cap = capArg ?? resolveMaxParallelWorkers(config);
+  if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
   const tracker = freshTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
-  const config = readConfig(root);
   const model = resolveWorkerModel(config);
   const runtime = resolveWorkerRuntime(config);
   const workerOf = /* @__PURE__ */ new Map();

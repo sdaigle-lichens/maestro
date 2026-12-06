@@ -113,6 +113,26 @@ export function resolveConfiguredVerifyCommand(
   return { kind: "set", command: v.trim() };
 }
 
+/** `251`: how many workers an epic runs at once when `max_parallel_workers` is not set. */
+export const DEFAULT_MAX_PARALLEL_WORKERS = 5;
+
+/** The one reader of `auto_spawn_workers` (`251`): true only for the boolean `true`. */
+export function resolveAutoSpawnWorkers(cfg: MaestroConfigV3 | null): boolean {
+  if (!cfg || cfg.version !== 3) return false;
+  const v: unknown = cfg.auto_spawn_workers;
+  return v === true;
+}
+
+/**
+ * The one reader of `max_parallel_workers` (`251`): a whole number of at least 1. Absent, a string,
+ * a fraction, zero or negative, or a null / non-v3 config all read as 5.
+ */
+export function resolveMaxParallelWorkers(cfg: MaestroConfigV3 | null): number {
+  if (!cfg || cfg.version !== 3) return DEFAULT_MAX_PARALLEL_WORKERS;
+  const v: unknown = cfg.max_parallel_workers;
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 ? v : DEFAULT_MAX_PARALLEL_WORKERS;
+}
+
 /**
  * The one reader of `open_closed_managers` (`245`): "ask", "auto" or "never". Absent, blank, not a
  * string, an unknown word, or a null / non-v3 config all read as "ask".
@@ -262,6 +282,14 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     } as MaestroConfigV3);
     if (list.length === 0) delete next.open_closed_managers_always;
     else next.open_closed_managers_always = list;
+  } else if (input.sliceType === "manager-spawn") {
+    // `251`: only these two keys; the defaults (off, 5) are stored as absence and the readers are strict.
+    const cfgOf = { version: 3, ...input.slice } as unknown as MaestroConfigV3;
+    if (resolveAutoSpawnWorkers(cfgOf)) next.auto_spawn_workers = true;
+    else delete next.auto_spawn_workers;
+    const max = resolveMaxParallelWorkers(cfgOf);
+    if (max === DEFAULT_MAX_PARALLEL_WORKERS) delete next.max_parallel_workers;
+    else next.max_parallel_workers = max;
   }
   return next;
 }

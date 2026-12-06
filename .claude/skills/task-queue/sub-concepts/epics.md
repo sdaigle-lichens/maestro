@@ -148,7 +148,7 @@ Before the first spawn the manager makes sure `EPIC.md` holds a merge-plan table
 `maestro-manager` skill runs it, then opens one herdr tab per `[spawn]` task (`herdr tab create`,
 `herdr pane run <launch command>`, then `add-worker --task`); without herdr, or outside a herdr pane
 (`HERDR_ENV` not `1`), or with `herdr status server` not printing `status: running`, it prints the
-commands instead. The CLI itself never touches herdr. Under the Bash sandbox the herdr calls need
+commands instead. The CLI itself never touches herdr. With `auto_spawn_workers` on (`251`) the manager starts the `[spawn]` tasks without asking, on open or resume and when a finished task frees a slot; off, it asks first. Under the Bash sandbox the herdr calls need
 the opt-in `maestro-sandbox-allow.cjs --herdr` entries (`127`; offered by install and update, never
 default, since `herdr pane run` escapes the sandbox) — see `installing-maestro`.
 
@@ -169,7 +169,7 @@ manager waits until the user has pulled, then runs `mark-merged` (with `--merged
 rebase merge).
 
 `slots = max(0, cap − running − pending)`; the text marks the first `slots` ready tasks `[spawn]`,
-the rest `[waits for a slot]`. `DEFAULT_SPAWN_CAP` is 5; `--cap` must be an integer ≥ 1.
+the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.json` (`251`, default 5, read by `resolveMaxParallelWorkers`); `--cap` wins over it and must be an integer ≥ 1. `DEFAULT_SPAWN_CAP` is that default (5).
 
 - **`pending` is the double-spawn guard.** Without it a worker that has not claimed yet looks ready
   and a second one is spawned for the same task. A worker that never starts holds its slot until
