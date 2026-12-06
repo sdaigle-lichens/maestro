@@ -29,12 +29,12 @@
     {
       "name": "manager-worker-messaging-248",
       "task": ".claude/maestro-tasks/248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
-      "pane": "wR:p22",
       "added_at": "2026-12-06T13:51:29.427Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-06T21:21:34.262Z"
     },
     {
       "name": "manager-worker-messaging-251",
@@ -377,6 +377,21 @@
       "id": "r014",
       "file": "inbox/r014-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
       "at": "2026-12-06T21:19:33.080Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "file": "inbox/r015-251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "at": "2026-12-06T21:25:41.822Z",
+      "from": "manager-worker-messaging-251"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "at": "2026-12-06T21:28:32.712Z",
       "by": "maestro-mgr-b3b9ff58"
     }
   ],
