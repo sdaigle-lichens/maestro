@@ -177,6 +177,8 @@ const HOOK_SCRIPTS = [
   "maestro-secret-guard",
   // Denies AskUserQuestion at a human review until that round's review file exists (`130`).
   "maestro-human-review-gate",
+  // `250`: refuses a non-approval AskUserQuestion in a Docker worker covered by manager_approval.
+  "maestro-worker-question-gate",
   // SessionStart: spawns the detached heartbeat that keeps an open session's claim live while it
   // waits on the user, and frees it within about a minute of the session ending (`141`).
   "maestro-session-heartbeat",

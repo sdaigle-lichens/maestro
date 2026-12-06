@@ -93,7 +93,14 @@
 //       re-run with the same file while the request waits is a re-send, not a new round. A task in
 //       no epic, or an epic with no manager recorded, prints the fallback: a human review.
 //   node maestro-epic.cjs review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--by "<session name>"]
-//       `132`: records the verdict on the ticket's latest review request. The manager runs it when it
+//   node maestro-epic.cjs question --task <NNN-task.md> --file <question file> [--from "<session name>"]
+//   node maestro-epic.cjs answer --task <NNN-task.md> --file <answer file> [--id <qNNN>] [--by "<session name>"]
+//   node maestro-epic.cjs answer-check --task <NNN-task.md>
+//       `250`: a covered Docker worker's question to its manager (`question`, the text in a file) becomes
+//       an inbox entry qNNN; the manager's `answer` (host only, text from a file or -) is recorded, written
+//       into the task file's "Manager answers" section and typed to the worker as a [manager message];
+//       `answer-check` prints it (exit 3 while waiting, 4 when no question exists). Never an approval.
+//   (review-verdict) `132`: records the verdict on the ticket's latest review request. The manager runs it when it
 //       decides, the worker when it receives the reply; the second caller gets the recorded verdict
 //       back. Manager redirects are counted per ticket here (not plan.loopbacks): with 1 already
 //       recorded (`150`), a second redirect is recorded and printed as escalate.
@@ -559,6 +566,78 @@ try {
       }
       break;
     }
+    case "question": {
+      const usage = 'question --task <NNN-task.md> --file <question file> [--from "<session name>"]';
+      const task = need(flags.task, usage);
+      const file = need(flags.file, usage);
+      const base = path.basename(task);
+      if (!epics.epicOfTask(projectDir, task)) {
+        process.stdout.write(
+          `Maestro epic: "${base}" belongs to no epic, so there is no manager to ask. Ask the user directly.\n`
+        );
+        break;
+      }
+      const r = epics.writeQuestion(projectDir, task, file, preferOwn(flags.from));
+      if (!r) {
+        process.stdout.write(
+          `Maestro epic: "${base}" has no epic manager recorded, so there is no manager to ask. Ask the user directly.\n`
+        );
+        break;
+      }
+      process.stdout.write(
+        `Maestro epic: ${r.already ? "question already recorded, still waiting for the manager's answer" : "question recorded"}: ${r.id}, "${base}", epic "${r.epic}"\n` +
+          epics.questionDeliveryWords(r, epics.isContainerWorker())
+      );
+      break;
+    }
+    case "answer": {
+      const usage = 'answer --task <NNN-task.md> --file <answer file> [--id <qNNN>] [--by "<session name>"]';
+      const task = need(flags.task, usage);
+      const file = need(flags.file, usage);
+      let text;
+      try {
+        text = fs.readFileSync(file === "-" ? 0 : file, "utf8");
+      } catch (err) {
+        fail(`cannot read the answer file ${file}: ${err.message}. Usage: ${usage}`);
+      }
+      const r = epics.recordAnswer(projectDir, task, text, { id: flags.id, by: preferOwn(flags.by) });
+      process.stdout.write(
+        r.already
+          ? `Maestro epic: ${r.id} ("${r.task}") was already answered. Nothing more to record.\n`
+          : `Maestro epic: answer recorded for ${r.id} ("${r.task}"), also written to the task file's "Manager answers" section.\n`
+      );
+      // The host types a marked line into a containerized worker's pane; a host worker is reached by SendMessage.
+      if (!r.already) {
+        process.stdout.write(
+          epics.deliveryReport(epics.deliverToWorker(projectDir, r.task, epics.answerMessage(r.task, r.id)), r.task)
+        );
+      }
+      break;
+    }
+    case "answer-check": {
+      const usage = "answer-check --task <NNN-task.md>";
+      const task = need(flags.task, usage);
+      const s = epics.questionStatus(projectDir, task);
+      if (!s) {
+        process.stdout.write(
+          `Maestro epic: no question recorded for "${path.basename(task)}". Ask it with: question --task ${task} --file <question file>\n`
+        );
+        process.exitCode = 4;
+        break;
+      }
+      if (!s.answer) {
+        process.stdout.write(
+          `Maestro epic: ${s.id} is WAITING for the manager's answer. Do not ask the user and do not continue past it: wait for a line starting with [manager message], then run answer-check again.\n`
+        );
+        process.exitCode = 3;
+        break;
+      }
+      process.stdout.write(
+        `Maestro epic: ${s.id} ANSWERED by the manager. Continue on this answer; it is never the user's approval.\n` +
+          `Question: ${s.question.trim()}\nAnswer: ${s.answer.trim()}\n`
+      );
+      break;
+    }
     case "reports": {
       const view = epics.showEpic(projectDir, need(positional[0], "reports <slug>"));
       process.stdout.write(
@@ -821,7 +900,10 @@ try {
           "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] [--needs-reply] --file <path>|-\n" +
           "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n  channel-blocked <slug> [--from <name>] [--clear]\n" +
           "  review-request --task <task.md> --file <review file> [--from <name>]\n" +
-          "  review-verdict --task <task.md> <on-track|redirect|escalate> [--by <name>]\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
+          "  review-verdict --task <task.md> <on-track|redirect|escalate> [--by <name>]\n" +
+          "  question --task <task.md> --file <question file> [--from <name>]\n" +
+          "  answer --task <task.md> --file <answer file> [--id <qNNN>] [--by <name>]\n" +
+          "  answer-check --task <task.md>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
           "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected>\n" +
           "  approval-escalate --task <task.md> --stop <stop> --commit <sha> --reason <reason>\n" +
           "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--unreachable]\n" +

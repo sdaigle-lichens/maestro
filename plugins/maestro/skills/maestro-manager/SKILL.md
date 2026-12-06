@@ -575,6 +575,29 @@ A worker that merged leaves its session open, its pane on the epic, and (for a c
 3. **Then prune:** `node .claude/scripts/maestro-worker-runtime.cjs prune`. It removes this project's worker images except the current tag and stopped worker containers, never an image a running container uses, another project's image or a non-worker image, and prints what it removed and the space freed. It only removes an image it can prove is this project's (labelled at build time); an older unlabelled image is listed as `skipped` with the exact `docker rmi <image>`: show that line to the user, who runs it if they want it gone; you never run a `docker rmi` yourself. The prune itself you run in your own session: the manager runs it after the install, and a sandbox error from it is handled by the single `!` command described under step 2, never by a retry. `prune --dry-run` only lists. Its outcomes: no Docker or host workers prints `nothing needed removing` and exits 0; an unreachable Docker daemon prints `nothing was checked or removed (docker could not be reached)` and exits 0; a refused removal or a failed docker query names each one and exits 1, and nothing is retried blindly. On exit 1, show the printed reason lines to the user and do not retry blindly.
 4. **Prune again at the epic's end boundary** (step 7 above), when the last worker is stopped, to catch images built since.
 
+## A worker's question (`question`, `qNNN`)
+
+A covered Docker worker (`manager_approval` recorded for it, containerized) sends every question that is
+not an approval stop here as an inbox entry `qNNN` (`reports` and `show` list it until it is answered; `ack`
+refuses it): a confidence-check clarification or stop, a design-check question, an unroutable HANDOFF
+label, a `blocked` verdict, any "ask the user". Read the entry's question file, never code.
+
+1. **Answer from what you have:** `EPIC.md` decisions and goal, the ticket, the sibling tickets and their
+   reports. Never decide an implementation the ticket leaves to the worker's agents. For a `blocked`
+   verdict, say whether it can be resolved by a rerun or a step on the host, or hand the user the
+   exact step (the worker cannot reach the user).
+2. **Escalate to the user only** for the existing escalation reasons (**Rules that never bend**) or when
+   the question is not settled by the epic's decisions, the ticket or the sibling results. Ask the user in
+   this session, then relay the answer. Do not guess to avoid asking.
+3. **Record it:** write the answer text to a file and run
+   `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" answer --task <task.md> --file <answer file>`
+   (`--id qNNN` for an older one). It logs the answer, writes it into the task file's `## Manager answers`
+   section (so a resumed worker does not ask again) and types a `[manager message]` line into the worker's
+   pane itself, so you do not run `herdr pane run` for it. If it prints NOT delivered, tell the user which
+   line to type.
+4. **An answer is never an approval.** It never stands in for a `human review`, commit or merge stop; those
+   stay approval records (**Answering an approval request**).
+
 ## Manager review requests
 
 A worker at a `manager review` step sends one line: `manager review m004 (round 2) for 087-... is in

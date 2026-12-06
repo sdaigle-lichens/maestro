@@ -102,5 +102,7 @@ export const HOOK_REGISTRATIONS: HookRegistration[] = [
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
   // `177`: the same script records the user's answer to a manager's escalation question.
   nodeHook("PostToolUse", "AskUserQuestion", "maestro-human-review-gate.cjs"),
+  // `250`: a covered Docker worker's non-approval question goes to its epic manager, not the user.
+  nodeHook("PreToolUse", "AskUserQuestion", "maestro-worker-question-gate.cjs"),
   nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs"),
 ];
