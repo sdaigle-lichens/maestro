@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.31"
-  last-update: 99e88efc1302c72c294d641636d0559aec088a94
+  version: "3.32"
+  last-update: ff6149718c7d9fc40da3a26358e00fc6267775d4
 ---
 
 # Core ↔ plugin parity
@@ -383,6 +383,11 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   doorbell MCP server started from the plugin's `.mcp.json` as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. It
   requires `./lib/maestro-epic.cjs` from the plugin, is not in `STATIC_ASSETS`, and so has no project
   mirror. No new imports; the grep stays `0`.
+- `237`: `maestro-epic` adds `containerProtections` and `textChecksNote` (`approval-guard.ts`: whether the
+  container's own protections hold, judged from what the process can do (the approvals folder refuses
+  writes, the signing key is unreadable) and never from an environment variable, and the sentence a
+  text-check refusal carries naming which check failed). `maestro-approval-guard.js` requires both from the epic bundle, so an edit to how the
+  guard credits the container needs the rebuild. `approval-guard.ts` gained no imports; the grep stays `0`.
 
 ## Why the build is so specific
 
