@@ -1312,7 +1312,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.16.26",
+  "runtimeVersion": "0.16.27",
   "reports": {
     "backend": {
       "id": "backend",
@@ -1464,11 +1464,7 @@
       }
     },
     "scribe/test": {
-      "id": "scribe/test",
-      "syncedFrom": {
-        "version": 1,
-        "hash": "4741cbd5a59f1aa559183d7e89436fb0b8bc4a9afd0135cfaa0c5e2fa98f9937"
-      }
+      "id": "scribe/test"
     }
   },
   "use_maestro_tasks": true,
