@@ -2855,6 +2855,22 @@
       "file": "inbox/n023-from-manager-worker-messaging.md",
       "at": "2026-12-06T14:02:50.649Z",
       "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "note",
+      "id": "n024",
+      "from_epic": "manager-worker-messaging",
+      "from": "maestro-mgr-b3b9ff58",
+      "subject": "Re n003: stray stamps are discardable, likely a stamp run rooted at the main checkout",
+      "file": "inbox/n024-from-manager-worker-messaging.md",
+      "at": "2026-12-06T14:17:21.775Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n024",
+      "file": "inbox/n024-from-manager-worker-messaging.md",
+      "at": "2026-12-06T14:17:39.788Z",
+      "by": "maestro-mgr-cc5d4089"
     }
   ],
   "boundaries": {
