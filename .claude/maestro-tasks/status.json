@@ -1371,7 +1371,7 @@
     }
   },
   "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
       "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md"
@@ -1390,11 +1390,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "conflict merging task-237: .claude/skills/maestro-architecture/SKILL.md, .claude/skills/task-queue/SKILL.md",
-      "at": "2026-12-05T22:22:57.436Z"
+      "result": "merged",
+      "sha": "ff6149718c7d9fc40da3a26358e00fc6267775d4",
+      "at": "2026-12-06T02:27:10.164Z"
     }
   },
   "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md": {
@@ -1458,6 +1457,16 @@
     "blockedBy": [
       "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md"
     ],
+    "epic": "manager-worker-messaging"
+  },
+  "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-worker-messaging"
+  },
+  "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md": {
+    "status": "ready",
+    "blockedBy": [],
     "epic": "manager-worker-messaging"
   }
 }

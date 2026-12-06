@@ -50,7 +50,8 @@ Test channel (`server:doorbell`, a throwaway HOME, Claude Code 2.1.337, auto mod
 ## First real use (2026-12-05, after 246 merged)
 
 - `claude --dangerously-load-development-channels plugin:maestro@maestro` in the user's own login printed: "blocked by org policy (plugin:maestro@maestro). Inbound messages will be silently dropped. Have an administrator set channelsEnabled: true in managed settings to enable."
-- So the doorbell is off for the user's account until an org admin sets `channelsEnabled: true`. The timing test passed under a different login (the worker token in a throwaway HOME); why that login was not blocked is unverified.
+- So the doorbell is off for the user's account until an org admin sets `channelsEnabled: true`. The timing test passed under a different login (the worker token in a throwaway HOME).
+- Checked the same day: the user's login with `server:doorbell` is blocked the same way, so the policy follows the login, not the entry kind. The worker-token login in a throwaway HOME was not subject to it (why exactly is unverified). Using that login for the manager is not an option: it would bypass an org policy.
 - The `watch` fallback stays the only wake-up path meanwhile; 247 cannot retire it.
 
 ## Merge plan
@@ -61,7 +62,9 @@ Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin vers
 |---|---|---|---|
 | 1 | 245 reply + open closed managers | default branch | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
 | 2 | 246 doorbell (also waits for the test result) | default branch, after 245 merged | manager SKILL.md, generated libs + mirrors, plugin version |
-| 3 | 247 retire watch (also waits for real use) | default branch, after 246 merged | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
+| 3 | 248 manager closes workers itself (sandbox write + `!` fallback) | default branch | installer (both implementations), manager SKILL.md, generated libs + mirrors, plugin version |
+| 4 | 249 channels setting on `/maestro` + blocked-policy warning | default branch, rebases after 248 | config slice, `/maestro` page, `epics.ts` launch, manager SKILL.md, generated libs + mirrors, plugin version |
+| 5 | 247 retire watch (waits for real use, i.e. `channelsEnabled` on) | default branch, after 249 merged | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
 
 ## Unverified, check before expanding
 
@@ -84,3 +87,4 @@ Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin vers
 - 2026-12-05: "Yes, always for that epic" is stored in `maestro.json` as `open_closed_managers_always: [<slug>, ...]`, beside `open_closed_managers: "ask" | "auto" | "never"`. Both are editable on the project's `/maestro` page in the desktop app (the mode and the per-epic list, including removing an epic from it).
 - 2026-12-05: an opened manager **resumes** its recorded session (the epic starts recording the manager's session id); a fresh `/maestro-manager <slug>` session only when no id is recorded.
 - 2026-12-05: expanded into 245 (reply + open, starts now), 246 (doorbell, waits for the timing test) and 247 (retire watch, waits for real use).
+- 2026-12-05: the org blocks channels for the user's login (`channelsEnabled`), so the watch stays meanwhile. 247 now retires the watch only where the doorbell really delivers (a test event, not the flag). Added 248 (the manager closes finished workers itself) and 249 (a `/maestro` setting that starts managers with the channel flag and warns when the org blocks channels).
