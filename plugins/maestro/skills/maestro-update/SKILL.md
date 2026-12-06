@@ -80,6 +80,7 @@ place the refresh procedure is written down.
    `.claude/settings.json`, and the machine-specific absolute one in the gitignored `.claude/settings.local.json` (the installer
    also adds that file to the repo `.gitignore`); the old `Write(...)` rule is removed from both (`permissionsAdded` in its JSON
    summary), so subagents' channel writes are not judged by the auto-mode classifier; a second run leaves both files unchanged.
+   It also adds the sandbox allowed write `~/.cache/maestro/workers/<project>` to `sandbox.filesystem.allowWrite` in `.claude/settings.local.json`, so the manager can run `finish-worker` for a finished worker itself; a project not updated since lacks it, and the manager then hands you one `!` command instead. Uninstall removes it.
    A project installed with `--ignore-mode ignored` keeps that mode without the flag (the installer
    finds its marker in `.git/info/exclude`): hooks and the allow rule go to `.claude/settings.local.json`
    and the tracked `settings.json` and `.gitignore` are not touched.

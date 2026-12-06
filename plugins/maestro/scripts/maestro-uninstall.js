@@ -139,7 +139,27 @@ function removeMaestroHooks(settings) {
 // Undo maestro-install.js's channel allow rule (`139`); mirrors uninstall.ts's removeChannelAllowRule.
 // Removes only the exact rules (current, absolute main-checkout and the pre-`197` Write one);
 // allow/permissions are dropped only where WE emptied them.
-const { channelAllowRules, LEGACY_CHANNEL_WRITE_ALLOW_RULE } = require("./maestro-install.js");
+const {
+  channelAllowRules,
+  workersCacheAllowEntries,
+  LEGACY_CHANNEL_WRITE_ALLOW_RULE,
+} = require("./maestro-install.js");
+
+// `248`: undo maestro-install.js's workers cache allowed write; mirrors uninstall.ts's
+// removeSandboxAllowWrite. Drops exactly our entries, and the allowWrite, filesystem and sandbox
+// objects only where WE emptied them.
+function removeSandboxAllowWrite(settings, entries) {
+  const sandbox = settings.sandbox;
+  const fsPart = sandbox && typeof sandbox === "object" ? sandbox.filesystem : null;
+  if (!fsPart || typeof fsPart !== "object" || !Array.isArray(fsPart.allowWrite)) return false;
+  const kept = fsPart.allowWrite.filter((e) => !entries.includes(e));
+  if (kept.length === fsPart.allowWrite.length) return false;
+  if (kept.length > 0) fsPart.allowWrite = kept;
+  else delete fsPart.allowWrite;
+  if (Object.keys(fsPart).length === 0) delete sandbox.filesystem;
+  if (Object.keys(sandbox).length === 0) delete settings.sandbox;
+  return true;
+}
 function removeChannelAllowRule(settings, projectRoot) {
   const perms = settings.permissions;
   if (!perms || typeof perms !== "object" || !Array.isArray(perms.allow)) return false;
@@ -187,7 +207,8 @@ function cleanSettings(settingsPath, deleteWhenEmpty = false) {
   const removedHooks = removeMaestroHooks(settings);
   const removedRule = removeChannelAllowRule(settings, projectDir);
   const removedDeny = removeApprovalDenyRules(settings);
-  if (removedAgentSetting || removedHooks.length > 0 || removedRule || removedDeny) {
+  const removedSandbox = removeSandboxAllowWrite(settings, workersCacheAllowEntries(projectDir));
+  if (removedAgentSetting || removedHooks.length > 0 || removedRule || removedDeny || removedSandbox) {
     // `197`: a settings.local.json the install created (only our rule in it) is deleted on purge,
     // as uninstall.ts does; never when the user kept anything in it, nor without --purge.
     if (deleteWhenEmpty && purge && Object.keys(settings).length === 0) fs.rmSync(settingsPath, { force: true });

@@ -11,7 +11,12 @@ import { createRequire } from "node:module";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { installRuntime, findUpPluginRoot, GITIGNORE_ENTRIES } from "../../src/core/install.js";
+import {
+  installRuntime,
+  findUpPluginRoot,
+  GITIGNORE_ENTRIES,
+  workersCacheAllowEntries,
+} from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 
@@ -117,13 +122,20 @@ describe("worker-worktree (204)", () => {
     const settings = JSON.parse(fs.readFileSync(path.join(wtOf(root), ".claude", "settings.local.json"), "utf8"));
     const fsx = settings.sandbox.filesystem;
     // Exactly these, so packed-refs (every branch's refs) is not granted.
-    expect(fsx.allowWrite).toEqual([
-      gitDir,
-      path.join(common, "objects"),
-      path.join(common, "refs", "heads", "task-001"),
-      path.join(common, "refs", "heads", "task-001.lock"),
-      path.join(common, "logs", "refs", "heads", "task-001"),
-    ]);
+    // `248`: installRuntime also lists the main checkout's workers-cache folder, and the worktree keeps the
+    // main checkout's list entries, so the grant is the five paths plus that entry, and nothing wider.
+    const cache = workersCacheAllowEntries(root);
+    expect(fsx.allowWrite).toEqual(
+      expect.arrayContaining([
+        gitDir,
+        path.join(common, "objects"),
+        path.join(common, "refs", "heads", "task-001"),
+        path.join(common, "refs", "heads", "task-001.lock"),
+        path.join(common, "logs", "refs", "heads", "task-001"),
+        ...cache,
+      ])
+    );
+    expect(fsx.allowWrite).toHaveLength(5 + cache.length);
     expect(JSON.stringify(fsx)).not.toContain("packed-refs");
     expect(fsx.denyWrite).toEqual([
       path.join(gitDir, "config.worktree"),
@@ -131,13 +143,15 @@ describe("worker-worktree (204)", () => {
       path.join(gitDir, "commondir"),
     ]);
     // Never widened: nothing outside the worktree's own git dir and the shared object / branch paths.
-    for (const p of fsx.allowWrite as string[]) expect(p.startsWith(gitDir) || p.startsWith(common)).toBe(true);
+    // `248`: the inherited workers-cache entry is the main checkout's, not a grant, so it is not held to the worktree.
+    for (const p of (fsx.allowWrite as string[]).filter((e) => !cache.includes(e)))
+      expect(p.startsWith(gitDir) || p.startsWith(common)).toBe(true);
     for (const p of [...fsx.allowWrite, ...fsx.denyWrite] as string[]) expect(p).not.toBe(root);
     // The main checkout's settings are untouched.
     expect(fs.existsSync(mainSettings) ? fs.readFileSync(mainSettings, "utf8") : null).toBe(before);
     expect(before ?? "").not.toContain("config.worktree");
     // The printed names match the written ones.
-    for (const p of fsx.allowWrite as string[]) expect(res.stdout).toContain(p);
+    for (const p of (fsx.allowWrite as string[]).filter((e) => !cache.includes(e))) expect(res.stdout).toContain(p);
   });
 
   it("merges into an existing worktree settings.local.json, keeping other keys, and is idempotent", async () => {

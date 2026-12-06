@@ -431,6 +431,68 @@ export function channelAllowRules(projectRoot: string): string[] {
   return [CHANNEL_WRITE_ALLOW_RULE, channelLocalAllowRule(projectRoot)];
 }
 
+/**
+ * `248`: the sandbox allowed-write entries for this project's workers cache folder
+ * (`~/.cache/maestro/workers/<project>`), which `finish-worker` deletes folders under. The key is the
+ * main checkout's path, and the path as given when that differs (a symlinked folder), so the entry
+ * matches whichever one the manager hashes. Goes in the gitignored settings.local.json: it names this
+ * machine's cache. The same list is built in `maestro-install.js` (a parity test holds them equal).
+ */
+export function workersCacheAllowEntries(projectRoot: string): string[] {
+  const roots = [mainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
+  // The folder name is worker-runtime.ts's `workerTranscriptDir` project segment (kept separate so this
+  // module does not pull the worker runtime into every importer): a directory-safe basename plus the
+  // first 8 hex of the sha256 of the path.
+  const safe = (v: string) => v.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
+  return [...new Set(roots)].map(
+    (r) =>
+      `~/.cache/maestro/workers/${safe(path.basename(r))}-${createHash("sha256").update(r).digest("hex").slice(0, 8)}`
+  );
+}
+
+/**
+ * `248`: put `entries` in `sandbox.filesystem.allowWrite` in place. Every other key and entry survives; a
+ * non-object `sandbox` or `filesystem`, or a non-array `allowWrite`, is the user's and is left alone.
+ * Returns the entries added.
+ */
+export function addSandboxAllowWrite(settings: Settings, entries: string[]): string[] {
+  const s = settings as Record<string, unknown>;
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  if (s.sandbox !== undefined && !isObj(s.sandbox)) return [];
+  const sandbox = (s.sandbox as Record<string, unknown> | undefined) ?? {};
+  if (sandbox.filesystem !== undefined && !isObj(sandbox.filesystem)) return [];
+  const fsPart = (sandbox.filesystem as Record<string, unknown> | undefined) ?? {};
+  if (fsPart.allowWrite !== undefined && !Array.isArray(fsPart.allowWrite)) return [];
+  const current = (fsPart.allowWrite as unknown[] | undefined) ?? [];
+  const added = entries.filter((e) => !current.includes(e));
+  if (!added.length) return [];
+  fsPart.allowWrite = [...current, ...added];
+  sandbox.filesystem = fsPart;
+  s.sandbox = sandbox;
+  return added;
+}
+
+/**
+ * `248`: the inverse of `addSandboxAllowWrite` for uninstall: drop exactly `entries` from
+ * `sandbox.filesystem.allowWrite`, and the `allowWrite`, `filesystem` and `sandbox` objects only where
+ * WE emptied them. Returns whether anything was removed.
+ */
+export function removeSandboxAllowWrite(settings: Settings, entries: string[]): boolean {
+  const s = settings as Record<string, unknown>;
+  const sandbox = s.sandbox as Record<string, unknown> | undefined;
+  const fsPart = sandbox?.filesystem as Record<string, unknown> | undefined;
+  if (!sandbox || typeof sandbox !== "object" || !fsPart || typeof fsPart !== "object") return false;
+  const list = fsPart.allowWrite;
+  if (!Array.isArray(list)) return false;
+  const kept = list.filter((e) => !entries.includes(e as string));
+  if (kept.length === list.length) return false;
+  if (kept.length > 0) fsPart.allowWrite = kept;
+  else delete fsPart.allowWrite;
+  if (Object.keys(fsPart).length === 0) delete sandbox.filesystem;
+  if (Object.keys(sandbox).length === 0) delete s.sandbox;
+  return true;
+}
+
 /** `settingsPathFor`'s clone-local sibling, where the machine-specific absolute rule lives. */
 export function localSettingsPathFor(projectRoot: string): string {
   return path.join(projectRoot, ".claude", "settings.local.json");
@@ -955,8 +1017,10 @@ export async function installRuntime(
   // `197`: the machine-specific absolute channel rule goes in the gitignored settings.local.json,
   // after the gitignore entry above so the file is never visible to git. Preflight-parsed above.
   const channelLocal = addChannelAllowRules(localSettings, [channelLocalAllowRule(projectRoot)]);
-  if (channelLocal.changed) writeJsonAtomic(localSettingsPath, localSettings);
-  permissionsAdded.push(...channelLocal.added);
+  // `248`: and the workers cache folder the manager's finish-worker deletes from, as a sandbox allowed write.
+  const workersCacheAdded = addSandboxAllowWrite(localSettings, workersCacheAllowEntries(projectRoot));
+  if (channelLocal.changed || workersCacheAdded.length > 0) writeJsonAtomic(localSettingsPath, localSettings);
+  permissionsAdded.push(...channelLocal.added, ...workersCacheAdded);
 
   // First install only: no maestro.json yet, so seed one right here instead of waiting for
   // /workflows' first Save — bringing the app in line with what the terminal `/maestro-install`

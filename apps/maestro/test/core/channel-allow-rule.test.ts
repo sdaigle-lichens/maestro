@@ -19,6 +19,7 @@ import {
   channelAllowRules,
   CHANNEL_WRITE_ALLOW_RULE,
   APPROVAL_DENY_RULES,
+  workersCacheAllowEntries,
 } from "../../src/core/install.js";
 import { uninstallRuntime } from "../../src/core/uninstall.js";
 import { channelPathFor } from "../../src/core/handoff-channels.js";
@@ -33,6 +34,8 @@ const LEGACY = "Write(/.claude/channels/**)";
 // gitignored settings.local.json.
 const ABS = (root: string) => channelAllowRules(root)[1];
 const RULES = (root: string) => channelAllowRules(root);
+// `248`: the workers cache sandbox entry the install also lists in permissionsAdded (after the channel rule).
+const WC = (root: string) => workersCacheAllowEntries(root);
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -205,15 +208,18 @@ describe.each([
 ])("install merges the allow rules: %s", (_name, install) => {
   it("fresh project: the portable rule in settings.json, the absolute one in settings.local.json", async () => {
     const root = project();
-    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES, ABS(root)]);
+    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES, ABS(root), ...WC(root)]);
     expect(settingsOf(root).permissions).toEqual({ allow: [RULE], deny: APPROVAL_DENY_RULES });
-    expect(localOf(root)).toEqual({ permissions: { allow: [ABS(root)] } });
+    expect(localOf(root)).toEqual({
+      permissions: { allow: [ABS(root)] },
+      sandbox: { filesystem: { allowWrite: WC(root) } },
+    });
   });
 
   it("an absolute rule an earlier build left in the committed settings.json is migrated out and lands in settings.local.json", async () => {
     const root = project();
     fs.writeFileSync(settingsPath(root), JSON.stringify({ permissions: { allow: ["Bash(ls)", RULE, ABS(root)] } }));
-    expect(await install(root)).toEqual([...APPROVAL_DENY_RULES, ABS(root)]);
+    expect(await install(root)).toEqual([...APPROVAL_DENY_RULES, ABS(root), ...WC(root)]);
     expect(settingsOf(root).permissions.allow).toEqual(["Bash(ls)", RULE]);
     expect(localOf(root).permissions.allow).toEqual([ABS(root)]);
   });
@@ -233,7 +239,7 @@ describe.each([
   it("an existing install with the legacy Write rule gets the corrected rules, and the legacy one is gone from both files", async () => {
     const root = project({ permissions: { allow: ["Bash(ls)", LEGACY] } });
     writeLocal(root, { permissions: { allow: [LEGACY, "Bash(pwd)"] } });
-    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES, ABS(root)]);
+    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES, ABS(root), ...WC(root)]);
     expect(settingsOf(root).permissions.allow).toEqual(["Bash(ls)", RULE]);
     expect(localOf(root).permissions.allow).toEqual(["Bash(pwd)", ABS(root)]);
   });
@@ -264,7 +270,7 @@ describe.each([
       permissions: { allow: ["Bash(git status)"], deny: ["Bash(rm -rf *)"], defaultMode: "acceptEdits" },
     });
     writeLocal(root, { permissions: { allow: ["Bash(pwd)"] }, model: "haiku" });
-    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES, ABS(root)]);
+    expect(await install(root)).toEqual([RULE, ...APPROVAL_DENY_RULES, ABS(root), ...WC(root)]);
     const s = settingsOf(root);
     expect(s.model).toBe("opus");
     expect(s.env).toEqual({ A: "1" });
@@ -273,14 +279,18 @@ describe.each([
       deny: ["Bash(rm -rf *)", ...APPROVAL_DENY_RULES],
       defaultMode: "acceptEdits",
     });
-    expect(localOf(root)).toEqual({ permissions: { allow: ["Bash(pwd)", ABS(root)] }, model: "haiku" });
+    expect(localOf(root)).toEqual({
+      permissions: { allow: ["Bash(pwd)", ABS(root)] },
+      model: "haiku",
+      sandbox: { filesystem: { allowWrite: WC(root) } },
+    });
   });
 
   it("an existing rule written by the user is not duplicated", async () => {
     const root = project();
     fs.writeFileSync(settingsPath(root), JSON.stringify({ permissions: { allow: [RULE, "Bash(ls)"] } }));
     writeLocal(root, { permissions: { allow: [ABS(root)] } });
-    expect(await install(root)).toEqual(APPROVAL_DENY_RULES);
+    expect(await install(root)).toEqual([...APPROVAL_DENY_RULES, ...WC(root)]);
     expect(settingsOf(root).permissions.allow).toEqual([RULE, "Bash(ls)"]);
     expect(localOf(root).permissions.allow).toEqual([ABS(root)]);
   });
@@ -296,7 +306,7 @@ describe.each([
     // keeps them out; a malformed `allow` is still left as it was. The local file is still written.
     const permissions = (bad as any).permissions;
     const takesDeny = permissions !== null && !Array.isArray(permissions);
-    expect(await install(root)).toEqual([...(takesDeny ? APPROVAL_DENY_RULES : []), ABS(root)]);
+    expect(await install(root)).toEqual([...(takesDeny ? APPROVAL_DENY_RULES : []), ABS(root), ...WC(root)]);
     const s = settingsOf(root);
     expect(s.permissions).toEqual(takesDeny ? { ...permissions, deny: APPROVAL_DENY_RULES } : permissions);
     expect(s.hooks).toBeDefined(); // hooks still registered

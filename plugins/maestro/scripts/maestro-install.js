@@ -621,6 +621,48 @@ function addChannelAllowRules(settings, other, rules, drop = []) {
   return { added, changed };
 }
 
+// `248`: the sandbox allowed-write entries for this project's workers cache folder
+// (~/.cache/maestro/workers/<project>); mirrors install.ts's workersCacheAllowEntries. The folder name
+// is worker-runtime.ts's workersCacheProjectDir: the folder's basename (directory-safe) plus the first 8
+// hex of the sha256 of its path. finish-worker deletes folders under it.
+function workersCacheAllowEntries(projectRoot) {
+  const safe = (v) => v.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
+  const roots = [mainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
+  return [...new Set(roots)].map(
+    (r) =>
+      `~/.cache/maestro/workers/${safe(path.basename(r))}-${crypto.createHash("sha256").update(r).digest("hex").slice(0, 8)}`
+  );
+}
+
+// `248`: put `entries` in sandbox.filesystem.allowWrite in place; mirrors install.ts's
+// addSandboxAllowWrite. Anything not an object/array there is the user's and is left alone.
+function addSandboxAllowWrite(settings, entries) {
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  if (settings.sandbox !== undefined && !isObj(settings.sandbox)) return [];
+  const sandbox = settings.sandbox || {};
+  if (sandbox.filesystem !== undefined && !isObj(sandbox.filesystem)) return [];
+  const fsPart = sandbox.filesystem || {};
+  if (fsPart.allowWrite !== undefined && !Array.isArray(fsPart.allowWrite)) return [];
+  const current = fsPart.allowWrite || [];
+  const added = entries.filter((e) => !current.includes(e));
+  if (!added.length) return [];
+  fsPart.allowWrite = [...current, ...added];
+  sandbox.filesystem = fsPart;
+  settings.sandbox = sandbox;
+  return added;
+}
+
+// `248`: write the workers cache allowed write into the gitignored settings.local.json.
+function mergeLocalSandboxWrite(localPath, projectDir) {
+  const settings = readSettingsFile(localPath);
+  const added = addSandboxAllowWrite(settings, workersCacheAllowEntries(projectDir));
+  if (added.length) {
+    ensureDir(path.dirname(localPath));
+    fs.writeFileSync(localPath, JSON.stringify(settings, null, 2));
+  }
+  return added;
+}
+
 // `194`: deny rules for the approval records and the signing key; mirrors install.ts's
 // APPROVAL_DENY_RULES / addApprovalDenyRules.
 const APPROVAL_DENY_RULES = [
@@ -1022,6 +1064,7 @@ module.exports = {
   EXCLUDE_MARKER,
   resolveGitExcludePath,
   channelAllowRules,
+  workersCacheAllowEntries,
   LEGACY_CHANNEL_WRITE_ALLOW_RULE,
 };
 
@@ -1267,6 +1310,8 @@ function main() {
         : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule]);
     if (ignoreMode !== "ignored")
       permissionsAdded.push(...mergeLocalChannelRule(localSettings, sharedSettings, projectDir));
+    // `248`: both modes keep the workers cache allowed write in the (gitignored) local file.
+    permissionsAdded.push(...mergeLocalSandboxWrite(localSettings, projectDir));
     // After the settings write: a crash between the two leaves a harmless unreferenced file, never
     // a hook pointing at a file that is gone.
     const retiredScriptsRemoved = [];
