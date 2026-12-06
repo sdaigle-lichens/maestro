@@ -296,6 +296,21 @@
       "hash_seen": "25df1f9cf470235c206bc222133912563a1ce2e3637de7ff36794c2594fe3ef5"
     },
     {
+      "_key": "2b3facbf831da038308904e6cfc5a485",
+      "purpose": "The subset of SkillSources (skillOverrides and disabledPlugins) that decides whether a skill is switched off, used by the disable decision shipped in the maestro-skill-availability bundle.",
+      "inputs": [],
+      "outputs": [
+        "Pick<SkillSources, 'skillOverrides' | 'disabledPlugins'>"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "bundle-export"
+      ],
+      "sig_seen": "export type DisableRules = Pick<SkillSources, \"skillOverrides\" | \"disabledPlugins\">;",
+      "hash_seen": "d3ea317bb992b1bbb04828b31d4b47522276654805c39b0de1acddd7a63135e7"
+    },
+    {
       "_key": "2e9b3cbbe3e00eb9b66b0656e27c0dd1",
       "purpose": "Lays out a vertical column of seeded nodes at x 0, turning the human and manager review ids into review nodes and every other id into an agent node, and spacing each node by the skills attached to the one above.",
       "inputs": [

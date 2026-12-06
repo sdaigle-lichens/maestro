@@ -3,26 +3,23 @@
   "vertices": [
     {
       "_key": "08bcdecfb2f040e5be17e2e2922065f0",
-      "purpose": "Installs or refreshes the project-local Maestro runtime: refuses before any write when an existing maestro.json is not a usable v3 config, then installs the orchestrator skill, copies changed runtime assets, updates settings hooks and permission rules (the machine-specific channel rule goes in settings.local.json), removes retired scripts, seeds maestro.json or its missing skill lists, stamps runtimeVersion, syncs reports and handoffs, and returns an install report.",
+      "purpose": "The app's install, which is also how a project's .claude/scripts copies get refreshed: it preflights everything that can refuse, then copies the runtime manifest, merges hook registrations and permission rules, and (248) writes the workers-cache sandbox allowed write into settings.local.json.",
       "inputs": [
-        "projectRoot",
-        "pluginRoot (optional)",
-        "reportsDbPath, projectTagsDbPath, handoffsDbPath (optional store overrides)"
+        "projectRoot: the project to install into",
+        "options: plugin root and install options"
       ],
       "outputs": [
-        "Promise<InstallReport>"
+        "InstallReport, or one with configRefusal set"
       ],
       "cross_concept_refs": [
-        "global-stores",
-        "maestro-config-model"
+        "installing-maestro"
       ],
       "document_ref": null,
       "tags": [
-        "install",
-        "runtime-version"
+        "project-local-delivery"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "458f665446bf4337896c153932c0b27236e039a25fdecc3f41df66f37b193080"
+      "hash_seen": "1bcd73152e090b28b7c85fe687b81360eed19a2dcfb8f96aa814ccac4efd5145"
     },
     {
       "_key": "0f06f1059a7f23206d45ea44e0f0d175",
@@ -79,6 +76,46 @@
       ],
       "sig_seen": "function requirePluginRoot(pluginRoot?: string): string",
       "hash_seen": "d4e272ccc8d60472ca1c435b1e5d42f945f8ceab8decc01af99de8247576db57"
+    },
+    {
+      "_key": "3da723ab0ed0b14a18bb7b1c4301f795",
+      "purpose": "Adds sandbox allowed-write entries to a settings object in place, leaving any non-standard sandbox shape untouched.",
+      "inputs": [
+        "settings",
+        "entries"
+      ],
+      "outputs": [
+        "the entries added"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "sandbox-allow-write"
+      ],
+      "sig_seen": "function addSandboxAllowWrite(settings: Settings, entries: string[]): string[]",
+      "hash_seen": "9ad89ff3f731cdd99136443f0f6fe013bbb9820c7a08d68eb8140dfc03e56483"
+    },
+    {
+      "_key": "41059f5575984d5fa84344a94f8cd6d0",
+      "purpose": "Removes exactly the given sandbox allowed-write entries, pruning only the objects this removal emptied.",
+      "inputs": [
+        "settings",
+        "entries"
+      ],
+      "outputs": [
+        "whether anything was removed"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "sandbox-allow-write"
+      ],
+      "sig_seen": "function removeSandboxAllowWrite(settings: Settings, entries: string[]): boolean",
+      "hash_seen": "b705e5c2f40f13903c45dca6bb976125e9b3a5df28dc2d0a5784b550c1fa4051"
     },
     {
       "_key": "5e81ed592e7d7ae8e9c7206326ea588a",
@@ -152,6 +189,25 @@
       ],
       "sig_seen": "export type HookEvent =",
       "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
+    },
+    {
+      "_key": "8ec9f6ee5104c6b6b7116a4487d1ac4e",
+      "purpose": "Builds this project's workers cache allowed-write entries (~/.cache/maestro/workers/<basename>-<hash8>) for the main checkout and the path as given.",
+      "inputs": [
+        "projectRoot"
+      ],
+      "outputs": [
+        "list of allowed-write paths"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "sandbox-allow-write"
+      ],
+      "sig_seen": "function workersCacheAllowEntries(projectRoot: string): string[]",
+      "hash_seen": "953bf1160e1555bdd2c52ee21cb81cc84f6659e753f5ff35708249ba918246f8"
     },
     {
       "_key": "9b36c290c5bc96838005735d037ec4cc",

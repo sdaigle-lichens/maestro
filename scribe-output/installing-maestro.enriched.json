@@ -19,6 +19,26 @@
       "hash_seen": "60bc3c6c47e24001b267c6e7e6368e0a81c5633228e491d7051395dce1622b28"
     },
     {
+      "_key": "0107905716bfe70192ca79c7fd7454d2",
+      "purpose": "Adds entries to settings.sandbox.filesystem.allowWrite in place, leaving every other key alone and refusing to touch a sandbox, filesystem or allowWrite value that is not the expected shape.",
+      "inputs": [
+        "settings: the parsed settings object",
+        "entries: allowed-write paths to add"
+      ],
+      "outputs": [
+        "the entries actually added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-allow-write",
+        "settings-merge",
+        "idempotent"
+      ],
+      "sig_seen": "function addSandboxAllowWrite(settings: Settings, entries: string[]): string[]",
+      "hash_seen": "9ad89ff3f731cdd99136443f0f6fe013bbb9820c7a08d68eb8140dfc03e56483"
+    },
+    {
       "_key": "1077dfc89dfa425f1a690bd2d8e080a3",
       "purpose": "Type shape of a Claude Code settings file as far as hook arbitration needs it: a hooks map from event name to HookEntry lists.",
       "inputs": [],
@@ -72,33 +92,46 @@
     },
     {
       "_key": "21bc17fd1d0af38101af2e3d9f0d0af6",
-      "purpose": "Installs or re-installs Maestro's runtime into a project: refuses first on an unparseable settings file or unusable maestro.json, then copies changed scripts, rewrites settings hooks and the channel allow rule, removes retired scripts, seeds maestro.json on first install, fills missing skill lists, stamps the runtime version, syncs reports and handoffs, and returns a report with the final status.",
+      "purpose": "The app's install: preflights everything that can refuse (unusable maestro.json, unparseable settings), then copies the runtime manifest, merges hook registrations, channel allow rules, approval deny rules and (248) the workers-cache sandbox allowed write into settings.local.json, and seeds maestro.json on a first install.",
       "inputs": [
-        "projectRoot: absolute project directory",
-        "pluginRoot: shipped plugin root",
-        "reportsDbPath: optional global reports store path",
-        "projectTagsDbPath: optional project-tags store path",
-        "handoffsDbPath: optional global handoffs store path"
+        "projectRoot: the project to install into",
+        "options: plugin root and install options"
       ],
       "outputs": [
-        "Promise<InstallReport>: scriptsWritten, hooksAdded, hooksRemoved, permissionsAdded, configSeeded, skillListsSeeded, runtimeVersion, reportsSync, handoffsSync, configIssues, configRefusal, unchanged, warnings, status"
+        "InstallReport: files written, hooks and permissions added, skill lists seeded, or configRefusal"
       ],
       "cross_concept_refs": [
         "maestro-config-model",
-        "agent-fork-sync",
         "global-stores"
       ],
       "document_ref": null,
       "tags": [
-        "project-local",
-        "merge-not-clobber",
-        "idempotent",
-        "preflight-refusal",
-        "hook-registration",
-        "permissions-allow"
+        "preflight-before-write",
+        "manifest",
+        "settings-merge"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "22192f0ec33f613562437e82cd76df74733e634a929501f3b0231ee51a0c61cb"
+      "hash_seen": "1bcd73152e090b28b7c85fe687b81360eed19a2dcfb8f96aa814ccac4efd5145"
+    },
+    {
+      "_key": "267a66d9ba09eaed54c665b20c57867f",
+      "purpose": "The /maestro page's Manager channels card: toggles manager_channels through the manager-channels slice and shows the main-derived notices, marketplace and blocked-channels warnings and the manual start command.",
+      "inputs": [
+        "viewedRoot: the project the page is showing"
+      ],
+      "outputs": [
+        "the card UI; a project:manager-channels:set call on toggle"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "electron-shell-invariants"
+      ],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "28edfeb8af86c8f4bf206540aafbf43b8da97d1820a440937e2b2af682f0b66e"
     },
     {
       "_key": "26991b6c7c98226564ccfc8d3aa1c1ad",
@@ -117,21 +150,21 @@
     },
     {
       "_key": "35e27725e81cdd4bbc249d74ca1fe8ad",
-      "purpose": "Tests whether two paths name the same directory after resolving symlinks, falling back to a plain resolve when a path does not exist.",
+      "purpose": "Compares two paths by their real path (falling back to path.resolve when one does not exist), so hook arbitration can tell whether a registered command points at this project's own .claude/scripts copy.",
       "inputs": [
         "a: first path",
         "b: second path"
       ],
       "outputs": [
-        "boolean: true if the real paths are equal"
+        "true when both resolve to the same location"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "symlink-safe-paths"
+        "hook-arbitration"
       ],
       "sig_seen": "function samePath(a: string, b: string): boolean",
-      "hash_seen": "5cb25e7884e9dc2084b0e52372c5b23abfb85211e74346ab94d7a97b697e0547"
+      "hash_seen": "9c0b0b8c15b6ff1d22c4053389fec2e0939c6a4b934b97a4cecfc3944735a5ae"
     },
     {
       "_key": "39c6c779cecbbb4ded462cf8577e4ccb",
@@ -162,6 +195,26 @@
       ],
       "sig_seen": "export type HookEvent =",
       "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
+    },
+    {
+      "_key": "3f207a802b6dc346f7a9911fe7f15c1b",
+      "purpose": "The /maestro page's Worker spawning card: edits auto_spawn_workers and max_parallel_workers together and saves them through the manager-spawn slice, re-rendering from the value main returns.",
+      "inputs": [
+        "viewedRoot: the project the page is showing"
+      ],
+      "outputs": [
+        "the card UI; a project:manager-spawn:set call on Save"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "electron-shell-invariants"
+      ],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "ffc3ab69249bc4152121a19cd929bbb65f20fc7bb836170d28975e60ce8fc82b"
     },
     {
       "_key": "3f5f641aca07d173e1bd9728cb218c2c",
@@ -343,28 +396,24 @@
     },
     {
       "_key": "8b1a2ef4a1a7765dccbe0f9070b3a90e",
-      "purpose": "Removes Maestro's runtime from a project: unregisters its hooks and channel allow rule, deletes session files and claims, and on purge also deletes the purge targets and optionally the maestro-tasks directory; preflights the plugin root and settings.json before the first deletion and is idempotent.",
+      "purpose": "The app's uninstall: preflights the runtime manifest and settings files before the first deletion, then removes Maestro's hooks, channel allow rule, approval deny rules and the workers-cache sandbox allowed write, and on purge deletes the copied runtime files.",
       "inputs": [
-        "projectRoot: project root",
-        "options: {purge, deleteMaestroTasks, pluginRoot}"
+        "projectRoot: the project to uninstall from",
+        "options: purge, deleteMaestroTasks, pluginRoot"
       ],
       "outputs": [
-        "UninstallReport with hooksRemoved, sessionFilesRemoved, purged, maestroTasksDeleted, dirsPruned, configKept, materialized findings, noop, warnings, status"
+        "UninstallReport, with noop set when nothing was installed"
       ],
       "cross_concept_refs": [
-        "task-queue",
-        "maestro-config-model"
+        "task-queue"
       ],
       "document_ref": null,
       "tags": [
-        "uninstall",
-        "purge",
-        "two-level-uninstall",
-        "settings-merge",
-        "idempotent"
+        "preflight-before-write",
+        "uninstall-mirror"
       ],
       "sig_seen": "function uninstallRuntime(projectRoot: string, options: UninstallOptions = {}): Promise<UninstallReport>",
-      "hash_seen": "404c27a125e65f770f38d8871a47bfd280d53a21cb9b28ea061969dc2bcc9ec2"
+      "hash_seen": "c6a33d6a9e85c353f17ab69c7e25c4b74a663dbab0eb619112feef85dd8116da"
     },
     {
       "_key": "936777ef272dc838fcb690a73822ac45",
@@ -400,6 +449,43 @@
       "tags": [],
       "sig_seen": "function requirePluginRoot(pluginRoot?: string): string",
       "hash_seen": "d4e272ccc8d60472ca1c435b1e5d42f945f8ceab8decc01af99de8247576db57"
+    },
+    {
+      "_key": "a01d37011d47b840e43549e54311cf39",
+      "purpose": "Uninstall's inverse of addSandboxAllowWrite: drops exactly the given entries from allowWrite and prunes allowWrite, filesystem and sandbox only where this removal emptied them.",
+      "inputs": [
+        "settings: the parsed settings object",
+        "entries: allowed-write paths to remove"
+      ],
+      "outputs": [
+        "whether anything was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-allow-write",
+        "uninstall-mirror"
+      ],
+      "sig_seen": "function removeSandboxAllowWrite(settings: Settings, entries: string[]): boolean",
+      "hash_seen": "b705e5c2f40f13903c45dca6bb976125e9b3a5df28dc2d0a5784b550c1fa4051"
+    },
+    {
+      "_key": "aadb7bb0cc7782d74bbfe0091ffd574b",
+      "purpose": "Builds the sandbox allowed-write entries for this project's workers cache folder (~/.cache/maestro/workers/<basename>-<sha256 hash8>), one per main-checkout path and per path as given, matching the folder name the worker runtime uses.",
+      "inputs": [
+        "projectRoot: the project root, possibly a worktree or symlink"
+      ],
+      "outputs": [
+        "deduplicated list of ~/.cache/maestro/workers/... entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-allow-write",
+        "two-implementations"
+      ],
+      "sig_seen": "function workersCacheAllowEntries(projectRoot: string): string[]",
+      "hash_seen": "953bf1160e1555bdd2c52ee21cb81cc84f6659e753f5ff35708249ba918246f8"
     },
     {
       "_key": "ac8ce0f0c43d84d8b86dea05f4f5ca6b",

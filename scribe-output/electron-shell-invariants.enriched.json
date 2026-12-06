@@ -1,0 +1,60 @@
+{
+  "concept": "electron-shell-invariants",
+  "vertices": [
+    {
+      "_key": "03d029b9906b5bfbe69988755b61ee7e",
+      "purpose": "IPC payload for the Manager channels control, an alias of the core ManagerChannelsView type: the setting plus every value main derives from it.",
+      "inputs": [],
+      "outputs": [
+        "ManagerChannelsView"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export type ManagerChannelsData = ManagerChannelsView;",
+      "hash_seen": "fee485d255a89f3cf030a6f52b042eb46b75bd478f55635f551f1a28a2c19096"
+    },
+    {
+      "_key": "704b6d93a1a573b7c7859c2213de0926",
+      "purpose": "Builds the /maestro page's manager-channels view for one project from the resolved setting, the installed marketplace and the blocked-channels record read from the main checkout, so a worktree's page shows the same warning.",
+      "inputs": [
+        "projectRoot: the open project"
+      ],
+      "outputs": [
+        "ManagerChannelsData"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "thin-adapter"
+      ],
+      "sig_seen": "function channelsViewFor(projectRoot: string): import(\"../core/types.js\").ManagerChannelsView",
+      "hash_seen": "9c41567d09d5d522b33d30ad0c005472b49c5d8a5b269d51ce96704b10fc3298"
+    },
+    {
+      "_key": "e5125d87779ea7a7c0f4861d3fcaee1f",
+      "purpose": "IPC payload for the Worker spawning control: the resolved auto-spawn flag and parallel-worker cap.",
+      "inputs": [],
+      "outputs": [
+        "autoSpawnWorkers: boolean",
+        "maxParallelWorkers: number"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface ManagerSpawnData {",
+      "hash_seen": "c33c62ed4c42b9c4455265f89c9698b1b1b340b97913a0d55ccf33e417913e9b"
+    }
+  ],
+  "edges": []
+}

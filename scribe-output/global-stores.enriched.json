@@ -22,20 +22,21 @@
       "_key": "0475686894c2d7194d8cb5a08bc2894d",
       "purpose": "Puts the resolved skill lists back into the shape maestro.json stores, for the app's read and save handlers.",
       "inputs": [
-        "cfg (unknown)"
+        "cfg: the parsed maestro.json, any shape"
       ],
       "outputs": [
-        "Required<MaestroSkillListsSlice>"
+        "the start_skills, end_skills, landing_skill and pr_skill slice"
       ],
       "cross_concept_refs": [
         "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "not-a-store"
+        "not-a-store",
+        "skill-lists"
       ],
       "sig_seen": "function skillListsSlice(cfg: unknown): Required<MaestroSkillListsSlice>",
-      "hash_seen": "0fef1f21bd167df8acc00cfccfcb102ccc497e80eee8dfeb14e7361ee4e0f9e4"
+      "hash_seen": "985362d52b23a65047a8ac8534a54b7d95c095c1c03832596de9f7aec03dd772"
     },
     {
       "_key": "0c887df3df87deb073cb90d7782e875e",
@@ -94,6 +95,25 @@
       "hash_seen": "a27c93532b41626bf9ef119dfb0a2a69b35b12bc3ce2c533564ab40d44cc0db2"
     },
     {
+      "_key": "1c3296bf77772078458e315da0c6ff85",
+      "purpose": "Builds the shared JSON body for the seeded handoffs into @test: implementer hints (behaviours, failure modes, files, what was not handled, how to run tests), worded so they never narrow the test plan.",
+      "inputs": [
+        "behavior: placeholder wording for the behaviour",
+        "failureModes: placeholder wording for failure modes"
+      ],
+      "outputs": [
+        "the handoff protocol text as a fenced JSON block"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-seed",
+        "import-free"
+      ],
+      "sig_seen": "function testHints(behavior: string, failureModes: string): string",
+      "hash_seen": "1325e639a565705d76ea404d4fb160870767720a67f2a6c047c6f0fd5e01cd07"
+    },
+    {
       "_key": "1f9edba246a03a5ae2459d7469da88b4",
       "purpose": "Type guard that accepts a stored avatar only when every category holds null or a known part id and both eye and hair colours are valid.",
       "inputs": [
@@ -113,12 +133,12 @@
     },
     {
       "_key": "32d46c0c6a1554507be12b5ebe27bb45",
-      "purpose": "Pure, never-throwing reader (not a store) of maestro.json's skill lists and landing skill, keeping the landing skill and the built-in one out of maestroEnd.",
+      "purpose": "Pure, unknown-tolerant reader of maestro.json's start/end skill lists, landing skill and PR skill: keeps the landing skill and both built-in landing skills out of maestroEnd and returns empty lists (and the default PR skill) for any degenerate config.",
       "inputs": [
-        "cfg (unknown)"
+        "cfg: the parsed maestro.json, any shape"
       ],
       "outputs": [
-        "ResolvedSkillLists"
+        "ResolvedSkillLists: maestroStart, toMaestroTasksStart, maestroEnd, landingSkill, prSkill, managerStart, managerEnd"
       ],
       "cross_concept_refs": [
         "maestro-config-model"
@@ -126,10 +146,10 @@
       "document_ref": null,
       "tags": [
         "not-a-store",
-        "shared-with-runtime"
+        "skill-lists"
       ],
       "sig_seen": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
-      "hash_seen": "d3bd40c61102b2a8ef8c3dc78113455c6327cd148a11df205521526ee817aa90"
+      "hash_seen": "706a139a41b7e5914a99fb4197ba6298e7a00b1f6aa4cee70447c086a83c8bc2"
     },
     {
       "_key": "37d992912413a0aaa2247870abc5b035",

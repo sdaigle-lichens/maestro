@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.33"
-  last-update: 23841449378791193f27bc0ca1ffeac5cf643b35
+  version: "3.34"
+  last-update: 38834cdfb7b4c858b855e936c6f01e36625b4a6c
 ---
 
 # Core ↔ plugin parity
@@ -217,7 +217,7 @@ addition. The sqlite tier is a **separate** bundle, `maestro-handoff-defaults`, 
 `readGlobalHandoff` (`src/core/global-handoff.ts`, shipped through `maestro-session`) `require`s inside
 a try/catch — the one definition the three hooks that read the global tier share (`152`). On a `node`
 older than 22.5 the sqlite `require` fails and the seed still answers. The trap: `handoff-seeds.ts` imports **nothing**,
-and adding one store import to it moves 24 protocol bodies behind a `node` version check without
+and adding one store import to it moves 25 protocol bodies (`227` added `scribe/test`) behind a `node` version check without
 failing a single test.
 
 **`maestro-workflow-spec` carries no `node:sqlite`-free requirement of its own.** It is `require`d
@@ -388,6 +388,14 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   writes, the signing key is unreadable) and never from an environment variable, and the sentence a
   text-check refusal carries naming which check failed). `maestro-approval-guard.js` requires both from the epic bundle, so an edit to how the
   guard credits the container needs the rebuild. `approval-guard.ts` gained no imports; the grep stays `0`.
+- `249`/`250`: `maestro-epic` re-exports the blocked-channels record from `manager-channels.ts`
+  (`recordChannelsBlocked`, `clearChannelsBlocked`, `readChannelsBlocked`, `CHANNELS_BLOCKED_FILE`;
+  `maestro-epic.cjs channel-blocked` writes it, and the app reads it for the `/maestro` page's warning), the
+  worker-question flow from `epics.ts` (`writeQuestion`, `recordAnswer`, `questionStatus`,
+  `questionsGoToManager`, `questionDeliveryWords`) with `answerMessage` from `worker-delivery.ts`, and
+  `250`'s gate rule (`checkWorkerQuestion`, `workerQuestionRefusal`, from `worker-question-gate.ts`).
+  `maestro-worker-question-gate.js` requires both `maestro-session` and `maestro-epic`, so an edit to the
+  gate's rule needs the rebuild. The grep stays `0`.
 
 ## Why the build is so specific
 
