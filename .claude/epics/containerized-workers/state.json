@@ -2871,6 +2871,22 @@
       "file": "inbox/n024-from-manager-worker-messaging.md",
       "at": "2026-12-06T14:17:39.788Z",
       "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "note",
+      "id": "n025",
+      "from_epic": "manager-worker-messaging",
+      "from": "maestro-mgr-b3b9ff58",
+      "subject": "256: second stray-stamp occurrence, points at worker 248; plus refresh:runtime writes main",
+      "file": "inbox/n025-from-manager-worker-messaging.md",
+      "at": "2026-12-06T21:20:00.155Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n025",
+      "file": "inbox/n025-from-manager-worker-messaging.md",
+      "at": "2026-12-06T21:20:16.701Z",
+      "by": "maestro-mgr-cc5d4089"
     }
   ],
   "boundaries": {
