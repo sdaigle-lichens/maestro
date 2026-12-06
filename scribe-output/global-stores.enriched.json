@@ -38,6 +38,25 @@
       "hash_seen": "0fef1f21bd167df8acc00cfccfcb102ccc497e80eee8dfeb14e7361ee4e0f9e4"
     },
     {
+      "_key": "0c887df3df87deb073cb90d7782e875e",
+      "purpose": "Throws on a handoff id that is not a bare '<sender>/<receiver>' pair, so the store validates ids itself rather than trusting the sync to.",
+      "inputs": [
+        "handoffId: '<sender>/<receiver>' string"
+      ],
+      "outputs": [
+        "throws Error on an invalid id"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "validation",
+        "handoff-defaults",
+        "path-safety"
+      ],
+      "sig_seen": "function requireValidId(handoffId: string): void",
+      "hash_seen": "ae092cb69aa5c9f1d8d00e45abdc4e45d6898b2135e76df97c25df291f0ffbfc"
+    },
+    {
       "_key": "0e9eacb74e36c646492bc0d3dbc2765c",
       "purpose": "Replaces one agent's type in the global row, or in the project's own row when a project root is passed, rejecting unknown types.",
       "inputs": [
@@ -57,6 +76,40 @@
       ],
       "sig_seen": "function setAgentType(agentName: string, tag: AgentType, dbPath: string = DEFAULT_AGENT_TYPES_DB_PATH, projectRoot?: string): \"developer\" | \"planner\" | \"reviewer\" | \"annotator\" | \"tester\"",
       "hash_seen": "9453df8bd847acb425ed38fe64cb67b11286fde5a0d9766a17169ab5a29da5b5"
+    },
+    {
+      "_key": "1b26172f3a0200c0b67596e53d4b13f3",
+      "purpose": "Returns the cached project state, reading and pruning dead project paths only on first load so per-IPC reads never stat or rewrite the file.",
+      "inputs": [],
+      "outputs": [
+        "ProjectState"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-store",
+        "cache"
+      ],
+      "sig_seen": "function getState(): ProjectState",
+      "hash_seen": "a27c93532b41626bf9ef119dfb0a2a69b35b12bc3ce2c533564ab40d44cc0db2"
+    },
+    {
+      "_key": "1f9edba246a03a5ae2459d7469da88b4",
+      "purpose": "Type guard that accepts a stored avatar only when every category holds null or a known part id and both eye and hair colours are valid.",
+      "inputs": [
+        "value: untrusted parsed avatar layers"
+      ],
+      "outputs": [
+        "true when value is a valid AvatarLayers"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "validation",
+        "avatar-store"
+      ],
+      "sig_seen": "function isValidLayers(value: unknown): boolean",
+      "hash_seen": "c831c35078d5d1882a04e0fadbd92c65c8dd8e31971b3c5b2948b56d7a6d428f"
     },
     {
       "_key": "32d46c0c6a1554507be12b5ebe27bb45",
@@ -172,6 +225,54 @@
       "hash_seen": "f280348979b0eccc386aab2993524ff7d5510fa65f115d028eff3a889af9c5be"
     },
     {
+      "_key": "6f704638ea59ea85f9b2f7f3d9fd785f",
+      "purpose": "Reads projects.json into a ProjectState, dropping malformed entries and falling back to an empty state on any error.",
+      "inputs": [],
+      "outputs": [
+        "ProjectState { current, recent }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-store"
+      ],
+      "sig_seen": "function read(): ProjectState",
+      "hash_seen": "3a5658b3de4a9c8aaacb76908b73b3ba0ed2a961954bef28428f4a4754dc0dbb"
+    },
+    {
+      "_key": "85d237bba846b57ac1b2dba480863915",
+      "purpose": "Returns the path of projects.json in Electron's userData directory.",
+      "inputs": [],
+      "outputs": [
+        "absolute path to projects.json"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-store"
+      ],
+      "sig_seen": "function stateFile(): string",
+      "hash_seen": "8769357d4b26c8036cb30daff3f5123922b910f53dba36e29e3133779b13751b"
+    },
+    {
+      "_key": "a1ffb6089c936d7d9001ad9547257cc9",
+      "purpose": "Normalizes a skill-id list: keeps trimmed non-empty strings without internal whitespace, de-duplicated in first-seen order.",
+      "inputs": [
+        "v: unknown candidate array"
+      ],
+      "outputs": [
+        "string[] of skill ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "validation",
+        "skill-lists"
+      ],
+      "sig_seen": "function ids(v: unknown): string[]",
+      "hash_seen": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8"
+    },
+    {
       "_key": "b9b9420170ee618683d6159a096c27a9",
       "purpose": "Reads every agent's avatar layers, global rows overlaid with the project's own, skipping rows whose JSON no longer validates.",
       "inputs": [
@@ -212,6 +313,41 @@
       "hash_seen": "71ae3d8818808fbcf8a3d9e9b83714a5296f8a59d4ae83c1ddec86bb84002a7d"
     },
     {
+      "_key": "c2371299799a36437ea965aff982cd90",
+      "purpose": "Writes the ProjectState to projects.json, creating the userData directory if needed.",
+      "inputs": [
+        "state: ProjectState to persist"
+      ],
+      "outputs": [
+        "projects.json on disk"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-store"
+      ],
+      "sig_seen": "function write(state: ProjectState): void",
+      "hash_seen": "7c2dd6d2b371ed80d4cd89b2528335dfd369fab3c4739bd0ad7c1f9b83615677"
+    },
+    {
+      "_key": "c38ac0ffc6e15d1d4d332933b3da259e",
+      "purpose": "Type guard for a non-null, non-array object when reading skill-list config.",
+      "inputs": [
+        "v: unknown"
+      ],
+      "outputs": [
+        "true for a plain object"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "validation",
+        "skill-lists"
+      ],
+      "sig_seen": "function isPlainObject(v: unknown): boolean",
+      "hash_seen": "51042a502f10e171b7676a8b8235b11cc42f3c3f6793d25e88732b0961f4bd4c"
+    },
+    {
       "_key": "c695538df27597b83c59083e2f45393d",
       "purpose": "Drops a pre-030 agent_types table that lacks the project_root column, so it is recreated without migration.",
       "inputs": [
@@ -225,6 +361,44 @@
       ],
       "sig_seen": "function dropLegacySchema(db: DatabaseSync): void",
       "hash_seen": "feae5384d53fb154e7529ad909aa11f6737dead6cfcaafa9fecbb7b6823fd0ad"
+    },
+    {
+      "_key": "cebe41443e212dd5d2fa75d4d4a3f212",
+      "purpose": "Builds the seeded JSON report body shared by the builder agents (subagent, verdict, skillsTriage, description) followed by the given skill-gaps note.",
+      "inputs": [
+        "subagent: agent name written into the template",
+        "gapsNote: skill-gaps instruction appended"
+      ],
+      "outputs": [
+        "the report protocol text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "seed"
+      ],
+      "sig_seen": "function backendLikeBody(subagent: string, gapsNote: string): string",
+      "hash_seen": "8ae991163a33c80ed6a28f574764c58cfd0d4dce147a9bb77379c41dab6b0c19"
+    },
+    {
+      "_key": "cfce25d27948c282537bc523226d7b6e",
+      "purpose": "Builds the report-body note telling a subagent to write skill gaps to its scoped scribe channel file .claude/channels/<scope>/scribe/<subagent>.1.md.",
+      "inputs": [
+        "subagent: the reporting agent's bare name"
+      ],
+      "outputs": [
+        "the skill-gaps instruction text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "seed",
+        "channels"
+      ],
+      "sig_seen": "function skillGapsChannelNote(subagent: string): string",
+      "hash_seen": "9131b692d702daccd57750e620123e281c3c39fe365fce99ddf4c95e6820ee0e"
     },
     {
       "_key": "d2d1b2b674764fd993dc985bd35a6033",
@@ -268,12 +442,44 @@
   ],
   "edges": [
     {
+      "_key": "010dbe38375a9e96d64f0b22e7a050f1",
+      "reason": "Avatar validation checks the eye and hair colour fields with the shared colour validator."
+    },
+    {
       "_key": "121d0d2de2c4047206bbce8aa291a278",
       "reason": "The stored-shape view is built from the resolved lists."
     },
     {
       "_key": "27b8f6e65582507a0ed7b07d0a52a29c",
       "reason": "Resolves which skill, if any, lands a finished task."
+    },
+    {
+      "_key": "683d57597d8b2ff234365bfb1b721422",
+      "reason": "write saves the serialized state to projects.json."
+    },
+    {
+      "_key": "69778d36c73fb0fd78d58664fdf8b04f",
+      "reason": "The store reuses the seed module's id pattern so an id is validated before it becomes a path."
+    },
+    {
+      "_key": "8c7993caf89c2c00b759f1400214acac",
+      "reason": "getState loads the persisted state on first access."
+    },
+    {
+      "_key": "8e52bbed7f754d53a1f3718ab846b877",
+      "reason": "getState drops projects whose directory is gone, once, when the cache is filled."
+    },
+    {
+      "_key": "ac4b424c2b2c6a0a9645ae941d73e2a3",
+      "reason": "read loads the state from the projects.json path."
+    },
+    {
+      "_key": "eb478c239d7b3b5eaf1efd8188ce1c65",
+      "reason": "write derives the directory to create from the projects.json path."
+    },
+    {
+      "_key": "fb82909901b6928a44c4c77bea04eace",
+      "reason": "read drops recent entries and the current project that are not well-formed ProjectRefs."
     }
   ]
 }

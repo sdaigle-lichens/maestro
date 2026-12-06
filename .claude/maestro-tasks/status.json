@@ -1475,20 +1475,31 @@
     }
   },
   "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "lock file(s) still present after waiting 90s: /Users/samueldaigle/Documents/gits/maestro/scribe-output/.refresh-skills.lock",
+      "at": "2026-12-06T23:17:13.479Z"
+    }
   },
   "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true
   },
   "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md": {
     "status": "done",
     "blockedBy": [],
     "epic": "manager-worker-messaging",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "23841449378791193f27bc0ca1ffeac5cf643b35",
+      "at": "2026-12-06T21:28:48.877Z"
+    }
   },
   "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md": {
     "status": "blocked",

@@ -152,8 +152,8 @@
       "type": "function",
       "name": "handoffId",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 729,
-      "end_line": 731,
+      "start_line": 742,
+      "end_line": 744,
       "signature": "function handoffId(sender: string, receiver: string): string",
       "contentHash": "4f7d50b4816d68a3a61522aaab826495ba6f62de91ab6738b0c1e17869f510dd",
       "status": "live",
@@ -782,8 +782,8 @@
       "type": "function",
       "name": "isValidHandoffId",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 717,
-      "end_line": 719,
+      "start_line": 730,
+      "end_line": 732,
       "signature": "function isValidHandoffId(handoffId: unknown): boolean",
       "contentHash": "44b5e70eff3a698f48143d01c5906fa7ab4503dfc1d118a0c5db6847d6f06f15",
       "status": "live",
@@ -1070,8 +1070,8 @@
       "type": "function",
       "name": "splitHandoffId",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 722,
-      "end_line": 726,
+      "start_line": 735,
+      "end_line": 739,
       "signature": "function splitHandoffId(handoffId: string): { sender: string; receiver: string; }",
       "contentHash": "29eb61236021e1f6560e7547dbbc6d28455a86430f5ffb8f7e836a9d743f6372",
       "status": "live",
@@ -1520,8 +1520,8 @@
       "type": "function",
       "name": "isSeededHandoff",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 703,
-      "end_line": 705,
+      "start_line": 716,
+      "end_line": 718,
       "signature": "function isSeededHandoff(handoffId: string): boolean",
       "contentHash": "47833602aa9d212d08fe2f693d8d2b275ee5a5b965f1c5374d145cb7a83a9a05",
       "status": "live",
@@ -1585,19 +1585,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 74,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "037763204a08db662f1c9976ea308a94",
-      "_from": "vertices/b24616774c5a26501d08c3d617f102af",
-      "_to": "vertices/7574c16e4d4391c3b14f2bbe7327c70d",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 723,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2501,6 +2488,19 @@
       }
     },
     {
+      "_key": "d952cba0a08c66668ce311eb76396ba2",
+      "_from": "vertices/b24616774c5a26501d08c3d617f102af",
+      "_to": "vertices/7574c16e4d4391c3b14f2bbe7327c70d",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 736,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "db89568aecaa5c28cf25a86db7ecfd37",
       "_from": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
       "_to": "vertices/c3974ba5e8a066668202f84e2225a0c4",
@@ -2728,14 +2728,14 @@
     "contentHash": "sha256:3e655354f60f85151979b5412b70443825ccae129df3d0706dc6f0234b94e2f3"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.58",
-    "extracted_at": "2026-12-02T00:22:20.405Z",
+    "extractor_version": "code-graph@0.3.61",
+    "extracted_at": "2026-12-06T23:16:42.566Z",
     "files": {
       "apps/maestro/src/core/agent-project-tags.ts": "sha256:f85eba64471a0c2cf29b7d2f0085bd70d8114700b46844497b80f0f8ad19db0c",
       "apps/maestro/src/core/agent-types.ts": "sha256:27a118dfadf30099855371796a61f5e1f47f9f12c24a37f84c4623c7d0f661c3",
       "apps/maestro/src/core/avatar-store.ts": "sha256:8d037cfc7aab0e180f6fcea32b652525f41597edfff181a55451e1d17468b58f",
       "apps/maestro/src/core/handoff-defaults.ts": "sha256:c600746fa9a55f74322d779e596f8bcd74ef779fea68e7c55f4e8facc6ce7811",
-      "apps/maestro/src/core/handoff-seeds.ts": "sha256:4718f9c215f2d77f32040124e00cca0bfca190de56732845259b016e092dc98c",
+      "apps/maestro/src/core/handoff-seeds.ts": "sha256:5189e371f33c238a01ef6a9219f26e666cfa4337f53984af00bc0d23bfa96b39",
       "apps/maestro/src/core/project-tags.ts": "sha256:3fea889f4f272a834a6ebcf144913de57154889c9b4227b01c459b568d373b06",
       "apps/maestro/src/core/report-defaults.ts": "sha256:231d5edf8909fbbbfbbdd8365fdb609fbb5773b3bd5d05744dce63c22dc0bb55",
       "apps/maestro/src/core/skill-lists.ts": "sha256:cc106a756d95eefae8e26f8b730513ed2c31ab0c042b69d89af19ea8841e59c8",
