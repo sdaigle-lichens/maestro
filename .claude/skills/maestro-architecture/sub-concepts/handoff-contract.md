@@ -146,6 +146,14 @@ normally. The seeded FAIL edges only reach a new seed; an existing project adds 
 `/update-workflow`. The same holds for the scribe's `test change needed that scribe cannot make` edge
 (`SCRIBE_TEST_FOLLOWUP_LABEL`, `scribe-test-label.ts`): the scribe ends with it when a documentation
 change needs a test pin widened, and `default`, `tdd` and `Tests` route it to `@test`.
+`227` finished it: the route has handoff details (`scribe/test` in `SEED_HANDOFFS`, resolved through the
+same three tiers as any route), and `maestro-workflow-drift.cjs` lists it under a workflow's `offers` only
+when the project's workflow has both steps and no scribe-to-test condition edge, so a project forked from
+an older seed still gets the offer through `maestro-update` step 8 (its only way in, as an update never
+rewrites workflows). It is bounded without a runtime counter: no seeded workflow has a success path from
+scribe back to test, so the only way back is the one labelled edge, and the handoff details and the
+orchestrator template let the scribe use it once per task. A custom workflow whose scribe runs before
+test is not given the route by any seed.
 
 **The line may arrive in a tool call (`078`, `087`).** Current Claude Code tells every subagent to
 end with a `SubagentHandback({message})` call, and then the `SubagentStop` payload has no

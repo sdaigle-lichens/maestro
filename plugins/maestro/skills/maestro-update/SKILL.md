@@ -208,11 +208,16 @@ place the refresh procedure is written down.
      with how to apply. Never apply a change yourself and never offer to overwrite: the workflows
      are the user's graph, changed only through the Maestro app's workflow view or the
      `update-workflow` skill.
-   - **Any workflow that has both a `scribe` and a `test` step but no `scribe` → `test` condition
-     edge** (the drift report shows it as `differs`): say once that the route `test change needed
-     that scribe cannot make` is available to add, so test edits scribe cannot make get routed to
-     `@test`, through the `update-workflow` skill or the app. Never add it yourself: custom
-     workflows are not rewritten by an update.
+   - **Any workflow whose entry carries `offers`** (it has both a `scribe` and a `test` step but no
+     `scribe` → `test` condition edge, whether forked from an older seed or edited by hand; the script
+     never lists it for a workflow that has the edge, or lacks either step): say once that the route
+     `test change needed that scribe cannot make` is available to add, so test edits scribe cannot
+     make get routed to `@test`, through the `update-workflow` skill or the app. The seeded
+     `default`, `tdd` and `Tests` workflows carry it for a new install only: an existing project gets
+     it only through this offer, because an update never rewrites a project's workflows. The route
+     is bounded: the scribe uses it once per run (the `scribe/test` handoff details say so, resolved
+     like any route: project file, global store, bundled seed), then `@test` continues down its normal
+     path. Never add it yourself.
 
 9. **Report**: scripts refreshed, what happened to the skill body (`orchestratorSkill.action`), the
    workflow → success-path rows now in the table, and the decision for each forked agent (or that

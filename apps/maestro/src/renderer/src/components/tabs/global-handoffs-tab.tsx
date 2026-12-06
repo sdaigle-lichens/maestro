@@ -8,7 +8,7 @@
 //     store. Sender and receiver must differ, and creating a pair that already exists SELECTS it
 //     rather than clobbering the body somebody wrote.
 //   - DELETE is offered only for a pair the user created.
-//   - RESET TO DEFAULT replaces Delete for the 23 pairs Maestro ships, and is a plain save of
+//   - RESET TO DEFAULT replaces Delete for the 25 pairs Maestro ships, and is a plain save of
 //     `SEED_HANDOFFS[id]`. That is not a nicety: `seedIfEmpty` only fires on a store that has never
 //     been written to, so a plain delete of a shipped pair would be irreversible. Main refuses one
 //     regardless of what this file renders — see `template:handoffs:delete`.

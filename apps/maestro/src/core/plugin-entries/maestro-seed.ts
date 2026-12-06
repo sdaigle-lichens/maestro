@@ -10,6 +10,7 @@
 // under bare `node` in a project with no node_modules.
 
 export { defaultV3Config, seededAgentNames } from "../seed.js";
+export { SCRIBE_TEST_FOLLOWUP_LABEL } from "../scribe-test-label.js";
 export { seedMissingSkillLists, defaultSkillLists } from "../seed.js";
 export { maestroConfigRefusal, MAESTRO_CONFIG_FILE } from "../config-usable.js";
 export type { SkillMap, SkillListsSeeded } from "../seed.js";
