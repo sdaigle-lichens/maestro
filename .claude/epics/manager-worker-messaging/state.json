@@ -49,12 +49,12 @@
     {
       "name": "manager-worker-messaging-249",
       "task": ".claude/maestro-tasks/249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
-      "pane": "wR:p24",
       "added_at": "2026-12-06T21:30:16.511Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-06T23:19:23.033Z"
     },
     {
       "name": "manager-worker-messaging-250",
@@ -568,6 +568,21 @@
       "id": "r023",
       "file": "inbox/r023-249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
       "at": "2026-12-06T23:17:37.161Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r024",
+      "task": "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "file": "inbox/r024-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T23:25:14.082Z",
+      "from": "manager-worker-messaging-250"
+    },
+    {
+      "kind": "ack",
+      "id": "r024",
+      "file": "inbox/r024-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "at": "2026-12-06T23:26:39.528Z",
       "by": "maestro-mgr-b3b9ff58"
     }
   ],
