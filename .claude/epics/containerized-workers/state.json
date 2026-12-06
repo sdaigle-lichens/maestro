@@ -282,12 +282,12 @@
     {
       "name": "containerized-workers-237",
       "task": ".claude/maestro-tasks/237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
-      "pane": "wR:p1X",
       "added_at": "2026-12-05T19:56:47.872Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-06T02:38:46.378Z"
     }
   ],
   "log": [
