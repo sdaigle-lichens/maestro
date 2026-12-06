@@ -1488,7 +1488,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-worker-messaging",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "e496eff6159062a9cad85a00eb3832e064592151",
+      "at": "2026-12-06T23:29:13.455Z"
+    }
   },
   "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md": {
     "status": "done",

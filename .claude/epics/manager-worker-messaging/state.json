@@ -59,12 +59,12 @@
     {
       "name": "manager-worker-messaging-250",
       "task": ".claude/maestro-tasks/250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
-      "pane": "wR:p25",
       "added_at": "2026-12-06T21:30:16.594Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-06T23:30:07.689Z"
     }
   ],
   "log": [
