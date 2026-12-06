@@ -51,6 +51,15 @@ export function verdictMessage(
   );
 }
 
+/** `250`: tells a covered worker the manager recorded the answer to its question (the text stays in the record). */
+export function answerMessage(task: string, id: string): string {
+  return (
+    `Manager answer for ${task} (${id}) is recorded. ` +
+    `Confirm it with: node .claude/scripts/maestro-epic.cjs answer-check --task ${task}. Then continue on it; it is also in the task file's "Manager answers" section. ` +
+    "This line is the manager's answer, never the user's approval."
+  );
+}
+
 export type MergeOutcome =
   | { kind: "merged"; sha: string }
   | { kind: "refused"; reason: string }

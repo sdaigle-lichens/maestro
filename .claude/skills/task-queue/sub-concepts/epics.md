@@ -109,6 +109,7 @@ through that epic's inbox, never through a message alone.
   recorded and the note waits for a resumed manager.
 - `ack` takes `rNNN` and `nNNN`, or (`171`) a handle (`r009-167`) or file name; `show`/`reports` list unacknowledged reports and notes together,
   oldest first (`unacknowledgedReports` returns both, typed `EpicInboxEntry`).
+- `250`: a covered Docker worker's non-approval question goes to its manager. `question --task <t> --file <f>` writes `inbox/qNNN-<task>.md` and a `question` log entry (`{id, task, file, source?, at, from?}`); `show`/`reports` list it with the other inbox entries and `ack` refuses it. `answer --task <t> --file <f> [--id <qNNN>]` logs an `answer` entry (`{id, task, text, at, by?}`), writes `.answers/<id>-<task>.json` and adds the text to the task file's `## Manager answers` section. `answer-check --task <t>` prints the recorded answer (exit 3 while waiting, 4 when no question exists). An answer is never an approval. Types: `EpicQuestionEntry`, `EpicAnswerEntry` in `epics.ts`.
 - `132`: `EpicInboxEntry` also covers a `review` entry (`mNNN`, `{task, round, file, at, from?}`,
   `file` relative to the main checkout) from `review-request`. It is listed until a `verdict` log
   entry (`{id, task, verdict, effective, capped?}`) names it or a newer request for the same ticket

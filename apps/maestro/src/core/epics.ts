@@ -190,6 +190,37 @@ export interface EpicReviewEntry {
   from?: string;
 }
 
+/**
+ * `250`: a covered worker's question to its manager (a confidence-check clarification, a design-check
+ * question, an unroutable HANDOFF label, a `blocked` verdict). The inbox file `inbox/qNNN-<task>.md`
+ * holds the question text (copied from the worker's own question file), so the manager reads it where
+ * it reads every inbox entry. It waits until an answer is recorded for its id. An answer is never an
+ * approval.
+ */
+export interface EpicQuestionEntry {
+  kind: "question";
+  /** `q001`, `q002`, ... unique within the epic. */
+  id: string;
+  task: string;
+  /** Path of the inbox file relative to the epic directory. */
+  file: string;
+  /** The worker's question file, as the worker named it (relative to the main checkout when inside it). */
+  source?: string;
+  at: string;
+  from?: string;
+}
+
+/** The manager's answer to one question (`250`). The text itself lives in `.answers/<id>-<task>.json`. */
+export interface EpicAnswerEntry {
+  kind: "answer";
+  /** The question's id (`qNNN`). */
+  id: string;
+  task: string;
+  text: string;
+  at: string;
+  by?: string;
+}
+
 export type ReviewVerdict = "on-track" | "redirect" | "escalate";
 
 export const REVIEW_VERDICTS: readonly ReviewVerdict[] = ["on-track", "redirect", "escalate"];
@@ -215,9 +246,16 @@ export interface EpicVerdictEntry {
 }
 
 /** Everything that lands in an epic's inbox and waits for an acknowledgement (or, a review, a verdict). */
-export type EpicInboxEntry = EpicReportEntry | EpicNoteEntry | EpicReviewEntry;
+export type EpicInboxEntry = EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry;
 
-export type EpicLogEntry = EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicAckEntry | EpicVerdictEntry;
+export type EpicLogEntry =
+  | EpicReportEntry
+  | EpicNoteEntry
+  | EpicReviewEntry
+  | EpicAckEntry
+  | EpicVerdictEntry
+  | EpicQuestionEntry
+  | EpicAnswerEntry;
 
 /** The claimed start and end boundaries of an epic. Owned by epic-boundary.ts. */
 export interface EpicBoundaries {
@@ -745,7 +783,12 @@ export function taskStatusOf(projectRoot: string, filename: string): string | nu
   return freshTracker(projectRoot)[path.basename(filename)]?.status ?? null;
 }
 
-const INBOX_PREFIX: Record<EpicInboxEntry["kind"], string> = { report: "r", note: "n", review: "m" };
+const INBOX_PREFIX: Record<EpicInboxEntry["kind"], string> = {
+  report: "r",
+  note: "n",
+  review: "m",
+  question: "q",
+};
 
 /**
  * The next id of `kind` in this epic: one past the highest ever used, so an id never repeats.
@@ -985,7 +1028,7 @@ function looseViewOf(projectRoot: string, slug: string, dir: string): EpicState 
 }
 
 function isInboxEntry(e: EpicLogEntry): e is EpicInboxEntry {
-  return e.kind === "report" || e.kind === "note" || e.kind === "review";
+  return e.kind === "report" || e.kind === "note" || e.kind === "review" || e.kind === "question";
 }
 
 /** A report's or note's file name without `.md`: `r009-167-cut-the-number-of...`. */
@@ -1038,7 +1081,7 @@ function matchInboxEntries(log: readonly EpicLogEntry[], selector: string): Epic
 function orphanInboxEntries(
   state: EpicState,
   epicDir: string
-): Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry> {
+): Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry> {
   let names: string[];
   try {
     names = fs.readdirSync(path.join(epicDir, INBOX_DIR));
@@ -1049,9 +1092,9 @@ function orphanInboxEntries(
   const named = new Set(
     state.log.filter(isInboxEntry).map((e) => (e.kind === "review" ? reviewPointerFile(e) : e.file))
   );
-  const out: Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry> = [];
+  const out: Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry> = [];
   for (const name of names.sort()) {
-    const m = /^([rnm])(\d+)-(.+)\.md$/.exec(name);
+    const m = /^([rnmq])(\d+)-(.+)\.md$/.exec(name);
     if (!m) continue;
     const file = path.posix.join(INBOX_DIR, name);
     if (named.has(file)) continue;
@@ -1067,7 +1110,19 @@ function orphanInboxEntries(
     const from = header("From session");
     const rest = m[3] as string;
     if (m[1] === "r") out.push({ kind: "report", id, task: `${rest}.md`, file, at, ...(from ? { from } : {}) });
-    else if (m[1] === "m") {
+    else if (m[1] === "q") {
+      // `250`: a question a container wrote while its state.json was stale (see `writeQuestion`).
+      const source = header("Question file");
+      out.push({
+        kind: "question",
+        id,
+        task: `${rest}.md`,
+        file,
+        ...(source ? { source } : {}),
+        at,
+        ...(from ? { from } : {}),
+      });
+    } else if (m[1] === "m") {
       // `221`: a review request a container wrote while its state.json was stale (see `writeReviewRequest`).
       const reviewFile = header("Review file");
       if (!reviewFile) continue;
@@ -1127,6 +1182,10 @@ export function acknowledgeReport(
     if (entry.kind === "review")
       throw new Error(
         `"${id}" is a manager review request: answer it with \`review-verdict --task ${entry.task} <on-track|redirect|escalate>\`, not ack`
+      );
+    if (entry.kind === "question")
+      throw new Error(
+        `"${id}" is a worker's question: answer it with \`answer --task ${entry.task} --file <answer file>\`, not ack`
       );
     if (ackedEntries(s).has(entry)) return "already";
     // An orphaned file's entry goes back into the log first, so the ack below has an entry to cover.
@@ -1204,8 +1263,10 @@ export function unacknowledgedReports(state: EpicState, epicDir?: string | null)
   );
   const latest = new Map<string, string>();
   for (const e of all) if (e.kind === "review") latest.set(e.task, e.id);
+  const answered = answeredQuestionIds(state, epicDir);
   return all.filter((e): e is EpicInboxEntry => {
     if (!isInboxEntry(e)) return false;
+    if (e.kind === "question") return !answered.has(e.id);
     if (e.kind === "review") return !decided.has(e.id) && latest.get(e.task) === e.id;
     return !acked.has(e);
   });
@@ -1434,6 +1495,288 @@ export function recordReviewVerdict(
   });
 }
 
+const ANSWERS_DIR = ".answers";
+
+/**
+ * `250`: a recorded answer as its own file, `.answers/<id>-<task>.json`, beside the state, for the
+ * same reason verdicts are (`persistVerdict`): a container always sees a NEW file, never a replaced
+ * state.json. Written in place and never committed; the log in state.json stays the record.
+ */
+function persistAnswer(dir: string, entry: EpicAnswerEntry): void {
+  const folder = path.join(dir, ANSWERS_DIR);
+  fs.mkdirSync(folder, { recursive: true });
+  const ignore = path.join(folder, ".gitignore");
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
+  fs.writeFileSync(
+    path.join(folder, `${entry.id}-${entry.task.replace(/\.md$/, "")}.json`),
+    `${JSON.stringify(entry, null, 2)}\n`
+  );
+}
+
+/** `250`: the answers recorded as files (see `persistAnswer`); unreadable or malformed ones are skipped. */
+function answerFileEntries(dir: string): EpicAnswerEntry[] {
+  let names: string[];
+  try {
+    names = fs.readdirSync(path.join(dir, ANSWERS_DIR)).filter((n) => n.endsWith(".json"));
+  } catch {
+    return [];
+  }
+  const out: EpicAnswerEntry[] = [];
+  for (const name of names.sort()) {
+    try {
+      const data = JSON.parse(fs.readFileSync(path.join(dir, ANSWERS_DIR, name), "utf8")) as Partial<EpicAnswerEntry>;
+      if (
+        data.kind === "answer" &&
+        typeof data.id === "string" &&
+        typeof data.task === "string" &&
+        typeof data.text === "string"
+      )
+        out.push(data as EpicAnswerEntry);
+    } catch {
+      // a file being written, or not ours: skip it
+    }
+  }
+  return out;
+}
+
+/** `250`: every recorded answer of the epic: the log's, then the `.answers/` files the log lacks. */
+function allAnswers(state: EpicState, epicDir?: string | null): EpicAnswerEntry[] {
+  const logged = state.log.filter((e): e is EpicAnswerEntry => e.kind === "answer");
+  const files = epicDir ? answerFileEntries(epicDir).filter((f) => !logged.some((l) => l.id === f.id)) : [];
+  return [...logged, ...files];
+}
+
+function answeredQuestionIds(state: EpicState, epicDir?: string | null): Set<string> {
+  return new Set(allAnswers(state, epicDir).map((a) => a.id));
+}
+
+/** `250`: the task's questions, oldest first (the log's and the inbox files the log lacks). */
+function taskQuestions(state: EpicState, epicDir: string, base: string): EpicQuestionEntry[] {
+  return inboxLog(state, epicDir)
+    .filter((e): e is EpicQuestionEntry => e.kind === "question" && e.task === base)
+    .sort((a, b) => (Number(a.id.slice(1)) || 0) - (Number(b.id.slice(1)) || 0));
+}
+
+/** The question text of an inbox entry: its file without the header lines `writeQuestion` put on top. */
+function questionText(epicDir: string, q: EpicQuestionEntry): string {
+  try {
+    return fs
+      .readFileSync(path.join(epicDir, q.file), "utf8")
+      .replace(/^# Question[^\n]*\n\n(?:- [^\n]*\n)+\n/, "")
+      .trim();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * `250`: does the worker on `task` send its non-approval questions to its manager instead of the
+ * user? Only a containerized worker that `manager_approval` covers (its recorded value) with a manager
+ * recorded. A host worker and an uncovered worker keep asking the user.
+ */
+export function questionsGoToManager(
+  projectRoot: string,
+  task: string,
+  cfg: Parameters<typeof resolveManagerApproval>[0],
+  containerWorker: boolean
+): boolean {
+  if (!containerWorker) return false;
+  const { route, epic, manager } = approvalRouteForTask(projectRoot, task, cfg, containerWorker);
+  return route === "manager-judges" && !!epic && !!manager;
+}
+
+export interface WrittenQuestion {
+  epic: string;
+  id: string;
+  task: string;
+  /** Absolute path of the question's inbox file. */
+  file: string;
+  manager: string | null;
+  /** True when this question was already waiting: nothing new was logged. */
+  already: boolean;
+}
+
+/**
+ * `250`: a worker's question to its manager, from a file the worker wrote (never a free-typed pane
+ * message). Copies the text into a new inbox file `qNNN-<task>.md` and logs it; returns null for a
+ * task in no epic. The same file again while its question waits is a re-send: the waiting question
+ * comes back with `already`. A container with a stale state.json writes the inbox file alone, like
+ * `writeReport`.
+ */
+export function writeQuestion(
+  projectRoot: string,
+  task: string,
+  file: string,
+  sender?: string
+): WrittenQuestion | null {
+  const base = path.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) return null;
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !readEpicStateLoose(projectRoot, slug))
+    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  const root = mainCheckoutRoot(projectRoot);
+  const abs = path.resolve(projectRoot, file);
+  if (!fs.existsSync(abs)) throw new Error(`question file ${abs} does not exist: write the question there first`);
+  const text = fs.readFileSync(abs, "utf8").trim();
+  if (!text) throw new Error(`question file ${abs} is empty`);
+  const rel = path.relative(root, abs);
+  const source = rel.startsWith("..") || path.isAbsolute(rel) ? abs : rel.split(path.sep).join("/");
+  const from = senderOrClaim(sender, root, base);
+  const inbox = path.join(dir, INBOX_DIR);
+  const put = (s: EpicState, logIt: boolean): WrittenQuestion => {
+    const manager = s.manager?.name ?? null;
+    const open = unacknowledgedReports(s, dir).find(
+      (e): e is EpicQuestionEntry => e.kind === "question" && e.task === base && e.source === source
+    );
+    if (open) return { epic: slug, id: open.id, task: base, file: path.join(dir, open.file), manager, already: true };
+    const id = nextInboxId(s, "question", inbox);
+    const pointer = path.posix.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`);
+    const at = now();
+    fs.mkdirSync(inbox, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, pointer),
+      `# Question ${id}: ${base}\n\n- Task: ${base}\n- Question file: ${source}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n${text}\n`,
+      { flag: "wx" }
+    );
+    if (logIt) s.log.push({ kind: "question", id, task: base, file: pointer, source, at, ...(from ? { from } : {}) });
+    return { epic: slug, id, task: base, file: path.join(dir, pointer), manager, already: false };
+  };
+  if (viewIsStale(dir)) return withLock(dir, () => put(looseViewOf(projectRoot, slug, dir), false));
+  return updateState(projectRoot, slug, (s) => put(s, true));
+}
+
+export interface RecordedAnswer {
+  epic: string;
+  id: string;
+  task: string;
+  question: string;
+  text: string;
+  /** True when the question already had an answer; the recorded one is returned unchanged. */
+  already: boolean;
+  /** Whether the answer is in the task file's `## Manager answers` section. */
+  inTaskFile: boolean;
+}
+
+/**
+ * `250`: writes the answer into the task file's `## Manager answers` section (created at the end when
+ * missing, else the entry goes at the end of that section), so a resumed worker reads it there and
+ * does not ask again. Question and answer are quoted so their own headings cannot split the section.
+ * Idempotent per question id. False when the task file does not exist.
+ */
+function appendManagerAnswer(
+  projectRoot: string,
+  base: string,
+  id: string,
+  question: string,
+  text: string,
+  at: string
+): boolean {
+  const file = path.join(tasksDirFor(projectRoot), base);
+  if (!fs.existsSync(file)) return false;
+  const content = fs.readFileSync(file, "utf8");
+  if (new RegExp(`^### ${id}\\b`, "m").test(content)) return true;
+  const quote = (t: string): string =>
+    t
+      .split("\n")
+      .map((l) => `> ${l}`.trimEnd())
+      .join("\n");
+  const block = `### ${id} (${at})\n\nQuestion:\n\n${quote(question)}\n\nAnswer:\n\n${quote(text)}\n`;
+  const heading = /^##\s+Manager answers\s*$/m.exec(content);
+  let next: string;
+  if (!heading) {
+    next =
+      `${content.replace(/\s*$/, "\n")}\n## Manager answers\n\n` +
+      `The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.\n\n${block}`;
+  } else {
+    const after = heading.index + heading[0].length;
+    const following = /^##\s/m.exec(content.slice(after));
+    const at2 = following ? after + following.index : content.length;
+    next = `${content.slice(0, at2).replace(/\s*$/, "\n")}\n${block}${following ? `\n${content.slice(at2)}` : ""}`;
+  }
+  writeStamped(file, next);
+  return true;
+}
+
+/**
+ * `250`: the manager's answer to a worker's question. Host only (an answer is written by the manager,
+ * never from a container). Answers the task's waiting question (the latest one without an answer), or
+ * the one named by `id`; a question that already has an answer comes back unchanged (`already`). Logs
+ * the answer, persists it as a file a container can read, and writes it into the task file.
+ */
+export function recordAnswer(
+  projectRoot: string,
+  task: string,
+  text: string,
+  opts: { id?: string; by?: string } = {}
+): RecordedAnswer {
+  if (isContainerWorker())
+    throw new Error("answers are recorded by the manager on the host, never from a worker container");
+  const base = path.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) throw new Error(`task "${base}" belongs to no epic, so it has no manager to answer it`);
+  const answer = text.trim();
+  if (!answer) throw new Error("the answer is empty");
+  const dir = epicDirFor(projectRoot, slug) as string;
+  return updateState(projectRoot, slug, (s) => {
+    const questions = taskQuestions(s, dir, base);
+    const answers = allAnswers(s, dir);
+    const done = new Set(answers.map((a) => a.id));
+    const target = opts.id
+      ? questions.find((q) => q.id === opts.id)
+      : (questions.filter((q) => !done.has(q.id)).at(-1) ?? questions.at(-1));
+    if (!target)
+      throw new Error(
+        opts.id
+          ? `task "${base}" has no question "${opts.id}" in epic "${slug}"`
+          : `task "${base}" has no question in epic "${slug}"`
+      );
+    const question = questionText(dir, target);
+    const prior = answers.find((a) => a.id === target.id);
+    if (prior)
+      return { epic: slug, id: target.id, task: base, question, text: prior.text, already: true, inTaskFile: true };
+    if (!s.log.includes(target)) s.log.push(target);
+    const entry: EpicAnswerEntry = {
+      kind: "answer",
+      id: target.id,
+      task: base,
+      text: answer,
+      at: now(),
+      ...(opts.by ? { by: opts.by } : {}),
+    };
+    s.log.push(entry);
+    persistAnswer(dir, entry);
+    const inTaskFile = appendManagerAnswer(projectRoot, base, target.id, question, answer, entry.at);
+    return { epic: slug, id: target.id, task: base, question, text: answer, already: false, inTaskFile };
+  });
+}
+
+export interface QuestionStatus {
+  epic: string;
+  id: string;
+  task: string;
+  question: string;
+  /** The recorded answer, or null while the manager has not answered. */
+  answer: string | null;
+}
+
+/**
+ * `250`: the state of the task's latest question, for the worker's `answer-check`: the answer the
+ * host recorded, or null in `answer` while it waits. Null when the task has no question. Reads only
+ * (a container with a stale state.json sees the answer through its `.answers/` file).
+ */
+export function questionStatus(projectRoot: string, task: string): QuestionStatus | null {
+  const base = path.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  const dir = slug ? epicDirFor(projectRoot, slug) : null;
+  const state = slug ? readEpicStateLoose(projectRoot, slug) : null;
+  if (!slug || !dir || !state) return null;
+  const latest = taskQuestions(state, dir, base).at(-1);
+  if (!latest) return null;
+  const prior = allAnswers(state, dir).find((a) => a.id === latest.id);
+  return { epic: slug, id: latest.id, task: base, question: questionText(dir, latest), answer: prior?.text ?? null };
+}
+
 export interface EpicTaskView {
   filename: string;
   status: string;
@@ -1597,6 +1940,7 @@ export function inboxPointer(entry: EpicInboxView): string {
   if (entry.kind === "review")
     return `manager review ${entry.id} (round ${entry.round}) for ${entry.task} is in ${entry.path}`;
   const handle = entry.handle ?? entry.id;
+  if (entry.kind === "question") return `question ${handle} for ${entry.task} is in ${entry.path}`;
   if (entry.kind === "note")
     return `note ${handle}${entry.needs_reply ? " (NEEDS A REPLY)" : ""} from epic ${entry.from_epic} is in ${entry.path}`;
   return `report ${handle} for ${entry.task} is in ${entry.path}`;
@@ -1645,6 +1989,7 @@ export function waitingInboxViews(projectRoot: string, slug: string): EpicInboxV
 function announcedKind(view: EpicInboxView, dir: string): string {
   if (view.kind === "review") return `manager review request, round ${view.round}`;
   if (view.kind === "note") return view.needs_reply ? "note, needs a reply" : "note";
+  if (view.kind === "question") return "worker question, answer it with answer";
   let body = "";
   try {
     body = fs.readFileSync(path.join(dir, view.file), "utf8");
@@ -1767,6 +2112,29 @@ export function reviewDeliveryWords(
     `  Check ListAgents for the manager session "${r.manager}". If it is live, send it (SendMessage) ONE short line: ${line}. The file is the brief; do not paste it. Then wait for its verdict.\n` +
     `  If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}\n`
   );
+}
+
+/**
+ * `250`: the lines `question` prints after writing. A covered (containerized) worker waits for the
+ * manager's typed reply and confirms the recorded answer with `answer-check`; it never asks the user
+ * and never calls SendMessage. A closed manager is not a reason to ask the user: since `245` it can be
+ * reopened, and the question waits in the inbox until then.
+ */
+export function questionDeliveryWords(
+  r: { id: string; epic: string; task: string; file: string; manager: string | null },
+  containerized: boolean
+): string {
+  if (!r.manager)
+    return `  No manager session is recorded for "${r.epic}": the question is saved and a resumed manager will list it. Ask the user in this session instead.\n`;
+  const confirm = `then run \`node .claude/scripts/maestro-epic.cjs answer-check --task ${r.task}\` to confirm the answer the manager recorded, and continue on it`;
+  if (containerized)
+    return (
+      `  No message is needed: you run in a container and the manager "${r.manager}" watches the epic inbox, so question ${r.id} for ${r.task} reaches it from the saved file. ` +
+      `Do not call SendMessage or ListAgents and do not ask the user. Wait for its reply, which arrives as typed input in this session starting with ${MANAGER_MESSAGE_MARKER}, ${confirm}. ` +
+      "If the manager is closed the question waits in its inbox until it is reopened: keep waiting. " +
+      "The answer is never an approval; approval stops still go through approval-request.\n"
+    );
+  return `  Now message the manager session "${r.manager}" (SendMessage) with ONE short line: question ${r.id} for ${r.task} is in ${r.file}. Then wait for its answer, ${confirm}.\n`;
 }
 
 /** How many workers the manager's spawn step runs at once unless told otherwise (`125`). */
@@ -1992,6 +2360,8 @@ export function formatInboxEntry(
     );
   }
   const handle = entry.handle ?? entry.id;
+  if (entry.kind === "question")
+    return `${handle}  worker question for ${entry.task}${entry.from ? ` (${entry.from})` : ""}  ${entry.path}`;
   if (entry.kind === "note")
     return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}${entry.needs_reply ? "  NEEDS REPLY" : ""}  ${entry.path}`;
   return `${handle}  ${entry.task}  ${entry.path}`;

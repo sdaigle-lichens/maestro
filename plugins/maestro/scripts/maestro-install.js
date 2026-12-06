@@ -442,6 +442,7 @@ const HOOK_REGISTRATIONS = [
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
   // `177`: the same script records the user's answer to a manager's escalation question.
   nodeHook("PostToolUse", "AskUserQuestion", "maestro-human-review-gate.cjs"),
+  nodeHook("PreToolUse", "AskUserQuestion", "maestro-worker-question-gate.cjs"),
   nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs"),
 ];
 
@@ -764,6 +765,7 @@ const HOOK_SCRIPTS = [
   "maestro-secret-guard",
   // Blocks AskUserQuestion at a human review until the round's review file exists (130).
   "maestro-human-review-gate",
+  "maestro-worker-question-gate",
   // SessionStart: spawns the detached session heartbeat that keeps an open session's claim live (141).
   "maestro-session-heartbeat",
 ];

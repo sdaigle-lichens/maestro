@@ -50,6 +50,7 @@ __export(maestro_epic_exports, {
   acknowledgeReport: () => acknowledgeReport,
   addOpenClosedManagerAlways: () => addOpenClosedManagerAlways,
   addWorker: () => addWorker,
+  answerMessage: () => answerMessage,
   approvalFile: () => approvalFile,
   approvalGuardHit: () => approvalGuardHit,
   approvalGuardReason: () => approvalGuardReason,
@@ -64,6 +65,7 @@ __export(maestro_epic_exports, {
   checkApproval: () => checkApproval,
   checkNoteRoute: () => checkNoteRoute,
   checkReportCommit: () => checkReportCommit,
+  checkWorkerQuestion: () => checkWorkerQuestion,
   classifyApprovalPrompt: () => classifyApprovalPrompt,
   classifyEscalation: () => classifyEscalation,
   classifyGitOperation: () => classifyGitOperation,
@@ -121,11 +123,15 @@ __export(maestro_epic_exports, {
   parseEscalationAnswers: () => parseEscalationAnswers,
   prefilledMarkedAnswer: () => prefilledMarkedAnswer,
   projectKeyFor: () => projectKeyFor,
+  questionDeliveryWords: () => questionDeliveryWords,
   questionNamesCommit: () => questionNamesCommit,
+  questionStatus: () => questionStatus,
+  questionsGoToManager: () => questionsGoToManager,
   readChannelsBlocked: () => readChannelsBlocked,
   readEpicState: () => readEpicState,
   readPendingEscalation: () => readPendingEscalation,
   readyTasks: () => readyTasks,
+  recordAnswer: () => recordAnswer,
   recordChannelsBlocked: () => recordChannelsBlocked,
   recordEpicBase: () => recordEpicBase,
   recordReviewVerdict: () => recordReviewVerdict,
@@ -156,7 +162,9 @@ __export(maestro_epic_exports, {
   waitingInboxViews: () => waitingInboxViews,
   watchEndLine: () => watchEndLine,
   workerNameFor: () => workerNameFor,
+  workerQuestionRefusal: () => workerQuestionRefusal,
   writeNote: () => writeNote,
+  writeQuestion: () => writeQuestion,
   writeReport: () => writeReport,
   writeReviewRequest: () => writeReviewRequest
 });
@@ -920,9 +928,25 @@ function projectLabelFor(projectRoot) {
 }
 
 // src/core/human-review-gate.ts
+var HUMAN_REVIEW_LABEL = "human review";
+var MANAGER_REVIEW_LABEL = "manager review";
 var REVIEW_FILE_PATTERN = /\.review(-\d+)?\.md$/;
+function isReviewStop(label) {
+  return label === HUMAN_REVIEW_LABEL || label === MANAGER_REVIEW_LABEL;
+}
 function isReviewFile(filename) {
   return REVIEW_FILE_PATTERN.test(filename);
+}
+function currentReviewStop(plan) {
+  if (!plan || !Array.isArray(plan.steps)) return null;
+  const steps = plan.steps;
+  const next = steps.findIndex((s) => s && s.status !== "done");
+  if (next === -1) return null;
+  const label = steps[next].label;
+  if (!isReviewStop(label)) return null;
+  const doneReviews = steps.filter((s) => s && isReviewStop(s.label) && s.status === "done").length;
+  const loopbacks = typeof plan.loopbacks === "number" && plan.loopbacks > 0 ? Math.floor(plan.loopbacks) : 0;
+  return { label, round: 1 + loopbacks + doneReviews };
 }
 function gateManagerApproval(input) {
   if (!input.containerWorker) return false;
@@ -2018,7 +2042,12 @@ function epicOfTask(projectRoot, filename) {
 function taskStatusOf(projectRoot, filename) {
   return freshTracker(projectRoot)[import_node_path15.default.basename(filename)]?.status ?? null;
 }
-var INBOX_PREFIX = { report: "r", note: "n", review: "m" };
+var INBOX_PREFIX = {
+  report: "r",
+  note: "n",
+  review: "m",
+  question: "q"
+};
 function nextInboxId(state, kind, inboxDir) {
   const prefix = INBOX_PREFIX[kind];
   const used = state.log.filter((e) => e.kind === kind).map((e) => Number(e.id.slice(1)) || 0);
@@ -2165,7 +2194,7 @@ function looseViewOf(projectRoot, slug, dir) {
   return s;
 }
 function isInboxEntry(e) {
-  return e.kind === "report" || e.kind === "note" || e.kind === "review";
+  return e.kind === "report" || e.kind === "note" || e.kind === "review" || e.kind === "question";
 }
 function entryStem(entry) {
   return import_node_path15.default.posix.basename(entry.file).replace(/\.md$/, "");
@@ -2203,7 +2232,7 @@ function orphanInboxEntries(state, epicDir) {
   );
   const out = [];
   for (const name of names2.sort()) {
-    const m = /^([rnm])(\d+)-(.+)\.md$/.exec(name);
+    const m = /^([rnmq])(\d+)-(.+)\.md$/.exec(name);
     if (!m) continue;
     const file = import_node_path15.default.posix.join(INBOX_DIR, name);
     if (named.has(file)) continue;
@@ -2219,7 +2248,18 @@ function orphanInboxEntries(state, epicDir) {
     const from = header("From session");
     const rest = m[3];
     if (m[1] === "r") out.push({ kind: "report", id, task: `${rest}.md`, file, at, ...from ? { from } : {} });
-    else if (m[1] === "m") {
+    else if (m[1] === "q") {
+      const source = header("Question file");
+      out.push({
+        kind: "question",
+        id,
+        task: `${rest}.md`,
+        file,
+        ...source ? { source } : {},
+        at,
+        ...from ? { from } : {}
+      });
+    } else if (m[1] === "m") {
       const reviewFile = header("Review file");
       if (!reviewFile) continue;
       out.push({
@@ -2262,6 +2302,10 @@ function acknowledgeReport(projectRoot, slug, id, by) {
     if (entry.kind === "review")
       throw new Error(
         `"${id}" is a manager review request: answer it with \`review-verdict --task ${entry.task} <on-track|redirect|escalate>\`, not ack`
+      );
+    if (entry.kind === "question")
+      throw new Error(
+        `"${id}" is a worker's question: answer it with \`answer --task ${entry.task} --file <answer file>\`, not ack`
       );
     if (ackedEntries(s).has(entry)) return "already";
     if (!s.log.includes(entry)) s.log.push(entry);
@@ -2315,8 +2359,10 @@ function unacknowledgedReports(state, epicDir) {
   );
   const latest = /* @__PURE__ */ new Map();
   for (const e of all) if (e.kind === "review") latest.set(e.task, e.id);
+  const answered = answeredQuestionIds(state, epicDir);
   return all.filter((e) => {
     if (!isInboxEntry(e)) return false;
+    if (e.kind === "question") return !answered.has(e.id);
     if (e.kind === "review") return !decided.has(e.id) && latest.get(e.task) === e.id;
     return !acked.has(e);
   });
@@ -2463,6 +2509,188 @@ function recordReviewVerdict(projectRoot, task, verdict, by) {
     };
   });
 }
+var ANSWERS_DIR = ".answers";
+function persistAnswer(dir, entry) {
+  const folder = import_node_path15.default.join(dir, ANSWERS_DIR);
+  import_node_fs17.default.mkdirSync(folder, { recursive: true });
+  const ignore = import_node_path15.default.join(folder, ".gitignore");
+  if (!import_node_fs17.default.existsSync(ignore)) import_node_fs17.default.writeFileSync(ignore, "*\n");
+  import_node_fs17.default.writeFileSync(
+    import_node_path15.default.join(folder, `${entry.id}-${entry.task.replace(/\.md$/, "")}.json`),
+    `${JSON.stringify(entry, null, 2)}
+`
+  );
+}
+function answerFileEntries(dir) {
+  let names2;
+  try {
+    names2 = import_node_fs17.default.readdirSync(import_node_path15.default.join(dir, ANSWERS_DIR)).filter((n) => n.endsWith(".json"));
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const name of names2.sort()) {
+    try {
+      const data = JSON.parse(import_node_fs17.default.readFileSync(import_node_path15.default.join(dir, ANSWERS_DIR, name), "utf8"));
+      if (data.kind === "answer" && typeof data.id === "string" && typeof data.task === "string" && typeof data.text === "string")
+        out.push(data);
+    } catch {
+    }
+  }
+  return out;
+}
+function allAnswers(state, epicDir) {
+  const logged = state.log.filter((e) => e.kind === "answer");
+  const files = epicDir ? answerFileEntries(epicDir).filter((f) => !logged.some((l) => l.id === f.id)) : [];
+  return [...logged, ...files];
+}
+function answeredQuestionIds(state, epicDir) {
+  return new Set(allAnswers(state, epicDir).map((a) => a.id));
+}
+function taskQuestions(state, epicDir, base) {
+  return inboxLog(state, epicDir).filter((e) => e.kind === "question" && e.task === base).sort((a, b) => (Number(a.id.slice(1)) || 0) - (Number(b.id.slice(1)) || 0));
+}
+function questionText(epicDir, q) {
+  try {
+    return import_node_fs17.default.readFileSync(import_node_path15.default.join(epicDir, q.file), "utf8").replace(/^# Question[^\n]*\n\n(?:- [^\n]*\n)+\n/, "").trim();
+  } catch {
+    return "";
+  }
+}
+function questionsGoToManager(projectRoot, task, cfg, containerWorker) {
+  if (!containerWorker) return false;
+  const { route, epic, manager } = approvalRouteForTask(projectRoot, task, cfg, containerWorker);
+  return route === "manager-judges" && !!epic && !!manager;
+}
+function writeQuestion(projectRoot, task, file, sender) {
+  const base = import_node_path15.default.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) return null;
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !readEpicStateLoose(projectRoot, slug))
+    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  const root = mainCheckoutRoot(projectRoot);
+  const abs = import_node_path15.default.resolve(projectRoot, file);
+  if (!import_node_fs17.default.existsSync(abs)) throw new Error(`question file ${abs} does not exist: write the question there first`);
+  const text2 = import_node_fs17.default.readFileSync(abs, "utf8").trim();
+  if (!text2) throw new Error(`question file ${abs} is empty`);
+  const rel = import_node_path15.default.relative(root, abs);
+  const source = rel.startsWith("..") || import_node_path15.default.isAbsolute(rel) ? abs : rel.split(import_node_path15.default.sep).join("/");
+  const from = senderOrClaim(sender, root, base);
+  const inbox = import_node_path15.default.join(dir, INBOX_DIR);
+  const put = (s, logIt) => {
+    const manager = s.manager?.name ?? null;
+    const open = unacknowledgedReports(s, dir).find(
+      (e) => e.kind === "question" && e.task === base && e.source === source
+    );
+    if (open) return { epic: slug, id: open.id, task: base, file: import_node_path15.default.join(dir, open.file), manager, already: true };
+    const id = nextInboxId(s, "question", inbox);
+    const pointer = import_node_path15.default.posix.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`);
+    const at = now();
+    import_node_fs17.default.mkdirSync(inbox, { recursive: true });
+    import_node_fs17.default.writeFileSync(
+      import_node_path15.default.join(dir, pointer),
+      `# Question ${id}: ${base}
+
+- Task: ${base}
+- Question file: ${source}
+- Written: ${at}
+${from ? `- From session: ${from}
+` : ""}
+${text2}
+`,
+      { flag: "wx" }
+    );
+    if (logIt) s.log.push({ kind: "question", id, task: base, file: pointer, source, at, ...from ? { from } : {} });
+    return { epic: slug, id, task: base, file: import_node_path15.default.join(dir, pointer), manager, already: false };
+  };
+  if (viewIsStale(dir)) return withLock(dir, () => put(looseViewOf(projectRoot, slug, dir), false));
+  return updateState(projectRoot, slug, (s) => put(s, true));
+}
+function appendManagerAnswer(projectRoot, base, id, question, text2, at) {
+  const file = import_node_path15.default.join(tasksDirFor(projectRoot), base);
+  if (!import_node_fs17.default.existsSync(file)) return false;
+  const content = import_node_fs17.default.readFileSync(file, "utf8");
+  if (new RegExp(`^### ${id}\\b`, "m").test(content)) return true;
+  const quote = (t) => t.split("\n").map((l) => `> ${l}`.trimEnd()).join("\n");
+  const block = `### ${id} (${at})
+
+Question:
+
+${quote(question)}
+
+Answer:
+
+${quote(text2)}
+`;
+  const heading = /^##\s+Manager answers\s*$/m.exec(content);
+  let next;
+  if (!heading) {
+    next = `${content.replace(/\s*$/, "\n")}
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+${block}`;
+  } else {
+    const after = heading.index + heading[0].length;
+    const following = /^##\s/m.exec(content.slice(after));
+    const at2 = following ? after + following.index : content.length;
+    next = `${content.slice(0, at2).replace(/\s*$/, "\n")}
+${block}${following ? `
+${content.slice(at2)}` : ""}`;
+  }
+  writeStamped(file, next);
+  return true;
+}
+function recordAnswer(projectRoot, task, text2, opts = {}) {
+  if (isContainerWorker())
+    throw new Error("answers are recorded by the manager on the host, never from a worker container");
+  const base = import_node_path15.default.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) throw new Error(`task "${base}" belongs to no epic, so it has no manager to answer it`);
+  const answer = text2.trim();
+  if (!answer) throw new Error("the answer is empty");
+  const dir = epicDirFor(projectRoot, slug);
+  return updateState(projectRoot, slug, (s) => {
+    const questions = taskQuestions(s, dir, base);
+    const answers = allAnswers(s, dir);
+    const done = new Set(answers.map((a) => a.id));
+    const target = opts.id ? questions.find((q) => q.id === opts.id) : questions.filter((q) => !done.has(q.id)).at(-1) ?? questions.at(-1);
+    if (!target)
+      throw new Error(
+        opts.id ? `task "${base}" has no question "${opts.id}" in epic "${slug}"` : `task "${base}" has no question in epic "${slug}"`
+      );
+    const question = questionText(dir, target);
+    const prior = answers.find((a) => a.id === target.id);
+    if (prior)
+      return { epic: slug, id: target.id, task: base, question, text: prior.text, already: true, inTaskFile: true };
+    if (!s.log.includes(target)) s.log.push(target);
+    const entry = {
+      kind: "answer",
+      id: target.id,
+      task: base,
+      text: answer,
+      at: now(),
+      ...opts.by ? { by: opts.by } : {}
+    };
+    s.log.push(entry);
+    persistAnswer(dir, entry);
+    const inTaskFile = appendManagerAnswer(projectRoot, base, target.id, question, answer, entry.at);
+    return { epic: slug, id: target.id, task: base, question, text: answer, already: false, inTaskFile };
+  });
+}
+function questionStatus(projectRoot, task) {
+  const base = import_node_path15.default.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  const dir = slug ? epicDirFor(projectRoot, slug) : null;
+  const state = slug ? readEpicStateLoose(projectRoot, slug) : null;
+  if (!slug || !dir || !state) return null;
+  const latest = taskQuestions(state, dir, base).at(-1);
+  if (!latest) return null;
+  const prior = allAnswers(state, dir).find((a) => a.id === latest.id);
+  return { epic: slug, id: latest.id, task: base, question: questionText(dir, latest), answer: prior?.text ?? null };
+}
 function openPullRequestsOf(tracker, filename) {
   return (tracker[filename]?.blockedBy ?? []).flatMap((blocker) => {
     const landing = tracker[blocker]?.status === "done" ? tracker[blocker].landing : null;
@@ -2539,6 +2767,7 @@ function inboxPointer(entry) {
   if (entry.kind === "review")
     return `manager review ${entry.id} (round ${entry.round}) for ${entry.task} is in ${entry.path}`;
   const handle = entry.handle ?? entry.id;
+  if (entry.kind === "question") return `question ${handle} for ${entry.task} is in ${entry.path}`;
   if (entry.kind === "note")
     return `note ${handle}${entry.needs_reply ? " (NEEDS A REPLY)" : ""} from epic ${entry.from_epic} is in ${entry.path}`;
   return `report ${handle} for ${entry.task} is in ${entry.path}`;
@@ -2567,6 +2796,7 @@ function waitingInboxViews(projectRoot, slug) {
 function announcedKind(view, dir) {
   if (view.kind === "review") return `manager review request, round ${view.round}`;
   if (view.kind === "note") return view.needs_reply ? "note, needs a reply" : "note";
+  if (view.kind === "question") return "worker question, answer it with answer";
   let body = "";
   try {
     body = import_node_fs17.default.readFileSync(import_node_path15.default.join(dir, view.file), "utf8");
@@ -2630,6 +2860,17 @@ function reviewDeliveryWords(r, containerized) {
 `;
   return `  Check ListAgents for the manager session "${r.manager}". If it is live, send it (SendMessage) ONE short line: ${line}. The file is the brief; do not paste it. Then wait for its verdict.
   If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}
+`;
+}
+function questionDeliveryWords(r, containerized) {
+  if (!r.manager)
+    return `  No manager session is recorded for "${r.epic}": the question is saved and a resumed manager will list it. Ask the user in this session instead.
+`;
+  const confirm = `then run \`node .claude/scripts/maestro-epic.cjs answer-check --task ${r.task}\` to confirm the answer the manager recorded, and continue on it`;
+  if (containerized)
+    return `  No message is needed: you run in a container and the manager "${r.manager}" watches the epic inbox, so question ${r.id} for ${r.task} reaches it from the saved file. Do not call SendMessage or ListAgents and do not ask the user. Wait for its reply, which arrives as typed input in this session starting with ${MANAGER_MESSAGE_MARKER}, ${confirm}. If the manager is closed the question waits in its inbox until it is reopened: keep waiting. The answer is never an approval; approval stops still go through approval-request.
+`;
+  return `  Now message the manager session "${r.manager}" (SendMessage) with ONE short line: question ${r.id} for ${r.task} is in ${r.file}. Then wait for its answer, ${confirm}.
 `;
 }
 var DEFAULT_SPAWN_CAP = DEFAULT_MAX_PARALLEL_WORKERS;
@@ -2759,6 +3000,8 @@ function formatInboxEntry(entry) {
     return `${entry.id}  manager review round ${entry.round} for ${entry.task}${entry.from ? ` (${entry.from})` : ""}  redirects ${redirects}/${MANAGER_REDIRECT_CAP}${capNote}  ${entry.path}`;
   }
   const handle = entry.handle ?? entry.id;
+  if (entry.kind === "question")
+    return `${handle}  worker question for ${entry.task}${entry.from ? ` (${entry.from})` : ""}  ${entry.path}`;
   if (entry.kind === "note")
     return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}${entry.needs_reply ? "  NEEDS REPLY" : ""}  ${entry.path}`;
   return `${handle}  ${entry.task}  ${entry.path}`;
@@ -2838,6 +3081,18 @@ function formatOpenManagerPlan(plan) {
 }
 function openPolicyFor(projectRoot, slug) {
   return resolveOpenClosedManagerPolicy(readConfig(mainCheckoutRoot(projectRoot)), slug);
+}
+
+// src/core/worker-question-gate.ts
+function workerQuestionRefusal(task) {
+  return `Maestro: this worker's questions go to its epic manager, not to the user (manager_approval covers it). Write the question to a file (for example .claude/maestro-tasks/notes/${task.replace(/\.md$/, "")}.question.md; say what you need decided and what you would otherwise assume), then run \`node .claude/scripts/maestro-epic.cjs question --task ${task} --file <question file>\` and wait for the manager's reply, a line starting with [manager message]. Then run \`node .claude/scripts/maestro-epic.cjs answer-check --task ${task}\` and continue on the recorded answer (also in the task file's Manager answers section). The manager asks the user itself when it must. Only an approval stop (human review, commit, merge) asks the user in this pane.`;
+}
+function checkWorkerQuestion(input) {
+  if (!input.covered) return { allow: true };
+  if (currentReviewStop(input.plan)) return { allow: true };
+  if (isEscalationQuestion(input.toolInput)) return { allow: true };
+  if (classifyApprovalPrompt(input.toolInput)) return { allow: true };
+  return { allow: false, reason: workerQuestionRefusal(input.task) };
 }
 
 // src/core/epic-boundary.ts
@@ -3073,6 +3328,9 @@ function verdictMessage(task, id, round, verdict, effective, capped) {
   const next = effective === "on-track" ? 'mark "manager review" done and continue the success path' : effective === "redirect" ? 'follow "manager requested direction change" to the producing agent with the direction added to the task file' : "run a human review at this stop, the manager's note added to the summary";
   const cap = capped ? " (a second redirect, recorded as escalate)" : "";
   return `Manager review verdict for ${task} (${id}, round ${round}): ${effective}${cap}. Confirm it with: node .claude/scripts/maestro-epic.cjs review-verdict --task ${task} ${verdict}. Then ${next}. This line is the manager's verdict, never the user's approval.`;
+}
+function answerMessage(task, id) {
+  return `Manager answer for ${task} (${id}) is recorded. Confirm it with: node .claude/scripts/maestro-epic.cjs answer-check --task ${task}. Then continue on it; it is also in the task file's "Manager answers" section. This line is the manager's answer, never the user's approval.`;
 }
 function mergeOutcomeMessage(task, outcome) {
   if (outcome.kind === "merged")
@@ -4021,6 +4279,7 @@ function approvalGuardReason(hit, note = "") {
   acknowledgeReport,
   addOpenClosedManagerAlways,
   addWorker,
+  answerMessage,
   approvalFile,
   approvalGuardHit,
   approvalGuardReason,
@@ -4035,6 +4294,7 @@ function approvalGuardReason(hit, note = "") {
   checkApproval,
   checkNoteRoute,
   checkReportCommit,
+  checkWorkerQuestion,
   classifyApprovalPrompt,
   classifyEscalation,
   classifyGitOperation,
@@ -4092,11 +4352,15 @@ function approvalGuardReason(hit, note = "") {
   parseEscalationAnswers,
   prefilledMarkedAnswer,
   projectKeyFor,
+  questionDeliveryWords,
   questionNamesCommit,
+  questionStatus,
+  questionsGoToManager,
   readChannelsBlocked,
   readEpicState,
   readPendingEscalation,
   readyTasks,
+  recordAnswer,
   recordChannelsBlocked,
   recordEpicBase,
   recordReviewVerdict,
@@ -4127,7 +4391,9 @@ function approvalGuardReason(hit, note = "") {
   waitingInboxViews,
   watchEndLine,
   workerNameFor,
+  workerQuestionRefusal,
   writeNote,
+  writeQuestion,
   writeReport,
   writeReviewRequest
 });
