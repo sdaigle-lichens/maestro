@@ -1478,11 +1478,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-worker-messaging",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "lock file(s) still present after waiting 90s: /Users/samueldaigle/Documents/gits/maestro/scribe-output/.refresh-skills.lock",
-      "at": "2026-12-06T23:17:13.479Z"
+      "result": "merged",
+      "sha": "d7c430db9747b8f23af89046f7d2056ab3fb3170",
+      "at": "2026-12-06T23:18:39.770Z"
     }
   },
   "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md": {
