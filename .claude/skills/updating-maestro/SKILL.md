@@ -24,8 +24,9 @@ project-local (wins per hook)                 plugin-global (fallback / no-insta
 
 **Both being live is no longer a bug — it is a precedence rule.** The plugin's copy of a hook
 stands down when the project registers that same hook itself, arbitrated at runtime in
-`apps/maestro/src/core/hook-arbitration.ts`. Ten of the thirteen plugin hook scripts that have a
-project twin (`HOOK_SCRIPTS`) stand down: nine call `projectOwnsHook`, and
+`apps/maestro/src/core/hook-arbitration.ts`. Eleven of the fourteen plugin hook scripts that have a
+project twin (`HOOK_SCRIPTS`) stand down: ten call `projectOwnsHook` (including
+`maestro-worker-question-gate.js`, `250`, which fails open by design), and
 `maestro-session-name.js` calls `pluginCopyStandsDown` (`185`), which also requires the project
 copy's file to exist, because its session record can sit outside the payload's `cwd` checkout. The
 other three, `maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and

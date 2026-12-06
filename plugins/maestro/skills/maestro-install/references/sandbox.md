@@ -65,7 +65,7 @@ everything, herdr included, and a plain `--apply` leaves herdr entries alone.
 
 ## The workers cache entry (added by the installer)
 
-Separately from this script, `/maestro-install` and `/maestro-update` add one allowed write to `.claude/settings.local.json`: `sandbox.filesystem.allowWrite` gets `~/.cache/maestro/workers/<project>`, the folder holding a project's kept worker conversations. It lets the manager session close a finished worker (`finish-worker` deletes that folder) and prune without a sandbox error. Uninstall removes it. A project not re-installed since lacks it, and the manager then gives you one `!` command to run instead.
+Separately from this script, `/maestro-install` and `/maestro-update` add one allowed write to `.claude/settings.local.json`: `sandbox.filesystem.allowWrite` gets `~/.cache/maestro/workers/<project>-<hash8>` (the project folder's name plus a short hash of its path), the folder holding a project's kept worker conversations. It lets the manager session close a finished worker (`finish-worker` deletes that folder) and prune without a sandbox error. Uninstall removes it. A project not re-installed since lacks it, and the manager then gives you one `!` command to run instead.
 
 ## Running it
 
