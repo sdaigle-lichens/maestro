@@ -420,6 +420,16 @@ export interface OpenClosedManagersData {
   always: string[];
 }
 
+/**
+ * `251`: what the /maestro page's "Worker spawning" control needs. Both values are RESOLVED
+ * (`resolveAutoSpawnWorkers`: only `true` reads true; `resolveMaxParallelWorkers`: a whole number of at
+ * least 1, else 5). `set` writes the `manager-spawn` slice (only those two keys) and returns what is stored.
+ */
+export interface ManagerSpawnData {
+  autoSpawnWorkers: boolean;
+  maxParallelWorkers: number;
+}
+
 export interface WorkerRuntimeData {
   workerRuntime: "host" | "docker";
   managerApproval: boolean;
@@ -540,6 +550,11 @@ export const IPC = {
   // `open_closed_managers` and `open_closed_managers_always`) and returns what is now stored.
   openClosedManagersData: "data:open-closed-managers",
   openClosedManagersSet: "project:open-closed-managers:set",
+  // `251`: `data:manager-spawn` reads the resolved auto-spawn flag and parallel-worker cap;
+  // `project:manager-spawn:set` writes the `manager-spawn` slice (only `auto_spawn_workers` and
+  // `max_parallel_workers`) and returns what is now stored.
+  managerSpawnData: "data:manager-spawn",
+  managerSpawnSet: "project:manager-spawn:set",
   workerReadiness: "data:worker-readiness",
   workerImageRebuild: "project:worker-image:rebuild",
   workerImagePruneDryRun: "project:worker-image:prune-dry-run",
@@ -896,6 +911,14 @@ export interface MaestroApi {
        */
       set(value: OpenClosedManagersData): Promise<OpenClosedManagersData>;
     };
+    managerSpawn: {
+      /**
+       * `251`: set the OPEN project's `auto_spawn_workers` and `max_parallel_workers` together. Saves
+       * the `manager-spawn` slice and nothing else (off and 5 remove their keys). The payload is
+       * re-resolved, not trusted. Returns what is now stored, resolved. Rejects when no project is open.
+       */
+      set(value: ManagerSpawnData): Promise<ManagerSpawnData>;
+    };
     workerImage: {
       /**
        * `181`: build (or reuse) the open project's worker image through the project's launcher
@@ -1000,6 +1023,11 @@ export interface MaestroApi {
      * Never rejects: no project open, or absent values, read back `{ mode: "ask", always: [] }`.
      */
     openClosedManagers(): Promise<OpenClosedManagersData>;
+    /**
+     * `251`: the open project's RESOLVED `auto_spawn_workers` and `max_parallel_workers`. Never
+     * rejects: no project open, or absent values, read back `{ autoSpawnWorkers: false, maxParallelWorkers: 5 }`.
+     */
+    managerSpawn(): Promise<ManagerSpawnData>;
     /**
      * `181`: Docker readiness, computed in the main process: whether the Docker daemon answers
      * (`docker info`) and whether the worker token file exists (existence only; the token is never

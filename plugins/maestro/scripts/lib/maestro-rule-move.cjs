@@ -93,6 +93,17 @@ function resolveWorkerModel(cfg) {
   const t = v.trim();
   return t === "" ? void 0 : t;
 }
+var DEFAULT_MAX_PARALLEL_WORKERS = 5;
+function resolveAutoSpawnWorkers(cfg) {
+  if (!cfg || cfg.version !== 3) return false;
+  const v = cfg.auto_spawn_workers;
+  return v === true;
+}
+function resolveMaxParallelWorkers(cfg) {
+  if (!cfg || cfg.version !== 3) return DEFAULT_MAX_PARALLEL_WORKERS;
+  const v = cfg.max_parallel_workers;
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 ? v : DEFAULT_MAX_PARALLEL_WORKERS;
+}
 function resolveOpenClosedManagers(cfg) {
   if (!cfg || cfg.version !== 3) return "ask";
   const v = cfg.open_closed_managers;
@@ -159,6 +170,13 @@ function mergeSlice(current, input) {
     });
     if (list.length === 0) delete next.open_closed_managers_always;
     else next.open_closed_managers_always = list;
+  } else if (input.sliceType === "manager-spawn") {
+    const cfgOf = { version: 3, ...input.slice };
+    if (resolveAutoSpawnWorkers(cfgOf)) next.auto_spawn_workers = true;
+    else delete next.auto_spawn_workers;
+    const max = resolveMaxParallelWorkers(cfgOf);
+    if (max === DEFAULT_MAX_PARALLEL_WORKERS) delete next.max_parallel_workers;
+    else next.max_parallel_workers = max;
   }
   return next;
 }

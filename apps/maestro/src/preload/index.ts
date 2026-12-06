@@ -44,6 +44,9 @@ const api: MaestroApi = {
     workerRuntime: {
       set: (value) => ipcRenderer.invoke(IPC.workerRuntimeSet, value),
     },
+    managerSpawn: {
+      set: (value) => ipcRenderer.invoke(IPC.managerSpawnSet, value),
+    },
     openClosedManagers: {
       set: (value) => ipcRenderer.invoke(IPC.openClosedManagersSet, value),
     },
@@ -75,6 +78,7 @@ const api: MaestroApi = {
     workerModel: () => ipcRenderer.invoke(IPC.workerModelData),
     workerRuntime: () => ipcRenderer.invoke(IPC.workerRuntimeData),
     openClosedManagers: () => ipcRenderer.invoke(IPC.openClosedManagersData),
+    managerSpawn: () => ipcRenderer.invoke(IPC.managerSpawnData),
     workerReadiness: () => ipcRenderer.invoke(IPC.workerReadiness),
   },
   config: {

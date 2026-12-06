@@ -24,7 +24,8 @@
 //       session name to give it and the exact `claude -n <name> '/maestro <task.md>'` command, run
 //       from the main checkout it prints. Also the running tasks (live claim) and the pending ones (a
 //       worker is recorded for the task with add-worker but has not claimed it yet), which are never
-//       listed as ready, and how many slots the cap (default 5) leaves free.
+//       listed as ready, and how many slots the cap leaves free. The cap is --cap, else `max_parallel_workers` from
+//       maestro.json (`251`, default 5).
 //   node maestro-epic.cjs set-manager <slug> [<session name>]
 //   node maestro-epic.cjs add-worker <slug> <session name> [--task <NNN-task.md>] [--pane <herdr pane id>]
 //       `176`: --pane records the worker's herdr pane id; `show` lists it. A containerized worker
@@ -324,7 +325,8 @@ try {
     case "ready": {
       const usage = "ready <slug> [--cap <n>] [--json]";
       const slug = need(positional[0], usage);
-      let cap = epics.DEFAULT_SPAWN_CAP;
+      // `251`: without --cap, readyTasks uses the project's max_parallel_workers (default 5).
+      let cap;
       if (flags.cap !== undefined) {
         cap = /^\d+$/.test(flags.cap) ? Number(flags.cap) : NaN;
         if (!(cap >= 1)) fail(`--cap must be a whole number of at least 1, not "${flags.cap}". Usage: ${usage}`);

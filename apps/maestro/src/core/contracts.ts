@@ -26,6 +26,7 @@ export type {
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
   MaestroOpenClosedManagersSlice,
+  MaestroManagerSpawnSlice,
   ConfigSlice,
   MaestroReportEntry,
   MaestroReportsSlice,

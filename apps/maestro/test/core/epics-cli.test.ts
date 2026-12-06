@@ -11,7 +11,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
-import { writeConfig } from "../../src/core/config.js";
+import { readConfig, writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -992,6 +992,22 @@ describe("ready: the manager's spawn list (125)", () => {
     // Removing the worker (it never started) makes the task ready again.
     epic(root, ["remove-worker", "e1", "e1-001"]);
     expect(ready(root).ready.map((t) => t.filename)).toEqual(["001-a.md", "002-b.md"]);
+  });
+
+  it("max_parallel_workers is the cap when --cap is not given, and --cap still wins (251)", async () => {
+    const names = ["001-a.md", "002-b.md", "003-c.md"];
+    const root = await withTasks(...names);
+    epic(root, ["create", "e1"]);
+    epic(root, ["link", "e1", ...names]);
+    expect(ready(root).cap).toBe(5);
+    writeConfig(root, { ...readConfig(root)!, max_parallel_workers: 2 });
+    const view = ready(root);
+    expect(view.cap).toBe(2);
+    expect(view.slots).toBe(2);
+    expect(ready(root, ["--cap", "3"]).cap).toBe(3);
+    // A bad stored value reads as the default, never as a broken cap.
+    writeConfig(root, { ...readConfig(root)!, max_parallel_workers: 0 });
+    expect(ready(root).cap).toBe(5);
   });
 
   it("the cap limits the free slots, and the text marks which tasks wait for one", async () => {

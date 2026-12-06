@@ -218,6 +218,18 @@ export interface MaestroConfigV3 {
    */
   open_closed_managers_always?: string[];
   /**
+   * `251`: when `true`, the epic manager starts every `[spawn]` task without asking (on open or
+   * resume, and when a finished task frees a slot). Absent or anything but `true` means off (ask).
+   * Written by the `manager-spawn` slice; `resolveAutoSpawnWorkers` in `config.ts` is the one reader.
+   */
+  auto_spawn_workers?: boolean;
+  /**
+   * `251`: how many workers an epic runs at once; the cap `maestro-epic.cjs ready` uses when `--cap`
+   * is not given. A whole number of at least 1; absent or anything else reads as 5. Written by the
+   * `manager-spawn` slice; `resolveMaxParallelWorkers` in `config.ts` is the one reader.
+   */
+  max_parallel_workers?: number;
+  /**
    * The project's full verification command (`170`), run by `maestro-task-status.cjs merge` on the
    * merged result, as a shell command line in the main checkout (e.g. `pnpm verify`, `make check`).
    * Absent means "detect it" (`resolveVerifyCommand` in `verify-command.ts`: a package.json `verify`
@@ -292,6 +304,15 @@ export interface MaestroOpenClosedManagersSlice {
 }
 
 /**
+ * The `manager-spawn` slice (`251`): writes only `auto_spawn_workers` and `max_parallel_workers`.
+ * Both defaults (off, 5) are stored as absence.
+ */
+export interface MaestroManagerSpawnSlice {
+  auto_spawn_workers: boolean;
+  max_parallel_workers: number;
+}
+
+/**
  * One save of one slice of `maestro.json`: the input of the config merge in `config.ts` and, as
  * `SaveInput`, of the renderer's save over IPC. Defined once here so a new slice cannot be added to
  * one and missed in the other.
@@ -304,7 +325,8 @@ export type ConfigSlice =
   | { sliceType: "task-routing"; slice: MaestroTaskRoutingSlice }
   | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
   | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice }
-  | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice };
+  | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice }
+  | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice };
 
 /**
  * One agent's report entry in the project's `reports` slice.
