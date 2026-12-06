@@ -3,8 +3,8 @@ name: task-queue
 description: "Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task."
 metadata:
   type: concept-skill
-  version: "4.27"
-  last-update: bd134574ccdf6588ea652030b747f2f2f1cf872b
+  version: "4.28"
+  last-update: 23841449378791193f27bc0ca1ffeac5cf643b35
 ---
 
 # Task queue
@@ -55,6 +55,7 @@ on a mismatch or a skipped step. See [TaskCreate validation](sub-concepts/task-v
 | `<project>/.claude/maestro-tasks/claims/` | Per-task claim files (`066`); git-ignored, deleted on uninstall. |
 | `<project>/.claude/maestro-tasks/views/` | Generated HTML plan pages (`172`); git-ignored by the committed-mode `# Maestro` block, regenerated on demand, never committed. |
 | `apps/maestro/src/core/manager-approval.ts` | `194`: `approvalRoute` (`manager-judges` / `ask-manager` / `ask-here`), `resolveApprovalsInManager`, the signed approval records (`signingPayload`, `findApproval`, `checkApproval`) and `recordUserAnswer`; `approvalsDir` (`MAESTRO_APPROVALS_DIR` override). See [User-answered approvals](sub-concepts/epics.md#user-answered-approvals-194). |
+| `apps/maestro/src/core/manager-channels.ts` | `249`: `installedMaestroMarketplace` (the plugin's marketplace from the install, or null), `channelFlagFor`, and the blocked-channels record (`readChannelsBlocked`, `CHANNELS_BLOCKED_FILE`). See the channel-flag bullet in `maestro-architecture`. |
 | `apps/maestro/src/core/approval-guard.ts` | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`). `231`: `containerProtections` (the guard's own check that the container's protections hold) turns the text checks off; the path checks stay on. `237`: it returns `failed` (`approvals` or `key`, or none) with a reason, and `textChecksNote`/`approvalGuardReason` append the reason to a refusal given while the text checks are on in a container, so a mis-detected container can be told from a real refusal. |
 | `apps/maestro/src/core/shell-commands.ts` | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. |
 | `plugins/maestro/scripts/maestro-approval-guard.js` | `194`: `PreToolUse` hook (`Write\|Edit\|MultiEdit\|NotebookEdit\|Bash\|Monitor\|REPL`) denying a session's touch of the approval records and signing key; exempt from the plugin-copy stand-down (see `installing-maestro`'s hook-arbitration). `200`: when `lib/maestro-epic.cjs` cannot load, `git commit`/`git merge` through a shell tool is asked, never allowed. |

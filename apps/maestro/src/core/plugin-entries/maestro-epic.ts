@@ -78,6 +78,14 @@ export {
 // `181`: the gate's pure rule (a worker's RECORDED manager_approval wins over the live config).
 export { addOpenClosedManagerAlways } from "../config.js";
 
+// `249`: the blocked-channels record a manager writes with `channel-blocked` (`fs`/`path`/`os` only).
+export {
+  recordChannelsBlocked,
+  clearChannelsBlocked,
+  readChannelsBlocked,
+  CHANNELS_BLOCKED_FILE,
+} from "../manager-channels.js";
+
 export { gateManagerApproval } from "../human-review-gate.js";
 
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).

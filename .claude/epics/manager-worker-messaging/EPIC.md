@@ -54,6 +54,14 @@ Test channel (`server:doorbell`, a throwaway HOME, Claude Code 2.1.337, auto mod
 - Checked the same day: the user's login with `server:doorbell` is blocked the same way, so the policy follows the login, not the entry kind. The worker-token login in a throwaway HOME was not subject to it (why exactly is unverified). Using that login for the manager is not an option: it would bypass an org policy.
 - The `watch` fallback stays the only wake-up path meanwhile; 247 cannot retire it.
 
+## Checks for 249 (2026-12-06)
+
+Both run by reading the installed Claude Code 2.1.337 binary and the worker's own `~/.claude` files; no login was exercised (a probe of the user's policy needs the user's login, so it was not attempted).
+
+- **(a) Can the app read the channels policy? No, not reliably.** Claude Code decides the block from the `policySettings` source (managed settings) and the account type: a claude.ai Team or Enterprise login is blocked unless `channelsEnabled` is `true` there (no managed settings at all also blocks); a Console login is blocked only when managed settings exist without it. `~/.claude/policy-limits.json` is not the source: its format is `restrictions.<name>.allowed` plus `defaults`, and it has no channels key. The managed settings may be cached in `~/.claude/remote-settings.json` (empty in the worker's home) or come from a file or MDM, and the account type sits in `~/.claude.json`, which Maestro does not read. Decision: the app does not guess. A manager that sees "blocked by org policy" runs `maestro-epic.cjs channel-blocked <slug> --from <name>`, which writes `.claude/maestro_channels_blocked.json` (gitignored); the `/maestro` page warns from that record while the setting is on. `--clear` removes it.
+- **(b) Can the start dialog be skipped or pre-accepted? No.** The dialog (DevChannelsDialog) is shown at every start with `--dangerously-load-development-channels`; its accept is not stored anywhere and no setting or flag skips it. It is skipped only when channels are off for the session, the provider is not first party, or the policy already blocks channels (then no dialog, only the "blocked" notice). So a manager Maestro opens in a herdr tab waits at the dialog until the user confirms it; the page and `open-manager` say so.
+- The flag takes a list, so it always goes last on the command line.
+
 ## Merge plan
 
 Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin version (patch) in its own branch; a later task rebases onto the merged one and bumps again from there (amended 2026-12-05 at 245's review: the tasks merge strictly in order, so the bumps never collide).

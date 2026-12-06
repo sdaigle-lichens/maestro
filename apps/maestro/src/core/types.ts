@@ -224,6 +224,14 @@ export interface MaestroConfigV3 {
    */
   auto_spawn_workers?: boolean;
   /**
+   * `249`: when `true`, every manager launch Maestro makes itself (opening a closed manager) adds
+   * `--dangerously-load-development-channels plugin:maestro@<marketplace>`, so the doorbell can wake it.
+   * Absent or anything but `true` means off and the launch command is unchanged. The setting means the
+   * user wants the doorbell, never that it works. Written by the `manager-channels` slice;
+   * `resolveManagerChannels` in `config.ts` is the one reader.
+   */
+  manager_channels?: boolean;
+  /**
    * `251`: how many workers an epic runs at once; the cap `maestro-epic.cjs ready` uses when `--cap`
    * is not given. A whole number of at least 1; absent or anything else reads as 5. Written by the
    * `manager-spawn` slice; `resolveMaxParallelWorkers` in `config.ts` is the one reader.
@@ -313,6 +321,13 @@ export interface MaestroManagerSpawnSlice {
 }
 
 /**
+ * The `manager-channels` slice (`249`): writes only `manager_channels`. Off (the default) removes the key.
+ */
+export interface MaestroManagerChannelsSlice {
+  manager_channels: boolean;
+}
+
+/**
  * One save of one slice of `maestro.json`: the input of the config merge in `config.ts` and, as
  * `SaveInput`, of the renderer's save over IPC. Defined once here so a new slice cannot be added to
  * one and missed in the other.
@@ -326,7 +341,8 @@ export type ConfigSlice =
   | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
   | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice }
   | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice }
-  | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice };
+  | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice }
+  | { sliceType: "manager-channels"; slice: MaestroManagerChannelsSlice };
 
 /**
  * One agent's report entry in the project's `reports` slice.
@@ -519,4 +535,33 @@ export interface MaestroMeetingState {
   /** BARE agent names that take part. Only these get meeting-mode treatment. */
   participants: string[];
   started_at: string;
+}
+
+/** What a manager recorded when it saw its channel blocked. */
+export interface ChannelsBlockedReport {
+  reportedAt: string;
+  /** The epic whose manager reported it. */
+  epic: string;
+  /** The manager's session name, when it gave one. */
+  by: string | null;
+}
+
+/** The values the /maestro page shows for the setting; every one is derived here, none in the renderer. */
+export interface ManagerChannelsView {
+  /** The resolved `manager_channels` setting. */
+  enabled: boolean;
+  /** The marketplace the maestro plugin is installed from, or null (then no flag is added). */
+  marketplace: string | null;
+  /** The bare start command with the flag, or null without a marketplace. */
+  launchPrefix: string | null;
+  /** The full manual start command with an `<epic>` placeholder (flag last), or null without a marketplace. */
+  manualCommand: string | null;
+  /** Set while enabled and the marketplace cannot be found: the manager starts without the flag. */
+  marketplaceWarning: string | null;
+  /** The recorded blocked report, whatever the setting says. */
+  blockedReport: ChannelsBlockedReport | null;
+  /** Set only while enabled and a manager reported the channel blocked. */
+  blockedWarning: string | null;
+  dialogNotice: string;
+  policyNotice: string;
 }

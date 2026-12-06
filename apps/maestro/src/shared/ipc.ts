@@ -16,6 +16,7 @@
 // `contracts.ts` is interfaces only. One word apart in an import line, so test/isolation.test.ts
 // asserts nothing under src/{shared,preload,renderer} reaches past the renderer-safe modules.
 import type {
+  ManagerChannelsView,
   MaestroConfigV3,
   MaestroInstanceV3,
   MaestroNodeV3,
@@ -430,6 +431,14 @@ export interface ManagerSpawnData {
   maxParallelWorkers: number;
 }
 
+/**
+ * `249`: what the /maestro page's "Improve manager-worker communication with channels" control needs: the
+ * resolved `manager_channels` setting plus every derived value (marketplace, the manual start command, the
+ * blocked-channels warning and its source, the dialog notice). `set` writes the `manager-channels` slice
+ * (only `manager_channels`) and returns the view as it is now.
+ */
+export type ManagerChannelsData = ManagerChannelsView;
+
 export interface WorkerRuntimeData {
   workerRuntime: "host" | "docker";
   managerApproval: boolean;
@@ -555,6 +564,10 @@ export const IPC = {
   // `max_parallel_workers`) and returns what is now stored.
   managerSpawnData: "data:manager-spawn",
   managerSpawnSet: "project:manager-spawn:set",
+  // `249`: `data:manager-channels` reads the setting with its derived values; `project:manager-channels:set`
+  // writes the `manager-channels` slice (only `manager_channels`) and returns the view as it is now.
+  managerChannelsData: "data:manager-channels",
+  managerChannelsSet: "project:manager-channels:set",
   workerReadiness: "data:worker-readiness",
   workerImageRebuild: "project:worker-image:rebuild",
   workerImagePruneDryRun: "project:worker-image:prune-dry-run",
@@ -919,6 +932,14 @@ export interface MaestroApi {
        */
       set(value: ManagerSpawnData): Promise<ManagerSpawnData>;
     };
+    managerChannels: {
+      /**
+       * `249`: turn the OPEN project's `manager_channels` on or off. Saves the `manager-channels` slice and
+       * nothing else (off removes the key); the payload is re-resolved, not trusted. Returns the view as it
+       * is now. Rejects when no project is open.
+       */
+      set(value: { enabled: boolean }): Promise<ManagerChannelsData>;
+    };
     workerImage: {
       /**
        * `181`: build (or reuse) the open project's worker image through the project's launcher
@@ -1028,6 +1049,13 @@ export interface MaestroApi {
      * rejects: no project open, or absent values, read back `{ autoSpawnWorkers: false, maxParallelWorkers: 5 }`.
      */
     managerSpawn(): Promise<ManagerSpawnData>;
+    /**
+     * `249`: the open project's `manager_channels` setting and the values derived from it: the marketplace read
+     * from the install, the manual start command prefix, the warning once a manager reported its channel
+     * blocked (the app cannot read the org policy itself) and the start-dialog notice. Never rejects: no
+     * project open reads as off with no report.
+     */
+    managerChannels(): Promise<ManagerChannelsData>;
     /**
      * `181`: Docker readiness, computed in the main process: whether the Docker daemon answers
      * (`docker info`) and whether the worker token file exists (existence only; the token is never

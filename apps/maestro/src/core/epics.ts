@@ -35,6 +35,7 @@ import {
   resolveManagerApproval,
   type ApprovalRoute,
 } from "./manager-approval.js";
+import type { ChannelsBlockedReport } from "./types.js";
 import { readTaskTracker, setTaskEpic, tasksDirFor, type SetEpicResult, type TrackerEntry } from "./tasks.js";
 import { claimSessionName, isSessionLive, readClaims } from "./claims.js";
 import { formatLandingRecord, type LandingRecord } from "./landing-record.js";
@@ -45,11 +46,13 @@ import { storedName } from "./session-name.js";
 import {
   DEFAULT_MAX_PARALLEL_WORKERS,
   readConfig,
+  resolveManagerChannels,
   resolveMaxParallelWorkers,
   resolveOpenClosedManagerPolicy,
   resolveWorkerModel,
   type OpenPolicy,
 } from "./config.js";
+import { channelFlagFor, installedMaestroMarketplace, readChannelsBlocked } from "./manager-channels.js";
 import {
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
@@ -2050,9 +2053,21 @@ export interface OpenManagerPlan {
   launchFrom: string;
   /** The herdr tab label. */
   label: string;
+  /**
+   * `249`: `on` when `manager_channels` is on and the flag is in `command`; `unknown-marketplace` when it is on
+   * but the install names no single marketplace (the command is then the unchanged one); `off` otherwise.
+   */
+  channels: "on" | "off" | "unknown-marketplace";
+  /** `249`: the recorded blocked-channels report, when a manager wrote one. */
+  channelsBlocked: ChannelsBlockedReport | null;
 }
 
-export function openManagerPlan(projectRoot: string, slug: string, at: number = Date.now()): OpenManagerPlan {
+export function openManagerPlan(
+  projectRoot: string,
+  slug: string,
+  at: number = Date.now(),
+  home: string = os.homedir()
+): OpenManagerPlan {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
   const manager = state.manager?.name ?? null;
@@ -2061,9 +2076,16 @@ export function openManagerPlan(projectRoot: string, slug: string, at: number = 
     throw new Error(
       `the manager of "${slug}" ("${manager}") is live: message it instead of opening a second session of it`
     );
-  const command = sessionId
-    ? `claude --resume ${shellQuote(sessionId)}`
-    : `claude${manager ? ` -n ${shellQuote(manager)}` : ""} ${shellQuote(`/maestro-manager ${slug}`)}`;
+  const main = mainCheckoutRoot(projectRoot);
+  const wantsChannels = resolveManagerChannels(readConfig(main));
+  const marketplace = wantsChannels ? installedMaestroMarketplace(main, home) : null;
+  const channels = !wantsChannels ? "off" : marketplace ? "on" : "unknown-marketplace";
+  // `249`: the flag takes a list, so it goes LAST; off (or no marketplace) leaves the command unchanged.
+  const flag = marketplace ? ` ${channelFlagFor(marketplace)}` : "";
+  const command =
+    (sessionId
+      ? `claude --resume ${shellQuote(sessionId)}`
+      : `claude${manager ? ` -n ${shellQuote(manager)}` : ""} ${shellQuote(`/maestro-manager ${slug}`)}`) + flag;
   return {
     slug,
     mode: sessionId ? "resume" : "fresh",
@@ -2072,7 +2094,22 @@ export function openManagerPlan(projectRoot: string, slug: string, at: number = 
     command,
     launchFrom: mainCheckoutRoot(projectRoot),
     label: manager ?? `manager-${slug}`,
+    channels,
+    channelsBlocked: wantsChannels ? readChannelsBlocked(main) : null,
   };
+}
+
+/** `249`: the lines about the channel flag in a plan: nothing while the setting is off. */
+function channelWords(plan: OpenManagerPlan): string {
+  if (plan.channels === "off") return "";
+  if (plan.channels === "unknown-marketplace")
+    return "  Channels: manager_channels is on, but the maestro plugin is not installed from one marketplace here, so the command has no channel flag. Tell the user to install the plugin with /plugin.\n";
+  return (
+    "  Channels: manager_channels is on, so the command carries the doorbell flag. Claude Code asks the user to confirm it at every start and that cannot be skipped: tell the user the opened manager waits at that dialog until they confirm it.\n" +
+    (plan.channelsBlocked
+      ? `  Channels: a manager already reported the channel blocked by org policy (${plan.channelsBlocked.reportedAt}); the doorbell will not wake it, so keep the inbox watcher armed.\n`
+      : "")
+  );
 }
 
 /** `245`: the plan as the lines the CLI prints. */
@@ -2085,7 +2122,8 @@ export function formatOpenManagerPlan(plan: OpenManagerPlan): string {
     }.\n` +
     `  1. launch from: ${plan.launchFrom}\n  2. tab label:   ${plan.label}\n  3. command:     ${plan.command}\n` +
     '  In herdr: herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <launch from> --label <tab label> --no-focus, then herdr pane run <pane id> "<command>". ' +
-    "Without herdr, print the command for the user to run from that directory. The opened manager handles everything waiting in its inbox.\n"
+    "Without herdr, print the command for the user to run from that directory. The opened manager handles everything waiting in its inbox.\n" +
+    channelWords(plan)
   );
 }
 
