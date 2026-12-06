@@ -39,8 +39,28 @@
     {
       "name": "manager-worker-messaging-251",
       "task": ".claude/maestro-tasks/251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
-      "pane": "wR:p23",
       "added_at": "2026-12-06T13:51:29.600Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-06T21:44:24.525Z"
+    },
+    {
+      "name": "manager-worker-messaging-249",
+      "task": ".claude/maestro-tasks/249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "pane": "wR:p24",
+      "added_at": "2026-12-06T21:30:16.511Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "manager-worker-messaging-250",
+      "task": ".claude/maestro-tasks/250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "pane": "wR:p25",
+      "added_at": "2026-12-06T21:30:16.594Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -392,6 +412,42 @@
       "id": "r015",
       "file": "inbox/r015-251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
       "at": "2026-12-06T21:28:32.712Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "review",
+      "id": "m005",
+      "task": "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.review.md",
+      "at": "2026-12-06T21:43:51.144Z",
+      "from": "manager-worker-messaging-250"
+    },
+    {
+      "kind": "verdict",
+      "id": "m005",
+      "task": "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-06T21:44:04.344Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "review",
+      "id": "m006",
+      "task": "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.review.md",
+      "at": "2026-12-06T22:01:18.466Z",
+      "from": "manager-worker-messaging-249"
+    },
+    {
+      "kind": "verdict",
+      "id": "m006",
+      "task": "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-06T22:01:26.898Z",
       "by": "maestro-mgr-b3b9ff58"
     }
   ],
