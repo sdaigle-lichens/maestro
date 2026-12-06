@@ -64,7 +64,8 @@ Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin vers
 | 2 | 246 doorbell (also waits for the test result) | default branch, after 245 merged | manager SKILL.md, generated libs + mirrors, plugin version |
 | 3 | 248 manager closes workers itself (sandbox write + `!` fallback) | default branch | installer (both implementations), manager SKILL.md, generated libs + mirrors, plugin version |
 | 4 | 249 channels setting on `/maestro` + blocked-policy warning | default branch, rebases after 248 | config slice, `/maestro` page, `epics.ts` launch, manager SKILL.md, generated libs + mirrors, plugin version |
-| 5 | 247 retire watch (waits for real use, i.e. `channelsEnabled` on) | default branch, after 249 merged | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
+| 5 | 250 covered worker asks the manager its clarifying questions | default branch, rebases after 249 | `epics.ts` + plugin entries, AskUserQuestion hook + settings, orchestrator template + rendered skill, manager SKILL.md, generated libs + mirrors, plugin version |
+| 6 | 247 retire watch (waits for real use, i.e. `channelsEnabled` on) | default branch, after 249 merged | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
 
 ## Unverified, check before expanding
 
@@ -88,3 +89,4 @@ Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin vers
 - 2026-12-05: an opened manager **resumes** its recorded session (the epic starts recording the manager's session id); a fresh `/maestro-manager <slug>` session only when no id is recorded.
 - 2026-12-05: expanded into 245 (reply + open, starts now), 246 (doorbell, waits for the timing test) and 247 (retire watch, waits for real use).
 - 2026-12-05: the org blocks channels for the user's login (`channelsEnabled`), so the watch stays meanwhile. 247 now retires the watch only where the doorbell really delivers (a test event, not the flag). Added 248 (the manager closes finished workers itself) and 249 (a `/maestro` setting that starts managers with the channel flag and warns when the org blocks channels).
+- 2026-12-05: the user wants to stay out of the loop with Docker workers except for the escalation cases. Added 250: a worker under `manager_approval` asks its manager (not the user) every non-approval question; the manager escalates only the listed reasons or what the epic does not settle; a hook enforces it. No new setting.

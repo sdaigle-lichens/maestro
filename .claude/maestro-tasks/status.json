@@ -1329,7 +1329,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "ddec0120e4a2c9ec841b139488541cc05b6b5dc6",
+      "at": "2026-12-06T03:43:55.368Z"
+    }
   },
   "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md": {
     "status": "done",
@@ -1403,7 +1407,7 @@
     "epic": "containerized-workers"
   },
   "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md"
     ],
@@ -1466,6 +1470,11 @@
     "epic": "manager-worker-messaging"
   },
   "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-worker-messaging"
+  },
+  "250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "manager-worker-messaging"
