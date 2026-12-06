@@ -291,6 +291,23 @@ describe("maestro-task-status.cjs merge (076) — success and conflict", () => {
     expect(git(remote, "branch", "--list")).toBe("");
   });
 
+  it("a worktree git cannot remove leaves the exact host command in the merge output (248)", async () => {
+    const { root, wt } = await withWorktree();
+    finish(wt);
+    // A locked worktree makes `git worktree remove` refuse, as a sandbox that cannot write .git/worktrees does.
+    git(root, "worktree", "lock", wt);
+
+    const run = cli(root, ["merge", "002"], null);
+
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("merged task-002 into main");
+    const out = run.stdout + run.stderr;
+    expect(out).toContain("! git -C ");
+    expect(out).toContain("worktree remove");
+    expect(out).toContain(path.basename(wt));
+    expect(fs.existsSync(wt)).toBe(true);
+  });
+
   it("brings the session's log back to the main checkout before removing the worktree", async () => {
     const { root, wt } = await withWorktree();
     // The worktree now holds session B's state; a later subagent appends to it there.

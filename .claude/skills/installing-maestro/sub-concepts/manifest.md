@@ -214,6 +214,8 @@ remove them (`removeApprovalDenyRules`). The `Edit` deny also keeps a sandboxed 
 which is why the sandbox allow-list excludes the manager's approval commands. This is permission-level
 protection on the host, not the isolation a worker container gives.
 
+**`248` adds a sandbox allowed write, not a permission rule.** `sandbox.filesystem.allowWrite` gets this project's workers cache folder, `~/.cache/maestro/workers/<project>-<hash8>` (one entry per main-checkout path, plus the path as given when it differs). `finish-worker` deletes under it (`prune` removes images and containers only, never a folder here), and a sandboxed manager gets `EPERM` from `finish-worker` without it. It goes in the gitignored `settings.local.json`, since it names this machine's cache. Both installers add it through `addSandboxAllowWrite` (`install.ts`, mirrored in `maestro-install.js`), report it in `permissionsAdded`, and both uninstallers remove exactly those entries (`removeSandboxAllowWrite`), dropping `sandbox` only where they emptied it.
+
 ## The other two writes
 
 **`.gitignore` at the repo root** (found via `git rev-parse --show-toplevel`) gets a `# Maestro`

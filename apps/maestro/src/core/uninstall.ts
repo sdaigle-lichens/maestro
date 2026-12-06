@@ -55,6 +55,8 @@ import {
   readSettings,
   removeChannelAllowRule,
   removeApprovalDenyRules,
+  removeSandboxAllowWrite,
+  workersCacheAllowEntries,
   requirePluginRoot,
   runtimeAssets,
   settingsPathFor,
@@ -334,7 +336,17 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   }
   const channelRuleRemoved = removeChannelAllowRule(settings, projectRoot);
   const denyRulesRemoved = removeApprovalDenyRules(settings);
-  if (hooksRemoved.length > 0 || legacyAgentSettingRemoved || channelRuleRemoved || denyRulesRemoved) {
+  // `248`: the workers cache allowed write lives in settings.local.json, but a project whose file was
+  // hand-moved may hold it here: drop it from both.
+  const workersCacheEntries = workersCacheAllowEntries(projectRoot);
+  const workersCacheShared = removeSandboxAllowWrite(settings, workersCacheEntries);
+  if (
+    hooksRemoved.length > 0 ||
+    legacyAgentSettingRemoved ||
+    channelRuleRemoved ||
+    denyRulesRemoved ||
+    workersCacheShared
+  ) {
     // A settings.json with nothing left in it once our hooks are gone is one the install created;
     // deleting it is what makes a purge leave the tree as it found it. Guarded on the object being
     // provably empty, so no key of the user's can be lost this way.
@@ -344,7 +356,10 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
 
   // `197`: the absolute channel rule lives in the clone-local settings.local.json; drop it (and a
   // legacy Write rule left there) too. A file that was only ours is deleted on purge, never otherwise.
-  if (localSettings && removeChannelAllowRule(localSettings, projectRoot)) {
+  // `248`: the workers cache allowed write goes from this file too.
+  const channelLocalRemoved = localSettings ? removeChannelAllowRule(localSettings, projectRoot) : false;
+  const workersCacheLocal = localSettings ? removeSandboxAllowWrite(localSettings, workersCacheEntries) : false;
+  if (localSettings && (channelLocalRemoved || workersCacheLocal)) {
     if (purge && Object.keys(localSettings).length === 0) fs.rmSync(localSettingsPath, { force: true });
     else writeJsonAtomic(localSettingsPath, localSettings);
   }

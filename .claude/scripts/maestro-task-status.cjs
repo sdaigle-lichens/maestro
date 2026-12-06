@@ -1907,7 +1907,7 @@ function mergeWorktreeTask(arg) {
 
   // Clean up: the worktree (no --force: git itself refuses if something is left), the
   // branch (-d: only deletes a fully merged branch), and any session pointer aimed at the worktree.
-  const { rm } = cleanUpTaskCheckout({ wtPath, branch, notes });
+  const { rm } = cleanUpTaskCheckout({ wtPath, branch, notes, hostCommands: true });
   if (target.untracked.length)
     notes.push(
       `the main checkout also holds ${target.untracked.length} untracked path(s) (e.g. ${target.untracked[0]}), so the verified tree is the merge plus those`
