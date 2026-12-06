@@ -263,6 +263,18 @@ const REVIEWER_TO_TEST =
   "}\n" +
   "```";
 
+// `227`: the scribe's route back to @test, labelled with SCRIBE_TEST_FOLLOWUP_LABEL (scribe-test-label.ts):
+// a documentation change needs a test edit the scribe may not make. The scribe uses it at most once
+// per run, so the scribe -> test -> ... -> scribe cycle the seeded workflows form is bounded.
+const SCRIBE_TO_TEST =
+  "```json\n" +
+  "{\n" +
+  '  "test_edits_needed": ["<file:line - the exact test edit (a pin to widen or update) and the documentation change that requires it>"],\n' +
+  '  "documentation_files_changed": ["<list, or \'none\'>"],\n' +
+  '  "first_request_this_run": "<true; the scribe asks for a test edit at most once per run, so a second need is reported as a known gap instead>"\n' +
+  "}\n" +
+  "```";
+
 const TEST_TO_BACKEND =
   "```json\n" +
   "{\n" +
@@ -400,6 +412,7 @@ export const SEED_HANDOFFS: Record<string, string> = {
   "reviewer/refactor": REVIEWER_TO_REFACTOR,
   "reviewer/scribe": REVIEWER_TO_SCRIBE,
   "reviewer/test": REVIEWER_TO_TEST,
+  "scribe/test": SCRIBE_TO_TEST,
   "test/backend": TEST_TO_BACKEND,
   "test/frontend": TEST_TO_FRONTEND,
   "test/reviewer": TEST_TO_REVIEWER,
