@@ -1465,9 +1465,10 @@
     "epic": "manager-worker-messaging"
   },
   "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true
   },
   "249-a-maestro-setting-starts-managers-with-the-doorbell-channel-and-warns-when-the-org-blocks-channels.md": {
     "status": "ready",

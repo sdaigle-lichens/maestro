@@ -30,3 +30,16 @@ Epic manager-worker-messaging. Today `maestro-epic.cjs finish-worker <slug> <nam
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** @backend ended its first two turns without a HANDOFF line and without the route payload; the orchestrator had to resume it twice and write the channel file itself.
+  **Fix:** none
+- **Problem:** @backend left a stale "Never run it yourself" line in the manager skill's prune step; @test caught it and cost a loop-back.
+  **Fix:** none
+- **Problem:** @test ended one round with "HANDOFF: pass" (no such label), needing a resume for "HANDOFF: success", and wrote its payload to a wrong receiver slot.
+  **Fix:** none
+- **Problem:** the first @backend pass could not run any tests (macOS node_modules in its container), so the full suite stayed unverified until the @test step.
+  **Fix:** none
+- **Problem:** the manager's direction (permissionsAdded and uninstall) arrived after the first @backend pass and the published install docs needed a second @backend loop, so @test, @reviewer and @scribe ran twice.
+  **Fix:** none

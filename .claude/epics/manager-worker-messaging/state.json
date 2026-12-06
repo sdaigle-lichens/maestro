@@ -29,7 +29,7 @@
     {
       "name": "manager-worker-messaging-248",
       "task": ".claude/maestro-tasks/248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
-      "pane": "wR:p10",
+      "pane": "wR:p22",
       "added_at": "2026-12-06T13:51:29.427Z",
       "runtime": "docker",
       "manager_approval": true,
@@ -39,7 +39,7 @@
     {
       "name": "manager-worker-messaging-251",
       "task": ".claude/maestro-tasks/251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
-      "pane": "wR:p21",
+      "pane": "wR:p23",
       "added_at": "2026-12-06T13:51:29.600Z",
       "runtime": "docker",
       "manager_approval": true,
@@ -317,6 +317,66 @@
       "id": "n003",
       "file": "inbox/n003-from-containerized-workers.md",
       "at": "2026-12-06T14:17:19.574Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "file": "inbox/r011-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T14:33:17.058Z",
+      "from": "manager-worker-messaging-248"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T14:44:29.687Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "file": "inbox/r012-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T21:14:08.523Z",
+      "from": "manager-worker-messaging-248"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T21:17:21.268Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "file": "inbox/r013-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T21:19:03.674Z",
+      "from": "manager-worker-messaging-248"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T21:19:09.214Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "file": "inbox/r014-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T21:19:11.663Z",
+      "from": "manager-worker-messaging-248"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "at": "2026-12-06T21:19:33.080Z",
       "by": "maestro-mgr-b3b9ff58"
     }
   ],
