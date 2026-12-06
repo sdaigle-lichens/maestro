@@ -1509,5 +1509,10 @@
       "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md"
     ],
     "epic": "install-update-hygiene"
+  },
+  "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

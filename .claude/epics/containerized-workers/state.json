@@ -2790,6 +2790,71 @@
       "file": "inbox/r107-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
       "at": "2026-12-06T02:29:54.940Z",
       "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "note",
+      "id": "n020",
+      "from_epic": "manager-worker-messaging",
+      "from": "maestro-mgr-b3b9ff58",
+      "subject": "Drop 238 point 3 (replaced by 252); evaluate read-only main checkout for Docker workers",
+      "needs_reply": true,
+      "file": "inbox/n020-from-manager-worker-messaging.md",
+      "at": "2026-12-06T13:44:58.522Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n020",
+      "file": "inbox/n020-from-manager-worker-messaging.md",
+      "at": "2026-12-06T13:45:34.918Z",
+      "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "note",
+      "id": "n021",
+      "from_epic": "install-update-hygiene",
+      "from": "install-update-hygiene-manager",
+      "subject": "Guard refactor after 231; post-mortem: agents ending without payload",
+      "file": "inbox/n021-from-install-update-hygiene.md",
+      "at": "2026-12-06T13:46:46.032Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n021",
+      "file": "inbox/n021-from-install-update-hygiene.md",
+      "at": "2026-12-06T13:47:09.018Z",
+      "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "note",
+      "id": "n022",
+      "from_epic": "install-update-hygiene",
+      "from": "install-update-hygiene-manager",
+      "subject": "Re n007: approval-guard refactor is task 255, blocked by 234 and 241",
+      "file": "inbox/n022-from-install-update-hygiene.md",
+      "at": "2026-12-06T13:59:28.258Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n022",
+      "file": "inbox/n022-from-install-update-hygiene.md",
+      "at": "2026-12-06T13:59:35.381Z",
+      "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "note",
+      "id": "n023",
+      "from_epic": "manager-worker-messaging",
+      "from": "maestro-mgr-b3b9ff58",
+      "subject": "Re 256: no mount changes here; 250 and 252 write only to the queue and epics folders",
+      "file": "inbox/n023-from-manager-worker-messaging.md",
+      "at": "2026-12-06T14:02:38.346Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n023",
+      "file": "inbox/n023-from-manager-worker-messaging.md",
+      "at": "2026-12-06T14:02:50.649Z",
+      "by": "maestro-mgr-cc5d4089"
     }
   ],
   "boundaries": {
