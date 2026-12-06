@@ -67,6 +67,7 @@ __export(maestro_epic_exports, {
   classifyEscalation: () => classifyEscalation,
   classifyGitOperation: () => classifyGitOperation,
   clearManagerUnreachable: () => clearManagerUnreachable,
+  containerProtections: () => containerProtections,
   createEpic: () => createEpic,
   currentLaunchSettings: () => currentLaunchSettings,
   declaresDone: () => declaresDone,
@@ -142,6 +143,7 @@ __export(maestro_epic_exports, {
   stopCommitFor: () => stopCommitFor,
   taskClaimName: () => taskClaimName,
   taskStatusOf: () => taskStatusOf,
+  textChecksNote: () => textChecksNote,
   unacknowledgedReports: () => unacknowledgedReports,
   unlinkTasks: () => unlinkTasks,
   verdictMessage: () => verdictMessage,
@@ -3731,21 +3733,43 @@ function replGuardHit(code, dirs) {
 }
 function containerProtections(dirs) {
   const code = (e) => String(e?.code ?? "error");
+  const approvals = (why) => ({
+    holds: false,
+    failed: "approvals",
+    reason: `the approvals-folder check failed: ${why}`
+  });
+  const key = (why) => ({
+    holds: false,
+    failed: "key",
+    reason: `the signing-key check failed: ${why}`
+  });
   try {
     import_node_fs18.default.accessSync(dirs.approvals, import_node_fs18.default.constants.W_OK);
-    return { holds: false, reason: "the approvals folder is writable" };
+    return approvals("the approvals folder is writable, so a record could be written");
   } catch (e) {
-    if (!["EROFS", "EACCES", "EPERM"].includes(code(e)))
-      return { holds: false, reason: "the approvals folder cannot be checked: it is missing or the check failed" };
+    const c = code(e);
+    if (!["EROFS", "EACCES", "EPERM"].includes(c))
+      return approvals(
+        c === "ENOENT" || c === "ENOTDIR" ? "the approvals folder is missing, so it could be created and written" : `the approvals folder could not be checked (${c})`
+      );
   }
   try {
     import_node_fs18.default.accessSync(import_node_path17.default.format({ dir: dirs.keys, base: "approval-signing.key" }), import_node_fs18.default.constants.R_OK);
-    return { holds: false, reason: "the signing key is readable" };
+    return key("the signing key is readable");
   } catch (e) {
     if (!["ENOENT", "EACCES", "EPERM", "ENOTDIR"].includes(code(e)))
-      return { holds: false, reason: "the signing key cannot be checked: the check failed" };
+      return key(`the signing key could not be checked (${code(e)})`);
   }
-  return { holds: true, reason: "the approvals folder is read-only and the signing key is not readable" };
+  return {
+    holds: true,
+    failed: null,
+    reason: "the approvals folder refuses writes and the signing key is not readable"
+  };
+}
+function textChecksNote(toolName, dirs) {
+  if (toolName !== "REPL" && !(typeof toolName === "string" && SHELL_TOOLS.has(toolName))) return "";
+  const check = containerProtections(dirs);
+  return check.holds ? "" : `Why the text checks are on in this container: the container's protections did not count, because ${check.reason}. If that is wrong, the container is mis-detected: tell the manager.`;
 }
 function pathOnlyHit(toolName, input, dirs) {
   if (toolName === "REPL") {
@@ -3765,7 +3789,7 @@ function approvalGuardHit(toolName, toolInput, cwd, dirs) {
   if (typeof toolName !== "string") return null;
   scriptBase.cwd = cwd;
   scriptBase.home = dirs.home;
-  if ((toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
+  if (process.env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker" && (toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
     return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {
     return typeof input.code === "string" ? replGuardHit(input.code, dirs) : null;
@@ -3866,8 +3890,8 @@ var GUARD_REASONS = {
   command: "only the epic's manager session runs `maestro-epic.cjs approve` or `approval-escalate`; a worker asks with `approval-request`",
   dynamic: "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected"
 };
-function approvalGuardReason(hit) {
-  return `Maestro approval guard: ${GUARD_REASONS[hit]}. Do not work around this.`;
+function approvalGuardReason(hit, note = "") {
+  return `Maestro approval guard: ${GUARD_REASONS[hit]}. Do not work around this.${note ? ` ${note}` : ""}`;
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
@@ -3905,6 +3929,7 @@ function approvalGuardReason(hit) {
   classifyEscalation,
   classifyGitOperation,
   clearManagerUnreachable,
+  containerProtections,
   createEpic,
   currentLaunchSettings,
   declaresDone,
@@ -3980,6 +4005,7 @@ function approvalGuardReason(hit) {
   stopCommitFor,
   taskClaimName,
   taskStatusOf,
+  textChecksNote,
   unacknowledgedReports,
   unlinkTasks,
   verdictMessage,

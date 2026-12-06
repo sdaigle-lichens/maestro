@@ -505,9 +505,11 @@ try {
             fs.writeFileSync(filteredSettings, lifted);
           }
         }
-        // `177`, `194`: with manager_approval or approvals_in_manager on, the approvals directory
-        // (outside the repo) is mounted read-only, so a worker reads approval records and can never
-        // write one. The signing key's directory is never mounted. Both off: no mount.
+        // `177`, `194`, `237`: the approvals directory (outside the repo) is ALWAYS mounted read-only
+        // (created on the host first), so a worker reads approval records and can never write one, and
+        // the approval guard sees the protection hold from inside the container. Without the mount the
+        // folder is absent and a worker could create it, so the guard would keep its text checks on. The
+        // signing key's directory is never mounted.
         let approvals = null;
         let managerApproval = false;
         let approvalsInManager = false;
@@ -515,14 +517,15 @@ try {
           const cfg = JSON.parse(fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8"));
           managerApproval = rt.resolveManagerApproval(cfg);
           approvalsInManager = rt.resolveApprovalsInManager(cfg);
-          if (managerApproval || approvalsInManager) {
-            approvals = rt.approvalsDir(os.homedir());
-            fs.mkdirSync(approvals, { recursive: true });
-          }
         } catch {
-          approvals = null;
           managerApproval = false;
           approvalsInManager = false;
+        }
+        try {
+          approvals = rt.approvalsDir(os.homedir());
+          fs.mkdirSync(approvals, { recursive: true });
+        } catch {
+          approvals = null;
         }
         // `189`: `.git` is mounted read-only, so the directories mounted writable over it must exist on
         // the host first (a repository that never had a worktree has no `.git/worktrees`).

@@ -149,4 +149,10 @@ export {
 
 // `194`: the approval guard hook's judgement (`maestro-approval-guard.js`).
 // `187`: and which landing stops (`git commit`, `git merge`) a call would carry out.
-export { approvalGuardHit, approvalGuardReason, landingStops } from "../approval-guard.js";
+export {
+  approvalGuardHit,
+  approvalGuardReason,
+  containerProtections,
+  landingStops,
+  textChecksNote,
+} from "../approval-guard.js";
