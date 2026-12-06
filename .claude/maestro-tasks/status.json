@@ -1480,9 +1480,10 @@
     "epic": "manager-worker-messaging"
   },
   "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true
   },
   "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md": {
     "status": "blocked",

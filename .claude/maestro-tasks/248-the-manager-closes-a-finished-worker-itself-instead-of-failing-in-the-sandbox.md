@@ -15,6 +15,10 @@ Epic manager-worker-messaging. Today `maestro-epic.cjs finish-worker <slug> <nam
 - [ ] Both install implementations write the same entry (parity test green)
 - [ ] Full suite green, plugin version bumped (patch)
 
+## Manager direction
+
+- 2026-12-06, review m003 (on-track): include the two gaps the brief left out. A permission the install adds must be listed in what the install reports as added (`permissionsAdded`) and taken away by the uninstall, like the other entries the installer writes. Otherwise an uninstalled project keeps a write permission nobody can see. Both installers alike.
+
 ## Touched surfaces
 
 - apps/maestro/src/core install code (installRuntime) and plugins/maestro/scripts/maestro-install.js

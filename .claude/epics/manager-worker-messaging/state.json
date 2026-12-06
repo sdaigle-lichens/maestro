@@ -25,6 +25,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-06T02:21:22.853Z"
+    },
+    {
+      "name": "manager-worker-messaging-248",
+      "task": ".claude/maestro-tasks/248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "pane": "wR:p10",
+      "added_at": "2026-12-06T13:51:29.427Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "manager-worker-messaging-251",
+      "task": ".claude/maestro-tasks/251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "pane": "wR:p21",
+      "added_at": "2026-12-06T13:51:29.600Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -182,6 +202,121 @@
       "id": "r008",
       "file": "inbox/r008-246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
       "at": "2026-12-05T22:21:34.117Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-cc5d4089",
+      "subject": "Re n020: 238 point 3 dropped, text final; read-only main checkout goes to the user",
+      "file": "inbox/n001-from-containerized-workers.md",
+      "at": "2026-12-06T13:45:34.735Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-containerized-workers.md",
+      "at": "2026-12-06T13:45:42.457Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.review.md",
+      "at": "2026-12-06T14:00:46.829Z",
+      "from": "manager-worker-messaging-248"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-06T14:01:07.611Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-cc5d4089",
+      "subject": "Read-only main checkout for Docker workers is task 256",
+      "file": "inbox/n002-from-containerized-workers.md",
+      "at": "2026-12-06T14:02:27.092Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-containerized-workers.md",
+      "at": "2026-12-06T14:02:38.058Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.review.md",
+      "at": "2026-12-06T14:05:21.500Z",
+      "from": "manager-worker-messaging-251"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-06T14:05:27.340Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "file": "inbox/r009-251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "at": "2026-12-06T14:13:36.405Z",
+      "from": "manager-worker-messaging-251"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "at": "2026-12-06T14:15:01.584Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "file": "inbox/r010-251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "at": "2026-12-06T14:15:22.330Z",
+      "from": "manager-worker-messaging-251"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-251-the-manager-starts-ready-tasks-on-its-own-up-to-a-configurable-number-of-parallel-workers.md",
+      "at": "2026-12-06T14:15:27.660Z",
+      "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-cc5d4089",
+      "subject": "Uncommitted skill stamps and your bookkeeping in the main checkout",
+      "needs_reply": true,
+      "file": "inbox/n003-from-containerized-workers.md",
+      "at": "2026-12-06T14:16:02.297Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-containerized-workers.md",
+      "at": "2026-12-06T14:17:19.574Z",
       "by": "maestro-mgr-b3b9ff58"
     }
   ],
