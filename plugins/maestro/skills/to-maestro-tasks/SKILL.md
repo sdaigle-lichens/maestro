@@ -57,7 +57,7 @@ Once approved (and, when several epics are planned, once the last plan review is
 - When mostly docs or skill files but also code, tests, version bumps or a build/regenerate step, list those in plain words too.
 - **Name the data source of every displayed value.** When a task shows a number or other derived value in a user interface (a count, total, badge, percentage, status computed from other data), ask the user where it comes from if the plan does not say: an existing API or data source, a new one built in this same task, or one a later task provides. Write the answer into `whatToBuild` (and a criterion when it is checkable), so the builder never has to guess and compute the value from whatever happens to be loaded. If the source is a later task, add that task to `blockedBy` or state what the UI shows until it lands.
 - A criterion only a later step can meet ("the ported tests pass") is fine; state it as the end state.
-- When `whatToBuild` relies on existing code doing something ("the resume path then hands it back"), either check that code first or mark the claim **assumed, unverified** in the description, so the builder confirms it before designing around it.
+- When `whatToBuild` relies on existing code doing something, or says where a change belongs ("the fix goes in X", "per <skill or doc>"), check it first: open the code, or the skill or doc you cite, and confirm it says that. Otherwise mark the claim **assumed, unverified**. A citation you haven't read counts as unverified.
 
 ```json
 [
