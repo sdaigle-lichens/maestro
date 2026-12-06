@@ -41,6 +41,19 @@ maestro-update skill (stale-ref check vs. drift step). Also overlaps containeriz
 222, 223, 225 on `plugin.json` and libs. Whoever merges later rebases, runs `pnpm refresh:runtime`
 (never hand-merges a mirror or bundle), takes the next patch, re-runs parity and full verify.
 
+### Merge plan, third batch (253, 254, 255; added 2026-12-06 from the 226/227 gaps and the end-1 refactor scout)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| any | 253 landing-check test + app cannot-confirm note | `main` (origin/HEAD) | none expected (no plugin file) | none with 254/255 |
+| any | 254 scribe-to-test route test-only rule | `main` (origin/HEAD) | Worker bumps patch; later merger takes the next patch | `plugin.json`, generated libs + mirrors (with 255 and containerized-workers tasks) |
+| after 234, 241 | 255 approval-guard shared walker + shared realResolve | `main` after containerized-workers 234 and 241 merge (`blockedBy`) | Worker bumps patch; later merger takes the next patch | `approval-guard.ts` (234, 241), `plugin.json`, generated libs + mirrors |
+
+253 and 254 start in parallel. 255 waits for 234 and 241 (both edit `approval-guard.ts`), at the
+containerized-workers manager's request (n007): this epic owns 255. Whoever merges later rebases, runs
+`pnpm refresh:runtime`, takes the next patch, re-runs parity and full verify. The epic end boundary
+must be re-run with `--force` after these land.
+
 ## Follow-ups (remind the user)
 
 - [x] (PR #25 merged; report run and shown to the user, applying is theirs) **After the 161+162 PR merges:** remind the user to run

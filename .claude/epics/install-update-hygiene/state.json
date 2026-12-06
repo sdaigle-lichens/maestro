@@ -31,12 +31,12 @@
     {
       "name": "install-update-hygiene-227",
       "task": ".claude/maestro-tasks/227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
-      "pane": "wR:p1Z",
       "added_at": "2026-12-06T02:39:01.108Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-06T03:47:44.514Z"
     }
   ],
   "log": [
@@ -339,9 +339,28 @@
       "file": "inbox/r009-227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md",
       "at": "2026-12-06T03:42:41.803Z",
       "by": "install-update-hygiene-manager"
+    },
+    {
+      "kind": "note",
+      "id": "n007",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-cc5d4089",
+      "subject": "Re n021: payload finding folded into 225; guard refactor ticket is yours",
+      "file": "inbox/n007-from-containerized-workers.md",
+      "at": "2026-12-06T13:52:58.242Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-containerized-workers.md",
+      "at": "2026-12-06T13:53:05.235Z",
+      "by": "install-update-hygiene-manager"
     }
   ],
   "boundaries": {
-    "base": "9b11fe4dbc86f22c84fb8e1d9b30651605fc41f0"
+    "base": "9b11fe4dbc86f22c84fb8e1d9b30651605fc41f0",
+    "end": {
+      "at": "2026-12-06T03:47:44.743Z"
+    }
   }
 }

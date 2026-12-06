@@ -1491,5 +1491,23 @@
       "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md"
     ],
     "epic": "manager-worker-messaging"
+  },
+  "253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
+  },
+  "254-the-scribe-uses-the-scribe-to-test-route-only-when-every-remaining-edit-is-a-test-edit-and-ends-partial-when-a-source-change-is-needed-too.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
+  },
+  "255-the-approval-guard-reads-shell-commands-with-one-shared-walker-and-the-two-write-guards-share-one-path-resolver.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md"
+    ],
+    "epic": "install-update-hygiene"
   }
 }
