@@ -81,6 +81,11 @@
 //       when that manager is live. The manager skill runs it in a herdr tab, else prints it for the user.
 //   node maestro-epic.cjs open-always <slug>
 //       `245`: adds the slug to open_closed_managers_always in maestro.json (never hand-edit the file).
+//   node maestro-epic.cjs channel-blocked <slug> [--from "<session name>"] [--clear]
+//       `249`: the manager's report that the doorbell channel is blocked (the startup notice says "blocked by
+//       org policy ... channelsEnabled"). Writes the record the /maestro page warns from, in the main
+//       checkout's .claude/maestro_channels_blocked.json; never write that file by hand. --clear removes it,
+//       once the org allows channels and a test event arrived. The policy follows the login, not the epic.
 //   node maestro-epic.cjs review-request --task <NNN-task.md> --file <review file> [--from "<session name>"]
 //       `132`: a worker at a `manager review` stop records its direction brief (the round's review
 //       file, which must already exist) as a review request mNNN, numbered as the ticket's next
@@ -220,6 +225,7 @@ function parse(args) {
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === "--json") flags.json = true;
     else if (args[i] === "--force") flags.force = true;
+    else if (args[i] === "--clear") flags.clear = true;
     else if (args[i] === "--unreachable") flags.unreachable = true;
     else if (args[i] === "--needs-reply") flags.needsReply = true;
     else if (args[i].startsWith("--") && i + 1 < args.length) {
@@ -482,6 +488,27 @@ try {
         added
           ? `Maestro epic: "${slug}" added to open_closed_managers_always: its closed manager now opens without asking (unless open_closed_managers is never)\n`
           : `Maestro epic: "${slug}" is already in open_closed_managers_always\n`
+      );
+      break;
+    }
+    case "channel-blocked": {
+      // `249`: the only writer of the blocked-channels record the /maestro page reads.
+      const usage = 'channel-blocked <slug> [--from "<session name>"] [--clear]';
+      const slug = need(positional[0], usage);
+      if (!epics.readEpicState(projectDir, slug)) fail(`no epic "${slug}"`);
+      const root = mainCheckoutRoot(projectDir);
+      if (flags.clear === true) {
+        process.stdout.write(
+          epics.clearChannelsBlocked(root)
+            ? "Maestro epic: the blocked-channels record is removed; the /maestro page no longer warns\n"
+            : "Maestro epic: no blocked-channels record was stored\n"
+        );
+        break;
+      }
+      const from = typeof flags.from === "string" && flags.from.trim() ? flags.from.trim() : null;
+      const rec = epics.recordChannelsBlocked(root, slug, from);
+      process.stdout.write(
+        `Maestro epic: channel reported blocked by "${rec.epic}" at ${rec.reportedAt}. The /maestro page warns while manager_channels is on; keep the inbox watcher armed, the doorbell will not wake this session.\n`
       );
       break;
     }
@@ -792,7 +819,7 @@ try {
         "unknown command. Usage:\n  create <slug>\n  list [--json]\n  link <slug> <task.md>...\n  unlink <task.md>...\n  show <slug> [--json]\n  ready <slug> [--cap <n>] [--json]\n" +
           "  set-manager <slug> <name>\n  add-worker <slug> <name>\n  remove-worker <slug> <name>\n  finish-worker <slug> <name>\n  report --task <task.md> [--file <path>|-]\n" +
           "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] [--needs-reply] --file <path>|-\n" +
-          "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n" +
+          "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n  channel-blocked <slug> [--from <name>] [--clear]\n" +
           "  review-request --task <task.md> --file <review file> [--from <name>]\n" +
           "  review-verdict --task <task.md> <on-track|redirect|escalate> [--by <name>]\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
           "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected>\n" +

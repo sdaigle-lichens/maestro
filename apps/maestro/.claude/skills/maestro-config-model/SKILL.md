@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas."
 metadata:
   type: concept-skill
-  version: "2.17"
-  last-update: bd134574ccdf6588ea652030b747f2f2f1cf872b
+  version: "2.18"
+  last-update: 23841449378791193f27bc0ca1ffeac5cf643b35
 ---
 
 # Maestro config model (v3)
@@ -43,18 +43,19 @@ entry point the IPC layer calls.
 | `open_closed_managers_always?` | Epic slugs (`245`) whose closed manager a `--needs-reply` note opens without asking, unless the mode is `never`. Trimmed and de-duplicated; an empty list deletes the key. Sole reader `resolveOpenClosedManagersAlways` (`config.ts`). Written by the same slice, and by `maestro-epic.cjs open-always` through `addOpenClosedManagerAlways`, which writes only this key. |
 | `auto_spawn_workers?` | `true` only (`251`). **Absent or any other value means off**: the manager asks before spawning, as before. When on, the epic manager starts every `[spawn]` task without asking, on open or resume and when a finished task frees a slot, in merge-plan order. Sole reader `resolveAutoSpawnWorkers` (`config.ts`). Written only by the `manager-spawn` slice (IPC `data:manager-spawn` / `project:manager-spawn:set`, a card on `/maestro`); `false` removes the key. |
 | `max_parallel_workers?` | A whole number of at least 1 (`251`). **Absent or anything else means 5.** The cap `maestro-epic.cjs ready` uses when `--cap` is not given; `--cap` still wins. Sole reader `resolveMaxParallelWorkers` (`config.ts`). Written only by the `manager-spawn` slice (same IPC pair); `5` removes the key. |
+| `manager_channels?` | `true` only (`249`). **Absent or any other value means off**: every manager launch Maestro makes (`open-manager`) appends `--dangerously-load-development-channels plugin:maestro@<marketplace>` as its last argument, the marketplace read from the install and never guessed. Sole reader `resolveManagerChannels` (`config.ts`). Written only by the `manager-channels` slice; `false` removes the key. |
 | `use_maestro_tasks?`                    | A SIBLING of the skill lists, not nested in them (`046`) — the orchestrator's optional Step 4 nudge toward `/to-maestro-tasks`. **Absent means off**.                               |
 
 ## Slice merges are the load-bearing rule
 
-Saves never write the whole file. `ConfigSlice` is a union of exactly nine shapes — `workflows`,
-`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `open-closed-managers` (`245`), `manager-spawn` (`251`) — and `mergeSlice` copies only that slice's
+Saves never write the whole file. `ConfigSlice` is a union of exactly ten shapes — `workflows`,
+`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `open-closed-managers` (`245`), `manager-channels` (`249`), `manager-spawn` (`251`) — and `mergeSlice` copies only that slice's
 fields onto the current config. The comment on it is explicit about why: **this separation is the
 reason `/workflows` saves can't clobber `/rules` assignments and vice versa, and widening any branch
 to write another's fields reintroduces that bug.** Adding a field means deciding which slice owns
 it, not appending to whichever save path is nearest.
 
-**`mergeSlice` has nine explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
+**`mergeSlice` has ten explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
 used to end in a catch-all `else` that happened to mean `project-tags`; that is a latent instance of
 exactly the clobbering bug the function's own header warns about, because the _next_ slice added
 would have silently inherited the previous one's write. `046`'s `task-routing` arm writes only
@@ -101,6 +102,7 @@ never repairs them; see [config-validation](sub-concepts/config-validation.md).
   only as `LEGACY_SESSION_FILES`. Path resolution belongs to `src/core/session-paths.ts`; see
   `maestro-architecture` (repo root `.claude/skills/`) for "Which session am I".
 - **Per-worker settings are not here either (`181`).** A worker's `runtime`, `manager_approval`, `approvals_in_manager` (`194`) and `code_mode` (`187`) are recorded on its epic's `state.json` at first record (`addWorker`, never overwritten). The approval gate reads that record; `maestro.json` is the fallback only for a worker with no record.
+- **The channel-policy record is machine-written (`249`).** `.claude/maestro_channels_blocked.json` (`{blocked, reported_at, epic, by}`, gitignored, in the main checkout) is written only by `maestro-epic.cjs channel-blocked`, never by hand; `--clear` removes it. It is not in `maestro.json`: the org policy follows the user's login, not the repo.
 - **Concept-skill state is not here either.** It belongs to the `code-graph` plugin (its own
   marketplace): the `skills` block of `<root>/scribe.config.json`, or the legacy
   `<root>/.claude/concept-skills.json`. Concept skills are a plain `.claude/skills` convention, so a

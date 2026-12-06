@@ -59,6 +59,7 @@ export {
   resolveOpenClosedManagers,
   resolveOpenClosedManagersAlways,
   resolveAutoSpawnWorkers,
+  resolveManagerChannels,
   resolveMaxParallelWorkers,
   DEFAULT_MAX_PARALLEL_WORKERS,
   resolveOpenClosedManagerPolicy,
@@ -664,6 +665,15 @@ export {
 // `181`: Docker workers on the /maestro page — the readers, the readiness checks and the launcher runs.
 export { resolveWorkerRuntime, resolveWorkerCodeMode } from "./worker-runtime.js";
 export { resolveManagerApproval, resolveApprovalsInManager } from "./manager-approval.js";
+export {
+  installedMaestroMarketplace,
+  channelFlagFor,
+  channelLaunchPrefix,
+  managerStartCommand,
+  readChannelsBlocked,
+  managerChannelsView,
+  CHANNELS_BLOCKED_FILE,
+} from "./manager-channels.js";
 export {
   computeWorkerReadiness,
   workerTokenExists,

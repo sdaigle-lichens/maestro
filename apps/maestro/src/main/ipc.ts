@@ -23,8 +23,12 @@ import {
   resolveApprovalsInManager,
   resolveOpenClosedManagers,
   resolveAutoSpawnWorkers,
+  resolveManagerChannels,
   resolveMaxParallelWorkers,
   DEFAULT_MAX_PARALLEL_WORKERS,
+  installedMaestroMarketplace,
+  readChannelsBlocked,
+  managerChannelsView,
   resolveOpenClosedManagersAlways,
   computeWorkerReadiness,
   probeDockerDaemon,
@@ -118,6 +122,7 @@ import {
   GLOBAL_TAG,
   type AgentAttrs,
 } from "../core/index.js";
+import { mainCheckoutRoot } from "../core/worktree.js";
 import { IPC, IPC_EVENTS } from "../shared/ipc.js";
 import type {
   PermissionChoice,
@@ -166,6 +171,7 @@ import type {
   WorkerRuntimeData,
   OpenClosedManagersData,
   ManagerSpawnData,
+  ManagerChannelsData,
   WorkerReadinessData,
   WorkerLauncherResult,
   RulesData,
@@ -510,6 +516,16 @@ function announce(state: ProjectState): ProjectState {
   return state;
 }
 
+/** `249`: the /maestro page's channels values for one project: the setting, the install's marketplace, the recorded report. */
+function channelsViewFor(projectRoot: string): ManagerChannelsData {
+  return managerChannelsView(
+    resolveManagerChannels(readConfig(projectRoot)),
+    installedMaestroMarketplace(projectRoot, os.homedir()),
+    // The same root `channel-blocked` writes (the main checkout), so a worktree's page shows the warning too.
+    readChannelsBlocked(mainCheckoutRoot(projectRoot))
+  );
+}
+
 export function registerIpc(): void {
   // App-start sweep (`068`). Before any window subscribes, so no tail needs refreshing.
   try {
@@ -693,6 +709,13 @@ export function registerIpc(): void {
     if (!projectRoot) return { autoSpawnWorkers: false, maxParallelWorkers: DEFAULT_MAX_PARALLEL_WORKERS };
     const cfg = readConfig(projectRoot);
     return { autoSpawnWorkers: resolveAutoSpawnWorkers(cfg), maxParallelWorkers: resolveMaxParallelWorkers(cfg) };
+  });
+
+  // `249`: the setting and everything derived from it. Never rejects: no project reads off, no report.
+  ipcMain.handle(IPC.managerChannelsData, (): ManagerChannelsData => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) return managerChannelsView(false, null, null);
+    return channelsViewFor(projectRoot);
   });
 
   // `181`: Docker readiness, computed here in the main process. Never rejects (a failed probe is a
@@ -902,6 +925,18 @@ export function registerIpc(): void {
     });
     const saved = readConfig(projectRoot);
     return { autoSpawnWorkers: resolveAutoSpawnWorkers(saved), maxParallelWorkers: resolveMaxParallelWorkers(saved) };
+  });
+
+  // `249`: one slice write (only manager_channels), re-resolved, not trusted.
+  ipcMain.handle(IPC.managerChannelsSet, async (_e, value: { enabled: boolean }): Promise<ManagerChannelsData> => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) throw new Error("No project is open.");
+    const asked = { version: 3, manager_channels: value?.enabled } as unknown as MaestroConfigV3;
+    await saveConfig(projectRoot, {
+      sliceType: "manager-channels",
+      slice: { manager_channels: resolveManagerChannels(asked) },
+    });
+    return channelsViewFor(projectRoot);
   });
 
   ipcMain.handle(IPC.projectTagsSet, async (_e, tags: string[]): Promise<string[]> => {

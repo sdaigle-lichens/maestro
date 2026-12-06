@@ -53,6 +53,7 @@ import type {
   WorkerRuntimeData,
   OpenClosedManagersData,
   ManagerSpawnData,
+  ManagerChannelsData,
   DiscoveredDefinition,
   MaestroSkillListsSlice,
 } from "../../../shared/ipc";
@@ -1120,6 +1121,84 @@ function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }) {
 }
 
 /**
+ * Manager channels (`249`): the `manager_channels` setting in `maestro.json`. Every displayed value (command,
+ * warnings, notices) is derived in main and only shown here; saving re-renders from the returned view.
+ */
+function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }) {
+  const [view, setView] = useState<ManagerChannelsData | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.data.managerChannels()).then((res) => {
+      if (cancelled || !res.ok) return;
+      setView(res.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedRoot]);
+
+  if (view === null) return null;
+
+  const toggle = async (enabled: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await callMain(() => window.maestro.project.managerChannels.set({ enabled }));
+      if (!res.ok) {
+        toast(<>Could not save manager channels: {res.error}</>, { variant: "error" });
+        return;
+      }
+      setView(res.value);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const manualCommand = view.manualCommand;
+
+  return (
+    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
+      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
+        <PowerIcon size={12} /> Manager channels
+      </div>
+      <label className="flex items-center gap-2 text-[12px]">
+        <input
+          type="checkbox"
+          aria-label="Improve manager-worker communication with channels"
+          checked={view.enabled}
+          disabled={busy}
+          onChange={(e) => void toggle(e.target.checked)}
+        />
+        Improve manager-worker communication with channels
+      </label>
+      <p className="text-[12px] text-maestro-muted m-0">
+        Saved to <span className="font-mono">.claude/maestro.json</span>; default is off.
+      </p>
+      <div className="text-[12px] text-maestro-muted">{view.dialogNotice}</div>
+      <div className="text-[12px] text-maestro-muted">{view.policyNotice}</div>
+      {view.marketplaceWarning && (
+        <div role="alert" className="text-[12px] text-maestro-danger">
+          {view.marketplaceWarning}
+        </div>
+      )}
+      {view.blockedWarning && (
+        <div role="alert" className="text-[12px] text-maestro-danger">
+          {view.blockedWarning}
+        </div>
+      )}
+      {manualCommand && (
+        <div className="flex flex-col gap-1">
+          <div className="text-[12px] text-maestro-muted">To start a manager by hand with the doorbell:</div>
+          <code className="font-mono text-[12px] select-all break-all">{manualCommand}</code>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * Worker runtime (`181`): `worker_runtime` (host default, or docker), `approvals_in_manager` (`194`, both
  * runtimes) and, with docker, `manager_approval` in `maestro.json`. Saving writes only these fields
  * through the `worker-runtime` slice. Readiness
@@ -1713,6 +1792,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <WorkerRuntimeCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <ManagerChannelsCard key={viewedRoot} viewedRoot={viewedRoot} />}
 
           <div className="flex items-center gap-2">
             <Button

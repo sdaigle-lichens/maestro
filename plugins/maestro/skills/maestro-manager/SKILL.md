@@ -308,6 +308,14 @@ session is idle. Use it first; the `watch` arming below stays as the fallback.
      `claude --resume "<this session's name>" --dangerously-load-development-channels plugin:maestro@<marketplace>`
      The user confirms a one-time dialog at each launch (a Team or Enterprise org also needs `channelsEnabled`).
      Keep the `watch` arming below running until they relaunch.
+   - This check runs whatever `manager_channels` says: the setting means the user wants the doorbell, never that it works. A
+     session Maestro opened with the flag can still print "blocked by org policy ... set channelsEnabled: true in managed
+     settings" at its start, with the flag in its command line and `Channel: ON` above, and then every event is dropped. When
+     you see that notice, or the user tells you the channel is blocked, or a worker's report only arrives through the `watch`
+     while the doorbell stayed silent, run
+     `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" channel-blocked <slug> --from "<this session's name>"`.
+     It records the report (the only way: never write that file by hand) and the `/maestro` page warns from it. Keep the `watch`
+     arming running. After an administrator enables channels and a test event arrived, `channel-blocked <slug> --clear` removes it.
 3. A relaunch loses the server's memory, which is intended: call `watch_epic` again and every entry still
    unacknowledged is announced once more; one you acknowledged is not.
 4. Acknowledge each entry as usual (`ack`, or a verdict for a review request). An entry acknowledged before the
@@ -690,6 +698,14 @@ checkout), a tab label and one command: `claude --resume <recorded session id>`,
 directory> --label <tab label> --no-focus`, then `herdr pane run <pane id> "<command>"`. Without herdr, or not inside herdr, print the
 command and the directory for the user to run. Do not add the pane to the other epic: that manager records itself. The opened manager resumes
 normally and handles everything waiting in its inbox, not only your note. Do not message it until it appears in `ListAgents`.
+
+**The channel flag.** With `manager_channels` on in `.claude/maestro.json` (the `/maestro` page's "Improve manager-worker
+communication with channels"), `open-manager` appends `--dangerously-load-development-channels plugin:maestro@<marketplace>` to
+that command, the marketplace read from the install, and prints a `Channels:` line. Run the command exactly as printed; never
+add or drop the flag yourself, and never guess the marketplace. The flag always makes Claude Code show a confirmation dialog at
+the start that cannot be skipped or saved: tell the user the opened manager waits at that dialog until they confirm it in its
+tab. A `Channels:` line saying the marketplace is unknown means the command has no flag: say so in one line. With the setting
+off the command is the unchanged one.
 
 ## What you do not do
 

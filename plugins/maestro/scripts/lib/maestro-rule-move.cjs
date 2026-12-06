@@ -99,6 +99,11 @@ function resolveAutoSpawnWorkers(cfg) {
   const v = cfg.auto_spawn_workers;
   return v === true;
 }
+function resolveManagerChannels(cfg) {
+  if (!cfg || cfg.version !== 3) return false;
+  const v = cfg.manager_channels;
+  return v === true;
+}
 function resolveMaxParallelWorkers(cfg) {
   if (!cfg || cfg.version !== 3) return DEFAULT_MAX_PARALLEL_WORKERS;
   const v = cfg.max_parallel_workers;
@@ -170,6 +175,10 @@ function mergeSlice(current, input) {
     });
     if (list.length === 0) delete next.open_closed_managers_always;
     else next.open_closed_managers_always = list;
+  } else if (input.sliceType === "manager-channels") {
+    const cfgOf = { version: 3, ...input.slice };
+    if (resolveManagerChannels(cfgOf)) next.manager_channels = true;
+    else delete next.manager_channels;
   } else if (input.sliceType === "manager-spawn") {
     const cfgOf = { version: 3, ...input.slice };
     if (resolveAutoSpawnWorkers(cfgOf)) next.auto_spawn_workers = true;
