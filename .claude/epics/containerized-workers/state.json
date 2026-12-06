@@ -2776,6 +2776,20 @@
       "file": "inbox/r107-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
       "at": "2026-12-06T02:24:38.608Z",
       "from": "containerized-workers-237"
+    },
+    {
+      "kind": "ack",
+      "id": "r106",
+      "file": "inbox/r106-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "at": "2026-12-06T02:28:58.633Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "ack",
+      "id": "r107",
+      "file": "inbox/r107-237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md",
+      "at": "2026-12-06T02:29:54.940Z",
+      "by": "maestro-mgr-cc5d4089"
     }
   ],
   "boundaries": {

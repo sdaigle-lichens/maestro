@@ -33,6 +33,7 @@ When done, in ignored mode a host worker is prepared and launched with no commit
 
 ## Manager direction
 
+- Updated report from the same project (2026-12-05, `/tmp/claude-501/maestro-report-worker-worktree-excluded-task-file.md`): the refusal still happens on plugin 0.16.17. Managers there now skip the prepare step and launch workers from the main checkout. The resulting worktrees (e.g. `acces-portail-email-task-046`) have no `.claude/maestro-tasks/` and no `.claude/settings.local.json`, so those workers have no commit grant. This contradicts the "reported working" data point above for the commit steps. Aim for one launch path that every manager follows, not two. Until the fix lands, `ready` should not print a prepare step that is certain to fail without saying why.
 - Revised after the manager's ticket review (2026-12-04, user-agreed): the earlier candidate of copying status and epic records into the worktree is dropped because it would break the one-source rule for the queue; the direction is now to extend task 163's copy of excluded `.claude` directories to the root runtime files in ignored mode.
 
 ## Blocked by
