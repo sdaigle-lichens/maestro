@@ -2,6 +2,96 @@
   "concept": "log-view",
   "vertices": [
     {
+      "_key": "12bd89286f16f65cbdfed544169b4799",
+      "purpose": "De-duplicates sessions by key and orders them by project order, then start time.",
+      "inputs": [
+        "sessions",
+        "roots"
+      ],
+      "outputs": [
+        "ordered SessionRecord[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tab-state"
+      ],
+      "sig_seen": "function orderSessions(sessions: SessionRecord[], roots: string[]): SessionRecord[]",
+      "hash_seen": "1324afb21c2b3462d5beed6cb1fc5a60d0c0d841dcacb01fd1ceebf60569228c"
+    },
+    {
+      "_key": "1aac0203bb9822731c11dadd05a1f7d1",
+      "purpose": "Tells whether a path under a root exists and is ignored by git.",
+      "inputs": [
+        "git: injected runner",
+        "root",
+        "rel"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function isIgnoredFile(git: GitRunner, root: string, rel: string): boolean",
+      "hash_seen": "2042b5a533b4efaaff72033d74dea7093ce72339a26df969a07a34ad1330bafa"
+    },
+    {
+      "_key": "1d3380fd1fb3c0d2149f15132dc9f410",
+      "purpose": "Tells whether anything is at a path, including a symlink whose target is missing.",
+      "inputs": [
+        "p"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function pathPresent(p: string): boolean",
+      "hash_seen": "a0acdaf68796bd72bdb8a37026fd341922b4778dedcd4c351ab1d995f5dd675d"
+    },
+    {
+      "_key": "2fb68c02e449330c45e2a40bab629f03",
+      "purpose": "Extracts the resumable workflow agent runs from session-log handoff entries, dropping meeting turns, owner runs and every run of an agent id that had one.",
+      "inputs": [
+        "lines: parsed log entries"
+      ],
+      "outputs": [
+        "AgentRun[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-correlation"
+      ],
+      "sig_seen": "function agentRunsFromLog(lines: unknown[]): AgentRun[]",
+      "hash_seen": "25cf75fa911fb9ced3ddd085f294b91a44b26f33e4ef882a43377c2839e29906"
+    },
+    {
+      "_key": "329c638aa28dc3c0ac533ac20d3e088d",
+      "purpose": "Pure fold of one tail event into the tracked-session map, capping how many ended sessions are retained.",
+      "inputs": [
+        "sessions",
+        "event",
+        "now"
+      ],
+      "outputs": [
+        "new or unchanged session map"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tab-state"
+      ],
+      "sig_seen": "function reduceSessionLog(sessions: Map<string, SessionRecord>, event: SessionLogTailEvent, now: () => number = Date.now): Map<string, SessionRecord>",
+      "hash_seen": "7655a714b8d6c115a15a7a4d7e6a15f3ed771f3b72b9d5fda65ae34690e90ee9"
+    },
+    {
       "_key": "3831525914210b19611342601168d370",
       "purpose": "Renders the detail pane for the selected instance: a header with the context-usage line, then Input (with delivered channel payloads, labelled channel, resume or acknowledged gap), Process (log rows, including interim-settled rows), Skills Triage (loaded, unaccounted, and skipped with hollow reasons flagged) and Output. With no instance it shows a placeholder.",
       "inputs": [
@@ -39,6 +129,136 @@
       ],
       "sig_seen": "function buildInstances(entries: SessionLogEntry[]): Instance[]",
       "hash_seen": "bd6f31f9a0251a2adb0773bd120d93890f9d92fa7f03a24e29ab23169905c32c"
+    },
+    {
+      "_key": "426d2aeb7fee005ed1e2a602e00e121c",
+      "purpose": "Lists the open project's linked worktrees with whether each has a session log.",
+      "inputs": [
+        "openProject",
+        "list"
+      ],
+      "outputs": [
+        "WorktreeTabInfo[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs"
+      ],
+      "sig_seen": "function describeWorktrees(openProject: string | null, list: WorktreeLister = listWorktrees): WorktreeTabInfo[]",
+      "hash_seen": "a30a848dfa28ca7d633025f318eecdbf1b01a6f9e86f98e535a373bbb6e32973"
+    },
+    {
+      "_key": "469d52874f09b49239fa21839fc9c2c8",
+      "purpose": "Renders the session tab bar and the three resizable panes for a set of sessions, owning the selected session and step.",
+      "inputs": [
+        "sessions",
+        "projectState",
+        "connected",
+        "deletable",
+        "titles",
+        "onDelete",
+        "empty",
+        "fallbackRoot",
+        "tabActions"
+      ],
+      "outputs": [
+        "JSX"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "panes"
+      ],
+      "sig_seen": "function SessionLogPanes({\n  sessions,\n  projectState,\n  connected,\n  deletable = NO_KEYS,\n  titles = NO_TITLES,\n  onDelete,\n  empty,\n  fallbackRoot = \"\",\n  tabActions,\n}: SessionLogPanesProps): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "e95cc3d9796cd37814a0fd9d4b0b7e590fcb17c9081aaab9bb37c72569beb9d0"
+    },
+    {
+      "_key": "4ac99e86eda7e8ff2f9241df1143853c",
+      "purpose": "Keeps the current tab selected while it exists, else picks the most recently active session, preferring live ones.",
+      "inputs": [
+        "sessions",
+        "currentKey"
+      ],
+      "outputs": [
+        "session key or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tab-state"
+      ],
+      "sig_seen": "function pickSelection(sessions: SessionRecord[], currentKey: string | null): string | null",
+      "hash_seen": "99f15001ac68654e4d52be0bf6dca6b794d627563708965a355a80e77cf964fb"
+    },
+    {
+      "_key": "5253d68343f6883c42ef4a12a241f982",
+      "purpose": "Polls every session log under the given project roots on one loop, emitting init, entry and end events per session, and returns an unsubscribe function.",
+      "inputs": [
+        "getProjectRoots",
+        "events",
+        "intervalMs",
+        "skipSession"
+      ],
+      "outputs": [
+        "unsubscribe function"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tailing"
+      ],
+      "sig_seen": "function tailSessionLogs(getProjectRoots: () => string[], events: Partial<MultiSessionLogTailEvents>, intervalMs = 1000, skipSession?: (projectRoot: string, sessionId: string) => boolean): () => void",
+      "hash_seen": "590afc3f71341acc80d951d1b85f86985fb014e1e57d2bee1984d0f11f83031e"
+    },
+    {
+      "_key": "78ce13c8ffa4ade5d581b37ac64457e7",
+      "purpose": "Result of provisioning an ignored task into a worktree: the task file outcome, the runtime file count, the files not copied and whether listing failed.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export interface IgnoredTaskProvision {",
+      "hash_seen": "d8d76b4fe1281601c09ca4de5381f2d21c5b5ac3ddcdbc96da2dd9c6cc19dafd"
+    },
+    {
+      "_key": "865c948b67a5e061b8ee9dbc2ac18e7f",
+      "purpose": "Removes project roots that resolve to the same real path, keeping the first spelling, so one session never shows as two tabs.",
+      "inputs": [
+        "roots"
+      ],
+      "outputs": [
+        "unique roots"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tailing"
+      ],
+      "sig_seen": "function dedupeProjectRoots(roots: string[]): string[]",
+      "hash_seen": "6889f9b6faef64089271311187418e9eca520b45eec7450d47f8f5463a2e7047"
+    },
+    {
+      "_key": "8ddeb9e44e21d6ed01c086dae38806ae",
+      "purpose": "Pure fold of one worktree-tab event; a listing never removes a tracked tab, only a close or a failed open does.",
+      "inputs": [
+        "prev",
+        "event"
+      ],
+      "outputs": [
+        "WorktreeTabsState"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs",
+        "tab-state"
+      ],
+      "sig_seen": "function reduceWorktreeTabs(prev: WorktreeTabsState, event: WorktreeTabsEvent): WorktreeTabsState",
+      "hash_seen": "1141978d3bddc7e238d9673a2a46a859d73d21934db343be5d71b01665fe4710"
     },
     {
       "_key": "8fd19cd4ea47eaccb18416b2ed11a57b",
@@ -80,6 +300,25 @@
       "hash_seen": "3f7604c0bec99217dfbe32e5436b81fad0507652d1fad3778fc6091ac10afafc"
     },
     {
+      "_key": "d07ea7da58709028139892d722d93405",
+      "purpose": "Accepts a requested path as a viewing root only if git lists it as a linked worktree of the open project, with no fallback.",
+      "inputs": [
+        "openProject",
+        "requested",
+        "list"
+      ],
+      "outputs": [
+        "ViewingRoot"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs"
+      ],
+      "sig_seen": "function resolveWorktreeRoot(openProject: string | null, requested: unknown, list: WorktreeLister = listWorktrees): ViewingRoot",
+      "hash_seen": "a9278783661b51070ec8ef8808dd228da86e92bb2baba8d26da5eb23a6711cb2"
+    },
+    {
       "_key": "d12389eace3f41b805aa13680669abcc",
       "purpose": "Renders the Agents Flow column: a live/reconnecting header, then one clickable card per instance with its log rows (interim-settled rows included), skills-triage counts (loaded, skipped, unaccounted) and delivered count; the active card is bordered by its status colour.",
       "inputs": [
@@ -102,6 +341,139 @@
       ],
       "sig_seen": "function SessionLogView({\n  instances,\n  activeId,\n  onSelect,\n  sectionRefs,\n  connected,\n  cwd,\n}: SessionLogViewProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "42e1d3f907495d34bd434f4e9b2d9cde3884a53e6fd5fc3b28a5e3437ce51200"
+    },
+    {
+      "_key": "dc7bd37fa99d4afeb09898f42948bc58",
+      "purpose": "The /session-log route: switches between the main checkout and worktree views, polls deletable sessions and titles, and handles session deletion.",
+      "inputs": [],
+      "outputs": [
+        "JSX"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "route"
+      ],
+      "sig_seen": "function SessionLogPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "eb22cb87867a4bd3dc4b59a4f1cf4741c835c55b995cd6af5be922aaf2eaddab"
+    },
+    {
+      "_key": "ddb9415f566ab32f159abbd752c917cd",
+      "purpose": "Identifies secret dot-env file names, excluding example, sample, template and dist variants, so they are never copied into a worktree.",
+      "inputs": [
+        "name"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function isSecretEnvFile(name: string): boolean",
+      "hash_seen": "ec390d940a6e2c2b25fd26eab9001dfe695347ac28c5f81e6af3452372261cd2"
+    },
+    {
+      "_key": "e1cb7d11f23c1341386a1b920111ce29",
+      "purpose": "Creates the registry of worktree tabs, each with its own log tail and a live, no-log or removed state.",
+      "inputs": [
+        "opts"
+      ],
+      "outputs": [
+        "WorktreeTabs"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs",
+        "tailing"
+      ],
+      "sig_seen": "function createWorktreeTabs(opts: WorktreeTabsOptions): WorktreeTabs",
+      "hash_seen": "0879d5719d864533328224d8765e0d4350ca0cf8a3b4f33c6ebf19e24ab5047d"
+    },
+    {
+      "_key": "e60dff1c9e97d5a8f2f527718cf463a8",
+      "purpose": "Copies one file or symlink from the main checkout into a worktree without overwriting, removing the copy if git would not ignore it.",
+      "inputs": [
+        "git",
+        "mainRoot",
+        "wtPath",
+        "rel"
+      ],
+      "outputs": [
+        "copied, present or failed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): \"copied\" | \"present\" | \"failed\"",
+      "hash_seen": "6676a28d768f7fb1e71445d6936c14b972478d1e393762ade136d8877db10915"
+    },
+    {
+      "_key": "effc4a76e7d123f77add781588091749",
+      "purpose": "Picks the agent_id a loop-back should resume (the latest run of that agent type), or null when there is none or several instances share the agent.",
+      "inputs": [
+        "lines",
+        "cfg",
+        "session",
+        "agentType"
+      ],
+      "outputs": [
+        "agent id or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "agent-correlation",
+        "resume"
+      ],
+      "sig_seen": "function resumeTarget(lines: unknown[], cfg: MaestroConfigV3 | null, session: MaestroSession, agentType: string): string | null",
+      "hash_seen": "c2e3a5c25341623a808c9599a92fae16136110ac38969b720f3b15468fbb7328"
+    },
+    {
+      "_key": "f11272b8beadaf0bb19848b6d709e572",
+      "purpose": "When git ignores the task file, copies it and the ignored .claude runtime files a worker session needs into the new worktree.",
+      "inputs": [
+        "git",
+        "mainRoot",
+        "wtPath",
+        "taskRel"
+      ],
+      "outputs": [
+        "IgnoredTaskProvision"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
+      "hash_seen": "5940c43e02015c20da065974e51e4282094b11191069fcfd23e070a8b86817d1"
+    },
+    {
+      "_key": "f70291db4918d16f0614ee36c8b02718",
+      "purpose": "Formats the provisioning result as the lines the CLI prints, empty when there is nothing to report.",
+      "inputs": [
+        "r",
+        "taskRel"
+      ],
+      "outputs": [
+        "string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function formatIgnoredTaskProvision(r: IgnoredTaskProvision, taskRel: string): string",
+      "hash_seen": "c8cee67f9245ccb132c44df61458cd64023542d59b01af3668d054bd87e9d664"
     }
   ],
   "edges": [
@@ -110,52 +482,344 @@
       "reason": "Props: the selected instance and the project cwd."
     },
     {
+      "_key": "0785497c47520ae0315ece163d9d030a",
+      "reason": "Refreshes a tab's state."
+    },
+    {
+      "_key": "080744f5a3fd718b8ef02c6567c30e3f",
+      "reason": "Finds the ending session."
+    },
+    {
+      "_key": "0b03fb64f53748f2c752f70d78f267b3",
+      "reason": "Copies each listed runtime file."
+    },
+    {
+      "_key": "0e1f2ad900a3178ab7bb275bfce1579a",
+      "reason": "Deletes a session directory."
+    },
+    {
+      "_key": "0ee7c4ec0d0855ce6d66b8d06d4c803a",
+      "reason": "Skips meeting and owner-run handoffs when collecting runs."
+    },
+    {
+      "_key": "103fd0dde2554b0cf938d1dcccb9d1b1",
+      "reason": "Types the component's props."
+    },
+    {
+      "_key": "116ea188f8757df652df42a0bdca36e5",
+      "reason": "Git is run through an injected runner."
+    },
+    {
+      "_key": "1b18ad4b27484abeb7ad85097a7ff045",
+      "reason": "Matches the requested path against git's spelling."
+    },
+    {
+      "_key": "22cf990ee2b58b792262de1f604a3aae",
+      "reason": "Detects that git no longer lists the worktree."
+    },
+    {
+      "_key": "2878934703664bce929f934b023543c1",
+      "reason": "Finds the selected session."
+    },
+    {
+      "_key": "28a1780af4774b5eaefabc6272606b81",
+      "reason": "Returns a list of AgentRun."
+    },
+    {
       "_key": "2913792c753fcbd1d840cd0a81d234d5",
       "reason": "Skips Maestro's own session, channel and config bookkeeping so it is never reported as work a commit would lose."
+    },
+    {
+      "_key": "2be48ab4ad279bfa32581b50f2029fa5",
+      "reason": "Fetches session titles."
     },
     {
       "_key": "2c7d31c33ce62619898dfd4d41835ee7",
       "reason": "Gets the worktree's ignored paths from git ls-files, the candidate list it then filters."
     },
     {
+      "_key": "2e649c282aad2be67693e4204d8945d7",
+      "reason": "Validates the requested root before opening a tab."
+    },
+    {
+      "_key": "31520ad861ed8ee74e32d8bbf7ca12f3",
+      "reason": "Finds the instances sharing the agent to avoid an ambiguous resume."
+    },
+    {
+      "_key": "323651f12b57658f66510105f6093972",
+      "reason": "Returns the provisioning result."
+    },
+    {
+      "_key": "32dc20d77ae7dff61b164738f3c75693",
+      "reason": "Types the folded tail event."
+    },
+    {
+      "_key": "36f60192074cbfbaba651562e3ab5e6b",
+      "reason": "Types the callbacks the tail emits."
+    },
+    {
+      "_key": "3b76f843bbf3fd4c935ae60314b6968c",
+      "reason": "Lists the session ids under a project."
+    },
+    {
+      "_key": "3bb370e5bac832ed6b6782b3f3fb665b",
+      "reason": "Orders sessions of one project by start time."
+    },
+    {
+      "_key": "404945d7e9973a1c796fcd8d49242862",
+      "reason": "Returns the registry API."
+    },
+    {
+      "_key": "40b551d659c116c3e8acaa13ed8c20fe",
+      "reason": "Stores open tabs by root."
+    },
+    {
       "_key": "41ea8ac823de4b152cde5a3ed7ba045b",
       "reason": "Unaccounted skill count shown on the card."
+    },
+    {
+      "_key": "467408bfae65168db8eab2ce51a639fb",
+      "reason": "De-duplicates sessions by key."
+    },
+    {
+      "_key": "4aa6f93414fba2cc2e34e2bf64e0c621",
+      "reason": "Formats a provisioning result."
+    },
+    {
+      "_key": "50463ff9c238b68df231092deee0b446",
+      "reason": "Strips the namespace from the wanted agent type."
+    },
+    {
+      "_key": "529e810c624b1603d058b7a7f297b1b3",
+      "reason": "Reads the worktree tabs."
+    },
+    {
+      "_key": "554ee994b546274313e064f2f6e14968",
+      "reason": "Parses each session's log file into entries."
+    },
+    {
+      "_key": "56d05aaf4bc84ff243bf8972ed519715",
+      "reason": "Only a linked worktree of the open project is accepted."
+    },
+    {
+      "_key": "5d1e3ce55b043b4f3c145ba0bddc1728",
+      "reason": "Finds the session receiving an entry."
+    },
+    {
+      "_key": "6034873a4ede9b746970c3b7cd49b38b",
+      "reason": "Types the folded event."
+    },
+    {
+      "_key": "60d8d14298b426621ee67f33a2c23ef8",
+      "reason": "Renders the right detail panel."
+    },
+    {
+      "_key": "6b18951d0c0202a65f2b02fe84923c26",
+      "reason": "Checks the current selection still exists."
+    },
+    {
+      "_key": "6c3caa0149a5a0991dc422869b09c4d8",
+      "reason": "Maps keys to session records."
+    },
+    {
+      "_key": "6cf54c5142f85f5156280531f2588a46",
+      "reason": "Reuses the main session fold for a worktree tab's sessions."
+    },
+    {
+      "_key": "71adf66c69b2a0e0b94176bf6474d03f",
+      "reason": "Resolves the active workflow's search list."
+    },
+    {
+      "_key": "71e2d8f97eb9fc762615cb3823e468eb",
+      "reason": "Flags which worktrees have a session log."
+    },
+    {
+      "_key": "750b3851770875feaec9ad84b756119d",
+      "reason": "Gives each tab its own tail of that worktree only."
+    },
+    {
+      "_key": "779ca12956089f0b960b873ea9d3d0e0",
+      "reason": "Does nothing unless git ignores the task file."
+    },
+    {
+      "_key": "7801b8203a0e4b997f4a47a335481ac5",
+      "reason": "Builds a new tab record."
     },
     {
       "_key": "79cde3363cca98f4ef2bb9db1c4dcb2f",
       "reason": "Lists skills offered but not reported, shown in red."
     },
     {
+      "_key": "7dc8c602965a275f7ab88e5e9bf62156",
+      "reason": "Takes the registry options."
+    },
+    {
       "_key": "7ef1b8f0048f48832ba4cd75b46b1110",
       "reason": "The Skills Triage section."
+    },
+    {
+      "_key": "811bff80d0d6d5d00d5dd7f9574d1bcf",
+      "reason": "Checks whether a tab's worktree was removed."
+    },
+    {
+      "_key": "83d512b387f01bd7fae7afb6d00e4975",
+      "reason": "Collects the agent ids that had a side run."
+    },
+    {
+      "_key": "87af908fcfb5713ef8c64077d8d089b9",
+      "reason": "Renders the left step list."
+    },
+    {
+      "_key": "8c03ff4fcfc8feb36872fd1f2ecc2209",
+      "reason": "Compares logged agent types by bare name."
+    },
+    {
+      "_key": "912599ef0c5b78929694177fd32325c3",
+      "reason": "The worktree lister is injectable."
+    },
+    {
+      "_key": "913bf8c31fcf84c9b91f9111e32cc2e6",
+      "reason": "Holds the latest matching run."
+    },
+    {
+      "_key": "929de30cba930bc0530144c74c63a04c",
+      "reason": "Reads the main checkout's sessions."
+    },
+    {
+      "_key": "931b83449ed41a546a486e8c7089451e",
+      "reason": "Renders the selected worktree view."
+    },
+    {
+      "_key": "93f66b958c103f9ba4ba51fdf6bb7e52",
+      "reason": "Git is run through an injected runner."
     },
     {
       "_key": "95b403eb8cac4da28704a4d39a68d8e5",
       "reason": "The Process section."
     },
     {
+      "_key": "96bdc81fbf50211d579d5880d0cc83ad",
+      "reason": "Evicts the oldest ended sessions over the cap."
+    },
+    {
+      "_key": "9e08201d6c98869e514dcc21e1d247e4",
+      "reason": "Renders the center log."
+    },
+    {
+      "_key": "9f399fb17eaafbdf47a4e08775b58424",
+      "reason": "The input map holds session records."
+    },
+    {
+      "_key": "a1e488077263655c3436fefd212ca0bd",
+      "reason": "Selects among session records."
+    },
+    {
+      "_key": "a2850d33490fea2d54cfc1d5bc58629a",
+      "reason": "Returns an accept or reject result."
+    },
+    {
       "_key": "a2d6e3367f6c6c2eb5de7faef5e30a75",
       "reason": "The Output section."
+    },
+    {
+      "_key": "a490f23f17ffd9495096d1778d949eec",
+      "reason": "Searches the logged runs for the latest one of the agent type."
     },
     {
       "_key": "a6b7f05c0c4d75d21d0aac8acb6115de",
       "reason": "Turns the instance's entries into displayable process rows."
     },
     {
+      "_key": "a6dab0a2faf8027a894c00a5d83a7a1c",
+      "reason": "Offers the switch between checkout and worktree views."
+    },
+    {
       "_key": "a7155f1257b0d27375bde31fb9ee5cb2",
       "reason": "Takes git as an injected GitRunner because a core module on the app's preview path may not spawn processes."
+    },
+    {
+      "_key": "a7e3827aa34f871446a6642da61e63e8",
+      "reason": "Copies the task file into the worktree."
+    },
+    {
+      "_key": "a97f93c4e6db597147e5aa24357cb5ad",
+      "reason": "Keys a new session on init."
+    },
+    {
+      "_key": "b061a7a8bd0a737b71617eac9e7b7cb5",
+      "reason": "Accumulates AgentRun records."
+    },
+    {
+      "_key": "b2a42cf74feac0fcfb37073654ecce0c",
+      "reason": "Resolves a session's log path."
+    },
+    {
+      "_key": "b63e3f8df1b15e297df8a334d5db08ce",
+      "reason": "The returned map holds session records."
     },
     {
       "_key": "b9b16357bf1ac57a415061ea82dd729b",
       "reason": "Delivered payload count shown on the card."
     },
     {
+      "_key": "baf85f459a3b684e566824b368d6eb93",
+      "reason": "Git is run through an injected runner."
+    },
+    {
+      "_key": "be97e18f3136674f63c91cf7281388ef",
+      "reason": "De-duplicates project roots on each poll."
+    },
+    {
+      "_key": "beab847a36ccecb96e3f3418a66b4ea3",
+      "reason": "Queries which sessions are deletable."
+    },
+    {
       "_key": "c31b47eb4455ca7b4026ae5a29ff194a",
       "reason": "Each card's process rows."
     },
     {
+      "_key": "c439ff1df6ed81213e9b222241fd9b5f",
+      "reason": "Derives a tab's state."
+    },
+    {
+      "_key": "c4b01ba5b372ba16137e5a20bedd218e",
+      "reason": "Derives step instances from the selected session's entries."
+    },
+    {
+      "_key": "c57f4af7bc404f9470b5c0723936e06e",
+      "reason": "Keeps the tab selection stable."
+    },
+    {
+      "_key": "c59ce590fc50a26ff921a6d9701e105c",
+      "reason": "Finds the record being deleted."
+    },
+    {
       "_key": "c69aef164c61485921bd6614a35a091a",
       "reason": "Shows the delivered badge only when non-zero."
+    },
+    {
+      "_key": "ce01813c136ebbbe6a5fa7c2263bf8b5",
+      "reason": "Holds the copied state during a listing."
+    },
+    {
+      "_key": "d29be1069c7379b171cc0beb29263f00",
+      "reason": "Keeps secret dot-env files out of the copy."
+    },
+    {
+      "_key": "d7ffd08470057357667b015c3b80933a",
+      "reason": "Renders the main checkout's panes."
+    },
+    {
+      "_key": "de58692d7521154f190383b937aa169c",
+      "reason": "Lists the project's linked worktrees."
+    },
+    {
+      "_key": "e0218c1c14e722f13320b37242bba10d",
+      "reason": "The worktree lister is injectable."
+    },
+    {
+      "_key": "e13ad574905fda371c362485e472eb64",
+      "reason": "Returns the chosen session's key."
     },
     {
       "_key": "e2affec97f7ebfef7d3a4279a7963d83",
@@ -166,12 +830,36 @@
       "reason": "Shows the unaccounted badge only when non-zero."
     },
     {
+      "_key": "e4306bb13cf835e9c83bdd08fa56090e",
+      "reason": "Renders the session tab bar."
+    },
+    {
+      "_key": "ec6839aafb2ec03c53e5208766a05147",
+      "reason": "Takes and returns the tabs state."
+    },
+    {
+      "_key": "eedfccad7eccb132150d8584466a5b7f",
+      "reason": "Never overwrites an existing destination, even a dangling link."
+    },
+    {
       "_key": "f05ed645d336f017ab31075c04e05c76",
       "reason": "The Input section, with delivered payloads."
     },
     {
+      "_key": "f1974f98fc42a6bc21490c15a3fe9059",
+      "reason": "Compares sessions by latest activity."
+    },
+    {
+      "_key": "f75a72c89ebd842e869348ac7eed5e4c",
+      "reason": "Takes and returns session records."
+    },
+    {
       "_key": "fa9ed7e34d712572a717321ffa304b5f",
       "reason": "Props: instances, selection, refs, connection state and cwd."
+    },
+    {
+      "_key": "fdcbc8ffba36ba17f70c2c4ef31720ec",
+      "reason": "Defines the registry API object."
     }
   ]
 }
