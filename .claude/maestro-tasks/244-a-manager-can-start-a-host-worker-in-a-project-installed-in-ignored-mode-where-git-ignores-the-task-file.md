@@ -28,3 +28,12 @@ Reported by another project (plugin 0.16.17, host workers, default branch dev). 
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** The reviewer failed the first pass: a failed `git ls-files` in the new ignored-runtime copy was swallowed, so the worktree was reported ready with nothing copied; relative symlinks were also rewritten to point into the main checkout.
+  **Fix:** none
+- **Problem:** The ticket asked to copy only the task file, but an ignored-mode worktree also lacks the Maestro runtime, so the scope grew during the build.
+  **Fix:** none
+- **Problem:** `fallback-delivery-223` and `worktree-note-docker-223` hardcoded `/tmp/claude-501`, so the suite was red on a machine with another user id before this task's work was counted.
+  **Fix:** none

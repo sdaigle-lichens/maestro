@@ -25,7 +25,8 @@
 //       from the main checkout it prints. Also the running tasks (live claim) and the pending ones (a
 //       worker is recorded for the task with add-worker but has not claimed it yet), which are never
 //       listed as ready, and how many slots the cap leaves free. The cap is --cap, else `max_parallel_workers` from
-//       maestro.json (`251`, default 5).
+//       maestro.json (`251`, default 5). A host task whose file git ignores (an ignored-mode install)
+//       says on its prepare line that the file will be copied into the worktree (`244`).
 //   node maestro-epic.cjs set-manager <slug> [<session name>]
 //   node maestro-epic.cjs add-worker <slug> <session name> [--task <NNN-task.md>] [--pane <herdr pane id>]
 //       `176`: --pane records the worker's herdr pane id; `show` lists it. A containerized worker
@@ -344,7 +345,8 @@ try {
         cap = /^\d+$/.test(flags.cap) ? Number(flags.cap) : NaN;
         if (!(cap >= 1)) fail(`--cap must be a whole number of at least 1, not "${flags.cap}". Usage: ${usage}`);
       }
-      const view = epics.readyTasks(projectDir, slug, cap);
+      // `244`: the git runner lets a host task's prepare line say an ignored task file will be copied.
+      const view = epics.readyTasks(projectDir, slug, cap, undefined, gitRunner);
       process.stdout.write(flags.json ? `${JSON.stringify(view)}\n` : `${epics.formatReady(view)}\n`);
       break;
     }

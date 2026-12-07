@@ -26,6 +26,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { mainCheckoutRoot, worktreePathFor } from "./worktree.js";
+import { isIgnoredFile, type GitRunner } from "./worktree-footprint.js";
 import { assertFreshShared, isFreshShared, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import { gateManagerApproval, isReviewFile, LATE_VERDICT_NOTE } from "./human-review-gate.js";
@@ -2160,6 +2161,8 @@ export interface SpawnableTask {
    * for the user, and the launch waits until that has run and this command is run again.
    */
   prepare?: string;
+  /** `244`, host workers only: git ignores the task file, so `prepare` copies it into the worktree. */
+  copiesIgnoredTask?: true;
 }
 
 export interface EpicReadyView {
@@ -2227,7 +2230,8 @@ export function readyTasks(
   projectRoot: string,
   slug: string,
   capArg: number | undefined = undefined,
-  home: string = os.homedir()
+  home: string = os.homedir(),
+  git?: GitRunner
 ): EpicReadyView {
   const state = readEpicState(projectRoot, slug);
   if (!state) throw new Error(`no epic "${slug}"`);
@@ -2294,13 +2298,15 @@ export function readyTasks(
     if (entry.status !== "ready" || !unblocked) continue;
     const name = workerNameFor(slug, filename);
     const hostWorktree = runtime === "host" ? worktreePathFor(root, filename) : null;
+    const relativePath = path.posix.join(".claude", "maestro-tasks", filename);
     view.ready.push({
       filename,
-      relativePath: path.posix.join(".claude", "maestro-tasks", filename),
+      relativePath,
       worker: name,
       command: launchCommandFor(name, filename, model, runtime),
       launchFrom: hostWorktree ?? root,
       ...(hostWorktree ? { prepare: prepareCommandFor(filename) } : {}),
+      ...(hostWorktree && git && isIgnoredFile(git, root, relativePath) ? { copiesIgnoredTask: true as const } : {}),
     });
   }
   view.slots = Math.max(0, cap - view.running.length - view.pending.length);
@@ -2319,7 +2325,7 @@ export function formatReady(view: EpicReadyView): string {
     lines.push(`  ${t.filename}  worker "${t.worker}"  [${tag}]`);
     if (t.prepare)
       lines.push(
-        `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching): ${t.prepare}`,
+        `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching${t.copiesIgnoredTask ? "; git ignores this task file, so this step copies it into the worktree" : ""}): ${t.prepare}`,
         `    2. launch from ${t.launchFrom}: ${t.command}`
       );
     else lines.push(`    launch from ${t.launchFrom}: ${t.command}`);

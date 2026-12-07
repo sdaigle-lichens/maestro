@@ -133,6 +133,7 @@ __export(maestro_session_exports, {
   foldRun: () => foldRun,
   formatExcludedProvision: () => formatExcludedProvision,
   formatIgnoredNotice: () => formatIgnoredNotice,
+  formatIgnoredTaskProvision: () => formatIgnoredTaskProvision,
   formatOverwriteRefusal: () => formatOverwriteRefusal,
   formatStampedContent: () => formatStampedContent,
   formatVerifyResult: () => formatVerifyResult,
@@ -162,6 +163,7 @@ __export(maestro_session_exports, {
   isFreeformBranch: () => isFreeformBranch,
   isGapReport: () => isGapReport,
   isGeneratedSessionName: () => isGeneratedSessionName,
+  isIgnoredFile: () => isIgnoredFile,
   isInMaestroRun: () => isInMaestroRun,
   isInterimStop: () => isInterimStop,
   isLinkedWorktree: () => isLinkedWorktree,
@@ -228,6 +230,7 @@ __export(maestro_session_exports, {
   projectRootCandidates: () => projectRootCandidates,
   promptEntranceRole: () => promptEntranceRole,
   provisionExcludedDirs: () => provisionExcludedDirs,
+  provisionIgnoredTask: () => provisionIgnoredTask,
   reachableFromDefault: () => reachableFromDefault,
   readConsumed: () => readConsumed,
   readGlobalHandoff: () => readGlobalHandoff,
@@ -3954,6 +3957,99 @@ function provisionExcludedDirs(git, mainRoot, wtPath) {
   }
   return { copied, warned };
 }
+function isIgnoredFile(git, root, rel) {
+  return import_node_fs18.default.existsSync(import_node_path16.default.join(root, rel)) && git(root, ["check-ignore", "-q", "--", rel]).ok;
+}
+var SESSION_RUNTIME_ENTRIES = [
+  "scripts",
+  "skills",
+  "agents",
+  "commands",
+  "rules",
+  "hooks",
+  "handoffs",
+  "reports",
+  "output-styles",
+  "settings.json",
+  "CLAUDE.md"
+];
+var NEVER_COPIED_DIRS = ["node_modules", ".venv"];
+function isSecretEnvFile(name) {
+  return /^\.env(\..*)?$|\.env$/.test(name) && !/\.(example|sample|template|dist)$/.test(name);
+}
+function pathPresent(p) {
+  try {
+    import_node_fs18.default.lstatSync(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function copyIgnored(git, mainRoot, wtPath, rel) {
+  const dest = import_node_path16.default.join(wtPath, rel);
+  if (pathPresent(dest)) return "present";
+  try {
+    import_node_fs18.default.mkdirSync(import_node_path16.default.dirname(dest), { recursive: true });
+    const src = import_node_path16.default.join(mainRoot, rel);
+    if (import_node_fs18.default.lstatSync(src).isSymbolicLink()) import_node_fs18.default.symlinkSync(import_node_fs18.default.readlinkSync(src), dest);
+    else import_node_fs18.default.cpSync(src, dest);
+    if (git(wtPath, ["check-ignore", "-q", "--", rel]).ok) return "copied";
+  } catch {
+  }
+  try {
+    import_node_fs18.default.rmSync(dest, { force: true });
+  } catch {
+  }
+  return "failed";
+}
+function provisionIgnoredTask(git, mainRoot, wtPath, taskRel) {
+  if (!isIgnoredFile(git, mainRoot, taskRel)) return { task: "not-ignored", runtime: 0, warned: [] };
+  const task = copyIgnored(git, mainRoot, wtPath, taskRel);
+  let runtime = 0;
+  const warned = [];
+  const specs = [
+    ...SESSION_RUNTIME_ENTRIES.map((e) => `.claude/${e}`),
+    // Excluded in git itself, so a skill's dependencies cannot overflow the runner's output buffer.
+    ...NEVER_COPIED_DIRS.map((d) => `:(exclude,glob)**/${d}/**`)
+  ];
+  const listed = git(mainRoot, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", ...specs]);
+  if (!listed.ok) return { task, runtime, warned, unlisted: true };
+  const copied = [];
+  for (const rel of listed.out.split("\0").filter((p) => p !== "")) {
+    const parts = rel.split("/");
+    if (parts.some((p) => NEVER_COPIED_DIRS.includes(p)) || isSecretEnvFile(parts[parts.length - 1])) continue;
+    const result = copyIgnored(git, mainRoot, wtPath, rel);
+    if (result === "copied") copied.push(rel);
+    else if (result === "failed") warned.push(rel);
+  }
+  runtime = copied.length;
+  for (const rel of copied) {
+    if (!import_node_fs18.default.existsSync(import_node_path16.default.join(wtPath, rel)) && import_node_fs18.default.existsSync(import_node_path16.default.join(mainRoot, rel))) warned.push(rel);
+  }
+  return { task, runtime, warned };
+}
+function formatIgnoredTaskProvision(r, taskRel) {
+  const lines = [];
+  if (r.task === "copied") {
+    lines.push(
+      `Maestro tasks: copied the ignored task file ${taskRel} into the worktree (git ignores it, so it never reaches a commit; the main checkout's copy stays the record).`
+    );
+  }
+  if (r.runtime) {
+    lines.push(
+      `Maestro tasks: copied ${r.runtime} ignored .claude file(s) (scripts, skills, settings) the worker's session needs. Edits to them in the worktree are not kept.`
+    );
+  }
+  if (r.warned.length) {
+    const shown2 = r.warned.slice(0, 20).join(", ");
+    const more = r.warned.length > 20 ? `, and ${r.warned.length - 20} more` : "";
+    lines.push(
+      `Maestro tasks: NOT copied (could not be written, git would not ignore the copy, or a link's target is not in the worktree): ${shown2}${more}. The worker runs without them; tell the user before launching.`
+    );
+  }
+  return lines.length ? `${lines.join("\n")}
+` : "";
+}
 function formatExcludedProvision(r) {
   const lines = [];
   if (r.copied.length) {
@@ -5765,6 +5861,7 @@ function meetingNotice(meeting, agentType) {
   foldRun,
   formatExcludedProvision,
   formatIgnoredNotice,
+  formatIgnoredTaskProvision,
   formatOverwriteRefusal,
   formatStampedContent,
   formatVerifyResult,
@@ -5794,6 +5891,7 @@ function meetingNotice(meeting, agentType) {
   isFreeformBranch,
   isGapReport,
   isGeneratedSessionName,
+  isIgnoredFile,
   isInMaestroRun,
   isInterimStop,
   isLinkedWorktree,
@@ -5860,6 +5958,7 @@ function meetingNotice(meeting, agentType) {
   projectRootCandidates,
   promptEntranceRole,
   provisionExcludedDirs,
+  provisionIgnoredTask,
   reachableFromDefault,
   readConsumed,
   readGlobalHandoff,

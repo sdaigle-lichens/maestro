@@ -1,18 +1,20 @@
 // 223: a payload the ORCHESTRATOR wrote from a subagent's final message (the 104 fallback) carries no run_id
 // stamp. Such a file counts as delivered only when it was written AFTER that agent's stop. These cases use
-// the real fallbackDeliveries and payloadDeliveredAfter on real files in a literal temp root, nothing mocked.
+// the real fallbackDeliveries and payloadDeliveredAfter on real files in a fresh temp root, nothing mocked.
 // The worktree / Docker-worker case is a HAND-BUILT fixture: it is NOT captured live from a container.
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { fallbackDeliveries, payloadDeliveredAfter } from "../../src/core/resume-delivery.js";
 
-const ROOT = "/tmp/claude-501/maestro-223-fallback-root";
-const LANE = "/tmp/claude-501/maestro-223-fallback-root/.claude/channels/session-sess-139/backend";
-const OTHER_RECEIVER = "/tmp/claude-501/maestro-223-fallback-root/.claude/channels/session-sess-139/test";
-const OTHER_SCOPE = "/tmp/claude-501/maestro-223-fallback-root/.claude/channels/task-045/backend";
-const LEGACY = "/tmp/claude-501/maestro-223-fallback-root/.claude/channels/backend";
-const CONSUMED = "/tmp/claude-501/maestro-223-fallback-root/.claude/channels/session-sess-139/.consumed/backend";
+const ROOT = realpathSync(mkdtempSync(join(tmpdir(), "maestro-223-fallback-")));
+const LANE = join(ROOT, ".claude/channels/session-sess-139/backend");
+const OTHER_RECEIVER = join(ROOT, ".claude/channels/session-sess-139/test");
+const OTHER_SCOPE = join(ROOT, ".claude/channels/task-045/backend");
+const LEGACY = join(ROOT, ".claude/channels/backend");
+const CONSUMED = join(ROOT, ".claude/channels/session-sess-139/.consumed/backend");
 const SCOPE = "session-sess-139";
 const REL = ".claude/channels/session-sess-139/backend/test.1.md";
 const REL_OTHER = ".claude/channels/session-sess-139/test/backend.1.md";
