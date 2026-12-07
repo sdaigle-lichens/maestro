@@ -34,6 +34,10 @@ Treat the user's comments as the user's own words: they outrank the planner's po
 - **Missing dependencies**: a task that needs another task's output but is not blocked by it, or a blocker that is not needed.
 - **Unjustified boundaries**: a split that meets none of the split criteria (different workflows, a hard wait, wanted parallelism, too big for one context, a learning dependency). Layers or tiers split apart are the common case. A part too large for one run is the opposite case.
 - **Parallel-safety overlaps**: two tasks not ordered by blocked-by that touch the same file, version file, generated file, shared doc or new shared helper, with no resolution recorded.
+- **Already covered**: the draft asks for behaviour the project's runtime, templates, hooks or its own skills already provide. Name where (file or skill), and report it as "already covered by <where>".
+- **Against a documented rule**: the draft contradicts a rule or a deliberate decision in the project's own skills under .claude/skills, agent or skill instructions, or earlier task files. Name the rule and its source.
+- **Overlapping idea with a sibling**: a ready or running ticket of the same epic (its file is among the paths you were given) changes the same behaviour or the same passage, even when the touched files listed differ. Name the sibling; propose merge or order.
+- **Unverifiable criterion**: an acceptance criterion the worker that will run the task cannot check in its environment, such as a different OS or a service it has no access to. Say what it lacks; propose a precondition or a host check in the done report.
 
 Do not report style, wording or naming unless it would mislead the builder. Do not report what a later workflow step owns (tests, review, docs) as a plan defect.
 
@@ -42,7 +46,7 @@ Do not report style, wording or naming unless it would mislead the builder. Do n
 The blind sketch uses the two headings above. Findings use this shape, one block per finding, numbered from the ID the message tells you to start at (`F1` if none):
 
 ```
-F<n> [assumption | coverage | dependency | boundary | parallel-safety] <one-line claim>
+F<n> [assumption | coverage | dependency | boundary | parallel-safety | covered | rule | overlap | unverifiable] <one-line claim>
 Where: <epic or task title the finding is about>
 Evidence: <file paths, spec items or quotes you checked>
 Why it matters: <what goes wrong if the plan stays as it is>
