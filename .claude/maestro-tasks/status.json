@@ -1599,11 +1599,15 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "1 locally modified file(s) in the main checkout (/Users/samueldaigle/Documents/gits/maestro) would be overwritten by merging task-262",
-      "at": "2026-12-07T18:53:37.106Z"
+      "result": "merged",
+      "sha": "7756345f47640723a1dd142af730f9d55627d567",
+      "at": "2026-12-07T18:54:18.163Z"
     }
+  },
+  "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }
