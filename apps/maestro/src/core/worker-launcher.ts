@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DockerProbeResult } from "./worker-readiness.js";
 import { WORKER_RUNTIME_SCRIPT } from "./worker-runtime.js";
+import { parsePruneReport, pruneReportText, type PruneReport } from "./worker-prune.js";
 import { mainCheckoutRoot } from "./worktree.js";
 
 /** The outcome of one launcher run, as the page shows it. */
@@ -95,6 +96,20 @@ export function runWorkerLauncher(projectRoot: string, args: string[]): Promise<
 
 export function rebuildWorkerImage(projectRoot: string): Promise<WorkerLauncherResult> {
   return runWorkerLauncher(projectRoot, ["image"]);
+}
+
+/** `263`: the real prune's launcher run with its report parsed out (null when it printed none). */
+export interface WorkerPruneRun extends WorkerLauncherResult {
+  report: PruneReport | null;
+}
+
+/**
+ * `263`: `prune --build-cache --json`: the same prune the CLI runs, plus Docker's build cache. The launcher's
+ * lock makes it wait for an image build. The report line is split off the text `output`.
+ */
+export async function pruneWorkerImages(projectRoot: string): Promise<WorkerPruneRun> {
+  const run = await runWorkerLauncher(projectRoot, ["prune", "--build-cache", "--json"]);
+  return { ...run, output: pruneReportText(run.output), report: parsePruneReport(run.output) };
 }
 
 export function pruneWorkerImagesDryRun(projectRoot: string): Promise<WorkerLauncherResult> {

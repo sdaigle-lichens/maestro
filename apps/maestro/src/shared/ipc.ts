@@ -16,6 +16,7 @@
 // `contracts.ts` is interfaces only. One word apart in an import line, so test/isolation.test.ts
 // asserts nothing under src/{shared,preload,renderer} reaches past the renderer-safe modules.
 import type {
+  PruneReport,
   ManagerChannelsView,
   MaestroConfigV3,
   MaestroInstanceV3,
@@ -507,6 +508,17 @@ export interface WorkerLauncherResult {
   output: string;
 }
 
+/**
+ * `263`: the outcome of the real prune (`prune --build-cache --json`): the launcher's run plus its report as data.
+ * Never a rejection. `report` is null when the launcher never ran (not installed, no project, killed) or printed no
+ * report; `output` then says why. When `report` is set, show: what was removed, `freedBytes` (worker images plus
+ * the build cache Docker reported), `hostFree` labelled "host disk free space", `dockerUsage` labelled "as reported
+ * by Docker", and `note`; a null value is shown as "unknown". `report.docker !== "ready"` means nothing changed.
+ */
+export interface WorkerPruneResult extends WorkerLauncherResult {
+  report: PruneReport | null;
+}
+
 export type SaveInput = ConfigSlice;
 
 export const IPC = {
@@ -588,6 +600,7 @@ export const IPC = {
   workerReadiness: "data:worker-readiness",
   workerImageRebuild: "project:worker-image:rebuild",
   workerImagePruneDryRun: "project:worker-image:prune-dry-run",
+  workerImagePrune: "project:worker-image:prune",
 
   // The /agents page. `reportGet` resolves what's in effect for one agent (project override, else
   // global default, else none) — the SAME resolution `report-resolution.ts` gives the
@@ -979,6 +992,13 @@ export interface MaestroApi {
        * and removes nothing. `output` is the report text. Never rejects.
        */
       pruneDryRun(): Promise<WorkerLauncherResult>;
+      /**
+       * `263`: the real prune for the open project: this project's old worker images and stopped worker
+       * containers under the launcher's rules, then Docker's build cache (shared by every project on the
+       * machine, so ask the user to confirm first). Waits for an image build in progress. Can take a
+       * while: show a busy state. Never rejects.
+       */
+      prune(): Promise<WorkerPruneResult>;
     };
     tags: {
       /**

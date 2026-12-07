@@ -35,6 +35,9 @@ export type {
   MaestroReportEntry,
   MaestroReportsSlice,
   MaestroSession,
+  PruneReport,
+  DockerUsage,
+  HostFree,
 } from "./types.js";
 
 import type { MaestroConfigV3, MaestroWorkflowV3 } from "./types.js";

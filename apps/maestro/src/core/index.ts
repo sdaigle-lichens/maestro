@@ -684,5 +684,7 @@ export {
   probeDockerDaemon,
   rebuildWorkerImage,
   pruneWorkerImagesDryRun,
+  pruneWorkerImages,
   type WorkerLauncherResult,
+  type WorkerPruneRun,
 } from "./worker-launcher.js";
