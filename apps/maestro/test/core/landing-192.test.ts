@@ -243,6 +243,46 @@ describe("merge: waiting for a lock", () => {
     expect(tracker(root)["001-a.md"]!.landing!.result).toBe("refused");
   });
 
+  it("names the holder from code-graph's JSON lock, and is unchanged for anything else", () => {
+    const run = (read: (() => string | undefined) | undefined) => {
+      const lines: string[] = [];
+      let clock = 0;
+      waitForLocks({
+        files: ["/l"],
+        timeoutSeconds: 0,
+        exists: () => true,
+        read,
+        now: () => clock++,
+        sleep: () => {},
+        log: (l) => lines.push(l),
+      });
+      return lines[0]!;
+    };
+    const plain = "waiting up to 0s for 1 lock file(s) to be released: /l";
+    const lock = (o: object) =>
+      JSON.stringify({
+        token: "t",
+        kind: "unattended update",
+        startedAt: "2026-12-06T10:00:00Z",
+        pid: 42,
+        concepts: [],
+        ...o,
+      });
+    expect(run(() => lock({ concepts: ["a", "b"] }))).toBe(
+      plain + " (/l held by unattended update, pid 42, started 2026-12-06T10:00:00Z, concepts: a, b)"
+    );
+    expect(run(() => lock({}))).toBe(plain + " (/l held by unattended update, pid 42, started 2026-12-06T10:00:00Z)");
+    expect(run(() => "0123abcd-bare-token")).toBe(plain);
+    expect(run(undefined)).toBe(plain);
+    expect(run(() => "{ not json")).toBe(plain);
+    expect(run(() => "")).toBe(plain);
+    expect(
+      run(() => {
+        throw new Error("gone");
+      })
+    ).toBe(plain);
+  });
+
   it("gives up exactly at the deadline", () => {
     let clock = 0;
     const slept: number[] = [];

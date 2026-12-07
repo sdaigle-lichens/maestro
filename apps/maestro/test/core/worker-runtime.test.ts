@@ -761,8 +761,16 @@ describe("project toolchain in the image (179)", () => {
     expect(container).toContain("on the HOST");
     expect(container).toContain("read-only");
     expect(container).not.toContain("sandboxed agent");
+    expect(container).toContain("BEFORE the commit stop");
+    expect(container).toContain("git rev-parse --show-toplevel");
+    expect(container).toContain("manager");
+    const named = refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "docker" }, "/home/u/repo-task-258");
+    expect(named).toContain("`pnpm --dir /home/u/repo-task-258 refresh:runtime`");
+    expect(named).not.toContain("git rev-parse");
+    expect(refreshRuntimeWords({}, "/home/u/repo-task-258")).not.toContain("/home/u/repo-task-258");
     const host = refreshRuntimeWords({});
     expect(host).toBe("run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)");
     expect(refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "host" })).toBe(host);
+    expect(refreshRuntimeWords({}, "/home/u/repo-task-258")).toBe(host);
   });
 });

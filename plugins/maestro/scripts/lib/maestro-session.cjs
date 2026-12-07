@@ -185,6 +185,7 @@ __export(maestro_session_exports, {
   listSessionIds: () => listSessionIds,
   locallyModifiedPaths: () => locallyModifiedPaths,
   locateSessions: () => locateSessions,
+  lockHolder: () => lockHolder,
   logChannelWriteAttempt: () => logChannelWriteAttempt,
   mainCheckoutRoot: () => mainCheckoutRoot,
   meetingDirFor: () => meetingDirFor,
@@ -4597,12 +4598,37 @@ function isNeverCommitPath(rel, prefix, settings) {
 function isAutoCommitPath(rel, prefix, settings) {
   return isConfigured(rel, prefix, settings, settings.autoCommitPaths) && !isNeverCommitPath(rel, prefix, settings);
 }
+function lockHolder(text2) {
+  if (!text2) return "";
+  let rec;
+  try {
+    rec = JSON.parse(text2);
+  } catch {
+    return "";
+  }
+  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return "";
+  const { kind, concepts, startedAt, pid } = rec;
+  if (typeof kind !== "string" || typeof startedAt !== "string" || typeof pid !== "number") return "";
+  const named = Array.isArray(concepts) ? concepts.filter((c) => typeof c === "string") : [];
+  return `${kind}, pid ${pid}, started ${startedAt}${named.length ? `, concepts: ${named.join(", ")}` : ""}`;
+}
 function waitForLocks(input) {
   const held = () => input.files.filter((f) => input.exists(f));
   let current = held();
   if (!current.length) return { ok: true, waited: false };
+  const holders = () => current.map((f) => {
+    let text2;
+    try {
+      text2 = input.read?.(f);
+    } catch {
+      text2 = void 0;
+    }
+    const who = lockHolder(text2);
+    return who ? `${f} held by ${who}` : "";
+  }).filter(Boolean);
+  const named = holders();
   input.log(
-    `waiting up to ${input.timeoutSeconds}s for ${current.length} lock file(s) to be released: ${current.join(", ")}`
+    `waiting up to ${input.timeoutSeconds}s for ${current.length} lock file(s) to be released: ${current.join(", ")}` + (named.length ? ` (${named.join(" | ")})` : "")
   );
   const deadline = input.now() + input.timeoutSeconds * 1e3;
   while (current.length) {
@@ -5791,6 +5817,7 @@ function meetingNotice(meeting, agentType) {
   listSessionIds,
   locallyModifiedPaths,
   locateSessions,
+  lockHolder,
   logChannelWriteAttempt,
   mainCheckoutRoot,
   meetingDirFor,
