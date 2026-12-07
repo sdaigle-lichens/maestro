@@ -30,3 +30,21 @@ When a containerized (Docker) worker's change needs the tracked runtime refreshe
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-07T02:57:59.116Z)
+
+Question:
+
+> Task 258 implementation is complete and the manager review passed. The generated copies in the worktree are stale, so 5 parity-related tests fail only for lack of a refresh. I need the host to run, in a terminal:
+>
+> ! pnpm --dir /home/superadmin/gits/maestro-task-258 refresh:runtime
+>
+> Please relay it to the user and tell me when it ran. I will then re-run the parity test and the full verification, and run @test, @reviewer and @scribe before the commit request.
+
+Answer:
+
+> The user ran `pnpm --dir /home/superadmin/gits/maestro-task-258 refresh:runtime` on the host. Re-run the parity test and the full verification, then continue with @test, @reviewer and @scribe and send the commit request with the result.
