@@ -19,7 +19,9 @@ This is read-and-reason first; it never changes anything until the user opts in.
    node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-post-mortem.js" .
    ```
 
-   It digests **the session you are in** by default. If it reports **no session log found**, tell the user the post-mortem must run **during an active Maestro session** — the log is ephemeral and is wiped at `SessionEnd` — then stop. If instead it **lists the available sessions**, it could not tell which session it was invoked from; show the user the list and re-run with `--session <id>` once they pick one. (The digest also accepts `--json` if you'd rather parse it.)
+   It digests **the session you are in** by default. If it reports **no session log found**, tell the user the post-mortem must run **during an active Maestro session** (or on a stopped one whose log still exists, see below) — the log is ephemeral and is wiped at `SessionEnd` — then stop.
+
+   To digest a **stopped session** whose log still exists (for example a stopped Docker worker's task worktree), pass that worktree's project path and the session id: `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-post-mortem.js" <worktree-path> --session <id>`. The path need not be the current project. Because the log is wiped at `SessionEnd`, a stopped session's log exists only while that session has not ended cleanly. If instead it **lists the available sessions**, it could not tell which session it was invoked from; show the user the list and re-run with `--session <id>` once they pick one. (The digest also accepts `--json` if you'd rather parse it.)
 
 3. **Couple the digest with this session's context.** The digest is the objective record (what ran, how often, which handoffs returned what). Your conversation context supplies the things the log can't: _why_ you did something, which errors were real vs. spurious, where you went down a dead end, and which assumptions turned out wrong. Read the digest's flags as **leads, not verdicts** — confirm or dismiss each against what actually happened.
 
@@ -31,7 +33,12 @@ This is read-and-reason first; it never changes anything until the user opts in.
 
    For each snag give: **what happened**, **evidence** (a digest line or a moment from context), and **why it was suboptimal**. Fold in whatever step 1 turned up: a snag matching an already-`## Post-Mortem`-flagged problem on the active task, or a prior entry in `postmortems.log`, should say so instead of being presented as freshly discovered.
 
-5. **Offer to explore fixes.** Ask the user which snags they want to address — don't fix unprompted. For each one they pick, propose a concrete remediation mapped to the right Maestro lever, then **apply it once they confirm**. If the snag corresponds to a bullet in the active task's `## Post-Mortem` section (from step 1), also update that bullet's `Fix:` line in place to describe what you applied — that's what lets a later run (or `postmortems.log`, once the ticket is deleted) show whether an attempted fix actually held.
+5. **Offer to explore fixes.** Ask the user which snags they want to address — don't fix unprompted. For each one they pick, first **check the fix before proposing it**: a fix drawn from the digest alone can undo a deliberate choice or add something that already exists.
+   - Read the skill that covers the affected area (under `.claude/skills`), and search the earlier task files (under `.claude/maestro-tasks`) and the project's docs for the behaviour. If an earlier task or a skill documents a deliberate opposite choice, say so and propose finding out why the existing fix did not hold instead of reversing that decision.
+   - Ask whether the project's own skills or the runtime already handle the behaviour the fix would add. If so, drop the proposal and report it as "already covered by <skill>".
+   - If the project has no skill for the area, mark the proposal "unchecked" rather than presenting it as verified.
+
+   Then pick a concrete remediation mapped to the right Maestro lever and **apply it once they confirm**. If the snag corresponds to a bullet in the active task's `## Post-Mortem` section (from step 1), also update that bullet's `Fix:` line in place to describe what you applied — that's what lets a later run (or `postmortems.log`, once the ticket is deleted) show whether an attempted fix actually held.
    - tighten a subagent's prompt, or its handoff payload template at `.claude/handoffs/<sender>/<receiver>.md`
      (the project's own copy — editing it detaches it from the global default, which is what you want here)
    - add or adjust a skill/rule mapping — edit it on the Maestro desktop app's canvas (`apps/maestro`, which renders and applies on save), or hand-edit `.claude/maestro.json` and run `/maestro-update`
@@ -46,7 +53,7 @@ This is read-and-reason first; it never changes anything until the user opts in.
 
 ## Notes
 
-- The session log is **ephemeral and gitignored** — the whole `.claude/maestro_sessions/<session_id>/` directory is deleted at `SessionEnd`. Run this mid-session, while the evidence still exists.
+- The session log is **ephemeral and gitignored** — the whole `.claude/maestro_sessions/<session_id>/` directory is deleted at `SessionEnd`. Run this mid-session, while the evidence still exists; a stopped session can be digested only while its log survives (it was not ended cleanly), by passing its project path and `--session <id>`.
 - **Each Claude Code session has its own log**, so a second session running against the same project has its own separate digest. Pass `--session <id>` to digest one other than the one you are in; with no argument you always get your own.
 - The helper is **read-only**: it touches only the current project's `.claude/` and never deletes or rewrites anything.
 - Heuristic flags use loose thresholds to surface candidates; expect some that you'll dismiss after checking context. Missing a flag doesn't mean nothing went wrong — your own recollection is the other half of the analysis.
