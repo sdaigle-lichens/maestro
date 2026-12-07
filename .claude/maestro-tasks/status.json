@@ -1559,5 +1559,10 @@
       "sha": "0ae151fca05d5ce03798d2ddf50df1a106477c8f",
       "at": "2026-12-07T14:08:51.443Z"
     }
+  },
+  "259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }
