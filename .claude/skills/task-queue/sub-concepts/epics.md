@@ -515,6 +515,7 @@ claims; one line per outcome; and that the command, manager skill and core modul
   `node .claude/scripts/maestro-task-status.cjs worker-worktree '<task.md>'`) and `launchFrom` (the
   sibling `<repo>-task-NNN`, `worktreePathFor`); `formatReady` prints them as `1. prepare` / `2. launch
   from`. A Docker task has no `prepare` and `launchFrom` is the main checkout (the launch is unchanged).
+- **`.worktreeinclude` (`265`)**: `worker-worktree`, `worktree` and `freeform-check` copy the git-ignored paths the project lists there into the new worktree; the rules and the Docker caveat are in [Worktree include](sub-concepts/task-claims.md#worktree-include-265).
 - **`worker-worktree`** (in `maestro-task-status.cjs`, `provisionWorktree` with `prepare`) creates the
   worktree and branch exactly as `worktree` does but binds no session. It refuses, creating nothing, when
   the task file is not committed on the branch's start point. An already-registered worktree is

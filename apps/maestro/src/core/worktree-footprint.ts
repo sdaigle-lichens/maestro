@@ -284,3 +284,201 @@ export function formatExcludedProvision(r: { copied: string[]; warned: string[] 
   }
   return lines.length ? `${lines.join("\n")}\n` : "";
 }
+
+// `265`: the project's `.worktreeinclude` (Claude Code's list of git-ignored files to copy into a new
+// worktree). Supported subset: the file at the main checkout's root, read with gitignore syntax BY GIT
+// ITSELF (`ls-files --exclude-from`), so globs, `**`, anchored `/paths`, trailing-slash folders and
+// `!` negation all work as in a .gitignore. Not supported: a `.worktreeinclude` anywhere but the root,
+// and `core.excludesFile`/`info/exclude` rules inside it (it is its own pattern list). A path is copied
+// only when it is ALSO git-ignored in the main checkout; a tracked path is never copied (git already put
+// it in the worktree), nothing in the worktree is overwritten, and `.claude/settings.local.json` is
+// MERGED (keys the worktree lacks are added; its own keys and list entries are kept). Dependency
+// folders (node_modules, .venv) are never copied, whatever the list says. Every matching tracked file is
+// named in the output as skipped; a `..` entry and a symlink pointing outside the repo are skipped with a reason.
+
+/** The file name, at the main checkout's root. */
+export const WORKTREE_INCLUDE_FILE = ".worktreeinclude";
+
+const SETTINGS_LOCAL_REL = ".claude/settings.local.json";
+
+export interface WorktreeIncludeProvision {
+  /** Files copied into the worktree (repo-relative), plus `settings.local.json` when it was merged. */
+  copied: string[];
+  /** Listed paths that were not copied, each with the reason. */
+  skipped: { path: string; reason: string }[];
+}
+
+/** Add to `dst` every key of `src` it lacks; objects merge, lists gain missing entries. True when `dst` changed. */
+function mergeMissing(dst: Record<string, unknown>, src: Record<string, unknown>): boolean {
+  let changed = false;
+  const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  for (const [k, v] of Object.entries(src)) {
+    const cur = dst[k];
+    if (!(k in dst)) {
+      dst[k] = v;
+      changed = true;
+    } else if (Array.isArray(cur) && Array.isArray(v)) {
+      const extra = v.filter((x) => !cur.some((y) => same(x, y)));
+      if (extra.length) {
+        dst[k] = [...cur, ...extra];
+        changed = true;
+      }
+    } else if (isObj(cur) && isObj(v)) {
+      if (mergeMissing(cur, v)) changed = true;
+    }
+  }
+  return changed;
+}
+
+/** Merge the main checkout's settings.local.json into the worktree's. Returns a skip reason, or null on success. */
+function mergeSettingsLocal(mainRoot: string, wtPath: string): "merged" | "copied" | string {
+  const dest = path.join(wtPath, SETTINGS_LOCAL_REL);
+  let main: unknown;
+  try {
+    main = JSON.parse(fs.readFileSync(path.join(mainRoot, SETTINGS_LOCAL_REL), "utf8"));
+  } catch {
+    return "not readable JSON in the main checkout, left alone";
+  }
+  if (!main || typeof main !== "object" || Array.isArray(main))
+    return "not a JSON object in the main checkout, left alone";
+  let current: unknown;
+  try {
+    current = JSON.parse(fs.readFileSync(dest, "utf8"));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") return "the worktree's copy is not readable JSON, left alone";
+    try {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, `${JSON.stringify(main, null, 2)}\n`);
+      return "copied";
+    } catch {
+      return "could not be written";
+    }
+  }
+  if (!current || typeof current !== "object" || Array.isArray(current))
+    return "the worktree's copy is not a JSON object, left alone";
+  try {
+    if (mergeMissing(current as Record<string, unknown>, main as Record<string, unknown>))
+      fs.writeFileSync(dest, `${JSON.stringify(current, null, 2)}\n`);
+    return "merged";
+  } catch {
+    return "could not be written";
+  }
+}
+
+/** Untracked files in `root` (repo-relative) selected by `extra` ls-files options, dependency folders excluded. */
+function listUntracked(git: GitRunner, root: string, extra: string[]): string[] | null {
+  const r = git(root, [
+    "ls-files",
+    "--others",
+    ...extra,
+    "-z",
+    "--",
+    ...NEVER_COPIED_DIRS.map((d) => `:(exclude,glob)**/${d}/**`),
+  ]);
+  return r.ok ? r.out.split("\0").filter((x) => x !== "") : null;
+}
+
+/** Tracked files (repo-relative) matched by the include list, dependency folders excluded; null when git fails. */
+function listTracked(git: GitRunner, root: string, listFile: string): string[] | null {
+  const r = git(root, [
+    "ls-files",
+    "--cached",
+    "--ignored",
+    `--exclude-from=${listFile}`,
+    "-z",
+    "--",
+    ...NEVER_COPIED_DIRS.map((d) => `:(exclude,glob)**/${d}/**`),
+  ]);
+  return r.ok ? r.out.split("\0").filter((x) => x !== "") : null;
+}
+
+/** Is `rel` a symlink whose target lies outside `root`? */
+function linkLeavesRepo(root: string, rel: string): boolean {
+  try {
+    const src = path.join(root, rel);
+    if (!fs.lstatSync(src).isSymbolicLink()) return false;
+    const target = path.resolve(path.dirname(src), fs.readlinkSync(src));
+    const inside = path.relative(root, target);
+    return inside === ".." || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Copy the git-ignored files that the main checkout's `.worktreeinclude` lists into the new worktree
+ * (see the subset note above). Does nothing, and reports nothing, when the project has no such file.
+ */
+export function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPath: string): WorktreeIncludeProvision {
+  const result: WorktreeIncludeProvision = { copied: [], skipped: [] };
+  const listFile = path.join(mainRoot, WORKTREE_INCLUDE_FILE);
+  let text: string;
+  try {
+    text = fs.readFileSync(listFile, "utf8");
+  } catch {
+    return result;
+  }
+  const skip = (p: string, reason: string): void => {
+    if (!result.skipped.some((s) => s.path === p)) result.skipped.push({ path: p, reason });
+  };
+  const matched = listUntracked(git, mainRoot, ["--ignored", `--exclude-from=${listFile}`]);
+  const ignored = listUntracked(git, mainRoot, ["--ignored", "--exclude-standard"]);
+  if (matched === null || ignored === null) {
+    skip(WORKTREE_INCLUDE_FILE, "git could not list the files, so nothing was copied");
+    return result;
+  }
+  // Tracked files the list matches: never copied (git put them in the worktree), each named.
+  const trackedMatches = listTracked(git, mainRoot, listFile);
+  for (const rel of trackedMatches ?? []) skip(rel, "tracked: git already puts it in the worktree");
+  const ignoredSet = new Set(ignored);
+  const toCopy = matched.filter((rel) => ignoredSet.has(rel));
+  for (const rel of matched) if (!ignoredSet.has(rel)) skip(rel, "listed, but git does not ignore it");
+
+  // Literal entries (no glob characters) that name nothing copyable: say why, per entry.
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") || line.startsWith("!") || /[*?[\\]/.test(line)) continue;
+    const rel = line.replace(/^\/+/, "").replace(/\/+$/, "");
+    if (!rel) continue;
+    // A path leaving the repository is never copied; say so instead of dropping it silently.
+    if (rel.split("/").includes("..")) skip(line, "contains .., outside the repository, ignored");
+    else if (!pathPresent(path.join(mainRoot, rel))) skip(rel, "missing in the main checkout");
+  }
+
+  for (const rel of toCopy) {
+    if (linkLeavesRepo(mainRoot, rel)) {
+      skip(rel, "symlink pointing outside the repository, not copied");
+      continue;
+    }
+    if (rel === SETTINGS_LOCAL_REL) {
+      const how = mergeSettingsLocal(mainRoot, wtPath);
+      if (how === "merged" || how === "copied") result.copied.push(`${rel} (${how})`);
+      else skip(rel, how);
+      continue;
+    }
+    const how = copyIgnored(git, mainRoot, wtPath, rel);
+    if (how === "copied") result.copied.push(rel);
+    else if (how === "present") skip(rel, "already in the worktree, not overwritten");
+    else skip(rel, "could not be written, or the worktree's git would not ignore the copy");
+  }
+  return result;
+}
+
+/** What `provisionWorktreeInclude` did, for the CLI to print; empty when the project lists nothing. */
+export function formatWorktreeInclude(r: WorktreeIncludeProvision): string {
+  const lines: string[] = [];
+  if (r.copied.length) {
+    const shown = r.copied.slice(0, 40).join(", ");
+    const more = r.copied.length > 40 ? `, and ${r.copied.length - 40} more` : "";
+    lines.push(
+      `Maestro tasks: copied ${r.copied.length} git-ignored path(s) listed in ${WORKTREE_INCLUDE_FILE} into the worktree: ${shown}${more}.`
+    );
+  }
+  if (r.skipped.length) {
+    const shown = r.skipped.slice(0, 40).map((s) => `${s.path} (${s.reason})`);
+    const more = r.skipped.length > 40 ? `, and ${r.skipped.length - 40} more` : "";
+    lines.push(`Maestro tasks: ${WORKTREE_INCLUDE_FILE} paths NOT copied: ${shown.join(", ")}${more}.`);
+  }
+  return lines.length ? `${lines.join("\n")}\n` : "";
+}
