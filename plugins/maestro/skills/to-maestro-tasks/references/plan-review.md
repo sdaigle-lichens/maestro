@@ -9,9 +9,10 @@ An independent cold read of a plan by the `plan-reviewer` agent, with the user a
 | Several epics | automatic | automatic, over every `now` epic at once |
 | One large epic (its expansion holds more than three tasks) | not run | opt-in: offer it once, as one line in the Step 3 quiz |
 | A deferred epic expanded in a later session | already had Gate 1 when it was planned | opt-in: offer it once, as one line in the Step 3 quiz |
+| A batch added to an epic that already has ready or running tasks | not run | automatic, whatever the batch's size |
 | An ordinary run (no epic) | never | never offered |
 
-An ordinary run gets no review, no review prompt and no plan-view offer. The user can still ask for a review on a plan of any size (see "Additional reviews").
+A batch added to an epic with no ready or running task follows the rows above. An ordinary run outside an epic gets no review, no review prompt and no plan-view offer. The user can still ask for a review on a plan of any size (see "Additional reviews").
 
 ## Equal footing
 
@@ -20,6 +21,7 @@ An ordinary run gets no review, no review prompt and no plan-view offer. The use
   1. the user's original request, **verbatim** (keep it from the start of the run for this);
   2. the source spec: the files' paths, or the text itself when it was pasted in chat. A document the user wrote or approved counts as spec; your own notes and the start skills' summaries do not;
   3. the user's answers to the planner's questions, each as `Q:` (your question, verbatim) then `A:` (the answer, verbatim).
+- **For a batch added to an epic with ready or running tasks, also** the file paths of those other tasks, so the reviewer reads them itself; no summary of them. They are what it compares the drafts with.
 - **Never** the planner's reasoning, a paraphrase of any input, or the draft.
 
 ## The blind sketch
