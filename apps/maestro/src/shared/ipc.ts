@@ -29,6 +29,7 @@ import type {
   MaestroTaskRoutingSlice,
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
+  MaestroWorkerImageSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -169,6 +170,7 @@ export type {
   MaestroTaskRoutingSlice,
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
+  MaestroWorkerImageSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -461,6 +463,17 @@ export interface WorkerRuntimeData {
   workerCodeMode?: boolean;
 }
 
+/**
+ * `262`: the project's `worker_image` as the /maestro page edits it. `apt` is the package names, `rust` an exact
+ * version or "". Reads never reject: a stored value that fails `parseWorkerImage` reads back empty with its
+ * message in `invalid`. `set` re-validates in main with the same `parseWorkerImage` and rejects with its message.
+ */
+export interface WorkerImageData {
+  apt: string[];
+  rust: string;
+  invalid?: string;
+}
+
 /** `181`: the Docker daemon line of the readiness check. */
 export interface WorkerDockerReadiness {
   reachable: boolean;
@@ -554,6 +567,10 @@ export const IPC = {
   // resolve a `WorkerLauncherResult` and never reject on a failed run.
   workerRuntimeData: "data:worker-runtime",
   workerRuntimeSet: "project:worker-runtime:set",
+  // `262`: the project's extra Docker worker image tools (`worker_image`: apt packages, a Rust version).
+  // `data:worker-image` reads it; `project:worker-image:set` validates, writes the `worker-image` slice.
+  workerImageData: "data:worker-image",
+  workerImageSet: "project:worker-image:set",
   // `245`: opening a closed epic manager. `data:open-closed-managers` reads the resolved mode and
   // always-list; `project:open-closed-managers:set` writes the `open-closed-managers` slice (only
   // `open_closed_managers` and `open_closed_managers_always`) and returns what is now stored.
@@ -915,6 +932,15 @@ export interface MaestroApi {
        */
       set(value: WorkerRuntimeData): Promise<WorkerRuntimeData>;
     };
+    workerImageSetting: {
+      /**
+       * `262`: set the OPEN project's `worker_image` (extra apt packages, a Rust version). Validated in main
+       * with `parseWorkerImage`; an invalid value rejects with its message and writes nothing. Empty values
+       * remove the key. Saves the `worker-image` slice and nothing else; returns what is now stored. Takes
+       * effect at the next image rebuild.
+       */
+      set(value: { apt: string[]; rust: string }): Promise<WorkerImageData>;
+    };
     openClosedManagers: {
       /**
        * `245`: set the OPEN project's `open_closed_managers` mode and `open_closed_managers_always`
@@ -1039,6 +1065,8 @@ export interface MaestroApi {
      * `{ workerRuntime: "host", managerApproval: false, approvalsInManager: false }`.
      */
     workerRuntime(): Promise<WorkerRuntimeData>;
+    /** `262`: the open project's `worker_image`. Never rejects; an invalid stored value reads empty with `invalid`. */
+    workerImage(): Promise<WorkerImageData>;
     /**
      * `245`: the open project's RESOLVED `open_closed_managers` and `open_closed_managers_always`.
      * Never rejects: no project open, or absent values, read back `{ mode: "ask", always: [] }`.

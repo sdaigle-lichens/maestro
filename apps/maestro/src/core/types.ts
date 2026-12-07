@@ -206,6 +206,13 @@ export interface MaestroConfigV3 {
    */
   worker_code_mode?: boolean;
   /**
+   * `262`: extra tools THIS project's Docker worker image carries: `apt` (Debian package names, plain names
+   * only) and `rust` (an exact version such as "1.80.0", installed with rustup so cargo exists). Absent
+   * means the default image. Part of the image's inputs, so a change makes the launcher report a rebuild.
+   * `parseWorkerImage` in `worker-runtime.ts` is the one reader and validator.
+   */
+  worker_image?: { apt?: string[]; rust?: string };
+  /**
    * `245`: what a manager does after sending a `--needs-reply` note to an epic whose manager is not
    * live: "ask" the user (default; absent or any unknown value reads as "ask"), "auto" open it, or
    * "never" (the note waits). Written by the `open-closed-managers` slice;
@@ -283,6 +290,14 @@ export interface MaestroWorkerModelSlice {
 }
 
 /**
+ * The `worker-image` slice (`262`): writes only `worker_image`. The caller validates with `parseWorkerImage`
+ * first; an empty `apt` and a missing `rust` remove the key.
+ */
+export interface MaestroWorkerImageSlice {
+  worker_image?: { apt?: string[]; rust?: string };
+}
+
+/**
  * The `worker-runtime` slice (`181`): writes only `worker_runtime` and `manager_approval`. "host"
  * removes `worker_runtime` (host is the default, so a host project's file stays as it was); `false`
  * removes `manager_approval`. Anything else is read as "host" / `false`, the same strictness as the
@@ -340,6 +355,7 @@ export type ConfigSlice =
   | { sliceType: "task-routing"; slice: MaestroTaskRoutingSlice }
   | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
   | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice }
+  | { sliceType: "worker-image"; slice: MaestroWorkerImageSlice }
   | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice }
   | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice }
   | { sliceType: "manager-channels"; slice: MaestroManagerChannelsSlice };

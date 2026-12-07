@@ -19,6 +19,7 @@ import {
   resolveWorkerModel,
   resolveWorkerRuntime,
   resolveWorkerCodeMode,
+  parseWorkerImage,
   resolveManagerApproval,
   resolveApprovalsInManager,
   resolveOpenClosedManagers,
@@ -169,6 +170,7 @@ import type {
   TaskRoutingData,
   WorkerModelData,
   WorkerRuntimeData,
+  WorkerImageData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -695,6 +697,16 @@ export function registerIpc(): void {
     };
   });
 
+  // `262`: the project's `worker_image`. Never rejects: an invalid stored value reads empty with the
+  // `parseWorkerImage` message so the page can show it.
+  ipcMain.handle(IPC.workerImageData, (): WorkerImageData => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) return { apt: [], rust: "" };
+    const parsed = parseWorkerImage((readConfig(projectRoot) as { worker_image?: unknown } | null)?.worker_image);
+    if (!parsed.ok) return { apt: [], rust: "", invalid: parsed.message };
+    return { apt: parsed.setting.apt, rust: parsed.setting.rust ?? "" };
+  });
+
   // `245`: the resolved closed-manager mode and always-list. Never rejects: no project reads the defaults.
   ipcMain.handle(IPC.openClosedManagersData, (): OpenClosedManagersData => {
     const projectRoot = currentRoot();
@@ -850,6 +862,25 @@ export function registerIpc(): void {
     const resolved = resolveWorkerModel({ version: 3, worker_model: value } as MaestroConfigV3);
     await saveConfig(projectRoot, { sliceType: "worker-model", slice: { worker_model: resolved } });
     return resolved ?? "";
+  });
+
+  // `262`: worker_image. Re-validated here with the same `parseWorkerImage` the launcher uses; an invalid
+  // value rejects with its message and nothing is written.
+  ipcMain.handle(IPC.workerImageSet, async (_e, value: { apt?: unknown; rust?: unknown }): Promise<WorkerImageData> => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) throw new Error("No project is open.");
+    const rust = typeof value?.rust === "string" ? value.rust.trim() : value?.rust;
+    const parsed = parseWorkerImage({
+      ...(value?.apt === undefined ? {} : { apt: value.apt }),
+      ...(rust === undefined || rust === "" ? {} : { rust }),
+    });
+    if (!parsed.ok) throw new Error(parsed.message);
+    const { apt, rust: version } = parsed.setting;
+    await saveConfig(projectRoot, {
+      sliceType: "worker-image",
+      slice: { worker_image: { ...(apt.length ? { apt } : {}), ...(version ? { rust: version } : {}) } },
+    });
+    return { apt, rust: version ?? "" };
   });
 
   // `181`: worker runtime + manager approval. One slice write (only those two fields) through the

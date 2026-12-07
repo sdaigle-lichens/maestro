@@ -46,6 +46,8 @@ Limits, by design: a loader argument or env assignment that names the file (`nod
 
 The image tag hashes `imageTagInputs()`: the plugin versions, the layout, the toolchain and so on, and a `managedSettings` input (a 16-character sha256 of `managedSettingsJson()`). So a change to the deny rules, or a plugin version bump, changes the tag and the next step-1 build makes a new image with the current settings. An image whose tag is unchanged is reused, and keeps the settings it was built with.
 
+`262`: a project adds tools to ITS OWN image with `worker_image` in `.claude/maestro.json` (`{ "apt": ["jq"], "rust": "1.80.0" }`, both optional). `parseWorkerImage()` validates it (plain Debian names, an exact x.y.z Rust version) and `gatherImageSpec` throws on a bad value, so nothing invalid reaches `dockerfileFor`, which re-checks. Rust installs with rustup system-wide (cargo included). The setting enters `toolchain` in the tag inputs only when set, so a project with none keeps today's image and tag, and changing it makes the launcher say a rebuild is expected. Apt names join the image's `apt-get install` line; a Rust version also adds `curl`, `gcc` and `libc6-dev` and installs rustup with `curl | sh` from sh.rustup.rs. The Docker socket is never mounted (no launcher code mounts it). Steps that need the host, such as the merge and `pnpm refresh:runtime`, are handed to the user as exact host commands (orchestrator template); no separate rule for a Docker-needing check was found in the template.
+
 **Accepted limits (`187`).** These are heuristic permission-level checks on the host. Docker is the isolation for workers.
 
 - The landing gate does not cover the ask-here route: with no record, nothing is denied.
