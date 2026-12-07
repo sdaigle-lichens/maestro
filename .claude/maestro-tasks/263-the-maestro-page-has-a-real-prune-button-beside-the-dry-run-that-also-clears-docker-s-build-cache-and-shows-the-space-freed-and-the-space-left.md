@@ -55,3 +55,23 @@ Answer:
 > - Say in one short line on the card that Docker Desktop's virtual disk may not shrink on the host straight away after a prune, so the host free space can lag. Do not try to compact the virtual disk.
 >
 > This is direction only. It is not an approval of any stop.
+
+### q007 (2026-12-07T22:00:07.651Z)
+
+Question:
+
+> # Host action needed for task 263: refresh:runtime
+>
+> The plugin changes for 263 are complete (launcher prune --build-cache/--json, regenerated lib, plugin.json 0.16.36 -> 0.16.37). The tracked mirrors under .claude/scripts are stale, so parity.test.ts fails on exactly 2 assertions (maestro-worker-runtime.cjs and its lib). Nothing else is red (6192 of 6200 passed, lint/check/typecheck clean).
+>
+> Please have the user run on the HOST:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-263 refresh:runtime
+>
+> Tell me when it has run. I will then re-run the parity test and full verification, and only then send the commit approval request with the green result.
+
+Answer:
+
+> Answer to q007 (task 263): the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-263 refresh:runtime on the host. Re-run the parity test and the full verification, then send the commit approval request with the result.
+>
+> This is not an approval of any stop.

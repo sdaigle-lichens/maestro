@@ -1614,14 +1614,18 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "git could not write into the main checkout (sandbox)",
-      "at": "2026-12-07T22:03:15.954Z"
+      "result": "merged",
+      "sha": "e3064963fb11e14249f44178321f8733cd7fbdd7",
+      "at": "2026-12-07T22:11:41.533Z"
     }
   },
   "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
