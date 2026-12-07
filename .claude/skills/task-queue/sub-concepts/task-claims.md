@@ -250,6 +250,32 @@ in the main checkout — so the merge is one `git merge --no-ff` in the main che
   `git push -u origin task-NNN` plus the user's own PR flow works at any time before they ask for the
   merge. One local mechanism covers the in-use case; nothing is ever pushed.
 
+## Worktree include (`265`)
+
+Claude Code's `.worktreeinclude` lists git-ignored files a new worktree should get. `provisionWorktreeInclude`
+(`worktree-footprint.ts`) copies them in. `maestro-task-status.cjs` calls it from `worker-worktree` (before the
+commit grant is written) and from `worktree` and `freeform-check`. A Docker worker gets the same copy, because
+the launcher runs `worker-worktree` inside the container at the mounted repo root.
+
+**Supported subset:** the `.worktreeinclude` at the main checkout's root only. Git reads it itself
+(`ls-files --exclude-from`), so gitignore syntax works: globs, `**`, anchored `/paths`, folders and `!` negation.
+Not supported: a file anywhere below the root, and `info/exclude` or `core.excludesFile` rules inside it.
+
+| Case | Result |
+| --- | --- |
+| Listed and git-ignored in the main checkout | copied |
+| Listed and tracked | not copied (git already put it there), named as skipped |
+| Listed but missing in the main checkout | not copied, named as skipped |
+| `..` entry, or symlink pointing outside the repo | skipped, with the reason |
+| Existing file in the worktree | not overwritten |
+| `.claude/settings.local.json` | merged: keys the worktree lacks are added, its own keys are kept |
+| `node_modules`, `.venv` | never copied |
+
+Output names both lists: `copied N git-ignored path(s) listed in .worktreeinclude` and `paths NOT copied: <path> (<reason>)`.
+
+- **Secrets land in the worktree.** A listed file, secrets included, is copied, so it is also in a Docker worker's mount.
+- **A `!` line cannot re-include a file under a listed folder.** Git does not look inside an excluded folder, so list the file itself.
+
 ## Worktree footprint (`163`)
 
 A fresh worktree holds only tracked files, so two things the main checkout has do not travel.

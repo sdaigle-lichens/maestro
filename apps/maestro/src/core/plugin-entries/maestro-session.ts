@@ -347,6 +347,8 @@ export {
   provisionIgnoredTask,
   formatIgnoredTaskProvision,
   type GitRunner,
+  provisionWorktreeInclude,
+  formatWorktreeInclude,
 } from "../worktree-footprint.js";
 
 // Landing guards (`170`): `merge` refuses unless the main checkout is on the default branch with a
