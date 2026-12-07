@@ -2,8 +2,8 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-fa5e07a9",
-    "set_at": "2026-12-06T23:44:43.036Z",
+    "name": "containerized-workers-manager",
+    "set_at": "2026-12-07T15:23:30.745Z",
     "session_id": "fa5e07a9-93ab-434d-8936-3ec9951a2d78"
   },
   "workers": [

@@ -15,6 +15,7 @@ After merging task 258 on 2026-12-07, main had five uncommitted files that the u
 - [ ] finish-worker commits its own change to the epic's state.json in one separate commit limited to that path
 - [ ] Unrelated staged or dirty files are never included in these commits and stay as they were; nothing is pushed
 - [ ] A refused merge writes no extra commit; a commit git refuses prints one line naming the uncommitted paths and the merge or finish still succeeds
+- [ ] A merge that stops SANDBOX-BLOCKED leaves the main checkout as it found it: no untracked copies of the branch's new files (reported 2026-12-07 by task 244's worker: two such files, identical to the committed ones, had to be removed by hand before the merge could be re-run). The cause is confirmed before the fix
 - [ ] Regression tests cover each case above against a real git repository; plugin libs are rebuilt, mirrors match (parity test), and plugin.json gets a patch bump
 
 ## Touched surfaces
