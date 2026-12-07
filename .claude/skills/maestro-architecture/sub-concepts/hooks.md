@@ -60,6 +60,22 @@ session name, and `141`'s heartbeat watches one session's own process, counting 
 entries launched a web form and blocked the prompt until a result file appeared, whereas
 `maestro-step0.js` answers a question about this project and gets out of the way.
 
+## Shipped-script trust rule and the refusal text (`260`)
+
+The approval guard reads a script an interpreter runs and judges its text (`228`). The plugin's own scripts that hold the protected strings (the epic CLI, the sandbox script, the installer) are exempt, by one rule, stated in `core/approval-guard.ts` above `sourceScriptFolders`: **a file a session can write is never trusted by its name or its location alone.** A file run counts as the plugin's own only when its text is byte-identical to a trusted copy AND it sits in a trusted place:
+
+| Place | Trusted when |
+| --- | --- |
+| the guard's own folder, its parent, its `lib` sibling, the installed plugin's `scripts` folder (`installPath` in `~/.claude/plugins/installed_plugins.json`) | the bytes equal the copy there |
+| the plugin's `scripts` folder inside the source folder of a local-directory marketplace (`~/.claude/plugins/known_marketplaces.json`, source `directory`, for the marketplace the plugin was installed from; `<path>/plugins/maestro/scripts`) | the file is byte-identical to the installed CACHE copy of the same version, every file in its `lib` folder equals the cache's counterpart, and its real path is that folder's real path plus the file name (a symlink out of it is not trusted) |
+
+Why the second row exists: with a local-directory marketplace the skill's base directory is the source folder (an ordinary repository), so `/maestro-update` runs the source copy, which is in neither first-row place. The place comes from `known_marketplaces.json`, which a session could also write, so that record only says where to look: the real anchor is byte equality with the write-protected installed cache copy (outside the project). A forged record pointing at a folder changes nothing, because a file there must still match the cache byte for byte. Why it is not wider: the source folder is writable by a session, so only the cache is the reference, and the `lib` folder is checked because a trusted script loads those files. A same-named copy anywhere else, an edited source copy, a source ahead of the installed version, or a marketplace record naming another folder (or a github source) is judged by its text.
+
+**Accepted limits (`260`).** (1) The source folder is writable, so the file can change between the guard's check and the run (a time-of-check to time-of-use gap). (2) Not covered: files a trusted script reads that are not code it loads (templates, `hooks.json`), and non-`lib` siblings of the script.
+
+**Refusal text.** A refusal of a script judged by its text names the script's absolute path and the failed check: not byte-identical to the shipped copy, byte-identical but outside the trusted places (listed), a source copy that differs from the installed plugin's (edit, or the source is ahead: update the plugin), a lib file that differs, or, for any other script, that its text names the recording hook or runs the manager-only command. `approvalGuardHit` records it in `lastScriptRefusal()` (innermost refused script first), the hook passes it to `approvalGuardReason`, and the generic only-the-manager line stays for a refusal that is not a script. Tests: `approval-guard-260.test.ts`.
+
+
 ## Two copies of every script
 
 **Every one of these scripts exists in two places, and neither copy updates on its own.** The
