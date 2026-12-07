@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "containerized-workers-manager",
-    "set_at": "2026-12-07T15:23:30.745Z",
-    "session_id": "fa5e07a9-93ab-434d-8936-3ec9951a2d78"
+    "name": "maestro-mgr-4694b70e",
+    "set_at": "2026-12-07T16:27:29.104Z",
+    "session_id": "4694b70e-d325-49e4-9971-2ca473fb63fd"
   },
   "workers": [
     {
@@ -318,6 +318,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-07T14:09:17.601Z"
+    },
+    {
+      "name": "containerized-workers-224",
+      "task": ".claude/maestro-tasks/224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "pane": "wR:p28",
+      "added_at": "2026-12-07T16:29:02.837Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3153,6 +3163,84 @@
       "file": "inbox/r118-258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
       "at": "2026-12-07T13:55:00.302Z",
       "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "file": "inbox/q002-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "source": "/tmp/claude-501/q224.md",
+      "at": "2026-12-07T16:33:06.554Z",
+      "from": "containerized-workers-224"
+    },
+    {
+      "kind": "answer",
+      "id": "q002",
+      "task": "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "text": "Answer to q002 (task 224): (b). Dispatch one @backend (maestro:backend) for the edits to plugins/maestro/skills/maestro-post-mortem/SKILL.md, the plugin.json patch bump (0.16.31 -> 0.16.32) and the helper's live check. Then continue the Documentation path (review and commit stops as usual).\n\nWhy: the epic already decided this (EPIC.md, decision on 191's post-mortem): the scribe can't edit plugins/, so the backend makes those skill edits, and the user accepts that for now. Do not switch workflows.\n\nApproval: this changes a published skill, so the commit stop is escalated to the user. This answer is not an approval of the edit, the commit or the merge.\n\nIn the done report: name the commit, say whether the full suite was green on it, and say the backend made the edits because the scribe is read-only on plugins/.",
+      "at": "2026-12-07T16:33:18.012Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r119",
+      "task": "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "file": "inbox/r119-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:39:14.139Z",
+      "from": "containerized-workers-224"
+    },
+    {
+      "kind": "report",
+      "id": "r120",
+      "task": "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "file": "inbox/r120-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:39:17.788Z",
+      "from": "containerized-workers-224"
+    },
+    {
+      "kind": "ack",
+      "id": "r119",
+      "file": "inbox/r119-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:40:03.032Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "ack",
+      "id": "r120",
+      "file": "inbox/r120-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:40:03.098Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r121",
+      "task": "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "file": "inbox/r121-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:40:15.426Z",
+      "from": "containerized-workers-224"
+    },
+    {
+      "kind": "report",
+      "id": "r122",
+      "task": "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "file": "inbox/r122-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:40:22.709Z",
+      "from": "containerized-workers-224"
+    },
+    {
+      "kind": "report",
+      "id": "r123",
+      "task": "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "file": "inbox/r123-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:40:22.784Z",
+      "from": "containerized-workers-224"
+    },
+    {
+      "kind": "ack",
+      "id": "r121",
+      "file": "inbox/r121-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:40:24.200Z",
+      "by": "maestro-mgr-4694b70e"
     }
   ],
   "boundaries": {
