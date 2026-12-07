@@ -169,6 +169,7 @@ export {
 export {
   approvalGuardHit,
   approvalGuardReason,
+  lastScriptRefusal,
   renamedManagerHint,
   containerProtections,
   landingStops,

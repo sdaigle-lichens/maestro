@@ -122,23 +122,102 @@ const CLI_NAME = ["maestro", "epic.cjs"].join("-");
  */
 const SHIPPED_SCRIPT = /^(?:maestro-sandbox-allow\.cjs|maestro-install\.js)$/;
 
+/** The maestro entries of the installed-plugins record: the marketplace each came from and its scripts folder. */
+function installedMaestro(): { marketplace: string; scripts: string }[] {
+  const record = readJson(path.join(scriptBase.home, ".claude", "plugins", "installed_plugins.json")) as {
+    plugins?: Record<string, unknown>;
+  } | null;
+  const out: { marketplace: string; scripts: string }[] = [];
+  for (const [key, entries] of Object.entries(record?.plugins ?? {})) {
+    if (!key.startsWith("maestro@") || !Array.isArray(entries)) continue;
+    for (const e of entries as { installPath?: unknown }[])
+      if (typeof e?.installPath === "string" && path.isAbsolute(e.installPath))
+        out.push({ marketplace: key.slice("maestro@".length), scripts: path.join(e.installPath, "scripts") });
+  }
+  return out;
+}
+
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 /** The plugin's scripts folders the installed-plugins record names for maestro (user scope or this machine's). */
 function installedPluginScripts(): string[] {
-  try {
-    const record = JSON.parse(
-      fs.readFileSync(path.join(scriptBase.home, ".claude", "plugins", "installed_plugins.json"), "utf8")
-    ) as { plugins?: Record<string, unknown> } | null;
-    const out: string[] = [];
-    for (const [key, entries] of Object.entries(record?.plugins ?? {})) {
-      if (!key.startsWith("maestro@") || !Array.isArray(entries)) continue;
-      for (const e of entries as { installPath?: unknown }[])
-        if (typeof e?.installPath === "string" && path.isAbsolute(e.installPath))
-          out.push(path.join(e.installPath, "scripts"));
-    }
-    return out;
-  } catch {
-    return [];
+  return installedMaestro().map((e) => e.scripts);
+}
+
+/**
+ * 260: THE TRUST RULE for a shipped script (the epic CLI, its library bundle, the sandbox script, the installer).
+ * A file a session can write is never trusted by its name or its location alone. A file run is the plugin's own
+ * only when its TEXT is byte-identical to a trusted copy AND it sits in a trusted place:
+ *   1. this guard's own folder, its parent or its lib sibling, or the scripts folder of the installed maestro
+ *      plugin (the installPath in ~/.claude/plugins/installed_plugins.json, the version cache); or
+ *   2. the plugin's scripts folder inside the source folder of a local-directory marketplace (the
+ *      known_marketplaces.json entry whose source is a "directory", for the marketplace the plugin was installed
+ *      from; the folder maestro-update runs from then). The source folder is an ordinary repository a session
+ *      can edit, so it is trusted only against the INSTALLED CACHE copy of the same version: the file must be
+ *      byte-identical to the cache's, and every file in its lib folder (the code it loads) must be byte-identical
+ *      to the cache's counterpart. A source copy edited after the install, or a source that moved ahead of the
+ *      installed version, differs and is judged by its text until the plugin is updated.
+ * A same-named copy anywhere else is judged by its text, however identical (its siblings are not checked).
+ * What the rule does not cover: files a trusted script reads that are not code it loads (templates, hooks.json).
+ */
+function sourceScriptFolders(): { source: string; cache: string }[] {
+  const known = readJson(path.join(scriptBase.home, ".claude", "plugins", "known_marketplaces.json")) as Record<
+    string,
+    { source?: { source?: unknown; path?: unknown } } | null
+  > | null;
+  const out: { source: string; cache: string }[] = [];
+  for (const e of installedMaestro()) {
+    const src = known?.[e.marketplace]?.source;
+    if (src?.source === "directory" && typeof src.path === "string" && path.isAbsolute(src.path))
+      out.push({ source: path.join(src.path, "plugins", "maestro", "scripts"), cache: e.scripts });
   }
+  return out;
+}
+
+/** Is every file of `source/lib` byte-identical to its counterpart in `cache/lib`? (No lib folder: nothing is loaded.) */
+function libsMatch(source: string, cache: string): boolean {
+  let names: fs.Dirent[];
+  try {
+    names = fs.readdirSync(path.join(source, "lib"), { withFileTypes: true });
+  } catch {
+    return true;
+  }
+  try {
+    return names.every(
+      (d) =>
+        d.isFile() &&
+        fs.readFileSync(path.join(source, "lib", d.name), "utf8") ===
+          fs.readFileSync(path.join(cache, "lib", d.name), "utf8")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The marketplace source folder rule for the file `at`: "ok" (trusted), "differs" (it sits there but is not the
+ * installed copy's bytes), "lib" (it matches but a lib file differs), or null (it is not in a source folder).
+ */
+function sourceFolderTrust(name: string, text: string, at: string): "ok" | "differs" | "lib" | null {
+  const here = realTarget(at, scriptBase.cwd, scriptBase.home);
+  for (const { source, cache } of sourceScriptFolders()) {
+    // The folder is resolved, the file name is not: a symlink in the folder to a file elsewhere (whose
+    // siblings node would load from there) resolves to another path and is not trusted.
+    if (path.join(realTarget(source, "/", ""), name) !== here) continue;
+    try {
+      if (fs.readFileSync(path.join(cache, name), "utf8") !== text) return "differs";
+    } catch {
+      return "differs";
+    }
+    return libsMatch(source, cache) ? "ok" : "lib";
+  }
+  return null;
 }
 
 /**
@@ -161,10 +240,10 @@ function realScriptPlaces(name: string): string[] {
 }
 
 /**
- * Is this text the REAL shipped script `name` (the epic CLI, its library bundle, or a 257 script)? Only when
- * it is byte-identical to the copy in realScriptPlaces. A file merely named like one is never taken for it:
- * its text is judged like any other script's. (A project copy from an older plugin version differs and is
- * judged: refresh the runtime.)
+ * Is this text the REAL shipped script `name` (the epic CLI, its library bundle, or a 257 script)? Only by the
+ * 260 trust rule above: byte-identical to a trusted copy, and (when `at` is given) the file run sits in a
+ * trusted place. A file merely named like one is never taken for it: its text is judged like any other script's.
+ * (A project copy from an older plugin version differs and is judged: refresh the runtime.)
  */
 function isRealShippedScript(name: string, text: string, at?: string): boolean {
   // `at`: the file the call runs. When given, it must itself BE one of the places (a copy elsewhere is judged).
@@ -177,8 +256,40 @@ function isRealShippedScript(name: string, text: string, at?: string): boolean {
       // not there: try the next place
     }
   }
-  return false;
+  return at !== undefined && sourceFolderTrust(name, text, at) === "ok";
 }
+
+/** 260: why a shipped-named file did not count as the plugin's own (the failed check, named in the refusal). */
+function untrustedBecause(name: string, text: string, at: string | undefined): string {
+  const places = realScriptPlaces(name);
+  const folders = [...new Set([...places.map((p) => path.dirname(p)), ...sourceScriptFolders().map((f) => f.source)])];
+  if (at !== undefined) {
+    const source = sourceFolderTrust(name, text, at);
+    if (source === "lib")
+      return `it sits in the local marketplace's source folder and matches the installed plugin's ${name}, but a file in its lib folder differs from the installed plugin's lib`;
+    if (source === "differs")
+      return `it sits in the local marketplace's source folder but is not byte-identical to the installed plugin's ${name} (edited, or the source is ahead of the installed version: update the plugin)`;
+  }
+  const same = places.some((p) => {
+    try {
+      return fs.readFileSync(p, "utf8") === text;
+    } catch {
+      return false;
+    }
+  });
+  if (at !== undefined && same)
+    return `it is byte-identical to the shipped ${name} but sits outside the trusted places (${folders.join(", ")})`;
+  return `it is not byte-identical to the shipped ${name} (the copy beside the guard, in the installed plugin's scripts folder, or in the marketplace source folder), and a file named like it is judged by its text`;
+}
+
+/** 260: the script a call ran that the guard judged by its text and refused, with the check that failed. */
+export interface ScriptRefusal {
+  file: string;
+  hit: "recorder" | "command";
+  check: string;
+}
+let scriptRefusal: ScriptRefusal | null = null;
+export const lastScriptRefusal = (): ScriptRefusal | null => scriptRefusal;
 
 /** Judge a script file as its language: shell text as a command line, any other as a program. */
 function judgeScriptFile(file: string, shell: boolean, depth: number, args = ""): ShellHit {
@@ -186,16 +297,34 @@ function judgeScriptFile(file: string, shell: boolean, depth: number, args = "")
   const text = readScript(file);
   if (text === null) return null;
   const name = baseName(file);
-  if (
-    (EPIC_CLI.test(name) || SHIPPED_SCRIPT.test(name)) &&
-    (EPIC_CLI.test(name) ? isRealShippedScript(CLI_NAME, text) : isRealShippedScript(name, text, file))
-  )
-    return null;
-  if (shell) return judgeShell(text, text.replace(/\\\n|[\\'"]/g, ""), depth + 1);
-  // A comment is documentation, never a run: a script's usage notes may show a command line. Only
-  // certain comments are stripped (see withoutComments); any doubt leaves the text whole.
-  const code = withoutComments(text, file);
-  return judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
+  const epicNamed = EPIC_CLI.test(name);
+  let why: string | null = null;
+  if (epicNamed || SHIPPED_SCRIPT.test(name)) {
+    if (epicNamed ? isRealShippedScript(CLI_NAME, text) : isRealShippedScript(name, text, file)) return null;
+    why = untrustedBecause(epicNamed ? CLI_NAME : name, text, epicNamed ? undefined : file);
+  }
+  let hit: ShellHit;
+  if (shell) hit = judgeShell(text, text.replace(/\\\n|[\\'"]/g, ""), depth + 1);
+  else {
+    // A comment is documentation, never a run: a script's usage notes may show a command line. Only
+    // certain comments are stripped (see withoutComments); any doubt leaves the text whole.
+    const code = withoutComments(text, file);
+    hit = judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
+  }
+  // 260: the innermost refused script is the one named (a script that runs another is refused for that run).
+  if (hit && scriptRefusal === null) {
+    const expanded = file === "~" || file.startsWith("~/") ? path.join(scriptBase.home, file.slice(1)) : file;
+    const what =
+      hit === "recorder"
+        ? "names the recording hook or a record writer"
+        : "runs the epic CLI's manager-only `approve` or `approval-escalate`";
+    scriptRefusal = {
+      file: path.resolve(scriptBase.cwd, expanded),
+      hit,
+      check: `${why ? why + "; so " : ""}its text ${what}`,
+    };
+  }
+  return hit;
 }
 
 /** A program or redirection that can change a file. */
@@ -528,6 +657,7 @@ export function approvalGuardHit(
   if (typeof toolName !== "string") return null;
   scriptBase.cwd = cwd;
   scriptBase.home = dirs.home;
+  scriptRefusal = null;
   // 237: the shortcut belongs to a Docker worker only. The runtime flag can only keep the text checks ON (a
   // host never gets the shortcut, whatever its folders look like); it never turns them off by itself.
   if (
@@ -687,6 +817,11 @@ export function renamedManagerHint(sessionName: string | null | undefined, epics
   return `This session is named "${sessionName}"; ${recorded}. If this session should manage ${epics.length === 1 ? "that epic" : "one of them"}, ask the user to confirm, then run \`maestro-epic.cjs set-manager ${slug}\` (a renamed manager must re-run it).`;
 }
 
-export function approvalGuardReason(hit: ApprovalGuardHit, note = ""): string {
-  return `Maestro approval guard: ${GUARD_REASONS[hit]}. Do not work around this.${note ? ` ${note}` : ""}`;
+export function approvalGuardReason(hit: ApprovalGuardHit, note = "", refusal: ScriptRefusal | null = null): string {
+  // 260: a script judged as text is named with the check that failed, not the generic manager-only line.
+  const why =
+    refusal && refusal.hit === hit
+      ? `the script ${refusal.file} was refused: ${refusal.check}. The guard reads a script an interpreter runs and judges its text; \`maestro-epic.cjs approve\` and \`approval-escalate\` stay the epic manager's, and a worker asks with \`approval-request\``
+      : GUARD_REASONS[hit];
+  return `Maestro approval guard: ${why}. Do not work around this.${note ? ` ${note}` : ""}`;
 }
