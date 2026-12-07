@@ -292,12 +292,12 @@
     {
       "name": "containerized-workers-241",
       "task": ".claude/maestro-tasks/241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
-      "pane": "w9:p27",
       "added_at": "2026-12-07T00:05:11.545Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-07T01:08:38.150Z"
     }
   ],
   "log": [
@@ -2944,6 +2944,51 @@
       "id": "r109",
       "file": "inbox/r109-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
       "at": "2026-12-07T01:04:10.082Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r110",
+      "task": "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "file": "inbox/r110-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:04:32.562Z",
+      "from": "containerized-workers-241"
+    },
+    {
+      "kind": "ack",
+      "id": "r110",
+      "file": "inbox/r110-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:06:48.071Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r111",
+      "task": "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "file": "inbox/r111-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:04:49.639Z",
+      "from": "containerized-workers-241"
+    },
+    {
+      "kind": "ack",
+      "id": "r111",
+      "file": "inbox/r111-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:06:48.100Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r112",
+      "task": "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "file": "inbox/r112-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:05:42.556Z",
+      "from": "containerized-workers-241"
+    },
+    {
+      "kind": "ack",
+      "id": "r112",
+      "file": "inbox/r112-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:06:48.133Z",
       "by": "maestro-mgr-fa5e07a9"
     }
   ],

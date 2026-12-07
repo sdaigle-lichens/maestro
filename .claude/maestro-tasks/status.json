@@ -1422,7 +1422,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "44ae1fe24d3fe2a1baa8b944686c66d5e8af8bce",
+      "at": "2026-12-07T01:06:10.142Z"
+    }
   },
   "242-ci-runs-the-two-pre-160-negative-control-test-files-instead-of-failing-on-a-shallow-checkout.md": {
     "status": "ready",
