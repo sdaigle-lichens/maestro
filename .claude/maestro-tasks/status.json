@@ -1614,5 +1614,10 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

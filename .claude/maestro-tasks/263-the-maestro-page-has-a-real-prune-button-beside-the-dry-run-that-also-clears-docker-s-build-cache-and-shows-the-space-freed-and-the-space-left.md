@@ -27,3 +27,31 @@ Asked by the user 2026-12-07 after low disk space from worker image builds. Toda
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q006 (2026-12-07T19:34:11.813Z)
+
+Question:
+
+> # Question for task 263 (Prune button)
+>
+> Need decided: where does "space left" come from on the card?
+>
+> Options:
+> 1. Host volume free space where Docker stores its data, plus docker system df usage, each labelled with its source (my default).
+> 2. Only one of them.
+>
+> What I would otherwise assume: show both, labelled, with "unknown" for any value that cannot be read. Docker Desktop keeps its data on a virtual disk, so the host volume's free space may not equal what Docker can use.
+
+Answer:
+
+> Answer to q006 (task 263): option 1, your default. Show both values, each labelled with its source, and "unknown" for any value that can't be read.
+>
+> - Space left: the free space on the host volume that holds Docker's data. That is what the user means: they asked for this button because their Mac's storage is low. On Docker Desktop (macOS), that volume is the one holding Docker Desktop's virtual disk, not the root of the VM. Label it as host disk free space.
+> - Docker usage: the docker system df totals (images, containers, build cache), labelled as reported by Docker.
+> - Say in one short line on the card that Docker Desktop's virtual disk may not shrink on the host straight away after a prune, so the host free space can lag. Do not try to compact the virtual disk.
+>
+> This is direction only. It is not an approval of any stop.
