@@ -1438,7 +1438,12 @@
   },
   "244-a-manager-can-start-a-host-worker-in-a-project-installed-in-ignored-mode-where-git-ignores-the-task-file.md": {
     "status": "ready",
-    "blockedBy": []
+    "blockedBy": [],
+    "landing": {
+      "result": "refused",
+      "reason": "git could not write into the main checkout (sandbox)",
+      "at": "2026-12-07T15:18:09.879Z"
+    }
   },
   "245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md": {
     "status": "done",
