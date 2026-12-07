@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.35"
-  last-update: 6e148bc39b3de82785e60827a0fd54f5cbc2d493
+  version: "3.36"
+  last-update: fc88cbf5265e5eb0dfe2ecb423f605babfbbff93
 ---
 
 # Core ↔ plugin parity
@@ -401,6 +401,11 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `250`'s gate rule (`checkWorkerQuestion`, `workerQuestionRefusal`, from `worker-question-gate.ts`).
   `maestro-worker-question-gate.js` requires both `maestro-session` and `maestro-epic`, so an edit to the
   gate's rule needs the rebuild. The grep stays `0`.
+- `258`: `maestro-session` adds `lockHolder` (`landing.ts`: parses code-graph's JSON skills-update lock
+  into `KIND, pid PID, started …, concepts: …`, or `""` for a bare-token, missing or malformed lock).
+  `waitForLocks` already calls it inside the bundle, so the merge-lock wait names the holder after a
+  rebuild even without the export; no plugin script or test requires the export yet. `landing.ts` gained no
+  imports; the grep stays `0`.
 
 ## Why the build is so specific
 
