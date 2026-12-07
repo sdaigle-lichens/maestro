@@ -799,7 +799,9 @@ describe("the maestro-manager skill tells a renamed manager to re-run set-manage
   it("states that the epic is updated by re-running set-manager, not by the rename", () => {
     const skill = fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md"), "utf8");
     const flat = skill.replace(/\s+/g, " ");
-    expect(flat).toContain("a renamed manager re-runs `set-manager <slug>` to update it");
+    expect(flat).toContain(
+      "a renamed manager asks the user to confirm, then re-runs `set-manager <slug>` to update it"
+    );
     expect(flat).toContain("a typed name wins over the generated one, never over a name the user gave");
   });
 });

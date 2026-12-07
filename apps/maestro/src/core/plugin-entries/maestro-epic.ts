@@ -169,6 +169,7 @@ export {
 export {
   approvalGuardHit,
   approvalGuardReason,
+  renamedManagerHint,
   containerProtections,
   landingStops,
   textChecksNote,

@@ -140,6 +140,7 @@ __export(maestro_epic_exports, {
   recordedWorker: () => recordedWorker,
   refreshRuntimeWords: () => refreshRuntimeWords,
   removeWorker: () => removeWorker,
+  renamedManagerHint: () => renamedManagerHint,
   reportCommandFor: () => reportCommandFor,
   resolveApprovalsInManager: () => resolveApprovalsInManager,
   resolveManagerApproval: () => resolveManagerApproval,
@@ -4257,6 +4258,13 @@ var GUARD_REASONS = {
   command: "only the epic's manager session runs `maestro-epic.cjs approve` or `approval-escalate`; a worker asks with `approval-request`",
   dynamic: "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected"
 };
+function renamedManagerHint(sessionName, epics) {
+  if (!sessionName || !epics.length) return "";
+  if (epics.some((e) => e.workers.includes(sessionName))) return "";
+  const recorded = epics.map((e) => `"${e.slug}" has manager "${e.manager ?? "none recorded"}"`).join("; ");
+  const slug = epics.length === 1 ? epics[0].slug : "<slug>";
+  return `This session is named "${sessionName}"; ${recorded}. If this session should manage ${epics.length === 1 ? "that epic" : "one of them"}, ask the user to confirm, then run \`maestro-epic.cjs set-manager ${slug}\` (a renamed manager must re-run it).`;
+}
 function approvalGuardReason(hit, note = "") {
   return `Maestro approval guard: ${GUARD_REASONS[hit]}. Do not work around this.${note ? ` ${note}` : ""}`;
 }
@@ -4369,6 +4377,7 @@ function approvalGuardReason(hit, note = "") {
   recordedWorker,
   refreshRuntimeWords,
   removeWorker,
+  renamedManagerHint,
   reportCommandFor,
   resolveApprovalsInManager,
   resolveManagerApproval,

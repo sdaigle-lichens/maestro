@@ -632,6 +632,27 @@ const GUARD_REASONS: Record<ApprovalGuardHit, string> = {
     "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected",
 };
 
+/** One epic as the renamed-manager hint sees it: its slug, recorded manager name and worker names. */
+export interface HintEpic {
+  slug: string;
+  manager: string | null;
+  workers: string[];
+}
+
+/**
+ * `241`: the facts a renamed manager needs when the hook refuses `approve` / `approval-escalate`: the
+ * recorded manager of each epic the call names (every epic when it cannot tell), this session's stored
+ * name, and to ask the user before `set-manager`. Empty for a session with no stored name and for a
+ * recorded worker of any listed epic (set-manager refuses workers; they only ask with approval-request).
+ */
+export function renamedManagerHint(sessionName: string | null | undefined, epics: HintEpic[]): string {
+  if (!sessionName || !epics.length) return "";
+  if (epics.some((e) => e.workers.includes(sessionName))) return "";
+  const recorded = epics.map((e) => `"${e.slug}" has manager "${e.manager ?? "none recorded"}"`).join("; ");
+  const slug = epics.length === 1 ? epics[0].slug : "<slug>";
+  return `This session is named "${sessionName}"; ${recorded}. If this session should manage ${epics.length === 1 ? "that epic" : "one of them"}, ask the user to confirm, then run \`maestro-epic.cjs set-manager ${slug}\` (a renamed manager must re-run it).`;
+}
+
 export function approvalGuardReason(hit: ApprovalGuardHit, note = ""): string {
   return `Maestro approval guard: ${GUARD_REASONS[hit]}. Do not work around this.${note ? ` ${note}` : ""}`;
 }
