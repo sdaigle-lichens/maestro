@@ -8,9 +8,9 @@ allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/maestro-step1-gates.cjs"
 
 Convert a plan, spec, or rough idea into **ready-to-run prompt files** under the **repository-root** `.claude/maestro-tasks/` (never `<cwd>/.claude/` or a sub-folder `.claude`; the writer resolves the root as the nearest ancestor with `.claude/maestro.json`, then the git root). Each file is a self-contained, workflow-agnostic prompt the `/maestro` skill classifies and executes end-to-end.
 
-**Epics.** If the user names an epic, you run for a `maestro-manager`, the source is a design or list of specs spanning several epics, or the user asks to expand an existing epic, read [`references/epics.md`](references/epics.md) after Step 1 and follow it alongside the steps below. Its `<scripts>` is `${CLAUDE_PLUGIN_ROOT}/scripts`.
+**Epics.** If the user names an epic, you run for a `maestro-manager`, the source is a design or list of specs spanning several epics, the user asks to expand an existing epic, or the project has epics and the user named none (one question before writing), read [`references/epics.md`](references/epics.md) after Step 1 and follow it alongside the steps below. Its `<scripts>` is `${CLAUDE_PLUGIN_ROOT}/scripts`.
 
-**Plan review.** Read [`references/plan-review.md`](references/plan-review.md) when several epics are planned (automatic), when one large epic or a deferred epic is expanded and the user accepts the one-line offer, or when the user asks for a review (Continue or Fresh) before tasks are written. An ordinary run (no epic) gets no review and no review prompt.
+**Plan review.** Read [`references/plan-review.md`](references/plan-review.md) when several epics are planned (automatic), when a batch is added to an epic that already has ready or running tasks (automatic), when one large epic or a deferred epic is expanded and the user accepts the one-line offer, or when the user asks for a review (Continue or Fresh) before tasks are written. An ordinary run (no epic) gets no review and no review prompt.
 
 **Plan view.** When the user asks to explain, show or visualize a plan or a task, read [`references/plan-view.md`](references/plan-view.md) and build the page. A request about an already-written task needs only that: skip the Process below.
 
@@ -25,6 +25,8 @@ If the text below is missing, empty, or reads `[shell command execution disabled
 Whatever those skills produce (a clarified intent, a design brief) carries into the tasks below.
 
 ### 2. Size the work
+
+**Look at the queue first.** Before proposing any new task, list the queue's ready tasks that no session has claimed or been spawned for (`status.json`; for an epic, `maestro-epic.cjs ready <slug>`). If one already covers the same behaviour or the same passage as the request, propose amending it instead of writing a new task, say which task and why, and let the user choose; `references/epics.md` has the rules (add only, host only, re-sync, note the manager). A claimed or running task is never amended, only named as related.
 
 Decide **how many tasks this needs — starting from one.** Each task file is a full orchestrator run: classification, the start skills, and a cold-spawned subagent per success-path step that re-derives the project context. Two tasks where one would do roughly doubles the tokens and adds a handoff that can lose intent.
 
@@ -45,6 +47,8 @@ When it genuinely is more than one, each task is a **tracer bullet**: a thin ver
 For a single task, say so and show its title and acceptance criteria — don't manufacture a breakdown.
 
 For more than one, present a numbered list with each task's **title**, **blocked by**, and **user stories covered** (if the source has them), and **name the split criterion each boundary meets**; a boundary you can't justify is one to merge. Ask whether any boundary isn't worth a separate run, whether the dependencies are right, and whether anything is too large for one run. Iterate until the user approves.
+
+**Your own pass, for one task or many.** Ask four more questions of every draft, so a run without the reviewer still asks them: is it **already covered** (the runtime, templates, hooks or the project's own skills already do it; name where), does it contradict a **documented rule** (the project's own skills under .claude/skills, agent or skill instructions, earlier task files; name the rule), does a ready or running **sibling** change the same behaviour or passage even with different files (merge or order), and is every criterion **verifiable** by the worker that will run it, in its environment (otherwise add a precondition or a host check in the done report).
 
 **Parallel-safety check (more than one task).** List each task's **touched surfaces**: likely files plus shared surfaces — version files, generated files (bundles, lockfiles, rendered output), shared docs, any new shared helper. For every pair not already ordered by `blockedBy` (directly or transitively) that overlaps, do exactly one of: add a `blockedBy` edge; merge the two; or record `parallel OK, merge order X then Y, Y rebases` in the later task's touched surfaces. **Version and generated files always count as overlap**, even on different lines. Name **one owner** for a helper two tasks need, and who bumps shared version files (one task, or "whoever merges bumps"). Show the user the overlaps and their resolutions.
 

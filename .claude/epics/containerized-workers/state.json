@@ -338,6 +338,15 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "containerized-workers-261",
+      "task": ".claude/maestro-tasks/261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "added_at": "2026-12-07T17:04:31.981Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3282,6 +3291,69 @@
       "verdict": "on-track",
       "effective": "on-track",
       "at": "2026-12-07T16:53:01.723Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "review",
+      "id": "m038",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.review.md",
+      "at": "2026-12-07T17:07:23.807Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "verdict",
+      "id": "m038",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T17:07:33.998Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r124",
+      "task": "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "file": "inbox/r124-230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "at": "2026-12-07T17:10:53.924Z",
+      "from": "containerized-workers-230"
+    },
+    {
+      "kind": "ack",
+      "id": "r124",
+      "file": "inbox/r124-230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "at": "2026-12-07T18:08:35.337Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r125",
+      "task": "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "file": "inbox/r125-230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "at": "2026-12-07T18:09:00.226Z",
+      "from": "containerized-workers-230"
+    },
+    {
+      "kind": "ack",
+      "id": "r125",
+      "file": "inbox/r125-230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "at": "2026-12-07T18:09:06.008Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r126",
+      "task": "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "file": "inbox/r126-230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "at": "2026-12-07T18:09:16.606Z",
+      "from": "containerized-workers-230"
+    },
+    {
+      "kind": "ack",
+      "id": "r126",
+      "file": "inbox/r126-230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "at": "2026-12-07T18:09:44.013Z",
       "by": "maestro-mgr-4694b70e"
     }
   ],
