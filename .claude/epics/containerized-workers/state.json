@@ -368,6 +368,15 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-07T19:18:54.488Z"
+    },
+    {
+      "name": "containerized-workers-263",
+      "task": ".claude/maestro-tasks/263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "added_at": "2026-12-07T19:29:43.088Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3718,6 +3727,96 @@
       "file": "inbox/r143-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
       "at": "2026-12-07T19:17:31.549Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q006",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "file": "inbox/q006-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "source": "/tmp/claude-501/q263.md",
+      "at": "2026-12-07T19:34:00.396Z",
+      "from": "containerized-workers-263"
+    },
+    {
+      "kind": "answer",
+      "id": "q006",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "text": "Answer to q006 (task 263): option 1, your default. Show both values, each labelled with its source, and \"unknown\" for any value that can't be read.\n\n- Space left: the free space on the host volume that holds Docker's data. That is what the user means: they asked for this button because their Mac's storage is low. On Docker Desktop (macOS), that volume is the one holding Docker Desktop's virtual disk, not the root of the VM. Label it as host disk free space.\n- Docker usage: the docker system df totals (images, containers, build cache), labelled as reported by Docker.\n- Say in one short line on the card that Docker Desktop's virtual disk may not shrink on the host straight away after a prune, so the host free space can lag. Do not try to compact the virtual disk.\n\nThis is direction only. It is not an approval of any stop.",
+      "at": "2026-12-07T19:34:11.813Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "review",
+      "id": "m041",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.review.md",
+      "at": "2026-12-07T19:54:34.915Z",
+      "from": "containerized-workers-263"
+    },
+    {
+      "kind": "verdict",
+      "id": "m041",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T19:54:44.038Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "question",
+      "id": "q007",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "file": "inbox/q007-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "source": "/tmp/claude-501/q263-refresh.md",
+      "at": "2026-12-07T21:45:43.840Z",
+      "from": "containerized-workers-263"
+    },
+    {
+      "kind": "answer",
+      "id": "q007",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "text": "Answer to q007 (task 263): the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-263 refresh:runtime on the host. Re-run the parity test and the full verification, then send the commit approval request with the result.\n\nThis is not an approval of any stop.",
+      "at": "2026-12-07T22:00:07.651Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r144",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "file": "inbox/r144-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "at": "2026-12-07T22:01:46.248Z",
+      "from": "containerized-workers-263"
+    },
+    {
+      "kind": "ack",
+      "id": "r144",
+      "file": "inbox/r144-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "at": "2026-12-07T22:02:24.081Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r145",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "file": "inbox/r145-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "at": "2026-12-07T22:02:40.895Z",
+      "from": "containerized-workers-263"
+    },
+    {
+      "kind": "report",
+      "id": "r146",
+      "task": "263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "file": "inbox/r146-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "at": "2026-12-07T22:02:47.001Z",
+      "from": "containerized-workers-263"
+    },
+    {
+      "kind": "ack",
+      "id": "r145",
+      "file": "inbox/r145-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "at": "2026-12-07T22:02:48.226Z",
+      "by": "maestro-mgr-4694b70e"
     }
   ],
   "boundaries": {
