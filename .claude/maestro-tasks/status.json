@@ -1354,11 +1354,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "the main checkout (/Users/samueldaigle/Documents/gits/maestro) has uncommitted changes to 1 tracked path(s) (e.g. .claude/maestro.json) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files and scribe-output/ do not count)",
-      "at": "2026-12-07T18:09:46.868Z"
+      "result": "merged",
+      "sha": "6e2dc604ebd95f9b4a3777567dfef3794e98e91e",
+      "at": "2026-12-07T18:10:12.235Z"
     }
   },
   "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md": {
@@ -1590,6 +1589,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "conflict merging task-261: plugins/maestro/.claude-plugin/plugin.json",
+      "at": "2026-12-07T18:15:07.855Z"
+    }
   }
 }

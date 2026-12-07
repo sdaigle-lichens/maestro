@@ -332,12 +332,12 @@
     {
       "name": "containerized-workers-230",
       "task": ".claude/maestro-tasks/230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
-      "pane": "wR:p29",
       "added_at": "2026-12-07T16:46:00.936Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-07T18:10:30.990Z"
     },
     {
       "name": "containerized-workers-261",
@@ -3354,6 +3354,126 @@
       "id": "r126",
       "file": "inbox/r126-230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
       "at": "2026-12-07T18:09:44.013Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r127",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r127-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:12:25.247Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "ack",
+      "id": "r127",
+      "file": "inbox/r127-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:12:34.391Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r128",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r128-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:12:36.721Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "report",
+      "id": "r129",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r129-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:12:41.670Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "ack",
+      "id": "r128",
+      "file": "inbox/r128-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:12:52.693Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "ack",
+      "id": "r129",
+      "file": "inbox/r129-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:12:52.748Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r130",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r130-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:13:45.867Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "ack",
+      "id": "r130",
+      "file": "inbox/r130-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:13:49.683Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r131",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r131-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:13:49.866Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "ack",
+      "id": "r131",
+      "file": "inbox/r131-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:13:57.788Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r132",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r132-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:14:58.221Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "ack",
+      "id": "r132",
+      "file": "inbox/r132-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:15:06.626Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r133",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r133-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:15:33.124Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "ack",
+      "id": "r133",
+      "file": "inbox/r133-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:15:42.214Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r134",
+      "task": "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "file": "inbox/r134-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:16:09.676Z",
+      "from": "containerized-workers-261"
+    },
+    {
+      "kind": "ack",
+      "id": "r134",
+      "file": "inbox/r134-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
+      "at": "2026-12-07T18:18:00.125Z",
       "by": "maestro-mgr-4694b70e"
     }
   ],
