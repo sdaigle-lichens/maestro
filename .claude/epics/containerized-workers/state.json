@@ -3108,6 +3108,51 @@
       "text": "The user ran `pnpm --dir /home/superadmin/gits/maestro-task-258 refresh:runtime` on the host. Re-run the parity test and the full verification, then continue with @test, @reviewer and @scribe and send the commit request with the result.",
       "at": "2026-12-07T02:57:59.116Z",
       "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r116",
+      "task": "258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "file": "inbox/r116-258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "at": "2026-12-07T03:16:36.802Z",
+      "from": "containerized-workers-258"
+    },
+    {
+      "kind": "ack",
+      "id": "r116",
+      "file": "inbox/r116-258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "at": "2026-12-07T03:16:55.546Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r117",
+      "task": "258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "file": "inbox/r117-258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "at": "2026-12-07T03:31:30.609Z",
+      "from": "containerized-workers-258"
+    },
+    {
+      "kind": "ack",
+      "id": "r117",
+      "file": "inbox/r117-258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "at": "2026-12-07T03:31:52.820Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r118",
+      "task": "258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "file": "inbox/r118-258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "at": "2026-12-07T13:54:47.553Z",
+      "from": "containerized-workers-258"
+    },
+    {
+      "kind": "ack",
+      "id": "r118",
+      "file": "inbox/r118-258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
+      "at": "2026-12-07T13:55:00.302Z",
+      "by": "maestro-mgr-fa5e07a9"
     }
   ],
   "boundaries": {
