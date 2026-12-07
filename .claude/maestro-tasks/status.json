@@ -1440,9 +1440,9 @@
     "status": "done",
     "blockedBy": [],
     "landing": {
-      "result": "refused",
-      "reason": "git could not write into the main checkout (sandbox)",
-      "at": "2026-12-07T15:18:09.879Z"
+      "result": "merged",
+      "sha": "aba0cac2ab6958c5a931574ea6d6a3c456669e0a",
+      "at": "2026-12-07T15:20:33.895Z"
     }
   },
   "245-a-manager-can-ask-another-epic-s-manager-for-a-reply-and-opens-it-when-it-is-closed.md": {
