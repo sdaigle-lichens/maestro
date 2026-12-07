@@ -581,3 +581,42 @@ export interface ManagerChannelsView {
   dialogNotice: string;
   policyNotice: string;
 }
+
+// `263`: the real prune's report (see worker-prune.ts); here so the renderer-safe shared/ipc.ts can name it.
+/** Free space on the host volume holding Docker's data. `path` is the folder that was measured. */
+export interface HostFree {
+  path: string;
+  bytes: number;
+}
+
+/** One `docker system df` row as Docker prints it (human units, e.g. "1.2GB"); null when unreadable. */
+export interface DockerUsage {
+  images: string | null;
+  containers: string | null;
+  buildCache: string | null;
+}
+
+/** What one prune run did, as data. Every number that could not be read is null (shown as "unknown"). */
+export interface PruneReport {
+  /** "ready": docker answered; "missing": the docker command is not installed; "not-running": it is, the daemon did not answer. */
+  docker: "ready" | "missing" | "not-running";
+  dryRun: boolean;
+  /** Stopped worker containers removed (or, in a dry run, that would be). */
+  removedContainers: string[];
+  /** Worker images removed (or that would be), with their size in bytes. */
+  removedImages: Array<{ ref: string; bytes: number }>;
+  /** Bytes freed by the removed images (worker-prune's byte total). */
+  imageBytes: number;
+  /** The build cache step: `requested` false when the option was not given or it was a dry run. */
+  buildCache: { requested: boolean; ran: boolean; reclaimedBytes: number | null; error?: string };
+  /** imageBytes plus the build cache bytes Docker reported; null bytes count as unknown only when the cache step ran and reported none. */
+  freedBytes: number | null;
+  /** Host disk free space after the run (label it so), or null = unknown. */
+  hostFree: HostFree | null;
+  /** `docker system df` after the run, as reported by Docker. */
+  dockerUsage: DockerUsage;
+  /** Failures a person should see: refused removals, failed queries, a failed cache prune. */
+  problems: string[];
+  /** The one-line lag note; always present. */
+  note: string;
+}

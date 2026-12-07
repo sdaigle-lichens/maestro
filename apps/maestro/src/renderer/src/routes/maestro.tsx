@@ -29,6 +29,7 @@ import ChannelLanes from "../components/channel-lanes";
 import SkillRefMark, { SkillRefNotice, SkillRefRecheck } from "../components/skill-ref-mark";
 import LandingSkillPicker from "../components/landing-skill-picker";
 import PrSkillPicker from "../components/pr-skill-picker";
+import { PruneConfirmDialog, PruneReportCard } from "../components/worker-prune-card";
 import { getToolsData } from "../utils/tools";
 import { parseMaxParallelWorkers } from "../utils/manager-spawn";
 import { knownSkillIds, offeredSkillIds } from "../utils/skill-list-ids";
@@ -49,6 +50,7 @@ import type {
   UninstallPlan,
   UninstallReport,
   WorkerLauncherResult,
+  WorkerPruneResult,
   WorkerReadinessData,
   WorkerRuntimeData,
   WorkerImageData,
@@ -1218,7 +1220,9 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
   const [readiness, setReadiness] = useState<WorkerReadinessData | null>(null);
   const [checking, setChecking] = useState(false);
   const [readinessError, setReadinessError] = useState<string | null>(null);
-  const [imageBusy, setImageBusy] = useState<"rebuild" | "prune" | null>(null);
+  const [imageBusy, setImageBusy] = useState<"rebuild" | "prune" | "prune-real" | null>(null);
+  const [confirmPrune, setConfirmPrune] = useState(false);
+  const [pruneResult, setPruneResult] = useState<WorkerPruneResult | null>(null);
   const [imageResult, setImageResult] = useState<{ label: string; result: WorkerLauncherResult } | null>(null);
 
   useEffect(() => {
@@ -1279,10 +1283,29 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
     }
   };
 
+  const runRealPrune = async () => {
+    if (imageBusy) return;
+    setImageBusy("prune-real");
+    setImageResult(null);
+    setPruneResult(null);
+    try {
+      const res = await callMain(() => window.maestro.project.workerImage.prune());
+      setConfirmPrune(false);
+      if (!res.ok) {
+        toast(<>Prune failed: {res.error}</>, { variant: "error" });
+        return;
+      }
+      setPruneResult(res.value);
+    } finally {
+      setImageBusy(null);
+    }
+  };
+
   const runImage = async (kind: "rebuild" | "prune") => {
     if (imageBusy) return;
     setImageBusy(kind);
     setImageResult(null);
+    setPruneResult(null);
     try {
       const label = kind === "rebuild" ? "Rebuild worker image" : "Prune dry run";
       const res = await callMain(() =>
@@ -1439,7 +1462,33 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
             >
               Prune dry run
             </Button>
+            <Button
+              variant="secondary"
+              loading={imageBusy === "prune-real"}
+              disabled={imageBusy !== null}
+              onClick={() => setConfirmPrune(true)}
+            >
+              Prune
+            </Button>
           </div>
+          {confirmPrune && (
+            <PruneConfirmDialog
+              busy={imageBusy === "prune-real"}
+              onCancel={() => setConfirmPrune(false)}
+              onConfirm={() => void runRealPrune()}
+            />
+          )}
+          {pruneResult &&
+            (pruneResult.report ? (
+              <PruneReportCard report={pruneResult.report} />
+            ) : (
+              <div className="flex flex-col gap-1">
+                <div className="text-[12px] text-amber-500">Prune: failed, no report</div>
+                <pre className="m-0 p-2 max-h-60 overflow-auto rounded border border-maestro bg-maestro text-[11px] font-mono whitespace-pre-wrap">
+                  {pruneResult.output || "(no output)"}
+                </pre>
+              </div>
+            ))}
           {imageResult && (
             <div className="flex flex-col gap-1">
               <div className={`text-[12px] ${imageResult.result.ok ? "text-maestro-success" : "text-amber-500"}`}>

@@ -59,6 +59,7 @@ const api: MaestroApi = {
     workerImage: {
       rebuild: () => ipcRenderer.invoke(IPC.workerImageRebuild),
       pruneDryRun: () => ipcRenderer.invoke(IPC.workerImagePruneDryRun),
+      prune: () => ipcRenderer.invoke(IPC.workerImagePrune),
     },
   },
   data: {

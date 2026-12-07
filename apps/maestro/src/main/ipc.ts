@@ -35,6 +35,7 @@ import {
   probeDockerDaemon,
   rebuildWorkerImage,
   pruneWorkerImagesDryRun,
+  pruneWorkerImages,
   blankConfig,
   defaultV3Config,
   seedSkillsFor,
@@ -176,6 +177,7 @@ import type {
   ManagerChannelsData,
   WorkerReadinessData,
   WorkerLauncherResult,
+  WorkerPruneResult,
   RulesData,
   SaveInput,
   UsageStatsPreview,
@@ -742,6 +744,10 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.workerImageRebuild, (): Promise<WorkerLauncherResult> => {
     const projectRoot = currentRoot();
     return projectRoot ? rebuildWorkerImage(projectRoot) : Promise.resolve(noProjectResult);
+  });
+  ipcMain.handle(IPC.workerImagePrune, (): Promise<WorkerPruneResult> => {
+    const projectRoot = currentRoot();
+    return projectRoot ? pruneWorkerImages(projectRoot) : Promise.resolve({ ...noProjectResult, report: null });
   });
   ipcMain.handle(IPC.workerImagePruneDryRun, (): Promise<WorkerLauncherResult> => {
     const projectRoot = currentRoot();
