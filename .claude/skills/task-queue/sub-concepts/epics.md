@@ -232,7 +232,7 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 - **Skip and failure.** `MAESTRO_WORKER_NO_INSTALL=1` skips the step. A failed prepare starts the worker with no container-only dependencies; a failed install starts it with whatever was installed. Both print a `maestro worker:` line.
 - **Timing.** Each start prints the worktree time, the install time and the total on stderr. No before/after figures are recorded yet.
 - **Cleanup.** `finish-worker` removes the worker's modules folder (`removeWorkerModules`).
-- **Image.** Layout 9 installs `rust-just@1.40.0` (`JUST_NPM_PACKAGE`) when the project has a justfile. Unverified against a real build.
+- **Image.** Layout 9 installs `rust-just@1.59.0` (`JUST_NPM_PACKAGE`, `261`) when the project has a justfile. To be confirmed by a host image build.
 - **Unverified (tests only, no real container run yet).** `just verify` inside a container, store reuse by a second worker, the host verifying the same worktree after a container did, and the `check-worker-verify` real-Docker check. `worker-modules-216.test.ts` and `worker-launcher-lib-216.test.ts` cover the arguments, mounts and that every `rt.<name>` the launcher uses is exported.
 
 ## Finishing and pruning workers (`180`)

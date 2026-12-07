@@ -193,7 +193,7 @@ var CONTAINER_USER = "worker";
 var CONTAINER_HOME = "/home/worker";
 var BASE_IMAGE = "node:22-bookworm-slim";
 var CONTAINER_PNPM_STORE = "/pnpm-store";
-var JUST_NPM_PACKAGE = "rust-just@1.40.0";
+var JUST_NPM_PACKAGE = "rust-just@1.59.0";
 var CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(import_node_path3.default.sep).join("/")}`;
 var READONLY_PATHS = [
   ".claude/settings.json",

@@ -31,8 +31,13 @@ export const BASE_IMAGE = "node:22-bookworm-slim";
  * writable by the worker; `pnpm install` then reuses every package an earlier worker fetched.
  */
 export const CONTAINER_PNPM_STORE = "/pnpm-store";
-/** `216`: the `just` the image installs (from npm, prebuilt binary) when the project has a justfile. Unverified against a real build. */
-export const JUST_NPM_PACKAGE = "rust-just@1.40.0";
+/**
+ * `216`, `261`: the `just` the image installs (from npm, prebuilt binary) when the project has a justfile.
+ * An exact pin, so builds stay reproducible. 1.59.0 is the newest rust-just on the npm registry as of
+ * 2026-12-07 (read from the registry, not guessed). To be verified by a real image build on the host:
+ * `just --version` inside the image must print 1.46 or later.
+ */
+export const JUST_NPM_PACKAGE = "rust-just@1.59.0";
 /** `177`: where the host's approvals directory appears inside a worker container (read-only). */
 export const CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(path.sep).join("/")}`;
 

@@ -28,6 +28,7 @@ import {
   worktreePackageManager,
   detectToolchain,
   EMPTY_TOOLCHAIN,
+  JUST_NPM_PACKAGE,
   type ImageSpec,
 } from "../../src/core/worker-runtime.js";
 
@@ -47,6 +48,12 @@ function tmp(): string {
 function put(root: string, rel: string, text: string): void {
   fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
   fs.writeFileSync(path.join(root, rel), text);
+}
+
+/** `261`: an exact `rust-just@X.Y.Z` pin whose minor is 46 or later (the floor the justfile needs). */
+function isAcceptedJustPin(spec: string): boolean {
+  const m = /^rust-just@(\d+)\.(\d+)\.(\d+)$/.exec(spec);
+  return m !== null && (Number(m[1]) > 1 || (Number(m[1]) === 1 && Number(m[2]) >= 46));
 }
 
 describe("which folders get their own node_modules (216)", () => {
@@ -260,6 +267,38 @@ describe("the store, the worker folders and the image (216)", () => {
     expect(dockerfileFor(spec(tc))).toContain("npm install -g rust-just@");
     expect(dockerfileFor(spec())).not.toContain("rust-just");
     expect(imageTagInputs(spec(tc))).not.toEqual(imageTagInputs(spec()));
+  });
+
+  it("pins rust-just to an exact X.Y.Z at minor 46 or later, and the image installs exactly that pin (261)", () => {
+    expect(isAcceptedJustPin(JUST_NPM_PACKAGE), JUST_NPM_PACKAGE).toBe(true);
+    const root = tmp();
+    put(root, "package.json", "{}");
+    put(root, "justfile", "verify:\n  true\n");
+    const line = dockerfileFor(spec(detectToolchain(root)))
+      .split("\n")
+      .find((l) => l.includes("rust-just"));
+    expect(line).toBe(`RUN npm install -g ${JUST_NPM_PACKAGE} && npm cache clean --force`);
+  });
+
+  it("the pin check rejects every form that would not pin a just 1.46 or later (261 sweep)", () => {
+    // accepted: exact pin at the boundary and above
+    for (const ok of ["rust-just@1.46.0", "rust-just@1.59.0", "rust-just@2.0.0", "rust-just@1.100.3"]) {
+      expect(isAcceptedJustPin(ok), ok).toBe(true);
+    }
+    // rejected: just below the boundary, not exact, unpinned, or a range or tag
+    for (const bad of [
+      "rust-just@1.45.9",
+      "rust-just@1.40.0",
+      "rust-just@0.99.0",
+      "rust-just@1.59",
+      "rust-just@^1.59.0",
+      "rust-just@~1.59.0",
+      "rust-just@latest",
+      "rust-just",
+      "just@1.59.0",
+    ]) {
+      expect(isAcceptedJustPin(bad), bad).toBe(false);
+    }
   });
 });
 
