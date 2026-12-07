@@ -1581,9 +1581,10 @@
     "epic": "containerized-workers"
   },
   "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md": {
     "status": "done",

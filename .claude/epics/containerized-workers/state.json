@@ -356,7 +356,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-07T18:59:50.392Z"
     },
     {
       "name": "containerized-workers-260",
@@ -3615,6 +3616,100 @@
       "file": "inbox/r138-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
       "at": "2026-12-07T18:53:37.269Z",
       "by": "host merge"
+    },
+    {
+      "kind": "ack",
+      "id": "r139",
+      "file": "inbox/r139-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:57:04.460Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "question",
+      "id": "q004",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "file": "inbox/q004-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "source": "/tmp/claude-501/q260-refresh.md",
+      "at": "2026-12-07T19:01:34.058Z",
+      "from": "containerized-workers-260"
+    },
+    {
+      "kind": "answer",
+      "id": "q004",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-260 refresh:runtime on the host and said so (the user's run; output not relayed). Re-run the parity test and the full suite, then continue to the commit stop.\n\nPlugin version: 262 merged as 0.16.35, so take 0.16.36 (the host merge will also need main merged in, as 262 touched plugin.json, libs and mirrors).\n\nAcceptance criterion 4 (the unattended /maestro-update run): list it as PENDING in the done report, the user's run after the merge. It cannot be proven before the merge because it needs the plugin cache at the new version. Put the exact steps in the done report so the manager can hand them to the user.",
+      "at": "2026-12-07T19:04:13.255Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "question",
+      "id": "q005",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "file": "inbox/q005-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "source": "/tmp/claude-501/q260-refresh2.md",
+      "at": "2026-12-07T19:06:38.859Z",
+      "from": "containerized-workers-260"
+    },
+    {
+      "kind": "answer",
+      "id": "q005",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-260 refresh:runtime again on the host after the 0.16.36 bump and said \"done\" (the user's run; output not relayed). Re-run the parity test and the full suite, then send the commit request.",
+      "at": "2026-12-07T19:09:29.287Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r140",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "file": "inbox/r140-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:09:55.651Z",
+      "from": "containerized-workers-260"
+    },
+    {
+      "kind": "ack",
+      "id": "r140",
+      "file": "inbox/r140-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:10:34.060Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r141",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "file": "inbox/r141-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:11:08.584Z",
+      "from": "containerized-workers-260"
+    },
+    {
+      "kind": "ack",
+      "id": "r141",
+      "file": "inbox/r141-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:11:53.092Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r142",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "file": "inbox/r142-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:14:35.815Z",
+      "from": "containerized-workers-260"
+    },
+    {
+      "kind": "ack",
+      "id": "r142",
+      "file": "inbox/r142-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:16:37.746Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r143",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "file": "inbox/r143-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:16:55.832Z",
+      "from": "containerized-workers-260"
     }
   ],
   "boundaries": {
