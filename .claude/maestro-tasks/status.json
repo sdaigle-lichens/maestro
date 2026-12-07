@@ -1307,7 +1307,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "cf5046373484bfd0cf1b4d9a47f66a7bbdf76874",
+      "at": "2026-12-07T16:40:56.798Z"
+    }
   },
   "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
     "status": "ready",
@@ -1567,6 +1571,11 @@
     }
   },
   "259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"

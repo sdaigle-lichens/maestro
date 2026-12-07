@@ -322,8 +322,18 @@
     {
       "name": "containerized-workers-224",
       "task": ".claude/maestro-tasks/224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
-      "pane": "wR:p28",
       "added_at": "2026-12-07T16:29:02.837Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-07T16:45:56.868Z"
+    },
+    {
+      "name": "containerized-workers-230",
+      "task": ".claude/maestro-tasks/230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "pane": "wR:p29",
+      "added_at": "2026-12-07T16:46:00.936Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -3240,6 +3250,38 @@
       "id": "r121",
       "file": "inbox/r121-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
       "at": "2026-12-07T16:40:24.200Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "ack",
+      "id": "r122",
+      "file": "inbox/r122-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:41:10.690Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "ack",
+      "id": "r123",
+      "file": "inbox/r123-224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
+      "at": "2026-12-07T16:41:10.743Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "review",
+      "id": "m037",
+      "task": "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.review.md",
+      "at": "2026-12-07T16:52:51.756Z",
+      "from": "containerized-workers-230"
+    },
+    {
+      "kind": "verdict",
+      "id": "m037",
+      "task": "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T16:53:01.723Z",
       "by": "maestro-mgr-4694b70e"
     }
   ],
