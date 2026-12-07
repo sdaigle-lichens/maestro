@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-cc5d4089",
-    "set_at": "2026-12-05T19:51:16.699Z",
-    "session_id": "cc5d4089-4bd6-4020-a967-c8852c5d455a"
+    "name": "maestro-mgr-fa5e07a9",
+    "set_at": "2026-12-06T23:44:43.036Z",
+    "session_id": "fa5e07a9-93ab-434d-8936-3ec9951a2d78"
   },
   "workers": [
     {
@@ -288,6 +288,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-06T02:38:46.378Z"
+    },
+    {
+      "name": "containerized-workers-241",
+      "task": ".claude/maestro-tasks/241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "pane": "w9:p27",
+      "added_at": "2026-12-07T00:05:11.545Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2887,6 +2897,54 @@
       "file": "inbox/n025-from-manager-worker-messaging.md",
       "at": "2026-12-06T21:20:16.701Z",
       "by": "maestro-mgr-cc5d4089"
+    },
+    {
+      "kind": "review",
+      "id": "m034",
+      "task": "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.review.md",
+      "at": "2026-12-07T00:09:25.113Z",
+      "from": "containerized-workers-241"
+    },
+    {
+      "kind": "verdict",
+      "id": "m034",
+      "task": "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T00:09:42.718Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r108",
+      "task": "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "file": "inbox/r108-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T00:43:18.589Z",
+      "from": "containerized-workers-241"
+    },
+    {
+      "kind": "ack",
+      "id": "r108",
+      "file": "inbox/r108-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T00:43:41.445Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r109",
+      "task": "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "file": "inbox/r109-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:01:47.864Z",
+      "from": "containerized-workers-241"
+    },
+    {
+      "kind": "ack",
+      "id": "r109",
+      "file": "inbox/r109-241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md",
+      "at": "2026-12-07T01:04:10.082Z",
+      "by": "maestro-mgr-fa5e07a9"
     }
   ],
   "boundaries": {

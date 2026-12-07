@@ -1419,9 +1419,10 @@
     "epic": "containerized-workers"
   },
   "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "242-ci-runs-the-two-pre-160-negative-control-test-files-instead-of-failing-on-a-shallow-checkout.md": {
     "status": "ready",
@@ -1531,6 +1532,11 @@
     "epic": "install-update-hygiene"
   },
   "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "257-maestro-update-s-own-scripts-pass-the-approval-guard-from-an-ordinary-session-so-the-update-runs-unattended-apart-from-its-intended-questions.md": {
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"

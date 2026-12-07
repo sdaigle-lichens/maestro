@@ -355,6 +355,15 @@
       "file": "inbox/n007-from-containerized-workers.md",
       "at": "2026-12-06T13:53:05.235Z",
       "by": "install-update-hygiene-manager"
+    },
+    {
+      "kind": "note",
+      "id": "n008",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-fa5e07a9",
+      "subject": "New task 257 touches the approval guard, same code as your 255",
+      "file": "inbox/n008-from-containerized-workers.md",
+      "at": "2026-12-06T23:49:02.425Z"
     }
   ],
   "boundaries": {
