@@ -1589,11 +1589,15 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "conflict merging task-261: plugins/maestro/.claude-plugin/plugin.json",
-      "at": "2026-12-07T18:15:07.855Z"
+      "result": "merged",
+      "sha": "afa4a07117a581c4f9d3982b9010104b32561681",
+      "at": "2026-12-07T18:19:04.538Z"
     }
+  },
+  "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }
