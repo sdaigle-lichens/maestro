@@ -293,3 +293,25 @@ inside the shared `provisionWorktree`), and prints what it did.
 - Never overwrites content the worktree already has, and never touches the root `.claude`.
 - The copies also exist in the main checkout, so point 1 never lists them. That is why they never make
   `merge` refuse.
+
+## Ignored task file and runtime (`244`)
+
+In an ignored-mode install `.claude/` is git-excluded: the task file cannot be committed, and a new
+worktree has no `.claude/scripts`, skills or settings. `provisionIgnoredTask` (`worktree-footprint.ts`)
+runs from `worker-worktree`'s `finishPrepare`, also on a re-run, and copies the task file (only when
+`isIgnoredFile` holds) plus the ignored runtime entries (`SESSION_RUNTIME_ENTRIES`: scripts, skills,
+agents, commands, rules, hooks, handoffs, reports, output-styles, `settings.json`, `CLAUDE.md`).
+
+- **Never copied:** the queue, epics, channels and session state (read from the main checkout), any
+  `node_modules` or `.venv`, and secret dot-env files (templates still copy).
+- **Never overwritten:** content the worktree already has is kept.
+- **Links:** a link keeps its own text. An absolute link into the main checkout is copied as is, so it
+  still points there. A dangling link is reported as `NOT copied`.
+- **Failure:** a task file that cannot be copied prints `NOT ready` and leaves the worktree in place; do
+  not launch. `git ls-files` failing prints `NOT ready` too.
+- **Re-runs:** a second run does not repeat the dangling-link warning, because the existing copy counts
+  as present.
+- **Copies are never refreshed.** Later edits to the main checkout's `.claude` files do not reach an
+  existing worktree; edits made in the worktree are lost with it.
+- `ready` marks such a task `copiesIgnoredTask` (only when given a git runner) and says the prepare step
+  copies it.

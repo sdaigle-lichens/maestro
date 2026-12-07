@@ -1,9 +1,11 @@
 // 223: the worktree note handoff-issues prints for a missing payload names a Docker worker ONLY when the
 // worker runs in Docker (MAESTRO_WORKER_RUNTIME=docker). A host worktree run keeps the original wording.
-// Real git repo and the real installed scripts under /tmp/claude-501; nothing mocked. The setup mirrors
+// Real git repo and the real installed scripts under the OS temp dir; nothing mocked. The setup mirrors
 // worktree-channel-delivery.test.ts (104), with the runtime variable set per call and never inherited.
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -15,18 +17,17 @@ const PLUGIN_ROOT = fileURLToPath(new URL("../../../../plugins/maestro", import.
 
 vi.setConfig({ testTimeout: 30_000 });
 
-const BASE = "/tmp/claude-501/maestro-223-note";
-const HOME = "/tmp/claude-501/maestro-223-note/home";
-const ROOT = "/tmp/claude-501/maestro-223-note/repo";
-const WT = "/tmp/claude-501/maestro-223-note/repo-task-002";
-const ROOT_SCRIPT = "/tmp/claude-501/maestro-223-note/repo/.claude/scripts/maestro-task-status.cjs";
-const WT_SCRIPT = "/tmp/claude-501/maestro-223-note/repo-task-002/.claude/scripts/maestro-task-status.cjs";
-const STATE_B =
-  "/tmp/claude-501/maestro-223-note/repo-task-002/.claude/maestro_sessions/sess-223-note-bbb/session.json";
-const LIVE_A = "/tmp/claude-501/maestro-223-note/repo/.claude/maestro_sessions/sess-223-note-aaa";
-const LIVE_B = "/tmp/claude-501/maestro-223-note/repo/.claude/maestro_sessions/sess-223-note-bbb";
-const LIVE_A_LOG = "/tmp/claude-501/maestro-223-note/repo/.claude/maestro_sessions/sess-223-note-aaa/log.jsonl";
-const LIVE_B_LOG = "/tmp/claude-501/maestro-223-note/repo/.claude/maestro_sessions/sess-223-note-bbb/log.jsonl";
+const BASE = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "maestro-223-note-")));
+const HOME = path.join(BASE, "home");
+const ROOT = path.join(BASE, "repo");
+const WT = path.join(BASE, "repo-task-002");
+const ROOT_SCRIPT = path.join(BASE, "repo/.claude/scripts/maestro-task-status.cjs");
+const WT_SCRIPT = path.join(BASE, "repo-task-002/.claude/scripts/maestro-task-status.cjs");
+const STATE_B = path.join(BASE, "repo-task-002/.claude/maestro_sessions/sess-223-note-bbb/session.json");
+const LIVE_A = path.join(BASE, "repo/.claude/maestro_sessions/sess-223-note-aaa");
+const LIVE_B = path.join(BASE, "repo/.claude/maestro_sessions/sess-223-note-bbb");
+const LIVE_A_LOG = path.join(BASE, "repo/.claude/maestro_sessions/sess-223-note-aaa/log.jsonl");
+const LIVE_B_LOG = path.join(BASE, "repo/.claude/maestro_sessions/sess-223-note-bbb/log.jsonl");
 const SESSION_A = "sess-223-note-aaa";
 const SESSION_B = "sess-223-note-bbb";
 
@@ -84,20 +85,14 @@ async function setup(): Promise<void> {
   await installRuntime(
     ROOT,
     PLUGIN_ROOT,
-    "/tmp/claude-501/maestro-223-note/report-defaults.sqlite",
-    "/tmp/claude-501/maestro-223-note/project-tags.sqlite",
-    "/tmp/claude-501/maestro-223-note/handoff-defaults.sqlite"
+    path.join(BASE, "report-defaults.sqlite"),
+    path.join(BASE, "project-tags.sqlite"),
+    path.join(BASE, "handoff-defaults.sqlite")
   );
-  fs.writeFileSync("/tmp/claude-501/maestro-223-note/repo/app.txt", "main\n");
-  fs.mkdirSync("/tmp/claude-501/maestro-223-note/repo/.claude/maestro-tasks", { recursive: true });
-  fs.writeFileSync(
-    "/tmp/claude-501/maestro-223-note/repo/.claude/maestro-tasks/001-a.md",
-    "# 001-a.md\n\n## Blocked by\n\nNone\n"
-  );
-  fs.writeFileSync(
-    "/tmp/claude-501/maestro-223-note/repo/.claude/maestro-tasks/002-b.md",
-    "# 002-b.md\n\n## Blocked by\n\nNone\n"
-  );
+  fs.writeFileSync(path.join(BASE, "repo/app.txt"), "main\n");
+  fs.mkdirSync(path.join(BASE, "repo/.claude/maestro-tasks"), { recursive: true });
+  fs.writeFileSync(path.join(BASE, "repo/.claude/maestro-tasks/001-a.md"), "# 001-a.md\n\n## Blocked by\n\nNone\n");
+  fs.writeFileSync(path.join(BASE, "repo/.claude/maestro-tasks/002-b.md"), "# 002-b.md\n\n## Blocked by\n\nNone\n");
   git(ROOT, "add", "-A");
   git(ROOT, "commit", "-q", "-m", "init");
   git(ROOT, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
@@ -136,7 +131,7 @@ describe("handoff-issues worktree note names a Docker worker only in Docker (223
     expect(run.stdout).not.toContain("Worktree run — the missing-payload advice above");
     // The write itself is unchanged: the orchestrator writes the file into the main checkout.
     expect(run.stdout).toContain("YOU write the channel file");
-    expect(run.stdout).toContain("/tmp/claude-501/maestro-223-note/repo/<that path>");
+    expect(run.stdout).toContain(`${ROOT}/<that path>`);
     expect(run.stdout).toContain("do not ask the user");
   });
 

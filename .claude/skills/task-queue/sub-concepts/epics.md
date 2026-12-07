@@ -522,6 +522,17 @@ claims; one line per outcome; and that the command, manager skill and core modul
   `worker-worktree` again afterwards (that run finds the worktree and writes the grant); the manager
   launches only after that. A failed add also deletes the branch it had just created (unless a worktree
   holds it), so the printed `!` command can still run.
+- **Ignored task file (`244`).** In an ignored-mode install `.claude/` is git-excluded, so the task file
+  can never be committed and a new worktree has no `.claude/scripts` or skills either. When the file is
+  not on the start point but `isIgnoredFile` (exists and `git check-ignore`), `worker-worktree` goes on,
+  and `provisionIgnoredTask` (`worktree-footprint.ts`, run from `finishPrepare`, so also on a re-run)
+  copies the task file and the ignored `.claude` runtime (`SESSION_RUNTIME_ENTRIES`; never the queue,
+  epics, channels or session state) without overwriting anything. A copy git would not ignore in the
+  worktree is removed; for the task file that prints `NOT ready`. `ready` says the file will be copied
+  (`copiesIgnoredTask`, only when the CLI passes `readyTasks` a git runner). Edits made to the copies in
+  the worktree are lost with it. `node_modules`, `.venv` and secret dot-env files are never copied; a
+  link is recreated with its own text (a dangling one is reported); a failed `git ls-files` prints
+  `NOT ready`.
 - **The grant is WRITTEN, not just printed** (decision recorded for the review brief). It goes into the
   new worktree's own `.claude/settings.local.json` (gitignored), merged into any lists already there, as
   `sandbox.filesystem.allowWrite` = the worktree's git directory, `<common>/objects`,
@@ -543,7 +554,9 @@ claims; one line per outcome; and that the command, manager skill and core modul
   project to the hooks, which is why the copy matters.
 - **Where state lands from a worktree session.** Claims, `status.json`, epic records and channels stay in
   the main checkout (`mainCheckoutRoot`, `hookProjectDir`); session state follows the pointer into the
-  worktree. `worker-worktree-204.test.ts` runs it against real repos.
+  worktree. `worker-worktree-204.test.ts` runs it against real repos. In an ignored-mode install the
+  worktree also gets the ignored task file and `.claude` runtime, copied in (`244`, above);
+  `worker-worktree-244.test.ts` covers that copy.
 
 ## Tests
 

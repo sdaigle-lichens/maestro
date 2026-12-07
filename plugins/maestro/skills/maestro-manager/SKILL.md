@@ -169,7 +169,10 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
    0. **Host workers only: make the task's worktree first.** `ready` prints a `1. prepare` line for
       each host task. Make sure the task file is committed on the default branch (the worktree starts
       from it, so a task file that is only in the main checkout is invisible to the worker; the command
-      refuses and creates nothing otherwise). Then run that command exactly as printed. It creates the
+      refuses and creates nothing otherwise). The one exception is a task file git ignores (an
+      ignored-mode install; the `1. prepare` line says so): do not try to commit it, the command copies
+      it into the worktree, with the ignored `.claude` scripts, skills and settings the worker needs,
+      and says so. If it prints `NOT ready` or `NOT copied`, do not launch; tell the user. Then run that command exactly as printed. It creates the
       task's worktree and branch `task-NNN` (the same worktree the worker's orchestrator would have
       made), and writes the worktree's commit grant into that worktree's own gitignored
       `.claude/settings.local.json` (`sandbox.filesystem.allowWrite`: the worktree's git directory, the

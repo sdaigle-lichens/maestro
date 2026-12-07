@@ -1437,7 +1437,7 @@
     "blockedBy": []
   },
   "244-a-manager-can-start-a-host-worker-in-a-project-installed-in-ignored-mode-where-git-ignores-the-task-file.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "landing": {
       "result": "refused",

@@ -336,13 +336,16 @@ export { compareRuntimeVersions, runtimeNeedsRefresh, type RuntimeVersionVerdict
 export { checkWorktreeWrite, MAIN_CHECKOUT_SHARED_DIRS } from "../worktree-write-guard.js";
 
 // What a worktree holds that git does not (`163`): ignored files that would be lost at merge, and
-// the git-excluded nested `.claude` directories copied into a new worktree. The git runner is
-// injected by the CLI. `fs`/`path` only.
+// the git-excluded nested `.claude` directories copied into a new worktree, and (`244`) an ignored
+// task file with the runtime files a worker's session needs. The git runner is injected by the CLI. `fs`/`path` only.
 export {
   ignoredOnlyInWorktree,
   formatIgnoredNotice,
   provisionExcludedDirs,
   formatExcludedProvision,
+  isIgnoredFile,
+  provisionIgnoredTask,
+  formatIgnoredTaskProvision,
   type GitRunner,
 } from "../worktree-footprint.js";
 
