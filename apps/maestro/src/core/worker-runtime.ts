@@ -34,9 +34,9 @@ export const CONTAINER_PNPM_STORE = "/pnpm-store";
 /**
  * `216`, `261`: the `just` the image installs (from npm, prebuilt binary) when the project has a justfile.
  * An exact pin, so builds stay reproducible. 1.59.0 is the newest rust-just on the npm registry as of
- * 2026-12-07 (read from the registry, not guessed). PENDING: not yet verified by a real image build on the
- * host (`262`); `just --version` inside the image must print 1.59.0. Change this to "verified" with the date
- * once the user's host build shows it.
+ * 2026-12-07 (read from the registry, not guessed). Verified 2026-12-07 by the user's real image build on the
+ * host (`262`): `just --version` inside the image printed 1.59.0 (with a test worker_image setting, jq 1.6
+ * and cargo 1.80.0 were present too).
  */
 export const JUST_NPM_PACKAGE = "rust-just@1.59.0";
 /** `177`: where the host's approvals directory appears inside a worker container (read-only). */
