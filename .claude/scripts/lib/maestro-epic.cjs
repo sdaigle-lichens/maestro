@@ -3896,22 +3896,40 @@ function withoutComments(text2, file) {
   return text2.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, " ").replace(/^[ \t]*\/\/[^\n]*$/gm, "");
 }
 var CLI_NAME = ["maestro", "epic.cjs"].join("-");
-function realCliPlaces() {
-  if (typeof __dirname !== "string") return [];
-  const places = [
-    import_node_path18.default.join(__dirname, CLI_NAME),
-    import_node_path18.default.join(__dirname, "..", CLI_NAME),
-    import_node_path18.default.join(__dirname, "lib", CLI_NAME)
-  ];
-  if (__dirname.endsWith(import_node_path18.default.join("apps", "maestro", "src", "core"))) {
-    const scripts = import_node_path18.default.join(__dirname, "..", "..", "..", "..", "plugins", "maestro", "scripts");
-    places.push(import_node_path18.default.join(scripts, CLI_NAME), import_node_path18.default.join(scripts, "lib", CLI_NAME));
+var SHIPPED_SCRIPT = /^(?:maestro-sandbox-allow\.cjs|maestro-install\.js)$/;
+function installedPluginScripts() {
+  try {
+    const record = JSON.parse(
+      import_node_fs19.default.readFileSync(import_node_path18.default.join(scriptBase.home, ".claude", "plugins", "installed_plugins.json"), "utf8")
+    );
+    const out = [];
+    for (const [key, entries] of Object.entries(record?.plugins ?? {})) {
+      if (!key.startsWith("maestro@") || !Array.isArray(entries)) continue;
+      for (const e of entries)
+        if (typeof e?.installPath === "string" && import_node_path18.default.isAbsolute(e.installPath))
+          out.push(import_node_path18.default.join(e.installPath, "scripts"));
+    }
+    return out;
+  } catch {
+    return [];
   }
+}
+function realScriptPlaces(name) {
+  const folders = installedPluginScripts();
+  if (typeof __dirname === "string") {
+    folders.push(__dirname, import_node_path18.default.join(__dirname, ".."), import_node_path18.default.join(__dirname, "lib"));
+    if (__dirname.endsWith(import_node_path18.default.join("apps", "maestro", "src", "core")))
+      folders.push(import_node_path18.default.join(__dirname, "..", "..", "..", "..", "plugins", "maestro", "scripts"));
+  }
+  const places = folders.map((d) => import_node_path18.default.join(d, name));
+  if (name === CLI_NAME) places.push(...folders.map((d) => import_node_path18.default.join(d, "lib", name)));
   return places;
 }
-function isRealEpicCli(text2) {
-  for (const place of realCliPlaces()) {
+function isRealShippedScript(name, text2, at) {
+  const here = at === void 0 ? null : realTarget(at, scriptBase.cwd, scriptBase.home);
+  for (const place of realScriptPlaces(name)) {
     try {
+      if (here !== null && realTarget(place, "/", "") !== here) continue;
       if (import_node_fs19.default.readFileSync(place, "utf8") === text2) return true;
     } catch {
     }
@@ -3922,7 +3940,9 @@ function judgeScriptFile(file, shell, depth, args = "") {
   if (depth > 4) return null;
   const text2 = readScript(file);
   if (text2 === null) return null;
-  if (EPIC_CLI.test(baseName(file)) && isRealEpicCli(text2)) return null;
+  const name = baseName(file);
+  if ((EPIC_CLI.test(name) || SHIPPED_SCRIPT.test(name)) && (EPIC_CLI.test(name) ? isRealShippedScript(CLI_NAME, text2) : isRealShippedScript(name, text2, file)))
+    return null;
   if (shell) return judgeShell(text2, text2.replace(/\\\n|[\\'"]/g, ""), depth + 1);
   const code = withoutComments(text2, file);
   return judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
