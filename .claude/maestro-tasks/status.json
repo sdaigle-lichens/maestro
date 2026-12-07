@@ -1351,9 +1351,15 @@
     }
   },
   "230-to-maestro-tasks-reviews-a-batch-added-to-an-epic-against-the-concept-skills-and-the-epic-s-ready-tickets-before-writing-it.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "the main checkout (/Users/samueldaigle/Documents/gits/maestro) has uncommitted changes to 1 tracked path(s) (e.g. .claude/maestro.json) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files and scribe-output/ do not count)",
+      "at": "2026-12-07T18:09:46.868Z"
+    }
   },
   "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md": {
     "status": "done",
@@ -1581,8 +1587,9 @@
     "epic": "containerized-workers"
   },
   "261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   }
 }
