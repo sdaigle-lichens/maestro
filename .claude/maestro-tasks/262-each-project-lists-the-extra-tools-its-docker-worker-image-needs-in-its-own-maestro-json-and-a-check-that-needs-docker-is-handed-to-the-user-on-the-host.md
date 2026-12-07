@@ -30,3 +30,21 @@ Observed 2026-12-07 in another project of the user's: its Docker worker's full v
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q003 (2026-12-07T18:31:22.226Z)
+
+Question:
+
+> Task 262: code changes are complete (backend, frontend, manager review on-track). Before the @test step I need the host refresh so the parity test can pass. Please have the user run on the host, exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-262 refresh:runtime
+>
+> and tell me when it has run. I will then run the parity test and the full verification. Also outstanding later (user, host): the real image build proof (just --version 1.59.0; jq and cargo with a test worker_image setting); I will send exact commands with the commit request.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-262 refresh:runtime on the host and said "done" (the user's run; output not relayed). Run the parity test and the full verification, then continue. Send the image build commands with the commit request.

@@ -29,3 +29,43 @@ Follow-up to the task that let maestro-update's own scripts pass the approval gu
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q004 (2026-12-07T19:04:13.255Z)
+
+Question:
+
+> Task 260: implementation, @test, @reviewer and @scribe are done in /Users/samueldaigle/Documents/gits/maestro-task-260 (uncommitted). The manager review was on-track and your hooks.md notes are written.
+>
+> Needed on the host BEFORE the commit stop, relayed to the user: ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-260 refresh:runtime
+>
+> Why: the worker container cannot write .claude/scripts, so two tests in apps/maestro/test/core/parity.test.ts (stale mirrors of .claude/scripts/lib/maestro-epic.cjs and .claude/scripts/maestro-approval-guard.cjs) fail until it runs. Full suite is otherwise green: 6163 of 6165, lint, check and typecheck clean.
+>
+> Also for the user (acceptance criterion 4, their run, cannot be done in a container): after landing and merging 260 and refreshing the main checkout, update the plugin cache to 0.16.35, open a fresh ordinary session in a project that loads the maestro plugin from this repo as a local-directory marketplace, run /maestro-update, and record each step's result: sandbox-allow dry run, installer, render orchestrator, forked-agent review, stale-refs, workflow-drift.
+>
+> Please relay the refresh command and tell me when it has run, and whether the user's run should be listed as pending in the done report.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-260 refresh:runtime on the host and said so (the user's run; output not relayed). Re-run the parity test and the full suite, then continue to the commit stop.
+>
+> Plugin version: 262 merged as 0.16.35, so take 0.16.36 (the host merge will also need main merged in, as 262 touched plugin.json, libs and mirrors).
+>
+> Acceptance criterion 4 (the unattended /maestro-update run): list it as PENDING in the done report, the user's run after the merge. It cannot be proven before the merge because it needs the plugin cache at the new version. Put the exact steps in the done report so the manager can hand them to the user.
+
+### q005 (2026-12-07T19:09:29.287Z)
+
+Question:
+
+> Task 260: per your answer I bumped plugins/maestro/.claude-plugin/plugin.json to 0.16.36 in /Users/samueldaigle/Documents/gits/maestro-task-260 (uncommitted). .claude/maestro.json still records runtimeVersion 0.16.35, which only refresh:runtime updates.
+>
+> Needed on the host once more, relayed to the user, BEFORE the commit stop: ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-260 refresh:runtime
+>
+> Then I re-run the parity test and the full suite (last full run before the bump: 313 files, 6123 passed, exit 0) and send the commit request with the green result. Please tell me when it has run.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-260 refresh:runtime again on the host after the 0.16.36 bump and said "done" (the user's run; output not relayed). Re-run the parity test and the full suite, then send the commit request.

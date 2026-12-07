@@ -34,3 +34,10 @@ A manager's ticket review (2026-12-04) of a batch written for the containerized-
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** The task was routed under the Documentation workflow, but its edits are under plugins/, which @scribe may not edit; it ended HANDOFF: partial with no route and the run restarted under Backend.
+  **Fix:** none
+- **Problem:** The task text told the builder to name the project's concept skills in published prose, which code-graph-plugin.test.ts forbids; @test failed round 1 and sent the wording back. Also @test ended with the label 'test -> backend' (no matching edge) and agents returned no channel payloads, so the orchestrator wrote them.
+  **Fix:** none

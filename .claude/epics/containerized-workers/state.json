@@ -366,7 +366,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-07T19:18:54.488Z"
     }
   ],
   "log": [
@@ -3710,6 +3711,13 @@
       "file": "inbox/r143-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
       "at": "2026-12-07T19:16:55.832Z",
       "from": "containerized-workers-260"
+    },
+    {
+      "kind": "ack",
+      "id": "r143",
+      "file": "inbox/r143-260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "at": "2026-12-07T19:17:31.549Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {

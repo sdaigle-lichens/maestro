@@ -32,3 +32,28 @@ Two edits to the published maestro-post-mortem skill (plugins/maestro/skills/mae
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q002 (2026-12-07T16:33:18.012Z)
+
+Question:
+
+> Task 224, Documentation workflow (success path: @scribe only).
+>
+> The @scribe ended HANDOFF: partial and made no edits. Its contract makes it read-only on plugins/ and plugin.json, but this task's only changes are to plugins/maestro/skills/maestro-post-mortem/SKILL.md and a plugin.json patch bump (0.16.31 -> 0.16.32). It also would not run the helper for the required live verification. No condition edge handles "partial" in Documentation.
+>
+> What I need decided: which agent may make the edits? Options: (a) re-run under the "default" or "Backend" workflow (@backend can edit plugins/); (b) dispatch one agent outside the workflow (e.g. maestro:backend) for just these edits plus the helper check; (c) stop.
+> What I would otherwise assume: (b), one @backend dispatch, then continue the Documentation path.
+
+Answer:
+
+> Answer to q002 (task 224): (b). Dispatch one @backend (maestro:backend) for the edits to plugins/maestro/skills/maestro-post-mortem/SKILL.md, the plugin.json patch bump (0.16.31 -> 0.16.32) and the helper's live check. Then continue the Documentation path (review and commit stops as usual).
+>
+> Why: the epic already decided this (EPIC.md, decision on 191's post-mortem): the scribe can't edit plugins/, so the backend makes those skill edits, and the user accepts that for now. Do not switch workflows.
+>
+> Approval: this changes a published skill, so the commit stop is escalated to the user. This answer is not an approval of the edit, the commit or the merge.
+>
+> In the done report: name the commit, say whether the full suite was green on it, and say the backend made the edits because the scribe is read-only on plugins/.
