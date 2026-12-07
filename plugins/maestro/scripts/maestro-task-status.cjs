@@ -1672,6 +1672,7 @@ function mergeWorktreeTask(arg) {
     files: settings.lockFiles.map((f) => path.join(projectDir, f)),
     timeoutSeconds: settings.lockTimeoutSeconds,
     exists: (f) => fs.existsSync(f),
+    read: (f) => fs.readFileSync(f, "utf8"),
     now: () => Date.now(),
     sleep: sleepMs,
     log: say,

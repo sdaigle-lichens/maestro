@@ -400,6 +400,7 @@ export {
   readLandingSettings,
   isAutoCommitPath,
   waitForLocks,
+  lockHolder,
   commitAutoPaths,
   undoAutoCommit,
   AUTO_COMMIT_SUBJECT,

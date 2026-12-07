@@ -16,7 +16,7 @@ its one reader. Every path and glob is relative to the project; Maestro's own st
 | --- | --- |
 | `auto_commit_paths` | Tracked changes matching these are committed by `merge` as one separate `chore` commit, then the merge runs. Any other tracked change still refuses and lists the paths. |
 | `never_commit_paths` | Never committed and never block landing. They win over `auto_commit_paths`. |
-| `lock_files` | While one exists, `merge` waits, printing what it waits for. |
+| `lock_files` | While one exists, `merge` waits, printing what it waits for and, when the lock file records one, its holder (`258`). |
 | `lock_timeout_seconds` | The wait bound; default 90. On timeout `merge` refuses and names the lock. |
 | `regenerate` | `[{ "paths": [...], "command": "..." }]`. A conflict confined to these paths is resolved by running `command` and continuing. A conflict on any other path stops for the user. |
 

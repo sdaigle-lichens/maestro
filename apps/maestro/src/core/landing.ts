@@ -161,6 +161,8 @@ export interface LockWaitInput {
   timeoutSeconds: number;
   pollMs?: number;
   exists: (file: string) => boolean;
+  /** Optional: the lock file's text, when it records its holder (`258`); absent or throwing means no holder is named. */
+  read?: (file: string) => string | undefined;
   now: () => number;
   sleep: (ms: number) => void;
   log: (line: string) => void;
@@ -168,13 +170,50 @@ export interface LockWaitInput {
 
 export type LockWaitResult = { ok: true; waited: boolean } | { ok: false; held: string[] };
 
+/**
+ * `258`: who holds a lock. code-graph's unattended skills update writes its lock as ONE JSON object:
+ * `token` (string), `kind` (string), `concepts` (string array, empty = none named), `startedAt`
+ * (ISO 8601) and `pid` (number). Returns `KIND, pid PID, started STARTEDAT, concepts: A, B` (no concepts
+ * part when empty), or "" for anything else (an older lock is the bare token text, no file, malformed
+ * JSON), so the caller's message stays as it was.
+ */
+export function lockHolder(text: string | undefined): string {
+  if (!text) return "";
+  let rec: unknown;
+  try {
+    rec = JSON.parse(text);
+  } catch {
+    return "";
+  }
+  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return "";
+  const { kind, concepts, startedAt, pid } = rec as Record<string, unknown>;
+  if (typeof kind !== "string" || typeof startedAt !== "string" || typeof pid !== "number") return "";
+  const named = Array.isArray(concepts) ? concepts.filter((c): c is string => typeof c === "string") : [];
+  return `${kind}, pid ${pid}, started ${startedAt}${named.length ? `, concepts: ${named.join(", ")}` : ""}`;
+}
+
 /** Wait, at most `timeoutSeconds`, until none of the lock files exists, saying what is waited for. */
 export function waitForLocks(input: LockWaitInput): LockWaitResult {
   const held = () => input.files.filter((f) => input.exists(f));
   let current = held();
   if (!current.length) return { ok: true, waited: false };
+  const holders = () =>
+    current
+      .map((f) => {
+        let text: string | undefined;
+        try {
+          text = input.read?.(f);
+        } catch {
+          text = undefined;
+        }
+        const who = lockHolder(text);
+        return who ? `${f} held by ${who}` : "";
+      })
+      .filter(Boolean);
+  const named = holders();
   input.log(
-    `waiting up to ${input.timeoutSeconds}s for ${current.length} lock file(s) to be released: ${current.join(", ")}`
+    `waiting up to ${input.timeoutSeconds}s for ${current.length} lock file(s) to be released: ${current.join(", ")}` +
+      (named.length ? ` (${named.join(" | ")})` : "")
   );
   const deadline = input.now() + input.timeoutSeconds * 1000;
   while (current.length) {

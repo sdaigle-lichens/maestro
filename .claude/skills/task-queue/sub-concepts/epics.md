@@ -329,9 +329,7 @@ enable the id. It does not show that Claude loads the plugin.
 - **Git identity** is not an image input. `run` passes `GIT_AUTHOR_*`/`GIT_COMMITTER_*` as environment
   at launch (`dockerLaunchCommandFor`), so no layer holds it.
 - **`claude` CLI** is installed in the image as before; the worker's own flow calls it.
-- **`pnpm refresh:runtime` in a container.** `refreshRuntimeWords` tells a containerized worker to ask
-  the user to run it on the host, since `.claude/scripts` and `.claude/settings.json` are read-only
-  there. Host wording is unchanged. `maestro-task-status.cjs` uses it in the refresh hint.
+- **`pnpm refresh:runtime` in a container (`258`).** A containerized worker asks, once and before its commit stop, for `pnpm --dir <its task worktree> refresh:runtime` on the host (`.claude/scripts` and `.claude/settings.json` are read-only there). The instruction reaches the worker through the orchestrator template's containerized-worker paragraph and the land-the-task skill. `refreshRuntimeWords()` exists in `worker-runtime.ts` but has no caller, so it is not the instruction path. Host wording is unchanged.
 - **Real-Docker check.** `apps/maestro/scripts/check-worker-verify.sh` (user-run, `! bash ...`) builds
   the image and runs `verify_command` in it. Not yet run for this change.
 

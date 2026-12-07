@@ -127,7 +127,7 @@ bundles, a refresh of mirrored copies), run it now from `<WT>`, then `git -C <WT
 again. When the step writes a path the sandbox blocks, hand the user the `!` command (step 0).
 In a containerized worker (`MAESTRO_WORKER_RUNTIME` is `docker`), `.claude/scripts` and
 `.claude/settings.json` are read-only by design: a `pnpm refresh:runtime` step is never run there. Ask
-the user to run it on the host, in the same repository folder, and continue once they have.
+the user to run exactly `pnpm --dir <WT> refresh:runtime` on the host (`<WT>` is this worktree's absolute path, `git rev-parse --show-toplevel`; the user pastes it with the `!` prefix, and plain `pnpm refresh:runtime` would refresh the main checkout instead). Ask once, as soon as the plugin changes are complete and before the commit stop; under manager approval the request goes to the manager, who relays it, and with no manager you ask in your own pane. Wait until it is said to have run, re-run the parity test and the full verification, and only then send the commit request with the green result. A parity failure caused only by the missing refresh is never reported as a red suite.
 
 If steps 3 to 5 changed anything, commit it on `<BRANCH>` once approved (**Asking for an
 approval**, `commit`, with the new HEAD) and take the new SHA.

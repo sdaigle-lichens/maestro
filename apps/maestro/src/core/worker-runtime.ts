@@ -220,14 +220,29 @@ export function isContainerWorker(env: Record<string, string | undefined> = proc
 /**
  * `179`: the instruction for a refresh of the tracked runtime (`pnpm refresh:runtime`). In a
  * containerized worker `.claude/scripts` and `.claude/settings.json` are mounted read-only by design,
- * so the command cannot run there: the user runs it on the host, in the same folder. A host worker
- * keeps the original wording (a sandboxed one still hands the user `! pnpm refresh:runtime`).
+ * so the command cannot run there: the user runs it on the host. `258`: a containerized worker works
+ * in its own task worktree, so the request is ONE exact command naming that worktree by absolute path,
+ * `pnpm --dir <worktree> refresh:runtime` (run in the main checkout it would rewrite main's config and
+ * leave the worktree's mirrors stale). `worktree` is the worker's own top-level folder; absent, the words
+ * say how to read it (`git rev-parse --show-toplevel`), never a guessed path. The request comes once the
+ * plugin changes are complete and BEFORE the commit stop: the worker waits, then re-runs the parity test
+ * and the full verification, and only then sends the commit request green. A host worker keeps the
+ * original wording (a sandboxed one still hands the user `! pnpm refresh:runtime`).
  */
-export function refreshRuntimeWords(env: Record<string, string | undefined> = process.env): string {
-  return isContainerWorker(env)
-    ? "run `pnpm refresh:runtime` on the HOST, not in this container: `.claude/scripts` and `.claude/settings.json` are read-only here by design. " +
-        "Ask the user to run exactly `pnpm refresh:runtime` in their own terminal in this repository (the container's repo is the same folder), then continue"
-    : "run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)";
+export function refreshRuntimeWords(env: Record<string, string | undefined> = process.env, worktree?: string): string {
+  if (!isContainerWorker(env))
+    return "run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)";
+  const where = worktree?.trim();
+  const command = where
+    ? `\`pnpm --dir ${where} refresh:runtime\``
+    : "`pnpm --dir <worktree> refresh:runtime` with <worktree> the absolute path `git rev-parse --show-toplevel` prints in this session";
+  return (
+    "run `pnpm refresh:runtime` on the HOST, not in this container: `.claude/scripts` and `.claude/settings.json` are read-only here by design. " +
+    `Ask once, when your plugin changes are complete and BEFORE the commit stop, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout). ` +
+    "Under manager approval send that request to the manager, who relays it; with no manager, ask the user in your own pane. " +
+    "Wait until it is said to have run, then re-run the parity test and the full verification, and only then send the commit request with the green result. " +
+    "A parity failure caused only by the missing refresh is never reported as a red suite"
+  );
 }
 
 /** POSIX single-quote a value. */
