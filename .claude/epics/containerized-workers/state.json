@@ -302,12 +302,12 @@
     {
       "name": "containerized-workers-257",
       "task": ".claude/maestro-tasks/257-maestro-update-s-own-scripts-pass-the-approval-guard-from-an-ordinary-session-so-the-update-runs-unattended-apart-from-its-intended-questions.md",
-      "pane": "w9:p28",
       "added_at": "2026-12-07T01:10:29.534Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-07T02:25:15.232Z"
     }
   ],
   "log": [
@@ -3047,6 +3047,21 @@
       "id": "r114",
       "file": "inbox/r114-257-maestro-update-s-own-scripts-pass-the-approval-guard-from-an-ordinary-session-so-the-update-runs-unattended-apart-from-its-intended-questions.md",
       "at": "2026-12-07T02:11:27.809Z",
+      "by": "maestro-mgr-fa5e07a9"
+    },
+    {
+      "kind": "report",
+      "id": "r115",
+      "task": "257-maestro-update-s-own-scripts-pass-the-approval-guard-from-an-ordinary-session-so-the-update-runs-unattended-apart-from-its-intended-questions.md",
+      "file": "inbox/r115-257-maestro-update-s-own-scripts-pass-the-approval-guard-from-an-ordinary-session-so-the-update-runs-unattended-apart-from-its-intended-questions.md",
+      "at": "2026-12-07T02:11:29.395Z",
+      "from": "containerized-workers-257"
+    },
+    {
+      "kind": "ack",
+      "id": "r115",
+      "file": "inbox/r115-257-maestro-update-s-own-scripts-pass-the-approval-guard-from-an-ordinary-session-so-the-update-runs-unattended-apart-from-its-intended-questions.md",
+      "at": "2026-12-07T02:22:15.038Z",
       "by": "maestro-mgr-fa5e07a9"
     }
   ],
