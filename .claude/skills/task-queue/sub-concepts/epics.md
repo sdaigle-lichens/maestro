@@ -423,7 +423,7 @@ commit only through reason `user-approval`.
 the key. It misses relative paths in Bash, command aliases, a `MAESTRO_APPROVALS_DIR` override, obfuscated
 commands, and a session renamed to the manager's name. Docker workers are isolated by their read-only mount.
 `200`: if `lib/maestro-epic.cjs` cannot load, the guard asks about a `git commit` or `git merge` through a shell
-tool instead of allowing it (fail closed); other calls are unaffected.
+tool instead of allowing it (fail closed); other calls are unaffected. `241`: a refused `approve` or `approval-escalate` (command hit) names a renamed manager's both names and says to ask the user before `set-manager`; a recorded worker or unnamed session gets no such hint, and the refusal stands.
 
 ## Epic boundaries: `boundary` (`158`)
 

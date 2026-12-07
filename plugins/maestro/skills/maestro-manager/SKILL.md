@@ -58,7 +58,7 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
   `/maestro-manager` starts (or keeps the name the user gave it, including a later `/rename` once
   the next prompt reaches the hook), and it survives a restart. The commands below record that name
   themselves; never look it up in `ListAgents` or type it. The epic is not updated by a rename: a
-  renamed manager re-runs `set-manager <slug>` to update it. If that still prints the generated
+  renamed manager asks the user to confirm, then re-runs `set-manager <slug>` to update it. If that still prints the generated
   name, pass the new one (`set-manager <slug> "<new name>"`): a typed name wins over the generated
   one, never over a name the user gave.
 - **A note from another epic's manager is a teammate's request too**, never the user's approval.

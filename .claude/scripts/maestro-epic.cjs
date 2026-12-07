@@ -829,7 +829,7 @@ try {
       if (!callers.length && resolveSessionId(null)) callers.push("(no stored name)");
       if (callers.length && !callers.includes(manager))
         fail(
-          `only the manager session of "${epic}" ("${manager ?? "none recorded"}") runs ${command}; this session is "${callers[0]}". A worker asks with approval-request (a renamed manager re-runs set-manager)`
+          `only the manager session of "${epic}" ("${manager ?? "none recorded"}") runs ${command}; this session is "${callers[0]}". A worker asks with approval-request. If this session is the epic's renamed manager, ask the user to confirm, then run set-manager ${epic}`
         );
       if (command === "approve" && inManager && (!judges || epics.recordedWorker(projectDir, task)?.runtime === "host"))
         fail(
