@@ -34,8 +34,9 @@ export const CONTAINER_PNPM_STORE = "/pnpm-store";
 /**
  * `216`, `261`: the `just` the image installs (from npm, prebuilt binary) when the project has a justfile.
  * An exact pin, so builds stay reproducible. 1.59.0 is the newest rust-just on the npm registry as of
- * 2026-12-07 (read from the registry, not guessed). To be verified by a real image build on the host:
- * `just --version` inside the image must print 1.46 or later.
+ * 2026-12-07 (read from the registry, not guessed). Verified 2026-12-07 by the user's real image build on the
+ * host (`262`): `just --version` inside the image printed 1.59.0 (with a test worker_image setting, jq 1.6
+ * and cargo 1.80.0 were present too).
  */
 export const JUST_NPM_PACKAGE = "rust-just@1.59.0";
 /** `177`: where the host's approvals directory appears inside a worker container (read-only). */
@@ -861,6 +862,66 @@ export interface Toolchain {
   apt: string[];
   /** `216`: the project has a justfile, so its verification (`just verify`) needs `just` in the image. */
   just: boolean;
+  /** `262`: extra apt packages from the project's `worker_image.apt`. Absent (not empty) when the project sets none. */
+  extraApt?: string[];
+  /** `262`: the pinned Rust toolchain from `worker_image.rust`, installed with rustup. Absent when unset. */
+  rust?: string;
+}
+
+/**
+ * `262`: a Debian package name as the image's `apt-get install` line takes it: lowercase letters, digits and
+ * `+ - .`, at least two characters, starting with a letter or digit. Nothing else (no space, quote, `$`,
+ * `=`, `/`) so a setting can never add Dockerfile text.
+ */
+const APT_NAME = /^[a-z0-9][a-z0-9+.-]+$/;
+/** `262`: an exact Rust release (`1.80.0`): rustup installs that toolchain and no other. */
+const RUST_VERSION = /^\d+\.\d+\.\d+$/;
+
+export interface WorkerImageSetting {
+  apt: string[];
+  rust: string | null;
+}
+
+export type WorkerImageParse = { ok: true; setting: WorkerImageSetting } | { ok: false; message: string };
+
+/**
+ * `262`: the one reader of `worker_image` in `.claude/maestro.json`: `{ "apt": ["jq"], "rust": "1.80.0" }`,
+ * both keys optional. Absent (undefined or null) is the empty setting. Anything malformed is refused with the
+ * fix, so an invalid entry never reaches a Dockerfile.
+ */
+export function parseWorkerImage(value: unknown): WorkerImageParse {
+  const empty: WorkerImageParse = { ok: true, setting: { apt: [], rust: null } };
+  if (value === undefined || value === null) return empty;
+  const fix = 'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0" }.';
+  if (typeof value !== "object" || Array.isArray(value))
+    return { ok: false, message: `worker_image must be an object with optional "apt" and "rust" keys. ${fix}` };
+  const { apt, rust, ...rest } = value as Record<string, unknown>;
+  const unknownKeys = Object.keys(rest);
+  if (unknownKeys.length)
+    return { ok: false, message: `worker_image has an unknown key: ${unknownKeys.join(", ")}. ${fix}` };
+  const names: string[] = [];
+  if (apt !== undefined) {
+    if (!Array.isArray(apt))
+      return { ok: false, message: `worker_image.apt must be a list of Debian package names. ${fix}` };
+    for (const n of apt as unknown[]) {
+      if (typeof n !== "string" || !APT_NAME.test(n))
+        return {
+          ok: false,
+          message: `worker_image.apt entry ${JSON.stringify(n)} is not a plain Debian package name (lowercase letters, digits and + - . only, at least two characters). ${fix}`,
+        };
+      names.push(n);
+    }
+  }
+  let rustVersion: string | null = null;
+  if (rust !== undefined && rust !== null) {
+    if (typeof rust !== "string" || !RUST_VERSION.test(rust))
+      return {
+        ok: false,
+        message: `worker_image.rust ${JSON.stringify(rust)} is not an exact Rust version such as 1.80.0. ${fix}`,
+      };
+    rustVersion = rust;
+  }
+  return { ok: true, setting: { apt: [...new Set(names)].sort(), rust: rustVersion } };
 }
 
 export const EMPTY_TOOLCHAIN: Toolchain = {
@@ -945,6 +1006,15 @@ export function detectToolchain(projectRoot: string, verifyCommand?: string | nu
     browsers: usable ? BROWSERS.filter((b) => browsers.has(b)) : [],
     apt: [...apt].sort(),
     just: ["justfile", "Justfile", ".justfile"].some((n) => fs.existsSync(path.join(projectRoot, n))),
+  };
+}
+
+/** `262`: the toolchain with the project's `worker_image` setting added; unchanged when the setting is empty. */
+export function withWorkerImage(tc: Toolchain, setting: WorkerImageSetting): Toolchain {
+  return {
+    ...tc,
+    ...(setting.apt.length ? { extraApt: setting.apt } : {}),
+    ...(setting.rust ? { rust: setting.rust } : {}),
   };
 }
 
@@ -1075,7 +1145,12 @@ export function hookPackagesFor(roots: string[], extra: Record<string, string> =
  */
 function toolchainOf(spec: ImageSpec): Toolchain {
   const t = spec.toolchain ?? EMPTY_TOOLCHAIN;
-  return { ...t, browsers: [...t.browsers].sort(), apt: [...t.apt].sort() };
+  return {
+    ...t,
+    browsers: [...t.browsers].sort(),
+    apt: [...t.apt].sort(),
+    ...(t.extraApt ? { extraApt: [...t.extraApt].sort() } : {}),
+  };
 }
 
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
@@ -1317,6 +1392,8 @@ export interface GatherInput {
   extraPackages?: string[];
   /** `verify_command` from maestro.json; its command words can name extra apt packages. */
   verifyCommand?: string | null;
+  /** `262`: `worker_image` from maestro.json, as read (unvalidated). An invalid value makes `gatherImageSpec` throw. */
+  workerImage?: unknown;
 }
 
 /**
@@ -1325,6 +1402,8 @@ export interface GatherInput {
  * `missing` names enabled plugins with no host install, which the caller must refuse on.
  */
 export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: ImageSpec; missing: string[] } {
+  const image = parseWorkerImage(g.workerImage);
+  if (!image.ok) throw new Error(image.message);
   // `176`: the user's own enabled plugins count too. The worker session loads them exactly like the
   // host session does (on this machine `maestro@maestro` supplies the workflow's agents and skills).
   const userPlugins = [
@@ -1361,7 +1440,7 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
       plugins: pins,
       marketplaces,
       userPlugins: userPlugins.filter((id) => pins.some((p) => p.id === id)),
-      toolchain: detectToolchain(projectRoot, g.verifyCommand),
+      toolchain: withWorkerImage(detectToolchain(projectRoot, g.verifyCommand), image.setting),
       npmPackages: hookPackagesFor(
         [
           ...pins.flatMap((p) => [path.join(p.installPath, "hooks"), path.join(p.installPath, "scripts")]),
@@ -1382,7 +1461,25 @@ export function dockerfileFor(spec: ImageSpec): string {
     .join("");
   const own = `${spec.uid}:${spec.gid}`;
   const tc = toolchainOf(spec);
-  const apt = ["git", "ca-certificates", "bash", "python3", ...tc.apt].join(" ");
+  // `262`: the project's own list and Rust version are re-checked here, so hand-built input never reaches the file.
+  const image = parseWorkerImage({
+    ...(tc.extraApt ? { apt: tc.extraApt } : {}),
+    ...(tc.rust ? { rust: tc.rust } : {}),
+  });
+  if (!image.ok) throw new Error(image.message);
+  const rustApt = image.setting.rust ? ["curl", "gcc", "libc6-dev"] : [];
+  const apt = [
+    ...new Set(["git", "ca-certificates", "bash", "python3", ...tc.apt, ...rustApt, ...image.setting.apt]),
+  ].join(" ");
+  // `262`: rustup at that exact version (cargo comes with it), system-wide so the worker user finds it.
+  const rust = image.setting.rust
+    ? [
+        "ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo PATH=/usr/local/cargo/bin:${PATH}",
+        "RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal " +
+          `--default-toolchain ${image.setting.rust} \\`,
+        " && chmod -R a+rwX /usr/local/rustup /usr/local/cargo",
+      ]
+    : [];
   // The browser the project's vitest config names, at the playwright version the project pins.
   const browsers =
     tc.playwright && tc.browsers.length
@@ -1402,6 +1499,7 @@ export function dockerfileFor(spec: ImageSpec): string {
     "ENV NODE_PATH=/usr/local/lib/node_modules",
     ...packageManagerInstall(tc.packageManager),
     ...(tc.just ? [`RUN npm install -g ${JUST_NPM_PACKAGE} && npm cache clean --force`] : []),
+    ...rust,
     ...browsers,
     "# The container user takes the host user's uid/gid so files written in the repo stay theirs.",
     `RUN (userdel -r node || true) \\`,

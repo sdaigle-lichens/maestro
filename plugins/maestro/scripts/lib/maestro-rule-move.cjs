@@ -148,6 +148,12 @@ function mergeSlice(current, input) {
     const model = resolveWorkerModel({ version: 3, worker_model: input.slice.worker_model });
     if (model === void 0) delete next.worker_model;
     else next.worker_model = model;
+  } else if (input.sliceType === "worker-image") {
+    const image = input.slice.worker_image;
+    const apt = Array.isArray(image?.apt) ? image.apt : [];
+    const rust = typeof image?.rust === "string" && image.rust !== "" ? image.rust : void 0;
+    if (apt.length === 0 && rust === void 0) delete next.worker_image;
+    else next.worker_image = { ...apt.length ? { apt } : {}, ...rust !== void 0 ? { rust } : {} };
   } else if (input.sliceType === "worker-runtime") {
     const inManager = input.slice.approvals_in_manager;
     if (inManager === true) next.approvals_in_manager = true;

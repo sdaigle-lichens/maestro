@@ -252,6 +252,13 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     const model = resolveWorkerModel({ version: 3, worker_model: input.slice.worker_model } as MaestroConfigV3);
     if (model === undefined) delete next.worker_model;
     else next.worker_model = model;
+  } else if (input.sliceType === "worker-image") {
+    // `262`: only `worker_image`. Already validated by the caller; empty parts are stored as absence.
+    const image = input.slice.worker_image;
+    const apt = Array.isArray(image?.apt) ? image.apt : [];
+    const rust = typeof image?.rust === "string" && image.rust !== "" ? image.rust : undefined;
+    if (apt.length === 0 && rust === undefined) delete next.worker_image;
+    else next.worker_image = { ...(apt.length ? { apt } : {}), ...(rust !== undefined ? { rust } : {}) };
   } else if (input.sliceType === "worker-runtime") {
     // `194`: approvals_in_manager applies to host and docker workers alike, so the runtime never
     // drops it. Absent from the slice keeps the stored value; only boolean `true` is written.

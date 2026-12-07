@@ -51,6 +51,7 @@ import type {
   WorkerLauncherResult,
   WorkerReadinessData,
   WorkerRuntimeData,
+  WorkerImageData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -1456,6 +1457,108 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
 }
 
 /**
+ * Worker image tools (`262`): `worker_image` in `maestro.json`, the extra apt packages and the pinned Rust
+ * version this project's Docker worker image carries. Main re-validates with `parseWorkerImage` (the same
+ * check the launcher uses), rejects with its message, and the card re-renders from the returned value.
+ */
+function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
+  const [saved, setSaved] = useState<WorkerImageData | null>(null);
+  const [aptText, setAptText] = useState("");
+  const [rust, setRust] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.data.workerImage()).then((res) => {
+      if (cancelled || !res.ok) return;
+      setSaved(res.value);
+      setAptText(res.value.apt.join(" "));
+      setRust(res.value.rust);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedRoot]);
+
+  if (saved === null) return null;
+
+  const apt = aptText.split(/[\s,]+/).filter(Boolean);
+  const dirty = apt.join(" ") !== saved.apt.join(" ") || rust.trim() !== saved.rust;
+
+  const save = async () => {
+    if (!dirty || busy) return;
+    setBusy(true);
+    try {
+      const res = await callMain(() => window.maestro.project.workerImageSetting.set({ apt, rust }));
+      if (!res.ok) {
+        toast(<>Could not save worker image tools: {res.error}</>, { variant: "error" });
+        return;
+      }
+      setSaved(res.value);
+      setAptText(res.value.apt.join(" "));
+      setRust(res.value.rust);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
+      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
+        <ShieldCheckIcon size={12} /> Worker image tools
+      </div>
+      <p className="text-[12px] text-maestro-muted m-0">
+        Extra tools this project&apos;s Docker worker image needs, saved as{" "}
+        <span className="font-mono">worker_image</span> in <span className="font-mono">.claude/maestro.json</span>. Apt
+        packages are plain Debian package names (lowercase letters, digits and + - . only), separated by spaces or
+        commas. Rust is an exact version such as <span className="font-mono">1.80.0</span>. A change needs a worker
+        image rebuild to take effect.
+      </p>
+      {saved.invalid && (
+        <div role="alert" className="text-[12px] text-maestro-danger">
+          The stored value is invalid and is not shown: {saved.invalid}
+        </div>
+      )}
+      <div className="flex items-center gap-2">
+        <label className="flex items-center gap-2 text-[12px]">
+          Apt packages
+          <input
+            type="text"
+            aria-label="Worker image apt packages"
+            placeholder="jq g++"
+            value={aptText}
+            disabled={busy}
+            onChange={(e) => setAptText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void save();
+            }}
+            className="w-56 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-[12px]">
+          Rust
+          <input
+            type="text"
+            aria-label="Worker image Rust version"
+            placeholder="1.80.0"
+            value={rust}
+            disabled={busy}
+            onChange={(e) => setRust(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void save();
+            }}
+            className="w-24 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
+          />
+        </label>
+        <Button variant="primary" loading={busy} disabled={busy || !dirty} onClick={() => void save()}>
+          Save
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * `037`'s entry point — every `.claude/channels/<scope>/<receiver>/` lane (`144`) still holding a
  * file, right now, plus any pre-`144` unscoped `.claude/channels/<receiver>/` lane, shown as
  * `legacy` (never delivered, aged out by the sweep).
@@ -1790,6 +1893,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <TaskRoutingCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerModelCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerRuntimeCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <WorkerImageCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerChannelsCard key={viewedRoot} viewedRoot={viewedRoot} />}

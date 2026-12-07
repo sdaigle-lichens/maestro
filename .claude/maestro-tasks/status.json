@@ -1596,8 +1596,14 @@
     }
   },
   "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "1 locally modified file(s) in the main checkout (/Users/samueldaigle/Documents/gits/maestro) would be overwritten by merging task-262",
+      "at": "2026-12-07T18:53:37.106Z"
+    }
   }
 }
