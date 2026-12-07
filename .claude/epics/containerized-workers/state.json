@@ -312,12 +312,12 @@
     {
       "name": "containerized-workers-258",
       "task": ".claude/maestro-tasks/258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md",
-      "pane": "w9:p29",
       "added_at": "2026-12-07T02:27:33.075Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-07T14:09:17.601Z"
     }
   ],
   "log": [

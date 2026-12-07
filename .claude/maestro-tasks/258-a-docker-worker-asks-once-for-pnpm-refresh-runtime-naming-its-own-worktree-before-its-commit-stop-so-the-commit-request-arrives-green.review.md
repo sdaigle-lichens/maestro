@@ -20,3 +20,16 @@ Rendered orchestrator STEPS and .claude/scripts mirrors are stale until the host
 
 ## Questions
 None.
+
+## Verified
+Base HEAD 5f15ded plus the uncommitted task-258 tree: @test ran the full just verify green (310 files, 6076 passed, 0 failed) and parity 44 passed after the host ran refresh:runtime. @scribe then edited two docs under .claude/skills/task-queue/sub-concepts; a final just verify is re-run on that tree before this commit request.
+
+## Proposed commit
+feat(worker): docker worker asks once for pnpm --dir <worktree> refresh:runtime before its commit stop; merge lock wait names the holder (task 258)
+
+Plugin version 0.16.30. Includes regenerated libs and the refresh:runtime mirrors.
+
+## Merge plan
+Merge task-258 (commit b7d58be) into the default branch on the host with:
+! CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge '258-a-docker-worker-asks-once-for-pnpm-refresh-runtime-naming-its-own-worktree-before-its-commit-stop-so-the-commit-request-arrives-green.md'
+Plugin version is 0.16.30; whoever merges later rebuilds libs and runs refresh:runtime.
