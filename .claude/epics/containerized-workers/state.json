@@ -376,6 +376,16 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-07T22:15:32.099Z"
+    },
+    {
+      "name": "containerized-workers-265",
+      "task": ".claude/maestro-tasks/265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "added_at": "2026-12-07T22:16:26.708Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
       "code_mode": true
     }
   ],
@@ -3816,6 +3826,76 @@
       "id": "r145",
       "file": "inbox/r145-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
       "at": "2026-12-07T22:02:48.226Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "ack",
+      "id": "r146",
+      "file": "inbox/r146-263-the-maestro-page-has-a-real-prune-button-beside-the-dry-run-that-also-clears-docker-s-build-cache-and-shows-the-space-freed-and-the-space-left.md",
+      "at": "2026-12-07T22:16:36.118Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "review",
+      "id": "m042",
+      "task": "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.review.md",
+      "at": "2026-12-07T22:21:53.381Z",
+      "from": "containerized-workers-265"
+    },
+    {
+      "kind": "verdict",
+      "id": "m042",
+      "task": "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T22:22:06.952Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r147",
+      "task": "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "file": "inbox/r147-265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "at": "2026-12-07T22:37:22.572Z",
+      "from": "containerized-workers-265"
+    },
+    {
+      "kind": "ack",
+      "id": "r147",
+      "file": "inbox/r147-265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "at": "2026-12-07T22:38:52.902Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r148",
+      "task": "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "file": "inbox/r148-265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "at": "2026-12-07T22:39:07.642Z",
+      "from": "containerized-workers-265"
+    },
+    {
+      "kind": "report",
+      "id": "r149",
+      "task": "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "file": "inbox/r149-265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "at": "2026-12-07T22:39:14.557Z",
+      "from": "containerized-workers-265"
+    },
+    {
+      "kind": "ack",
+      "id": "r148",
+      "file": "inbox/r148-265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "at": "2026-12-07T22:39:15.272Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "ack",
+      "id": "r149",
+      "file": "inbox/r149-265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
+      "at": "2026-12-07T22:42:34.350Z",
       "by": "maestro-mgr-4694b70e"
     }
   ],
