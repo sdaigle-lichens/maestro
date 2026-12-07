@@ -346,6 +346,25 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-07T18:24:42.421Z"
+    },
+    {
+      "name": "containerized-workers-262",
+      "task": ".claude/maestro-tasks/262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "added_at": "2026-12-07T18:19:46.199Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "containerized-workers-260",
+      "task": ".claude/maestro-tasks/260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "added_at": "2026-12-07T18:27:37.074Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
       "code_mode": true
     }
   ],
@@ -3475,6 +3494,127 @@
       "file": "inbox/r134-261-the-docker-worker-image-installs-just-1-46-or-later-proven-by-a-real-image-build.md",
       "at": "2026-12-07T18:18:00.125Z",
       "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "review",
+      "id": "m039",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.review.md",
+      "at": "2026-12-07T18:29:13.274Z",
+      "from": "containerized-workers-262"
+    },
+    {
+      "kind": "verdict",
+      "id": "m039",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T18:29:23.160Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "question",
+      "id": "q003",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "file": "inbox/q003-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "source": "/tmp/claude-501/q262.md",
+      "at": "2026-12-07T18:29:34.691Z",
+      "from": "containerized-workers-262"
+    },
+    {
+      "kind": "answer",
+      "id": "q003",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-262 refresh:runtime on the host and said \"done\" (the user's run; output not relayed). Run the parity test and the full verification, then continue. Send the image build commands with the commit request.",
+      "at": "2026-12-07T18:31:22.226Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "review",
+      "id": "m040",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.review.md",
+      "at": "2026-12-07T18:42:49.754Z",
+      "from": "containerized-workers-260"
+    },
+    {
+      "kind": "verdict",
+      "id": "m040",
+      "task": "260-maestro-update-runs-unattended-when-the-maestro-plugin-is-loaded-from-a-local-directory-marketplace-and-a-guard-refusal-of-a-script-names-the-script-and-the-failed-check.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T18:43:02.301Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r135",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "file": "inbox/r135-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:43:32.125Z",
+      "from": "containerized-workers-262"
+    },
+    {
+      "kind": "ack",
+      "id": "r135",
+      "file": "inbox/r135-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:43:58.881Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r136",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "file": "inbox/r136-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:44:20.221Z",
+      "from": "containerized-workers-262"
+    },
+    {
+      "kind": "ack",
+      "id": "r136",
+      "file": "inbox/r136-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:44:51.301Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r137",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "file": "inbox/r137-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:52:19.495Z",
+      "from": "containerized-workers-262"
+    },
+    {
+      "kind": "ack",
+      "id": "r137",
+      "file": "inbox/r137-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:52:39.301Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r138",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "file": "inbox/r138-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:53:04.525Z",
+      "from": "containerized-workers-262"
+    },
+    {
+      "kind": "report",
+      "id": "r139",
+      "task": "262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "file": "inbox/r139-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:53:08.332Z",
+      "from": "containerized-workers-262"
+    },
+    {
+      "kind": "ack",
+      "id": "r138",
+      "file": "inbox/r138-262-each-project-lists-the-extra-tools-its-docker-worker-image-needs-in-its-own-maestro-json-and-a-check-that-needs-docker-is-handed-to-the-user-on-the-host.md",
+      "at": "2026-12-07T18:53:37.269Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
