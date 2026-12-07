@@ -38,6 +38,37 @@
       "hash_seen": "9c41567d09d5d522b33d30ad0c005472b49c5d8a5b269d51ce96704b10fc3298"
     },
     {
+      "_key": "a4ba1f7f8dbc26f4dc75ac892b3aea96",
+      "purpose": "The IPC result of the real worker prune: the launcher run plus its PruneReport as data, or a null report (with output saying why) when the launcher never ran or printed none.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "never-rejects",
+        "worker-prune"
+      ],
+      "sig_seen": "export interface WorkerPruneResult extends WorkerLauncherResult {",
+      "hash_seen": "d2d592c75245e936d55bd4b664f78c7570f9307dddb38362c273ff14eb4a979c"
+    },
+    {
+      "_key": "ba28ad85d72109d691aedf79e406e808",
+      "purpose": "The IPC result of running the worker launcher from the app (rebuild, prune dry run): whether it succeeded and its printed output; the handlers never reject.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "never-rejects"
+      ],
+      "sig_seen": "export interface WorkerLauncherResult {",
+      "hash_seen": "b1c19f07b2047724772f3ce890c6367665b62a4fb9ed3abf63cd728b3a7434ca"
+    },
+    {
       "_key": "e5125d87779ea7a7c0f4861d3fcaee1f",
       "purpose": "IPC payload for the Worker spawning control: the resolved auto-spawn flag and parallel-worker cap.",
       "inputs": [],

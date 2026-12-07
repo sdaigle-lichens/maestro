@@ -2,6 +2,26 @@
   "concept": "log-view",
   "vertices": [
     {
+      "_key": "0fad6d329da99349e467fef8c67d9479",
+      "purpose": "Lists tracked files matched by the .worktreeinclude pattern list (ls-files --cached --ignored --exclude-from), dependency folders excluded, so they can be reported as skipped; null when git fails.",
+      "inputs": [
+        "git: injected GitRunner",
+        "root: checkout root",
+        "listFile: path to .worktreeinclude"
+      ],
+      "outputs": [
+        "repo-relative paths, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktreeinclude",
+        "git-runner-injected"
+      ],
+      "sig_seen": "function listTracked(git: GitRunner, root: string, listFile: string): string[] | null",
+      "hash_seen": "f5c8020dd857ca04d10da1b349910a43a1216613641ef2b47cf6b964a702aebe"
+    },
+    {
       "_key": "12bd89286f16f65cbdfed544169b4799",
       "purpose": "De-duplicates sessions by key and orders them by project order, then start time.",
       "inputs": [
@@ -54,6 +74,23 @@
       ],
       "sig_seen": "function pathPresent(p: string): boolean",
       "hash_seen": "a0acdaf68796bd72bdb8a37026fd341922b4778dedcd4c351ab1d995f5dd675d"
+    },
+    {
+      "_key": "230d665796d3326c85f09bbe6cf60f59",
+      "purpose": "Result of copying .worktreeinclude paths into a task worktree: the repo-relative paths copied (settings.local.json marked merged or copied) and each listed path skipped with its reason.",
+      "inputs": [],
+      "outputs": [
+        "copied: string[]",
+        "skipped: { path, reason }[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "worktreeinclude"
+      ],
+      "sig_seen": "export interface WorktreeIncludeProvision {",
+      "hash_seen": "38b8dacbe66c072f68bfe0792455a0dc5c947230fe9799193a2be74d8b16c90c"
     },
     {
       "_key": "2fb68c02e449330c45e2a40bab629f03",
@@ -281,6 +318,49 @@
       "hash_seen": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0"
     },
     {
+      "_key": "978abd0758627c069fd8010da1666411",
+      "purpose": "Formats a WorktreeIncludeProvision as the CLI's notice lines (copied paths and paths NOT copied with reasons, each capped at 40 with an 'and N more' tail); empty string when nothing was listed.",
+      "inputs": [
+        "r: WorktreeIncludeProvision"
+      ],
+      "outputs": [
+        "notice text, or \"\""
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktreeinclude"
+      ],
+      "sig_seen": "function formatWorktreeInclude(r: WorktreeIncludeProvision): string",
+      "hash_seen": "ee5dc007af005fd757a2391405e8b7c656269ddeca6c3898658a3d6fcf4e2e37"
+    },
+    {
+      "_key": "a05ed06fe5d7d501c711f4883b12bdca",
+      "purpose": "Copies into a new task worktree the git-ignored paths the main checkout's .worktreeinclude lists (matched by git itself with gitignore syntax), never overwriting, merging settings.local.json, and recording every tracked, non-ignored, missing, '..' or out-of-repo-symlink entry as skipped; does nothing when the file is absent.",
+      "inputs": [
+        "git: injected GitRunner",
+        "mainRoot: main checkout root",
+        "wtPath: new worktree path"
+      ],
+      "outputs": [
+        "WorktreeIncludeProvision"
+      ],
+      "cross_concept_refs": [
+        "task-queue",
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "worktreeinclude",
+        "git-runner-injected"
+      ],
+      "sig_seen": "function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPath: string): WorktreeIncludeProvision",
+      "hash_seen": "9947d4563d3c41aaee93bf6966679b94bfeaec3ddb6cd8693f6571b08d0c6e53"
+    },
+    {
       "_key": "a28f8fc87dbc13999ed46585a949c3ab",
       "purpose": "Renders the workflow's instance cards, with a status icon and underline per instance, and reports which one is selected.",
       "inputs": [
@@ -298,6 +378,43 @@
       ],
       "sig_seen": "function SessionLogCards({ instances, activeId, onSelect }: SessionLogCardsProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "3f7604c0bec99217dfbe32e5436b81fad0507652d1fad3778fc6091ac10afafc"
+    },
+    {
+      "_key": "a4d54aaae9695d5f44bd25487267b292",
+      "purpose": "Recursively adds to dst every key of src it lacks (nested objects merge, arrays gain missing entries by JSON equality) without overwriting any existing value; returns whether dst changed.",
+      "inputs": [
+        "dst: the object to fill in place",
+        "src: the object whose missing keys are copied"
+      ],
+      "outputs": [
+        "boolean: true when dst changed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktreeinclude",
+        "settings-merge"
+      ],
+      "sig_seen": "function mergeMissing(dst: Record<string, unknown>, src: Record<string, unknown>): boolean",
+      "hash_seen": "abbb2518e4e17681e7509ad256f7ff0927422116220e2f767dc19d81655608e5"
+    },
+    {
+      "_key": "b130eb16e93fa3bffdf3dfe348e49895",
+      "purpose": "Tells whether a repo-relative path is a symlink whose resolved target lies outside the repository root, so it is never copied into a worktree.",
+      "inputs": [
+        "root: checkout root",
+        "rel: repo-relative path"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktreeinclude"
+      ],
+      "sig_seen": "function linkLeavesRepo(root: string, rel: string): boolean",
+      "hash_seen": "87caa881cc2e99ae0cfb12ea75326c0b4e8ea5c1ac15f9fc4352e0c0894e4669"
     },
     {
       "_key": "d07ea7da58709028139892d722d93405",
@@ -341,6 +458,45 @@
       ],
       "sig_seen": "function SessionLogView({\n  instances,\n  activeId,\n  onSelect,\n  sectionRefs,\n  connected,\n  cwd,\n}: SessionLogViewProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "42e1d3f907495d34bd434f4e9b2d9cde3884a53e6fd5fc3b28a5e3437ce51200"
+    },
+    {
+      "_key": "d9ed967f051994be9708a3c52370bb9b",
+      "purpose": "Lists untracked files in a checkout via the injected git runner's ls-files --others with extra options, excluding dependency folders (node_modules, .venv); null when git fails.",
+      "inputs": [
+        "git: injected GitRunner",
+        "root: checkout root",
+        "extra: extra ls-files options"
+      ],
+      "outputs": [
+        "repo-relative paths, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktreeinclude",
+        "git-runner-injected"
+      ],
+      "sig_seen": "function listUntracked(git: GitRunner, root: string, extra: string[]): string[] | null",
+      "hash_seen": "c8bb9589ad1b4db203effb82b3a048f30ab13687f8e9dfb6478e8fe152c13b92"
+    },
+    {
+      "_key": "dacdfd9cd2245d3cfbcd9e28940b2bd6",
+      "purpose": "Merges the main checkout's .claude/settings.local.json into the worktree's copy (writes it whole when the worktree has none), keeping the worktree's own keys; returns \"merged\", \"copied\" or a skip reason when either file is not a readable JSON object or the write fails.",
+      "inputs": [
+        "mainRoot: main checkout root",
+        "wtPath: new worktree path"
+      ],
+      "outputs": [
+        "\"merged\" | \"copied\" | skip-reason string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktreeinclude",
+        "settings-merge"
+      ],
+      "sig_seen": "function mergeSettingsLocal(mainRoot: string, wtPath: string): string",
+      "hash_seen": "d4ff871f0aa3a02731fbc0c7b4f44f43d3491fb0f73e40019d149bec3c4fc226"
     },
     {
       "_key": "dc7bd37fa99d4afeb09898f42948bc58",
@@ -482,6 +638,14 @@
       "reason": "Props: the selected instance and the project cwd."
     },
     {
+      "_key": "01442f170a17cba105ea0b09242a6a9f",
+      "reason": "formatWorktreeInclude renders a WorktreeIncludeProvision as notice text."
+    },
+    {
+      "_key": "0547b1588db9d864b41604a273c6d40a",
+      "reason": "provisionWorktreeInclude builds its result as a WorktreeIncludeProvision."
+    },
+    {
       "_key": "0785497c47520ae0315ece163d9d030a",
       "reason": "Refreshes a tab's state."
     },
@@ -490,8 +654,16 @@
       "reason": "Finds the ending session."
     },
     {
+      "_key": "09d1127465dd98e72bdd838e7e49d57a",
+      "reason": "A literal .worktreeinclude entry that names nothing in the main checkout is reported as missing, checked with pathPresent."
+    },
+    {
       "_key": "0b03fb64f53748f2c752f70d78f267b3",
       "reason": "Copies each listed runtime file."
+    },
+    {
+      "_key": "0ddc7b0119d3a028b114c7eb20a50d09",
+      "reason": "First listUntracked call: the untracked files the .worktreeinclude patterns match."
     },
     {
       "_key": "0e1f2ad900a3178ab7bb275bfce1579a",
@@ -506,6 +678,10 @@
       "reason": "Types the component's props."
     },
     {
+      "_key": "113b69204c2eda167de10c85d7bad14c",
+      "reason": "Second listUntracked call: the files git ignores under the standard excludes, so only ignored matches are copied."
+    },
+    {
       "_key": "116ea188f8757df652df42a0bdca36e5",
       "reason": "Git is run through an injected runner."
     },
@@ -514,8 +690,20 @@
       "reason": "Matches the requested path against git's spelling."
     },
     {
+      "_key": "1d89351ff3cab456986ff4ae5aac2500",
+      "reason": "listTracked takes the injected git runner, since the core module may not spawn git itself."
+    },
+    {
+      "_key": "1f2b078c0b6e40c730ac8b216bf55349",
+      "reason": ".claude/settings.local.json is merged into the worktree's copy instead of being copied over it."
+    },
+    {
       "_key": "22cf990ee2b58b792262de1f604a3aae",
       "reason": "Detects that git no longer lists the worktree."
+    },
+    {
+      "_key": "233d78f7dd2d60704ddbf37e5dc6f91d",
+      "reason": "Every other matched ignored path is copied with copyIgnored, which never overwrites a file already in the worktree."
     },
     {
       "_key": "2878934703664bce929f934b023543c1",
@@ -552,6 +740,10 @@
     {
       "_key": "32dc20d77ae7dff61b164738f3c75693",
       "reason": "Types the folded tail event."
+    },
+    {
+      "_key": "369038e2462dfbb5596d18d392f6cfcf",
+      "reason": "listUntracked takes the injected git runner, since the core module may not spawn git itself."
     },
     {
       "_key": "36f60192074cbfbaba651562e3ab5e6b",
@@ -614,6 +806,10 @@
       "reason": "Renders the right detail panel."
     },
     {
+      "_key": "69cd52e618d8e86cd26c5245c947a78f",
+      "reason": "provisionWorktreeInclude takes the injected git runner and passes it to the ls-files helpers."
+    },
+    {
       "_key": "6b18951d0c0202a65f2b02fe84923c26",
       "reason": "Checks the current selection still exists."
     },
@@ -636,6 +832,10 @@
     {
       "_key": "750b3851770875feaec9ad84b756119d",
       "reason": "Gives each tab its own tail of that worktree only."
+    },
+    {
+      "_key": "759a5d466b49f50bc41c3d79ecc26d2e",
+      "reason": "Tracked files the list matches are named as skipped, since git already puts them in the worktree."
     },
     {
       "_key": "779ca12956089f0b960b873ea9d3d0e0",
@@ -670,6 +870,10 @@
       "reason": "Renders the left step list."
     },
     {
+      "_key": "8bb45aac5077e628efa60071741d7e25",
+      "reason": "A symlink pointing outside the repository is skipped rather than copied."
+    },
+    {
       "_key": "8c03ff4fcfc8feb36872fd1f2ecc2209",
       "reason": "Compares logged agent types by bare name."
     },
@@ -688,6 +892,10 @@
     {
       "_key": "931b83449ed41a546a486e8c7089451e",
       "reason": "Renders the selected worktree view."
+    },
+    {
+      "_key": "9351b2060a9f7409c960dbc62740d773",
+      "reason": "mergeSettingsLocal fills the worktree's settings.local.json with the main checkout's missing keys through mergeMissing."
     },
     {
       "_key": "93f66b958c103f9ba4ba51fdf6bb7e52",
@@ -832,6 +1040,10 @@
     {
       "_key": "e4306bb13cf835e9c83bdd08fa56090e",
       "reason": "Renders the session tab bar."
+    },
+    {
+      "_key": "e4fd27d6779d92a504971c0992a0ef01",
+      "reason": "provisionWorktreeInclude returns a WorktreeIncludeProvision."
     },
     {
       "_key": "ec6839aafb2ec03c53e5208766a05147",

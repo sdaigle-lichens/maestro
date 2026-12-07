@@ -167,6 +167,26 @@
       "hash_seen": "9c0b0b8c15b6ff1d22c4053389fec2e0939c6a4b934b97a4cecfc3944735a5ae"
     },
     {
+      "_key": "373d4b0a9fcf5e577c7521608cda9383",
+      "purpose": "The /maestro page card for the worker runtime: edits host/docker, manager approval, approvals-in-manager and Code Mode, checks Docker readiness, and runs the worker image rebuild, prune dry run and the confirmed real prune, showing its report.",
+      "inputs": [
+        "viewedRoot: the project root the page shows"
+      ],
+      "outputs": [
+        "the card element, or null"
+      ],
+      "cross_concept_refs": [
+        "electron-shell-invariants"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-page",
+        "worker-runtime"
+      ],
+      "sig_seen": "function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "98d5cc6c5f84dd0b19a5b7e0552001e5da4dc11ff3e675fb67b002bc1aead220"
+    },
+    {
       "_key": "39c6c779cecbbb4ded462cf8577e4ccb",
       "purpose": "Reads and JSON-parses a file, returning it as a plain object, or null if the file is missing, unparseable, or not an object.",
       "inputs": [
@@ -760,6 +780,14 @@
       "reason": "uninstallRuntime calls readSettings at line 377 to load settings.json as a preflight before any deletion."
     },
     {
+      "_key": "446b9eb86ebfc322cca4ebe63fdde494",
+      "reason": "Loads the saved worker runtime settings through callMain so a failed IPC call cannot leave an unhandled rejection."
+    },
+    {
+      "_key": "456ca81666ba5a9dea865f85b2af745c",
+      "reason": "The rebuild and prune dry run call their workerImage channels through callMain."
+    },
+    {
       "_key": "45c0f8e6c24ad49163eb709d7c003400",
       "reason": "uninstallRuntime calls purgeTargets at line 375 to compute the purge list during preflight."
     },
@@ -786,6 +814,10 @@
     {
       "_key": "4c7df61beef4c4132bf7f99d187ccb89",
       "reason": "installStatus locates maestro.json to read its runtimeVersion stamp."
+    },
+    {
+      "_key": "4d963bd6b4516da6126e5a6299d714d9",
+      "reason": "Renders a readiness row with the shared Row component."
     },
     {
       "_key": "4f4fed78d872132bc4f6cff899f07672",
@@ -884,6 +916,10 @@
       "reason": "installRuntime reads the global agent types to seed the config's agent attributes."
     },
     {
+      "_key": "78e13b5ec3de8efc4a4d0dbb97dc36f6",
+      "reason": "Runs an IPC call through callMain so a rejection becomes a result instead of a stuck busy state."
+    },
+    {
       "_key": "7ae16f46b2f387441b431ea2d8702caa",
       "reason": "installStatus declares its settings local as the shared Settings type."
     },
@@ -946,6 +982,14 @@
     {
       "_key": "9f98c160125c338d5efac5c99ead3cb7",
       "reason": "installRuntime reads the global skill tags to build the seed skill map."
+    },
+    {
+      "_key": "a16dd90d3fcdea2a7b36366d542e4ce9",
+      "reason": "Renders a readiness row with the shared Row component."
+    },
+    {
+      "_key": "a2476f765936145c24d8a34eb446e313",
+      "reason": "The real prune calls the workerImage.prune channel through callMain."
     },
     {
       "_key": "a2c230ac9e1c16d60d5fc2766ad6f2e5",
@@ -1110,6 +1154,10 @@
     {
       "_key": "eb8c3348e75cb8e60f8e34cbfd00b32b",
       "reason": "installRuntime writes settings.json atomically so a crash cannot leave it truncated."
+    },
+    {
+      "_key": "ec2132bb10a7052aca68cfb3db386479",
+      "reason": "Runs an IPC call through callMain so a rejection becomes a result instead of a stuck busy state."
     },
     {
       "_key": "edee86defb276a82227a4e853c03395e",

@@ -38,22 +38,22 @@
     },
     {
       "_key": "22361e4fdd4574f3ef23a3caa44033bb",
-      "purpose": "Merges one editor's slice into a config with an explicit arm per sliceType and no fallthrough, so one view's save can never clobber another view's fields.",
+      "purpose": "Merges one editor's slice into a config with an explicit arm per sliceType and no fallthrough, so one view's save can never clobber another view's fields; strict readers normalise worker, manager and spawn settings and store defaults as absence.",
       "inputs": [
-        "current: the stored config",
-        "input: the ConfigSlice being saved"
+        "current: the config on disk",
+        "input: one ConfigSlice"
       ],
       "outputs": [
-        "the next MaestroConfigV3"
+        "the merged MaestroConfigV3 (version 3)"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "slice-merge",
-        "no-clobber"
+        "no-fallthrough"
       ],
       "sig_seen": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
-      "hash_seen": "e559a532f5c0ca5e39c4e8d65d66a785a75d4155800fc7ad271ddcd496085bb9"
+      "hash_seen": "b453e829711876b504089ee05221d4a4382ede497b747ee51302067127dd378f"
     },
     {
       "_key": "35d667bd51a29b28c7490c9d6d457cb6",
@@ -132,7 +132,24 @@
         "schema"
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
-      "hash_seen": "a8cf85e4a0b595f9b309401a08f59c398e4cea1d9e2bba14f37c0c77746555d9"
+      "hash_seen": "83c22508d1d939ee435aa6b7a1bde7be7be523e4aab25d9d58432ce92e6dba73"
+    },
+    {
+      "_key": "4fb10ab20b00101756439720563f711e",
+      "purpose": "What one worker prune run did, as data: Docker's state, dry run flag, removed containers and images with bytes, the build-cache step, bytes freed, host free space, docker usage, problems and a lag note; placed in types.ts so the renderer-safe shared/ipc.ts can name it.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "electron-shell-invariants",
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-prune",
+        "renderer-safe-type"
+      ],
+      "sig_seen": "export interface PruneReport {",
+      "hash_seen": "fcec093092c89e4f54d2542c5cb55dbb3335e2d5fb749015aa00bf2b41b1e492"
     },
     {
       "_key": "56eb9fa6820e423d1e608c9955659fa2",
@@ -262,6 +279,20 @@
       "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
     },
     {
+      "_key": "a2405267eb1cceb6423945ac5fa4950a",
+      "purpose": "Free space on the host volume holding Docker's data, with the folder that was measured; part of a worker prune report, not of the config.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-prune",
+        "renderer-safe-type"
+      ],
+      "sig_seen": "export interface HostFree {",
+      "hash_seen": "a0c7879197606e57567d5caf56f2d17732fa2c612612a4acc0e6b057feadd1a2"
+    },
+    {
       "_key": "a4fc3b8f01a46ca932c97416bea883b0",
       "purpose": "Returns the project's agents_available from maestro.json, or an empty list when the project has no config.",
       "inputs": [
@@ -314,6 +345,20 @@
       ],
       "sig_seen": "export interface MaestroSession {",
       "hash_seen": "46e1aae136d1aaeb4213f9dab5e8f96a835d5acd07585e4d8bfe608e5835deac"
+    },
+    {
+      "_key": "b84a1b872b6befcc3fa2e1e6c4148bdd",
+      "purpose": "One `docker system df` reading (images, containers, build cache) in Docker's own human units, each null when unreadable; part of a worker prune report.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-prune",
+        "renderer-safe-type"
+      ],
+      "sig_seen": "export interface DockerUsage {",
+      "hash_seen": "f35f27178f7ee4c882e309b6187acf70409cf21f560067dd7dc20cf9499be09d"
     },
     {
       "_key": "bed59054255379222033363425fea095",
@@ -409,6 +454,14 @@
       "reason": "Falls back to a blank config when the file does not parse."
     },
     {
+      "_key": "0a8904a84bce8a14723793a7803d0a75",
+      "reason": "The worker-model arm builds a minimal MaestroConfigV3 to run the strict resolveWorkerModel reader."
+    },
+    {
+      "_key": "0bbfb33207d38ba9d7f70c37299719e8",
+      "reason": "mergeSlice takes the current MaestroConfigV3 as its base."
+    },
+    {
       "_key": "11453b84c8f0ec0a1901e19dafe99c1d",
       "reason": "Merges the edited slice into the stored config."
     },
@@ -437,6 +490,10 @@
       "reason": "Returns a ConfigRefusal when the file is not installable over."
     },
     {
+      "_key": "2ec0c1137477783c4ea92677c004d969",
+      "reason": "The open-closed-managers arm normalises the mode with the strict reader, storing ask as absence."
+    },
+    {
       "_key": "320b3c0fd9c82405768b9eea36bd7a86",
       "reason": "Reads use_maestro_tasks from the config."
     },
@@ -451,6 +508,10 @@
     {
       "_key": "45fc6e40f04bc1a23b33249852eca3af",
       "reason": "Starts from a blank config when the project has none yet."
+    },
+    {
+      "_key": "496dbfe68e2738fb5bd4dac0042719eb",
+      "reason": "The open-closed-managers arm normalises the always list with the strict reader, storing an empty list as absence."
     },
     {
       "_key": "4b31f7b00b7d8131e14b22488588a862",
@@ -477,12 +538,24 @@
       "reason": "Returns the aggregated issues."
     },
     {
+      "_key": "5f908849802639f166438bdf37c86651",
+      "reason": "The manager-channels arm casts the slice to a MaestroConfigV3 to run the strict reader."
+    },
+    {
+      "_key": "655a58f9af4dfb26904b94e7c0500f26",
+      "reason": "mergeSlice takes one ConfigSlice and switches on its sliceType."
+    },
+    {
       "_key": "6588008464ddab8caa32b1b0ad160276",
       "reason": "Takes the config to serialize."
     },
     {
       "_key": "73825ee9f5791cf2cb3b4f4686c392e7",
       "reason": "Copies the current config as the base of the result."
+    },
+    {
+      "_key": "74257067466a8c2dba3536774f57c90f",
+      "reason": "The merged result is a copy of the current MaestroConfigV3 stamped version 3."
     },
     {
       "_key": "74f3e5f06bf0ca903e58384bad6e53d9",
@@ -501,8 +574,16 @@
       "reason": "Takes and returns the whole config."
     },
     {
+      "_key": "99824b74149e1c4856cddb533280f22e",
+      "reason": "The open-closed-managers arm builds a minimal MaestroConfigV3 for the mode reader."
+    },
+    {
       "_key": "9be22bd710715282c20993769c0c6a75",
       "reason": "Accumulates the issues it finds in a ConfigIssue list."
+    },
+    {
+      "_key": "9e030b2f098ceb6dc8765135df53acd2",
+      "reason": "The manager-spawn arm normalises max_parallel_workers, storing the default as absence."
     },
     {
       "_key": "a7d450ce74a0a64bb664a94f73591dfc",
@@ -529,6 +610,10 @@
       "reason": "Reads the config to get its agents_available."
     },
     {
+      "_key": "c48767592a4f1bf20813055fa40848a8",
+      "reason": "The open-closed-managers arm builds a minimal MaestroConfigV3 for the always-list reader."
+    },
+    {
       "_key": "c97acc6bd4a0f2b2a24dae386f436d1e",
       "reason": "Types the parsed file as the schema before the version check."
     },
@@ -541,12 +626,28 @@
       "reason": "Takes the config whose workflows it scans."
     },
     {
+      "_key": "dc5bc37c127c4dcdf780791bc33648fe",
+      "reason": "The manager-spawn arm casts the slice to a MaestroConfigV3 to run the strict readers."
+    },
+    {
+      "_key": "df6c97f4b05c817821a0d2baf8a3f16f",
+      "reason": "The manager-spawn arm writes auto_spawn_workers only when the strict reader says it is on."
+    },
+    {
       "_key": "dfb76c1616caf721275df18fcefe650d",
       "reason": "Reads the stored config to merge into."
     },
     {
+      "_key": "e4c358b6649bd5d104f2b7495e73563d",
+      "reason": "The worker-model arm stores only a model the strict reader accepts, else removes the key."
+    },
+    {
       "_key": "e73ba1bde2cb800db96ae2ea8e0a1a1c",
       "reason": "Returns the duplicate-agent-type issues."
+    },
+    {
+      "_key": "f3ad82f4b40a5c7fe442c7719f3c06ef",
+      "reason": "The manager-channels arm writes manager_channels only when the strict reader says it is on."
     },
     {
       "_key": "f98cd0f16195eefc9f7b659070c0ce55",

@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.38"
-  last-update: 92cc04bdaec0981cac69c467a306a26a5398c492
+  version: "3.39"
+  last-update: 04d4fda87539a4c9307e174a7ef136cd48b3e4dd
 ---
 
 # Core ↔ plugin parity
@@ -411,6 +411,18 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `.claude` runtime files a worker's session needs into its new worktree; the git runner is injected).
   `maestro-task-status.cjs` requires all three, so an edit to what gets copied needs the rebuild. The grep
   stays `0`.
+- `263`: `maestro-worker-runtime` adds `PRUNE_REPORT_MARKER` and `dockerDataDirCandidates`
+  (`worker-prune.ts`), plus the `PruneReport` and `HostFree` types. The launcher calls both as `rt.<name>`
+  (`prune --build-cache --json` prints the report as one `MAESTRO_PRUNE_REPORT <json>` line; the host
+  free-space probe walks the candidate Docker data folders), so the `216` test covers them. The report
+  types live in `types.ts` (re-exported from `contracts.ts`) so the renderer-safe `shared/ipc.ts` can name
+  them; `worker-prune.ts` imports them as types only and still reaches only `worker-runtime.ts`, so the grep
+  stays `0`.
+- `265`: `maestro-session` adds `provisionWorktreeInclude` and `formatWorktreeInclude`
+  (`worktree-footprint.ts`: copy the git-ignored paths the main checkout's `.worktreeinclude` lists into a
+  new task worktree, merging `.claude/settings.local.json` instead of overwriting it; git itself matches the
+  list, through the injected runner). `maestro-task-status.cjs` requires both on both worktree-creating
+  paths, so an edit to what gets copied needs the rebuild. No new imports; the grep stays `0`.
 
 ## Why the build is so specific
 
