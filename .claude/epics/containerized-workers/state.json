@@ -4098,6 +4098,51 @@
       "text": "The user ran pnpm refresh:runtime in the maestro-task-271 worktree on the host. Re-run the parity test and the full verification, then send the commit request. This is the manager relaying that the step ran, never the user's approval of anything.",
       "at": "2026-12-08T16:53:23.371Z",
       "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r155",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "file": "inbox/r155-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:01:59.673Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "ack",
+      "id": "r155",
+      "file": "inbox/r155-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:08:12.687Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r156",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "file": "inbox/r156-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:08:54.049Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "ack",
+      "id": "r156",
+      "file": "inbox/r156-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:10:19.225Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r157",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "file": "inbox/r157-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:09:07.120Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "ack",
+      "id": "r157",
+      "file": "inbox/r157-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:10:19.248Z",
+      "by": "containerized-workers-manager"
     }
   ],
   "boundaries": {
