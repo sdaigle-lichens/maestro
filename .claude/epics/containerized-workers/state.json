@@ -426,7 +426,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-08T20:51:48.231Z"
     },
     {
       "name": "containerized-workers-272",
@@ -442,6 +443,15 @@
       "name": "containerized-workers-273",
       "task": ".claude/maestro-tasks/273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
       "added_at": "2026-12-08T19:27:32.503Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "containerized-workers-238",
+      "task": "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "added_at": "2026-12-08T20:50:41.386Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,

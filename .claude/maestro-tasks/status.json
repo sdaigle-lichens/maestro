@@ -1432,11 +1432,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "conflict merging task-240: .claude/maestro.json, plugins/maestro/.claude-plugin/plugin.json",
-      "at": "2026-12-08T20:23:16.636Z"
+      "result": "merged",
+      "sha": "150f88f7697cd150a520feaa8af892ade6cab9c4",
+      "at": "2026-12-08T20:39:09.501Z"
     }
   },
   "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md": {
@@ -1715,7 +1714,7 @@
     "epic": "containerized-workers"
   },
   "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md"
     ],
