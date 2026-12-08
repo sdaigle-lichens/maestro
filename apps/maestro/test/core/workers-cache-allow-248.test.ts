@@ -14,10 +14,15 @@ import {
   findUpPluginRoot,
   addSandboxAllowWrite,
   removeSandboxAllowWrite,
+  addSandboxAllowRead,
+  addSandboxReadWrite,
+  removeSandboxReadWrite,
   workersCacheAllowEntries,
+  workerModulesAllowEntries,
+  workerSandboxEntries,
 } from "../../src/core/install.js";
 import { uninstallRuntime } from "../../src/core/uninstall.js";
-import { workerTranscriptDir } from "../../src/core/worker-runtime.js";
+import { workerModulesDir, workerTranscriptDir } from "../../src/core/worker-runtime.js";
 import { pinnedEnv } from "../helpers/env.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +49,7 @@ function project(): string {
 const localSettings = (root: string) =>
   JSON.parse(fs.readFileSync(path.join(root, ".claude", "settings.local.json"), "utf8"));
 const allowWrite = (root: string): string[] => localSettings(root).sandbox?.filesystem?.allowWrite ?? [];
+const allowRead = (root: string): string[] => localSettings(root).sandbox?.filesystem?.allowRead ?? [];
 
 function runScript(root: string, ...extra: string[]) {
   execFileSync("node", [INSTALL, root, ...extra], {
@@ -58,14 +64,70 @@ describe("workers cache sandbox entry (248)", () => {
     const root = fs.realpathSync(project());
     const dir = path.dirname(workerTranscriptDir(os.homedir(), root, "w"));
     expect(workersCacheAllowEntries(root)).toEqual([`~/${path.relative(os.homedir(), dir)}`]);
+    // `271`: and the worker-modules project folder finish-worker also deletes from (`216`).
+    const modules = path.dirname(workerModulesDir(os.homedir(), root, "w"));
+    expect(workerModulesAllowEntries(root)).toEqual([`~/${path.relative(os.homedir(), modules)}`]);
+    expect(workerSandboxEntries(root)).toEqual([...workersCacheAllowEntries(root), ...workerModulesAllowEntries(root)]);
+  });
+
+  it("`271`: both implementations write every entry to allowRead as well as allowWrite, and the lists stay in parity", async () => {
+    const a = project();
+    await installRuntime(a, PLUGIN_ROOT);
+    expect(allowRead(a)).toEqual(workerSandboxEntries(a));
+    expect(allowWrite(a)).toEqual(workerSandboxEntries(a));
+    const b = project();
+    runScript(b, "--ignore-mode", "committed");
+    expect(allowRead(b)).toEqual(workerSandboxEntries(b));
+    expect(allowWrite(b)).toEqual(workerSandboxEntries(b));
+    expect(allowRead(a).length).toBe(allowRead(b).length);
+    // Idempotent.
+    runScript(b, "--ignore-mode", "committed");
+    expect(allowRead(b)).toEqual(workerSandboxEntries(b));
+  });
+
+  it("`271`: both uninstallers remove exactly those entries from both lists; the user's own survive", async () => {
+    const a = project();
+    await installRuntime(a, PLUGIN_ROOT);
+    const b = project();
+    runScript(b, "--ignore-mode", "committed");
+    for (const root of [a, b]) {
+      const file = path.join(root, ".claude", "settings.local.json");
+      const s = JSON.parse(fs.readFileSync(file, "utf8"));
+      s.sandbox.filesystem.allowWrite.push("/mine-w");
+      s.sandbox.filesystem.allowRead.push("/mine-r");
+      fs.writeFileSync(file, JSON.stringify(s, null, 2));
+    }
+    await uninstallRuntime(a, { pluginRoot: PLUGIN_ROOT });
+    execFileSync("node", [path.join(PLUGIN_ROOT, "scripts", "maestro-uninstall.js"), b], {
+      cwd: b,
+      env: { ...pinnedEnv(), HOME: tmp },
+      stdio: "ignore",
+    });
+    for (const root of [a, b]) {
+      expect(allowWrite(root)).toEqual(["/mine-w"]);
+      expect(allowRead(root)).toEqual(["/mine-r"]);
+    }
+  });
+
+  it("`271`: removal drops only the objects it emptied, in both lists", () => {
+    const s: Record<string, unknown> = {};
+    expect(addSandboxReadWrite(s, ["~/y"])).toEqual(["~/y"]);
+    expect(s).toEqual({ sandbox: { filesystem: { allowWrite: ["~/y"], allowRead: ["~/y"] } } });
+    expect(removeSandboxReadWrite(s, ["~/y"])).toBe(true);
+    expect(s).toEqual({});
+    const keep = { sandbox: { filesystem: { allowRead: ["/r", "~/y"], allowWrite: ["~/y"], denyRead: ["/d"] } } };
+    expect(removeSandboxReadWrite(keep, ["~/y"])).toBe(true);
+    expect(keep).toEqual({ sandbox: { filesystem: { allowRead: ["/r"], denyRead: ["/d"] } } });
+    const bad = { sandbox: { filesystem: { allowRead: "nope" } } };
+    expect(addSandboxAllowRead(bad, ["~/y"])).toEqual([]);
   });
 
   it("installRuntime writes it to settings.local.json, once", async () => {
     const root = project();
     await installRuntime(root, PLUGIN_ROOT);
-    expect(allowWrite(root)).toEqual(workersCacheAllowEntries(root));
+    expect(allowWrite(root)).toEqual(workerSandboxEntries(root));
     await installRuntime(root, PLUGIN_ROOT);
-    expect(allowWrite(root)).toEqual(workersCacheAllowEntries(root));
+    expect(allowWrite(root)).toEqual(workerSandboxEntries(root));
   });
 
   it("maestro-install.js writes the same entries as installRuntime (parity), in both ignore modes", async () => {
@@ -77,17 +139,17 @@ describe("workers cache sandbox entry (248)", () => {
     runScript(c, "--ignore-mode", "ignored");
     // The folder name differs per project, so compare the shape: same count, same prefix, and each
     // script's entries equal what installRuntime computes for that project.
-    expect(allowWrite(b)).toEqual(workersCacheAllowEntries(b));
-    expect(allowWrite(c)).toEqual(workersCacheAllowEntries(c));
+    expect(allowWrite(b)).toEqual(workerSandboxEntries(b));
+    expect(allowWrite(c)).toEqual(workerSandboxEntries(c));
     expect(allowWrite(a).length).toBe(allowWrite(b).length);
     runScript(b, "--ignore-mode", "committed");
-    expect(allowWrite(b)).toEqual(workersCacheAllowEntries(b));
+    expect(allowWrite(b)).toEqual(workerSandboxEntries(b));
   });
 
   it("lists the entry in permissionsAdded (both implementations) and removes it on uninstall (both)", async () => {
     const a = project();
     const report = await installRuntime(a, PLUGIN_ROOT);
-    for (const e of workersCacheAllowEntries(a)) expect(report.permissionsAdded).toContain(e);
+    for (const e of workerSandboxEntries(a)) expect(report.permissionsAdded).toContain(e);
 
     const b = project();
     const out = execFileSync("node", [INSTALL, b, "--ignore-mode", "committed"], {
@@ -95,7 +157,7 @@ describe("workers cache sandbox entry (248)", () => {
       env: { ...pinnedEnv(), HOME: tmp },
       encoding: "utf8",
     });
-    for (const e of workersCacheAllowEntries(b)) expect(out).toContain(e);
+    for (const e of workerSandboxEntries(b)) expect(out).toContain(e);
 
     // The user's own allowed write beside ours survives; ours goes, and only ours.
     for (const root of [a, b]) {

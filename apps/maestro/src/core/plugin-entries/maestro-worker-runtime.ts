@@ -43,6 +43,7 @@ export {
   moduleMounts,
   moduleFolderName,
   workerModulesDir,
+  workerProjectSegment,
   removeWorkerModules,
   pnpmStoreVolumeName,
   workspaceModuleDirs,

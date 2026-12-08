@@ -1684,18 +1684,35 @@
     "epic": "manager-sidebar"
   },
   "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "689d6736df21f313ab97f051ba56ebc3dc8603cb",
+      "at": "2026-12-08T17:19:03.225Z"
+    }
   },
   "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "f7b005ed3f1346e51b348d8b44fb7691e62e9853",
+      "at": "2026-12-08T19:22:47.413Z"
+    }
   },
   "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md": {
     "status": "ready",
     "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md"
+    ],
     "epic": "containerized-workers"
   }
 }

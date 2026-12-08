@@ -205,7 +205,8 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
   - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath)`): the container's claude starts
     with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
     `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).
-    Host launches never get it.
+    Host launches never get it. `272`: the managed settings baked into the image add `claudeMdExcludes` for
+    `.claude/rules/guardrails.md`, and `run` sets `CLAUDE_GUARDRAILS=off` for the hook; see `maestro-architecture`'s `sub-concepts/hooks.md`.
   - Git state (`189`). `.git` is read-only, so a stale container view cannot rewrite the host's index or
     `HEAD`. Accepted limits (verified by tests only; the live check waits for the next Docker trial): branch
     refs stay writable (any branch, the default branch included; convention only); agent-typed git reads can
@@ -279,9 +280,9 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 ## Worker image lock, readiness and recorded settings (`181`)
 
 - **Image lock.** `image` (build) and a real `prune` take one exclusive lock per project (`worker-lock.ts`,
-  used only by `maestro-worker-runtime.cjs`). The directory is `~/.config/maestro/locks/worker-image-<label>`,
-  keyed on the MAIN checkout, so a worktree and a second manager share it. It sits under the host home and in
-  no directory a container mounts, so a worker cannot see or release it.
+  used only by `maestro-worker-runtime.cjs`). The directory is `~/.cache/maestro/workers/<project>-<hash8>/.locks/worker-image` (`271`; it was `~/.config/maestro/locks/worker-image-<label>`),
+  keyed on the MAIN checkout, so a worktree and a second manager share it. It sits in the project's workers cache folder and in
+  no directory a container mounts, so a worker cannot see or release it. A lock an older plugin left in `~/.config/maestro/locks` does not serialise against this one during the upgrade (accepted, `271`).
 - **Waiting.** `mkdir` is the atomic step; `owner.json` (`pid`, `kind`, a random `token`) is the lock. A waiter
   polls every 500 ms for up to 45 min, then exits naming the holder. Once it holds the lock it re-checks the
   image, so a second build reuses the first one's image.

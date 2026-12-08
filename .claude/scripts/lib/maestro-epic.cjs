@@ -894,8 +894,10 @@ function safeSegment(value) {
   return value.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
 }
 function workerTranscriptDir(home, projectRoot, workerName) {
-  const project = `${safeSegment(import_node_path5.default.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
-  return import_node_path5.default.join(home, WORKER_TRANSCRIPTS_REL, project, safeSegment(workerName));
+  return import_node_path5.default.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), safeSegment(workerName));
+}
+function workerProjectSegment(projectRoot) {
+  return `${safeSegment(import_node_path5.default.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
 }
 var SESSION_TRANSCRIPT = /^([A-Za-z0-9][A-Za-z0-9-]{0,127})\.jsonl$/;
 function latestTranscriptSession(files) {
@@ -921,8 +923,7 @@ function removeWorkerTranscripts(home, projectRoot, workerName) {
   return true;
 }
 function workerModulesDir(home, projectRoot, workerName) {
-  const project = `${safeSegment(import_node_path5.default.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
-  return import_node_path5.default.join(home, WORKER_MODULES_REL, project, safeSegment(workerName));
+  return import_node_path5.default.join(home, WORKER_MODULES_REL, workerProjectSegment(projectRoot), safeSegment(workerName));
 }
 function removeWorkerModules(home, projectRoot, workerName) {
   const dir = workerModulesDir(home, projectRoot, workerName);

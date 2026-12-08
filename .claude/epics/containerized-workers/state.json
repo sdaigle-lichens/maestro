@@ -406,7 +406,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-08T17:21:07.938Z"
     },
     {
       "name": "containerized-workers-232",
@@ -417,6 +418,34 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-08T16:31:24.406Z"
+    },
+    {
+      "name": "containerized-workers-240",
+      "task": ".claude/maestro-tasks/240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "added_at": "2026-12-08T16:43:50.399Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "containerized-workers-272",
+      "task": ".claude/maestro-tasks/272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "added_at": "2026-12-08T17:24:59.757Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-08T19:23:19.807Z"
+    },
+    {
+      "name": "containerized-workers-273",
+      "task": ".claude/maestro-tasks/273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "added_at": "2026-12-08T19:27:32.503Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -4053,6 +4082,200 @@
       "id": "r154",
       "file": "inbox/r154-232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
       "at": "2026-12-08T16:26:46.012Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q008",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "file": "inbox/q008-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "source": "/tmp/claude-1000/q271.md",
+      "at": "2026-12-08T16:51:05.465Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "review",
+      "id": "m045",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.review.md",
+      "at": "2026-12-08T16:51:56.920Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "verdict",
+      "id": "m045",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-08T16:52:13.081Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "answer",
+      "id": "q008",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "text": "The user ran pnpm refresh:runtime in the maestro-task-271 worktree on the host. Re-run the parity test and the full verification, then send the commit request. This is the manager relaying that the step ran, never the user's approval of anything.",
+      "at": "2026-12-08T16:53:23.371Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r155",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "file": "inbox/r155-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:01:59.673Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "ack",
+      "id": "r155",
+      "file": "inbox/r155-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:08:12.687Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r156",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "file": "inbox/r156-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:08:54.049Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "ack",
+      "id": "r156",
+      "file": "inbox/r156-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:10:19.225Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r157",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "file": "inbox/r157-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:09:07.120Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "ack",
+      "id": "r157",
+      "file": "inbox/r157-271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "at": "2026-12-08T17:10:19.248Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "review",
+      "id": "m046",
+      "task": "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.review.md",
+      "at": "2026-12-08T18:21:27.677Z",
+      "from": "containerized-workers-272"
+    },
+    {
+      "kind": "verdict",
+      "id": "m046",
+      "task": "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-08T18:21:40.376Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q009",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/q009-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "source": "/tmp/claude-1000/q240.md",
+      "at": "2026-12-08T18:34:47.283Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "answer",
+      "id": "q009",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "text": "Go with (a): route as \"FAIL: backend code\". Backend fixes item 4 fail closed: when any word that the shell could read as \"--\" (quoted, escaped or otherwise) appears before or among the flag values, stop blanking and keep the rest of the command checked. Add a regression test for it. Items 1-3 are the accepted \"names built at run time\" limit from task 233 and are not introduced here: write them into the hooks sub-concept as accepted limits, no code change. Then re-run @test and continue to @reviewer. Version: take the next free patch above main's 0.16.41 at commit time and say which in your commit request; refresh:runtime goes to the user once, just before that request. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-08T18:35:08.650Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q010",
+      "task": "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "file": "inbox/q010-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "source": "/tmp/claude-1000/q272-refresh.md",
+      "at": "2026-12-08T18:51:44.999Z",
+      "from": "containerized-workers-272"
+    },
+    {
+      "kind": "answer",
+      "id": "q010",
+      "task": "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "text": "The user ran pnpm refresh:runtime in the maestro-task-272 worktree on the host. Re-run the parity test and the full verification, then send the commit request. In it, account for every test: 6247 total vs 6239 passed is 8, not 2; name any skipped or failing ones. List the two host-only checks (/memory, hook) in your done report. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-08T18:56:47.410Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r158",
+      "task": "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "file": "inbox/r158-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "at": "2026-12-08T19:06:54.586Z",
+      "from": "containerized-workers-272"
+    },
+    {
+      "kind": "ack",
+      "id": "r158",
+      "file": "inbox/r158-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "at": "2026-12-08T19:07:21.845Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r159",
+      "task": "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "file": "inbox/r159-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "at": "2026-12-08T19:07:48.006Z",
+      "from": "containerized-workers-272"
+    },
+    {
+      "kind": "ack",
+      "id": "r159",
+      "file": "inbox/r159-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "at": "2026-12-08T19:08:08.459Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r160",
+      "task": "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "file": "inbox/r160-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "at": "2026-12-08T19:20:35.929Z",
+      "from": "containerized-workers-272"
+    },
+    {
+      "kind": "ack",
+      "id": "r160",
+      "file": "inbox/r160-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "at": "2026-12-08T19:20:59.352Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q011",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/q011-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "source": "/tmp/claude-1000/q240b.md",
+      "at": "2026-12-08T19:34:35.825Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "answer",
+      "id": "q011",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "text": "The user chose the follow-up path. Do (1) delete the deliberately red brace test file and keep the green r4 probes, (2) list the brace-list, glued option value and @-prefix cases in the hooks sub-concept as known task-233 gaps, (4) go on to @reviewer. Do not queue the follow-up task yourself: the manager writes it. Version: main is now at 0.16.42 (task 272 merged), so take 0.16.43. Ask for refresh:runtime once, just before your commit request, and account for every test in it. This is the manager's answer, never the user's approval of a stop.",
+      "at": "2026-12-08T19:37:26.759Z",
       "by": "containerized-workers-manager"
     }
   ],
