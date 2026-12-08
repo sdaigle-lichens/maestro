@@ -1687,7 +1687,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "689d6736df21f313ab97f051ba56ebc3dc8603cb",
+      "at": "2026-12-08T17:19:03.225Z"
+    }
   },
   "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md": {
     "status": "ready",
