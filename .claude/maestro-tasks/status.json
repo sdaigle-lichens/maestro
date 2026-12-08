@@ -1639,5 +1639,38 @@
       "sha": "e5196e76b0757d28d3c78ddb5bd517a465c97ee5",
       "at": "2026-12-07T22:44:13.835Z"
     }
+  },
+  "266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
+  },
+  "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md"
+    ],
+    "epic": "manager-sidebar"
+  },
+  "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md"
+    ],
+    "epic": "manager-sidebar"
+  },
+  "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
+    ],
+    "epic": "manager-sidebar"
+  },
+  "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
+    ],
+    "epic": "manager-sidebar"
   }
 }

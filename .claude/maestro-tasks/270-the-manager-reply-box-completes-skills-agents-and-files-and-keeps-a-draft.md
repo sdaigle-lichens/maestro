@@ -1,0 +1,25 @@
+# The manager reply box completes skills, agents and files and keeps a draft
+
+Implement the following vertical slice. When complete, ensure every acceptance
+criterion below is met.
+
+## What to build
+
+Precondition, done by the user on the host before this task is spawned and recorded in this file by the manager: Claude Code still acts on `/skill` and `@file` when the text arrives through `herdr agent prompt` (it may arrive as a paste). If it does not, the task is not spawned. Then, easy wins only: typing `/` lists the manager's project's skills and commands; `@` lists that project's agents and the files git tracks there; picking inserts the token. `/skill`, `@agent` and `@file` tokens show in colour in a preview line under the box. Dropping a file inserts it as `@path` (relative to the manager's project, absolute when outside it). Enter sends, Shift+Enter adds a line, and an unsent draft is kept per manager while the app is open. Data sources: the readers the /skills and /agents pages use, run for the manager's project folder rather than the open project (assumed, unverified, that they accept any project root: name the functions, and add a root parameter and IPC if they do not); files from git's tracked-file list in that folder. Out of scope: chips inside the text field, image or clipboard attachments (herdr sends text only), checking that a referenced file exists.
+
+## Acceptance criteria
+
+- [ ] The precondition's result is recorded in this task before it is spawned.
+- [ ] `/` and `@` show the manager's project's own skills, agents and files, not the open project's (test with two project roots).
+- [ ] A dropped file becomes an `@path` token; Enter sends, Shift+Enter adds a line, and a draft survives switching between managers.
+
+## Touched surfaces
+
+- renderer manager page reply box component
+- a completion-list reader in core (skills, agents, git-tracked files for a given root)
+- src/shared/ipc.ts, src/preload/index.ts, src/main/ipc.ts
+- parallel OK with the approval-menus task, merge order the approval-menus task then this task, which rebases
+
+## Blocked by
+
+- `268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md`

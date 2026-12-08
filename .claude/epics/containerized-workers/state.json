@@ -396,7 +396,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-08T00:14:07.871Z"
     }
   ],
   "log": [
