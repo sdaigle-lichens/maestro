@@ -7,10 +7,17 @@
 // holds the lock (the second build then finds the image and reuses it).
 //
 // The lock is a directory created with `mkdir` (atomic, exclusive) holding `owner.json`. It lives
-// under the host user's home (`~/.config/maestro/locks/`), never in the repository and never in any
-// directory a worker container mounts (the repo, the worktree, `~/.config/maestro/approvals`), so a
-// worker cannot see, take or release it. The key is the project's `projectLabelFor` of its MAIN
-// checkout, so a worktree and a second manager of the same project share one lock.
+// under the host user's home, in the project's workers cache folder
+// (`~/.cache/maestro/workers/<project>-<hash8>/.locks/`, `271`), never in the repository and never in any
+// directory a worker container mounts (the repo, the worktree, the manager records folder; a worker mounts
+// only its own `<project>-<hash8>/<worker>` folder), so a worker cannot see, take or release it. That
+// folder is in the sandbox's allowRead and allowWrite (install writes both), so a sandboxed manager can take
+// the lock; nothing is written under the user's `.config/maestro` folder, where the keys and the manager
+// records stay protected. The leading dot means no worker folder can have that name (worker names never
+// start with a dot). A lock an older plugin left in the old `.config/maestro/locks` folder does not
+// serialise against this one: accepted, during an upgrade only.
+// The key is the project's `workerProjectSegment` of its MAIN checkout, so a worktree and a second
+// manager of the same project share one lock.
 //
 // A lock whose owner process is gone is stale and is taken over. `fs`/`path`/`crypto` only (through
 // `worker-runtime.ts`): it rides the `maestro-worker-runtime` bundle, copied into projects, and every
@@ -19,7 +26,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { projectLabelFor } from "./worker-runtime.js";
+import { WORKER_TRANSCRIPTS_REL, workerProjectSegment } from "./worker-runtime.js";
 
 export type WorkerLockKind = "build" | "prune";
 
@@ -31,7 +38,8 @@ export interface WorkerLockOwner {
   started_at: string;
 }
 
-export const WORKER_LOCK_REL = path.join(".config", "maestro", "locks");
+/** Under the project's workers cache folder: `<home>/.cache/maestro/workers/<project>-<hash8>/.locks`. */
+export const WORKER_LOCK_REL = ".locks";
 /** How long a waiter waits before giving up (a cold image build can take many minutes). */
 export const WORKER_LOCK_TIMEOUT_MS = 45 * 60 * 1000;
 export const WORKER_LOCK_POLL_MS = 500;
@@ -40,7 +48,7 @@ export const WORKER_LOCK_OWNERLESS_GRACE_MS = 5000;
 
 /** The lock directory of a project (pass its main checkout root). Always under `home`. */
 export function workerLockDir(home: string, projectRoot: string): string {
-  return path.join(home, WORKER_LOCK_REL, `worker-image-${projectLabelFor(projectRoot)}`);
+  return path.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), WORKER_LOCK_REL, "worker-image");
 }
 
 export interface WorkerLockOptions {

@@ -173,7 +173,7 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
 - **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install
   report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks
   the renderer bundle; `test/isolation.test.ts` fails first.
-- **The install writes HOOKS into `settings.json`, the channel allow rules, three deny rules, and a sandbox allowed write for the workers cache (`248`, in `settings.local.json`).** `032` kept its
+- **The install writes HOOKS into `settings.json`, the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its
   grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel
   pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`
   in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`
