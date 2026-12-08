@@ -2,6 +2,23 @@
   "concept": "electron-shell-invariants",
   "vertices": [
     {
+      "_key": "019dc71cc3c246173f452b0d21733b13",
+      "purpose": "Stops and forgets one window's session-log tail.",
+      "inputs": [
+        "webContentsId"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "main-process"
+      ],
+      "sig_seen": "function stopTail(webContentsId: number): void",
+      "hash_seen": "987507013ef2d799732f0bb3310c600db854a711c9b31a32acca8c7749bd2ecb"
+    },
+    {
       "_key": "03d029b9906b5bfbe69988755b61ee7e",
       "purpose": "IPC payload for the Manager channels control, an alias of the core ManagerChannelsView type: the setting plus every value main derives from it.",
       "inputs": [],
@@ -17,6 +34,219 @@
       ],
       "sig_seen": "export type ManagerChannelsData = ManagerChannelsView;",
       "hash_seen": "fee485d255a89f3cf030a6f52b042eb46b75bd478f55635f551f1a28a2c19096"
+    },
+    {
+      "_key": "05ce5ec5c7178f7db29642b4ebcd8be0",
+      "purpose": "Starts one window's session-log poll across every allowed project root, sending logReset first, then per-session init/entry/end events; skips sessions shown by an open worktree tab.",
+      "inputs": [
+        "webContentsId"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "main-process",
+        "project-switch"
+      ],
+      "sig_seen": "function startTail(webContentsId: number): void",
+      "hash_seen": "aeed006ba84ad9e85d80d89d4735d2dc2cabe71d9f15b29ea4f18a428c0fa6e5"
+    },
+    {
+      "_key": "0b0c154897e1714e9335e2b625a6a189",
+      "purpose": "Payload of the 245 Closed managers control: the resolved open_closed_managers mode and always-open slug list.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary"
+      ],
+      "sig_seen": "export interface OpenClosedManagersData {",
+      "hash_seen": "8ecfc2b84a0870fa94f1094e2ea2ed91cbab9c604162cf154ff0866093f1bdcd"
+    },
+    {
+      "_key": "0d30e15fed19a2dd350104a30b2ec830",
+      "purpose": "Stops and forgets one window's task-queue tail.",
+      "inputs": [
+        "webContentsId"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "main-process"
+      ],
+      "sig_seen": "function stopTaskTail(webContentsId: number): void",
+      "hash_seen": "62df1b24cacdf934c63a7963fe17c9df160f67d744f7b2b6d5a4f88eeaf43683"
+    },
+    {
+      "_key": "359962e5b6d472a6f9be197a96f4d449",
+      "purpose": "Runs after a project switch in main: broadcasts project:changed, retargets log and task tails, restarts the config watch, clears outstanding run previews and ends live pane sessions rather than re-pointing them.",
+      "inputs": [
+        "ProjectState"
+      ],
+      "outputs": [
+        "ProjectState"
+      ],
+      "cross_concept_refs": [
+        "log-view",
+        "task-queue",
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "project-switch",
+        "main-process"
+      ],
+      "sig_seen": "function announce(state: ProjectState): ProjectState",
+      "hash_seen": "4826272ef6477434609bf6e701aa1fac3e699d278fdf8f36adea07d62d2086c7"
+    },
+    {
+      "_key": "40226138e5c42e60d9fb2c0d51f320a7",
+      "purpose": "Payload of the 262 worker image editor: apt package names and a rust version, with an invalid message when the stored value fails parseWorkerImage.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary"
+      ],
+      "sig_seen": "export interface WorkerImageData {",
+      "hash_seen": "c2558a190c6a135039530c1e0b0a09c20486899e319021335e1e08c4397d136d"
+    },
+    {
+      "_key": "412f3e8761f0f425fb960642da19c666",
+      "purpose": "Payload of the worker-model field: the resolved worker_model string (unset or invalid reads back empty).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary"
+      ],
+      "sig_seen": "export interface WorkerModelData {",
+      "hash_seen": "9f5b2a9cfbf5fbc4e2df46fd478cfdc155c3da1cb84bc3b0c2810b1f4c7b2afb"
+    },
+    {
+      "_key": "504798e63994fa669878f05bc6918ffb",
+      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one namespace, one method per IPC channel, no generic invoke escape hatch; documents each channel's reject/never-reject contract.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary",
+        "process-isolation"
+      ],
+      "sig_seen": "export interface MaestroApi {",
+      "hash_seen": "5757f21c47b51ebf130eb5ceac22ec767f6e1a0d25385fe9191da7376505c4ea"
+    },
+    {
+      "_key": "56f9a8975d3414e8b53ba6c740cd9943",
+      "purpose": "Wraps a fallible window.maestro call so a rejected IPC handler becomes a toast and a caller-side phase reset instead of an unhandled rejection that leaves a button spinning.",
+      "inputs": [
+        "async IPC call"
+      ],
+      "outputs": [
+        "result or undefined on failure"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "renderer",
+        "error-handling"
+      ],
+      "sig_seen": "function callMain(op: () => Promise<T>): Promise<CallResult<T>>",
+      "hash_seen": "77f5aacb4ba7f7464f9a17a6df6529457ee6bb52b10844e2acbd682b901477ed"
+    },
+    {
+      "_key": "5c93b578dfc4b5632e4e881b3ba883d5",
+      "purpose": "The bundled plugin root (parent of the agents dir), loaded programmatically into pane sessions because settingSources: [] loads no installed plugins.",
+      "inputs": [],
+      "outputs": [
+        "string | null"
+      ],
+      "cross_concept_refs": [
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "packaging",
+        "main-process"
+      ],
+      "sig_seen": "function bundledPluginDir(): string | null",
+      "hash_seen": "859e7085aaa6c7f273c967bd73129ba239f41c918f6a83a6cd60a8f570fe9567"
+    },
+    {
+      "_key": "62fb2271bf13f406437fe8bfc944e252",
+      "purpose": "The project roots main may read from disk: the open project plus the recent list, the one allow-list shared by resolveProjectRoot and the log tail's discovery.",
+      "inputs": [],
+      "outputs": [
+        "string[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "main-process",
+        "process-isolation"
+      ],
+      "sig_seen": "function allowedProjectRoots(): string[]",
+      "hash_seen": "7844f83df3ac2d87c44e8f24f33e43a4bfab1b3cfeef49c93fdd79ced6830c2e"
+    },
+    {
+      "_key": "6504fd0edc51845677b3ccdfd558a126",
+      "purpose": "Payload of the 266 plain-questions toggle: the resolved manager_plain_questions setting, read by data:manager-plain-questions and returned by project:manager-plain-questions:set.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary"
+      ],
+      "sig_seen": "export interface ManagerPlainQuestionsData {",
+      "hash_seen": "2978bbfc15171b156d73443ecca1c7cd11f080348bf2e28fe768963159c1815d"
+    },
+    {
+      "_key": "68b30d9c66116afe59d60ef27563e1aa",
+      "purpose": "The config:save payload type: an alias of core's ConfigSlice, so a save always names one slice rather than a whole config.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary"
+      ],
+      "sig_seen": "export type SaveInput = ConfigSlice;",
+      "hash_seen": "431e95dad88a3098e0a88e3f0fe219c18ce17eeef00910c40b708159fe0c71cf"
+    },
+    {
+      "_key": "6ea610ca6273e1e1410b892a98886a75",
+      "purpose": "Payload of the /maestro Worker runtime control: resolved worker_runtime, manager approval, approvals_in_manager and worker_code_mode; optional fields left out on set keep the stored value.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary"
+      ],
+      "sig_seen": "export interface WorkerRuntimeData {",
+      "hash_seen": "7cfef0d69a31342ccc9c804cb96baf677a6683f509c27e2d9f463e1610b00834"
     },
     {
       "_key": "704b6d93a1a573b7c7859c2213de0926",
@@ -36,6 +266,39 @@
       ],
       "sig_seen": "function channelsViewFor(projectRoot: string): import(\"../core/types.js\").ManagerChannelsView",
       "hash_seen": "9c41567d09d5d522b33d30ad0c005472b49c5d8a5b269d51ce96704b10fc3298"
+    },
+    {
+      "_key": "7cecf1bb8cefb535e6647fbb62b422d8",
+      "purpose": "Docker worker readiness computed in main: daemon reachability and the token file's existence and path, never its contents.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary",
+        "main-process"
+      ],
+      "sig_seen": "export interface WorkerReadinessData {",
+      "hash_seen": "1c81dc6fd696afd3bc155c4916050720e5b4761702ebb5741d8c84ee67dc7e65"
+    },
+    {
+      "_key": "8d4aabbc7dc12dc2e15b5a93ce75535e",
+      "purpose": "Renderer provider for the open project: subscribes to the project:changed broadcast and calls router.invalidate() so every loader re-reads the new project; consumers key derived state on projectRoot.",
+      "inputs": [],
+      "outputs": [
+        "project context"
+      ],
+      "cross_concept_refs": [
+        "workflow-view",
+        "rule-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "project-switch",
+        "renderer"
+      ],
+      "sig_seen": "function ProjectProvider({ children }: { children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "263df66d4524e857dd5e19ad06537ac4a32d379b452547b8e1f3d3ef47740c8e"
     },
     {
       "_key": "a4ba1f7f8dbc26f4dc75ac892b3aea96",
@@ -69,6 +332,43 @@
       "hash_seen": "b1c19f07b2047724772f3ce890c6367665b62a4fb9ed3abf63cd728b3a7434ca"
     },
     {
+      "_key": "c670afd5e2ad92c273898f575e8ce77b",
+      "purpose": "Registers every ipcMain handler of the desktop app as thin adapters over src/core: resolves the open project via currentRoot(), reads or saves config slices (re-resolving renderer payloads, never trusting them, e.g. the 266 manager-plain-questions slice), and wires the tails, sessions and broadcasts.",
+      "inputs": [],
+      "outputs": [
+        "registered IPC handlers"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "log-view",
+        "task-queue",
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-boundary",
+        "main-process"
+      ],
+      "sig_seen": "function registerIpc(): void",
+      "hash_seen": "a67c9cd3606baa33157b46d2fd45222e403d8aa580f68d27ccf8cffd1bf02ff6"
+    },
+    {
+      "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",
+      "purpose": "Sends one event to every open BrowserWindow's webContents.",
+      "inputs": [
+        "channel",
+        "payload"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "main-process"
+      ],
+      "sig_seen": "function broadcast(channel: string, payload?: unknown): void",
+      "hash_seen": "77b07136331b6a528213335546c703948d8a964ccb7b0158953e64ee38eb7207"
+    },
+    {
       "_key": "e5125d87779ea7a7c0f4861d3fcaee1f",
       "purpose": "IPC payload for the Worker spawning control: the resolved auto-spawn flag and parallel-worker cap.",
       "inputs": [],
@@ -85,6 +385,40 @@
       ],
       "sig_seen": "export interface ManagerSpawnData {",
       "hash_seen": "c33c62ed4c42b9c4455265f89c9698b1b1b340b97913a0d55ccf33e417913e9b"
+    },
+    {
+      "_key": "e5a5e010f0d5c8f14f630086635617a5",
+      "purpose": "Honours a renderer-named viewing projectRoot only when it is in the allow-list, otherwise falls back silently to the open project, so a renderer can never make main read an arbitrary directory.",
+      "inputs": [
+        "projectRoot?"
+      ],
+      "outputs": [
+        "string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "main-process",
+        "process-isolation"
+      ],
+      "sig_seen": "function resolveProjectRoot(projectRoot?: string): string",
+      "hash_seen": "b5a475e2a87972163815bc8f205efb04de62c6a7587e37cb034a9a2b9c69a98f"
+    },
+    {
+      "_key": "f91751e9b3f6a10228edd3369a5d951d",
+      "purpose": "Locates the bundled Maestro subagents directory: env override, then the packaged app's unpacked resources beside app.asar, then a search up from the app path in a repo checkout.",
+      "inputs": [],
+      "outputs": [
+        "string | null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "packaging",
+        "main-process"
+      ],
+      "sig_seen": "function bundledAgentsDir(): string | null",
+      "hash_seen": "cdea552595a2d0e8e6b8bbc55ed60c05dbd478a093aceb9c7b9a62dc933d9d57"
     }
   ],
   "edges": []
