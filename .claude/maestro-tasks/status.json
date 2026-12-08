@@ -1374,11 +1374,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "lock file(s) still present after waiting 90s: /home/superadmin/gits/maestro/scribe-output/.refresh-skills.lock",
-      "at": "2026-12-08T16:29:17.112Z"
+      "result": "merged",
+      "sha": "cd92150262558ad569fb05162fd2ff5d4dc346ae",
+      "at": "2026-12-08T16:30:51.073Z"
     }
   },
   "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md": {
