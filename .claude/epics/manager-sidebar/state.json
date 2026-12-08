@@ -2,20 +2,20 @@
   "slug": "manager-sidebar",
   "created_at": "2026-12-08T01:57:52.291Z",
   "manager": {
-    "name": "maestro-mgr-e6903835",
-    "set_at": "2026-12-08T12:44:23.087Z",
+    "name": "sidebar-manager",
+    "set_at": "2026-12-08T13:56:58.468Z",
     "session_id": "e6903835-afbf-4bd2-bd9f-97badeb056d7"
   },
   "workers": [
     {
       "name": "manager-sidebar-266",
       "task": ".claude/maestro-tasks/266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
-      "pane": "wR:p2N",
       "added_at": "2026-12-08T12:45:41.728Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-08T13:55:15.077Z"
     }
   ],
   "log": [
