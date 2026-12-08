@@ -205,7 +205,8 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
   - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath)`): the container's claude starts
     with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
     `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).
-    Host launches never get it.
+    Host launches never get it. `272`: the managed settings baked into the image add `claudeMdExcludes` for
+    `.claude/rules/guardrails.md`, and `run` sets `CLAUDE_GUARDRAILS=off` for the hook; see `maestro-architecture`'s `sub-concepts/hooks.md`.
   - Git state (`189`). `.git` is read-only, so a stale container view cannot rewrite the host's index or
     `HEAD`. Accepted limits (verified by tests only; the live check waits for the next Docker trial): branch
     refs stay writable (any branch, the default branch included; convention only); agent-typed git reads can
