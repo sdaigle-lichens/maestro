@@ -385,6 +385,45 @@ export function resumableSession(transcriptDir: string): string | null {
   }
 }
 
+/** `264`: the file beside a kept conversation that records the Code Mode it was started with. */
+export const CODE_MODE_FILE = "maestro-code-mode";
+
+/** `264`: save the Code Mode a NEW conversation is started with, next to its transcripts. Best effort. */
+export function saveConversationCodeMode(transcriptDir: string, codeMode: boolean): void {
+  try {
+    fs.mkdirSync(transcriptDir, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(path.join(transcriptDir, CODE_MODE_FILE), codeMode ? "on\n" : "off\n");
+  } catch {
+    // a resume then falls back to the worker record
+  }
+}
+
+/** `264`: the Code Mode saved beside a kept conversation, or null for one kept before it was saved. */
+export function readConversationCodeMode(transcriptDir: string): boolean | null {
+  try {
+    const v = fs.readFileSync(path.join(transcriptDir, CODE_MODE_FILE), "utf8").trim();
+    return v === "on" ? true : v === "off" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+export type ResumeCodeModeSource = "the kept conversation" | "the epic worker record" | "maestro.json";
+
+/**
+ * `264`: the Code Mode a resume uses and where it came from. The conversation's own saved value wins,
+ * then the epic worker record, then the project's current setting (conversations kept before this).
+ */
+export function resolveResumeCodeMode(
+  saved: boolean | null,
+  recorded: boolean | null,
+  configured: boolean
+): { codeMode: boolean; source: ResumeCodeModeSource } {
+  if (saved !== null) return { codeMode: saved, source: "the kept conversation" };
+  if (recorded !== null) return { codeMode: recorded, source: "the epic worker record" };
+  return { codeMode: configured, source: "maestro.json" };
+}
+
 /**
  * `188`: remove a worker's kept transcript directory (finished-worker cleanup). Returns whether
  * something was removed. Only the one worker's directory, derived from the names, is ever touched.

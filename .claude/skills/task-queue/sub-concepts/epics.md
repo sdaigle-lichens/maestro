@@ -259,6 +259,11 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 - **Resume mode.** `run --name <worker> --resume <task.md>` starts `claude --resume <session id>`, taking
   the newest `<id>.jsonl` in the kept folder (`resumableSession`). With no kept transcript it exits before
   docker is touched.
+- **Code Mode on resume (`264`).** A fresh launch saves its Code Mode as `maestro-code-mode` (`on` or `off`) beside the
+  kept transcript, before docker runs, so a fresh launch that then fails still updates it. A resume takes that saved
+  value first, then the epic worker record's `code_mode` (first-write-wins, so it can be stale; a resume never writes
+  it), then `maestro.json`. It prints `resuming with Code Mode on|off (from the kept conversation | the epic worker record | maestro.json)`;
+  a resume whose docker run exits non-zero also prints `resume failed: if Claude refused over Code Mode, this launch used Code Mode on|off from <source>`.
 - **Hint.** `ready` and `show` print `resumeCommandFor`'s command for a containerized worker whose transcript exists.
 - **Adoption fallback** (`worktree-adoption.ts`: `worktreeHolders`, `adoptionVerdict`). A new session may take
   over the task's worktree only when git lists it as a registered worktree of the task's branch and no holder

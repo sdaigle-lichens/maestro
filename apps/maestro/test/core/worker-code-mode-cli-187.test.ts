@@ -17,7 +17,15 @@ import { writeConfig, blankConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { addWorker, createEpic, readEpicState } from "../../src/core/epics.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
-import { CODE_MODE_ENV, workerTranscriptDir } from "../../src/core/worker-runtime.js";
+import {
+  CODE_MODE_ENV,
+  CODE_MODE_FILE,
+  workerTranscriptDir,
+  readConversationCodeMode,
+  resolveResumeCodeMode,
+  resumableSession,
+  saveConversationCodeMode,
+} from "../../src/core/worker-runtime.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -48,6 +56,7 @@ beforeEach(() => {
     "docker",
     [
       `{ echo CALL; for a in "$@"; do printf '%s\\n' "$a"; done; } >> "$DOCKER_LOG"`,
+      `if [ -n "$DOCKER_FAIL_RUN" ] && [ "$1" = run ] && [ "$3" != "--entrypoint" ]; then exit 3; fi`,
       `case "$1" in`,
       `  --version) exit 0 ;;`,
       `  image)`,
@@ -268,5 +277,192 @@ describe("resume keeps the value recorded at the first launch", () => {
     expect(r.code).not.toBe(0);
     expect(r.stderr).toContain("worker_code_mode");
     expect(dockerCalls().some((c) => c[0] === "run")).toBe(false);
+  });
+});
+
+// `264`: a resume uses the Code Mode its kept conversation was started with, not the worker record's.
+describe("264: resume reads Code Mode from the kept conversation", () => {
+  function savedFile(name: string): string {
+    return path.join(workerTranscriptDir(home, root, name), CODE_MODE_FILE);
+  }
+  function keepConversation(name: string): void {
+    const dir = workerTranscriptDir(home, root, name);
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(path.join(dir, `${SID}.jsonl`), "{}\n");
+  }
+  function resume(name = "w1-187") {
+    writeToken();
+    fs.rmSync(dockerLog, { force: true });
+    return launcher(["run", "--name", name, "--resume", TASK_REL], { EXISTING_TAG: tagOf() });
+  }
+  const on = { worker_runtime: "docker", worker_code_mode: true } as Partial<MaestroConfigV3>;
+
+  it("off, then a fresh relaunch with it on, then a resume: Code Mode on (the record stays false)", async () => {
+    createEpic(root, "e187");
+    await installed({ worker_runtime: "docker" });
+    setTaskEpic(root, [TASK], "e187");
+    expect(launchWith([]).code).toBe(0);
+    await installed(on);
+    expect(launchWith([]).code).toBe(0);
+    expect(readEpicState(root, "e187")!.workers[0]!.code_mode).toBe(false);
+    keepConversation("w1-187");
+    const r = resume();
+    expect(r.code).toBe(0);
+    expect(runArgv()).toContain(CODE_MODE_PAIR);
+    expect(r.stderr).toContain("from the kept conversation");
+  });
+
+  it("on, then a resume after maestro.json turned it off: still on", async () => {
+    await installed(on);
+    expect(launchWith([]).code).toBe(0);
+    await installed({ worker_runtime: "docker" });
+    keepConversation("w1-187");
+    const r = resume();
+    expect(r.code).toBe(0);
+    expect(runArgv()).toContain(CODE_MODE_PAIR);
+  });
+
+  it("a conversation kept before this falls back to the worker record, then maestro.json, and says which", async () => {
+    await installed({ worker_runtime: "docker" });
+    createEpic(root, "e187");
+    setTaskEpic(root, [TASK], "e187");
+    addWorker(root, "e187", "w1-187", TASK_REL, undefined, { runtime: "docker", code_mode: true } as never);
+    keepConversation("w1-187");
+    const viaRecord = resume();
+    expect(viaRecord.stderr).toContain("from the epic worker record");
+    expect(runArgv()).toContain(CODE_MODE_PAIR);
+    fs.rmSync(path.join(root, ".claude", "epics"), { recursive: true, force: true });
+    await installed(on);
+    keepConversation("w1-187");
+    const viaConfig = resume();
+    expect(viaConfig.stderr).toContain("from maestro.json");
+    expect(runArgv()).toContain(CODE_MODE_PAIR);
+  });
+
+  it("a fresh relaunch does not change manager_approval or approvals_in_manager in the worker record", async () => {
+    createEpic(root, "e187");
+    await installed({ worker_runtime: "docker", manager_approval: true, approvals_in_manager: true } as never);
+    setTaskEpic(root, [TASK], "e187");
+    expect(launchWith([]).code).toBe(0);
+    await installed({ worker_runtime: "docker", manager_approval: false, approvals_in_manager: false } as never);
+    expect(launchWith([]).code).toBe(0);
+    const w = readEpicState(root, "e187")!.workers[0]!;
+    expect(w.manager_approval).toBe(true);
+    expect(w.approvals_in_manager).toBe(true);
+  });
+
+  it("a saved value that is neither on nor off is treated as absent: the worker record decides", async () => {
+    await installed({ worker_runtime: "docker" });
+    createEpic(root, "e187");
+    setTaskEpic(root, [TASK], "e187");
+    addWorker(root, "e187", "w1-187", TASK_REL, undefined, { runtime: "docker", code_mode: true } as never);
+    keepConversation("w1-187");
+    fs.writeFileSync(savedFile("w1-187"), "maybe\n");
+    const r = resume();
+    expect(r.code).toBe(0);
+    expect(r.stderr).toContain("resuming with Code Mode on (from the epic worker record)");
+    expect(runArgv()).toContain(CODE_MODE_PAIR);
+  });
+
+  it("an unreadable saved value (a directory in its place) is treated as absent: maestro.json decides", async () => {
+    await installed(on);
+    keepConversation("w1-187");
+    fs.mkdirSync(savedFile("w1-187"));
+    const r = resume();
+    expect(r.code).toBe(0);
+    expect(r.stderr).toContain("resuming with Code Mode on (from maestro.json)");
+    expect(runArgv()).toContain(CODE_MODE_PAIR);
+  });
+
+  it("a resume does not overwrite the saved value; a fresh relaunch does", async () => {
+    await installed(on);
+    expect(launchWith([]).code).toBe(0);
+    expect(fs.readFileSync(savedFile("w1-187"), "utf8")).toBe("on\n");
+    await installed({ worker_runtime: "docker" });
+    keepConversation("w1-187");
+    expect(resume().code).toBe(0);
+    expect(fs.readFileSync(savedFile("w1-187"), "utf8")).toBe("on\n");
+    expect(launchWith([]).code).toBe(0);
+    expect(fs.readFileSync(savedFile("w1-187"), "utf8")).toBe("off\n");
+  });
+
+  it("a saved value file alone is not a kept conversation: resume refuses before docker", async () => {
+    await installed(on);
+    fs.mkdirSync(workerTranscriptDir(home, root, "w1-187"), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(savedFile("w1-187"), "on\n");
+    const r = resume();
+    expect(r.code).not.toBe(0);
+    expect(r.stderr).toContain("no kept conversation");
+    expect(dockerCalls().some((c) => c[0] === "run")).toBe(false);
+  });
+
+  it("the failure line is printed for a resume whose docker run exits non-zero, never for a fresh launch", async () => {
+    await installed(on);
+    writeToken();
+    fs.rmSync(dockerLog, { force: true });
+    const fresh = launcher(["run", "--name", "w1-187", TASK_REL], { EXISTING_TAG: tagOf(), DOCKER_FAIL_RUN: "1" });
+    expect(fresh.code).not.toBe(0);
+    expect(fresh.stderr).not.toContain("resume failed");
+    keepConversation("w1-187");
+    const r = launcher(["run", "--name", "w1-187", "--resume", TASK_REL], {
+      EXISTING_TAG: tagOf(),
+      DOCKER_FAIL_RUN: "1",
+    });
+    expect(r.code).not.toBe(0);
+    expect(r.stderr).toContain(
+      "resume failed: if Claude refused over Code Mode, this launch used Code Mode on from the kept conversation"
+    );
+  });
+
+  it("a resume from a saved on still refuses an alias it cannot take, with no record", async () => {
+    await installed(on);
+    keepConversation("w1-187");
+    fs.mkdirSync(path.dirname(savedFile("w1-187")), { recursive: true });
+    fs.writeFileSync(savedFile("w1-187"), "on\n");
+    writeToken();
+    const r = launcher(["run", "--name", "w1-187", "--resume", "--model", "opusplan", TASK_REL], {
+      EXISTING_TAG: tagOf(),
+    });
+    expect(r.code).not.toBe(0);
+    expect(r.stderr).toContain("worker_code_mode");
+    expect(dockerCalls().some((c) => c[0] === "run")).toBe(false);
+  });
+});
+
+describe("264: the saved-value helpers", () => {
+  it("resolveResumeCodeMode prefers the conversation, then the record, then maestro.json", () => {
+    expect(resolveResumeCodeMode(true, false, false)).toEqual({ codeMode: true, source: "the kept conversation" });
+    expect(resolveResumeCodeMode(false, true, true)).toEqual({ codeMode: false, source: "the kept conversation" });
+    expect(resolveResumeCodeMode(null, false, true)).toEqual({ codeMode: false, source: "the epic worker record" });
+    expect(resolveResumeCodeMode(null, null, true)).toEqual({ codeMode: true, source: "maestro.json" });
+  });
+
+  it("readConversationCodeMode reads on and off, and null for anything else or nothing", () => {
+    const dir = path.join(tmp, "transcripts");
+    expect(readConversationCodeMode(dir)).toBeNull();
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, CODE_MODE_FILE), "on\n");
+    expect(readConversationCodeMode(dir)).toBe(true);
+    fs.writeFileSync(path.join(dir, CODE_MODE_FILE), "off\n");
+    expect(readConversationCodeMode(dir)).toBe(false);
+    fs.writeFileSync(path.join(dir, CODE_MODE_FILE), "true\n");
+    expect(readConversationCodeMode(dir)).toBeNull();
+  });
+
+  it("saveConversationCodeMode writes beside the transcripts and never throws", () => {
+    const dir = path.join(tmp, "kept");
+    saveConversationCodeMode(dir, true);
+    expect(fs.readFileSync(path.join(dir, CODE_MODE_FILE), "utf8")).toBe("on\n");
+    fs.writeFileSync(path.join(tmp, "blocker"), "x");
+    expect(() => saveConversationCodeMode(path.join(tmp, "blocker", "sub"), false)).not.toThrow();
+  });
+
+  it("resumableSession ignores the saved value file: only a <id>.jsonl transcript counts", () => {
+    const dir = path.join(tmp, "only-saved");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, CODE_MODE_FILE), "on\n");
+    expect(resumableSession(dir)).toBeNull();
+    fs.writeFileSync(path.join(dir, `${SID}.jsonl`), "{}\n");
+    expect(resumableSession(dir)).toBe(SID);
   });
 });
