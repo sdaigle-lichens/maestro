@@ -39,6 +39,9 @@ Expansion: now.
 - **Live checks are preconditions** the user runs on the host before a task is spawned; the manager
   records the result in the task (as task 217 did).
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
+- **Worker clean-up needs the user until task 271 lands** (containerized-workers epic): this
+  sandboxed manager cannot run `finish-worker` or a real worker-image `prune` yet. After each
+  merge, hand the user one `!` command covering both.
 
 ## Merge plan
 
