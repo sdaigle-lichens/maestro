@@ -1,7 +1,14 @@
 {
   "slug": "manager-sidebar",
   "created_at": "2026-12-08T01:57:52.291Z",
-  "manager": null,
+  "manager": {
+    "name": "maestro-mgr-e6903835",
+    "set_at": "2026-12-08T12:44:23.087Z",
+    "session_id": "e6903835-afbf-4bd2-bd9f-97badeb056d7"
+  },
   "workers": [],
-  "log": []
+  "log": [],
+  "boundaries": {
+    "base": "74c303d7095a94e0edd18da017d4bcb563f20f63"
+  }
 }

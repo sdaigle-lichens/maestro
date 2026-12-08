@@ -39,3 +39,17 @@ Expansion: now.
 - **Live checks are preconditions** the user runs on the host before a task is spawned; the manager
   records the result in the task (as task 217 did).
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
+
+## Merge plan
+
+Base branch for every task: `main` (origin/HEAD). Workers never bump `plugins/maestro/.claude-plugin/plugin.json`
+except task 266, which owns this epic's only plugin bump; if another epic's plugin task merged first, 266
+rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-bumps.
+
+| Order | Task | Base | Shared surfaces with siblings |
+| --- | --- | --- | --- |
+| 1 | 266 plain-question setting + hook | main | marker constant (owner); plugin.json, generated libs, `.claude/scripts` mirrors (other epics: 212, 213, 217); IPC files |
+| 2 | 267 managers rail | main after 266 merged | herdr module (owner); `agent-sdk.ts`; IPC files; `__root.tsx`; isolation test |
+| 3 | 268 manager page | main after 267 merged | managers + herdr modules; IPC files; route tree |
+| 4 | 269 approval/permission buttons | main after 268 merged | manager page; managers + herdr modules; IPC files — merges before 270 |
+| 5 | 270 reply-box easy wins | main after 268 merged | reply box component; IPC files — merges after 269, rebases onto it |
