@@ -17,6 +17,7 @@ Always run the `just` recipes below, never the tools they wrap: a hook denies th
 | `just format` | Write prettier formatting | `pnpm format` |
 | `just design-studio` / `just design-studio-down` | Start / stop the local design studio (Docker) | `docker compose ... up\|down` |
 
+- `build`, `lint`, `check`, `typecheck`, `test` and `format` print a short summary on success, and the last 80 lines plus a log path on failure. Read the log (`Read` with `offset`/`limit`) for more; `FULL_OUTPUT=1 just <recipe>` streams everything.
 - Not covered, still run directly: `pnpm --filter <pkg> ...` (a single package's script), `pnpm exec <tool>` (e.g. one vitest file), `pnpm refresh:runtime`, and `docker compose ... exec|logs|ps`.
 - `apps/maestro/` has its own justfile; its recipes are listed in `apps/maestro/.claude/rules/use-just-commands.md`.
 - No recipe fits? Say so and ask before running the raw tool; don't work around the hook.
