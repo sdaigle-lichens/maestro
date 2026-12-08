@@ -1621,9 +1621,10 @@
     }
   },
   "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md": {
     "status": "done",

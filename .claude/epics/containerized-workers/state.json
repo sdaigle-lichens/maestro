@@ -386,6 +386,16 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-07T22:45:55.782Z"
+    },
+    {
+      "name": "containerized-workers-264",
+      "task": ".claude/maestro-tasks/264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "added_at": "2026-12-07T22:46:41.102Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
       "code_mode": true
     }
   ],
@@ -3896,6 +3906,69 @@
       "id": "r149",
       "file": "inbox/r149-265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md",
       "at": "2026-12-07T22:42:34.350Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "review",
+      "id": "m043",
+      "task": "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.review.md",
+      "at": "2026-12-07T22:49:14.452Z",
+      "from": "containerized-workers-264"
+    },
+    {
+      "kind": "verdict",
+      "id": "m043",
+      "task": "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-07T22:49:22.236Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r150",
+      "task": "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "file": "inbox/r150-264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "at": "2026-12-08T00:04:07.892Z",
+      "from": "containerized-workers-264"
+    },
+    {
+      "kind": "ack",
+      "id": "r150",
+      "file": "inbox/r150-264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "at": "2026-12-08T00:04:42.497Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r151",
+      "task": "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "file": "inbox/r151-264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "at": "2026-12-08T00:05:05.443Z",
+      "from": "containerized-workers-264"
+    },
+    {
+      "kind": "ack",
+      "id": "r151",
+      "file": "inbox/r151-264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "at": "2026-12-08T00:05:13.454Z",
+      "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "report",
+      "id": "r152",
+      "task": "264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "file": "inbox/r152-264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "at": "2026-12-08T00:05:15.960Z",
+      "from": "containerized-workers-264"
+    },
+    {
+      "kind": "ack",
+      "id": "r152",
+      "file": "inbox/r152-264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
+      "at": "2026-12-08T00:07:54.289Z",
       "by": "maestro-mgr-4694b70e"
     }
   ],
