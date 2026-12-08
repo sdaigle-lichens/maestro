@@ -1683,6 +1683,11 @@
     "blockedBy": [],
     "epic": "containerized-workers"
   },
+  "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
   "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md": {
     "status": "ready",
     "blockedBy": [],
