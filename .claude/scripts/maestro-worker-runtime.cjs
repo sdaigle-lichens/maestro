@@ -34,8 +34,8 @@
 //       the label) is listed as skipped with its `docker rmi`, in dry-run mode too. Never an image a running container uses, another project's worker image or an
 //       image that is not a Maestro worker image. Prints what it removed and the space freed;
 //       --dry-run only lists. With no docker, or nothing to remove (host workers), it says so and exits 0.
-//       `181`: `image` and a real `prune` take a per-project lock (~/.config/maestro/locks, outside the repo and
-//       every container mount): a second build waits and then reuses the first one's image, a prune and a build
+//       `181`: `image` and a real `prune` take a per-project lock (~/.cache/maestro/workers/<project>-<hash8>/.locks, outside the repo
+//       and every container mount, inside the sandbox grant install writes; `271`): a second build waits and then reuses the first one's image, a prune and a build
 //       wait for each other, and a lock left by a dead process is taken over. `prune --dry-run` takes no lock.
 //       `run` records the worker's runtime and approval settings in its epic's worker record before starting.
 //       `176`: the image carries every plugin the host session has enabled, user scope included, and
@@ -208,7 +208,7 @@ function specFor(root, extraPackages) {
 }
 
 // `181`: run `fn` holding the project's worker-image lock (outside the repository and every container
-// mount: ~/.config/maestro/locks). Waits for a live holder, takes over one left by a dead process.
+// mount: ~/.cache/maestro/workers/<project>-<hash8>/.locks, `271`). Waits for a live holder, takes over one left by a dead process.
 function withWorkerLock(kind, fn) {
   const lock = rt.acquireWorkerLock(rt.workerLockDir(os.homedir(), root), {
     kind,

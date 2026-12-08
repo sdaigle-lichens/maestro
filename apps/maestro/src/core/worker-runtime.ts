@@ -343,8 +343,16 @@ function safeSegment(value: string): string {
  * data), apart from `~/.config/maestro` where the token, approvals and signing key live.
  */
 export function workerTranscriptDir(home: string, projectRoot: string, workerName: string): string {
-  const project = `${safeSegment(path.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
-  return path.join(home, WORKER_TRANSCRIPTS_REL, project, safeSegment(workerName));
+  return path.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), safeSegment(workerName));
+}
+
+/**
+ * `271`: the `<project>-<hash8>` folder name every per-project host folder uses (the transcripts, the
+ * worker-modules, the worker-image lock, the sandbox entries `install` writes): a directory-safe basename
+ * plus the first 8 hex of the sha256 of the path. The one place it is built.
+ */
+export function workerProjectSegment(projectRoot: string): string {
+  return `${safeSegment(path.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
 }
 
 /** Claude Code's project key for a working directory: every character outside `[A-Za-z0-9]` becomes `-`. */
@@ -588,8 +596,7 @@ export function moduleMounts(worktreePath: string, hostDir: string, dirs: string
  * owned by the host user, so the non-root container user can write it, and removed with the worker.
  */
 export function workerModulesDir(home: string, projectRoot: string, workerName: string): string {
-  const project = `${safeSegment(path.basename(projectRoot))}-${projectLabelFor(projectRoot).slice(0, 8)}`;
-  return path.join(home, WORKER_MODULES_REL, project, safeSegment(workerName));
+  return path.join(home, WORKER_MODULES_REL, workerProjectSegment(projectRoot), safeSegment(workerName));
 }
 
 /** `216`: remove a finished worker's container-only node_modules. Returns whether something was removed. */

@@ -19,7 +19,7 @@ import {
   channelAllowRules,
   CHANNEL_WRITE_ALLOW_RULE,
   APPROVAL_DENY_RULES,
-  workersCacheAllowEntries,
+  workerSandboxEntries,
 } from "../../src/core/install.js";
 import { uninstallRuntime } from "../../src/core/uninstall.js";
 import { channelPathFor } from "../../src/core/handoff-channels.js";
@@ -35,7 +35,7 @@ const LEGACY = "Write(/.claude/channels/**)";
 const ABS = (root: string) => channelAllowRules(root)[1];
 const RULES = (root: string) => channelAllowRules(root);
 // `248`: the workers cache sandbox entry the install also lists in permissionsAdded (after the channel rule).
-const WC = (root: string) => workersCacheAllowEntries(root);
+const WC = (root: string) => workerSandboxEntries(root);
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -212,7 +212,7 @@ describe.each([
     expect(settingsOf(root).permissions).toEqual({ allow: [RULE], deny: APPROVAL_DENY_RULES });
     expect(localOf(root)).toEqual({
       permissions: { allow: [ABS(root)] },
-      sandbox: { filesystem: { allowWrite: WC(root) } },
+      sandbox: { filesystem: { allowWrite: WC(root), allowRead: WC(root) } },
     });
   });
 
@@ -282,7 +282,7 @@ describe.each([
     expect(localOf(root)).toEqual({
       permissions: { allow: ["Bash(pwd)", ABS(root)] },
       model: "haiku",
-      sandbox: { filesystem: { allowWrite: WC(root) } },
+      sandbox: { filesystem: { allowWrite: WC(root), allowRead: WC(root) } },
     });
   });
 
