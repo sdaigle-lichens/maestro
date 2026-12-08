@@ -26,3 +26,26 @@ The Docker worker's secret-file guard (task 233, the plugin's maestro-secret-gua
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q009 (2026-12-08T18:35:08.650Z)
+
+Question:
+
+> # Question for 240: unrouted @test verdict
+>
+> @test (round 2) ended with the bare label "HANDOFF: FAIL", which matches no condition edge of the Backend workflow (edges: "FAIL: backend code (a test exposes a defect)" and the same-defectClass-as-previous-rounds one). I will not pick an edge myself.
+>
+> What @test reported: the secret-guard file passes (126/126), lint, check and typecheck are green, the full suite is green except parity (needs host refresh:runtime). It could not run live probes (its own REPL calls naming a secret file are refused by the guard) and found, by reading the source, four unverified candidates:
+> 1-3. Names split by quoting, backslash or braces (raw text differs from the shell-parsed name). These look like the accepted "names built at run time" limit of task 233, and exist without this change.
+> 4. A quoted "--" ends options in the shell, but blankFlagValues does not break on it, so a following -m value is blanked and a pathspec named after it is not judged. This one is introduced by this change.
+>
+> Options: (a) route as "FAIL: backend code": backend fixes item 4 (fail closed on any quoted/escaped word that could be "--"), items 1-3 treated as accepted limits and written into the hooks sub-concept; (b) treat the whole thing as accepted and go on to @reviewer; (c) other. My default assumption if you do not object: (a). Note the same-defectClass edge is not in play: this is round 2 with a different class than round 1.
+> Also pending on the host: pnpm refresh:runtime, and a version rebase/bump (271 took 0.16.41).
+
+Answer:
+
+> Go with (a): route as "FAIL: backend code". Backend fixes item 4 fail closed: when any word that the shell could read as "--" (quoted, escaped or otherwise) appears before or among the flag values, stop blanking and keep the rest of the command checked. Add a regression test for it. Items 1-3 are the accepted "names built at run time" limit from task 233 and are not introduced here: write them into the hooks sub-concept as accepted limits, no code change. Then re-run @test and continue to @reviewer. Version: take the next free patch above main's 0.16.41 at commit time and say which in your commit request; refresh:runtime goes to the user once, just before that request. This is the manager's answer, never the user's approval.
