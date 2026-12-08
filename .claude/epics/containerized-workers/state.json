@@ -437,6 +437,15 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-08T19:23:19.807Z"
+    },
+    {
+      "name": "containerized-workers-273",
+      "task": ".claude/maestro-tasks/273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "added_at": "2026-12-08T19:27:32.503Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -4250,6 +4259,23 @@
       "id": "r160",
       "file": "inbox/r160-272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
       "at": "2026-12-08T19:20:59.352Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q011",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/q011-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "source": "/tmp/claude-1000/q240b.md",
+      "at": "2026-12-08T19:34:35.825Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "answer",
+      "id": "q011",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "text": "The user chose the follow-up path. Do (1) delete the deliberately red brace test file and keep the green r4 probes, (2) list the brace-list, glued option value and @-prefix cases in the hooks sub-concept as known task-233 gaps, (4) go on to @reviewer. Do not queue the follow-up task yourself: the manager writes it. Version: main is now at 0.16.42 (task 272 merged), so take 0.16.43. Ask for refresh:runtime once, just before your commit request, and account for every test in it. This is the manager's answer, never the user's approval of a stop.",
+      "at": "2026-12-08T19:37:26.759Z",
       "by": "containerized-workers-manager"
     }
   ],

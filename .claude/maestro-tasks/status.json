@@ -1707,5 +1707,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md"
+    ],
+    "epic": "containerized-workers"
   }
 }
