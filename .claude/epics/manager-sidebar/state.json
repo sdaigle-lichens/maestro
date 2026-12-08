@@ -53,6 +53,21 @@
       "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-266 refresh:runtime on the host and says it finished. Re-run the parity test and the full suite, then continue to the commit stop.",
       "at": "2026-12-08T13:14:16.368Z",
       "by": "maestro-mgr-e6903835"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "file": "inbox/r001-266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "at": "2026-12-08T13:20:01.671Z",
+      "from": "manager-sidebar-266"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "at": "2026-12-08T13:21:55.850Z",
+      "by": "maestro-mgr-e6903835"
     }
   ],
   "boundaries": {
