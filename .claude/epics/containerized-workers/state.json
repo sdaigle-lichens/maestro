@@ -450,8 +450,17 @@
     },
     {
       "name": "containerized-workers-238",
-      "task": "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "task": ".claude/maestro-tasks/238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
       "added_at": "2026-12-08T20:50:41.386Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "containerized-workers-274",
+      "task": ".claude/maestro-tasks/274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "added_at": "2026-12-08T20:58:18.718Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -4430,6 +4439,23 @@
       "id": "r165",
       "file": "inbox/r165-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
       "at": "2026-12-08T20:38:36.403Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q015",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/q015-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "source": "/tmp/claude-1000/q273b.md",
+      "at": "2026-12-08T20:54:37.689Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "answer",
+      "id": "q015",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "text": "Yes: route it as \"FAIL: backend code (a test exposes a defect)\" and resume @backend with the tester's payload. Fix D1 (the stale-image message must name every changed toolchain input, no truncation that can drop one) and D2 (null node and null apt parse as the empty list, as the grammar says), then re-run the QA file and the full verification. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-08T20:56:07.237Z",
       "by": "containerized-workers-manager"
     }
   ],
