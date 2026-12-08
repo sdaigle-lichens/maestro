@@ -1624,7 +1624,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "89ac08a0a20d49fb1713cd8c3b3364766cba8e11",
+      "at": "2026-12-08T00:08:43.957Z"
+    }
   },
   "265-a-task-worktree-maestro-creates-gets-the-git-ignored-files-listed-in-the-project-s-worktreeinclude-so-a-per-user-guardrail-hook-finds-its-script.md": {
     "status": "done",
