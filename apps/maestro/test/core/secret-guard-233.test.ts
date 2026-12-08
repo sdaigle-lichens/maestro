@@ -242,3 +242,154 @@ describe("hook input the guard cannot judge (233)", () => {
     expect(v.refused).toBe(false);
   });
 });
+
+// 240: text that is only stored is not judged. The secret name is built from pieces so this test file
+// does not itself name one.
+const ENV = [".", "env"].join("");
+const BT = String.fromCharCode(96);
+const HD = (cmd: string, body: string, tag = "'EOF'") => cmd + " <<" + tag + "\n" + body + "\nEOF";
+
+describe("stored text that names a secret file is allowed (240)", () => {
+  it.each([
+    'git commit -m "tests no longer read ' + ENV + '"',
+    "git commit -am 'drop " + ENV + " loading'",
+    "git commit -m 'one' -m \"two " + ENV + '"',
+    'git commit --message="stop reading ' + ENV + '"',
+    'git -C /work/repo commit -m "' + ENV + ' note"',
+    "git tag -a v1 -m 'mentions " + ENV + "'",
+    "git merge --no-ff -m 'merge " + ENV + " fix' task-1",
+    "git stash push -m 'wip " + ENV + "'",
+    "git notes add -m 'see " + ENV + "'",
+    "git commit -m 'multi\nline " + ENV + "\nmessage'",
+    "gh pr create --title 'fix " + ENV + "' --body 'The " + ENV + " is no longer read'",
+    "gh pr create -t 'x' -b \"mentions " + ENV + '"',
+    "gh release create v1 --notes 'about " + ENV + "'",
+    "glab mr create --description 'drops " + ENV + "' --title t",
+    "git add a && git commit -m 'x " + ENV + "'",
+    "node .claude/scripts/maestro-epic.cjs note e1 --subject 'about " + ENV + "'",
+  ])("allows %s", (command) => {
+    const v = runHook(bash(command));
+    expect(v.refused).toBe(false);
+    expect(v.stdout).toBe("");
+  });
+
+  it.each([
+    HD("node .claude/scripts/maestro-epic.cjs report e1 --file -", "Removed the " + ENV + " read."),
+    HD("node .claude/scripts/maestro-epic.cjs note e1 --file -", "mentions " + ENV),
+    HD("git commit -F -", "msg " + ENV),
+    HD("gh pr create --title t --body-file -", "body " + ENV),
+    HD("glab mr create --title t --description x -F -", "body " + ENV),
+  ])("allows a quoted heredoc feeding a covered command: %s", (command) => {
+    const v = runHook(bash(command));
+    expect(v.refused).toBe(false);
+    expect(v.stdout).toBe("");
+  });
+});
+
+describe("text that can still read or write a secret file stays refused (240)", () => {
+  it.each([
+    'git commit -m "$(cat ' + ENV + ')"',
+    'git commit -m "' + ENV + " " + BT + "date" + BT + '"',
+    'git commit -m "$MSG ' + ENV + '"',
+    'gh pr create --body "$(cat ' + ENV + ')"',
+    "git commit -m ok && cat " + ENV,
+    "git commit -m ok; cat " + ENV,
+    "git commit -m ok | cat " + ENV,
+    "git commit -m ok -F " + ENV,
+    "git commit -m " + ENV,
+    "git commit -m 'a' --template " + ENV,
+    "echo 'mentions " + ENV + "'",
+    "echo hi > " + ENV,
+    "printf '%s' " + ENV + " | tee out",
+    "cat " + ENV,
+    "git log -m 'x' " + ENV,
+    'echo "x\ngit commit -m \'"; cat ' + ENV + "; echo '\"",
+    "git commit -m 'unterminated " + ENV,
+  ])("refuses %s", (command) => {
+    const v = runHook(bash(command));
+    expect(v.refused).toBe(true);
+    expect(v.reason).toContain(ASK_NAMES);
+  });
+
+  it.each([
+    HD("node .claude/scripts/maestro-epic.cjs report e1 --file -", "has $(cat " + ENV + ")"),
+    HD("node .claude/scripts/maestro-epic.cjs report e1 --file -", "has $HOME and " + ENV),
+    HD("node .claude/scripts/maestro-epic.cjs report e1 --file -", "named " + ENV, ""),
+    HD("node .claude/scripts/maestro-epic.cjs report e1 --file -", "named " + ENV + " $X", ""),
+    HD("node .claude/scripts/maestro-epic.cjs report e1 --file -", "named " + ENV, '"EOF"').replace(
+      '<<"EOF"',
+      "| tee x <<'EOF'"
+    ),
+    HD("cat", "named " + ENV),
+    HD("cat | node .claude/scripts/maestro-epic.cjs report e1 --file -", "named " + ENV),
+    HD("git commit -F " + ENV, "x"),
+    HD("sh -c 'cat -'", "named " + ENV),
+    "cat <<EOF\ngit commit -F - <<'X'\nEOF\ncat " + ENV + "\nX",
+    "node .claude/scripts/maestro-epic.cjs report e1 --file - <<'EOF' && cat " + ENV + "\nbody\nEOF",
+  ])("refuses %s", (command) => {
+    const v = runHook(bash(command));
+    expect(v.refused).toBe(true);
+  });
+
+  it("still refuses a file tool aimed at a secret file", () => {
+    expect(runHook(fileCall("Read", "/work/repo/" + ENV)).refused).toBe(true);
+    expect(runHook(fileCall("Write", "/work/repo/" + ENV)).refused).toBe(true);
+  });
+
+  it("allows stored text on a REPL call only when it is shell text it can judge, never code", () => {
+    expect(runHook(repl("sh('git commit -m \"x " + ENV + "\"')")).refused).toBe(true);
+  });
+
+  it("the host still exits at once", () => {
+    const v = runHook(bash("git commit -m 'x'; cat " + ENV), "host");
+    expect(v.stdout).toBe("");
+  });
+});
+
+describe("message flags matched by spelling, not by meaning (240 round 1)", () => {
+  it.each([
+    'git tag -Fm "' + ENV + '" v1',
+    'git tag -- -m "' + ENV + '"',
+    "echo ok\\" + "\n" + 'gh pr create --body "' + ENV + '"',
+  ])("refuses %s", (command) => {
+    const v = runHook(bash(command));
+    expect(v.refused).toBe(true);
+    expect(v.reason).toContain(ASK_NAMES);
+  });
+});
+
+// 240 round 2: any word the shell could read as the end-of-options marker stops the blanking.
+describe("a quoted or escaped end-of-options marker keeps the rest checked (240)", () => {
+  it.each([
+    'git commit "--" -m \'x ' + ENV + "'",
+    "git commit '--' -m 'x " + ENV + "'",
+    "git commit \\-- -m 'x " + ENV + "'",
+    'git commit -"-" -m \'x ' + ENV + "'",
+    "git commit -m 'ok' -- -m 'x " + ENV + "'",
+    'gh pr create "--" --body \'x ' + ENV + "'",
+    'git commit -m "--" -m \'x ' + ENV + "'",
+  ])("refuses %s", (command) => {
+    expect(runHook(bash(command)).refused).toBe(true);
+  });
+
+  it("still allows a plain message flag with no marker", () => {
+    expect(runHook(bash("git commit -m 'x " + ENV + "'")).refused).toBe(false);
+  });
+});
+
+// 240 round 3 (QA): an end-of-options marker the shell expands before the guard reads the word. The guard
+// recognises "--" by its raw spelling, so a word the shell reads as "--" (ANSI-C, locale quote, brace
+// expansion, a variable) does not stop the blanking, and the message value after it is blanked.
+describe("an end-of-options marker the shell expands keeps the rest checked (240 round 3)", () => {
+  it.each([
+    "git commit $'--' -m 'x " + ENV + "'",
+    'git commit $"--" -m \'x ' + ENV + "'",
+    "git commit -{-,} -m 'x " + ENV + "'",
+    "git commit {--,} -m 'x " + ENV + "'",
+    "git commit $'\\x2d\\x2d' -m 'x " + ENV + "'",
+    "X=--; git commit $X -m 'x " + ENV + "'",
+    "git commit -- -F - <<'EOF'\n" + ENV + "\nEOF",
+  ])("refuses %s", (command) => {
+    expect(runHook(bash(command)).refused).toBe(true);
+  });
+});
