@@ -60,6 +60,7 @@ export {
   resolveOpenClosedManagersAlways,
   resolveAutoSpawnWorkers,
   resolveManagerChannels,
+  resolveManagerPlainQuestions,
   resolveMaxParallelWorkers,
   DEFAULT_MAX_PARALLEL_WORKERS,
   resolveOpenClosedManagerPolicy,

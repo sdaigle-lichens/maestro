@@ -40,6 +40,7 @@ __export(maestro_epic_exports, {
   ESCALATION_REASONS: () => ESCALATION_REASONS,
   ESCALATION_TEXT: () => ESCALATION_TEXT,
   MANAGER_MESSAGE_MARKER: () => MANAGER_MESSAGE_MARKER,
+  MANAGER_QUESTION_MARKER: () => MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP: () => MANAGER_REDIRECT_CAP,
   REVIEW_VERDICTS: () => REVIEW_VERDICTS,
   WATCH_DEFAULT_INTERVAL_SECONDS: () => WATCH_DEFAULT_INTERVAL_SECONDS,
@@ -63,6 +64,7 @@ __export(maestro_epic_exports, {
   approvalsInManagerForTask: () => approvalsInManagerForTask,
   approveStop: () => approveStop,
   checkApproval: () => checkApproval,
+  checkManagerQuestion: () => checkManagerQuestion,
   checkNoteRoute: () => checkNoteRoute,
   checkReportCommit: () => checkReportCommit,
   checkWorkerQuestion: () => checkWorkerQuestion,
@@ -80,6 +82,7 @@ __export(maestro_epic_exports, {
   deliveryWords: () => deliveryWords,
   ensureSigningKey: () => ensureSigningKey,
   epicDirFor: () => epicDirFor,
+  epicOfManagerSession: () => epicOfManagerSession,
   epicOfTask: () => epicOfTask,
   escalateStop: () => escalateStop,
   escalationMarker: () => escalationMarker,
@@ -112,6 +115,7 @@ __export(maestro_epic_exports, {
   managerApprovalApplies: () => managerApprovalApplies,
   managerApprovalForTask: () => managerApprovalForTask,
   managerMessageLine: () => managerMessageLine,
+  managerQuestionRefusal: () => managerQuestionRefusal,
   markManagerUnreachable: () => markManagerUnreachable,
   mergeOutcomeMessage: () => mergeOutcomeMessage,
   newInboxAnnouncements: () => newInboxAnnouncements,
@@ -145,6 +149,7 @@ __export(maestro_epic_exports, {
   reportCommandFor: () => reportCommandFor,
   resolveApprovalsInManager: () => resolveApprovalsInManager,
   resolveManagerApproval: () => resolveManagerApproval,
+  resolveManagerPlainQuestions: () => resolveManagerPlainQuestions,
   reviewDeliveryWords: () => reviewDeliveryWords,
   reviewHistory: () => reviewHistory,
   runEpicBoundary: () => runEpicBoundary,
@@ -1563,6 +1568,11 @@ function resolveManagerChannels(cfg) {
   const v = cfg.manager_channels;
   return v === true;
 }
+function resolveManagerPlainQuestions(cfg) {
+  if (!cfg || cfg.version !== 3) return false;
+  const v = cfg.manager_plain_questions;
+  return v === true;
+}
 function resolveMaxParallelWorkers(cfg) {
   if (!cfg || cfg.version !== 3) return DEFAULT_MAX_PARALLEL_WORKERS;
   const v = cfg.max_parallel_workers;
@@ -1664,6 +1674,10 @@ function mergeSlice(current, input) {
     const cfgOf = { version: 3, ...input.slice };
     if (resolveManagerChannels(cfgOf)) next.manager_channels = true;
     else delete next.manager_channels;
+  } else if (input.sliceType === "manager-plain-questions") {
+    const cfgOf = { version: 3, ...input.slice };
+    if (resolveManagerPlainQuestions(cfgOf)) next.manager_plain_questions = true;
+    else delete next.manager_plain_questions;
   } else if (input.sliceType === "manager-spawn") {
     const cfgOf = { version: 3, ...input.slice };
     if (resolveAutoSpawnWorkers(cfgOf)) next.auto_spawn_workers = true;
@@ -1909,6 +1923,13 @@ function listEpicSummaries(projectRoot) {
 }
 function validSessionId(id) {
   return isValidSessionId(id);
+}
+function epicOfManagerSession(projectRoot, sessionId) {
+  if (!validSessionId(sessionId)) return null;
+  for (const slug of listEpics(projectRoot)) {
+    if (readEpicState(projectRoot, slug)?.manager?.session_id === sessionId) return slug;
+  }
+  return null;
 }
 function setManager(projectRoot, slug, name, sessionId) {
   updateState(projectRoot, slug, (s) => {
@@ -3114,6 +3135,17 @@ function checkWorkerQuestion(input) {
   if (isEscalationQuestion(input.toolInput)) return { allow: true };
   if (classifyApprovalPrompt(input.toolInput)) return { allow: true };
   return { allow: false, reason: workerQuestionRefusal(input.task) };
+}
+
+// src/core/manager-question-gate.ts
+var MANAGER_QUESTION_MARKER = "[maestro-question]";
+function managerQuestionRefusal() {
+  return `Maestro: this project has manager_plain_questions on, so the epic manager asks the user in plain text, not with the question menu. Ask again as an ordinary message, in this order: (1) the marker line ${MANAGER_QUESTION_MARKER} on a line of its own; (2) the question; (3) the options as a numbered list; (4) one line inviting the user to answer with a number or in their own words; then end your turn and wait. While the question is unanswered, restate it (or say it is still open) at the end of every later turn, so a report you handle in between never buries it. This applies to every skill you run in this session. Only a question carrying the approval-escalation marker (the one approval-escalate prints) still uses the menu.`;
+}
+function checkManagerQuestion(input) {
+  if (!input.enabled || !input.isManager) return { allow: true };
+  if (isEscalationQuestion(input.toolInput)) return { allow: true };
+  return { allow: false, reason: managerQuestionRefusal() };
 }
 
 // src/core/epic-boundary.ts
@@ -4401,6 +4433,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   ESCALATION_REASONS,
   ESCALATION_TEXT,
   MANAGER_MESSAGE_MARKER,
+  MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP,
   REVIEW_VERDICTS,
   WATCH_DEFAULT_INTERVAL_SECONDS,
@@ -4424,6 +4457,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   approvalsInManagerForTask,
   approveStop,
   checkApproval,
+  checkManagerQuestion,
   checkNoteRoute,
   checkReportCommit,
   checkWorkerQuestion,
@@ -4441,6 +4475,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   deliveryWords,
   ensureSigningKey,
   epicDirFor,
+  epicOfManagerSession,
   epicOfTask,
   escalateStop,
   escalationMarker,
@@ -4473,6 +4508,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   managerApprovalApplies,
   managerApprovalForTask,
   managerMessageLine,
+  managerQuestionRefusal,
   markManagerUnreachable,
   mergeOutcomeMessage,
   newInboxAnnouncements,
@@ -4506,6 +4542,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   reportCommandFor,
   resolveApprovalsInManager,
   resolveManagerApproval,
+  resolveManagerPlainQuestions,
   reviewDeliveryWords,
   reviewHistory,
   runEpicBoundary,

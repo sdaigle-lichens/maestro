@@ -66,6 +66,27 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
 - **Never hand-edit `status.json` or `state.json`.** Workers write them too; the commands reread
   before writing and touch only their own entries.
 
+## Asking the user in plain text (`manager_plain_questions`)
+
+When `.claude/maestro.json` has `manager_plain_questions: true`, you never use `AskUserQuestion` for a
+question of your own, in this skill or in any skill you run in this session (team meeting,
+`to-maestro-tasks`, boundary skills): a hook refuses it. Ask as a plain message, in this order:
+
+1. The marker line `[maestro-question]`, alone on the first line. The app reads it to tell a question from a status update.
+2. The question, with what you would otherwise assume.
+3. The options as a numbered list (`1.`, `2.`, ...).
+4. One line inviting the user to answer with a number or in their own words.
+
+Then end your turn and wait. **Restating rule:** while a marked question is unanswered, end every later
+turn (a worker's report you handled, a note, a `watch` wake) by restating it in full or saying it is
+still open and which number options remain, so a report handled in between never buries it. Stop once
+the user answers.
+
+The one exception is an approval escalation: the question `approval-escalate` prints, with its
+`approval-escalation:` marker. It stays an `AskUserQuestion` menu, because a hook signs the user's
+approval only from a menu answer. Any other question, even one about a commit or merge, is asked in plain text. With the
+setting off or absent, ask as before.
+
 ## Opening or resuming an epic
 
 1. Record yourself as the manager; the command fills in your name.

@@ -57,6 +57,7 @@ import type {
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
+  ManagerPlainQuestionsData,
   DiscoveredDefinition,
   MaestroSkillListsSlice,
 } from "../../../shared/ipc";
@@ -1202,6 +1203,66 @@ function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }) {
 }
 
 /**
+ * Manager plain questions (`266`): the `manager_plain_questions` setting in `maestro.json`. When on, the epic
+ * manager asks its questions as plain marked text and a hook refuses its question menu. Saving writes only
+ * that key through its own slice and re-renders from the returned view.
+ */
+function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }) {
+  const [view, setView] = useState<ManagerPlainQuestionsData | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.data.managerPlainQuestions()).then((res) => {
+      if (cancelled || !res.ok) return;
+      setView(res.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedRoot]);
+
+  if (view === null) return null;
+
+  const toggle = async (enabled: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await callMain(() => window.maestro.project.managerPlainQuestions.set({ enabled }));
+      if (!res.ok) {
+        toast(<>Could not save manager plain questions: {res.error}</>, { variant: "error" });
+        return;
+      }
+      setView(res.value);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
+      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
+        <PowerIcon size={12} /> Manager plain questions
+      </div>
+      <label className="flex items-center gap-2 text-[12px]">
+        <input
+          type="checkbox"
+          aria-label="Epic managers ask questions as plain text"
+          checked={view.enabled}
+          disabled={busy}
+          onChange={(e) => void toggle(e.target.checked)}
+        />
+        Epic managers ask questions as plain text
+      </label>
+      <p className="text-[12px] text-maestro-muted m-0">
+        When on, the epic manager asks as a marked line with numbered options and a hook refuses its question menu;
+        approval questions stay menus. Saved to <span className="font-mono">.claude/maestro.json</span>; default is off.
+      </p>
+    </div>
+  );
+}
+
+/**
  * Worker runtime (`181`): `worker_runtime` (host default, or docker), `approvals_in_manager` (`194`, both
  * runtimes) and, with docker, `manager_approval` in `maestro.json`. Saving writes only these fields
  * through the `worker-runtime` slice. Readiness
@@ -1946,6 +2007,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerChannelsCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <ManagerPlainQuestionsCard key={viewedRoot} viewedRoot={viewedRoot} />}
 
           <div className="flex items-center gap-2">
             <Button
