@@ -1677,5 +1677,10 @@
       "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
     ],
     "epic": "manager-sidebar"
+  },
+  "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

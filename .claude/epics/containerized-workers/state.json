@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-4694b70e",
-    "set_at": "2026-12-07T16:27:29.104Z",
-    "session_id": "4694b70e-d325-49e4-9971-2ca473fb63fd"
+    "name": "maestro-mgr-f95dd8cb",
+    "set_at": "2026-12-08T14:20:28.601Z",
+    "session_id": "f95dd8cb-0b11-48ad-b24d-59a52b9150b1"
   },
   "workers": [
     {
@@ -3971,6 +3971,22 @@
       "file": "inbox/r152-264-a-resumed-docker-worker-starts-with-the-code-mode-its-kept-conversation-was-launched-with-even-after-a-fresh-relaunch-changed-it.md",
       "at": "2026-12-08T00:07:54.289Z",
       "by": "maestro-mgr-4694b70e"
+    },
+    {
+      "kind": "note",
+      "id": "n026",
+      "from_epic": "manager-sidebar",
+      "from": "sidebar-manager",
+      "subject": "Ticket request: sandboxed manager cannot finish-worker or prune (allowRead + lock path)",
+      "file": "inbox/n026-from-manager-sidebar.md",
+      "at": "2026-12-08T14:21:36.765Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n026",
+      "file": "inbox/n026-from-manager-sidebar.md",
+      "at": "2026-12-08T14:21:45.601Z",
+      "by": "maestro-mgr-f95dd8cb"
     }
   ],
   "boundaries": {
