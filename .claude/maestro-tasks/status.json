@@ -1697,11 +1697,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "1 locally modified file(s) in the main checkout (/home/superadmin/gits/maestro) would be overwritten by merging task-272",
-      "at": "2026-12-08T19:22:05.418Z"
+      "result": "merged",
+      "sha": "f7b005ed3f1346e51b348d8b44fb7691e62e9853",
+      "at": "2026-12-08T19:22:47.413Z"
     }
   },
   "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md": {
