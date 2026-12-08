@@ -1694,9 +1694,15 @@
     }
   },
   "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "1 locally modified file(s) in the main checkout (/home/superadmin/gits/maestro) would be overwritten by merging task-272",
+      "at": "2026-12-08T19:15:28.321Z"
+    }
   },
   "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md": {
     "status": "ready",
