@@ -130,6 +130,13 @@ export function resolveManagerChannels(cfg: MaestroConfigV3 | null): boolean {
   return v === true;
 }
 
+/** The one reader of `manager_plain_questions` (`266`): true only for the boolean `true`. */
+export function resolveManagerPlainQuestions(cfg: MaestroConfigV3 | null): boolean {
+  if (!cfg || cfg.version !== 3) return false;
+  const v: unknown = cfg.manager_plain_questions;
+  return v === true;
+}
+
 /**
  * The one reader of `max_parallel_workers` (`251`): a whole number of at least 1. Absent, a string,
  * a fraction, zero or negative, or a null / non-v3 config all read as 5.
@@ -301,6 +308,11 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     const cfgOf = { version: 3, ...input.slice } as unknown as MaestroConfigV3;
     if (resolveManagerChannels(cfgOf)) next.manager_channels = true;
     else delete next.manager_channels;
+  } else if (input.sliceType === "manager-plain-questions") {
+    // `266`: only this key; off is stored as absence and the reader is strict.
+    const cfgOf = { version: 3, ...input.slice } as unknown as MaestroConfigV3;
+    if (resolveManagerPlainQuestions(cfgOf)) next.manager_plain_questions = true;
+    else delete next.manager_plain_questions;
   } else if (input.sliceType === "manager-spawn") {
     // `251`: only these two keys; the defaults (off, 5) are stored as absence and the readers are strict.
     const cfgOf = { version: 3, ...input.slice } as unknown as MaestroConfigV3;

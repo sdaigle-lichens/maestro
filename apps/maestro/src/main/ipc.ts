@@ -25,6 +25,7 @@ import {
   resolveOpenClosedManagers,
   resolveAutoSpawnWorkers,
   resolveManagerChannels,
+  resolveManagerPlainQuestions,
   resolveMaxParallelWorkers,
   DEFAULT_MAX_PARALLEL_WORKERS,
   installedMaestroMarketplace,
@@ -175,6 +176,7 @@ import type {
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
+  ManagerPlainQuestionsData,
   WorkerReadinessData,
   WorkerLauncherResult,
   WorkerPruneResult,
@@ -732,6 +734,12 @@ export function registerIpc(): void {
     return channelsViewFor(projectRoot);
   });
 
+  // `266`: the resolved setting. Never rejects: no project reads off.
+  ipcMain.handle(IPC.managerPlainQuestionsData, (): ManagerPlainQuestionsData => {
+    const projectRoot = currentRoot();
+    return { enabled: projectRoot ? resolveManagerPlainQuestions(readConfig(projectRoot)) : false };
+  });
+
   // `181`: Docker readiness, computed here in the main process. Never rejects (a failed probe is a
   // "not reachable" line). The token file is stat-ed, never read.
   ipcMain.handle(IPC.workerReadiness, (): Promise<WorkerReadinessData> =>
@@ -975,6 +983,21 @@ export function registerIpc(): void {
     });
     return channelsViewFor(projectRoot);
   });
+
+  // `266`: one slice write (only manager_plain_questions), re-resolved, not trusted.
+  ipcMain.handle(
+    IPC.managerPlainQuestionsSet,
+    async (_e, value: ManagerPlainQuestionsData): Promise<ManagerPlainQuestionsData> => {
+      const projectRoot = currentRoot();
+      if (!projectRoot) throw new Error("No project is open.");
+      const asked = { version: 3, manager_plain_questions: value?.enabled } as unknown as MaestroConfigV3;
+      await saveConfig(projectRoot, {
+        sliceType: "manager-plain-questions",
+        slice: { manager_plain_questions: resolveManagerPlainQuestions(asked) },
+      });
+      return { enabled: resolveManagerPlainQuestions(readConfig(projectRoot)) };
+    }
+  );
 
   ipcMain.handle(IPC.projectTagsSet, async (_e, tags: string[]): Promise<string[]> => {
     const projectRoot = currentRoot();

@@ -443,6 +443,8 @@ const HOOK_REGISTRATIONS = [
   // `177`: the same script records the user's answer to a manager's escalation question.
   nodeHook("PostToolUse", "AskUserQuestion", "maestro-human-review-gate.cjs"),
   nodeHook("PreToolUse", "AskUserQuestion", "maestro-worker-question-gate.cjs"),
+  // `266`: with manager_plain_questions on, the epic manager asks in plain marked text, not the menu.
+  nodeHook("PreToolUse", "AskUserQuestion", "maestro-manager-question-gate.cjs"),
   nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs"),
 ];
 
@@ -766,6 +768,8 @@ const HOOK_SCRIPTS = [
   // Blocks AskUserQuestion at a human review until the round's review file exists (130).
   "maestro-human-review-gate",
   "maestro-worker-question-gate",
+  // `266`: with manager_plain_questions on, refuses the epic manager's question menu.
+  "maestro-manager-question-gate",
   // SessionStart: spawns the detached session heartbeat that keeps an open session's claim live (141).
   "maestro-session-heartbeat",
 ];

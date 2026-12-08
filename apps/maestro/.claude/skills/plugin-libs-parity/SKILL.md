@@ -399,7 +399,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   worker-question flow from `epics.ts` (`writeQuestion`, `recordAnswer`, `questionStatus`,
   `questionsGoToManager`, `questionDeliveryWords`) with `answerMessage` from `worker-delivery.ts`, and
   `250`'s gate rule (`checkWorkerQuestion`, `workerQuestionRefusal`, from `worker-question-gate.ts`).
-  `maestro-worker-question-gate.js` requires both `maestro-session` and `maestro-epic`, so an edit to the
+  `maestro-worker-question-gate.js` and `maestro-manager-question-gate.js` each require both `maestro-session` and `maestro-epic`, so an edit to the
   gate's rule needs the rebuild. The grep stays `0`.
 - `258`: `maestro-session` adds `lockHolder` (`landing.ts`: parses code-graph's JSON skills-update lock
   into `KIND, pid PID, started …, concepts: …`, or `""` for a bare-token, missing or malformed lock).

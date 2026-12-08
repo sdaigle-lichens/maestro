@@ -179,6 +179,8 @@ const HOOK_SCRIPTS = [
   "maestro-human-review-gate",
   // `250`: refuses a non-approval AskUserQuestion in a Docker worker covered by manager_approval.
   "maestro-worker-question-gate",
+  // `266`: with manager_plain_questions on, refuses the epic manager's question menu.
+  "maestro-manager-question-gate",
   // SessionStart: spawns the detached heartbeat that keeps an open session's claim live while it
   // waits on the user, and frees it within about a minute of the session ending (`141`).
   "maestro-session-heartbeat",

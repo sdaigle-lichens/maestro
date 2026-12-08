@@ -29,6 +29,7 @@ export type {
   MaestroOpenClosedManagersSlice,
   MaestroManagerSpawnSlice,
   MaestroManagerChannelsSlice,
+  MaestroManagerPlainQuestionsSlice,
   ChannelsBlockedReport,
   ManagerChannelsView,
   ConfigSlice,

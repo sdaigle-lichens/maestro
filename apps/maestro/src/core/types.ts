@@ -239,6 +239,13 @@ export interface MaestroConfigV3 {
    */
   manager_channels?: boolean;
   /**
+   * `266`: when `true`, an epic manager asks the user every question as plain marked text instead of
+   * the question menu, and a PreToolUse hook refuses its AskUserQuestion. Absent or anything but `true`
+   * means off. Written only by the `manager-plain-questions` slice; `resolveManagerPlainQuestions` in
+   * `config.ts` is the one reader.
+   */
+  manager_plain_questions?: boolean;
+  /**
    * `251`: how many workers an epic runs at once; the cap `maestro-epic.cjs ready` uses when `--cap`
    * is not given. A whole number of at least 1; absent or anything else reads as 5. Written by the
    * `manager-spawn` slice; `resolveMaxParallelWorkers` in `config.ts` is the one reader.
@@ -343,6 +350,13 @@ export interface MaestroManagerChannelsSlice {
 }
 
 /**
+ * The `manager-plain-questions` slice (`266`): writes only `manager_plain_questions`. Off removes the key.
+ */
+export interface MaestroManagerPlainQuestionsSlice {
+  manager_plain_questions: boolean;
+}
+
+/**
  * One save of one slice of `maestro.json`: the input of the config merge in `config.ts` and, as
  * `SaveInput`, of the renderer's save over IPC. Defined once here so a new slice cannot be added to
  * one and missed in the other.
@@ -358,7 +372,8 @@ export type ConfigSlice =
   | { sliceType: "worker-image"; slice: MaestroWorkerImageSlice }
   | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice }
   | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice }
-  | { sliceType: "manager-channels"; slice: MaestroManagerChannelsSlice };
+  | { sliceType: "manager-channels"; slice: MaestroManagerChannelsSlice }
+  | { sliceType: "manager-plain-questions"; slice: MaestroManagerPlainQuestionsSlice };
 
 /**
  * One agent's report entry in the project's `reports` slice.

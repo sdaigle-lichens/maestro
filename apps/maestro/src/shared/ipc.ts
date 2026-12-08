@@ -442,6 +442,15 @@ export interface ManagerSpawnData {
  */
 export type ManagerChannelsData = ManagerChannelsView;
 
+/**
+ * `266`: what the /maestro page's plain-questions toggle needs: the resolved `manager_plain_questions`
+ * setting. `set` writes the `manager-plain-questions` slice (only `manager_plain_questions`) and returns
+ * the value as it is now.
+ */
+export interface ManagerPlainQuestionsData {
+  enabled: boolean;
+}
+
 export interface WorkerRuntimeData {
   workerRuntime: "host" | "docker";
   managerApproval: boolean;
@@ -597,6 +606,10 @@ export const IPC = {
   // writes the `manager-channels` slice (only `manager_channels`) and returns the view as it is now.
   managerChannelsData: "data:manager-channels",
   managerChannelsSet: "project:manager-channels:set",
+  // `266`: `data:manager-plain-questions` reads the setting; `project:manager-plain-questions:set` writes the
+  // `manager-plain-questions` slice (only `manager_plain_questions`) and returns the value as it is now.
+  managerPlainQuestionsData: "data:manager-plain-questions",
+  managerPlainQuestionsSet: "project:manager-plain-questions:set",
   workerReadiness: "data:worker-readiness",
   workerImageRebuild: "project:worker-image:rebuild",
   workerImagePruneDryRun: "project:worker-image:prune-dry-run",
@@ -979,6 +992,14 @@ export interface MaestroApi {
        */
       set(value: { enabled: boolean }): Promise<ManagerChannelsData>;
     };
+    managerPlainQuestions: {
+      /**
+       * `266`: turn the OPEN project's `manager_plain_questions` on or off. Saves the `manager-plain-questions`
+       * slice and nothing else (off removes the key); the payload is re-resolved, not trusted. Returns the
+       * value as it is now. Rejects when no project is open.
+       */
+      set(value: ManagerPlainQuestionsData): Promise<ManagerPlainQuestionsData>;
+    };
     workerImage: {
       /**
        * `181`: build (or reuse) the open project's worker image through the project's launcher
@@ -1104,6 +1125,8 @@ export interface MaestroApi {
      * project open reads as off with no report.
      */
     managerChannels(): Promise<ManagerChannelsData>;
+    /** `266`: the open project's `manager_plain_questions` setting. Never rejects: no project open reads as off. */
+    managerPlainQuestions(): Promise<ManagerPlainQuestionsData>;
     /**
      * `181`: Docker readiness, computed in the main process: whether the Docker daemon answers
      * (`docker info`) and whether the worker token file exists (existence only; the token is never

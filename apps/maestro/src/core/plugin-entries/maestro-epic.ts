@@ -96,6 +96,11 @@ export { gateManagerApproval } from "../human-review-gate.js";
 // `250`: the worker-question gate hook's rule (refuse a non-approval question in a covered worker).
 export { checkWorkerQuestion, workerQuestionRefusal } from "../worker-question-gate.js";
 
+// `266`: the manager question gate hook's rule, the session lookup and the setting's reader.
+export { checkManagerQuestion, managerQuestionRefusal, MANAGER_QUESTION_MARKER } from "../manager-question-gate.js";
+export { epicOfManagerSession } from "../epics.js";
+export { resolveManagerPlainQuestions } from "../config.js";
+
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).
 export { isContainerWorker, refreshRuntimeWords, WORKER_BASE_ENV } from "../worker-runtime.js";
 

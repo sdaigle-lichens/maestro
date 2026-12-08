@@ -490,6 +490,18 @@ function validSessionId(id: unknown): id is string {
 }
 
 /**
+ * `266`: the slug of the epic whose recorded `manager.session_id` is `sessionId`, or null. Matched on the
+ * id, never the name, so a renamed manager is still found.
+ */
+export function epicOfManagerSession(projectRoot: string, sessionId: string | null | undefined): string | null {
+  if (!validSessionId(sessionId)) return null;
+  for (const slug of listEpics(projectRoot)) {
+    if (readEpicState(projectRoot, slug)?.manager?.session_id === sessionId) return slug;
+  }
+  return null;
+}
+
+/**
  * Record the epic's manager. `245`: `sessionId` (the calling session's id, when there is one) is
  * stored beside the name; left out, the id already recorded is kept, so a rename never loses it.
  */

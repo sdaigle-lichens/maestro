@@ -104,6 +104,11 @@ function resolveManagerChannels(cfg) {
   const v = cfg.manager_channels;
   return v === true;
 }
+function resolveManagerPlainQuestions(cfg) {
+  if (!cfg || cfg.version !== 3) return false;
+  const v = cfg.manager_plain_questions;
+  return v === true;
+}
 function resolveMaxParallelWorkers(cfg) {
   if (!cfg || cfg.version !== 3) return DEFAULT_MAX_PARALLEL_WORKERS;
   const v = cfg.max_parallel_workers;
@@ -185,6 +190,10 @@ function mergeSlice(current, input) {
     const cfgOf = { version: 3, ...input.slice };
     if (resolveManagerChannels(cfgOf)) next.manager_channels = true;
     else delete next.manager_channels;
+  } else if (input.sliceType === "manager-plain-questions") {
+    const cfgOf = { version: 3, ...input.slice };
+    if (resolveManagerPlainQuestions(cfgOf)) next.manager_plain_questions = true;
+    else delete next.manager_plain_questions;
   } else if (input.sliceType === "manager-spawn") {
     const cfgOf = { version: 3, ...input.slice };
     if (resolveAutoSpawnWorkers(cfgOf)) next.auto_spawn_workers = true;

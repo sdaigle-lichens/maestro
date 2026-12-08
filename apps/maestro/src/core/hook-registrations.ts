@@ -104,5 +104,7 @@ export const HOOK_REGISTRATIONS: HookRegistration[] = [
   nodeHook("PostToolUse", "AskUserQuestion", "maestro-human-review-gate.cjs"),
   // `250`: a covered Docker worker's non-approval question goes to its epic manager, not the user.
   nodeHook("PreToolUse", "AskUserQuestion", "maestro-worker-question-gate.cjs"),
+  // `266`: with manager_plain_questions on, the epic manager asks in plain marked text, not the menu.
+  nodeHook("PreToolUse", "AskUserQuestion", "maestro-manager-question-gate.cjs"),
   nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs"),
 ];
