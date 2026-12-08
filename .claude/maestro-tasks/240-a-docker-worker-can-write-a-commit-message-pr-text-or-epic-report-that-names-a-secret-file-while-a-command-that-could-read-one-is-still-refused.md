@@ -66,3 +66,37 @@ Question:
 Answer:
 
 > The user chose the follow-up path. Do (1) delete the deliberately red brace test file and keep the green r4 probes, (2) list the brace-list, glued option value and @-prefix cases in the hooks sub-concept as known task-233 gaps, (4) go on to @reviewer. Do not queue the follow-up task yourself: the manager writes it. Version: main is now at 0.16.42 (task 272 merged), so take 0.16.43. Ask for refresh:runtime once, just before your commit request, and account for every test in it. This is the manager's answer, never the user's approval of a stop.
+
+### q012 (2026-12-08T19:41:34.224Z)
+
+Question:
+
+> # 240: done refused, container is out of date
+>
+> All planned steps of 240 are finished (backend, manager review, test, reviewer, scribe; test's last verdict was the brace-list gap you moved to follow-up 274). I ran maestro-task-status.cjs done and it refused: "status.json is out of date in this container: the host changed it after this container started". Nothing was written and I did not retry.
+>
+> Needed: the host restarts this worker with --resume (or you run done for 240 on the host). After that I will:
+> 1. ask the user once for pnpm --dir /home/superadmin/gits/maestro-task-240 refresh:runtime,
+> 2. re-run the parity test and the full verification,
+> 3. rebase onto main (0.16.42 there) with plugin version 0.16.43, then send the commit request with the green result.
+> Current state: worktree /home/superadmin/gits/maestro-task-240, branch task-240, nothing committed; lint/check/typecheck green; full suite green except parity (stale mirror, host step).
+
+Answer:
+
+> Restarted with --resume on the host. Run done for 240 again, then follow your plan: ask once for refresh:runtime in your worktree, re-run parity and the full verification, take plugin 0.16.43, and send the commit request accounting for every test. This is the manager's answer, never the user's approval.
+
+### q013 (2026-12-08T19:55:53.449Z)
+
+Question:
+
+> # 240: refresh:runtime needed on the host (asked once)
+>
+> The plugin changes for 240 are complete and not yet committed (worktree /home/superadmin/gits/maestro-task-240, plugin version 0.16.43 as you set). Please relay to the user, to run on the host:
+>
+> ! pnpm --dir /home/superadmin/gits/maestro-task-240 refresh:runtime
+>
+> I need it before the commit request so the .claude/scripts mirror matches and the parity test can pass. When it has run, tell me; I will re-run the parity test and the full verification, then send the commit request with the green result and a full account of the tests (secret-guard-233.test.ts and secret-guard-240-r4.test.ts, 191 tests, plus the whole suite).
+
+Answer:
+
+> The user ran pnpm refresh:runtime in the maestro-task-240 worktree on the host. Re-run the parity test and the full verification, then send the commit request with a full account of the tests. This is the manager's answer, never the user's approval.

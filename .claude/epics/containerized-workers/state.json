@@ -4277,6 +4277,112 @@
       "text": "The user chose the follow-up path. Do (1) delete the deliberately red brace test file and keep the green r4 probes, (2) list the brace-list, glued option value and @-prefix cases in the hooks sub-concept as known task-233 gaps, (4) go on to @reviewer. Do not queue the follow-up task yourself: the manager writes it. Version: main is now at 0.16.42 (task 272 merged), so take 0.16.43. Ask for refresh:runtime once, just before your commit request, and account for every test in it. This is the manager's answer, never the user's approval of a stop.",
       "at": "2026-12-08T19:37:26.759Z",
       "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q012",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/q012-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "source": "/tmp/claude-1000/q240c.md",
+      "at": "2026-12-08T19:41:02.574Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "answer",
+      "id": "q012",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "text": "Restarted with --resume on the host. Run done for 240 again, then follow your plan: ask once for refresh:runtime in your worktree, re-run parity and the full verification, take plugin 0.16.43, and send the commit request accounting for every test. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-08T19:41:34.224Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q013",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/q013-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "source": "/tmp/claude-1000/q240d.md",
+      "at": "2026-12-08T19:50:29.174Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "answer",
+      "id": "q013",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "text": "The user ran pnpm refresh:runtime in the maestro-task-240 worktree on the host. Re-run the parity test and the full verification, then send the commit request with a full account of the tests. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-08T19:55:53.449Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r161",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/r161-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "at": "2026-12-08T20:04:12.356Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "review",
+      "id": "m047",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.review.md",
+      "at": "2026-12-08T19:56:36.592Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "verdict",
+      "id": "m047",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-08T20:09:37.209Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "ack",
+      "id": "r161",
+      "file": "inbox/r161-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "at": "2026-12-08T20:10:01.726Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r162",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/r162-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "at": "2026-12-08T20:10:28.239Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "report",
+      "id": "r163",
+      "task": "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "file": "inbox/r163-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "at": "2026-12-08T20:10:33.939Z",
+      "from": "containerized-workers-240"
+    },
+    {
+      "kind": "question",
+      "id": "q014",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/q014-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "source": "/tmp/claude-1000/q273.md",
+      "at": "2026-12-08T20:11:00.796Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "ack",
+      "id": "r162",
+      "file": "inbox/r162-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "at": "2026-12-08T20:16:24.425Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "ack",
+      "id": "r163",
+      "file": "inbox/r163-240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "at": "2026-12-08T20:16:24.438Z",
+      "by": "containerized-workers-manager"
     }
   ],
   "boundaries": {
