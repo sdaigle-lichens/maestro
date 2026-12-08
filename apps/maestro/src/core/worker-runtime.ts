@@ -811,6 +811,8 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   // `180`: `--init` puts a reaping init process at pid 1, so orphaned children do not linger as zombies.
   const args = ["run", "-it", "--rm", "--init", "--name", containerNameFor(o.name)];
   args.push("-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", `${WORKER_RUNTIME_ENV}=docker`);
+  // `272`: claude-tools 0.11.4's guardrails hook copy exits 0 on this; the container is the isolation.
+  args.push("-e", "CLAUDE_GUARDRAILS=off");
   // `187`: Code Mode is read from the environment only, so the launcher sets it here.
   if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
   // `177`: the worker reads approval records from the read-only mount, wherever the host keeps them.
@@ -1397,10 +1399,19 @@ export function secretFileDenyRules(): string[] {
 /**
  * Managed settings baked in: the container is the isolation, so Claude Code's own sandbox is off, and
  * the host's secret-file protection (a user-level hook and the sandbox read deny, neither of which
- * reaches the image) is replaced by deny rules (`233`).
+ * reaches the image) is replaced by deny rules (`233`). `272`: the claude-tools guardrails rule is
+ * written for a sandboxed host session, so in a container it only costs context and hand-offs;
+ * `claudeMdExcludes` keeps it out (managed settings, since a `--settings` override may not honor the key).
  */
+export const GUARDRAILS_RULE_EXCLUDE = "**/.claude/rules/guardrails.md";
+
 export function managedSettingsJson(): string {
-  return `${JSON.stringify({ sandbox: { enabled: false }, permissions: { deny: secretFileDenyRules() } }, null, 2)}\n`;
+  const settings = {
+    sandbox: { enabled: false },
+    claudeMdExcludes: [GUARDRAILS_RULE_EXCLUDE],
+    permissions: { deny: secretFileDenyRules() },
+  };
+  return `${JSON.stringify(settings, null, 2)}\n`;
 }
 
 function pluginParts(id: string): { name: string; marketplace: string } {
