@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.39"
-  last-update: 04d4fda87539a4c9307e174a7ef136cd48b3e4dd
+  version: "3.40"
+  last-update: da6d74ad2d1d1eb9f042e66f42e91fc3dc2bbdee
 ---
 
 # Core ↔ plugin parity
@@ -418,6 +418,11 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   types live in `types.ts` (re-exported from `contracts.ts`) so the renderer-safe `shared/ipc.ts` can name
   them; `worker-prune.ts` imports them as types only and still reaches only `worker-runtime.ts`, so the grep
   stays `0`.
+- `264`: `maestro-worker-runtime` adds `CODE_MODE_FILE`, `saveConversationCodeMode`,
+  `readConversationCodeMode` and `resolveResumeCodeMode` (`worker-runtime.ts`: a fresh launch writes the
+  Code Mode into the worker's kept transcript folder as `maestro-code-mode`, and a `--resume` prefers that
+  file, then the epic's worker record, then `maestro.json`). The launcher calls the three functions as
+  `rt.<name>`, so the `216` test covers them. No new imports; the grep stays `0`.
 - `265`: `maestro-session` adds `provisionWorktreeInclude` and `formatWorktreeInclude`
   (`worktree-footprint.ts`: copy the git-ignored paths the main checkout's `.worktreeinclude` lists into a
   new task worktree, merging `.claude/settings.local.json` instead of overwriting it; git itself matches the
