@@ -68,6 +68,36 @@
       "file": "inbox/r001-266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
       "at": "2026-12-08T13:21:55.850Z",
       "by": "maestro-mgr-e6903835"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "file": "inbox/r002-266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "at": "2026-12-08T13:43:30.322Z",
+      "from": "manager-sidebar-266"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "file": "inbox/r003-266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "at": "2026-12-08T13:43:41.470Z",
+      "from": "manager-sidebar-266"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "at": "2026-12-08T13:43:43.690Z",
+      "by": "maestro-mgr-e6903835"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md",
+      "at": "2026-12-08T13:47:22.639Z",
+      "by": "maestro-mgr-e6903835"
     }
   ],
   "boundaries": {
