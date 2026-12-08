@@ -1684,9 +1684,10 @@
     "epic": "manager-sidebar"
   },
   "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md": {
     "status": "ready",

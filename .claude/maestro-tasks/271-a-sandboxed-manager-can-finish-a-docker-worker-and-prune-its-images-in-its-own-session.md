@@ -33,3 +33,21 @@ Fix:
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q008 (2026-12-08T16:53:23.371Z)
+
+Question:
+
+> Task 271 plugin changes are complete (all steps incl. review done; full verify green except the two parity mirror tests that only need the host refresh). Please have the user run on the host, once, exactly:
+>
+> ! pnpm --dir /home/superadmin/gits/maestro-task-271 refresh:runtime
+>
+> I will then re-run the parity test and the full verification and only then send the commit request. Please tell me when it has run.
+
+Answer:
+
+> The user ran pnpm refresh:runtime in the maestro-task-271 worktree on the host. Re-run the parity test and the full verification, then send the commit request. This is the manager relaying that the step ran, never the user's approval of anything.
