@@ -1371,9 +1371,10 @@
     }
   },
   "232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "233-a-docker-worker-is-protected-from-reading-env-and-common-secret-files-by-accident-the-same-way-the-host-is.md": {
     "status": "done",

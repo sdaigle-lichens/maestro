@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-f95dd8cb",
-    "set_at": "2026-12-08T14:20:28.601Z",
-    "session_id": "f95dd8cb-0b11-48ad-b24d-59a52b9150b1"
+    "name": "containerized-workers-manager",
+    "set_at": "2026-12-08T16:09:13.966Z",
+    "session_id": "fa5e07a9-93ab-434d-8936-3ec9951a2d78"
   },
   "workers": [
     {
@@ -398,6 +398,24 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-08T00:14:07.871Z"
+    },
+    {
+      "name": "containerized-workers-271",
+      "task": ".claude/maestro-tasks/271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "added_at": "2026-12-08T15:24:41.100Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "containerized-workers-232",
+      "task": ".claude/maestro-tasks/232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
+      "added_at": "2026-12-08T15:59:25.655Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3987,6 +4005,54 @@
       "file": "inbox/n026-from-manager-sidebar.md",
       "at": "2026-12-08T14:21:45.601Z",
       "by": "maestro-mgr-f95dd8cb"
+    },
+    {
+      "kind": "report",
+      "id": "r153",
+      "task": "232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
+      "file": "inbox/r153-232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
+      "at": "2026-12-08T16:07:57.208Z",
+      "from": "containerized-workers-232"
+    },
+    {
+      "kind": "ack",
+      "id": "r153",
+      "file": "inbox/r153-232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
+      "at": "2026-12-08T16:09:27.646Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "review",
+      "id": "m044",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.review.md",
+      "at": "2026-12-08T16:17:34.891Z",
+      "from": "containerized-workers-271"
+    },
+    {
+      "kind": "verdict",
+      "id": "m044",
+      "task": "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-08T16:17:50.627Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r154",
+      "task": "232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
+      "file": "inbox/r154-232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
+      "at": "2026-12-08T16:21:10.457Z",
+      "from": "containerized-workers-232"
+    },
+    {
+      "kind": "ack",
+      "id": "r154",
+      "file": "inbox/r154-232-developers-changing-a-maestro-guard-have-a-skill-that-says-to-fail-closed-from-the-start-and-lists-the-bypasses-found-so-far.md",
+      "at": "2026-12-08T16:26:46.012Z",
+      "by": "containerized-workers-manager"
     }
   ],
   "boundaries": {
