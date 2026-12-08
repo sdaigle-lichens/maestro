@@ -33,3 +33,9 @@ A per-project setting `manager_plain_questions` in maestro.json (true only; abse
 ## Blocked by
 
 None — can start immediately
+
+## Manager direction
+
+- (m001) The marker `[maestro-question]` is accepted; 267 and 268 import it from `core/manager-question-gate.ts` directly, so no re-export from `core/index.ts` is needed now.
+- (m001) The hook's exemption must be exactly what the human-review gate owns: a question carrying the approval-escalation marker (the gate's own recognition, reused, not a second text heuristic). An unmarked "commit/merge-looking" question is an ordinary question and gets the plain-text instruction, otherwise the rail's badge and the page miss it (epic decision "Approval menus stay menus" covers marked questions only).
+- (m001) The host refresh (`pnpm refresh:runtime` in this worktree) is the user's step; the parity test is expected red until then and must be green before the commit stop.
