@@ -1,0 +1,60 @@
+---
+name: guard-design
+description: "Rules and bypass catalogue for changing a Maestro guard: approval-guard.ts, repl-code.ts and the channel-write guard. Fail closed from the first design, judge by effect and target path, trust nothing by name or location. Use when editing approval-guard.ts, repl-code.ts, core/channel-write-guard.ts, or any PreToolUse guard that judges shell, REPL or file text, or when a guard allows or refuses something it should not."
+---
+
+# Guard design
+
+Read this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),
+the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,
+with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
+
+## Three rules, from the first design
+
+1. **Fail closed.** When text cannot be judged with certainty, judge the whole text or refuse it. Never guess.
+   `repl-code.ts` names the constructs it cannot resolve and the guards refuse them. The channel guard denies an unparseable payload.
+2. **Judge by effect and target path.** A Write, Edit or MultiEdit is judged by its target path only; its text is never scanned.
+   A Bash or REPL call is judged by what it runs. Words inside a file are not the threat.
+3. **Trust nothing by name or location outside the guard's own folder.** A file a session can write is never trusted because
+   of what it is called or where it sits. Trust needs byte equality with a reference the session cannot write.
+
+## Bypasses the 228 review found
+
+Four review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed.
+
+| # | Bypass | Rule that closed it | Where |
+| --- | --- | --- | --- |
+| 1 | A lookalike of the epic CLI, trusted by its file name | A shipped script counts as the plugin's own only when its bytes equal a trusted copy AND it sits in a trusted place. The name is never enough. | `isRealShippedScript`, `sourceScriptFolders` (task 260) |
+| 2 | Comment markers inside string literals fool the comment stripping | Strip only comments that are certainly comments, per language. A text with a template literal, triple-quoted string, heredoc or backslash-continued line is not stripped at all. | `withoutComments` |
+| 3 | A copy of the CLI trusted from an ancestor folder | Trusted places are the guard's own folder, its parent, its `lib` sibling and the installed plugin's scripts folder. Never a folder further up: the project root is writable. | `realScriptPlaces` |
+| 4 | A line comment ended by a lone carriage return, U+2028 or U+2029 | Those end a JS or Python line comment, but the line regexes see only the newline. A text containing any of them is judged whole, never stripped. | `withoutComments` |
+
+## Accepted limits
+
+These are known and accepted. Do not fix them by adding a name or path exemption; state them where a refusal or doc needs them.
+
+| Limit | Why it stays |
+| --- | --- |
+| A command built from pieces at run time (concatenation, variables, `join`) | It cannot be resolved without running it. |
+| Code a test runner executes without naming its file | The guard judges named files only. |
+| A script run directly (`./run.sh`) rather than through an interpreter | The guard reads a file only when an interpreter runs it (node, bash, python and the like); a file executed directly is not read. |
+| A path containing a dollar sign | The guard fails open for it (hooks.md lists it). |
+| A shipped script is writable by the session, so it can change between check and run (task 260) | Only the installed cache is the reference, and the source folder is writable. |
+
+## Testing a guard change
+
+1. **Adversarial review first, before any test is written.** Take each rule above and try to bypass the change with a new
+   spelling, location or name. A reviewer who did not write the change does this.
+2. **Build fixtures from pieces.** A test file that contains a protected string (a manager-only subcommand, a key path) is
+   itself judged by the guard. Assemble the string at test time, e.g. `["epic", "approve"].join(" ")`.
+3. **Add a real-hook spawn test.** Run the installed hook script as a child process with the JSON payload on stdin and assert
+   its decision. Existing examples: `approval-guard-228-real-cli.test.ts` and `approval-guard-260-hook.test.ts` under `apps/maestro/test/core/`.
+4. **One test per bypass row.** Each row in the table above gets a regression test that fails without its rule.
+5. **A shipped-script change is a plugin change.** Trust is byte equality with the installed copy, so editing a shipped
+   script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).
+
+## Do not
+
+- Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3.
+- Do not let a text check be the only layer for a manager-only rule. The epic CLI's session check is the stronger layer.
+- Do not strip a comment from a text the rule for row 2 or row 4 says to judge whole.

@@ -44,7 +44,8 @@
         "claude-session-bridge",
         "maestro-config-model",
         "create-skills-architecture",
-        "global-stores"
+        "global-stores",
+        "guard-design"
       ]
     },
     {
@@ -71,7 +72,9 @@
       "name": "reviewer",
       "agent": "reviewer",
       "loaded_skills": [],
-      "referenced_skills": []
+      "referenced_skills": [
+        "guard-design"
+      ]
     },
     {
       "name": "refactor",
