@@ -44,7 +44,8 @@
         "claude-session-bridge",
         "maestro-config-model",
         "create-skills-architecture",
-        "global-stores"
+        "global-stores",
+        "guard-design"
       ]
     },
     {
@@ -71,7 +72,9 @@
       "name": "reviewer",
       "agent": "reviewer",
       "loaded_skills": [],
-      "referenced_skills": []
+      "referenced_skills": [
+        "guard-design"
+      ]
     },
     {
       "name": "refactor",
@@ -1312,7 +1315,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.16.40",
+  "runtimeVersion": "0.16.43",
   "reports": {
     "backend": {
       "id": "backend",
@@ -1472,5 +1475,6 @@
   "approvals_in_manager": true,
   "worker_runtime": "docker",
   "manager_approval": true,
-  "worker_code_mode": true
+  "worker_code_mode": true,
+  "max_parallel_workers": 3
 }

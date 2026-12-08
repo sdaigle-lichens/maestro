@@ -55,8 +55,8 @@ import {
   readSettings,
   removeChannelAllowRule,
   removeApprovalDenyRules,
-  removeSandboxAllowWrite,
-  workersCacheAllowEntries,
+  removeSandboxReadWrite,
+  workerSandboxEntries,
   requirePluginRoot,
   runtimeAssets,
   settingsPathFor,
@@ -336,10 +336,10 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   }
   const channelRuleRemoved = removeChannelAllowRule(settings, projectRoot);
   const denyRulesRemoved = removeApprovalDenyRules(settings);
-  // `248`: the workers cache allowed write lives in settings.local.json, but a project whose file was
+  // `248`, `271`: the workers cache and worker-modules sandbox entries (read and write) live in settings.local.json, but a project whose file was
   // hand-moved may hold it here: drop it from both.
-  const workersCacheEntries = workersCacheAllowEntries(projectRoot);
-  const workersCacheShared = removeSandboxAllowWrite(settings, workersCacheEntries);
+  const workersCacheEntries = workerSandboxEntries(projectRoot);
+  const workersCacheShared = removeSandboxReadWrite(settings, workersCacheEntries);
   if (
     hooksRemoved.length > 0 ||
     legacyAgentSettingRemoved ||
@@ -358,7 +358,7 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   // legacy Write rule left there) too. A file that was only ours is deleted on purge, never otherwise.
   // `248`: the workers cache allowed write goes from this file too.
   const channelLocalRemoved = localSettings ? removeChannelAllowRule(localSettings, projectRoot) : false;
-  const workersCacheLocal = localSettings ? removeSandboxAllowWrite(localSettings, workersCacheEntries) : false;
+  const workersCacheLocal = localSettings ? removeSandboxReadWrite(localSettings, workersCacheEntries) : false;
   if (localSettings && (channelLocalRemoved || workersCacheLocal)) {
     if (purge && Object.keys(localSettings).length === 0) fs.rmSync(localSettingsPath, { force: true });
     else writeJsonAtomic(localSettingsPath, localSettings);

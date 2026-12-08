@@ -624,41 +624,57 @@ function addChannelAllowRules(settings, other, rules, drop = []) {
   return { added, changed };
 }
 
-// `248`: the sandbox allowed-write entries for this project's workers cache folder
-// (~/.cache/maestro/workers/<project>); mirrors install.ts's workersCacheAllowEntries. The folder name
-// is worker-runtime.ts's workersCacheProjectDir: the folder's basename (directory-safe) plus the first 8
-// hex of the sha256 of its path. finish-worker deletes folders under it.
-function workersCacheAllowEntries(projectRoot) {
+// `248`, `271`: the sandbox entries for this project's workers cache folder
+// (~/.cache/maestro/workers/<project>-<hash8>) and its worker-modules project folder
+// (~/.cache/maestro/worker-modules/<project>-<hash8>); mirror install.ts's workersCacheAllowEntries,
+// workerModulesAllowEntries and workerSandboxEntries. The folder name is worker-runtime.ts's
+// workerProjectSegment: the folder's basename (directory-safe) plus the first 8 hex of the sha256 of its
+// path. finish-worker deletes folders under both, and the worker-image lock lives in the first (.locks).
+function homeRelativeEntries(projectRoot, rel) {
   const safe = (v) => v.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
   const roots = [mainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
   return [...new Set(roots)].map(
-    (r) =>
-      `~/.cache/maestro/workers/${safe(path.basename(r))}-${crypto.createHash("sha256").update(r).digest("hex").slice(0, 8)}`
+    (r) => `~/${rel}/${safe(path.basename(r))}-${crypto.createHash("sha256").update(r).digest("hex").slice(0, 8)}`
   );
 }
+function workersCacheAllowEntries(projectRoot) {
+  return homeRelativeEntries(projectRoot, ".cache/maestro/workers");
+}
+function workerModulesAllowEntries(projectRoot) {
+  return homeRelativeEntries(projectRoot, ".cache/maestro/worker-modules");
+}
+function workerSandboxEntries(projectRoot) {
+  return [...workersCacheAllowEntries(projectRoot), ...workerModulesAllowEntries(projectRoot)];
+}
 
-// `248`: put `entries` in sandbox.filesystem.allowWrite in place; mirrors install.ts's
-// addSandboxAllowWrite. Anything not an object/array there is the user's and is left alone.
-function addSandboxAllowWrite(settings, entries) {
+// `248`, `271`: put `entries` in sandbox.filesystem.<key> in place (key: allowWrite or allowRead); mirrors
+// install.ts's addSandboxList. Anything not an object/array there is the user's and is left alone.
+function addSandboxList(settings, key, entries) {
   const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   if (settings.sandbox !== undefined && !isObj(settings.sandbox)) return [];
   const sandbox = settings.sandbox || {};
   if (sandbox.filesystem !== undefined && !isObj(sandbox.filesystem)) return [];
   const fsPart = sandbox.filesystem || {};
-  if (fsPart.allowWrite !== undefined && !Array.isArray(fsPart.allowWrite)) return [];
-  const current = fsPart.allowWrite || [];
+  if (fsPart[key] !== undefined && !Array.isArray(fsPart[key])) return [];
+  const current = fsPart[key] || [];
   const added = entries.filter((e) => !current.includes(e));
   if (!added.length) return [];
-  fsPart.allowWrite = [...current, ...added];
+  fsPart[key] = [...current, ...added];
   sandbox.filesystem = fsPart;
   settings.sandbox = sandbox;
   return added;
 }
+// Both lists at once; returns the distinct entries added to either (install.ts's addSandboxReadWrite).
+function addSandboxReadWrite(settings, entries) {
+  return [
+    ...new Set([...addSandboxList(settings, "allowWrite", entries), ...addSandboxList(settings, "allowRead", entries)]),
+  ];
+}
 
-// `248`: write the workers cache allowed write into the gitignored settings.local.json.
+// `248`, `271`: write the worker folders' sandbox entries (read and write) into the gitignored settings.local.json.
 function mergeLocalSandboxWrite(localPath, projectDir) {
   const settings = readSettingsFile(localPath);
-  const added = addSandboxAllowWrite(settings, workersCacheAllowEntries(projectDir));
+  const added = addSandboxReadWrite(settings, workerSandboxEntries(projectDir));
   if (added.length) {
     ensureDir(path.dirname(localPath));
     fs.writeFileSync(localPath, JSON.stringify(settings, null, 2));
@@ -1071,6 +1087,8 @@ module.exports = {
   resolveGitExcludePath,
   channelAllowRules,
   workersCacheAllowEntries,
+  workerModulesAllowEntries,
+  workerSandboxEntries,
   LEGACY_CHANNEL_WRITE_ALLOW_RULE,
 };
 

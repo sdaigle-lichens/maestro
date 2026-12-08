@@ -2,24 +2,68 @@
   "concept": "updating-maestro",
   "vertices": [
     {
-      "_key": "08bcdecfb2f040e5be17e2e2922065f0",
-      "purpose": "The app's install, which is also how a project's .claude/scripts copies get refreshed: it preflights everything that can refuse, then copies the runtime manifest, merges hook registrations and permission rules, and (248) writes the workers-cache sandbox allowed write into settings.local.json.",
+      "_key": "00199e1ae207939b2bdd90e1e4d01ca2",
+      "purpose": "Merges channel allow rules into permissions.allow in place, removing the legacy Write rule and any rules in drop, leaving a non-object permissions or non-array allow alone; reports what was added and whether the file changed.",
       "inputs": [
-        "projectRoot: the project to install into",
-        "options: plugin root and install options"
+        "settings: parsed settings object",
+        "rules: rules to add",
+        "drop: rules that must not live in this file"
       ],
       "outputs": [
-        "InstallReport, or one with configRefusal set"
+        "{ added, changed }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule",
+        "idempotent-merge"
+      ],
+      "sig_seen": "function addChannelAllowRules(settings: Settings, rules: string[], drop: string[] = []): { added: string[]; changed: boolean; }",
+      "hash_seen": "b87d213d76658dae4ba60c5f79980f13e27913dfe0588c38532e48a5e67319ba"
+    },
+    {
+      "_key": "011208583bf10188c6532c067d791411",
+      "purpose": "Uninstall inverse of addSandboxReadWrite: removes exactly the given entries from allowWrite and allowRead, dropping a list, filesystem or sandbox object only when the removal emptied it.",
+      "inputs": [
+        "settings: parsed settings object",
+        "entries: entries to remove"
+      ],
+      "outputs": [
+        "boolean: whether anything was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "sandbox-grant"
+      ],
+      "sig_seen": "function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean",
+      "hash_seen": "2e7746d5a30276efbf374b327c4723fc1d9a6134de999f8b73af42a1a80906ab"
+    },
+    {
+      "_key": "08bcdecfb2f040e5be17e2e2922065f0",
+      "purpose": "The desktop app's path-1 install: preflights settings and maestro.json, then copies the runtime scripts into .claude/scripts, merges hook registrations, permission rules and the worker sandbox read/write entries, syncs reports and handoffs, and stamps the runtime version.",
+      "inputs": [
+        "projectRoot",
+        "pluginRoot",
+        "reportsDbPath (test override)",
+        "projectTagsDbPath (test override)",
+        "handoffsDbPath (test override)"
+      ],
+      "outputs": [
+        "Promise<InstallReport>"
       ],
       "cross_concept_refs": [
         "installing-maestro"
       ],
       "document_ref": null,
       "tags": [
-        "project-local-delivery"
+        "project-local-install",
+        "preflight",
+        "sandbox-grant"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "1bcd73152e090b28b7c85fe687b81360eed19a2dcfb8f96aa814ccac4efd5145"
+      "hash_seen": "3340e5a0d746ee854d91ed7b2b0607fa47f816b272fec430794a1ff0e044eaa8"
     },
     {
       "_key": "0f06f1059a7f23206d45ea44e0f0d175",
@@ -60,6 +104,41 @@
       "hash_seen": "f32047b6f384056b8279f02cfdb4d7b1b71d5bdd3132d1cdb7964f64cc619dcf"
     },
     {
+      "_key": "2cbc8c738937063dd1cf08c7b8b3941d",
+      "purpose": "Lists every channel allow rule an install writes for projectRoot: the portable anchored rule first, then the absolute one.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "string[] of channel allow rules"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule"
+      ],
+      "sig_seen": "function channelAllowRules(projectRoot: string): string[]",
+      "hash_seen": "f3a2b3a6694a3508f6e07562f8aa598a9a9a678055611fdae1d77be50888a707"
+    },
+    {
+      "_key": "31840810ba7d95abb2747becae264816",
+      "purpose": "Concatenates the workers cache and worker-modules entries: every folder a sandboxed manager must read and write to finish a Docker worker and prune its images.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "string[] of entries for both allowRead and allowWrite"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-local-install",
+        "sandbox-grant"
+      ],
+      "sig_seen": "function workerSandboxEntries(projectRoot: string): string[]",
+      "hash_seen": "4784335249f155d793e4d9c7b40e8451ee223e60e1cf0a3bd6509ebc8af0be73"
+    },
+    {
       "_key": "3ba712bb1a0769553f65332ffcb882d2",
       "purpose": "Returns the plugin root directory, falling back to the default location, and throws a user-facing error telling the caller to set MAESTRO_PLUGIN_ROOT when none can be found.",
       "inputs": [
@@ -79,23 +158,22 @@
     },
     {
       "_key": "3da723ab0ed0b14a18bb7b1c4301f795",
-      "purpose": "Adds sandbox allowed-write entries to a settings object in place, leaving any non-standard sandbox shape untouched.",
+      "purpose": "Adds entries to sandbox.filesystem.allowWrite in place through addSandboxList; kept as the 248 entry point.",
       "inputs": [
-        "settings",
-        "entries"
+        "settings: parsed settings object",
+        "entries: entries to add"
       ],
       "outputs": [
-        "the entries added"
+        "string[] of entries added"
       ],
-      "cross_concept_refs": [
-        "installing-maestro"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "sandbox-allow-write"
+        "sandbox-grant",
+        "idempotent-merge"
       ],
       "sig_seen": "function addSandboxAllowWrite(settings: Settings, entries: string[]): string[]",
-      "hash_seen": "9ad89ff3f731cdd99136443f0f6fe013bbb9820c7a08d68eb8140dfc03e56483"
+      "hash_seen": "559dfd99c71bc105635fa1f990a617e2458c9005b2e6f980786387e893673e63"
     },
     {
       "_key": "41059f5575984d5fa84344a94f8cd6d0",
@@ -116,6 +194,23 @@
       ],
       "sig_seen": "function removeSandboxAllowWrite(settings: Settings, entries: string[]): boolean",
       "hash_seen": "b705e5c2f40f13903c45dca6bb976125e9b3a5df28dc2d0a5784b550c1fa4051"
+    },
+    {
+      "_key": "51d3002b41c70e8f5bd2782b7ca65782",
+      "purpose": "Formats the absolute (//-prefixed) Edit allow rule covering a main checkout's .claude/channels directory.",
+      "inputs": [
+        "mainRoot: the main checkout path"
+      ],
+      "outputs": [
+        "Edit(//<root>/.claude/channels/**) rule string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule"
+      ],
+      "sig_seen": "function channelWriteAbsoluteRule(mainRoot: string): string",
+      "hash_seen": "37892c753a550c2e8db5af2ac90533098b36ef0376cd530e82e0e7abf89929ea"
     },
     {
       "_key": "5e81ed592e7d7ae8e9c7206326ea588a",
@@ -157,6 +252,24 @@
       "hash_seen": "d631e5db7d08e5c1e2f2674c616bd3baddac8594048edd34087f678347d7a1e9"
     },
     {
+      "_key": "6a05a2f2fc78503ab07f9418c2a1f649",
+      "purpose": "Returns the home-relative sandbox entries for this project's worker-modules folder (~/.cache/maestro/worker-modules/<project>-<hash8>), which finish-worker deletes a worker's container-only node_modules from.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "string[] of ~/-relative folder entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-local-install",
+        "sandbox-grant"
+      ],
+      "sig_seen": "function workerModulesAllowEntries(projectRoot: string): string[]",
+      "hash_seen": "7877ae8af5641efe75d727006a7af2c8240979bff59f0176648b3bc328121d56"
+    },
+    {
       "_key": "75e6a7398e6688016450a9deffab4ce2",
       "purpose": "Reads the plugin.json version the app ships; this is the value a fresh install or refresh stamps into a project's maestro.json as runtimeVersion.",
       "inputs": [
@@ -191,23 +304,152 @@
       "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
     },
     {
-      "_key": "8ec9f6ee5104c6b6b7116a4487d1ac4e",
-      "purpose": "Builds this project's workers cache allowed-write entries (~/.cache/maestro/workers/<basename>-<hash8>) for the main checkout and the path as given.",
+      "_key": "7924a3a3e9d59d62037630d26aa6a0f5",
+      "purpose": "Builds the InstallReport for an install refused on an unusable maestro.json: nothing written, with the current install status and the refusal attached.",
       "inputs": [
-        "projectRoot"
+        "projectRoot",
+        "root: plugin root",
+        "refusal: the ConfigRefusal"
       ],
       "outputs": [
-        "list of allowed-write paths"
+        "Promise<InstallReport> with configRefusal set"
       ],
-      "cross_concept_refs": [
-        "installing-maestro"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "sandbox-allow-write"
+        "preflight"
+      ],
+      "sig_seen": "function refusedReport(projectRoot: string, root: string, refusal: ConfigRefusal): Promise<InstallReport>",
+      "hash_seen": "c932683014f6f183d8152665e0f82b47f8b6034f3690d7a83a9a99dcfc95de5a"
+    },
+    {
+      "_key": "7f1499a60a91cdee078c68390f4443d5",
+      "purpose": "Reads a settings file, returning {} when absent and throwing a user-facing error when it is not a JSON object, so an install never overwrites a broken settings file.",
+      "inputs": [
+        "settingsPath: path to settings.json or settings.local.json"
+      ],
+      "outputs": [
+        "parsed Settings object"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preflight",
+        "project-local-install"
+      ],
+      "sig_seen": "function readSettings(settingsPath: string): Settings",
+      "hash_seen": "a0bab745829004c8ade1593c8c510be7ac9a503a38ad9677c658a182c6dfa0ed"
+    },
+    {
+      "_key": "8ec9f6ee5104c6b6b7116a4487d1ac4e",
+      "purpose": "Returns the home-relative sandbox entries (~/.cache/maestro/workers/<project>-<hash8>) for this project's workers cache folder, keyed by both the main checkout path and the given path.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "string[] of ~/-relative folder entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-local-install",
+        "sandbox-grant"
       ],
       "sig_seen": "function workersCacheAllowEntries(projectRoot: string): string[]",
-      "hash_seen": "953bf1160e1555bdd2c52ee21cb81cc84f6659e753f5ff35708249ba918246f8"
+      "hash_seen": "8482596f12e758186ef5e08f0084038d2a780ef99bb050641e376e56c3ba4c06"
+    },
+    {
+      "_key": "8fe95d18bb334e709d46c43a8bd8c01f",
+      "purpose": "Uninstall step that removes the legacy and current channel allow rules from permissions.allow, dropping the list and permissions object only if it emptied them.",
+      "inputs": [
+        "settings: parsed settings object",
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "boolean: whether a rule was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "channel-allow-rule"
+      ],
+      "sig_seen": "function removeChannelAllowRule(settings: Settings, projectRoot: string): boolean",
+      "hash_seen": "43295524d183c413935160a5cdb435f6cc8ba88012f8645bb549fd6689fa5227"
+    },
+    {
+      "_key": "90f11e8aea0e18f35dd933c1a8c82c01",
+      "purpose": "Adds entries missing from settings.sandbox.filesystem[key] in place, leaving a non-object sandbox/filesystem or non-array list untouched as the user's, and returns the entries added.",
+      "inputs": [
+        "settings: parsed settings object",
+        "key: allowWrite or allowRead",
+        "entries: entries to add"
+      ],
+      "outputs": [
+        "string[] of entries actually added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant",
+        "idempotent-merge"
+      ],
+      "sig_seen": "function addSandboxList(settings: Settings, key: SandboxList, entries: string[]): string[]",
+      "hash_seen": "7f6fb791dc07424c27afd1cdba50d0427225dfdffb513a0418404927db686a59"
+    },
+    {
+      "_key": "9723e9068d23742f1827445549f60a30",
+      "purpose": "Adds entries to sandbox.filesystem.allowRead in place through addSandboxList.",
+      "inputs": [
+        "settings: parsed settings object",
+        "entries: entries to add"
+      ],
+      "outputs": [
+        "string[] of entries added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant",
+        "idempotent-merge"
+      ],
+      "sig_seen": "function addSandboxAllowRead(settings: Settings, entries: string[]): string[]",
+      "hash_seen": "0a6f5bf5ca726f4e138f87201bff36b085b2a46d2fda5a603573d9d545cde289"
+    },
+    {
+      "_key": "9769a7222eaf05b5df688a9a5b023300",
+      "purpose": "Resolves the main checkout's real root as the parent of git's common dir, so an install run from a linked worktree still names the main checkout; falls back to the realpath of projectRoot.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "absolute path of the main checkout"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
+      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
+    },
+    {
+      "_key": "9b2ddad1826f696784b9857e3fbe1fa9",
+      "purpose": "Returns the machine-specific absolute channel allow rule for projectRoot's main checkout, the one written to the gitignored settings.local.json.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "absolute channel allow rule string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule",
+        "project-local-install"
+      ],
+      "sig_seen": "function channelLocalAllowRule(projectRoot: string): string",
+      "hash_seen": "2ec5c64e1b4ae0ce4b2a428a630f195035265ee712601c31645454def890f30e"
     },
     {
       "_key": "9b36c290c5bc96838005735d037ec4cc",
@@ -246,6 +488,25 @@
       "hash_seen": "fa7cb998043fc69fde1bfbaf9213de2cc1b20b4b59810e1a020a8fc6eacf6a80"
     },
     {
+      "_key": "aea14e08272c9b088c55c436a89ab096",
+      "purpose": "Adds the worker folder entries to both allowWrite and allowRead, since a recursive delete must read the tree and the home folder is read-denied; returns the distinct entries added to either.",
+      "inputs": [
+        "settings: parsed settings object",
+        "entries: entries to add"
+      ],
+      "outputs": [
+        "string[] of distinct entries added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant",
+        "idempotent-merge"
+      ],
+      "sig_seen": "function addSandboxReadWrite(settings: Settings, entries: string[]): string[]",
+      "hash_seen": "acc1225b99e87f81a8609600e4b8c789c4b9f9e09ad8df987add026dd943df39"
+    },
+    {
       "_key": "b69160d43445f6b4c17a9812b1429749",
       "purpose": "Returns the path of the project's rendered orchestrator skill, .claude/skills/maestro/SKILL.md.",
       "inputs": [
@@ -281,6 +542,37 @@
       ],
       "sig_seen": "function projectPath(projectRoot: string, dest: string): string",
       "hash_seen": "8b30392325aee3a0382ec8bf4a5e088cb1c1e3015630650a7dcc4a1898e1f5f8"
+    },
+    {
+      "_key": "c58e956f9827e9ede9efa4c713d7efa4",
+      "purpose": "Names the two sandbox.filesystem lists the install edits: allowWrite and allowRead.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant"
+      ],
+      "sig_seen": "type SandboxList = \"allowWrite\" | \"allowRead\";",
+      "hash_seen": "dde325867fe94dd71fe077a296e1ca04ad53fb9edeb6446e06a98d0deaecec61"
+    },
+    {
+      "_key": "d8bb40eb56cefb45676411f81a3fc8b2",
+      "purpose": "Builds ~/<rel>/<workerProjectSegment(root)> entries for the main checkout root and the resolved given root, deduplicated, so the entry matches whichever path the manager hashes.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "rel: home-relative cache folder"
+      ],
+      "outputs": [
+        "string[] of deduplicated entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant"
+      ],
+      "sig_seen": "function homeRelativeEntries(projectRoot: string, rel: string): string[]",
+      "hash_seen": "58c65b687df79eb51be4265836567e947b765d50cbc6357ec3bdf7379718c141"
     },
     {
       "_key": "e70a5c80079b260b34dcc42760bc13f5",
@@ -322,6 +614,23 @@
       ],
       "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir: string; projectDirEnv?: string }, event?: string): boolean",
       "hash_seen": "c4c087e8a073d7bf597f544034bdd64b4e81dc5991308d86b2a78908bd81644d"
+    },
+    {
+      "_key": "fb52d14932d20c8b89e3bd4e99157367",
+      "purpose": "Returns the path of the project's clone-local .claude/settings.local.json, where machine-specific rules and sandbox entries go.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "settings.local.json path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-local-install"
+      ],
+      "sig_seen": "function localSettingsPathFor(projectRoot: string): string",
+      "hash_seen": "2d092c55a3d78b1b03ff171b47ce843dcbb61b5ad4684b4696498e408f338f5e"
     }
   ],
   "edges": [

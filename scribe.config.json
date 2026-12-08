@@ -217,15 +217,8 @@
     }
   },
   "skills": {
-    "version": "1.71",
-    "last_update": "9381b470071a0bbfb7ad4eb4df03f305732b4823",
-    "agents": [
-      "backend",
-      "frontend",
-      "refactor",
-      "reviewer",
-      "scribe",
-      "test"
-    ]
+    "version": "1.72",
+    "last_update": "291a61bea5994b1b4ae3840e62c05ac77c3e423e",
+    "agents": ["backend", "frontend", "refactor", "reviewer", "scribe", "test"]
   }
 }

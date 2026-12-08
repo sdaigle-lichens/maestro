@@ -17,8 +17,7 @@ dev:
     pnpm dev
 
 # Build the main/preload/renderer bundles into out/
-build:
-    pnpm build
+build: (_quiet "build" "pnpm build")
 
 # Run the built app the way a real launch does: out/, loaded over file://
 start: build
@@ -30,20 +29,35 @@ build-plugin-libs:
     pnpm build:plugin-libs
 
 # Type-check both tsconfig projects (tsconfig.node.json, tsconfig.web.json)
-typecheck:
-    pnpm typecheck
+typecheck: (_quiet "typecheck" "pnpm typecheck")
 
 # Check formatting without writing (prettier --check)
-lint:
-    pnpm check
+lint: (_quiet "lint" "pnpm check")
 
 # Fix formatting in place (prettier --write)
-format:
-    pnpm exec prettier --write . --ignore-path ../../.prettierignore
+format: (_quiet "format" "pnpm exec prettier --write . --ignore-path ../../.prettierignore")
 
 # Run the vitest suite (test/ and test/core/ as one suite)
-test:
-    pnpm test
+test: (_quiet "test" "pnpm test")
 
 # typecheck + lint + test — the full pre-PR check
 verify: typecheck lint test
+
+# Run a command quietly: only a summary on success, the tail of the output and the log path on failure.
+# Not a shebang recipe: just writes those under XDG_RUNTIME_DIR, which Claude's sandbox can't write.
+[private]
+[no-exit-message]
+_quiet label cmd:
+    @if [ -n "${FULL_OUTPUT:-}" ]; then {{cmd}}; exit $?; fi; \
+    log="$(mktemp "${TMPDIR:-/tmp}/just-{{label}}.XXXXXX")"; \
+    if { {{cmd}}; } >"$log" 2>&1; then \
+        echo "ok: {{label}} passed ($(wc -l <"$log" | tr -d ' ') lines of output hidden). Last lines:"; \
+        tail -n 3 "$log"; \
+        rm -f "$log"; \
+    else \
+        status=$?; \
+        echo "FAILED: {{label}} (exit $status). Last 80 lines of output:"; \
+        tail -n 80 "$log"; \
+        echo "Full log: $log"; \
+        exit "$status"; \
+    fi

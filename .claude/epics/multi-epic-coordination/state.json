@@ -2,8 +2,9 @@
   "slug": "multi-epic-coordination",
   "created_at": "2026-11-28T15:52:48.839Z",
   "manager": {
-    "name": "maestro-mgr-97061b2f",
-    "set_at": "2026-12-02T00:46:51.273Z"
+    "name": "maestro-mgr-be74ddb4",
+    "set_at": "2026-12-08T14:33:54.842Z",
+    "session_id": "be74ddb4-a7b5-4be3-ab9a-29652e1fbd85"
   },
   "workers": [
     {
@@ -667,6 +668,22 @@
       "file": "inbox/r014-210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md",
       "at": "2026-12-02T00:24:40.552Z",
       "by": "multi-epic-coordinator"
+    },
+    {
+      "kind": "note",
+      "id": "n014",
+      "from_epic": "containerized-workers",
+      "from": "containerized-workers-manager",
+      "subject": "212 data point: Docker worker rebase and version bump needed a second commit approval",
+      "file": "inbox/n014-from-containerized-workers.md",
+      "at": "2026-12-08T14:35:23.222Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n014",
+      "file": "inbox/n014-from-containerized-workers.md",
+      "at": "2026-12-08T14:36:38.867Z",
+      "by": "maestro-mgr-be74ddb4"
     }
   ],
   "boundaries": {

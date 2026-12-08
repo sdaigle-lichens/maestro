@@ -39,6 +39,7 @@ import { maestroJsonPath, readConfig, readJsonSafe, writeConfig, writeRuntimeVer
 import { compareRuntimeVersions, runtimeNeedsRefresh } from "./runtime-version.js";
 import { syncProjectReports } from "./report-sync.js";
 import { syncProjectHandoffs } from "./handoff-sync.js";
+import { WORKER_MODULES_REL, WORKER_TRANSCRIPTS_REL, workerProjectSegment } from "./worker-runtime.js";
 import { duplicateAgentTypes } from "./config-validate.js";
 import { detectImplAgents } from "./detect.js";
 import { discoverSkills, discoverProjectSkillsTree, type SkillIdCollision } from "./discovery.js";
@@ -436,22 +437,57 @@ export function channelAllowRules(projectRoot: string): string[] {
 }
 
 /**
- * `248`: the sandbox allowed-write entries for this project's workers cache folder
- * (`~/.cache/maestro/workers/<project>`), which `finish-worker` deletes folders under. The key is the
- * main checkout's path, and the path as given when that differs (a symlinked folder), so the entry
- * matches whichever one the manager hashes. Goes in the gitignored settings.local.json: it names this
- * machine's cache. The same list is built in `maestro-install.js` (a parity test holds them equal).
+ * `248`: the sandbox entries for this project's workers cache folder
+ * (`~/.cache/maestro/workers/<project>-<hash8>`), which `finish-worker` deletes folders under and where
+ * the worker-image lock lives (`worker-lock.ts`, `.locks/`). The key is the main checkout's path, and the
+ * path as given when that differs (a symlinked folder), so the entry matches whichever one the manager
+ * hashes. The segment is `workerProjectSegment`, the one `workerTranscriptDir` uses. Goes in the
+ * gitignored settings.local.json: it names this machine's cache. The same list is built in
+ * `maestro-install.js` (a parity test holds them equal).
  */
 export function workersCacheAllowEntries(projectRoot: string): string[] {
+  return homeRelativeEntries(projectRoot, WORKER_TRANSCRIPTS_REL);
+}
+
+/**
+ * `271`: the same for the worker-modules project folder (`~/.cache/maestro/worker-modules/<project>-<hash8>`),
+ * which `finish-worker` also deletes a worker's container-only node_modules from (`216`).
+ */
+export function workerModulesAllowEntries(projectRoot: string): string[] {
+  return homeRelativeEntries(projectRoot, WORKER_MODULES_REL);
+}
+
+/**
+ * `271`: every folder the sandbox must let a manager read AND write to finish a Docker worker and prune its
+ * images: the workers cache folder and the worker-modules project folder. A recursive delete must read the
+ * tree, and the home folder is read-denied, so each entry goes in both `allowRead` and `allowWrite`.
+ */
+export function workerSandboxEntries(projectRoot: string): string[] {
+  return [...workersCacheAllowEntries(projectRoot), ...workerModulesAllowEntries(projectRoot)];
+}
+
+function homeRelativeEntries(projectRoot: string, rel: string): string[] {
   const roots = [mainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
-  // The folder name is worker-runtime.ts's `workerTranscriptDir` project segment (kept separate so this
-  // module does not pull the worker runtime into every importer): a directory-safe basename plus the
-  // first 8 hex of the sha256 of the path.
-  const safe = (v: string) => v.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^\.+/, "_") || "_";
-  return [...new Set(roots)].map(
-    (r) =>
-      `~/.cache/maestro/workers/${safe(path.basename(r))}-${createHash("sha256").update(r).digest("hex").slice(0, 8)}`
-  );
+  return [...new Set(roots)].map((r) => `~/${rel.split(path.sep).join("/")}/${workerProjectSegment(r)}`);
+}
+
+type SandboxList = "allowWrite" | "allowRead";
+
+function addSandboxList(settings: Settings, key: SandboxList, entries: string[]): string[] {
+  const s = settings as Record<string, unknown>;
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  if (s.sandbox !== undefined && !isObj(s.sandbox)) return [];
+  const sandbox = (s.sandbox as Record<string, unknown> | undefined) ?? {};
+  if (sandbox.filesystem !== undefined && !isObj(sandbox.filesystem)) return [];
+  const fsPart = (sandbox.filesystem as Record<string, unknown> | undefined) ?? {};
+  if (fsPart[key] !== undefined && !Array.isArray(fsPart[key])) return [];
+  const current = (fsPart[key] as unknown[] | undefined) ?? [];
+  const added = entries.filter((e) => !current.includes(e));
+  if (!added.length) return [];
+  fsPart[key] = [...current, ...added];
+  sandbox.filesystem = fsPart;
+  s.sandbox = sandbox;
+  return added;
 }
 
 /**
@@ -460,42 +496,51 @@ export function workersCacheAllowEntries(projectRoot: string): string[] {
  * Returns the entries added.
  */
 export function addSandboxAllowWrite(settings: Settings, entries: string[]): string[] {
-  const s = settings as Record<string, unknown>;
-  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-  if (s.sandbox !== undefined && !isObj(s.sandbox)) return [];
-  const sandbox = (s.sandbox as Record<string, unknown> | undefined) ?? {};
-  if (sandbox.filesystem !== undefined && !isObj(sandbox.filesystem)) return [];
-  const fsPart = (sandbox.filesystem as Record<string, unknown> | undefined) ?? {};
-  if (fsPart.allowWrite !== undefined && !Array.isArray(fsPart.allowWrite)) return [];
-  const current = (fsPart.allowWrite as unknown[] | undefined) ?? [];
-  const added = entries.filter((e) => !current.includes(e));
-  if (!added.length) return [];
-  fsPart.allowWrite = [...current, ...added];
-  sandbox.filesystem = fsPart;
-  s.sandbox = sandbox;
-  return added;
+  return addSandboxList(settings, "allowWrite", entries);
+}
+
+/** `271`: `addSandboxAllowWrite` for `sandbox.filesystem.allowRead`. */
+export function addSandboxAllowRead(settings: Settings, entries: string[]): string[] {
+  return addSandboxList(settings, "allowRead", entries);
 }
 
 /**
- * `248`: the inverse of `addSandboxAllowWrite` for uninstall: drop exactly `entries` from
- * `sandbox.filesystem.allowWrite`, and the `allowWrite`, `filesystem` and `sandbox` objects only where
- * WE emptied them. Returns whether anything was removed.
+ * `271`: both lists at once, for the worker folders. Returns the distinct entries added to either.
  */
-export function removeSandboxAllowWrite(settings: Settings, entries: string[]): boolean {
+export function addSandboxReadWrite(settings: Settings, entries: string[]): string[] {
+  return [
+    ...new Set([...addSandboxList(settings, "allowWrite", entries), ...addSandboxList(settings, "allowRead", entries)]),
+  ];
+}
+
+/**
+ * `248`, `271`: the inverse of `addSandboxReadWrite` for uninstall: drop exactly `entries` from
+ * `sandbox.filesystem.allowWrite` and `allowRead`, and the list, `filesystem` and `sandbox` objects only
+ * where WE emptied them. Returns whether anything was removed.
+ */
+export function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean {
   const s = settings as Record<string, unknown>;
   const sandbox = s.sandbox as Record<string, unknown> | undefined;
   const fsPart = sandbox?.filesystem as Record<string, unknown> | undefined;
   if (!sandbox || typeof sandbox !== "object" || !fsPart || typeof fsPart !== "object") return false;
-  const list = fsPart.allowWrite;
-  if (!Array.isArray(list)) return false;
-  const kept = list.filter((e) => !entries.includes(e as string));
-  if (kept.length === list.length) return false;
-  if (kept.length > 0) fsPart.allowWrite = kept;
-  else delete fsPart.allowWrite;
+  let removed = false;
+  for (const key of ["allowWrite", "allowRead"] as const) {
+    const list = fsPart[key];
+    if (!Array.isArray(list)) continue;
+    const kept = list.filter((e) => !entries.includes(e as string));
+    if (kept.length === list.length) continue;
+    removed = true;
+    if (kept.length > 0) fsPart[key] = kept;
+    else delete fsPart[key];
+  }
+  if (!removed) return false;
   if (Object.keys(fsPart).length === 0) delete sandbox.filesystem;
   if (Object.keys(sandbox).length === 0) delete s.sandbox;
   return true;
 }
+
+/** `248`: `removeSandboxReadWrite` kept under its old name; it now covers both lists. */
+export const removeSandboxAllowWrite = removeSandboxReadWrite;
 
 /** `settingsPathFor`'s clone-local sibling, where the machine-specific absolute rule lives. */
 export function localSettingsPathFor(projectRoot: string): string {
@@ -1022,7 +1067,7 @@ export async function installRuntime(
   // after the gitignore entry above so the file is never visible to git. Preflight-parsed above.
   const channelLocal = addChannelAllowRules(localSettings, [channelLocalAllowRule(projectRoot)]);
   // `248`: and the workers cache folder the manager's finish-worker deletes from, as a sandbox allowed write.
-  const workersCacheAdded = addSandboxAllowWrite(localSettings, workersCacheAllowEntries(projectRoot));
+  const workersCacheAdded = addSandboxReadWrite(localSettings, workerSandboxEntries(projectRoot));
   if (channelLocal.changed || workersCacheAdded.length > 0) writeJsonAtomic(localSettingsPath, localSettings);
   permissionsAdded.push(...channelLocal.added, ...workersCacheAdded);
 

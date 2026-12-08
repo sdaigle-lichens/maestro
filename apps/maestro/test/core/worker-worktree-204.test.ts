@@ -11,12 +11,7 @@ import { createRequire } from "node:module";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import {
-  installRuntime,
-  findUpPluginRoot,
-  GITIGNORE_ENTRIES,
-  workersCacheAllowEntries,
-} from "../../src/core/install.js";
+import { installRuntime, findUpPluginRoot, GITIGNORE_ENTRIES, workerSandboxEntries } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 
@@ -124,7 +119,7 @@ describe("worker-worktree (204)", () => {
     // Exactly these, so packed-refs (every branch's refs) is not granted.
     // `248`: installRuntime also lists the main checkout's workers-cache folder, and the worktree keeps the
     // main checkout's list entries, so the grant is the five paths plus that entry, and nothing wider.
-    const cache = workersCacheAllowEntries(root);
+    const cache = workerSandboxEntries(root);
     expect(fsx.allowWrite).toEqual(
       expect.arrayContaining([
         gitDir,

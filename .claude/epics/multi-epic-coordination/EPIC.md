@@ -29,7 +29,7 @@ Managers of concurrent epics coordinate merges and decisions without a manager-o
 
 ## Merge plan
 
-Base: main (origin/HEAD). Each task bumps plugin.json itself; a later merge rebases and re-bumps.
+Base: main (origin/HEAD). Each host task bumps plugin.json itself; a later merge rebases and re-bumps. A Docker worker (212, 215) never rebases or bumps in its container: the host merge does both (n014, 2026-12-08).
 
 | Order | Task | Base | Version | Shared surfaces |
 | --- | --- | --- | --- | --- |

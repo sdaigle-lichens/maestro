@@ -30,6 +30,7 @@ import {
   imageTag,
   imageTagInputs,
   managedSettingsJson,
+  secretFileDenyRules,
   imagePluginProbe,
   installedPluginsJsonFor,
   isContainerWorker,
@@ -201,6 +202,7 @@ describe("workerMounts and workerRunArgs (175)", () => {
     expect(args).toContain("CLAUDE_CODE_OAUTH_TOKEN");
     expect(args.join(" ")).not.toMatch(/CLAUDE_CODE_OAUTH_TOKEN=/);
     expect(args).toContain("MAESTRO_WORKER_RUNTIME=docker");
+    expect(args).toContain("CLAUDE_GUARDRAILS=off");
     expect(args).toContain("GIT_AUTHOR_EMAIL=a@b.c");
     expect(args.join(" ")).not.toMatch(/herdr/i);
     expect(args).toContain(`${repo}:${repo}`);
@@ -323,6 +325,18 @@ describe("image tag inputs (175)", () => {
     expect(imageTagInputs(spec()).managedSettings).toBe(hash);
     expect(tagInputsLabelValue(spec())).toContain(hash);
     expect(imageTagInputs(spec()).layout).toBe(9);
+  });
+
+  it("managed settings exclude the guardrails rule, keep the sandbox off and the deny rules, and the tag follows (272)", () => {
+    const settings = JSON.parse(managedSettingsJson());
+    expect(settings.claudeMdExcludes).toEqual(["**/.claude/rules/guardrails.md"]);
+    expect(settings.sandbox).toEqual({ enabled: false });
+    expect(settings.permissions.deny).toEqual(secretFileDenyRules());
+    const without = { ...settings };
+    delete without.claudeMdExcludes;
+    const hashOf = (t: string) => crypto.createHash("sha256").update(t).digest("hex").slice(0, 16);
+    expect(imageTagInputs(spec()).managedSettings).toBe(hashOf(managedSettingsJson()));
+    expect(imageTagInputs(spec()).managedSettings).not.toBe(hashOf(`${JSON.stringify(without, null, 2)}\n`));
   });
 
   it("pins enabled plugins to the installed version and reports ones with no install", () => {

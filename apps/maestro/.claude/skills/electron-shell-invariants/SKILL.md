@@ -4,7 +4,7 @@ description: "Explains the invariants of running the Maestro desktop app as an E
 metadata:
   type: concept-skill
   version: "2.12"
-  last-update: 9381b470071a0bbfb7ad4eb4df03f305732b4823
+  last-update: 0ad7dcc867a2c5b1e3ea964a686129fb84bb23f6
 ---
 
 # Electron shell invariants

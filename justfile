@@ -15,33 +15,27 @@ start: build
     pnpm --filter maestro start
 
 # Build every package and app
-build:
-    pnpm build
+build: (_quiet "build" "pnpm build")
 
 # Regenerate plugins/maestro/scripts/lib/*.cjs from plugin-entries/*.ts
 plugin-libs:
     pnpm --filter maestro build:plugin-libs
 
-lint:
-    pnpm lint
+lint: (_quiet "lint" "pnpm lint")
 
 # Prettier check across the repo
-check:
-    pnpm check
+check: (_quiet "check" "pnpm check")
 
-typecheck:
-    pnpm typecheck
+typecheck: (_quiet "typecheck" "pnpm typecheck")
 
-test:
-    pnpm test
+test: (_quiet "test" "pnpm test")
 
 # check + typecheck + test
 verify:
     pnpm verify
 
 # Write prettier formatting
-format:
-    pnpm format
+format: (_quiet "format" "pnpm format")
 
 # Local design studio (Docker). The compose file lives in the ai-dev-tools checkout; override with DESIGN_STUDIO_DIR.
 design_studio_dir := env('DESIGN_STUDIO_DIR', home_directory() / 'gits/ai-dev-tools/apps/design-studio')
@@ -55,3 +49,22 @@ design-studio:
 # Stop the design studio
 design-studio-down:
     PROJECT_DIR="{{ justfile_directory() }}" docker compose -f "{{ design_studio_dir }}/docker-compose.yml" -p design-maestro down
+
+# Run a command quietly: only a summary on success, the tail of the output and the log path on failure.
+# Not a shebang recipe: just writes those under XDG_RUNTIME_DIR, which Claude's sandbox can't write.
+[private]
+[no-exit-message]
+_quiet label cmd:
+    @if [ -n "${FULL_OUTPUT:-}" ]; then {{cmd}}; exit $?; fi; \
+    log="$(mktemp "${TMPDIR:-/tmp}/just-{{label}}.XXXXXX")"; \
+    if { {{cmd}}; } >"$log" 2>&1; then \
+        echo "ok: {{label}} passed ($(wc -l <"$log" | tr -d ' ') lines of output hidden). Last lines:"; \
+        tail -n 3 "$log"; \
+        rm -f "$log"; \
+    else \
+        status=$?; \
+        echo "FAILED: {{label}} (exit $status). Last 80 lines of output:"; \
+        tail -n 80 "$log"; \
+        echo "Full log: $log"; \
+        exit "$status"; \
+    fi
