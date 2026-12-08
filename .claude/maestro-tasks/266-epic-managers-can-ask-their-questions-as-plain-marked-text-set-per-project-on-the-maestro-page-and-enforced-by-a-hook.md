@@ -39,3 +39,21 @@ None — can start immediately
 - (m001) The marker `[maestro-question]` is accepted; 267 and 268 import it from `core/manager-question-gate.ts` directly, so no re-export from `core/index.ts` is needed now.
 - (m001) The hook's exemption must be exactly what the human-review gate owns: a question carrying the approval-escalation marker (the gate's own recognition, reused, not a second text heuristic). An unmarked "commit/merge-looking" question is an ordinary question and gets the plain-text instruction, otherwise the rail's badge and the page miss it (epic decision "Approval menus stay menus" covers marked questions only).
 - (m001) The host refresh (`pnpm refresh:runtime` in this worktree) is the user's step; the parity test is expected red until then and must be green before the commit stop.
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-08T13:14:16.368Z)
+
+Question:
+
+> Task 266: the backend fix for your m001 direction is in (the gate exempts only the marked approval-escalation question; plugin libs regenerated; plugin.json is 0.16.40). I need the host runtime refresh before the next test round so the parity test can go green. Please relay to the user, who pastes it with the ! prefix:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-266 refresh:runtime
+>
+> I will wait until it is said to have run, then re-run the parity test and the full suite before asking for the commit stop.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-266 refresh:runtime on the host and says it finished. Re-run the parity test and the full suite, then continue to the commit stop.
