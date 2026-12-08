@@ -427,6 +427,15 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "containerized-workers-272",
+      "task": ".claude/maestro-tasks/272-a-docker-worker-skips-the-claude-tools-guardrails-rule-and-hook-which-only-cost-context-and-hand-offs-in-a-container.md",
+      "added_at": "2026-12-08T17:24:59.757Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
