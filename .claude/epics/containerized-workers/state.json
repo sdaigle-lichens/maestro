@@ -417,6 +417,15 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-08T16:31:24.406Z"
+    },
+    {
+      "name": "containerized-workers-240",
+      "task": ".claude/maestro-tasks/240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md",
+      "added_at": "2026-12-08T16:43:50.399Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
