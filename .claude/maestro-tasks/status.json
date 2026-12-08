@@ -1719,5 +1719,10 @@
       "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md"
     ],
     "epic": "containerized-workers"
+  },
+  "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

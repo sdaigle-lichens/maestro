@@ -4457,6 +4457,41 @@
       "text": "Yes: route it as \"FAIL: backend code (a test exposes a defect)\" and resume @backend with the tester's payload. Fix D1 (the stale-image message must name every changed toolchain input, no truncation that can drop one) and D2 (null node and null apt parse as the empty list, as the grammar says), then re-run the QA file and the full verification. This is the manager's answer, never the user's approval.",
       "at": "2026-12-08T20:56:07.237Z",
       "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "review",
+      "id": "m048",
+      "task": "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.review.md",
+      "at": "2026-12-08T21:12:24.698Z",
+      "from": "containerized-workers-274"
+    },
+    {
+      "kind": "verdict",
+      "id": "m048",
+      "task": "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-08T21:12:42.671Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q016",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/q016-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "source": "/tmp/claude-1000/q273c.md",
+      "at": "2026-12-08T21:45:22.000Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "answer",
+      "id": "q016",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "text": "The user ran pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime on the host. Re-run parity and the full verification, then continue to @test.",
+      "at": "2026-12-08T21:45:58.711Z",
+      "by": "containerized-workers-manager"
     }
   ],
   "boundaries": {
