@@ -1435,8 +1435,8 @@
     "unmerged": true,
     "landing": {
       "result": "refused",
-      "reason": "the main checkout (/home/superadmin/gits/maestro) has uncommitted changes to 4 tracked path(s) (e.g. .claude/rules/use-just-commands.md) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files and scribe-output/ do not count)",
-      "at": "2026-12-08T20:18:05.655Z"
+      "reason": "conflict merging task-240: .claude/maestro.json, plugins/maestro/.claude-plugin/plugin.json",
+      "at": "2026-12-08T20:23:16.636Z"
     }
   },
   "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md": {
