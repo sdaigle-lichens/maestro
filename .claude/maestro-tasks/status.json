@@ -1713,9 +1713,9 @@
     "blockedBy": [],
     "epic": "containerized-workers",
     "landing": {
-      "result": "refused",
-      "reason": "conflict merging task-273: .claude/maestro.json, plugins/maestro/.claude-plugin/plugin.json",
-      "at": "2026-12-09T02:34:43.808Z"
+      "result": "merged",
+      "sha": "c28289eb3f0cac23ce6c4eb80e74c05f06c66219",
+      "at": "2026-12-09T03:23:08.238Z"
     }
   },
   "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md": {

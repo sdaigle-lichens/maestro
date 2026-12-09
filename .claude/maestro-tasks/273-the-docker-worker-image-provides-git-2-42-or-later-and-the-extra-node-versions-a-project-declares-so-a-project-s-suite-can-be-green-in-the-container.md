@@ -114,3 +114,14 @@ Question:
 Answer:
 
 > The manager ran maestro-task-status.cjs done for task 273 on the host; the tracker now shows it done, so do not run done again. Continue with the commit stop and the epic report from the container. If another tracker write is refused as out of date, stop and ask again; do not work around it. This is the manager's answer, never the user's approval.
+
+### q020 (2026-12-09T02:35:30.557Z)
+
+Question:
+
+> Task 273 merge was refused with conflicts in .claude/maestro.json and plugins/maestro/.claude-plugin/plugin.json (the version fields, I expect: another task landed a version since). I am a container: my view of the host's default branch is stale, and a rebase against it would do nothing.
+> Please give me (1) the host's current default-branch commit SHA, and (2) the plugin version it now carries, so I take the next patch after it. I will rebase task-273 onto that exact SHA, resolve the version conflicts (plugin.json version and runtimeVersion in maestro.json), rebuild generated files, and then ask for another host refresh:runtime (pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime), re-verify, and send a new commit and merge request.
+
+Answer:
+
+> (1) The host's main is at 86c556f69ffbda8fe788aa0673de090b095c77bd. (2) It carries plugin version 0.16.43 (task 240), so your 0.16.44 is already the next patch: keep 0.16.44 in plugin.json and runtimeVersion 0.16.44 in maestro.json. In .claude/maestro.json also keep main's new last key "max_parallel_workers": 2 (the user's cap) beside your change; drop nothing from either side. Then rebuild the generated files, ask for the host refresh:runtime in the maestro-task-273 worktree, re-verify, and send the new commit and merge requests. This is the manager's answer, never the user's approval.
