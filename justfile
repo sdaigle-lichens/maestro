@@ -31,11 +31,21 @@ typecheck: (_quiet "typecheck" "pnpm typecheck")
 test: (_quiet "test" "pnpm test")
 
 # check + typecheck + test
-verify:
-    pnpm verify
+verify: (_quiet "verify" "pnpm verify")
 
 # Write prettier formatting
 format: (_quiet "format" "pnpm format")
+
+# Format one file in place (used by the Claude auto-lint-format hook)
+[no-exit-message]
+format-file file:
+    @pnpm exec prettier --write --ignore-path .prettierignore {{ quote(file) }}
+
+# Lint one file, no fixes, with the eslint of the package it is run from (used by the Claude auto-lint-format hook)
+[no-cd]
+[no-exit-message]
+lint-file file:
+    @pnpm exec eslint {{ quote(file) }}
 
 # Local design studio (Docker). The compose file lives in the ai-dev-tools checkout; override with DESIGN_STUDIO_DIR.
 design_studio_dir := env('DESIGN_STUDIO_DIR', home_directory() / 'gits/ai-dev-tools/apps/design-studio')
