@@ -4607,6 +4607,38 @@
       "file": "inbox/r168-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
       "at": "2026-12-09T02:32:36.672Z",
       "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q020",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/q020-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "source": "/tmp/claude-1000/q273g.md",
+      "at": "2026-12-09T02:34:52.794Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "answer",
+      "id": "q020",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "text": "(1) The host's main is at 86c556f69ffbda8fe788aa0673de090b095c77bd. (2) It carries plugin version 0.16.43 (task 240), so your 0.16.44 is already the next patch: keep 0.16.44 in plugin.json and runtimeVersion 0.16.44 in maestro.json. In .claude/maestro.json also keep main's new last key \"max_parallel_workers\": 2 (the user's cap) beside your change; drop nothing from either side. Then rebuild the generated files, ask for the host refresh:runtime in the maestro-task-273 worktree, re-verify, and send the new commit and merge requests. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-09T02:35:30.557Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r169",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/r169-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:44:11.620Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "ack",
+      "id": "r169",
+      "file": "inbox/r169-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:52:54.854Z",
+      "by": "containerized-workers-manager"
     }
   ],
   "boundaries": {

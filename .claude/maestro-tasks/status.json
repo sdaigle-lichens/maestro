@@ -1711,7 +1711,12 @@
   "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md": {
     "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "refused",
+      "reason": "conflict merging task-273: .claude/maestro.json, plugins/maestro/.claude-plugin/plugin.json",
+      "at": "2026-12-09T02:34:43.808Z"
+    }
   },
   "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md": {
     "status": "ready",
@@ -1724,5 +1729,19 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md": {
+    "status": "ready",
+    "blockedBy": []
+  },
+  "277-the-unit-suite-and-just-verify-are-back-near-their-recorded-wall-time-measured-slow-tests-sped-up-and-duplicate-or-out-of-scope-tests-removed.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md"
+    ]
+  },
+  "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
