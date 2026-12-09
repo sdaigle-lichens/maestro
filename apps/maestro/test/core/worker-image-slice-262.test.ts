@@ -20,6 +20,14 @@ describe("mergeSlice worker-image (262)", () => {
     expect("worker_image" in cleared).toBe(false);
   });
 
+  it("keeps the node list (273) and a node-only setting is not an empty one", () => {
+    const base = blankConfig();
+    const set = mergeSlice(base, { sliceType: "worker-image", slice: { worker_image: { node: ["20"] } } });
+    expect(set.worker_image).toEqual({ node: ["20"] });
+    const cleared = mergeSlice(set, { sliceType: "worker-image", slice: { worker_image: {} } });
+    expect("worker_image" in cleared).toBe(false);
+  });
+
   it("other slices leave worker_image alone", () => {
     const base = { ...blankConfig(), worker_image: { apt: ["jq"] } };
     expect(mergeSlice(base, { sliceType: "task-routing", slice: { use_maestro_tasks: true } }).worker_image).toEqual({

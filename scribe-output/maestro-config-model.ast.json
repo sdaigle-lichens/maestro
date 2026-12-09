@@ -441,9 +441,9 @@
       "name": "mergeSlice",
       "filepath": "apps/maestro/src/core/config.ts",
       "start_line": 240,
-      "end_line": 326,
+      "end_line": 332,
       "signature": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
-      "contentHash": "3d1d1ca6ef642f53580f5f44e0f736bb83bd7a5ea941dcc46a0a29e46a8a622d",
+      "contentHash": "84b21fc456d2ab07c1c0271852472cfee053c4f9a3f8252b664e01e2d63a6f64",
       "status": "live",
       "ast": {},
       "agent": {
@@ -983,7 +983,7 @@
       "start_line": 72,
       "end_line": 263,
       "signature": "export interface MaestroConfigV3 {",
-      "contentHash": "1a40733dd835efea8c7f89c3fd3b60f312b0d4aa6454431315632c231a388cc0",
+      "contentHash": "b4db4046937aaab556288db4c23d3ed6fc27ae500f31f8cc172e8e2a6f4be569",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2909,7 +2909,7 @@
       "start_line": 303,
       "end_line": 305,
       "signature": "export interface MaestroWorkerImageSlice {",
-      "contentHash": "b8dd4576a74d7e756bd75bb4a013e90f9671720f8e22384229cc72660ae47259",
+      "contentHash": "ece47994ae4819b512147c0e3e2da96869256eba559446df97164f1ce060fa92",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3563,32 +3563,6 @@
       }
     },
     {
-      "_key": "09b3347c839275c132c05910ba3d5a87",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
-      "type": "has-type",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 297,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0deb72d23179472e0e94d75fdf43c2fb",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
-      "type": "has-type",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 313,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0e3e6c583fbf22c31231aa3418da2b3f",
       "_from": "vertices/ed5ef882f73bfa4c601423309c3e3ce1",
       "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
@@ -3609,6 +3583,19 @@
       "concept": "maestro-config-model",
       "crosses_concept": false,
       "line": 23,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "127be16bab7652808728bc00c98b5f33",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/b273ecdf3506f191f7b1d4d7a756d1be",
+      "type": "calls",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 315,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3680,19 +3667,6 @@
       }
     },
     {
-      "_key": "25f1388655411ea56e95371a5bc94242",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
-      "type": "has-type",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 308,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "26a520331bc74009e97f0f11a333de42",
       "_from": "vertices/a4fc3b8f01a46ca932c97416bea883b0",
       "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
@@ -3700,19 +3674,6 @@
       "concept": "maestro-config-model",
       "crosses_concept": false,
       "line": 226,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "278c28cfd5c75917e232c64b2831d46d",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/617bc133ef22241ebd05859ebc51af42",
-      "type": "calls",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 314,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3810,13 +3771,13 @@
       }
     },
     {
-      "_key": "35477f72af59e0fbcab1abb6e0fa471d",
+      "_key": "368eca741a03f001f74dcd59fbf19c94",
       "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/b273ecdf3506f191f7b1d4d7a756d1be",
+      "_to": "vertices/80dee1fcb24c65760131717a288a042b",
       "type": "calls",
       "concept": "maestro-config-model",
       "crosses_concept": false,
-      "line": 309,
+      "line": 325,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3875,19 +3836,6 @@
       }
     },
     {
-      "_key": "52d93d71f54ba917f131d2c4a4389fab",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/65cd4cad652b25aea9c33b0269ec3d35",
-      "type": "calls",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 321,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5355225d423fa31cd83b70f46d6b1c50",
       "_from": "vertices/80dee1fcb24c65760131717a288a042b",
       "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
@@ -3921,19 +3869,6 @@
       "concept": "maestro-config-model",
       "crosses_concept": false,
       "line": 65,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "59f37133e0cd785668b125fc4e64a91a",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/0217397d331544daaee5505709d91543",
-      "type": "calls",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 300,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4031,6 +3966,19 @@
       }
     },
     {
+      "_key": "822c0424659dbdd7765841fa2edfc04a",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/617bc133ef22241ebd05859ebc51af42",
+      "type": "calls",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 320,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "82507152099f55e5b718b0726474ea07",
       "_from": "vertices/1f40d8e8a0f118d55a037c4320c177f1",
       "_to": "vertices/d379e68d6399835233a6129948ed53d8",
@@ -4077,6 +4025,19 @@
       "concept": "maestro-config-model",
       "crosses_concept": false,
       "line": 127,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8c31e39b206a2f1aff028817065dcc11",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
+      "type": "has-type",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 309,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4135,19 +4096,6 @@
       }
     },
     {
-      "_key": "97d75c5e509c461a5ee457cbc336fa02",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
-      "type": "has-type",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 318,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9be22bd710715282c20993769c0c6a75",
       "_from": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
       "_to": "vertices/661504bef52faf690ed6161f82bd57f1",
@@ -4181,6 +4129,32 @@
       "concept": "maestro-config-model",
       "crosses_concept": false,
       "line": 108,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a10276ff9718d85ea6458f4037e23bc2",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/c33834dc2ce6a7de1700f75d2e8274cb",
+      "type": "calls",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 300,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a4d4fe3b414077d6cfe3ff6547585032",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/65cd4cad652b25aea9c33b0269ec3d35",
+      "type": "calls",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 327,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4291,6 +4265,19 @@
       }
     },
     {
+      "_key": "be46ae9bee8e0f1322f95dcfd4657c0d",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
+      "type": "has-type",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 324,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "bfb780ad71b2ef7881c016c73931941c",
       "_from": "vertices/54c0a8c1b12c2a7da397a916808458b1",
       "_to": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
@@ -4304,19 +4291,6 @@
       }
     },
     {
-      "_key": "c55c082b45ae2c8dca622ba84b601afd",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/c33834dc2ce6a7de1700f75d2e8274cb",
-      "type": "calls",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 294,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c73e2b46a01ecbc241894abfab4bd832",
       "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
       "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
@@ -4324,19 +4298,6 @@
       "concept": "maestro-config-model",
       "crosses_concept": false,
       "line": 303,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "cbe7c73ea3a3dc6b01598ebb02cf4cdd",
-      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
-      "_to": "vertices/80dee1fcb24c65760131717a288a042b",
-      "type": "calls",
-      "concept": "maestro-config-model",
-      "crosses_concept": false,
-      "line": 319,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4363,6 +4324,19 @@
       "concept": "maestro-config-model",
       "crosses_concept": false,
       "line": 28,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d649e7567367efe01c293aa15e85b870",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
+      "type": "has-type",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 314,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4408,6 +4382,19 @@
       }
     },
     {
+      "_key": "ef6c797c6b8fcd4e8a4273e03824822d",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
+      "type": "has-type",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 319,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f0ba5c6588b86a6a8b00c60c9c2585f4",
       "_from": "vertices/3eab3449227689f61364a2111b6685a8",
       "_to": "vertices/4847b36472c02e7a7d53d6ef482bd1d1",
@@ -4432,24 +4419,37 @@
       "agent": {
         "authored_by": null
       }
+    },
+    {
+      "_key": "ff9fbfe821438bd11f1a91df53f7c7cf",
+      "_from": "vertices/22361e4fdd4574f3ef23a3caa44033bb",
+      "_to": "vertices/0217397d331544daaee5505709d91543",
+      "type": "calls",
+      "concept": "maestro-config-model",
+      "crosses_concept": false,
+      "line": 306,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
     }
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/maestro-config-model/SKILL.md",
-    "body": "---\nname: maestro-config-model\ndescription: \"Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas.\"\nmetadata:\n  type: concept-skill\n  version: \"2.21\"\n  last-update: 04d4fda87539a4c9307e174a7ef136cd48b3e4dd\n---\n\n# Maestro config model (v3)\n\n`.claude/maestro.json` is the single place the two halves of Maestro meet: the desktop app writes it\nwith no Claude session in the loop, and the runtime hooks read it inside a session with no app\nrunning. Everything else is derived. The schema is `MaestroConfigV3` in\n`apps/maestro/src/core/types.ts`; `config.ts` reads, merges and writes it; `save.ts` is the one\nentry point the IPC layer calls.\n\n## The shape\n\n| Field                                   | Meaning                                                                                                                                                                             |\n| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `version: 3`                            | Schema version. `mergeSlice` re-stamps it on every write.                                                                                                                           |\n| `agents_available` / `skills_available` | What the project has offered to the canvas.                                                                                                                                         |\n| `workflow_instances`                    | Reusable agent+skills pairings (`MaestroInstanceV3`) that nodes point at.                                                                                                           |\n| `workflows`                             | The graphs themselves — `MaestroWorkflowV3`, made of `MaestroNodeV3` and `MaestroEdgeV3`.                                                                                           |\n| `rules`                                 | `MaestroRuleV3[]` — rule files and the scopes they are assigned to.                                                                                                                 |\n| `reports?`                              | Per-agent report overrides. Absent means \"no project-level opinion\", and resolution falls through to the global tier.                                                               |\n| `handoffs?`                             | Per-route `handoff_details` protocol overrides (`033`), keyed `\"<sender>/<receiver>\"` with **bare** agent names, flat rather than nested. Same absence rule as `reports?`.          |\n| `runtimeVersion?`                       | The plugin version whose runtime bundle was last installed here.                                                                                                                    |\n| `project_tags?`                         | Which Project Tags catalog entries this project belongs to.                                                                                                                         |\n| `start_skills?` / `end_skills?`         | Ordered skill-id lists (`089`): `start_skills.{maestro,to_maestro_tasks,maestro_manager}`, `end_skills.{maestro,maestro_manager}` (`maestro_manager` added in `158`, the epic boundary lists). Resolved by `resolveSkillLists`; once `start_skills` exists it is authoritative. |\n| `landing_skill?`                        | The one skill the orchestrator runs last to land a finished task (`192`), or `null` for none. Absent: `maestro:land-the-task` when `end_skills.maestro` lists it, else none. Resolved by `resolveSkillLists` (`landingSkill`); written by the `skill-lists` slice (and once by the install migration below), never through `end_skills`. `193`: `maestro:land-the-task-with-pr` is the other choice. |\n| `pr_skill?`                             | `193`: the skill `land-the-task-with-pr` pushes and opens its pull request with, by skill id. Absent or unusable: `git:create-pr`. Resolved by `resolveSkillLists` (`prSkill`); written by the `skill-lists` slice. |\n| `landing?`                              | `192`: the clean-main and merge settings (`auto_commit_paths`, `never_commit_paths`, `lock_files`, `lock_timeout_seconds`, `regenerate`). Hand-edited; no slice writes it. Sole reader `resolveLandingSettings` (`landing.ts`). |\n| `gates`                                 | **Legacy, no longer read** (`092`), and no longer a field of `MaestroConfigV3` — only a leftover key in an old file. The pre-`089` Step 1 booleans; nothing falls back to them. A re-install runs `seedMissingSkillLists` (`seed.ts`), which fills a missing `start_skills`/`end_skills` with `defaultSkillLists` and deletes `gates`. A present list, even an empty one, is left alone with one exception (`192`): `maestro:land-the-task` listed in `end_skills.maestro` is moved to `landing_skill` (only removed from the list when `landing_skill` already names another choice, `null` included), reported as `landingSkillMigrated`. Only a brand-new config is seeded with a landing skill. |\n| `metrics?`                              | `{ recent_runs? }` (`080`) — how many finished runs stay as full records in `.claude/maestro-metrics/metrics.json`. Absent or invalid means 10; `recentRunsLimit` in `run-metrics.ts` is the reader. No slice writes it. |\n| `worker_model?`                         | Model epic worker sessions launch with (alias or full id). Trimmed; blank deletes the key. Sole reader `resolveWorkerModel` (`config.ts`); `launchCommandFor` (`epics.ts`) turns it into `--model '<value>'` in `maestro-epic.cjs ready`. Written only by the `worker-model` slice (IPC `data:worker-model` / `project:worker-model:set`, `WorkerModelCard` on `/maestro`). |\n| `worker_runtime?`                       | `\"host\"` (default) or `\"docker\"` (`175`). `\"docker\"` makes `maestro-epic.cjs ready` print the containerized launch command (`node .claude/scripts/maestro-worker-runtime.cjs run …`) in place of `claude -n …`. Sole reader `resolveWorkerRuntime` (`worker-runtime.ts`), used by `launchCommandFor` (`epics.ts`). Absent, blank, or any other value means host. Written only by the `worker-runtime` slice (`181`, IPC `project:worker-runtime:set`, the Docker section of `/maestro`); `host` removes the key. |\n| `manager_approval?`                     | `true` only (`177`). **Absent or any other value means off.** With `worker_runtime: \"docker\"`, the epic's manager approves a containerized worker's human-review, commit and merge stops from approval records. Sole reader `resolveManagerApproval` (`manager-approval.ts`). Written only by the `worker-runtime` slice (`181`); `false` removes the key. A worker records the value at launch, so a later change affects only workers started afterwards. Host workers always ask the user. |\n| `approvals_in_manager?`                 | `true` only (`194`). **Absent or any other value means off.** Routes a worker's human-review, commit and merge stops to the epic's manager session when a manager is live (host and containerized); the user answers there and only a signed record of that answer settles the stop. Sole reader `resolveApprovalsInManager` (`manager-approval.ts`); recorded per worker at launch like `manager_approval`. Written by the `worker-runtime` slice for either runtime: omitted keeps the stored value, `false` removes the key. Its host protection is permission-level, not isolation. |\n| `worker_code_mode?`                     | `true` only (`187`). **Absent or any other value means off**, and it reads off unless `worker_runtime` is `\"docker\"`. Starts a containerized worker with Claude Code's Code Mode on (`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` in the container); guardrails and approval gates are unchanged (the gates match `REPL`). Needs a full model id: an alias is resolved by `resolveCodeModeModel`, anything else refuses the launch before docker is touched. Sole reader `resolveWorkerCodeMode` (`worker-runtime.ts`). Written only by the `worker-runtime` slice; saving Host removes it. Recorded per worker at launch like `manager_approval`; a resume keeps the recorded value. |\n| `worker_image?`                         | `{ apt?: string[]; rust?: string }` (`262`): extra tools this project's Docker worker image carries — plain Debian package names, and an exact Rust version installed with rustup. Absent means the default image. Part of the image's inputs, so a change makes the launcher report a rebuild. Sole reader and validator `parseWorkerImage` (`worker-runtime.ts`); main re-validates with it on write and rejects with its message, and a stored invalid value reads back empty with `invalid`. Written only by the `worker-image` slice (IPC `data:worker-image` / `project:worker-image:set`, `WorkerImageCard` on `/maestro`); an empty `apt` and a missing `rust` remove the key. |\n| `open_closed_managers?` | `ask` (default), `auto` or `never` (`245`). Absent means `ask`; `ask` is stored as absence. What the sender of a `--needs-reply` note does when the receiving epic's manager is not live. Sole reader `resolveOpenClosedManagers` (`config.ts`); `resolveOpenClosedManagerPolicy` combines it with the always-list into `ask`, `open` or `never` (`openPolicyFor`, `epics.ts`). Written only by the `open-closed-managers` slice (IPC `data:open-closed-managers` / `project:open-closed-managers:set`, `OpenClosedManagersCard` on `/maestro`). |\n| `open_closed_managers_always?` | Epic slugs (`245`) whose closed manager a `--needs-reply` note opens without asking, unless the mode is `never`. Trimmed and de-duplicated; an empty list deletes the key. Sole reader `resolveOpenClosedManagersAlways` (`config.ts`). Written by the same slice, and by `maestro-epic.cjs open-always` through `addOpenClosedManagerAlways`, which writes only this key. |\n| `auto_spawn_workers?` | `true` only (`251`). **Absent or any other value means off**: the manager asks before spawning, as before. When on, the epic manager starts every `[spawn]` task without asking, on open or resume and when a finished task frees a slot, in merge-plan order. Sole reader `resolveAutoSpawnWorkers` (`config.ts`). Written only by the `manager-spawn` slice (IPC `data:manager-spawn` / `project:manager-spawn:set`, a card on `/maestro`); `false` removes the key. |\n| `max_parallel_workers?` | A whole number of at least 1 (`251`). **Absent or anything else means 5.** The cap `maestro-epic.cjs ready` uses when `--cap` is not given; `--cap` still wins. Sole reader `resolveMaxParallelWorkers` (`config.ts`). Written only by the `manager-spawn` slice (same IPC pair); `5` removes the key. |\n| `manager_channels?` | `true` only (`249`). **Absent or any other value means off**: every manager launch Maestro makes (`open-manager`) appends `--dangerously-load-development-channels plugin:maestro@<marketplace>` as its last argument, the marketplace read from the install and never guessed. Sole reader `resolveManagerChannels` (`config.ts`). Written only by the `manager-channels` slice; `false` removes the key. |\n| `manager_plain_questions?` | `true` only (`266`). **Absent or any other value means off**. On: the epic manager asks the user every question as plain marked text (first line `MANAGER_QUESTION_MARKER`, then the question, numbered options, an invitation to answer with a number or in its own words) instead of the question menu, and the PreToolUse hook `maestro-manager-question-gate` refuses its AskUserQuestion, in any skill it runs, matched on the session id equal to an epic's `manager.session_id` (`epicOfManagerSession`, so a rename is covered). Only a question carrying the approval-escalation marker (`isEscalationQuestion`, the human-review gate's own recognition) stays a menu; an unmarked commit or merge question is refused like any other; the hook fails open. Sole reader `resolveManagerPlainQuestions` (`config.ts`). Written only by the `manager-plain-questions` slice (IPC `data:manager-plain-questions` / `project:manager-plain-questions:set`, a card on `/maestro`); `false` removes the key. |\n| `use_maestro_tasks?`                    | A SIBLING of the skill lists, not nested in them (`046`) — the orchestrator's optional Step 4 nudge toward `/to-maestro-tasks`. **Absent means off**.                               |\n\n## Slice merges are the load-bearing rule\n\nSaves never write the whole file. `ConfigSlice` is a union of exactly eleven shapes — `workflows`,\n`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `worker-image` (`262`), `open-closed-managers` (`245`), `manager-channels` (`249`), `manager-spawn` (`251`) — and `mergeSlice` copies only that slice's\nfields onto the current config. The comment on it is explicit about why: **this separation is the\nreason `/workflows` saves can't clobber `/rules` assignments and vice versa, and widening any branch\nto write another's fields reintroduces that bug.** Adding a field means deciding which slice owns\nit, not appending to whichever save path is nearest.\n\n**`mergeSlice` has eleven explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It\nused to end in a catch-all `else` that happened to mean `project-tags`; that is a latent instance of\nexactly the clobbering bug the function's own header warns about, because the _next_ slice added\nwould have silently inherited the previous one's write. `046`'s `task-routing` arm writes only\n`use_maestro_tasks`; `262`'s `worker-image` arm writes only `worker_image`. The next slice must add its own test — being forgotten should be a no-op, never\na wrong write.\n\n**`reports` and `handoffs` have no `mergeSlice` arm at all, and that is not an omission.** They are\nnever written through `config:save`. Their writers are the install-time syncs (`report-sync.ts`,\n`handoff-sync.ts`) and the explicit save functions (`saveProjectReportOverride`,\n`saveProjectHandoffOverride`), each of which does its own `readConfig` → mutate one key →\n`writeConfig`. Adding a `sliceType` for either would put a second, racier path onto state that\nalready has a writer. `033` followed that precedent rather than reopening it.\n\n**A slice can have more than one writer, and then read-before-write is the rule.** The `workflows`\nslice now has three. Two go through the app's `mergeSlice`: `/workflows`, and `/agents` (which edits\nthe selected instance's `loaded_skills` / `referenced_skills`). Because the merge replaces the\n_whole_ block, a writer that saves a copy it loaded minutes ago reverts everything the other one did\nin between — so `/agents` re-reads via `data:workflows` immediately before calling `config:save`, and\nmutates only the one instance in that fresh config. The third never goes through IPC or `mergeSlice`\nat all: `plugins/maestro/scripts/maestro-workflow-spec.cjs` runs outside the app process, doing its\nown `readConfig` → mutate the named workflow → `writeConfig` cycle — the same discipline enforced by\nhand instead of by a merge function ([workflows-slice](sub-concepts/workflows-slice.md)). Any\nfurther writer of an existing slice owes the same.\n\nA hand-edited config can still hold shapes the canvas refuses to create — chiefly two placed\ninstances in one workflow pointing at the same bare agent. `config-validate.ts` reports those and\nnever repairs them; see [config-validation](sub-concepts/config-validation.md).\n\n## What is machine-owned, and what lives elsewhere\n\n- `runtimeVersion` is **the one machine-owned field**. `installRuntime()` and `maestro-install.js`\n  stamp it on every install/update (`writeRuntimeVersion`: a no-op with no `maestro.json` or an\n  already-current stamp). It is the only field an install rewrites on every run; the other unasked\n  writes are one-time — a first install writes the whole seeded config, a re-install fills a\n  missing `start_skills`/`end_skills`, drops `gates` and moves a listed landing skill to\n  `landing_skill` (`seedMissingSkillLists`, `192`).\n- **Session state is not here, and since `064` it is not per-project either.** It lives in\n  `<root>/.claude/maestro_sessions/<session_id>/{session.json,log.jsonl,tasks.json}` (plus a\n  `worktree.json` pointer when the session works in a worktree) — one directory\n  per Claude Code session, ephemeral and separately owned. `session.json` holds\n  `{ workflow, generated_instances, run_id }`, so **`run_id` is per session, not per project**;\n  anything correlating a run must read it from the calling session's own directory rather than from\n  a fixed path. The three flat `maestro_session*.json` names are the pre-`064` layout and survive\n  only as `LEGACY_SESSION_FILES`. Path resolution belongs to `src/core/session-paths.ts`; see\n  `maestro-architecture` (repo root `.claude/skills/`) for \"Which session am I\".\n- **Per-worker settings are not here either (`181`).** A worker's `runtime`, `manager_approval`, `approvals_in_manager` (`194`) and `code_mode` (`187`) are recorded on its epic's `state.json` at first record (`addWorker`, never overwritten). The approval gate reads that record; `maestro.json` is the fallback only for a worker with no record.\n- **The channel-policy record is machine-written (`249`).** `.claude/maestro_channels_blocked.json` (`{blocked, reported_at, epic, by}`, gitignored, in the main checkout) is written only by `maestro-epic.cjs channel-blocked`, never by hand; `--clear` removes it. It is not in `maestro.json`: the org policy follows the user's login, not the repo.\n- **Concept-skill state is not here either.** It belongs to the `code-graph` plugin (its own\n  marketplace): the `skills` block of `<root>/scribe.config.json`, or the legacy\n  `<root>/.claude/concept-skills.json`. Concept skills are a plain `.claude/skills` convention, so a\n  repo can keep a reconciled list without Maestro installed. Older docs that say `maestro.json`\n  holds `concept-skills-last-update` are stale.\n\n## Files\n\n| File                          | Role                                                                                                                                                                                                           |\n| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `src/core/types.ts`           | The schema — every `MaestroConfigV3` type and slice.                                                                                                                                                           |\n| `src/core/config-usable.ts`   | `maestroConfigRefusal(raw)` (`096`) — the one \"is this existing file installable over\" check (unparseable or not `version: 3`), shared by `installRuntime()` and `maestro-install.js` via `maestro-seed`. Pure; `readConfig` is unrelated and still treats those files as a read failure. |\n| `src/core/config.ts`          | `maestroJsonPath`, `readConfig`, `readJsonSafe`, `serializeConfig`, `writeConfig`, `mergeSlice`, `blankConfig`, `writeRuntimeVersion`, `resolveUseMaestroTasks`, `readAgentsAvailable`. (`resolveGates`/`DEFAULT_GATES` are gone; the reader is `resolveSkillLists` in `src/core/skill-lists.ts`.) |\n| `src/core/config-watch.ts`    | `watchConfigFile` — polls the raw `maestro.json` text (not `fs.watch`) and fires on any difference; main owns the one watcher and broadcasts to every window. |\n| `src/renderer/src/utils/config-watch-context.tsx` | `ConfigWatchProvider` — on that broadcast, `router.invalidate()` re-reads every loader-based route. Fires for this window's own saves too; harmless. |\n| `src/renderer/src/components/config-issue-banner.tsx` | Dismissible, never blocking list of `ConfigIssue`s; render keyed by project root. |\n| `src/renderer/src/components/external-change-banner.tsx` | On `/workflows`: the file changed on disk while the canvas holds unsaved edits — Reload from disk / Keep mine. |\n| `src/core/config-validate.ts` | `duplicateAgentTypes`, `validateConfig` — reports collisions across placed instances, never repairs.                                                                                                           |\n| `src/core/save.ts`            | `saveConfig` — merge, write, re-render the orchestrator, apply rules.                                                                                                                                          |\n| `src/core/render.ts`          | Renders the orchestrator's handoff table from the config.                                                                                                                                                      |\n| `src/core/success-path.ts`    | Derives the agent→skill success path a workflow describes.                                                                                                                                                     |\n| `src/core/skill-ref-report.ts` | `skillRefReport` — the IPC-facing dangling-skill report over `findStaleSkillRefs`; advisory, never repairs (see `workflow-view`).                                                                              |\n\n## Relationships\n\n- [`workflow-view`](../workflow-view/SKILL.md) and [`rule-view`](../rule-view/SKILL.md) — the two\n  editors, one slice each.\n- [`global-stores`](../global-stores/SKILL.md) — the classification state that is deliberately\n  _machine_-wide instead of living in this per-project file.\n- `maestro-architecture` (at the repo root `.claude/skills`) — the runtime that reads this file.\n\n## Sub-concepts\n\n- [Workflows slice](sub-concepts/workflows-slice.md) — instances, nodes, edges and the success path.\n- [Rules slice](sub-concepts/rules-slice.md) — rules and their scopes.\n- [Reports slice](sub-concepts/reports-slice.md) — per-agent overrides and tier fallback.\n- [Handoffs slice](sub-concepts/handoffs-slice.md) — per-route overrides, the path-shaped key, and\n  the third tier that `reports` does not have.\n- [Project tags slice](sub-concepts/project-tags-slice.md) — catalog membership.\n- [Skill-lists slice](sub-concepts/skill-lists-slice.md) — the configurable start/end skill lists,\n  and `resolveSkillLists`.\n- [Task-routing slice](sub-concepts/task-routing-slice.md) — the `use_maestro_tasks` sibling of\n  the skill lists, its two writers and Step 4's reader.\n- [Config validation](sub-concepts/config-validation.md) — what a hand-edited config can break, and\n  the validator that reports it without repairing.\n",
-    "contentHash": "sha256:4a1ff427306d09a6c60643b08f049100e288e71ab4bb4b686ee0fb9134c37714"
+    "body": "---\nname: maestro-config-model\ndescription: \"Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas.\"\nmetadata:\n  type: concept-skill\n  version: \"2.21\"\n  last-update: 04d4fda87539a4c9307e174a7ef136cd48b3e4dd\n---\n\n# Maestro config model (v3)\n\n`.claude/maestro.json` is the single place the two halves of Maestro meet: the desktop app writes it\nwith no Claude session in the loop, and the runtime hooks read it inside a session with no app\nrunning. Everything else is derived. The schema is `MaestroConfigV3` in\n`apps/maestro/src/core/types.ts`; `config.ts` reads, merges and writes it; `save.ts` is the one\nentry point the IPC layer calls.\n\n## The shape\n\n| Field                                   | Meaning                                                                                                                                                                             |\n| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `version: 3`                            | Schema version. `mergeSlice` re-stamps it on every write.                                                                                                                           |\n| `agents_available` / `skills_available` | What the project has offered to the canvas.                                                                                                                                         |\n| `workflow_instances`                    | Reusable agent+skills pairings (`MaestroInstanceV3`) that nodes point at.                                                                                                           |\n| `workflows`                             | The graphs themselves — `MaestroWorkflowV3`, made of `MaestroNodeV3` and `MaestroEdgeV3`.                                                                                           |\n| `rules`                                 | `MaestroRuleV3[]` — rule files and the scopes they are assigned to.                                                                                                                 |\n| `reports?`                              | Per-agent report overrides. Absent means \"no project-level opinion\", and resolution falls through to the global tier.                                                               |\n| `handoffs?`                             | Per-route `handoff_details` protocol overrides (`033`), keyed `\"<sender>/<receiver>\"` with **bare** agent names, flat rather than nested. Same absence rule as `reports?`.          |\n| `runtimeVersion?`                       | The plugin version whose runtime bundle was last installed here.                                                                                                                    |\n| `project_tags?`                         | Which Project Tags catalog entries this project belongs to.                                                                                                                         |\n| `start_skills?` / `end_skills?`         | Ordered skill-id lists (`089`): `start_skills.{maestro,to_maestro_tasks,maestro_manager}`, `end_skills.{maestro,maestro_manager}` (`maestro_manager` added in `158`, the epic boundary lists). Resolved by `resolveSkillLists`; once `start_skills` exists it is authoritative. |\n| `landing_skill?`                        | The one skill the orchestrator runs last to land a finished task (`192`), or `null` for none. Absent: `maestro:land-the-task` when `end_skills.maestro` lists it, else none. Resolved by `resolveSkillLists` (`landingSkill`); written by the `skill-lists` slice (and once by the install migration below), never through `end_skills`. `193`: `maestro:land-the-task-with-pr` is the other choice. |\n| `pr_skill?`                             | `193`: the skill `land-the-task-with-pr` pushes and opens its pull request with, by skill id. Absent or unusable: `git:create-pr`. Resolved by `resolveSkillLists` (`prSkill`); written by the `skill-lists` slice. |\n| `landing?`                              | `192`: the clean-main and merge settings (`auto_commit_paths`, `never_commit_paths`, `lock_files`, `lock_timeout_seconds`, `regenerate`). Hand-edited; no slice writes it. Sole reader `resolveLandingSettings` (`landing.ts`). |\n| `gates`                                 | **Legacy, no longer read** (`092`), and no longer a field of `MaestroConfigV3` — only a leftover key in an old file. The pre-`089` Step 1 booleans; nothing falls back to them. A re-install runs `seedMissingSkillLists` (`seed.ts`), which fills a missing `start_skills`/`end_skills` with `defaultSkillLists` and deletes `gates`. A present list, even an empty one, is left alone with one exception (`192`): `maestro:land-the-task` listed in `end_skills.maestro` is moved to `landing_skill` (only removed from the list when `landing_skill` already names another choice, `null` included), reported as `landingSkillMigrated`. Only a brand-new config is seeded with a landing skill. |\n| `metrics?`                              | `{ recent_runs? }` (`080`) — how many finished runs stay as full records in `.claude/maestro-metrics/metrics.json`. Absent or invalid means 10; `recentRunsLimit` in `run-metrics.ts` is the reader. No slice writes it. |\n| `worker_model?`                         | Model epic worker sessions launch with (alias or full id). Trimmed; blank deletes the key. Sole reader `resolveWorkerModel` (`config.ts`); `launchCommandFor` (`epics.ts`) turns it into `--model '<value>'` in `maestro-epic.cjs ready`. Written only by the `worker-model` slice (IPC `data:worker-model` / `project:worker-model:set`, `WorkerModelCard` on `/maestro`). |\n| `worker_runtime?`                       | `\"host\"` (default) or `\"docker\"` (`175`). `\"docker\"` makes `maestro-epic.cjs ready` print the containerized launch command (`node .claude/scripts/maestro-worker-runtime.cjs run …`) in place of `claude -n …`. Sole reader `resolveWorkerRuntime` (`worker-runtime.ts`), used by `launchCommandFor` (`epics.ts`). Absent, blank, or any other value means host. Written only by the `worker-runtime` slice (`181`, IPC `project:worker-runtime:set`, the Docker section of `/maestro`); `host` removes the key. |\n| `manager_approval?`                     | `true` only (`177`). **Absent or any other value means off.** With `worker_runtime: \"docker\"`, the epic's manager approves a containerized worker's human-review, commit and merge stops from approval records. Sole reader `resolveManagerApproval` (`manager-approval.ts`). Written only by the `worker-runtime` slice (`181`); `false` removes the key. A worker records the value at launch, so a later change affects only workers started afterwards. Host workers always ask the user. |\n| `approvals_in_manager?`                 | `true` only (`194`). **Absent or any other value means off.** Routes a worker's human-review, commit and merge stops to the epic's manager session when a manager is live (host and containerized); the user answers there and only a signed record of that answer settles the stop. Sole reader `resolveApprovalsInManager` (`manager-approval.ts`); recorded per worker at launch like `manager_approval`. Written by the `worker-runtime` slice for either runtime: omitted keeps the stored value, `false` removes the key. Its host protection is permission-level, not isolation. |\n| `worker_code_mode?`                     | `true` only (`187`). **Absent or any other value means off**, and it reads off unless `worker_runtime` is `\"docker\"`. Starts a containerized worker with Claude Code's Code Mode on (`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` in the container); guardrails and approval gates are unchanged (the gates match `REPL`). Needs a full model id: an alias is resolved by `resolveCodeModeModel`, anything else refuses the launch before docker is touched. Sole reader `resolveWorkerCodeMode` (`worker-runtime.ts`). Written only by the `worker-runtime` slice; saving Host removes it. Recorded per worker at launch like `manager_approval`; a resume keeps the recorded value. |\n| `worker_image?`                         | `{ apt?: string[]; rust?: string; node?: string[] }` (`262`, `273`): extra tools this project's Docker worker image carries — plain Debian package names, an exact Rust version installed with rustup, and extra node majors (`[\"20\"]`, 2 or 3 digits with no leading zero, never the default 22; `null` reads as absent) copied into `/opt/node/<major>`, reached as `/opt/node/<major>/bin/node`; the default node stays first on PATH. The page edits only `apt` and `rust`; its save keeps `node` as the file holds it. Absent means the default image. Part of the image's inputs, so a change makes the launcher report a rebuild. Sole reader and validator `parseWorkerImage` (`worker-runtime.ts`); main re-validates with it on write and rejects with its message, and a stored invalid value reads back empty with `invalid`. Written only by the `worker-image` slice (IPC `data:worker-image` / `project:worker-image:set`, `WorkerImageCard` on `/maestro`); an empty `apt` and a missing `rust` remove the key. |\n| `open_closed_managers?` | `ask` (default), `auto` or `never` (`245`). Absent means `ask`; `ask` is stored as absence. What the sender of a `--needs-reply` note does when the receiving epic's manager is not live. Sole reader `resolveOpenClosedManagers` (`config.ts`); `resolveOpenClosedManagerPolicy` combines it with the always-list into `ask`, `open` or `never` (`openPolicyFor`, `epics.ts`). Written only by the `open-closed-managers` slice (IPC `data:open-closed-managers` / `project:open-closed-managers:set`, `OpenClosedManagersCard` on `/maestro`). |\n| `open_closed_managers_always?` | Epic slugs (`245`) whose closed manager a `--needs-reply` note opens without asking, unless the mode is `never`. Trimmed and de-duplicated; an empty list deletes the key. Sole reader `resolveOpenClosedManagersAlways` (`config.ts`). Written by the same slice, and by `maestro-epic.cjs open-always` through `addOpenClosedManagerAlways`, which writes only this key. |\n| `auto_spawn_workers?` | `true` only (`251`). **Absent or any other value means off**: the manager asks before spawning, as before. When on, the epic manager starts every `[spawn]` task without asking, on open or resume and when a finished task frees a slot, in merge-plan order. Sole reader `resolveAutoSpawnWorkers` (`config.ts`). Written only by the `manager-spawn` slice (IPC `data:manager-spawn` / `project:manager-spawn:set`, a card on `/maestro`); `false` removes the key. |\n| `max_parallel_workers?` | A whole number of at least 1 (`251`). **Absent or anything else means 5.** The cap `maestro-epic.cjs ready` uses when `--cap` is not given; `--cap` still wins. Sole reader `resolveMaxParallelWorkers` (`config.ts`). Written only by the `manager-spawn` slice (same IPC pair); `5` removes the key. |\n| `manager_channels?` | `true` only (`249`). **Absent or any other value means off**: every manager launch Maestro makes (`open-manager`) appends `--dangerously-load-development-channels plugin:maestro@<marketplace>` as its last argument, the marketplace read from the install and never guessed. Sole reader `resolveManagerChannels` (`config.ts`). Written only by the `manager-channels` slice; `false` removes the key. |\n| `manager_plain_questions?` | `true` only (`266`). **Absent or any other value means off**. On: the epic manager asks the user every question as plain marked text (first line `MANAGER_QUESTION_MARKER`, then the question, numbered options, an invitation to answer with a number or in its own words) instead of the question menu, and the PreToolUse hook `maestro-manager-question-gate` refuses its AskUserQuestion, in any skill it runs, matched on the session id equal to an epic's `manager.session_id` (`epicOfManagerSession`, so a rename is covered). Only a question carrying the approval-escalation marker (`isEscalationQuestion`, the human-review gate's own recognition) stays a menu; an unmarked commit or merge question is refused like any other; the hook fails open. Sole reader `resolveManagerPlainQuestions` (`config.ts`). Written only by the `manager-plain-questions` slice (IPC `data:manager-plain-questions` / `project:manager-plain-questions:set`, a card on `/maestro`); `false` removes the key. |\n| `use_maestro_tasks?`                    | A SIBLING of the skill lists, not nested in them (`046`) — the orchestrator's optional Step 4 nudge toward `/to-maestro-tasks`. **Absent means off**.                               |\n\n## Slice merges are the load-bearing rule\n\nSaves never write the whole file. `ConfigSlice` is a union of exactly eleven shapes — `workflows`,\n`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `worker-image` (`262`), `open-closed-managers` (`245`), `manager-channels` (`249`), `manager-spawn` (`251`) — and `mergeSlice` copies only that slice's\nfields onto the current config. The comment on it is explicit about why: **this separation is the\nreason `/workflows` saves can't clobber `/rules` assignments and vice versa, and widening any branch\nto write another's fields reintroduces that bug.** Adding a field means deciding which slice owns\nit, not appending to whichever save path is nearest.\n\n**`mergeSlice` has eleven explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It\nused to end in a catch-all `else` that happened to mean `project-tags`; that is a latent instance of\nexactly the clobbering bug the function's own header warns about, because the _next_ slice added\nwould have silently inherited the previous one's write. `046`'s `task-routing` arm writes only\n`use_maestro_tasks`; `262`'s `worker-image` arm writes only `worker_image`. The next slice must add its own test — being forgotten should be a no-op, never\na wrong write.\n\n**`reports` and `handoffs` have no `mergeSlice` arm at all, and that is not an omission.** They are\nnever written through `config:save`. Their writers are the install-time syncs (`report-sync.ts`,\n`handoff-sync.ts`) and the explicit save functions (`saveProjectReportOverride`,\n`saveProjectHandoffOverride`), each of which does its own `readConfig` → mutate one key →\n`writeConfig`. Adding a `sliceType` for either would put a second, racier path onto state that\nalready has a writer. `033` followed that precedent rather than reopening it.\n\n**A slice can have more than one writer, and then read-before-write is the rule.** The `workflows`\nslice now has three. Two go through the app's `mergeSlice`: `/workflows`, and `/agents` (which edits\nthe selected instance's `loaded_skills` / `referenced_skills`). Because the merge replaces the\n_whole_ block, a writer that saves a copy it loaded minutes ago reverts everything the other one did\nin between — so `/agents` re-reads via `data:workflows` immediately before calling `config:save`, and\nmutates only the one instance in that fresh config. The third never goes through IPC or `mergeSlice`\nat all: `plugins/maestro/scripts/maestro-workflow-spec.cjs` runs outside the app process, doing its\nown `readConfig` → mutate the named workflow → `writeConfig` cycle — the same discipline enforced by\nhand instead of by a merge function ([workflows-slice](sub-concepts/workflows-slice.md)). Any\nfurther writer of an existing slice owes the same.\n\nA hand-edited config can still hold shapes the canvas refuses to create — chiefly two placed\ninstances in one workflow pointing at the same bare agent. `config-validate.ts` reports those and\nnever repairs them; see [config-validation](sub-concepts/config-validation.md).\n\n## What is machine-owned, and what lives elsewhere\n\n- `runtimeVersion` is **the one machine-owned field**. `installRuntime()` and `maestro-install.js`\n  stamp it on every install/update (`writeRuntimeVersion`: a no-op with no `maestro.json` or an\n  already-current stamp). It is the only field an install rewrites on every run; the other unasked\n  writes are one-time — a first install writes the whole seeded config, a re-install fills a\n  missing `start_skills`/`end_skills`, drops `gates` and moves a listed landing skill to\n  `landing_skill` (`seedMissingSkillLists`, `192`).\n- **Session state is not here, and since `064` it is not per-project either.** It lives in\n  `<root>/.claude/maestro_sessions/<session_id>/{session.json,log.jsonl,tasks.json}` (plus a\n  `worktree.json` pointer when the session works in a worktree) — one directory\n  per Claude Code session, ephemeral and separately owned. `session.json` holds\n  `{ workflow, generated_instances, run_id }`, so **`run_id` is per session, not per project**;\n  anything correlating a run must read it from the calling session's own directory rather than from\n  a fixed path. The three flat `maestro_session*.json` names are the pre-`064` layout and survive\n  only as `LEGACY_SESSION_FILES`. Path resolution belongs to `src/core/session-paths.ts`; see\n  `maestro-architecture` (repo root `.claude/skills/`) for \"Which session am I\".\n- **Per-worker settings are not here either (`181`).** A worker's `runtime`, `manager_approval`, `approvals_in_manager` (`194`) and `code_mode` (`187`) are recorded on its epic's `state.json` at first record (`addWorker`, never overwritten). The approval gate reads that record; `maestro.json` is the fallback only for a worker with no record.\n- **The channel-policy record is machine-written (`249`).** `.claude/maestro_channels_blocked.json` (`{blocked, reported_at, epic, by}`, gitignored, in the main checkout) is written only by `maestro-epic.cjs channel-blocked`, never by hand; `--clear` removes it. It is not in `maestro.json`: the org policy follows the user's login, not the repo.\n- **Concept-skill state is not here either.** It belongs to the `code-graph` plugin (its own\n  marketplace): the `skills` block of `<root>/scribe.config.json`, or the legacy\n  `<root>/.claude/concept-skills.json`. Concept skills are a plain `.claude/skills` convention, so a\n  repo can keep a reconciled list without Maestro installed. Older docs that say `maestro.json`\n  holds `concept-skills-last-update` are stale.\n\n## Files\n\n| File                          | Role                                                                                                                                                                                                           |\n| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `src/core/types.ts`           | The schema — every `MaestroConfigV3` type and slice.                                                                                                                                                           |\n| `src/core/config-usable.ts`   | `maestroConfigRefusal(raw)` (`096`) — the one \"is this existing file installable over\" check (unparseable or not `version: 3`), shared by `installRuntime()` and `maestro-install.js` via `maestro-seed`. Pure; `readConfig` is unrelated and still treats those files as a read failure. |\n| `src/core/config.ts`          | `maestroJsonPath`, `readConfig`, `readJsonSafe`, `serializeConfig`, `writeConfig`, `mergeSlice`, `blankConfig`, `writeRuntimeVersion`, `resolveUseMaestroTasks`, `readAgentsAvailable`. (`resolveGates`/`DEFAULT_GATES` are gone; the reader is `resolveSkillLists` in `src/core/skill-lists.ts`.) |\n| `src/core/config-watch.ts`    | `watchConfigFile` — polls the raw `maestro.json` text (not `fs.watch`) and fires on any difference; main owns the one watcher and broadcasts to every window. |\n| `src/renderer/src/utils/config-watch-context.tsx` | `ConfigWatchProvider` — on that broadcast, `router.invalidate()` re-reads every loader-based route. Fires for this window's own saves too; harmless. |\n| `src/renderer/src/components/config-issue-banner.tsx` | Dismissible, never blocking list of `ConfigIssue`s; render keyed by project root. |\n| `src/renderer/src/components/external-change-banner.tsx` | On `/workflows`: the file changed on disk while the canvas holds unsaved edits — Reload from disk / Keep mine. |\n| `src/core/config-validate.ts` | `duplicateAgentTypes`, `validateConfig` — reports collisions across placed instances, never repairs.                                                                                                           |\n| `src/core/save.ts`            | `saveConfig` — merge, write, re-render the orchestrator, apply rules.                                                                                                                                          |\n| `src/core/render.ts`          | Renders the orchestrator's handoff table from the config.                                                                                                                                                      |\n| `src/core/success-path.ts`    | Derives the agent→skill success path a workflow describes.                                                                                                                                                     |\n| `src/core/skill-ref-report.ts` | `skillRefReport` — the IPC-facing dangling-skill report over `findStaleSkillRefs`; advisory, never repairs (see `workflow-view`).                                                                              |\n\n## Relationships\n\n- [`workflow-view`](../workflow-view/SKILL.md) and [`rule-view`](../rule-view/SKILL.md) — the two\n  editors, one slice each.\n- [`global-stores`](../global-stores/SKILL.md) — the classification state that is deliberately\n  _machine_-wide instead of living in this per-project file.\n- `maestro-architecture` (at the repo root `.claude/skills`) — the runtime that reads this file.\n\n## Sub-concepts\n\n- [Workflows slice](sub-concepts/workflows-slice.md) — instances, nodes, edges and the success path.\n- [Rules slice](sub-concepts/rules-slice.md) — rules and their scopes.\n- [Reports slice](sub-concepts/reports-slice.md) — per-agent overrides and tier fallback.\n- [Handoffs slice](sub-concepts/handoffs-slice.md) — per-route overrides, the path-shaped key, and\n  the third tier that `reports` does not have.\n- [Project tags slice](sub-concepts/project-tags-slice.md) — catalog membership.\n- [Skill-lists slice](sub-concepts/skill-lists-slice.md) — the configurable start/end skill lists,\n  and `resolveSkillLists`.\n- [Task-routing slice](sub-concepts/task-routing-slice.md) — the `use_maestro_tasks` sibling of\n  the skill lists, its two writers and Step 4's reader.\n- [Config validation](sub-concepts/config-validation.md) — what a hand-edited config can break, and\n  the validator that reports it without repairing.\n",
+    "contentHash": "sha256:c26cc0dfe31430a301ecebdd492b63a40d020190aa3949d8e0bcdae38d41e184"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.63",
-    "extracted_at": "2026-12-08T13:47:53.573Z",
+    "extractor_version": "code-graph@0.3.67",
+    "extracted_at": "2026-12-09T01:59:02.391Z",
     "files": {
       "apps/maestro/src/core/config-usable.ts": "sha256:5c737f4eabdc2bdb4d4caf95cb3016b09ffe2b66c0e1d4654b1314866bee929a",
       "apps/maestro/src/core/config-validate.ts": "sha256:d54d8f25928bba6b14d42d1ff355b882d49c32f638804d58ce8bb2b6d9cd33cb",
       "apps/maestro/src/core/config-watch.ts": "sha256:2c55dda7b44f1d2ab9a546fd15946d8812819f5ec21d48d6ab05e3983a4754e1",
-      "apps/maestro/src/core/config.ts": "sha256:35188f281e786e22d3efe5856f0f335c116091f19ec08a09796e02267623429f",
+      "apps/maestro/src/core/config.ts": "sha256:204bd2eabacd14e2ebb08b396beceb48f858406495abdf97f079d784ca022a2b",
       "apps/maestro/src/core/contracts.ts": "sha256:08111404454d674648cb87987d370bdd8f110cd436bce1e7ae7d4326d7f42ea4",
       "apps/maestro/src/core/save.ts": "sha256:1693f12836516c67c8bbe5b87efba6998f270c900c3503f728c599b1cffe7fc9",
-      "apps/maestro/src/core/types.ts": "sha256:bc30818ed7876ac1ce4effa3a1c0fc393d9a49963e4cc9b3b6cb15d1fcde80fc",
+      "apps/maestro/src/core/types.ts": "sha256:4dfa0561f9806087183dfa9b534779662730fee9696ef911b0393ace28ea4e4e",
       "apps/maestro/src/renderer/src/components/config-issue-banner.tsx": "sha256:bfadf62d441cf65d5f1da581fa88a32e51fa7fb256ca83f4e86f32c43f9db9ea",
       "apps/maestro/src/renderer/src/components/external-change-banner.tsx": "sha256:0e37d1eb029a1ed2cf8b20e977960e619ae5e2d8b67fb8e1b42efd4760b5d08d",
       "apps/maestro/src/renderer/src/utils/config-watch-context.tsx": "sha256:7f7ba00f7b39e6345ea7307144ff623becc292fece404e67c14625a2b5a55833"

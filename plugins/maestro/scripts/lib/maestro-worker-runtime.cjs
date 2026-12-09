@@ -198,7 +198,10 @@ var WORKER_RUNTIME_SCRIPT = ".claude/scripts/maestro-worker-runtime.cjs";
 var WORKER_TOKEN_REL = import_node_path3.default.join(".config", "maestro", "worker-token");
 var CONTAINER_USER = "worker";
 var CONTAINER_HOME = "/home/worker";
-var BASE_IMAGE = "node:22-bookworm-slim";
+var BASE_IMAGE = "node:22-trixie-slim";
+var DEFAULT_NODE_MAJOR = 22;
+var EXTRA_NODE_VARIANT = "trixie-slim";
+var EXTRA_NODE_DIR = "/opt/node";
 var CONTAINER_PNPM_STORE = "/pnpm-store";
 var JUST_NPM_PACKAGE = "rust-just@1.59.0";
 var CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(import_node_path3.default.sep).join("/")}`;
@@ -654,18 +657,19 @@ function readWorkerToken(tokenPath) {
 }
 var APT_NAME = /^[a-z0-9][a-z0-9+.-]+$/;
 var RUST_VERSION = /^\d+\.\d+\.\d+$/;
+var NODE_MAJOR = /^[1-9]\d{1,2}$/;
 function parseWorkerImage(value) {
-  const empty = { ok: true, setting: { apt: [], rust: null } };
+  const empty = { ok: true, setting: { apt: [], rust: null, node: [] } };
   if (value === void 0 || value === null) return empty;
-  const fix = 'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0" }.';
+  const fix = 'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0", "node": ["20"] }.';
   if (typeof value !== "object" || Array.isArray(value))
-    return { ok: false, message: `worker_image must be an object with optional "apt" and "rust" keys. ${fix}` };
-  const { apt, rust, ...rest } = value;
+    return { ok: false, message: `worker_image must be an object with optional "apt", "rust" and "node" keys. ${fix}` };
+  const { apt, rust, node, ...rest } = value;
   const unknownKeys = Object.keys(rest);
   if (unknownKeys.length)
     return { ok: false, message: `worker_image has an unknown key: ${unknownKeys.join(", ")}. ${fix}` };
   const names = [];
-  if (apt !== void 0) {
+  if (apt !== void 0 && apt !== null) {
     if (!Array.isArray(apt))
       return { ok: false, message: `worker_image.apt must be a list of Debian package names. ${fix}` };
     for (const n of apt) {
@@ -686,7 +690,32 @@ function parseWorkerImage(value) {
       };
     rustVersion = rust;
   }
-  return { ok: true, setting: { apt: [...new Set(names)].sort(), rust: rustVersion } };
+  const majors = [];
+  if (node !== void 0 && node !== null) {
+    if (!Array.isArray(node))
+      return { ok: false, message: `worker_image.node must be a list of node major versions such as ["20"]. ${fix}` };
+    for (const n of node) {
+      if (typeof n !== "string" || !NODE_MAJOR.test(n))
+        return {
+          ok: false,
+          message: `worker_image.node entry ${JSON.stringify(n)} is not a node major version written as a string of digits such as "20". ${fix}`
+        };
+      if (Number(n) === DEFAULT_NODE_MAJOR)
+        return {
+          ok: false,
+          message: `worker_image.node entry "${n}" is already the image's default node. List only the other versions. ${fix}`
+        };
+      majors.push(n);
+    }
+  }
+  return {
+    ok: true,
+    setting: {
+      apt: [...new Set(names)].sort(),
+      rust: rustVersion,
+      node: [...new Set(majors)].sort((a, b) => Number(a) - Number(b))
+    }
+  };
 }
 var EMPTY_TOOLCHAIN = {
   packageManager: null,
@@ -760,7 +789,8 @@ function withWorkerImage(tc, setting) {
   return {
     ...tc,
     ...setting.apt.length ? { extraApt: setting.apt } : {},
-    ...setting.rust ? { rust: setting.rust } : {}
+    ...setting.rust ? { rust: setting.rust } : {},
+    ...setting.node.length ? { node: setting.node } : {}
   };
 }
 function packageManagerInstall(pm) {
@@ -850,13 +880,14 @@ function toolchainOf(spec) {
     ...t,
     browsers: [...t.browsers].sort(),
     apt: [...t.apt].sort(),
-    ...t.extraApt ? { extraApt: [...t.extraApt].sort() } : {}
+    ...t.extraApt ? { extraApt: [...t.extraApt].sort() } : {},
+    ...t.node ? { node: [...t.node].sort((a, b) => Number(a) - Number(b)) } : {}
   };
 }
 function imageTagInputs(spec) {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 9,
+    layout: 10,
     // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
     // to them must change the tag. Hashed to keep the label small.
     managedSettings: import_node_crypto.default.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
@@ -890,12 +921,18 @@ function briefValue(v) {
   const text = typeof v === "string" ? v : JSON.stringify(v) ?? "none";
   return text.length > 120 ? `${text.slice(0, 117)}...` : text;
 }
-function diffTagInputs(older, current) {
+function diffTagInputs(older, current, prefix = "") {
   const out = [];
-  for (const key of [.../* @__PURE__ */ new Set([...Object.keys(older), ...Object.keys(current)])].sort()) {
-    const a = older[key];
-    const b = current[key];
+  const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  for (const name of [.../* @__PURE__ */ new Set([...Object.keys(older), ...Object.keys(current)])].sort()) {
+    const key = prefix + name;
+    const a = older[name];
+    const b = current[name];
     if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    if ((isObj(a) || isObj(b)) && (isObj(a) || a === void 0) && (isObj(b) || b === void 0)) {
+      out.push(...diffTagInputs(isObj(a) ? a : {}, isObj(b) ? b : {}, `${key}.`));
+      continue;
+    }
     if (Array.isArray(a) && Array.isArray(b) && [...a, ...b].every((x) => typeof x === "string")) {
       const was = new Set(a);
       const now = new Set(b);
@@ -1063,7 +1100,8 @@ function dockerfileFor(spec) {
   const tc = toolchainOf(spec);
   const image = parseWorkerImage({
     ...tc.extraApt ? { apt: tc.extraApt } : {},
-    ...tc.rust ? { rust: tc.rust } : {}
+    ...tc.rust ? { rust: tc.rust } : {},
+    ...tc.node ? { node: tc.node } : {}
   });
   if (!image.ok) throw new Error(image.message);
   const rustApt = image.setting.rust ? ["curl", "gcc", "libc6-dev"] : [];
@@ -1075,6 +1113,9 @@ function dockerfileFor(spec) {
     `RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain ${image.setting.rust} \\`,
     " && chmod -R a+rwX /usr/local/rustup /usr/local/cargo"
   ] : [];
+  const extraNode = image.setting.node.map(
+    (v) => `COPY --from=node:${v}-${EXTRA_NODE_VARIANT} /usr/local/ ${EXTRA_NODE_DIR}/${v}/`
+  );
   const browsers = tc.playwright && tc.browsers.length ? [
     "ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
     `RUN npm exec --yes playwright@${tc.playwright} -- install --with-deps ${tc.browsers.join(" ")} \\`,
@@ -1091,6 +1132,7 @@ function dockerfileFor(spec) {
     ...packageManagerInstall(tc.packageManager),
     ...tc.just ? [`RUN npm install -g ${JUST_NPM_PACKAGE} && npm cache clean --force`] : [],
     ...rust,
+    ...extraNode,
     ...browsers,
     "# The container user takes the host user's uid/gid so files written in the repo stay theirs.",
     `RUN (userdel -r node || true) \\`,

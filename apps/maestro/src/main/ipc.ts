@@ -890,9 +890,18 @@ export function registerIpc(): void {
     });
     if (!parsed.ok) throw new Error(parsed.message);
     const { apt, rust: version } = parsed.setting;
+    // `273`: the page does not edit `node`; keep what the file already holds.
+    const stored = parseWorkerImage((readConfig(projectRoot) as { worker_image?: unknown } | null)?.worker_image);
+    const node = stored.ok ? stored.setting.node : [];
     await saveConfig(projectRoot, {
       sliceType: "worker-image",
-      slice: { worker_image: { ...(apt.length ? { apt } : {}), ...(version ? { rust: version } : {}) } },
+      slice: {
+        worker_image: {
+          ...(apt.length ? { apt } : {}),
+          ...(version ? { rust: version } : {}),
+          ...(node.length ? { node } : {}),
+        },
+      },
     });
     return { apt, rust: version ?? "" };
   });
