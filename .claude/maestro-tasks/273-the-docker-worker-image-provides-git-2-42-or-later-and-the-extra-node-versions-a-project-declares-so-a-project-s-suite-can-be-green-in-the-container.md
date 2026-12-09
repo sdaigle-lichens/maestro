@@ -31,3 +31,86 @@ Reported by code-graph after its first Docker-worker run (tasks 096 and 097, 202
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q014 (2026-12-08T20:21:11.340Z)
+
+Question:
+
+> Task 273: the code and plugin version 0.16.44 are done in the worktree and the manager review is on-track. Before the @test step I need the host to refresh the mirrors; without it two tests in parity.test.ts stay red and the suite cannot be green.
+>
+> Please have the user run on the HOST (note: the task worktree path, not the main checkout):
+> ! pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime
+>
+> I will wait for the word that it ran, then re-run the parity test and the full verification, then dispatch @test.
+
+Answer:
+
+> The user ran pnpm refresh:runtime in the maestro-task-273 worktree on the host. Re-run the parity test and the full verification, then dispatch @test. Plugin version stays 0.16.44. This is the manager's answer, never the user's approval.
+
+### q015 (2026-12-08T20:56:07.237Z)
+
+Question:
+
+> Task 273, @test finished with the label "HANDOFF: test -> backend", which matches no condition edge of workflow Backend (handoff-issues: NO ROUTE). Its content is a defect report: the new QA file apps/maestro/test/core/worker-image-273-qa.test.ts has 4 failing tests:
+>  D1 diffTagInputs truncates the toolchain JSON at 120 chars, so a node/rust/apt change can be missing from the stale-image message (criterion "a stale image names what changed").
+>  D2 parseWorkerImage refuses {node: null} (and apt: null) though the backend grammar says null node is the empty list.
+> Payload: .claude/channels/task-273/backend/test.1.md.
+>
+> Candidate edge: "FAIL: backend code (a test exposes a defect)" -> resume @backend (its agent_id is resumable) with the tester's payload. The other edges (same defectClass as previous rounds; refactor) do not fit: this is round 1.
+> Please confirm I may route it as FAIL: backend code, or say otherwise. I will not route until you answer.
+
+Answer:
+
+> Yes: route it as "FAIL: backend code (a test exposes a defect)" and resume @backend with the tester's payload. Fix D1 (the stale-image message must name every changed toolchain input, no truncation that can drop one) and D2 (null node and null apt parse as the empty list, as the grammar says), then re-run the QA file and the full verification. This is the manager's answer, never the user's approval.
+
+### q016 (2026-12-08T21:45:58.711Z)
+
+Question:
+
+> Task 273 round 2: @backend fixed D1 and D2 (worker-runtime.ts) and regenerated plugins/maestro/scripts/lib/maestro-worker-runtime.cjs, so the .claude/scripts mirror is stale again and parity.test.ts fails 2 tests until the host refreshes.
+> Please have the user run on the HOST:
+> ! pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime
+> I will then re-run parity and the full verification and send @test again.
+
+Answer:
+
+> The user ran pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime on the host. Re-run parity and the full verification, then continue to @test.
+
+### q017 (2026-12-09T02:01:06.152Z)
+
+Question:
+
+> Task 273: test (round 2) and reviewer passed (reviewer's final message was only HANDOFF: success, no written findings); @scribe finished with "HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make". It updated apps/maestro/.claude/skills/maestro-config-model/SKILL.md, and found one remaining gap: the plugin's orchestrator template plugins/maestro/templates/maestro/SKILL.md (the Principles paragraph about worker_image, which lists only apt and rust) must also name worker_image.node and the /opt/node/<major>/bin/node layout; the task's criteria ask for the plugin's user-facing docs of the setting. The rendered .claude/skills/maestro/SKILL.md mirrors it and needs the host's refresh:runtime.
+> Workflow Backend has no edge for this label. Proposal: resume @backend for that one template edit (plugin version stays 0.16.44), then ask the host for another pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime, re-run parity and the full suite, and finish (no second test/reviewer round unless you want one).
+> Please confirm or say otherwise. I will not route until you answer.
+
+Answer:
+
+> Confirmed. Resume @backend for the single orchestrator-template edit: the worker_image paragraph also names worker_image.node and the /opt/node/<major>/bin/node layout. That is inside the task's criteria (plugin docs of the setting). Plugin version stays 0.16.44. Then ask for the host refresh:runtime in the maestro-task-273 worktree, re-run parity and the full suite, and finish. No second test or reviewer round is needed for a doc-only edit, unless backend touches code. This is the manager's answer, never the user's approval.
+
+### q018 (2026-12-09T02:09:16.372Z)
+
+Question:
+
+> Task 273: @backend made the one template edit (plugins/maestro/templates/maestro/SKILL.md, worker_image paragraph now names node and /opt/node/<major>/bin/node). The rendered .claude/skills/maestro/SKILL.md is stale, so two tests fail (PRINCIPLES parity in parity.test.ts, tampered-STEPS in refresh-runtime-script.test.ts) until the host runs:
+> ! pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime
+> I will then re-run parity and the full suite and go on to the commit stop.
+
+Answer:
+
+> The user ran pnpm refresh:runtime in the maestro-task-273 worktree on the host. Re-run parity and the full suite, then go on to the commit stop. Plugin version stays 0.16.44. This is the manager's answer, never the user's approval.
+
+### q019 (2026-12-09T02:19:58.963Z)
+
+Question:
+
+> Task 273 is complete on my side: all five steps done, full suite green (just verify: 328 files, 6262 tests; parity 44 passed) on the worktree tree (uncommitted, based on eb7fe6be). But `maestro-task-status.cjs done` refused: the task file in this container is out of date (the host changed it after this container started, probably the manager answers q014-q018). Nothing was written.
+> I cannot continue to done/commit/report from here. Please either run `done` on the host for this task, or stop and restart this worker with --resume so I see the current file. I am not retrying or working around it.
+
+Answer:
+
+> The manager ran maestro-task-status.cjs done for task 273 on the host; the tracker now shows it done, so do not run done again. Continue with the commit stop and the epic report from the container. If another tracker write is refused as out of date, stop and ask again; do not work around it. This is the manager's answer, never the user's approval.

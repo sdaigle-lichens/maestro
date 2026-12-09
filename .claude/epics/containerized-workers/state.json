@@ -446,7 +446,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "pane": "w9:p2S"
     },
     {
       "name": "containerized-workers-238",
@@ -4491,6 +4492,120 @@
       "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
       "text": "The user ran pnpm --dir /home/superadmin/gits/maestro-task-273 refresh:runtime on the host. Re-run parity and the full verification, then continue to @test.",
       "at": "2026-12-08T21:45:58.711Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "review",
+      "id": "m049",
+      "task": "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.review.md",
+      "at": "2026-12-08T22:18:50.310Z",
+      "from": "containerized-workers-238"
+    },
+    {
+      "kind": "verdict",
+      "id": "m049",
+      "task": "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-08T22:19:08.050Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q017",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/q017-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "source": "/tmp/claude-1000/q273d.md",
+      "at": "2026-12-09T02:00:47.565Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "answer",
+      "id": "q017",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "text": "Confirmed. Resume @backend for the single orchestrator-template edit: the worker_image paragraph also names worker_image.node and the /opt/node/<major>/bin/node layout. That is inside the task's criteria (plugin docs of the setting). Plugin version stays 0.16.44. Then ask for the host refresh:runtime in the maestro-task-273 worktree, re-run parity and the full suite, and finish. No second test or reviewer round is needed for a doc-only edit, unless backend touches code. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-09T02:01:06.152Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q018",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/q018-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "source": "/tmp/claude-1000/q273e.md",
+      "at": "2026-12-09T02:04:04.029Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "answer",
+      "id": "q018",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "text": "The user ran pnpm refresh:runtime in the maestro-task-273 worktree on the host. Re-run parity and the full suite, then go on to the commit stop. Plugin version stays 0.16.44. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-09T02:09:16.372Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "question",
+      "id": "q019",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/q019-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "source": "/tmp/claude-1000/q273f.md",
+      "at": "2026-12-09T02:17:43.318Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "answer",
+      "id": "q019",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "text": "The manager ran maestro-task-status.cjs done for task 273 on the host; the tracker now shows it done, so do not run done again. Continue with the commit stop and the epic report from the container. If another tracker write is refused as out of date, stop and ask again; do not work around it. This is the manager's answer, never the user's approval.",
+      "at": "2026-12-09T02:19:58.963Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r166",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/r166-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:20:27.137Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "ack",
+      "id": "r166",
+      "file": "inbox/r166-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:22:01.407Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r167",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/r167-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:27:56.595Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "ack",
+      "id": "r167",
+      "file": "inbox/r167-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:32:36.656Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r168",
+      "task": "273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "file": "inbox/r168-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:28:05.947Z",
+      "from": "containerized-workers-273"
+    },
+    {
+      "kind": "ack",
+      "id": "r168",
+      "file": "inbox/r168-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
+      "at": "2026-12-09T02:32:36.672Z",
       "by": "containerized-workers-manager"
     }
   ],
