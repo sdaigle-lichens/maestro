@@ -152,6 +152,22 @@
       "hash_seen": "5757f21c47b51ebf130eb5ceac22ec767f6e1a0d25385fe9191da7376505c4ea"
     },
     {
+      "_key": "53e8de802fe1e44c53828c10cb6c4854",
+      "purpose": "IPC contract type for the Docker daemon line of the worker readiness check (181): whether the daemon is reachable and one short line to show.",
+      "inputs": [],
+      "outputs": [
+        "reachable: boolean",
+        "detail: server version or why not"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface WorkerDockerReadiness {",
+      "hash_seen": "1add908fc16a1548e0ac837fc833cda9cfb2d6f7e8c5f37ce728749649fcac2d"
+    },
+    {
       "_key": "56f9a8975d3414e8b53ba6c740cd9943",
       "purpose": "Wraps a fallible window.maestro call so a rejected IPC handler becomes a toast and a caller-side phase reset instead of an unhandled rejection that leaves a button spinning.",
       "inputs": [
@@ -333,24 +349,20 @@
     },
     {
       "_key": "c670afd5e2ad92c273898f575e8ce77b",
-      "purpose": "Registers every ipcMain handler of the desktop app as thin adapters over src/core: resolves the open project via currentRoot(), reads or saves config slices (re-resolving renderer payloads, never trusting them, e.g. the 266 manager-plain-questions slice), and wires the tails, sessions and broadcasts.",
+      "purpose": "Registers every ipcMain handler as a thin adapter over src/core: project state, config saves by slice (the worker-image save now re-reads the stored worker_image to keep its node list), installs, sessions and data views; handlers throw on failure.",
       "inputs": [],
-      "outputs": [
-        "registered IPC handlers"
-      ],
+      "outputs": [],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "log-view",
-        "task-queue",
-        "claude-session-bridge"
+        "installing-maestro",
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "ipc-boundary",
-        "main-process"
+        "ipc-adapter",
+        "handlers-throw"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "a67c9cd3606baa33157b46d2fd45222e403d8aa580f68d27ccf8cffd1bf02ff6"
+      "hash_seen": "5a8f69f74f3d83bbbaf60593ebbd2ce3ca8dc188358478a3eda57aa058a4db64"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",

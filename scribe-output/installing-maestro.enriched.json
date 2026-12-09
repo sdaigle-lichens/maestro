@@ -20,23 +20,22 @@
     },
     {
       "_key": "0107905716bfe70192ca79c7fd7454d2",
-      "purpose": "Adds entries to settings.sandbox.filesystem.allowWrite in place, leaving every other key alone and refusing to touch a sandbox, filesystem or allowWrite value that is not the expected shape.",
+      "purpose": "Adds entries to settings.sandbox.filesystem.allowWrite in place by delegating to addSandboxList, leaving every other key alone.",
       "inputs": [
-        "settings: the parsed settings object",
-        "entries: allowed-write paths to add"
+        "settings: the parsed settings",
+        "entries: entries to add"
       ],
       "outputs": [
-        "the entries actually added"
+        "the entries added"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "sandbox-allow-write",
-        "settings-merge",
-        "idempotent"
+        "sandbox-entries",
+        "settings-merge"
       ],
       "sig_seen": "function addSandboxAllowWrite(settings: Settings, entries: string[]): string[]",
-      "hash_seen": "9ad89ff3f731cdd99136443f0f6fe013bbb9820c7a08d68eb8140dfc03e56483"
+      "hash_seen": "559dfd99c71bc105635fa1f990a617e2458c9005b2e6f980786387e893673e63"
     },
     {
       "_key": "1077dfc89dfa425f1a690bd2d8e080a3",
@@ -69,6 +68,24 @@
       ],
       "sig_seen": "function Row({ ok, label, detail }: { ok: boolean; label: string; detail: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "b643d1dd99f0455794306ace60da60ffec8591c4a42b9e571321fd007a369ad1"
+    },
+    {
+      "_key": "145ce06672871a0e3547ccce20a6b77f",
+      "purpose": "Builds the machine-specific absolute Edit(//...) allow rule for the main checkout's .claude/channels directory, which goes in the gitignored settings.local.json.",
+      "inputs": [
+        "projectRoot: the project being installed"
+      ],
+      "outputs": [
+        "the absolute channel allow rule"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule",
+        "settings-local"
+      ],
+      "sig_seen": "function channelLocalAllowRule(projectRoot: string): string",
+      "hash_seen": "2ec5c64e1b4ae0ce4b2a428a630f195035265ee712601c31645454def890f30e"
     },
     {
       "_key": "204e1008b61e8e771b9d30b16bf2543b",
@@ -273,6 +290,23 @@
       "hash_seen": "a0bab745829004c8ade1593c8c510be7ac9a503a38ad9677c658a182c6dfa0ed"
     },
     {
+      "_key": "470122f628bb9c07cf5ff98889445238",
+      "purpose": "Resolves a path through symlinks with realpath, falling back to path.resolve when it does not exist; used for same-directory checks and the main checkout root.",
+      "inputs": [
+        "p: a path"
+      ],
+      "outputs": [
+        "the real or resolved absolute path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration"
+      ],
+      "sig_seen": "function realPathOrResolved(p: string): string",
+      "hash_seen": "fa7cb998043fc69fde1bfbaf9213de2cc1b20b4b59810e1a020a8fc6eacf6a80"
+    },
+    {
       "_key": "4b169b1254313e69eb29bc3b61e0c83e",
       "purpose": "Reports whether a settings object already registers a given hook registration, by delegating to settingsRegisterScript so install and runtime agree on what 'registered' means.",
       "inputs": [
@@ -290,6 +324,22 @@
       ],
       "sig_seen": "function hasHook(settings: Settings, reg: HookRegistration): boolean",
       "hash_seen": "758d8a52b7402ba6262db6f9aad6626551819d7bfa551d53c16cda10c1a759d0"
+    },
+    {
+      "_key": "5483c02a8519f9f61938faac157011ed",
+      "purpose": "Writes JSON to a pid-suffixed temp file and renames it over the target, so a crash mid-write never leaves a truncated settings or config file.",
+      "inputs": [
+        "target: destination path",
+        "value: the value to serialise"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "atomic-write"
+      ],
+      "sig_seen": "function writeJsonAtomic(target: string, value: unknown): void",
+      "hash_seen": "683eaeeecb36e2df1d3315ea988825fbc43b93b0281fd9b3e8b6a2fd54379cf4"
     },
     {
       "_key": "57a14fe42936740a1482b82ba62628b0",
@@ -335,6 +385,45 @@
       "hash_seen": "e5f2ab7d78e5b00e7275a17e542b59256914d1b3442a9a1faa6c182f9132e30a"
     },
     {
+      "_key": "5a5be9da0e6dcc28bd0c546dc7330fb3",
+      "purpose": "Strips every hook whose command the predicate names from settings in place, pruning entries, event lists and the hooks key only where this removal emptied them; shared by the installer (retired scripts) and the uninstaller.",
+      "inputs": [
+        "settings: the parsed settings.json",
+        "scriptIn: predicate returning the script name a command runs"
+      ],
+      "outputs": [
+        "ids removed as <event>:<script>"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-ownership",
+        "prune-only-what-we-emptied"
+      ],
+      "sig_seen": "function removeHooksWhere(settings: Settings, scriptIn: (command: unknown) => string | null): string[]",
+      "hash_seen": "c624cdb700b22358cee1c6d262762e24ca6d19ff491d23751f7899ee3c17172a"
+    },
+    {
+      "_key": "61b8f02e935c69fff8645ea5db103892",
+      "purpose": "Decides whether the plugin's copy of a hook should stand down for a hook whose project is not the payload's cwd: never for a project .cjs copy, and for the plugin copy only when the checkout has the project twin and registers the hook there.",
+      "inputs": [
+        "scriptPath: the running script",
+        "where: cwd, recordDir and optional CLAUDE_PROJECT_DIR",
+        "event: optional hook event"
+      ],
+      "outputs": [
+        "true when the plugin copy should yield"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "dual-registration"
+      ],
+      "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir: string; projectDirEnv?: string }, event?: string): boolean",
+      "hash_seen": "c4c087e8a073d7bf597f544034bdd64b4e81dc5991308d86b2a78908bd81644d"
+    },
+    {
       "_key": "6b39af5581b3ae69b78adde55509b56e",
       "purpose": "Builds the read-only uninstall plan shown to the user before removal: hook registrations, session files, the legacy agent setting, purge targets, task and materialized-file findings, and whether settings.json is unreadable.",
       "inputs": [
@@ -355,6 +444,26 @@
       ],
       "sig_seen": "function uninstallPlan(projectRoot: string, pluginRoot?: string): UninstallPlan",
       "hash_seen": "96bf72920ec58670673aa6e86608f1f8e8abb058a3540990a3da20708111eace"
+    },
+    {
+      "_key": "6e376a3f144e897dcf3acd01c372d441",
+      "purpose": "Removes our rules from permissions.allow or deny in place, deleting the list and the permissions object only when this removal emptied them.",
+      "inputs": [
+        "settings: the parsed settings",
+        "key: allow or deny",
+        "ours: the rules to remove"
+      ],
+      "outputs": [
+        "whether any rule was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune-only-what-we-emptied",
+        "uninstall"
+      ],
+      "sig_seen": "function removePermissionRules(settings: Settings, key: PermissionKey, ours: readonly string[]): boolean",
+      "hash_seen": "28c206002d9fff7113bcd2d6cee9586075cdf04b05cbb024271108773433e215"
     },
     {
       "_key": "7d50339cdfa93068d8ffb9169e871944",
@@ -396,6 +505,26 @@
       ],
       "sig_seen": "function installStatus(projectRoot: string, pluginRoot?: string): Promise<InstallStatus>",
       "hash_seen": "d631e5db7d08e5c1e2f2674c616bd3baddac8594048edd34087f678347d7a1e9"
+    },
+    {
+      "_key": "80e179e6134e761d7f5abd42f7639b1d",
+      "purpose": "Install-page card for worker_image in maestro.json: edits the apt packages and Rust version for the Docker worker image, and leaves the file's extra node versions untouched (set by hand, installed under /opt/node/<version>).",
+      "inputs": [
+        "viewedRoot: the project root shown on the page"
+      ],
+      "outputs": [
+        "the card, or null until loaded"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "install-page-card",
+        "config-slice"
+      ],
+      "sig_seen": "function WorkerImageCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "141f0006cd1daacdbff1f9ffd7d1f258e2162ac3eda171623774e042f51893b1"
     },
     {
       "_key": "841af118914da1a73622e77a4cf367e0",
@@ -456,6 +585,24 @@
       "hash_seen": "e1a3d4764117b253c4d452ecef66439cda2f36175c228aaf88fbecb6cdc2fb56"
     },
     {
+      "_key": "98c4d3125cff63024fb8c57219269524",
+      "purpose": "Returns which of the given script basenames a hook command runs, requiring both a .claude/scripts/ path and an exact basename match so a user's own script is never claimed.",
+      "inputs": [
+        "command: the hook's command value (any type)",
+        "names: script basenames to match"
+      ],
+      "outputs": [
+        "the matched basename, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-ownership"
+      ],
+      "sig_seen": "function scriptNameIn(command: unknown, names: ReadonlySet<string>): string | null",
+      "hash_seen": "4f7a1b6bf41f463292519f48d99d64a4bb21b116cc0206b32121cbfa85bb8fe8"
+    },
+    {
       "_key": "99f065c7ed9d05c8716b090f249c73d8",
       "purpose": "Returns the plugin root directory, falling back to the default location, and throws an error telling the user to set MAESTRO_PLUGIN_ROOT when none can be found.",
       "inputs": [
@@ -471,41 +618,41 @@
       "hash_seen": "d4e272ccc8d60472ca1c435b1e5d42f945f8ceab8decc01af99de8247576db57"
     },
     {
-      "_key": "a01d37011d47b840e43549e54311cf39",
-      "purpose": "Uninstall's inverse of addSandboxAllowWrite: drops exactly the given entries from allowWrite and prunes allowWrite, filesystem and sandbox only where this removal emptied them.",
+      "_key": "a970330211511f5fd1763da42a99030f",
+      "purpose": "Adds every hook registration missing from settings in place, reusing an existing entry with the same matcher so the user's hooks and ours share one matcher.",
       "inputs": [
-        "settings: the parsed settings object",
-        "entries: allowed-write paths to remove"
+        "settings: the parsed settings.json",
+        "regs: hook registrations (defaults to HOOK_REGISTRATIONS)"
       ],
       "outputs": [
-        "whether anything was removed"
+        "ids of the registrations added"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "sandbox-allow-write",
-        "uninstall-mirror"
+        "settings-merge",
+        "idempotent-install"
       ],
-      "sig_seen": "function removeSandboxAllowWrite(settings: Settings, entries: string[]): boolean",
-      "hash_seen": "b705e5c2f40f13903c45dca6bb976125e9b3a5df28dc2d0a5784b550c1fa4051"
+      "sig_seen": "function addMissingHooks(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
+      "hash_seen": "deb0f2289c1adff65d4bbd94681e794d6f1e3dd8741449911eab4c43acd8fa47"
     },
     {
       "_key": "aadb7bb0cc7782d74bbfe0091ffd574b",
-      "purpose": "Builds the sandbox allowed-write entries for this project's workers cache folder (~/.cache/maestro/workers/<basename>-<sha256 hash8>), one per main-checkout path and per path as given, matching the folder name the worker runtime uses.",
+      "purpose": "Builds the home-relative sandbox entries for this project's workers cache folder (~/.cache/maestro/workers/<project>-<hash8>), one per main-checkout path and per path as given, via homeRelativeEntries.",
       "inputs": [
-        "projectRoot: the project root, possibly a worktree or symlink"
+        "projectRoot: the project being installed"
       ],
       "outputs": [
-        "deduplicated list of ~/.cache/maestro/workers/... entries"
+        "sandbox filesystem entries"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "sandbox-allow-write",
-        "two-implementations"
+        "sandbox-entries",
+        "settings-local"
       ],
       "sig_seen": "function workersCacheAllowEntries(projectRoot: string): string[]",
-      "hash_seen": "953bf1160e1555bdd2c52ee21cb81cc84f6659e753f5ff35708249ba918246f8"
+      "hash_seen": "8482596f12e758186ef5e08f0084038d2a780ef99bb050641e376e56c3ba4c06"
     },
     {
       "_key": "ac8ce0f0c43d84d8b86dea05f4f5ca6b",
@@ -528,6 +675,26 @@
       ],
       "sig_seen": "function purgeTargets(projectRoot: string, pluginRoot?: string): string[]",
       "hash_seen": "8bbd92a05dd2130542f380d3d37282f3966e1223cd478d8a4dec963e4774f3fd"
+    },
+    {
+      "_key": "b179dd27c1a9bedf7c2cd5f26fbeca6e",
+      "purpose": "Install-page card for the manager_plain_questions setting (266): loads its view, and a checkbox saves only that key through its own slice so epic managers ask questions as plain marked text.",
+      "inputs": [
+        "viewedRoot: the project root shown on the page"
+      ],
+      "outputs": [
+        "the card, or null until loaded"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "install-page-card",
+        "config-slice"
+      ],
+      "sig_seen": "function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "075f88db403fb1559f1a4748a0c54bba9361efaae8279f502f0c817e9d16febc"
     },
     {
       "_key": "ba86c53e751e29f5136c5af1866904bc",
@@ -664,6 +831,84 @@
       ],
       "sig_seen": "function Note({ variant, children }: { variant: \"warn\" | \"error\"; children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "ca0236cadfdc888302f554489cafbe48339bb9d58f7f57c80bda63810d9a57c4"
+    },
+    {
+      "_key": "dcd8623025cb10692fdc3e701e6e28f5",
+      "purpose": "Adds entries to one of sandbox.filesystem.allowWrite or allowRead in place, creating missing objects but leaving a non-object sandbox/filesystem or non-array list untouched as the user's.",
+      "inputs": [
+        "settings: the parsed settings",
+        "key: allowWrite or allowRead",
+        "entries: entries to add"
+      ],
+      "outputs": [
+        "the entries actually added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries",
+        "settings-merge"
+      ],
+      "sig_seen": "function addSandboxList(settings: Settings, key: SandboxList, entries: string[]): string[]",
+      "hash_seen": "7f6fb791dc07424c27afd1cdba50d0427225dfdffb513a0418404927db686a59"
+    },
+    {
+      "_key": "dea8e2d56fae751b8eb06375b24e8bba",
+      "purpose": "Uninstall's inverse of addSandboxReadWrite: drops exactly the given entries from both allowWrite and allowRead, and removes the lists, filesystem and sandbox objects only where this removal emptied them (exported also as removeSandboxAllowWrite).",
+      "inputs": [
+        "settings: the parsed settings",
+        "entries: entries to remove"
+      ],
+      "outputs": [
+        "whether anything was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries",
+        "prune-only-what-we-emptied",
+        "uninstall"
+      ],
+      "sig_seen": "function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean",
+      "hash_seen": "2e7746d5a30276efbf374b327c4723fc1d9a6134de999f8b73af42a1a80906ab"
+    },
+    {
+      "_key": "f8b053f81c1499189588512acdda63d4",
+      "purpose": "Returns the (possibly new) permissions object and the current allow or deny list to add rules to, or null when permissions or the list has an unexpected shape the installer must not repair.",
+      "inputs": [
+        "settings: the parsed settings",
+        "key: allow or deny"
+      ],
+      "outputs": [
+        "{ perms, rules } or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "settings-merge"
+      ],
+      "sig_seen": "function permissionList(settings: Settings, key: PermissionKey): { perms: Partial<Record<PermissionKey, unknown>>; rules: unknown[]; } | null",
+      "hash_seen": "ee01c5409d0bc82394f96885467dbd3990fbc9482b4935fb7a1dc7eb342597ee"
+    },
+    {
+      "_key": "fd5d6a2d0916d4e8f1e7123d1004fc23",
+      "purpose": "Puts the given channel allow rules into permissions.allow in place, dropping the legacy Write(...) rule and any rules that must not live in this file, and reports the rules added and whether the file changed.",
+      "inputs": [
+        "settings: the parsed settings",
+        "rules: rules for this file",
+        "drop: rules to migrate out of this file"
+      ],
+      "outputs": [
+        "{ added, changed }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule",
+        "settings-merge"
+      ],
+      "sig_seen": "function addChannelAllowRules(settings: Settings, rules: string[], drop: string[] = []): { added: string[]; changed: boolean; }",
+      "hash_seen": "b87d213d76658dae4ba60c5f79980f13e27913dfe0588c38532e48a5e67319ba"
     }
   ],
   "edges": [
@@ -712,6 +957,10 @@
       "reason": "installRuntime hashes the shipped script bytes to skip files already current."
     },
     {
+      "_key": "1213e5e0fe6776a6b2dd6bfa588cec68",
+      "reason": "Delegates to the shared list adder with the allowWrite key."
+    },
+    {
       "_key": "14990ee0ad3469fa06acc30c2e062c31",
       "reason": "addChannelAllowRule mutates the shared Settings shape passed in."
     },
@@ -742,6 +991,10 @@
     {
       "_key": "2ac2f051b89c1cd3aa8a5ca6e34caa8e",
       "reason": "uninstallPlan calls findMaterializedFiles at line 347 to report leftover report files under .claude/reports."
+    },
+    {
+      "_key": "2b7927b090fbc4c895fa462122962d14",
+      "reason": "Formats the absolute rule for the resolved main checkout."
     },
     {
       "_key": "2d67073a22afe8ebe602a82199700461",
@@ -892,6 +1145,10 @@
       "reason": "uninstallRuntime calls projectPath at line 418 to resolve each purge target before removing it."
     },
     {
+      "_key": "6dee19acc76b607ada41dcedf8e6aae6",
+      "reason": "The plugin copy yields only when a candidate checkout registers the hook itself."
+    },
+    {
       "_key": "6f95129b4f3ba5b850d2c948c6b533f9",
       "reason": "uninstallRuntime calls projectPath at line 397 to resolve each session file before removing it."
     },
@@ -914,6 +1171,10 @@
     {
       "_key": "76b0280cf1774c92516e2162ff185b11",
       "reason": "installRuntime reads the global agent types to seed the config's agent attributes."
+    },
+    {
+      "_key": "76cce901af69cc4d9dfc28e211b96acd",
+      "reason": "Finds the project's .cjs twin name to tell a project copy from the plugin copy and check the twin exists."
     },
     {
       "_key": "78e13b5ec3de8efc4a4d0dbb97dc36f6",
@@ -982,6 +1243,10 @@
     {
       "_key": "9f98c160125c338d5efac5c99ead3cb7",
       "reason": "installRuntime reads the global skill tags to build the seed skill map."
+    },
+    {
+      "_key": "a10185dca8cdbeaf72557ce425e31c04",
+      "reason": "Creates the target's directory before writing the temp file."
     },
     {
       "_key": "a16dd90d3fcdea2a7b36366d542e4ce9",
@@ -1060,6 +1325,14 @@
       "reason": "installRuntime resolves the maestro.json path to check, read and write it."
     },
     {
+      "_key": "c031872be1e863404e2c1d947a5f27fd",
+      "reason": "Gets the allow list to edit, or bails when its shape belongs to the user."
+    },
+    {
+      "_key": "c0fb0304fd6755c2fe84351cb5e0f885",
+      "reason": "Skips a registration whose script is already registered on its event."
+    },
+    {
       "_key": "c290859541438444622fea701cc77ac5",
       "reason": "installRuntime resolves each asset's destination path before copying it."
     },
@@ -1074,6 +1347,10 @@
     {
       "_key": "c7b841893b2673564dde1ebd6ab984ed",
       "reason": "installStatus reads the version the shipped runtime stamps, for the app-behind comparison."
+    },
+    {
+      "_key": "c860a0bacf8b16a57e934fc289352d37",
+      "reason": "Builds the ~/-relative entry for each distinct project root under the workers cache folder."
     },
     {
       "_key": "c8ac0a224286fa324ae9d93e2fa9cf1c",
@@ -1158,6 +1435,10 @@
     {
       "_key": "ec2132bb10a7052aca68cfb3db386479",
       "reason": "Runs an IPC call through callMain so a rejection becomes a result instead of a stuck busy state."
+    },
+    {
+      "_key": "ed7010298b455352d432016fa8330052",
+      "reason": "Names the main checkout, so an install from a linked worktree still covers the main channels directory."
     },
     {
       "_key": "edee86defb276a82227a4e853c03395e",
