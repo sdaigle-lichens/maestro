@@ -324,7 +324,7 @@ describe("image tag inputs (175)", () => {
     const hash = crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16);
     expect(imageTagInputs(spec()).managedSettings).toBe(hash);
     expect(tagInputsLabelValue(spec())).toContain(hash);
-    expect(imageTagInputs(spec()).layout).toBe(9);
+    expect(imageTagInputs(spec()).layout).toBe(10);
   });
 
   it("managed settings exclude the guardrails rule, keep the sandbox off and the deny rules, and the tag follows (272)", () => {
@@ -533,7 +533,7 @@ describe("image files (175)", () => {
   });
 
   it("the layout marker is part of the tag inputs", () => {
-    expect(imageTagInputs(spec()).layout).toBe(9);
+    expect(imageTagInputs(spec()).layout).toBe(10);
   });
 
   it("trusts the project and its parent, so a sibling <repo>-task-N worktree needs no prompt", () => {

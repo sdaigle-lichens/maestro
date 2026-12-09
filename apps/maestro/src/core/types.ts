@@ -208,10 +208,10 @@ export interface MaestroConfigV3 {
   /**
    * `262`: extra tools THIS project's Docker worker image carries: `apt` (Debian package names, plain names
    * only) and `rust` (an exact version such as "1.80.0", installed with rustup so cargo exists). Absent
-   * means the default image. Part of the image's inputs, so a change makes the launcher report a rebuild.
+   * means the default image. `node` (`273`) lists extra node majors ("20"), installed at /opt/node/<major>. Part of the image's inputs, so a change makes the launcher report a rebuild.
    * `parseWorkerImage` in `worker-runtime.ts` is the one reader and validator.
    */
-  worker_image?: { apt?: string[]; rust?: string };
+  worker_image?: { apt?: string[]; rust?: string; node?: string[] };
   /**
    * `245`: what a manager does after sending a `--needs-reply` note to an epic whose manager is not
    * live: "ask" the user (default; absent or any unknown value reads as "ask"), "auto" open it, or
@@ -301,7 +301,7 @@ export interface MaestroWorkerModelSlice {
  * first; an empty `apt` and a missing `rust` remove the key.
  */
 export interface MaestroWorkerImageSlice {
-  worker_image?: { apt?: string[]; rust?: string };
+  worker_image?: { apt?: string[]; rust?: string; node?: string[] };
 }
 
 /**

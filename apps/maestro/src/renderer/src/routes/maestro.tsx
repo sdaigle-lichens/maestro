@@ -1622,7 +1622,9 @@ function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
         <span className="font-mono">worker_image</span> in <span className="font-mono">.claude/maestro.json</span>. Apt
         packages are plain Debian package names (lowercase letters, digits and + - . only), separated by spaces or
         commas. Rust is an exact version such as <span className="font-mono">1.80.0</span>. A change needs a worker
-        image rebuild to take effect.
+        image rebuild to take effect. Extra node versions (a <span className="font-mono">node</span> list such as{" "}
+        <span className="font-mono">["20"]</span>) are set in the file and installed at{" "}
+        <span className="font-mono">/opt/node/&lt;version&gt;/bin/node</span>; this card keeps them.
       </p>
       {saved.invalid && (
         <div role="alert" className="text-[12px] text-maestro-danger">

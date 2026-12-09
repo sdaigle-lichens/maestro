@@ -24,7 +24,20 @@ export const WORKER_RUNTIME_SCRIPT = ".claude/scripts/maestro-worker-runtime.cjs
 export const WORKER_TOKEN_REL = path.join(".config", "maestro", "worker-token");
 export const CONTAINER_USER = "worker";
 export const CONTAINER_HOME = "/home/worker";
-export const BASE_IMAGE = "node:22-bookworm-slim";
+/**
+ * `273`: Debian trixie, not bookworm. Checked 2026-12-08 against the Debian package indexes: bookworm ships
+ * git 1:2.39.5 and bookworm-backports carries NO `git` package at all, so backports cannot give 2.42+;
+ * trixie ships git 1:2.47.3 (`git worktree add --orphan` arrived in 2.42). `node:22-trixie-slim` exists on
+ * Docker Hub. Anything else the image installs (python3, just, rustup, the claude CLI) comes from apt or npm
+ * and is unaffected by the Debian release.
+ */
+export const BASE_IMAGE = "node:22-trixie-slim";
+/** `273`: the node major the base image ships; it stays first on PATH, so `worker_image.node` never lists it. */
+export const DEFAULT_NODE_MAJOR = 22;
+/** `273`: the official-image variant an extra node major is copied from (same Debian release as the base). */
+export const EXTRA_NODE_VARIANT = "trixie-slim";
+/** `273`: where extra node major `N` lives in the image: `/opt/node/N/bin/node` (with its `npm` and `npx`). */
+export const EXTRA_NODE_DIR = "/opt/node";
 /**
  * `216`: where the persistent pnpm store (a named docker volume shared by every worker of a project)
  * appears in a container. The image creates it owned by the container user, so the volume starts
@@ -914,6 +927,8 @@ export interface Toolchain {
   extraApt?: string[];
   /** `262`: the pinned Rust toolchain from `worker_image.rust`, installed with rustup. Absent when unset. */
   rust?: string;
+  /** `273`: extra node majors from `worker_image.node` (sorted, no repeats). Absent when unset. */
+  node?: string[];
 }
 
 /**
@@ -925,9 +940,14 @@ const APT_NAME = /^[a-z0-9][a-z0-9+.-]+$/;
 /** `262`: an exact Rust release (`1.80.0`): rustup installs that toolchain and no other. */
 const RUST_VERSION = /^\d+\.\d+\.\d+$/;
 
+/** `273`: an extra node major version: digits only, 2 or 3 of them, no leading zero ("20", "24"). */
+const NODE_MAJOR = /^[1-9]\d{1,2}$/;
+
 export interface WorkerImageSetting {
   apt: string[];
   rust: string | null;
+  /** `273`: extra node majors installed beside the default node. */
+  node: string[];
 }
 
 export type WorkerImageParse = { ok: true; setting: WorkerImageSetting } | { ok: false; message: string };
@@ -938,17 +958,18 @@ export type WorkerImageParse = { ok: true; setting: WorkerImageSetting } | { ok:
  * fix, so an invalid entry never reaches a Dockerfile.
  */
 export function parseWorkerImage(value: unknown): WorkerImageParse {
-  const empty: WorkerImageParse = { ok: true, setting: { apt: [], rust: null } };
+  const empty: WorkerImageParse = { ok: true, setting: { apt: [], rust: null, node: [] } };
   if (value === undefined || value === null) return empty;
-  const fix = 'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0" }.';
+  const fix =
+    'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0", "node": ["20"] }.';
   if (typeof value !== "object" || Array.isArray(value))
-    return { ok: false, message: `worker_image must be an object with optional "apt" and "rust" keys. ${fix}` };
-  const { apt, rust, ...rest } = value as Record<string, unknown>;
+    return { ok: false, message: `worker_image must be an object with optional "apt", "rust" and "node" keys. ${fix}` };
+  const { apt, rust, node, ...rest } = value as Record<string, unknown>;
   const unknownKeys = Object.keys(rest);
   if (unknownKeys.length)
     return { ok: false, message: `worker_image has an unknown key: ${unknownKeys.join(", ")}. ${fix}` };
   const names: string[] = [];
-  if (apt !== undefined) {
+  if (apt !== undefined && apt !== null) {
     if (!Array.isArray(apt))
       return { ok: false, message: `worker_image.apt must be a list of Debian package names. ${fix}` };
     for (const n of apt as unknown[]) {
@@ -969,7 +990,32 @@ export function parseWorkerImage(value: unknown): WorkerImageParse {
       };
     rustVersion = rust;
   }
-  return { ok: true, setting: { apt: [...new Set(names)].sort(), rust: rustVersion } };
+  const majors: string[] = [];
+  if (node !== undefined && node !== null) {
+    if (!Array.isArray(node))
+      return { ok: false, message: `worker_image.node must be a list of node major versions such as ["20"]. ${fix}` };
+    for (const n of node as unknown[]) {
+      if (typeof n !== "string" || !NODE_MAJOR.test(n))
+        return {
+          ok: false,
+          message: `worker_image.node entry ${JSON.stringify(n)} is not a node major version written as a string of digits such as "20". ${fix}`,
+        };
+      if (Number(n) === DEFAULT_NODE_MAJOR)
+        return {
+          ok: false,
+          message: `worker_image.node entry "${n}" is already the image's default node. List only the other versions. ${fix}`,
+        };
+      majors.push(n);
+    }
+  }
+  return {
+    ok: true,
+    setting: {
+      apt: [...new Set(names)].sort(),
+      rust: rustVersion,
+      node: [...new Set(majors)].sort((a, b) => Number(a) - Number(b)),
+    },
+  };
 }
 
 export const EMPTY_TOOLCHAIN: Toolchain = {
@@ -1063,6 +1109,7 @@ export function withWorkerImage(tc: Toolchain, setting: WorkerImageSetting): Too
     ...tc,
     ...(setting.apt.length ? { extraApt: setting.apt } : {}),
     ...(setting.rust ? { rust: setting.rust } : {}),
+    ...(setting.node.length ? { node: setting.node } : {}),
   };
 }
 
@@ -1198,13 +1245,14 @@ function toolchainOf(spec: ImageSpec): Toolchain {
     browsers: [...t.browsers].sort(),
     apt: [...t.apt].sort(),
     ...(t.extraApt ? { extraApt: [...t.extraApt].sort() } : {}),
+    ...(t.node ? { node: [...t.node].sort((a, b) => Number(a) - Number(b)) } : {}),
   };
 }
 
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 9,
+    layout: 10,
     // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
     // to them must change the tag. Hashed to keep the label small.
     managedSettings: crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
@@ -1253,14 +1301,22 @@ function briefValue(v: unknown): string {
 /**
  * `184`: one line per tag input that differs between an older image's recorded inputs and the
  * current ones. Lists of `name@version` strings (plugins, npm packages) name what left and what
- * arrived; anything else shows `old -> new`. Sorted by input name; empty when nothing differs.
+ * arrived; anything else shows `old -> new`. `273`: an object input (the toolchain) is compared field by
+ * field as `input.field`, so a change deep inside it is named, never cut off by the length limit.
+ * Sorted by input name; empty when nothing differs.
  */
-export function diffTagInputs(older: Record<string, unknown>, current: Record<string, unknown>): string[] {
+export function diffTagInputs(older: Record<string, unknown>, current: Record<string, unknown>, prefix = ""): string[] {
   const out: string[] = [];
-  for (const key of [...new Set([...Object.keys(older), ...Object.keys(current)])].sort()) {
-    const a = older[key];
-    const b = current[key];
+  const isObj = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === "object" && !Array.isArray(x);
+  for (const name of [...new Set([...Object.keys(older), ...Object.keys(current)])].sort()) {
+    const key = prefix + name;
+    const a = older[name];
+    const b = current[name];
     if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    if ((isObj(a) || isObj(b)) && (isObj(a) || a === undefined) && (isObj(b) || b === undefined)) {
+      out.push(...diffTagInputs(isObj(a) ? a : {}, isObj(b) ? b : {}, `${key}.`));
+      continue;
+    }
     if (Array.isArray(a) && Array.isArray(b) && [...a, ...b].every((x) => typeof x === "string")) {
       const was = new Set(a as string[]);
       const now = new Set(b as string[]);
@@ -1522,6 +1578,7 @@ export function dockerfileFor(spec: ImageSpec): string {
   const image = parseWorkerImage({
     ...(tc.extraApt ? { apt: tc.extraApt } : {}),
     ...(tc.rust ? { rust: tc.rust } : {}),
+    ...(tc.node ? { node: tc.node } : {}),
   });
   if (!image.ok) throw new Error(image.message);
   const rustApt = image.setting.rust ? ["curl", "gcc", "libc6-dev"] : [];
@@ -1537,6 +1594,11 @@ export function dockerfileFor(spec: ImageSpec): string {
         " && chmod -R a+rwX /usr/local/rustup /usr/local/cargo",
       ]
     : [];
+  // `273`: each extra node major is copied whole from the official image of that major (node, npm, npx) to a
+  // fixed folder; the base image's node stays the one on PATH.
+  const extraNode = image.setting.node.map(
+    (v) => `COPY --from=node:${v}-${EXTRA_NODE_VARIANT} /usr/local/ ${EXTRA_NODE_DIR}/${v}/`
+  );
   // The browser the project's vitest config names, at the playwright version the project pins.
   const browsers =
     tc.playwright && tc.browsers.length
@@ -1557,6 +1619,7 @@ export function dockerfileFor(spec: ImageSpec): string {
     ...packageManagerInstall(tc.packageManager),
     ...(tc.just ? [`RUN npm install -g ${JUST_NPM_PACKAGE} && npm cache clean --force`] : []),
     ...rust,
+    ...extraNode,
     ...browsers,
     "# The container user takes the host user's uid/gid so files written in the repo stay theirs.",
     `RUN (userdel -r node || true) \\`,

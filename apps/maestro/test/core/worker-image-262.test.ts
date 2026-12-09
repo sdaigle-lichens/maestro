@@ -26,7 +26,7 @@ function spec(extra: Partial<ImageSpec> = {}): ImageSpec {
   };
 }
 
-const setting = (apt: string[], rust: string | null) => withWorkerImage(EMPTY_TOOLCHAIN, { apt, rust });
+const setting = (apt: string[], rust: string | null) => withWorkerImage(EMPTY_TOOLCHAIN, { apt, rust, node: [] });
 
 describe("worker_image setting (262)", () => {
   it("no setting: the Dockerfile and the tag inputs are what they were without the feature", () => {
@@ -73,10 +73,10 @@ describe("worker_image setting (262)", () => {
   });
 
   it("accepts the empty and the valid forms", () => {
-    expect(parseWorkerImage(undefined)).toEqual({ ok: true, setting: { apt: [], rust: null } });
+    expect(parseWorkerImage(undefined)).toEqual({ ok: true, setting: { apt: [], rust: null, node: [] } });
     expect(parseWorkerImage({ apt: ["jq", "jq", "g++"], rust: "1.80.0" })).toEqual({
       ok: true,
-      setting: { apt: ["g++", "jq"], rust: "1.80.0" },
+      setting: { apt: ["g++", "jq"], rust: "1.80.0", node: [] },
     });
   });
 
