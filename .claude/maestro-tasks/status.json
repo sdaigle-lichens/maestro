@@ -1731,11 +1731,11 @@
     "epic": "containerized-workers"
   },
   "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": []
   },
   "277-the-unit-suite-and-just-verify-are-back-near-their-recorded-wall-time-measured-slow-tests-sped-up-and-duplicate-or-out-of-scope-tests-removed.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md"
     ]

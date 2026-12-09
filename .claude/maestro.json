@@ -63,7 +63,9 @@
     {
       "name": "test",
       "agent": "test",
-      "loaded_skills": [],
+      "loaded_skills": [
+        "fast-test-suite"
+      ],
       "referenced_skills": [
         "test-maestro-desktop"
       ]
