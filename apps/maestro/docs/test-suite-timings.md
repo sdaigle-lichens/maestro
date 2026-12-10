@@ -96,9 +96,16 @@ No other file or describe block was removed, and no live behaviour lost its only
   flush the hook must wait for, raced against the hook's own polling. Shorter delays would make the
   "reads once and misses it" cases flaky under load.
 
-## Follow-up (production code, out of scope here)
+## Suggestion, not ticketed: cache repeated git calls inside one CLI run
 
-The CLI's own git calls dominate the landing tests. In landing-192-qa, 1,758 git processes ran for
-37 tests and only about 290 came from the test code. The rest were the CLI under test: `git rev-parse`
-about 480 times and `git ls-files --others` 202 times. Memoizing those per CLI invocation in
-`src/core/` would cut the landing and epic CLI files further, and speed up real merges too.
+Within one command (a `merge`, say), the CLI asks git the same question many times, like
+`git rev-parse --show-toplevel`, though the answer cannot change during the command. Asking once
+and reusing the answer would remove most of those calls. In landing-192-qa, 1,758 git processes ran
+for 37 tests and about 1,470 came from the CLI under test: `git rev-parse` about 480 times and
+`git ls-files --others` 202 times.
+
+The saving is small, so it is not ticketed. On an idle machine, `rev-parse` takes 1.4 ms and
+`ls-files --others` 2.4 ms, about three times that under the suite's load. That comes to about 3 s
+of landing-192-qa's 37 s, and roughly 5–10 s summed (1–2 s wall) across the suite. Most of the
+remaining time is node process start-up, 85–105 ms per script spawn. Fewer spawns per test (task
+214's rule: test the logic in-process, spawn each script once) is the larger lever.
