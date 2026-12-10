@@ -32,6 +32,7 @@ export {
   approvalRequestWords,
   finishWorker,
   removeWorker,
+  removeLandedTaskModules,
   linkTasks,
   unlinkTasks,
   epicOfTask,

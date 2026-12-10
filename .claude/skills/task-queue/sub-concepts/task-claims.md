@@ -342,3 +342,16 @@ agents, commands, rules, hooks, handoffs, reports, output-styles, `settings.json
   existing worktree; edits made in the worktree are lost with it.
 - `ready` marks such a task `copiesIgnoredTask` (only when given a git runner) and says the prepare step
   copies it.
+
+## Landing cleanup (`282`)
+
+What `maestro-task-status.cjs` removes when a task lands, and what it refuses.
+
+| Step | Where | Rule |
+| --- | --- | --- |
+| Config lock check | `configLockProblem`, before `merge`, `mark-merged`, `worktree` and `sync` | A `.git/config.lock` that is an empty, read-only regular file stops the command (exit 1) and names `! rm -f <path>`. The script never deletes it. A non-empty or writable file, a device, or no file passes. |
+| Ignored files | `deleteIgnoredFiles`, in `cleanUpTaskCheckout` before `git worktree remove` | Runs only when `git status --porcelain` is empty in the task worktree, then `git clean -ffdXq` there. Never the main checkout. A dirty worktree is left untouched and the removal refuses it as before. A failed clean is a note, not a stop. |
+| Container `node_modules` | `recordWorkerModulesTask` at prepare, `removeLandedTaskModules` after a clean-up | The worker's modules folder holds `.maestro-task` (the task's file name). After the task's worktree is gone, every folder marked with that task is removed through `removeWorkerModules`. A worker still recorded for the task keeps its folders for `finish-worker`. |
+| Dropped record | `removeWorker` (`epics.ts`) | Removing a Docker worker's record also removes its modules folder, since `finish-worker` can no longer name it. |
+
+Trap: a modules folder made before `282` has no mark, so landing never finds it. Only `finish-worker` or a manual removal reaches it.

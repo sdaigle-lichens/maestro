@@ -1999,7 +1999,14 @@ function mergeWorktreeTask(arg) {
   // Clean up: the worktree (no --force: git itself refuses if something is left), the
   // branch (-d: only deletes a fully merged branch), and any session pointer aimed at the worktree.
   const keepFor = freeform ? null : workerStillRecorded(filename);
-  const { rm, kept } = cleanUpTaskCheckout({ wtPath, branch, notes, hostCommands: true, keepFor });
+  const { rm, kept } = cleanUpTaskCheckout({
+    wtPath,
+    branch,
+    notes,
+    hostCommands: true,
+    keepFor,
+    task: freeform ? null : filename,
+  });
   if (target.untracked.length)
     notes.push(
       `the main checkout also holds ${target.untracked.length} untracked path(s) (e.g. ${target.untracked[0]}), so the verified tree is the merge plus those`
@@ -2043,7 +2050,15 @@ function mergeWorktreeTask(arg) {
 // it the branch git will not delete while it is checked out: the worker's ephemeral session log lives
 // there until the manager has run its post-mortem, and `maestro-epic.cjs finish-worker` removes both.
 // Returns { rm, kept }.
-function cleanUpTaskCheckout({ wtPath, branch, notes, forceBranchHint = false, hostCommands = false, keepFor = null }) {
+function cleanUpTaskCheckout({
+  wtPath,
+  branch,
+  notes,
+  forceBranchHint = false,
+  hostCommands = false,
+  keepFor = null,
+  task = null,
+}) {
   let rm = { ok: true };
   if (wtPath && keepFor) {
     notes.push(
@@ -2056,6 +2071,12 @@ function cleanUpTaskCheckout({ wtPath, branch, notes, forceBranchHint = false, h
     // delete the log before SessionEnd, leaving /maestro-post-mortem nothing to read. Bring it home.
     const restored = restoreSessionsFrom(wtPath);
     if (restored.error) notes.push(`could not copy session state back from the worktree (${restored.error})`);
+    // `282`: the same check `git worktree remove` makes (no tracked or untracked changes) comes first; only
+    // a clean worktree has its git-ignored files (a Rust `target/` is 20-35 GB) deleted before the removal,
+    // so a removal that then fails half-way leaves almost nothing on disk. A worktree with changes is left
+    // untouched and the removal below refuses it with the usual note.
+    const ignoredNote = deleteIgnoredFiles(wtPath);
+    if (ignoredNote) notes.push(ignoredNote);
     rm = gitTry(projectDir, ["worktree", "remove", wtPath]);
     if (!rm.ok) {
       notes.push(`could not remove worktree ${wtPath} (${rm.err.split("\n")[0]}) — remove it yourself when sure`);
@@ -2076,7 +2097,27 @@ function cleanUpTaskCheckout({ wtPath, branch, notes, forceBranchHint = false, h
     }
   }
   if (wtPath && rm.ok) dropPointersTo(wtPath);
+  // `282`: the task's checkout is gone, so are the container node_modules of a worker no epic record can
+  // name (see removeLandedTaskModules); a worker still recorded is kept above and left to `finish-worker`.
+  if (task && rm.ok) {
+    try {
+      require("./lib/maestro-epic.cjs").removeLandedTaskModules(projectDir, task);
+    } catch (err) {
+      notes.push(`could not remove the worker's container node_modules for ${task} (${err.message})`);
+    }
+  }
   return { rm };
+}
+
+// `282`: delete every git-ignored file of the task worktree `wtPath`, but only after confirming it has no
+// tracked or untracked changes (`git status --porcelain`, the check `git worktree remove` makes; ignored files do
+// not show). Never the main checkout. Returns a note when the deletion failed, else "".
+function deleteIgnoredFiles(wtPath) {
+  if (path.resolve(wtPath) === path.resolve(projectDir)) return "";
+  const status = gitTry(wtPath, ["status", "--porcelain"]);
+  if (!status.ok || status.out.trim()) return "";
+  const clean = gitTry(wtPath, ["clean", "-ffdXq"]);
+  return clean.ok ? "" : `could not delete the ignored files of ${wtPath} (${clean.err.split("\n")[0]})`;
 }
 
 // Every check `merge` makes before it changes anything; refuses (and exits) on the first that fails.
@@ -2611,6 +2652,7 @@ function markMergedCommand(task) {
       forceBranchHint: !tipMerged && (!!mergedAs || prOpen),
       hostCommands: true,
       keepFor: workerStillRecorded(filename),
+      task: filename,
     });
     if (rm.ok)
       removed = wtPath
@@ -3176,9 +3218,39 @@ function reportBrokenRegistrations() {
   }
 }
 
+// `282`: a leftover `.git/config.lock` that is a regular, empty, read-only file (most likely a sandbox
+// placeholder left on disk) makes every git command that writes `.git/config` fail with "could not lock config
+// file". Names the file and the exact `rm -f` for the user; never deletes it (a real git lock looks the same for a
+// moment). A non-empty or writable file, a device such as the /dev/null a sandbox shows, or no file: null.
+function configLockProblem() {
+  const gitDir = gitTry(projectDir, ["rev-parse", "--git-common-dir"]);
+  const dir = gitDir.ok && gitDir.out ? path.resolve(projectDir, gitDir.out) : path.join(projectDir, ".git");
+  const lock = path.join(dir, "config.lock");
+  let st;
+  try {
+    st = fs.lstatSync(lock);
+  } catch {
+    return null;
+  }
+  if (!st.isFile() || st.size !== 0 || (st.mode & 0o222) !== 0) return null;
+  return (
+    `${lock} is a leftover empty, read-only file; it is most likely a sandbox placeholder left on disk. While it ` +
+    `exists every git command that writes .git/config fails ("could not lock config file"). Nothing was changed and ` +
+    `this command did not delete it. If no git command is running, remove it yourself:\n  ! rm -f ${shellQuote(lock)}`
+  );
+}
+
 if (command !== "worker-worktree") bindStartedInWorktree(); // `204`
 
 try {
+  if (["merge", "mark-merged", "worktree", "sync"].includes(command)) {
+    const lockProblem = configLockProblem();
+    if (lockProblem) {
+      process.stderr.write(`maestro-task-status: ${command} stopped before any git step: ${lockProblem}\n`);
+      process.exit(1);
+    }
+  }
+
   if (command === "sync") {
     const map = sync(projectDir);
     process.stdout.write(`Maestro tasks: synced — ${summary(map)}\n`);

@@ -64,6 +64,7 @@ import {
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
   removeWorkerModules,
+  removeTaskWorkerModules,
   resolveWorkerCodeMode,
   resolveWorkerRuntime,
   resumableSession,
@@ -776,10 +777,24 @@ export function resumeCommandFor(
   return dockerLaunchCommandFor(worker, filename, model, true);
 }
 
-export function removeWorker(projectRoot: string, slug: string, name: string): void {
+export function removeWorker(projectRoot: string, slug: string, name: string, home: string = os.homedir()): void {
+  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w.name === name);
   updateState(projectRoot, slug, (s) => {
     s.workers = s.workers.filter((w) => w.name !== name);
   });
+  // `282`: dropping the record must not strand the worker's container node_modules: with no record,
+  // `finish-worker` can never name the folder again.
+  if (worker?.runtime === "docker") removeWorkerModules(home, mainCheckoutRoot(projectRoot), name);
+}
+
+/**
+ * `282`: the container node_modules of workers launched for a landed `task` that no record can name
+ * (a task outside every epic is never recorded, so `finish-worker` cannot reach it). Never touches a
+ * worker still recorded for the task: that worker's `finish-worker` owns it. Returns the folder names removed.
+ */
+export function removeLandedTaskModules(projectRoot: string, task: string, home: string = os.homedir()): string[] {
+  if (activeWorkerOfTask(projectRoot, task)) return [];
+  return removeTaskWorkerModules(home, mainCheckoutRoot(projectRoot), task);
 }
 
 /** Link tasks to an epic in the tracker. Names with no task file come back in `missing`. */

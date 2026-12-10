@@ -16,7 +16,9 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import {
   CONTAINER_GIT_CONFIG,
+  WORKER_MODULES_TASK_FILE,
   containerGitConfigArgs,
+  workerModulesDir,
   workerInstallArgs,
   workerPrepareArgs,
   workerRunArgs,
@@ -249,5 +251,24 @@ describe("a worktree whose .git points at a sibling's entry is refused before th
     expect(r.out).toContain("could not create the task worktree");
     expect(agentRuns()).toEqual([]);
     expect(dockerCalls().some((c) => c.includes(`${sibAdmin}:${sibAdmin}`))).toBe(false);
+  });
+});
+
+describe("the launcher's prepare step marks the worker's modules folder with its task (282)", () => {
+  it("a docker worker's node_modules folder names the task it was launched for", async () => {
+    await committedProject();
+    fs.writeFileSync(path.join(root, "package.json"), "{}\n");
+    fs.writeFileSync(path.join(root, "package-lock.json"), "{}\n");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "pkg");
+    const wt = `${root}-task-189`;
+    const tag = tagOf();
+    const r = launcher(["run", "--name", "e1-189", ".claude/maestro-tasks/189-x.md"], {
+      EXISTING_TAG: tag,
+      MAKE_WT: wt,
+    });
+    expect(r.code, r.out).toBe(0);
+    const mark = path.join(workerModulesDir(home, root, "e1-189"), WORKER_MODULES_TASK_FILE);
+    expect(fs.readFileSync(mark, "utf8").trim()).toBe("189-x.md");
   });
 });
