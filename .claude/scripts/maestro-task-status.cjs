@@ -1278,11 +1278,23 @@ function resolveTaskName(arg) {
   return { filename: base, status: map[base] ? map[base].status : null };
 }
 
-function refuse(message, extra) {
-  mergeOutcome = { kind: "refused", reason: message };
+// `238`: `workerPaths` is given only for a refusal the WORKER must fix on its task branch (an array of
+// the exact paths, possibly empty); only then is the worker messaged. Every other refusal is about the
+// host or the main checkout, which the worker cannot touch: the manager is told so and the worker hears
+// nothing. Either way the manager's own output below names the paths.
+function refuse(message, extra, workerPaths) {
+  const workerFixes = Array.isArray(workerPaths);
+  mergeOutcome = {
+    kind: "refused",
+    reason: message,
+    ...(workerFixes ? { workerFixes: true, paths: workerPaths } : {}),
+  };
   const left = abandonMerge(message);
   process.stdout.write(
-    `Maestro tasks: merge REFUSED — ${message}. Nothing was merged, pushed or removed.\n${extra ? extra + "\n" : ""}${left}`
+    `Maestro tasks: merge REFUSED — ${message}. Nothing was merged, pushed or removed.\n${extra ? extra + "\n" : ""}${left}` +
+      (workerFixes
+        ? ""
+        : "The cause is on the host or in the main checkout, so the worker was NOT messaged: it cannot fix this on its task branch. Resolve it here (the user decides), then run the merge again.\n")
   );
   process.exit(1);
 }
@@ -1419,6 +1431,8 @@ function sleepMs(ms) {
 }
 
 const listed = (files) => files.map((f) => `  ${f}`).join("\n");
+// `238`: the first few paths of a long list, for a one-line message.
+const briefList = (files) => files.slice(0, 5).join(", ") + (files.length > 5 ? `, … (+${files.length - 5} more)` : "");
 
 const briefly = (files, max = 20) =>
   listed(files.slice(0, max)) + (files.length > max ? `\n  ... and ${files.length - max} more` : "");
@@ -1936,7 +1950,12 @@ function mergeWorktreeTask(arg) {
         `Maestro tasks: merge of ${branch} into ${base.out} (origin/HEAD) did not complete (${merged.err.split("\n")[0] || "git refused"}); ${stuck ? "the main checkout is still mid-merge (see the note below)" : verdict(putAgain.length ? "everything is back as it was" : "nothing changed", "nothing that was checked changed (see the note below for the rest)")}, ${wtPath ? "worktree and " : ""}branch intact.\n${stuck}${left}${leftover}`
       );
     }
-    mergeOutcome = { kind: "refused", reason: why };
+    mergeOutcome = {
+      kind: "refused",
+      reason: why,
+      // `238`: a conflict is the worker's to resolve on its branch; a merge git would not complete is not.
+      ...(conflicts.length ? { workerFixes: true, paths: conflicts } : {}),
+    };
     process.exit(1);
   }
   // Landed: nothing from here on takes the auto-commit back or records a refusal.
@@ -1975,7 +1994,8 @@ function mergeWorktreeTask(arg) {
 
   // Clean up: the worktree (no --force: git itself refuses if something is left), the
   // branch (-d: only deletes a fully merged branch), and any session pointer aimed at the worktree.
-  const { rm } = cleanUpTaskCheckout({ wtPath, branch, notes, hostCommands: true });
+  const keepFor = freeform ? null : workerStillRecorded(filename);
+  const { rm, kept } = cleanUpTaskCheckout({ wtPath, branch, notes, hostCommands: true, keepFor });
   if (target.untracked.length)
     notes.push(
       `the main checkout also holds ${target.untracked.length} untracked path(s) (e.g. ${target.untracked[0]}), so the verified tree is the merge plus those`
@@ -1995,9 +2015,11 @@ function mergeWorktreeTask(arg) {
     `Maestro tasks: merged ${branch} into ${base.out} (origin/HEAD)` +
       (wtPath && rm.ok
         ? `; removed worktree ${wtPath} and branch ${branch}.`
-        : rm.ok
-          ? `; deleted branch ${branch}.`
-          : ".") +
+        : kept
+          ? `; kept worktree ${wtPath} and branch ${branch} (see the note below).`
+          : rm.ok
+            ? `; deleted branch ${branch}.`
+            : ".") +
       cascade +
       (notes.length ? `\n  note: ${notes.join("\n  note: ")}` : "") +
       "\n  Nothing was pushed.\n"
@@ -2012,8 +2034,19 @@ function mergeWorktreeTask(arg) {
 // aimed at the worktree. `forceBranchHint` (a squash or rebase merge leaves the branch "not fully
 // merged") skips -d and names the exact `branch -D` command instead of forcing it; `hostCommands`
 // prints the exact `!` command when the worktree removal is blocked. Returns { rm }.
-function cleanUpTaskCheckout({ wtPath, branch, notes, forceBranchHint = false, hostCommands = false }) {
+//
+// `238`: `keepFor` ({ epic, name } of the worker still recorded for the task) keeps the worktree, and with
+// it the branch git will not delete while it is checked out: the worker's ephemeral session log lives
+// there until the manager has run its post-mortem, and `maestro-epic.cjs finish-worker` removes both.
+// Returns { rm, kept }.
+function cleanUpTaskCheckout({ wtPath, branch, notes, forceBranchHint = false, hostCommands = false, keepFor = null }) {
   let rm = { ok: true };
+  if (wtPath && keepFor) {
+    notes.push(
+      `kept worktree ${wtPath} and branch ${branch}: worker "${keepFor.name}" is still recorded in epic "${keepFor.epic}", and its session log is there until the post-mortem. \`finish-worker ${keepFor.epic} ${keepFor.name}\` removes them`
+    );
+    return { rm: { ok: false }, kept: true };
+  }
   if (wtPath) {
     // `worktree` moved the session's state (log.jsonl included) into the worktree; removing it would
     // delete the log before SessionEnd, leaving /maestro-post-mortem nothing to read. Bring it home.
@@ -2080,7 +2113,9 @@ function mergePreconditions({ freeform, filename, status, branch, top, trackerRe
     trackerMarksDone(gitTry, top, branch, trackerRel, filename);
   if (status !== "done" && !doneOnBranch) {
     refuse(
-      `"${filename}" is ${status ? `"${status}"` : "not in the queue"}, not "done" — finish the task (and mark it done) first`
+      `"${filename}" is ${status ? `"${status}"` : "not in the queue"}, not "done" — finish the task (and mark it done) first`,
+      undefined,
+      []
     );
   }
   if (!branchExists(branch)) refuse(`branch ${branch} does not exist`);
@@ -2097,14 +2132,17 @@ function mergePreconditions({ freeform, filename, status, branch, top, trackerRe
     if (!dirty.ok) refuse(`could not read the worktree ${wtPath} (${dirty.err})`);
     const dirtyLines = dirty.out.split("\n").filter((l) => l && l !== "?? .claude/maestro.json" && l !== "?? .claude/");
     if (dirtyLines.length) {
+      const dirtyPaths = dirtyLines.map((l) => l.slice(3).trim());
       refuse(
-        `worktree ${wtPath} has uncommitted changes (${dirtyLines.length} path(s), e.g. ${dirtyLines[0].trim()}) — commit or discard them first`,
-        commitSuggestion(
-          freeform ? null : filename,
-          branch,
-          wtPath,
-          dirty.out.split("\n").includes("?? .claude/maestro.json")
-        )
+        `worktree ${wtPath} has uncommitted changes (${dirtyLines.length} path(s): ${briefList(dirtyPaths)}) — commit or discard them first`,
+        `Uncommitted paths:\n${listed(dirtyPaths)}\n` +
+          commitSuggestion(
+            freeform ? null : filename,
+            branch,
+            wtPath,
+            dirty.out.split("\n").includes("?? .claude/maestro.json")
+          ),
+        dirtyPaths
       );
     }
 
@@ -2157,6 +2195,16 @@ function failingFileOf(output) {
   return null;
 }
 
+// `238`: the worker still recorded (not finished) for the task in its epic, as { epic, name }, or null.
+// A task in no epic, or whose worker was finished, has nobody to keep the worktree for.
+function workerStillRecorded(filename) {
+  try {
+    return require("./lib/maestro-epic.cjs").activeWorkerOfTask(projectDir, filename);
+  } catch {
+    return null;
+  }
+}
+
 // `221`: the host tells a containerized worker what `merge` did, as a [manager message] line typed
 // into its recorded pane, and marks the task's merge-request report acknowledged. A host worker is
 // unchanged. Runs when the command ends, so every exit path (merged, refused, verify failed) reports.
@@ -2165,8 +2213,11 @@ function deliverMergeOutcome() {
   try {
     const lib = require("./lib/maestro-epic.cjs");
     if (lib.isContainerWorker()) return;
-    const text = lib.mergeOutcomeMessage(mergeTaskFile, mergeOutcome);
-    process.stdout.write(lib.deliveryReport(lib.deliverToWorker(projectDir, mergeTaskFile, text), mergeTaskFile));
+    // `238`: a refusal whose cause is on the host or in the main checkout is not the worker's to fix: it hears nothing.
+    if (lib.mergeOutcomeNotifiesWorker(mergeOutcome)) {
+      const text = lib.mergeOutcomeMessage(mergeTaskFile, mergeOutcome);
+      process.stdout.write(lib.deliveryReport(lib.deliverToWorker(projectDir, mergeTaskFile, text), mergeTaskFile));
+    }
     const acked = lib.acknowledgeMergeRequestReports(projectDir, mergeTaskFile, "host merge");
     if (acked.length)
       process.stdout.write(`Maestro tasks: acknowledged the merge request report ${acked.join(", ")}.\n`);
@@ -2555,6 +2606,7 @@ function markMergedCommand(task) {
       notes,
       forceBranchHint: !tipMerged && (!!mergedAs || prOpen),
       hostCommands: true,
+      keepFor: workerStillRecorded(filename),
     });
     if (rm.ok)
       removed = wtPath
@@ -2591,7 +2643,7 @@ function targetCheckoutHint(target) {
     );
   }
   if (target.kind === "dirty") {
-    const shown = target.paths.slice(0, 10).map((p) => `  ${p}`);
+    const shown = target.paths.slice(0, 50).map((p) => `  ${p}`);
     if (target.paths.length > shown.length) shown.push(`  ... and ${target.paths.length - shown.length} more`);
     return `${shown.join("\n")}\nThese belong to whoever changed them: ask the user before committing, stashing or discarding any of them.`;
   }

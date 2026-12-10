@@ -14,6 +14,7 @@ import {
   deliveryReport,
   managerMessageLine,
   mergeOutcomeMessage,
+  mergeOutcomeNotifiesWorker,
   verdictMessage,
   type PaneRunner,
 } from "../../src/core/worker-delivery.js";
@@ -184,5 +185,21 @@ describe("the message texts (221)", () => {
     expect(refused).toContain("a conflict in plugin.json.");
     expect(failed).toContain("VERIFY FAILED");
     expect(failed).toContain("test/core/x.test.ts");
+  });
+
+  it("238: only a refusal marked workerFixes (or a merge result) notifies the worker, and the paths are in the line", () => {
+    const host = { kind: "refused", reason: "the main checkout has uncommitted changes." } as const;
+    const fixable = {
+      kind: "refused",
+      reason: "worktree has uncommitted changes.",
+      workerFixes: true,
+      paths: ["a.ts", "b.ts"],
+    } as const;
+
+    expect(mergeOutcomeNotifiesWorker(host)).toBe(false);
+    expect(mergeOutcomeNotifiesWorker(fixable)).toBe(true);
+    expect(mergeOutcomeNotifiesWorker({ kind: "merged", sha: "abc1234" })).toBe(true);
+    expect(mergeOutcomeNotifiesWorker({ kind: "verify-failed" })).toBe(true);
+    expect(mergeOutcomeMessage(TASK, { ...fixable, paths: [...fixable.paths] })).toContain("Paths: a.ts, b.ts.");
   });
 });

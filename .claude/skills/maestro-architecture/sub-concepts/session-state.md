@@ -178,7 +178,7 @@ unreadable or dangling pointer falls back to the given `claudeDir`.
   `sessionDirsFor`, removing both the worktree's and the main checkout's session dir. The worktree
   and branch themselves are **never** removed automatically; only an explicit
   `maestro-task-status.cjs merge` (`076`, run when the user asks after template Step 4's offer)
-  merges and removes them, and deletes the session's `worktree.json` pointer. Before the removal,
+  merges and removes them (`238`: not while the task's worker is still recorded in its epic: `finish-worker` removes them then), and deletes the session's `worktree.json` pointer. Before the removal,
   `restoreSessionsFrom` copies every session dir under the worktree's `.claude/maestro_sessions/`
   back into the main checkout's, dropping the `worktree` block from `session.json`. Without it,
   removing the worktree deleted `log.jsonl` before SessionEnd, and a `/maestro-post-mortem` after

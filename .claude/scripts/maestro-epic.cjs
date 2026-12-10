@@ -48,6 +48,9 @@
 //       finished and drops its pane id, so `show` no longer lists it or its pane as active.
 //       `188`: for a containerized worker it also removes the worker's kept transcript directory
 //       (~/.cache/maestro/workers/<project>/<worker>), so it can no longer be resumed.
+//       `238`: it also removes the worker's task worktree and branch task-NNN, which `merge` keeps while the worker
+//       is recorded (its session log is there until the post-mortem). Only a clean worktree and a branch merged into
+//       the main checkout's HEAD go; anything else stays, named with the command to remove it yourself.
 //   node maestro-epic.cjs of <NNN-task.md>
 //       Prints the slug of the epic the task belongs to, or nothing (exit 0) when it belongs to none.
 //       The orchestrator runs it once, when it builds the task list, to word the last node.
@@ -254,6 +257,39 @@ function need(value, usage) {
   return value;
 }
 
+// `238`: `finish-worker` removes the task worktree and branch that `merge` kept for the worker. No --force:
+// git refuses a worktree with changes in it, and `branch -d` refuses an unmerged branch, so nothing unsaved
+// is lost; what stays is named with the command that removes it. Returns the text to print.
+function removeTaskCheckout(task) {
+  const num = (/^(\d+)-/.exec(path.basename(task)) || [])[1];
+  if (!num) return "";
+  const branch = `task-${num}`;
+  const main = path.resolve(projectDir);
+  const git = (args) => gitRunner(main, args);
+  const quote = (v) => `'${String(v).replace(/'/g, "'\\''")}'`;
+  if (!git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).ok) {
+    // no branch: a worktree left on a detached head is not ours to guess at
+    return "";
+  }
+  const listing = git(["worktree", "list", "--porcelain"]).out.split("\n\n");
+  const block = listing.find((b) => b.split("\n").includes(`branch refs/heads/${branch}`));
+  const wt = block ? block.split("\n")[0].replace(/^worktree /, "") : null;
+  if (!git(["merge-base", "--is-ancestor", branch, "HEAD"]).ok)
+    return `Maestro epic: kept branch ${branch}${wt ? ` and its worktree ${wt}` : ""}: it is not merged into the main checkout's HEAD yet\n`;
+  let text = "";
+  if (wt && path.resolve(wt) !== main) {
+    const rm = git(["worktree", "remove", wt]);
+    if (!rm.ok)
+      return `Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); to remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n`;
+    text += `Maestro epic: removed worktree ${wt}\n`;
+  }
+  const del = git(["branch", "-d", branch]);
+  text += del.ok
+    ? `Maestro epic: deleted branch ${branch}\n`
+    : `Maestro epic: kept branch ${branch}; to delete it yourself: git -C ${quote(main)} branch -d ${branch}\n`;
+  return text;
+}
+
 // `170`: the git runner the report guard is given (a core module never spawns git itself).
 function gitRunner(cwd, args) {
   try {
@@ -400,11 +436,15 @@ try {
       // `180`: the user confirmed this worker's session was stopped; its pane is no longer active.
       const slug = need(positional[0], "finish-worker <slug> <name>");
       const name = need(positional[1], "finish-worker <slug> <name>");
+      const task = (
+        (epics.readEpicState(projectDir, slug) || { workers: [] }).workers.find((w) => w.name === name) || {}
+      ).task;
       const finished = epics.finishWorker(projectDir, slug, name);
       process.stdout.write(
         `Maestro epic: worker "${name}" on "${slug}" is finished; its pane is no longer active` +
           `${finished && finished.removedTranscripts ? "; its kept conversation was removed" : ""}\n`
       );
+      if (task) process.stdout.write(removeTaskCheckout(task));
       break;
     }
     case "remove-worker": {

@@ -49,6 +49,7 @@ __export(maestro_epic_exports, {
   WORKER_BASE_ENV: () => WORKER_BASE_ENV,
   acknowledgeMergeRequestReports: () => acknowledgeMergeRequestReports,
   acknowledgeReport: () => acknowledgeReport,
+  activeWorkerOfTask: () => activeWorkerOfTask,
   addOpenClosedManagerAlways: () => addOpenClosedManagerAlways,
   addWorker: () => addWorker,
   answerMessage: () => answerMessage,
@@ -109,6 +110,7 @@ __export(maestro_epic_exports, {
   landingStops: () => landingStops,
   lastScriptRefusal: () => lastScriptRefusal,
   launchCommandFor: () => launchCommandFor,
+  launchPane: () => launchPane,
   linkTasks: () => linkTasks,
   listEpicSummaries: () => listEpicSummaries,
   listEpics: () => listEpics,
@@ -118,6 +120,7 @@ __export(maestro_epic_exports, {
   managerQuestionRefusal: () => managerQuestionRefusal,
   markManagerUnreachable: () => markManagerUnreachable,
   mergeOutcomeMessage: () => mergeOutcomeMessage,
+  mergeOutcomeNotifiesWorker: () => mergeOutcomeNotifiesWorker,
   newInboxAnnouncements: () => newInboxAnnouncements,
   newInboxViews: () => newInboxViews,
   noStopCommitReason: () => noStopCommitReason,
@@ -1989,6 +1992,19 @@ function recordedWorker(projectRoot, task) {
   const mine = state.workers.filter((w) => w.task && import_node_path16.default.basename(w.task) === base);
   return [...mine].reverse().find((w) => !w.finished_at) ?? mine[mine.length - 1] ?? null;
 }
+function activeWorkerOfTask(projectRoot, task) {
+  const epic = epicOfTask(projectRoot, task);
+  if (!epic) return null;
+  const worker = recordedWorker(projectRoot, task);
+  return worker && !worker.finished_at ? { epic, name: worker.name } : null;
+}
+function launchPane(flag, env) {
+  for (const candidate of [flag, env.HERDR_PANE_ID]) {
+    const pane = candidate?.trim();
+    if (pane && isValidPaneId(pane)) return pane;
+  }
+  return void 0;
+}
 function recordedManagerApproval(projectRoot, task) {
   const value = recordedWorker(projectRoot, task)?.manager_approval;
   return typeof value === "boolean" ? value : null;
@@ -3395,11 +3411,16 @@ function answerMessage(task, id) {
 function mergeOutcomeMessage(task, outcome) {
   if (outcome.kind === "merged")
     return `Merge outcome for ${task}: merged as ${outcome.sha}. Your merge request is answered; nothing more to land.`;
-  if (outcome.kind === "refused")
-    return `Merge outcome for ${task}: refused. ${outcome.reason} Fix that on the task branch, then send a new merge request.`;
+  if (outcome.kind === "refused") {
+    const paths = outcome.paths?.length ? ` Paths: ${outcome.paths.join(", ")}.` : "";
+    return `Merge outcome for ${task}: refused. ${outcome.reason}${paths} Fix that on the task branch, then send a new merge request.`;
+  }
   const where = outcome.file ? ` Failing file: ${outcome.file}.` : "";
   const why = outcome.detail ? ` ${outcome.detail}` : "";
   return `Merge outcome for ${task}: merged, but VERIFY FAILED.${where}${why} The manager applies the fix on the host; do not merge again.`;
+}
+function mergeOutcomeNotifiesWorker(outcome) {
+  return outcome.kind !== "refused" || outcome.workerFixes === true;
 }
 function managerMessageLine(text2) {
   return `${MANAGER_MESSAGE_MARKER} ${text2.replace(/\s+/g, " ").trim()}`;
@@ -4449,6 +4470,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   WORKER_BASE_ENV,
   acknowledgeMergeRequestReports,
   acknowledgeReport,
+  activeWorkerOfTask,
   addOpenClosedManagerAlways,
   addWorker,
   answerMessage,
@@ -4509,6 +4531,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   landingStops,
   lastScriptRefusal,
   launchCommandFor,
+  launchPane,
   linkTasks,
   listEpicSummaries,
   listEpics,
@@ -4518,6 +4541,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   managerQuestionRefusal,
   markManagerUnreachable,
   mergeOutcomeMessage,
+  mergeOutcomeNotifiesWorker,
   newInboxAnnouncements,
   newInboxViews,
   noStopCommitReason,
