@@ -18,6 +18,7 @@ describe("the Docker socket is never mounted (262)", () => {
     const input: MountInput = {
       repoRoot: repo,
       worktreePath: "/home/u/gits/proj-task-262",
+      worktreeAdmin: `${repo}/.git/worktrees/task-262`,
       filteredSettingsLocal: "/tmp/w/settings.local.json",
       filteredSettings: "/tmp/w/settings.json",
       exists: () => true,

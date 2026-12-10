@@ -314,7 +314,11 @@ function prepareContainerDependencies({
       name,
       filename: path.basename(taskRel),
       repoRoot: root,
-      mounts: rt.workerMounts(mountInput),
+      mounts: rt.workerMounts({
+        ...mountInput,
+        agentFree: true,
+        worktreeAdmin: rt.worktreeAdminDir(root, worktreePath),
+      }),
       baseCommit,
     })
   );
@@ -337,7 +341,18 @@ function prepareContainerDependencies({
   const extra = { modules: { hostDir, dirs }, pnpmStoreVolume: pm === "pnpm" ? rt.pnpmStoreVolumeName(root) : null };
   const t1 = Date.now();
   const install = RUN_DOCKER(
-    rt.workerInstallArgs({ tag, name, worktreePath, mounts: rt.workerMounts({ ...mountInput, ...extra }), command })
+    rt.workerInstallArgs({
+      tag,
+      name,
+      worktreePath,
+      mounts: rt.workerMounts({
+        ...mountInput,
+        ...extra,
+        agentFree: true,
+        worktreeAdmin: rt.worktreeAdminDir(root, worktreePath),
+      }),
+      command,
+    })
   );
   if (install.status !== 0) {
     say(
@@ -617,7 +632,30 @@ try {
           baseCommit,
           modulePoints,
         });
-        const mounts = rt.workerMounts({ ...mountInput, ...deps });
+        // `281`: the agent's container never gets a writable .git/worktrees. When no prepare step made the
+        // worktree (no install, or it failed), make it now in an agent-free step; fail loudly if that fails.
+        if (worktreePath && !rt.worktreeAdminDir(root, worktreePath)) {
+          const made = RUN_DOCKER(
+            rt.workerPrepareArgs({
+              tag,
+              name,
+              filename: path.basename(taskRel),
+              repoRoot: root,
+              mounts: rt.workerMounts({ ...mountInput, agentFree: true, worktreeAdmin: null }),
+              baseCommit,
+              installFollows: false,
+            })
+          );
+          if (!rt.worktreeAdminDir(root, worktreePath))
+            fail(
+              `could not create the task worktree ${worktreePath} (exit ${made.status}); the worker was not started, because its container must not get a writable .git/worktrees`
+            );
+        }
+        const mounts = rt.workerMounts({
+          ...mountInput,
+          ...deps,
+          worktreeAdmin: rt.worktreeAdminDir(root, worktreePath),
+        });
         const args = rt.workerRunArgs({
           tag,
           name,

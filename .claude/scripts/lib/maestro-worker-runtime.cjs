@@ -141,6 +141,7 @@ __export(maestro_worker_runtime_exports, {
   workerRunArgs: () => workerRunArgs,
   workerTranscriptDir: () => workerTranscriptDir,
   workspaceModuleDirs: () => workspaceModuleDirs,
+  worktreeAdminDir: () => worktreeAdminDir,
   worktreeMountPath: () => worktreeMountPath,
   worktreePackageManager: () => worktreePackageManager,
   writeBuildContext: () => writeBuildContext
@@ -214,14 +215,33 @@ var READONLY_PATHS = [
   ".git/hooks",
   ".git/config"
 ];
-var GIT_WRITABLE_PATHS = [
-  ".git/objects",
-  ".git/refs",
-  ".git/logs",
-  ".git/worktrees",
-  ".git/lfs",
-  ".git/rr-cache"
-];
+var GIT_WRITABLE_PATHS = [".git/objects", ".git/refs", ".git/logs", ".git/lfs", ".git/rr-cache"];
+var WORKTREES_ADMIN_PATH = ".git/worktrees";
+var CONTAINER_GIT_CONFIG = [["gc.worktreePruneExpire", "never"]];
+function containerGitConfigArgs() {
+  const args = ["-e", `GIT_CONFIG_COUNT=${CONTAINER_GIT_CONFIG.length}`];
+  CONTAINER_GIT_CONFIG.forEach(
+    ([k, v], i) => args.push("-e", `GIT_CONFIG_KEY_${i}=${k}`, "-e", `GIT_CONFIG_VALUE_${i}=${v}`)
+  );
+  return args;
+}
+function worktreeAdminDir(repoRoot, worktreePath) {
+  if (!worktreePath) return null;
+  try {
+    const text = import_node_fs3.default.readFileSync(import_node_path3.default.join(worktreePath, ".git"), "utf8");
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
+    if (!m) return null;
+    const dir = import_node_path3.default.resolve(worktreePath, m[1]);
+    const parent = import_node_path3.default.join(repoRoot, WORKTREES_ADMIN_PATH);
+    if (import_node_path3.default.dirname(dir) !== parent || import_node_path3.default.basename(dir) !== import_node_path3.default.basename(worktreePath)) return null;
+    if (!import_node_fs3.default.statSync(dir).isDirectory()) return null;
+    const back = import_node_fs3.default.readFileSync(import_node_path3.default.join(dir, "gitdir"), "utf8").trim();
+    const real = (p) => import_node_fs3.default.realpathSync(p);
+    return real(import_node_path3.default.resolve(dir, back)) === real(import_node_path3.default.join(worktreePath, ".git")) ? dir : null;
+  } catch {
+    return null;
+  }
+}
 var REF_GUARD_READONLY_PATHS = [".git/packed-refs"];
 var WORKER_BRANCH_ENV = "MAESTRO_WORKER_BRANCH";
 var REF_GUARD_LOCK_NOTE = `maestro worker: a git rebase or reset in the container may print "Unable to create '.git/packed-refs.lock': Read-only file system". That is expected and harmless: packed-refs is read-only so the worker cannot move the default branch.`;
@@ -456,6 +476,17 @@ function workerMounts(input) {
     const target = import_node_path3.default.join(repoRoot, rel);
     if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
   }
+  const worktrees = import_node_path3.default.join(repoRoot, WORKTREES_ADMIN_PATH);
+  const own = input.worktreeAdmin;
+  if (input.exists(worktrees)) {
+    const ownInside = !!own && import_node_path3.default.dirname(own) === worktrees && input.exists(own);
+    if (!ownInside && !input.agentFree)
+      throw new Error(
+        `the worker's worktree registration (${import_node_path3.default.join(worktrees, "<name>")}) does not exist, so the agent container cannot be given a read-only .git/worktrees with its own entry: create the worktree in an agent-free step first`
+      );
+    mounts.push({ source: worktrees, target: worktrees, readonly: ownInside });
+    if (ownInside) mounts.push({ source: own, target: own, readonly: false });
+  }
   const branch = input.defaultBranch?.trim();
   const refFiles = [...REF_GUARD_READONLY_PATHS];
   if (branch && !branch.split("/").some((s) => s === "" || s === "." || s === ".."))
@@ -577,7 +608,9 @@ function installCommandFor(pm) {
 }
 function workerPrepareArgs(o) {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-prepare`];
-  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", `${WORKER_INSTALL_FOLLOWS_ENV}=1`);
+  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`);
+  if (o.installFollows !== false) args.push("-e", `${WORKER_INSTALL_FOLLOWS_ENV}=1`);
+  args.push(...containerGitConfigArgs());
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
   const ownBranch = worktreeBranchFor(o.filename);
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
@@ -588,6 +621,7 @@ function workerPrepareArgs(o) {
 function workerInstallArgs(o) {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-install`];
   args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", "CI=true");
+  args.push(...containerGitConfigArgs());
   if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
     args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
   for (const m of o.mounts) args.push("-v", mountArg(m));
@@ -610,6 +644,7 @@ function workerRunArgs(o) {
   const args = ["run", "-it", "--rm", "--init", "--name", containerNameFor(o.name)];
   args.push("-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", `${WORKER_RUNTIME_ENV}=docker`);
   args.push("-e", "CLAUDE_GUARDRAILS=off");
+  args.push(...containerGitConfigArgs());
   if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
@@ -1872,6 +1907,7 @@ function queryAvailable(docker) {
   workerRunArgs,
   workerTranscriptDir,
   workspaceModuleDirs,
+  worktreeAdminDir,
   worktreeMountPath,
   worktreePackageManager,
   writeBuildContext

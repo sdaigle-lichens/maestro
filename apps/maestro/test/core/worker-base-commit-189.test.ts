@@ -45,7 +45,9 @@ beforeEach(() => {
       `    if [ "$2" = "inspect" ] && [ "$3" = "--format" ]; then exit 0; fi`,
       `    if [ "$3" = "$EXISTING_TAG" ]; then exit 0; else exit 1; fi ;;`,
       `  build) exit 0 ;;`,
-      `  run) exit 0 ;;`,
+      `  run)`,
+      `    case "$*" in *-prepare*) N=$(echo "$*" | awk '{print $NF}'); N=\${N%%-*}; git -C "$CLAUDE_PROJECT_DIR" worktree add -q "$CLAUDE_PROJECT_DIR-task-$N" -b "task-$N" >/dev/null 2>&1; exit 0 ;; esac`,
+      `    exit 0 ;;`,
       `esac`,
       `exit 0`,
     ].join("\n")

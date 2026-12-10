@@ -241,7 +241,14 @@ describe("the read-only ref files in the mount list (191)", () => {
   const wt = "/home/u/gits/proj-task-191";
   const abs = (rel: string) => path.join(root, rel);
   const mounts = (exists: (p: string) => boolean, defaultBranch: string | null | undefined = "main") =>
-    workerMounts({ repoRoot: root, worktreePath: wt, filteredSettingsLocal: null, exists, defaultBranch });
+    workerMounts({
+      repoRoot: root,
+      worktreePath: wt,
+      filteredSettingsLocal: null,
+      exists,
+      defaultBranch,
+      worktreeAdmin: abs(".git/worktrees/task-191"),
+    });
   const all = () => true;
 
   it("mounts packed-refs and the default branch's ref file read-only, after the writable refs directory", () => {

@@ -75,14 +75,59 @@ export const READONLY_PATHS = [
  * commits and its own branch need. `refs` holds every branch, so the mounts do NOT stop a worker from
  * writing another branch's ref (the default branch included).
  */
-export const GIT_WRITABLE_PATHS = [
-  ".git/objects",
-  ".git/refs",
-  ".git/logs",
-  ".git/worktrees",
-  ".git/lfs",
-  ".git/rr-cache",
-] as const;
+export const GIT_WRITABLE_PATHS = [".git/objects", ".git/refs", ".git/logs", ".git/lfs", ".git/rr-cache"] as const;
+
+/**
+ * `281`: `.git/worktrees` holds every worktree's admin directory. It is mounted read-only, and only the
+ * worker's own `.git/worktrees/<name>` (`worktreeAdminDir`) is mounted writable over it, so a sibling's
+ * registration can be neither pruned, removed nor moved from a container (inside, every sibling looks
+ * missing and `git worktree prune` would delete its admin directory on the host). The agent's own
+ * container NEVER gets it writable: with no own entry `workerMounts` throws. Only a launcher-run step with
+ * no agent in it (`agentFree`: the prepare step that runs `git worktree add`, the install) may mount it
+ * writable, and only while the own entry does not exist yet.
+ */
+export const WORKTREES_ADMIN_PATH = ".git/worktrees";
+
+/**
+ * `281`: the container's git config through `GIT_CONFIG_COUNT`/`KEY_n`/`VALUE_n` (`.git/config` is read-only,
+ * so the environment is the way): a worktree is never pruned by age, so `git gc --auto` cannot delete
+ * a registration that looks missing.
+ */
+export const CONTAINER_GIT_CONFIG: ReadonlyArray<readonly [string, string]> = [["gc.worktreePruneExpire", "never"]];
+
+/** `281`: the `-e` arguments setting `CONTAINER_GIT_CONFIG`. */
+export function containerGitConfigArgs(): string[] {
+  const args = ["-e", `GIT_CONFIG_COUNT=${CONTAINER_GIT_CONFIG.length}`];
+  CONTAINER_GIT_CONFIG.forEach(([k, v], i) =>
+    args.push("-e", `GIT_CONFIG_KEY_${i}=${k}`, "-e", `GIT_CONFIG_VALUE_${i}=${v}`)
+  );
+  return args;
+}
+
+/**
+ * `281`: the host path of the worker's own admin directory (`<repo>/.git/worktrees/<name>`), read from
+ * its worktree's `.git` file; null when the worktree does not exist yet, the file is unreadable or it
+ * names anything outside the repository's `.git/worktrees`. The `.git` file is writable by the agent, so
+ * its word alone is not trusted: the entry counts only when its name is the worktree folder's own name AND
+ * its `gitdir` file points back to this worktree's `.git`. An entry pointed at a sibling fails both checks.
+ */
+export function worktreeAdminDir(repoRoot: string, worktreePath: string | null): string | null {
+  if (!worktreePath) return null;
+  try {
+    const text = fs.readFileSync(path.join(worktreePath, ".git"), "utf8");
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
+    if (!m) return null;
+    const dir = path.resolve(worktreePath, m[1] as string);
+    const parent = path.join(repoRoot, WORKTREES_ADMIN_PATH);
+    if (path.dirname(dir) !== parent || path.basename(dir) !== path.basename(worktreePath)) return null;
+    if (!fs.statSync(dir).isDirectory()) return null;
+    const back = fs.readFileSync(path.join(dir, "gitdir"), "utf8").trim();
+    const real = (p: string) => fs.realpathSync(p);
+    return real(path.resolve(dir, back)) === real(path.join(worktreePath, ".git")) ? dir : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * `191`: read-only file mounts laid over the writable `.git/refs`, those that exist: `packed-refs` and the
@@ -542,6 +587,10 @@ export interface MountInput {
    * `dirs` are worktree-relative package folders (`.` is the root). Needs `worktreePath`.
    */
   modules?: { hostDir: string; dirs: string[] } | null;
+  /** `281`: the worker's own `.git/worktrees/<name>` on the host (`worktreeAdminDir`), or null while its worktree does not exist. */
+  worktreeAdmin?: string | null;
+  /** `281`: true only for a launcher-run step that runs no agent (prepare, install); it may keep `.git/worktrees` writable while the own entry does not exist. */
+  agentFree?: boolean;
   /** `216`: the named docker volume holding the pnpm store, mounted at `CONTAINER_PNPM_STORE`. */
   pnpmStoreVolume?: string | null;
 }
@@ -567,6 +616,18 @@ export function workerMounts(input: MountInput): Mount[] {
   for (const rel of GIT_WRITABLE_PATHS) {
     const target = path.join(repoRoot, rel);
     if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
+  }
+  // `281`: the worktrees directory read-only, then the worker's own entry writable over it (a later mount wins).
+  const worktrees = path.join(repoRoot, WORKTREES_ADMIN_PATH);
+  const own = input.worktreeAdmin;
+  if (input.exists(worktrees)) {
+    const ownInside = !!own && path.dirname(own) === worktrees && input.exists(own);
+    if (!ownInside && !input.agentFree)
+      throw new Error(
+        `the worker's worktree registration (${path.join(worktrees, "<name>")}) does not exist, so the agent container cannot be given a read-only .git/worktrees with its own entry: create the worktree in an agent-free step first`
+      );
+    mounts.push({ source: worktrees, target: worktrees, readonly: ownInside });
+    if (ownInside) mounts.push({ source: own as string, target: own as string, readonly: false });
   }
   // `191`: files read-only over the writable refs directory (after it: a later mount wins).
   const branch = input.defaultBranch?.trim();
@@ -732,6 +793,8 @@ export interface PrepareArgsInput {
   mounts: Mount[];
   /** `189`: the host's default-branch commit at launch (see `WORKER_BASE_ENV`). */
   baseCommit?: string;
+  /** `281`: false when no install step follows (the worktree is made only so the agent container has its own entry). Default true. */
+  installFollows?: boolean;
 }
 
 /**
@@ -744,7 +807,9 @@ export interface PrepareArgsInput {
  */
 export function workerPrepareArgs(o: PrepareArgsInput): string[] {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-prepare`];
-  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", `${WORKER_INSTALL_FOLLOWS_ENV}=1`);
+  args.push("-e", `${WORKER_RUNTIME_ENV}=docker`);
+  if (o.installFollows !== false) args.push("-e", `${WORKER_INSTALL_FOLLOWS_ENV}=1`);
+  args.push(...containerGitConfigArgs()); // `281`
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
   const ownBranch = worktreeBranchFor(o.filename);
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
@@ -769,6 +834,7 @@ export interface InstallArgsInput {
 export function workerInstallArgs(o: InstallArgsInput): string[] {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-install`];
   args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", "CI=true");
+  args.push(...containerGitConfigArgs()); // `281`
   if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
     args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
   for (const m of o.mounts) args.push("-v", mountArg(m));
@@ -826,6 +892,8 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   args.push("-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", `${WORKER_RUNTIME_ENV}=docker`);
   // `272`: claude-tools 0.11.4's guardrails hook copy exits 0 on this; the container is the isolation.
   args.push("-e", "CLAUDE_GUARDRAILS=off");
+  // `281`: no age-based worktree pruning, so `git gc --auto` cannot delete a sibling's registration.
+  args.push(...containerGitConfigArgs());
   // `187`: Code Mode is read from the environment only, so the launcher sets it here.
   if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
   // `177`: the worker reads approval records from the read-only mount, wherever the host keeps them.

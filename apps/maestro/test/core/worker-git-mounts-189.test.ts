@@ -6,6 +6,8 @@
 // worker-base-commit-189.test.ts.
 
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import {
@@ -16,6 +18,9 @@ import {
   workerMounts,
   workerRunArgs,
   type Mount,
+  type MountInput,
+  WORKTREES_ADMIN_PATH,
+  worktreeAdminDir,
 } from "../../src/core/worker-runtime.js";
 
 const repo = "/home/u/gits/proj";
@@ -23,8 +28,15 @@ const wt = "/home/u/gits/proj-task-189";
 const abs = (rel: string) => path.join(repo, rel);
 
 /** Mounts for a repo where every listed path exists on the host. */
+// `281`: the own entry is given, as the launcher gives it once the worktree exists.
 function mountsWith(exists: (p: string) => boolean, worktreePath: string | null = wt): Mount[] {
-  return workerMounts({ repoRoot: repo, worktreePath, filteredSettingsLocal: null, exists });
+  return workerMounts({
+    repoRoot: repo,
+    worktreePath,
+    filteredSettingsLocal: null,
+    exists,
+    worktreeAdmin: abs(".git/worktrees/task-189"),
+  });
 }
 
 const everything = () => true;
@@ -98,7 +110,10 @@ describe("the writable git directories (189)", () => {
 
   it("the launcher creates the four directories it needs on the host, so the mounts have a target", () => {
     expect(GIT_REQUIRED_DIRS).toEqual([".git/objects", ".git/refs", ".git/logs", ".git/worktrees"]);
-    for (const rel of GIT_REQUIRED_DIRS) expect(GIT_WRITABLE_PATHS as readonly string[]).toContain(rel);
+    // `281`: .git/worktrees is the one required directory NOT in the plain writable list; its own entry is mounted instead.
+    for (const rel of GIT_REQUIRED_DIRS.filter((r) => r !== WORKTREES_ADMIN_PATH))
+      expect(GIT_WRITABLE_PATHS as readonly string[]).toContain(rel);
+    expect(GIT_WRITABLE_PATHS as readonly string[]).not.toContain(WORKTREES_ADMIN_PATH);
   });
 });
 
@@ -153,5 +168,120 @@ describe("docker run arguments for the git mounts (189)", () => {
   it("omits MAESTRO_WORKER_BASE when there is no base commit, so the worker can warn rather than guess", () => {
     const a = args({ baseCommit: undefined });
     expect(a.some((x) => x.startsWith(`${WORKER_BASE_ENV}=`))).toBe(false);
+  });
+});
+
+// `281`: the agent container gets .git/worktrees read-only, and only its own entry writable over it. Inside, every
+// sibling looks missing, so a prune there would delete the sibling's admin directory on the host.
+describe("the worker's own worktree registration (281)", () => {
+  const worktrees = abs(WORKTREES_ADMIN_PATH);
+  const own = abs(".git/worktrees/task-189");
+  const run = (over: Partial<MountInput> = {}): Mount[] =>
+    workerMounts({
+      repoRoot: repo,
+      worktreePath: wt,
+      filteredSettingsLocal: null,
+      exists: everything,
+      worktreeAdmin: own,
+      ...over,
+    });
+  const underWorktrees = (m: Mount[]) =>
+    m.filter((x) => x.target === worktrees || x.target.startsWith(worktrees + path.sep));
+
+  it("WORKTREES_ADMIN_PATH is .git/worktrees and is not in the plain writable list", () => {
+    expect(WORKTREES_ADMIN_PATH).toBe(".git/worktrees");
+    expect(GIT_WRITABLE_PATHS as readonly string[]).not.toContain(WORKTREES_ADMIN_PATH);
+  });
+
+  it("the agent container gets .git/worktrees read-only, then only its own entry writable over it, then the worktree", () => {
+    const m = run();
+    expect(underWorktrees(m)).toEqual([
+      { source: worktrees, target: worktrees, readonly: true },
+      { source: own, target: own, readonly: false },
+    ]);
+    expect(m[m.length - 1]).toEqual({ source: wt, target: wt, readonly: false });
+  });
+
+  it("the agent container never gets a writable .git/worktrees, whatever the registration state", () => {
+    const states: Array<[string, Partial<MountInput>]> = [
+      ["no own entry (first launch, no worktree yet)", { worktreeAdmin: null }],
+      ["own entry not given", { worktreeAdmin: undefined }],
+      ["own entry outside .git/worktrees", { worktreeAdmin: abs(".git/elsewhere/task-189") }],
+      ["own entry missing on disk", { exists: (p: string) => p !== own }],
+      ["no worktree path", { worktreePath: null, worktreeAdmin: null }],
+    ];
+    for (const [label, over] of states)
+      expect(() => run(over), label).toThrow(/create the worktree in an agent-free step first/);
+  });
+
+  it("an agent-free step may keep .git/worktrees writable while the own entry does not exist yet (prepare, first launch)", () => {
+    expect(underWorktrees(run({ agentFree: true, worktreeAdmin: null }))).toEqual([
+      { source: worktrees, target: worktrees, readonly: false },
+    ]);
+  });
+
+  it("an agent-free step with the own entry present still narrows .git/worktrees", () => {
+    expect(underWorktrees(run({ agentFree: true }))).toEqual([
+      { source: worktrees, target: worktrees, readonly: true },
+      { source: own, target: own, readonly: false },
+    ]);
+  });
+
+  it("without agentFree, no run mounts a writable path under .git/worktrees except the own entry", () => {
+    const existsCases = [everything, (p: string) => p !== own];
+    const admins: Array<string | null | undefined> = [null, undefined, own, abs(".git/elsewhere/task-189")];
+    let mounted = 0;
+    for (const exists of existsCases)
+      for (const worktreeAdmin of admins) {
+        let m: Mount[];
+        try {
+          m = run({ exists, worktreeAdmin });
+        } catch {
+          continue;
+        }
+        mounted++;
+        expect(
+          underWorktrees(m)
+            .filter((x) => !x.readonly)
+            .map((x) => x.target)
+        ).toEqual([own]);
+      }
+    expect(mounted).toBeGreaterThan(0);
+  });
+
+  it("a repo with no .git/worktrees needs no own entry and mounts nothing there", () => {
+    expect(underWorktrees(run({ exists: (p) => p !== worktrees && p !== own, worktreeAdmin: null }))).toEqual([]);
+  });
+});
+
+describe("worktreeAdminDir reads the worker's own entry from its .git file (281)", () => {
+  it("returns the existing entry, and null for every broken or foreign one", () => {
+    const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "worker-281-admin-")));
+    try {
+      const repoRoot = path.join(base, "repo");
+      const admin = path.join(repoRoot, ".git", "worktrees", "repo-task-281");
+      const folder = path.join(base, "repo-task-281");
+      fs.mkdirSync(admin, { recursive: true });
+      fs.mkdirSync(folder);
+      fs.writeFileSync(path.join(admin, "gitdir"), `${path.join(folder, ".git")}\n`); // git's back-pointer
+      const pointAt = (gitdir: string) => fs.writeFileSync(path.join(folder, ".git"), `gitdir: ${gitdir}\n`);
+      pointAt(admin);
+      expect(worktreeAdminDir(repoRoot, folder)).toBe(admin);
+      pointAt(path.relative(folder, admin));
+      expect(worktreeAdminDir(repoRoot, folder), "relative gitdir").toBe(admin);
+      expect(worktreeAdminDir(repoRoot, null), "no worktree yet").toBeNull();
+      pointAt(path.join(repoRoot, ".git", "worktrees", "gone"));
+      expect(worktreeAdminDir(repoRoot, folder), "missing entry").toBeNull();
+      const modules = path.join(repoRoot, ".git", "modules", "sub");
+      fs.mkdirSync(modules, { recursive: true });
+      pointAt(modules);
+      expect(worktreeAdminDir(repoRoot, folder), "outside .git/worktrees").toBeNull();
+      fs.writeFileSync(path.join(folder, ".git"), "not a gitdir line\n");
+      expect(worktreeAdminDir(repoRoot, folder), "unparseable .git file").toBeNull();
+      fs.rmSync(path.join(folder, ".git"));
+      expect(worktreeAdminDir(repoRoot, folder), "no .git file").toBeNull();
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
   });
 });

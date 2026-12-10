@@ -146,7 +146,13 @@ describe("the read block is dropped from the mounted settings (186)", () => {
   });
 
   it("a given settings.json copy replaces the mount source, only when the real file exists", () => {
-    const input = { repoRoot: "/r", worktreePath: null, filteredSettingsLocal: null, filteredSettings: "/f/s.json" };
+    const input = {
+      repoRoot: "/r",
+      worktreePath: null,
+      filteredSettingsLocal: null,
+      worktreeAdmin: "/r/.git/worktrees/task-1",
+      filteredSettings: "/f/s.json",
+    };
     const target = "/r/.claude/settings.json";
     expect(workerMounts({ ...input, exists: () => true }).find((m) => m.target === target)).toEqual({
       source: "/f/s.json",
@@ -188,7 +194,13 @@ describe("workerMounts and workerRunArgs (175)", () => {
   });
 
   it("builds docker run with the token by name only, the marker env, no herdr socket, and the host claude launch", () => {
-    const mounts = workerMounts({ repoRoot: repo, worktreePath: wt, filteredSettingsLocal: null, exists: () => true });
+    const mounts = workerMounts({
+      repoRoot: repo,
+      worktreePath: wt,
+      filteredSettingsLocal: null,
+      exists: () => true,
+      worktreeAdmin: path.join(repo, ".git/worktrees/task-175"),
+    });
     const args = workerRunArgs({
       tag: "img:1",
       name: "e1-175",
@@ -762,7 +774,7 @@ describe("project toolchain in the image (179)", () => {
     ])
       expect(args).toContain(k);
     const none = workerRunArgs({ tag: "t", name: "n", taskRel: "r", repoRoot: "/r", mounts: [] });
-    expect(none.join(" ")).not.toContain("GIT_");
+    expect(none.join(" ")).not.toMatch(/GIT_(AUTHOR|COMMITTER)_/);
     const ctx = tmp();
     writeBuildContext(ctx, spec(), { copyDir: () => undefined });
     for (const f of fs.readdirSync(ctx))

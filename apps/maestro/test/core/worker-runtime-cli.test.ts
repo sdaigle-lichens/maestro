@@ -56,6 +56,7 @@ beforeEach(() => {
       `    if [ "$3" = "$EXISTING_TAG" ]; then exit 0; else exit 1; fi ;;`,
       `  build) for a in "$@"; do ctx="$a"; done; if [ -n "$CTX_OUT" ]; then cp -R "$ctx" "$CTX_OUT"; fi; exit 0 ;;`,
       `  run)`,
+      `    case "$*" in *-prepare*) N=$(echo "$*" | awk '{print $NF}'); N=\${N%%-*}; git -C "$CLAUDE_PROJECT_DIR" worktree add -q "$CLAUDE_PROJECT_DIR-task-$N" -b "task-$N" >/dev/null 2>&1; exit 0 ;; esac`,
       `    if [ "$3" = "--entrypoint" ]; then printf '%s' "$PROBE_OUT"; exit \${PROBE_EXIT:-0}; fi`,
       `    printf '%s' "$CLAUDE_CODE_OAUTH_TOKEN" > "$TOKEN_ENV_OUT"`,
       `    for a in "$@"; do case "$a" in */.claude/settings.local.json:*) if [ -n "$SETTINGS_OUT" ]; then cp "\${a%%:*}" "$SETTINGS_OUT"; fi ;; esac; done`,
@@ -216,7 +217,7 @@ describe("the launcher run command (175)", () => {
     expect(mounts).toContain(`${worktree}:${worktree}`);
     // The mount point exists while the container runs and is removed after, being still empty.
     expect(fs.existsSync(path.join(tmp, "mount-seen"))).toBe(true);
-    expect(fs.existsSync(worktree)).toBe(false);
+    expect(fs.existsSync(path.join(worktree, ".git"))).toBe(true); // 281: the prepare step made it; it stays
 
     // The mounted settings.local.json is the copy with hooks removed, everything else kept.
     const seen = JSON.parse(fs.readFileSync(settingsOut, "utf8"));
@@ -258,28 +259,29 @@ describe("the launcher's worktree mount point and settings copies (186)", () => 
     expect(fs.readFileSync(path.join(worktree, "work.txt"), "utf8")).toBe("work\n");
   });
 
-  it("removes the empty directory when the container fails, keeping its exit code", async () => {
+  it("keeps the task worktree when the container fails, with its exit code", async () => {
     const { worktree, env } = await ready();
     for (const status of ["1", "125"]) {
       expect(launcher(RUN, { ...env, RUN_EXIT: status }).code).toBe(Number(status));
-      expect(fs.existsSync(worktree)).toBe(false);
+      // 281: the prepare step made the worktree; a failed container never removes it.
+      expect(fs.existsSync(path.join(worktree, ".git"))).toBe(true);
     }
   });
 
-  it("removes an empty leftover directory, but not when docker refused to start this container", async () => {
+  it("keeps a leftover directory when docker refused to start, and the worktree after a later run", async () => {
     const { worktree, env } = await ready();
     fs.mkdirSync(worktree);
     expect(launcher(RUN, { ...env, RUN_EXIT: "125" }).code).toBe(125);
     expect(fs.existsSync(worktree)).toBe(true);
     expect(launcher(RUN, env).code).toBe(0);
-    expect(fs.existsSync(worktree)).toBe(false);
+    expect(fs.existsSync(path.join(worktree, ".git"))).toBe(true);
   });
 
-  it("still removes it when the pane closes (SIGHUP) while the container runs", async () => {
+  it("keeps the worktree when the pane closes (SIGHUP) while the container runs", async () => {
     const { worktree, env } = await ready({ HANG_UP: "1" });
     expect(launcher(RUN, env).code).toBe(0);
     expect(fs.existsSync(path.join(tmp, "mount-seen"))).toBe(true);
-    expect(fs.existsSync(worktree)).toBe(false);
+    expect(fs.existsSync(path.join(worktree, ".git"))).toBe(true);
   });
 
   it("a launch that stops on a broken settings.local.json creates no directory", async () => {
