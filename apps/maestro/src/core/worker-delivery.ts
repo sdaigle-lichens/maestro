@@ -62,18 +62,36 @@ export function answerMessage(task: string, id: string): string {
 
 export type MergeOutcome =
   | { kind: "merged"; sha: string }
-  | { kind: "refused"; reason: string }
+  | {
+      kind: "refused";
+      reason: string;
+      /** `238`: true only when the worker must fix the cause on its task branch; absent means a host or main-checkout cause. */
+      workerFixes?: boolean;
+      /** `238`: the exact paths the worker must fix (a refusal it can fix names them). */
+      paths?: string[];
+    }
   | { kind: "verify-failed"; file?: string; detail?: string };
 
 /** What the host's `merge` did with the task's branch, as one line for the worker. */
 export function mergeOutcomeMessage(task: string, outcome: MergeOutcome): string {
   if (outcome.kind === "merged")
     return `Merge outcome for ${task}: merged as ${outcome.sha}. Your merge request is answered; nothing more to land.`;
-  if (outcome.kind === "refused")
-    return `Merge outcome for ${task}: refused. ${outcome.reason} Fix that on the task branch, then send a new merge request.`;
+  if (outcome.kind === "refused") {
+    const paths = outcome.paths?.length ? ` Paths: ${outcome.paths.join(", ")}.` : "";
+    return `Merge outcome for ${task}: refused. ${outcome.reason}${paths} Fix that on the task branch, then send a new merge request.`;
+  }
   const where = outcome.file ? ` Failing file: ${outcome.file}.` : "";
   const why = outcome.detail ? ` ${outcome.detail}` : "";
   return `Merge outcome for ${task}: merged, but VERIFY FAILED.${where}${why} The manager applies the fix on the host; do not merge again.`;
+}
+
+/**
+ * `238`: does the worker hear about this outcome? A refusal whose cause is on the host or in the main
+ * checkout (the manager's own uncommitted change, a staged file, a lock, an ignored folder) is not the
+ * worker's to fix, so only a refusal marked `workerFixes` is sent. Merged and verify-failed always are.
+ */
+export function mergeOutcomeNotifiesWorker(outcome: MergeOutcome): boolean {
+  return outcome.kind !== "refused" || outcome.workerFixes === true;
 }
 
 /** The one-line, marked message for `text`. */

@@ -633,6 +633,8 @@ try {
             email: capture("git", ["-C", root, "config", "user.email"]) || undefined,
           },
         });
+        // `238`: the pane is recorded too, for a resume as for a first launch: from --pane, else herdr's own
+        // HERDR_PANE_ID, so a worker relaunched in a new tab is reachable at its new pane.
         // `181`, `194`: record the worker's runtime and approval settings in its epic's worker record NOW, from
         // the settings in force at this launch. The record is first-write-wins, so the manager's later
         // add-worker keeps it, and a later edit of maestro.json never changes this worker.
@@ -640,7 +642,7 @@ try {
           const epics = require("./lib/maestro-epic.cjs");
           const slug = epics.epicOfTask(root, taskRel);
           if (slug)
-            epics.addWorker(root, slug, name, taskRel, undefined, {
+            epics.addWorker(root, slug, name, taskRel, epics.launchPane(flags.pane, process.env), {
               runtime: "docker",
               manager_approval: managerApproval,
               approvals_in_manager: approvalsInManager,

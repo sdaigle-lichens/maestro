@@ -588,6 +588,30 @@ export function recordedWorker(projectRoot: string, task: string): EpicWorker | 
 }
 
 /**
+ * `238`: the worker still recorded (not finished) for `task` in its epic, as `{ epic, name }`, or null. The
+ * host merge keeps the task worktree while this is non-null; `finish-worker` removes it.
+ */
+export function activeWorkerOfTask(projectRoot: string, task: string): { epic: string; name: string } | null {
+  const epic = epicOfTask(projectRoot, task);
+  if (!epic) return null;
+  const worker = recordedWorker(projectRoot, task);
+  return worker && !worker.finished_at ? { epic, name: worker.name } : null;
+}
+
+/**
+ * `238`: the herdr pane a launcher records for the worker it starts: its `--pane` flag, else the pane
+ * herdr says it runs in (`HERDR_PANE_ID`). A first launch and a resume read it the same way, so a worker
+ * relaunched in a new tab records the new pane. Undefined when neither is a valid pane id.
+ */
+export function launchPane(flag: string | undefined, env: Record<string, string | undefined>): string | undefined {
+  for (const candidate of [flag, env.HERDR_PANE_ID]) {
+    const pane = candidate?.trim();
+    if (pane && isValidPaneId(pane)) return pane;
+  }
+  return undefined;
+}
+
+/**
  * `181`: the `manager_approval` recorded for the worker on `task`, or null when no worker of the
  * task's epic is on record for it with a recorded value.
  */

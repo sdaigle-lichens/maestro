@@ -22,6 +22,8 @@ export {
   recordedManagerApproval,
   managerApprovalForTask,
   recordedWorker,
+  activeWorkerOfTask,
+  launchPane,
   approvalsInManagerForTask,
   approvalRouteForTask,
   markManagerUnreachable,
@@ -124,6 +126,7 @@ export {
   verdictMessage,
   answerMessage,
   mergeOutcomeMessage,
+  mergeOutcomeNotifiesWorker,
   herdrPaneRunner,
 } from "../worker-delivery.js";
 
