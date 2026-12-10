@@ -4685,6 +4685,48 @@
       "file": "inbox/r172-238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
       "at": "2026-12-10T14:57:45.119Z",
       "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r173",
+      "task": "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "file": "inbox/r173-274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "at": "2026-12-10T15:17:12.216Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r173",
+      "file": "inbox/r173-274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "at": "2026-12-10T15:19:17.333Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r174",
+      "task": "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "file": "inbox/r174-274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "at": "2026-12-10T15:19:38.796Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r174",
+      "file": "inbox/r174-274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "at": "2026-12-10T15:19:53.735Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r175",
+      "task": "274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "file": "inbox/r175-274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "at": "2026-12-10T15:19:44.313Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r175",
+      "file": "inbox/r175-274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
+      "at": "2026-12-10T15:22:09.956Z",
+      "by": "containerized-workers-manager"
     }
   ],
   "boundaries": {
