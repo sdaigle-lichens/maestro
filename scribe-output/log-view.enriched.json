@@ -2,6 +2,27 @@
   "concept": "log-view",
   "vertices": [
     {
+      "_key": "0be72d7007762840719c7c2f4fc0a792",
+      "purpose": "Formats the BROKEN WORKTREE report for one broken registration, followed by its indented recovery commands; shared by maestro-task-status.cjs and the epic ready list.",
+      "inputs": [
+        "mainRoot: the main checkout root",
+        "b: the broken registration"
+      ],
+      "outputs": [
+        "a multi-line report string"
+      ],
+      "cross_concept_refs": [
+        "task-queue",
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-path-helper"
+      ],
+      "sig_seen": "function formatBrokenRegistration(mainRoot: string, b: BrokenRegistration): string",
+      "hash_seen": "558cbfadf899b64f92ccdda46f863c18cc8f0d488111861b57d304a414afa32f"
+    },
+    {
       "_key": "0fad6d329da99349e467fef8c67d9479",
       "purpose": "Lists tracked files matched by the .worktreeinclude pattern list (ls-files --cached --ignored --exclude-from), dependency folders excluded, so they can be reported as skipped; null when git fails.",
       "inputs": [
@@ -38,6 +59,46 @@
       ],
       "sig_seen": "function orderSessions(sessions: SessionRecord[], roots: string[]): SessionRecord[]",
       "hash_seen": "1324afb21c2b3462d5beed6cb1fc5a60d0c0d841dcacb01fd1ceebf60569228c"
+    },
+    {
+      "_key": "16cb70fc3f804addf99bf5c890385cc0",
+      "purpose": "Lists the sibling <repo>-task-NNN folders of the main checkout whose .git file names a .git/worktrees admin directory that no longer exists, so git cannot run there; fs/path only.",
+      "inputs": [
+        "mainRoot: the main checkout root whose parent holds the task folders"
+      ],
+      "outputs": [
+        "BrokenRegistration[] sorted by folder name; empty when the parent cannot be read"
+      ],
+      "cross_concept_refs": [
+        "task-queue",
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-path-helper"
+      ],
+      "sig_seen": "function brokenRegistrations(mainRoot: string): BrokenRegistration[]",
+      "hash_seen": "af75a4e1ac3f5f3113f8b6c63e5d3d752de48182f3d5936773d9d12229903dd2"
+    },
+    {
+      "_key": "1894248b48ca212645cab5f26c51fa22",
+      "purpose": "Builds the ordered shell commands that rebuild a broken task worktree: save the uncommitted work as a patch from a temporary index, add the branch in a new folder, apply the patch, swap folders and run git worktree repair.",
+      "inputs": [
+        "mainRoot: the main checkout root",
+        "b: the broken registration"
+      ],
+      "outputs": [
+        "string[] of host shell commands, in order"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-path-helper"
+      ],
+      "sig_seen": "function recoveryCommands(mainRoot: string, b: BrokenRegistration): string[]",
+      "hash_seen": "6d55dcccb8ed4232ebdbc155a25e34550dfe061cb5b2a7a79a107e87cb6d1aad"
     },
     {
       "_key": "1aac0203bb9822731c11dadd05a1f7d1",
@@ -91,6 +152,21 @@
       ],
       "sig_seen": "export interface WorktreeIncludeProvision {",
       "hash_seen": "38b8dacbe66c072f68bfe0792455a0dc5c947230fe9799193a2be74d8b16c90c"
+    },
+    {
+      "_key": "29745a0bce24963ee9015bcb8aadf979",
+      "purpose": "Describes one task worktree folder whose .git file points to a missing .git/worktrees admin directory: the folder, its task-NNN branch and the missing gitdir.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-path-helper"
+      ],
+      "sig_seen": "export interface BrokenRegistration {",
+      "hash_seen": "9303906e87abac08bd65ea23260ebbabd5a29842805fb4164a5e171c14f9ae52"
     },
     {
       "_key": "2fb68c02e449330c45e2a40bab629f03",
@@ -417,6 +493,21 @@
       "hash_seen": "87caa881cc2e99ae0cfb12ea75326c0b4e8ea5c1ac15f9fc4352e0c0894e4669"
     },
     {
+      "_key": "c7a42daa0df145cbd8b2b2aeb57f1c6e",
+      "purpose": "Single-quotes a string for a POSIX shell, escaping embedded single quotes.",
+      "inputs": [
+        "s: the raw string"
+      ],
+      "outputs": [
+        "the shell-quoted string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function shq(s: string): string",
+      "hash_seen": "fb7ef628f1fadcb4e138ac92ae691f5d09ba053fa3fdde031d0013e476bada3d"
+    },
+    {
       "_key": "d07ea7da58709028139892d722d93405",
       "purpose": "Accepts a requested path as a viewing root only if git lists it as a linked worktree of the open project, with no fallback.",
       "inputs": [
@@ -686,6 +777,14 @@
       "reason": "Git is run through an injected runner."
     },
     {
+      "_key": "155e2ef5ffd07376669b8efff9db07df",
+      "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
+      "_key": "17c64902dabf0ad70999b44b6b2d4037",
+      "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
       "_key": "1b18ad4b27484abeb7ad85097a7ff045",
       "reason": "Matches the requested path against git's spelling."
     },
@@ -706,6 +805,10 @@
       "reason": "Every other matched ignored path is copied with copyIgnored, which never overwrites a file already in the worktree."
     },
     {
+      "_key": "2554d13ccaa5df70d3dba9f53433a603",
+      "reason": "Collects the broken folders it finds as BrokenRegistration records."
+    },
+    {
       "_key": "2878934703664bce929f934b023543c1",
       "reason": "Finds the selected session."
     },
@@ -716,6 +819,10 @@
     {
       "_key": "2913792c753fcbd1d840cd0a81d234d5",
       "reason": "Skips Maestro's own session, channel and config bookkeeping so it is never reported as work a commit would lose."
+    },
+    {
+      "_key": "2bc9ead4a5af9f1a5621ee8b1f909266",
+      "reason": "Returns its findings typed as BrokenRegistration."
     },
     {
       "_key": "2be48ab4ad279bfa32581b50f2029fa5",
@@ -758,6 +865,10 @@
       "reason": "Orders sessions of one project by start time."
     },
     {
+      "_key": "3d1c7880c11fd1177280abdc457abee9",
+      "reason": "Appends the recovery commands under the report line."
+    },
+    {
       "_key": "404945d7e9973a1c796fcd8d49242862",
       "reason": "Returns the registry API."
     },
@@ -796,6 +907,10 @@
     {
       "_key": "5d1e3ce55b043b4f3c145ba0bddc1728",
       "reason": "Finds the session receiving an entry."
+    },
+    {
+      "_key": "5e847deedf23a3f0e53051eb8e7c0228",
+      "reason": "Takes the broken registration the report describes."
     },
     {
       "_key": "6034873a4ede9b746970c3b7cd49b38b",
@@ -874,6 +989,10 @@
       "reason": "A symlink pointing outside the repository is skipped rather than copied."
     },
     {
+      "_key": "8bb88ec0b236ae98b8d82ce2601b0d36",
+      "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
       "_key": "8c03ff4fcfc8feb36872fd1f2ecc2209",
       "reason": "Compares logged agent types by bare name."
     },
@@ -896,6 +1015,10 @@
     {
       "_key": "9351b2060a9f7409c960dbc62740d773",
       "reason": "mergeSettingsLocal fills the worktree's settings.local.json with the main checkout's missing keys through mergeMissing."
+    },
+    {
+      "_key": "93c8c3a25617967e86062368d6986b39",
+      "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
       "_key": "93f66b958c103f9ba4ba51fdf6bb7e52",
@@ -932,6 +1055,10 @@
     {
       "_key": "a490f23f17ffd9495096d1778d949eec",
       "reason": "Searches the logged runs for the latest one of the agent type."
+    },
+    {
+      "_key": "a56617423d6aa29ca83419ac230b8578",
+      "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
       "_key": "a6b7f05c0c4d75d21d0aac8acb6115de",
@@ -972,6 +1099,10 @@
     {
       "_key": "baf85f459a3b684e566824b368d6eb93",
       "reason": "Git is run through an injected runner."
+    },
+    {
+      "_key": "bcba2dec0c831ba10c5cf7daadee1666",
+      "reason": "Takes the broken registration whose folder, branch and gitdir the commands name."
     },
     {
       "_key": "be97e18f3136674f63c91cf7281388ef",
@@ -1022,6 +1153,10 @@
       "reason": "Lists the project's linked worktrees."
     },
     {
+      "_key": "e003f9b94b77c18c280f796536beed47",
+      "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
       "_key": "e0218c1c14e722f13320b37242bba10d",
       "reason": "The worktree lister is injectable."
     },
@@ -1066,12 +1201,20 @@
       "reason": "Takes and returns session records."
     },
     {
+      "_key": "f7bbc5033984f92d55fd0d24f800b750",
+      "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
       "_key": "fa9ed7e34d712572a717321ffa304b5f",
       "reason": "Props: instances, selection, refs, connection state and cwd."
     },
     {
       "_key": "fdcbc8ffba36ba17f70c2c4ef31720ec",
       "reason": "Defines the registry API object."
+    },
+    {
+      "_key": "fec087ae26cc261981f309069f3764da",
+      "reason": "Quotes the temporary index path used to save the stranded work."
     }
   ]
 }
