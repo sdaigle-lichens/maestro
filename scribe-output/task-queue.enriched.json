@@ -19,6 +19,26 @@
       "hash_seen": "255827de71e0974ab0bb08bfdd9fe40db1d4d229b70c08cacf4aab2f595abd38"
     },
     {
+      "_key": "068c9c841bb64b924fd6e49f4f0e6e46",
+      "purpose": "238: the herdr pane a launcher records for the worker it starts: the --pane flag, else HERDR_PANE_ID from the environment, whichever is a valid pane id first; read the same way for a first launch and a resume, so a worker relaunched in a new tab records its new pane.",
+      "inputs": [
+        "flag: the --pane value, if any",
+        "env: the process environment"
+      ],
+      "outputs": [
+        "the pane id, or undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "herdr",
+        "worker-delivery"
+      ],
+      "sig_seen": "function launchPane(flag: string | undefined, env: Record<string, string | undefined>): string | undefined",
+      "hash_seen": "684570c98c4090472367b5df9f61e9a13607906a9572fa83c4183be975cb4659"
+    },
+    {
       "_key": "0c030394bf7b0d306056206f01085c16",
       "purpose": "Returns the epic a task belongs to from the tracker's epic field, or null; 221: reads the tracker without a freshness check, since a task's epic never changes while its worker runs.",
       "inputs": [
@@ -36,6 +56,28 @@
       ],
       "sig_seen": "function epicOfTask(projectRoot: string, filename: string): string | null",
       "hash_seen": "05006465653afefc781af1c0b4f62b1b2b5b81c282bc219859ca696087c0890a"
+    },
+    {
+      "_key": "0cfdfbc6c93b100e6f1d2e98b4d18e20",
+      "purpose": "132: writes a manager review request for a task: allocates an mNNN id from the log plus the inbox (173), claims it with an exclusive inbox pointer file, and logs the round; 221: a stale container writes only the pointer file, adopted later by the host.",
+      "inputs": [
+        "projectRoot",
+        "task",
+        "file: the review file",
+        "sender: optional sending session name"
+      ],
+      "outputs": [
+        "WrittenReviewRequest, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-review",
+        "epic-inbox",
+        "stale-container-view"
+      ],
+      "sig_seen": "function writeReviewRequest(projectRoot: string, task: string, file: string, sender?: string): WrittenReviewRequest | null",
+      "hash_seen": "bc1da0285d312cd6d5de4c06762b499321fa9086139ed33f4cc481e1a1876923"
     },
     {
       "_key": "0dc7bd142d696f521309be415905428a",
@@ -111,17 +153,39 @@
     },
     {
       "_key": "18078d1d49fb196e6b096de30ba562cb",
-      "purpose": "The shape of an epic's state.json; its `unreachable` map records, per task, the manager a worker failed to reach and, since 219, whether the manager's escalation to the user was found pending (`escalated`).",
+      "purpose": "The shape of an epic's state.json: its manager (name and, since 245, session_id), workers (each EpicWorker with task, pane, launch settings and finished_at), the append-only log of reports, notes, acks, reviews, verdicts, questions and answers, the boundaries record, and the per-task `unreachable` map (219: whether the manager's escalation was found pending).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "epic-state",
-        "approval-route"
+        "epics"
       ],
       "sig_seen": "export interface EpicState {",
-      "hash_seen": "d58d2928acfc20d6d1cb4c4a90656e7e0e9f0cd9e802189239bc8513b2f8c324"
+      "hash_seen": "2ebce6d45b32c4bda751d582f4d2d92e8d03c02c63d6f0790f786707a9bb25fd"
+    },
+    {
+      "_key": "1929c2d449f7d09599914516bcdc33a6",
+      "purpose": "132: records the manager's verdict on a review request; on the host it logs the verdict and also writes .verdicts/<id>-<task>.json (221), and in a stale container it only confirms a verdict already recorded, else throws telling the worker to wait for the manager's message.",
+      "inputs": [
+        "projectRoot",
+        "task",
+        "verdict: a ReviewVerdict",
+        "by: optional recorder name"
+      ],
+      "outputs": [
+        "RecordedVerdict"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-review",
+        "verdict",
+        "stale-container-view"
+      ],
+      "sig_seen": "function recordReviewVerdict(projectRoot: string, task: string, verdict: ReviewVerdict, by?: string): RecordedVerdict",
+      "hash_seen": "a3d8522c6f8f8166ded0cda2839b70bd54070bbd671d1c1e773189779b276346"
     },
     {
       "_key": "1dfcbd34fe80b0eb291258f3d46fea11",
@@ -183,24 +247,29 @@
     },
     {
       "_key": "335af66abc36f49a90289999fb1dd3c6",
-      "purpose": "Computes an epic's spawn view: unfinished tasks split into running (live claim), pending (recorded worker), waitingOnMerge (blockers done but unmerged or PR open) and ready, each ready task with its worker name, launch and prepare commands, plus free slots under the cap.",
+      "purpose": "The manager's spawn list (125): the epic's tasks whose tracker status is ready, every known blocker done and merged (146: an unmerged blocker puts the task in waitingOnMerge), and no live claim; a task recorded on an unfinished worker but not claimed is pending, not ready. The cap is the explicit argument or max_parallel_workers (251), and each entry carries its launch command for the configured model and runtime.",
       "inputs": [
         "projectRoot",
-        "slug",
-        "cap",
-        "home"
+        "slug: the epic",
+        "capArg: optional spawn cap",
+        "home",
+        "git: optional injected git runner"
       ],
       "outputs": [
-        "EpicReadyView"
+        "EpicReadyView: ready, pending, waitingOnMerge and the cap"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
         "spawn-list",
-        "epic-state"
+        "blockedBy-cascade",
+        "claims",
+        "epics"
       ],
-      "sig_seen": "function readyTasks(projectRoot: string, slug: string, cap: number = DEFAULT_SPAWN_CAP, home: string = os.homedir()): EpicReadyView",
-      "hash_seen": "ecfa8c1c819f2f4dfc5fe9c125310a6efdbabaf3ff2eac868bbc2cd4657a4ad6"
+      "sig_seen": "function readyTasks(projectRoot: string, slug: string, capArg: number | undefined = undefined, home: string = os.homedir(), git?: GitRunner): EpicReadyView",
+      "hash_seen": "23adc6bea5902ff2d4917017f6221e2b1491f4ef9c97b3ebd5adecf50e169fd1"
     },
     {
       "_key": "3538e1408c267711a69ab51161744377",
@@ -283,6 +352,25 @@
       "hash_seen": "5cc79285811209e17896851e3042fd5e8ca8861f316d3dff0dcaf849e321eec2"
     },
     {
+      "_key": "47f5d848a2191a3c5832748cdd9ebbbf",
+      "purpose": "171/221: inbox files no log entry names (reports, notes and mNNN review pointers written from a stale container view), read back into entries from their header lines so the manager still sees them.",
+      "inputs": [
+        "state",
+        "epicDir"
+      ],
+      "outputs": [
+        "inbox entries missing from the log"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-inbox",
+        "stale-container-view"
+      ],
+      "sig_seen": "function orphanInboxEntries(state: EpicState, epicDir: string): (EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry)[]",
+      "hash_seen": "5470e46715b96d4fff04a0146598a67def5d1d179278657c46634c00595e2a1b"
+    },
+    {
       "_key": "4900be733905e0e3dff9b761ed1e194f",
       "purpose": "Removes a task's claim file, but only when the calling session is the one that owns it.",
       "inputs": [
@@ -319,6 +407,28 @@
       "hash_seen": "a21ab5eae509718bd8f024e210f0aab5a63ef492c5392d146dfe88c86aa1f94b"
     },
     {
+      "_key": "4bb0bbd7ac56db6f2b77965cfb64bdfe",
+      "purpose": "245: what the sender of a --needs-reply note does when the receiving manager is not live, read from the main checkout's open_closed_managers config: never (the note waits), open (mode auto, or the epic is in the always-list) or ask the user.",
+      "inputs": [
+        "projectRoot",
+        "slug: the receiving epic"
+      ],
+      "outputs": [
+        "\"never\" | \"open\" | \"ask\""
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "open-manager",
+        "config"
+      ],
+      "sig_seen": "function openPolicyFor(projectRoot: string, slug: string): OpenPolicy",
+      "hash_seen": "06647f6e05998ca6fbdfc35c3852b095b438c58d181ca645bbdd84c20054ccd5"
+    },
+    {
       "_key": "4ce603d3d87cae4d15cd1dce5bea146c",
       "purpose": "Reads status.json from a tasks directory and returns it as a StatusMap, or an empty map if the file is missing, unparseable, or not an object.",
       "inputs": [
@@ -336,23 +446,42 @@
       "hash_seen": "ddc00feb47c83d99c84caec22507354bccbde9469b8295ddbe7d7bb96b3fb0e5"
     },
     {
-      "_key": "4e735a1964d429efa4a2d04cf64679e0",
-      "purpose": "Lists the inbox entries still waiting for the manager: unacked reports and notes, plus each task's latest review request with no verdict; 221: a .verdicts/ file also counts as deciding a request, and orphan inbox files are included.",
+      "_key": "4d3712dd87136393d17e1a93f19511a5",
+      "purpose": "176: the one-line watch pointer for an inbox entry: its kind, task or sending epic, a needs-reply mark (245) and the instruction to run reports <slug> before replying.",
       "inputs": [
-        "state",
-        "epicDir"
+        "entry: the EpicInboxView"
       ],
       "outputs": [
-        "EpicInboxEntry[]"
+        "the pointer line"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "inbox",
-        "manager-review"
+        "watch",
+        "epic-inbox"
+      ],
+      "sig_seen": "function inboxPointer(entry: EpicInboxView): string",
+      "hash_seen": "5403842ecaf14006096afc968d0e27cb8e932e0aa09e8b04ad26942cfab66315"
+    },
+    {
+      "_key": "4e735a1964d429efa4a2d04cf64679e0",
+      "purpose": "Lists the epic inbox entries still waiting for the manager, oldest first: reports and notes with no ack, review requests with no verdict that no newer request for the same task supersedes (221: a .verdicts/ file counts as a verdict), and questions with no answer; given the epic directory, orphan inbox files no log entry names are included too.",
+      "inputs": [
+        "state: the epic's state",
+        "epicDir: the epic folder, to read orphan inbox, verdict and answer files"
+      ],
+      "outputs": [
+        "EpicInboxEntry[] still waiting"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-inbox",
+        "stale-container-view",
+        "acknowledgement"
       ],
       "sig_seen": "function unacknowledgedReports(state: EpicState, epicDir?: string | null): EpicInboxEntry[]",
-      "hash_seen": "1dc36394f0f39f41c97d9a784a76332f14219d211b45a095d9323413dc1081e3"
+      "hash_seen": "06c7fcf2696f966e29eeca5ce4231eef3ab4b1f02bd64519299a57ac2e609c2f"
     },
     {
       "_key": "4f778e78a0d4ef3071efed32f696c208",
@@ -485,6 +614,73 @@
       ],
       "sig_seen": "function readTaskTracker(projectRoot: string): Record<string, TrackerEntry>",
       "hash_seen": "c4d376e46a745cae7ede588e109f404eda394f881b0d23c6ce0a08cd97aa4969"
+    },
+    {
+      "_key": "78ec4bcb66add0d2ab9e94af0643a171",
+      "purpose": "246: the waiting inbox entries a poll has not announced yet, deduplicated through the caller's seen set, as structured views with file paths; the doorbell server and newInboxAnnouncements are built on it.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "seen: keys already announced"
+      ],
+      "outputs": [
+        "EpicInboxView[]"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "epic-inbox",
+        "watch",
+        "doorbell"
+      ],
+      "sig_seen": "function newInboxViews(projectRoot: string, slug: string, seen: Set<string>): EpicInboxView[]",
+      "hash_seen": "e6968dbe4bdb9cb848e1ac3324c5723ce10e577df8d88cc602eeca172a8010e9"
+    },
+    {
+      "_key": "79e2a82e9bcfcbf5b3b425bde0150d36",
+      "purpose": "194: whether a session stored under the manager's name is open on this machine, using the claims liveness rule (isSessionLive: heartbeat, else a recent log) across every candidate project root's sessions; reads files only and cannot be used from a container.",
+      "inputs": [
+        "projectRoot",
+        "manager: the manager's session name",
+        "at: the time to judge liveness at"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "claims",
+        "liveness",
+        "epics"
+      ],
+      "sig_seen": "function isManagerSessionLive(projectRoot: string, manager: string, at: number = Date.now()): boolean",
+      "hash_seen": "0bb4bb2d1626b1716234cad996301e8066ce18cdcf5a771288360af22f1ec104"
+    },
+    {
+      "_key": "7b8d8d6512741f31d9f9bff52a72a7c9",
+      "purpose": "246: every inbox entry still waiting for the epic's manager, oldest first, with its file path; the doorbell server's full view.",
+      "inputs": [
+        "projectRoot",
+        "slug"
+      ],
+      "outputs": [
+        "EpicInboxView[]"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "epic-inbox",
+        "doorbell"
+      ],
+      "sig_seen": "function waitingInboxViews(projectRoot: string, slug: string): EpicInboxView[]",
+      "hash_seen": "ad5646aaf2d6f2795ad6869b342ba794f0deeac4b03b206786ae852d54d388b6"
     },
     {
       "_key": "8053d1c598cd7b816c1cdc5b1c3fabbf",
@@ -675,6 +871,25 @@
       "hash_seen": "08e26624bdcf0a8242829bd48bca6d49c366c7de05c1b18380d142000ea96269"
     },
     {
+      "_key": "a18028661ce0880893300284b9147e15",
+      "purpose": "196: drops worker side files from a task listing: a file sharing a task's number that has no ## Acceptance criteria section is not a task. Twin in maestro-tasks.cjs.",
+      "inputs": [
+        "sorted: candidate task file names, sorted",
+        "read: reads a file's text"
+      ],
+      "outputs": [
+        "the task files only"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "task-files",
+        "parity-pair"
+      ],
+      "sig_seen": "function withoutSideFiles(sorted: string[], read: (file: string) => string): string[]",
+      "hash_seen": "86e8380058e04cd1f4b1fb3f8f4b5c019e700b326703f7870869916662d21e01"
+    },
+    {
       "_key": "a1c77134536e9138a4b79ff35306ee42",
       "purpose": "Returns the current time as an ISO 8601 string.",
       "inputs": [],
@@ -686,6 +901,27 @@
       "tags": [],
       "sig_seen": "function now(): string",
       "hash_seen": "eee0a5ff5501551b0ea7f6fc18e286437193c5d497f46699b46a38b4a6ad101c"
+    },
+    {
+      "_key": "a6855d8d96eb512a87c3c96074f92a01",
+      "purpose": "250: whether the worker on a task sends its non-approval questions to its epic manager instead of the user: only a containerized worker whose approval route is manager-judges with an epic and a manager recorded; the coverage rule behind the worker question gate.",
+      "inputs": [
+        "projectRoot",
+        "task",
+        "cfg: the manager-approval config",
+        "containerWorker: whether the caller runs in a container"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-question-gate",
+        "epics"
+      ],
+      "sig_seen": "function questionsGoToManager(projectRoot: string, task: string, cfg: Parameters<typeof resolveManagerApproval>[0], containerWorker: boolean): boolean",
+      "hash_seen": "8f831b3ae6d8b2e1a810df181a26dc99588e24786e4d9fca6b9686ea62b792b0"
     },
     {
       "_key": "a91580ce491b4883b540c9b852087643",
@@ -720,6 +956,27 @@
       ],
       "sig_seen": "function looseViewOf(projectRoot: string, slug: string, dir: string): EpicState",
       "hash_seen": "3a3ffb5cd988094cc04b157562354cf3bd8574ff078f9f066b21746dece305b5"
+    },
+    {
+      "_key": "ae4e95a1080f2f229c16eefe36d8bf97",
+      "purpose": "245: plans how to open an epic's closed manager: claude --resume <id> when a session id is recorded, else a fresh /maestro-manager <slug>, launched from the main checkout; throws when the manager is live.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "at: the time liveness is judged at",
+        "home: the home directory"
+      ],
+      "outputs": [
+        "OpenManagerPlan"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "open-manager"
+      ],
+      "sig_seen": "function openManagerPlan(projectRoot: string, slug: string, at: number = Date.now(), home: string = os.homedir()): OpenManagerPlan",
+      "hash_seen": "76f63b259922dc0de8bbcb933a2fde9a4baaaf1c2792bde65503d582c8eafee9"
     },
     {
       "_key": "b2d02b1a58254edd866781ddeb6a4857",
@@ -760,6 +1017,28 @@
       "hash_seen": "48eece2fc7db41f28c4fb5c3b82f4830f9031891ca5602efb142bbd0bddd17d0"
     },
     {
+      "_key": "c1d425229745e5c66426684d723ebacf",
+      "purpose": "Writes a worker's report about its task into the epic inbox (084): claims an rNNN id with an exclusive inbox file and logs it under the epic lock; 221: from a stale container view only the inbox file is written and the manager picks it up as an orphan entry.",
+      "inputs": [
+        "projectRoot",
+        "task",
+        "body: the report text",
+        "sender: optional sending session name"
+      ],
+      "outputs": [
+        "WrittenReport, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-inbox",
+        "report",
+        "stale-container-view"
+      ],
+      "sig_seen": "function writeReport(projectRoot: string, task: string, body: string, sender?: string): WrittenReport | null",
+      "hash_seen": "075c0364b7d4a34962cc7fe80082875ac549a791d27c11d7fd9033d72f619511"
+    },
+    {
       "_key": "c2c9902ece96999d78d112e7c02d8158",
       "purpose": "Marks a worker finished in the epic state and, for a docker worker, removes its transcript folder and (216) its container-only node_modules.",
       "inputs": [
@@ -781,6 +1060,26 @@
       "hash_seen": "5f560c4e3caa49e3131ca183653ec68ba4844b3f600dbf1c1cf29f2ff305bf3e"
     },
     {
+      "_key": "c8807c34a4d75e84a3581013852983fb",
+      "purpose": "The epic's worker record for a task: the newest unfinished worker on it, else the last one recorded, else null. Reads state loosely (221) so a stale container view still finds its own record.",
+      "inputs": [
+        "projectRoot",
+        "task: the task file name"
+      ],
+      "outputs": [
+        "EpicWorker or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "stale-container-view",
+        "loose-read"
+      ],
+      "sig_seen": "function recordedWorker(projectRoot: string, task: string): EpicWorker | null",
+      "hash_seen": "9bc9f55dcd49a6d8505720cc991bc46b1b06bd238381a1cf81c53b63c29b7c6e"
+    },
+    {
       "_key": "d8ff7806335d0f2e4754f451e5acfb32",
       "purpose": "Lists the task queue for a project by resolving the main checkout, then reading the task files, status.json and claims and building the task records.",
       "inputs": [
@@ -797,6 +1096,26 @@
       ],
       "sig_seen": "function listTasks(projectRoot: string): MaestroTask[]",
       "hash_seen": "d770b3413c22b8897eb131795cc8624a5a036e4c34811650d94e709f9364530b"
+    },
+    {
+      "_key": "d92c5ab0820ff5ffff5dce90ca5aad02",
+      "purpose": "266: the slug of the epic whose recorded manager.session_id equals the given session id, or null; matched on the id, never the name, so a renamed manager is still found. The manager question gate uses it to tell whether the asking session is an epic manager.",
+      "inputs": [
+        "projectRoot",
+        "sessionId: the calling session's id"
+      ],
+      "outputs": [
+        "epic slug or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "manager-question-gate",
+        "session-id"
+      ],
+      "sig_seen": "function epicOfManagerSession(projectRoot: string, sessionId: string | null | undefined): string | null",
+      "hash_seen": "98f1202379ece5208854043f5a22fdaffd9ffb2e42623b2939fd3a3e9129b5a0"
     },
     {
       "_key": "e0c9d8bebb72839f0883e4a773e76464",
@@ -875,6 +1194,26 @@
       "hash_seen": "b076d45969c4c77d35736e8bfde2e7e823d3bcc1ce1d2ae2a4d291cc98bc4d06"
     },
     {
+      "_key": "ec711efb804c6ea8c7c429b7642665a0",
+      "purpose": "238: the worker still recorded and not finished for a task in its epic, as { epic, name }, or null when the task is in no epic or its worker is finished. maestro-task-status.cjs merge keeps the task worktree while this is non-null; finish-worker removes it.",
+      "inputs": [
+        "projectRoot",
+        "task: the task file name"
+      ],
+      "outputs": [
+        "{ epic, name } or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "worktree",
+        "finish-worker"
+      ],
+      "sig_seen": "function activeWorkerOfTask(projectRoot: string, task: string): { epic: string; name: string; } | null",
+      "hash_seen": "7b0fc9b68d27b284356a21b73bec12059563d7928cb30342c1390e579f975e9b"
+    },
+    {
       "_key": "ecc6d29d0257ec7f171713d246611a1e",
       "purpose": "Marks one task done, drops its claim, rebuilds and persists the cascade so dependents can become ready, and returns the refreshed queue; an unknown file returns the queue unchanged.",
       "inputs": [
@@ -892,6 +1231,26 @@
       ],
       "sig_seen": "function closeTask(projectRoot: string, filename: string): MaestroTask[]",
       "hash_seen": "b2ac92e93a7ae9759ed7a627ac02a173cca01b1bd18c41ccbadcfaccddc41999"
+    },
+    {
+      "_key": "ee19c974769f190c5ba4bbd73bacad3b",
+      "purpose": "Records the epic's manager name under the epic lock; 245: a given session id is stored beside it, and when none is given the id already recorded is kept, so a rename never loses it.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "name: the manager's session name",
+        "sessionId: optional calling session id"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "epic-state",
+        "session-id"
+      ],
+      "sig_seen": "function setManager(projectRoot: string, slug: string, name: string, sessionId?: string | null): void",
+      "hash_seen": "b6c51e21e1dd5e9db2a1489df2dbbee826463adde079a3cd96e4d840b9924cff"
     },
     {
       "_key": "f0e6e0ce829f9ba2613e24eabddf6855",
@@ -1364,6 +1723,10 @@
       "reason": "Treats the parsed JSON as a partial EpicState to normalise field by field."
     },
     {
+      "_key": "98707619495c1ca891b65c77cef0b118",
+      "reason": "Rejects a missing or malformed session id before scanning any epic."
+    },
+    {
       "_key": "99ab68bdb2eea01840539f8ff741c33a",
       "reason": "221: the task's epic is read from the tracker without a freshness check."
     },
@@ -1378,6 +1741,10 @@
     {
       "_key": "9d38ea93f1f704cb2e6156d3c078beba",
       "reason": "Inbox entries include orphan files the log no longer names."
+    },
+    {
+      "_key": "9d5916783fab62a064214b26bf57e0e5",
+      "reason": "Walks every epic in the project to find the one whose manager is this session."
     },
     {
       "_key": "9ffa755bf1f89cae07ff451d7316212a",
@@ -1574,6 +1941,10 @@
     {
       "_key": "e0fb77a853ef26dc42680738a662fec2",
       "reason": "claimSessionName reads the claim file through readClaimFile to get the recorded session name."
+    },
+    {
+      "_key": "e12404fdeb1052637cb3c440fe76926c",
+      "reason": "Reads each epic's state to compare its recorded manager.session_id with the session."
     },
     {
       "_key": "e2348168b17c8d313994d523773aa20d",

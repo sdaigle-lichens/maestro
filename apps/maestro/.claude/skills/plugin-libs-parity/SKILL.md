@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.41"
-  last-update: 291a61bea5994b1b4ae3840e62c05ac77c3e423e
+  version: "3.42"
+  last-update: dae65116cf47d037da038b6825d35eac43843b72
 ---
 
 # Core ↔ plugin parity
@@ -428,6 +428,15 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   new task worktree, merging `.claude/settings.local.json` instead of overwriting it; git itself matches the
   list, through the injected runner). `maestro-task-status.cjs` requires both on both worktree-creating
   paths, so an edit to what gets copied needs the rebuild. No new imports; the grep stays `0`.
+- `238`: `maestro-epic` adds `activeWorkerOfTask` and `launchPane` (`epics.ts`) and
+  `mergeOutcomeNotifiesWorker` (`worker-delivery.ts`). Three plugin scripts call them through the epic
+  bundle: `maestro-task-status.cjs merge` (`activeWorkerOfTask`, required lazily in a try/catch, so an
+  older bundle without it reads as "no worker" and the worktree is removed as before;
+  `mergeOutcomeNotifiesWorker` is called without a guard, but inside the merge-outcome try/catch, so a
+  missing export means no message rather than a failed merge), and `maestro-worker-runtime.cjs run`
+  (`epics.launchPane`, called while it records the worker inside a best-effort try/catch, so with a
+  missing export the launch-time record is skipped and only the manager's later `add-worker` records it).
+  No new imports; the grep stays `0`.
 
 ## Why the build is so specific
 
