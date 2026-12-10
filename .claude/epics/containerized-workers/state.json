@@ -456,7 +456,8 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-10T15:29:07.185Z"
     },
     {
       "name": "containerized-workers-274",
@@ -466,7 +467,7 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true,
-      "pane": "w9:p2V"
+      "finished_at": "2026-12-10T15:29:08.816Z"
     }
   ],
   "log": [
