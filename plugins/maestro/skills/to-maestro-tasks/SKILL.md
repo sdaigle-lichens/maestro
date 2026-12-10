@@ -28,6 +28,16 @@ Whatever those skills produce (a clarified intent, a design brief) carries into 
 
 **Look at the queue first.** Before proposing any new task, list the queue's ready tasks that no session has claimed or been spawned for (`status.json`; for an epic, `maestro-epic.cjs ready <slug>`). If one already covers the same behaviour or the same passage as the request, propose amending it instead of writing a new task, say which task and why, and let the user choose; `references/epics.md` has the rules (add only, host only, re-sync, note the manager). A claimed or running task is never amended, only named as related.
 
+**Then check the other direction.** Read the open tasks (ready **and** blocked) that change the same behaviour or touch the same surfaces as the request, and ask what the new work does *to them*. Only those tasks, not the whole queue:
+
+| The new work… | Propose |
+| --- | --- |
+| does what an open task asks, or removes the thing it fixes | closing it: a one-line note under its title naming the task that replaces it, then `maestro-task-status.cjs done <file>` |
+| contradicts an open task (a different rule, label or owner for the same case) | one rule: edit the open task, or fold it into the new one, and drop a blocker that no longer applies |
+| makes a fact in an open task stale (a precondition, a file it cites, a step another task already did) | the edit that brings it up to date |
+
+Show these proposals beside the new tasks in Step 3. Each one waits for the user's approval. They follow the same rules as amending (host only, never a claimed or running task, re-`sync`, note the manager; `references/epics.md`). A task you close that belongs to an epic gets a report to that epic (`maestro-epic.cjs report --task <file>`) saying it was closed without work and where the work went, so its manager doesn't wait for a merge.
+
 Decide **how many tasks this needs — starting from one.** Each task file is a full orchestrator run: classification, the start skills, and a cold-spawned subagent per success-path step that re-derives the project context. Two tasks where one would do roughly doubles the tokens and adds a handoff that can lose intent.
 
 **Default to a single task.** Split only when a boundary meets one of these:
