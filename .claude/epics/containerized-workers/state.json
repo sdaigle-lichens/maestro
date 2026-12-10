@@ -4639,6 +4639,51 @@
       "file": "inbox/r169-273-the-docker-worker-image-provides-git-2-42-or-later-and-the-extra-node-versions-a-project-declares-so-a-project-s-suite-can-be-green-in-the-container.md",
       "at": "2026-12-09T02:52:54.854Z",
       "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r170",
+      "task": "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "file": "inbox/r170-238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "at": "2026-12-10T14:49:10.838Z",
+      "from": "containerized-workers-238"
+    },
+    {
+      "kind": "ack",
+      "id": "r170",
+      "file": "inbox/r170-238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "at": "2026-12-10T14:55:55.154Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r171",
+      "task": "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "file": "inbox/r171-238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "at": "2026-12-10T14:56:17.416Z",
+      "from": "containerized-workers-238"
+    },
+    {
+      "kind": "ack",
+      "id": "r171",
+      "file": "inbox/r171-238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "at": "2026-12-10T14:56:26.982Z",
+      "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r172",
+      "task": "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "file": "inbox/r172-238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "at": "2026-12-10T14:56:23.481Z",
+      "from": "containerized-workers-238"
+    },
+    {
+      "kind": "ack",
+      "id": "r172",
+      "file": "inbox/r172-238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md",
+      "at": "2026-12-10T14:57:45.119Z",
+      "by": "containerized-workers-manager"
     }
   ],
   "boundaries": {
