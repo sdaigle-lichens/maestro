@@ -1,5 +1,10 @@
 # CI runs the two pre-160 negative-control test files instead of failing on a shallow checkout
 
+> **Closed without work (ticket review, 2026-12-10): obsolete.** Task 277 removed the negative control
+> that ran the pre-160 plugin from `git archive` (see the header comment of
+> `apps/maestro/test/core/interim-stop-160-qa.test.ts`); no test references commit `ea0a2b0` any more,
+> so a shallow CI checkout no longer fails on it.
+
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
 

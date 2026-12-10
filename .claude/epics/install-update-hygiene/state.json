@@ -364,6 +364,20 @@
       "subject": "New task 257 touches the approval guard, same code as your 255",
       "file": "inbox/n008-from-containerized-workers.md",
       "at": "2026-12-06T23:49:02.425Z"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "254-the-scribe-uses-the-scribe-to-test-route-only-when-every-remaining-edit-is-a-test-edit-and-ends-partial-when-a-source-change-is-needed-too.md",
+      "file": "inbox/r010-254-the-scribe-uses-the-scribe-to-test-route-only-when-every-remaining-edit-is-a-test-edit-and-ends-partial-when-a-source-change-is-needed-too.md",
+      "at": "2026-12-10T15:46:09.126Z"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "255-the-approval-guard-reads-shell-commands-with-one-shared-walker-and-the-two-write-guards-share-one-path-resolver.md",
+      "file": "inbox/r011-255-the-approval-guard-reads-shell-commands-with-one-shared-walker-and-the-two-write-guards-share-one-path-resolver.md",
+      "at": "2026-12-10T15:46:09.189Z"
     }
   ],
   "boundaries": {

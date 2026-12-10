@@ -1198,15 +1198,12 @@
   },
   "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md": {
     "status": "ready",
-    "blockedBy": [
-      "210-an-epic-s-end-boundary-scopes-the-epic-s-own-merged-code-and-mark-merged-cleans-up-a-pr-task-s-worktree-and-branch.md"
-    ],
+    "blockedBy": [],
     "epic": "multi-epic-coordination"
   },
   "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md": {
     "status": "blocked",
     "blockedBy": [
-      "211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md",
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
     "epic": "containerized-workers"
@@ -1224,7 +1221,7 @@
     }
   },
   "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md": {
-    "status": "blocked",
+    "status": "done",
     "blockedBy": [
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
@@ -1249,9 +1246,7 @@
   },
   "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md": {
     "status": "ready",
-    "blockedBy": [
-      "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
-    ],
+    "blockedBy": [],
     "epic": "containerized-workers"
   },
   "219-the-user-s-answer-to-a-manager-s-approval-escalation-is-reliably-recorded-and-a-failure-to-record-it-is-visible.md": {
@@ -1315,9 +1310,7 @@
   },
   "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
     "status": "ready",
-    "blockedBy": [
-      "228-the-approval-guard-judges-what-a-call-does-not-the-words-inside-a-file-being-written-and-only-the-epic-s-manager-can-record-an-approval.md"
-    ],
+    "blockedBy": [],
     "epic": "containerized-workers"
   },
   "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md": {
@@ -1428,9 +1421,7 @@
   },
   "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md": {
     "status": "ready",
-    "blockedBy": [
-      "227-the-seeded-default-workflows-carry-a-route-from-the-scribe-step-back-to-the-test-step-for-a-test-change-the-scribe-cannot-make.md"
-    ],
+    "blockedBy": [],
     "epic": "containerized-workers"
   },
   "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md": {
@@ -1454,11 +1445,11 @@
     }
   },
   "242-ci-runs-the-two-pre-160-negative-control-test-files-instead-of-failing-on-a-shallow-checkout.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": []
   },
   "243-check-on-the-current-maestro-whether-the-approval-guard-still-refuses-a-worker-s-read-only-epic-calls-and-whether-a-refused-epic-lookup-is-still-read-as-no-epic-and-fix-what-is-still-real.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": []
   },
   "244-a-manager-can-start-a-host-worker-in-a-project-installed-in-ignored-mode-where-git-ignores-the-task-file.md": {
@@ -1553,12 +1544,12 @@
     "epic": "install-update-hygiene"
   },
   "254-the-scribe-uses-the-scribe-to-test-route-only-when-every-remaining-edit-is-a-test-edit-and-ends-partial-when-a-source-change-is-needed-too.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene"
   },
   "255-the-approval-guard-reads-shell-commands-with-one-shared-walker-and-the-two-write-guards-share-one-path-resolver.md": {
-    "status": "blocked",
+    "status": "done",
     "blockedBy": [
       "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
       "241-when-the-approval-guard-refuses-a-session-that-is-not-the-epic-s-recorded-manager-the-refusal-names-both-names-and-tells-it-to-ask-the-user-before-running-set-manager.md"
@@ -1591,7 +1582,7 @@
     }
   },
   "259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers"
   },
@@ -1758,5 +1749,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md"
+    ],
+    "epic": "manager-worker-messaging"
   }
 }

@@ -1,5 +1,10 @@
 # A project with Docker workers lets sandboxed sessions write its own worker transcript folder, so finish-worker needs no ! command
 
+> **Closed without work (ticket review, 2026-12-10): superseded by task 248** (manager-worker-messaging,
+> done), whose install and update add the project's workers cache folder to the sandbox's allowed
+> writes, so `finish-worker` and `prune` run from a sandboxed manager. The worktree-removal hand-off
+> this ticket left to 212 was also covered by 248 (3). Nothing remains here.
+
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
 

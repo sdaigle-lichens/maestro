@@ -12,10 +12,12 @@ Builds on multi-epic-coordination task 211, which already folded part of an earl
 3. Read-JSON-or-null: reuse config.ts readJsonSafe from manager-approval.ts, worker-runtime.ts and the other local readJson variants that do the same thing (detect, skill-availability, session-runtime, marketplaces: check each is really equivalent before replacing).
 4. Atomic JSON write: task 211 adds a shared writeAtomic; make manager-approval.ts writeJson and shared-stamp.ts writeStamped use it too if 211 left them out.
 5. Review-file test: tasks.ts and shared-stamp.ts inline the review-file regex; use the existing REVIEW_FILE_PATTERN / isReviewFile. The "## Acceptance criteria" task-file test is also in both; move it to one fs-only module both import (shared-stamp cannot import tasks.ts without a cycle).
-6. Git untracked listing (ls-files --others --exclude-standard --full-name -z): one exported helper used by landing-guards.ts (twice) and rebase-guard.ts. Same for the shell quote and literal helpers (rebase-guard, landing-guards, landing.ts) (211 skipped shellQuote on purpose, so it is this task's), any realpath-or-resolve closure that 211's realPathOrResolved did not already replace, and the project-prefix normalisation repeated in landing-guards isMaestroStatePath and isBookkeepingPath.
+6. Git untracked listing (ls-files --others --exclude-standard --full-name -z): one exported helper used by landing-guards.ts (twice) and rebase-guard.ts. Same for the bare-when-safe shell quote helper, which leaves a safe string unquoted (rebase-guard's `quote`, landing-guards' `shellQuote`, and any copy in landing.ts) (211 skipped shellQuote on purpose, so it is this task's). worker-runtime.ts's exported `shellQuote` always quotes: it is a different function, so keep it separate and give the two distinct names so nobody merges them later. Any realpath-or-resolve closure that 211's realPathOrResolved did not already replace moves to it, except the resolvers of item 11 and the approval guard's own path resolver (it expands ~ and never returns null), which stay out of this item. And the project-prefix normalisation repeated in landing-guards isMaestroStatePath and isBookkeepingPath.
 7. mainCheckoutRoot exists twice with different methods (install.ts spawns git rev-parse --git-common-dir; worktree.ts reads the .git file). Keep one, or if they must differ, rename one and say why in a comment.
 8. worktree-adoption.ts rebuilds the claim path by hand; use claims.ts claimPathFor.
 9. Drop the export keyword from symbols nothing else imports: workerLauncherPath, runWorkerLauncher (worker-launcher.ts), channelWriteAbsoluteRule, channelLocalAllowRule, LEGACY_CHANNEL_WRITE_ALLOW_RULE (install.ts). Recheck with a search first.
+10. One shell walker for the approval guard (folded in from task 255, ticket review 2026-12-10). The approval guard picks shell commands apart twice: once for its general judgement of a command and once for finding landing stops (git commit / git merge), each with its own recursion through `sh -c`, `eval`, heredocs, pipes and command substitution. In a security guard the two copies can drift: teach one to see through a new wrapper and not the other, and a commit hidden that way stops counting as a landing stop. Replace both with one shared walker that yields the simple commands to judge. No guard verdict may change.
+11. One resolver for the two write guards (from 255). channel-write-guard.ts and worktree-write-guard.ts each have a private `realResolve` (the real path of the deepest existing ancestor plus the missing tail, null on a dangling symlink). Move it to one shared module both import. It is not 211's realPathOrResolved (that one never returns null), so do not merge the two.
 
 Every shared helper must live in a module that imports only node fs/path/child_process (no node:sqlite), because the plugin's generated libs bundle these modules. Then rebuild the plugin libs, bump the maestro plugin patch version, and the user runs pnpm refresh:runtime so the .claude/scripts mirrors and the parity test agree. Out of scope: the ipc.ts handler helpers, the seed.ts chain helper, and switching rebase-guard from git status --porcelain to diff --name-only.
 
@@ -26,6 +28,10 @@ Every shared helper must live in a module that imports only node fs/path/child_p
 - [ ] mainCheckoutRoot has one definition, or two differently named ones with a comment explaining the difference
 - [ ] worktree-adoption.ts reads claims through claimPathFor
 - [ ] The five unused exports are no longer exported
+- [ ] The bare-when-safe quote helper has one definition; worker-runtime's always-quote helper stays separate under a distinct name
+- [ ] One shared walker feeds both the approval guard's general command check and its landing-stop check; a test shows a git commit hidden in sh -c, eval, a heredoc, a pipe and a command substitution is caught by both
+- [ ] The channel and worktree write guards import one shared resolver that still returns null for a dangling symlink; the approval guard's own path resolver is unchanged
+- [ ] Every existing guard test passes unchanged (no verdict changes); the maestro-architecture hooks sub-concept is updated if it names the walkers
 - [ ] No shared helper module imports node:sqlite; the generated plugin libs are rebuilt and the parity test passes after pnpm refresh:runtime
 - [ ] plugins/maestro plugin.json patch version bumped
 - [ ] just verify passes
@@ -37,9 +43,10 @@ Every shared helper must live in a module that imports only node fs/path/child_p
 - plugins/maestro/scripts/lib/*.cjs (generated)
 - plugins/maestro/.claude-plugin/plugin.json (version)
 - .claude/scripts mirrors (pnpm refresh:runtime)
-- overlaps multi-epic-coordination 211 (shared helpers, libs, plugin.json) and 212 (maestro-task-status, libs, plugin.json): blocked by both
+- apps/maestro/src/core/{approval-guard,channel-write-guard,worktree-write-guard}.ts (items 10 and 11, from 255)
+- .claude/skills/maestro-architecture (hooks sub-concept) if it names the walkers
+- 211 is merged (reuse its helpers). Blocked by 212 (maestro-task-status, landing-guards, libs, plugin.json). 234 also edits approval-guard.ts but may change no code: not a blocker; if it lands first, rebase onto it
 
 ## Blocked by
 
-- `211-fix-the-dev-stub-install-s-drifted-hook-list-and-fold-the-epic-end-refactor-scout-duplicates-into-shared-helpers.md`
 - `212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md`

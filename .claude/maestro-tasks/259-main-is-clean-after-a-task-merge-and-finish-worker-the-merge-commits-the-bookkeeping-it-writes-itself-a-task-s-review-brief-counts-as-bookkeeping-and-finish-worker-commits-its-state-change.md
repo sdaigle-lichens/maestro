@@ -1,5 +1,9 @@
 # Main is clean after a task merge and finish-worker: the merge commits the bookkeeping it writes itself, a task's review brief counts as bookkeeping, and finish-worker commits its state change
 
+> **Closed (ticket review, 2026-12-10): folded into task 212** (its "Main is clean after a merge and
+> finish-worker" bullet and acceptance criteria). Both change the same merge bookkeeping in
+> landing-guards.ts and landing.ts, and the SANDBOX-BLOCKED leftover below is a merge-plan case.
+
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
 

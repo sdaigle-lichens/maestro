@@ -37,9 +37,9 @@ Also: tests for the grant (the paths written, including any pre-created ones) an
 
 ## Manager direction
 
-- Added after the manager's ticket review (2026-12-04, user-agreed): this project's host is macOS and a Docker worker runs with the Claude Code sandbox off (bubblewrap inside the container would need privileges), so no worker here can confirm the root cause. Start this task only on a Linux host with the sandbox on (for example the machine where code-graph hit it), or after the user has run the cause check there and recorded the result in this file.
+- Updated in the ticket review (2026-12-10): the 2026-12-04 precondition (the host was macOS, so start only on a Linux host) no longer applies. This project's host is now Linux with the Claude Code sandbox on (`/usr/bin/bwrap`), so a HOST worker here can run the root-cause check itself. A Docker worker still runs with the sandbox off and cannot: run this task as a host worker.
 - Of the candidate directions, prefer the narrow helper command if the file-level grant cannot work: it matches the existing pattern of sandbox-excluded `node .claude/scripts/...` commands (as `approval-check` is), and it can refuse any ref but the worker's own `task-NNN`.
 
 ## Blocked by
 
-- `216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md`
+None — can start immediately (216 is merged)

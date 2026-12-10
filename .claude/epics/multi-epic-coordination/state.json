@@ -684,6 +684,13 @@
       "file": "inbox/n014-from-containerized-workers.md",
       "at": "2026-12-08T14:36:38.867Z",
       "by": "maestro-mgr-be74ddb4"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md",
+      "file": "inbox/r015-215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md",
+      "at": "2026-12-10T15:46:09.064Z"
     }
   ],
   "boundaries": {

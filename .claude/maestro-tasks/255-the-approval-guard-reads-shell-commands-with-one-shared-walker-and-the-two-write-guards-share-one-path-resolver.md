@@ -1,5 +1,10 @@
 # The approval guard reads shell commands with one shared walker, and the two write guards share one path resolver
 
+> **Closed (ticket review, 2026-12-10): folded into task 213** as its items 10 and 11. Both tasks
+> deduplicate runtime helpers over the same libs and version bump, and they disagreed on the
+> quoting helpers and the resolver; 213 now owns both with one rule. The blocker on 234 was dropped:
+> 234 waits on a live check by the user and may change no guard code.
+
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
 

@@ -1,5 +1,10 @@
 # The scribe uses the scribe-to-test route only when every remaining edit is a test edit, and ends partial when a source change is needed too
 
+> **Closed (ticket review, 2026-12-10): folded into task 239**, which adds the seeded scribe-to-builder
+> route `PARTIAL: a code change or published plugin doc the scribe may not make`. Ending the mixed case
+> on a plain `HANDOFF: partial` (below) would have contradicted that route, so 239 now owns the
+> scribe's ending note and names its label instead.
+
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
 

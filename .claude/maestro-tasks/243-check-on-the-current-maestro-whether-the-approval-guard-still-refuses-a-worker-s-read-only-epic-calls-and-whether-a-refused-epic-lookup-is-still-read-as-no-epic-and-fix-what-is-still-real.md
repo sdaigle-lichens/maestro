@@ -1,5 +1,12 @@
 # Check on the current Maestro whether the approval guard still refuses a worker's read-only epic calls and whether a refused epic lookup is still read as no epic, and fix what is still real
 
+> **Closed (ticket review, 2026-12-10): folded into task 225** as its parts (8) and (9). The report
+> files cited below live on a macOS path this host cannot read, and this repository has moved from
+> 0.16.17 to 0.16.46. Snag (1) is probably fixed (the guard's manager-only match is now the exact
+> words `approve` / `approval-escalate`, `approval-guard.ts` `MANAGER_SUBCOMMAND` and `MANAGER_WORD`),
+> but it was not re-run on the exact command shapes: 225 (8) does that check. Snag (2) is still real
+> (template Step 3 covers `of` printing nothing, not a refused or failed lookup): 225 (9) fixes it.
+
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
 

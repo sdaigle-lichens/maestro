@@ -4728,6 +4728,13 @@
       "file": "inbox/r175-274-the-secret-file-guard-refuses-a-secret-file-name-written-inside-a-shell-brace-list-glued-to-an-option-or-after-an-prefix.md",
       "at": "2026-12-10T15:22:09.956Z",
       "by": "containerized-workers-manager"
+    },
+    {
+      "kind": "report",
+      "id": "r176",
+      "task": "259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md",
+      "file": "inbox/r176-259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md",
+      "at": "2026-12-10T15:46:09.246Z"
     }
   ],
   "boundaries": {
