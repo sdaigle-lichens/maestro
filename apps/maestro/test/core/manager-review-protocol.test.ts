@@ -30,6 +30,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -45,8 +46,7 @@ afterEach(() => {
 
 const tasksDir = (root: string) => path.join(root, ".claude", "maestro-tasks");
 
-function project(manager: string | undefined = "boss"): string {
-  const root = path.join(tmp, "p");
+function project(manager: string | undefined = "boss", root = path.join(tmp, "p")): string {
   fs.mkdirSync(tasksDir(root), { recursive: true });
   execFileSync("git", ["init", "-q"], { cwd: root });
   fs.writeFileSync(path.join(tasksDir(root), TASK), "# Direction\n\n## Blocked by\n\nNone\n");
@@ -228,18 +228,18 @@ describe("the review gate at a manager review stop", () => {
 });
 
 describe("maestro-epic.cjs review-request / review-verdict (installed scripts)", () => {
-  async function installed(): Promise<string> {
-    const root = project();
-    writeConfig(root, defaultish);
-    await installRuntime(
-      root,
-      PLUGIN_ROOT,
-      path.join(tmp, "report-defaults.sqlite"),
-      path.join(tmp, "project-tags.sqlite"),
-      path.join(tmp, "handoff-defaults.sqlite")
-    );
-    return root;
-  }
+  const installed = (): Promise<string> =>
+    fromTemplate("installed-epic", path.join(tmp, "p"), async (root) => {
+      project("boss", root);
+      writeConfig(root, defaultish);
+      await installRuntime(
+        root,
+        PLUGIN_ROOT,
+        path.join(tmp, "report-defaults.sqlite"),
+        path.join(tmp, "project-tags.sqlite"),
+        path.join(tmp, "handoff-defaults.sqlite")
+      );
+    });
   const epic = (root: string, args: string[]) => {
     const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
       encoding: "utf8",
@@ -300,8 +300,7 @@ const GATE_CMD =
   'node "$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/scripts/maestro-human-review-gate.cjs"';
 const NEW_MATCHER = "AskUserQuestion|SendMessage";
 
-function bareProject(): string {
-  const root = path.join(tmp, "q");
+function bareProject(root = path.join(tmp, "q")): string {
   fs.mkdirSync(tasksDir(root), { recursive: true });
   execFileSync("git", ["init", "-q"], { cwd: root });
   fs.writeFileSync(path.join(tasksDir(root), TASK), "# Direction\n\n## Blocked by\n\nNone\n");
@@ -317,6 +316,14 @@ const appInstall = (root: string) =>
     path.join(tmp, "project-tags.sqlite"),
     path.join(tmp, "handoff-defaults.sqlite")
   );
+
+/** `bareProject` with the app's install, copied from a per-file template (277). */
+const installedBare = () =>
+  fromTemplate("installed-bare", path.join(tmp, "q"), async (root) => {
+    bareProject(root);
+    writeConfig(root, defaultish);
+    await appInstall(root);
+  });
 
 function run(script: string, root: string, args: string[]) {
   const res = spawnSync("node", [script, ...args], {
@@ -343,9 +350,7 @@ describe("maestro-epic.cjs review protocol CLI: fallbacks, re-sends and the cap 
   };
 
   beforeEach(async () => {
-    root = bareProject();
-    writeConfig(root, defaultish);
-    await appInstall(root);
+    root = await installedBare();
   });
 
   it("an epic with no manager records the request but tells the worker to fall back to human review", () => {
@@ -476,10 +481,8 @@ describe.each(["installed", "plugin"] as const)(
     let scripts: string;
 
     beforeEach(async () => {
-      root = fs.realpathSync(bareProject());
+      root = fs.realpathSync(mode === "installed" ? await installedBare() : bareProject());
       if (mode === "installed") {
-        writeConfig(root, defaultish);
-        await appInstall(root);
         scripts = path.join(root, ".claude", "scripts");
       } else {
         scripts = path.join(PLUGIN_ROOT, "scripts");

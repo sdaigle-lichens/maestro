@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot, GITIGNORE_ENTRIES, workerSandboxEntries } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -62,30 +63,30 @@ function cli(
 const sessionDir = (root: string, id: string) => path.join(root, ".claude", "maestro_sessions", id);
 
 async function repo(commitTask = true): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "r.sqlite"),
-    path.join(tmp, "p.sqlite"),
-    path.join(tmp, "h.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "001-a.md"), "# a\n\n## Blocked by\n\nNone\n");
-  if (commitTask) {
-    git(root, "add", ".claude/maestro-tasks/001-a.md");
-    git(root, "commit", "-q", "-m", "task 001");
-  }
-  // An epic task: `worktree` always gives it a worktree, which is what a worker's orchestrator relies on.
-  cli(root, root, ["create", "e1"], "sess-mgr", "maestro-epic.cjs");
-  cli(root, root, ["link", "e1", "001-a.md"], "sess-mgr", "maestro-epic.cjs");
-  return root;
+  return fromTemplate(`repo-${commitTask}`, path.join(tmp, "repo"), async (root) => {
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "r.sqlite"),
+      path.join(path.dirname(root), "p.sqlite"),
+      path.join(path.dirname(root), "h.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "001-a.md"), "# a\n\n## Blocked by\n\nNone\n");
+    if (commitTask) {
+      git(root, "add", ".claude/maestro-tasks/001-a.md");
+      git(root, "commit", "-q", "-m", "task 001");
+    }
+    // An epic task: `worktree` always gives it a worktree, which is what a worker's orchestrator relies on.
+    cli(root, root, ["create", "e1"], "sess-mgr", "maestro-epic.cjs");
+    cli(root, root, ["link", "e1", "001-a.md"], "sess-mgr", "maestro-epic.cjs");
+  });
 }
 
 const wtOf = (root: string) => path.join(path.dirname(root), `${path.basename(root)}-task-001`);

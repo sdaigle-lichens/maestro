@@ -196,8 +196,14 @@ describe("maestro-install.js formatter ignore step", () => {
       walk(path.join(root, ".claude", "handoffs"));
       return files;
     };
+    // Only the managed folders, never `.`: formatting the installed scripts' bundles cost 18 s (277),
+    // and prettier applies the ignore file to paths named on its command line too.
     const prettierWrite = (root: string) =>
-      spawnSync(process.execPath, [prettierBin, "--write", "."], { cwd: root, encoding: "utf8", env: pinnedEnv(home) });
+      spawnSync(
+        process.execPath,
+        [prettierBin, "--write", "--no-error-on-unmatched-pattern", ".claude/reports", ".claude/handoffs"],
+        { cwd: root, encoding: "utf8", env: pinnedEnv(home) }
+      );
 
     // Control: no ignore file, so prettier rewrites managed files and the sync reports them stale.
     const control = project();
@@ -223,5 +229,5 @@ describe("maestro-install.js formatter ignore step", () => {
     const treated = run(root).json;
     expect(treated.reportsSync.staleCustomized).toEqual([]);
     expect(treated.handoffsSync.staleCustomized).toEqual([]);
-  }, 60_000);
+  });
 });

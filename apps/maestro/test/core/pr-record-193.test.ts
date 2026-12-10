@@ -14,6 +14,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -59,23 +60,24 @@ const tracker = (root: string) => JSON.parse(fs.readFileSync(path.join(root, TRA
 
 /** An installed project on main with a real bare origin; 001 is finished on task-001 in a worktree. */
 async function project(): Promise<{ root: string; origin: string; wt: string }> {
-  const root = path.join(tmp, "repo");
   const origin = path.join(tmp, "origin.git");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  write(root, "app.txt", "app\n");
-  write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
-  write(root, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
-  expect(status(root, "sync").code).toBe(0);
-  commitAll(root, "init");
+  // The installed, committed project comes from a per-file template (277); origin and worktree are per test.
+  const root = await fromTemplate("installed", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "reports.sqlite"),
+      path.join(path.dirname(root), "tags.sqlite"),
+      path.join(path.dirname(root), "handoffs.sqlite")
+    );
+    write(root, "app.txt", "app\n");
+    write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
+    write(root, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
+    expect(status(root, "sync").code).toBe(0);
+    commitAll(root, "init");
+  });
   git(tmp, "init", "-q", "--bare", "-b", "main", origin);
   git(root, "remote", "add", "origin", origin);
   git(root, "push", "-q", "-u", "origin", "main");

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 import { runEpicBoundary } from "../../src/core/epic-boundary.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -54,29 +55,31 @@ async function project(
   lists: Lists = { start: ["scan"], end: ["sweep"] },
   opts: { repo?: boolean; nested?: boolean } = {}
 ) {
-  const repo = path.join(tmp, "p");
-  const root = opts.nested ? path.join(repo, "sub", "proj") : repo;
-  fs.mkdirSync(root, { recursive: true });
-  if (opts.repo !== false) {
-    execFileSync("git", ["init", "-q", "-b", "main"], { cwd: repo });
-    // `182`: the default branch comes only from origin/HEAD
-    execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"], { cwd: repo });
-  }
-  writeConfig(root, {
-    ...defaultish,
-    start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: lists.start ?? [] },
-    end_skills: { maestro: [], maestro_manager: lists.end ?? [] },
+  const sub = (repo: string) => (opts.nested ? path.join(repo, "sub", "proj") : repo);
+  const repo = await fromTemplate(JSON.stringify([lists, opts]), path.join(tmp, "p"), async (repo) => {
+    const root = sub(repo);
+    fs.mkdirSync(root, { recursive: true });
+    if (opts.repo !== false) {
+      execFileSync("git", ["init", "-q", "-b", "main"], { cwd: repo });
+      // `182`: the default branch comes only from origin/HEAD
+      execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"], { cwd: repo });
+    }
+    writeConfig(root, {
+      ...defaultish,
+      start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: lists.start ?? [] },
+      end_skills: { maestro: [], maestro_manager: lists.end ?? [] },
+    });
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(repo), "report-defaults.sqlite"),
+      path.join(path.dirname(repo), "project-tags.sqlite"),
+      path.join(path.dirname(repo), "handoff-defaults.sqlite")
+    );
+    if (opts.repo !== false) commitAll(repo, "init");
+    expect(cli(root, ["create", "e1"]).code).toBe(0);
   });
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  if (opts.repo !== false) commitAll(repo, "init");
-  expect(cli(root, ["create", "e1"]).code).toBe(0);
-  return root;
+  return sub(repo);
 }
 
 function run(root: string, script: string, args: string[], input = "") {

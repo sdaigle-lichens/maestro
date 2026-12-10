@@ -1,0 +1,104 @@
+# Unit suite and `just verify` timings (task 277)
+
+All figures come from one machine, the 8-core development host, with the temp directory on tmpfs.
+The container figure in `apps/maestro/CLAUDE.md` (75 s wall) was taken on a faster machine: the same
+post-214 tree (`git archive` of the 214 merge) runs here in **242 s wall**, about 3.2× slower. That
+242 s is the target this task compares against.
+
+Suite command: `pnpm --filter maestro exec vitest run --project unit --reporter=json --outputFile=<file>`.
+Wall time is the last file's `endTime` minus the run's `startTime`. Summed time is the sum of the
+per-file durations.
+
+## Result
+
+| | Before | After | Post-214 tree on this host |
+| --- | --- | --- | --- |
+| Unit suite wall | 294.5 s | **198.4 s** | 242 s |
+| Unit suite summed | 1,784 s | **1,202 s** | — |
+| Tests / files | 6,402 / 329 | 6,398 / 329 | 5,007 |
+
+The wall time is 18 % under the target, so nothing is left to report against it.
+
+## `just verify` per step (uncached, `--force`)
+
+| Step | Before | After |
+| --- | --- | --- |
+| `turbo run lint` | 6 s | 3.6 s |
+| `eslint plugins/maestro/scripts` | 2 s | 1.1 s |
+| `turbo run check` | 6 s | 4.9 s |
+| `prettier --check plugins` | 3 s | 1.4 s |
+| `turbo run typecheck` | 23 s | 6.0 s |
+| `turbo run test` | ≈ 300 s | 216 s |
+
+Only the test step was changed. The other steps were faster because the machine was quieter (and,
+for typecheck, tsc's incremental build info survived `--force`), not because of this task.
+
+## The 10 slowest files (s, tests)
+
+| Before | | | After | | |
+| --- | --- | --- | --- | --- | --- |
+| epics-cli | 72.6 | 64 | epics-cli | 57.8 | 64 |
+| epic-boundary-cli | 60.3 | 51 | landing-192-qa | 36.9 | 37 |
+| landing-192-qa | 56.7 | 37 | install | 33.7 | 102 |
+| landing-guards-170 | 44.4 | 36 | epic-boundary-cli | 33.6 | 51 |
+| install | 42.4 | 102 | landing-192-r3 | 29.1 | 22 |
+| team-meeting-hooks | 42.0 | 44 | session-name-hook | 27.2 | 54 |
+| worktree-isolation | 41.2 | 49 | manager-review-protocol | 23.6 | 44 |
+| runtime-version-and-payload | 37.1 | 79 | runtime-version-and-payload | 23.1 | 79 |
+| manager-review-protocol | 35.4 | 44 | scribe-gap-retention | 23.0 | 18 |
+| landing-guards-173 | 35.4 | 21 | landing-192 | 22.9 | 36 |
+
+Files added since 214 that cost the most: worker-worktree-244 (28.9 s), worktree-include-265-gaps
+(14.8 s), secret-guard-233 (10.6 s), open-closed-managers-245 (8.7 s) and epic-doorbell-246
+(7.8 s). worker-code-mode-cli-187 grew 11 s (10 → 24 tests).
+
+## Why the suite had slowed down (+52 s, +21 % over the post-214 tree)
+
+- About 1,400 more tests, most of them spawning the installed scripts or git.
+- The bundled `scripts/lib/*.cjs` grew 15–45 % since 214, about +6 ms per script spawn (85–105 ms
+  each under load).
+- Each test built its own fixture: a fresh `installRuntime` (~175 ms), a `status sync` spawn (~90 ms)
+  and a first commit (~80 ms), about three times longer under the suite's parallel load.
+
+## What changed
+
+- **`test/helpers/template.ts`**: `fromTemplate` / `fromTemplateSync` build an expensive fixture
+  once per file and `cpSync` it per test (~10 ms). Absolute paths and the `<name>-<hash8>` worker
+  segment the build left in files are rewritten to the copy's path. A template that commits such a
+  file is refused, because its copy would carry an uncommitted change. Converted:
+  epic-boundary-cli, interim-stop-160-qa, interim-stop-160-gaps, landing-192-qa,
+  landing-guards-170, landing-guards-173, manager-review-protocol, orchestrator-robustness,
+  pr-record-193, runtime-version-and-payload, team-meeting-hooks, worker-worktree-204,
+  worker-worktree-244, worktree-isolation.
+- **interim-stop-160-qa**: three `sleep(1400)` waits for the 1 s mtime slack became `rewind()`,
+  which moves the log, pending-stop and payload timestamps back 2 s (24 s → 7.7 s).
+- **install-formatter-ignore**: the real-prettier test formats only `.claude/reports` and
+  `.claude/handoffs`, the paths it checks, rather than the whole project. It dropped its own 60 s
+  timeout (18 s → 1.3 s).
+
+## Removed tests
+
+| Removed | Reason |
+| --- | --- |
+| interim-stop-160-qa, describe "negative control: the pre-160 hook reproduces both false modes (task 075)" (2 tests) | Ran the plugin as it was at `ea0a2b0`, before task 160, to show the old bug. That is not live code; the live behaviour keeps its assertions in the same file's other describes. |
+| interim-stop-160-gaps, describe "negative control: the pre-160 plugin (ea0a2b0) on the two defect sequences" (2 tests) | Same reason: old plugin code, not live behaviour; the live fix is asserted by the rest of the file. |
+
+No other file or describe block was removed, and no live behaviour lost its only assertion.
+
+## Left as is, and why
+
+- **landing-192-r3**: its fixture commits `.claude/settings.local.json`, which names the project's
+  own path, so the template refuses it. It still builds per test.
+- **epics-cli** already installs once in `beforeAll`. Its two remaining waits are the behaviour under
+  test: a report that arrives after the watcher's first scan (300 ms), and stdin written late in two
+  chunks (200 / 400 ms).
+- **runtime-version-and-payload**: the 600 ms and 1.5 s delayed writers are the late transcript
+  flush the hook must wait for, raced against the hook's own polling. Shorter delays would make the
+  "reads once and misses it" cases flaky under load.
+
+## Follow-up (production code, out of scope here)
+
+The CLI's own git calls dominate the landing tests. In landing-192-qa, 1,758 git processes ran for
+37 tests and only about 290 came from the test code. The rest were the CLI under test: `git rev-parse`
+about 480 times and `git ls-files --others` 202 times. Memoizing those per CLI invocation in
+`src/core/` would cut the landing and epic CLI files further, and speed up real merges too.

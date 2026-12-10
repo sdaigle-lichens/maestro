@@ -19,6 +19,7 @@ import {
   staleSharedMessage,
 } from "../../src/core/shared-stamp.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplateSync } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_SCRIPTS = path.join(findUpPluginRoot(here)!, "scripts");
@@ -85,37 +86,35 @@ const readOrNull = (f: string) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8")
 
 /** A repo installed in ignored mode: `.claude/` is git-excluded, the task file is ignored, not committed. */
 function ignoredRepo(): string {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  install(root, "--ignore-mode", "ignored");
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", TASK), TASK_BODY);
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  cli(root, root, ["create", "e1"], MGR, "maestro-epic.cjs");
-  cli(root, root, ["link", "e1", TASK], MGR, "maestro-epic.cjs");
-  return root;
+  return fromTemplateSync("ignored", path.join(tmp, "repo"), (root) => {
+    git(root, "init", "-q", "-b", "main");
+    install(root, "--ignore-mode", "ignored");
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", TASK), TASK_BODY);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    cli(root, root, ["create", "e1"], MGR, "maestro-epic.cjs");
+    cli(root, root, ["link", "e1", TASK], MGR, "maestro-epic.cjs");
+  });
 }
 
 /** A committed-mode repo (the default install). `commitTask` decides whether the task file is committed. */
 function committedRepo(commitTask: boolean): string {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  install(root);
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", TASK), TASK_BODY);
-  git(root, "add", "-A");
-  if (!commitTask) git(root, "reset", "-q", "--", `.claude/maestro-tasks/${TASK}`);
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  cli(root, root, ["create", "e1"], MGR, "maestro-epic.cjs");
-  cli(root, root, ["link", "e1", TASK], MGR, "maestro-epic.cjs");
-  return root;
+  return fromTemplateSync(`committed-${commitTask}`, path.join(tmp, "repo"), (root) => {
+    git(root, "init", "-q", "-b", "main");
+    install(root);
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", TASK), TASK_BODY);
+    git(root, "add", "-A");
+    if (!commitTask) git(root, "reset", "-q", "--", `.claude/maestro-tasks/${TASK}`);
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    cli(root, root, ["create", "e1"], MGR, "maestro-epic.cjs");
+    cli(root, root, ["link", "e1", TASK], MGR, "maestro-epic.cjs");
+  });
 }
 
 describe("ignored-mode worker-worktree copies the ignored task file (244)", () => {

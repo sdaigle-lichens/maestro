@@ -18,6 +18,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { shaCandidates } from "../../src/core/landing-guards.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -88,35 +89,34 @@ function sq(s: string): string {
 
 /** Projects the repo with two tasks, epic `e1` holding both, and one commit on main. */
 async function project(opts: { verifyCommand?: string; pkg?: Record<string, unknown> } = {}): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, {
-    ...defaultish,
-    ...(opts.verifyCommand !== undefined ? { verify_command: opts.verifyCommand } : {}),
+  return fromTemplate(JSON.stringify(opts), path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, {
+      ...defaultish,
+      ...(opts.verifyCommand !== undefined ? { verify_command: opts.verifyCommand } : {}),
+    });
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    if (opts.pkg) fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(opts.pkg, null, 2));
+    for (const [file, title] of [
+      ["001-a.md", "A"],
+      ["002-b.md", "B"],
+    ] as const) {
+      fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+      fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", file), `# ${title}\n\n## Blocked by\n\nNone\n`);
+    }
+    expect(epic(root, "create", "e1").code).toBe(0);
+    expect(epic(root, "link", "e1", "001-a.md", "002-b.md").code).toBe(0);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
   });
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  if (opts.pkg) fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(opts.pkg, null, 2));
-  for (const [file, title] of [
-    ["001-a.md", "A"],
-    ["002-b.md", "B"],
-  ] as const) {
-    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", file), `# ${title}\n\n## Blocked by\n\nNone\n`);
-  }
-  expect(epic(root, "create", "e1").code).toBe(0);
-  expect(epic(root, "link", "e1", "001-a.md", "002-b.md").code).toBe(0);
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
-  return root;
 }
 
 /**

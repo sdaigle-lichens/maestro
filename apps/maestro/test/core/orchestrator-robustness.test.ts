@@ -18,6 +18,7 @@ import { handoffRoutes, routesFrom } from "../../src/core/handoff-routes.js";
 import { parseGapsHandled } from "../../src/core/handoff-channels.js";
 import { defaultV3Config } from "../../src/core/seed.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -121,17 +122,17 @@ function writeTask(root: string, filename: string, title: string) {
   fs.writeFileSync(path.join(tasksDir(root), filename), `# ${title}\n\n## Blocked by\n\nNone\n`);
 }
 
-async function installed(): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
+const installed = (): Promise<string> => fromTemplate("installed", path.join(tmp, "repo"), build);
+
+async function build(root: string): Promise<void> {
   git(root, "init", "-q", "-b", "main");
   writeConfig(root, cfg);
   await installRuntime(
     root,
     PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
+    path.join(path.dirname(root), "report-defaults.sqlite"),
+    path.join(path.dirname(root), "project-tags.sqlite"),
+    path.join(path.dirname(root), "handoff-defaults.sqlite")
   );
   fs.writeFileSync(path.join(root, "app.txt"), "main\n");
   writeTask(root, "001-a.md", "A");
@@ -139,7 +140,6 @@ async function installed(): Promise<string> {
   git(root, "add", "-A");
   git(root, "commit", "-q", "-m", "init");
   git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
-  return root;
 }
 
 function stop(root: string, agent: string, id: string, msg: string, sessionId = SESS) {

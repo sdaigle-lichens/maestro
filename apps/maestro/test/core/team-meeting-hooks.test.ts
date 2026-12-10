@@ -19,6 +19,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { checkChannelWrite } from "../../src/core/channel-write-guard.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -83,17 +84,17 @@ afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-async function installed(): Promise<string> {
-  const root = path.join(tmp, "p");
-  fs.mkdirSync(root, { recursive: true });
+const installed = (): Promise<string> => fromTemplate("installed", path.join(tmp, "p"), build);
+
+async function build(root: string): Promise<void> {
   execFileSync("git", ["init", "-q"], { cwd: root });
   writeConfig(root, CFG);
   await installRuntime(
     root,
     PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
+    path.join(path.dirname(root), "report-defaults.sqlite"),
+    path.join(path.dirname(root), "project-tags.sqlite"),
+    path.join(path.dirname(root), "handoff-defaults.sqlite")
   );
   // installRuntime leaves the HANDOFFS region as its placeholder (the app renders on save), so
   // render once the way a configured project would have — otherwise `start` correctly refuses it
@@ -109,7 +110,6 @@ async function installed(): Promise<string> {
   fs.mkdirSync(path.join(root, ".claude", "reports"), { recursive: true });
   fs.writeFileSync(path.join(root, ".claude", "reports", "backend-report.md"), REPORT_MARK);
   fs.writeFileSync(path.join(root, ".claude", "reports", "frontend-report.md"), "REPORT-FORMAT-FRONTEND");
-  return root;
 }
 
 /** HOME pinned at this test's tmp; `sessionId: null` DELETES the variable — never inherited. */

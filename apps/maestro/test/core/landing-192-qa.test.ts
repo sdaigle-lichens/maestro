@@ -17,6 +17,7 @@ import { resolveSkillLists, skillListsSlice } from "../../src/core/skill-lists.j
 import { seedMissingSkillLists } from "../../src/core/seed.js";
 import { closeTask, readTaskTracker } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -100,32 +101,34 @@ const LANDING = {
  * tasks 001 and 002, every file committed, and origin/HEAD set so the default branch resolves.
  */
 async function installed(opts: { projectRel?: string; landing?: object; fresh?: boolean } = {}): Promise<string> {
-  const gitRoot = path.join(tmp, "repo");
-  const project = opts.projectRel ? path.join(gitRoot, opts.projectRel) : gitRoot;
-  fs.mkdirSync(project, { recursive: true });
-  git(gitRoot, "init", "-q", "-b", "main");
-  // `fresh`: no config at all, so the install itself seeds the skill lists (the first-install path).
-  if (!opts.fresh) writeConfig(project, defaultish);
-  await installRuntime(
-    project,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  const cfg = JSON.parse(read(project, ".claude/maestro.json"));
-  write(project, ".claude/maestro.json", JSON.stringify({ ...cfg, landing: opts.landing ?? LANDING }, null, 2));
-  if (opts.fresh) expect(readConfig(project)).toBeTruthy();
-  write(project, "app.txt", "app\n");
-  write(project, "notes/n.md", "note\n");
-  write(project, "src/a.txt", "a\n");
-  write(project, "gen/out.txt", "a\n");
-  write(project, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
-  write(project, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
-  expect(status(project, "sync").code).toBe(0);
-  commitAll(gitRoot, "init");
-  git(gitRoot, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  return project;
+  const gitRoot = await fromTemplate(JSON.stringify(opts), path.join(tmp, "repo"), async (root) => {
+    const project = opts.projectRel ? path.join(root, opts.projectRel) : root;
+    const scratch = path.dirname(root);
+    fs.mkdirSync(project, { recursive: true });
+    git(root, "init", "-q", "-b", "main");
+    // `fresh`: no config at all, so the install itself seeds the skill lists (the first-install path).
+    if (!opts.fresh) writeConfig(project, defaultish);
+    await installRuntime(
+      project,
+      PLUGIN_ROOT,
+      path.join(scratch, "reports.sqlite"),
+      path.join(scratch, "tags.sqlite"),
+      path.join(scratch, "handoffs.sqlite")
+    );
+    const cfg = JSON.parse(read(project, ".claude/maestro.json"));
+    write(project, ".claude/maestro.json", JSON.stringify({ ...cfg, landing: opts.landing ?? LANDING }, null, 2));
+    if (opts.fresh) expect(readConfig(project)).toBeTruthy();
+    write(project, "app.txt", "app\n");
+    write(project, "notes/n.md", "note\n");
+    write(project, "src/a.txt", "a\n");
+    write(project, "gen/out.txt", "a\n");
+    write(project, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
+    write(project, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
+    expect(status(project, "sync").code).toBe(0);
+    commitAll(root, "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  });
+  return opts.projectRel ? path.join(gitRoot, opts.projectRel) : gitRoot;
 }
 
 /**

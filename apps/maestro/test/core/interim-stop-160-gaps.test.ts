@@ -11,14 +11,13 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { installRuntime, findUpPluginRoot, runtimeAssets } from "../../src/core/install.js";
+import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
-const REPO_ROOT = path.resolve(PLUGIN_ROOT, "..", "..");
-const PRE_160_COMMIT = "ea0a2b0";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -88,37 +87,18 @@ const readState = (root: string): Record<string, any> => {
 };
 const pendingInterim = (root: string): Record<string, any> => readState(root).pending_interim ?? {};
 
-/** The plugin tree as it was before 160, extracted from git (not from the working tree). */
-function preChangePluginRoot(): string {
-  const dir = path.join(tmp, "pre160");
-  fs.mkdirSync(dir, { recursive: true });
-  const tar = path.join(tmp, "pre160.tar");
-  execFileSync("git", ["-C", REPO_ROOT, "archive", "--output", tar, PRE_160_COMMIT, "plugins/maestro"]);
-  execFileSync("tar", ["-xf", tar, "-C", dir]);
-  // Assets added after the old commit exist only in the working tree, but the install manifest
-  // lists them: borrow them (they are not what this test probes).
-  const old = path.join(dir, "plugins", "maestro");
-  for (const asset of runtimeAssets(PLUGIN_ROOT)) {
-    const to = path.join(old, ...asset.src.split("/"));
-    if (!fs.existsSync(to)) fs.copyFileSync(path.join(PLUGIN_ROOT, ...asset.src.split("/")), to);
-  }
-  return old;
-}
-
-async function installed(pluginRoot: string = PLUGIN_ROOT): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, cfg);
-  await installRuntime(
-    root,
-    pluginRoot,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  return root;
-}
+const installed = (): Promise<string> =>
+  fromTemplate("installed", path.join(tmp, "repo"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, cfg);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+  });
 
 const subagentStart = (root: string, agent: string, id: string) =>
   projectScript(root, "maestro-subagent-log.cjs", [], {
@@ -319,32 +299,6 @@ describe("probe 160 gap: a hand-back that flushes after the 3 s wait", () => {
     expect(first).not.toContain("NO HANDOFF line");
     const second = handoffIssues(root).stdout;
     expect(second).not.toContain("NO HANDOFF line");
-  });
-});
-
-describe("negative control: the pre-160 plugin (ea0a2b0) on the two defect sequences", () => {
-  it("HEAD flags a malformed SendMessage final at its stop, so the deferral in the current tree is a regression", async () => {
-    const root = await installed(preChangePluginRoot());
-    subagentStart(root, "backend", "n1");
-    stopWith(root, "backend", "n1", stretch1(), "n1-a.jsonl");
-    subagentStart(root, "backend", "n1");
-    const r = stopWith(
-      root,
-      "backend",
-      "n1",
-      stretch1() + stretch2() + sendMessageCall('"verdict": "SUCCESS"\nHANDOFF success', T3),
-      "n1-b.jsonl"
-    );
-    expect(r.stdout).toContain("handoff problem (missing)");
-  });
-
-  it("HEAD flags a late-flush valid final at its stop, so that false flag predates 160 and is not fixed by it", async () => {
-    const root = await installed(preChangePluginRoot());
-    subagentStart(root, "backend", "n2");
-    const transcript = path.join(tmp, "n2-a.jsonl");
-    fs.writeFileSync(transcript, stretch1());
-    const stop = subagentStop(root, "backend", "n2", { agent_transcript_path: transcript });
-    expect(stop.stdout).toContain("handoff problem (missing)");
   });
 });
 

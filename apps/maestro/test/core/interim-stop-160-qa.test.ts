@@ -1,7 +1,6 @@
-// QA probes for `160` through the REAL installed SubagentStop script. Two groups:
-//   1. negative control: the same two false modes against the PRE-change plugin (ea0a2b0), extracted
-//      with `git archive`, so the reproduction is shown on the code that shipped the bug.
-//   2. probes beyond the implementer's own tests: a real resume prompt boundary (promptId change),
+// QA probes for `160` through the REAL installed SubagentStop script, beyond the implementer's own
+// tests (the negative control that ran the pre-160 plugin from `git archive` was removed in 277: it
+// asserted the shipped bug in old code, not live behaviour): a real resume prompt boundary (promptId change),
 //      a mid-run SendMessage, labelless / malformed / mismatched finals after an interim stop, unknown
 //      route after resume, payload-window edges (an earlier run's file under a different agent id, a
 //      payload written in the first stretch and not stamped at an interim stop), unreadable transcript.
@@ -14,14 +13,13 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { installRuntime, findUpPluginRoot, runtimeAssets } from "../../src/core/install.js";
+import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
-const REPO_ROOT = path.resolve(PLUGIN_ROOT, "..", "..");
-const PRE_160_COMMIT = "ea0a2b0";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -102,38 +100,18 @@ const handoffEntries = (root: string, id: string) =>
   readLog(root).filter((e) => e.kind === "handoff" && e.agent_id === id);
 const pendingIssues = (root: string): unknown[] => readState(root).handoff_issues ?? [];
 
-async function installedFrom(pluginRoot: string): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, cfg);
-  await installRuntime(
-    root,
-    pluginRoot,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  return root;
-}
-const installed = () => installedFrom(PLUGIN_ROOT);
-
-/** The plugin tree as it was before 160, extracted from git (not from the working tree). */
-function preChangePluginRoot(): string {
-  const dir = path.join(tmp, "pre160");
-  fs.mkdirSync(dir, { recursive: true });
-  const tar = path.join(tmp, "pre160.tar");
-  execFileSync("git", ["-C", REPO_ROOT, "archive", "--output", tar, PRE_160_COMMIT, "plugins/maestro"]);
-  execFileSync("tar", ["-xf", tar, "-C", dir]);
-  // Assets added after the old commit exist only in the working tree, but the install manifest
-  // lists them: borrow them (they are not what this test probes).
-  const old = path.join(dir, "plugins", "maestro");
-  for (const asset of runtimeAssets(PLUGIN_ROOT)) {
-    const to = path.join(old, ...asset.src.split("/"));
-    if (!fs.existsSync(to)) fs.copyFileSync(path.join(PLUGIN_ROOT, ...asset.src.split("/")), to);
-  }
-  return old;
-}
+const installed = (): Promise<string> =>
+  fromTemplate("installed", path.join(tmp, "repo"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, cfg);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+  });
 
 const subagentStart = (root: string, agent: string, id: string) =>
   projectScript(root, "maestro-subagent-log.cjs", [], {
@@ -165,7 +143,35 @@ function agePayload(root: string, receiver: string, sender: string) {
   fs.utimesSync(payloadFile(root, receiver, sender), old, old);
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/**
+ * Move everything recorded so far `ms` into the past: the log's `ts` fields, the interim stops'
+ * `ts` / `run_since`, and the channel payload's mtime. Stands in for a wait longer than the payload
+ * check's 1 s mtime slack, so a resume dispatched now starts clearly after the earlier write (277).
+ */
+function rewind(root: string, ms = 2000) {
+  const shift = (iso: string) => new Date(Date.parse(iso) - ms).toISOString();
+  const log = path.join(sessionDir(root), "log.jsonl");
+  const lines = fs.readFileSync(log, "utf8").split("\n").filter(Boolean);
+  const moved = lines.map((l) => {
+    const e = JSON.parse(l);
+    if (typeof e.ts === "string") e.ts = shift(e.ts);
+    return JSON.stringify(e);
+  });
+  fs.writeFileSync(log, moved.join("\n") + "\n");
+  const stateFile = path.join(sessionDir(root), "session.json");
+  const state = readState(root);
+  for (const stop of Object.values<Record<string, any>>(state.pending_interim ?? {})) {
+    if (typeof stop.ts === "string") stop.ts = shift(stop.ts);
+    if (typeof stop.run_since === "number") stop.run_since -= ms;
+  }
+  fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
+  for (const receiver of ["test"]) {
+    const file = payloadFile(root, receiver, "backend");
+    if (!fs.existsSync(file)) continue;
+    const at = new Date(fs.statSync(file).mtimeMs - ms);
+    fs.utimesSync(file, at, at);
+  }
+}
 
 // ── transcript pieces. Dated 2099 so every entry reads as after the dispatch; `2001` = an earlier run. ──
 const L = (o: unknown) => JSON.stringify(o) + "\n";
@@ -220,33 +226,13 @@ function stopWith(
   return subagentStop(root, agent, id, { agent_transcript_path: file, ...extra });
 }
 
-describe("negative control: the pre-160 hook reproduces both false modes (task 075)", () => {
-  it("HEAD flags an interim stop with no HANDOFF line as missing", async () => {
-    const root = await installedFrom(preChangePluginRoot());
-    subagentStart(root, "backend", "a7d80d9d");
-    const r = stopWith(root, "backend", "a7d80d9d", stretch1(), "head-interim.jsonl");
-    expect(r.stdout).toContain("handoff problem (missing)");
-  }, 40_000);
-
-  it("HEAD flags a final success whose payload predates the latest resume as missing_payload", async () => {
-    const root = await installedFrom(preChangePluginRoot());
-    subagentStart(root, "backend", "a7d80d9d");
-    writePayload(root, "test", "backend");
-    stopWith(root, "backend", "a7d80d9d", stretch1(), "head-w1.jsonl");
-    await sleep(1400);
-    subagentStart(root, "backend", "a7d80d9d");
-    const r = stopWith(root, "backend", "a7d80d9d", stretch1() + stretch2() + handbackCall(OK, T3), "head-w2.jsonl");
-    expect(r.stdout).toContain("handoff problem (missing_payload)");
-  }, 40_000);
-});
-
 describe("probes: resumed runs with a real coordinator boundary (promptId change)", () => {
   it("interim, then a coordinator resume that hands back success with the payload from stretch 1: no issue", async () => {
     const root = await installed();
     subagentStart(root, "backend", "r1");
     writePayload(root, "test", "backend");
     expect(stopWith(root, "backend", "r1", stretch1(), "r1-a.jsonl").stdout).not.toContain("problem");
-    await sleep(1400);
+    rewind(root);
     subagentStart(root, "backend", "r1");
     const r = stopWith(
       root,
@@ -359,7 +345,7 @@ describe("probes: resumed runs with a real coordinator boundary (promptId change
     subagentStart(root, "backend", "r7");
     writePayload(root, "test", "backend");
     stopWith(root, "backend", "r7", stretch1(writeFile(T1)), "r7-a.jsonl");
-    await sleep(1400);
+    rewind(root);
     subagentStart(root, "backend", "r7");
     const r = stopWith(
       root,
@@ -395,7 +381,7 @@ describe("probes: the payload window across runs and stamps", () => {
     writePayload(root, "test", "backend", "{}\n");
     stopWith(root, "backend", "s1", stretch1(), "s1-a.jsonl");
     expect(fs.readFileSync(payloadFile(root, "test", "backend"), "utf8")).toBe("{}\n");
-    await sleep(1400);
+    rewind(root);
     subagentStart(root, "backend", "s1");
     const r = stopWith(root, "backend", "s1", stretch1() + stretch2() + handbackCall(OK, T3), "s1-b.jsonl");
     expect(r.stdout).not.toContain("problem");

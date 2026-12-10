@@ -27,6 +27,7 @@ import {
   freeformWorktreePathFor,
   isFreeformBranch,
 } from "../../src/core/worktree.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -63,19 +64,18 @@ function git(cwd: string, ...args: string[]): string {
 
 /** A committed repo with the Maestro install committed (so it travels into a worktree) and a tasks dir. */
 async function installed(name = "repo"): Promise<string> {
-  const root = path.join(tmp, name);
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  writeTask(root, "001-a.md", "A");
-  writeTask(root, "002-b.md", "B");
-  writeTask(root, "003-c.md", "C");
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
-  return root;
+  return fromTemplate("installed", path.join(tmp, name), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    writeTask(root, "001-a.md", "A");
+    writeTask(root, "002-b.md", "B");
+    writeTask(root, "003-c.md", "C");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
+  });
 }
 
 function hookEnv(projectDir: string, sessionId: string | null): NodeJS.ProcessEnv {
