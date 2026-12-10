@@ -551,6 +551,42 @@ describe("the launcher image command (175)", () => {
     expect(build?.[2]).toBe(tag2);
   });
 
+  it("a rebuild prunes the project's superseded images, never the build cache, and names the command (282)", async () => {
+    await installed();
+    writeToken();
+    const old = "maestro-worker-p:superseded";
+    const inspect = `sha256:old|1000|${JSON.stringify({ Labels: { [PROJECT_LABEL]: projectLabelFor(root) } })}`;
+    const rebuild = launcher(["image"], { EXISTING_TAG: old, LS_OUT: `${old}\n`, INSPECT_OUT: inspect });
+    expect(rebuild.code, rebuild.stdout + rebuild.stderr).toBe(0);
+    const calls = dockerCalls();
+    expect(calls.some((c) => c[0] === "build")).toBe(true);
+    expect(calls.some((c) => c[0] === "image" && c[1] === "rm" && c[2] === old)).toBe(true);
+    expect(calls.some((c) => c[0] === "builder")).toBe(false);
+    expect(rebuild.stdout).toContain("prune --build-cache");
+    expect(rebuild.stdout).toContain("shared by every project");
+  });
+
+  it("an up-to-date image is reused with no prune (282)", async () => {
+    await installed();
+    writeToken();
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    const reuse = launcher(["image"], { EXISTING_TAG: tag });
+    expect(reuse.stdout).toContain("reusing");
+    expect(dockerCalls().some((c) => (c[0] === "image" && c[1] === "rm") || c[0] === "builder")).toBe(false);
+  });
+
+  it("a failed prune after a rebuild leaves the build's exit code at 0 (282)", async () => {
+    await installed();
+    writeToken();
+    const old = "maestro-worker-p:superseded-fail";
+    const inspect = `sha256:old|1000|${JSON.stringify({ Labels: { [PROJECT_LABEL]: projectLabelFor(root) } })}`;
+    // no EXISTING_TAG: the tag is not there, so it builds; every 'image rm' of the old tag fails in the stub
+    const rebuild = launcher(["image"], { LS_OUT: `${old}\n`, INSPECT_OUT: inspect });
+    expect(rebuild.stdout, rebuild.stderr).toContain("built");
+    expect(rebuild.code, rebuild.stdout + rebuild.stderr).toBe(0);
+    expect(dockerCalls().some((c) => c[0] === "image" && c[1] === "rm" && c[2] === old)).toBe(true);
+  });
+
   it("the build context carries no token: no file in it contains the worker token", async () => {
     await installed();
     writeToken();

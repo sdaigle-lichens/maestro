@@ -688,6 +688,45 @@ export function removeWorkerModules(home: string, projectRoot: string, workerNam
   return true;
 }
 
+/** `282`: the file inside a worker's modules folder that names the task the worker was launched for. */
+export const WORKER_MODULES_TASK_FILE = ".maestro-task";
+
+/**
+ * `282`: note, in the worker's modules folder, which task it was launched for. A task outside every epic
+ * leaves no worker record, so `finish-worker` can never name the folder; landing finds it by this mark.
+ */
+export function recordWorkerModulesTask(dir: string, task: string): void {
+  fs.writeFileSync(path.join(dir, WORKER_MODULES_TASK_FILE), `${path.basename(task)}\n`);
+}
+
+/**
+ * `282`: remove the modules folder of every worker launched for `task` (by its mark), through
+ * `removeWorkerModules`, the one removal. Returns the worker folder names removed.
+ */
+export function removeTaskWorkerModules(home: string, projectRoot: string, task: string): string[] {
+  const projectDir = path.dirname(workerModulesDir(home, projectRoot, "x"));
+  let names: string[];
+  try {
+    names = fs
+      .readdirSync(projectDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
+  } catch {
+    return [];
+  }
+  const removed: string[] = [];
+  for (const name of names) {
+    let mark = "";
+    try {
+      mark = fs.readFileSync(path.join(projectDir, name, WORKER_MODULES_TASK_FILE), "utf8").trim();
+    } catch {
+      continue;
+    }
+    if (mark === path.basename(task) && removeWorkerModules(home, projectRoot, name)) removed.push(name);
+  }
+  return removed;
+}
+
 /** `216`: the named volume of a project's pnpm store; one per project, shared by its workers. */
 export function pnpmStoreVolumeName(projectRoot: string): string {
   return `maestro-pnpm-store-${projectLabelFor(projectRoot).slice(0, 12)}`;

@@ -56,6 +56,7 @@ export {
   workerModulesDir,
   workerProjectSegment,
   removeWorkerModules,
+  recordWorkerModulesTask,
   pnpmStoreVolumeName,
   workspaceModuleDirs,
   worktreePackageManager,

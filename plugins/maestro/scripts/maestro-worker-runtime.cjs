@@ -340,6 +340,12 @@ function prepareContainerDependencies({
   const dirs = rt.workspaceModuleDirs(worktreePath);
   const hostDir = rt.workerModulesDir(home, root, name);
   fs.mkdirSync(hostDir, { recursive: true, mode: 0o700 });
+  // `282`: the folder names its task, so landing can remove it when no epic record names the worker.
+  try {
+    rt.recordWorkerModulesTask(hostDir, taskRel);
+  } catch {
+    // best effort: finish-worker still removes it for a recorded worker
+  }
   for (const m of rt.moduleMounts(worktreePath, hostDir, dirs)) {
     fs.mkdirSync(m.source, { recursive: true });
     if (!fs.existsSync(m.target)) {
@@ -443,6 +449,7 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
         // `181`: one build or prune of a project's image at a time. The image is looked for AFTER the
         // lock is held, so a second build started at once waits, then finds the first one's image and
         // reuses it instead of building the same tag again.
+        let built = false;
         withWorkerLock("build", (lock) => {
           if (imageExists(tag)) {
             process.stdout.write(
@@ -476,7 +483,23 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
             fs.rmSync(ctx, { recursive: true, force: true });
           }
           process.stdout.write(`built ${tag}\n`);
+          built = true;
         });
+        // `282`: a rebuild leaves the superseded image behind, so the project's own image prune runs now
+        // (after the build lock is released: a prune takes the same lock). Its exit status never fails a
+        // build that succeeded. The build cache is shared by every project on the machine: not touched.
+        if (built) {
+          const buildExit = process.exitCode;
+          try {
+            withWorkerLock("prune", () => pruneCommand(false, false, false));
+          } catch (err) {
+            process.stdout.write(`maestro worker: could not prune superseded images (${err && err.message})\n`);
+          }
+          process.exitCode = buildExit;
+          process.stdout.write(
+            `the Docker build cache is shared by every project on this machine and was not pruned; to clear it: node ${process.argv[1]} prune --build-cache\n`
+          );
+        }
         break;
       }
       case "run": {

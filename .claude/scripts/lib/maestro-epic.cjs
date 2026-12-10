@@ -147,6 +147,7 @@ __export(maestro_epic_exports, {
   recordedManagerApproval: () => recordedManagerApproval,
   recordedWorker: () => recordedWorker,
   refreshRuntimeWords: () => refreshRuntimeWords,
+  removeLandedTaskModules: () => removeLandedTaskModules,
   removeWorker: () => removeWorker,
   renamedManagerHint: () => renamedManagerHint,
   reportCommandFor: () => reportCommandFor,
@@ -990,6 +991,27 @@ function removeWorkerModules(home, projectRoot, workerName) {
   if (!import_node_fs6.default.existsSync(dir)) return false;
   import_node_fs6.default.rmSync(dir, { recursive: true, force: true });
   return true;
+}
+var WORKER_MODULES_TASK_FILE = ".maestro-task";
+function removeTaskWorkerModules(home, projectRoot, task) {
+  const projectDir = import_node_path6.default.dirname(workerModulesDir(home, projectRoot, "x"));
+  let names2;
+  try {
+    names2 = import_node_fs6.default.readdirSync(projectDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  } catch {
+    return [];
+  }
+  const removed = [];
+  for (const name of names2) {
+    let mark = "";
+    try {
+      mark = import_node_fs6.default.readFileSync(import_node_path6.default.join(projectDir, name, WORKER_MODULES_TASK_FILE), "utf8").trim();
+    } catch {
+      continue;
+    }
+    if (mark === import_node_path6.default.basename(task) && removeWorkerModules(home, projectRoot, name)) removed.push(name);
+  }
+  return removed;
 }
 var SCAN_MAX_BYTES = 8 * 1024 * 1024;
 var SECRET_FILE_PATTERNS = [
@@ -2133,10 +2155,16 @@ function resumeCommandFor(projectRoot, worker, filename, model, runtime, home = 
   if (!resumableSession(workerTranscriptDir(home, mainCheckoutRoot(projectRoot), worker))) return null;
   return dockerLaunchCommandFor(worker, filename, model, true);
 }
-function removeWorker(projectRoot, slug, name) {
+function removeWorker(projectRoot, slug, name, home = import_node_os2.default.homedir()) {
+  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w.name === name);
   updateState(projectRoot, slug, (s) => {
     s.workers = s.workers.filter((w) => w.name !== name);
   });
+  if (worker?.runtime === "docker") removeWorkerModules(home, mainCheckoutRoot(projectRoot), name);
+}
+function removeLandedTaskModules(projectRoot, task, home = import_node_os2.default.homedir()) {
+  if (activeWorkerOfTask(projectRoot, task)) return [];
+  return removeTaskWorkerModules(home, mainCheckoutRoot(projectRoot), task);
 }
 function linkTasks(projectRoot, slug, tasks) {
   if (!readEpicState(projectRoot, slug)) throw new Error(`no epic "${slug}"`);
@@ -4629,6 +4657,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   recordedManagerApproval,
   recordedWorker,
   refreshRuntimeWords,
+  removeLandedTaskModules,
   removeWorker,
   renamedManagerHint,
   reportCommandFor,

@@ -446,6 +446,8 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   which the launcher calls as `rt.worktreeAdminDir`, so the `216` test covers it. No new imports; the grep
   stays `0`.
 
+- `282`: `maestro-epic` adds `removeLandedTaskModules` (`epics.ts`), which `maestro-task-status.cjs` calls after a clean-up inside a try/catch. `maestro-worker-runtime` adds `recordWorkerModulesTask`, which the launcher calls as `rt.recordWorkerModulesTask` inside a try/catch. No new imports; the grep stays `0`.
+
 ## Why the build is so specific
 
 - **`absWorkingDir` is pinned to the app root.** esbuild stamps a `// <path>` comment above each

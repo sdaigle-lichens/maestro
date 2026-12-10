@@ -117,6 +117,7 @@ __export(maestro_worker_runtime_exports, {
   readLockOwner: () => readLockOwner,
   readStateFile: () => readStateFile,
   readWorkerToken: () => readWorkerToken,
+  recordWorkerModulesTask: () => recordWorkerModulesTask,
   refGuardScript: () => refGuardScript,
   refreshRuntimeWords: () => refreshRuntimeWords,
   removeWorkerModules: () => removeWorkerModules,
@@ -696,6 +697,11 @@ function removeWorkerModules(home, projectRoot, workerName) {
   if (!import_node_fs4.default.existsSync(dir)) return false;
   import_node_fs4.default.rmSync(dir, { recursive: true, force: true });
   return true;
+}
+var WORKER_MODULES_TASK_FILE = ".maestro-task";
+function recordWorkerModulesTask(dir, task) {
+  import_node_fs4.default.writeFileSync(import_node_path4.default.join(dir, WORKER_MODULES_TASK_FILE), `${import_node_path4.default.basename(task)}
+`);
 }
 function pnpmStoreVolumeName(projectRoot) {
   return `maestro-pnpm-store-${projectLabelFor(projectRoot).slice(0, 12)}`;
@@ -2064,6 +2070,7 @@ function queryAvailable(docker) {
   readLockOwner,
   readStateFile,
   readWorkerToken,
+  recordWorkerModulesTask,
   refGuardScript,
   refreshRuntimeWords,
   removeWorkerModules,
