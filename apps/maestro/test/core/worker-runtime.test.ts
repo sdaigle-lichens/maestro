@@ -8,6 +8,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 import { launchCommandFor } from "../../src/core/epics.js";
+import { herdrHookSettings } from "../../src/core/worker-herdr-relay.js";
 import { blankConfig } from "../../src/core/config.js";
 import {
   READONLY_PATHS,
@@ -216,7 +217,9 @@ describe("workerMounts and workerRunArgs (175)", () => {
     expect(args).toContain("MAESTRO_WORKER_RUNTIME=docker");
     expect(args).toContain("CLAUDE_GUARDRAILS=off");
     expect(args).toContain("GIT_AUTHOR_EMAIL=a@b.c");
-    expect(args.join(" ")).not.toMatch(/herdr/i);
+    // `217`: only the hook script and its state-file env mention herdr: no socket, no HERDR_* variable, no mount.
+    expect(args.join(" ")).not.toContain("herdr.sock");
+    expect(args.filter((a) => /^HERDR_/.test(a))).toEqual([]);
     expect(args).toContain(`${repo}:${repo}`);
     expect(args).toContain(`${repo}/.git/config:${repo}/.git/config:ro`);
     expect(args.slice(args.indexOf("img:1"))).toEqual([
@@ -241,8 +244,9 @@ describe("workerMounts and workerRunArgs (175)", () => {
     expect(override(".claude/maestro-tasks/175-x.md")).toEqual({
       permissions: { additionalDirectories: [wt] },
       sandbox: { enabled: false },
+      hooks: herdrHookSettings(),
     });
-    expect(override(".claude/maestro-tasks/x.md")).toEqual({ sandbox: { enabled: false } });
+    expect(override(".claude/maestro-tasks/x.md")).toEqual({ sandbox: { enabled: false }, hooks: herdrHookSettings() });
   });
 
   it("184: host launch commands are unchanged (no --settings)", () => {
@@ -336,7 +340,7 @@ describe("image tag inputs (175)", () => {
     const hash = crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16);
     expect(imageTagInputs(spec()).managedSettings).toBe(hash);
     expect(tagInputsLabelValue(spec())).toContain(hash);
-    expect(imageTagInputs(spec()).layout).toBe(10);
+    expect(imageTagInputs(spec()).layout).toBe(11);
   });
 
   it("managed settings exclude the guardrails rule, keep the sandbox off and the deny rules, and the tag follows (272)", () => {
@@ -474,6 +478,7 @@ describe("image files (175)", () => {
       ".dockerignore",
       "Dockerfile",
       "claude.json",
+      "herdr-state.cjs",
       "installed_plugins.json",
       "known_marketplaces.json",
       "managed-settings.json",
@@ -545,7 +550,7 @@ describe("image files (175)", () => {
   });
 
   it("the layout marker is part of the tag inputs", () => {
-    expect(imageTagInputs(spec()).layout).toBe(10);
+    expect(imageTagInputs(spec()).layout).toBe(11);
   });
 
   it("trusts the project and its parent, so a sibling <repo>-task-N worktree needs no prompt", () => {
