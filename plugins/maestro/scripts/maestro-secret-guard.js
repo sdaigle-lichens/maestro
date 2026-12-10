@@ -26,8 +26,22 @@ function isSecretName(name) {
 }
 
 // Secret file names a command or snippet mentions, after a word boundary and before one.
-const MENTION =
-  /(?:^|[\s"'`=:/\\(,;|&<>])(\.env(?:\.[\w.-]*[\w-])?|\.credentials\.json|[\w.-]+\.pem|id_rsa[\w.-]*|\.npmrc)(?=$|[\s"'`;|&)<>,\\])/gi;
+const LEAD = "\\s\"'\x60=:/\\\\(,;|&<>";
+const TRAIL = "\\s\"'\x60;|&)<>,\\\\";
+// 274: a name also counts as a brace-list item (after "{" or ",", before "," or "}"), directly after "@"
+// (curl -d @name), and glued to a short option (-Fname: a dash plus letters, digits or underscores at a word start).
+const MENTION = new RegExp(
+  "(?:(?:^|[" +
+    LEAD +
+    "])-[A-Za-z0-9_]+|(?:^|[" +
+    LEAD +
+    "{@]))" +
+    "(\\.env(?:\\.[\\w.-]*[\\w-])?|\\.credentials\\.json|[\\w.-]+\\.pem|id_rsa[\\w.-]*|\\.npmrc)" +
+    "(?=$|[" +
+    TRAIL +
+    "}])",
+  "gi"
+);
 
 function namedSecrets(text) {
   const found = [];
