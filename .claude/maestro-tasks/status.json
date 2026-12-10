@@ -1776,6 +1776,20 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "29129aba34ff9e71467b12449a52fb58c96ea05d",
+      "at": "2026-12-10T21:32:52.466Z"
+    }
+  },
+  "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

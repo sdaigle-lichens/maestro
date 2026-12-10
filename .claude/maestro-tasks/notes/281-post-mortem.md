@@ -1,0 +1,6 @@
+- @backend's first HANDOFF: success carried no payload for @test; I resumed it and wrote the channel file myself. Ask builders to put the payload JSON in the final message.
+- @test ended with "HANDOFF: reviewer", a label with no edge in the Backend workflow; I asked the manager (q021). Tell @test to use the success label.
+- The first implementation fell back to a writable .git/worktrees for a missing own entry; the manager redirected (m050). The ticket should say up front that the agent container never gets it, not even on first launch.
+- The reviewer found that worktreeAdminDir trusted the agent-editable .git file; the user chose to fix it in this task (round 3). The ticket's threat model should name the edited .git file.
+- The full suite hung for about 67 minutes under load and showed 6 load-related failures that pass on rerun. Full runs in the container are slow; run the covering suites first.
+- done was refused once because the task file changed on the host (manager answers), which needed a --resume restart. Manager answers added late make the worker's copy stale.

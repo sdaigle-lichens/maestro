@@ -16,6 +16,7 @@ Includes code in the task-status script and the worker runtime, tests, the plugi
 - [ ] Cleaning up a landed task's checkout deletes its ignored files before git worktree remove, only after confirming no tracked or untracked changes remain; a worktree with changes is left untouched (tests)
 - [ ] A successful worker image rebuild runs the project's image prune automatically, never touches the shared build cache, and names the build-cache prune command in its output (tests)
 - [ ] Why worker-modules stayed behind is found and recorded, and that path now removes it through the existing removal (tests)
+- [ ] A leftover `.git/config.lock` (a regular, empty, read-only file) is detected by `merge`, `mark-merged`, `worktree` and `sync` before any git step that would fail on it: the command names the file, says it is most likely a sandbox placeholder left on disk and prints the exact `rm -f <path>` command for the user, and never deletes it itself. A non-empty or writable lock, or a `/dev/null` placeholder seen only inside a sandboxed command, is not reported this way (tests)
 - [ ] The full suite is green; plugin version bumped (patch), libs regenerated, refresh:runtime run, the parity test passes, and the docs describing landing cleanup and image pruning are updated
 
 ## Touched surfaces
@@ -27,6 +28,34 @@ Includes code in the task-status script and the worker runtime, tests, the plugi
 - .claude/skills/task-queue (landing) and .claude/skills/maestro-architecture docs
 - parallel OK with 212 (also edits maestro-task-status.cjs) and with the registration task in this batch: whoever merges second rebases, runs pnpm refresh:runtime and takes the next patch version
 
+## Manager direction
+
+- Added 2026-12-10 by the containerized-workers manager, the user's decision: (4) the leftover `.git/config.lock` check above. Seen twice on 2026-12-10 in the main checkout (created 13:58 and 15:05 local, both empty and read-only, mounted by no worker container, created by nothing in the launcher's source); while it exists every host git command that writes `.git/config` fails with "could not lock config file" (the user's `git branch -D` hit it). Assumed, unverified: a Claude Code sandbox placeholder left on disk by some session. Aim: detect and explain it where landing already stops, with the exact command for the user; never delete it automatically, since a real git lock looks the same for a moment. Finding which session creates it is out of scope; record any evidence in the done report. Same script (`maestro-task-status.cjs`) as point (1), so it shares the surface, version bump and docs.
+
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q028 (2026-12-10T21:28:46.884Z)
+
+Question:
+
+> # Question: host refresh:runtime for task 282
+>
+> The plugin changes for 282 are complete (docs by @scribe come later and touch no mirrored file). Three tests are red only because the .claude/scripts mirrors are stale, and @test must verify a full green suite.
+>
+> Please have the user run on the host, exactly:
+>
+> `! pnpm --dir /home/superadmin/gits/maestro-task-282 refresh:runtime`
+>
+> I will wait until it is said to have run, then re-run parity.test.ts and the full suite, and only then continue to @test.
+>
+> Note: the plugin version is bumped to 0.16.50 on this branch; the manager's evidence for point 4 (third .git/config.lock, 15:30:56) is kept for the done report.
+
+Answer:
+
+> The user ran `pnpm --dir /home/superadmin/gits/maestro-task-282 refresh:runtime` on the host (2026-12-10). Mirrors and .claude/maestro.json in the task worktree were updated; re-run parity and the full suite (done, see r186).

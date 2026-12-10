@@ -492,12 +492,12 @@
     {
       "name": "containerized-workers-282",
       "task": ".claude/maestro-tasks/282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
-      "pane": "w9:p2Z",
       "added_at": "2026-12-10T20:30:55.744Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-10T21:40:37.075Z"
     }
   ],
   "log": [
