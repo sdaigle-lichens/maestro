@@ -201,7 +201,9 @@ describe("the launcher run command (175)", () => {
     expect(argv).toBeDefined();
     expect(argv.join("\n")).not.toContain(TOKEN);
     expect(argv).toContain("CLAUDE_CODE_OAUTH_TOKEN");
-    expect(argv.some((a) => a.includes("herdr"))).toBe(false);
+    // `217`: only the hook command in --settings and the state-file env name herdr: no socket, no mount.
+    expect(argv.some((a) => a.includes("herdr.sock") || /^HERDR_/.test(a))).toBe(false);
+    expect(argv.filter((a, i) => argv[i - 1] === "-v" && a.includes("herdr"))).toEqual([]);
     expect(argv.some((a) => a.startsWith("--volume") || a.startsWith("--mount"))).toBe(false);
 
     // The token reached docker through its environment, and only there.

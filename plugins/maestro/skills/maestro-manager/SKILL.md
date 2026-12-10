@@ -232,6 +232,13 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       on you, the manager; workers never have it. The herdr pane is still the only control channel
       to a worker: the container gets no herdr socket.
 
+      **Herdr's sidebar for Docker workers.** A Docker worker is listed in herdr's agents pane like a host
+      worker, with its live state: `working` during a turn, `idle` when it waits for input (including while it
+      waits for its manager), and `blocked` on a permission prompt or a question to the user, which the user
+      answers in that worker's own herdr tab. A resumed worker is tracked the same way. The entry is released
+      when the worker stops, crashes or is stopped, so no stale entry stays. Without herdr, or outside a herdr
+      pane, nothing is shown and the launch is unchanged. Use the sidebar to see which Docker worker needs you.
+
       One-time setup, for the user (each with `!`, since they change things outside the project):
       1. `node .claude/scripts/maestro-worker-runtime.cjs image` builds the image, or reuses it when
          nothing changed; a plugin version bump or Claude Code upgrade makes it build a new one.

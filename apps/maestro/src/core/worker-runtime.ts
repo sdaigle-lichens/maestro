@@ -14,6 +14,13 @@ import path from "node:path";
 import { APPROVALS_DIR_ENV, APPROVALS_REL } from "./manager-approval.js";
 import type { MaestroConfigV3 } from "./types.js";
 import { worktreeBranchFor, worktreePathFor } from "./worktree.js";
+import {
+  CONTAINER_HERDR_HOOK,
+  HERDR_STATE_FILE_ENV,
+  HERDR_STATE_FILE_NAME,
+  herdrHookSettings,
+  herdrStateScript,
+} from "./worker-herdr-relay.js";
 
 export type WorkerRuntime = "host" | "docker";
 
@@ -874,6 +881,8 @@ export function containerSettingsOverride(worktreePath: string | null): string {
   return JSON.stringify({
     ...(worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {}),
     sandbox: { enabled: false },
+    // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE).
+    hooks: herdrHookSettings(),
   });
 }
 
@@ -900,6 +909,10 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
+  // `217`: the state file lives in the already-mounted kept-conversation folder.
+  const keptDir = containerTranscriptDir(o.repoRoot);
+  if (o.mounts.some((m) => m.target === keptDir))
+    args.push("-e", `${HERDR_STATE_FILE_ENV}=${keptDir}/${HERDR_STATE_FILE_NAME}`);
   // `216`: a later `pnpm install` by the worker reuses the shared store.
   if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
     args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
@@ -1320,7 +1333,7 @@ function toolchainOf(spec: ImageSpec): Toolchain {
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 10,
+    layout: 11,
     // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
     // to them must change the tag. Hashed to keep the label small.
     managedSettings: crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
@@ -1696,6 +1709,8 @@ export function dockerfileFor(spec: ImageSpec): string {
     // `216`: the pnpm store volume copies this folder's owner on first use, so the worker can write it.
     `RUN mkdir -p ${CONTAINER_PNPM_STORE} && chown ${own} ${CONTAINER_PNPM_STORE}`,
     "COPY managed-settings.json /etc/claude-code/managed-settings.json",
+    // `217`: the hook command that writes the worker's herdr state.
+    `COPY herdr-state.cjs ${CONTAINER_HERDR_HOOK}`,
     `USER ${spec.uid}:${spec.gid}`,
     `ENV HOME=${CONTAINER_HOME}`,
     `WORKDIR ${CONTAINER_HOME}`,
@@ -1805,6 +1820,7 @@ export function writeBuildContext(dir: string, spec: ImageSpec, overrides: Parti
   put("Dockerfile", dockerfileFor(spec));
   put("claude.json", claudeJsonFor(spec.projectRoot));
   put("managed-settings.json", managedSettingsJson());
+  put("herdr-state.cjs", herdrStateScript());
   put("installed_plugins.json", installedPluginsJsonFor(spec.plugins));
   put("user-settings.json", userSettingsJsonFor(spec.userPlugins ?? []));
   const marketplaces = spec.marketplaces ?? [];

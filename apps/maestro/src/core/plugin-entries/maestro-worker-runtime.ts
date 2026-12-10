@@ -6,6 +6,16 @@
 // spawn lives in the CLI, not here.
 
 export {
+  hookStateFor,
+  writeStateFile,
+  readStateFile,
+  startHerdrRelay,
+  herdrStateScript,
+  HERDR_STATE_FILE_NAME,
+  HERDR_STATE_FILE_ENV,
+} from "../worker-herdr-relay.js";
+
+export {
   WORKER_RUNTIME_ENV,
   WORKER_RUNTIME_SCRIPT,
   CONTAINER_APPROVALS_DIR,
