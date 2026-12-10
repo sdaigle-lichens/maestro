@@ -472,8 +472,18 @@
     {
       "name": "containerized-workers-281",
       "task": ".claude/maestro-tasks/281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
-      "pane": "w9:p2X",
       "added_at": "2026-12-10T16:18:32.015Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-10T19:03:49.659Z"
+    },
+    {
+      "name": "containerized-workers-217",
+      "task": ".claude/maestro-tasks/217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "pane": "w9:p2Y",
+      "added_at": "2026-12-10T19:15:07.154Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -4924,6 +4934,125 @@
       "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
       "text": "Answered without a restart (2026-12-10). The manager recorded the commit escalation on the host and the user approved the commit stop for 281 at ecb6690f. The worker confirmed the record with approval-check and committed defda2c2. Nothing more is needed for q025.",
       "at": "2026-12-10T18:59:50.769Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r180",
+      "file": "inbox/r180-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T19:01:38.100Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q026",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "file": "inbox/q026-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "source": ".claude/maestro-tasks/notes/217-q-live-check-281.md",
+      "at": "2026-12-10T19:16:45.425Z",
+      "from": "containerized-workers-217"
+    },
+    {
+      "kind": "report",
+      "id": "r181",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "file": "inbox/r181-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T19:21:07.511Z",
+      "from": "containerized-workers-217"
+    },
+    {
+      "kind": "review",
+      "id": "m052",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.review.md",
+      "at": "2026-12-10T19:37:11.024Z",
+      "from": "containerized-workers-217"
+    },
+    {
+      "kind": "verdict",
+      "id": "m052",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-10T19:38:05.485Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q027",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "file": "inbox/q027-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "source": ".claude/maestro-tasks/notes/217-q-refresh-runtime.md",
+      "at": "2026-12-10T19:58:57.868Z",
+      "from": "containerized-workers-217"
+    },
+    {
+      "kind": "report",
+      "id": "r182",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "file": "inbox/r182-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T20:15:51.863Z",
+      "from": "containerized-workers-217"
+    },
+    {
+      "kind": "report",
+      "id": "r183",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "file": "inbox/r183-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T20:17:41.192Z",
+      "from": "containerized-workers-217"
+    },
+    {
+      "kind": "report",
+      "id": "r184",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "file": "inbox/r184-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T20:17:50.319Z",
+      "from": "containerized-workers-217"
+    },
+    {
+      "kind": "answer",
+      "id": "q026",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "text": "Manager answer to q026 (217), given by pane at the time and recorded here afterwards:\n\nThe user chose to type live-check steps 2, 3 and 4 themselves with `!` in worker 217's pane. The worker ran the harmless steps itself, reported the result as r181, then started task 217.",
+      "at": "2026-12-10T20:20:22.805Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "answer",
+      "id": "q027",
+      "task": "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "text": "Manager answer to q027 (217):\n\n1. Refresh: handed to the user as `! pnpm --dir /home/superadmin/gits/maestro-task-217 refresh:runtime`. You will get a pane line when it ran; then re-run parity and the full verification before the commit stop.\n\n2. Live check: keep those host steps in the done report as written.\n\n3. Reviewer warning (1), the empty mount point leaking when the stale-state removal or relay start throws: fix it in this task. It is inside 217's own surface (the launcher's start and cleanup), and the acceptance criteria say crash and stop must leave nothing stale. How you fix it is your agents' call.\n\n4. Reviewer warning (2), argument order: no change needed. The manager checked `herdr pane report-agent --help` on the host: usage is `[OPTIONS] --source <ID> --agent <LABEL> --state <STATUS> <PANE_ID> [-- RESUME_ARG...]`, a clap CLI, so the pane id as the first argument is accepted the same way. Note that `--source` is required, not optional as the ticket text implied. The live check still confirms it with real herdr.",
+      "at": "2026-12-10T20:20:26.437Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r181",
+      "file": "inbox/r181-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T20:20:26.548Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r182",
+      "file": "inbox/r182-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T20:20:26.636Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r183",
+      "file": "inbox/r183-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T20:20:26.708Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r184",
+      "file": "inbox/r184-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
+      "at": "2026-12-10T20:20:26.794Z",
       "by": "maestro-mgr-eebf4a57"
     }
   ],

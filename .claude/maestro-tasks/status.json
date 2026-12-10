@@ -1238,11 +1238,12 @@
     }
   },
   "217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md": {
     "status": "ready",
@@ -1761,7 +1762,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "4636a02b2941b83a900b0dd7701de47e9daa90a2",
+      "at": "2026-12-10T19:01:34.344Z"
+    }
   },
   "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md": {
     "status": "ready",
