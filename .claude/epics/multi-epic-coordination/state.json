@@ -691,6 +691,15 @@
       "task": "215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md",
       "file": "inbox/r015-215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md",
       "at": "2026-12-10T15:46:09.064Z"
+    },
+    {
+      "kind": "note",
+      "id": "n015",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-eebf4a57",
+      "subject": "282 overlaps 212 on maestro-task-status.cjs",
+      "file": "inbox/n015-from-containerized-workers.md",
+      "at": "2026-12-10T20:44:44.326Z"
     }
   ],
   "boundaries": {

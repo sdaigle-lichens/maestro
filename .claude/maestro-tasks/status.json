@@ -1243,7 +1243,11 @@
       "216-a-docker-worker-runs-the-project-s-full-verification-inside-its-container.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "deaf1276a29d7b8a0d03ee8d50369140022cc2e9",
+      "at": "2026-12-10T20:20:36.962Z"
+    }
   },
   "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md": {
     "status": "ready",
@@ -1769,7 +1773,9 @@
     }
   },
   "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "epic": "containerized-workers",
+    "unmerged": true
   }
 }

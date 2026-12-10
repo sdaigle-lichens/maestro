@@ -482,8 +482,18 @@
     {
       "name": "containerized-workers-217",
       "task": ".claude/maestro-tasks/217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
-      "pane": "w9:p2Y",
       "added_at": "2026-12-10T19:15:07.154Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-10T20:30:07.110Z"
+    },
+    {
+      "name": "containerized-workers-282",
+      "task": ".claude/maestro-tasks/282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "pane": "w9:p2Z",
+      "added_at": "2026-12-10T20:30:55.744Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -5053,6 +5063,86 @@
       "id": "r184",
       "file": "inbox/r184-217-a-docker-worker-shows-in-herdr-s-agents-pane-with-its-live-state.md",
       "at": "2026-12-10T20:20:26.794Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "review",
+      "id": "m053",
+      "task": "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/282-removing-a-finished-task-s-checkout-frees-its-disk-space.review.md",
+      "at": "2026-12-10T20:44:21.485Z",
+      "from": "containerized-workers-282"
+    },
+    {
+      "kind": "verdict",
+      "id": "m053",
+      "task": "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-10T20:44:39.652Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q028",
+      "task": "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "file": "inbox/q028-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "source": ".claude/maestro-tasks/notes/282-q-refresh-runtime.md",
+      "at": "2026-12-10T20:45:15.397Z",
+      "from": "containerized-workers-282"
+    },
+    {
+      "kind": "answer",
+      "id": "q028",
+      "task": "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "text": "The user ran `pnpm --dir /home/superadmin/gits/maestro-task-282 refresh:runtime` on the host (2026-12-10). Mirrors and .claude/maestro.json in the task worktree were updated; re-run parity and the full suite (done, see r186).",
+      "at": "2026-12-10T21:28:46.884Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r185",
+      "task": "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "file": "inbox/r185-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "at": "2026-12-10T21:06:59.538Z",
+      "from": "containerized-workers-282"
+    },
+    {
+      "kind": "ack",
+      "id": "r185",
+      "file": "inbox/r185-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "at": "2026-12-10T21:28:47.013Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r186",
+      "task": "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "file": "inbox/r186-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "at": "2026-12-10T21:27:40.509Z",
+      "from": "containerized-workers-282"
+    },
+    {
+      "kind": "ack",
+      "id": "r186",
+      "file": "inbox/r186-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "at": "2026-12-10T21:28:47.127Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r187",
+      "task": "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "file": "inbox/r187-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "at": "2026-12-10T21:27:49.089Z",
+      "from": "containerized-workers-282"
+    },
+    {
+      "kind": "ack",
+      "id": "r187",
+      "file": "inbox/r187-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
+      "at": "2026-12-10T21:28:47.205Z",
       "by": "maestro-mgr-eebf4a57"
     }
   ],
