@@ -1758,9 +1758,10 @@
     "epic": "manager-worker-messaging"
   },
   "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md": {
     "status": "ready",

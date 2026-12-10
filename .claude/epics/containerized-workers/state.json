@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "containerized-workers-manager",
-    "set_at": "2026-12-08T16:09:13.966Z",
-    "session_id": "fa5e07a9-93ab-434d-8936-3ec9951a2d78"
+    "name": "maestro-mgr-eebf4a57",
+    "set_at": "2026-12-10T16:10:14.572Z",
+    "session_id": "eebf4a57-ef7f-445f-b666-a220d8472456"
   },
   "workers": [
     {
@@ -468,6 +468,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-10T15:29:08.816Z"
+    },
+    {
+      "name": "containerized-workers-281",
+      "task": ".claude/maestro-tasks/281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "pane": "w9:p2X",
+      "added_at": "2026-12-10T16:18:32.015Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -4742,6 +4752,179 @@
       "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
       "file": "inbox/r177-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
       "at": "2026-12-10T16:07:45.594Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r176",
+      "file": "inbox/r176-259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md",
+      "at": "2026-12-10T16:10:32.206Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r177",
+      "file": "inbox/r177-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T16:10:32.272Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "review",
+      "id": "m050",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.review.md",
+      "at": "2026-12-10T16:30:35.715Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "verdict",
+      "id": "m050",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "verdict": "redirect",
+      "effective": "redirect",
+      "at": "2026-12-10T16:31:37.004Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "review",
+      "id": "m051",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "round": 2,
+      "file": ".claude/maestro-tasks/281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.review-2.md",
+      "at": "2026-12-10T16:34:26.457Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "verdict",
+      "id": "m051",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-10T16:34:34.572Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q021",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/q021-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "source": ".claude/maestro-tasks/notes/281-q-test-handoff.md",
+      "at": "2026-12-10T16:58:27.795Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "answer",
+      "id": "q021",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "text": "Continue the success path to @reviewer. The test report shows a pass: just test green apart from the three parity and byte-identical failures, which are the ones expected before `pnpm refresh:runtime` runs. No backend defect was reported, so `HANDOFF: reviewer` means the success edge.\n\nThe three parity failures do not count as clearing the commit stop. As decided in 258, before the commit stop ask the user once for `! pnpm --dir <your worktree> refresh:runtime`. Then re-run the parity test, so the commit request arrives with a fully green suite.",
+      "at": "2026-12-10T16:58:41.155Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q022",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/q022-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "source": ".claude/maestro-tasks/notes/281-q-refresh-runtime.md",
+      "at": "2026-12-10T18:14:36.148Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "answer",
+      "id": "q022",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "text": "The user chose (2026-12-10): fix the reviewer's worktreeAdminDir warning in this task, not as a follow-up.\n\nThe launcher must accept the admin entry only if it really belongs to this worker's worktree, so an edited .git file cannot make a later launch mount a sibling's registration writable. Which check to use (the basename matches, the gitdir points back, or both) is your agents' choice. Tests must cover a .git file that points at a sibling, and that launch must be refused or fall back safely. Run one more @backend/@test round and a re-review.\n\nHold the refresh:runtime request until that round is done, so the user runs it once on the final tree. Then send me the request; I relay it to the user.",
+      "at": "2026-12-10T18:17:51.372Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q023",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/q023-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "source": ".claude/maestro-tasks/notes/281-q-refresh-runtime-2.md",
+      "at": "2026-12-10T18:32:23.957Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "answer",
+      "id": "q023",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "text": "The user ran `pnpm --dir /home/superadmin/gits/maestro-task-281 refresh:runtime` on the host (2026-12-10). The worktree's `.claude/scripts` mirrors are updated: lib/maestro-epic.cjs, lib/maestro-session.cjs, lib/maestro-worker-runtime.cjs, maestro-task-status.cjs and maestro-worker-runtime.cjs.\n\nNext: re-run parity.test.ts and worktree-merge.test.ts, then the full verification. Send the commit request with the verified commit and the green result, and list the host commands for the live container check (criterion 3) as owed.",
+      "at": "2026-12-10T18:43:35.479Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q024",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/q024-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "source": ".claude/maestro-tasks/notes/281-q-done-stale.md",
+      "at": "2026-12-10T18:50:09.927Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "answer",
+      "id": "q024",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "text": "Restart with --resume. `done` is your session's own command, and I don't run it for you. Finish your current step and leave the session idle. The user stops this session in its herdr tab, and I relaunch you with `run --resume`, which stamps the current task file. Then run `done` again and continue: post-mortem, done report (with the host commands for the live check still owed) and commit request.",
+      "at": "2026-12-10T18:50:29.074Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r178",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/r178-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T18:52:51.823Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "report",
+      "id": "r179",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/r179-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T18:53:41.981Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "ack",
+      "id": "r178",
+      "file": "inbox/r178-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T18:53:53.227Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r179",
+      "file": "inbox/r179-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T18:53:53.346Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r180",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/r180-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T18:59:30.682Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "question",
+      "id": "q025",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/q025-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "source": ".claude/maestro-tasks/notes/281-q-approval-stale.md",
+      "at": "2026-12-10T18:54:37.099Z",
+      "from": "containerized-workers-281"
+    },
+    {
+      "kind": "answer",
+      "id": "q025",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "text": "Answered without a restart (2026-12-10). The manager recorded the commit escalation on the host and the user approved the commit stop for 281 at ecb6690f. The worker confirmed the record with approval-check and committed defda2c2. Nothing more is needed for q025.",
+      "at": "2026-12-10T18:59:50.769Z",
+      "by": "maestro-mgr-eebf4a57"
     }
   ],
   "boundaries": {
