@@ -4735,6 +4735,13 @@
       "task": "259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md",
       "file": "inbox/r176-259-main-is-clean-after-a-task-merge-and-finish-worker-the-merge-commits-the-bookkeeping-it-writes-itself-a-task-s-review-brief-counts-as-bookkeeping-and-finish-worker-commits-its-state-change.md",
       "at": "2026-12-10T15:46:09.246Z"
+    },
+    {
+      "kind": "report",
+      "id": "r177",
+      "task": "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "file": "inbox/r177-281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md",
+      "at": "2026-12-10T16:07:45.594Z"
     }
   ],
   "boundaries": {

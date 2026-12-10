@@ -1756,5 +1756,14 @@
       "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md"
     ],
     "epic": "manager-worker-messaging"
+  },
+  "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "282-removing-a-finished-task-s-checkout-frees-its-disk-space.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }

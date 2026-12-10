@@ -38,6 +38,7 @@ Host workers are unchanged. Deliberately not covered: the writable shared folder
 - plugins/maestro/.claude-plugin/plugin.json (version); generated plugins/maestro/scripts/lib/*.cjs and .claude/scripts mirrors
 - .claude/skills/maestro-architecture and the docs describing the container mounts
 - Merge order: 238, 240 and 222 merge before this task, which rebases onto them (all touch the worker launcher or Docker writes); parallel OK with 217, whoever merges second rebases; on the plugin version and generated libs, whoever merges later rebases, runs pnpm refresh:runtime and takes the next patch version
+- 281 (a Docker worker cannot delete or move another worktree's git registration) also rebuilds workerMounts: it mounts .git/worktrees read-only with only the worker's own entry writable over it. Merge order 281 then this task; this task rebases onto it and keeps those narrowed .git/worktrees mounts when re-laying the writable mounts
 
 ## Manager direction
 
