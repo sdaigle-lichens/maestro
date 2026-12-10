@@ -190,7 +190,7 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
   - the repo bind-mounted at its host path, and `.claude/settings.json`, `.claude/settings.local.json`
     (a copy with its `hooks` section removed), `.claude/scripts`, `.claude/hooks`, `.git` (`189`),
     `.git/hooks` and `.git/config` mounted read-only over it; `189`: `.git/objects`, `refs`, `logs`,
-    `worktrees`, `lfs` and `rr-cache` mounted writable again (`GIT_WRITABLE_PATHS`). `186`: the settings copies also drop
+    `lfs` and `rr-cache` mounted writable again (`GIT_WRITABLE_PATHS`). `281`: `.git/worktrees` is mounted read-only, and only the worker's own `.git/worktrees/<name>` is mounted writable over it (a later mount wins, as the ref guard does). The agent's container never gets a writable `.git/worktrees`: `workerMounts` throws when the own entry does not exist. Only an agent-free launcher step (prepare, which runs `git worktree add`, and install) may mount it writable, and only while the own entry is missing. The launcher fails rather than start the agent without its entry. The own entry is accepted only when its name equals the worktree folder name AND its `gitdir` back-pointer resolves to that worktree's `.git`; otherwise the launcher refuses (fail closed), and so does a git numeric-suffix collision name. `186`: the settings copies also drop
     `permissions.blockReadsOutsideWorkingDirectories` (`liftReadBlock`, `filterSettingsLocal`); a `true`
     in any settings scope wins, so no override can lift it;
   - the task's `<repo>-task-N` worktree mounted at its own path, so it exists on both sides. `186`: the
@@ -202,13 +202,14 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
   - `MAESTRO_WORKER_INSTALL_FOLLOWS=1` (`220`): set only on the prepare step (`workerPrepareArgs`), which runs only when
     the launcher's own in-container install follows. `worktree` then prints one line in place of the host-only
     "install the dependencies yourself" STOP block; every other run keeps the block.
+  - Git environment (`281`). `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_n` and `GIT_CONFIG_VALUE_n` set `gc.worktreePruneExpire=never` on prepare, install and run (`containerGitConfigArgs`), so `git gc --auto` never prunes a registration that looks missing.
   - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath)`): the container's claude starts
     with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
     `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).
     Host launches never get it. `272`: the managed settings baked into the image add `claudeMdExcludes` for
     `.claude/rules/guardrails.md`, and `run` sets `CLAUDE_GUARDRAILS=off` for the hook; see `maestro-architecture`'s `sub-concepts/hooks.md`.
-  - Git state (`189`). `.git` is read-only, so a stale container view cannot rewrite the host's index or
-    `HEAD`. Accepted limits (verified by tests only; the live check waits for the next Docker trial): branch
+  - Git state (`189`). `.git` is read-only, so a stale container view cannot rewrite the main checkout's index or
+    `HEAD` (the worker's own `.git/worktrees/<name>` entry aside, `281`). Accepted limits (verified by tests only; the live check waits for the next Docker trial): branch
     refs stay writable (any branch, the default branch included; convention only); agent-typed git reads can
     see stale state; files the host replaces by rename (`status.json`, task files) can stay stale. In a
     container `merge` and `switch-back` refuse before any git call and print the host command; `worktree`
@@ -522,6 +523,7 @@ claims; one line per outcome; and that the command, manager skill and core modul
   sibling `<repo>-task-NNN`, `worktreePathFor`); `formatReady` prints them as `1. prepare` / `2. launch
   from`. A Docker task has no `prepare` and `launchFrom` is the main checkout (the launch is unchanged).
 - **`.worktreeinclude` (`265`)**: `worker-worktree`, `worktree` and `freeform-check` copy the git-ignored paths the project lists there into the new worktree; the rules and the Docker caveat are in [Worktree include](sub-concepts/task-claims.md#worktree-include-265).
+- **Broken registrations (`281`).** `sync`, `worktree`, `worker-worktree` and the epic `ready` view report every task folder whose `.git` file names a `.git/worktrees/<name>` that no longer exists (`brokenRegistrations`, `formatBrokenRegistration` in `worktree.ts`). The report prints the recovery commands (a patch saved from a temporary index, `worktree add` in a new folder, `apply --index`, the folder swap, `worktree repair`) and changes nothing. `git worktree repair` alone cannot recreate a deleted admin directory.
 - **`worker-worktree`** (in `maestro-task-status.cjs`, `provisionWorktree` with `prepare`) creates the
   worktree and branch exactly as `worktree` does but binds no session. It refuses, creating nothing, when
   the task file is not committed on the branch's start point. An already-registered worktree is

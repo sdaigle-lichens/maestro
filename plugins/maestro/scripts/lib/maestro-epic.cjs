@@ -217,6 +217,59 @@ function mainCheckoutRoot(dir) {
     return dir;
   }
 }
+function brokenRegistrations(mainRoot) {
+  const parent = import_node_path.default.dirname(mainRoot);
+  const prefix = `${import_node_path.default.basename(mainRoot)}-task-`;
+  let names2;
+  try {
+    names2 = import_node_fs.default.readdirSync(parent);
+  } catch {
+    return [];
+  }
+  const found = [];
+  for (const name of names2.sort()) {
+    const m = /^(\d+)$/.exec(name.slice(prefix.length));
+    if (!name.startsWith(prefix) || !m) continue;
+    const folder = import_node_path.default.join(parent, name);
+    try {
+      if (!import_node_fs.default.statSync(import_node_path.default.join(folder, ".git")).isFile()) continue;
+      const text2 = import_node_fs.default.readFileSync(import_node_path.default.join(folder, ".git"), "utf8");
+      const g = /^gitdir:\s*(.+?)\s*$/m.exec(text2);
+      if (!g) continue;
+      const gitdir = import_node_path.default.resolve(folder, g[1]);
+      if (import_node_path.default.basename(import_node_path.default.dirname(gitdir)) !== "worktrees" || import_node_fs.default.existsSync(gitdir)) continue;
+      found.push({ folder, branch: `task-${m[1]}`, gitdir });
+    } catch {
+    }
+  }
+  return found;
+}
+function shq(s) {
+  return `'${s.replace(/'/g, `'\\''`)}'`;
+}
+function recoveryCommands(mainRoot, b) {
+  const gitDir = import_node_path.default.join(mainRoot, ".git");
+  const tmp = `/tmp/maestro-recover-${b.branch}`;
+  const idx = `GIT_INDEX_FILE=${shq(`${tmp}/index`)} git --git-dir=${shq(gitDir)} --work-tree=${shq(b.folder)}`;
+  const fresh = `${b.folder}.new`;
+  return [
+    `rm -rf ${shq(tmp)} && mkdir -p ${shq(tmp)}`,
+    `${idx} read-tree ${b.branch}`,
+    `${idx} add -A`,
+    `${idx} diff --cached --binary ${b.branch} > ${shq(`${tmp}/work.patch`)}`,
+    `git -C ${shq(mainRoot)} worktree add ${shq(fresh)} ${b.branch}`,
+    `git -C ${shq(fresh)} apply --index ${shq(`${tmp}/work.patch`)}`,
+    `mv ${shq(b.folder)} ${shq(`${b.folder}.broken`)} && mv ${shq(fresh)} ${shq(b.folder)}`,
+    `git -C ${shq(mainRoot)} worktree repair ${shq(b.folder)}`,
+    `git -C ${shq(b.folder)} status`
+  ];
+}
+function formatBrokenRegistration(mainRoot, b) {
+  return [
+    `Maestro tasks: BROKEN WORKTREE ${b.folder}: its .git file points to ${b.gitdir}, which no longer exists, so git fails there ("not a git repository") and its uncommitted work cannot be committed. Nothing was changed. To recover (run on the host, in order; the old folder is kept as ${b.folder}.broken, where ignored files such as node_modules stay):`,
+    ...recoveryCommands(mainRoot, b).map((c) => `  ${c}`)
+  ].join("\n");
+}
 
 // src/core/worktree-footprint.ts
 var import_node_fs2 = __toESM(require("node:fs"), 1);
@@ -2976,6 +3029,9 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os2.d
       const { epic, landing } = tracker[filename];
       return epic === slug && landing ? [{ filename, landing }] : [];
     }),
+    brokenWorktrees: brokenRegistrations(root).filter(
+      (b) => Object.keys(tracker).some((f) => tracker[f].epic === slug && `task-${/^(\d+)-/.exec(f)?.[1]}` === b.branch)
+    ),
     slots: 0
   };
   const own = Object.keys(tracker).filter((f) => tracker[f].epic === slug && tracker[f].status !== "done").sort((a, b) => a.localeCompare(b));
@@ -3046,6 +3102,7 @@ function formatReady(view) {
         `    ${p.resume}`
       );
   }
+  for (const b of view.brokenWorktrees) lines.push(formatBrokenRegistration(view.cwd, b));
   for (const w of view.waitingOnMerge) {
     const open = new Set(w.openPullRequests.map((p) => p.blocker));
     const byHand = w.unmergedBlockers.filter((b) => !open.has(b));

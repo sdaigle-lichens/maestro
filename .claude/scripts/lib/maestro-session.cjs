@@ -81,6 +81,7 @@ __export(maestro_session_exports, {
   bareAgentName: () => bareAgentName,
   bookkeepingChanges: () => bookkeepingChanges,
   bookkeepingSubject: () => bookkeepingSubject,
+  brokenRegistrations: () => brokenRegistrations,
   buildRunRecord: () => buildRunRecord,
   cannotTellReason: () => cannotTellReason,
   changedUserFiles: () => changedUserFiles,
@@ -131,6 +132,7 @@ __export(maestro_session_exports, {
   expectedLoopbackPayloads: () => expectedLoopbackPayloads,
   fallbackDeliveries: () => fallbackDeliveries,
   foldRun: () => foldRun,
+  formatBrokenRegistration: () => formatBrokenRegistration,
   formatExcludedProvision: () => formatExcludedProvision,
   formatIgnoredNotice: () => formatIgnoredNotice,
   formatIgnoredTaskProvision: () => formatIgnoredTaskProvision,
@@ -634,6 +636,59 @@ function mainCheckoutRoot(dir) {
 }
 function isLinkedWorktree(dir) {
   return mainCheckoutRoot(dir) !== dir;
+}
+function brokenRegistrations(mainRoot) {
+  const parent = import_node_path2.default.dirname(mainRoot);
+  const prefix = `${import_node_path2.default.basename(mainRoot)}-task-`;
+  let names;
+  try {
+    names = import_node_fs2.default.readdirSync(parent);
+  } catch {
+    return [];
+  }
+  const found = [];
+  for (const name of names.sort()) {
+    const m = /^(\d+)$/.exec(name.slice(prefix.length));
+    if (!name.startsWith(prefix) || !m) continue;
+    const folder = import_node_path2.default.join(parent, name);
+    try {
+      if (!import_node_fs2.default.statSync(import_node_path2.default.join(folder, ".git")).isFile()) continue;
+      const text2 = import_node_fs2.default.readFileSync(import_node_path2.default.join(folder, ".git"), "utf8");
+      const g = /^gitdir:\s*(.+?)\s*$/m.exec(text2);
+      if (!g) continue;
+      const gitdir = import_node_path2.default.resolve(folder, g[1]);
+      if (import_node_path2.default.basename(import_node_path2.default.dirname(gitdir)) !== "worktrees" || import_node_fs2.default.existsSync(gitdir)) continue;
+      found.push({ folder, branch: `task-${m[1]}`, gitdir });
+    } catch {
+    }
+  }
+  return found;
+}
+function shq(s) {
+  return `'${s.replace(/'/g, `'\\''`)}'`;
+}
+function recoveryCommands(mainRoot, b) {
+  const gitDir = import_node_path2.default.join(mainRoot, ".git");
+  const tmp = `/tmp/maestro-recover-${b.branch}`;
+  const idx = `GIT_INDEX_FILE=${shq(`${tmp}/index`)} git --git-dir=${shq(gitDir)} --work-tree=${shq(b.folder)}`;
+  const fresh2 = `${b.folder}.new`;
+  return [
+    `rm -rf ${shq(tmp)} && mkdir -p ${shq(tmp)}`,
+    `${idx} read-tree ${b.branch}`,
+    `${idx} add -A`,
+    `${idx} diff --cached --binary ${b.branch} > ${shq(`${tmp}/work.patch`)}`,
+    `git -C ${shq(mainRoot)} worktree add ${shq(fresh2)} ${b.branch}`,
+    `git -C ${shq(fresh2)} apply --index ${shq(`${tmp}/work.patch`)}`,
+    `mv ${shq(b.folder)} ${shq(`${b.folder}.broken`)} && mv ${shq(fresh2)} ${shq(b.folder)}`,
+    `git -C ${shq(mainRoot)} worktree repair ${shq(b.folder)}`,
+    `git -C ${shq(b.folder)} status`
+  ];
+}
+function formatBrokenRegistration(mainRoot, b) {
+  return [
+    `Maestro tasks: BROKEN WORKTREE ${b.folder}: its .git file points to ${b.gitdir}, which no longer exists, so git fails there ("not a git repository") and its uncommitted work cannot be committed. Nothing was changed. To recover (run on the host, in order; the old folder is kept as ${b.folder}.broken, where ignored files such as node_modules stay):`,
+    ...recoveryCommands(mainRoot, b).map((c) => `  ${c}`)
+  ].join("\n");
 }
 
 // src/core/gate-project.ts
@@ -5969,6 +6024,7 @@ function meetingNotice(meeting, agentType) {
   bareAgentName,
   bookkeepingChanges,
   bookkeepingSubject,
+  brokenRegistrations,
   buildRunRecord,
   cannotTellReason,
   changedUserFiles,
@@ -6019,6 +6075,7 @@ function meetingNotice(meeting, agentType) {
   expectedLoopbackPayloads,
   fallbackDeliveries,
   foldRun,
+  formatBrokenRegistration,
   formatExcludedProvision,
   formatIgnoredNotice,
   formatIgnoredTaskProvision,

@@ -29,7 +29,13 @@ const WT = "/home/u/gits/proj-task-177";
 const APPROVALS = "/home/u/.config/maestro/approvals";
 
 describe("the read-only approvals mount (177)", () => {
-  const base = { repoRoot: REPO, worktreePath: WT, filteredSettingsLocal: null, exists: () => true };
+  const base = {
+    repoRoot: REPO,
+    worktreePath: WT,
+    worktreeAdmin: "/home/u/gits/proj/.git/worktrees/task-177",
+    filteredSettingsLocal: null,
+    exists: () => true,
+  };
 
   it("the container path is under the worker's home, outside the repository mount", () => {
     expect(CONTAINER_APPROVALS_DIR).toBe("/home/worker/.config/maestro/approvals");

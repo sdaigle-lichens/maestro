@@ -25,7 +25,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { mainCheckoutRoot, worktreePathFor } from "./worktree.js";
+import {
+  brokenRegistrations,
+  formatBrokenRegistration,
+  mainCheckoutRoot,
+  worktreePathFor,
+  type BrokenRegistration,
+} from "./worktree.js";
 import { isIgnoredFile, type GitRunner } from "./worktree-footprint.js";
 import { assertFreshShared, isFreshShared, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
@@ -2216,6 +2222,8 @@ export interface EpicReadyView {
   waitingOnMerge: Array<{ filename: string; unmergedBlockers: string[]; openPullRequests: OpenPullRequest[] }>;
   /** `192`: the epic's tasks that have a landing result, finished ones included. */
   landings: Array<{ filename: string; landing: LandingRecord }>;
+  /** `281`: this epic's task folders whose `.git` points to a missing admin directory (work stranded). */
+  brokenWorktrees: BrokenRegistration[];
   /** `cap` minus running and pending, never below 0: how many of `ready` may be spawned now. */
   slots: number;
 }
@@ -2297,6 +2305,9 @@ export function readyTasks(
         const { epic, landing } = tracker[filename];
         return epic === slug && landing ? [{ filename, landing }] : [];
       }),
+    brokenWorktrees: brokenRegistrations(root).filter((b) =>
+      Object.keys(tracker).some((f) => tracker[f].epic === slug && `task-${/^(\d+)-/.exec(f)?.[1]}` === b.branch)
+    ),
     slots: 0,
   };
   const own = Object.keys(tracker)
@@ -2376,6 +2387,7 @@ export function formatReady(view: EpicReadyView): string {
         `    ${p.resume}`
       );
   }
+  for (const b of view.brokenWorktrees) lines.push(formatBrokenRegistration(view.cwd, b));
   for (const w of view.waitingOnMerge) {
     const open = new Set(w.openPullRequests.map((p) => p.blocker));
     const byHand = w.unmergedBlockers.filter((b) => !open.has(b));

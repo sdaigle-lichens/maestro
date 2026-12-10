@@ -104,7 +104,13 @@ describe("which folders get their own node_modules (216)", () => {
 });
 
 describe("the container-only mounts (216)", () => {
-  const input = { repoRoot: repo, worktreePath: wt, filteredSettingsLocal: null, exists: () => true };
+  const input = {
+    worktreeAdmin: path.join(repo, ".git/worktrees/task-216"),
+    repoRoot: repo,
+    worktreePath: wt,
+    filteredSettingsLocal: null,
+    exists: () => true,
+  };
 
   it("lays one writable mount over each <package>/node_modules, host folders named by package", () => {
     const m = moduleMounts(wt, hostDir, [".", "apps/maestro", "packages/ui"]);

@@ -229,6 +229,8 @@ const {
   ensureSessionsRoot,
   worktreeBranchFor,
   worktreePathFor,
+  brokenRegistrations,
+  formatBrokenRegistration,
   freeformBranchFor,
   freeformWorktreePathFor,
   isFreeformBranch,
@@ -696,6 +698,7 @@ function copyDir(src, dest, skip = new Set()) {
 // Create the worktree for `filename` when needed and move this session's state into it. Prints one
 // plain result for the orchestrator; never throws for an expected condition.
 function setupWorktree(filename, sessionId) {
+  reportBrokenRegistrations(); // `281`
   const claudeDir = path.join(projectDir, ".claude");
   const existing = readWorktreePointer(claudeDir, sessionId);
   if (existing) {
@@ -738,6 +741,7 @@ function setupWorktree(filename, sessionId) {
 // `204`: `worker-worktree <filename>` — the manager makes (or confirms) a host worker's task worktree
 // BEFORE starting the worker's session. No session is bound: the worker's own orchestrator adopts it.
 function setupWorkerWorktree(filename) {
+  reportBrokenRegistrations(); // `281`
   const branch = worktreeBranchFor(filename);
   const wtPath = worktreePathFor(projectDir, filename);
   if (!branch || !wtPath) {
@@ -3161,12 +3165,24 @@ if (["merge", "switch-back", "rebase", "mark-merged", "land-result"].includes(co
   });
 }
 
+// `281`: a task folder whose .git points to a deleted admin directory (a container's `git worktree prune`
+// removes siblings' registrations) cannot run git at all. Report it with the recovery commands, never fix it.
+function reportBrokenRegistrations() {
+  try {
+    const main = mainCheckoutRoot(projectDir);
+    for (const b of brokenRegistrations(main)) process.stdout.write(formatBrokenRegistration(main, b) + "\n");
+  } catch {
+    // a report must never stop the command
+  }
+}
+
 if (command !== "worker-worktree") bindStartedInWorktree(); // `204`
 
 try {
   if (command === "sync") {
     const map = sync(projectDir);
     process.stdout.write(`Maestro tasks: synced — ${summary(map)}\n`);
+    reportBrokenRegistrations();
     process.exit(0);
   }
 

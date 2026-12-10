@@ -201,6 +201,8 @@ export {
   freeformBranchFor,
   freeformWorktreePathFor,
   isFreeformBranch,
+  brokenRegistrations,
+  formatBrokenRegistration,
   type WorktreePointer,
 } from "../worktree.js";
 

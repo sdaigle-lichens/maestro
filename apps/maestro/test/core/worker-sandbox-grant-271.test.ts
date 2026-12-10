@@ -67,6 +67,7 @@ describe("worker folders sit under the install grant (271)", () => {
     const mounts = workerMounts({
       repoRoot: root,
       worktreePath: path.join(root, "wt"),
+      worktreeAdmin: path.join(root, ".git/worktrees/task-271"),
       transcriptDir,
       exists: () => true,
     } as Parameters<typeof workerMounts>[0]);

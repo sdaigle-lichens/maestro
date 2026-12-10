@@ -40,6 +40,7 @@ export {
   removeWorkerTranscripts,
   filterSettingsLocal,
   workerMounts,
+  worktreeAdminDir,
   moduleMounts,
   moduleFolderName,
   workerModulesDir,
