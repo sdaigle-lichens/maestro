@@ -1421,9 +1421,9 @@
     "blockedBy": [],
     "epic": "containerized-workers",
     "landing": {
-      "result": "refused",
-      "reason": "lock file(s) still present after waiting 90s: /home/superadmin/gits/maestro/scribe-output/.refresh-skills.lock",
-      "at": "2026-12-10T15:01:28.174Z"
+      "result": "merged",
+      "sha": "cfa1b12ea38fc6e50a1a94bac67718c6ec67133b",
+      "at": "2026-12-10T15:03:00.827Z"
     }
   },
   "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md": {
