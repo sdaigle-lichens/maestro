@@ -1856,7 +1856,8 @@
     "status": "blocked",
     "blockedBy": [
       "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
-      "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md"
+      "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
+      "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md"
     ],
     "epic": "containerized-workers"
   }
