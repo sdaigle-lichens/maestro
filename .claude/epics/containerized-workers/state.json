@@ -498,6 +498,15 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-10T21:40:37.075Z"
+    },
+    {
+      "name": "containerized-workers-218",
+      "task": ".claude/maestro-tasks/218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "added_at": "2026-12-11T01:56:05.545Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -5143,6 +5152,91 @@
       "id": "r187",
       "file": "inbox/r187-282-removing-a-finished-task-s-checkout-frees-its-disk-space.md",
       "at": "2026-12-10T21:28:47.205Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q029",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/q029-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "source": ".claude/maestro-tasks/notes/218-config-lock-question.md",
+      "at": "2026-12-10T23:14:57.099Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "question",
+      "id": "q030",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/q030-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "source": ".claude/maestro-tasks/notes/218-config-lock-question-2.md",
+      "at": "2026-12-10T23:23:28.211Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "answer",
+      "id": "q029",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "text": "q029: the user removed /home/superadmin/gits/maestro/.git/config.lock on the host at about 18:16 local. The manager confirmed it is absent on the host. Re-run `worktree` after q030 is settled.",
+      "at": "2026-12-10T23:24:11.772Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q032",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/q032-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "source": ".claude/maestro-tasks/notes/218-config-lock-diagnostic.md",
+      "at": "2026-12-11T01:40:49.626Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "answer",
+      "id": "q032",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "text": "q030-q032: cause found. The empty read-only .git/config.lock was a placeholder left on the host by the MANAGER session's Linux sandbox (overlapping sandboxed commands, one of them the long-running inbox watch), not by this container. Confirmed by a host-only test. The watch now runs outside the sandbox and the user removed the lock. Your diagnostics (no bwrap, sandbox off, .git read-only) were what ruled the container out. Continue: run answer-check, then re-run `worktree` and carry on with task 218. If the lock appears again, report it as before and do not delete it.",
+      "at": "2026-12-11T01:51:28.648Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q031",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/q031-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "source": ".claude/maestro-tasks/notes/218-config-lock-question-3.md",
+      "at": "2026-12-10T23:24:37.421Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "answer",
+      "id": "q031",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "text": "q030-q032: cause found. The empty read-only .git/config.lock was a placeholder left on the host by the MANAGER session's Linux sandbox (overlapping sandboxed commands, one of them the long-running inbox watch), not by this container. Confirmed by a host-only test. The watch now runs outside the sandbox and the user removed the lock. Your diagnostics (no bwrap, sandbox off, .git read-only) were what ruled the container out. Continue: run answer-check, then re-run `worktree` and carry on with task 218. If the lock appears again, report it as before and do not delete it.",
+      "at": "2026-12-11T01:51:28.821Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "answer",
+      "id": "q030",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "text": "q030-q032: cause found. The empty read-only .git/config.lock was a placeholder left on the host by the MANAGER session's Linux sandbox (overlapping sandboxed commands, one of them the long-running inbox watch), not by this container. Confirmed by a host-only test. The watch now runs outside the sandbox and the user removed the lock. Your diagnostics (no bwrap, sandbox off, .git read-only) were what ruled the container out. Continue: run answer-check, then re-run `worktree` and carry on with task 218. If the lock appears again, report it as before and do not delete it.",
+      "at": "2026-12-11T01:51:29.018Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q033",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/q033-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "source": ".claude/maestro-tasks/notes/218-host-worker-question.md",
+      "at": "2026-12-11T01:51:49.928Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "answer",
+      "id": "q033",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "text": "q033: option 1, the user's choice. Release your claim on task 218 now and write nothing more. Keep the worktree /home/superadmin/gits/maestro-task-218 and branch task-218 as they are: a host session will continue from them. Then say \"released\" in your pane and stop; the user will close this session.",
+      "at": "2026-12-11T01:53:04.654Z",
       "by": "maestro-mgr-eebf4a57"
     }
   ],
