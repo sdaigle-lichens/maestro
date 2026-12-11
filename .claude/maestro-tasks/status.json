@@ -1791,5 +1791,20 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "worker-services"
+  },
+  "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "worker-services"
+  },
+  "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "worker-services"
   }
 }
