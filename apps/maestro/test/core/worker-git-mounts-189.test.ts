@@ -133,7 +133,8 @@ describe(".git as a file, not a directory (189)", () => {
   it("a repo with no .git at all mounts the repo and the worktree only", () => {
     const m = mountsWith(() => false);
     expect(m).toEqual([
-      { source: repo, target: repo, readonly: false },
+      // `256`: the repo root is read-only; only the worktree is writable here.
+      { source: repo, target: repo, readonly: true },
       { source: wt, target: wt, readonly: false },
     ]);
   });

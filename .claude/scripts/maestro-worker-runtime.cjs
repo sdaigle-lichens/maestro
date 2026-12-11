@@ -633,6 +633,9 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
           fs.mkdirSync(transcriptDir, { recursive: true, mode: 0o700 });
           // `264`: a fresh launch starts a NEW conversation: save its Code Mode beside it for a later resume.
           if (!flags.resume) rt.saveConversationCodeMode(transcriptDir, codeMode);
+          // `256`: the main checkout is mounted read-only with these folders writable over it, so each must exist
+          // on the host first and be ours (docker would create a missing source root-owned).
+          for (const rel of rt.SHARED_WRITABLE_DIRS) fs.mkdirSync(path.join(root, rel), { recursive: true });
           const gitDir = path.join(root, ".git");
           if (fs.existsSync(gitDir) && fs.statSync(gitDir).isDirectory())
             for (const rel of rt.GIT_REQUIRED_DIRS) fs.mkdirSync(path.join(root, rel), { recursive: true });

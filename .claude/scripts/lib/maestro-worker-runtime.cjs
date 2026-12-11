@@ -52,6 +52,7 @@ __export(maestro_worker_runtime_exports, {
   REF_GUARD_MARKER: () => REF_GUARD_MARKER,
   REF_GUARD_READONLY_PATHS: () => REF_GUARD_READONLY_PATHS,
   SECRET_FILE_PATTERNS: () => SECRET_FILE_PATTERNS,
+  SHARED_WRITABLE_DIRS: () => SHARED_WRITABLE_DIRS,
   TAG_INPUTS_LABEL: () => TAG_INPUTS_LABEL,
   WORKER_BASE_ENV: () => WORKER_BASE_ENV,
   WORKER_BRANCH_ENV: () => WORKER_BRANCH_ENV,
@@ -62,6 +63,7 @@ __export(maestro_worker_runtime_exports, {
   WORKER_RUNTIME_SCRIPT: () => WORKER_RUNTIME_SCRIPT,
   WORKER_TOKEN_REL: () => WORKER_TOKEN_REL,
   WORKER_TRANSCRIPTS_REL: () => WORKER_TRANSCRIPTS_REL,
+  WORKER_WORKTREE_ENV: () => WORKER_WORKTREE_ENV,
   acquireWorkerLock: () => acquireWorkerLock,
   approvalsDir: () => approvalsDir,
   claudeJsonFor: () => claudeJsonFor,
@@ -389,6 +391,15 @@ var READONLY_PATHS = [
   ".git/hooks",
   ".git/config"
 ];
+var SHARED_WRITABLE_DIRS = [
+  ".claude/maestro-tasks",
+  ".claude/epics",
+  ".claude/channels",
+  ".claude/maestro_sessions",
+  ".claude/maestro-metrics",
+  ".claude/logs"
+];
+var WORKER_WORKTREE_ENV = "MAESTRO_WORKER_WORKTREE";
 var GIT_WRITABLE_PATHS = [".git/objects", ".git/refs", ".git/logs", ".git/lfs", ".git/rr-cache"];
 var WORKTREES_ADMIN_PATH = ".git/worktrees";
 var CONTAINER_GIT_CONFIG = [["gc.worktreePruneExpire", "never"]];
@@ -636,7 +647,11 @@ function liftReadBlock(text) {
 }
 function workerMounts(input) {
   const { repoRoot } = input;
-  const mounts = [{ source: repoRoot, target: repoRoot, readonly: false }];
+  const mounts = [{ source: repoRoot, target: repoRoot, readonly: true }];
+  for (const rel of SHARED_WRITABLE_DIRS) {
+    const target = import_node_path4.default.join(repoRoot, rel);
+    if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
+  }
   for (const rel of READONLY_PATHS) {
     const target = import_node_path4.default.join(repoRoot, rel);
     if (rel === ".claude/settings.local.json") {
@@ -837,6 +852,8 @@ function workerRunArgs(o) {
     args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
   const ownBranch = worktreeBranchFor(import_node_path4.default.basename(o.taskRel));
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
+  const ownWorktree = worktreeMountPath(o.repoRoot, import_node_path4.default.basename(o.taskRel));
+  if (ownWorktree) args.push("-e", `${WORKER_WORKTREE_ENV}=${ownWorktree}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
@@ -2005,6 +2022,7 @@ function queryAvailable(docker) {
   REF_GUARD_MARKER,
   REF_GUARD_READONLY_PATHS,
   SECRET_FILE_PATTERNS,
+  SHARED_WRITABLE_DIRS,
   TAG_INPUTS_LABEL,
   WORKER_BASE_ENV,
   WORKER_BRANCH_ENV,
@@ -2015,6 +2033,7 @@ function queryAvailable(docker) {
   WORKER_RUNTIME_SCRIPT,
   WORKER_TOKEN_REL,
   WORKER_TRANSCRIPTS_REL,
+  WORKER_WORKTREE_ENV,
   acquireWorkerLock,
   approvalsDir,
   claudeJsonFor,
