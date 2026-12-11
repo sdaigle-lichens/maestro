@@ -19,6 +19,8 @@ Maestro's installer adds commands to `sandbox.excludedCommands` that run outside
 
 The docs say plainly that the herdr opt-in, which lets sandboxed commands use herdr's socket, is itself a full sandbox escape, so this protects only projects that do not enable it.
 
+**The approval route's config fallback (added 2026-12-11 with the user, from 292's plan review).** A worker's approval route uses the `manager_approval` and `approvals_in_manager` recorded for it at launch, which were read from the main checkout (`181`, `194`: `recordedManagerApproval`, `approvalsInManagerForTask` in `epics.ts`). Only when no value is recorded (a worker launched before those tasks, or a `/maestro` run on an epic task with no worker record) does it fall back to the live `maestro.json`, and the approval guard and the human-review gate read that file from the folder holding the session's `session.json`, which for a worktree session is the worktree, a copy the worker can edit. Make that fallback read the main checkout's `maestro.json` (one helper, used by `maestro-approval-guard.js`, `maestro-human-review-gate.js` and `maestro-worker-question-gate.js`). Leave `projectRootCandidates` and the session lookup unchanged: they must still find a worktree's session state. Every other `maestro.json` reader (orchestrator rendering, workflow checks, install and update, step 1 and step 4 gates, `refresh:runtime --dir`) keeps reading the checkout it runs in. Before coding, list which config keys still fall back to the live file and in which cases; if nothing does, say so and drop this part. Add an edited worktree `maestro.json` with no recorded value to the Step 0 probe.
+
 This is security code: run the guard-design skill, including its adversarial review first. It is code (installer, sandbox script, excluded scripts, guards that match these paths), tests, published skill text and messages, docs and a patch bump of the maestro plugin.
 
 ## Acceptance criteria
@@ -32,6 +34,7 @@ This is security code: run the guard-design skill, including its adversarial rev
 - [ ] No tracked file contains a machine-specific path; skills, templates, messages and the approval guard use the printed command form, with the guard's existing tests updated
 - [ ] The sandbox docs state the rule and that the herdr opt-in is a full sandbox escape
 - [ ] The guard-design adversarial review is done and its findings are fixed or listed
+- [ ] Tests (host and container): with no value recorded for the worker, an edited worktree `maestro.json` does not change the approval route, which uses the main checkout's file; a recorded value still wins. Or the task notes show that no key falls back and this part was dropped
 - [ ] Plugin libs rebuilt, mirrors refreshed (the user runs pnpm refresh:runtime), parity test green, maestro plugin patch bump, just verify green
 
 ## Touched surfaces
@@ -42,6 +45,7 @@ This is security code: run the guard-design skill, including its adversarial rev
 - .claude/skills/{installing-maestro,task-queue,maestro-architecture,guard-design}
 - plugins/maestro/scripts/lib/*.cjs (generated) and mirrors; plugins/maestro/.claude-plugin/plugin.json (version, patch)
 - task 222 shares maestro-task-status.cjs and the install surfaces: no fixed order, whoever merges second rebases, rebuilds and re-bumps
+- the config fallback: plugins/maestro/scripts/{maestro-approval-guard,maestro-human-review-gate,maestro-worker-question-gate}.js, the helper in gate-project.ts or epics.ts (maestro-session and maestro-epic bundles), their tests. 288 also edits epics.ts and manager-approval.ts: whoever merges second rebases, rebuilds and re-bumps. 292 relies on this fix for its criterion on an edited worktree maestro.json
 
 ## Blocked by
 
