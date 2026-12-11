@@ -5238,6 +5238,84 @@
       "text": "q033: option 1, the user's choice. Release your claim on task 218 now and write nothing more. Keep the worktree /home/superadmin/gits/maestro-task-218 and branch task-218 as they are: a host session will continue from them. Then say \"released\" in your pane and stop; the user will close this session.",
       "at": "2026-12-11T01:53:04.654Z",
       "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "review",
+      "id": "m054",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.review.md",
+      "at": "2026-12-11T12:38:19.214Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "verdict",
+      "id": "m054",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-11T12:38:32.135Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r188",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/r188-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T14:55:03.925Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "report",
+      "id": "r189",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/r189-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T15:00:13.725Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "ack",
+      "id": "r188",
+      "file": "inbox/r188-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T15:03:17.437Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r189",
+      "file": "inbox/r189-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T15:03:17.503Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r190",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/r190-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T15:13:51.539Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "report",
+      "id": "r191",
+      "task": "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "file": "inbox/r191-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T15:13:58.633Z",
+      "from": "containerized-workers-218"
+    },
+    {
+      "kind": "ack",
+      "id": "r190",
+      "file": "inbox/r190-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T15:14:04.942Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r191",
+      "file": "inbox/r191-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "at": "2026-12-11T15:29:19.835Z",
+      "by": "maestro-mgr-eebf4a57"
     }
   ],
   "boundaries": {
