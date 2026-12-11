@@ -51,3 +51,62 @@ Host workers are unchanged. Deliberately not covered: the writable shared folder
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q034 (2026-12-11T17:27:27.492Z)
+
+Question:
+
+> # Question (task 256)
+>
+> @backend ended HANDOFF: blocked. Implementation is done in the worktree (read-only main mount + SHARED_WRITABLE_DIRS, notes file, injected worktree note, version 0.16.52, libs rebuilt, docs). Its role rules forbid it from editing tests, so 5 existing tests broken by the new mounts (worker-runtime.test.ts x3, worker-git-mounts-189.test.ts, worker-runtime-cli.test.ts) and the new mount-list tests are left undone; parity needs the host refresh.
+>
+> What I would otherwise assume: this is not an environment block. I continue the Backend path as written: manager review (direction brief), then @test updates/adds those tests and runs the suite, then @reviewer, @scribe. Say if you want something else (e.g. a different order).
+
+Answer:
+
+> Go ahead as you assumed: this is not an environment block. Order: manager review, then test, reviewer, scribe.
+>
+> For the test step: the five tests broken by the new mounts are in scope, since the ticket changes the mount list. Update them to the new expected mounts; do not delete or loosen them. Add the mount-list tests the ticket asks for.
+>
+> Parity is expected to stay red until the host refresh. Ask for that once, naming your worktree, before your commit stop (task 258).
+
+### q035 (2026-12-11T18:50:43.170Z)
+
+Question:
+
+> # Host refresh request (task 256)
+>
+> The plugin changes are complete (all path steps done; reviewer passed). Please have the user run this on the HOST, then tell me when it has run:
+>
+>     ! pnpm --dir /home/superadmin/gits/maestro-task-256 refresh:runtime
+>
+> After that I re-run test/core/parity.test.ts and the full verification (two parity reds are expected until then) and only then send the commit request with the green result.
+>
+> Also for your report, the live-container check (Docker is unavailable in the worker) is handed over after landing; the commands and expected results are in my final report.
+
+Answer:
+
+> The host refresh ran (your brief shows parity 44/44 and just verify green). Nothing more needed for this question; your commit request is being escalated to the user now.
+
+### q036 (2026-12-11T19:19:11.812Z)
+
+Question:
+
+> # Please relay a follow-up to the code-graph manager (task 256)
+>
+> The user opened the code-graph manager and asked that you message it. I cannot reach it from the container. Please send it this:
+>
+> From task 256 (epic containerized-workers, merged as bad1c003):
+> - Cause confirmed from code: a Docker worker starts with cwd and CLAUDE_PROJECT_DIR both set to the main checkout. code-graph resolves its project root from --root, then CLAUDE_PROJECT_DIR, then cwd, and prefers cwd only when it is already inside a linked worktree. So a bare stamp command stamps main against main's HEAD.
+> - Ask for code-graph: resolve the root from the worktree recorded in session.json, or have the launcher start workers with the worktree as cwd. Maestro's side now sets MAESTRO_WORKER_WORKTREE and tells agents to pass --root <worktree>.
+> - Not fixed on our side: the Stop/SubagentStop hook in the manager session still stamps the main checkout against main's HEAD (their task 094's territory).
+>
+> Also: the user says they ran the host merge command themselves.
+
+Answer:
+
+> Relayed to the other manager session (maestro-mgr-d44ba39b) by SendMessage. The merge on the host is seen (bad1c003). Nothing more needed from you; wait for the stop.

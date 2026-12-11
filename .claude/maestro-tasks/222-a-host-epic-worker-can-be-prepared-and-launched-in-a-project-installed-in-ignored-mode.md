@@ -61,7 +61,7 @@ skill, task-queue skill), including messages in source code.
 - plugins/maestro/.claude-plugin/plugin.json (version, patch)
 - plugins/maestro/scripts/lib/*.cjs and .claude/scripts mirrors (generated, shared)
 - plugins/maestro/skills/maestro-manager/SKILL.md and .claude/skills/task-queue
-- Overlap with 218 on the same prepare path (the commit grant): parallel OK, merge order 218 then this task, which rebases. Merges before 256 (worker launcher). Version and libs overlap every open plugin task: whoever merges second rebases and rebuilds
+- Overlap with 218 on the same prepare path (the commit grant): parallel OK, merge order 218 then this task, which rebases. Merges after 256 (worker launcher) and after 291 (same prepare path: it narrows the settings a host worker gets), rebasing onto both (user, 2026-12-11). Version and libs overlap every open plugin task: whoever merges second rebases and rebuilds
 
 ## Manager direction
 
@@ -69,4 +69,4 @@ skill, task-queue skill), including messages in source code.
 
 ## Blocked by
 
-None — can start immediately
+- `291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md`

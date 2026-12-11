@@ -512,12 +512,12 @@
     {
       "name": "containerized-workers-256",
       "task": ".claude/maestro-tasks/256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
-      "pane": "w9:p34",
       "added_at": "2026-12-11T17:02:12.525Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-11T19:41:39.249Z"
     }
   ],
   "log": [
@@ -5438,6 +5438,38 @@
       "id": "r195",
       "file": "inbox/r195-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
       "at": "2026-12-11T18:51:28.309Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q036",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "file": "inbox/q036-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "source": "/tmp/claude-1000/q256-relay.md",
+      "at": "2026-12-11T18:55:33.115Z",
+      "from": "containerized-workers-256"
+    },
+    {
+      "kind": "answer",
+      "id": "q036",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "text": "Relayed to the other manager session (maestro-mgr-d44ba39b) by SendMessage. The merge on the host is seen (bad1c003). Nothing more needed from you; wait for the stop.",
+      "at": "2026-12-11T19:19:11.812Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "report",
+      "id": "r196",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "file": "inbox/r196-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "at": "2026-12-11T18:51:47.617Z",
+      "from": "containerized-workers-256"
+    },
+    {
+      "kind": "ack",
+      "id": "r196",
+      "file": "inbox/r196-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "at": "2026-12-11T19:19:11.922Z",
       "by": "maestro-mgr-eebf4a57"
     }
   ],

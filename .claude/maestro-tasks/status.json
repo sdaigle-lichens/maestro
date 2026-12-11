@@ -1572,7 +1572,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "bad1c003bd3d1ca7704d0623d7d2aafd5ad6d920",
+      "at": "2026-12-11T18:53:35.231Z"
+    }
   },
   "257-maestro-update-s-own-scripts-pass-the-approval-guard-from-an-ordinary-session-so-the-update-runs-unattended-apart-from-its-intended-questions.md": {
     "status": "done",
@@ -1842,9 +1846,17 @@
     "epic": "containerized-workers"
   },
   "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md"
     ],
     "epic": "containerized-workers"
   }

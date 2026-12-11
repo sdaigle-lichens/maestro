@@ -95,3 +95,48 @@ Verified: `just verify` 6571 passed, 1 failed (worktree-broken-registration-281,
 - Verified on 59a14fbc: sandbox `just verify` 6571 passed, 1 sandbox-only failure (worktree-broken-registration-281); host run of 281 + parity + advance-branch-218 (live bubblewrap) 67/67. Report r190.
 - The merge runs from the main checkout and may need a host `!` command if the sandbox blocks it.
 - No push.
+
+## Proposed commit 2 (commit stop, on task-218 at 59a14fbc): rename-escape fix
+
+Supersedes 59a14fbc's design: r191 was withdrawn and 59a14fbc was never merged. A host bwrap probe showed a worker could rename <wt>/.claude, plant a script and have the excluded command run it outside the sandbox.
+
+Message:
+
+```
+fix(worker): run advance-branch from the installed plugin, closing a rename escape (218)
+
+A sandboxed worker could rename <wt>/.claude (or any writable ancestor), plant
+its own maestro-task-status.cjs at the excluded path and have it run outside
+the sandbox. Move the helper to a standalone maestro-advance-branch.cjs run from
+the installed plugin as `--task NNN --worktree <realpath wt>`; identity comes
+only from that command text. worker-worktree grants the exclusion only when no
+worker-writable root (user, project, local and managed settings incl.
+managed-settings.d and CLAUDE_CONFIG_DIR, TMPDIR, the worktrees' parent) holds
+the helper, else prints "advance-branch NOT granted". The helper writes a fixed
+reflog message and identity, re-attaches HEAD through its own O_EXCL lock, and
+refuses symlinked or non-regular refs, logs and HEAD. Tests cover the rename
+attack under real bubblewrap; docs and developer skills describe the final design.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+```
+
+Staged by path (12 files): plugins/maestro/scripts/maestro-advance-branch.cjs (new), plugins/maestro/scripts/maestro-task-status.cjs, .claude/scripts/maestro-task-status.cjs (refresh:runtime), .claude/skills/maestro/SKILL.md (refresh:runtime), plugins/maestro/templates/maestro/SKILL.md, plugins/maestro/skills/maestro-manager/SKILL.md, plugins/maestro/skills/maestro-install/references/sandbox.md, apps/maestro/test/core/advance-branch-218.test.ts, apps/maestro/test/core/worker-worktree-204.test.ts, .claude/skills/task-queue/sub-concepts/task-claims.md, .claude/skills/maestro-architecture/SKILL.md, .claude/skills/guard-design/SKILL.md. The plugin stays at 0.16.51 (unreleased, the same change).
+
+Verified:
+- Sandbox: 87 passed, 2 skipped (bwrap); `just verify` 6580 passed, 1 failed (sandbox-only 281).
+- Host: advance-branch-218 29/29 including the bwrap block, plus the user's refresh:runtime.
+- @reviewer: SUCCESS after one FAIL loop.
+- Accepted untested items: a managed-settings.d drop-in (no seam), and a symlink swap after the checks (on macOS, at most one fixed reflog line).
+
+## Merge plan 2 (merge stop, task-218 at 96d58deb)
+
+- Merge task-218 into main with `maestro-task-status.cjs merge`, using --no-ff. The branch holds two commits on top of main 8e1225e7:
+  - d4264447: the feature;
+  - 96d58deb: the rename-escape fix.
+- 12 + 13 files in all; plugin 0.16.51.
+- The merge removes the worktree, deletes the branch, then runs verify on the merged result. No push.
+- Verified on 96d58deb:
+  - sandbox `just verify` 6580 passed, 1 sandbox-only failure (281);
+  - host run of 281, advance-branch-218 (live bwrap) and parity: 77/77.
+- Report r193.
+- The three uncommitted-skill caveats from r188 no longer apply: both commits include the skills.
