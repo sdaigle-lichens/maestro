@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.44"
-  last-update: 39affc338188470045bee6a62da0570a9fbe346a
+  version: "3.45"
+  last-update: 7a2e7a4c81c2102cf4de8feb408f4bc9652462fb
 ---
 
 # Core ↔ plugin parity
@@ -447,6 +447,12 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   stays `0`.
 
 - `282`: `maestro-epic` adds `removeLandedTaskModules` (`epics.ts`), which `maestro-task-status.cjs` calls after a clean-up inside a try/catch. `maestro-worker-runtime` adds `recordWorkerModulesTask`, which the launcher calls as `rt.recordWorkerModulesTask` inside a try/catch. No new imports; the grep stays `0`.
+- `256`: `maestro-worker-runtime` adds `SHARED_WRITABLE_DIRS` and `WORKER_WORKTREE_ENV` (`worker-runtime.ts`:
+  the `.claude` shared-record folders a Docker worker's read-only main-checkout mount lays back writable, and
+  `MAESTRO_WORKER_WORKTREE`, which the launcher sets to the worker's own worktree). The launcher calls
+  `rt.SHARED_WRITABLE_DIRS` to pre-create missing folders before mounting them, so the `216` test covers it.
+  The hook `maestro-inject-agent-context.js` requires no bundle: it spells the env name and the folder list
+  literally, so both must be kept in step with `worker-runtime.ts` by hand. No new imports; the grep stays `0`.
 
 ## Why the build is so specific
 
