@@ -43,6 +43,22 @@ the sandbox. If you copy files into `.claude/scripts/` by hand, run the copy wit
 `/maestro-update` notices that it no longer matches and asks you to re-run `--apply`, which
 replaces the old entry.
 
+**Worker branch commit (`218`).** The worker grant written by `worker-worktree` (not by this
+script) adds `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <worktree>`,
+all paths absolute, to that worktree's own `settings.local.json` `sandbox.excludedCommands`. The
+helper runs from the installed plugin under `~/.claude/plugins/` (or `$CLAUDE_CONFIG_DIR/plugins/`), never from the worktree or the
+project: a worker that can write a folder can rename any folder inside it and plant a file at the
+path an exclusion names, so a script in the project, even behind a `denyWrite`, is not safe to
+exclude. The entry is written only when no folder the worker can write (its working folder, the temp
+folders, any `allowWrite` or `additionalDirectories` entry in the user, project, local or managed
+settings including `managed-settings.d/*.json`, the worktrees' parent) holds that file; otherwise the
+output says `advance-branch NOT granted`. Only settings files are read: a worker started by hand
+with `--add-dir`, or given `/add-dir` mid-session, is not detected. The task number and worktree are in the
+command text itself, so the helper takes nothing from the worker. The path names the plugin version:
+after a plugin update, run `worker-worktree` again. Without the entry a Linux worker cannot move its
+task branch after a detached commit. A command with an environment prefix (`NODE_OPTIONS=… node …`)
+does not match it.
+
 ## The herdr opt-in (`--herdr`), a sandbox escape
 
 The default list never includes herdr. `/maestro-manager` talks to herdr over its socket, and

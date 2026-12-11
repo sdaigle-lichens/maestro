@@ -355,3 +355,55 @@ What `maestro-task-status.cjs` removes when a task lands, and what it refuses.
 | Dropped record | `removeWorker` (`epics.ts`) | Removing a Docker worker's record also removes its modules folder, since `finish-worker` can no longer name it. |
 
 Trap: a modules folder made before `282` has no mark, so landing never finds it. Only `finish-worker` or a manual removal reaches it.
+
+## Linux worker commit: `advance-branch` (`218`)
+
+Under the Linux sandbox (bubblewrap) a host worker cannot commit on its own task branch. bubblewrap skips a
+bind for a path that does not exist when the sandbox starts, so the `refs/heads/task-NNN.lock` grant is
+missing, and git cannot create that lock inside the read-only `refs/heads/`. The failure hits an existing
+branch, a new branch and a packed-only branch alike. `update-ref main` is refused, and a detached-HEAD commit
+works (probed on bubblewrap 0.11.1, git 2.53.0). macOS is not affected by this failure.
+
+Worker sequence:
+
+1. `git commit`.
+2. On `Unable to create '…/refs/heads/task-NNN.lock': Read-only file system`: `git switch --detach` and the same commit in one call.
+3. The excluded command, as its own Bash call: `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <realpath wt>`.
+
+The helper moves only the worktree's own `refs/heads/task-NNN` to the detached HEAD, fast-forward only,
+by compare-and-swap `update-ref --no-deref`. It creates the branch when missing, then re-attaches HEAD.
+It is a separate script in the plugin's `scripts/`, never run from the worktree.
+
+- **Identity is the exact command text only:** `--task NNN --worktree <absolute real path>`, nothing else. Any other or extra argument is refused. Never cwd or environment.
+- **Never follows `<wt>/.git`.** It finds the one admin folder under `<repo>/.git/worktrees/` whose `gitdir` back-pointer is `<realpath wt>/.git` and whose commondir is `<repo>/.git`. It only compares the `.git` file with that folder. Every git call passes an explicit `--git-dir`/`--work-tree`, with `core.hooksPath=/dev/null` and `core.fsmonitor=false`, and every `GIT_*` variable dropped.
+- **Reflog and identity are fixed.** The reflog message is `maestro advance-branch` with a fixed identity; nothing the worker wrote reaches git.
+- **Refuses:** a non-fast-forward, HEAD on another branch, a ref, log or HEAD that is a symlink or not a regular file, a worktree not named `<repo>-task-NNN` for that task, a repointed `.git`.
+- **HEAD is re-attached by its own lock.** It creates `HEAD.lock` with `O_EXCL`, writes `ref: refs/heads/task-NNN`, and renames it over `HEAD`, so a symlink at HEAD is replaced, never followed.
+
+**The grant.** `worker-worktree` writes these into the worktree's gitignored `settings.local.json` on every
+platform. Only the need for them is Linux-specific:
+
+- `sandbox.excludedCommands`: the exact command above, with the installed helper's absolute path and the worktree's real path. It is deliberately not in `maestro-sandbox-allow`'s EXCLUDED list, because a relative entry could run a planted script.
+- **Written only when safe (`advanceHelperFor`).** No grant if the plugin with the helper is not installed (`installed_plugins.json`, the install for this project first). None either if a folder the worker can write holds the helper. Those folders are the worktree, its parent, `TMPDIR` and `/tmp/claude`, and every `allowWrite` and `additionalDirectories` in the user (`~/.claude` and `CLAUDE_CONFIG_DIR`), project, local and managed settings (`managed-settings.json` and every `managed-settings.d/*.json`). Otherwise prepare prints `advance-branch NOT granted` and fails closed.
+- `sandbox.filesystem.denyWrite`: `<wt>/.claude/scripts` and `<wt>/.git`. A second layer only; the helper no longer lives there.
+- `permissions.deny`: `Edit(/.claude/scripts/**)`. Also a second layer.
+- The existing ref, lock and reflog grants are kept, so macOS behaviour is unchanged.
+
+**Why the helper lives in the installed plugin (`218`).** The helper runs outside the sandbox, so anything a
+sandboxed worker can write is untrusted input to it. A host probe showed a worker can rename `<wt>/.claude`
+(or any writable ancestor), plant its own script at the excluded path and have it run outside the sandbox.
+A read-only bind does not stop that rename. So the excluded command names a file where no worker can write or
+rename at any level. Identity still comes only from the command text, and the admin folder only from its back-pointer.
+
+**A plugin update changes the path** (the version is in it). The command then fails to start, and nothing
+runs until prepare is re-run.
+
+**Limits (not fixed):**
+
+- Nothing is granted until a plugin with the helper is installed (0.16.51).
+- Writable folders are read at prepare time only, from settings files. `--add-dir` or `/add-dir` at launch or mid-session is not detected.
+- A rebase inside the sandbox still cannot move the branch, because the helper is fast-forward only.
+- An env-prefixed command (for example `NODE_OPTIONS=… node …`) is not excluded. Exact-match exclusion is Claude Code's behaviour as expected; it was not live-probed.
+- Untested: a `managed-settings.d` drop-in, and a symlink swapped in after the checks. On macOS the swapped reflog can take at most one fixed reflog line.
+- Root resolution of the `Edit(/.claude/scripts/**)` deny is unverified.
+- macOS is reasoned, not run live (Seatbelt path rules match paths that do not exist yet).

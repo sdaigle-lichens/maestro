@@ -82,7 +82,11 @@
 //       grant (claude-tools "Task worktree commits") into ITS OWN gitignored .claude/settings.local.json:
 //       sandbox.filesystem.allowWrite = the worktree's git directory, the shared objects folder, the
 //       branch ref and its .lock, the branch reflog (not packed-refs: it holds every branch); denyWrite =
-//       the worktree's config.worktree, gitdir and commondir. The file is first SEEDED from the main
+//       the worktree's config.worktree, gitdir and commondir. `218`: those ref grants work on macOS only
+//       (bubblewrap cannot bind the not-yet-existing .lock), so the grant also writes
+//       sandbox.excludedCommands = `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN
+//       --worktree <worktree>` (absolute; only when no folder the worker can write holds that file), with
+//       denyWrite on the worktree's .git and .claude/scripts and permissions.deny Edit on .claude/scripts. The file is first SEEDED from the main
 //       checkout's .claude/settings.local.json (absent keys copied, existing keys and list entries kept,
 //       so the worker keeps the channel Edit rule); main's file is only read. `265`: before that grant, the
 //       git-ignored paths the main checkout's .worktreeinclude lists (a per-user guardrail hook, its rules
@@ -984,6 +988,14 @@ function taskRelFor(filename) {
 // the worktree's git directory, the shared objects folder, the branch ref (and its lock), the branch's
 // reflog. packed-refs is NOT granted: it holds every branch's refs. The worktree's own config.worktree, gitdir and commondir stay
 // denied so a sandboxed commit cannot repoint the worktree. `null` when git cannot name the folders.
+//
+// `218`: on Linux (bubblewrap) the ref, lock and reflog grants cannot work: bwrap binds only paths that
+// exist when the sandbox starts, and git creates refs/heads/<branch>.lock in refs/heads/ itself (checked
+// on a Linux host: every commit on the branch failed with "Unable to create .../task-NNN.lock: Read-only
+// file system"). They are kept because macOS Seatbelt matches paths that do not exist yet, so there a
+// plain commit works. For Linux `writeWorktreeGrant` adds the sandbox-excluded `advance-branch` helper
+// (see `advanceHelperFor`). The `.git` and `.claude/scripts` denies are defence in depth: the helper
+// never runs from the worktree and never follows `.git`, and the worktree's hooks run from its scripts.
 function worktreeGrantFor(wtPath, branch) {
   const abs = (out) => (out ? path.resolve(wtPath, out) : null);
   const gitDirOut = gitTry(wtPath, ["rev-parse", "--git-dir"]);
@@ -999,8 +1011,137 @@ function worktreeGrantFor(wtPath, branch) {
       path.join(common, "refs", "heads", `${branch}.lock`),
       path.join(common, "logs", "refs", "heads", branch),
     ],
-    denyWrite: [path.join(gitDir, "config.worktree"), path.join(gitDir, "gitdir"), path.join(gitDir, "commondir")],
+    denyWrite: [
+      path.join(gitDir, "config.worktree"),
+      path.join(gitDir, "gitdir"),
+      path.join(gitDir, "commondir"),
+      // Git never writes it in normal use (only `worktree repair`/`move`).
+      path.join(realPathOr(wtPath), ".git"),
+      path.join(realPathOr(wtPath), ".claude", "scripts"),
+    ],
+    excludedCommands: [],
+    permissionsDeny: [ADVANCE_SCRIPTS_EDIT_DENY],
   };
+}
+
+const ADVANCE_SCRIPTS_EDIT_DENY = "Edit(/.claude/scripts/**)";
+
+function realPathOr(p) {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+
+// `218`: an excluded command runs whatever file sits at its path, so that path must be one the worker
+// cannot replace at ANY level: a worker that can write a folder can rename any subfolder away and plant
+// its own `.claude/scripts/...` in its place (confirmed under bubblewrap: a read-only bind on
+// <wt>/.claude/scripts does not stop `mv <wt>/.claude ...`). Neither the worktree nor the main checkout
+// qualifies (their parent is often an added, writable directory). The installed plugin does: the helper
+// is run from ~/.claude/plugins/..., and only when no folder the worker can write holds it.
+const ADVANCE_HELPER = "maestro-advance-branch.cjs";
+const STALE_ADVANCE = /maestro-advance-branch\.cjs|maestro-task-status\.cjs'? advance-branch$/;
+
+// Folders a session started in the worktree can write, from everything that grants writes to a Linux or
+// macOS Claude Code sandbox: the working folder, the temp folders, and every settings file's
+// sandbox.filesystem.allowWrite and permissions.additionalDirectories (`settingsList`). A glob entry
+// counts from the folder before its first wildcard.
+function workerWritableRoots(wtPath, settingsList) {
+  const home = process.env.HOME || require("os").homedir();
+  const roots = [wtPath, process.env.TMPDIR || require("os").tmpdir(), "/tmp/claude", "/private/tmp/claude"];
+  for (const s of settingsList) {
+    if (!s || typeof s !== "object") continue;
+    const fsx = s.sandbox && s.sandbox.filesystem;
+    for (const list of [fsx && fsx.allowWrite, s.permissions && s.permissions.additionalDirectories]) {
+      if (!Array.isArray(list)) continue;
+      for (const raw of list) {
+        if (typeof raw !== "string" || !raw) continue;
+        let e = raw === "~" ? home : raw.startsWith("~/") ? path.join(home, raw.slice(2)) : raw;
+        if (e.startsWith("//")) e = e.slice(1);
+        e = path.resolve(wtPath, e);
+        const glob = e.search(/[*?[{]/);
+        if (glob >= 0) e = path.dirname(`${e.slice(0, glob)}x`);
+        roots.push(e);
+      }
+    }
+  }
+  return roots.map(realPathOr);
+}
+
+function readJsonOr(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+// A managed-settings folder's settings: managed-settings.json and every managed-settings.d/*.json drop-in.
+function managedSettingsIn(dir) {
+  let dropIns = [];
+  try {
+    dropIns = fs
+      .readdirSync(path.join(dir, "managed-settings.d"))
+      .filter((f) => f.endsWith(".json"))
+      .sort()
+      .map((f) => path.join(dir, "managed-settings.d", f));
+  } catch {
+    dropIns = [];
+  }
+  return [path.join(dir, "managed-settings.json"), ...dropIns].map(readJsonOr);
+}
+
+const shellWord = (s) => (/^[A-Za-z0-9_./-]+$/.test(s) ? s : shellQuote(s));
+
+// `218`: the exclusion for this worktree's `advance-branch`, or why there is none (fail closed). The
+// helper file is the installed maestro plugin's (installed_plugins.json, the install scoped to this
+// project first); its whole identity is in the command text the worker cannot edit: the task number and
+// the worktree's real path. The path names the plugin VERSION: after a plugin update removes it the
+// command fails to start (nothing runs), and running this prepare command again writes the new path.
+function advanceHelperFor(wtPath, branch, localSettings) {
+  const home = process.env.HOME || require("os").homedir();
+  // Claude Code's config folder: CLAUDE_CONFIG_DIR when set, else ~/.claude. Its plugins are read from
+  // there; the user settings of BOTH are read below, so a worker launched without the variable is covered.
+  const configDir = process.env.CLAUDE_CONFIG_DIR
+    ? path.resolve(process.env.CLAUDE_CONFIG_DIR.replace(/^~(?=$|\/)/, home))
+    : path.join(home, ".claude");
+  const installed = readJsonOr(path.join(configDir, "plugins", "installed_plugins.json"));
+  let install = null;
+  for (const [key, list] of Object.entries((installed && installed.plugins) || {})) {
+    if ((key.includes("@") ? key.slice(0, key.lastIndexOf("@")) : key) !== "maestro" || !Array.isArray(list)) continue;
+    for (const i of list) {
+      if (!i || typeof i.installPath !== "string") continue;
+      const scoped = i.projectPath && path.resolve(i.projectPath) === path.resolve(projectDir);
+      if (!install || scoped) install = i;
+    }
+  }
+  if (!install)
+    return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
+  const script = path.join(realPathOr(install.installPath), "scripts", ADVANCE_HELPER);
+  let st = null;
+  try {
+    st = fs.lstatSync(script);
+  } catch {
+    st = null;
+  }
+  if (!st || !st.isFile() || realPathOr(script) !== script)
+    return {
+      why: `the installed maestro plugin (${install.version || install.installPath}) has no ${ADVANCE_HELPER}; update the plugin`,
+    };
+  const wt = realPathOr(wtPath);
+  const userDirs = [...new Set([path.join(home, ".claude"), configDir])];
+  const settingsList = [
+    ...userDirs.flatMap((d) => ["settings.json", "settings.local.json"].map((f) => readJsonOr(path.join(d, f)))),
+    readJsonOr(path.join(wt, ".claude", "settings.json")),
+    localSettings,
+    ...["/etc/claude-code", "/Library/Application Support/ClaudeCode"].flatMap(managedSettingsIn),
+  ];
+  const roots = [...workerWritableRoots(wt, settingsList), path.dirname(wt)];
+  const holder = roots.find((r) => script === r || script.startsWith(r.endsWith(path.sep) ? r : `${r}${path.sep}`));
+  if (holder) return { why: `${script} lies inside ${holder}, which the worker can write (or rename into)` };
+  const num = branch.replace(/^task-/, "");
+  return { command: `node ${shellWord(script)} --task ${num} --worktree ${shellWord(wt)}` };
 }
 
 // Write the grant into the WORKTREE's gitignored .claude/settings.local.json, adding to any lists
@@ -1052,6 +1193,22 @@ function writeWorktreeGrant(wtPath, branch) {
     union("denyWrite", grant.denyWrite);
     sandbox.filesystem = filesystem;
     settings.sandbox = sandbox;
+    // `218`: an earlier prepare's helper entry (an older plugin version, or the retired in-worktree
+    // form) is replaced, never kept beside the new one; with no safe helper there is none at all.
+    const helper = advanceHelperFor(wtPath, branch, settings);
+    if (helper.command) grant.excludedCommands = [helper.command];
+    else grant.advanceWhy = helper.why;
+    const excluded = (Array.isArray(sandbox.excludedCommands) ? sandbox.excludedCommands : []).filter(
+      (c) => typeof c !== "string" || !STALE_ADVANCE.test(c)
+    );
+    sandbox.excludedCommands = [...excluded, ...grant.excludedCommands.filter((c) => !excluded.includes(c))];
+    const permissions =
+      settings.permissions && typeof settings.permissions === "object" && !Array.isArray(settings.permissions)
+        ? settings.permissions
+        : {};
+    const deny = Array.isArray(permissions.deny) ? permissions.deny : [];
+    permissions.deny = [...deny, ...grant.permissionsDeny.filter((d) => !deny.includes(d))];
+    settings.permissions = permissions;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(settings, null, 2)}\n`);
     return { grant, file };
@@ -1103,6 +1260,20 @@ function finishPrepare({ branch, wtPath, subject, created, claudeDir, startedFro
   if (written.grant) {
     out += `    sandbox.filesystem.allowWrite: ${JSON.stringify(written.grant.allowWrite)}\n`;
     out += `    sandbox.filesystem.denyWrite:  ${JSON.stringify(written.grant.denyWrite)}\n`;
+    out += `    sandbox.excludedCommands:      ${JSON.stringify(written.grant.excludedCommands)}\n`;
+    out += `    permissions.deny:              ${JSON.stringify(written.grant.permissionsDeny)}\n`;
+    if (written.grant.excludedCommands.length > 0) {
+      out +=
+        `  Under the Linux sandbox a plain commit on ${branch} fails (git cannot create its ref lock there). The worker then runs ` +
+        "`git switch --detach` and the same `git commit` in one call, then, as its own call with nothing chained or prefixed, " +
+        `\`${written.grant.excludedCommands[0]}\`, which moves only ${branch}, fast-forward only, to that commit and puts HEAD back on it. ` +
+        "Its orchestrator says so; on macOS a plain commit works. After a maestro plugin update, run this prepare command again: " +
+        "the helper's path names the plugin version.\n";
+    } else if (written.grant.advanceWhy) {
+      out +=
+        `  advance-branch NOT granted: ${written.grant.advanceWhy}. On macOS a plain commit works; under the Linux sandbox ` +
+        `the worker cannot move ${branch} and will hand each commit to the user. Fix that, then run this prepare command again.\n`;
+    }
   }
   out +=
     "  Start the worker's claude session with the worktree as its working folder: its orchestrator adopts this worktree and creates no other. " +
