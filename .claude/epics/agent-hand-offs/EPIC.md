@@ -1,0 +1,31 @@
+# Epic: agent-hand-offs
+
+## Goal
+
+Work passed between the orchestrator and its agents is never lost or misrouted: a partial, blocked or wrongly labelled hand-off goes to the right next step, or is corrected before it is accepted.
+
+## Scope
+
+Split from `containerized-workers` on 2026-12-11 (user). The tickets came out of that epic's post-mortems and are not about containers.
+
+In: the orchestrator's guidance for interim, blocked and late hand-offs (225), the missing edges in the shipped default and tdd workflows (239), refusing an unroutable label at the moment it is given (275).
+
+Out: where channel files are stored for a worktree session (294, epic `host-workers`); missing payloads as a hook check (out of scope in 275).
+
+## Decisions
+
+- 229 is folded into 225, and 254 into 239. 243's two findings are parts (8) and (9) of 225.
+- No payload-timing rule in the template: the SubagentStart hook already injects the payload requirement (225).
+- 275's hook point is decided from the Claude Code documentation, not from a live run. If the live check contradicts it, the worker stops and reports.
+
+## Merge plan
+
+| Order | Task | Base branch | Version bump | Shared surfaces with siblings |
+|---|---|---|---|---|
+| 1 | 225 (229 folded in, after the 2026-12-04 ticket review) Step 3 guidance: an interim stop is resumed with the remaining work, a blocked stop in an epic goes to the manager first (environment fixes only, else relayed to the user), the guard sentence follows 228; the test agent's own file gets the focused-pass rule; the backend's developer skill gets the check-the-scripts rule. Amended 2026-12-05 (233 post-mortem): (6) the cause of 233's two `missing_payload` flags after 223, (7) documentation starts only on final code and a change after a passed review goes back to review | main (origin/HEAD), after 228 merges | bumps plugin.json patch | orchestrator template and rendered STEPS, `.claude/agents/test.md`, plugin-libs-parity skill, generated libs and mirrors, plugin.json; blocked by 228; overlaps 217, 218, 222, 224, 230 (version, libs): whoever merges second rebases |
+| 2 | 239 (post-mortem #3) the shipped default and tdd workflows gain three edges per builder (builder → test and scribe → builder with `PARTIAL:` labels, builder → reviewer re-review; never the reserved word `blocked`), offered to existing projects by `/maestro-update`'s drift step | main (origin/HEAD), after install-update-hygiene 227 merges (blockedBy) | bumps plugin.json patch | `seed.ts`, handoff seeds, workflow drift check, maestro-update skill and workflow-drift reference, maestro-architecture skill, rendered orchestrator, libs and mirrors, plugin.json; same seed and drift check as 227; version and libs: whoever merges second rebases |
+| 3 | 275 (added 2026-12-08 with the user: subagents end with labels like `HANDOFF: done`; plan review F1-F6 applied; hook point fixed from the hooks docs, not a live run) a workflow subagent's hand-back with a label its step cannot route is denied once by a PreToolUse hook on `SubagentHandback` (and SendMessage with a HANDOFF line), the reason listing the step's valid labels; second attempt flagged as today; one live check, the user's if it needs a login | main (origin/HEAD), after 239 merges (merge order, not blockedBy) | bumps plugin.json patch | handoff-check.ts, handoff-label.ts, a new hook script or entry and mirror, maestro-subagent-log.js, hooks.json, hook-registrations.ts, runtimeAssets, libs and mirrors, maestro-architecture hooks and handoff-contract, plugin.json; version and libs overlap all open plugin tasks: whoever merges second rebases |
+
+**Order:** 239, then 275 (merge order, 275 rebases). 225 in any order. 275 and `host-workers` 294 both change `maestro-subagent-log.js`: whoever merges second rebases. 290 of containerized-workers in any order with 275.
+
+Every open plugin task of every epic also changes `plugin.json`, the generated libs and their mirrors: whoever merges second rebases, rebuilds the libs and takes the next patch version. After each merge the merger re-runs the full suite on the merged result, and the user runs `! pnpm refresh:runtime`.

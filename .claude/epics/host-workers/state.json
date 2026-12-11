@@ -1,0 +1,11 @@
+{
+  "slug": "host-workers",
+  "created_at": "2026-12-11T23:44:15.226Z",
+  "manager": {
+    "name": "maestro-mgr-4b10fd26",
+    "set_at": "2026-12-11T23:44:15.227Z",
+    "session_id": "4b10fd26-96a2-4984-9881-3d934cc11ac3"
+  },
+  "workers": [],
+  "log": []
+}

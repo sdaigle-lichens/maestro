@@ -1302,9 +1302,9 @@
   "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
     "status": "blocked",
     "blockedBy": [
-      "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md"
+      "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "host-workers"
   },
   "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md": {
     "status": "done",
@@ -1329,7 +1329,7 @@
   "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
     "status": "ready",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "agent-hand-offs"
   },
   "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md": {
     "status": "done",
@@ -1407,7 +1407,7 @@
       "231-a-docker-worker-is-not-blocked-by-the-approval-guard-s-text-checks-which-the-container-s-mounts-already-enforce-and-a-host-session-is-not-refused-for-passing-a-file-argument-to-inline-node-or-python-code.md",
       "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "host-workers"
   },
   "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
     "status": "ready",
@@ -1440,7 +1440,7 @@
   "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md": {
     "status": "ready",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "agent-hand-offs"
   },
   "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md": {
     "status": "done",
@@ -1752,7 +1752,7 @@
   "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md": {
     "status": "ready",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "agent-hand-offs"
   },
   "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md": {
     "status": "done",
@@ -1852,17 +1852,15 @@
     "epic": "containerized-workers"
   },
   "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
-      "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
-      "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md"
+      "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "host-workers"
   },
   "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md": {
     "status": "blocked",
     "blockedBy": [
-      "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
       "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
       "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
       "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md"
@@ -1872,11 +1870,11 @@
   "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md": {
     "status": "ready",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "host-workers"
   },
   "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
     "status": "ready",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "host-workers"
   }
 }
