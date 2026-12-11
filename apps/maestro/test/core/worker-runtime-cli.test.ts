@@ -211,12 +211,15 @@ describe("the launcher run command (175)", () => {
 
     // The repo at its real path, the read-only paths over it, and the worktree at its own path.
     const mounts = argv.filter((_, i) => argv[i - 1] === "-v");
-    expect(mounts).toContain(`${root}:${root}`);
+    // `256`: the repo root is read-only; the shared folders are writable over it.
+    expect(mounts).toContain(`${root}:${root}:ro`);
+    expect(mounts).toContain(`${root}/.claude/maestro-tasks:${root}/.claude/maestro-tasks`);
     expect(mounts).toContain(`${root}/.claude/scripts:${root}/.claude/scripts:ro`);
     expect(mounts).toContain(`${root}/.git/config:${root}/.git/config:ro`);
     expect(mounts.some((m) => m.endsWith(`${root}/.claude/settings.local.json:ro`))).toBe(true);
     const worktree = `${root}-task-175`;
     expect(mounts).toContain(`${worktree}:${worktree}`);
+    expect(argv).toContain(`MAESTRO_WORKER_WORKTREE=${worktree}`);
     // The mount point exists while the container runs and is removed after, being still empty.
     expect(fs.existsSync(path.join(tmp, "mount-seen"))).toBe(true);
     expect(fs.existsSync(path.join(worktree, ".git"))).toBe(true); // 281: the prepare step made it; it stays

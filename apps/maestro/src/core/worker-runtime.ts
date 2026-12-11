@@ -78,6 +78,27 @@ export const READONLY_PATHS = [
 ] as const;
 
 /**
+ * `256`: the folders of the main checkout a container's scripts legitimately write, each mounted writable
+ * over the read-only repository root as a WHOLE folder, never per file: every record in them is written
+ * atomically (a temp file renamed over the old one), and a rename over a single-file bind mount fails.
+ * Entries and subfolders created after launch are covered too. The writes are listed, from the code, in
+ * `.claude/maestro-tasks/notes/256-main-checkout-writes.md`. Everything else in the main checkout
+ * (source, docs, `.claude/skills`, `.claude/rules`, nested `.claude` folders, root config files) is
+ * read-only, and `MAESTRO_WORKER_WORKTREE` names the place to write instead.
+ */
+export const SHARED_WRITABLE_DIRS = [
+  ".claude/maestro-tasks",
+  ".claude/epics",
+  ".claude/channels",
+  ".claude/maestro_sessions",
+  ".claude/maestro-metrics",
+  ".claude/logs",
+] as const;
+
+/** `256`: the task worktree's path, set on the container so a refused write can name where to write instead. */
+export const WORKER_WORKTREE_ENV = "MAESTRO_WORKER_WORKTREE";
+
+/**
  * `189`: mounted writable again over the read-only `.git`, those that exist: what a worktree, its
  * commits and its own branch need. `refs` holds every branch, so the mounts do NOT stop a worker from
  * writing another branch's ref (the default branch included).
@@ -603,14 +624,19 @@ export interface MountInput {
 }
 
 /**
- * Every bind mount of a worker, in order: the repo, the read-only paths over it (only those that
+ * Every bind mount of a worker, in order: the repo (read-only, `256`), the writable shared folders, the read-only paths over it (only those that
  * exist; `.claude/settings.local.json` comes from the filtered copy, and so does
  * `.claude/settings.json` when one is given), the writable git directories, then the task worktree at
  * its own path. The herdr socket is never mounted.
  */
 export function workerMounts(input: MountInput): Mount[] {
   const { repoRoot } = input;
-  const mounts: Mount[] = [{ source: repoRoot, target: repoRoot, readonly: false }];
+  // `256`: the repository root is read-only; the shared folders and the worktree are laid back writable.
+  const mounts: Mount[] = [{ source: repoRoot, target: repoRoot, readonly: true }];
+  for (const rel of SHARED_WRITABLE_DIRS) {
+    const target = path.join(repoRoot, rel);
+    if (input.exists(target)) mounts.push({ source: target, target, readonly: false });
+  }
   for (const rel of READONLY_PATHS) {
     const target = path.join(repoRoot, rel);
     if (rel === ".claude/settings.local.json") {
@@ -958,6 +984,9 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   // `191`: the one branch the reference-transaction guard lets this worker move.
   const ownBranch = worktreeBranchFor(path.basename(o.taskRel));
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
+  // `256`: where a refused write to the read-only main checkout should go instead.
+  const ownWorktree = worktreeMountPath(o.repoRoot, path.basename(o.taskRel));
+  if (ownWorktree) args.push("-e", `${WORKER_WORKTREE_ENV}=${ownWorktree}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);

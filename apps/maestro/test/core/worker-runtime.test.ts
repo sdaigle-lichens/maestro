@@ -11,7 +11,12 @@ import { launchCommandFor } from "../../src/core/epics.js";
 import { herdrHookSettings } from "../../src/core/worker-herdr-relay.js";
 import { blankConfig } from "../../src/core/config.js";
 import {
+  GIT_REQUIRED_DIRS,
+  GIT_WRITABLE_PATHS,
   READONLY_PATHS,
+  SHARED_WRITABLE_DIRS,
+  WORKER_WORKTREE_ENV,
+  WORKTREES_ADMIN_PATH,
   containerSettingsOverride,
   liftReadBlock,
   tagInputsLabelValue,
@@ -176,8 +181,12 @@ describe("workerMounts and workerRunArgs (175)", () => {
       filteredSettingsLocal: "/tmp/f/settings.local.json",
       exists: (p) => existing.has(p),
     });
-    expect(m[0]).toEqual({ source: repo, target: repo, readonly: false });
-    expect(m.filter((x) => x.readonly).map((x) => x.target)).toEqual(READONLY_PATHS.map((p) => path.join(repo, p)));
+    // `256`: the repo root is read-only now; the read-only paths sit over it after it.
+    expect(m[0]).toEqual({ source: repo, target: repo, readonly: true });
+    expect(m.filter((x) => x.readonly).map((x) => x.target)).toEqual([
+      repo,
+      ...READONLY_PATHS.map((p) => path.join(repo, p)),
+    ]);
     expect(m.find((x) => x.target === `${repo}/.claude/settings.local.json`)?.source).toBe(
       "/tmp/f/settings.local.json"
     );
@@ -186,7 +195,7 @@ describe("workerMounts and workerRunArgs (175)", () => {
 
   it("skips read-only paths that do not exist, and settings.local when there is no copy", () => {
     const m = workerMounts({ repoRoot: repo, worktreePath: null, filteredSettingsLocal: null, exists: () => false });
-    expect(m).toEqual([{ source: repo, target: repo, readonly: false }]);
+    expect(m).toEqual([{ source: repo, target: repo, readonly: true }]);
   });
 
   it("the worktree path is the sibling <repo>-task-N", () => {
@@ -220,7 +229,10 @@ describe("workerMounts and workerRunArgs (175)", () => {
     // `217`: only the hook script and its state-file env mention herdr: no socket, no HERDR_* variable, no mount.
     expect(args.join(" ")).not.toContain("herdr.sock");
     expect(args.filter((a) => /^HERDR_/.test(a))).toEqual([]);
-    expect(args).toContain(`${repo}:${repo}`);
+    // `256`: the repo root is mounted read-only; the shared folders and the worktree are writable over it.
+    expect(args).toContain(`${repo}:${repo}:ro`);
+    expect(args).toContain(`${repo}/.claude/maestro-tasks:${repo}/.claude/maestro-tasks`);
+    expect(args).toContain(`${WORKER_WORKTREE_ENV}=${wt}`);
     expect(args).toContain(`${repo}/.git/config:${repo}/.git/config:ro`);
     expect(args.slice(args.indexOf("img:1"))).toEqual([
       "img:1",
@@ -803,5 +815,139 @@ describe("project toolchain in the image (179)", () => {
     expect(host).toBe("run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)");
     expect(refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "host" })).toBe(host);
     expect(refreshRuntimeWords({}, "/home/u/repo-task-258")).toBe(host);
+  });
+});
+
+describe("the writable folders of the main checkout (256)", () => {
+  const repo = "/home/u/gits/proj";
+  const wt = "/home/u/gits/proj-task-256";
+  const own = path.join(repo, WORKTREES_ADMIN_PATH, "task-256");
+  const base = {
+    repoRoot: repo,
+    worktreePath: wt,
+    filteredSettingsLocal: "/tmp/f/settings.local.json",
+    worktreeAdmin: own,
+  };
+  const everything = () => true;
+
+  it("the repository root is mounted read-only, once, and first", () => {
+    const m = workerMounts({ ...base, exists: everything });
+    expect(m[0]).toEqual({ source: repo, target: repo, readonly: true });
+    expect(m.filter((x) => x.target === repo)).toHaveLength(1);
+  });
+
+  it("the shared folders are the fixed list (queue and epics included), each one whole-folder writable mount", () => {
+    expect([...SHARED_WRITABLE_DIRS]).toEqual([
+      ".claude/maestro-tasks",
+      ".claude/epics",
+      ".claude/channels",
+      ".claude/maestro_sessions",
+      ".claude/maestro-metrics",
+      ".claude/logs",
+    ]);
+    const m = workerMounts({ ...base, exists: everything });
+    for (const rel of SHARED_WRITABLE_DIRS) {
+      const target = path.join(repo, rel);
+      expect(
+        m.filter((x) => x.target === target),
+        rel
+      ).toEqual([{ source: target, target, readonly: false }]);
+    }
+  });
+
+  it("a shared folder that does not exist yet is not mounted at all", () => {
+    const shared = SHARED_WRITABLE_DIRS.map((rel) => path.join(repo, rel));
+    const m = workerMounts({ ...base, exists: (p) => !shared.includes(p) });
+    for (const target of shared)
+      expect(
+        m.some((x) => x.target === target),
+        target
+      ).toBe(false);
+  });
+
+  it("no writable mount is a single file: every writable mount is a directory, and the exact writable set is the shared folders, the writable git directories and the own worktree entry", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-256-"));
+    try {
+      const root = path.join(tmp, "proj");
+      const dirs = [
+        ...SHARED_WRITABLE_DIRS,
+        ...GIT_REQUIRED_DIRS,
+        ...GIT_WRITABLE_PATHS,
+        ".git/hooks",
+        ".git/worktrees/task-256",
+        ".claude/scripts",
+        ".claude/hooks",
+        ".claude/maestro-tasks/claims",
+        ".claude/epics/some-epic/inbox",
+      ];
+      for (const rel of dirs) fs.mkdirSync(path.join(root, rel), { recursive: true });
+      // The records a container rewrites, and files a worker must not get a mount of its own.
+      for (const rel of [
+        ".claude/maestro-tasks/status.json",
+        ".claude/epics/some-epic/state.json",
+        ".claude/maestro.json",
+        ".claude/settings.json",
+        ".git/config",
+        ".git/HEAD",
+        ".git/index",
+      ]) {
+        fs.writeFileSync(path.join(root, rel), "{}");
+      }
+      const m = workerMounts({
+        repoRoot: root,
+        worktreePath: null,
+        filteredSettingsLocal: null,
+        exists: (p) => fs.existsSync(p),
+        worktreeAdmin: path.join(root, WORKTREES_ADMIN_PATH, "task-256"),
+      });
+      const writable = m.filter((x) => !x.readonly);
+      for (const x of writable) expect(fs.statSync(x.source).isDirectory(), x.target).toBe(true);
+      const expected = [
+        ...SHARED_WRITABLE_DIRS,
+        ...GIT_WRITABLE_PATHS,
+        path.join(WORKTREES_ADMIN_PATH, "task-256"),
+      ].map((rel) => path.join(root, rel));
+      expect(writable.map((x) => x.target).sort()).toEqual(expected.sort());
+      for (const file of [
+        ".claude/maestro-tasks/status.json",
+        ".claude/epics/some-epic/state.json",
+        ".git/HEAD",
+        ".git/index",
+      ]) {
+        expect(writable.map((x) => x.target)).not.toContain(path.join(root, file));
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it(".git/worktrees stays read-only with only the worker's own entry writable over it (281 kept)", () => {
+    const worktrees = path.join(repo, WORKTREES_ADMIN_PATH);
+    const m = workerMounts({ ...base, exists: everything });
+    expect(m).toContainEqual({ source: worktrees, target: worktrees, readonly: true });
+    expect(m).toContainEqual({ source: own, target: own, readonly: false });
+    expect(m.some((x) => x.target === worktrees && !x.readonly)).toBe(false);
+  });
+
+  it("MAESTRO_WORKER_WORKTREE names the task worktree in the run arguments, and is absent for a task with no worktree", () => {
+    const args = workerRunArgs({
+      tag: "img:1",
+      name: "e1-256",
+      taskRel: ".claude/maestro-tasks/256-x.md",
+      model: "sonnet",
+      repoRoot: repo,
+      mounts: workerMounts({ ...base, exists: everything }),
+    });
+    expect(WORKER_WORKTREE_ENV).toBe("MAESTRO_WORKER_WORKTREE");
+    expect(args).toContain(`${WORKER_WORKTREE_ENV}=${wt}`);
+    const none = workerRunArgs({
+      tag: "img:1",
+      name: "e1-256",
+      taskRel: "x.md",
+      model: "sonnet",
+      repoRoot: repo,
+      mounts: [],
+    });
+    expect(none.some((a) => a.startsWith(`${WORKER_WORKTREE_ENV}=`))).toBe(false);
   });
 });
