@@ -276,11 +276,12 @@ describe("maestro-task-status.cjs merge (076) — success and conflict", () => {
     expect(run.stdout).toContain("Nothing was pushed");
     expect(fs.readFileSync(path.join(root, "work.txt"), "utf8")).toBe("w\n");
     // --no-ff: a merge commit with two parents
-    expect(git(root, "rev-list", "--parents", "-n", "1", "HEAD").split(" ").length).toBe(3);
+    expect(git(root, "rev-list", "--parents", "-n", "1", "HEAD~1").split(" ").length).toBe(3);
     // `209`: the tracker the claim and done left modified is committed first, as its own commit.
-    expect(git(root, "log", "-1", "--format=%s", "HEAD^1")).toBe("chore: bookkeeping before merging task-002");
-    expect(git(root, "rev-parse", "HEAD^1^")).toBe(before);
-    expect(git(root, "log", "-1", "--format=%s")).toBe("Merge task-002 (002-b.md)");
+    expect(git(root, "log", "-1", "--format=%s", "HEAD~1^1")).toBe("chore: bookkeeping before merging task-002");
+    expect(git(root, "rev-parse", "HEAD~1^1^")).toBe(before);
+    expect(git(root, "log", "-1", "--format=%s", "HEAD~1")).toBe("Merge task-002 (002-b.md)");
+    expect(git(root, "log", "-1", "--format=%s")).toBe("chore: record landing of 002-b.md");
     expect(fs.existsSync(wt)).toBe(false);
     expect(git(root, "worktree", "list")).not.toContain(wt);
     expect(git(root, "branch", "--list", "task-002")).toBe("");

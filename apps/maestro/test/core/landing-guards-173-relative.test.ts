@@ -138,8 +138,9 @@ describe("diff.relative=true does not skew the merge guard (173 round 3)", () =>
     expect(r.code).toBe(1);
     expect(r.out).toContain("sub/app.txt — DIFFERENT from task-001's copy");
     expect(r.out).not.toContain("\n  app.txt —");
-    const cmd = /^\s+(git -C .+ stash push .+)$/m.exec(r.out)?.[1];
-    expect(cmd, r.out).toBeTruthy();
+    const plan = status(root, "merge-plan", "001-a.md").out;
+    const cmd = /^STEP \d+ set-aside[^:]*: (.+)$/m.exec(plan)?.[1];
+    expect(cmd, plan).toBeTruthy();
     expect(cmd).toContain("-- sub/app.txt");
     expect(fs.readFileSync(path.join(root, "app.txt"), "utf8")).toBe("regenerated locally\n");
   });
@@ -186,7 +187,9 @@ describe("diff.relative=true does not skew the merge guard (173 round 3)", () =>
 
     expect(r.code).toBe(1);
     expect(r.out).toContain("app.txt — DIFFERENT from task-001's copy");
-    expect(r.out).toContain(`git -C ${repo} stash push -m 'before merging task-001' -- app.txt`);
+    expect(status(root, "merge-plan", "001-a.md").out).toContain(
+      `git -C ${repo} stash push -m maestro-merge-task-001 -- app.txt`
+    );
     expect(branches(root)).toContain("task-001");
   });
 

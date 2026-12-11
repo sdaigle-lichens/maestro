@@ -163,15 +163,18 @@ describe.each<Layout>(["top", "nested", "worktree"])(
       expect(first.code, first.out).toBe(0);
       expect(first.out).toContain("merged task-001 into main");
       expect(first.out).toContain("committed 1 bookkeeping path(s)");
-      expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+      expect(git(root, "log", "-1", "--format=%P", "HEAD~1").split(" ")).toHaveLength(2);
       fs.writeFileSync(backup, local);
       const backupBytes = fs.readFileSync(backup);
 
       expect(tracker(root)["001-a.md"]?.status).toBe("done");
 
       // 2. A later Maestro write dirties status.json.
-      const later = status(root, "done", "002-b.md");
-      expect(later.code, later.out).toBe(0);
+      // `212`: the first merge's landing record is committed, so a later write is a real change: 002 is
+      // reopened (the backup above holds it "done").
+      const reopened = JSON.parse(fs.readFileSync(abs, "utf8")) as Record<string, { status?: string }>;
+      reopened["002-b.md"] = { ...reopened["002-b.md"], status: "ready" };
+      fs.writeFileSync(abs, `${JSON.stringify(reopened, null, 2)}\n`);
       expect(git(root, "status", "--porcelain")).toContain(".claude/maestro-tasks/status.json");
       const trackerBefore = fs.readFileSync(abs, "utf8");
       const headBefore = git(root, "rev-parse", "HEAD");
@@ -218,7 +221,7 @@ describe.each<Layout>(["top", "nested", "worktree"])(
       const map = tracker(root);
       expect(map["001-a.md"]?.status).toBe("done");
       expect(map["002-b.md"]?.status).toBe("done");
-      expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+      expect(git(root, "log", "-1", "--format=%P", "HEAD~1").split(" ")).toHaveLength(2);
       expect(branches(root)).not.toContain("task-002");
       if (layout === "worktree") {
         expect(fs.existsSync(wt)).toBe(false);

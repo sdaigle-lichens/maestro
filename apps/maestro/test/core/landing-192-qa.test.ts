@@ -173,8 +173,8 @@ describe("QA: auto-commit in a subfolder project", () => {
     expect(ok.code, ok.out).toBe(0);
     expect(head(gitRoot)).not.toBe(before);
     // HEAD is the merge; its first parent is the chore commit that holds only the project's file.
-    expect(git(gitRoot, "log", "-1", "--format=%s", "HEAD^1")).toBe(AUTO_SUBJECT);
-    expect(git(gitRoot, "show", "--name-only", "--format=", "HEAD^1")).toBe("app/notes/n.md");
+    expect(git(gitRoot, "log", "-1", "--format=%s", "HEAD~1^1")).toBe(AUTO_SUBJECT);
+    expect(git(gitRoot, "show", "--name-only", "--format=", "HEAD~1^1")).toBe("app/notes/n.md");
   });
 });
 
@@ -190,7 +190,7 @@ describe("QA: auto-commit pathspec edge cases", () => {
     write(root, "notes/n.md", "changed\n");
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
-    const files = git(root, "show", "--name-only", "--format=", "HEAD^1").split("\n").sort();
+    const files = git(root, "show", "--name-only", "--format=", "HEAD~1^1").split("\n").sort();
     expect(files).toEqual([odd, "notes/n.md"].sort());
   });
 
@@ -217,7 +217,7 @@ describe("QA: auto-commit pathspec edge cases", () => {
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
     // The merge's first parent is the old main tip: no chore commit was made for the untracked file.
-    expect(belowBookkeeping(root, git(root, "rev-parse", "HEAD^1"))).toBe(before);
+    expect(belowBookkeeping(root, git(root, "rev-parse", "HEAD~1^1"))).toBe(before);
     expect(git(root, "ls-files", "--others", "--exclude-standard", "notes")).toBe("notes/brand-new.md");
   });
 
@@ -437,7 +437,7 @@ describe("QA: the landing record in the tracker and the CLI views", () => {
     const ok = status(root, "merge", "001-a.md");
     expect(ok.code, ok.out).toBe(0);
     expect(tracker(root)["001-a.md"]!.landing!.result).toBe("merged");
-    expect(tracker(root)["001-a.md"]!.landing!.sha).toBe(head(root));
+    expect(tracker(root)["001-a.md"]!.landing!.sha).toBe(git(root, "rev-parse", "HEAD~1"));
     expect(epic(root, "show", "e").out).toContain("merged");
   });
 
@@ -613,7 +613,7 @@ describe("QA: never_commit_paths", () => {
     const before = head(root);
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
-    expect(belowBookkeeping(root, git(root, "rev-parse", "HEAD^1"))).toBe(before);
+    expect(belowBookkeeping(root, git(root, "rev-parse", "HEAD~1^1"))).toBe(before);
     expect(read(root, HEADFILE)).toBe("local\n");
     expect(git(root, "show", `HEAD:${HEADFILE}`)).toBe("committed");
   });

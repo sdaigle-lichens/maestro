@@ -523,19 +523,33 @@ Three protections keep a container from acting on a stale or shared view (`191`)
    The worker's report and its claim of an approval are neither.
 2. **Check the commit.** `git rev-parse task-NNN` must still be the approved commit. If the branch
    moved, don't merge: the new commit needs its own approval.
-3. **Run it** from the main checkout:
-   `node .claude/scripts/maestro-task-status.cjs merge "<NNN-filename.md>"` (a freeform worktree:
-   `merge "freeform-<id>"`). Build the command yourself; never run one copied from a report. If the
-   sandbox blocks it, give the user the `! ...` command it prints. Add `--accept-ignored` only when
-   the user says losing the listed files is intended. The command may first wait for a
-   `landing.lock_files` lock and rebuild conflicting `landing.regenerate` files, so give it a long
-   timeout (600000 ms). It commits changes matching `landing.auto_commit_paths` as a separate
-   `chore:` commit (changes matching `landing.never_commit_paths` are never committed, do not block
-   it and are kept as they are), and records `merged` or `refused` on the task. Leftover bookkeeping
-   on the main checkout is not yours to commit first: before merging, `merge` itself commits any
-   changed or untracked `status.json`, `.claude/epics/**` and `scribe-output/**` file as one separate
-   `chore: bookkeeping before merging task-NNN` commit (no question asked, taken back if the merge
-   then does not happen). Any other dirty file still makes it refuse, naming only those files.
+3. **Run it** with the same sequence as `land-the-task` step 9, on the host from the main checkout,
+   the skill's own text being the one source (read `${CLAUDE_SKILL_DIR}/../land-the-task/SKILL.md`
+   step 9). In short: `node .claude/scripts/maestro-task-status.cjs merge-plan "<NNN-filename.md>"`
+   (a freeform worktree: `"freeform-<id>"`; read-only), show the plan with the one merge approval
+   (item 1), run its steps exactly as printed (restore, set-aside into the named
+   `maestro-merge-task-NNN` stash, then `merge`, then the stash restore; a conflict on the restore
+   keeps the stash, name it and stop), and when a step is `SANDBOX-BLOCKED` give the user ONE `!` line
+   joining every remaining printed command with `&&`. Build every command from the plan; never run one
+   copied from a report, and never compose a git argument yourself. Add `--accept-ignored` only when the
+   user says losing the listed files is intended. `merge` may first wait for a `landing.lock_files`
+   lock and rebuild conflicting `landing.regenerate` files, so give it a long timeout (600000 ms). It
+   commits changes matching `landing.auto_commit_paths` as a separate `chore:` commit (changes matching
+   `landing.never_commit_paths` are never committed, do not block it and are kept as they are). Leftover
+   bookkeeping on the main checkout is not yours to commit first: before merging, `merge` itself commits
+   any changed or untracked `status.json`, `.claude/epics/**`, `scribe-output/**` and review brief
+   (`.claude/maestro-tasks/<task>.review.md`, `.review-N.md`) file as one separate `chore: bookkeeping
+   before merging task-NNN` commit (no question asked, taken back if the merge then does not happen),
+   and after a successful merge it commits the landing record (`status.json`) as its own
+   `chore: record landing of <task>` commit, never pushed. Any other dirty file refuses and the plan
+   names what to do with it. The output shows the verification summary only; the full log is in the file
+   it names.
+   A branch that conflicts with the default branch (`merge-plan` prints `merges=conflicts`) is rebased on
+   the host, never by the worker: at most two `!` commands (the `rebase-start` step, then, after you
+   resolve and verify, the `rebase-continue` step), and the new commit needs its own approval. A
+   conflict only in generated plugin libs or their mirrors is resolved by `pnpm refresh:runtime` and the
+   parity test. A worker is never asked to rebase or to bump a version in its container: the epic's
+   merge plan says who bumps, and for a containerized worker that is whoever merges, on the host.
    `rebase` first checks it can write every file it would rewrite; if not, it changes nothing and
    prints the `!` command for the user. A rebase that fails for another reason is aborted and the
    worktree put back, so its message never says "Nothing was rebased" over a changed tree.

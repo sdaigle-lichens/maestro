@@ -159,12 +159,16 @@ export function untrackedPaths(git: GitRunner, root: string): string[] {
  */
 export const BOOKKEEPING_DIRS: readonly string[] = [".claude/epics/", "scribe-output/"];
 
+const REVIEW_BRIEF = /(?:^|\/)[^/]+\.review(?:-\d+)?\.md$/;
+
 /** Whether the repo path `rel` is bookkeeping (see `BOOKKEEPING_DIRS`) of the project at `projectPrefix`. */
 export function isBookkeepingPath(rel: string, projectPrefix: string, trackerRel: string): boolean {
   const p = rel.replace(/\\/g, "/").replace(/^\.\//, "");
   if (p === trackerRel) return true;
   const prefix = projectPrefix.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/*$/, "");
   const scoped = prefix ? `${prefix}/` : "";
+  // `212`: a task's review brief (`<task>.review.md`, `<task>.review-N.md`) is bookkeeping; the task file itself is not.
+  if (REVIEW_BRIEF.test(p) && p.startsWith(`${scoped}.claude/maestro-tasks/`)) return true;
   return BOOKKEEPING_DIRS.some((d) => p.startsWith(`${scoped}${d}`));
 }
 
@@ -299,7 +303,7 @@ export function switchCommandFor(root: string, branch: string): string {
   return `! git -C ${shellQuote(root)} switch --no-overwrite-ignore ${shellQuote(branch)}`;
 }
 
-function shellQuote(s: string): string {
+export function shellQuote(s: string): string {
   return /^[A-Za-z0-9_./@:=+-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
 }
 
@@ -417,43 +421,30 @@ export function parseOverwriteError(text: string): string[] {
 }
 
 /**
- * The body of `merge`'s refusal over locally modified files: each file, whether it matches the
- * branch's copy, and the commands that resolve it. Nothing is run: a file that matches loses nothing
- * by being restored (the merge brings the same content back); one that differs is stashed, so the
- * user's change survives and is re-applied after the merge. The user decides and runs them.
+ * The body of `merge`'s refusal over locally modified files: each file and whether it matches the
+ * branch's copy, then a pointer to `merge-plan` (`212`), which owns the steps: it classifies every
+ * local change and prints each step's exact, quoted command. Nothing is run here.
  */
-export function formatOverwriteRefusal(top: string, branch: string, files: OverwrittenPath[]): string {
+export function formatOverwriteRefusal(
+  top: string,
+  branch: string,
+  files: OverwrittenPath[],
+  planCommand: string
+): string {
   // `201`: a file new in this checkout is committed, never restored (restoring deletes it); a file
-  // the branch has no copy of is never "identical"; every path is its own quoted argument.
-  const isNew = (f: OverwrittenPath) => f.inHead === false;
-  const same = (f: OverwrittenPath) => !isNew(f) && f.matchesBranch && f.onBranch !== false;
+  // the branch has no copy of is never "identical".
   const describe = (f: OverwrittenPath): string => {
-    if (isNew(f)) return "new in this checkout (not in HEAD): commit it, restoring it would delete it";
+    if (f.inHead === false) return "new in this checkout (not in HEAD)";
     if (f.onBranch === false) return `${branch} has no copy of it (a change of its own)`;
     return f.matchesBranch
       ? `identical to ${branch}'s copy (restoring it loses nothing)`
       : `DIFFERENT from ${branch}'s copy (a change of its own)`;
   };
   const lines = files.map((f) => `  ${f.rel} — ${describe(f)}`);
-  const fresh = files.filter(isNew).map((f) => shellQuote(f.rel));
-  const matching = files.filter(same).map((f) => shellQuote(f.rel));
-  const differ = files.filter((f) => !isNew(f) && !same(f)).map((f) => shellQuote(f.rel));
-  const at = `git -C ${shellQuote(top)}`;
-  const steps: string[] = [];
-  if (matching.length) steps.push(`  ${at} restore --source=HEAD --staged --worktree -- ${matching.join(" ")}`);
-  if (differ.length)
-    steps.push(`  ${at} stash push -m ${shellQuote(`before merging ${branch}`)} -- ${differ.join(" ")}`);
-  if (fresh.length)
-    steps.push(
-      `  ${at} add -- ${fresh.join(" ")} && ${at} commit -m ${shellQuote(`add files before merging ${branch}`)} -- ${fresh.join(" ")}`
-    );
-  const after = differ.length
-    ? `\nThen ask for the merge again, and after it lands re-apply the stashed change with \`${at} stash pop\` (it may need resolving against the merged copy).`
-    : "\nThen ask for the merge again.";
   return (
     `${lines.join("\n")}\n` +
-    `To resolve (the user approves; nothing was discarded, stashed or committed by this command):\n${steps.join("\n")}` +
-    after
+    `Nothing was restored, stashed, committed or discarded by this command. Run \`${planCommand}\` (read-only) for the steps that resolve each file: ` +
+    `the land-the-task skill runs them after one approval. Top level: ${top}`
   );
 }
 

@@ -367,7 +367,7 @@ describe("merge verifies the merged result (170)", () => {
     expect(r.out).toContain("VERIFY PASSED");
     expect(r.out).toContain("verify_command in .claude/maestro.json");
     // --no-ff: the merge is a two-parent commit, and the branch is gone.
-    expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+    expect(git(root, "log", "-1", "--format=%P", "HEAD~1").split(" ")).toHaveLength(2);
     expect(branchNames(root)).not.toContain("task-001");
   });
 
@@ -382,7 +382,7 @@ describe("merge verifies the merged result (170)", () => {
     expect(r.out).toContain("VERIFY FAILED (exit 3)");
     expect(r.out).not.toContain("VERIFY PASSED");
     expect(r.out).toContain("The merge is in place");
-    expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+    expect(git(root, "log", "-1", "--format=%P", "HEAD~1").split(" ")).toHaveLength(2);
     expect(branchNames(root)).not.toContain("task-001");
   });
 

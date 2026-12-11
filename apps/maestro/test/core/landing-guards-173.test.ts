@@ -152,7 +152,7 @@ describe("merge lands a task committed in the main checkout (173)", () => {
     expect(r.code, r.out).toBe(0);
     expect(r.out).not.toContain("would be overwritten");
     expect(tracker(root)["001-a.md"]?.status).toBe("done");
-    expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+    expect(git(root, "log", "-1", "--format=%P", "HEAD~1").split(" ")).toHaveLength(2);
   });
 
   it("keeps the main checkout's own uncommitted tracker changes on top of the merged tracker", async () => {
@@ -167,7 +167,7 @@ describe("merge lands a task committed in the main checkout (173)", () => {
     expect(map["001-a.md"]?.status).toBe("done");
     expect(map["002-b.md"]?.status).toBe("done");
     // `209`: 002's change was the main checkout's own bookkeeping: committed on its own before the merge.
-    expect(git(root, "log", "-1", "--format=%s", "HEAD^")).toBe("chore: bookkeeping before merging task-001");
+    expect(git(root, "log", "-1", "--format=%s", "HEAD~1^1")).toBe("chore: bookkeeping before merging task-001");
     expect(git(root, "show", "HEAD:.claude/maestro-tasks/status.json")).toMatch(/"002-b\.md": \{\s*"status": "done"/);
     // No backup is left behind in the git directory.
     expect(fs.existsSync(path.join(root, ".git", "maestro-tracker-before-merge.json"))).toBe(false);
@@ -187,7 +187,7 @@ describe("merge lands a task committed in the main checkout (173)", () => {
     expect(r.code, r.out).toBe(0);
     expect(r.out).not.toContain("CONFLICT");
     expect(tracker(root)["001-a.md"]?.status).toBe("done");
-    expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+    expect(git(root, "log", "-1", "--format=%P", "HEAD~1").split(" ")).toHaveLength(2);
     expect(fs.existsSync(path.join(root, ".git", "MERGE_HEAD"))).toBe(false);
   });
 
@@ -311,8 +311,11 @@ describe("merge names local changes it would overwrite (173)", () => {
     expect(r.out).toContain("merge REFUSED — 1 locally modified file(s)");
     expect(r.out).toContain("would be overwritten by merging task-001");
     expect(r.out).toContain("app.txt — DIFFERENT from task-001's copy");
-    expect(r.out).toContain(`git -C ${root} stash push -m 'before merging task-001' -- app.txt`);
-    expect(r.out).toContain("stash pop");
+    // `212`: the refusal names merge-plan; the steps are the plan's.
+    expect(r.out).toContain("merge-plan '001-a.md'");
+    const plan = status(root, "merge-plan", "001-a.md").out;
+    expect(plan).toContain(`git -C ${root} stash push -m maestro-merge-task-001 -- app.txt`);
+    expect(plan).toContain("stash pop");
     expect(fs.readFileSync(path.join(root, "app.txt"), "utf8")).toBe("regenerated locally\n");
     expect(git(root, "rev-parse", "HEAD")).toBe(head);
     expect(git(root, "stash", "list")).toBe("");
@@ -328,7 +331,10 @@ describe("merge names local changes it would overwrite (173)", () => {
 
     expect(r.code).toBe(1);
     expect(r.out).toContain("app.txt — identical to task-001's copy");
-    expect(r.out).toContain(`git -C ${root} restore --source=HEAD --staged --worktree -- app.txt`);
+    expect(r.out).toContain("merge-plan '001-a.md'");
+    expect(status(root, "merge-plan", "001-a.md").out).toContain(
+      `git -C ${root} restore --source=HEAD --staged --worktree -- app.txt`
+    );
     expect(fs.readFileSync(path.join(root, "app.txt"), "utf8")).toBe("from the branch\n");
 
     // The printed command resolves it: run it, and the merge lands with the branch's content.
@@ -378,7 +384,7 @@ describe("merge names local changes it would overwrite (173)", () => {
 });
 
 describe("the printed resolving command runs as printed (173)", () => {
-  it("quotes a file name with a space so the stash command the refusal prints really resolves the merge", async () => {
+  it("quotes a file name with a space so the stash command the plan prints really resolves the merge", async () => {
     const root = await project();
     fs.mkdirSync(path.join(root, "docs"));
     fs.writeFileSync(path.join(root, "docs", "my notes.md"), "main\n");
@@ -389,15 +395,16 @@ describe("the printed resolving command runs as printed (173)", () => {
 
     const r = status(root, "merge", "001-a.md");
     expect(r.code).toBe(1);
-    expect(r.out).toContain("'docs/my notes.md'");
-    const cmd = /^\s+(git -C .+ stash push .+)$/m.exec(r.out)?.[1];
-    expect(cmd, r.out).toBeTruthy();
+    const plan = status(root, "merge-plan", "001-a.md").out;
+    expect(plan).toContain("'docs/my notes.md'");
+    const cmd = /^STEP \d+ set-aside[^:]*: (.+)$/m.exec(plan)?.[1];
+    expect(cmd, plan).toBeTruthy();
 
     // Run exactly what was printed, through a shell, as the user would paste it.
     execFileSync("sh", ["-c", cmd as string], { cwd: root, stdio: "pipe" });
 
     expect(fs.readFileSync(path.join(root, "docs", "my notes.md"), "utf8")).toBe("main\n");
-    expect(git(root, "stash", "list")).toContain("before merging task-001");
+    expect(git(root, "stash", "list")).toContain("maestro-merge-task-001");
     const again = status(root, "merge", "001-a.md");
     expect(again.code, again.out).toBe(0);
     expect(fs.readFileSync(path.join(root, "docs", "my notes.md"), "utf8")).toBe("from the branch\n");
@@ -426,7 +433,8 @@ describe("the tracker set aside is re-applied before the merge cleans up (173)",
     const map = tracker(root);
     expect(map["001-a.md"]?.status).toBe("done");
     expect(map["002-b.md"]?.status).toBe("done");
-    expect(git(root, "diff", "--name-only")).toContain(".claude/maestro-tasks/status.json");
+    // `212`: the re-applied tracker is committed as the landing record, so nothing is left dirty.
+    expect(git(root, "status", "--porcelain", "--untracked-files=no")).toBe("");
     // Re-applied, so the backup is gone and nothing names it.
     expect(fs.existsSync(path.join(root, ".git", "maestro-tracker-before-merge.json"))).toBe(false);
     expect(r.out).not.toContain("maestro-tracker-before-merge.json");
@@ -468,7 +476,7 @@ describe("the exit message names the tracker backup only when it survives (173)"
     expect(r.out).toContain("merged task-001 into main");
     expect(r.out).not.toContain("could not re-apply");
     expect(fs.existsSync(backup)).toBe(false);
-    expect(git(root, "log", "-1", "--format=%P").split(" ")).toHaveLength(2);
+    expect(git(root, "log", "-1", "--format=%P", "HEAD").split(" ")).toHaveLength(2);
     expect(branches(root)).not.toContain("task-001");
   });
 });
