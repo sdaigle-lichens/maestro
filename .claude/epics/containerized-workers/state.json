@@ -506,6 +506,17 @@
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-11T17:00:18.945Z"
+    },
+    {
+      "name": "containerized-workers-256",
+      "task": ".claude/maestro-tasks/256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "pane": "w9:p34",
+      "added_at": "2026-12-11T17:02:12.525Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
       "code_mode": true
     }
   ],
@@ -5360,6 +5371,73 @@
       "id": "r194",
       "file": "inbox/r194-218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
       "at": "2026-12-11T16:47:26.033Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q034",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "file": "inbox/q034-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "source": "/tmp/claude-1000/q256.md",
+      "at": "2026-12-11T17:22:55.503Z",
+      "from": "containerized-workers-256"
+    },
+    {
+      "kind": "answer",
+      "id": "q034",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "text": "Go ahead as you assumed: this is not an environment block. Order: manager review, then test, reviewer, scribe.\n\nFor the test step: the five tests broken by the new mounts are in scope, since the ticket changes the mount list. Update them to the new expected mounts; do not delete or loosen them. Add the mount-list tests the ticket asks for.\n\nParity is expected to stay red until the host refresh. Ask for that once, naming your worktree, before your commit stop (task 258).",
+      "at": "2026-12-11T17:27:27.492Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "review",
+      "id": "m055",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.review.md",
+      "at": "2026-12-11T17:27:39.278Z",
+      "from": "containerized-workers-256"
+    },
+    {
+      "kind": "verdict",
+      "id": "m055",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-11T17:32:18.510Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "question",
+      "id": "q035",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "file": "inbox/q035-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "source": "/tmp/claude-1000/q256-refresh.md",
+      "at": "2026-12-11T18:40:36.081Z",
+      "from": "containerized-workers-256"
+    },
+    {
+      "kind": "report",
+      "id": "r195",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "file": "inbox/r195-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "at": "2026-12-11T18:48:49.999Z",
+      "from": "containerized-workers-256"
+    },
+    {
+      "kind": "answer",
+      "id": "q035",
+      "task": "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "text": "The host refresh ran (your brief shows parity 44/44 and just verify green). Nothing more needed for this question; your commit request is being escalated to the user now.",
+      "at": "2026-12-11T18:50:43.170Z",
+      "by": "maestro-mgr-eebf4a57"
+    },
+    {
+      "kind": "ack",
+      "id": "r195",
+      "file": "inbox/r195-256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "at": "2026-12-11T18:51:28.309Z",
       "by": "maestro-mgr-eebf4a57"
     }
   ],
