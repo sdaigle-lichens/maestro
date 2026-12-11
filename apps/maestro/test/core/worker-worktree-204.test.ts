@@ -146,10 +146,10 @@ describe("worker-worktree (204)", () => {
     for (const p of (fsx.allowWrite as string[]).filter((e) => !cache.includes(e)))
       expect(p.startsWith(gitDir) || p.startsWith(common)).toBe(true);
     for (const p of [...fsx.allowWrite, ...fsx.denyWrite] as string[]) expect(p).not.toBe(root);
-    // `218`: the one excluded command is this worktree's own advance-branch helper.
-    expect(settings.sandbox.excludedCommands).toContain(
-      `node ${path.join(fs.realpathSync(wtOf(root)), ".claude", "scripts", "maestro-task-status.cjs")} advance-branch`
-    );
+    // `218`: the advance-branch helper runs only from an installed plugin (none in this HOME), never from a
+    // folder the worker can write, so nothing is excluded here and the output says why.
+    expect(settings.sandbox.excludedCommands).toEqual([]);
+    expect(res.stdout).toContain("advance-branch NOT granted");
     // The main checkout's settings are untouched.
     expect(fs.existsSync(mainSettings) ? fs.readFileSync(mainSettings, "utf8") : null).toBe(before);
     expect(before ?? "").not.toContain("config.worktree");
