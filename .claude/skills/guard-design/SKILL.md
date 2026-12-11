@@ -29,6 +29,7 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 3 | A copy of the CLI trusted from an ancestor folder | Trusted places are the guard's own folder, its parent, its `lib` sibling and the installed plugin's scripts folder. Never a folder further up: the project root is writable. | `realScriptPlaces` |
 | 4 | A line comment ended by a lone carriage return, U+2028 or U+2029 | Those end a JS or Python line comment, but the line regexes see only the newline. A text containing any of them is judged whole, never stripped. | `withoutComments` |
 | 5 | Blanking stored text (a commit message, PR body) hides a name the shell would still read as an end-of-options `--`, or a message flag spelled differently from its meaning (`-Fm` is a file flag) | Blank only behind an allowlist of plain words; any word the shell could read as `--` (quoted, escaped, `$'..'`, braces, variable) stops the blanking. Blank only the stored text, never the command around it. A flag cluster counts as a message flag by meaning, not by spelling. | `maestro-secret-guard.js` stored-text blanking, `PLAIN_WORD` (`240`) |
+| 6 | A worktree's `.git` file repointed at another worktree's admin folder, so a sandbox-excluded helper acts on the wrong branch | Find the admin folder by its `gitdir` back-pointer and commondir, never by the `.git` file's path alone. Run every git call with explicit `--git-dir`/`--work-tree`. A helper's identity must come from a place the sandboxed worker cannot write (the script's own folder, protected by `denyWrite` and an `Edit` deny), never from cwd, env or argv. | `advance-branch` (task 218) |
 
 ## Accepted limits
 
@@ -51,7 +52,8 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 3. **Add a real-hook spawn test.** Run the installed hook script as a child process with the JSON payload on stdin and assert
    its decision. Existing examples: `approval-guard-228-real-cli.test.ts` and `approval-guard-260-hook.test.ts` under `apps/maestro/test/core/`.
 4. **One test per bypass row.** Each row in the table above gets a regression test that fails without its rule.
-5. **A shipped-script change is a plugin change.** Trust is byte equality with the installed copy, so editing a shipped
+5. **A sandbox-excluded helper is tested like a guard.** It runs outside the sandbox, so its tests must cover a worker-writable `.git` file, a repointed admin back-pointer and a planted script, each refused.
+6. **A shipped-script change is a plugin change.** Trust is byte equality with the installed copy, so editing a shipped
    script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).
 
 ## Do not

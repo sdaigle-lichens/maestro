@@ -44,6 +44,8 @@ node .claude/scripts/maestro-set-session-workflow.cjs "<workflow name>" [--task 
 
    **While a worktree is active, your working directory is the worktree.** Any command you hand the user (`!`, `git`, `rm`, `node`) must use absolute paths or an explicit `cd` and name the checkout it targets. A relative `rm apps/...` runs in the worktree and deletes the committed copies there.
 
+   **A commit on your `task-NNN` branch fails with `Unable to create '…/refs/heads/task-NNN.lock': Read-only file system`** (a host worker under the Linux sandbox): nothing was committed. Run `git switch --detach` and the same `git commit` in one call, then, as its own call with nothing chained or prefixed, `node <worktree>/.claude/scripts/maestro-task-status.cjs advance-branch`, with the absolute path `git rev-parse --show-toplevel` prints (the sandbox exclusion matches that exact text). It moves only your branch, fast-forward only, to that commit and puts HEAD back on it. Never move a branch any other way; on a refusal, tell the user.
+
 <!-- Maestro:HANDOFFS:START -->
 | Workflow | Success path |
 | --- | --- |

@@ -43,6 +43,14 @@ the sandbox. If you copy files into `.claude/scripts/` by hand, run the copy wit
 `/maestro-update` notices that it no longer matches and asks you to re-run `--apply`, which
 replaces the old entry.
 
+**Worker branch commit (`218`).** The worker grant written by `worker-worktree` (not by this
+script) adds `node <worktree>/.claude/scripts/maestro-task-status.cjs advance-branch`, with the
+worktree's absolute path, to that worktree's own `settings.local.json` `sandbox.excludedCommands`,
+plus `denyWrite` on the worktree's `.git` file and `.claude/scripts/`. It is per worktree and
+absolute on purpose, never in the list above: a relative entry would also match a planted
+`.claude/scripts/` in another folder. Without it a Linux worker cannot move its task branch after a
+detached commit. A command with an environment prefix (`NODE_OPTIONS=… node …`) does not match it.
+
 ## The herdr opt-in (`--herdr`), a sandbox escape
 
 The default list never includes herdr. `/maestro-manager` talks to herdr over its socket, and

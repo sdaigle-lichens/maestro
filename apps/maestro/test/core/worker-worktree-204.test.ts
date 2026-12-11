@@ -133,16 +133,23 @@ describe("worker-worktree (204)", () => {
     );
     expect(fsx.allowWrite).toHaveLength(5 + cache.length);
     expect(JSON.stringify(fsx)).not.toContain("packed-refs");
+    // `218`: plus the worktree's own .claude/scripts, which holds the sandbox-excluded advance-branch helper.
     expect(fsx.denyWrite).toEqual([
       path.join(gitDir, "config.worktree"),
       path.join(gitDir, "gitdir"),
       path.join(gitDir, "commondir"),
+      path.join(fs.realpathSync(wtOf(root)), ".git"),
+      path.join(fs.realpathSync(wtOf(root)), ".claude", "scripts"),
     ]);
     // Never widened: nothing outside the worktree's own git dir and the shared object / branch paths.
     // `248`: the inherited workers-cache entry is the main checkout's, not a grant, so it is not held to the worktree.
     for (const p of (fsx.allowWrite as string[]).filter((e) => !cache.includes(e)))
       expect(p.startsWith(gitDir) || p.startsWith(common)).toBe(true);
     for (const p of [...fsx.allowWrite, ...fsx.denyWrite] as string[]) expect(p).not.toBe(root);
+    // `218`: the one excluded command is this worktree's own advance-branch helper.
+    expect(settings.sandbox.excludedCommands).toContain(
+      `node ${path.join(fs.realpathSync(wtOf(root)), ".claude", "scripts", "maestro-task-status.cjs")} advance-branch`
+    );
     // The main checkout's settings are untouched.
     expect(fs.existsSync(mainSettings) ? fs.readFileSync(mainSettings, "utf8") : null).toBe(before);
     expect(before ?? "").not.toContain("config.worktree");
@@ -189,7 +196,8 @@ describe("worker-worktree (204)", () => {
     cli(root, root, ["worker-worktree", "001-a.md"]);
     const seeded = JSON.parse(fs.readFileSync(file, "utf8"));
     expect(seeded.permissions.allow).toContain("Edit(/abs/channels/**)");
-    expect(seeded.permissions.deny).toEqual(["Bash(rm:*)"]);
+    // `218`: the grant's own Edit deny sits beside main's.
+    expect([...seeded.permissions.deny].sort()).toEqual(["Bash(rm:*)", "Edit(/.claude/scripts/**)"]);
     expect(seeded.env).toEqual({ FOO: "worktree", ONLY_MAIN: "1" });
     expect(seeded.sandbox.filesystem.allowWrite).toContain("/main/extra");
     expect(seeded.sandbox.filesystem.denyWrite.some((p: string) => p.endsWith("config.worktree"))).toBe(true);
@@ -207,7 +215,9 @@ describe("worker-worktree (204)", () => {
     fs.rmSync(path.join(root, ".claude", "settings.local.json"), { force: true });
     cli(root, root, ["worker-worktree", "001-a.md"]);
     const seeded = JSON.parse(fs.readFileSync(path.join(wtOf(root), ".claude", "settings.local.json"), "utf8"));
-    expect(Object.keys(seeded)).toEqual(["sandbox"]);
+    // `218`: plus the Edit deny that keeps the excluded helper's folder unwritable.
+    expect(Object.keys(seeded)).toEqual(["sandbox", "permissions"]);
+    expect(seeded.permissions).toEqual({ deny: ["Edit(/.claude/scripts/**)"] });
     expect(fs.existsSync(path.join(root, ".claude", "settings.local.json"))).toBe(false);
   });
 });

@@ -205,6 +205,13 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       that task, and launch only after the user says it ran and you have run the prepare command again
       (which finds the worktree and writes the grant). Never run the `!` command yourself or launch
       before it. A worker started before the grant exists, or in the main checkout, cannot commit.
+      The grant also adds, on every platform, `sandbox.excludedCommands` (the absolute
+      `node <worktree>/.claude/scripts/maestro-task-status.cjs advance-branch`), `denyWrite` on the
+      worktree's `.git` file and `.claude/scripts`, and `permissions.deny` `Edit(/.claude/scripts/**)`.
+      A worker that cannot commit on its branch (Linux bubblewrap: `Read-only file system` on
+      `refs/heads/task-NNN.lock`) commits on a detached HEAD, then runs `advance-branch` as its own call,
+      which moves only its own branch, fast-forward only (`218`). A rebase inside the sandbox still
+      cannot move the branch.
    1. `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "<launch from>" --label "<worker name>" --no-focus`,
       with the `launch from` directory `ready` printed on that task's `2. launch from` line (a host
       worker's own task worktree, which makes its session load that worktree's grant; a Docker worker's
