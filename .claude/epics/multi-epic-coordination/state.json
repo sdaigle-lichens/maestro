@@ -74,12 +74,12 @@
     {
       "name": "multi-epic-coordination-212",
       "task": ".claude/maestro-tasks/212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
-      "pane": "w9:p37",
       "added_at": "2026-12-11T19:55:43.528Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-11T23:56:36.690Z"
     }
   ],
   "log": [
