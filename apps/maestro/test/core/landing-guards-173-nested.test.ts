@@ -168,14 +168,15 @@ describe("nested layout: merge lands and names files relative to the git top (17
 
     expect(r.code).toBe(1);
     expect(r.out).toContain(`${epicMd} — DIFFERENT from task-001's copy`);
-    expect(r.out).toContain(`git -C ${repo} stash push -m 'before merging task-001' -- ${epicMd}`);
-    const cmd = /^\s+(git -C .+ stash push .+)$/m.exec(r.out)?.[1];
-    expect(cmd, r.out).toBeTruthy();
+    const plan = status(root, "merge-plan", "001-a.md").out;
+    expect(plan).toContain(`git -C ${repo} stash push -m maestro-merge-task-001 -- ${epicMd}`);
+    const cmd = /^STEP \d+ set-aside[^:]*: (.+)$/m.exec(plan)?.[1];
+    expect(cmd, plan).toBeTruthy();
     execFileSync("sh", ["-c", cmd as string], { cwd: repo, stdio: "pipe" });
 
     const again = status(root, "merge", "001-a.md");
     expect(again.code, again.out).toBe(0);
-    expect(git(repo, "stash", "list")).toContain("before merging task-001");
+    expect(git(repo, "stash", "list")).toContain("maestro-merge-task-001");
   });
 
   it("names a locally modified file the branch changes with the path from the top level (sub/app.txt)", async () => {
@@ -187,7 +188,9 @@ describe("nested layout: merge lands and names files relative to the git top (17
 
     expect(r.code).toBe(1);
     expect(r.out).toContain("sub/app.txt — DIFFERENT from task-001's copy");
-    expect(r.out).toContain(`git -C ${repo} stash push -m 'before merging task-001' -- sub/app.txt`);
+    expect(status(root, "merge-plan", "001-a.md").out).toContain(
+      `git -C ${repo} stash push -m maestro-merge-task-001 -- sub/app.txt`
+    );
     expect(fs.readFileSync(path.join(root, "app.txt"), "utf8")).toBe("regenerated locally\n");
   });
 

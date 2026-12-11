@@ -159,13 +159,16 @@ describe("merge: auto-commit paths", () => {
 
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
-    const chore = git(root, "rev-parse", "HEAD^1");
+    const chore = git(root, "rev-parse", "HEAD~1^1");
     expect(git(root, "log", "-1", "--format=%s", chore)).toBe(AUTO_SUBJECT);
     expect(belowBookkeeping(root, git(root, "rev-parse", `${chore}^`))).toBe(before);
     expect(git(root, "show", "--name-only", "--format=", chore)).toBe("notes/n.md");
     expect(read(root, "work.txt")).toBe("w\n");
     expect(dirty(root)).toBe("");
-    expect(tracker(root)["001-a.md"]!.landing).toMatchObject({ result: "merged", sha: head(root) });
+    expect(tracker(root)["001-a.md"]!.landing).toMatchObject({
+      result: "merged",
+      sha: git(root, "rev-parse", "HEAD~1"),
+    });
   });
 
   it("refuses any other tracked change, lists it, makes no commit and records the refusal", async () => {
@@ -347,7 +350,7 @@ describe("merge: conflicts on generated paths", () => {
     const r = status(root, "merge", "001-a.md");
     expect(r.code, r.out).toBe(0);
     expect(read(root, "gen/out.txt")).toBe("a\nb\nc\n");
-    expect(git(root, "rev-list", "--parents", "-n", "1", "HEAD").split(" ")).toHaveLength(3);
+    expect(git(root, "rev-list", "--parents", "-n", "1", "HEAD~1").split(" ")).toHaveLength(3);
     expect(dirty(root)).toBe("");
   });
 

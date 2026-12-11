@@ -48,6 +48,24 @@ untracked, minus `never_commit_paths`. Any other dirty file still refuses by nam
 with a soft reset only while HEAD is still that commit; if HEAD moved, it stays and the message says so.
 Code: `isBookkeepingPath`, `bookkeepingChanges`, `bookkeepingSubject` in `landing-guards.ts`.
 
+## Merge plan and one approval (`212`)
+
+- `merge-plan <task>` is read-only (`planMerge`, `formatMergePlan` in `landing-plan.ts`). It prints `MERGE-PLAN READY|NEEDS`, one line per local change (`BOOKKEEPING`, `RESTORE`, `SET-ASIDE`, `COMMIT`, `REMOVE-COPY`), `BEHIND n <base> merges=clean|conflicts` (with `CONFLICT` files, from `git merge-tree --write-tree`), and one `STEP` line per action, each with its quoted command.
+- `land-the-task` step 9 owns the sequence: one merge approval, the steps as printed, a `SET-ASIDE` stash restored afterwards (on a conflict it is kept and named), and every sandbox-blocked step joined with `&&` into one `!` line. A plan that changes after approval needs a new approval.
+- A bookkeeping path the branch also changes is a `SET-ASIDE`, not bookkeeping. Review briefs (`<task>.review.md`, `.review-N.md`) are bookkeeping.
+
+## Landing record commit (`212`)
+
+`merge`, `mark-merged` and `finish-worker` commit what they wrote, alone and never pushed (`commitLandingRecord` in `landing.ts`, subject `chore: record landing of <task>`). A commit git refuses prints one line naming the uncommitted paths; the command still succeeds. A refused or undone merge writes no extra commit.
+
+## Stray copies and merge output (`212`)
+
+A merge that git fails partway through a read-only directory can leave the branch's new files as untracked copies. `merge` deletes those whose content equals the branch's (`removeStrayCopies`) and reports the rest. `merge` prints only `summarizeVerifyOutput` and the VERIFY line; the full verification log goes to a named `verify-<stamp>.log`.
+
+## Container rebase (`212`)
+
+Probed: a containerized worker's rebase onto a base and its branch ref update both succeed. A rebase that makes new commits was not probed. No skill asks a container to rebase or bump, because that makes a new commit needing a second approval. The host rebases in the merge turn when `merge-plan` says `merges=conflicts`: `rebase-start` and `rebase-continue` are two `!` hand-offs at most, never joined into the merge line.
+
 ## Rebase writes (`209`)
 
 `rebase` lists the files it would rewrite (`pathsRebaseRewrites`) and checks each is writable

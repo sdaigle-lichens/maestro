@@ -293,11 +293,34 @@ function removeTaskCheckout(task) {
 // `170`: the git runner the report guard is given (a core module never spawns git itself).
 function gitRunner(cwd, args) {
   try {
-    const out = execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const out = execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
     return { ok: true, out: out.trim() };
   } catch (err) {
-    return { ok: false, out: String((err && err.stdout) || "").trim() };
+    return {
+      ok: false,
+      out: String((err && err.stdout) || "").trim(),
+      err: String((err && err.stderr) || (err && err.message) || "").trim(),
+    };
   }
+}
+
+// `212`: `finish-worker` changes the epic's `state.json`; it commits that file on its own, on the default
+// branch only, so no bookkeeping is left behind. Never pushes, never takes another path with it, and a
+// commit git refuses (a read-only checkout) is one line naming the file; the finish still succeeded.
+function commitEpicState(slug, name) {
+  const top = gitRunner(projectDir, ["rev-parse", "--show-toplevel"]);
+  if (!top.ok || !top.out) return "";
+  const rel = path
+    .relative(fs.realpathSync(top.out), path.join(fs.realpathSync(projectDir), ".claude", "epics", slug, "state.json"))
+    .split(path.sep)
+    .join("/");
+  const def = gitRunner(top.out, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
+  const cur = gitRunner(top.out, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  if (!def.ok || def.out.replace(/^origin\//, "") !== cur.out) return "";
+  const line = epics.landingRecordLine(
+    epics.commitLandingRecord(gitRunner, top.out, [rel], `chore(epic): worker ${name} finished on ${slug}`)
+  );
+  return line ? `Maestro epic: ${line}\n` : "";
 }
 
 // `189`, `194`: the commit a stop is about when `--commit` is not given (see `stopCommitFor`).
@@ -445,6 +468,7 @@ try {
           `${finished && finished.removedTranscripts ? "; its kept conversation was removed" : ""}\n`
       );
       if (task) process.stdout.write(removeTaskCheckout(task));
+      process.stdout.write(commitEpicState(slug, name));
       break;
     }
     case "remove-worker": {

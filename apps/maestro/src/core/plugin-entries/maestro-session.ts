@@ -425,7 +425,14 @@ export {
   isPullRequestUrl,
   reachableFromDefault,
   type LandingSettings,
+  // `212`: the landing record's own commit, after `merge`, `mark-merged` and `finish-worker`.
+  commitLandingRecord,
+  landingRecordLine,
+  landingRecordSubject,
+  type LandingRecordCommit,
 } from "../landing.js";
+// `212`: `merge-plan`, the read-only report that owns the merge sequence's steps.
+export { planMerge, formatMergePlan, mergeStashName, type MergePlan, type PlanStep } from "../landing-plan.js";
 export {
   snapshotUserFiles,
   restoreUserFiles,
@@ -435,7 +442,12 @@ export {
   removedUncheckedDirs,
   type UserFiles,
 } from "../landing-user-files.js";
-export { resolveVerifyCommand, formatVerifyResult, type VerifyCommand } from "../verify-command.js";
+export {
+  resolveVerifyCommand,
+  formatVerifyResult,
+  summarizeVerifyOutput,
+  type VerifyCommand,
+} from "../verify-command.js";
 
 // Durable per-project run metrics (`080`) — recorded by the SessionEnd hooks before the session
 // directory is removed, read by the team-meeting evidence digest. `fs`/`path` only — keeps

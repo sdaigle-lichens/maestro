@@ -89,7 +89,7 @@ Orchestrator (.claude/skills/maestro/SKILL.md):
   Step 6  report to the epic (only when `done` printed an epic report command, `084`); a done
           report is REFUSED unless it names an existing commit on the task branch (`170`); with `origin/HEAD` unset every done report is refused (`182`); a non-done report on a done task needs no findable commit (`221`)
   Step 7  end skills (injected `maestro-end-skills.cjs` line, `089`), then the landing skill last (`192`: `landing_skill`, appended by the same line; `193`: `land-the-task-with-pr` ends with a pull request instead of a merge, so there is no merge step); Step 8 (worktree only) merge.
-          A main-checkout task merges the same way after `switch-back`; `merge` verifies (`170`); a containerized worker never merges, the host does (`189`); `173`: it merges the task tracker itself and refuses, naming files, on other local changes it would overwrite (`task-queue`'s `task-claims.md`)
+          A main-checkout task merges the same way after `switch-back`; `merge` verifies (`170`); a containerized worker never merges, the host does (`189`), running the `land-the-task` step 9 sequence planned by `merge-plan` (`212`); `173`: it merges the task tracker itself and refuses, naming files, on other local changes it would overwrite (`task-queue`'s `task-claims.md`)
         │
         ▼ (each Task → subagent)
 SubagentStart hook  (matcher ".*")  → maestro-inject-agent-context.js

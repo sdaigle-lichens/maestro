@@ -118,6 +118,8 @@ export {
   isMergeRequestReport,
   type ReportCommitVerdict,
 } from "../landing-guards.js";
+// `212`: `finish-worker` commits its own epic state on its own, like the landing record.
+export { commitLandingRecord, landingRecordLine, type LandingRecordCommit } from "../landing.js";
 
 // `221`: the manager's typed message to a containerized worker (a verdict, a merge outcome).
 export {

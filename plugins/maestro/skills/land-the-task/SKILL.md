@@ -77,8 +77,8 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 
 | Step | In a container |
 | --- | --- |
-| 3 | Skip the rebase: against a stale `<DEFAULT>` it reports "up to date" and does nothing. The host merge integrates newer commits. To resolve a conflict it reported, ask the manager or user for the host's `<DEFAULT>` SHA and rebase onto that SHA |
-| 4 | Do not read the current version from `<DEFAULT>`. Leave the bump to whoever merges when the merge plan says so; else ask the manager or user for the version on the host's `<DEFAULT>` |
+| 3 | Skip the rebase, and never rebase in the container: against a stale `<DEFAULT>` it reports "up to date" and does nothing, and a rebase makes new commits that need a second approval. The host merge integrates newer commits. When `merge-plan` (step 9) says the branch conflicts with `<DEFAULT>`, the host runs the rebase (step 9) and the worker is not asked to |
+| 4 | Do not read the current version from `<DEFAULT>` and never bump in the container: a bump is a new commit on a stale base. Name the project's version rule in the `Merge request:` so the host applies it in the merge turn |
 | 8 | Skip: `switch-back` refuses in a container |
 | 9 | Never merge here. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
 
@@ -189,45 +189,58 @@ changes and overwrite ignored files. Never switch by hand from this session afte
 
 ## 9. Merge, only after the user approves
 
-Get the approval to merge `<BRANCH>` into `<DEFAULT>` (**Asking for an approval**, `merge`; where
-the user is asked, ask whether to merge). Only on a yes or `APPROVED`:
+The script owns every git argument of the sequence. This skill runs the commands `merge-plan` prints,
+as printed, and never composes a git argument itself.
 
-```bash
-<STATUS> merge "<TASK>"
-```
+1. **Plan.** Run `<STATUS> merge-plan "<TASK>"` (read-only; it writes nothing). The first line is
+   `MERGE-PLAN READY` or `MERGE-PLAN NEEDS`. Each `STEP n <kind>: <command>` line is a ready,
+   already-quoted command. `BOOKKEEPING` paths need no step: the merge commits them itself.
+   `BLOCKER` lines say what must be fixed first (resolve it, plan again). A `CHOOSE <path>` line is an
+   untracked file the branch also adds with different content: a stash cannot give it back over
+   the branch's copy, so the plan has no steps for it. Put the two options in the `BLOCKER` line to
+   the user, run neither, and plan again after they choose. `BEHIND n <base>
+   merges=conflicts` plus `CONFLICT <file>` lines mean the branch must be rebased onto `<DEFAULT>`
+   before it can merge: see **A branch that conflicts with the default branch** below.
+2. **One approval.** Ask for the merge once (**Asking for an approval**, `merge`; where the user is
+   asked, ask whether to merge), and show the plan with the question: the steps, and the path of
+   each local change with what happens to it. Only on a yes or `APPROVED` continue. A plan that
+   changed after the approval (run `merge-plan` again before the steps and compare the `STEP`
+   lines) needs a new approval.
+3. **Run the steps in order**, each exactly as printed:
+   - `restore`, `remove-copy`, `commit`: changes that are identical to the branch's copy, copies
+     of the branch's new files, and files new in this checkout.
+   - `set-aside`: differing local changes go into the stash named on the `STASH` line
+     (`maestro-merge-<BRANCH>`).
+   - `merge`: `<STATUS> merge "<TASK>"`. Give it a long timeout (600000 ms) and relay its output
+     verbatim. It prints the verification summary and the path of the full log, then the `VERIFY`
+     line, and commits the landing record on its own.
+   - `restore-stash`: puts the set-aside changes back after the merge. On a conflict git keeps the
+     stash: name it (`git -C <ROOT> stash list`) to the user and stop. Never drop it.
+4. **A step the sandbox blocks.** A step printed as `SANDBOX-BLOCKED` cannot run from this session.
+   Join the commands of every remaining step with `&&`, in the order printed, into ONE line and
+   give the user that single `!` line. Run no earlier step yourself: one line, one hand-off. When
+   they answer, run `merge-plan` and `git -C <ROOT> stash list` to see what state remains, and
+   relay it.
+5. **Before this skill ends** a stash made for the merge has either been restored or been named to
+   the user (its `maestro-merge-<BRANCH>` name and the file it holds). Never end with an unreported
+   stash.
 
-Relay its output verbatim. It can wait and then rebuild generated files, so give the call a long timeout (600000 ms). It
-refuses unless `<ROOT>` is on `<DEFAULT>` with no tracked changes other than Maestro's own
-`.claude/maestro-tasks/` and `.claude/epics/` files and the `landing` settings of
-`<ROOT>/.claude/maestro.json`:
+A step that needs more than the plan holds (any local change `merge-plan` does not list) is a
+reason to stop and ask, not to improvise.
 
-| Setting | What the merge does with it |
-| --- | --- |
-| `lock_files` | waits while one exists, saying which, for at most `lock_timeout_seconds` (default 90), then refuses |
-| `auto_commit_paths` | once every other check passes, commits the matching changes as one separate `chore:` commit (taken back if the merge then does not happen); any other tracked change refuses and is listed |
-| `never_commit_paths` | leaves your local changes to these files uncommitted and does not refuse on them (for a file a tool rewrites after every commit); it wins over `auto_commit_paths` |
-| `regenerate` | a conflict only on these paths is rebuilt with the configured command and the merge completes |
+### A branch that conflicts with the default branch
 
-`merge`, `switch-back` and `rebase` move a `never_commit_paths` file only when git cannot work over
-it. A moved file is saved under `maestro-held/` in the repository's git directory and put back
-afterwards, your copy winning over the branch's (which stays in its commit).
+`merge-plan` reports `BEHIND n <base> merges=clean` (the merge needs no rebase) or `merges=conflicts`
+with each `CONFLICT` file, found read-only. A containerized worker is never asked to rebase: the
+host does it, in the merge turn, with at most two `!` commands:
 
-It is **not** put back when the checkout is left for a step that can reset files: a rebase that
-stops, a switch that stops partway, a merge that could not be aborted or was sandbox-blocked. The
-output names the saved folder, which nothing deletes. Tell the user that path, and that they copy
-the files back once the checkout is settled (after `rebase --continue` or `--abort`, for a rebase)
-and then delete the folder. Never copy them back or delete the folder yourself unasked.
+1. The `rebase-start` step (`<STATUS> rebase "<TASK>"`). It stops at the conflict.
+2. Resolve the listed files and verify between the two commands, then give the user the
+   `rebase-continue` step (stage the conflicting files and continue the rebase).
 
-A `regenerate` command may also write untracked or ignored files. When it fails, those that were
-there before are put back. When it succeeds, its version stays, the command prints where the earlier
-copy was saved, and you show the user that list. git itself may overwrite or remove an ignored file
-(also a whole ignored directory the branch turns into a file); when the result is a tracked file at
-or above that path, those copies are saved and named the same way. One case is neither saved nor
-named: a `rebase` whose commits add a path and later remove it deletes an ignored local file at that
-path, and `git rebase` has no option to refuse. `node_modules`, nested repositories and files over
-the copy limits (size or count) are not copied: pass on any "NOT checked", "could NOT be kept" or
-"were not copied and are gone" note, and never call the checkout unchanged beyond what the output
-says.
+A conflict only in a generated plugin lib or its `.claude/scripts/lib` mirror keeps its named
+resolution: rebuild with `pnpm refresh:runtime`, run the parity test, then continue. The rebase is a
+new commit, so ask for the merge approval again afterwards and run `merge-plan` once more.
 
 It merges with `--no-ff`, removes the worktree if any, deletes the branch, records the landing
 result on the task (`merged`, or `refused` with the reason), then runs the verify command on the

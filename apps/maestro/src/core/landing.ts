@@ -281,6 +281,53 @@ export function commitAutoPaths(
   return { ok: true, commit: { sha, before: before.out.trim(), paths, index: entries } };
 }
 
+export type LandingRecordCommit =
+  | { kind: "none" }
+  | { kind: "committed"; sha: string; subject: string; paths: string[] }
+  | { kind: "refused"; reason: string; paths: string[] };
+
+/** The subject of the commit that records a task's landing (`212`). */
+export function landingRecordSubject(task: string): string {
+  return `chore: record landing of ${task}`;
+}
+
+/**
+ * `212`: commit the landing record, exactly `rels` (repo paths) and only those that have a change
+ * (tracked and modified, or untracked and not ignored), as one separate bookkeeping commit. Pathspec-
+ * limited like `commitAutoPaths`: anything else staged or dirty stays so, nothing is pushed. `none`
+ * when no path changed; `refused` (never thrown) when git would not commit, naming the paths left.
+ */
+export function commitLandingRecord(git: GitRunner, top: string, rels: string[], subject: string): LandingRecordCommit {
+  const changed = new Set<string>();
+  const dirty = git(top, [
+    "-c",
+    "diff.relative=false",
+    "diff",
+    "--name-only",
+    "--no-renames",
+    "-z",
+    "HEAD",
+    "--",
+    ...literal(rels),
+  ]);
+  const fresh = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z", "--", ...literal(rels)]);
+  for (const r of [dirty, fresh]) if (r.ok) for (const p of r.out.split("\0")) if (p !== "") changed.add(p);
+  const paths = rels.filter((p) => changed.has(p));
+  if (!paths.length) return { kind: "none" };
+  const made = commitAutoPaths(git, top, paths, subject);
+  if (!made.ok) return { kind: "refused", reason: made.reason, paths };
+  return { kind: "committed", sha: made.commit.sha, subject, paths };
+}
+
+/** The one line that says what `commitLandingRecord` did (empty for `none`). */
+export function landingRecordLine(result: LandingRecordCommit): string {
+  if (result.kind === "committed")
+    return `committed the landing record (${result.paths.join(", ")}) as ${result.sha.slice(0, 12)} ("${result.subject}"), not pushed`;
+  if (result.kind === "refused")
+    return `could not commit the landing record (${result.reason}); uncommitted: ${result.paths.join(", ")}`;
+  return "";
+}
+
 /**
  * Take the auto-commit back after a merge that did not happen: its changes are uncommitted again and
  * the index entries of its paths are what they were (a staged new file stays staged). False when HEAD

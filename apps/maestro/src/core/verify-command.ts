@@ -78,3 +78,25 @@ export function formatVerifyResult(verify: VerifyCommand, exitCode: number | nul
     `\`${verify.command}\` (${verify.source}) on the merged result. The merge is in place; fix the failure and verify again before reporting.`
   );
 }
+
+const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, "g");
+const SUMMARY_LINE = /^\s*(?:Test Files|Tests|Test Suites|Snapshots|Duration|Time)\b/;
+
+/**
+ * `212`: the short form of a verification run's full output, which `merge` prints beside the path of
+ * the log file that holds all of it: the runner's own counts and duration lines (vitest's "Test Files",
+ * "Tests", "Duration"; jest's "Test Suites", "Time"), else the last lines. A failed run adds the last
+ * lines, where the failure is.
+ */
+export function summarizeVerifyOutput(output: string, exitCode: number | null): string {
+  const lines = output
+    .replace(ANSI, "")
+    .split("\n")
+    .map((l) => l.trimEnd());
+  const nonEmpty = lines.filter((l) => l.trim() !== "");
+  const counts = nonEmpty.filter((l) => SUMMARY_LINE.test(l)).slice(0, 8);
+  const failed = exitCode !== 0;
+  const tail = nonEmpty.slice(-(failed ? 25 : 8));
+  const picked = failed ? [...counts.filter((l) => !tail.includes(l)), ...tail] : counts.length ? counts : tail;
+  return picked.map((l) => (l.length > 240 ? `${l.slice(0, 240)}...` : l)).join("\n");
+}

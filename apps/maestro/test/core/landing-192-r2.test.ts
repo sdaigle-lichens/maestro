@@ -283,8 +283,8 @@ describe("R2: never_commit_paths through merge, abort and rebase", () => {
     expect(r.code, r.out).toBe(0);
     expect(read(root, HEADFILE)).toBe("local\n");
     expect(git(root, "show", `HEAD:${HEADFILE}`)).toBe("committed");
-    expect(git(root, "show", "--name-only", "--format=", "HEAD")).not.toContain(HEADFILE);
-    expect(git(root, "show", "--name-only", "--format=", "HEAD")).toContain("gen/out.txt");
+    expect(git(root, "show", "--name-only", "--format=", "HEAD~1")).not.toContain(HEADFILE);
+    expect(git(root, "show", "--name-only", "--format=", "HEAD~1")).toContain("gen/out.txt");
   });
 
   it("a branch that deletes the never-commit file keeps the local copy after the merge", async () => {

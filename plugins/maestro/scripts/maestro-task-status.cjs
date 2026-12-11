@@ -329,6 +329,12 @@ const {
   checkRebaseWritable,
   snapshotForRebase,
   restoreAfterFailedRebase,
+  planMerge,
+  formatMergePlan,
+  commitLandingRecord,
+  landingRecordLine,
+  landingRecordSubject,
+  summarizeVerifyOutput,
 } = require("./lib/maestro-session.cjs");
 
 // `074`: the QUEUE root is always the main checkout — even if this runs with a worktree as its
@@ -1759,13 +1765,13 @@ function generatedLibResolution(conflicts) {
 // branch's copy, and the commands that resolve it). `otherDirty` are tracked changes the merge does
 // not touch, which the target guard refuses on too; they are counted so the user sees all of it.
 // Returns only when `files` is empty. Never restores, stashes or discards anything itself.
-function refuseOverwritten(top, branch, files, otherDirty) {
+function refuseOverwritten(top, branch, files, otherDirty, task) {
   if (!files.length) return;
   const named = new Set(files.map((f) => f.rel));
   const rest = otherDirty.filter((p) => !named.has(p));
   refuse(
     `${files.length} locally modified file(s) in the main checkout (${projectDir}) would be overwritten by merging ${branch}`,
-    formatOverwriteRefusal(top, branch, files) +
+    formatOverwriteRefusal(top, branch, files, selfCommand(`merge-plan ${shellQuote(task)}`)) +
       (rest.length
         ? `\nThe main checkout also has ${rest.length} other tracked change(s) the merge does not touch (e.g. ${rest[0]}); the merge target must be clean of those too. They belong to whoever changed them: ask the user before committing, stashing or discarding any of them.`
         : "")
@@ -1944,6 +1950,8 @@ function mergeWorktreeTask(arg) {
 
   // `192`: what a failed merge has to leave behind: the checkout as it is right now.
   const start = snapshotCheckout(gitTry, top, prefix, settings);
+  // `212`: the untracked files there are now, so a failed merge's stray copies of the branch's new files are told apart.
+  const untrackedBefore = new Set(untrackedFiles(top));
 
   // `209`: the main checkout's leftover bookkeeping (the tracker, .claude/epics/**, scribe-output/**) is
   // committed first, on its own, naming the branch being merged. Nobody is asked: only these paths.
@@ -2023,8 +2031,10 @@ function mergeWorktreeTask(arg) {
   if (!merged.ok) {
     // The tracker set aside above goes back only after any abort: `merge --abort` rewrites it.
     if (sandboxed(merged)) {
+      let strays = "";
       if (gitTry(projectDir, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok)
         gitTry(projectDir, ["merge", "--abort"]);
+      else strays = removeStrayCopies(top, branch, untrackedBefore, onBranch);
       if (tracker) tracker.restore();
       if (regeneration && regeneration.ok)
         restoreUserFiles(gitTry, top, regeneration.userFiles, regeneration.overwritten);
@@ -2034,7 +2044,7 @@ function mergeWorktreeTask(arg) {
       process.stdout.write(
         `Maestro tasks: merge SANDBOX-BLOCKED — git could not write into the main checkout (${merged.err.split("\n")[0] || "write denied"}). ` +
           `Do NOT retry it from this session. Check \`git -C ${shellQuote(projectDir)} status\` for a half-applied merge, then ask the user to run:\n` +
-          `  ! CLAUDE_PROJECT_DIR=${shellQuote(projectDir)} node ${shellQuote(__filename)} merge ${shellQuote(filename)}\n${aside}${left}`
+          `  ! CLAUDE_PROJECT_DIR=${shellQuote(projectDir)} node ${shellQuote(__filename)} merge ${shellQuote(filename)}\n${strays}${aside}${left}`
       );
       process.exit(1);
     }
@@ -2051,6 +2061,8 @@ function mergeWorktreeTask(arg) {
       if (!abort.ok)
         stuck = `note: \`git merge --abort\` failed (${abort.err.split("\n")[0]}); the main checkout is still mid-merge. Show the user \`git -C ${shellQuote(projectDir)} status\` before anything else.\n`;
     }
+    // `212`: a merge git stopped before it began (no MERGE_HEAD) may have written some of the branch's new files.
+    const strays = mergeStarted ? "" : removeStrayCopies(top, branch, untrackedBefore, onBranch);
     if (tracker) tracker.restore();
     // Still mid-merge: whatever settles it may reset the files, so the saved copy stays out of it.
     if (stuck) {
@@ -2062,7 +2074,12 @@ function mergeWorktreeTask(arg) {
     if (raced.length) {
       refuse(
         `${raced.length} locally modified file(s) in the main checkout (${projectDir}) would be overwritten by merging ${branch} (changed while the merge started)`,
-        formatOverwriteRefusal(top, branch, compareWithBranch(gitTry, top, branch, raced))
+        formatOverwriteRefusal(
+          top,
+          branch,
+          compareWithBranch(gitTry, top, branch, raced),
+          selfCommand(`merge-plan ${shellQuote(filename)}`)
+        )
       );
     }
     const why = conflicts.length
@@ -2092,7 +2109,8 @@ function mergeWorktreeTask(arg) {
         ? `note: the main checkout (${projectDir}) is NOT as it was before this merge; show the user:\n${briefly(differs, 50)}\n`
         : "") +
       notChecked(projectDir, unchecked) +
-      keptForUnrestored(top, regeneration);
+      keptForUnrestored(top, regeneration) +
+      strays;
     const verdict = (whole, partly) => (differs.length ? "see the note below" : unchecked.length ? partly : whole);
     const intact = `${wtPath ? `the worktree (${wtPath}) and ` : ""}branch ${branch} ${wtPath ? "are" : "is"} intact`;
     if (conflicts.length) {
@@ -2193,6 +2211,8 @@ function mergeWorktreeTask(arg) {
       notes.push(`could not clear the unmerged flag (${err.message}) — run \`mark-merged ${filename}\``);
     }
   }
+  // `212`: the landing record is committed on its own, so nothing of Maestro's is left uncommitted.
+  const recorded = freeform ? "" : commitLandingRecordLine(top, [trackerRel], filename);
   process.stdout.write(
     `Maestro tasks: merged ${branch} into ${base.out} (origin/HEAD)` +
       (wtPath && rm.ok
@@ -2203,6 +2223,7 @@ function mergeWorktreeTask(arg) {
             ? `; deleted branch ${branch}.`
             : ".") +
       cascade +
+      (recorded ? `\n  ${recorded}` : "") +
       (notes.length ? `\n  note: ${notes.join("\n  note: ")}` : "") +
       "\n  Nothing was pushed.\n"
   );
@@ -2313,10 +2334,11 @@ function mergePreconditions({ freeform, filename, status, branch, top, trackerRe
         top,
         branch,
         overwrittenByMerge(gitTry, top, branch, [trackerRel, ...mine]) || [],
-        target.paths
+        target.paths,
+        filename
       );
     }
-    refuse(target.message, targetCheckoutHint(target));
+    refuse(target.message, targetCheckoutHint(target, selfCommand(`merge-plan ${shellQuote(filename)}`)));
   }
 
   // `173`: a task committed on its branch in the main checkout carries its `done` in the branch's
@@ -2396,7 +2418,13 @@ function mergePreconditions({ freeform, filename, status, branch, top, trackerRe
   // overwrite one the branch also changes. The TASK TRACKER is Maestro's to merge; any other such
   // file is named, with the resolving commands, before git gets to refuse it bare. `192`: except the
   // auto-commit paths, which are committed before the merge.
-  refuseOverwritten(top, branch, overwrittenByMerge(gitTry, top, branch, [trackerRel, ...target.tolerated]) || [], []);
+  refuseOverwritten(
+    top,
+    branch,
+    overwrittenByMerge(gitTry, top, branch, [trackerRel, ...target.tolerated]) || [],
+    [],
+    filename
+  );
   const heldRels = [...target.tolerated, ...untracked.map((c) => c.rel)].filter(never);
   return { target, wtPath, heldRels, bookkeeping };
 }
@@ -2445,13 +2473,198 @@ function deliverMergeOutcome() {
 // `170`: run the project's full verification on the merged result (verify_command in maestro.json,
 // else the detected package.json script) and say plainly whether it passed. Never claims a pass it
 // did not see: with no command it says the result is UNVERIFIED. Exit code for the CLI: 1 on a failure.
+// `212`: the untracked, not ignored files of the checkout (repo paths), as git lists them.
+function untrackedFiles(top) {
+  const r = gitTry(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z"]);
+  return r.ok ? r.out.split("\0").filter(Boolean) : [];
+}
+
+// `212`: a merge git stopped half way (the sandbox denied an unlink) can leave the branch's NEW files
+// behind as untracked copies, because git writes them before it fails on the rewrite it cannot do.
+// Removes exactly those: untracked now, not before the merge began, a path the branch changes, and
+// byte for byte the branch's copy. Anything else is left and named. Returns the text to print, or "".
+function removeStrayCopies(top, branch, before, onBranch) {
+  if (!onBranch) return "";
+  const wrote = (rel) => onBranch.some((file) => rel === file || rel.startsWith(file + "/"));
+  const removed = [];
+  const kept = [];
+  for (const rel of untrackedFiles(top).filter((p) => !before.has(p) && wrote(p))) {
+    const theirs = gitTry(top, ["rev-parse", "--verify", "--quiet", branch + ":" + rel]);
+    const mine = gitTry(top, ["hash-object", "--", rel]);
+    if (!theirs.ok || !mine.ok || theirs.out !== mine.out) {
+      kept.push(rel);
+      continue;
+    }
+    try {
+      fs.unlinkSync(path.join(top, rel));
+      removed.push(rel);
+      for (let dir = path.dirname(path.join(top, rel)); dir !== top && dir.startsWith(top); dir = path.dirname(dir))
+        fs.rmdirSync(dir);
+    } catch {
+      // a directory that is not empty (or not ours to remove) stays
+    }
+  }
+  return (
+    (removed.length
+      ? "The failed merge had written " +
+        removed.length +
+        " untracked cop" +
+        (removed.length === 1 ? "y" : "ies") +
+        " of " +
+        branch +
+        "'s new files; they were removed again:\n" +
+        briefly(removed) +
+        "\n"
+      : "") +
+    (kept.length
+      ? "note: these untracked file(s) appeared during the failed merge and were NOT removed (they differ from " +
+        branch +
+        "'s copy):\n" +
+        briefly(kept) +
+        "\n"
+      : "")
+  );
+}
+
+// `212`: commit the landing record (exactly `rels`) as its own bookkeeping commit; the one line to print, or "".
+function commitLandingRecordLine(top, rels, task) {
+  return landingRecordLine(commitLandingRecord(gitTry, top, rels, landingRecordSubject(task)));
+}
+
+// `212`: `git` with its object writes sent to a scratch directory (its own objects readable through the
+// alternates), so `merge-tree` can compute a merge without adding one object to the repository.
+function scratchGitFor(top, scratchDir) {
+  const objects = gitTry(top, ["rev-parse", "--path-format=absolute", "--git-path", "objects"]);
+  return (cwd, args) => {
+    try {
+      const out = execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "pipe"],
+        env: {
+          ...process.env,
+          GIT_OBJECT_DIRECTORY: scratchDir,
+          ...(objects.ok ? { GIT_ALTERNATE_OBJECT_DIRECTORIES: objects.out } : {}),
+        },
+      });
+      return { ok: true, out: out.trim() };
+    } catch (err) {
+      return { ok: false, out: String(err.stdout || "").trim(), err: String(err.stderr || err.message || "").trim() };
+    }
+  };
+}
+
+// `212`: `merge-plan <task>`: the read-only report of what landing the task needs. Writes nothing in the
+// checkout (the one scratch directory it makes under the temp folder is removed again). Exit 0 either way:
+// READY or NEEDS is in the first line.
+function mergePlanCommand(arg) {
+  const freeform = isFreeformBranch(path.basename(arg));
+  const { filename, status } = freeform ? { filename: path.basename(arg), status: "done" } : resolveTaskName(arg);
+  const branch = freeform ? filename : worktreeBranchFor(filename);
+  const top = gitTopLevel(gitTry, projectDir);
+  const blockers = [];
+  if (!branch) {
+    process.stdout.write(
+      "MERGE-PLAN NEEDS task=" +
+        filename +
+        " branch=none into=unknown\nBLOCKER " +
+        filename +
+        " has no task number, so it has no task branch\n"
+    );
+    return 0;
+  }
+  const trackerRel = trackerRelPath(top, projectDir);
+  const settings = readLandingSettings(projectDir);
+  const prefix = projectPrefixFor(gitTry, projectDir);
+  const never = (rel) => isNeverCommitPath(rel, prefix, settings);
+  const handled = (rel) => never(rel) || isAutoCommitPath(rel, prefix, settings);
+  const target = checkTargetCheckout(gitTry, projectDir, {
+    tolerate: handled,
+    bookkeeping: (rel) => isBookkeepingPath(rel, prefix, trackerRel),
+  });
+  // A dirty tree is what the steps fix; every other refusal of the target is a blocker.
+  if (!target.ok && target.kind !== "dirty") blockers.push(target.message);
+  if (!branchExists(branch)) blockers.push("branch " + branch + " does not exist");
+  else if (!freeform && status !== "done" && !trackerMarksDone(gitTry, top, branch, trackerRel, filename))
+    blockers.push('"' + filename + '" is ' + (status ? '"' + status + '"' : "not in the queue") + ', not "done"');
+  const backup = trackerBackupPath(top);
+  if (backup && fs.existsSync(backup))
+    blockers.push("a task-tracker backup from an earlier merge is still at " + backup);
+  const wtPath = branchExists(branch) ? worktreeForBranch(branch) : null;
+  if (wtPath && path.resolve(wtPath) === path.resolve(projectDir))
+    blockers.push("branch " + branch + " is checked out in the main checkout itself");
+  else if (wtPath) {
+    const dirty = gitTry(wtPath, ["status", "--porcelain"]);
+    const lines = dirty.ok
+      ? dirty.out.split("\n").filter((l) => l && l !== "?? .claude/maestro.json" && l !== "?? .claude/")
+      : [];
+    if (lines.length)
+      blockers.push(
+        "worktree " +
+          wtPath +
+          " has " +
+          lines.length +
+          " uncommitted path(s): " +
+          briefList(lines.map((l) => l.slice(3).trim()))
+      );
+    const lost = ignoredOnlyInWorktree(gitTry, top, wtPath);
+    if (lost.length)
+      blockers.push(
+        lost.length +
+          " ignored path(s) exist only in the worktree " +
+          wtPath +
+          "; merge refuses unless it is run with --accept-ignored"
+      );
+  }
+  const scratchDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "maestro-plan-"));
+  try {
+    const plan = planMerge({
+      git: gitTry,
+      scratch: scratchGitFor(top, scratchDir),
+      top,
+      branch,
+      task: filename,
+      trackerRel,
+      prefix,
+      handled,
+      collisions: branchExists(branch) ? collidingUntracked(top, branch).filter((c) => !never(c.rel)) : [],
+      worktree: wtPath,
+      command: selfCommand,
+      blockers,
+    });
+    process.stdout.write(formatMergePlan(plan));
+  } finally {
+    fs.rmSync(scratchDir, { recursive: true, force: true });
+  }
+  return 0;
+}
+
+// `212`: where the full verification output goes: the project's git-ignored .claude/logs/ when it is
+// ignored there, else the temp folder, so a log file never shows up as an untracked change.
+function verifyLogPath() {
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*$/, "");
+  const name = "verify-" + stamp + ".log";
+  const dir = path.join(projectDir, ".claude", "logs");
+  if (gitTry(projectDir, ["check-ignore", "-q", path.join(dir, name)]).ok) {
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      return path.join(dir, name);
+    } catch {
+      // fall through to the temp folder
+    }
+  }
+  return path.join(require("os").tmpdir(), name);
+}
+
 function verifyMerged() {
   const verify = resolveVerifyCommand(projectDir);
   if (verify.kind === "command") {
     process.stdout.write(
       `Maestro tasks: verifying the merged result in ${projectDir}: \`${verify.command}\` (${verify.source})\n`
     );
-    const run = spawnSync(verify.command, {
+    // `212`: stderr joins stdout so the log reads in order; the full output goes to a file, the summary here.
+    const run = spawnSync(process.platform === "win32" ? verify.command : `(${verify.command}) 2>&1`, {
       cwd: projectDir,
       shell: true,
       encoding: "utf8",
@@ -2459,8 +2672,21 @@ function verifyMerged() {
       stdio: ["ignore", "pipe", "pipe"],
     });
     const code = run.error ? null : run.status;
-    if (run.stdout) process.stdout.write(run.stdout);
-    if (run.stderr) process.stderr.write(run.stderr);
+    const full = `${run.stdout || ""}${run.stderr ? `\n${run.stderr}` : ""}`;
+    const logPath = verifyLogPath();
+    let logged = true;
+    try {
+      fs.writeFileSync(logPath, full);
+    } catch {
+      logged = false;
+    }
+    const brief = summarizeVerifyOutput(full, code);
+    if (brief) process.stdout.write(`${brief}\n`);
+    process.stdout.write(
+      logged
+        ? `Maestro tasks: the full verification output (${full.split("\n").length} lines) is in ${logPath}\n`
+        : "Maestro tasks: the full verification output could not be saved; the summary above is all there is.\n"
+    );
     process.stdout.write(`Maestro tasks: ${formatVerifyResult(verify, code)}\n`);
     if (code !== 0) {
       // `221`: name the failing file and ask for the small fix in the report, so the manager can apply it on the host.
@@ -2832,8 +3058,16 @@ function markMergedCommand(task) {
           ? `; deleted branch ${branch}`
           : "";
   }
+  // `212`: the landing record is committed on its own (default branch only), so nothing is left uncommitted.
+  const top = gitTopLevel(gitTry, projectDir);
+  const def = defaultBranch(gitTry, top);
+  const onDefault = !!def && currentBranch(gitTry, top) === def;
+  const recorded = onDefault
+    ? commitLandingRecordLine(top, [trackerRelPath(top, projectDir)], filename)
+    : `the landing record of ${filename} was left uncommitted: the main checkout is not on the default branch`;
   process.stdout.write(
     `Maestro tasks: "${filename}" ${result.cleared || prOpen ? "marked merged" : "was already merged"} — ${summary(result.map)}${removed}\n` +
+      (recorded ? `  ${recorded}\n` : "") +
       (notes.length ? `  note: ${notes.join("\n  note: ")}\n` : "")
   );
   return 0;
@@ -2848,7 +3082,7 @@ function selfCommand(sub) {
 const TASK_OR_FREEFORM_BRANCH = /^(?:task-\d+|freeform-[a-z0-9]{1,8})$/;
 
 // What to do about a refused merge target (`170`).
-function targetCheckoutHint(target) {
+function targetCheckoutHint(target, planCommand) {
   if (target.kind === "not-default") {
     const committed = TASK_OR_FREEFORM_BRANCH.test(target.branch || "")
       ? `If ${target.branch} holds a task's work, commit it there first (the user approves the commit). `
@@ -2862,7 +3096,12 @@ function targetCheckoutHint(target) {
   if (target.kind === "dirty") {
     const shown = target.paths.slice(0, 50).map((p) => `  ${p}`);
     if (target.paths.length > shown.length) shown.push(`  ... and ${target.paths.length - shown.length} more`);
-    return `${shown.join("\n")}\nThese belong to whoever changed them: ask the user before committing, stashing or discarding any of them.`;
+    return (
+      `${shown.join("\n")}\nThese belong to whoever changed them: nothing is committed, stashed or discarded for you. ` +
+      (planCommand
+        ? `Run \`${planCommand}\` (read-only): it classifies each change and prints the exact steps, which the land-the-task skill runs after one approval.`
+        : "Ask the user before committing, stashing or discarding any of them.")
+    );
   }
   if (target.kind === "no-default")
     return "Fix origin/HEAD with `git remote set-head origin --auto` (or `git remote set-head origin <branch>`), then ask again.";
@@ -3651,6 +3890,16 @@ try {
     process.exit(prPlan());
   }
 
+  if (command === "merge-plan") {
+    if (!arg) {
+      process.stderr.write(
+        'maestro-task-status: "merge-plan" needs a task filename or number (e.g. merge-plan 002-add-login.md)\n'
+      );
+      process.exit(1);
+    }
+    process.exit(mergePlanCommand(arg));
+  }
+
   if (command === "merge") {
     if (!arg) {
       process.stderr.write(
@@ -3735,7 +3984,7 @@ try {
   }
 
   process.stderr.write(
-    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs handoff-issues\n"
+    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs handoff-issues\n"
   );
   process.exit(1);
 } catch (err) {

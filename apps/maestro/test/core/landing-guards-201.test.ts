@@ -89,45 +89,52 @@ describe("compareWithBranch (201)", () => {
   });
 });
 
+const PLAN = "node merge-plan.cjs merge-plan task-201.md";
+
 describe("formatOverwriteRefusal (201)", () => {
   it("never calls a file absent from the branch identical, and commits (not restores) a file new here", () => {
-    const text = formatOverwriteRefusal(repo, "task-201", localChanges());
+    const text = formatOverwriteRefusal(repo, "task-201", localChanges(), PLAN);
     expect(text).toMatch(/fresh-a\.txt — new in this checkout/);
     expect(text).toMatch(/fresh b\.txt — new in this checkout/);
     expect(text).not.toMatch(/fresh[^\n]*identical/);
     expect(text).toMatch(/same\.txt — identical to task-201's copy/);
     expect(text).toMatch(/differs\.txt — DIFFERENT/);
-    const restore = text.split("\n").find((l) => l.includes(" restore "))!;
-    expect(restore).not.toContain("fresh");
-    expect(text.split("\n").find((l) => l.includes(" stash "))).not.toContain("fresh");
-    const commit = text.split("\n").find((l) => l.includes(" add -- "))!;
-    expect(commit).toContain(" add -- fresh-a.txt 'fresh b.txt' && ");
-    expect(commit).toContain(" commit -m ");
+    // `212`: the steps are merge-plan's (see landing-212.test.ts), never listed here.
+    expect(text).not.toContain(" restore ");
+    expect(text).not.toContain(" stash ");
+    expect(text).not.toContain(" add -- ");
   });
 
-  it("quotes every path as its own argument", () => {
-    const text = formatOverwriteRefusal(repo, "task-201", localChanges());
-    expect(text).toContain("stash push -m 'before merging task-201' -- differs.txt 'spaced name.txt'");
-    expect(text).toContain("restore --source=HEAD --staged --worktree -- same.txt");
-    expect(text).not.toContain("'differs.txt spaced name.txt'");
-    expect(text).not.toContain("'fresh-a.txt fresh b.txt'");
+  it("names the read-only plan command, changes nothing and lists no step", () => {
+    const text = formatOverwriteRefusal(repo, "task-201", localChanges(), PLAN);
+    expect(text).toContain(`Run \`${PLAN}\` (read-only)`);
+    expect(text).toContain("Nothing was restored, stashed, committed or discarded by this command.");
+    expect(text).not.toContain("stash push");
+    expect(text).toContain("spaced name.txt");
   });
 
   it("calls a file the branch has no copy of (but HEAD has) its own change, not identical", () => {
-    const text = formatOverwriteRefusal(repo, "task-201", [
-      { rel: "gone.txt", matchesBranch: false, onBranch: false, inHead: true },
-    ]);
+    const text = formatOverwriteRefusal(
+      repo,
+      "task-201",
+      [{ rel: "gone.txt", matchesBranch: false, onBranch: false, inHead: true }],
+      PLAN
+    );
     expect(text).toContain("gone.txt — task-201 has no copy of it");
     expect(text).not.toContain("identical");
-    expect(text).toContain("stash push");
     expect(text).not.toContain(" restore ");
   });
 
   it("keeps the old wording for entries that carry only matchesBranch", () => {
-    const text = formatOverwriteRefusal(repo, "task-201", [
-      { rel: "a.txt", matchesBranch: true },
-      { rel: "b.txt", matchesBranch: false },
-    ]);
+    const text = formatOverwriteRefusal(
+      repo,
+      "task-201",
+      [
+        { rel: "a.txt", matchesBranch: true },
+        { rel: "b.txt", matchesBranch: false },
+      ],
+      PLAN
+    );
     expect(text).toContain("a.txt — identical to task-201's copy");
     expect(text).toContain("b.txt — DIFFERENT");
   });

@@ -226,7 +226,7 @@ describe("R5 (5): a dirty scribe-output/.update-skills.head does not block landi
     const r = status(root, "merge", "001-a.md");
     expect(r.out).not.toMatch(/REFUSED/);
     expect(r.code, r.out).toBe(0);
-    expect(git(root, "log", "-1", "--format=%s")).toMatch(/^Merge task-001/);
+    expect(git(root, "log", "-1", "--format=%s", "HEAD~1")).toMatch(/^Merge task-001/);
   });
 });
 

@@ -151,17 +151,18 @@ describe("merge commits main's bookkeeping in its own commit (209)", () => {
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain(`"${BOOKKEEPING_SUBJECT}"`);
     // The first parent of the merge is the bookkeeping commit; its parent is the old main.
-    expect(git(root, "log", "-1", "--format=%P", "HEAD").split(" ")).toHaveLength(2);
-    expect(git(root, "log", "-1", "--format=%s", "HEAD^1")).toBe(BOOKKEEPING_SUBJECT);
-    expect(git(root, "rev-parse", "HEAD^1^")).toBe(before);
-    const bookkeepingFiles = git(root, "show", "--name-only", "--format=", "HEAD^1").split("\n").sort();
+    expect(git(root, "log", "-1", "--format=%P", "HEAD~1").split(" ")).toHaveLength(2);
+    expect(git(root, "log", "-1", "--format=%s", "HEAD~1^1")).toBe(BOOKKEEPING_SUBJECT);
+    expect(git(root, "rev-parse", "HEAD~1^1^")).toBe(before);
+    const bookkeepingFiles = git(root, "show", "--name-only", "--format=", "HEAD~1^1").split("\n").sort();
     expect(bookkeepingFiles).toEqual([...BOOKKEEPING_PATHS].sort());
-    // The merge brought the task's own change in. The only thing it leaves dirty is the tracker, which
-    // the merge itself records its landing in afterwards (the existing post-merge record, not bookkeeping).
+    // The merge brought the task's own change in. `212`: the landing record in the tracker is committed
+    // on its own right after, so nothing is left dirty.
     expect(read(root, "work.txt")).toBe("w\n");
     expect(tracker(root)["001-a.md"]?.status).toBe("done");
     expect(tracker(root)["001-a.md"]?.landing?.result).toBe("merged");
-    expect(porcelain(root).split("\n").filter(Boolean)).toEqual([`M .claude/maestro-tasks/status.json`]);
+    expect(porcelain(root).split("\n").filter(Boolean)).toEqual([]);
+    expect(git(root, "log", "-1", "--format=%s")).toBe("chore: record landing of 001-a.md");
   });
 
   it("refuses naming only the code file when bookkeeping and a code file are dirty, changing nothing", async () => {
