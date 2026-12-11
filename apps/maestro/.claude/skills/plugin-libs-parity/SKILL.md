@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.45"
-  last-update: 7a2e7a4c81c2102cf4de8feb408f4bc9652462fb
+  version: "3.46"
+  last-update: cc9dbd39230c3cb85fe4c586213a77a07e99425a
 ---
 
 # Core ↔ plugin parity
@@ -354,12 +354,22 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   edit to `handoff-route.ts` reaches `maestro-session` and needs the build.
 - `209`: `maestro-session` adds `BOOKKEEPING_DIRS`, `isBookkeepingPath`, `bookkeepingChanges` and
   `bookkeepingSubject` (`landing-guards.ts`; what `merge` commits first: `status.json`,
-  `.claude/epics/**`, `scribe-output/**`) and all of `rebase-guard.ts` (`pathsRebaseRewrites`,
+  `.claude/epics/**`, `scribe-output/**`, and since `212` a task's `.review(-N).md` briefs) and all of
+  `rebase-guard.ts` (`pathsRebaseRewrites`,
   `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`, plus the `RebaseSnapshot`,
   `RebaseRestore` and `RebaseWriteCheck` types), which `rebase` uses to check writability first and
   undo a failed start. The git runner is injected; `fs`/`path` only, the grep stays `0`. A script the
   skill runs only as `${CLAUDE_PLUGIN_ROOT}/scripts/…` (`maestro-write-tasks.cjs`) is deliberately
   absent from `STATIC_ASSETS`: no project copy exists, so there is no mirror for parity to compare.
+- `212`: `maestro-session` adds `planMerge`, `formatMergePlan` and `mergeStashName` (`landing-plan.ts`, a new
+  module: the read-only `merge-plan` report; it imports only `fs`, `path` and `landing-guards.ts`, and both
+  git runners are injected), `commitLandingRecord`, `landingRecordLine` and `landingRecordSubject`
+  (`landing.ts`: the landing record's own commit) and `summarizeVerifyOutput` (`verify-command.ts`).
+  `maestro-task-status.cjs` destructures all of them except `mergeStashName`. `maestro-epic` re-exports
+  `commitLandingRecord` and `landingRecordLine`, so an edit to `landing.ts` now regenerates **both** bundles;
+  `maestro-epic.cjs finish-worker` calls them with no guard, after the worker is already recorded finished,
+  so a stale bundle fails the command late. Also an **arity change**: `formatOverwriteRefusal` takes a fourth
+  argument, `planCommand`, which an old caller would print as `undefined`. The grep stays `0` on both.
 - `210`: `maestro-epic` adds `recordEpicBase` (`epic-boundary.ts`: records the main checkout's HEAD as
   the epic's base the first time one of its tasks is claimed, never moving a recorded base). Only
   `maestro-task-status.cjs claim` requires it, lazily and inside a try/catch, so an older epic bundle
