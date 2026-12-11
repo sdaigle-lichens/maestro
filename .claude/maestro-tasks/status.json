@@ -1789,8 +1789,10 @@
     "epic": "containerized-workers"
   },
   "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md": {
-    "status": "ready",
-    "blockedBy": [],
+    "status": "blocked",
+    "blockedBy": [
+      "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md"
+    ],
     "epic": "containerized-workers"
   },
   "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md": {
@@ -1807,5 +1809,29 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "worker-services"
+  },
+  "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
+      "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md"
+    ],
+    "epic": "containerized-workers"
   }
 }

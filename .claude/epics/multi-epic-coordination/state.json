@@ -700,6 +700,15 @@
       "subject": "282 overlaps 212 on maestro-task-status.cjs",
       "file": "inbox/n015-from-containerized-workers.md",
       "at": "2026-12-10T20:44:44.326Z"
+    },
+    {
+      "kind": "note",
+      "id": "n016",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-eebf4a57",
+      "subject": "Task 288 now depends on your 212 and changes its container-rebase rule after it",
+      "file": "inbox/n016-from-containerized-workers.md",
+      "at": "2026-12-11T16:02:14.224Z"
     }
   ],
   "boundaries": {

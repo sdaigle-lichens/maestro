@@ -49,4 +49,8 @@ This is code (core landing settings, the hand-written task-status and epic scrip
 
 ## Blocked by
 
-None — can start immediately
+- `288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md`
+
+## Manager direction
+
+- 2026-12-11: task 288 makes a Docker worker's host merge run no project command, because a merge may run with no user present. The teardown is a project command run by that merge, so follow the rule 288 records in the landing doc for it, never the branch's own `maestro.json`.
