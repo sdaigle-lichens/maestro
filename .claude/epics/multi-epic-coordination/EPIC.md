@@ -26,6 +26,7 @@ Managers of concurrent epics coordinate merges and decisions without a manager-o
 - **195 next (user, 2026-11-29):** lifted for 195 only: offer it once 194 is merged and verified on the merged result, so faster verification helps the tasks after it (containerized-workers 188, 191, 187 included). 193 stays on hold.
 - **196 started (user, 2026-11-30):** after 195 merged as 612ef90. 193 still on hold.
 - **212 waits for containerized-workers 216 (user, 2026-12-01):** do not spawn 212 until 216 is merged and verified, so 212's Docker worker can run the full suite in its container. 212 then rebases onto 216 (216 takes plugin.json 0.16.4, so 212 takes 0.16.5; `pnpm refresh:runtime`). 216 touches no `land-the-task` text (containerized-workers manager, n018 reply). Not a `blockedBy` edge; `ready` still marks 212 `[spawn]`.
+- **212 hold met (2026-12-11):** 216 merged as 0e4b1d9; 218 and 282 also merged since. 212 now blocks containerized-workers 213 and 288 (n016); 288 relies on 212's recorded container-rebase check. 215 closed without work (r015; covered by manager-worker-messaging 248).
 
 ## Merge plan
 

@@ -59,10 +59,18 @@ The change spans the launcher's source in the app's core and its plugin entry, t
 - Merges last in the epic, after 290 (user, 2026-12-11); 290 rewrites how hooks resolve their scripts and the Docker mounts they run under, so part 2 is designed against its merged result. 289 fixes the config fallback this task's criterion relies on
 - 222 merges before this task; rebase onto it
 - 283 (containerSettingsOverride, workerRunArgs): parallel OK, the second to merge rebases. Its status-line check reads "either project settings file", which become the worktree's after this task: whoever merges second points it at the right files
-- If 291's probe finds the channel-stamping split for host workers, its fix ticket blocks this one
+- 294 fixes the channel split for sessions in a linked worktree and blocks this one
+
+## Manager direction
+
+**Part 4 (Records stay in main) moved to 294 (2026-12-11).** 294 makes channel lanes use the main checkout and gives a session started in its worktree the `worktree` block. Session state stays in the worktree, as part 5 says. Here, check only that 294's fix holds once the Docker worker starts in its worktree, and fix what is still Docker-specific.
+
+**Correction to part 2, from 291's host probe (2026-12-11).** A host session started in a linked worktree loads the main checkout's `settings.local.json` as well as the worktree's, merged. Whether the same happens in the container is unverified. Confirm it with the other Claude Code behaviours listed in part 2, before the design stop. If it does, the main checkout's file must stay filtered too.
+
+291 is now documentation only and no longer blocks this task.
 
 ## Blocked by
 
-- `291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md`
 - `290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md`
 - `222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md`
+- `294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md`

@@ -1,0 +1,256 @@
+{
+  "HOME3": "/tmp/claude-1000/probe-293-home",
+  "SCR": "/home/superadmin/gits/probe-293-scratch",
+  "SCR_WT": "/home/superadmin/gits/probe-293-scratch-wt",
+  "MARK_MAIN": "/home/superadmin/gits/probe-293-MARK-MAIN-LOCAL",
+  "MARK_WT": "/home/superadmin/gits/probe-293-MARK-WT-LOCAL",
+  "WT991": "/home/superadmin/gits/maestro-task-991",
+  "helper991": "node /home/superadmin/.claude/plugins/cache/maestro/maestro/0.16.52/scripts/maestro-advance-branch.cjs --task 991 --worktree /home/superadmin/gits/maestro-task-991",
+  "WT": "/home/superadmin/gits/maestro-task-992",
+  "helper992": "node /home/superadmin/.claude/plugins/cache/maestro/maestro/0.16.52/scripts/maestro-advance-branch.cjs --task 992 --worktree /home/superadmin/gits/maestro-task-992",
+  "written992": {
+    "env": {
+      "pnpm_config_verify_deps_before_run": "false"
+    },
+    "permissions": {
+      "allow": [
+        "Bash(pnpm vitest *)",
+        "Bash(pnpm typecheck *)",
+        "Bash(pnpm test *)",
+        "Bash(pnpm --filter maestro build)",
+        "Bash(pnpm --filter maestro build:plugin-libs)",
+        "Bash(pnpm run *)",
+        "Bash(pnpm exec *)",
+        "Bash(pnpm --filter maestro check)",
+        "Bash(pnpm --filter maestro typecheck)",
+        "Bash(pnpm --filter maestro test)",
+        "Bash(pnpm --filter maestro lint)",
+        "Bash(pnpm check *)",
+        "Bash(pnpm build *)",
+        "Skill(maestro)",
+        "Bash(pnpm lint)",
+        "Bash(pnpm lint *)",
+        "Bash(pnpm run lint)",
+        "Bash(pnpm run lint *)",
+        "Bash(pnpm check)",
+        "Bash(pnpm run check)",
+        "Bash(pnpm run check *)",
+        "Bash(pnpm typecheck)",
+        "Bash(pnpm run typecheck)",
+        "Bash(pnpm run typecheck *)",
+        "Bash(pnpm test)",
+        "Bash(pnpm run test)",
+        "Bash(pnpm run test *)",
+        "Bash(pnpm verify)",
+        "Bash(pnpm verify *)",
+        "Bash(pnpm run verify)",
+        "Bash(pnpm run verify *)",
+        "Bash(just lint)",
+        "Bash(just lint *)",
+        "Bash(just check)",
+        "Bash(just check *)",
+        "Bash(just typecheck)",
+        "Bash(just typecheck *)",
+        "Bash(just test)",
+        "Bash(just test *)",
+        "Bash(just verify)",
+        "Bash(just verify *)",
+        "Bash(turbo run lint)",
+        "Bash(turbo run lint *)",
+        "Bash(node_modules/.bin/turbo run lint)",
+        "Bash(node_modules/.bin/turbo run lint *)",
+        "Bash(pnpm turbo run lint)",
+        "Bash(pnpm turbo run lint *)",
+        "Bash(turbo run check)",
+        "Bash(turbo run check *)",
+        "Bash(node_modules/.bin/turbo run check)",
+        "Bash(node_modules/.bin/turbo run check *)",
+        "Bash(pnpm turbo run check)",
+        "Bash(pnpm turbo run check *)",
+        "Bash(turbo run typecheck)",
+        "Bash(turbo run typecheck *)",
+        "Bash(node_modules/.bin/turbo run typecheck)",
+        "Bash(node_modules/.bin/turbo run typecheck *)",
+        "Bash(pnpm turbo run typecheck)",
+        "Bash(pnpm turbo run typecheck *)",
+        "Bash(turbo run test)",
+        "Bash(turbo run test *)",
+        "Bash(node_modules/.bin/turbo run test)",
+        "Bash(node_modules/.bin/turbo run test *)",
+        "Bash(pnpm turbo run test)",
+        "Bash(pnpm turbo run test *)",
+        "Bash(bash apps/maestro/scripts/check-worker-verify.sh)",
+        "Edit(//home/superadmin/gits/maestro/.claude/channels/**)"
+      ],
+      "deny": [
+        "NotebookEdit",
+        "DesignSync",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "EnterPlanMode",
+        "ExitPlanMode",
+        "PushNotification",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "Read(.env)",
+        "Read(.env.*)",
+        "Read(*.env)",
+        "Read(!.env*.example)",
+        "Read(!.env*.sample)",
+        "Read(!.env*.template)",
+        "Read(!.env*.dist)",
+        "Edit(.env)",
+        "Edit(.env.*)",
+        "Edit(*.env)",
+        "Edit(!.env*.example)",
+        "Edit(!.env*.sample)",
+        "Edit(!.env*.template)",
+        "Edit(!.env*.dist)",
+        "Read(~/.claude/.credentials.json)",
+        "Edit(~/.claude/.credentials.json)",
+        "Read(~/.claude.json)",
+        "Edit(~/.claude.json)",
+        "Edit(/.claude/scripts/**)",
+        "Edit(apps/maestro/scripts/check-worker-verify.sh)",
+        "Write(apps/maestro/scripts/check-worker-verify.sh)",
+        "Edit(//home/superadmin/gits/maestro/apps/**)",
+        "Edit(//home/superadmin/gits/maestro/packages/**)",
+        "Edit(//home/superadmin/gits/maestro/plugins/**)"
+      ],
+      "ask": [
+        "Bash(gh api *)",
+        "Bash(gh auth *)",
+        "Bash(gh secret *)",
+        "Bash(gh repo delete *)",
+        "Bash(glab api *)",
+        "Bash(glab auth *)",
+        "Bash(glab variable *)",
+        "Bash(glab repo delete *)",
+        "Bash(open -a *)",
+        "Bash(open -b *)",
+        "Bash(open *://*)"
+      ],
+      "blockReadsOutsideWorkingDirectories": true,
+      "additionalDirectories": [
+        "/tmp/claude-1000"
+      ]
+    },
+    "enabledMcpjsonServers": [
+      "design-studio"
+    ],
+    "disabledMcpjsonServers": [
+      "storybook"
+    ],
+    "disableClaudeAiConnectors": true,
+    "skillOverrides": {
+      "codebase-design": "user-invocable-only",
+      "diagnosing-bugs": "user-invocable-only",
+      "domain-modeling": "user-invocable-only",
+      "find-skills": "user-invocable-only",
+      "tdd": "off",
+      "anthropic-skills:docs": "off",
+      "anthropic-skills:docx": "off",
+      "anthropic-skills:google-workspace": "off",
+      "anthropic-skills:import-memory": "off",
+      "anthropic-skills:morning": "off",
+      "anthropic-skills:pdf": "off",
+      "anthropic-skills:pptx": "off",
+      "anthropic-skills:skill-creator": "off",
+      "anthropic-skills:xlsx": "off",
+      "anthropic-skills:computer-use": "off",
+      "anthropic-skills:chrome-browser": "off",
+      "anthropic-skills:built-in-browser": "off",
+      "anthropic-skills:deep-research": "off"
+    },
+    "disableBundledSkills": true,
+    "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep|LSP|Bash|Monitor",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.mjs\""
+            }
+          ]
+        }
+      ],
+      "PostToolUseFailure": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.mjs\""
+            }
+          ]
+        }
+      ]
+    },
+    "disableWorkflows": true,
+    "disableArtifact": true,
+    "sandbox": {
+      "enabled": true,
+      "allowUnsandboxedCommands": false,
+      "network": {
+        "allowedDomains": [
+          "registry.npmjs.org"
+        ],
+        "allowLocalBinding": true
+      },
+      "filesystem": {
+        "allowWrite": [
+          "/home/superadmin/gits/maestro/.git/worktrees/maestro-task-992",
+          "/home/superadmin/gits/maestro/.git/objects",
+          "/home/superadmin/gits/maestro/.git/refs/heads/task-992",
+          "/home/superadmin/gits/maestro/.git/refs/heads/task-992.lock",
+          "/home/superadmin/gits/maestro/.git/logs/refs/heads/task-992",
+          "/home/superadmin/gits/maestro/.claude/maestro-tasks",
+          "/home/superadmin/gits/maestro/.claude/epics",
+          "/home/superadmin/gits/maestro/.claude/channels",
+          "/home/superadmin/gits/maestro/.claude/maestro_sessions",
+          "/home/superadmin/gits/maestro/.claude/maestro-metrics",
+          "/home/superadmin/gits/maestro/.claude/logs"
+        ],
+        "denyWrite": [
+          "/home/superadmin/gits/maestro/.claude/scripts",
+          "/home/superadmin/gits/maestro/apps/maestro/scripts/check-worker-verify.sh",
+          "/home/superadmin/gits/maestro/.git/worktrees/maestro-task-992/config.worktree",
+          "/home/superadmin/gits/maestro/.git/worktrees/maestro-task-992/gitdir",
+          "/home/superadmin/gits/maestro/.git/worktrees/maestro-task-992/commondir",
+          "/home/superadmin/gits/maestro-task-992/.git",
+          "/home/superadmin/gits/maestro-task-992/.claude/scripts",
+          "/home/superadmin/gits/maestro",
+          "/home/superadmin/gits/maestro/.git"
+        ],
+        "allowRead": [
+          "~/.nvm",
+          "~/.local/share/pnpm",
+          "/home/superadmin/.cache/code-graph",
+          "~/.local/bin/herdr",
+          "/home/superadmin/gits/code-graph/plugin",
+          "~/.cache/maestro/workers/maestro-7400e16f",
+          "~/.cache/maestro/worker-modules/maestro-7400e16f",
+          "/home/superadmin/gits/maestro"
+        ]
+      },
+      "excludedCommands": [
+        "node .claude/scripts/maestro-render-orchestrator.cjs",
+        "node .claude/scripts/maestro-render-orchestrator.cjs .",
+        "node .claude/scripts/maestro-task-status.cjs worktree *",
+        "node .claude/scripts/maestro-task-status.cjs freeform-check *",
+        "node .claude/scripts/maestro-task-status.cjs merge *",
+        "node /home/superadmin/gits/maestro/plugins/maestro/scripts/maestro-install.js *",
+        "node .claude/scripts/maestro-agent-forks.cjs update *",
+        "node .claude/scripts/maestro-epic.cjs approve *",
+        "node .claude/scripts/maestro-epic.cjs approval-escalate *",
+        "node .claude/scripts/maestro-epic.cjs approval-check *",
+        "node /home/superadmin/.claude/plugins/cache/maestro/maestro/0.16.52/scripts/maestro-advance-branch.cjs --task 992 --worktree /home/superadmin/gits/maestro-task-992"
+      ]
+    },
+    "autoCompactWindow": 200000,
+    "autoMemoryEnabled": false
+  }
+}

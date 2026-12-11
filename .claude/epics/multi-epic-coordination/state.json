@@ -2,9 +2,9 @@
   "slug": "multi-epic-coordination",
   "created_at": "2026-11-28T15:52:48.839Z",
   "manager": {
-    "name": "maestro-mgr-be74ddb4",
-    "set_at": "2026-12-08T14:33:54.842Z",
-    "session_id": "be74ddb4-a7b5-4be3-ab9a-29652e1fbd85"
+    "name": "maestro-mgr-98659e0c",
+    "set_at": "2026-12-11T19:46:10.786Z",
+    "session_id": "98659e0c-00e4-4721-b14f-53b0d53c1420"
   },
   "workers": [
     {
@@ -70,6 +70,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-02T00:05:51.748Z"
+    },
+    {
+      "name": "multi-epic-coordination-212",
+      "task": ".claude/maestro-tasks/212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "pane": "w9:p37",
+      "added_at": "2026-12-11T19:55:43.528Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -709,11 +719,96 @@
       "subject": "Task 288 now depends on your 212 and changes its container-rebase rule after it",
       "file": "inbox/n016-from-containerized-workers.md",
       "at": "2026-12-11T16:02:14.224Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-215-a-project-with-docker-workers-lets-sandboxed-sessions-write-its-own-worker-transcript-folder-so-finish-worker-needs-no-command.md",
+      "at": "2026-12-11T19:46:25.461Z",
+      "by": "maestro-mgr-98659e0c"
+    },
+    {
+      "kind": "ack",
+      "id": "n015",
+      "file": "inbox/n015-from-containerized-workers.md",
+      "at": "2026-12-11T19:46:25.530Z",
+      "by": "maestro-mgr-98659e0c"
+    },
+    {
+      "kind": "ack",
+      "id": "n016",
+      "file": "inbox/n016-from-containerized-workers.md",
+      "at": "2026-12-11T19:46:25.594Z",
+      "by": "maestro-mgr-98659e0c"
+    },
+    {
+      "kind": "review",
+      "id": "m011",
+      "task": "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.review.md",
+      "at": "2026-12-11T20:36:57.855Z",
+      "from": "multi-epic-coordination-212"
+    },
+    {
+      "kind": "verdict",
+      "id": "m011",
+      "task": "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-11T20:37:11.949Z",
+      "by": "maestro-mgr-98659e0c"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "file": "inbox/r016-212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "at": "2026-12-11T22:23:30.289Z",
+      "from": "multi-epic-coordination-212"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "at": "2026-12-11T22:24:30.596Z",
+      "by": "maestro-mgr-98659e0c"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "file": "inbox/r017-212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "at": "2026-12-11T22:24:47.897Z",
+      "from": "multi-epic-coordination-212"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "at": "2026-12-11T22:25:22.797Z",
+      "by": "maestro-mgr-98659e0c"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "file": "inbox/r018-212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "at": "2026-12-11T22:24:55.230Z",
+      "from": "multi-epic-coordination-212"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
+      "at": "2026-12-11T23:11:46.859Z",
+      "by": "maestro-mgr-98659e0c"
     }
   ],
   "boundaries": {
     "end": {
       "at": "2026-12-01T22:11:21.271Z"
-    }
+    },
+    "base": "53b0416668106c9d1f0f173a8f7f3fd05f6d60be"
   }
 }

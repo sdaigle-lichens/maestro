@@ -1,0 +1,21 @@
+{
+  "mainSha": "d857f120a0e0e8f9daaca50d9ba2fd9206994002",
+  "hooksBefore": [
+    "applypatch-msg.sample",
+    "commit-msg.sample",
+    "fsmonitor-watchman.sample",
+    "post-update.sample",
+    "pre-applypatch.sample",
+    "pre-commit.sample",
+    "pre-merge-commit.sample",
+    "pre-push.sample",
+    "pre-rebase.sample",
+    "pre-receive.sample",
+    "prepare-commit-msg.sample",
+    "push-to-checkout.sample",
+    "reference-transaction",
+    "sendemail-validate.sample",
+    "update.sample"
+  ],
+  "at": "2026-12-11T21:53:35.824Z"
+}

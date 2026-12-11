@@ -47,6 +47,14 @@ This is security code: run the guard-design skill, including its adversarial rev
 - task 222 shares maestro-task-status.cjs and the install surfaces: no fixed order, whoever merges second rebases, rebuilds and re-bumps
 - the config fallback: plugins/maestro/scripts/{maestro-approval-guard,maestro-human-review-gate,maestro-worker-question-gate}.js, the helper in gate-project.ts or epics.ts (maestro-session and maestro-epic bundles), their tests. 288 also edits epics.ts and manager-approval.ts: whoever merges second rebases, rebuilds and re-bumps. 292 relies on this fix for its criterion on an edited worktree maestro.json
 
+## Manager direction
+
+**From 291's host probe (2026-12-11).** Two facts change this task's threat model and one part of its plan:
+- A host worker's sandbox can write almost all of the main checkout's `.git`, and main's files when a granted folder contains them (as here), so planted files in main are in scope, not only those in the worktree.
+- Claude Code merges the main checkout's `.claude/settings.local.json` into a session started in a linked worktree (shown for folder grants; not tested for excluded commands). Dropping retired entries only when preparing a worktree may therefore have no effect: retire them in main's own file too, and have the Step 0 probe check whether main's excluded commands reach a worktree session.
+
+291 is now documentation only and does not change the settings copy, so there is nothing of 291's to rebase onto in the code.
+
 ## Blocked by
 
 - `218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md`

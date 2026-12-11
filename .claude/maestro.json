@@ -1478,5 +1478,5 @@
   "worker_runtime": "docker",
   "manager_approval": true,
   "worker_code_mode": true,
-  "max_parallel_workers": 1
+  "max_parallel_workers": 2
 }

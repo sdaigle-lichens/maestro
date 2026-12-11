@@ -1197,9 +1197,15 @@
     }
   },
   "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "multi-epic-coordination"
+    "epic": "multi-epic-coordination",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "1 locally modified file(s) in the main checkout (/home/superadmin/gits/maestro) would be overwritten by merging task-212",
+      "at": "2026-12-11T22:38:44.901Z"
+    }
   },
   "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md": {
     "status": "blocked",
@@ -1846,9 +1852,10 @@
     "epic": "containerized-workers"
   },
   "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md": {
-    "status": "ready",
+    "status": "blocked",
     "blockedBy": [
-      "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md"
+      "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
+      "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md"
     ],
     "epic": "containerized-workers"
   },
@@ -1857,8 +1864,19 @@
     "blockedBy": [
       "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
       "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
-      "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md"
+      "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md"
     ],
+    "epic": "containerized-workers"
+  },
+  "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
+    "status": "ready",
+    "blockedBy": [],
     "epic": "containerized-workers"
   }
 }
