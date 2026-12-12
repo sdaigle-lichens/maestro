@@ -1920,7 +1920,12 @@
       "297-in-its-merge-turn-a-docker-worker-can-bring-the-handed-default-branch-commit-into-its-own-branch-under-its-commit-approval.md",
       "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "d6f9a3acce1194469158e62d3ae39a11b3b35373",
+      "at": "2026-12-12T20:15:18.583Z"
+    }
   },
   "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md": {
     "status": "ready",
