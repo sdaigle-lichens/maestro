@@ -98,6 +98,24 @@
       "hash_seen": "1e8a6b7ef29736a8e7e6e8f1bb705dcb85d2e1ffca94251865f47db8b71e20c4"
     },
     {
+      "_key": "0f4ed15ac92ba280eb0d44d9a8bfe4d0",
+      "purpose": "Stores a task's test record in the epic state; this is the write behind the worker's tested command.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "task",
+        "record"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "test-record"
+      ],
+      "sig_seen": "function recordTestRecord(projectRoot: string, slug: string, task: string, record: TestRecord): void",
+      "hash_seen": "57d928349de169c0bb02f0489d916223e97306bd89395a60b60e688003a11d48"
+    },
+    {
       "_key": "122da9810ef945f109dce0989b5fd3e6",
       "purpose": "Renderer wrapper that asks the main process for the current list of maestro tasks.",
       "inputs": [],
@@ -153,17 +171,17 @@
     },
     {
       "_key": "18078d1d49fb196e6b096de30ba562cb",
-      "purpose": "The shape of an epic's state.json: its manager (name and, since 245, session_id), workers (each EpicWorker with task, pane, launch settings and finished_at), the append-only log of reports, notes, acks, reviews, verdicts, questions and answers, the boundaries record, and the per-task `unreachable` map (219: whether the manager's escalation was found pending).",
+      "purpose": "The shape of an epic's state.json: manager (name and session id), workers, the append-only log, boundaries, the per-task unreachable map, and since 288 the merge turn, per-task test records, red-suite counts and their routes.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "epic-state",
-        "epics"
+        "merge-turn"
       ],
       "sig_seen": "export interface EpicState {",
-      "hash_seen": "2ebce6d45b32c4bda751d582f4d2d92e8d03c02c63d6f0790f786707a9bb25fd"
+      "hash_seen": "95ced6edbc4ceac09fe4a385bae002748823054abc339c13e76ef816418111d1"
     },
     {
       "_key": "1929c2d449f7d09599914516bcdc33a6",
@@ -246,30 +264,44 @@
       "hash_seen": "5e5f9e549304e167955e7dc8e9e3ec9bd59999a197e0dfd5f1c09365d52f43c4"
     },
     {
-      "_key": "335af66abc36f49a90289999fb1dd3c6",
-      "purpose": "The manager's spawn list (125): the epic's tasks whose tracker status is ready, every known blocker done and merged (146: an unmerged blocker puts the task in waitingOnMerge), and no live claim; a task recorded on an unfinished worker but not claimed is pending, not ready. The cap is the explicit argument or max_parallel_workers (251), and each entry carries its launch command for the configured model and runtime.",
+      "_key": "31a6cfb95b5f259afb803902d6817dea",
+      "purpose": "Says a merge turn is over once its task is merged or has an open pull request, or all of its workers are finished.",
       "inputs": [
         "projectRoot",
-        "slug: the epic",
-        "capArg: optional spawn cap",
-        "home",
-        "git: optional injected git runner"
+        "state",
+        "turn"
       ],
       "outputs": [
-        "EpicReadyView: ready, pending, waitingOnMerge and the cap"
+        "boolean"
       ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "spawn-list",
-        "blockedBy-cascade",
-        "claims",
-        "epics"
+        "merge-turn"
+      ],
+      "sig_seen": "function turnIsOver(projectRoot: string, state: EpicState, turn: MergeTurn): boolean",
+      "hash_seen": "4bee71b70352ae009b9e73c745caf42daa149943cb186f5fb8879cbbb4732ddf"
+    },
+    {
+      "_key": "335af66abc36f49a90289999fb1dd3c6",
+      "purpose": "Builds the manager's spawn list for an epic: ready tasks with their launch commands, running and pending workers, tasks waiting on an unmerged blocker, landing records, broken worktrees and free slots under the cap.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "capArg: optional cap",
+        "home",
+        "git: optional runner"
+      ],
+      "outputs": [
+        "EpicReadyView"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "spawn-list"
       ],
       "sig_seen": "function readyTasks(projectRoot: string, slug: string, capArg: number | undefined = undefined, home: string = os.homedir(), git?: GitRunner): EpicReadyView",
-      "hash_seen": "23adc6bea5902ff2d4917017f6221e2b1491f4ef9c97b3ebd5adecf50e169fd1"
+      "hash_seen": "5c95e4161f7c330fb25054780b5bd6c87670689cc26102b9fa37870cbf487c9d"
     },
     {
       "_key": "3538e1408c267711a69ab51161744377",
@@ -331,6 +363,24 @@
       "hash_seen": "81fe4662960acd72731a83d5073677121e7fea10c598d5d94f04042aaa859e8f"
     },
     {
+      "_key": "3cf4302cfce961a89da13f8754a7aa5c",
+      "purpose": "Exported loose read of an epic's state with no freshness check, for a caller that treats it as the worker's claim.",
+      "inputs": [
+        "projectRoot",
+        "slug"
+      ],
+      "outputs": [
+        "EpicState or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-state"
+      ],
+      "sig_seen": "function epicStateLoose(projectRoot: string, slug: string): EpicState | null",
+      "hash_seen": "6391818f33d0d5349afa92cc1de89ca94a96e4c6e66ba279f836c79a5bd5285f"
+    },
+    {
       "_key": "3d3914dd5ca22841650963cd0c727d72",
       "purpose": "Resolves a task worker's approval route (manager-judges, ask-manager or ask-here) from the epic's recorded manager and settings, read loosely (221) so a container with an older state.json still routes; only a host worker checks manager liveness.",
       "inputs": [
@@ -350,6 +400,19 @@
       ],
       "sig_seen": "function approvalRouteForTask(projectRoot: string, task: string, cfg: Parameters<typeof resolveManagerApproval>[0], containerWorker: boolean): TaskApprovalRoute",
       "hash_seen": "5cc79285811209e17896851e3042fd5e8ca8861f316d3dff0dcaf849e321eec2"
+    },
+    {
+      "_key": "47bc1da12fec8ee410978b894e1db556",
+      "purpose": "A merge turn (288): the task whose worker holds it, the default-branch commit the manager handed that worker, and when.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn"
+      ],
+      "sig_seen": "export interface MergeTurn {",
+      "hash_seen": "d4f64d9e0e9852c57c79e0514609f016a0cb5483f18253d07680e78fe1dd9dd3"
     },
     {
       "_key": "47f5d848a2191a3c5832748cdd9ebbbf",
@@ -388,6 +451,65 @@
       ],
       "sig_seen": "function releaseTask(tasksDir: string, filename: string, sessionId: string): ReleaseResult",
       "hash_seen": "3612caef06d0558aed228b791cff98a41bf3770bcfb24182f55e0a9686d5c3de"
+    },
+    {
+      "_key": "4915f6e02fd45ebd3aeb79c579888e91",
+      "purpose": "Gives a task's worker the merge turn with a default-branch commit, refusing while another task's turn is not over.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "task",
+        "base: commit SHA"
+      ],
+      "outputs": [
+        "the turn, or a refusal message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn"
+      ],
+      "sig_seen": "function claimMergeTurn(projectRoot: string, slug: string, task: string, base: string): { ok: true; turn: MergeTurn; } | { ok: false; message: string; }",
+      "hash_seen": "bd82cff0a296c36c4c8310916871bb19d5be6ba9855145179421e3ab5e123b9e"
+    },
+    {
+      "_key": "49d377c92b71306b16c7d0dfcc01b825",
+      "purpose": "Copies the git-ignored files listed in the main checkout's .worktreeinclude into a new worktree, merging settings.local.json and reporting every skipped path.",
+      "inputs": [
+        "git",
+        "mainRoot",
+        "wtPath"
+      ],
+      "outputs": [
+        "copied and skipped paths"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-provision"
+      ],
+      "sig_seen": "function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPath: string): WorktreeIncludeProvision",
+      "hash_seen": "9947d4563d3c41aaee93bf6966679b94bfeaec3ddb6cd8693f6571b08d0c6e53"
+    },
+    {
+      "_key": "4b629a8a00080ec3b4c38a021932bf46",
+      "purpose": "Counts one red suite on a task and records where the failure goes; the count only routes and never makes a red suite approvable.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "task",
+        "kind: failure kind"
+      ],
+      "outputs": [
+        "the routing decision and the attempt count"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "failure-routing"
+      ],
+      "sig_seen": "function recordSuiteFailure(projectRoot: string, slug: string, task: string, kind: FailureKind): FailureDecision & { attempts: number; }",
+      "hash_seen": "d52a80274d65c75856263f795bb5ecbb0a73a1d2c6164a30ecdd1febdf774620"
     },
     {
       "_key": "4b98ee0e98ae5c84a328efefd73871df",
@@ -558,6 +680,25 @@
       "hash_seen": "24360ab3ced7723e71f8dc962ee4a865618b195323f932872c52b212cf66d69f"
     },
     {
+      "_key": "62e1c98dcdf4f501104c67dd652f1946",
+      "purpose": "Returns where a task's latest red suite was routed (worker, rerun or user), or null.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "task"
+      ],
+      "outputs": [
+        "route or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "failure-routing"
+      ],
+      "sig_seen": "function suiteRouteOf(projectRoot: string, slug: string, task: string): import(\"./merge-trust.js\").FailureRoute | null",
+      "hash_seen": "1a1fcae7c46c9063d2015a6a2867427a7506e9916b651dcb05f056170582092d"
+    },
+    {
       "_key": "70decf89e929a0b4e204811c04533569",
       "purpose": "Records in state.json that the worker on a task could not message the epic's manager; the optional `escalated` flag (set only by the CLI after finding the pending escalation) lets the user answer in the worker's pane.",
       "inputs": [
@@ -596,6 +737,24 @@
       ],
       "sig_seen": "function isSessionLive(claudeDir: string, sessionId: string, now: number = Date.now()): boolean",
       "hash_seen": "f8d3486b24b28a0b8c86f6b64473a9029a91f4ce5f1479b7153f9278a3588e72"
+    },
+    {
+      "_key": "7757c7cf1bf526f88fcd7ab3e42824ac",
+      "purpose": "Returns a task's parsed test record from its epic's state, or null.",
+      "inputs": [
+        "projectRoot",
+        "task"
+      ],
+      "outputs": [
+        "TestRecord or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "test-record"
+      ],
+      "sig_seen": "function readTestRecord(projectRoot: string, task: string): TestRecord | null",
+      "hash_seen": "2541efcd771bdd951d5af513b3b9b6c712f8851c1e3bee80a7bbc9a1236ef4fd"
     },
     {
       "_key": "77cb22333b4b2f151862b2cc65bc70ed",
@@ -660,6 +819,27 @@
       ],
       "sig_seen": "function isManagerSessionLive(projectRoot: string, manager: string, at: number = Date.now()): boolean",
       "hash_seen": "0bb4bb2d1626b1716234cad996301e8066ce18cdcf5a771288360af22f1ec104"
+    },
+    {
+      "_key": "7b89998df720ea1b8c00cf9b24dcf070",
+      "purpose": "Says whether the user's own signed answer approves the merge stop of a task at a commit; a manager's approval record never counts.",
+      "inputs": [
+        "projectRoot",
+        "task",
+        "commit",
+        "env"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust",
+        "approvals"
+      ],
+      "sig_seen": "function userApprovedMerge(projectRoot: string, task: string, commit: string, env: Record<string, string | undefined> = process.env): boolean",
+      "hash_seen": "80d6a42f79fa54432a73d62d4f578bde6164469b25882208cf69dd0594270d8f"
     },
     {
       "_key": "7b8d8d6512741f31d9f9bff52a72a7c9",
@@ -795,6 +975,26 @@
       "hash_seen": "dd3275a700e9b4674bef5071d1f98fc819b3361d0533c9c93ff37b77f7840cd7"
     },
     {
+      "_key": "93e98b81af47be947410f026323a388e",
+      "purpose": "Decides which merge path a task takes from evidence a worker cannot forge (the host launcher's launch record), with the recorded worker's runtime as the other input.",
+      "inputs": [
+        "projectRoot",
+        "task",
+        "env: for the home and launch-record folder"
+      ],
+      "outputs": [
+        "the runtime or unreadable, with the reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust",
+        "docker-worker"
+      ],
+      "sig_seen": "function mergeRuntimeOf(projectRoot: string, task: string, env: Record<string, string | undefined> = process.env): { runtime: MergeRuntime | \"unreadable\"; why: string; }",
+      "hash_seen": "627aff131713dec32c81a2357d470300f87fe1c44b8e3564a5d143ac977103c6"
+    },
+    {
       "_key": "97140114560ee2592d50b7a13c777f53",
       "purpose": "Builds the /maestro prompt text a user copies for a task; it must match the prompt the main process runs.",
       "inputs": [
@@ -846,6 +1046,25 @@
       ],
       "sig_seen": "function tasksDirFor(projectRoot: string): string",
       "hash_seen": "2071307093616586635f83ed988ed6fbb0c0ee36f72b0f160254dce33fa098ca"
+    },
+    {
+      "_key": "988adb35ed2817fa522e85a1929a2903",
+      "purpose": "Returns how many red test suites have been recorded for a task.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "task"
+      ],
+      "outputs": [
+        "count"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "failure-routing"
+      ],
+      "sig_seen": "function suiteAttemptsOf(projectRoot: string, slug: string, task: string): number",
+      "hash_seen": "b8c18dc1caacc50dd1ad52e088ad7a4069aa85fc1273c4ae781b0820d93810cd"
     },
     {
       "_key": "9cb273b8be3b4d3c8ffbd22abad98943",
@@ -998,6 +1217,26 @@
       "hash_seen": "5d8295e621430a08306d6475682706ea5359c4c906ac1fa9690a727ba50581d3"
     },
     {
+      "_key": "b369d9f0cb330a7601abfb56288c3ca1",
+      "purpose": "When git ignores the task file, copies it and the ignored .claude session runtime into a new worktree, skipping secret env files and dependency folders.",
+      "inputs": [
+        "git",
+        "mainRoot",
+        "wtPath",
+        "taskRel"
+      ],
+      "outputs": [
+        "what was copied and what to warn about"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-provision"
+      ],
+      "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
+      "hash_seen": "5940c43e02015c20da065974e51e4282094b11191069fcfd23e070a8b86817d1"
+    },
+    {
       "_key": "b775c126adce5d288f20d2cf379996fa",
       "purpose": "Removes a task's claim file if one exists, ignoring errors, so a finished or deleted task leaves no claim behind.",
       "inputs": [
@@ -1060,6 +1299,24 @@
       "hash_seen": "5f560c4e3caa49e3131ca183653ec68ba4844b3f600dbf1c1cf29f2ff305bf3e"
     },
     {
+      "_key": "c3bc1fe29025c9a2a5a843155a7b58aa",
+      "purpose": "Finds the epic a task belongs to from the tracker, else from any epic's recorded workers, because the tracker's epic field is the worker's to erase.",
+      "inputs": [
+        "projectRoot",
+        "task"
+      ],
+      "outputs": [
+        "epic slug or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-state"
+      ],
+      "sig_seen": "function epicSlugForTask(projectRoot: string, task: string): string | null",
+      "hash_seen": "815b1a0ff8abdda8b0182c4fd4b71241c4669a008cd660fafa169bc91c7446e2"
+    },
+    {
       "_key": "c8807c34a4d75e84a3581013852983fb",
       "purpose": "The epic's worker record for a task: the newest unfinished worker on it, else the last one recorded, else null. Reads state loosely (221) so a stale container view still finds its own record.",
       "inputs": [
@@ -1078,6 +1335,43 @@
       ],
       "sig_seen": "function recordedWorker(projectRoot: string, task: string): EpicWorker | null",
       "hash_seen": "9bc9f55dcd49a6d8505720cc991bc46b1b06bd238381a1cf81c53b63c29b7c6e"
+    },
+    {
+      "_key": "cf2d2671c99e2bca9a205e52e65f9552",
+      "purpose": "Parses an epic's state.json into an EpicState, keeping only well-typed optional fields, and returns null when the file is missing or unreadable.",
+      "inputs": [
+        "dir: the epic directory",
+        "slug"
+      ],
+      "outputs": [
+        "EpicState or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-state"
+      ],
+      "sig_seen": "function parseEpicState(dir: string, slug: string): EpicState | null",
+      "hash_seen": "03359b0c71901a423114761201790a6866706e54d31a3baf3ed8b390450b0fb7"
+    },
+    {
+      "_key": "d6a85b3c0bdb1547ca00096a0d34c87a",
+      "purpose": "Ends a task's merge turn, doing nothing when that task does not hold it.",
+      "inputs": [
+        "projectRoot",
+        "slug",
+        "task"
+      ],
+      "outputs": [
+        "whether a turn was released"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn"
+      ],
+      "sig_seen": "function releaseMergeTurn(projectRoot: string, slug: string, task: string): boolean",
+      "hash_seen": "913bb9a0b684d4f1f632a517aaf44d66cd91f26ac57f139c76b643e4b7428f14"
     },
     {
       "_key": "d8ff7806335d0f2e4754f451e5acfb32",
@@ -1116,6 +1410,23 @@
       ],
       "sig_seen": "function epicOfManagerSession(projectRoot: string, sessionId: string | null | undefined): string | null",
       "hash_seen": "98f1202379ece5208854043f5a22fdaffd9ffb2e42623b2939fd3a3e9129b5a0"
+    },
+    {
+      "_key": "daf86c154fac5e3f51109bbd3cb38bd8",
+      "purpose": "Writes an epic's state.json with a freshness stamp, so a container can tell that its view of the file is stale.",
+      "inputs": [
+        "dir: the epic directory",
+        "state"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-state",
+        "shared-stamp"
+      ],
+      "sig_seen": "function writeEpicState(dir: string, state: EpicState): void",
+      "hash_seen": "3fb18de15a7bac31f1362bfeb20b6feb6bc6dd8da1ba3172b7761e1d2345f67e"
     },
     {
       "_key": "e0c9d8bebb72839f0883e4a773e76464",
@@ -1192,6 +1503,24 @@
       ],
       "sig_seen": "function parseBlockedBy(content: string): string[]",
       "hash_seen": "b076d45969c4c77d35736e8bfde2e7e823d3bcc1ce1d2ae2a4d291cc98bc4d06"
+    },
+    {
+      "_key": "eb058d8961884113ad6cc8a4b44cbc32",
+      "purpose": "Returns the merge turn now held in an epic, or null.",
+      "inputs": [
+        "projectRoot",
+        "slug"
+      ],
+      "outputs": [
+        "MergeTurn or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn"
+      ],
+      "sig_seen": "function mergeTurnOf(projectRoot: string, slug: string): MergeTurn | null",
+      "hash_seen": "7452cb57f51caab776f9723397a5aebd306461a2098fa7be031b9ae514131ad5"
     },
     {
       "_key": "ec711efb804c6ea8c7c429b7642665a0",
@@ -1311,12 +1640,20 @@
       "reason": "Each task's blockers come from its markdown."
     },
     {
+      "_key": "0abf597b5a15df43725dd416a12a3d48",
+      "reason": "A literal entry missing from the main checkout is reported."
+    },
+    {
       "_key": "0bea580fb3c28b14c30b176403dd75d6",
       "reason": "Reads the worker's recorded runtime before deciding what to clean up."
     },
     {
       "_key": "0e467caaf2fe6ba9fb00385bb9cc9b51",
       "reason": "On the early-return path for an unknown filename, closeTask loads claims for the unchanged queue."
+    },
+    {
+      "_key": "0e95a856df0d67284174acd65d3b73f8",
+      "reason": "Another task's turn blocks only while it is not over."
     },
     {
       "_key": "0f69eef677149e0bab93aabad83d31ca",
@@ -1345,6 +1682,10 @@
     {
       "_key": "17416f36d60b2e72166f85af81159545",
       "reason": "readyTasks uses tasksDirFor to find the task directory under the main checkout."
+    },
+    {
+      "_key": "17c97ecb8d4e87319858cc485369a17c",
+      "reason": "Lists the files the include list matches."
     },
     {
       "_key": "184d307698c60d2a448d5b6f595d5bbf",
@@ -1391,8 +1732,16 @@
       "reason": "The return type of setTaskEpic is SetEpicResult."
     },
     {
+      "_key": "244673b11edf2743fa801827c3872c71",
+      "reason": "Increments the count and stores the route under the epic lock."
+    },
+    {
       "_key": "25311d5942eea81c71f9810934bfee7b",
       "reason": "Reads each task file's content for title and blockers."
+    },
+    {
+      "_key": "269b9bb3dfaf8d2cdf865b77a40c09a8",
+      "reason": "The view being assembled is an EpicReadyView."
     },
     {
       "_key": "26a7db47de5c4d3d1dcab76e940e648e",
@@ -1409,6 +1758,18 @@
     {
       "_key": "2796fac9dc8c0649a65256b2fb56b47d",
       "reason": "Return value: one TrackerEntry per task file."
+    },
+    {
+      "_key": "2820b8e40afe045a8b169b7190ffd29b",
+      "reason": "The success result carries the new MergeTurn."
+    },
+    {
+      "_key": "282b782b89ef70e19faf5433015d2f4d",
+      "reason": "Looks up the task's recorded worker to get its runtime."
+    },
+    {
+      "_key": "2870ea0cc44116caab6b9940088580c9",
+      "reason": "Copies each listed runtime file."
     },
     {
       "_key": "28a2d47c57a5a9e73ec33791bc770fad",
@@ -1431,6 +1792,10 @@
       "reason": "setTaskEpic writes the status map only when at least one entry changed."
     },
     {
+      "_key": "2e7c31bf2944eace09373fae376cda3a",
+      "reason": "Judges the given turn."
+    },
+    {
       "_key": "2f7bbe9f6aaaf461d8e9f1bf98f920f9",
       "reason": "closeTask resolves the tasks directory from the project root."
     },
@@ -1449,6 +1814,10 @@
     {
       "_key": "3413ac09b5b72428de60ffa66e9fd774",
       "reason": "Cuts the Post-Mortem section."
+    },
+    {
+      "_key": "34c98562e9543dc1977621f17480f086",
+      "reason": "Exposes the module's private loose read."
     },
     {
       "_key": "37cc8fb4fc8dd6ca6368d0b82359bc49",
@@ -1487,6 +1856,10 @@
       "reason": "listTasks resolves the tasks directory from the project root."
     },
     {
+      "_key": "408c263dc3a8d11e87c7daa6f09bfba0",
+      "reason": "The git runner is injected by the caller."
+    },
+    {
       "_key": "4258bfe1c8d8380262c4cb113eb2076e",
       "reason": "listTasks reads status.json to pass as the status map."
     },
@@ -1497,6 +1870,10 @@
     {
       "_key": "42da6f4cf22c7caecb523aeea546d5d3",
       "reason": "Resolves the main checkout so a worktree caller reads the shared tracker."
+    },
+    {
+      "_key": "42ddba25a0e07cc2d7f6536b9b8d0c96",
+      "reason": "Offers a resume command for a pending containerized worker."
     },
     {
       "_key": "43708a1958b92312eb2e0582ff4fc965",
@@ -1519,12 +1896,24 @@
       "reason": "readClaims calls readClaimFile to parse each claim file it lists."
     },
     {
+      "_key": "499eab49f043281f8a2222d9fe53f362",
+      "reason": "Secret env files are never copied."
+    },
+    {
+      "_key": "4b6beccbedc83fe213dee68b2071da93",
+      "reason": "Resolves the host worktree path a ready task launches from."
+    },
+    {
       "_key": "4c40f28ad7f262a36f688eceaf4e8ffa",
       "reason": "Reads the log's used ids of that kind."
     },
     {
       "_key": "4d276fb0c331ba22aa203f6e0ef7ef94",
       "reason": "Reads status.json fresh."
+    },
+    {
+      "_key": "4dadc19fe51966eefe42c490ba97a9b0",
+      "reason": "Claims are read from the tasks directory."
     },
     {
       "_key": "4e0731feb576b2e319b4cd3bc60f0bc6",
@@ -1567,8 +1956,16 @@
       "reason": "Takes the previous map and returns the rebuilt one."
     },
     {
+      "_key": "57c87b99b5f53f6b1e88410546e02e9c",
+      "reason": "A symlink leaving the repository is not copied."
+    },
+    {
       "_key": "5a79d0f20f9caa8739ee5079339a1fc4",
       "reason": "Each task's ready/blocked state comes from blockersSatisfied."
+    },
+    {
+      "_key": "5b669db811e636587962d437d4d05c40",
+      "reason": "Resolves the main checkout the queue lives in."
     },
     {
       "_key": "5ba43c13f27bd76f7f3dbe0fbead916b",
@@ -1593,6 +1990,10 @@
     {
       "_key": "61963422066d5494e8134889f650b4d1",
       "reason": "Live claims mark a task running."
+    },
+    {
+      "_key": "6396a204d83bb67db9bb148f186d85d6",
+      "reason": "It returns an EpicReadyView."
     },
     {
       "_key": "699264362898e374c008f725c8d8bd85",
@@ -1643,6 +2044,10 @@
       "reason": "readClaims calls nameOf to attach the optional sessionName to each returned claim."
     },
     {
+      "_key": "76fee247c39f2c31448b206eec56a197",
+      "reason": "Finds which epic's state holds the record."
+    },
+    {
       "_key": "77c59868d793b26be0f96fe450afeff5",
       "reason": "Adds verdicts the host recorded as .verdicts/ files."
     },
@@ -1679,8 +2084,20 @@
       "reason": "deleteClaimIfAny uses claimPathFor to locate the claim file it removes."
     },
     {
+      "_key": "80439a01aac7f8888e59efd6d99943fc",
+      "reason": "Reads the count from the state."
+    },
+    {
+      "_key": "8056052d8835115a6443b174c8f35366",
+      "reason": "Returns an EpicState."
+    },
+    {
       "_key": "8105638049d2f2f5b93291d7d5234baa",
       "reason": "Resolves the epic directory and refuses a missing epic before locking."
+    },
+    {
+      "_key": "8257d1ce9bc5d77641cc5ef6059de029",
+      "reason": "Checks the state's workers for the turn's task."
     },
     {
       "_key": "83f4423bf04b3bf324400e0b89ea1f1c",
@@ -1699,8 +2116,16 @@
       "reason": "Decides ready versus blocked, including the epic merge rule."
     },
     {
+      "_key": "8cbfb099c551e69e46b512f6147e3506",
+      "reason": "Reads a fresh tracker for the epic's tasks."
+    },
+    {
       "_key": "8dc11c570ce6f858ac0836c6d2ac2899",
       "reason": "claimTask calls readClaimFile again on EEXIST to read the winning claim."
+    },
+    {
+      "_key": "90700f03ebd62a4e14e5b7a18639399b",
+      "reason": "writeEpicState serialises an EpicState."
     },
     {
       "_key": "90ca51a7efa4bc2448765e1a0423bdea",
@@ -1711,12 +2136,24 @@
       "reason": "listTasks lists the task filenames in the directory."
     },
     {
+      "_key": "9278602a658ad228aaef4418bbb4ec36",
+      "reason": "A live claim makes a task running, not ready."
+    },
+    {
+      "_key": "948c5602a26c6a534d4a2e2d43d0e4a9",
+      "reason": "Reads the record from the state as this checkout shows it."
+    },
+    {
       "_key": "95579aac8292d21f13ee066b9bd0dcc4",
       "reason": "setTaskEpic resolves the tasks directory from the project root."
     },
     {
       "_key": "9586e5f64a7ae7d469fd769e582adf1e",
       "reason": "The return type of buildStatusMap is StatusMap."
+    },
+    {
+      "_key": "966767c6cfcd94e1837a0c09fdb76580",
+      "reason": "Writes the record under the epic lock."
     },
     {
       "_key": "96bcc0c697fc07f12d7586015bfb5c3a",
@@ -1727,12 +2164,20 @@
       "reason": "Rejects a missing or malformed session id before scanning any epic."
     },
     {
+      "_key": "993a59230a366afdfd6dafde8f087ef8",
+      "reason": "Lists broken task worktrees for the epic."
+    },
+    {
       "_key": "99ab68bdb2eea01840539f8ff741c33a",
       "reason": "221: the task's epic is read from the tracker without a freshness check."
     },
     {
       "_key": "9ac7c309fc9f0ae64268a8ae63a03eb1",
       "reason": "claimTask types the payload it writes as a ClaimFile at line 198."
+    },
+    {
+      "_key": "9cb124b2715c42a493f21a7b71102770",
+      "reason": "The cap, model and runtime come from the project config."
     },
     {
       "_key": "9cc6dbc9a59fe53031afdb0e12613966",
@@ -1747,6 +2192,14 @@
       "reason": "Walks every epic in the project to find the one whose manager is this session."
     },
     {
+      "_key": "9f1d80bcbfd4b5248459eddc65b1bb0f",
+      "reason": "The approval is scoped to the task's epic."
+    },
+    {
+      "_key": "9f41305197c1131355687265cbd74e7d",
+      "reason": "parseEpicState returns an EpicState."
+    },
+    {
       "_key": "9ffa755bf1f89cae07ff451d7316212a",
       "reason": "Locates the tasks directory whose claims are read."
     },
@@ -1755,8 +2208,16 @@
       "reason": "Reads the state as it is on disk under the lock."
     },
     {
+      "_key": "a0b820e8ef129f6043a436c2315c1344",
+      "reason": "The worker found in another epic's state is typed as an EpicWorker."
+    },
+    {
       "_key": "a1679f64df17468cb283fd58ebfd6017",
       "reason": "Derives ready versus blocked for a task with no tracker status."
+    },
+    {
+      "_key": "a20380d28d7166ebf5d9e527272f471d",
+      "reason": "Claims the turn under the epic lock."
     },
     {
       "_key": "a2e4570f9a808e59a2fb61c20fad909c",
@@ -1767,16 +2228,32 @@
       "reason": "Writes the modified state back, stamped."
     },
     {
+      "_key": "a3d04aa6fe866844d93d2b9942240ef4",
+      "reason": "Timestamps the turn."
+    },
+    {
       "_key": "a429eb1a2f1a06c721c699d62d168592",
       "reason": "readClaims calls claimsDirFor to find the directory to list."
+    },
+    {
+      "_key": "a5160b08712a413e8dace72827059cbd",
+      "reason": "Maps each task to its unfinished EpicWorker."
     },
     {
       "_key": "a554b1bb669ddad286776af8d6f8d8f3",
       "reason": "releaseTask calls claimPathFor to locate the claim file for the task."
     },
     {
+      "_key": "a601c316202121449f4b1ae43b5ce6e1",
+      "reason": "Nothing is copied unless git ignores the task file."
+    },
+    {
       "_key": "a6d6913b38a5b3aa420f0d100029ec73",
       "reason": "readyTasks builds each ready task's launch command via launchCommandFor."
+    },
+    {
+      "_key": "a7151bb80e87aab37e52391d6d5c2235",
+      "reason": "Falls back to scanning every epic's workers."
     },
     {
       "_key": "a78fb2fb08538f0ce3af74fb5760f225",
@@ -1795,8 +2272,16 @@
       "reason": "nextInboxId takes its kind from EpicInboxEntry, so its type is referenced here."
     },
     {
+      "_key": "a8456196aa826b59b59e489088fb3d8e",
+      "reason": "Names the worker for each ready task."
+    },
+    {
       "_key": "a86f07a0f72bbf757d8a381380bd187f",
       "reason": "deleteTask builds the returned queue from the remaining files via tasksFromFiles."
+    },
+    {
+      "_key": "acff31b125fdbe58fa96ea579828935e",
+      "reason": "Reads the task's landing result from the tracker."
     },
     {
       "_key": "ae9f8d2dcb73ac94f83833d7083af51f",
@@ -1825,6 +2310,18 @@
     {
       "_key": "b1bbdc86a03e4c2fc717a19a3189b2b3",
       "reason": "The output map out is declared as a StatusMap that buildStatusMap fills and returns."
+    },
+    {
+      "_key": "b24109057720fd2775d2cf11a8cd4ea9",
+      "reason": "A host-runtime task gets a worktree prepare command."
+    },
+    {
+      "_key": "b2f4d4bf892d31822a4f725f7e6af8af",
+      "reason": "The parsed JSON is read as a partial EpicState."
+    },
+    {
+      "_key": "b35cd8e6b05a6852ea2265f29e1f949b",
+      "reason": "Reads the epic with the freshness check."
     },
     {
       "_key": "b94e468727b3a51e623f9c0946781e02",
@@ -1867,6 +2364,10 @@
       "reason": "claimTask calls isSessionLive to decide whether an existing claim blocks the new one."
     },
     {
+      "_key": "c5175e3d5a1728f817f9dd97b000fd46",
+      "reason": "Tries the tracker's epic field first."
+    },
+    {
       "_key": "c673b4fa48e9f8f220939ff3cdd82afd",
       "reason": "reviewHistory takes an EpicState parameter, so the type is referenced."
     },
@@ -1895,6 +2396,10 @@
       "reason": "readClaimFile uses the ClaimFile type in its cast at line 91."
     },
     {
+      "_key": "cf5e78aa9ec13f22a7f07c799473ecb8",
+      "reason": "It returns an IgnoredTaskProvision."
+    },
+    {
       "_key": "d001c6f5573f543be45b9b495150ef80",
       "reason": "deleteTask shares the rebuild-persist-list tail with closeTask."
     },
@@ -1919,12 +2424,32 @@
       "reason": "A file with no status.json entry gets a default entry from buildStatusMap before its epic is set."
     },
     {
+      "_key": "d4b5f0f2a5788c1c93836f48b334979d",
+      "reason": "Builds up a WorktreeIncludeProvision."
+    },
+    {
       "_key": "d54e04cf3a080710edec9ef76305be52",
       "reason": "deleteTask persists the status map with the deleted task removed."
     },
     {
+      "_key": "d8b7fe5ae944ea7e1edd5f955227ffa6",
+      "reason": "Copies the task file itself."
+    },
+    {
       "_key": "da4e9495a4f81f6902165c83cfe5351e",
       "reason": "claimTask calls nameOf to attach the winning claim's session name when reporting already-claimed after EEXIST."
+    },
+    {
+      "_key": "dc6d5d8e2beb1668b1873981586ce854",
+      "reason": "settings.local.json is merged instead of overwritten."
+    },
+    {
+      "_key": "de10b1bb1088ad6c42bb8f248d9b1d8c",
+      "reason": "Reads each epic's workers to find the task."
+    },
+    {
+      "_key": "df29303e290b7f04b8887c862fa05351",
+      "reason": "Searches every epic when the tracker no longer names one."
     },
     {
       "_key": "df2aabc4be4c6eca472936d88509aae8",
@@ -1947,6 +2472,10 @@
       "reason": "Reads each epic's state to compare its recorded manager.session_id with the session."
     },
     {
+      "_key": "e1b63c5ca28f48b28fa0e719d7d53813",
+      "reason": "Reads each epic's state without a freshness refusal."
+    },
+    {
       "_key": "e2348168b17c8d313994d523773aa20d",
       "reason": "Marks the worker finished under the epic's state lock."
     },
@@ -1959,12 +2488,32 @@
       "reason": "readClaimFile declares ClaimFile as its return type at line 85."
     },
     {
+      "_key": "e4c5792b810881a478e5d250c64c47c6",
+      "reason": "The git runner is injected by the caller."
+    },
+    {
+      "_key": "e5acb51a2b99e6a4fe7dbf806b15bd01",
+      "reason": "Marks a ready task whose ignored task file will be copied."
+    },
+    {
+      "_key": "e763a4c32972fae9aa57db7a0b9e50ce",
+      "reason": "Resolves the model workers are launched with."
+    },
+    {
       "_key": "e833130133dd90046aa2227c307b60fa",
       "reason": "readClaims declares TaskClaim as the Map value type in its return type at line 140."
     },
     {
+      "_key": "e8382ddec30c232ff22c9f99abace7ac",
+      "reason": "Tracked files the list matches are named as skipped."
+    },
+    {
       "_key": "e83a87329c6eeb86a94aba9186dc720d",
       "reason": "closeTask shares the rebuild-persist-list tail with deleteTask."
+    },
+    {
+      "_key": "e8442de7cfff49b5ff1bbd1af45d0e27",
+      "reason": "Lists what git ignores, to copy only ignored matches."
     },
     {
       "_key": "e93d8acc4228f252076d6fc93137d9ac",
@@ -1973,6 +2522,14 @@
     {
       "_key": "ea68fb65f245c52696b791fb68dcecde",
       "reason": "readEpicState calls epicDirFor to resolve the epic directory before reading state.json."
+    },
+    {
+      "_key": "ecaf163a103a4dfc849ad888570838b1",
+      "reason": "Copies each remaining file without overwriting."
+    },
+    {
+      "_key": "ed7d8c2755d38580af9049f4646febf3",
+      "reason": "It returns a WorktreeIncludeProvision."
     },
     {
       "_key": "ee9078bc1943e893d744c9578b5ce5e3",
@@ -1995,8 +2552,16 @@
       "reason": "The spawn list reads the epic state with the freshness check."
     },
     {
+      "_key": "f0fb2ad357f6c097ceb3f4cba341e33e",
+      "reason": "Returns a MergeTurn."
+    },
+    {
       "_key": "f4e82a6430d9dc7586f8dc3ce9572c5a",
       "reason": "listTasks loads claim records to attach to the tasks."
+    },
+    {
+      "_key": "f559bd7d75ddfd61e549970a5ff9633b",
+      "reason": "The git runner is injected by the caller."
     },
     {
       "_key": "f56afcbfdaf4cd6f4ff1e163aba73541",
@@ -2011,6 +2576,26 @@
       "reason": "deleteTask reads the title for the postmortems.log entry header."
     },
     {
+      "_key": "f9a03be9584d14c85b71e2de8ac50f21",
+      "reason": "Falls back to the configured parallel-worker cap."
+    },
+    {
+      "_key": "fc2df9c093e424a02c091f592fc09327",
+      "reason": "A waiting task lists its blockers' open pull requests."
+    },
+    {
+      "_key": "fd54f75d0a73b745da45ad570412d780",
+      "reason": "Reads the held turn from the state."
+    },
+    {
+      "_key": "fd678fc18ad844aa0649d031d9c77e01",
+      "reason": "Each ready entry carries its launch command."
+    },
+    {
+      "_key": "fd8a6e55510a10ca07bb66e5f251dc94",
+      "reason": "Reads the stored route from the state."
+    },
+    {
       "_key": "fddc2b77a6971e6a240fa09052a36439",
       "reason": "releaseTask declares ReleaseResult as its return type at line 229."
     },
@@ -2021,6 +2606,10 @@
     {
       "_key": "ff22625aa145155b6fa62fb20874a8ab",
       "reason": "Orphan inbox files are where a stale container's review requests live."
+    },
+    {
+      "_key": "ff7a81419a91b61df332f5f4b152c105",
+      "reason": "Deletes the turn under the epic lock."
     }
   ]
 }

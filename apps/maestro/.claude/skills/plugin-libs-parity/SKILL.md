@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.46"
-  last-update: cc9dbd39230c3cb85fe4c586213a77a07e99425a
+  version: "3.47"
+  last-update: d0de559eb23605c289e8a6804407f6ac73186c5a
 ---
 
 # Core ↔ plugin parity
@@ -463,6 +463,14 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `rt.SHARED_WRITABLE_DIRS` to pre-create missing folders before mounting them, so the `216` test covers it.
   The hook `maestro-inject-agent-context.js` requires no bundle: it spells the env name and the folder list
   literally, so both must be kept in step with `worker-runtime.ts` by hand. No new imports; the grep stays `0`.
+- `288`: `maestro-epic` re-exports the new `merge-trust.ts` (launch records, `planTrust`,
+  `classifyHostRun`, `decideFailure` and the rest) and adds the merge-turn, test-record and red-suite
+  functions from `epics.ts`. `manager-approval.ts` imports `classifyHostRun`, so an edit to
+  `merge-trust.ts` also reaches `maestro-worker-runtime`. `maestro-task-status.cjs` calls them through a
+  lazy `require` of the epic bundle (`epicLibFor288`; a runtime it cannot read is `unreadable`, never
+  taken for a host one), and `maestro-worker-runtime.cjs run` calls `writeLaunchRecord` from the epic
+  bundle, not `rt`, so the `216` test does not cover it; a failed write starts no worker.
+  `merge-trust.ts` imports only `fs` and `path`.
 
 ## Why the build is so specific
 
