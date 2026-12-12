@@ -537,6 +537,17 @@ export interface MaestroTask {
   unmergedBlockers: string[];
 }
 
+/** One epic as the app lists it (`236`). Its tasks are not here: they come from `MaestroTask.epic`. */
+export interface EpicOverview {
+  slug: string;
+  /** EPIC.md's `## Goal` text (markdown), or null when none is written. */
+  goal: string | null;
+  /** The recorded manager session name, or null when none is recorded. */
+  manager: string | null;
+  /** Inbox entries waiting for the manager's acknowledgement. */
+  unacknowledged: number;
+}
+
 /** A judged hand-off problem as the log stores it (`108`, `169`) — `HandoffIssue` minus `receivers`. */
 export interface SessionLogHandoffIssue {
   kind: string;

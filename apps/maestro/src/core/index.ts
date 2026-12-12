@@ -186,6 +186,8 @@ export {
   type TaskQueueTailEvents,
 } from "./tasks.js";
 
+export { listEpicOverviews } from "./epic-overview.js";
+
 export { watchConfigFile } from "./config-watch.js";
 
 export {

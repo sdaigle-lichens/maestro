@@ -69,6 +69,7 @@ import {
   closeTask,
   deleteTask,
   tailTasks,
+  listEpicOverviews,
   watchConfigFile,
   listMarketplaces,
   scaffoldCreate,
@@ -1240,6 +1241,9 @@ export function registerIpc(): void {
     taskSubscribers.delete(e.sender.id);
     stopTaskTail(e.sender.id);
   });
+
+  // ── epics ────────────────────────────────────────────────────────────
+  ipcMain.handle(IPC.epicsList, () => listEpicOverviews(currentRoot()));
 
   // ── create-* ─────────────────────────────────────────────────────────
   // The deterministic half of the four create forms. `create:scaffold` is the ONLY channel in the

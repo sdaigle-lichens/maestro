@@ -40,6 +40,7 @@ import type {
   ProjectRule,
   TreeNode,
   MaestroTask,
+  EpicOverview,
   SessionLogEntry,
   SessionLogHandoffIssue,
   WorktreeTabInfo,
@@ -181,6 +182,7 @@ export type {
   ProjectRule,
   TreeNode,
   MaestroTask,
+  EpicOverview,
   SessionLogEntry,
   SessionLogHandoffIssue,
   ChannelDelivery,
@@ -764,6 +766,8 @@ export const IPC = {
   // over the `tasks:init`/`tasks:update` events below rather than being polled by the renderer.
   tasksSubscribe: "tasks:subscribe",
   tasksUnsubscribe: "tasks:unsubscribe",
+  // `236`: the open project's epics for the Epics tab of /maestro-tasks. Never writes epic state.
+  epicsList: "epics:list",
 
   createOptions: "create:options",
   createScaffold: "create:scaffold",
@@ -1344,6 +1348,10 @@ export interface MaestroApi {
      * Returns an unsubscribe function.
      */
     subscribe(handlers: { onInit(tasks: MaestroTask[]): void; onUpdate(tasks: MaestroTask[]): void }): () => void;
+  };
+  epics: {
+    /** `236`: every epic of the open project, sorted by slug; empty when no project is open. */
+    list(): Promise<EpicOverview[]>;
   };
   /**
    * The four create-* forms. Two operations, mirroring the bridge's own split for the same reason:

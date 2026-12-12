@@ -1,5 +1,5 @@
 // `207`: the epic badge beside the status badge in the Maestro tasks list. No jsdom, so it is
-// rendered to static markup and the route's two placements are pinned at source level.
+// rendered to static markup and its two placements are pinned at source level.
 
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -38,11 +38,12 @@ describe("EpicBadge", () => {
   });
 
   it("is used in both the list row and the detail header, from the task's own epic", () => {
-    const route = readFileSync(
-      fileURLToPath(new URL("../../src/renderer/src/routes/maestro-tasks.tsx", import.meta.url)),
-      "utf8"
-    );
-    expect(route).toContain("<EpicBadge epic={task.epic} />");
-    expect(route).toContain("<EpicBadge epic={active.epic} />");
+    for (const file of ["task-row.tsx", "task-detail.tsx"]) {
+      const source = readFileSync(
+        fileURLToPath(new URL(`../../src/renderer/src/components/maestro-tasks/${file}`, import.meta.url)),
+        "utf8"
+      );
+      expect(source, file).toContain("<EpicBadge epic={task.epic} />");
+    }
   });
 });

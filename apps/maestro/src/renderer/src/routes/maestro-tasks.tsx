@@ -1,32 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import {
-  CheckCircleIcon,
-  CheckIcon,
-  ChecksIcon,
-  CircleDashedIcon,
-  CopyIcon,
-  ListChecksIcon,
-  LockIcon,
-  RecordIcon,
-  TerminalWindowIcon,
-  TrashIcon,
-} from "@phosphor-icons/react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import CopyableText from "@repo/ui/copyable-text";
 import { toast } from "@repo/ui/toast";
 import ClaudeRunDialog from "../components/claude-run-dialog";
-import EpicBadge from "../components/epic-badge";
+import EpicsTab from "../components/maestro-tasks/epics-tab";
+import TaskDetail from "../components/maestro-tasks/task-detail";
+import TasksTab from "../components/maestro-tasks/tasks-tab";
 import TopNav from "../components/top-nav";
 import { callMain } from "../utils/call-main";
 import {
-  getMaestroTasks,
-  closeMaestroTask,
-  deleteMaestroTask,
-  type MaestroTask,
-  type TaskStatus,
-} from "../utils/maestro-tasks";
+  ALL_EPICS,
+  epicFilterSlugs,
+  filterByEpic,
+  filterByStatus,
+  getEpics,
+  isOpen,
+  NO_EPIC,
+  type EpicFilter,
+  type EpicOverview,
+  type StatusFilter,
+} from "../utils/epics";
+import { getMaestroTasks, closeMaestroTask, deleteMaestroTask, type MaestroTask } from "../utils/maestro-tasks";
 import type { ClaudePreview } from "../../../shared/ipc";
 
 export const Route = createFileRoute("/maestro-tasks")({
@@ -34,82 +27,20 @@ export const Route = createFileRoute("/maestro-tasks")({
   component: MaestroTasksPage,
 });
 
-/**
- * The paste-into-your-own-session prompt.
- *
- * The bridge builds the same sentence in `src/core/claude-preview.ts` for the
- * executable path, deliberately not shared from here: the renderer must not be the source of a
- * prompt the main process will run. Copying it and running it must produce the same session, so
- * the two stay in step — change one, change the other.
- */
-function promptFor(task: MaestroTask): string {
-  return `/maestro Complete the task described in file ${task.relativePath}`;
-}
-
-type Filter = "open" | "closed";
-const isOpen = (t: MaestroTask) => t.status !== "done";
-
-const STATUS_META: Record<TaskStatus, { Icon: typeof CheckCircleIcon; cls: string; label: string }> = {
-  done: { Icon: CheckCircleIcon, cls: "text-emerald-500", label: "Done" },
-  ready: { Icon: RecordIcon, cls: "text-sky-500", label: "Ready" },
-  blocked: { Icon: CircleDashedIcon, cls: "text-maestro-muted", label: "Blocked" },
-};
-
-function StatusBadge({ status }: { status: TaskStatus }) {
-  const { Icon, cls, label } = STATUS_META[status];
-  return (
-    <span className={`inline-flex items-center gap-1 text-[10px] font-medium ${cls}`} title={label}>
-      <Icon size={12} /> {label}
-    </span>
-  );
-}
-
-/** Relative time since an ISO timestamp, e.g. "5m ago". Mirrors `session-resume.tsx`'s `ago`. */
-function ago(iso: string): string {
-  const ms = new Date(iso).getTime();
-  if (!ms) return "unknown";
-  const secs = Math.max(0, Math.round((Date.now() - ms) / 1000));
-  if (secs < 60) return "just now";
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  return `${days}d ago`;
-}
-
-/**
- * A claim is an overlay on `ready`/`blocked`/`done`, never a status of its own (066) — so this is a
- * second badge beside `StatusBadge`, not a branch inside it. `live` and dead render distinctly: a
- * dead claim is real transient state (the one read before `readClaims` reaps it), not an error, so
- * it stays visible rather than disappearing — just dimmed and named as expiring.
- */
-function ClaimBadge({ claim }: { claim: NonNullable<MaestroTask["claim"]> }) {
-  const who = `${claim.sessionId.slice(0, 8)} · ${ago(claim.claimedAt)}`;
-  if (claim.live) {
-    return (
-      <span
-        className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-500"
-        title={`Claimed by session ${claim.sessionId}, ${ago(claim.claimedAt)}`}
-      >
-        <LockIcon size={12} /> Claimed by {who}
-      </span>
-    );
-  }
-  return (
-    <span
-      className="inline-flex items-center gap-1 text-[10px] font-medium text-maestro-muted opacity-60"
-      title={`Claim by session ${claim.sessionId} is expiring, claimed ${ago(claim.claimedAt)} — about to be released`}
-    >
-      <LockIcon size={12} /> Claim expiring · {who}
-    </span>
-  );
-}
+type Tab = "tasks" | "epics";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "tasks", label: "Tasks" },
+  { id: "epics", label: "Epics" },
+];
 
 function MaestroTasksPage() {
   const loaderData = Route.useLoaderData();
   const [tasks, setTasks] = useState<MaestroTask[]>(loaderData.tasks);
-  const [filter, setFilter] = useState<Filter>("open");
+  const [epics, setEpics] = useState<EpicOverview[] | null>(null);
+  const [epicsError, setEpicsError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("tasks");
+  const [filter, setFilter] = useState<StatusFilter>("open");
+  const [epicFilter, setEpicFilter] = useState<EpicFilter>(ALL_EPICS);
   const [activeFile, setActiveFile] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -135,19 +66,33 @@ function MaestroTasksPage() {
    * relationship the session log has between its loader-less empty state and the provider's init
    * push. Because main retargets the poller on project switch and re-emits `init`, there is
    * nothing project-specific to reset here: the next `onInit` simply replaces `tasks` outright.
+   *
+   * The epic list (`236`) has no subscription of its own: it is re-read on every push here. Only the
+   * newest read is applied, so a slow answer for the previous project never replaces a later one.
    */
   useEffect(() => {
+    let latest = 0;
+    const apply = async (next: MaestroTask[]) => {
+      setTasks(next);
+      const read = ++latest;
+      const res = await callMain(getEpics);
+      if (read !== latest) return;
+      setEpicsError(res.ok ? null : res.error);
+      if (res.ok) setEpics(res.value);
+    };
     const unsubscribe = window.maestro.tasks.subscribe({
-      onInit: (next) => setTasks(next),
-      onUpdate: (next) => setTasks(next),
+      onInit: (next) => void apply(next),
+      onUpdate: (next) => void apply(next),
     });
     return unsubscribe;
   }, []);
 
-  const openCount = useMemo(() => tasks.filter(isOpen).length, [tasks]);
-  const closedCount = tasks.length - openCount;
-
-  const visible = useMemo(() => tasks.filter((t) => (filter === "open" ? isOpen(t) : !isOpen(t))), [tasks, filter]);
+  const epicSlugs = useMemo(() => epicFilterSlugs(epics ?? [], tasks), [epics, tasks]);
+  // An epic that is gone (a project switch, a removed epic) falls back to every task.
+  const epic = epicFilter === NO_EPIC || epicSlugs.includes(epicFilter) ? epicFilter : ALL_EPICS;
+  const inEpic = useMemo(() => filterByEpic(tasks, epic), [tasks, epic]);
+  const openCount = useMemo(() => inEpic.filter(isOpen).length, [inEpic]);
+  const visible = useMemo(() => filterByStatus(inEpic, filter), [inEpic, filter]);
 
   // Keep a valid selection within the current filter; default to the first row.
   const active = visible.find((t) => t.filename === activeFile) ?? visible[0];
@@ -232,171 +177,64 @@ function MaestroTasksPage() {
     }
   };
 
-  const isEmpty = tasks.length === 0;
+  /** Open an epic's task in the Tasks tab, with both filters set so its list contains the task. */
+  const openTask = (task: MaestroTask) => {
+    setEpicFilter(task.epic ?? NO_EPIC);
+    setFilter(isOpen(task) ? "open" : "closed");
+    setActiveFile(task.filename);
+    setTab("tasks");
+  };
 
   return (
     <div className="w-full h-screen bg-maestro font-sans text-maestro overflow-hidden flex flex-col">
       <TopNav />
 
-      {isEmpty ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center px-6">
-          <div className="w-12 h-12 rounded-full bg-maestro-elevated border border-maestro flex items-center justify-center">
-            <ListChecksIcon size={20} className="text-maestro-muted" />
-          </div>
-          <div>
-            <p className="text-[13px] font-medium text-maestro mb-1">No Maestro tasks found</p>
-            <p className="text-[12px] text-maestro-muted max-w-xs">
-              Run <span className="font-mono">/to-maestro-tasks</span> to break a plan into task files under{" "}
-              <span className="font-mono">.claude/maestro-tasks/</span>.
-            </p>
-          </div>
-        </div>
+      <div role="tablist" className="shrink-0 flex items-center gap-2 border-b border-maestro px-3 py-1.5">
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`px-3 py-1.5 text-[12px] rounded-md border cursor-pointer transition-colors ${
+              tab === id
+                ? "bg-maestro-primary-soft border-maestro-primary-strong text-maestro font-semibold"
+                : "bg-maestro-elevated border-maestro-strong text-maestro-muted hover:border-maestro-primary-strong"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "epics" ? (
+        <EpicsTab epics={epics} error={epicsError} tasks={tasks} onOpenTask={openTask} />
       ) : (
-        <div className="flex-1 grid overflow-hidden" style={{ gridTemplateColumns: "320px 1fr" }}>
-          {/* Left — task list */}
-          <aside className="border-r border-maestro overflow-y-auto p-3 flex flex-col gap-1.5">
-            {/* Open / Closed filter */}
-            <div className="flex gap-1 p-0.5 mb-1 rounded-lg bg-maestro-elevated border border-maestro">
-              {(["open", "closed"] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  className={`flex-1 rounded-md px-2 py-1 text-[11px] font-medium capitalize cursor-pointer transition-colors ${
-                    filter === f ? "bg-maestro-primary-subtle text-maestro" : "text-maestro-muted hover:text-maestro"
-                  }`}
-                >
-                  {f} ({f === "open" ? openCount : closedCount})
-                </button>
-              ))}
-            </div>
-
-            {visible.length === 0 ? (
-              <div className="text-[12px] text-maestro-muted px-1 py-4 text-center">No {filter} tasks.</div>
-            ) : (
-              visible.map((task) => (
-                <button
-                  key={task.filename}
-                  type="button"
-                  onClick={() => setActiveFile(task.filename)}
-                  className={`text-left rounded-lg border px-3 py-2 cursor-pointer focus:outline-none transition-colors ${
-                    active?.filename === task.filename
-                      ? "border-maestro-primary-strong bg-maestro-primary-subtle"
-                      : "border-maestro bg-maestro-elevated hover:border-maestro-primary-strong"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-mono text-[10px] text-maestro-muted truncate">{task.filename}</div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <EpicBadge epic={task.epic} />
-                      <StatusBadge status={task.status} />
-                    </div>
-                  </div>
-                  <div className="text-[13px] text-maestro leading-snug mt-0.5">{task.title}</div>
-                  {task.claim && (
-                    <div className="mt-1.5">
-                      <ClaimBadge claim={task.claim} />
-                    </div>
-                  )}
-                  {task.blockedBy.length > 0 && task.status !== "done" && (
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {task.blockedBy.map((b) => {
-                        const unmerged = task.unmergedBlockers?.includes(b) ?? false;
-                        return (
-                          <span
-                            key={b}
-                            title={unmerged ? `Done but not merged: ${b}` : `Blocked by ${b}`}
-                            className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-maestro-soft text-maestro-muted border border-maestro"
-                          >
-                            {unmerged ? `⏳ Waiting for merge of ${b}` : `⛔ ${b}`}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
-                </button>
-              ))
-            )}
-          </aside>
-
-          {/* Right — selected task */}
-          <main className="overflow-y-auto">
-            {active && (
-              <div className="max-w-3xl mx-auto px-6 py-6">
-                {/* Copy-prompt header */}
-                <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-maestro">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <div className="font-mono text-[11px] text-maestro-muted truncate">{active.relativePath}</div>
-                      <StatusBadge status={active.status} />
-                      <EpicBadge epic={active.epic} />
-                      {active.claim && <ClaimBadge claim={active.claim} />}
-                    </div>
-                    <h2 className="text-[16px] font-semibold text-maestro mt-0.5 truncate">{active.title}</h2>
-                  </div>
-                  <div className="shrink-0 flex items-center gap-2">
-                    {/*
-                      Run the task through the bridge instead of pasting the prompt into a terminal.
-                      Copy prompt stays beside it and always works — with no CLI installed it is the
-                      only thing that does, which is why it is not replaced by this.
-                    */}
-                    {active.status !== "done" && (
-                      <button
-                        type="button"
-                        data-testid="run-with-claude"
-                        onClick={() => void openRun(active)}
-                        disabled={previewing || preview !== null}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-maestro px-3 py-1.5 text-[12px] font-medium text-maestro-muted transition-colors hover:border-maestro-primary-strong hover:text-maestro disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                      >
-                        <TerminalWindowIcon size={13} /> Run with Claude
-                      </button>
-                    )}
-                    {active.status !== "done" && (
-                      <button
-                        type="button"
-                        onClick={() => handleClose(active)}
-                        disabled={closing}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-maestro px-3 py-1.5 text-[12px] font-medium text-maestro-muted transition-colors hover:border-maestro-success-strong hover:text-maestro-success disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                      >
-                        <ChecksIcon size={13} /> Close task
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => void handleDelete(active)}
-                      disabled={deleting}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-maestro px-3 py-1.5 text-[12px] font-medium text-maestro-muted transition-colors hover:border-red-500 hover:text-red-500 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                    >
-                      <TrashIcon size={13} /> Delete task
-                    </button>
-                    <CopyableText
-                      text={promptFor(active)}
-                      copiedText="Prompt copied!"
-                      previewText="Copy prompt for Claude Code"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-maestro-primary-strong bg-maestro-primary-subtle px-3 py-1.5 text-[12px] font-medium text-maestro transition-colors hover:brightness-110 data-[copied]:border-maestro-success-strong data-[copied]:bg-maestro-success-subtle data-[copied]:text-maestro-success"
-                    >
-                      {(copied) =>
-                        copied ? (
-                          <>
-                            <CheckIcon size={13} /> Copied!
-                          </>
-                        ) : (
-                          <>
-                            <CopyIcon size={13} /> Copy prompt
-                          </>
-                        )
-                      }
-                    </CopyableText>
-                  </div>
-                </div>
-
-                <div className="prose prose-neutral max-w-none">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{active.content}</ReactMarkdown>
-                </div>
-              </div>
-            )}
-          </main>
-        </div>
+        <TasksTab
+          isEmpty={tasks.length === 0}
+          visible={visible}
+          active={active}
+          onSelect={setActiveFile}
+          status={filter}
+          onStatusChange={setFilter}
+          counts={{ open: openCount, closed: inEpic.length - openCount }}
+          epic={epic}
+          epicSlugs={epicSlugs}
+          onEpicChange={setEpicFilter}
+        >
+          {active && (
+            <TaskDetail
+              task={active}
+              runDisabled={previewing || preview !== null}
+              closing={closing}
+              deleting={deleting}
+              onRun={(task) => void openRun(task)}
+              onClose={(task) => void handleClose(task)}
+              onDelete={(task) => void handleDelete(task)}
+            />
+          )}
+        </TasksTab>
       )}
 
       {preview && <ClaudeRunDialog preview={preview.preview} title={preview.title} onClose={() => setPreview(null)} />}
