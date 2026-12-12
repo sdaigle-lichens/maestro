@@ -104,3 +104,10 @@ Out:
   switched to `concept-skills:` ids, orchestrator re-rendered); 092 makes install/update seed
   missing lists.
 - 091 (stale-refs UI) and 092 are independent.
+
+## Outcome (2026-12-12)
+
+All 16 tasks (089-104) are done. The `concept-skills` plugin and `packages/concept-skills` built here
+no longer exist: the `code-graph-cutover` epic moved this repo to the opt-in `code-graph` plugin (105,
+106) and deleted them in 107. Read the decisions above as history; new concept-skill work does not
+belong in this epic.

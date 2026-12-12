@@ -2,8 +2,9 @@
   "slug": "concept-skills-plugin",
   "created_at": "2026-10-12T19:08:13.136Z",
   "manager": {
-    "name": "maestro-e1",
-    "set_at": "2026-10-13T20:57:14.836Z"
+    "name": "maestro-mgr-ee3ac6e9",
+    "set_at": "2026-12-12T23:23:36.309Z",
+    "session_id": "ee3ac6e9-7de1-472c-aa44-1c2121f8cf05"
   },
   "workers": [
     {
@@ -384,6 +385,53 @@
       "subject": "198 about to merge: near-miss HANDOFF labels now routed when one edge fits",
       "file": "inbox/n006-from-worktree-handoff-fixes.md",
       "at": "2026-12-01T17:07:02.079Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-manager-review.md",
+      "at": "2026-12-12T23:24:29.741Z",
+      "by": "maestro-mgr-ee3ac6e9"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-worktree-handoff-fixes.md",
+      "at": "2026-12-12T23:24:29.952Z",
+      "by": "maestro-mgr-ee3ac6e9"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-worktree-handoff-fixes.md",
+      "at": "2026-12-12T23:24:30.154Z",
+      "by": "maestro-mgr-ee3ac6e9"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-12-12T23:24:30.350Z",
+      "by": "maestro-mgr-ee3ac6e9"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-containerized-workers.md",
+      "at": "2026-12-12T23:24:30.522Z",
+      "by": "maestro-mgr-ee3ac6e9"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-worktree-handoff-fixes.md",
+      "at": "2026-12-12T23:24:30.785Z",
+      "by": "maestro-mgr-ee3ac6e9"
     }
-  ]
+  ],
+  "boundaries": {
+    "end": {
+      "at": "2026-12-12T23:24:33.234Z"
+    }
+  }
 }
