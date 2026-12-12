@@ -26,7 +26,11 @@ const INSTRUCTIONS =
 const FLAG_NAMES = ["--dangerously-load-development-channels", "--channels"];
 const POLL_MS = Math.max(50, Number(process.env.MAESTRO_CHANNEL_POLL_MS) || 5000);
 
-const send = (message) => process.stdout.write(JSON.stringify(message) + "\n");
+/**
+ * The only writer to stdout. It stamps the JSON-RPC version on every message, whatever its kind: Claude
+ * Code rejects a message without it, so an event would be dropped and never wake the manager (`296`).
+ */
+const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
 const log = (text) => process.stderr.write(`maestro-epic-channel: ${text}\n`);
 /** One printable line: ids and paths never carry a newline, but a hand-edited state file could. */
 const oneLine = (value) =>
@@ -154,8 +158,8 @@ const TOOL = {
 
 function main() {
   let buffer = "";
-  const reply = (id, result) => send({ jsonrpc: "2.0", id, result });
-  const fail = (id, code, message) => send({ jsonrpc: "2.0", id, error: { code, message } });
+  const reply = (id, result) => send({ id, result });
+  const fail = (id, code, message) => send({ id, error: { code, message } });
   const handle = (message) => {
     if (message.method === "initialize") {
       reply(message.id, {

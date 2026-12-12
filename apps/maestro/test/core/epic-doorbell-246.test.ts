@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { expectOnlyJsonRpc, readJsonRpc, type Message } from "../helpers/json-rpc-lines.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -44,6 +45,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const c of children.splice(0)) c.kill();
   fs.rmSync(tmp, { recursive: true, force: true });
+  expectOnlyJsonRpc();
 });
 
 function script(name: string, args: string[], input = "") {
@@ -68,13 +70,6 @@ function report(task: string): string {
   return id as string;
 }
 
-interface Message {
-  id?: number;
-  method?: string;
-  result?: any;
-  params?: any;
-}
-
 function start(env: Record<string, string> = {}) {
   const child = spawn("node", [SERVER], {
     cwd: root,
@@ -88,16 +83,7 @@ function start(env: Record<string, string> = {}) {
     stdio: ["pipe", "pipe", "pipe"],
   });
   children.push(child);
-  const out: Message[] = [];
-  let buf = "";
-  child.stdout.on("data", (c) => {
-    buf += c;
-    let i;
-    while ((i = buf.indexOf("\n")) !== -1) {
-      out.push(JSON.parse(buf.slice(0, i)));
-      buf = buf.slice(i + 1);
-    }
-  });
+  const out = readJsonRpc(child.stdout);
   let next = 1;
   const rpc = (m: object) => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...m }) + "\n");
   const events = () => out.filter((m) => m.method === "notifications/claude/channel");
@@ -209,5 +195,19 @@ describe("epic doorbell channel server (246)", () => {
     expect((await s.watch("nope")).result.isError).toBe(true);
     expect((await s.watch("../x")).result.isError).toBe(true);
     expect((await s.call("ping")).result).toEqual({});
+  });
+
+  it("writes jsonrpc 2.0 on every kind of message: a reply, an error reply and a channel event (296)", async () => {
+    report("001-a.md");
+    const s = await ready();
+    const unknownMethod = await s.call("no/such/method");
+    const unknownTool = await s.call("tools/call", { name: "no_such_tool", arguments: {} });
+    const watched = await s.watch();
+    await until(() => s.events().length >= 1);
+    expect(unknownMethod).toMatchObject({ jsonrpc: "2.0", error: { code: -32601 } });
+    expect(unknownTool).toMatchObject({ jsonrpc: "2.0", error: { code: -32602 } });
+    expect(watched).toMatchObject({ jsonrpc: "2.0", result: {} });
+    expect(s.events()).toHaveLength(1);
+    expect(s.events()[0].jsonrpc).toBe("2.0");
   });
 });
