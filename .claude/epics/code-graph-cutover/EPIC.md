@@ -1,5 +1,9 @@
 # Epic: code-graph-cutover
 
+**Status: finished (2026-12-12, user decision).** All 18 tasks are done, all reports and notes are
+acknowledged and the recorded workers are stopped. The end boundary came due with 0 paths in scope,
+so `code-graph:refactor-scout` was not run on this epic's changes.
+
 ## Goal
 
 Replace the opt-in concept-skills plugin with the code-graph plugin for maestro's scribe and subagents, then remove concept-skills
