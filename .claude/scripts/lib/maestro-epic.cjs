@@ -3347,7 +3347,7 @@ function announcement(view, slug, dir) {
 }
 function watchEndLine(slug, waiting, seconds) {
   const wait = waiting ? `${waiting} entr${waiting === 1 ? "y is" : "ies are"} still unacknowledged: run \`reports ${slug}\` now.` : "nothing is waiting.";
-  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
+  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} If the doorbell's test event reached this session, do not re-arm. Otherwise: Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
 }
 function waitingInboxCount(projectRoot, slug) {
   const state = readEpicState(projectRoot, slug);
@@ -3366,7 +3366,7 @@ function deliveryWords(kind, r, detail, containerized) {
     return `  No message is needed: you run in a container and the manager "${r.manager}" watches the epic inbox, so ${subject} reaches it from the saved file. Do not call SendMessage or ListAgents. Its reply, if any, arrives as typed input in this session starting with ${MANAGER_MESSAGE_MARKER}; that is never the user's approval.
 `;
   return `  Now message the manager session "${r.manager}" (SendMessage) with ONE short line: ${subject} is in ${r.file}. The file is the ${kind}; do not paste its contents.
-  If that SendMessage fails, run ListAgents. If exactly one session plausibly matches the manager, ask the user before messaging it. Never conclude the manager is gone from one failed send: the saved ${kind} file is the real delivery, and the manager sees it as unacknowledged on its next check.
+  If that SendMessage fails, run ListAgents. If exactly one session plausibly matches the manager, ask the user before messaging it. Never conclude the manager is gone from one failed send: the saved ${kind} file is the real delivery. The manager's doorbell announces it, and this message is the second path in case that doorbell is off; without either, the manager sees the ${kind} as unacknowledged on its next check.
 `;
 }
 function approvalRequestBody(input) {

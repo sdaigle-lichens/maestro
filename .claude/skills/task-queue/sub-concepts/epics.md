@@ -306,12 +306,14 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 A containerized worker is not in `ListAgents` and has no `SendMessage` route to its manager. Its
 `report`, `note` and `review-request` print "no message is needed" instead of the SendMessage and
 ListAgents lines (`deliveryWords`, `reviewDeliveryWords`), chosen by `isContainerWorker` from
-`MAESTRO_WORKER_RUNTIME=docker`, which the launcher sets. Host output is unchanged.
+`MAESTRO_WORKER_RUNTIME=docker`, which the launcher sets. A host worker keeps its `SendMessage` line as a
+second path (`247`): the doorbell announces the saved file, but a worker cannot tell whether its manager's
+doorbell works.
 
 | Piece | What it does |
 | --- | --- |
-| `watch_epic` (MCP tool of the `epic` server, `246`) | Not a CLI command: the doorbell. Starts a 5 s poll of the epic's inbox, returns the channel flag state and every waiting entry, and sends one channel event per new unacknowledged entry (`newInboxViews`, same rules as `watch`). When the flag is off, the `watch` loop is the fallback. |
-| `watch <slug> [--for s] [--interval s]` | Read-only. Prints an `inboxPointer` line for each unacknowledged report or note and each unanswered review request, already-waiting ones first, each once per run (`newInboxAnnouncements`). Default 25 min, capped at 29 min (under Monitor's 30); the manager re-arms it. An acked entry is never announced. |
+| `watch_epic` (MCP tool of the `epic` server, `246`) | Not a CLI command: the doorbell. Starts a 5 s poll of the epic's inbox, returns the channel flag state and every waiting entry, and sends one channel event per new unacknowledged entry (`newInboxViews`, same rules as `watch`). `247`: each call also sends one `kind="test"` event whose id the result names; the doorbell counts as working only when that event reaches the manager, never from the flag. When it does not, the `watch` loop is the fallback. |
+| `watch <slug> [--for s] [--interval s]` | Read-only. Prints an `inboxPointer` line for each unacknowledged report or note and each unanswered review request, already-waiting ones first, each once per run (`newInboxAnnouncements`). Default 25 min, capped at 29 min (under Monitor's 30); a manager whose doorbell does not work re-arms it (`247`). An acked entry is never announced. |
 | `add-worker ... --pane <id>` | Records `EpicWorker.pane` (`state.json`, optional; `isValidPaneId`). `show` prints `(pane <id>)`. |
 | Manager reply | `herdr pane run <pane> "[manager message] ..."`. The worker receives it as typed input. |
 | `MANAGER_MESSAGE_MARKER` (`[manager message]`) | Pane input looks like user typing, so the marker says a manager wrote it. A worker never counts marked text as approval; a human review still prompts in the worker's own pane. |

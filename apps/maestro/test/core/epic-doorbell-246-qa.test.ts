@@ -107,7 +107,8 @@ async function session(argv: string[], env: Record<string, string> = {}) {
     await until(() => out.some((m) => m.id === id));
     return out.find((m) => m.id === id) as Message;
   };
-  const events = () => out.filter((m) => m.method === "notifications/claude/channel");
+  /** The inbox-entry events, without the delivery test event every `watch_epic` call sends (`247`). */
+  const events = () => out.filter((m) => m.method === "notifications/claude/channel" && m.params.meta.kind !== "test");
   await call("initialize", {
     protocolVersion: "2025-06-18",
     capabilities: {},
@@ -185,13 +186,13 @@ describe("epic doorbell channel server (246) - QA probes", () => {
   it("reads the channel flag from a real parent process's command line: flag present gives ON", async () => {
     const s = await session(wrapperWith(["--dangerously-load-development-channels", "plugin:maestro@testmkt"]));
     const text = (await s.watch()).result.content[0].text as string;
-    expect(text).toContain("Channel: ON");
+    expect(text).toContain("Channel flag: ON");
   });
 
   it("reads the channel flag from a real parent process's command line: no flag gives OFF with the launch command", async () => {
     const s = await session(wrapperWith(["--model", "sonnet"]));
     const text = (await s.watch()).result.content[0].text as string;
-    expect(text).toContain("Channel: OFF");
+    expect(text).toContain("Channel flag: OFF");
     expect(text).toContain("--dangerously-load-development-channels plugin:maestro@");
   });
 
@@ -200,7 +201,7 @@ describe("epic doorbell channel server (246) - QA probes", () => {
       wrapperWith(["--dangerously-load-development-channels", "plugin:design-studio@testmkt", "plugin:maestro@testmkt"])
     );
     const text = (await s.watch()).result.content[0].text as string;
-    expect(text).toContain("Channel: ON");
+    expect(text).toContain("Channel flag: ON");
   });
 
   // The flag probe runs `ps`. On Linux hosts without procps (minimal images, this sandbox) the server cannot
@@ -215,7 +216,7 @@ describe("epic doorbell channel server (246) - QA probes", () => {
         PATH: empty,
       });
       const text = (await s.watch()).result.content[0].text as string;
-      expect(text).toContain("Channel: ON");
+      expect(text).toContain("Channel flag: ON");
     }
   );
 });

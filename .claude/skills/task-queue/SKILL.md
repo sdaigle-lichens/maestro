@@ -122,7 +122,8 @@ files": a stale `state.json` no longer refuses a worker's `report`, `review-requ
 - **`watch` lines** now name the entry's kind (`manager review request, round N`, `note`,
   `merge request report`, `done report`, `report`), its task or sending epic, and say to run
   `reports <slug>` before replying. `watchEndLine`/`waitingInboxCount` give the line a watcher ends
-  with: how many entries still wait, and to re-arm `watch` under Monitor.
+  with: how many entries still wait, and to re-arm `watch` under Monitor unless the doorbell's test
+  event reached the session (`247`: `watch` is only the fallback for a doorbell that does not deliver).
 
 ## Relationships
 

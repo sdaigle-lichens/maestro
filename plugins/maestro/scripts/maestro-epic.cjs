@@ -87,7 +87,7 @@
 //       `245`: adds the slug to open_closed_managers_always in maestro.json (never hand-edit the file).
 //   node maestro-epic.cjs channel-blocked <slug> [--from "<session name>"] [--clear]
 //       `249`: the manager's report that the doorbell channel is blocked (the startup notice says "blocked by
-//       org policy ... channelsEnabled"). Writes the record the /maestro page warns from, in the main
+//       org policy ... channelsEnabled"; a silent doorbell alone is not that, `247`). Writes the record the /maestro page warns from, in the main
 //       checkout's .claude/maestro_channels_blocked.json; never write that file by hand. --clear removes it,
 //       once the org allows channels and a test event arrived. The policy follows the login, not the epic.
 //   node maestro-epic.cjs review-request --task <NNN-task.md> --file <review file> [--from "<session name>"]
@@ -111,7 +111,8 @@
 //   node maestro-epic.cjs reports <slug>
 //       the unacknowledged reports and notes, and the review requests waiting for a verdict, oldest first
 //   node maestro-epic.cjs watch <slug> [--for <seconds>] [--interval <seconds>]
-//       `176`: the manager's inbox watcher, meant to run under Monitor. Prints one line per unacknowledged
+//       `176`: the manager's inbox watcher, meant to run under Monitor. `247`: the fallback for a session
+//       the doorbell (`watch_epic`) does not reach. Prints one line per unacknowledged
 //       report, note and unanswered review request, in the words of a worker's SendMessage line
 //       ("report r003 for 087-x.md is in <file>"): those already waiting when it starts, then each new
 //       arrival, each once per run. It reads the ack and verdict state and writes nothing, so an acked
