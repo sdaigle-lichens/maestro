@@ -2,14 +2,16 @@
   "slug": "autonomous-workers",
   "created_at": "2026-10-24T13:22:19.133Z",
   "manager": {
-    "name": "herdr-manager",
-    "set_at": "2026-10-24T14:09:56.459Z"
+    "name": "maestro-mgr-2ea1efeb",
+    "set_at": "2026-12-12T23:15:01.049Z",
+    "session_id": "2ea1efeb-2942-4052-96d7-601bbad28963"
   },
   "workers": [
     {
       "name": "maestro-fa8c8c5e",
       "task": "125-manager-spawns-worker-sessions-in-herdr.md",
-      "added_at": "2026-10-24T13:22:52.148Z"
+      "added_at": "2026-10-24T13:22:52.148Z",
+      "finished_at": "2026-12-12T23:15:31.399Z"
     },
     {
       "name": "maestro-5337fc9f",
@@ -141,6 +143,53 @@
       "subject": "198 about to merge: near-miss HANDOFF labels now routed when one edge fits",
       "file": "inbox/n006-from-worktree-handoff-fixes.md",
       "at": "2026-12-01T17:07:01.974Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-manager-review.md",
+      "at": "2026-12-12T23:15:12.719Z",
+      "by": "maestro-mgr-2ea1efeb"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-worktree-handoff-fixes.md",
+      "at": "2026-12-12T23:15:12.906Z",
+      "by": "maestro-mgr-2ea1efeb"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-worktree-handoff-fixes.md",
+      "at": "2026-12-12T23:15:13.078Z",
+      "by": "maestro-mgr-2ea1efeb"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-12-12T23:15:13.323Z",
+      "by": "maestro-mgr-2ea1efeb"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-containerized-workers.md",
+      "at": "2026-12-12T23:15:13.531Z",
+      "by": "maestro-mgr-2ea1efeb"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-worktree-handoff-fixes.md",
+      "at": "2026-12-12T23:15:13.787Z",
+      "by": "maestro-mgr-2ea1efeb"
     }
-  ]
+  ],
+  "boundaries": {
+    "end": {
+      "at": "2026-12-12T23:15:14.171Z"
+    }
+  }
 }
