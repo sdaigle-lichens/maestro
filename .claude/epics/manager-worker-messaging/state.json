@@ -721,6 +721,20 @@
       "file": "inbox/r028-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
       "at": "2026-12-12T16:41:17.846Z",
       "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "report",
+      "id": "r029",
+      "task": "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "file": "inbox/r029-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T18:58:51.450Z"
+    },
+    {
+      "kind": "report",
+      "id": "r030",
+      "task": "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "file": "inbox/r030-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T19:01:04.025Z"
     }
   ],
   "boundaries": {

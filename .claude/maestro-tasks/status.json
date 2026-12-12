@@ -1501,7 +1501,7 @@
     }
   },
   "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
       "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md"
@@ -1900,7 +1900,7 @@
     }
   },
   "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "epic": "manager-worker-messaging"
   },
