@@ -2282,12 +2282,12 @@ function announcement(view: EpicInboxView, slug: string, dir: string): string {
   return `${inboxPointer(view)} [${announcedKind(view, dir)}; ${about}]. Run \`reports ${slug}\` (maestro-epic.cjs) and read it before replying.`;
 }
 
-/** `221`: the line a watcher ends with: how many entries still wait, and how to re-arm. */
+/** `221`: the line a watcher ends with: how many entries still wait, and how to re-arm. `247`: only without a working doorbell. */
 export function watchEndLine(slug: string, waiting: number, seconds: number): string {
   const wait = waiting
     ? `${waiting} entr${waiting === 1 ? "y is" : "ies are"} still unacknowledged: run \`reports ${slug}\` now.`
     : "nothing is waiting.";
-  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
+  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} If the doorbell's test event reached this session, do not re-arm. Otherwise: Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
 }
 
 /** `221`: how many inbox entries still wait for the manager (for the watcher's end line). */
@@ -2304,9 +2304,10 @@ export const WATCH_DEFAULT_INTERVAL_SECONDS = 5;
 
 /**
  * Words for the lines `report`, `note` and `review-request` print after writing. A host worker
- * (`containerized` false) gets exactly the SendMessage / ListAgents lines of before. A containerized
- * worker cannot see the manager through either, and needs neither: the manager's watcher announces
- * the inbox entry. Its reply arrives as typed input in the worker's own pane, marked
+ * (`containerized` false) keeps the SendMessage / ListAgents lines as a second path (`247`): the
+ * manager's doorbell announces the saved file, but a worker cannot tell whether that doorbell works. A
+ * containerized worker cannot see the manager through either, and needs neither: the manager's doorbell
+ * (or its fallback watcher) announces the inbox entry. Its reply arrives as typed input in the worker's own pane, marked
  * MANAGER_MESSAGE_MARKER, and is never the user's approval.
  */
 export function deliveryWords(
@@ -2326,7 +2327,7 @@ export function deliveryWords(
   return (
     `  Now message the manager session "${r.manager}" (SendMessage) with ONE short line: ${subject} is in ${r.file}. The file is the ${kind}; do not paste its contents.\n` +
     `  If that SendMessage fails, run ListAgents. If exactly one session plausibly matches the manager, ask the user before messaging it. ` +
-    `Never conclude the manager is gone from one failed send: the saved ${kind} file is the real delivery, and the manager sees it as unacknowledged on its next check.\n`
+    `Never conclude the manager is gone from one failed send: the saved ${kind} file is the real delivery. The manager's doorbell announces it, and this message is the second path in case that doorbell is off; without either, the manager sees the ${kind} as unacknowledged on its next check.\n`
   );
 }
 

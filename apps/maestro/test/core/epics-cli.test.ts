@@ -1419,6 +1419,7 @@ describe("watch (176)", () => {
     expect(line).toContain("Run `reports e1`");
     const end = lines(w.stdout).at(-1) ?? "";
     expect(end).toContain("1 entry is still unacknowledged");
+    expect(end).toContain("If the doorbell's test event reached this session, do not re-arm");
     expect(end).toContain("Re-arm `watch e1`");
   });
 

@@ -54,6 +54,19 @@ Test channel (`server:doorbell`, a throwaway HOME, Claude Code 2.1.337, auto mod
 - Checked the same day: the user's login with `server:doorbell` is blocked the same way, so the policy follows the login, not the entry kind. The worker-token login in a throwaway HOME was not subject to it (why exactly is unverified). Using that login for the manager is not an option: it would bypass an org policy.
 - The `watch` fallback stays the only wake-up path meanwhile; 247 cannot retire it.
 
+## The doorbell works (2026-12-12, after 296 merged)
+
+On the user's personal computer, Claude Code 2.1.346, no `watch` running. Both reports were written on the host into this epic's inbox:
+
+| Manager session | Report | Written | Event logged | Turn started |
+|---|---|---|---|---|
+| Resumed (check 1) | r031 | 19:16:55Z | 19:16:56.9Z | 19:16:57.3Z |
+| Fresh (check 2) | r033 | 19:26:48.6Z | 19:26:48.9Z | 19:26:49.3Z |
+
+- Neither debug log has a `Connection error`. r032 is not evidence: it was written before the fresh session called `watch_epic`.
+- Not covered: a report written by a Docker worker (same inbox file, not exercised), and check 1's plugin ran from the checkout, not from the installed cache.
+- Not tested: a session blocked by an organization, which this computer cannot reproduce. Claude Code's notice says its messages are "silently dropped". 247 does not rely on it: only a received test event counts as a working doorbell.
+
 ## Checks for 249 (2026-12-06)
 
 Both run by reading the installed Claude Code 2.1.337 binary and the worker's own `~/.claude` files; no login was exercised (a probe of the user's policy needs the user's login, so it was not attempted).
@@ -77,7 +90,7 @@ Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin vers
 | 7 | 252 post-mortems recorded without asking, reviewed on request | default branch (224, 238 and 251 merged) | `epics.ts` + plugin entries, orchestrator template, post-mortem + manager SKILL.md, generated libs + mirrors, plugin version |
 | 8 | 280 manager closes a finished Docker worker's herdr tab itself | default branch, after 252 merged (blockedBy) | manager SKILL.md (post-merge section), maybe `epics.ts` + plugin entries, generated libs + mirrors, plugin version |
 | any | 296 doorbell events are valid JSON-RPC | default branch; parallel OK with 252, 278 and 288: first ready merges first, the later one rebases and takes the next patch version | `maestro-epic-channel.cjs` (278 too), doorbell tests, plugin version |
-| parked | 247 retire watch (do not spawn: waits for 296 merged, its live check passed, and a real run recorded here) | default branch, after 296, 252 and 280 | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
+| 9 | 247 retire watch (released 2026-12-12: 296 merged, both live checks recorded above) | default branch, after 296, 252 and 280 | manager SKILL.md, `epics.ts`, generated libs + mirrors, plugin version |
 
 ## Unverified, check before expanding
 
@@ -128,3 +141,6 @@ Base branch: the default branch (`origin/HEAD`). Each task bumps the plugin vers
 - 2026-12-12: **252 merged** by the user as 0c6c3a87 (task commit ff8712ca, version 0.16.55), by hand, because main had moved in a rule file (f68eb1c5) and the user chose to skip another full run. **No full suite has finished on 252 or on the merged main**: the one run was still going when the worker was closed. 56 targeted tests (252's own and parity) passed on the rebased tree. No post-mortem items were recorded for 252; its conversation and worktree are kept until `finish-worker`.
 - 2026-12-12: **296 done** (cd57465c, plugin 0.16.56). Full-suite evidence is indirect: 297's report says its full verify passed on 5437d267, which contains 296. **247 stays held**, although the tracker shows it ready, until a new entry wakes an idle manager session on the installed plugin, both fresh and resumed (r030). The channel-blocked record is cleared only after that, on the user's word.
 - 2026-12-12: **doorbell check 1 passed** (resumed manager session, plugin loaded from the checkout): r031 written 19:16:55Z, event logged 19:16:56Z, and it started an idle manager's turn with no fallback watch running. The fresh-session check is still to do.
+- 2026-12-12: **doorbell check 2 passed** (fresh session, r033; see **The doorbell works**). 247 is released, and the user started it in `../maestro-task-247` without a claim. The false channel-blocked record is cleared.
+- 2026-12-12 (247): **host workers keep `SendMessage` as a second path**; the inbox file is the delivery. Why: the doorbell has woken a manager only a few times, on one computer; the work computer's organization blocks it; and a worker cannot tell whether its manager's doorbell works. The cost is at most one duplicate wake per report.
+- 2026-12-12 (247): **the delivery check is a test event, not 249's signal alone.** That signal (the launch flag plus a filed `channel-blocked` record) can report ON for a session that receives nothing: 296's bug did exactly that. So each `watch_epic` call sends a `kind="test"` event with its own id, and only its arrival proves the doorbell. A session it does not reach arms `watch`. A silent doorbell alone is no longer filed as an organization block.

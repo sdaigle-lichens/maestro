@@ -86,7 +86,10 @@ function start(env: Record<string, string> = {}) {
   const out = readJsonRpc(child.stdout);
   let next = 1;
   const rpc = (m: object) => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...m }) + "\n");
-  const events = () => out.filter((m) => m.method === "notifications/claude/channel");
+  const channel = () => out.filter((m) => m.method === "notifications/claude/channel");
+  /** The inbox-entry events; the delivery test events of `247` are `tests()`. */
+  const events = () => channel().filter((m) => m.params.meta.kind !== "test");
+  const tests = () => channel().filter((m) => m.params.meta.kind === "test");
   const call = async (method: string, params: object = {}) => {
     const id = next++;
     rpc({ id, method, params });
@@ -94,7 +97,7 @@ function start(env: Record<string, string> = {}) {
     return out.find((m) => m.id === id) as Message;
   };
   const watch = (slug = "e1") => call("tools/call", { name: "watch_epic", arguments: { slug } });
-  return { child, out, rpc, events, call, watch };
+  return { child, out, rpc, events, tests, call, watch };
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -134,7 +137,7 @@ describe("epic doorbell channel server (246)", () => {
     const res = await s.watch();
     const text = res.result.content[0].text as string;
     expect(res.result.isError).toBeUndefined();
-    expect(text).toContain("Channel: ON");
+    expect(text).toContain("Channel flag: ON");
     expect(text).toContain(`report ${r1} for 001-a.md is in `);
     await until(() => s.events().length >= 1);
     const [event] = s.events();
@@ -184,7 +187,7 @@ describe("epic doorbell channel server (246)", () => {
   it("tells the manager, with the launch command, when the session was started without the flag", async () => {
     const s = await ready({ MAESTRO_CHANNEL_FLAG: "off" });
     const text = (await s.watch()).result.content[0].text as string;
-    expect(text).toContain("Channel: OFF");
+    expect(text).toContain("Channel flag: OFF");
     expect(text).toContain("--dangerously-load-development-channels plugin:maestro@");
     expect(text).toContain("watch");
     expect(text).toContain("Nothing is waiting now.");
@@ -195,6 +198,37 @@ describe("epic doorbell channel server (246)", () => {
     expect((await s.watch("nope")).result.isError).toBe(true);
     expect((await s.watch("../x")).result.isError).toBe(true);
     expect((await s.call("ping")).result).toEqual({});
+  });
+
+  it("sends one test event per watch_epic call, with the fresh id the result names, whatever the flag says (247)", async () => {
+    for (const flag of ["on", "off"]) {
+      const s = await ready({ MAESTRO_CHANNEL_FLAG: flag });
+      const ids: string[] = [];
+      for (const n of [1, 2]) {
+        const text = (await s.watch()).result.content[0].text as string;
+        const id = /Test event: (t-[0-9a-f]{8})\b/.exec(text)?.[1];
+        expect(id, text).toBeTruthy();
+        ids.push(id as string);
+        await until(() => s.tests().length >= n);
+      }
+      await wait(300); // several polls: the test event is sent by the call, never by the poll
+      expect(new Set(ids).size).toBe(2);
+      expect(s.tests().map((e) => e.params.meta)).toEqual(
+        ids.map((id) => ({ epic: "e1", kind: "test", entry_id: id }))
+      );
+      expect(s.events()).toEqual([]);
+    }
+  });
+
+  it("never presents the flag alone as a working doorbell, and sends no test event for an unknown epic (247)", async () => {
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
+    const text = (await s.watch()).result.content[0].text as string;
+    expect(text).toContain("The flag alone does not prove that events arrive");
+    expect(text).toContain("The doorbell works only once");
+    await until(() => s.tests().length >= 1);
+    expect((await s.watch("nope")).result.isError).toBe(true);
+    await wait(200);
+    expect(s.tests()).toHaveLength(1);
   });
 
   it("writes jsonrpc 2.0 on every kind of message: a reply, an error reply and a channel event (296)", async () => {
