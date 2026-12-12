@@ -12,4 +12,4 @@ paths:
 
 # Auto lint and format
 
-A hook runs `prettier` on `*.ts`, `*.tsx`, `*.js`, `*.mjs`, `*.cjs`, `*.json`, `*.css` and `eslint` on code in `apps/maestro`, `packages/ui`, `packages/claude-fs` and `plugins/maestro/scripts` after each Write/Edit and fixes style: don't run them on those files. Run them yourself on files changed through Bash, markdown, `.claude/**` and the generated `plugins/*/scripts/lib/` bundles, and run `just typecheck`, `just test` and a full `just lint` / `just verify` before finishing.
+A hook runs `prettier` on `*.ts`, `*.tsx`, `*.js`, `*.mjs`, `*.cjs`, `*.json`, `*.css` and `eslint` on code in `apps/maestro`, `packages/ui`, `packages/claude-fs` and `plugins/maestro/scripts` after each Write/Edit and fixes style: don't run them on those files. Run them yourself on files changed through Bash, markdown, `.claude/**` and the generated `plugins/*/scripts/lib/` bundles. While working, run only the type check and the tests your change affects; the full verification, `just verify`, runs once, at the landing (merge or PR), by whoever lands.
