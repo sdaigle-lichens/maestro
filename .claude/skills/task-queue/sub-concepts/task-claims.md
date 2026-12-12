@@ -358,16 +358,22 @@ Trap: a modules folder made before `282` has no mark, so landing never finds it.
 
 ## Linux worker commit: `advance-branch` (`218`)
 
-Under the Linux sandbox (bubblewrap) a host worker cannot commit on its own task branch. bubblewrap skips a
-bind for a path that does not exist when the sandbox starts, so the `refs/heads/task-NNN.lock` grant is
-missing, and git cannot create that lock inside the read-only `refs/heads/`. The failure hits an existing
-branch, a new branch and a packed-only branch alike. `update-ref main` is refused, and a detached-HEAD commit
-works (probed on bubblewrap 0.11.1, git 2.53.0). macOS is not affected by this failure.
+Under the Linux sandbox (bubblewrap) a host worker cannot commit on its own task branch, because the branch
+ref cannot be updated. The error depends on the layout; a detached-HEAD commit works in both:
+
+| Layout | Why the ref update fails | Error |
+| --- | --- | --- |
+| The common `.git` is writable and the granted `refs/heads/task-NNN` is its own bind mount. This is what a live Claude Code session gets (`293`, probe 291 round 3, plugin 0.16.52) | git creates the lock but cannot rename it over a mount point (`Device or resource busy`) | `fatal: couldn't set 'refs/heads/task-NNN'` |
+| `refs/heads/` is read-only (only the grant's own paths are bound; bubblewrap 0.11.1, git 2.53.0) | bubblewrap skips a bind for a path missing at sandbox start, so the `.lock` grant is absent and git cannot create the lock. Hits an existing, a new and a packed-only branch alike | `Unable to create '…/refs/heads/task-NNN.lock': Read-only file system` |
+
+Only the second layout refuses `update-ref main`: in the first, the sandbox does not protect main's ref.
+The ref-file grant is what makes the mount busy in the first layout. It stays, because macOS needs it; that a
+plain commit works on Linux without it is inferred, not tested live. macOS was not probed.
 
 Worker sequence:
 
 1. `git commit`.
-2. On `Unable to create '…/refs/heads/task-NNN.lock': Read-only file system`: `git switch --detach` and the same commit in one call.
+2. When it fails because the branch ref cannot be updated (either error above, or another message saying the same): `git switch --detach` and the same commit in one call.
 3. The excluded command, as its own Bash call: `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <realpath wt>`.
 
 The helper moves only the worktree's own `refs/heads/task-NNN` to the detached HEAD, fast-forward only,

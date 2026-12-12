@@ -3,9 +3,11 @@
 //
 //   node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <absolute worktree>
 //
-// Under bubblewrap a worker cannot update refs/heads/task-NNN (bwrap binds only paths that exist when
-// the sandbox starts, and git creates the ref's .lock inside the read-only refs/heads/). So the worker
-// commits on a detached HEAD inside the sandbox and runs this command, which the worktree's own
+// Under bubblewrap a worker cannot update refs/heads/task-NNN, for one of two reasons. Where refs/heads/
+// is read-only, git cannot create the ref's .lock there (bwrap binds only paths that exist when the
+// sandbox starts): "Unable to create '.../task-NNN.lock': Read-only file system". Where the whole .git is
+// writable (`293`, what Claude Code really does), the granted ref is its own bind mount and git cannot
+// rename the lock over it: "couldn't set 'refs/heads/task-NNN'". Either way the worker commits on a detached HEAD inside the sandbox and runs this command, which the worktree's own
 // .claude/settings.local.json lists in sandbox.excludedCommands (written by `maestro-task-status.cjs
 // worker-worktree`). It runs OUTSIDE the sandbox, so it trusts nothing the worker can write:
 //
