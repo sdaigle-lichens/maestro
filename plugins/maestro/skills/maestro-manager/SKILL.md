@@ -625,8 +625,11 @@ For each worker message ("report r003 for 087-... is in <file>", or the same lin
      tasks join the epic; `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" link <slug> <task.md>...` / `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" unlink <task.md>...` for existing
      ones. To re-block, edit the task file's `## Blocked by`, then run
      `node .claude/scripts/maestro-task-status.cjs sync` (it keeps `epic`).
-   - **Post-mortem notes.** The worker sent the user here for them: offer `/maestro-post-mortem`
-     once, naming the report, and group reports that share a cause.
+   - **Post-mortem items.** The worker already recorded its own post-mortem items (`post-mortem-add`,
+     named in its report) before reporting; never ask it for them, never offer `/maestro-post-mortem`
+     for them and never ask the user about them now. They wait until the user asks (**Post-mortem
+     items** below). A report that still sends the user to `/maestro-post-mortem` is a worker on an
+     older template: record the problems it names yourself with `post-mortem-add`.
    - **A finding about several agents** (a skill gap, a bad handoff, a wrong tool): suggest a
      `maestro-team-meeting`; run one when the user asks. See below before applying it.
    - **A merge.** After each merge, whoever merged re-runs the **full suite on the merged result** (a rebase or a rebuilt generated file can break what was green separately) and the report states that commit and result. Do not acknowledge the merge, or offer the next merge in the plan, before then. Never approve a red suite "pending the test step".
@@ -642,6 +645,25 @@ For each worker message ("report r003 for 087-... is in <file>", or the same lin
    and never spawn without the user's yes. Only `[spawn]` tasks, so the cap still holds.
 6. **Clean up after a verified merge.** Once the merge is verified on the merged result (step 3, **A merge**), run **Cleaning up after a finished worker** for that worker.
 7. **Check the end boundary.** Run the end step of **Epic boundaries**. It comes last because step 3 may have added tickets. The last acknowledgement normally lands before the last merge, so also run it whenever you learn a merge landed; until then it reports not due. Run the prune of **Cleaning up after a finished worker** again at that boundary.
+
+## Post-mortem items
+
+Items are stored per epic by `maestro-epic.cjs`, never hand-edited. Each carries its source (task and
+worker, or the manager), the date, a description, the evidence and a status: `unreviewed`, or the
+user's decision (`fix`, `explore`, `task`, `drop`).
+
+**Record your own as they happen**, without asking and without applying anything, for what a worker
+cannot see: a host merge blocked by the sandbox, a stray write into the main checkout, a step handed to
+the user with `!`, an escalation that should not have been needed:
+`node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" post-mortem-add <slug> --description "<what happened>" --evidence "<command, file or report>" [--topic "<short cause label>"] [--priority high|normal|low]`.
+Give a repeated cause the same `--topic` so it is grouped and counted.
+
+**Review on request only** ("review the post-mortem items"; never unprompted, and never at a task's end):
+
+1. Run `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" post-mortem-review <slug>`. It lists ONLY the unreviewed items, repeats grouped and counted, highest priority first. Show that one aggregated list; do not show decided items.
+2. Give each group a recommendation: how to fix it, explore the cause, create a task, or drop it. **Before recommending a fix, check it against earlier decisions** as `maestro-post-mortem` step 5 does: read the skill that covers the area, search `.claude/maestro-tasks` and the docs, and if an earlier task or skill documents a deliberate opposite choice, recommend exploring why the existing fix did not hold instead. A fix already covered by a skill is a drop; an area with no skill is marked "unchecked".
+3. Ask the user which decision each group gets. Record it: `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note "<why>"]`. Decided items are not shown again.
+4. Act only on what was chosen. `fix`: make the change to the skill, rule or setting now, and only after this choice; `task`: write it with `to-maestro-tasks --epic <slug>`; `explore`: investigate the cause and report back; `drop`: nothing. Never change a skill, rule or setting for an item the user has not chosen to fix.
 
 ## Cleaning up after a finished worker
 

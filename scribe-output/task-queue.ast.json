@@ -146,6 +146,24 @@
       }
     },
     {
+      "_key": "06c1f046ec2ada7aef919f0bda4f1473",
+      "displayKey": "task-queue::type-def::PostMortemStatus",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "PostMortemStatus",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2790,
+      "end_line": 2790,
+      "signature": "export type PostMortemStatus = \"unreviewed\" | PostMortemDecision;",
+      "contentHash": "6c96c1d19bf3aa1fdf2ba3579583e313c93d8f2255108b7b1858e582be925e33",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "07df1f949084c09da8dbfff1be0af802",
       "displayKey": "task-queue::function::managerApprovalForTask",
       "concept": "task-queue",
@@ -380,6 +398,24 @@
       }
     },
     {
+      "_key": "12c918c1b2fbc39fc150657cb874cc4a",
+      "displayKey": "task-queue::type-def::PostMortemGroup",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "PostMortemGroup",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2921,
+      "end_line": 2929,
+      "signature": "export interface PostMortemGroup {",
+      "contentHash": "2fbd2b455c58c9f1afe68ceb5e271426675467b0e98d9b043559169d61a09e27",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "12dd2655103d485c9df656e5f7ff5c2a",
       "displayKey": "task-queue::type-def::EpicReportEntry",
       "concept": "task-queue",
@@ -444,6 +480,24 @@
       "end_line": 2055,
       "signature": "export interface EpicTaskView {",
       "contentHash": "1c9669ef76552d1751034a76da2cf649b346fd517a4f33c9f2c40aa1dc44c7da",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "17286f4fae9246548f0064e3003c6b8a",
+      "displayKey": "task-queue::function::postMortemDir",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "postMortemDir",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2868,
+      "end_line": 2872,
+      "signature": "function postMortemDir(projectRoot: string, slug: string): string",
+      "contentHash": "db5d9756a2da130f77c127acbcf18610fe03ccfc5789c9fa2251d6cf200d5a38",
       "status": "live",
       "ast": {},
       "agent": {
@@ -560,6 +614,24 @@
       }
     },
     {
+      "_key": "1e5ef0a5bffbf3a9efb46451d8940885",
+      "displayKey": "task-queue::function::isPostMortemDecision",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "isPostMortemDecision",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2817,
+      "end_line": 2819,
+      "signature": "function isPostMortemDecision(value: unknown): boolean",
+      "contentHash": "232ea92ceaf39315045dc26e7c132d499c4b24d381e4dae695d2af647a3468f9",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "1ed19486d656d7055c17a74c0adb7d34",
       "displayKey": "task-queue::type-def::Filter",
       "concept": "task-queue",
@@ -624,6 +696,24 @@
       "end_line": 380,
       "signature": "function listUntracked(git: GitRunner, root: string, extra: string[]): string[] | null",
       "contentHash": "c8bb9589ad1b4db203effb82b3a048f30ab13687f8e9dfb6478e8fe152c13b92",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "20aa1e6b1c92a59bfce116be41f8b298",
+      "displayKey": "task-queue::function::groupKey",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "groupKey",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2931,
+      "end_line": 2936,
+      "signature": "function groupKey(i: PostMortemItem): string",
+      "contentHash": "1ee48d0259c21d70da5a2686ddd60aacacd947f398c06448b8f1a61aec1e9918",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1064,6 +1154,24 @@
       }
     },
     {
+      "_key": "41c595c75e7a476e1428b766d1dd8958",
+      "displayKey": "task-queue::type-def::PostMortemPriority",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "PostMortemPriority",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2792,
+      "end_line": 2792,
+      "signature": "export type PostMortemPriority = (typeof POST_MORTEM_PRIORITIES)[number];",
+      "contentHash": "2e16f91aa7bbb5df68948bcd06bd50c426eac1c917c59bac4418cd36d6ea3e6e",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "41f1affb4c0758a948e085e29abe91d5",
       "displayKey": "task-queue::type-def::RecordedVerdict",
       "concept": "task-queue",
@@ -1298,6 +1406,24 @@
       }
     },
     {
+      "_key": "488f7a5df06d8f1b4feee0c64874bc48",
+      "displayKey": "task-queue::type-def::PostMortemItem",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "PostMortemItem",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2802,
+      "end_line": 2815,
+      "signature": "export interface PostMortemItem {",
+      "contentHash": "547b1862b42a7926ff1acfe8594f494a2dda35f396cfd2cc39665d6a2cc07cbf",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "4900be733905e0e3dff9b761ed1e194f",
       "displayKey": "task-queue::function::releaseTask",
       "concept": "task-queue",
@@ -1326,6 +1452,24 @@
       "end_line": 1003,
       "signature": "function claimMergeTurn(projectRoot: string, slug: string, task: string, base: string): { ok: true; turn: MergeTurn; } | { ok: false; message: string; }",
       "contentHash": "bd82cff0a296c36c4c8310916871bb19d5be6ba9855145179421e3ab5e123b9e",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "496ec5428363f5f8d87b3161fc932d59",
+      "displayKey": "task-queue::type-def::PostMortemSource",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "PostMortemSource",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2794,
+      "end_line": 2800,
+      "signature": "export interface PostMortemSource {",
+      "contentHash": "a6fcd07a76c6d2b129729dd109fe5283beef5b9b62b24ecf43393de9da16d53f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1874,6 +2018,24 @@
       }
     },
     {
+      "_key": "621d8241272e3baa0d6a741638ad2d89",
+      "displayKey": "task-queue::type-def::PostMortemInput",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "PostMortemInput",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2858,
+      "end_line": 2866,
+      "signature": "export interface PostMortemInput {",
+      "contentHash": "a87174ed15bbc9c071e733b417b8a5b3ed8b1468680f53c3a6a9218562128858",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "627a9bbeefce5d5fadb7a59592a35a1d",
       "displayKey": "task-queue::function::ensureClaimsDir",
       "concept": "task-queue",
@@ -2046,6 +2208,24 @@
       "end_line": 405,
       "signature": "function MaestroTasksPage(): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "9bf605181c54ebc4a8f110986bbbe340baf1ff6aed387710c09c1b4c1636f7bc",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "displayKey": "task-queue::function::reviewPostMortem",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "reviewPostMortem",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2941,
+      "end_line": 2966,
+      "signature": "function reviewPostMortem(projectRoot: string, slug: string): PostMortemGroup[]",
+      "contentHash": "bfeb14d1c0416e11e180a3406bef388cdfb2c07bd14c3a437f3078aaf7aa8090",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2406,6 +2586,24 @@
       "end_line": 173,
       "signature": "function isSecretEnvFile(name: string): boolean",
       "contentHash": "ec390d940a6e2c2b25fd26eab9001dfe695347ac28c5f81e6af3452372261cd2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "8424f44df8ea4aabff32006fefef7f1d",
+      "displayKey": "task-queue::function::isPostMortemPriority",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "isPostMortemPriority",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2821,
+      "end_line": 2823,
+      "signature": "function isPostMortemPriority(value: unknown): boolean",
+      "contentHash": "53df287a53e6de89cb0c26c299b7dc9bed962a6e775fd0abb5c8cf3352607854",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3080,6 +3278,24 @@
       }
     },
     {
+      "_key": "a3648ae3f96c3e4af85e92bd2ab53e4f",
+      "displayKey": "task-queue::type-def::PostMortemDecision",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "PostMortemDecision",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2789,
+      "end_line": 2789,
+      "signature": "export type PostMortemDecision = (typeof POST_MORTEM_DECISIONS)[number];",
+      "contentHash": "37eaa4607911e45c76ba61568dc1a7e76c3cc720200371c3097c3b709f253689",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "a5832a0ef641a31ab2188b162eeb3a43",
       "displayKey": "task-queue::function::writeNote",
       "concept": "task-queue",
@@ -3278,6 +3494,24 @@
       }
     },
     {
+      "_key": "b0d14e2fd76f012de3ab2978e614009b",
+      "displayKey": "task-queue::function::recordPostMortemForTask",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "recordPostMortemForTask",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2911,
+      "end_line": 2919,
+      "signature": "function recordPostMortemForTask(projectRoot: string, task: string, input: Omit<PostMortemInput, \"task\">): { epic: string; item: PostMortemItem; } | null",
+      "contentHash": "10479b7e47f199946eb1b2bb0a18c9b46631faa138dab741df42a63955169d3b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "b1da6777aa966a05d8be75accfbc0c6e",
       "displayKey": "task-queue::function::rebuildAndList",
       "concept": "task-queue",
@@ -3386,6 +3620,24 @@
       }
     },
     {
+      "_key": "b360e248ad625fde8bf25d2fbf3284ac",
+      "displayKey": "task-queue::function::formatPostMortemReview",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "formatPostMortemReview",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2968,
+      "end_line": 2984,
+      "signature": "function formatPostMortemReview(slug: string, groups: PostMortemGroup[]): string",
+      "contentHash": "83e17fa540bc2a72b9ec6234254d9823e1f181e74414796d01533108326edd7a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "b369d9f0cb330a7601abfb56288c3ca1",
       "displayKey": "task-queue::function::provisionIgnoredTask",
       "concept": "task-queue",
@@ -3450,6 +3702,24 @@
       "end_line": 1586,
       "signature": "export interface WrittenReviewRequest {",
       "contentHash": "2972e1beac320c5ab0ca97a6cbd0c6de37f5eba8ce991520a408a3754c1b9476",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "bd080cfeee0809ed20b5666554c3a539",
+      "displayKey": "task-queue::function::writePostMortemItems",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "writePostMortemItems",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2853,
+      "end_line": 2856,
+      "signature": "function writePostMortemItems(dir: string, items: PostMortemItem[]): void",
+      "contentHash": "520e8b92dfd991c032eaaa03bf6a58d5a7733322f4737584155e1b1cbc13996f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3584,6 +3854,24 @@
       }
     },
     {
+      "_key": "c7d2b45af968a864cb034fa7c352f78a",
+      "displayKey": "task-queue::function::recordPostMortemItem",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "recordPostMortemItem",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2878,
+      "end_line": 2908,
+      "signature": "function recordPostMortemItem(projectRoot: string, slug: string, input: PostMortemInput): PostMortemItem",
+      "contentHash": "a8970b8dda5593a328d9b48b40b41d3902525bbf3b737594fef1a777584e77bb",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "c8807c34a4d75e84a3581013852983fb",
       "displayKey": "task-queue::function::recordedWorker",
       "concept": "task-queue",
@@ -3684,6 +3972,24 @@
       "end_line": 206,
       "signature": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): \"copied\" | \"present\" | \"failed\"",
       "contentHash": "6676a28d768f7fb1e71445d6936c14b972478d1e393762ade136d8877db10915",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "ce565b27de9282acf56950c8e2361d29",
+      "displayKey": "task-queue::function::decidePostMortem",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "decidePostMortem",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2990,
+      "end_line": 3018,
+      "signature": "function decidePostMortem(projectRoot: string, slug: string, ids: string[], decision: PostMortemDecision, note?: string): PostMortemItem[]",
+      "contentHash": "1bc7ad5175e05691eb0728b19ae69b5d4b2190b791dcff0b899cb88695edb07c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3872,6 +4178,24 @@
       }
     },
     {
+      "_key": "dc68c434ab332053add2a145a960fbb1",
+      "displayKey": "task-queue::function::postMortemPath",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "postMortemPath",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2825,
+      "end_line": 2827,
+      "signature": "function postMortemPath(dir: string): string",
+      "contentHash": "9f4273088dc767f842422c4d176a5e11418a7d8ee211562e4c26c62decf2b462",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "de359292945f8979bdfe92a152729543",
       "displayKey": "task-queue::function::isIgnoredFile",
       "concept": "task-queue",
@@ -3972,6 +4296,24 @@
       "end_line": 411,
       "signature": "function readEpicStateLoose(projectRoot: string, slug: string): EpicState | null",
       "contentHash": "a86e75654548f588764e8d722cc2a2e5ae3c88370876258755a0623f35ac7304",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "e33dae2c858e18cc81612a7d2ecf6bf4",
+      "displayKey": "task-queue::function::readPostMortemItems",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "readPostMortemItems",
+      "filepath": "apps/maestro/src/core/epics.ts",
+      "start_line": 2829,
+      "end_line": 2851,
+      "signature": "function readPostMortemItems(dir: string): PostMortemItem[]",
+      "contentHash": "dfa786c57491faa9effbdb1ff1fc590c2ebb60d834ea47d3a05f3fd322010c39",
       "status": "live",
       "ast": {},
       "agent": {
@@ -4453,6 +4795,19 @@
       }
     },
     {
+      "_key": "02df913425e9d1be04abd6f2929a4dc1",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/17286f4fae9246548f0064e3003c6b8a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2999,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "03168206f1292847b8561500601d637d",
       "_from": "vertices/42137ec6cec7502775917c9185a0cdd3",
       "_to": "vertices/0c030394bf7b0d306056206f01085c16",
@@ -4479,6 +4834,19 @@
       }
     },
     {
+      "_key": "055b717950910569766da2ab8f48cf06",
+      "_from": "vertices/b360e248ad625fde8bf25d2fbf3284ac",
+      "_to": "vertices/12c918c1b2fbc39fc150657cb874cc4a",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2968,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "05d24e3ce87f402889624041834da9ef",
       "_from": "vertices/e3322f6662e0a53bab96fbe552881232",
       "_to": "vertices/cf2d2671c99e2bca9a205e52e65f9552",
@@ -4499,6 +4867,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 883,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "06b50cf66138aee92adc49f41b22bf8b",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2878,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4642,6 +5023,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 446,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0b14dec0aa6d37b02ad7e65affb83810",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/044d2ab9645ab32e835740af68d1663a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2891,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4928,6 +5322,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 425,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "17cf768e2edb2f1ef62ac736e97fb45c",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/044d2ab9645ab32e835740af68d1663a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 3000,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5604,6 +6011,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 973,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2f9f7a3a7e5a55e31d21b8c4fd5c5cb3",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/496ec5428363f5f8d87b3161fc932d59",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2888,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6312,6 +6732,19 @@
       }
     },
     {
+      "_key": "49144b6df123822bec1c9c687235836a",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/1e5ef0a5bffbf3a9efb46451d8940885",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2997,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "498f1ac1645448bf8088d1b675b86129",
       "_from": "vertices/0c030394bf7b0d306056206f01085c16",
       "_to": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
@@ -6533,6 +6966,19 @@
       }
     },
     {
+      "_key": "51a627f80cb666efbfded55fd0123b5f",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/bd080cfeee0809ed20b5666554c3a539",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 3015,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "51c4770d232a62735f039838c8ccf4b4",
       "_from": "vertices/ecc6d29d0257ec7f171713d246611a1e",
       "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
@@ -6657,6 +7103,19 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 2137,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "570835005f43eafbb38b4e08138106b2",
+      "_from": "vertices/17286f4fae9246548f0064e3003c6b8a",
+      "_to": "vertices/0dc7bd142d696f521309be415905428a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2869,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6845,6 +7304,19 @@
       }
     },
     {
+      "_key": "5f9874b4f65130a225bdf183e940c262",
+      "_from": "vertices/6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "_to": "vertices/12c918c1b2fbc39fc150657cb874cc4a",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2941,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5f9b1b3b3de25f0f51a9cc1bdfcec0ef",
       "_from": "vertices/e61515a402309b5947a8efbdee578b88",
       "_to": "vertices/9f227024aefada6a231df819fb087b92",
@@ -6904,6 +7376,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 2230,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "629cd6ac9027abb489a8ed96de40e84a",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/a3648ae3f96c3e4af85e92bd2ab53e4f",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2994,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7482,6 +7967,19 @@
       }
     },
     {
+      "_key": "79a924852fc7a161530681314c06be49",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/a1c77134536e9138a4b79ff35306ee42",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 3008,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "79cb793128ee4b4b37ebb49790cf4da1",
       "_from": "vertices/7b8d8d6512741f31d9f9bff52a72a7c9",
       "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
@@ -7638,6 +8136,19 @@
       }
     },
     {
+      "_key": "7d539f9ba9039bf6621bc19144364eb0",
+      "_from": "vertices/e33dae2c858e18cc81612a7d2ecf6bf4",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2829,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7d83949b62249658a4531595b9649058",
       "_from": "vertices/1dfcbd34fe80b0eb291258f3d46fea11",
       "_to": "vertices/0dc7bd142d696f521309be415905428a",
@@ -7645,6 +8156,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1468,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7ddf9d44da890c0cd6fe4bf25fa09b18",
+      "_from": "vertices/b0d14e2fd76f012de3ab2978e614009b",
+      "_to": "vertices/0c030394bf7b0d306056206f01085c16",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2916,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7755,6 +8279,19 @@
       }
     },
     {
+      "_key": "801cb56db1c7f9f9d0c927c0bc5e7a47",
+      "_from": "vertices/6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "_to": "vertices/20aa1e6b1c92a59bfce116be41f8b298",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2946,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "80439a01aac7f8888e59efd6d99943fc",
       "_from": "vertices/988adb35ed2817fa522e85a1929a2903",
       "_to": "vertices/e3322f6662e0a53bab96fbe552881232",
@@ -7853,6 +8390,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 973,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "82d38f31c3929aecdaf817ed80b40b6f",
+      "_from": "vertices/6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "_to": "vertices/41c595c75e7a476e1428b766d1dd8958",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2953,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8028,6 +8578,32 @@
       }
     },
     {
+      "_key": "89c90b2cc86e9d75f3c5d44e04cc0bb9",
+      "_from": "vertices/b0d14e2fd76f012de3ab2978e614009b",
+      "_to": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2918,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "89f7c124591b46e136b8ac907a576868",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/8424f44df8ea4aabff32006fefef7f1d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2883,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "8a06c17e1b8561d88164b868fe3db396",
       "_from": "vertices/44f07e8a685b2494407613e601a12b38",
       "_to": "vertices/aadd7a15e45706b9dbcc349664a7b8a7",
@@ -8158,6 +8734,19 @@
       }
     },
     {
+      "_key": "8d75d2ae1921ca488b337c8072ade912",
+      "_from": "vertices/bd080cfeee0809ed20b5666554c3a539",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2853,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "8dd29d399f02d7c7e6f3220e43b23011",
       "_from": "vertices/6f25c8c36d1a1eba31b5a38dffa97b8c",
       "_to": "vertices/c8807c34a4d75e84a3581013852983fb",
@@ -8165,6 +8754,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 681,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8e1820f998ab59f86d0256c7fb6ca2ca",
+      "_from": "vertices/b0d14e2fd76f012de3ab2978e614009b",
+      "_to": "vertices/621d8241272e3baa0d6a741638ad2d89",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2914,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8217,6 +8819,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1065,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8f488b25dce6c4bb2e942dc019b1f9d7",
+      "_from": "vertices/6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2943,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8334,6 +8949,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 2507,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "92fa69184c022b844a4fd33e1aa2dc72",
+      "_from": "vertices/8424f44df8ea4aabff32006fefef7f1d",
+      "_to": "vertices/41c595c75e7a476e1428b766d1dd8958",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2821,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8483,6 +9111,19 @@
       }
     },
     {
+      "_key": "95a577848460500aaf273c3ab3f40bd0",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/bd080cfeee0809ed20b5666554c3a539",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2905,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "9602237c5967326f7ceee527f202fe3d",
       "_from": "vertices/a21165036ad1c3400f13f71e6d9ee77f",
       "_to": "vertices/0badc33a242eccf12edf799a03ddd499",
@@ -8529,6 +9170,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 29,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "96d71ea002ec4a19c59799624325a3f7",
+      "_from": "vertices/6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "_to": "vertices/e33dae2c858e18cc81612a7d2ecf6bf4",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2944,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9146,6 +9800,19 @@
       }
     },
     {
+      "_key": "aa9fe88b1974d738beeac38c1e434792",
+      "_from": "vertices/6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "_to": "vertices/17286f4fae9246548f0064e3003c6b8a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2942,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "abeeae8b176b088f15f48e4b8fd338ce",
       "_from": "vertices/54c8adae47cf50a1d3aac72cf374024c",
       "_to": "vertices/76178aef983791c85d3aca85b02950ad",
@@ -9608,6 +10275,19 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 2140,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b917206bcb98ca4c40a5475b3a174a65",
+      "_from": "vertices/6b3e26e31e5c6302cd9eb50b4d09bb69",
+      "_to": "vertices/12c918c1b2fbc39fc150657cb874cc4a",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2949,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10095,6 +10775,19 @@
       }
     },
     {
+      "_key": "cc4414b50100a4bb09f637f97dbce836",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/e33dae2c858e18cc81612a7d2ecf6bf4",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 3001,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "cdaf29d6f032b2c37e5a6def1f887475",
       "_from": "vertices/e2c57759878018a7a3f06ac467bb3e1a",
       "_to": "vertices/4ce603d3d87cae4d15cd1dce5bea146c",
@@ -10206,6 +10899,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1744,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d118e0709ada99b00c040932c7fd7048",
+      "_from": "vertices/1e5ef0a5bffbf3a9efb46451d8940885",
+      "_to": "vertices/a3648ae3f96c3e4af85e92bd2ab53e4f",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2817,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10446,6 +11152,19 @@
       }
     },
     {
+      "_key": "d912efaabf8fe0c2fdd4c55c4e54ab73",
+      "_from": "vertices/bd080cfeee0809ed20b5666554c3a539",
+      "_to": "vertices/dc68c434ab332053add2a145a960fbb1",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2855,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d9d51e1ce2de7b9943e21c29f1f98e9d",
       "_from": "vertices/462f5272515d01b15f59279e15cb7fbb",
       "_to": "vertices/18078d1d49fb196e6b096de30ba562cb",
@@ -10453,6 +11172,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 484,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "da137022140a3feb147bda08c29b3068",
+      "_from": "vertices/e33dae2c858e18cc81612a7d2ecf6bf4",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2850,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10479,6 +11211,19 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 858,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dabae9274bf3929330f9a48521714542",
+      "_from": "vertices/e33dae2c858e18cc81612a7d2ecf6bf4",
+      "_to": "vertices/dc68c434ab332053add2a145a960fbb1",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2830,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10596,6 +11341,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 923,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "de4425388d615e15672e351308b8e683",
+      "_from": "vertices/b0d14e2fd76f012de3ab2978e614009b",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2915,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10914,6 +11672,19 @@
       }
     },
     {
+      "_key": "e86c669ee2db427ed0d8b8a94483ae8b",
+      "_from": "vertices/ce565b27de9282acf56950c8e2361d29",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2996,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e8b48dc0d556d38c83ad6add4e78708b",
       "_from": "vertices/8b0f6670e3b9c37d4ee54a13446c669c",
       "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
@@ -11031,6 +11802,19 @@
       }
     },
     {
+      "_key": "ec6bc94f71b7c5115c2b090a4e769357",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/a1c77134536e9138a4b79ff35306ee42",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2897,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ec6c3351cb4f48ea9d721146d065365c",
       "_from": "vertices/de359292945f8979bdfe92a152729543",
       "_to": "vertices/ee366fc6aaec21956dcf0fd0ac27990b",
@@ -11142,6 +11926,19 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 407,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "efb7fd6fc036309f7618746b481e44f9",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/621d8241272e3baa0d6a741638ad2d89",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2878,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -11291,6 +12088,19 @@
       }
     },
     {
+      "_key": "f4f7d23d22c80d15567780e19f7afecb",
+      "_from": "vertices/20aa1e6b1c92a59bfce116be41f8b298",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2931,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f559bd7d75ddfd61e549970a5ff9633b",
       "_from": "vertices/b369d9f0cb330a7601abfb56288c3ca1",
       "_to": "vertices/ee366fc6aaec21956dcf0fd0ac27990b",
@@ -11343,6 +12153,19 @@
       }
     },
     {
+      "_key": "f6b455ce6678dc914e616fb8fb03ae9e",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/17286f4fae9246548f0064e3003c6b8a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2885,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f734ca35410ec181cb1aa1efe9972cdc",
       "_from": "vertices/576eb2fd18d4c5669504b01ae8bc13bf",
       "_to": "vertices/5fb8d8fd1a57f18766fa0104774c92ea",
@@ -11382,6 +12205,19 @@
       }
     },
     {
+      "_key": "f919381047f5afd0836bba5f35c302be",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/488f7a5df06d8f1b4feee0c64874bc48",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2894,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f93460993c63705a5c51f25216bd4f42",
       "_from": "vertices/e61515a402309b5947a8efbdee578b88",
       "_to": "vertices/39eaccc58f06270d5cc88ab682f9e539",
@@ -11389,6 +12225,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1328,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f99dca7528bde000d3ee772af80cd2e4",
+      "_from": "vertices/c7d2b45af968a864cb034fa7c352f78a",
+      "_to": "vertices/e33dae2c858e18cc81612a7d2ecf6bf4",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 2892,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -11592,15 +12441,15 @@
   ],
   "skill": {
     "path": ".claude/skills/task-queue/SKILL.md",
-    "body": "---\nname: task-queue\ndescription: \"Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task.\"\nmetadata:\n  type: concept-skill\n  version: \"4.41\"\n  last-update: d0de559eb23605c289e8a6804407f6ac73186c5a\n---\n\n# Task queue\n\nA queue of ready-to-run prompts that `/to-maestro-tasks` writes under\n`<project>/.claude/maestro-tasks/`, one numbered markdown file per vertical slice\n(`001-verify-workflow-canvas-interactions.md`). The Maestro orchestrator picks them up, classifies\neach, and runs it; the desktop app's `/maestro-tasks` route shows the same queue.\n\nThe files are workflow-agnostic prompts — a title, what to build, and acceptance criteria — not\ninstructions to a specific agent. Classification is the orchestrator's job at run time. `status.json`\nin the same directory holds `{ status, blockedBy }` per file; `blockedBy` is parsed out of the task\nfile and cascades, so closing one task can make several ready at once — see\n[Task files and the cascade](sub-concepts/task-files.md).\n\n## Two implementations that must agree\n\n`apps/maestro/src/core/tasks.ts` (the app) and `plugins/maestro/scripts/lib/maestro-tasks.cjs` (the\norchestrator) both implement the cascade. **`maestro-tasks.cjs` is the one lib file that is NOT\ngenerated** — it has no `plugin-entries/` source, and is hand-maintained in sync with `tasks.ts`\nprecisely so a close from the UI and one from the orchestrator cannot disagree about which tasks are\nready. Changing the cascade in one place and not the other is the failure mode this arrangement\nexists to prevent.\n\n**A second pair, added by `066`, does the same for claims** — `claims.ts` against hand-written logic\ninside `maestro-task-status.cjs`; see [Claims](sub-concepts/task-claims.md).\n\n## The validation hook\n\n`maestro-validate-tasks.js` is a `PostToolUse` hook on `TaskCreate` that checks each created task\nagainst the selected workflow's success path and warns — **always non-blocking, always advisory** —\non a mismatch or a skipped step. See [TaskCreate validation](sub-concepts/task-validation.md).\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `<project>/.claude/maestro-tasks/NNN-*.md` | The prompts. |\n| `<project>/.claude/maestro-tasks/status.json` | Status + `blockedBy` per file. |\n| `<project>/.claude/maestro-tasks/views/` | Generated plan pages (`.html`, `157`), not tasks. Listers read only the `.md` files directly in `maestro-tasks/`, so a page here is never listed; no hook removes the folder. |\n| `<project>/.claude/maestro-tasks/notes/` | Worker side files (reports, timings, notes about a task) (`196`). Not tasks: a folder keeps them out of the queue, and `withoutSideFiles` drops a same-numbered file with no `## Acceptance criteria`. |\n| `apps/maestro/src/core/tasks.ts` | `tasksDirFor`, `parseBlockedBy`, `listTasks`, `closeTask`, `deleteTask`, `extractPostMortemSection` (cut by the shared `sectionOf`, also used by `parseBlockedBy`), `setTaskEpic`, `readTaskTracker`, `tailTasks` (the live-update tail), `withoutSideFiles` (`196`, twin in `maestro-tasks.cjs`). |\n| `<project>/.claude/postmortems.log` | Committed history of deleted tickets' `## Post-Mortem` sections. |\n| `plugins/maestro/scripts/lib/maestro-tasks.cjs` | Hand-maintained twin. `191`: its stamp helpers (`stampName`, `stampExisting`, the fresh check) twin `shared-stamp.ts`; `assertFreshStatus` refuses a container's stale tracker, and a task file whose `## Blocked by` disagrees with the tracker. `200`: `appendPostMortem` (twin of `tasks.ts`'s), which re-stamps the file it wrote. |\n| `apps/maestro/src/core/shared-stamp.ts` | `191`: `writeStamped`, `stampExisting`, `stampSharedFiles` (the launcher stamps the tracker, each epic's `state.json` and, `200`, every task body before a container starts; `stampTaskBodies`, `taskBodyFiles`, `assertFreshTaskBodies`), `isFreshShared`, `assertFreshShared`, `staleSharedMessage`. A writer leaves an empty file `<name>.<sha256-20>` in a git-ignored `.stamps/` folder (that folder's own `.gitignore` holds `*`). Twin: `maestro-tasks.cjs`; `test/core/shared-stamp-191.test.ts` compares the names. Used by `tasks.ts` and `epics.ts`. |\n| `apps/maestro/src/core/claims.ts` | `claimTask`, `releaseTask`, `readClaims`, `isSessionLive`, `ensureClaimsDir`, `claimSessionName`, `deleteClaimIfAny` (`066`); `tasks.ts` re-exports `claimTask`/`releaseTask`/`claimsDirFor`. |\n| `apps/maestro/src/core/session-heartbeat.ts` | `141`: `heartbeatVerdict` (the liveness rule `isSessionLive` applies first), `heartbeatTick` and the process probes behind the detached watcher that `plugins/maestro/scripts/maestro-session-heartbeat.js` (SessionStart) spawns. See [Claims](sub-concepts/task-claims.md#the-session-heartbeat-141). |\n| `<project>/.claude/maestro-tasks/claims/` | Per-task claim files (`066`); git-ignored, deleted on uninstall. |\n| `<project>/.claude/maestro-tasks/views/` | Generated HTML plan pages (`172`); git-ignored by the committed-mode `# Maestro` block, regenerated on demand, never committed. |\n| `apps/maestro/src/core/manager-approval.ts` | `194`: `approvalRoute` (`manager-judges` / `ask-manager` / `ask-here`), `resolveApprovalsInManager`, the signed approval records (`signingPayload`, `findApproval`, `checkApproval`) and `recordUserAnswer`; `approvalsDir` (`MAESTRO_APPROVALS_DIR` override). See [User-answered approvals](sub-concepts/epics.md#user-answered-approvals-194). |\n| `apps/maestro/src/core/manager-channels.ts` | `249`: `installedMaestroMarketplace` (the plugin's marketplace from the install, or null), `channelFlagFor`, and the blocked-channels record (`readChannelsBlocked`, `CHANNELS_BLOCKED_FILE`). See the channel-flag bullet in `maestro-architecture`. |\n| `apps/maestro/src/core/approval-guard.ts` | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`). `231`: `containerProtections` (the guard's own check that the container's protections hold) turns the text checks off; the path checks stay on. `241`: `renamedManagerHint` adds the renamed-manager hint to a refused `approve`/`approval-escalate` (command hit only); it never authorises. `237`: it returns `failed` (`approvals` or `key`, or none) with a reason, and `textChecksNote`/`approvalGuardReason` append the reason to a refusal given while the text checks are on in a container, so a mis-detected container can be told from a real refusal. |\n| `apps/maestro/src/core/shell-commands.ts` | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | `194`: `PreToolUse` hook (`Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor\\|REPL`) denying a session's touch of the approval records and signing key; exempt from the plugin-copy stand-down (see `installing-maestro`'s hook-arbitration). `200`: when `lib/maestro-epic.cjs` cannot load, `git commit`/`git merge` through a shell tool is asked, never allowed. |\n| `apps/maestro/src/core/epics.ts` | Epic state, membership (`setTaskEpic` writes the tracker's `epic` field) and the report inbox (`084`), cross-epic notes and dependencies (`085`), the manager's spawn list `readyTasks` (`125`); `176`: the `watch` pointer lines (`newInboxAnnouncements`, `inboxPointer`), the containerized wording (`deliveryWords`, `reviewDeliveryWords`) and `MANAGER_MESSAGE_MARKER`; shipped as generated `lib/maestro-epic.cjs` behind `scripts/maestro-epic.cjs`. `173`: review ids (`mNNN`) are allocated from the log plus the inbox and claimed by an exclusive `inbox/mNNN-<task>.md` file, as report ids are. `221`: a container whose `state.json` is behind the host's no longer refuses a worker's write — see [Stale container view](#stale-container-view-221). `245`: `state.manager` also records the creating session's `session_id` (`setManager` keeps the recorded id on a rename), a note written with `--needs-reply` carries `needs_reply` (header line `Needs reply: yes`; `watch` and `inboxPointer` mark it), `openManagerPlan` (resume `claude --resume <id>` when an id is recorded, else a fresh `/maestro-manager <slug>`, launched from the main checkout; throws when the manager is live) with `formatOpenManagerPlan`, and `openPolicyFor` (`never` / `open` / `ask`, from the `open_closed_managers` config). The `maestro-epic` entry also re-exports `addOpenClosedManagerAlways` and `isManagerSessionLive`. `246`: `newInboxViews` (fresh entries for a poll, deduplicated through a `seen` set) and `waitingInboxViews` (every waiting entry, oldest first, with its file path) are the structured views the doorbell server uses; `newInboxAnnouncements` is built on `newInboxViews`. `266`: `epicOfManagerSession` (the epic whose recorded `manager.session_id` is the session, matched on the id and never the name, so a renamed manager is still found; the manager question gate's lookup). `238`: `activeWorkerOfTask` (the task's recorded, unfinished worker as `{ epic, name }`, else null; while it is non-null the host `merge` keeps the task worktree, and `finish-worker` removes it) and `launchPane` (the pane a launcher records: `--pane`, else `HERDR_PANE_ID`, for a first launch and a resume alike, so a worker relaunched in a new tab records its new pane). `281`: `EpicReadyView.brokenWorktrees` (the epic's own task folders from `brokenRegistrations`, matched by `task-NNN` branch), which `formatReady` prints with the recovery commands. `288`: the state fields `merge_turn`, `tested`, `suite_attempts` and `suite_routes`, with `claimMergeTurn`/`releaseMergeTurn`/`mergeTurnOf`, `recordTestRecord`/`readTestRecord`, `recordSuiteFailure`/`suiteRouteOf`, `mergeRuntimeOf`, `epicSlugForTask` and `userApprovedMerge` (see [Landing](sub-concepts/landing.md)). The tracker's `epic` field is the worker's to erase, so the two lookups fall back to every epic's recorded workers. |\n| `apps/maestro/src/core/merge-trust.ts` | `288`: what a merge may trust (`planTrust`, `classifyHostRun`, `decideFailure`, `resolveMergeRuntime`, the launch records the host launcher writes outside every container mount). `fs`/`path` only; also imported by `manager-approval.ts`. See [Landing](sub-concepts/landing.md). |\n| `apps/maestro/src/core/epic-boundary.ts` | `158`'s `boundary` command: whether an epic's start or end skills are due, the once-only claim, and the scope file; its git calls are read-only. `210`: the base is also recorded on an epic task's first claim, and an end scope with no base uses the merged tasks' landing commits. `173`: the end check counts unacknowledged inbox files by handle, including ones the log no longer lists. See [Epics](sub-concepts/epics.md#epic-boundaries-boundary-158). |\n| `<project>/.claude/epics/<slug>/` | `EPIC.md`, `state.json`, `inbox/rNNN-<task>.md` (`084`), `inbox/nNNN-from-<epic>.md` (`085`), `inbox/mNNN-<task>.md` (`132`), `inbox/qNNN-<task>.md` (`250`), `.answers/<id>-<task>.json` (`250`, git-ignored), `.verdicts/<id>-<task>.json` (`221`, git-ignored copies of recorded verdicts; the log stays the record). |\n| `plugins/maestro/skills/maestro-manager/` | The published skill that runs one epic and resumes after restarts (`084`); spawns workers in herdr tabs from `ready` (`125`). |\n| `plugins/maestro/skills/maestro-install/references/herdr.md` | The user-facing herdr setup guide the manager's fallback points to (`125`). |\n| `apps/maestro/src/core/worker-runtime.ts` | `175`: `resolveWorkerRuntime` (`worker_runtime`), `dockerLaunchCommandFor`, the read-only mount list, `filterSettingsLocal`, the token reader and the image tag inputs. `184`: `containerSettingsOverride(worktreePath)` (the `--settings` JSON the container's claude starts with: Bash sandbox off, worktree added to `additionalDirectories`), `liftReadBlock` (`186`: the settings copy without the read block; a `true` in any scope wins, so the key is removed, not overridden), `TAG_INPUTS_LABEL`/`tagInputsLabelValue` (tag inputs recorded on the image) and `diffTagInputs`/`missingImageMessage` (a missing image names what changed since the project's newest labelled one). `176`: user-scope plugins baked into the image (`userSettingsJsonFor`), `imagePluginProbe`/`parseProbeOutput`/`missingPluginMessage`, `isContainerWorker`. `179`: `detectToolchain` (package manager, playwright browsers, apt from `verify_command`), `packageManagerInstall`, `refreshRuntimeWords` (the host-only refresh wording). `180`: `isMarketplaceExcluded` (no `.claude/epics` in the image), `PROJECT_LABEL`/`projectLabelFor`, `planPrune`/`formatPrune`. Plans and writes the build context; spawns nothing. `189`: `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the writable git directories over the read-only `.git`), `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`). `220`: `WORKER_INSTALL_FOLLOWS_ENV` (`MAESTRO_WORKER_INSTALL_FOLLOWS`, set on the prepare step only). `188`: `workerTranscriptDir`, `containerTranscriptDir`, `resumableSession` and `removeWorkerTranscripts` (the kept conversation folder); `workerRunArgs` takes `resumeSessionId`. `resumeCommandFor` lives in `epics.ts`. `191`: `REF_GUARD_READONLY_PATHS` (`.git/packed-refs`, and the default branch's loose ref file when it exists), `refGuardScript` and `installRefGuard` (the `reference-transaction` hook the launcher writes into the host hooks directory, rejecting a container's ref update except its own `task-NNN`), `WORKER_BRANCH_ENV` (`MAESTRO_WORKER_BRANCH`). `199`: `REF_GUARD_LOCK_NOTE` (printed once per launch) and the `aborted` branch of `refGuardScript` that removes leftover pseudo-ref files. `281`: `.git/worktrees` is mounted read-only and only the worker's own admin directory (`worktreeAdminDir`, trusted only when its name and its `gitdir` back-pointer both match the worktree) writable over it, so a container cannot prune, remove or move a sibling's registration; `workerMounts` takes `worktreeAdmin` and `agentFree` (a prepare or install step with no agent may keep the folder writable while the own entry does not exist yet); `256`: `SHARED_WRITABLE_DIRS` (the whole-folder writable shares over the read-only repo root) and `WORKER_WORKTREE_ENV` (`MAESTRO_WORKER_WORKTREE`). See [Epics](sub-concepts/epics.md), \"The docker runtime (`175`)\" and \"Docker worker safety (`191`)\". |\n| `plugins/maestro/scripts/maestro-worker-runtime.cjs` | `175`: the `image`, `run` and `prune` CLI, the one place that spawns `docker`, `claude` or `git` for the container runtime. Copied into projects as `.claude/scripts/maestro-worker-runtime.cjs`. `176`: `run` probes the image for each enabled plugin and refuses one that lacks it. `180`: `prune [--dry-run]` removes stopped worker containers and this project's labelled superseded images (exit 1 on a refused removal or failed query). `282`: the `image` command prunes this project's superseded images after a successful build, never the shared build cache (`prune --build-cache` clears it). |\n| `plugins/maestro/scripts/maestro-epic-channel.cjs` | `246`: the epic doorbell, a stdio channel MCP server (no dependencies) started by `plugins/maestro/.mcp.json`. One tool, `watch_epic`; polls the epic inbox and sends one event per unacknowledged entry (ids and path only). Plugin-only, never copied into a project. See maestro-architecture. |\n| `apps/maestro/src/core/worker-question-gate.ts` | `250`: `checkWorkerQuestion`, the rule behind the question gate (approval stops allowed, any other question refused for a covered worker). Coverage is `questionsGoToManager` in `epics.ts`. |\n| `plugins/maestro/scripts/maestro-manager-question-gate.js` | `266`: `PreToolUse` hook, matcher `AskUserQuestion`. With `manager_plain_questions` on, refuses an epic manager's menu question and asks it to use plain marked text; the approval-escalation question stays a menu. Registered from `hooks.json` and by the install; the plugin copy stands down when the project registers it. |\n| `plugins/maestro/scripts/maestro-worker-question-gate.js` | `250`: `PreToolUse` hook, matcher `AskUserQuestion`. Registered from `hooks.json` and by the install; the plugin copy stands down when the project registers it. |\n| `plugins/maestro/scripts/maestro-validate-tasks.js` | The `PostToolUse` hook. |\n| `plugins/maestro/scripts/maestro-task-status.cjs` | Status CLI (`sync`, `done`, `claim`, `release`, `worktree` (`074`; `188`: adopts the task's existing registered worktree when no live session holds it, see `worktree-adoption.ts`; `196`: starts from `origin/task-NNN` when only that ref exists, prints the base, never fetches; `184`: always creates one for an epic task or a containerized worker, else only when another live session is active; `186`: in a container an empty mount point at the path is accepted, created with `--no-track`; `244`: an ignored task file is copied in with the ignored `.claude` runtime, not refused, see [task-claims](sub-concepts/task-claims.md#ignored-task-file-and-runtime-244)), `freeform-check` (`098`: the worktree decision for a freeform run with no task file; sees live freeform sessions via session.json, not claims; `103`: with another live session it creates a `freeform-<id>` worktree, and `merge` accepts that branch name), `282`: landing cleanup (a refused `.git/config.lock` stop, a clean worktree's ignored files deleted before removal, a landed task's container `node_modules` removed by mark), see [Landing cleanup](sub-concepts/task-claims.md#landing-cleanup-282). `merge` (`076`), `mark-merged <task>` (`146`: clears a done task's `unmerged` flag after a hand merge; `210`: also removes the task's worktree and branch via the clean-up `merge` uses); `done` for a worktree task sets `unmerged` and prints a \"done but NOT merged\" notice, see [Task files](sub-concepts/task-files.md)); `170`: `merge` refuses unless the main checkout is on the default branch (`origin/HEAD`, never a guessed main or master; unset, it refuses and names `git remote set-head origin --auto` or `git remote set-head origin <branch>`, `182`) with no tracked changes outside Maestro's state, runs without a worktree, and prints a `VERIFY` line after merging; `switch-back` returns the main checkout to the default branch (`origin/HEAD`, same refusal) with `!` hand-offs, see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). When every conflicting file on `merge` is a generated plugin lib or its tracked `.claude/scripts/lib` mirror, it names the resolution (resolve `src/core`, run `pnpm refresh:runtime` to rebuild the libs and copy them over the mirrors, run `parity.test.ts`, commit, merge again) instead of leaving a hand-merge of bundle text; if any other file also conflicts it prints no hint (`082`). `083` added: `plan`/`plan-step`/`plan-show` (the orchestrator's success-path tracker in session.json for when TaskCreate is unavailable — `done` refuses while a recorded plan has an unfinished step), `handoff-issues` (prints and clears the SubagentStop hook's verdict/HANDOFF findings), and to `merge`: a dirty-worktree refusal also prints the worktree path and a suggested commit (the user approves it; never auto-committed), a refusal listing untracked main-checkout files that collide with the branch (each marked identical-to-branch or different), and a `SANDBOX-BLOCKED` report with the exact `!` command when git cannot write into the main checkout. `163`: `merge` also refuses while ignored paths exist only in the worktree (`--accept-ignored` waives it), `done` prints that list, and `worktree`/`freeform-check` copy git-excluded nested `.claude` directories in. `173`: `merge` reads `done` from the branch's own tracker (a task committed on its branch in the main checkout), merges `status.json` itself, resolves a conflict in that file alone, and refuses on any other locally modified file the merge would overwrite (named, identical or different, with the resolving command; nothing discarded). It also keeps the set-aside tracker in a backup file in the git directory, re-applies it right after the merge, and refuses while an earlier merge's backup is still on disk; never copy that backup over the tracker (see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). `189`: in a container `merge` and `switch-back` refuse before any git call and print the host command (`refuseInContainer`, `hostCommand`); `worktree` starts from `MAESTRO_WORKER_BASE`. `200`: `post-mortem <task> --file <bullets.md>` appends to `## Post-Mortem` and re-stamps the task file; the exit hook after `merge`, `switch-back`, `rebase`, `mark-merged` and `land-result` runs `stampSharedFiles` (epic `state.json` and task bodies too). `221`: on the host, every `merge` exit (merged, refused, verify failed) runs `deliverMergeOutcome`: a `[manager message]` line typed into a containerized worker's recorded pane (`worker-delivery.ts`) and `acknowledgeMergeRequestReports` on the task's merge-request reports. `238`: only an outcome `mergeOutcomeNotifiesWorker` passes is typed to the worker (merged, verify failed, or a refusal marked `workerFixes`); a refusal caused on the host or in the main checkout (the manager's own change, a staged file, a lock, an ignored folder) is not. After a merge the task worktree is kept while `activeWorkerOfTask` still names a worker; `finish-worker` removes it. `281`: `sync`, `worktree` and the worker-worktree setup call `reportBrokenRegistrations`, which prints every broken task worktree with its recovery commands and never fixes or stops anything. |\n| `apps/maestro/src/core/worktree.ts` | `mainCheckoutRoot`, worktree branch/path naming, `WorktreePointer` (`074`); sibling `worktree-deps.ts` (`135`: lockfile package-manager detection and the missing-dependencies `STOP` notice that `worktree`/`freeform-check` print and `done` refuses on); the queue always resolves to the main checkout. In a worktree run (`104`) the orchestrator writes a missing channel file from the agent's returned payload, and worktree subagents are told their shell starts in the main checkout; see maestro-architecture `channels.md`. `281`: `brokenRegistrations` (sibling `<repo>-task-NNN` folders whose `.git` file names a missing `.git/worktrees/<name>`, so git cannot run there and uncommitted work is stranded), `recoveryCommands` (save the work as a patch from a temporary index, re-add the branch in a new folder, apply, swap folders, `git worktree repair`; `repair` alone cannot recreate a deleted admin directory) and `formatBrokenRegistration`; `fs`/`path` only, shipped through `maestro-session`. |\n| `apps/maestro/src/core/worktree-adoption.ts` | `188`: `worktreeHolders` (sessions whose pointer names the worktree, or the task's claim holder) and `adoptionVerdict` (adopt only a registered worktree of the task's branch with no live holder). Pure; exported through the `maestro-session` bundle and used by `maestro-task-status.cjs`. |\n| `apps/maestro/src/core/worktree-footprint.ts` | `265`: `provisionWorktreeInclude` / `formatWorktreeInclude` copy git-ignored `.worktreeinclude` paths into a new worktree (see [Worktree include](sub-concepts/task-claims.md#worktree-include-265)). `163`: `ignoredOnlyInWorktree` (ignored paths that exist only in the worktree; the list `merge` refuses on and `done` prints; `231`: dependency folders, `node_modules` at any depth, are skipped) and `provisionExcludedDirs` (copies git-excluded nested `.claude` directories into a new worktree). `244`: `isIgnoredFile` and `provisionIgnoredTask` (an ignored task file and the ignored `.claude` runtime, copied into a host worker's worktree). The git runner is injected; `fs`/`path` only. See [Claims](sub-concepts/task-claims.md#worktree-footprint-163) and [Ignored task file (`244`)](sub-concepts/task-claims.md#ignored-task-file-and-runtime-244). |\n| `apps/maestro/src/core/landing-guards.ts` | `170`: `checkReportCommit` (the report guard behind `maestro-epic.cjs report`), `checkTargetCheckout` and `dirtyTrackedPaths` (the merge target guard, Maestro's state dirs excepted), `unwritablePaths` and `switchCommandFor` (switch-back). The git runner is injected; `fs`/`path` only. See [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076) and [Epics](sub-concepts/epics.md). `173`: repo paths (relative to the git top level, `diff.relative=false`) for git output and refusals, project paths converted only by `projectPrefixFor`; `overwrittenByMerge`/`formatOverwriteRefusal` (the named overwrite refusal) and `mergeTaskTrackers` (the tracker's three-way merge). `201`: `OverwrittenPath` gains `onBranch` and `inHead`; a path the branch lacks is never \"identical\", and a file new in this checkout is committed, never restored. `189`: `checkReportCommit` takes `defaultRef` (a container's base commit instead of its own view of the default branch). `191`: the commit range excludes everything reachable from the launch base, the local and `origin` default branch, and each `rebase (finish) ... onto <sha>` target in the task branch's reflog (`exclusionsFor`, `rebaseTargets`, `ownCommitsOf`), so a rebase onto a newer main leaves only the task's own commits. `200`: `mergedDefaultTips` also excludes the default-branch tip each `merge <default>` in the branch reflog brought in. `221`: `declaresDone` and `isMergeRequestReport` also classify inbox reports for `epics.ts` (the `watch` line's kind, merge-request acknowledgement). |\n| `apps/maestro/src/core/landing-pr.ts` | `193`: `planPrLanding`, the `pr-plan` check (base from `origin/HEAD`, PR skill availability). See [Landing](sub-concepts/landing.md#pull-request-landing-193). |\n| `apps/maestro/src/core/landing.ts` | `192`: `resolveLandingSettings` (the `landing` block), `isNeverCommitPath`/`isAutoCommitPath`, `waitForLocks`, `commitAutoPaths`/`undoAutoCommit`, `setAsidePaths`, `regenerateConflicts`/`undoRegeneration`, `snapshotCheckout`/`checkoutDifferences` (the `switch-back` overwrite check), `reachableFromDefault` (`mark-merged --merged-as`). See [Landing](sub-concepts/landing.md). |\n| `apps/maestro/src/core/landing-record.ts` | `192`: the `landing` record type (`merged` / `pr-opened` / `refused`), `parseLandingRecord`, `formatLandingRecord`, `newestLanding`. Pure. |\n| `apps/maestro/src/core/landing-user-files.ts` | `192`: `snapshotUserFiles`, `restoreUserFiles`, `saveUserFiles`, `changedUserFiles`, `addedUserFiles` (untracked and ignored files around a git step, with `COPY_LIMITS`). |\n| `apps/maestro/src/core/landing-plan.ts` | `212`: `planMerge`, `formatMergePlan`: the read-only `merge-plan` report (READY/NEEDS, change classes, `BEHIND`/`merges`, one quoted command per `STEP`). See [Landing](sub-concepts/landing.md#merge-plan-and-one-approval-212). |\n| `apps/maestro/src/core/verify-command.ts` | `170`: `resolveVerifyCommand` (`verify_command` in `maestro.json`, else a `verify` or `test` script, else none) and `formatVerifyResult` (the `VERIFY PASSED`/`FAILED`/`NOT CONFIGURED` line). Reads only; `merge` runs the command. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js` | `PreToolUse`/`Skill` hook injecting the active task's `## Post-Mortem` section and `postmortems.log` tail before `/maestro-post-mortem` runs. |\n| `apps/maestro/src/core/human-review-gate.ts` | `130`'s gate logic; `isReviewFile` and the `.review(-N).md` pattern. `<task>.review.md` and `<task>.review-N.md` sit in `.claude/maestro-tasks/` but are not tasks: `listTaskFiles` in `tasks.ts` (and its twin `maestro-tasks.cjs`) skips them, and also drops same-numbered side files with no `## Acceptance criteria` (`196`, `withoutSideFiles`). Any new lister must do the same. |\n| `apps/maestro/src/core/gate-project.ts` | `190`: the one project-root walk (`projectRootCandidates`, `locateSessions` for gates; `maestroProjectDirs` for writers; `checkoutRootOf`, `enclosingProjectRoot`), shared with `session-name.ts` and `hook-arbitration.ts`. `fs`/`path` only. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | `PreToolUse`/`AskUserQuestion` hook denying the question until the round's review file exists. `190`: resolves the project from any folder in the checkout; accepts the review file from the session's checkout, the state's checkout or the main checkout; asks the user when it cannot tell whether a stop applies. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | Writes a new batch from structured slice JSON, then calls the same `sync()`. Root = nearest ancestor with `.claude/maestro.json`, else git root, else start dir (`071`). `200`: refuses a stale container view before writing anything, and stamps each file it writes. |\n| `plugins/maestro/skills/to-maestro-tasks/` | The authoring skill. |\n| `apps/maestro/src/renderer/src/routes/maestro-tasks.tsx` | The app's view (Open/Closed filter, epic badge (`components/epic-badge.tsx`, the task's `epic` slug, beside the status badge in rows and the detail header), claim badge, Copy prompt, Run with Claude via `claude.preview` + the confirmation dialog, Close, Delete); owns the `tasks:subscribe` call and applies pushed updates over the loader's initial value. |\n| `apps/maestro/src/renderer/src/utils/maestro-tasks.ts` | Thin `window.maestro.tasks` wrappers: `getMaestroTasks`, `closeMaestroTask`, `deleteMaestroTask` (each close/delete returns the full recomputed list). |\n| `apps/maestro/src/main/ipc.ts` | `tailTasks` wiring — `taskTails`/`taskSubscribers`, retargeted on project switch. |\n| `apps/maestro/src/shared/ipc.ts` | The `tasks:subscribe`/`tasks:unsubscribe`/`tasks:init`/`tasks:update` channel contract. |\n| `apps/maestro/src/preload/index.ts` | Exposes `window.maestro.tasks.subscribe`. |\n\n## Stale container view (`221`)\n\nA Docker worker can see an older `state.json` and `status.json` than the host's: the host replaces them\nby rename, which a running container may never see, while a NEW file is always visible. So a\ncontainerized worker writes only new files when its view is stale, and never rewrites `state.json`.\nThis narrows [Epics](sub-concepts/epics.md)' \"Docker worker safety (`191`)\" bullet \"Stale shared\nfiles\": a stale `state.json` no longer refuses a worker's `report`, `review-request` or verdict check.\n\n- **Loose reads.** `readEpicStateLoose` (no freshness check) backs read-only decisions that do not\n  change while a worker runs: `epicOfTask` (plain `readTaskTracker`), `recordedWorker`,\n  `approvalRouteForTask`, and the existence checks in `writeReport`/`writeReviewRequest`.\n  `readEpicState` still refuses a stale view for everything that writes `state.json`.\n- **Stale writes go to new files.** `viewIsStale` (container and `!isFreshShared`) routes `report` and\n  `review-request` through `looseViewOf` under the epic lock: the inbox file is written, the log is not.\n  The manager sees it as an orphan inbox entry (`orphanInboxEntries`, now also `mNNN` review pointers,\n  read back from the pointer's `Review file`/`Round` header lines). The host's `updateState` path\n  adopts those review pointers (`adoptOrphanReviews`).\n- **Verdicts as files.** `recordReviewVerdict` on the host also writes `.verdicts/<id>-<task>.json`\n  (`persistVerdict`, git-ignored folder). In a stale container it only **confirms** a verdict already\n  in the log or a `.verdicts/` file, else throws telling the worker to wait for the manager's\n  `[manager message]` line. `unacknowledgedReports` treats a `.verdicts/` file as deciding its request.\n- **Merge outcome.** `acknowledgeMergeRequestReports` acks the task's merge-request reports after the\n  host's `merge` acted on them (no write when none wait).\n- **`watch` lines** now name the entry's kind (`manager review request, round N`, `note`,\n  `merge request report`, `done report`, `report`), its task or sending epic, and say to run\n  `reports <slug>` before replying. `watchEndLine`/`waitingInboxCount` give the line a watcher ends\n  with: how many entries still wait, and to re-arm `watch` under Monitor.\n\n## Relationships\n\n- `maestro-architecture` — the orchestrator that consumes the queue, and the `success-path` the hook\n  validates against.\n- `plugin-libs-parity` (in `apps/maestro/.claude/skills`) — the generation rule this file is the\n  documented exception to.\n- `log-view` (in `apps/maestro/.claude/skills`) — the Session Log tail this queue's live-update\n  pipeline mirrors: main-process poller, subscribe/unsubscribe IPC, single-owner-per-window tail,\n  retargeted on project switch. The two are separate implementations by design, not a shared module\n  — see [Live updates](sub-concepts/live-task-updates.md).\n\n## Sub-concepts\n\n- [Task files and the cascade](sub-concepts/task-files.md) — the format, `blockedBy`, `status.json`,\n  and the batch write via `maestro-write-tasks.cjs`.\n- [TaskCreate validation](sub-concepts/task-validation.md) — the hook, its warnings, its limits.\n- [Claims](sub-concepts/task-claims.md) — `066`'s `claims/` overlay, liveness, reaping, the\n  second parity pair, `074`'s worktree isolation (queue root stays the main checkout), and `098`'s\n  freeform session presence, `freeform-check`, `103`'s `freeform-<id>` worktree, and `163`'s worktree\n  footprint (ignored-only refusal, nested `.claude` copies).\n- [Epics](sub-concepts/epics.md) — `084`: grouping tasks, the `epic` tracker field, the manager's\n  report inbox with acknowledgement, and the design decisions; `085`: cross-epic notes between\n  managers and the policy for what affects another epic; `125`: `ready`, the manager's spawn list; `158`: `boundary`, the start and end skill boundaries; `245`: a note that needs a reply and opening a closed manager; `238`, `266` and `281`: the epics.ts additions (the epics.ts row above; the sub-concept page is not yet updated for any of these).\n- [Landing](sub-concepts/landing.md) — `192`: the `landing` settings (auto-commit, never-commit, lock,\n  regenerate), the `landing` record in the tracker, `mark-merged --merged-as`, and the `switch-back`\n  refusal on a local file. `212`: the merge plan and the one-approval sequence, the landing-record commit, stray copies and the verify log. `288`: a Docker worker's merge (the merge turn, the test record, launch records and failure routing).\n- [Delete and `postmortems.log`](sub-concepts/delete-and-postmortems.md) — `deleteTask`, the\n  committed post-mortem history, and the context hook that feeds `/maestro-post-mortem`.\n- [Live updates on the `/maestro-tasks` route](sub-concepts/live-task-updates.md) — `tailTasks` and\n  the `tasks:subscribe` push channel.\n",
-    "contentHash": "sha256:77482be4d1c6da14fcee07322e1e6de9e1f348c5cf365f44c37fc9a2c2218c2f"
+    "body": "---\nname: task-queue\ndescription: \"Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task.\"\nmetadata:\n  type: concept-skill\n  version: \"4.42\"\n  last-update: 57716a4998e5cea66fe34107770250c2d0aba150\n---\n\n# Task queue\n\nA queue of ready-to-run prompts that `/to-maestro-tasks` writes under\n`<project>/.claude/maestro-tasks/`, one numbered markdown file per vertical slice\n(`001-verify-workflow-canvas-interactions.md`). The Maestro orchestrator picks them up, classifies\neach, and runs it; the desktop app's `/maestro-tasks` route shows the same queue.\n\nThe files are workflow-agnostic prompts — a title, what to build, and acceptance criteria — not\ninstructions to a specific agent. Classification is the orchestrator's job at run time. `status.json`\nin the same directory holds `{ status, blockedBy }` per file; `blockedBy` is parsed out of the task\nfile and cascades, so closing one task can make several ready at once — see\n[Task files and the cascade](sub-concepts/task-files.md).\n\n## Two implementations that must agree\n\n`apps/maestro/src/core/tasks.ts` (the app) and `plugins/maestro/scripts/lib/maestro-tasks.cjs` (the\norchestrator) both implement the cascade. **`maestro-tasks.cjs` is the one lib file that is NOT\ngenerated** — it has no `plugin-entries/` source, and is hand-maintained in sync with `tasks.ts`\nprecisely so a close from the UI and one from the orchestrator cannot disagree about which tasks are\nready. Changing the cascade in one place and not the other is the failure mode this arrangement\nexists to prevent.\n\n**A second pair, added by `066`, does the same for claims** — `claims.ts` against hand-written logic\ninside `maestro-task-status.cjs`; see [Claims](sub-concepts/task-claims.md).\n\n## The validation hook\n\n`maestro-validate-tasks.js` is a `PostToolUse` hook on `TaskCreate` that checks each created task\nagainst the selected workflow's success path and warns — **always non-blocking, always advisory** —\non a mismatch or a skipped step. See [TaskCreate validation](sub-concepts/task-validation.md).\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `<project>/.claude/maestro-tasks/NNN-*.md` | The prompts. |\n| `<project>/.claude/maestro-tasks/status.json` | Status + `blockedBy` per file. |\n| `<project>/.claude/maestro-tasks/views/` | Generated plan pages (`.html`, `157`), not tasks. Listers read only the `.md` files directly in `maestro-tasks/`, so a page here is never listed; no hook removes the folder. |\n| `<project>/.claude/maestro-tasks/notes/` | Worker side files (reports, timings, notes about a task) (`196`). Not tasks: a folder keeps them out of the queue, and `withoutSideFiles` drops a same-numbered file with no `## Acceptance criteria`. |\n| `apps/maestro/src/core/tasks.ts` | `tasksDirFor`, `parseBlockedBy`, `listTasks`, `closeTask`, `deleteTask`, `extractPostMortemSection` (cut by the shared `sectionOf`, also used by `parseBlockedBy`), `setTaskEpic`, `readTaskTracker`, `tailTasks` (the live-update tail), `withoutSideFiles` (`196`, twin in `maestro-tasks.cjs`). |\n| `<project>/.claude/postmortems.log` | Committed history of deleted tickets' `## Post-Mortem` sections. |\n| `plugins/maestro/scripts/lib/maestro-tasks.cjs` | Hand-maintained twin. `191`: its stamp helpers (`stampName`, `stampExisting`, the fresh check) twin `shared-stamp.ts`; `assertFreshStatus` refuses a container's stale tracker, and a task file whose `## Blocked by` disagrees with the tracker. `200`: `appendPostMortem` (twin of `tasks.ts`'s), which re-stamps the file it wrote. |\n| `apps/maestro/src/core/shared-stamp.ts` | `191`: `writeStamped`, `stampExisting`, `stampSharedFiles` (the launcher stamps the tracker, each epic's `state.json` and, `200`, every task body before a container starts; `stampTaskBodies`, `taskBodyFiles`, `assertFreshTaskBodies`), `isFreshShared`, `assertFreshShared`, `staleSharedMessage`. A writer leaves an empty file `<name>.<sha256-20>` in a git-ignored `.stamps/` folder (that folder's own `.gitignore` holds `*`). Twin: `maestro-tasks.cjs`; `test/core/shared-stamp-191.test.ts` compares the names. Used by `tasks.ts` and `epics.ts`. |\n| `apps/maestro/src/core/claims.ts` | `claimTask`, `releaseTask`, `readClaims`, `isSessionLive`, `ensureClaimsDir`, `claimSessionName`, `deleteClaimIfAny` (`066`); `tasks.ts` re-exports `claimTask`/`releaseTask`/`claimsDirFor`. |\n| `apps/maestro/src/core/session-heartbeat.ts` | `141`: `heartbeatVerdict` (the liveness rule `isSessionLive` applies first), `heartbeatTick` and the process probes behind the detached watcher that `plugins/maestro/scripts/maestro-session-heartbeat.js` (SessionStart) spawns. See [Claims](sub-concepts/task-claims.md#the-session-heartbeat-141). |\n| `<project>/.claude/maestro-tasks/claims/` | Per-task claim files (`066`); git-ignored, deleted on uninstall. |\n| `<project>/.claude/maestro-tasks/views/` | Generated HTML plan pages (`172`); git-ignored by the committed-mode `# Maestro` block, regenerated on demand, never committed. |\n| `apps/maestro/src/core/manager-approval.ts` | `194`: `approvalRoute` (`manager-judges` / `ask-manager` / `ask-here`), `resolveApprovalsInManager`, the signed approval records (`signingPayload`, `findApproval`, `checkApproval`) and `recordUserAnswer`; `approvalsDir` (`MAESTRO_APPROVALS_DIR` override). See [User-answered approvals](sub-concepts/epics.md#user-answered-approvals-194). |\n| `apps/maestro/src/core/manager-channels.ts` | `249`: `installedMaestroMarketplace` (the plugin's marketplace from the install, or null), `channelFlagFor`, and the blocked-channels record (`readChannelsBlocked`, `CHANNELS_BLOCKED_FILE`). See the channel-flag bullet in `maestro-architecture`. |\n| `apps/maestro/src/core/approval-guard.ts` | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`). `231`: `containerProtections` (the guard's own check that the container's protections hold) turns the text checks off; the path checks stay on. `241`: `renamedManagerHint` adds the renamed-manager hint to a refused `approve`/`approval-escalate` (command hit only); it never authorises. `237`: it returns `failed` (`approvals` or `key`, or none) with a reason, and `textChecksNote`/`approvalGuardReason` append the reason to a refusal given while the text checks are on in a container, so a mis-detected container can be told from a real refusal. |\n| `apps/maestro/src/core/shell-commands.ts` | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | `194`: `PreToolUse` hook (`Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor\\|REPL`) denying a session's touch of the approval records and signing key; exempt from the plugin-copy stand-down (see `installing-maestro`'s hook-arbitration). `200`: when `lib/maestro-epic.cjs` cannot load, `git commit`/`git merge` through a shell tool is asked, never allowed. |\n| `apps/maestro/src/core/epics.ts` | Epic state, membership (`setTaskEpic` writes the tracker's `epic` field) and the report inbox (`084`), cross-epic notes and dependencies (`085`), the manager's spawn list `readyTasks` (`125`); `176`: the `watch` pointer lines (`newInboxAnnouncements`, `inboxPointer`), the containerized wording (`deliveryWords`, `reviewDeliveryWords`) and `MANAGER_MESSAGE_MARKER`; shipped as generated `lib/maestro-epic.cjs` behind `scripts/maestro-epic.cjs`. `173`: review ids (`mNNN`) are allocated from the log plus the inbox and claimed by an exclusive `inbox/mNNN-<task>.md` file, as report ids are. `221`: a container whose `state.json` is behind the host's no longer refuses a worker's write — see [Stale container view](#stale-container-view-221). `245`: `state.manager` also records the creating session's `session_id` (`setManager` keeps the recorded id on a rename), a note written with `--needs-reply` carries `needs_reply` (header line `Needs reply: yes`; `watch` and `inboxPointer` mark it), `openManagerPlan` (resume `claude --resume <id>` when an id is recorded, else a fresh `/maestro-manager <slug>`, launched from the main checkout; throws when the manager is live) with `formatOpenManagerPlan`, and `openPolicyFor` (`never` / `open` / `ask`, from the `open_closed_managers` config). The `maestro-epic` entry also re-exports `addOpenClosedManagerAlways` and `isManagerSessionLive`. `246`: `newInboxViews` (fresh entries for a poll, deduplicated through a `seen` set) and `waitingInboxViews` (every waiting entry, oldest first, with its file path) are the structured views the doorbell server uses; `newInboxAnnouncements` is built on `newInboxViews`. `266`: `epicOfManagerSession` (the epic whose recorded `manager.session_id` is the session, matched on the id and never the name, so a renamed manager is still found; the manager question gate's lookup). `238`: `activeWorkerOfTask` (the task's recorded, unfinished worker as `{ epic, name }`, else null; while it is non-null the host `merge` keeps the task worktree, and `finish-worker` removes it) and `launchPane` (the pane a launcher records: `--pane`, else `HERDR_PANE_ID`, for a first launch and a resume alike, so a worker relaunched in a new tab records its new pane). `281`: `EpicReadyView.brokenWorktrees` (the epic's own task folders from `brokenRegistrations`, matched by `task-NNN` branch), which `formatReady` prints with the recovery commands. `288`: the state fields `merge_turn`, `tested`, `suite_attempts` and `suite_routes`, with `claimMergeTurn`/`releaseMergeTurn`/`mergeTurnOf`, `recordTestRecord`/`readTestRecord`, `recordSuiteFailure`/`suiteRouteOf`, `mergeRuntimeOf`, `epicSlugForTask` and `userApprovedMerge` (see [Landing](sub-concepts/landing.md)). The tracker's `epic` field is the worker's to erase, so the two lookups fall back to every epic's recorded workers. |\n| `apps/maestro/src/core/merge-trust.ts` | `288`: what a merge may trust (`planTrust`, `classifyHostRun`, `decideFailure`, `resolveMergeRuntime`, the launch records the host launcher writes outside every container mount). `fs`/`path` only; also imported by `manager-approval.ts`. See [Landing](sub-concepts/landing.md). |\n| `apps/maestro/src/core/epic-boundary.ts` | `158`'s `boundary` command: whether an epic's start or end skills are due, the once-only claim, and the scope file; its git calls are read-only. `210`: the base is also recorded on an epic task's first claim, and an end scope with no base uses the merged tasks' landing commits. `173`: the end check counts unacknowledged inbox files by handle, including ones the log no longer lists. See [Epics](sub-concepts/epics.md#epic-boundaries-boundary-158). |\n| `<project>/.claude/epics/<slug>/` | `EPIC.md`, `state.json`, `inbox/rNNN-<task>.md` (`084`), `inbox/nNNN-from-<epic>.md` (`085`), `inbox/mNNN-<task>.md` (`132`), `inbox/qNNN-<task>.md` (`250`), `.answers/<id>-<task>.json` (`250`, git-ignored), `.verdicts/<id>-<task>.json` (`221`, git-ignored copies of recorded verdicts; the log stays the record), `post-mortem.json` (`252`: the epic's post-mortem items, written only through `maestro-epic.cjs post-mortem-add|review|decide`). |\n| `plugins/maestro/skills/maestro-manager/` | The published skill that runs one epic and resumes after restarts (`084`); spawns workers in herdr tabs from `ready` (`125`). |\n| `plugins/maestro/skills/maestro-install/references/herdr.md` | The user-facing herdr setup guide the manager's fallback points to (`125`). |\n| `apps/maestro/src/core/worker-runtime.ts` | `175`: `resolveWorkerRuntime` (`worker_runtime`), `dockerLaunchCommandFor`, the read-only mount list, `filterSettingsLocal`, the token reader and the image tag inputs. `184`: `containerSettingsOverride(worktreePath)` (the `--settings` JSON the container's claude starts with: Bash sandbox off, worktree added to `additionalDirectories`), `liftReadBlock` (`186`: the settings copy without the read block; a `true` in any scope wins, so the key is removed, not overridden), `TAG_INPUTS_LABEL`/`tagInputsLabelValue` (tag inputs recorded on the image) and `diffTagInputs`/`missingImageMessage` (a missing image names what changed since the project's newest labelled one). `176`: user-scope plugins baked into the image (`userSettingsJsonFor`), `imagePluginProbe`/`parseProbeOutput`/`missingPluginMessage`, `isContainerWorker`. `179`: `detectToolchain` (package manager, playwright browsers, apt from `verify_command`), `packageManagerInstall`, `refreshRuntimeWords` (the host-only refresh wording). `180`: `isMarketplaceExcluded` (no `.claude/epics` in the image), `PROJECT_LABEL`/`projectLabelFor`, `planPrune`/`formatPrune`. Plans and writes the build context; spawns nothing. `189`: `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the writable git directories over the read-only `.git`), `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`). `220`: `WORKER_INSTALL_FOLLOWS_ENV` (`MAESTRO_WORKER_INSTALL_FOLLOWS`, set on the prepare step only). `188`: `workerTranscriptDir`, `containerTranscriptDir`, `resumableSession` and `removeWorkerTranscripts` (the kept conversation folder); `workerRunArgs` takes `resumeSessionId`. `resumeCommandFor` lives in `epics.ts`. `191`: `REF_GUARD_READONLY_PATHS` (`.git/packed-refs`, and the default branch's loose ref file when it exists), `refGuardScript` and `installRefGuard` (the `reference-transaction` hook the launcher writes into the host hooks directory, rejecting a container's ref update except its own `task-NNN`), `WORKER_BRANCH_ENV` (`MAESTRO_WORKER_BRANCH`). `199`: `REF_GUARD_LOCK_NOTE` (printed once per launch) and the `aborted` branch of `refGuardScript` that removes leftover pseudo-ref files. `281`: `.git/worktrees` is mounted read-only and only the worker's own admin directory (`worktreeAdminDir`, trusted only when its name and its `gitdir` back-pointer both match the worktree) writable over it, so a container cannot prune, remove or move a sibling's registration; `workerMounts` takes `worktreeAdmin` and `agentFree` (a prepare or install step with no agent may keep the folder writable while the own entry does not exist yet); `256`: `SHARED_WRITABLE_DIRS` (the whole-folder writable shares over the read-only repo root) and `WORKER_WORKTREE_ENV` (`MAESTRO_WORKER_WORKTREE`). See [Epics](sub-concepts/epics.md), \"The docker runtime (`175`)\" and \"Docker worker safety (`191`)\". |\n| `plugins/maestro/scripts/maestro-worker-runtime.cjs` | `175`: the `image`, `run` and `prune` CLI, the one place that spawns `docker`, `claude` or `git` for the container runtime. Copied into projects as `.claude/scripts/maestro-worker-runtime.cjs`. `176`: `run` probes the image for each enabled plugin and refuses one that lacks it. `180`: `prune [--dry-run]` removes stopped worker containers and this project's labelled superseded images (exit 1 on a refused removal or failed query). `282`: the `image` command prunes this project's superseded images after a successful build, never the shared build cache (`prune --build-cache` clears it). |\n| `plugins/maestro/scripts/maestro-epic-channel.cjs` | `246`: the epic doorbell, a stdio channel MCP server (no dependencies) started by `plugins/maestro/.mcp.json`. One tool, `watch_epic`; polls the epic inbox and sends one event per unacknowledged entry (ids and path only). Plugin-only, never copied into a project. See maestro-architecture. |\n| `apps/maestro/src/core/worker-question-gate.ts` | `250`: `checkWorkerQuestion`, the rule behind the question gate (approval stops allowed, any other question refused for a covered worker). Coverage is `questionsGoToManager` in `epics.ts`. |\n| `plugins/maestro/scripts/maestro-manager-question-gate.js` | `266`: `PreToolUse` hook, matcher `AskUserQuestion`. With `manager_plain_questions` on, refuses an epic manager's menu question and asks it to use plain marked text; the approval-escalation question stays a menu. Registered from `hooks.json` and by the install; the plugin copy stands down when the project registers it. |\n| `plugins/maestro/scripts/maestro-worker-question-gate.js` | `250`: `PreToolUse` hook, matcher `AskUserQuestion`. Registered from `hooks.json` and by the install; the plugin copy stands down when the project registers it. |\n| `plugins/maestro/scripts/maestro-validate-tasks.js` | The `PostToolUse` hook. |\n| `plugins/maestro/scripts/maestro-task-status.cjs` | Status CLI (`sync`, `done`, `claim`, `release`, `worktree` (`074`; `188`: adopts the task's existing registered worktree when no live session holds it, see `worktree-adoption.ts`; `196`: starts from `origin/task-NNN` when only that ref exists, prints the base, never fetches; `184`: always creates one for an epic task or a containerized worker, else only when another live session is active; `186`: in a container an empty mount point at the path is accepted, created with `--no-track`; `244`: an ignored task file is copied in with the ignored `.claude` runtime, not refused, see [task-claims](sub-concepts/task-claims.md#ignored-task-file-and-runtime-244)), `freeform-check` (`098`: the worktree decision for a freeform run with no task file; sees live freeform sessions via session.json, not claims; `103`: with another live session it creates a `freeform-<id>` worktree, and `merge` accepts that branch name), `282`: landing cleanup (a refused `.git/config.lock` stop, a clean worktree's ignored files deleted before removal, a landed task's container `node_modules` removed by mark), see [Landing cleanup](sub-concepts/task-claims.md#landing-cleanup-282). `merge` (`076`), `mark-merged <task>` (`146`: clears a done task's `unmerged` flag after a hand merge; `210`: also removes the task's worktree and branch via the clean-up `merge` uses); `done` for a worktree task sets `unmerged` and prints a \"done but NOT merged\" notice, see [Task files](sub-concepts/task-files.md)); `170`: `merge` refuses unless the main checkout is on the default branch (`origin/HEAD`, never a guessed main or master; unset, it refuses and names `git remote set-head origin --auto` or `git remote set-head origin <branch>`, `182`) with no tracked changes outside Maestro's state, runs without a worktree, and prints a `VERIFY` line after merging; `switch-back` returns the main checkout to the default branch (`origin/HEAD`, same refusal) with `!` hand-offs, see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). When every conflicting file on `merge` is a generated plugin lib or its tracked `.claude/scripts/lib` mirror, it names the resolution (resolve `src/core`, run `pnpm refresh:runtime` to rebuild the libs and copy them over the mirrors, run `parity.test.ts`, commit, merge again) instead of leaving a hand-merge of bundle text; if any other file also conflicts it prints no hint (`082`). `083` added: `plan`/`plan-step`/`plan-show` (the orchestrator's success-path tracker in session.json for when TaskCreate is unavailable — `done` refuses while a recorded plan has an unfinished step), `handoff-issues` (prints and clears the SubagentStop hook's verdict/HANDOFF findings), and to `merge`: a dirty-worktree refusal also prints the worktree path and a suggested commit (the user approves it; never auto-committed), a refusal listing untracked main-checkout files that collide with the branch (each marked identical-to-branch or different), and a `SANDBOX-BLOCKED` report with the exact `!` command when git cannot write into the main checkout. `163`: `merge` also refuses while ignored paths exist only in the worktree (`--accept-ignored` waives it), `done` prints that list, and `worktree`/`freeform-check` copy git-excluded nested `.claude` directories in. `173`: `merge` reads `done` from the branch's own tracker (a task committed on its branch in the main checkout), merges `status.json` itself, resolves a conflict in that file alone, and refuses on any other locally modified file the merge would overwrite (named, identical or different, with the resolving command; nothing discarded). It also keeps the set-aside tracker in a backup file in the git directory, re-applies it right after the merge, and refuses while an earlier merge's backup is still on disk; never copy that backup over the tracker (see [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076)). `189`: in a container `merge` and `switch-back` refuse before any git call and print the host command (`refuseInContainer`, `hostCommand`); `worktree` starts from `MAESTRO_WORKER_BASE`. `200`: `post-mortem <task> --file <bullets.md>` appends to `## Post-Mortem` and re-stamps the task file; the exit hook after `merge`, `switch-back`, `rebase`, `mark-merged` and `land-result` runs `stampSharedFiles` (epic `state.json` and task bodies too). `221`: on the host, every `merge` exit (merged, refused, verify failed) runs `deliverMergeOutcome`: a `[manager message]` line typed into a containerized worker's recorded pane (`worker-delivery.ts`) and `acknowledgeMergeRequestReports` on the task's merge-request reports. `238`: only an outcome `mergeOutcomeNotifiesWorker` passes is typed to the worker (merged, verify failed, or a refusal marked `workerFixes`); a refusal caused on the host or in the main checkout (the manager's own change, a staged file, a lock, an ignored folder) is not. After a merge the task worktree is kept while `activeWorkerOfTask` still names a worker; `finish-worker` removes it. `281`: `sync`, `worktree` and the worker-worktree setup call `reportBrokenRegistrations`, which prints every broken task worktree with its recovery commands and never fixes or stops anything. |\n| `apps/maestro/src/core/worktree.ts` | `mainCheckoutRoot`, worktree branch/path naming, `WorktreePointer` (`074`); sibling `worktree-deps.ts` (`135`: lockfile package-manager detection and the missing-dependencies `STOP` notice that `worktree`/`freeform-check` print and `done` refuses on); the queue always resolves to the main checkout. In a worktree run (`104`) the orchestrator writes a missing channel file from the agent's returned payload, and worktree subagents are told their shell starts in the main checkout; see maestro-architecture `channels.md`. `281`: `brokenRegistrations` (sibling `<repo>-task-NNN` folders whose `.git` file names a missing `.git/worktrees/<name>`, so git cannot run there and uncommitted work is stranded), `recoveryCommands` (save the work as a patch from a temporary index, re-add the branch in a new folder, apply, swap folders, `git worktree repair`; `repair` alone cannot recreate a deleted admin directory) and `formatBrokenRegistration`; `fs`/`path` only, shipped through `maestro-session`. |\n| `apps/maestro/src/core/worktree-adoption.ts` | `188`: `worktreeHolders` (sessions whose pointer names the worktree, or the task's claim holder) and `adoptionVerdict` (adopt only a registered worktree of the task's branch with no live holder). Pure; exported through the `maestro-session` bundle and used by `maestro-task-status.cjs`. |\n| `apps/maestro/src/core/worktree-footprint.ts` | `265`: `provisionWorktreeInclude` / `formatWorktreeInclude` copy git-ignored `.worktreeinclude` paths into a new worktree (see [Worktree include](sub-concepts/task-claims.md#worktree-include-265)). `163`: `ignoredOnlyInWorktree` (ignored paths that exist only in the worktree; the list `merge` refuses on and `done` prints; `231`: dependency folders, `node_modules` at any depth, are skipped) and `provisionExcludedDirs` (copies git-excluded nested `.claude` directories into a new worktree). `244`: `isIgnoredFile` and `provisionIgnoredTask` (an ignored task file and the ignored `.claude` runtime, copied into a host worker's worktree). The git runner is injected; `fs`/`path` only. See [Claims](sub-concepts/task-claims.md#worktree-footprint-163) and [Ignored task file (`244`)](sub-concepts/task-claims.md#ignored-task-file-and-runtime-244). |\n| `apps/maestro/src/core/landing-guards.ts` | `170`: `checkReportCommit` (the report guard behind `maestro-epic.cjs report`), `checkTargetCheckout` and `dirtyTrackedPaths` (the merge target guard, Maestro's state dirs excepted), `unwritablePaths` and `switchCommandFor` (switch-back). The git runner is injected; `fs`/`path` only. See [Finishing](sub-concepts/task-claims.md#finishing-a-worktree-task-076) and [Epics](sub-concepts/epics.md). `173`: repo paths (relative to the git top level, `diff.relative=false`) for git output and refusals, project paths converted only by `projectPrefixFor`; `overwrittenByMerge`/`formatOverwriteRefusal` (the named overwrite refusal) and `mergeTaskTrackers` (the tracker's three-way merge). `201`: `OverwrittenPath` gains `onBranch` and `inHead`; a path the branch lacks is never \"identical\", and a file new in this checkout is committed, never restored. `189`: `checkReportCommit` takes `defaultRef` (a container's base commit instead of its own view of the default branch). `191`: the commit range excludes everything reachable from the launch base, the local and `origin` default branch, and each `rebase (finish) ... onto <sha>` target in the task branch's reflog (`exclusionsFor`, `rebaseTargets`, `ownCommitsOf`), so a rebase onto a newer main leaves only the task's own commits. `200`: `mergedDefaultTips` also excludes the default-branch tip each `merge <default>` in the branch reflog brought in. `221`: `declaresDone` and `isMergeRequestReport` also classify inbox reports for `epics.ts` (the `watch` line's kind, merge-request acknowledgement). |\n| `apps/maestro/src/core/landing-pr.ts` | `193`: `planPrLanding`, the `pr-plan` check (base from `origin/HEAD`, PR skill availability). See [Landing](sub-concepts/landing.md#pull-request-landing-193). |\n| `apps/maestro/src/core/landing.ts` | `192`: `resolveLandingSettings` (the `landing` block), `isNeverCommitPath`/`isAutoCommitPath`, `waitForLocks`, `commitAutoPaths`/`undoAutoCommit`, `setAsidePaths`, `regenerateConflicts`/`undoRegeneration`, `snapshotCheckout`/`checkoutDifferences` (the `switch-back` overwrite check), `reachableFromDefault` (`mark-merged --merged-as`). See [Landing](sub-concepts/landing.md). |\n| `apps/maestro/src/core/landing-record.ts` | `192`: the `landing` record type (`merged` / `pr-opened` / `refused`), `parseLandingRecord`, `formatLandingRecord`, `newestLanding`. Pure. |\n| `apps/maestro/src/core/landing-user-files.ts` | `192`: `snapshotUserFiles`, `restoreUserFiles`, `saveUserFiles`, `changedUserFiles`, `addedUserFiles` (untracked and ignored files around a git step, with `COPY_LIMITS`). |\n| `apps/maestro/src/core/landing-plan.ts` | `212`: `planMerge`, `formatMergePlan`: the read-only `merge-plan` report (READY/NEEDS, change classes, `BEHIND`/`merges`, one quoted command per `STEP`). See [Landing](sub-concepts/landing.md#merge-plan-and-one-approval-212). |\n| `apps/maestro/src/core/verify-command.ts` | `170`: `resolveVerifyCommand` (`verify_command` in `maestro.json`, else a `verify` or `test` script, else none) and `formatVerifyResult` (the `VERIFY PASSED`/`FAILED`/`NOT CONFIGURED` line). Reads only; `merge` runs the command. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js` | `PreToolUse`/`Skill` hook injecting the active task's `## Post-Mortem` section and `postmortems.log` tail before `/maestro-post-mortem` runs. |\n| `apps/maestro/src/core/human-review-gate.ts` | `130`'s gate logic; `isReviewFile` and the `.review(-N).md` pattern. `<task>.review.md` and `<task>.review-N.md` sit in `.claude/maestro-tasks/` but are not tasks: `listTaskFiles` in `tasks.ts` (and its twin `maestro-tasks.cjs`) skips them, and also drops same-numbered side files with no `## Acceptance criteria` (`196`, `withoutSideFiles`). Any new lister must do the same. |\n| `apps/maestro/src/core/gate-project.ts` | `190`: the one project-root walk (`projectRootCandidates`, `locateSessions` for gates; `maestroProjectDirs` for writers; `checkoutRootOf`, `enclosingProjectRoot`), shared with `session-name.ts` and `hook-arbitration.ts`. `fs`/`path` only. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | `PreToolUse`/`AskUserQuestion` hook denying the question until the round's review file exists. `190`: resolves the project from any folder in the checkout; accepts the review file from the session's checkout, the state's checkout or the main checkout; asks the user when it cannot tell whether a stop applies. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | Writes a new batch from structured slice JSON, then calls the same `sync()`. Root = nearest ancestor with `.claude/maestro.json`, else git root, else start dir (`071`). `200`: refuses a stale container view before writing anything, and stamps each file it writes. |\n| `plugins/maestro/skills/to-maestro-tasks/` | The authoring skill. |\n| `apps/maestro/src/renderer/src/routes/maestro-tasks.tsx` | The app's view (Open/Closed filter, epic badge (`components/epic-badge.tsx`, the task's `epic` slug, beside the status badge in rows and the detail header), claim badge, Copy prompt, Run with Claude via `claude.preview` + the confirmation dialog, Close, Delete); owns the `tasks:subscribe` call and applies pushed updates over the loader's initial value. |\n| `apps/maestro/src/renderer/src/utils/maestro-tasks.ts` | Thin `window.maestro.tasks` wrappers: `getMaestroTasks`, `closeMaestroTask`, `deleteMaestroTask` (each close/delete returns the full recomputed list). |\n| `apps/maestro/src/main/ipc.ts` | `tailTasks` wiring — `taskTails`/`taskSubscribers`, retargeted on project switch. |\n| `apps/maestro/src/shared/ipc.ts` | The `tasks:subscribe`/`tasks:unsubscribe`/`tasks:init`/`tasks:update` channel contract. |\n| `apps/maestro/src/preload/index.ts` | Exposes `window.maestro.tasks.subscribe`. |\n\n## Stale container view (`221`)\n\nA Docker worker can see an older `state.json` and `status.json` than the host's: the host replaces them\nby rename, which a running container may never see, while a NEW file is always visible. So a\ncontainerized worker writes only new files when its view is stale, and never rewrites `state.json`.\nThis narrows [Epics](sub-concepts/epics.md)' \"Docker worker safety (`191`)\" bullet \"Stale shared\nfiles\": a stale `state.json` no longer refuses a worker's `report`, `review-request` or verdict check.\n\n- **Loose reads.** `readEpicStateLoose` (no freshness check) backs read-only decisions that do not\n  change while a worker runs: `epicOfTask` (plain `readTaskTracker`), `recordedWorker`,\n  `approvalRouteForTask`, and the existence checks in `writeReport`/`writeReviewRequest`.\n  `readEpicState` still refuses a stale view for everything that writes `state.json`.\n- **Stale writes go to new files.** `viewIsStale` (container and `!isFreshShared`) routes `report` and\n  `review-request` through `looseViewOf` under the epic lock: the inbox file is written, the log is not.\n  The manager sees it as an orphan inbox entry (`orphanInboxEntries`, now also `mNNN` review pointers,\n  read back from the pointer's `Review file`/`Round` header lines). The host's `updateState` path\n  adopts those review pointers (`adoptOrphanReviews`).\n- **Verdicts as files.** `recordReviewVerdict` on the host also writes `.verdicts/<id>-<task>.json`\n  (`persistVerdict`, git-ignored folder). In a stale container it only **confirms** a verdict already\n  in the log or a `.verdicts/` file, else throws telling the worker to wait for the manager's\n  `[manager message]` line. `unacknowledgedReports` treats a `.verdicts/` file as deciding its request.\n- **Merge outcome.** `acknowledgeMergeRequestReports` acks the task's merge-request reports after the\n  host's `merge` acted on them (no write when none wait).\n- **`watch` lines** now name the entry's kind (`manager review request, round N`, `note`,\n  `merge request report`, `done report`, `report`), its task or sending epic, and say to run\n  `reports <slug>` before replying. `watchEndLine`/`waitingInboxCount` give the line a watcher ends\n  with: how many entries still wait, and to re-arm `watch` under Monitor.\n\n## Relationships\n\n- `maestro-architecture` — the orchestrator that consumes the queue, and the `success-path` the hook\n  validates against.\n- `plugin-libs-parity` (in `apps/maestro/.claude/skills`) — the generation rule this file is the\n  documented exception to.\n- `log-view` (in `apps/maestro/.claude/skills`) — the Session Log tail this queue's live-update\n  pipeline mirrors: main-process poller, subscribe/unsubscribe IPC, single-owner-per-window tail,\n  retargeted on project switch. The two are separate implementations by design, not a shared module\n  — see [Live updates](sub-concepts/live-task-updates.md).\n\n## Sub-concepts\n\n- [Task files and the cascade](sub-concepts/task-files.md) — the format, `blockedBy`, `status.json`,\n  and the batch write via `maestro-write-tasks.cjs`.\n- [TaskCreate validation](sub-concepts/task-validation.md) — the hook, its warnings, its limits.\n- [Claims](sub-concepts/task-claims.md) — `066`'s `claims/` overlay, liveness, reaping, the\n  second parity pair, `074`'s worktree isolation (queue root stays the main checkout), and `098`'s\n  freeform session presence, `freeform-check`, `103`'s `freeform-<id>` worktree, and `163`'s worktree\n  footprint (ignored-only refusal, nested `.claude` copies).\n- [Epics](sub-concepts/epics.md) — `084`: grouping tasks, the `epic` tracker field, the manager's\n  report inbox with acknowledgement, and the design decisions; `085`: cross-epic notes between\n  managers and the policy for what affects another epic; `125`: `ready`, the manager's spawn list; `158`: `boundary`, the start and end skill boundaries; `245`: a note that needs a reply and opening a closed manager; `238`, `266` and `281`: the epics.ts additions (the epics.ts row above; `252`: post-mortem items, see its Post-mortem items section; the sub-concept page is not yet updated for the `238`, `266` and `281` additions).\n- [Landing](sub-concepts/landing.md) — `192`: the `landing` settings (auto-commit, never-commit, lock,\n  regenerate), the `landing` record in the tracker, `mark-merged --merged-as`, and the `switch-back`\n  refusal on a local file. `212`: the merge plan and the one-approval sequence, the landing-record commit, stray copies and the verify log. `288`: a Docker worker's merge (the merge turn, the test record, launch records and failure routing).\n- [Delete and `postmortems.log`](sub-concepts/delete-and-postmortems.md) — `deleteTask`, the\n  committed post-mortem history, and the context hook that feeds `/maestro-post-mortem`.\n- [Live updates on the `/maestro-tasks` route](sub-concepts/live-task-updates.md) — `tailTasks` and\n  the `tasks:subscribe` push channel.\n",
+    "contentHash": "sha256:d83c5ef9fff4e534e3ea4164414073e883e4b9816690c4030f72252f43445325"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.67",
-    "extracted_at": "2026-12-12T15:19:42.313Z",
+    "extracted_at": "2026-12-12T16:36:19.283Z",
     "files": {
       "apps/maestro/src/core/claims.ts": "sha256:a88b5f2b9a6f9f3996f1e4d2dfca7389c7ca49c1ca2741632f66b4fc0c61aeb1",
-      "apps/maestro/src/core/epics.ts": "sha256:a05d7e8d14f6a415aa0bb0456c57358d788711fee37e23677fb2c3dc9404d767",
+      "apps/maestro/src/core/epics.ts": "sha256:61746a9cc275d252639f91957460d31f82afdb90185ebf6fe78fafe11e6d59f0",
       "apps/maestro/src/core/success-path.ts": "sha256:bbe89e7028c578528928349f6458e68905f314e59d79655da8f0c3427ecbf2aa",
       "apps/maestro/src/core/tasks.ts": "sha256:b7ff4f64dc9d5433cf5c997ba2ad2ac94d40e9ae80cde5ae1ac6b2cf7c96dd9f",
       "apps/maestro/src/core/worktree-footprint.ts": "sha256:f6abcce990d75bc2d42ac9cf7db88e5ae90ed7ba1ddf5aaec4dd4a83ed141a7d",

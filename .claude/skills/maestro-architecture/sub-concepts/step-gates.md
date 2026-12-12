@@ -160,6 +160,4 @@ prose in the same `Maestro:STEPS` region: no script, no `maestro.json` field, re
 on install/update regardless of any setting. It also carries its own gate in prose, not code: skip
 the question entirely on a clean run, so it doesn't become something the user sees on every task.
 
-The question comes after the epic report (`084`). If the report reached a manager, the worker points
-the user to that session for `/maestro-post-mortem` instead of offering it locally, so a problem seen
-across tasks is fixed once; `maestro-manager` offers it there.
+In an epic (`252`) the worker asks nothing: before its done report it records each real problem itself with `maestro-epic.cjs post-mortem-add`, applies no fix, and does not offer `/maestro-post-mortem`. The manager lists the epic's unreviewed items with `post-mortem-review` when the user asks, and records the user's choice with `post-mortem-decide`. The question above is asked only when `done` printed no epic report command.

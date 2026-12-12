@@ -51,6 +51,10 @@ This is read-and-reason first; it never changes anything until the user opts in.
 
    Leave snags the user doesn't pick at the proposal stage.
 
+## Inside an epic
+
+A worker of an epic does not run the whole skill and never asks the user: before its done report it runs steps 2 to 4 itself and records each snag with `node .claude/scripts/maestro-epic.cjs post-mortem-add --task <task.md> --description ... --evidence ... [--topic ...] [--priority ...]` (`252`), applying no fix, because its session log is deleted when the session ends. The manager records its own the same way (`post-mortem-add <slug>`) and, when the user asks, lists only the unreviewed items with `post-mortem-review <slug>`, recommends a remedy for each (checked against earlier decisions, step 5) and records the user's choice with `post-mortem-decide`. Step 5 therefore belongs to the manager's review, after the user picks; a fix to skills, rules or settings is made only then.
+
 ## Notes
 
 - The session log is **ephemeral and gitignored** — the whole `.claude/maestro_sessions/<session_id>/` directory is deleted at `SessionEnd`. Run this mid-session, while the evidence still exists; a stopped session can be digested only while its log survives (it was not ended cleanly), by passing its project path and `--session <id>`.

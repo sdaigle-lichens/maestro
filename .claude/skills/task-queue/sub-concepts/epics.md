@@ -7,10 +7,10 @@ resumable `maestro-manager` session. A task in no epic behaves exactly as before
 
 **Module:** `apps/maestro/src/core/epics.ts`, shipped to projects as the generated lib
 `plugins/maestro/scripts/lib/maestro-epic.cjs` (entry `plugin-entries/maestro-epic.ts`) behind the
-CLI `plugins/maestro/scripts/maestro-epic.cjs`. One job: epic state, membership and the report inbox.
+CLI `plugins/maestro/scripts/maestro-epic.cjs`. One job: epic state, membership, the report inbox and the post-mortem items (`252`).
 
 **Interface:** `create | list [--json] | link | unlink | show [--json] | set-manager | add-worker |
-remove-worker | finish-worker | of | ready | report --task | note | review-request | review-verdict | reports | watch | ack` (`085` added `note` and `list`'s manager and
+remove-worker | finish-worker | of | ready | report --task | note | review-request | review-verdict | reports | watch | ack | post-mortem-add | post-mortem-review | post-mortem-decide` (`085` added `note` and `list`'s manager and
 backlog columns; `100` added `of`; `125` added `ready`; `132` added `review-request`/`review-verdict`; `158` added `boundary`; `176` added `watch` and `add-worker --pane`; `180` added `finish-worker`). Callers never see the lock, the file layout or the id
 scheme.
 
@@ -566,6 +566,13 @@ claims; one line per outcome; and that the command, manager skill and core modul
   worktree. `worker-worktree-204.test.ts` runs it against real repos. In an ignored-mode install the
   worktree also gets the ignored task file and `.claude` runtime, copied in (`244`, above);
   `worker-worktree-244.test.ts` covers that copy.
+
+## Post-mortem items (`252`)
+
+- **Store.** `<project>/.claude/epics/<slug>/post-mortem.json`: `{items: [...]}`, written only by `epics.ts` under the epic lock by rename, never hand-edited. It is kept out of `state.json` so a containerized worker's stale view of that file cannot block a post-mortem.
+- **Item.** `id` (`pNNN`), `source` (`worker` with `task` and `session`, or `manager`), `at`, `description`, `evidence`, optional `topic`, `priority` (`high|normal|low`), `status` (`unreviewed`, or the decision `fix|explore|task|drop`), `decided_at`, `decision_note`.
+- **Commands.** `post-mortem-add` (a worker passes `--task`, a task in no epic is refused; the manager passes the slug), `post-mortem-review <slug>` (only unreviewed items, repeats grouped and counted, highest priority first), `post-mortem-decide <slug> <decision> <id>...` (all or nothing; a decided id is never listed again).
+- **Refusals.** A stale view in a container refuses through `assertFreshShared` (task 191's rule); an unreadable file is never read as empty, so the next write cannot erase it.
 
 ## Tests
 
