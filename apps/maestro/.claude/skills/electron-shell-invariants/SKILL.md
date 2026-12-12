@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Explains the invariants of running the Maestro desktop app as an Electron shell over node-side logic, that don't belong to any one view or to the Claude bridge: the router's hash history (and its corollary that no route may use the URL fragment), the renderer's CSP forbidding inline script, the asar/externalizeDepsPlugin packaging trio, the settingSources: [] four-occurrence lockstep rule in agent-sdk.ts, the project-switch invalidation + key={projectRoot} keying pattern shared by every stateful view and tail, the renderer's code-splitting shape and its measurements, and the process-boundary contract test/isolation.test.ts enforces (nodeIntegration/contextIsolation/no src/core barrel outside main). Use when working on apps/maestro's Electron/Vite config, adding state that must survive a project switch, debugging a theme flash or a route that renders blank only in the packaged build, or wondering why an edit silently didn't reach across the renderer/main boundary."
 metadata:
   type: concept-skill
-  version: "2.13"
-  last-update: dd6225a9f264ed5ba026b4fd35ba5ffa3039e637
+  version: "2.14"
+  last-update: 54e18dce369209120c09a76ba39bb1aca96ec29c
 ---
 
 # Electron shell invariants
@@ -162,8 +162,9 @@ One test file guards the shell's own security boundary: `nodeIntegration: false`
 `contextIsolation: true`, one exposed namespace (`window.maestro`), no generic
 `invoke(channel, …)` escape hatch, no node builtins in the built renderer bundle, and — outside
 `src/main/` (so `shared`, `preload`, `renderer`) — imports from `src/core` limited to an **allow-list
-of four self-contained modules** (`contracts`, `text`, `canvas-layout`, `manager-review-label`; anything else, the `index.ts`
-barrel included, fails; a fifth needs proof it reaches no filesystem), no `@repo/claude-fs`, and no
+of five self-contained modules** (`contracts`, `text`, `canvas-layout`, `manager-review-label`,
+`hook-registrations`; anything else, the `index.ts` barrel included, fails; a sixth needs proof it
+reaches no filesystem), no `@repo/claude-fs`, and no
 `node:` builtin. These are configuration and convention properties that would all regress silently
 without an assertion; there is no runtime error waiting to catch a renderer that quietly gained a
 node import. The `built …` blocks (bundle imports, off-origin CSS, vendored fonts) are `runIf` an

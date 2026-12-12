@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas."
 metadata:
   type: concept-skill
-  version: "2.22"
-  last-update: eb7fe6be9b19f82455144531bfcefb552296952b
+  version: "2.23"
+  last-update: 54e18dce369209120c09a76ba39bb1aca96ec29c
 ---
 
 # Maestro config model (v3)
@@ -50,14 +50,14 @@ entry point the IPC layer calls.
 
 ## Slice merges are the load-bearing rule
 
-Saves never write the whole file. `ConfigSlice` is a union of exactly eleven shapes — `workflows`,
-`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `worker-image` (`262`), `open-closed-managers` (`245`), `manager-channels` (`249`), `manager-spawn` (`251`) — and `mergeSlice` copies only that slice's
+Saves never write the whole file. `ConfigSlice` is a union of exactly twelve shapes — `workflows`,
+`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `worker-image` (`262`), `open-closed-managers` (`245`), `manager-channels` (`249`), `manager-spawn` (`251`), `manager-plain-questions` (`266`) — and `mergeSlice` copies only that slice's
 fields onto the current config. The comment on it is explicit about why: **this separation is the
 reason `/workflows` saves can't clobber `/rules` assignments and vice versa, and widening any branch
 to write another's fields reintroduces that bug.** Adding a field means deciding which slice owns
 it, not appending to whichever save path is nearest.
 
-**`mergeSlice` has eleven explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
+**`mergeSlice` has twelve explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
 used to end in a catch-all `else` that happened to mean `project-tags`; that is a latent instance of
 exactly the clobbering bug the function's own header warns about, because the _next_ slice added
 would have silently inherited the previous one's write. `046`'s `task-routing` arm writes only

@@ -139,7 +139,7 @@
     },
     {
       "_key": "504798e63994fa669878f05bc6918ffb",
-      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one namespace, one method per IPC channel, no generic invoke escape hatch; documents each channel's reject/never-reject contract.",
+      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one namespace grouping typed methods and event subscriptions by area (config, tasks, epics, claude and more), with no generic invoke escape hatch.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
@@ -149,7 +149,7 @@
         "process-isolation"
       ],
       "sig_seen": "export interface MaestroApi {",
-      "hash_seen": "5757f21c47b51ebf130eb5ceac22ec767f6e1a0d25385fe9191da7376505c4ea"
+      "hash_seen": "d8f5372a40cdb2676bb529d42d7a8dae4c7f0da5632a5b01393b89276517cc58"
     },
     {
       "_key": "53e8de802fe1e44c53828c10cb6c4854",
@@ -349,12 +349,13 @@
     },
     {
       "_key": "c670afd5e2ad92c273898f575e8ce77b",
-      "purpose": "Registers every ipcMain handler as a thin adapter over src/core: project state, config saves by slice (the worker-image save now re-reads the stored worker_image to keep its node list), installs, sessions and data views; handlers throw on failure.",
+      "purpose": "Registers every ipcMain handler as a thin adapter over src/core: project state, config saves by slice, installs, sessions, the task tail, the epic list and other data views; handlers may throw, so renderer callers go through callMain.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
         "installing-maestro",
-        "maestro-config-model"
+        "maestro-config-model",
+        "task-queue"
       ],
       "document_ref": null,
       "tags": [
@@ -362,7 +363,7 @@
         "handlers-throw"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "5a8f69f74f3d83bbbaf60593ebbd2ce3ca8dc188358478a3eda57aa058a4db64"
+      "hash_seen": "f97a79a8d1ec45f1b52698585e196f04e404f107a7f71cca9b60329d4e0f3e5e"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",

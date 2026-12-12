@@ -2,6 +2,52 @@
   "concept": "maestro-config-model",
   "vertices": [
     {
+      "_key": "0217397d331544daaee5505709d91543",
+      "purpose": "Sole reader of open_closed_managers_always: returns the trimmed, de-duplicated epic slugs whose closed manager opens without asking, or an empty list.",
+      "inputs": [
+        "cfg: the config or null"
+      ],
+      "outputs": [
+        "list of epic slugs"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sole-reader",
+        "strict-read"
+      ],
+      "sig_seen": "function resolveOpenClosedManagersAlways(cfg: MaestroConfigV3 | null): string[]",
+      "hash_seen": "fef6a92f249135053476a793da586e8a8db4f1ef1d088390c2f8a8c1e8c24504"
+    },
+    {
+      "_key": "071fa51707b9b934c8ecba0e6f06cfb3",
+      "purpose": "One rule assignment: the rule id, its project or path scope, where the rule comes from, and whether applying it moves the file or only assigns the scope.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rules-slice",
+        "config-schema"
+      ],
+      "sig_seen": "export interface MaestroRuleV3 {",
+      "hash_seen": "fca9032276142e085b4bea7d9b373c780a1baffcd79c2109bbd5740831f21ebc"
+    },
+    {
+      "_key": "12b97be6976ca07f5fbeb38d4394c89e",
+      "purpose": "One node of a workflow graph: an agent instance, a human review, a manager review or an inline skill, with an optional canvas position.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "workflows-slice",
+        "config-schema"
+      ],
+      "sig_seen": "export interface MaestroNodeV3 {",
+      "hash_seen": "9e0f6270b5ea15ea66bb638dfa7e6988ace45bfd7dcd5fdddf5c143ffdd3716b"
+    },
+    {
       "_key": "1b14fff59895f23704423d7b5b43042e",
       "purpose": "Builds an empty version-3 config with empty agent, skill, instance, workflow and rule lists.",
       "inputs": [],
@@ -38,22 +84,23 @@
     },
     {
       "_key": "22361e4fdd4574f3ef23a3caa44033bb",
-      "purpose": "Merges one editor's slice into a config with an explicit arm per sliceType and no fallthrough, so one view's save can never clobber another view's fields; strict readers normalise worker, manager and spawn settings and store defaults as absence.",
+      "purpose": "Merges one slice into a config through twelve explicit sliceType arms and no trailing else, so one view's save never clobbers another's fields and a forgotten slice is a no-op; worker and manager settings are normalised and their defaults stored as absence.",
       "inputs": [
-        "current: the config on disk",
-        "input: one ConfigSlice"
+        "current: the config as just read",
+        "input: the slice type and its fields"
       ],
       "outputs": [
-        "the merged MaestroConfigV3 (version 3)"
+        "a new MaestroConfigV3 with only that slice's fields changed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "slice-merge",
-        "no-fallthrough"
+        "no-else-branch",
+        "default-as-absence"
       ],
       "sig_seen": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
-      "hash_seen": "b453e829711876b504089ee05221d4a4382ede497b747ee51302067127dd378f"
+      "hash_seen": "84b21fc456d2ab07c1c0271852472cfee053c4f9a3f8252b664e01e2d63a6f64"
     },
     {
       "_key": "35d667bd51a29b28c7490c9d6d457cb6",
@@ -85,6 +132,24 @@
       "tags": [],
       "sig_seen": "function readJsonSafe(p: string): T | null",
       "hash_seen": "49eea3b54938a116716c5d7dcde3c10326ac79fcf80d64209ac459c17a4764f3"
+    },
+    {
+      "_key": "3eab3449227689f61364a2111b6685a8",
+      "purpose": "Sole reader of worker_model: returns the trimmed model epic workers launch with, or undefined when it is absent, blank, not a string, or the config is not v3.",
+      "inputs": [
+        "cfg: the config or null"
+      ],
+      "outputs": [
+        "trimmed model string or undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sole-reader",
+        "strict-read"
+      ],
+      "sig_seen": "function resolveWorkerModel(cfg: MaestroConfigV3 | null): string | undefined",
+      "hash_seen": "8273c3b9645e3106d87e23ea5d7c3cf8095ca1f9620d4fb38dcd991e27b53aa7"
     },
     {
       "_key": "3ee3b0dac7f1470a7bcfaeea536148e2",
@@ -123,16 +188,16 @@
     },
     {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
-      "purpose": "The version-3 schema of .claude/maestro.json: available agents and skills, workflow instances, workflows, rules and every optional per-slice field.",
+      "purpose": "The version-3 schema of .claude/maestro.json: available agents and skills, workflow instances, workflows, rules, and the optional report, handoff, skill-list, landing, worker, manager and verification settings.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "schema"
+        "config-schema"
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
-      "hash_seen": "83c22508d1d939ee435aa6b7a1bde7be7be523e4aab25d9d58432ce92e6dba73"
+      "hash_seen": "b4db4046937aaab556288db4c23d3ed6fc27ae500f31f8cc172e8e2a6f4be569"
     },
     {
       "_key": "4fb10ab20b00101756439720563f711e",
@@ -152,6 +217,25 @@
       "hash_seen": "fcec093092c89e4f54d2542c5cb55dbb3335e2d5fb749015aa00bf2b41b1e492"
     },
     {
+      "_key": "54c0a8c1b12c2a7da397a916808458b1",
+      "purpose": "Adds an epic slug to open_closed_managers_always by re-reading the config and saving through mergeSlice; returns false without writing when it is already listed and throws when there is no maestro.json.",
+      "inputs": [
+        "projectRoot",
+        "slug: the epic to always open"
+      ],
+      "outputs": [
+        "true when the slug was added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "open-closed-managers",
+        "read-before-write"
+      ],
+      "sig_seen": "function addOpenClosedManagerAlways(projectRoot: string, slug: string): boolean",
+      "hash_seen": "fd10b5d1eec8c9165d78031ccc08eb1a05f818939eba74dedffe5d45e061e74e"
+    },
+    {
       "_key": "56eb9fa6820e423d1e608c9955659fa2",
       "purpose": "Writes a config to .claude/maestro.json in the canonical format, creating .claude when needed, and returns the path.",
       "inputs": [
@@ -169,6 +253,20 @@
       ],
       "sig_seen": "function writeConfig(projectRoot: string, cfg: MaestroConfigV3): string",
       "hash_seen": "1438f99b2c4caf67dbac8defdde932103c64eafe0e4cb5fb730a334bd52925b5"
+    },
+    {
+      "_key": "5845fce60cbe01d6df806dcd0b58dbb2",
+      "purpose": "A named workflow graph made of nodes and edges; its success path is derived and never stored on it.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "workflows-slice",
+        "config-schema"
+      ],
+      "sig_seen": "export interface MaestroWorkflowV3 {",
+      "hash_seen": "eb762d21c0afc64dd5cf41e4a162b4d6f4ab72bd39f77acad17420f276c9b751"
     },
     {
       "_key": "5a3a3a7dece736bc5b19264afb59c493",
@@ -206,6 +304,70 @@
       "hash_seen": "45a5595dec5b2aa92b0f0bb22de70b4be59c7342258f679d3b9a44d0dc0865fd"
     },
     {
+      "_key": "617bc133ef22241ebd05859ebc51af42",
+      "purpose": "Sole reader of manager_plain_questions: true only for the boolean true, which makes an epic manager ask its questions as marked plain text instead of the question menu.",
+      "inputs": [
+        "cfg: the config or null"
+      ],
+      "outputs": [
+        "whether the manager asks in plain text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sole-reader",
+        "strict-read"
+      ],
+      "sig_seen": "function resolveManagerPlainQuestions(cfg: MaestroConfigV3 | null): boolean",
+      "hash_seen": "94b43b465c42eb549d3c881a9763458ffb594a39499ae424931536e3e166ce9f"
+    },
+    {
+      "_key": "65cd4cad652b25aea9c33b0269ec3d35",
+      "purpose": "Sole reader of max_parallel_workers: returns a whole number of at least 1, and 5 for anything absent or invalid.",
+      "inputs": [
+        "cfg: the config or null"
+      ],
+      "outputs": [
+        "how many workers an epic runs at once"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sole-reader",
+        "strict-read"
+      ],
+      "sig_seen": "function resolveMaxParallelWorkers(cfg: MaestroConfigV3 | null): number",
+      "hash_seen": "e99227f14c8df70ae52cf94f8faa742aa5df82f7b8eeb4efd0e97c546b697e44"
+    },
+    {
+      "_key": "661504bef52faf690ed6161f82bd57f1",
+      "purpose": "One problem found in a hand-edited or merged config, naming its kind, workflow and detail; reported only, never repaired.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-validation",
+        "report-only"
+      ],
+      "sig_seen": "export interface ConfigIssue {",
+      "hash_seen": "203f31f27cd3f24f5835e56065e7f10e0fb2a33bbf5d74501d13562a35070d49"
+    },
+    {
+      "_key": "664876e3b61320637eea873d0262f49d",
+      "purpose": "One directed link between two workflow nodes, either a success or a condition edge, with optional label and handle placement for the canvas.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "workflows-slice",
+        "config-schema"
+      ],
+      "sig_seen": "export interface MaestroEdgeV3 {",
+      "hash_seen": "536ea79a49ef22147b9f055df045b760f76cbc5c55c232fcfddd7fec65cbe8fe"
+    },
+    {
       "_key": "72ea91b586fb967caa96e3fbe1fb1d5f",
       "purpose": "Stamps runtimeVersion into an existing maestro.json without touching any other field; a no-op returning false when the file is absent or already current.",
       "inputs": [
@@ -224,6 +386,24 @@
       ],
       "sig_seen": "function writeRuntimeVersion(projectRoot: string, version: string): boolean",
       "hash_seen": "6f165f81d0698a86878994ca02c2226ff26f2e9fb9194cab1f6ff6c748dd77a3"
+    },
+    {
+      "_key": "80dee1fcb24c65760131717a288a042b",
+      "purpose": "Sole reader of auto_spawn_workers: true only for the boolean true, so an epic manager asks before spawning workers by default.",
+      "inputs": [
+        "cfg: the config or null"
+      ],
+      "outputs": [
+        "whether the manager spawns workers without asking"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sole-reader",
+        "strict-read"
+      ],
+      "sig_seen": "function resolveAutoSpawnWorkers(cfg: MaestroConfigV3 | null): boolean",
+      "hash_seen": "9a2baaf38537c146f7ae616e3c222116f06522f859fd55dc54d224bc4616d62a"
     },
     {
       "_key": "85b27ae177e8e17db38e0a1d95c8dc10",
@@ -277,6 +457,20 @@
       ],
       "sig_seen": "function watchConfigFile(projectRoot: string, onChange: () => void, intervalMs = 1000): () => void",
       "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
+    },
+    {
+      "_key": "a075289bfdc8a65e6e59401eab447cd4",
+      "purpose": "A reusable agent-and-skills pairing that workflow nodes reference by name, separating skills loaded before the agent starts from skills only surfaced as available.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "workflows-slice",
+        "config-schema"
+      ],
+      "sig_seen": "export interface MaestroInstanceV3 {",
+      "hash_seen": "181d312135ed61941b2fbc351e99ad2104758aa6a7284ab1214a58a457cd7799"
     },
     {
       "_key": "a2405267eb1cceb6423945ac5fa4950a",
@@ -347,6 +541,24 @@
       "hash_seen": "46e1aae136d1aaeb4213f9dab5e8f96a835d5acd07585e4d8bfe608e5835deac"
     },
     {
+      "_key": "b273ecdf3506f191f7b1d4d7a756d1be",
+      "purpose": "Sole reader of manager_channels: true only for the boolean true, which makes manager launches add the development-channels flag for the doorbell.",
+      "inputs": [
+        "cfg: the config or null"
+      ],
+      "outputs": [
+        "whether manager launches enable channels"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sole-reader",
+        "strict-read"
+      ],
+      "sig_seen": "function resolveManagerChannels(cfg: MaestroConfigV3 | null): boolean",
+      "hash_seen": "e355a2d8a6e4b6d7a97e6a55a195d93629567a133e023cb014391dbff5aea719"
+    },
+    {
       "_key": "b84a1b872b6befcc3fa2e1e6c4148bdd",
       "purpose": "One `docker system df` reading (images, containers, build cache) in Docker's own human units, each null when unreadable; part of a worker prune report.",
       "inputs": [],
@@ -396,6 +608,24 @@
       "hash_seen": "6cd1344e520dab93d16d30c5835a6a44ce0c1666818b8cdf930bd0be5bb45f82"
     },
     {
+      "_key": "c33834dc2ce6a7de1700f75d2e8274cb",
+      "purpose": "Sole reader of open_closed_managers: returns ask, auto or never after trimming and lower-casing, with ask for anything absent or unknown.",
+      "inputs": [
+        "cfg: the config or null"
+      ],
+      "outputs": [
+        "the mode: ask, auto or never"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sole-reader",
+        "strict-read"
+      ],
+      "sig_seen": "function resolveOpenClosedManagers(cfg: MaestroConfigV3 | null): \"ask\" | \"auto\" | \"never\"",
+      "hash_seen": "4f5521455a9cff2b7de9a1832a783ddfb8d0e5704473d3e835162a3d49ff15ce"
+    },
+    {
       "_key": "da1963b60ab7d5d4e3c1a17e37aa013d",
       "purpose": "A channel payload delivered to the receiving agent's own dispatch, or the scribe's acknowledgement of a gap report.",
       "inputs": [],
@@ -429,6 +659,37 @@
       "hash_seen": "39112c5c53c89e8c7a12c8e15babd94b3840b1db0558417c8d7779078eeb34ae"
     },
     {
+      "_key": "eb989359b956bcd0861ef264e58bdf29",
+      "purpose": "The union of the twelve slice saves, defined once so the config merge and the renderer's save over IPC accept the same slices.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "slice-merge"
+      ],
+      "sig_seen": "export type ConfigSlice =",
+      "hash_seen": "ad5cdb671362772a30ca9a448c2dbffa4b095b6a1cefa1523b06b51851172def"
+    },
+    {
+      "_key": "ed5ef882f73bfa4c601423309c3e3ce1",
+      "purpose": "Combines the open-closed-managers mode with the always-list to decide what happens for one epic's closed manager; mode never wins over the list.",
+      "inputs": [
+        "cfg: the config or null",
+        "slug: the receiving epic"
+      ],
+      "outputs": [
+        "the policy: ask, open or never"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "open-closed-managers"
+      ],
+      "sig_seen": "function resolveOpenClosedManagerPolicy(cfg: MaestroConfigV3 | null, slug: string): OpenPolicy",
+      "hash_seen": "272211bb908903c49c8421f8b79d9463f403f26099834894fe15922fbf2a509c"
+    },
+    {
       "_key": "f65eef14ef01202500fd43ed1d5f97dd",
       "purpose": "Reports, per workflow, every bare agent carried by two or more placed instances, the collision the canvas refuses to create; report only, never repairs.",
       "inputs": [
@@ -450,6 +711,10 @@
   ],
   "edges": [
     {
+      "_key": "07310770c0dba68de585dfb63e97abb3",
+      "reason": "Reads max_parallel_workers from the config it is given."
+    },
+    {
       "_key": "0855477869d193ab7626177f0ae1042c",
       "reason": "Falls back to a blank config when the file does not parse."
     },
@@ -462,12 +727,28 @@
       "reason": "mergeSlice takes the current MaestroConfigV3 as its base."
     },
     {
+      "_key": "0e3e6c583fbf22c31231aa3418da2b3f",
+      "reason": "Takes the config whose mode and always-list decide the policy."
+    },
+    {
       "_key": "11453b84c8f0ec0a1901e19dafe99c1d",
       "reason": "Merges the edited slice into the stored config."
     },
     {
+      "_key": "127be16bab7652808728bc00c98b5f33",
+      "reason": "Normalises the manager-channels slice so only true is stored."
+    },
+    {
+      "_key": "1464cd81c7301cf64b05255a6c9892a5",
+      "reason": "Returns one of the three allowed modes."
+    },
+    {
       "_key": "19710632b3f0097d7fcece649d7f3b3e",
       "reason": "Resolves which file to poll."
+    },
+    {
+      "_key": "1a2d3c9129c862dfbbfc6ba1d473b016",
+      "reason": "Reads manager_plain_questions from the config it is given."
     },
     {
       "_key": "231dea55946da582f5b7711834dc0c48",
@@ -482,8 +763,20 @@
       "reason": "Falls back to a blank config when the file is not version 3."
     },
     {
+      "_key": "27963d8df77064574b13c4a02767379c",
+      "reason": "Reads the current list to skip a duplicate and to append the new slug."
+    },
+    {
+      "_key": "28f523410923291427292c6175969d82",
+      "reason": "Trims the worker model and detects a blank one, which removes the key."
+    },
+    {
       "_key": "294d8fd79a4f1c74e147c5988b6faf99",
       "reason": "Formats the found version for the unsupported-version refusal message."
+    },
+    {
+      "_key": "2a3325583c8523931fa75afee5b9b109",
+      "reason": "Types the copy of the config that the arms modify."
     },
     {
       "_key": "2e777b1d2a60c27d7eb9aeab5dfff785",
@@ -494,12 +787,24 @@
       "reason": "The open-closed-managers arm normalises the mode with the strict reader, storing ask as absence."
     },
     {
+      "_key": "2ed7b8c8d6b39ad52d08491e0c9ec629",
+      "reason": "Returns the policy to apply for the closed manager."
+    },
+    {
       "_key": "320b3c0fd9c82405768b9eea36bd7a86",
       "reason": "Reads use_maestro_tasks from the config."
     },
     {
+      "_key": "33254794339360c44d64a6ebbd6a3fad",
+      "reason": "Wraps the worker-model slice as a config so its reader can normalise it."
+    },
+    {
       "_key": "34bbb4eb35c63ccaee7c941223069d1c",
       "reason": "Writes in the canonical on-disk format."
+    },
+    {
+      "_key": "368eca741a03f001f74dcd59fbf19c94",
+      "reason": "Normalises the auto-spawn flag so only true is stored."
     },
     {
       "_key": "44f5cfbcf787a23846f26f417fc1ea0c",
@@ -530,12 +835,28 @@
       "reason": "Resolves the file to write."
     },
     {
+      "_key": "5355225d423fa31cd83b70f46d6b1c50",
+      "reason": "Reads auto_spawn_workers from the config it is given."
+    },
+    {
       "_key": "54ce2b57fed3f9208942074161b3162f",
       "reason": "Takes the config to write."
     },
     {
+      "_key": "55f88a2f600d2316e949fae9fa87f223",
+      "reason": "Checks whether the epic is in the always-open list."
+    },
+    {
+      "_key": "5b2bc1d9e67f7f82d5311b6631027359",
+      "reason": "Takes the slice to merge, discriminated by sliceType."
+    },
+    {
       "_key": "5b873228d3a885e6b83e98591b472215",
       "reason": "Returns the aggregated issues."
+    },
+    {
+      "_key": "5c79e39581b52a6c392aa4e9bb491b48",
+      "reason": "Reads the project-wide mode before looking at the always-list."
     },
     {
       "_key": "5f908849802639f166438bdf37c86651",
@@ -550,6 +871,10 @@
       "reason": "Takes the config to serialize."
     },
     {
+      "_key": "660a434b497f655afdaf499d13948b8b",
+      "reason": "Writes the merged config back to maestro.json."
+    },
+    {
       "_key": "73825ee9f5791cf2cb3b4f4686c392e7",
       "reason": "Copies the current config as the base of the result."
     },
@@ -562,12 +887,32 @@
       "reason": "Reads the existing config, so an absent file is a no-op."
     },
     {
+      "_key": "811e8436985135caf4ef0917b1e01444",
+      "reason": "Takes the current config and returns the merged one."
+    },
+    {
+      "_key": "822c0424659dbdd7765841fa2edfc04a",
+      "reason": "Normalises the plain-questions slice so only true is stored."
+    },
+    {
       "_key": "82507152099f55e5b718b0726474ea07",
       "reason": "Returns the save outcome with its warnings."
     },
     {
+      "_key": "8a8fcd227a9cc4326c738ede588b1e3e",
+      "reason": "Reads manager_channels from the config it is given."
+    },
+    {
+      "_key": "8c31e39b206a2f1aff028817065dcc11",
+      "reason": "Wraps the always-list as a config so its reader can normalise it."
+    },
+    {
       "_key": "8f6d457fa4afc205064648b9f7590845",
       "reason": "Writes the merged config to disk."
+    },
+    {
+      "_key": "930085bce94aa83324fbe7d094b28be7",
+      "reason": "Reads open_closed_managers from the config it is given."
     },
     {
       "_key": "9547914a34b5d07c108e46653781aafd",
@@ -586,6 +931,14 @@
       "reason": "The manager-spawn arm normalises max_parallel_workers, storing the default as absence."
     },
     {
+      "_key": "a10276ff9718d85ea6458f4037e23bc2",
+      "reason": "Normalises the saved mode, so an unknown word is saved as ask."
+    },
+    {
+      "_key": "a4d4fe3b414077d6cfe3ff6547585032",
+      "reason": "Normalises the worker cap, so the default is stored as absence."
+    },
+    {
       "_key": "a7d450ce74a0a64bb664a94f73591dfc",
       "reason": "Re-renders the orchestrator's handoff table from the saved config."
     },
@@ -602,6 +955,10 @@
       "reason": "Applies the saved rule assignments."
     },
     {
+      "_key": "aeebf0f3224bc30fdd5b2becc899c9f1",
+      "reason": "Reads open_closed_managers_always from the config it is given."
+    },
+    {
       "_key": "b1cd4a972fbd961834ab21a0e199ecc1",
       "reason": "Normalizes namespaced and bare agent spellings so they compare equal."
     },
@@ -610,8 +967,20 @@
       "reason": "Reads the config to get its agents_available."
     },
     {
+      "_key": "be46ae9bee8e0f1322f95dcfd4657c0d",
+      "reason": "Wraps the manager-spawn slice as a config so its readers can normalise it."
+    },
+    {
+      "_key": "bfb780ad71b2ef7881c016c73931941c",
+      "reason": "Goes through the open-closed-managers arm so no other field changes."
+    },
+    {
       "_key": "c48767592a4f1bf20813055fa40848a8",
       "reason": "The open-closed-managers arm builds a minimal MaestroConfigV3 for the always-list reader."
+    },
+    {
+      "_key": "c73e2b46a01ecbc241894abfab4bd832",
+      "reason": "Wraps the open-closed-managers mode as a config so its reader can normalise it."
     },
     {
       "_key": "c97acc6bd4a0f2b2a24dae386f436d1e",
@@ -622,12 +991,24 @@
       "reason": "Writes the config back with only runtimeVersion changed."
     },
     {
+      "_key": "d2d6b778b7859dbe67131214ee01cdf4",
+      "reason": "Reads the config fresh before changing it."
+    },
+    {
       "_key": "d42549d3455cc80e972435f20872ad36",
       "reason": "Takes the config whose workflows it scans."
     },
     {
+      "_key": "d649e7567367efe01c293aa15e85b870",
+      "reason": "Wraps the manager-channels slice as a config so its reader can normalise it."
+    },
+    {
       "_key": "dc5bc37c127c4dcdf780791bc33648fe",
       "reason": "The manager-spawn arm casts the slice to a MaestroConfigV3 to run the strict readers."
+    },
+    {
+      "_key": "dd3e17d5942b58d294199f29de9a13e8",
+      "reason": "Passes the current mode along so the slice write keeps it."
     },
     {
       "_key": "df6c97f4b05c817821a0d2baf8a3f16f",
@@ -646,6 +1027,14 @@
       "reason": "Returns the duplicate-agent-type issues."
     },
     {
+      "_key": "ef6c797c6b8fcd4e8a4273e03824822d",
+      "reason": "Wraps the plain-questions slice as a config so its reader can normalise it."
+    },
+    {
+      "_key": "f0ba5c6588b86a6a8b00c60c9c2585f4",
+      "reason": "Reads worker_model from the config it is given."
+    },
+    {
       "_key": "f3ad82f4b40a5c7fe442c7719f3c06ef",
       "reason": "The manager-channels arm writes manager_channels only when the strict reader says it is on."
     },
@@ -656,6 +1045,10 @@
     {
       "_key": "fe0652bd60b768cdd48e060a20565262",
       "reason": "Normalizes the saved worker_model with the same rule its reader uses."
+    },
+    {
+      "_key": "ff9fbfe821438bd11f1a91df53f7c7cf",
+      "reason": "Trims and de-duplicates the always-list, so an empty one removes the key."
     }
   ]
 }
