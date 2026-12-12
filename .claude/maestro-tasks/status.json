@@ -1501,12 +1501,13 @@
     }
   },
   "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
       "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md"
     ],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true
   },
   "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md": {
     "status": "done",

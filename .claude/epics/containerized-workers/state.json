@@ -5813,6 +5813,13 @@
       "task": "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md",
       "file": "inbox/r204-295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md",
       "at": "2026-12-12T18:55:48.807Z"
+    },
+    {
+      "kind": "report",
+      "id": "r205",
+      "task": "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md",
+      "file": "inbox/r205-298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md",
+      "at": "2026-12-12T20:26:42.533Z"
     }
   ],
   "boundaries": {

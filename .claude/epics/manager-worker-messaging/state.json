@@ -781,5 +781,13 @@
   ],
   "boundaries": {
     "base": "8daf909df37e8c77155e2de329562dbcf2bfd528"
+  },
+  "tested": {
+    "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
+      "commit": "c0817dbf5ed1628c5ce096e80404299c4d7bb779",
+      "base": "de2d08872bbae51490a8b25954352ece1a45fdd3",
+      "result": "green",
+      "at": "2026-12-12T21:10:07.303Z"
+    }
   }
 }
