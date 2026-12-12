@@ -5361,9 +5361,10 @@ function planMerge(input) {
   const written = mergeBase ? pathsChangedBetween(git, top, mergeBase, branch) ?? [] : [];
   if (behind && behind.merges === "conflicts") {
     notes.push(
-      `${branch} is ${behind.behind} commit(s) behind ${behind.base} and does NOT merge cleanly: ${behind.conflicts.length} conflicting file(s). A containerized worker is asked to rebase only in its merge turn (merge-turn, then tested), never for this conflict: the host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase.`
+      `${branch} is ${behind.behind} commit(s) behind ${behind.base} and does NOT merge cleanly: ${behind.conflicts.length} conflicting file(s). ` + (input.docker ? "This is a Docker worker's task: do not rebase it on the host, which would rewrite the approved and tested commits. Give the worker the merge turn (merge-turn) with the default branch's current commit: it merges that commit, resolves the files and runs tested. Run merge-plan again after that." : "The host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase.")
     );
-    if (input.worktree) {
+    if (input.docker) {
+    } else if (input.worktree) {
       add2("rebase-start", input.command(`rebase ${shellQuote(task)}`), [], false, false);
       add2(
         "rebase-continue",

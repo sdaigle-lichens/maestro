@@ -107,6 +107,7 @@ __export(maestro_epic_exports, {
   formatPostMortemReview: () => formatPostMortemReview,
   formatReady: () => formatReady,
   gateManagerApproval: () => gateManagerApproval,
+  handedMergeCommand: () => handedMergeCommand,
   herdrPaneRunner: () => herdrPaneRunner,
   hookFilesFromSettings: () => hookFilesFromSettings,
   inboxPointer: () => inboxPointer,
@@ -124,6 +125,7 @@ __export(maestro_epic_exports, {
   isStampOnlyChange: () => isStampOnlyChange,
   isValidEpicSlug: () => isValidEpicSlug,
   isValidPaneId: () => isValidPaneId,
+  judgeHandedMerge: () => judgeHandedMerge,
   keysDir: () => keysDir,
   landingRecordLine: () => landingRecordLine,
   landingStops: () => landingStops,
@@ -134,6 +136,7 @@ __export(maestro_epic_exports, {
   linkTasks: () => linkTasks,
   listEpicSummaries: () => listEpicSummaries,
   listEpics: () => listEpics,
+  mainCheckoutRoot: () => mainCheckoutRoot,
   managerApprovalApplies: () => managerApprovalApplies,
   managerApprovalForTask: () => managerApprovalForTask,
   managerMessageLine: () => managerMessageLine,
@@ -143,6 +146,7 @@ __export(maestro_epic_exports, {
   mergeOutcomeNotifiesWorker: () => mergeOutcomeNotifiesWorker,
   mergeRuntimeOf: () => mergeRuntimeOf,
   mergeTurnOf: () => mergeTurnOf,
+  mergeTurnSteps: () => mergeTurnSteps,
   movedOutsideBookkeeping: () => movedOutsideBookkeeping,
   newInboxAnnouncements: () => newInboxAnnouncements,
   newInboxViews: () => newInboxViews,
@@ -195,6 +199,7 @@ __export(maestro_epic_exports, {
   setManager: () => setManager,
   shaCandidates: () => shaCandidates,
   showEpic: () => showEpic,
+  staleEpicStateMessage: () => staleEpicStateMessage,
   stopCommitFor: () => stopCommitFor,
   suiteAttemptsOf: () => suiteAttemptsOf,
   suiteRouteOf: () => suiteRouteOf,
@@ -211,6 +216,7 @@ __export(maestro_epic_exports, {
   watchEndLine: () => watchEndLine,
   workerNameFor: () => workerNameFor,
   workerQuestionRefusal: () => workerQuestionRefusal,
+  worktreePathFor: () => worktreePathFor,
   writeLaunchRecord: () => writeLaunchRecord,
   writeNote: () => writeNote,
   writeQuestion: () => writeQuestion,
@@ -2682,6 +2688,11 @@ function verdictFileEntries(dir) {
 function viewIsStale(dir) {
   return isContainerWorker() && !isFreshShared(import_node_path18.default.join(dir, STATE_FILE));
 }
+function staleEpicStateMessage(projectRoot, slug) {
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !viewIsStale(dir)) return null;
+  return staleSharedMessage(import_node_path18.default.join(dir, STATE_FILE), `the state of epic "${slug}"`);
+}
 function adoptOrphanReviews(s, dir) {
   for (const o of orphanInboxEntries(s, dir)) if (o.kind === "review") s.log.push(o);
 }
@@ -5107,6 +5118,111 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   const why = refusal && refusal.hit === hit ? `the script ${refusal.file} was refused: ${refusal.check}. The guard reads a script an interpreter runs and judges its text; \`maestro-epic.cjs approve\` and \`approval-escalate\` stay the epic manager's, and a worker asks with \`approval-request\`` : GUARD_REASONS[hit];
   return `Maestro approval guard: ${why}. Do not work around this.${note ? ` ${note}` : ""}`;
 }
+
+// src/core/merge-turn-gate.ts
+var import_node_fs25 = __toESM(require("node:fs"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
+var FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+var FOLDER = String.raw`(?:(\/[A-Za-z0-9_.\/@+,-]*)|'(\/[^'\n\r]*)'|"(\/[^"$\x60\\!\n\r]*)")`;
+var HARMLESS = String.raw`(?:[ \t]+--no-(?:ff|edit))*`;
+var HANDED_MERGE = new RegExp(
+  String.raw`^[ \t\n]*git[ \t]+-C[ \t]+${FOLDER}[ \t]+merge${HARMLESS}[ \t]+([0-9a-f]{40}|[0-9a-f]{64})${HARMLESS}[ \t\n]*$`
+);
+function parseHandedMerge(toolName, toolInput) {
+  if (toolName !== "Bash") return null;
+  const command = toolInput?.command;
+  const m = typeof command === "string" ? HANDED_MERGE.exec(command) : null;
+  if (!m) return null;
+  return { dir: m[1] ?? m[2] ?? m[3], sha: m[4] };
+}
+var NO_TURN = "the epic's state does not give this task the merge turn";
+var STALE_VIEW = "this container shows an old copy of the epic's state, so the merge turn cannot be read here. Do not ask for an approval: tell the manager that this worker must be stopped and started again with --resume now that the turn is given, then run the same command again";
+function changesMerge(key, branch) {
+  const k = key.toLowerCase();
+  return k === `branch.${branch}.mergeoptions`.toLowerCase() || k === "pull.twohead" || k === "merge.default";
+}
+function decideHandedMerge(facts) {
+  const branch = worktreeBranchFor(facts.task);
+  const mergeStop = (because) => ({ stop: "merge", because });
+  if (!facts.containerWorker || !branch) return mergeStop(null);
+  const missed = facts.staleView ? STALE_VIEW : null;
+  if (!facts.turn || facts.turn.task !== import_node_path24.default.basename(facts.task))
+    return mergeStop(facts.command ? missed ?? NO_TURN : null);
+  const { base } = facts.turn;
+  if (typeof base !== "string" || !FULL_SHA.test(base))
+    return mergeStop("the merge turn does not name a full commit id");
+  if (!facts.command) return mergeStop("the call is not that one command");
+  if (facts.command.sha !== base) return mergeStop(missed ?? "it names another commit than the one handed over");
+  if (!facts.worktree || facts.dir !== facts.worktree || facts.topLevel !== facts.worktree)
+    return mergeStop("its folder is not this task's own worktree");
+  const [gitDir, commonDir] = facts.gitDirs ?? [];
+  if (!facts.mainCheckout || facts.worktree === facts.mainCheckout || !gitDir || !commonDir || gitDir === commonDir)
+    return mergeStop("its folder is the main checkout, not a worktree of its own");
+  if (facts.headRef !== `refs/heads/${branch}`) return mergeStop(`that worktree is not on ${branch}`);
+  if (facts.commitId !== base) return mergeStop("the handed id is not a commit in this repository");
+  if (facts.replaceRefs !== "")
+    return mergeStop("the repository has replacement objects (refs/replace), so the id may not name its real content");
+  if (!facts.configKeys) return mergeStop("the git settings could not be read");
+  const changing = facts.configKeys.find((k) => changesMerge(k, branch));
+  if (changing) return mergeStop(`the git setting ${changing} changes what a plain merge does`);
+  return { stop: "commit", because: null };
+}
+function handedMergeCommand(worktree, base) {
+  let folder = `'${worktree.replaceAll("'", String.raw`'\''`)}'`;
+  if (/^[A-Za-z0-9_./@+,-]+$/.test(worktree)) folder = worktree;
+  else if (worktree.includes("'") && !/["$`\\!]/.test(worktree)) folder = `"${worktree}"`;
+  return `git -C ${folder} merge ${base}`;
+}
+function mergeTurnSteps(task, worktree, base) {
+  return `(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); (2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (3) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${import_node_path24.default.basename(task)} --base ${base}; (4) when it is green, ask for the merge approval for the new commit.`;
+}
+function realOrNull(p) {
+  try {
+    return p ? import_node_fs25.default.realpathSync(p) : null;
+  } catch {
+    return null;
+  }
+}
+function judgeHandedMerge(input) {
+  const { task, containerWorker, turn, staleView, git: git2 } = input;
+  const command = parseHandedMerge(input.toolName, input.toolInput);
+  const main = mainCheckoutRoot(input.root);
+  const worktreePath = worktreePathFor(main, import_node_path24.default.basename(task));
+  const dir = realOrNull(command?.dir ?? null);
+  const worktree = realOrNull(worktreePath);
+  const here = containerWorker && dir && dir === worktree ? dir : null;
+  const verdict = decideHandedMerge({
+    containerWorker,
+    task,
+    turn,
+    staleView,
+    command,
+    dir,
+    worktree,
+    mainCheckout: realOrNull(main),
+    gitDirs: here ? git2(here, ["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"])?.split("\n") ?? null : null,
+    topLevel: here ? realOrNull(git2(here, ["rev-parse", "--show-toplevel"])) : null,
+    headRef: here ? git2(here, ["symbolic-ref", "--quiet", "HEAD"]) : null,
+    commitId: here && command ? git2(here, ["rev-parse", "--verify", "--quiet", `${command.sha}^{commit}`]) : null,
+    replaceRefs: here ? git2(here, ["for-each-ref", "--format=%(refname)", "refs/replace/"]) : null,
+    configKeys: here ? git2(here, ["config", "--list", "--name-only"])?.split("\n") ?? null : null
+  });
+  if (verdict.stop === "commit") {
+    const head = here ? git2(here, ["rev-parse", "HEAD"]) : null;
+    return {
+      stop: "commit",
+      hint: `This is the merge of your merge turn: it needs the commit approval for your branch's current commit${head ? ` (${head})` : ""}. Once that is recorded, run the same command again.`,
+      relaunch: false
+    };
+  }
+  if (!verdict.because) return { stop: verdict.stop, hint: "", relaunch: false };
+  if (verdict.because === STALE_VIEW)
+    return { stop: verdict.stop, hint: `Nothing was run: ${STALE_VIEW}.`, relaunch: true };
+  const why = `This call needs the merge stop because ${verdict.because}.`;
+  const holds = verdict.because !== NO_TURN && typeof turn?.base === "string" && FULL_SHA.test(turn.base);
+  const form = holds && worktreePath ? ` In your merge turn the handed commit needs only the commit approval for your branch's current commit, with exactly this command, alone in a Bash call: \`${handedMergeCommand(worktreePath, turn.base)}\` (only --no-ff and --no-edit may be added). Never rebase.` : "";
+  return { stop: verdict.stop, hint: why + form, relaunch: false };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   APPROVAL_STOPS,
@@ -5183,6 +5299,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   formatPostMortemReview,
   formatReady,
   gateManagerApproval,
+  handedMergeCommand,
   herdrPaneRunner,
   hookFilesFromSettings,
   inboxPointer,
@@ -5200,6 +5317,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   isStampOnlyChange,
   isValidEpicSlug,
   isValidPaneId,
+  judgeHandedMerge,
   keysDir,
   landingRecordLine,
   landingStops,
@@ -5210,6 +5328,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   linkTasks,
   listEpicSummaries,
   listEpics,
+  mainCheckoutRoot,
   managerApprovalApplies,
   managerApprovalForTask,
   managerMessageLine,
@@ -5219,6 +5338,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   mergeOutcomeNotifiesWorker,
   mergeRuntimeOf,
   mergeTurnOf,
+  mergeTurnSteps,
   movedOutsideBookkeeping,
   newInboxAnnouncements,
   newInboxViews,
@@ -5271,6 +5391,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   setManager,
   shaCandidates,
   showEpic,
+  staleEpicStateMessage,
   stopCommitFor,
   suiteAttemptsOf,
   suiteRouteOf,
@@ -5287,6 +5408,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   watchEndLine,
   workerNameFor,
   workerQuestionRefusal,
+  worktreePathFor,
   writeLaunchRecord,
   writeNote,
   writeQuestion,

@@ -31,6 +31,7 @@ export {
   readTestRecord,
   recordTestRecord,
   mergeTurnOf,
+  staleEpicStateMessage,
   claimMergeTurn,
   releaseMergeTurn,
   suiteAttemptsOf,
@@ -227,3 +228,6 @@ export {
   landingStops,
   textChecksNote,
 } from "../approval-guard.js";
+// `297`: the one merge judged as a commit stop, a Docker worker's in its merge turn.
+export { handedMergeCommand, judgeHandedMerge, mergeTurnSteps } from "../merge-turn-gate.js";
+export { mainCheckoutRoot, worktreePathFor } from "../worktree.js";

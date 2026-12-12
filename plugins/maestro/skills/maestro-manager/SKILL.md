@@ -485,7 +485,7 @@ mentions the hook (or `maestro-epic` together with `approve`). Put that text in 
 
 ## Merging a containerized worker's task
 
-A containerized worker never merges: its view of the main checkout's git state can be stale, so
+A containerized worker never merges into the default branch: its view of the main checkout's git state can be stale, so
 `merge` and `switch-back` refuse in a container. It commits on its task branch, gets the merge
 approval, and sends a report starting `Merge request:` naming the task and the commit. The merge runs
 **on the host**, by you or the user.
@@ -497,8 +497,8 @@ Three protections keep a container from acting on a stale or shared view (`191`)
   branch, and mounts `packed-refs` and the default branch's ref file read-only. The launcher says when
   it could not install the hook (a hooks path outside `.git/hooks`, or a hook the project already
   has: it never overwrites one); the read-only mounts still apply then.
-- **A report counts only the task's own commits.** After the worker rebased onto, or ran `git merge`
-  of, a host commit newer than its launch base, commits already on the default branch are no longer
+- **A report counts only the task's own commits.** After the worker merged a host commit newer than
+  its launch base (the one you hand over in its merge turn), commits already on the default branch are no longer
   counted as its own.
 - **A stale `status.json`, epic `state.json` or task file is refused, never overwritten.** Docker
   Desktop can keep showing the old content of a file the host replaced. A container command that
@@ -544,11 +544,11 @@ Three protections keep a container from acting on a stale or shared view (`191`)
    `chore: record landing of <task>` commit, never pushed. Any other dirty file refuses and the plan
    names what to do with it. The output shows the verification summary only; the full log is in the file
    it names.
-   A branch that conflicts with the default branch (`merge-plan` prints `merges=conflicts`) is rebased on
-   the host, never by the worker: at most two `!` commands (the `rebase-start` step, then, after you
+   A host worker's branch that conflicts with the default branch (`merge-plan` prints `merges=conflicts`) is
+   rebased on the host: at most two `!` commands (the `rebase-start` step, then, after you
    resolve and verify, the `rebase-continue` step), and the new commit needs its own approval. A
    conflict only in generated plugin libs or their mirrors is resolved by `pnpm refresh:runtime` and the
-   parity test. A Docker worker's merge (`288`) is different: it runs only git on the host, so see **The merge turn** below. A worker is never asked to bump a version in its container, and is asked to rebase only in its merge turn: the epic's
+   parity test. A Docker worker's branch is never rebased, by the host either: that rewrites the approved and tested commits. Its conflict goes back to it through the merge turn, and `merge-plan` prints no rebase step for it. Its merge (`288`) runs only git on the host, so see **The merge turn** below. A worker is never asked to bump a version in its container, and never to rebase (in its merge turn it merges the commit you hand over): the epic's
    merge plan says who bumps, and for a containerized worker that is whoever merges, on the host.
    `rebase` first checks it can write every file it would rewrite; if not, it changes nothing and
    prints the `!` command for the user. A rebase that fails for another reason is aborted and the
@@ -562,7 +562,14 @@ Three protections keep a container from acting on a stale or shared view (`191`)
 
 ### The merge turn (Docker workers, `288`)
 
-One Docker worker lands at a time. Give it the turn with `maestro-epic.cjs merge-turn <task> --base <sha>`, where `<sha>` is the host's current default-branch commit (the command refuses while another task holds the turn; `--release` ends it). Tell the worker (`[manager message]` is printed): bring exactly that SHA into its branch, run `maestro-task-status.cjs tested <task> --base <sha>` (the full suite, in its container), and ask for approvals again. That rebase is the only one a container is asked to do, and it replaces task 212's "a container is never asked to rebase". The new commit needs its own commit approval, which you give under manager_approval, and the merge approval stays single.
+One Docker worker lands at a time. Give it the turn with `maestro-epic.cjs merge-turn <task> --base <sha>`, where `<sha>` is the host's current default-branch commit (the command refuses while another task holds the turn; `--release` ends it). Send the worker the printed `[manager message]` as it is. It gives the one order:
+
+1. The worker asks for the commit approval for its branch's current commit. Under manager_approval you give it.
+2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`: the same commit approval covers that, so do not expect or ask for a new one.
+3. It runs `maestro-task-status.cjs tested <task> --base <sha>` (the full suite, in its container).
+4. It asks for the merge approval for the new commit. The merge approval stays single, and the new commit needs no commit approval of its own.
+
+The landing gate accepts only that one merge under a commit approval, and only while the task holds the turn, so give the turn before you expect the merge. A Docker worker launched with an older plugin version keeps the older gate, which asks for a merge approval at step 2: relaunch it with `--resume` before its merge turn, and keep its session in the main checkout (a session started inside a task worktree whose branch is older runs that branch's older gate). A container can also show an old copy of the epic's state (Docker Desktop): the gate and `tested` then say so and run nothing. That relaunch comes AFTER you gave the turn: stop the worker and start it again with `--resume`; the turn stays given.
 
 The host's `merge` then runs only git: no verify_command, no landing.regenerate, no project command, hooks and fsmonitor off. It refuses and prints the next step when the record is missing, red, for another commit, or the default branch moved in anything but bookkeeping. It also finds in git whether the branch changes a host-run file (settings, scripts, hooks, skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, plugin source); then ask the user with `approval-escalate --task <task> --stop merge --commit <sha> --reason host-run-change`. Only the user's answer counts. The test record is the worker's claim: a false one can put broken code on the default branch and can never make the host run code. A Docker task that is in no epic has nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none, `link <epic> <task>`, then `merge-turn`).
 

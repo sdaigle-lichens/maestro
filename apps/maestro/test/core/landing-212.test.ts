@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { isBookkeepingPath } from "../../src/core/landing-guards.js";
+import { projectKeyFor } from "../../src/core/manager-approval.js";
+import { launchesDir, writeLaunchRecord } from "../../src/core/merge-trust.js";
 import { summarizeVerifyOutput } from "../../src/core/verify-command.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { defaultish } from "./fixtures/configs.js";
@@ -330,7 +332,26 @@ describe("merge-plan on a branch behind the default branch (212)", () => {
       expect(p.steps.map((s) => s.kind)).toEqual(["rebase-start", "rebase-continue"]);
       expect(p.steps.every((s) => s.separate)).toBe(true);
       expect(p.steps[1]!.command).toContain("add -- app.txt");
-      expect(p.lines.some((l) => l.startsWith("NOTE") && l.includes("only in its merge turn"))).toBe(true);
+      expect(p.lines.some((l) => l.startsWith("NOTE") && l.includes("The host runs the two rebase steps below"))).toBe(
+        true
+      );
+    });
+  });
+
+  it("a Docker worker's conflict goes back to it through the merge turn: no rebase step (297)", async () => {
+    const root = await installed();
+    finished(root, { "app.txt": "ONE\ntwo\nthree\n" });
+    write(root, "app.txt", "uno\ntwo\nthree\n");
+    commitAll(root, "main edits app");
+    writeLaunchRecord(launchesDir(tmp, env(root)), projectKeyFor(root), "001-a.md", "docker");
+    readOnly(root, () => {
+      const p = planOf(root);
+      expect(p.verdict).toBe("NEEDS");
+      expect(p.lines).toContain("CONFLICT app.txt");
+      expect(p.steps).toEqual([]);
+      const note = p.lines.find((l) => l.startsWith("NOTE") && l.includes("does NOT merge cleanly"));
+      expect(note).toContain("do not rebase it on the host");
+      expect(note).toContain("merge-turn");
     });
   });
 });
@@ -504,12 +525,12 @@ const TEMPLATE = "templates/maestro/SKILL.md";
 const readPlugin = (rel: string) => fs.readFileSync(path.join(PLUGIN_ROOT, rel), "utf8");
 
 describe("container rebase wording agrees across template, land-the-task and maestro-manager (212)", () => {
-  it("the orchestrator template says a container's own rebase works, which land-the-task and maestro-manager then never ask for", () => {
+  it("the orchestrator template and land-the-task both say a container is never asked to rebase (297)", () => {
     const containerLines = readPlugin(TEMPLATE)
       .split("\n")
       .filter((l) => l.includes("MAESTRO_WORKER_RUNTIME") && l.includes("docker"));
-    expect(containerLines.some((l) => /rebases work as usual/.test(l))).toBe(true);
-    expect(readPlugin(LAND)).toMatch(/Outside the merge turn never rebase/);
+    expect(containerLines.some((l) => /a containerized worker is never asked to rebase/.test(l))).toBe(true);
+    expect(readPlugin(LAND)).toMatch(/A container never rebases\./);
   });
 
   it("land-the-task gives the host rebase as the path", () => {

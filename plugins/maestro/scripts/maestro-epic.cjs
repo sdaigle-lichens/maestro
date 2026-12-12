@@ -996,11 +996,15 @@ try {
       const sha = need(flags.base, usage);
       const resolved = gitRunner(projectDir, ["rev-parse", "--verify", "--quiet", `${sha}^{commit}`]);
       if (!resolved.ok || !resolved.out) fail(`"${sha}" is not a commit in this repository`);
+      // Checked before the turn is taken: a turn given to a task that cannot use it blocks the others.
+      const worktree = epics.worktreePathFor(epics.mainCheckoutRoot(projectDir), path.basename(task));
+      if (!worktree) fail(`"${path.basename(task)}" has no task number, so it has no worktree to merge into`);
       const taken = epics.claimMergeTurn(projectDir, slug, task, resolved.out);
       if (!taken.ok) fail(taken.message);
       process.stdout.write(
         `Maestro epic: ${path.basename(task)} has the merge turn of "${slug}" with the default branch at ${taken.turn.base}. The other finished workers wait.\n` +
-          `Tell its worker (a containerized one with herdr pane run, never SendMessage): "[manager message] Your merge turn. Bring the default branch at ${taken.turn.base} into your branch (git merge ${taken.turn.base} in your worktree), run the project's full suite with: node .claude/scripts/maestro-task-status.cjs tested ${path.basename(task)} --base ${taken.turn.base}, then ask for the commit and merge approvals for the new commit. This is the only rebase a container does."\n` +
+          `Tell its worker (a containerized one with herdr pane run, never SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n` +
+          "If the worker answers that its container shows an old copy of the epic's state, stop it and relaunch it with --resume: the turn stays given.\n" +
           `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
       );
       break;
