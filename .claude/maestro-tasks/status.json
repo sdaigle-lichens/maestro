@@ -1895,7 +1895,7 @@
     "epic": "host-workers"
   },
   "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "epic": "host-workers"
   },

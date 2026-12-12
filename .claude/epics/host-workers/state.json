@@ -7,5 +7,28 @@
     "session_id": "4b10fd26-96a2-4984-9881-3d934cc11ac3"
   },
   "workers": [],
-  "log": []
+  "log": [
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "file": "inbox/r001-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "at": "2026-12-12T22:27:07.353Z"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "file": "inbox/r002-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "at": "2026-12-12T22:37:37.240Z"
+    }
+  ],
+  "tested": {
+    "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
+      "commit": "5fee151c9fbc4858195abf8c18e1897ecf20dc2e",
+      "base": "54e18dce369209120c09a76ba39bb1aca96ec29c",
+      "result": "green",
+      "at": "2026-12-12T22:32:58.330Z"
+    }
+  }
 }
