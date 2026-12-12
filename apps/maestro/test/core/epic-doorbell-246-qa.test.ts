@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { expectOnlyJsonRpc, readJsonRpc, type Message } from "../helpers/json-rpc-lines.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -44,6 +45,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const c of children.splice(0)) c.kill();
   fs.rmSync(tmp, { recursive: true, force: true });
+  expectOnlyJsonRpc();
 });
 
 function script(name: string, args: string[], input = "") {
@@ -76,13 +78,6 @@ function psShimPath(): string | null {
   return bin;
 }
 
-interface Message {
-  id?: number;
-  method?: string;
-  result?: any;
-  params?: any;
-}
-
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function until(fn: () => boolean, ms = 5000) {
   for (let t = 0; t < ms; t += 25) {
@@ -103,16 +98,7 @@ async function session(argv: string[], env: Record<string, string> = {}) {
   if (shimBin) base.PATH = shimBin + path.delimiter + (process.env.PATH ?? "");
   const child = spawn(process.execPath, argv, { cwd: root, env: { ...base, ...env }, stdio: ["pipe", "pipe", "pipe"] });
   children.push(child);
-  const out: Message[] = [];
-  let buf = "";
-  child.stdout.on("data", (c) => {
-    buf += c;
-    let i;
-    while ((i = buf.indexOf("\n")) !== -1) {
-      out.push(JSON.parse(buf.slice(0, i)));
-      buf = buf.slice(i + 1);
-    }
-  });
+  const out = readJsonRpc(child.stdout);
   let next = 1;
   const rpc = (m: object) => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...m }) + "\n");
   const call = async (method: string, params: object = {}) => {
