@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-4b10fd26",
-    "set_at": "2026-12-11T21:47:06.759Z",
-    "session_id": "4b10fd26-96a2-4984-9881-3d934cc11ac3"
+    "name": "maestro-mgr-cf324b43",
+    "set_at": "2026-12-12T16:06:09.748Z",
+    "session_id": "cf324b43-ae4d-4fc8-be6c-ccf1859b85cc"
   },
   "workers": [
     {
@@ -522,12 +522,12 @@
     {
       "name": "containerized-workers-288",
       "task": ".claude/maestro-tasks/288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
-      "pane": "w9:p3G",
       "added_at": "2026-12-11T23:59:18.772Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-12T16:11:14.170Z"
     }
   ],
   "log": [
