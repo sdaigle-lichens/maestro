@@ -190,6 +190,9 @@ const api: MaestroApi = {
       };
     },
   },
+  epics: {
+    list: () => ipcRenderer.invoke(IPC.epicsList),
+  },
   create: {
     options: () => ipcRenderer.invoke(IPC.createOptions),
     // A request, never a path and never prompt text — same discipline as the claude channels

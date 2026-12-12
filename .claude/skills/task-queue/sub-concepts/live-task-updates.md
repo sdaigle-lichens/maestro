@@ -15,6 +15,12 @@ on project switch (`taskTails`/`taskSubscribers`, mirroring `tails`/`logSubscrib
 Unlike the session log's tail, this one is **not** lifted into a root-level provider — it is
 subscribed from inside `maestro-tasks.tsx` itself, since `/maestro-tasks` is the only screen that
 reads live task data. Subscribe-on-mount / unsubscribe-on-unmount is enough to guarantee no poll
-loop outlives the route. See `log-view` for the pattern this deliberately duplicates rather than
+loop outlives the route.
+
+The Epics tab (`236`) has no tail of its own: the page re-reads `epics:list` on every `tasks:init` and
+`tasks:update`. A change that touches only an epic's folder (a new inbox report, an edited `EPIC.md`)
+therefore shows at the next task change, not at once.
+
+See `log-view` for the pattern this deliberately duplicates rather than
 shares — the two poll different files for different shapes of data, so a common tail would have
 had to be generic over both.

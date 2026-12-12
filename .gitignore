@@ -96,3 +96,4 @@ scribe-output/graph.db*
 .design-screens/
 design/requests/
 **/.claude/settings.local.json
+**/.claude/settings.copy.local.json
