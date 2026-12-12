@@ -221,10 +221,20 @@ describe("merge: waiting for a lock", () => {
     finished(root);
     write(root, ".lock/refresh", "");
     const lock = path.join(root, ".lock", "refresh");
-    // Released mid-wait: the first re-check (1 s poll) finds it gone. Half a second keeps the spawned run short.
-    spawn("sh", ["-c", 'sleep 0.5; rm -f "$1"', "sh", lock], { stdio: "ignore", detached: true }).unref();
-
-    const r = status(root, "merge", "001-a.md");
+    // Released once the merge says it waits, not after a fixed time: on a loaded machine the merge can
+    // take longer than any such time to reach its lock check, and would then find nothing to wait for.
+    const proc = spawn(
+      "node",
+      [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "001-a.md"],
+      { cwd: root, env: env(root), stdio: ["ignore", "pipe", "pipe"] }
+    );
+    const r = { code: -1, out: "" };
+    for (const stream of [proc.stdout, proc.stderr])
+      stream.on("data", (d: Buffer) => {
+        r.out += d.toString();
+        if (r.out.includes("waiting up to")) fs.rmSync(lock, { force: true });
+      });
+    r.code = await new Promise<number>((resolve) => proc.once("close", (code) => resolve(code ?? -1)));
     expect(r.code, r.out).toBe(0);
     expect(r.out).toMatch(/waiting up to 20s/);
     expect(r.out).toContain(lock);

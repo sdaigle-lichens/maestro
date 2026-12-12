@@ -43,6 +43,42 @@ on `ENOENT mkdir /tmp/<rand>/ssr`. Turbo's strict env mode strips `TMPDIR`, so v
 sets `TURBO_DAEMON=false`, `TURBO_UI=false`, `TURBO_TELEMETRY_DISABLED=1`, `TURBO_NO_UPDATE_NOTIFIER=1` and `DO_NOT_TRACK=1`
 when `MAESTRO_WORKER_RUNTIME=docker`, as a precaution only; it is not a confirmed fix.
 
+## Full runs take turns on one machine (`195`, `295`)
+
+`just verify` and `just test` (root and `apps/maestro`), and the root's `pnpm verify` and `pnpm test`, run their
+tests through `scripts/with-verify-slot.mjs`: one full run at a time across the host terminal, sandboxed sessions,
+linked worktrees and worker containers. The queue is `<main checkout>/.claude/logs/verify-slots/`, which every
+worker container mounts writable.
+
+**What you see, and what to do:**
+
+| Line | Meaning | Do |
+| --- | --- | --- |
+| `another full run is using the machine, waiting for it (<checkout>, since <time>)` | your run is in line | wait, do not start another |
+| `refused, a full run is already going or waiting in this checkout` (exit 75) | only from the `just` recipes | wait for the first one's result |
+| `checking that it is still alive...` | an earlier run left a record; a dead one is cleared after about 30 s | wait |
+| `this run is NOT queued ...: <why>` | the folder can't be used (not writable, a symbolic link), or the run lost its turn; it runs anyway | check that no other full run is going before you trust a timeout failure |
+
+- **A Claude Code command stops after 10 minutes at most**, and waiting counts. Start a full run in the background
+  (`run_in_background`) and wait for its end. If a command was cut off, its run may still be going: do not start
+  another, a second `just` run is refused while the first is alive.
+- A killed run's turn is taken over after about 30 s of no heartbeat. Nothing needs cleaning by hand.
+- A direct `pnpm verify` or `pnpm test` is never refused, it waits: `merge` calls it and would report a refusal as
+  failed tests.
+- `MAESTRO_VERIFY_SLOTS`: how many runs may go at once. Default 1; `0` turns the queue and the refusal off.
+
+**Known limits:**
+
+- Not queued: `pnpm --filter <pkg> ...` runs, single test files, and the lint and check that `verify` runs before its
+  turn (so a second `just verify` is refused only after its own lint and check).
+- A second clone of the repository has its own queue, and so does a worktree that still has the script from before `295`.
+- `merge` (and the `tested` command of `288`) hide the waiting line until they finish.
+- A worker can hold the queue, on purpose or by accident. `MAESTRO_VERIFY_SLOTS=0` is the way out.
+- No first-come order: any waiter may get the next turn.
+
+`test/core/verify-slot.test.ts` runs a copy of the script in a throwaway repository, so it never touches the real
+queue. Keep it that way: the script finds the queue from its own location, not from `cwd` or a variable.
+
 ## The `CLAUDE_CODE_SESSION_ID` rule, because nothing about a green run reveals a violation
 
 That variable is set in the environment of a real Claude Code session, and a hook spawned with
