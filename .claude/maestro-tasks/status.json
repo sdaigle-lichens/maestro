@@ -1414,7 +1414,12 @@
   },
   "236-the-task-page-has-an-epics-tab-listing-every-epic-with-its-tasks-and-the-command-to-start-its-manager-and-a-tasks-tab-filterable-by-epic.md": {
     "status": "done",
-    "blockedBy": []
+    "blockedBy": [],
+    "landing": {
+      "result": "merged",
+      "sha": "6c1dc78d3ba44d791a5eb7acddbdb1760636795f",
+      "at": "2026-12-12T22:24:42.004Z"
+    }
   },
   "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md": {
     "status": "done",
