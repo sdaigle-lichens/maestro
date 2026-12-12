@@ -1507,7 +1507,11 @@
       "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md"
     ],
     "epic": "manager-worker-messaging",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c2e6b1e3a5dd60135589b856c5ff5de232c17680",
+      "at": "2026-12-12T21:11:22.713Z"
+    }
   },
   "248-the-manager-closes-a-finished-worker-itself-instead-of-failing-in-the-sandbox.md": {
     "status": "done",
