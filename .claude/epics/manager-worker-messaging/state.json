@@ -69,7 +69,7 @@
     },
     {
       "name": "manager-worker-messaging-252",
-      "task": "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "task": ".claude/maestro-tasks/252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
       "pane": "w9:p3H",
       "added_at": "2026-12-11T23:58:48.343Z",
       "runtime": "docker",
