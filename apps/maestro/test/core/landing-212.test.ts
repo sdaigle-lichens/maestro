@@ -330,7 +330,7 @@ describe("merge-plan on a branch behind the default branch (212)", () => {
       expect(p.steps.map((s) => s.kind)).toEqual(["rebase-start", "rebase-continue"]);
       expect(p.steps.every((s) => s.separate)).toBe(true);
       expect(p.steps[1]!.command).toContain("add -- app.txt");
-      expect(p.lines.some((l) => l.startsWith("NOTE") && l.includes("never asked to rebase"))).toBe(true);
+      expect(p.lines.some((l) => l.startsWith("NOTE") && l.includes("only in its merge turn"))).toBe(true);
     });
   });
 });
@@ -509,7 +509,7 @@ describe("container rebase wording agrees across template, land-the-task and mae
       .split("\n")
       .filter((l) => l.includes("MAESTRO_WORKER_RUNTIME") && l.includes("docker"));
     expect(containerLines.some((l) => /rebases work as usual/.test(l))).toBe(true);
-    expect(readPlugin(LAND)).toMatch(/never rebase in the container/);
+    expect(readPlugin(LAND)).toMatch(/Outside the merge turn never rebase/);
   });
 
   it("land-the-task gives the host rebase as the path", () => {

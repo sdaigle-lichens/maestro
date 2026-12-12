@@ -35,9 +35,23 @@ import {
 import { isIgnoredFile, type GitRunner } from "./worktree-footprint.js";
 import { assertFreshShared, isFreshShared, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
+import {
+  decideFailure,
+  launchesDir,
+  parseTestRecord,
+  readLaunchRecord,
+  resolveMergeRuntime,
+  type FailureDecision,
+  type FailureKind,
+  type MergeRuntime,
+  type TestRecord,
+} from "./merge-trust.js";
 import { gateManagerApproval, isReviewFile, LATE_VERDICT_NOTE } from "./human-review-gate.js";
 import {
   approvalRoute,
+  approvalsDir,
+  findApproval,
+  projectKeyFor,
   resolveApprovalsInManager,
   resolveManagerApproval,
   type ApprovalRoute,
@@ -291,6 +305,30 @@ export interface EpicState {
    * While that manager is still the recorded one, the worker asks the user in its own session.
    */
   unreachable?: Record<string, { manager: string; at: string; escalated?: boolean }>;
+  /**
+   * `288`: the one worker holding the merge turn, with the default-branch commit the manager handed
+   * it. Written by `merge-turn` only.
+   */
+  merge_turn?: MergeTurn;
+  /**
+   * `288`: each task's test record, written by the worker's `tested` command. The worker's own claim
+   * (the container can write this file): it routes the merge, it never makes the host run anything.
+   */
+  tested?: Record<string, TestRecord>;
+  /**
+   * `288`: red suites recorded per TASK (never per commit: a fix is a new commit), by `suite-failed`.
+   * Only routes a failure; it never makes a red suite approvable.
+   */
+  suite_attempts?: Record<string, number>;
+  /** `288`: where the latest red suite of each task was routed (`worker`, `rerun` or `user`). */
+  suite_routes?: Record<string, FailureDecision["route"]>;
+}
+
+/** `288`: a merge turn: the task, the default-branch commit handed to its worker, and when. */
+export interface MergeTurn {
+  task: string;
+  base: string;
+  at: string;
 }
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -385,6 +423,10 @@ function parseEpicState(dir: string, slug: string): EpicState | null {
       log: Array.isArray(s.log) ? s.log : [],
       ...(s.boundaries && typeof s.boundaries === "object" ? { boundaries: s.boundaries } : {}),
       ...(s.unreachable && typeof s.unreachable === "object" ? { unreachable: s.unreachable } : {}),
+      ...(s.merge_turn && typeof s.merge_turn === "object" ? { merge_turn: s.merge_turn } : {}),
+      ...(s.tested && typeof s.tested === "object" ? { tested: s.tested } : {}),
+      ...(s.suite_attempts && typeof s.suite_attempts === "object" ? { suite_attempts: s.suite_attempts } : {}),
+      ...(s.suite_routes && typeof s.suite_routes === "object" ? { suite_routes: s.suite_routes } : {}),
     };
   } catch {
     return null;
@@ -839,6 +881,168 @@ export function epicOfTask(projectRoot: string, filename: string): string | null
 /** A task's tracker status (`done`, `ready`, `blocked`, ...), or null when it is not in the tracker (`170`). */
 export function taskStatusOf(projectRoot: string, filename: string): string | null {
   return freshTracker(projectRoot)[path.basename(filename)]?.status ?? null;
+}
+
+// ------------------------------------------------------- merge turn, test record, failures (`288`)
+
+/**
+ * `288`: which merge path the task takes, from evidence a worker cannot forge. The container can write
+ * state.json, the tracker and the test record, so what they say about the runtime decides nothing in
+ * the worker's favour: the host launcher's record under the user's home does (see merge-trust.ts).
+ * With no worker record anywhere and no launch record the task is a plain session's, merged as before.
+ */
+export function mergeRuntimeOf(
+  projectRoot: string,
+  task: string,
+  env: Record<string, string | undefined> = process.env
+): { runtime: MergeRuntime | "unreadable"; why: string } {
+  const base = path.basename(task);
+  const project = projectKeyFor(projectRoot);
+  const launch = readLaunchRecord(launchesDir(env.HOME || os.homedir(), env), project, base);
+  let worker = recordedWorker(projectRoot, base);
+  if (!worker) {
+    // The tracker's epic field is the worker's to erase: look in every epic's own state too.
+    for (const slug of listEpics(projectRoot)) {
+      const s = readEpicStateLoose(projectRoot, slug);
+      const mine = (s?.workers ?? []).filter((w) => w.task && path.basename(w.task) === base);
+      if (mine.length) {
+        worker = mine[mine.length - 1] as EpicWorker;
+        break;
+      }
+    }
+  }
+  return resolveMergeRuntime({ launch, recordedRuntime: worker?.runtime });
+}
+
+/** `288`: the epic a task belongs to, from the tracker, else from any epic's recorded workers (the tracker's field is the worker's to erase). */
+export function epicSlugForTask(projectRoot: string, task: string): string | null {
+  const name = path.basename(task);
+  const fromTracker = epicOfTask(projectRoot, name);
+  if (fromTracker) return fromTracker;
+  for (const slug of listEpics(projectRoot)) {
+    const s = readEpicStateLoose(projectRoot, slug);
+    if ((s?.workers ?? []).some((w) => w.task && path.basename(w.task) === name)) return slug;
+  }
+  return null;
+}
+
+/**
+ * `288`: whether the USER's own signed answer approves the `merge` stop of `task` at `commit`.
+ * The record lives in the approvals directory, which no container can write; a manager's own record
+ * never counts here.
+ */
+export function userApprovedMerge(
+  projectRoot: string,
+  task: string,
+  commit: string,
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  const epic = epicSlugForTask(projectRoot, task);
+  if (!epic) return false;
+  const root = approvalsDir(env.HOME || os.homedir(), env);
+  return findApproval(root, { project: projectKeyFor(projectRoot), epic, task, stop: "merge" }, commit, {
+    userOnly: true,
+  }).ok;
+}
+
+/** `288`: the epic state read as this checkout shows it, for a caller that treats it as the worker's claim. */
+export function epicStateLoose(projectRoot: string, slug: string): EpicState | null {
+  return readEpicStateLoose(projectRoot, slug);
+}
+
+/** `288`: the task's test record from its epic's state, or null. */
+export function readTestRecord(projectRoot: string, task: string): TestRecord | null {
+  const slug = epicSlugForTask(projectRoot, task);
+  if (!slug) return null;
+  return parseTestRecord(readEpicStateLoose(projectRoot, slug)?.tested?.[path.basename(task)]);
+}
+
+/** `288`: write the task's test record (the worker's `tested` command). */
+export function recordTestRecord(projectRoot: string, slug: string, task: string, record: TestRecord): void {
+  updateState(projectRoot, slug, (s) => {
+    s.tested = { ...s.tested, [path.basename(task)]: record };
+  });
+}
+
+/** `288`: the merge turn now held, or null. */
+export function mergeTurnOf(projectRoot: string, slug: string): MergeTurn | null {
+  return readEpicStateLoose(projectRoot, slug)?.merge_turn ?? null;
+}
+
+/** A turn is over once its task is merged (or has an open PR) or its worker is finished. */
+function turnIsOver(projectRoot: string, state: EpicState, turn: MergeTurn): boolean {
+  const entry = readTaskTracker(projectRoot)[turn.task];
+  const result = entry?.landing?.result;
+  if (result === "merged" || result === "pr-opened") return true;
+  const mine = state.workers.filter((w) => w.task && path.basename(w.task) === turn.task);
+  return mine.length > 0 && mine.every((w) => !!w.finished_at);
+}
+
+/**
+ * `288`: give `task`'s worker the merge turn with the default-branch commit `base`. One worker at a
+ * time: another task's turn that is not over refuses. The same task asking again replaces its base.
+ */
+export function claimMergeTurn(
+  projectRoot: string,
+  slug: string,
+  task: string,
+  base: string
+): { ok: true; turn: MergeTurn } | { ok: false; message: string } {
+  const name = path.basename(task);
+  if (!/^[0-9a-f]{7,64}$/i.test(base)) return { ok: false, message: `"${base}" is not a commit SHA` };
+  return updateState(projectRoot, slug, (s) => {
+    const held = s.merge_turn;
+    if (held && held.task !== name && !turnIsOver(projectRoot, s, held))
+      return {
+        ok: false as const,
+        message: `${held.task} holds the merge turn (given ${held.at}); the other finished workers wait. Run merge-turn --release ${held.task} when it is over`,
+      };
+    s.merge_turn = { task: name, base, at: now() };
+    return { ok: true as const, turn: s.merge_turn };
+  });
+}
+
+/** `288`: end `task`'s merge turn (a no-op when it does not hold it). */
+export function releaseMergeTurn(projectRoot: string, slug: string, task: string): boolean {
+  const name = path.basename(task);
+  return updateState(projectRoot, slug, (s) => {
+    if (s.merge_turn?.task !== name) return false;
+    delete s.merge_turn;
+    return true;
+  });
+}
+
+/** `288`: red suites recorded for `task` so far. */
+export function suiteAttemptsOf(projectRoot: string, slug: string, task: string): number {
+  const n = readEpicStateLoose(projectRoot, slug)?.suite_attempts?.[path.basename(task)];
+  return typeof n === "number" && n > 0 ? Math.floor(n) : 0;
+}
+
+/**
+ * `288`: record one red suite on `task` and say where it goes. The count is per task, kept in the
+ * epic state; a worker that rewrites it only changes the route, because `approve` refuses any
+ * merge whose suite is not green whatever the count is.
+ */
+export function recordSuiteFailure(
+  projectRoot: string,
+  slug: string,
+  task: string,
+  kind: FailureKind
+): FailureDecision & { attempts: number } {
+  return updateState(projectRoot, slug, (s) => {
+    const name = path.basename(task);
+    const before = Math.max(0, Math.floor(Number(s.suite_attempts?.[name]) || 0));
+    s.suite_attempts = { ...s.suite_attempts, [name]: before + 1 };
+    const decision = decideFailure(kind, before);
+    s.suite_routes = { ...s.suite_routes, [name]: decision.route };
+    return { ...decision, attempts: before + 1 };
+  });
+}
+
+/** `288`: where the task's latest red suite was routed, or null when none is recorded. */
+export function suiteRouteOf(projectRoot: string, slug: string, task: string): FailureDecision["route"] | null {
+  const r = readEpicStateLoose(projectRoot, slug)?.suite_routes?.[path.basename(task)];
+  return r === "worker" || r === "rerun" || r === "user" ? r : null;
 }
 
 const INBOX_PREFIX: Record<EpicInboxEntry["kind"], string> = {

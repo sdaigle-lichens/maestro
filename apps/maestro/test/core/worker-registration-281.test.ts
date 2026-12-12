@@ -75,7 +75,13 @@ describe("the container's git environment (281)", () => {
 
   it("host-side task scripts set no container git config (host workers unchanged)", () => {
     const src = fs.readFileSync(path.join(PLUGIN_ROOT, "scripts", "maestro-task-status.cjs"), "utf8");
-    expect(src).not.toMatch(/GIT_CONFIG_|worktreePruneExpire/);
+    // The container's gc setting never appears on the host. The git-only hardening of a Docker worker's merge (288)
+    // sets GIT_CONFIG_* on purpose, but only inside hardenGitForUntrustedMerge, which no host merge calls.
+    expect(src).not.toContain("worktreePruneExpire");
+    const start = src.indexOf("function hardenGitForUntrustedMerge()");
+    expect(start).toBeGreaterThan(-1);
+    const end = src.indexOf("\n}\n", start) + 3;
+    expect(src.slice(0, start) + src.slice(end)).not.toMatch(/GIT_CONFIG_/);
   });
 });
 

@@ -587,10 +587,14 @@ function hostCommand(sub, arg) {
 function refuseInContainer(sub, arg) {
   // `192`: a containerized worker skips the rebase; the host merge integrates, regenerating
   // conflicted generated files the same way.
+  // `288`: the ONLY rebase a container does is bringing the default branch in during its merge turn
+  // (the manager hands it the SHA with merge-turn), then `tested`. This command is not that: the host
+  // merge never integrates for a container.
   if (sub === "rebase") {
     process.stdout.write(
-      "Maestro tasks: rebase REFUSED — this is a containerized worker, which does not rebase its branch. " +
-        "Nothing was run or changed. Skip this step: the merge on the host integrates the default branch.\n"
+      "Maestro tasks: rebase REFUSED — this is a containerized worker, which does not use this command. " +
+        "Nothing was run or changed. Skip this step. The one rebase a container does is in its merge turn: when the manager hands you the host's default-branch SHA (merge-turn), bring that SHA into your worktree's branch, resolve any conflict, commit, then run tested <task> --base <sha>. " +
+        "Without a merge turn, do not rebase or bring the default branch in.\n"
     );
     return 1;
   }
@@ -1922,13 +1926,34 @@ function mergeWorktreeTask(arg) {
     mergeTaskFile = filename;
   }
 
+  // `288`: the path is chosen from the host's own record, before git runs anywhere. A Docker worker's task
+  // gets a git-only landing: hooks and fsmonitor off, no project command, its test record checked first.
+  const runtimeNow = freeform ? { runtime: "host", why: "a freeform run has no worker" } : mergeRuntimeFor(filename);
+  const gitOnly = runtimeNow.runtime === "docker";
+  if (gitOnly) hardenGitForUntrustedMerge();
+
   const top = gitTopLevel(gitTry, projectDir);
   const trackerRel = trackerRelPath(top, projectDir);
   const settings = readLandingSettings(projectDir);
   const prefix = projectPrefixFor(gitTry, projectDir);
   const merge = { arg, freeform, filename, status, branch, top, trackerRel, settings, prefix };
 
+  if (runtimeNow.runtime === "unreadable")
+    refuse(
+      `${runtimeNow.why}. A missing record means a host merge, but one that cannot be read is never taken for "missing"`,
+      "Next: the user fixes the permissions of ~/.config/maestro/launches (and the file for this task inside it, owned by the user who launched the worker) or removes the unreadable file only if the task did not run in Docker, then asks for the merge again."
+    );
   let checked = mergePreconditions(merge);
+  if (gitOnly) {
+    say(`Docker worker's task (${runtimeNow.why}): only git runs, with hooks and fsmonitor off; no project command`);
+    const plan = trustPlanFor({ filename, branch, top, prefix, runtime: "docker" });
+    if (plan.kind === "refuse") refuse(plan.reason, `Next: ${plan.next}.`, []);
+    if (plan.kind === "needs-user")
+      refuse(
+        `the branch changes files that run in host sessions and the user has not answered for this commit: ${plan.paths.slice(0, 8).join(", ")}${plan.paths.length > 8 ? ", ..." : ""}`,
+        `Next: ${plan.next}.`
+      );
+  }
   // `192`: a background tool writing generated files holds a lock; wait for it, then look again.
   const lock = waitForLocks({
     files: settings.lockFiles.map((f) => path.join(projectDir, f)),
@@ -2008,7 +2033,7 @@ function mergeWorktreeTask(arg) {
   }
   if (!merged.ok && !sandboxed(merged) && gitTry(projectDir, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok) {
     const conflicts = conflictedPaths(gitTry, top);
-    if (conflicts.length && settings.regenerate.length) {
+    if (conflicts.length && settings.regenerate.length && !gitOnly) {
       regeneration = regenerateConflicts({
         git: gitTry,
         top,
@@ -2124,6 +2149,9 @@ function mergeWorktreeTask(arg) {
             ? `Regenerating did not resolve it: ${regeneration.reason}:\n${listed(regeneration.files)}\n`
             : "") +
           // The advice on resolving assumes an aborted merge.
+          (gitOnly
+            ? "This Docker worker's merge runs no project command, so nothing was regenerated; the conflict goes back to the worker with the merge undone. It resolves it in its merge turn (bring the default branch in), runs tested again, and asks again.\n"
+            : "") +
           (stuck
             ? ""
             : (committed.length
@@ -2227,6 +2255,13 @@ function mergeWorktreeTask(arg) {
       (notes.length ? `\n  note: ${notes.join("\n  note: ")}` : "") +
       "\n  Nothing was pushed.\n"
   );
+  // `288`: a Docker worker's merge runs no project command on the host: the worker's recorded run stands in.
+  if (gitOnly) {
+    process.stdout.write(
+      "Maestro tasks: no project command was run on the host for this Docker worker's merge. The result rests on the worker's own recorded test run (its claim), which the host checked against git only.\n"
+    );
+    return 0;
+  }
   // `170`: the merged result is verified here, with the project's own command, every time.
   return verifyMerged();
 }
@@ -2468,6 +2503,194 @@ function deliverMergeOutcome() {
   } catch (err) {
     process.stdout.write(`Maestro tasks: could not tell the worker the merge outcome (${err.message}).\n`);
   }
+}
+
+// ── Docker workers' merges (`288`) ────────────────────────────────────────
+
+const epicLibFor288 = () => require("./lib/maestro-epic.cjs");
+
+// Every git call of this process and its children runs with hooks and fsmonitor off, so a merge of a
+// Docker worker's task can never execute code the worker's branch brought. Set through git's own
+// command-line config environment, which an existing config (including a worker-written one) cannot override.
+function hardenGitForUntrustedMerge() {
+  const n = Number(process.env.GIT_CONFIG_COUNT) || 0;
+  [
+    ["core.hooksPath", "/dev/null"],
+    ["core.fsmonitor", "false"],
+  ].forEach(([key, value], i) => {
+    process.env[`GIT_CONFIG_KEY_${n + i}`] = key;
+    process.env[`GIT_CONFIG_VALUE_${n + i}`] = value;
+  });
+  process.env.GIT_CONFIG_COUNT = String(n + 2);
+}
+
+// `288`: the runtime this task's landing is chosen from. The container writes the epic state, the tracker
+// and the test record, so none of them decides in its favour: the host launcher's record does, and with
+// nothing recorded and no Docker worker named, the task is a host merge, as before; a launch record or its folder that cannot be read refuses ("unreadable").
+function mergeRuntimeFor(filename) {
+  try {
+    return epicLibFor288().mergeRuntimeOf(projectDir, filename);
+  } catch (err) {
+    return {
+      runtime: "unreadable",
+      why: `the runtime could not be read (${err.message})`,
+    };
+  }
+}
+
+function showGit(top, ref, rel) {
+  const r = gitTry(top, ["show", `${ref}:${rel}`]);
+  return r.ok ? r.out : null;
+}
+
+// `288`: what a Docker worker's landing may do, computed from git and the host's own records.
+function trustPlanFor({ filename, branch, top, prefix, runtime }) {
+  const lib = epicLibFor288();
+  const record = lib.readTestRecord(projectDir, filename);
+  const slug = lib.epicSlugForTask(projectDir, filename);
+  const branchTip = gitTry(top, ["rev-parse", branch]).out;
+  const pre = prefix ? `${prefix.replace(/\/+$/, "")}/` : "";
+  let movedOutside = null;
+  if (record && gitTry(top, ["merge-base", "--is-ancestor", record.base, "HEAD"]).ok) {
+    const moved = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", record.base, "HEAD"])
+      .out.split("\0")
+      .filter(Boolean);
+    movedOutside = lib.movedOutsideBookkeeping(
+      moved,
+      (rel) => {
+        const before = showGit(top, record.base, rel);
+        const after = showGit(top, "HEAD", rel);
+        return before !== null && after !== null && lib.isStampOnlyChange(before, after);
+      },
+      prefix
+    );
+  }
+  // What the branch changes against the default branch, read from git and never from the report.
+  const mergeBase = gitTry(top, ["merge-base", "HEAD", branch]).out;
+  const changed = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", mergeBase, branch])
+    .out.split("\0")
+    .filter(Boolean);
+  const settingsTexts = [];
+  for (const ref of ["HEAD", branch]) {
+    const text = showGit(top, ref, `${pre}.claude/settings.json`);
+    if (text !== null) settingsTexts.push(text);
+  }
+  const hooksPath = gitTry(top, ["config", "--local", "--get", "core.hooksPath"]);
+  const gitHooksDirs =
+    hooksPath.ok && hooksPath.out && !path.isAbsolute(hooksPath.out) ? [path.posix.join(pre, hooksPath.out)] : [];
+  const hookFiles = lib.hookFilesFromSettings(settingsTexts).map((f) => pre + f);
+  const hostRunPaths = lib.classifyHostRun(changed, hookFiles, { prefix, gitHooksDirs });
+  return lib.planTrust({
+    runtime,
+    record,
+    branchTip,
+    movedOutside,
+    hostRunPaths,
+    userApproved: hostRunPaths.length ? lib.userApprovedMerge(projectDir, filename, branchTip) : false,
+    steps: {
+      test: !slug
+        ? `this task ran in Docker but is in no epic, so there is nowhere to record its suite run: the user or the manager adds it to an epic (\`maestro-epic.cjs create <epic>\` when there is none, then \`maestro-epic.cjs link <epic> ${filename}\`), gives the worker the merge turn (maestro-epic.cjs merge-turn ${filename} --base <default-branch sha>), the worker brings that SHA in and runs \`maestro-task-status.cjs tested ${filename} --base <sha>\`, gets its commit and merge approvals again, and then the landing is asked again`
+        : `the manager gives the worker the merge turn (maestro-epic.cjs merge-turn ${filename} --base <default-branch sha>), ` +
+          `the worker brings that SHA into its branch and runs \`maestro-task-status.cjs tested ${filename} --base <sha>\`, ` +
+          "gets its commit and merge approvals again for the new commit, and then the landing is asked again",
+      askUser:
+        `the user decides: maestro-epic.cjs approval-escalate --task ${filename} --stop merge --commit ${branchTip} --reason host-run-change, ` +
+        "ask the user the question it prints, then ask again",
+    },
+  });
+}
+
+// `288`: the worker's own run of the project's full verification, recorded for the landing. Allowed in a
+// container. The record is the worker's CLAIM: nothing here is proof, and the landing only ever uses it
+// to decide git steps.
+function testedCommand(args) {
+  const refuseTested = (message) => {
+    process.stdout.write(`Maestro tasks: tested REFUSED — ${message}. Nothing was recorded.\n`);
+    return 1;
+  };
+  const baseAt = args.indexOf("--base");
+  const baseFlag = baseAt === -1 ? "" : args[baseAt + 1] || "";
+  const named =
+    args.filter((a, i) => !a.startsWith("--") && (baseAt === -1 || i !== baseAt + 1))[0] || activeTaskFromSession();
+  if (!named) return refuseTested("name the task: tested <task.md> --base <sha>");
+  // The worker's own checkout (a worktree, which a container sees as its whole project), not the main one.
+  const own = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  const top = gitTry(own, ["rev-parse", "--show-toplevel"]);
+  const tree = top.ok && top.out ? top.out : own;
+  const filename = path.basename(named);
+  const lib = epicLibFor288();
+  const slug = lib.epicSlugForTask(projectDir, filename);
+  if (!slug)
+    return refuseTested(
+      `"${filename}" belongs to no epic, so there is nowhere to record the run. Ask the user or the manager to add it to an epic (maestro-epic.cjs create <epic> if there is none, then link <epic> ${filename}) and to give you the merge turn`
+    );
+  const turn = lib.mergeTurnOf(projectDir, slug);
+  const given = turn && turn.task === filename ? turn.base : "";
+  const wanted = baseFlag || given;
+  if (!wanted)
+    return refuseTested(
+      "you do not have the merge turn: the manager gives it with merge-turn and hands you the default-branch commit. Ask the manager first, and do not rebase until it has"
+    );
+  const resolved = gitTry(tree, ["rev-parse", "--verify", "--quiet", `${wanted}^{commit}`]);
+  if (!resolved.ok || !resolved.out) return refuseTested(`"${wanted}" is not a commit this worktree can see`);
+  const base = resolved.out;
+  if (given && !given.startsWith(base) && !base.startsWith(given))
+    return refuseTested(`the merge turn handed you ${given}, not ${wanted}`);
+  if (!gitTry(tree, ["merge-base", "--is-ancestor", base, "HEAD"]).ok)
+    return refuseTested(
+      `this branch does not contain the default-branch commit ${base.slice(0, 12)} the manager handed over: bring it into your branch in this worktree, resolve, commit, then run this again`
+    );
+  const dirty = gitTry(tree, ["status", "--porcelain", "--untracked-files=no"])
+    .out.split("\n")
+    .filter((l) => l && !/^.. \.claude\/(maestro-tasks|epics)\//.test(l));
+  if (dirty.length)
+    return refuseTested(
+      `the worktree has uncommitted changes (${dirty[0].slice(3)}): commit them first, so the run is about a commit`
+    );
+  const commit = gitTry(tree, ["rev-parse", "HEAD"]).out;
+  const verify = resolveVerifyCommand(tree);
+  if (verify.kind !== "command")
+    return refuseTested(
+      `no verify_command is set or detected (${formatVerifyResult(verify, null)}), so there is no suite to record`
+    );
+  process.stdout.write(
+    `Maestro tasks: running \`${verify.command}\` (${verify.source}) on ${commit.slice(0, 12)}, which contains ${base.slice(0, 12)}\n`
+  );
+  const run = spawnSync(process.platform === "win32" ? verify.command : `(${verify.command}) 2>&1`, {
+    cwd: tree,
+    shell: true,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const code = run.error ? null : run.status;
+  const full = `${run.stdout || ""}${run.stderr ? `\n${run.stderr}` : ""}`;
+  const logPath = verifyLogPath();
+  let logged = true;
+  try {
+    fs.writeFileSync(logPath, full);
+  } catch {
+    logged = false;
+  }
+  const brief = summarizeVerifyOutput(full, code);
+  if (brief) process.stdout.write(`${brief}\n`);
+  if (logged) process.stdout.write(`Maestro tasks: the full output is in ${logPath}\n`);
+  if (gitTry(tree, ["rev-parse", "HEAD"]).out !== commit)
+    return refuseTested("HEAD moved while the suite ran, so the run is not about one commit");
+  lib.recordTestRecord(projectDir, slug, filename, {
+    commit,
+    base,
+    result: code === 0 ? "green" : "red",
+    at: new Date().toISOString(),
+  });
+  process.stdout.write(
+    `Maestro tasks: ${formatVerifyResult(verify, code)}\n` +
+      `Maestro tasks: recorded ${code === 0 ? "GREEN" : "RED"} for ${commit.slice(0, 12)} containing ${base.slice(0, 12)}. It is your own claim: the host checks it against git and its own records, and runs no project command.\n` +
+      (code === 0
+        ? "Next: ask for the commit and merge approvals for this commit.\n"
+        : "Next: this red suite goes to the manager, who routes it (back to you once, a rerun once, otherwise the user). Report it and wait; do not approve anything.\n")
+  );
+  return code === 0 ? 0 : 1;
 }
 
 // `170`: run the project's full verification on the merged result (verify_command in maestro.json,
@@ -3890,6 +4113,11 @@ try {
     process.exit(prPlan());
   }
 
+  // `288`: the worker's own full run, recorded for the landing. Allowed in a container.
+  if (command === "tested") {
+    process.exit(testedCommand(process.argv.slice(3)));
+  }
+
   if (command === "merge-plan") {
     if (!arg) {
       process.stderr.write(
@@ -3984,7 +4212,7 @@ try {
   }
 
   process.stderr.write(
-    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs handoff-issues\n"
+    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs handoff-issues\n"
   );
   process.exit(1);
 } catch (err) {

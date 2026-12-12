@@ -77,10 +77,22 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 
 | Step | In a container |
 | --- | --- |
-| 3 | Skip the rebase, and never rebase in the container: against a stale `<DEFAULT>` it reports "up to date" and does nothing, and a rebase makes new commits that need a second approval. The host merge integrates newer commits. When `merge-plan` (step 9) says the branch conflicts with `<DEFAULT>`, the host runs the rebase (step 9) and the worker is not asked to |
+| 3 | Skip the rebase: against a stale `<DEFAULT>` a container's rebase reports "up to date" and does nothing. The one rebase a container does is the merge turn's (**The merge turn**, below): the manager hands over the host's current default-branch SHA, you bring exactly that commit into `<BRANCH>`, and you rerun the full suite with `<STATUS> tested`. Outside the merge turn never rebase or merge `<DEFAULT>` in the container |
 | 4 | Do not read the current version from `<DEFAULT>` and never bump in the container: a bump is a new commit on a stale base. Name the project's version rule in the `Merge request:` so the host applies it in the merge turn |
 | 8 | Skip: `switch-back` refuses in a container |
 | 9 | Never merge here. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
+
+### The merge turn (a Docker worker's landing, `288`)
+
+A Docker worker's merge runs only git on the host: no `verify_command`, no `landing.regenerate`, no other project command, and git hooks and fsmonitor are off. What it trusts instead is the worker's own full suite, recorded for the exact commit:
+
+1. The manager gives one worker at a time the turn: `maestro-epic.cjs merge-turn <task> --base <sha>` hands over the host's default-branch SHA. The other workers wait.
+2. You bring that exact SHA into `<BRANCH>` in your worktree (merge or rebase, resolve conflicts, commit). **This is the one rebase a container is allowed.** It makes a new commit, which needs its own commit approval, given by the manager under manager_approval.
+3. You run `<STATUS> tested "<TASK>" --base <sha>`. It refuses unless the branch contains that SHA, runs the project's full verification in the container, and records `{commit, base, result}` for the task. A red result goes to the manager (step 6).
+4. Ask for the merge approval for that commit. The single merge approval and the merge-plan sequence are unchanged. `merge` then refuses, changing nothing and printing the next step, when the record is missing, red, for another commit, or the default branch moved since `<sha>` in anything but bookkeeping (`status.json`, task and review files, `.claude/epics/**`, `scribe-output/**`, stamp-only skill version changes). A conflict outside `status.json` and `scribe-output/**` goes back to you with the merge undone.
+5. A branch that changes a file the host itself runs (`.claude/settings*.json`, `.claude/scripts/**`, `.claude/hooks/**`, a file a registered hook runs, `.claude/skills/**`, `.claude/agents/**`, `.claude/rules/**`, `.claude/maestro.json`, `.mcp.json`, `CLAUDE.md`, a tracked git hooks folder, plugin source run from the checkout) merges only with the user's recorded answer for that commit. `merge` finds these in git, not in your report; the manager asks the user with `approval-escalate --reason host-run-change`.
+
+The test record is the worker's claim, nothing more. A false record can put broken code on the default branch. It can never make the host run code, because no project command runs on the host and whether a task is a Docker worker's comes from a host-written launch record, not from anything the container can write. A project teardown (task 284) must follow the same rule: a project command run by an unattended merge is not allowed. Read it from the default branch as it was before the merge, or hand it to the user.
 
 ## 1. Be on the task branch
 
@@ -140,7 +152,16 @@ names (`pnpm-lock.yaml` gives `pnpm`, `yarn.lock` gives `yarn`, `bun.lock`/`bun.
 `package-lock.json` gives `npm`). Never assume `pnpm verify`. With none of these, say the result is
 UNVERIFIED and never call it passing.
 
-A red suite stops here: report the failure, fix nothing outside the task without asking.
+A red suite stops here: report the failure, fix nothing outside the task without asking. A containerized worker under manager approval reports the red suite to the manager and waits: it never fixes, reruns or retries on its own. The manager routes it by the failure table below and answers with one of: fix it (one attempt), rerun it (once), or wait for the user. The count of attempts is kept per task by the command (`maestro-epic.cjs suite-failed`), never per commit, so a new commit does not reset it, and no count ever makes a red suite approvable: `approve` refuses any merge whose suite is not green.
+
+| Failure | Goes to |
+| --- | --- |
+| the worker's change broke a test | back to the worker, one fix attempt |
+| looks temporary | one rerun |
+| still red after that fix attempt or rerun | the user |
+| already failing on the default branch | the user, with a proposed ticket |
+| the fix would weaken or delete a test, or change scope | the user |
+| a security finding, or any push | the user |
 
 ## 7. Report to the epic
 
@@ -231,8 +252,7 @@ reason to stop and ask, not to improvise.
 ### A branch that conflicts with the default branch
 
 `merge-plan` reports `BEHIND n <base> merges=clean` (the merge needs no rebase) or `merges=conflicts`
-with each `CONFLICT` file, found read-only. A containerized worker is never asked to rebase: the
-host does it, in the merge turn, with at most two `!` commands:
+with each `CONFLICT` file, found read-only. A containerized worker is never asked to rebase for a conflict `merge-plan` reports: that is for a host worker, or for the host to run, with at most two `!` commands (a Docker worker's own conflicts go back to it through the merge turn, below):
 
 1. The `rebase-start` step (`<STATUS> rebase "<TASK>"`). It stops at the conflict.
 2. Resolve the listed files and verify between the two commands, then give the user the
