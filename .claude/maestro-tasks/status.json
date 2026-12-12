@@ -1897,7 +1897,12 @@
   "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
     "status": "done",
     "blockedBy": [],
-    "epic": "host-workers"
+    "epic": "host-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "dccef7b4f36612868d2709e1a04b7520f503cf0a",
+      "at": "2026-12-12T22:38:54.434Z"
+    }
   },
   "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md": {
     "status": "done",
