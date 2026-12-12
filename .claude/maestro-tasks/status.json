@@ -1549,12 +1549,17 @@
     }
   },
   "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md",
       "238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md"
     ],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "landing": {
+      "result": "merged",
+      "sha": "ff8712caf0a5180c702dcf718ec3a6a7b50cc869",
+      "at": "2026-12-12T16:46:17.763Z"
+    }
   },
   "253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md": {
     "status": "ready",
@@ -1774,7 +1779,7 @@
     "epic": "containerized-workers"
   },
   "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md"
     ],
