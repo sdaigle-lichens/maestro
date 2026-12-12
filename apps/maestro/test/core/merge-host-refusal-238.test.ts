@@ -15,6 +15,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { defaultish } from "./fixtures/configs.js";
+import { recordTestRecord } from "../../src/core/epics.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -68,7 +69,7 @@ function write(root: string, rel: string, content: string) {
 const heard = () => (fs.existsSync(herdrLog) ? fs.readFileSync(herdrLog, "utf8") : "");
 
 /** An installed repo, a docker worker recorded in epic e1 for task 001 (pane 1-2), and its finished worktree. */
-async function setup(opts: { recordWorker?: boolean } = {}) {
+async function setup(opts: { recordWorker?: boolean; runtime?: "docker" | "host" } = {}) {
   const root = path.join(tmp, "repo");
   fs.mkdirSync(root, { recursive: true });
   git(root, "init", "-q", "-b", "main");
@@ -81,7 +82,7 @@ async function setup(opts: { recordWorker?: boolean } = {}) {
     path.join(tmp, "handoffs.sqlite")
   );
   const cfg = JSON.parse(fs.readFileSync(path.join(root, ".claude/maestro.json"), "utf8"));
-  write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, worker_runtime: "docker" }, null, 2));
+  write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, worker_runtime: opts.runtime ?? "docker" }, null, 2));
   write(root, "app.txt", "app\n");
   write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
   expect(status(root, "sync").code).toBe(0);
@@ -134,7 +135,8 @@ describe("a refused merge messages the worker only for what it can fix (238)", (
 
 describe("the merge keeps the worktree for a recorded worker; finish-worker removes it (238)", () => {
   it("keeps the worktree and branch while the worker is recorded, then finish-worker removes both", async () => {
-    const { root, wt } = await setup();
+    // A host worker: these cases are about cleanup, and a Docker merge now needs a test record (288).
+    const { root, wt } = await setup({ runtime: "host" });
 
     const merged = status(root, "merge", TASK);
 
@@ -162,7 +164,7 @@ describe("the merge keeps the worktree for a recorded worker; finish-worker remo
   });
 
   it("finish-worker keeps a worktree with changes in it and names the command to remove it", async () => {
-    const { root, wt } = await setup();
+    const { root, wt } = await setup({ runtime: "host" });
     expect(status(root, "merge", TASK).code).toBe(0);
     write(wt, "scratch.txt", "unsaved\n");
 
@@ -196,6 +198,14 @@ describe("more refusal and cleanup cases (238)", () => {
     write(root, "app.txt", "main version\n");
     git(root, "add", "app.txt");
     git(root, "commit", "-q", "-m", "main edit");
+    // A Docker worker's merge needs a green record for this branch tip on the default branch as it is now (288),
+    // so the merge reaches the conflict instead of refusing for a missing record.
+    recordTestRecord(root, "e1", TASK, {
+      commit: git(root, "rev-parse", "task-001"),
+      base: git(root, "rev-parse", "main"),
+      result: "green",
+      at: new Date().toISOString(),
+    });
 
     const r = status(root, "merge", TASK);
 
@@ -208,7 +218,7 @@ describe("more refusal and cleanup cases (238)", () => {
   });
 
   it("mark-merged keeps the worktree while the worker is recorded, and finish-worker removes it", async () => {
-    const { root, wt } = await setup();
+    const { root, wt } = await setup({ runtime: "host" });
     git(root, "merge", "-q", "--no-edit", "task-001"); // a hand merge: the branch is in main's history
 
     const marked = status(root, "mark-merged", TASK);

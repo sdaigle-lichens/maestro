@@ -225,7 +225,7 @@ export function planMerge(input: PlanInput): MergePlan {
   if (behind && behind.merges === "conflicts") {
     notes.push(
       `${branch} is ${behind.behind} commit(s) behind ${behind.base} and does NOT merge cleanly: ${behind.conflicts.length} conflicting file(s). ` +
-        "A containerized worker is never asked to rebase: the host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase."
+        "A containerized worker is asked to rebase only in its merge turn (merge-turn, then tested), never for this conflict: the host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase."
     );
     if (input.worktree) {
       add("rebase-start", input.command(`rebase ${shellQuote(task)}`), [], false, false);

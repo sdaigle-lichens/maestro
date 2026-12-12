@@ -4169,7 +4169,7 @@
       "apps/maestro/src/core/plugin-entries/maestro-agent-project-tags.ts": "sha256:e57208a9681b649257af543dd018e4cac4c53f5af015ffe7febf9de0a18e1795",
       "apps/maestro/src/core/plugin-entries/maestro-agent-sync.ts": "sha256:70737126b642a8e02f47a7d8fadde63714ad9c9183423693b934a3e9c4f75c95",
       "apps/maestro/src/core/plugin-entries/maestro-agent-types.ts": "sha256:c392977aec6c5ae87068c39a9a59deb829c357e641e4b047337cf459b6447c1d",
-      "apps/maestro/src/core/plugin-entries/maestro-epic.ts": "sha256:4162a9fc883a7e3ccfdb484afe8c0e8235dbbde26a0fd5b662d5ed1a0c49fb3d",
+      "apps/maestro/src/core/plugin-entries/maestro-epic.ts": "sha256:e3279377e004e61b77ee227bdd53cde292097e0c84b1c2bedfbe347972b2cf48",
       "apps/maestro/src/core/plugin-entries/maestro-handoff-defaults.ts": "sha256:b201a9f73048858d4a7ea0619d492bbf5365cf4a0e5040b1800230c6ed4bb910",
       "apps/maestro/src/core/plugin-entries/maestro-project-tags.ts": "sha256:b4b13c2f6842542ea0615cd2ced1f88f9bb251e76eba2611cad1d8094f84bfcc",
       "apps/maestro/src/core/plugin-entries/maestro-report-defaults.ts": "sha256:76f6c803c67d2f43c976b73c9bbd5aa1eeb5c34c760bf480b06edeb69cc985af",

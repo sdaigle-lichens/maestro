@@ -9,6 +9,8 @@ How it was established (inside the docker worker for task 212, base 53b04166):
 - Not probed with new commits: committing in the probe session is blocked by the landing gate.
 - A sandboxed MANAGER cannot rebase (.git/worktrees is read-only). merge, switch-back and rebase of maestro-task-status.cjs refuse in a container.
 
+SUPERSEDED by task 288 (n014): the one permitted container rebase is the merge turn's (the manager hands over a default-branch SHA, the worker brings it in and runs `tested`). The rules below apply outside the merge turn.
+
 Policy the skills now agree on (land-the-task, maestro-manager; the orchestrator template already says only that own commits and rebases work):
 
 - A containerized worker is never asked to rebase or bump in its container: a rebase or bump is a new commit and a second approval, and its MAESTRO_WORKER_BASE can be stale.

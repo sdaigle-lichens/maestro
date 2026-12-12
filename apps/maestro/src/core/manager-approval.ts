@@ -26,6 +26,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { MaestroConfigV3 } from "./types.js";
+import { classifyHostRun } from "./merge-trust.js";
 import { mainCheckoutRoot, worktreeBranchFor, worktreePathFor } from "./worktree.js";
 
 export const APPROVAL_STOPS = ["human review", "commit", "merge"] as const;
@@ -470,6 +471,7 @@ export const ESCALATION_REASONS = [
   "decision-conflict",
   "outward-git",
   "config-change",
+  "host-run-change",
   "security-finding",
   "second-redirect",
   "user-approval",
@@ -487,6 +489,8 @@ export const ESCALATION_TEXT: Record<EscalationReason, string> = {
   "decision-conflict": "the work conflicts with an epic decision",
   "outward-git": "a push, or another outward-facing or destructive git operation",
   "config-change": "a change to agents, skills, workflows, rules or settings",
+  "host-run-change":
+    "the branch changes files that run in host sessions (settings, scripts, hooks, skills, agents, rules, CLAUDE.md, a git hooks folder or plugin source)",
   "security-finding": "a security finding",
   "second-redirect": "a second redirect on the same ticket",
   "user-approval": "this project asks you for a worker's approvals in the manager session",
@@ -547,6 +551,8 @@ export function classifyEscalation(facts: EscalationFacts): EscalationReason[] {
   if (facts.decisionConflict) out.push("decision-conflict");
   if ((facts.operations ?? []).some((op) => classifyGitOperation(op) !== null)) out.push("outward-git");
   if ((facts.changedPaths ?? []).some(isConfigSurface)) out.push("config-change");
+  // `288`: anything a host session runs is the user's to approve, even when it is not a config surface.
+  else if (classifyHostRun(facts.changedPaths ?? []).length) out.push("host-run-change");
   if (facts.securityFinding) out.push("security-finding");
   if ((facts.redirects ?? 0) >= 2) out.push("second-redirect");
   return out;
@@ -876,6 +882,9 @@ export function approveStop(root: string, input: ApproveInput): ApproveResult {
         reasons,
         message:
           `not approved: ${reasons.map((r) => ESCALATION_TEXT[r]).join("; ")}. This needs the user, not you. ` +
+          (reasons.includes("suite-not-green")
+            ? `A red suite is never approved, whatever the attempt count: run suite-failed --task ${path.basename(input.task)} --kind <worker-broke|temporary|preexisting|weakens|security|push> to route it (back to the worker once, a rerun once, otherwise the user). `
+            : "") +
           `Run approval-escalate --task ${path.basename(input.task)} --stop "${stop}" --commit ${commit} --reason ${reasons[0]}, ask the user the question it prints, and the hook records their answer.`,
       };
     const pending = readPendingEscalation(root, key);

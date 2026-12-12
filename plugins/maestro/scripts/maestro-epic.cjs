@@ -149,6 +149,14 @@
 //       this task, stop and commit (default: the task's commit); for a stop the user answers in the
 //       manager session, only a signed record of the user's own answer. Otherwise the reason and exit
 //       2, or `NOT-APPLICABLE` (exit 4) when no approval record covers this stop (ask the user).
+//   node maestro-epic.cjs merge-turn <NNN-task.md> --base <default-branch sha> | --release
+//       `288`: the manager gives ONE worker at a time the merge turn and the default-branch commit its
+//       branch must contain. A second task asking while another holds an open turn is refused. The turn is
+//       over when the holder is merged or finished, or on --release. Host only.
+//   node maestro-epic.cjs suite-failed --task <NNN-task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>
+//       `288`: records one red suite on the task (counted per TASK in the epic state, never per commit) and
+//       prints where it goes: the worker once, a rerun once, otherwise the user. It never makes a red suite
+//       approvable: `approve` refuses any non-green suite. Host only.
 //   node maestro-epic.cjs boundary <slug> start|end [--force]
 //       Decides whether the epic's start or end step is due, claims it and writes its scope, then
 //       prints one line: nothing configured, not due with the reason, already ran, or the skills to
@@ -239,6 +247,7 @@ function parse(args) {
     else if (args[i] === "--clear") flags.clear = true;
     else if (args[i] === "--unreachable") flags.unreachable = true;
     else if (args[i] === "--needs-reply") flags.needsReply = true;
+    else if (args[i] === "--release") flags.release = true;
     else if (args[i].startsWith("--") && i + 1 < args.length) {
       flags[args[i].slice(2)] = args[i + 1];
       i += 1;
@@ -882,7 +891,9 @@ try {
       if (container) fail("approval records are written by the manager on the host, never from a worker container");
       const judges = epics.managerApprovalForTask(projectDir, task, cfg, true);
       const inManager = epics.approvalsInManagerForTask(projectDir, task, cfg);
-      if (!judges && !inManager)
+      // `288`: a host-run-change escalation is the merge's own request for the user's answer; it needs neither setting.
+      const hostRunAsk = command === "approval-escalate" && flags.reason === "host-run-change";
+      if (!judges && !inManager && !hostRunAsk)
         fail(
           "manager_approval is not enabled for this task's worker (the value in .claude/maestro.json when the worker was launched): the user approves these stops"
         );
@@ -950,6 +961,53 @@ try {
       );
       break;
     }
+    case "merge-turn": {
+      // `288`: the manager gives ONE worker the merge turn and the default-branch commit it must contain.
+      const usage = "merge-turn <NNN-task.md> --base <default-branch sha> | merge-turn <NNN-task.md> --release";
+      if (epics.isContainerWorker())
+        fail("the merge turn is given by the manager on the host, never from a worker container");
+      const task = need(flags.task || positional[0], usage);
+      const slug = epics.epicSlugForTask(projectDir, task);
+      if (!slug) fail(`"${path.basename(task)}" belongs to no epic: there is no merge turn to give`);
+      if (flags.release === true || flags.release === "true") {
+        const had = epics.releaseMergeTurn(projectDir, slug, task);
+        process.stdout.write(
+          had
+            ? `Maestro epic: ${path.basename(task)} no longer holds the merge turn of "${slug}".\n`
+            : `Maestro epic: ${path.basename(task)} did not hold the merge turn of "${slug}"; nothing changed.\n`
+        );
+        break;
+      }
+      const sha = need(flags.base, usage);
+      const resolved = gitRunner(projectDir, ["rev-parse", "--verify", "--quiet", `${sha}^{commit}`]);
+      if (!resolved.ok || !resolved.out) fail(`"${sha}" is not a commit in this repository`);
+      const taken = epics.claimMergeTurn(projectDir, slug, task, resolved.out);
+      if (!taken.ok) fail(taken.message);
+      process.stdout.write(
+        `Maestro epic: ${path.basename(task)} has the merge turn of "${slug}" with the default branch at ${taken.turn.base}. The other finished workers wait.\n` +
+          `Tell its worker (a containerized one with herdr pane run, never SendMessage): "[manager message] Your merge turn. Bring the default branch at ${taken.turn.base} into your branch (git merge ${taken.turn.base} in your worktree), run the project's full suite with: node .claude/scripts/maestro-task-status.cjs tested ${path.basename(task)} --base ${taken.turn.base}, then ask for the commit and merge approvals for the new commit. This is the only rebase a container does."\n` +
+          `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
+      );
+      break;
+    }
+    case "suite-failed": {
+      // `288`: record one red suite on the task and print where it goes. It only routes: approve refuses a red suite whatever this says.
+      const usage = `suite-failed --task <NNN-task.md> --kind <${epics.FAILURE_KINDS.join("|")}>`;
+      if (epics.isContainerWorker())
+        fail("a red suite is routed by the manager on the host, never from a worker container");
+      const task = need(flags.task || positional[0], usage);
+      const kind = need(flags.kind, usage);
+      if (!epics.isFailureKind(kind))
+        fail(`"${kind}" is not a failure kind (one of ${epics.FAILURE_KINDS.join(", ")})`);
+      const slug = epics.epicSlugForTask(projectDir, task);
+      if (!slug) fail(`"${path.basename(task)}" belongs to no epic: its red suite goes to the user`);
+      const d = epics.recordSuiteFailure(projectDir, slug, task, kind);
+      process.stdout.write(
+        `Maestro epic: red suite number ${d.attempts} on ${path.basename(task)} (${kind}) goes to: ${d.route.toUpperCase()}. ${d.text}.\n` +
+          "A merge with a red suite is never approved, whatever the count: approve refuses it.\n"
+      );
+      break;
+    }
     case "boundary": {
       const usage = "boundary <slug> start|end [--force]";
       const slug = need(positional[0], usage);
@@ -970,6 +1028,7 @@ try {
           "  question --task <task.md> --file <question file> [--from <name>]\n" +
           "  answer --task <task.md> --file <answer file> [--id <qNNN>] [--by <name>]\n" +
           "  answer-check --task <task.md>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
+          "  merge-turn <task.md> --base <sha> | merge-turn <task.md> --release\n  suite-failed --task <task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>\n" +
           "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected>\n" +
           "  approval-escalate --task <task.md> --stop <stop> --commit <sha> --reason <reason>\n" +
           "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--unreachable]\n" +

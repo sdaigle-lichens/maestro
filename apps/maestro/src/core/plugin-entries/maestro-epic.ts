@@ -24,6 +24,18 @@ export {
   recordedWorker,
   activeWorkerOfTask,
   launchPane,
+  mergeRuntimeOf,
+  epicSlugForTask,
+  userApprovedMerge,
+  epicStateLoose,
+  readTestRecord,
+  recordTestRecord,
+  mergeTurnOf,
+  claimMergeTurn,
+  releaseMergeTurn,
+  suiteAttemptsOf,
+  suiteRouteOf,
+  recordSuiteFailure,
   approvalsInManagerForTask,
   approvalRouteForTask,
   markManagerUnreachable,
@@ -174,6 +186,25 @@ export {
   prefilledMarkedAnswer,
   classifyApprovalPrompt,
 } from "../manager-approval.js";
+
+// `288`: what a merge may trust: the launch record, the test record, host-run files, failure routing.
+export {
+  LAUNCHES_DIR_ENV,
+  launchesDir,
+  writeLaunchRecord,
+  readLaunchRecord,
+  resolveMergeRuntime,
+  parseTestRecord,
+  isBookkeepingMove,
+  isStampOnlyChange,
+  movedOutsideBookkeeping,
+  classifyHostRun,
+  hookFilesFromSettings,
+  planTrust,
+  decideFailure,
+  isFailureKind,
+  FAILURE_KINDS,
+} from "../merge-trust.js";
 
 // `194`: the approval guard hook's judgement (`maestro-approval-guard.js`).
 // `187`: and which landing stops (`git commit`, `git merge`) a call would carry out.
