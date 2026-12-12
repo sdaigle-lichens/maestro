@@ -83,7 +83,8 @@
 //       sandbox.filesystem.allowWrite = the worktree's git directory, the shared objects folder, the
 //       branch ref and its .lock, the branch reflog (not packed-refs: it holds every branch); denyWrite =
 //       the worktree's config.worktree, gitdir and commondir. `218`: those ref grants work on macOS only
-//       (bubblewrap cannot bind the not-yet-existing .lock), so the grant also writes
+//       (bubblewrap cannot bind the not-yet-existing .lock, and `293`: git cannot rename its lock over
+//       the bound ref), so the grant also writes
 //       sandbox.excludedCommands = `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN
 //       --worktree <worktree>` (absolute; only when no folder the worker can write holds that file), with
 //       denyWrite on the worktree's .git and .claude/scripts and permissions.deny Edit on .claude/scripts. The file is first SEEDED from the main
@@ -1002,8 +1003,11 @@ function taskRelFor(filename) {
 // `218`: on Linux (bubblewrap) the ref, lock and reflog grants cannot work: bwrap binds only paths that
 // exist when the sandbox starts, and git creates refs/heads/<branch>.lock in refs/heads/ itself (checked
 // on a Linux host: every commit on the branch failed with "Unable to create .../task-NNN.lock: Read-only
-// file system"). They are kept because macOS Seatbelt matches paths that do not exist yet, so there a
-// plain commit works. For Linux `writeWorktreeGrant` adds the sandbox-excluded `advance-branch` helper
+// file system"). `293`: where Claude Code also makes the whole common .git writable, the lock is created
+// but the ref is its own bind mount, so git cannot rename the lock over it (EBUSY) and the commit fails
+// with "couldn't set 'refs/heads/task-NNN'" (live probe, 291 round 3). Both layouts need the same
+// fallback. The ref grants are kept because macOS Seatbelt matches paths that do not exist yet, so there
+// a plain commit works. For Linux `writeWorktreeGrant` adds the sandbox-excluded `advance-branch` helper
 // (see `advanceHelperFor`). The `.git` and `.claude/scripts` denies are defence in depth: the helper
 // never runs from the worktree and never follows `.git`, and the worktree's hooks run from its scripts.
 function worktreeGrantFor(wtPath, branch) {
@@ -1274,7 +1278,8 @@ function finishPrepare({ branch, wtPath, subject, created, claudeDir, startedFro
     out += `    permissions.deny:              ${JSON.stringify(written.grant.permissionsDeny)}\n`;
     if (written.grant.excludedCommands.length > 0) {
       out +=
-        `  Under the Linux sandbox a plain commit on ${branch} fails (git cannot create its ref lock there). The worker then runs ` +
+        `  Under the Linux sandbox a plain commit on ${branch} fails because the branch ref cannot be updated ` +
+        `(for example \`couldn't set 'refs/heads/${branch}'\`, or \`Unable to create '.../refs/heads/${branch}.lock': Read-only file system\`). The worker then runs ` +
         "`git switch --detach` and the same `git commit` in one call, then, as its own call with nothing chained or prefixed, " +
         `\`${written.grant.excludedCommands[0]}\`, which moves only ${branch}, fast-forward only, to that commit and puts HEAD back on it. ` +
         "Its orchestrator says so; on macOS a plain commit works. After a maestro plugin update, run this prepare command again: " +

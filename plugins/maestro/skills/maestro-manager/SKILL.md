@@ -211,8 +211,9 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       (absolute). That helper runs from the installed plugin, never from a folder the worker can write
       or rename, and the entry is written only when no such folder holds it; otherwise the output says
       `advance-branch NOT granted` and why. Only settings files are read: a worker started by hand
-      with `--add-dir`, or given `/add-dir` mid-session, is not detected. A worker that cannot commit on its branch (Linux bubblewrap:
-      `Read-only file system` on `refs/heads/task-NNN.lock`) commits on a detached HEAD, then runs that
+      with `--add-dir`, or given `/add-dir` mid-session, is not detected. A worker whose commit fails because
+      its branch ref cannot be updated (Linux bubblewrap, for example `couldn't set 'refs/heads/task-NNN'`,
+      or `Read-only file system` on `refs/heads/task-NNN.lock`) commits on a detached HEAD, then runs that
       command as its own call, which moves only branch `task-NNN`, fast-forward only (`218`). The path
       names the plugin version: after a plugin update, run the prepare command again. A rebase inside
       the sandbox still cannot move the branch.

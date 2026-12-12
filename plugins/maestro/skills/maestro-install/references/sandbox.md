@@ -55,8 +55,10 @@ settings including `managed-settings.d/*.json`, the worktrees' parent) holds tha
 output says `advance-branch NOT granted`. Only settings files are read: a worker started by hand
 with `--add-dir`, or given `/add-dir` mid-session, is not detected. The task number and worktree are in the
 command text itself, so the helper takes nothing from the worker. The path names the plugin version:
-after a plugin update, run `worker-worktree` again. Without the entry a Linux worker cannot move its
-task branch after a detached commit. A command with an environment prefix (`NODE_OPTIONS=… node …`)
+after a plugin update, run `worker-worktree` again. A Linux worker needs the entry
+because its sandbox cannot update the task branch's ref: a plain commit fails, for example with
+`couldn't set 'refs/heads/task-NNN'` or `Read-only file system` on `refs/heads/task-NNN.lock`. Without
+the entry it cannot move its task branch after a detached commit. A command with an environment prefix (`NODE_OPTIONS=… node …`)
 does not match it.
 
 ## The herdr opt-in (`--herdr`), a sandbox escape

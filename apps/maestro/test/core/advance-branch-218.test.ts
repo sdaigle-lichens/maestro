@@ -170,6 +170,10 @@ describe("the worker-worktree grant names the installed advance-branch helper (2
     const again = run(scriptIn(root), root, ["worker-worktree", "001-a.md"]);
     expect(again.stdout).toContain(command);
     expect(again.stdout).toContain("git switch --detach");
+    // `293`: the general rule, with both errors a worker can see.
+    expect(again.stdout).toContain("the branch ref cannot be updated");
+    expect(again.stdout).toContain("couldn't set 'refs/heads/task-001'");
+    expect(again.stdout).toContain("refs/heads/task-001.lock': Read-only file system");
   });
 
   it("re-running prepare is idempotent, keeps the user's own entries, and replaces an older helper entry", async () => {
@@ -645,18 +649,21 @@ const BWRAP = bwrapUsable();
  * test, where an added directory holding the worktree is the case under test. `grant` is the filesystem
  * grant the worker started with: a caller that moves the worktree's .claude passes the snapshot it took
  * before the move, because Claude Code fixes the profile when a command starts and the settings file may
- * have moved away since.
+ * have moved away since. `commonGit` binds the main checkout's whole .git writable first, as a live Claude
+ * Code session does (`293`): the granted ref is then its own mount on top of a writable refs/heads/.
  */
 function inSandbox(
   wt: string,
   script: string,
   grant: SandboxFs = settingsOf(wt).sandbox.filesystem,
-  parentWritable = false
+  parentWritable = false,
+  commonGit?: string
 ) {
   const s = grant;
   const args = ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-net", "--die-with-parent"];
   if (parentWritable) args.push("--bind", path.dirname(wt), path.dirname(wt));
   args.push("--bind", wt, wt);
+  if (commonGit) args.push("--bind", commonGit, commonGit);
   for (const p of s.allowWrite) if (path.isAbsolute(p) && fs.existsSync(p)) args.push("--bind", p, p);
   for (const p of s.denyWrite) if (fs.existsSync(p)) args.push("--ro-bind", p, p);
   args.push("--chdir", wt, "sh", "-c", script);
@@ -713,6 +720,50 @@ describe.skipIf(!BWRAP)("under bubblewrap with the written grant (218)", () => {
     fs.writeFileSync(path.join(wt, "after.txt"), "after\n");
     const after = inSandbox(wt, `${G} switch -q --detach && ${G} add after.txt && ${G} commit -q -m after`);
     expect(after.code, after.stderr).toBe(0);
+  });
+
+  it("with main's .git writable and the task ref its own bind, a plain commit cannot set the ref; detached commit + advance-branch lands it (293)", async () => {
+    const { root, wt } = await prepared();
+    const common = fs.realpathSync(path.join(root, ".git"));
+    const ref = path.join(common, "refs", "heads", "task-001");
+    const grant = settingsOf(wt).sandbox.filesystem;
+    const live = (script: string) => inSandbox(wt, script, grant, false, common);
+    const mainBefore = git(root, "rev-parse", "main");
+    const tipBefore = git(root, "rev-parse", "task-001");
+    // The layout under test: refs/heads/ is writable, and the loose ref exists, so the grant binds it.
+    expect(grant.allowWrite).toContain(ref);
+    expect(fs.existsSync(ref)).toBe(true);
+    const probe = path.join(common, "refs", "heads", "probe-mv");
+    const renamed = live(`cp ${ref} ${probe} && { mv ${probe} ${ref}; code=$?; rm -f ${probe}; exit $code; }`);
+    expect(renamed.code).not.toBe(0);
+    expect(renamed.stderr).toContain("cannot move");
+    fs.writeFileSync(path.join(wt, "live.txt"), "live\n");
+
+    const plain = live(`${G} add live.txt && ${G} commit -q -m live`);
+    expect(plain.code).not.toBe(0);
+    expect(plain.stderr).toContain("couldn't set 'refs/heads/task-001'");
+    expect(plain.stderr).not.toContain("Read-only file system");
+    expect(git(root, "rev-parse", "task-001")).toBe(tipBefore);
+
+    const detached = live(`${G} switch -q --detach && ${G} commit -q -m live`);
+    expect(detached.code, detached.stderr).toBe(0);
+    const next = git(wt, "rev-parse", "HEAD");
+    expect(next).not.toBe(tipBefore);
+
+    const res = sh(excludedOf(wt)[0], wt);
+    expect(res.code, res.stderr).toBe(0);
+    expect(git(root, "rev-parse", "task-001")).toBe(next);
+    expect(git(wt, "symbolic-ref", "HEAD")).toBe("refs/heads/task-001");
+    expect(git(wt, "show", "task-001:live.txt")).toBe("live");
+    expect(git(root, "rev-parse", "main")).toBe(mainBefore);
+
+    // The grant's denies still hold on top of the writable .git.
+    const adminDir = git(wt, "rev-parse", "--absolute-git-dir");
+    for (const file of [path.join(adminDir, "gitdir"), path.join(adminDir, "commondir"), path.join(wt, ".git")]) {
+      const before = fs.readFileSync(file, "utf8");
+      expect(live(`echo x > ${file}`).code, file).not.toBe(0);
+      expect(fs.readFileSync(file, "utf8")).toBe(before);
+    }
   });
 
   it("the rename escape is closed: the worker can rename .claude and plant scripts, but not touch the helper the exclusion runs", async () => {
