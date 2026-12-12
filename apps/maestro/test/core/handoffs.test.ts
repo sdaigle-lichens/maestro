@@ -682,11 +682,10 @@ describe("test/reviewer handoff upgrade (164)", () => {
   });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  // The body an unedited install of the previous release holds: the newest prior seed, which
-  // predates verified_tree and the re-run-after-last-edit rule.
-  const PRE_164 = PRIOR_SEEDS["test/reviewer"][0];
+  // The prior seed behind the pre-`298` one: it predates verified_tree and the re-run-after-last-edit rule.
+  const PRE_164 = PRIOR_SEEDS["test/reviewer"][1];
 
-  it("the pre-164 body is the newest prior seed and lacks verified_tree", () => {
+  it("the pre-164 body is still a prior seed and lacks verified_tree", () => {
     expect(PRE_164).toContain('"known_gaps"');
     expect(PRE_164).not.toContain("verified_tree");
     expect(PRE_164).not.toMatch(/AFTER your last edit/);

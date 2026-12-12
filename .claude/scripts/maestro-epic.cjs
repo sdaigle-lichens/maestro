@@ -124,11 +124,13 @@
 //       before `171`) is refused with each entry's handle (`r009-167`); `reports` prints that handle
 //       in place of the id, and `ack` takes it, or the report's file name, like an id.
 //   node maestro-epic.cjs approve --task <NNN-task.md> --stop "<human review|commit|merge>" --commit <sha> --decision <approved|rejected>
-//                          [--note "<text>"] [--suite <green|red|partial>] [--escalation <reason,...>] [--op "<git command>"] [--paths <a,b>]
+//                          [--note "<text>"] [--suite <green|affected-green|red|partial>] [--escalation <reason,...>] [--op "<git command>"] [--paths <a,b>]
 //       `177`: the manager's own decision on a containerized worker's stop, written to the approvals
 //       directory (~/.config/maestro/approvals, outside the repo, mounted read-only into workers).
-//       Needs `manager_approval: true` in maestro.json. An approval is REFUSED when the suite is not
-//       green or any escalation reason applies (scope change, decision conflict, a push or other
+//       Needs `manager_approval: true` in maestro.json. `298`: `--suite affected-green`
+//       means the affected tests are green and the full verification is left to the landing: accepted for
+//       the human review and commit stops and kept in the record's `suite` field, refused for a merge.
+//       An approval is REFUSED when the suite is red, partial or missing (for a merge: not green) or any escalation reason applies (scope change, decision conflict, a push or other
 //       outward/destructive git operation, a change to agents/skills/workflows/rules/settings, a
 //       security finding, a second redirect), or while an escalation awaits the user. A rejection is
 //       always recorded (with --note). Refused inside a worker container.
@@ -972,7 +974,7 @@ try {
       });
       if (!r.ok) fail(r.message);
       process.stdout.write(
-        `Maestro epic: ${decision} recorded for ${path.basename(task)} / ${r.record.stop} at ${r.record.commit} (${r.file})\n`
+        `Maestro epic: ${decision} recorded for ${path.basename(task)} / ${r.record.stop} at ${r.record.commit}${r.record.suite === epics.AFFECTED_GREEN ? ", affected tests green, full verification left to the landing" : ""} (${r.file})\n`
       );
       break;
     }

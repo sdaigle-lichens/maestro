@@ -336,7 +336,7 @@ enable the id. It does not show that Claude loads the plugin.
 - **Git identity** is not an image input. `run` passes `GIT_AUTHOR_*`/`GIT_COMMITTER_*` as environment
   at launch (`dockerLaunchCommandFor`), so no layer holds it.
 - **`claude` CLI** is installed in the image as before; the worker's own flow calls it.
-- **`pnpm refresh:runtime` in a container (`258`).** A containerized worker asks, once and before its commit stop, for `pnpm --dir <its task worktree> refresh:runtime` on the host (`.claude/scripts` and `.claude/settings.json` are read-only there). The instruction reaches the worker through the orchestrator template's containerized-worker paragraph and the land-the-task skill. `refreshRuntimeWords()` exists in `worker-runtime.ts` but has no caller, so it is not the instruction path. Host wording is unchanged.
+- **`pnpm refresh:runtime` in a container (`258`).** A containerized worker asks, once and before its commit stop, for `pnpm --dir <its task worktree> refresh:runtime` on the host (`.claude/scripts` and `.claude/settings.json` are read-only there), then re-runs the parity test and the affected tests, not the full verification (`298`). The instruction reaches the worker through the orchestrator template's containerized-worker paragraph and the land-the-task skill. `refreshRuntimeWords()` exists in `worker-runtime.ts` but has no caller, so it is not the instruction path. Host wording is unchanged.
 - **Real-Docker check.** `apps/maestro/scripts/check-worker-verify.sh` (user-run, `! bash ...`) builds
   the image and runs `verify_command` in it. Not yet run for this change.
 
@@ -363,7 +363,7 @@ and the user answers in the manager session:
 
 | Reason | Triggers when |
 | --- | --- |
-| `suite-not-green` | `--suite` is not `green` (for a merge, the merged result) |
+| `suite-not-green` | `--suite` is not `green`, nor `affected-green` at a commit or human-review stop (`298`); a merge takes only `green` |
 | `scope-change` / `decision-conflict` / `security-finding` | named by the manager with `--escalation` |
 | `outward-git` | a git or `gh`/`glab` command passed with `--op`: a push (force included), branch delete, history rewrite |
 | `config-change` | a path passed with `--paths` under agents, skills, rules, workflows, handoffs, reports, hooks, templates, `maestro.json`, settings, `CLAUDE.md`/`AGENTS.md` |

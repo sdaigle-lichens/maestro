@@ -67,6 +67,23 @@ A merge that git fails partway through a read-only directory can leave the branc
 Probed: a containerized worker's rebase onto a base and its branch ref update both succeed. No skill asks a container to rebase or bump: in its merge turn (below) it merges the handed commit. Against a stale `MAESTRO_WORKER_BASE` a rebase does nothing, and it rewrites the approved commits. The host rebases when `merge-plan` says `merges=conflicts` for a host-run landing: `rebase-start` and `rebase-continue` are two `!` hand-offs at most. Note n014 (`notes/212-container-rebase-check.md`) is superseded by the merge turn.
 Not yet proven live: a container taking a NEW host commit into its branch (no host commit newer than the launch base existed when `288` was built; `297` fixed the gate that blocked it). Remove this line only after a Docker worker landed, once the default branch had moved in code, with no user step but the approvals.
 
+## One full verification per task (`298`)
+
+Before the landing, agents run the type check and the affected tests only. The published wording is in `land-the-task` section 6 (a table); here is the behaviour behind each case:
+
+| Landing | The one full run |
+| --- | --- |
+| Docker worker, merge | `tested` in its merge turn |
+| Docker worker, pull request | `land-the-task` step 6, in the container (no merge turn) |
+| Host worker, merge | `land-the-task` step 6 through `tested <task> --base <sha>`, then `merge` skips its own |
+| Host worker, pull request | `land-the-task` step 6, before the push |
+| `merge` with no landing skill | the run `merge` does after the merge |
+| No landing | once, before `done` (orchestrator template, Step 4) |
+
+- **`tested` without a turn.** A host worker needs no merge turn: `--base` is required, must be on the default branch and in the task branch, and the run happens in the checkout holding the task branch. A container without the turn is refused, with or without `--base`.
+- **The host skip.** `hostVerifySkip` (`maestro-task-status.cjs`) asks `planHostVerify` (`merge-trust.ts`) whether the merged commit differs from the recorded one outside bookkeeping (the paths of the `288` check). Green record and no difference: it prints `VERIFY SKIPPED: ...` naming the recorded commit. No record, a red one, no epic, another difference or an unreadable record: `merge` runs the verification. The record never changes the runtime choice, and a false one can only skip a test run, never make the host run anything.
+- **No epic.** `tested` has nowhere to record, so such a host task is verified in step 6 and again by `merge`.
+
 ## Docker worker's merge (`288`)
 
 Code: `merge-trust.ts` (pure: `planTrust`, `classifyHostRun`, `decideFailure`, `resolveMergeRuntime`, launch records), `epics.ts` (`recordTestRecord`, `claimMergeTurn`, `recordSuiteFailure`, `mergeRuntimeOf`), `maestro-task-status.cjs` (`merge`, `tested`), `maestro-epic.cjs` (`merge-turn`, `suite-failed`).

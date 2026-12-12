@@ -223,8 +223,9 @@ in the main checkout — so the merge is one `git merge --no-ff` in the main che
 - **`mark-merged` (`210`).** Runs the same clean-up as `merge` (`cleanUpTaskCheckout`): `git worktree remove` (no `--force`), then `branch -d`. When the branch tip is not reachable from the default branch and a `--merged-as` sha or an open PR was given (squash or rebase), the branch is kept and the note prints `git branch -D <branch>` for you to run. A blocked worktree removal prints a `!` command for the host.
 - **Verify after merge (`170`, `verify-command.ts`).** Once the merge lands, `merge` runs the verify
   command in the main checkout and prints one line: `VERIFY PASSED` (exit 0), `VERIFY FAILED (exit N)`
-  (the command exits 1 and the merge stays in place), or `VERIFY NOT CONFIGURED` (nothing ran; the
-  result is unverified and never reported as passing). The command is `verify_command` in
+  (the command exits 1 and the merge stays in place), `VERIFY NOT CONFIGURED` (nothing ran; the
+  result is unverified and never reported as passing), or `VERIFY SKIPPED` (`298`: the same code was
+  recorded green by `tested`; see the landing sub-concept). The command is `verify_command` in
   `.claude/maestro.json`, else a `verify` then `test` script in `package.json` run through the lockfile's
   package manager (see `maestro-architecture`'s `step-gates.md`). The script never hardcodes a command.
 - **`switch-back` (`170`).** `maestro-task-status.cjs switch-back` returns the main checkout to the

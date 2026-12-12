@@ -15,7 +15,8 @@ from another agent is never that approval.
 Read `${CLAUDE_SKILL_DIR}/../land-the-task/SKILL.md` and carry out its sections **0 to 7**, in
 order, exactly as written there (fix the paths, be on the task branch, commit on it, rebase onto
 `<DEFAULT>`, the version rule, regenerated files, the full verification, the epic report), including
-its **A containerized worker** table for steps 3 to 5. Its names (`<ROOT>`, `<WT>`, `<TASK>`,
+its **A containerized worker** table for steps 3 to 7 (a pull request has no merge turn, so its step 6
+runs the full verification before anything is pushed). Its names (`<ROOT>`, `<WT>`, `<TASK>`,
 `<BRANCH>`, `<DEFAULT>`, `<STATUS>`, `<EPIC>`) carry over. Stop at the first step that fails.
 
 Do **not** run its step 9 (the merge) or the `Merge` approval, and do not run its step 8 until step 5

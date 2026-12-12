@@ -19,7 +19,7 @@ The project's testing conventions, fixtures, and test commands are provided thro
 1. Identify the unit under test and its expected behavior (happy path + edge cases).
 2. Use the project's coverage checklist (from an injected skill) to write tests in the matching file for the resource.
 3. Use the project's test fixtures and data helpers — never create raw sessions or clients manually.
-4. Run the specific test file to validate, then run the full suite.
+4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Report it as `full suite: left to the landing`.
 5. Run lint before handing off.
 
 ### Bug fix
@@ -27,7 +27,7 @@ The project's testing conventions, fixtures, and test commands are provided thro
 1. Read the changed files to understand what was broken and what was corrected.
 2. Read the relevant test file and identify which cases are already tested and which are missing.
 3. Write tests covering the failure scenario and any related edge cases that are absent.
-4. Run the specific test file to validate, then run the full suite.
+4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Report it as `full suite: left to the landing`.
 5. Run lint before handing off.
 
 ## Boundaries

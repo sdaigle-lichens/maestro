@@ -132,6 +132,31 @@ export function parseTestRecord(value: unknown): TestRecord | null {
   return { commit: v.commit, base: v.base, result: v.result, at: typeof v.at === "string" ? v.at : "" };
 }
 
+/**
+ * `298`: whether a HOST worker's merge may skip its own full verification. Only when the worker recorded a
+ * green run (`tested`) and the merged code differs from that run's commit in nothing but bookkeeping.
+ * `differing` is what differs outside it, or null when git could not tell; any doubt runs the suite.
+ * The record is the worker's claim: a false one skips a test run and can never make the host run anything.
+ */
+export function planHostVerify(
+  record: TestRecord | null,
+  differing: readonly string[] | null
+): { skip: true; line: string } | { skip: false; why: string } {
+  if (!record) return { skip: false, why: "the task has no recorded full verification" };
+  const at = record.commit.slice(0, 12);
+  if (record.result !== "green") return { skip: false, why: `the recorded full verification on ${at} is red` };
+  if (!differing) return { skip: false, why: `git could not compare the merged code with the recorded commit ${at}` };
+  if (differing.length)
+    return {
+      skip: false,
+      why: `the merged code differs from the recorded commit ${at} (${differing.slice(0, 3).join(", ")}${differing.length > 3 ? ", ..." : ""})`,
+    };
+  return {
+    skip: true,
+    line: `VERIFY SKIPPED: the merged code is identical to commit ${record.commit}, where the worker recorded the full verification green (bookkeeping ignored)`,
+  };
+}
+
 // ----------------------------------------------------------------------- bookkeeping moves
 
 const BOOKKEEPING = [

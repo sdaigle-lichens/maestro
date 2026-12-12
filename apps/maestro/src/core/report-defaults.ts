@@ -452,7 +452,8 @@ const TEST_REPORT_V8 =
 // `knownGaps`: @test failed a run for outdated docs a later @scribe owned, and for a generated-file
 // diff against HEAD that nothing commits during a run. Neither had a route, so the run stopped.
 // Built from V8 by two anchored inserts; the report-defaults test asserts both landed.
-const TEST_REPORT = TEST_REPORT_V8.replace(
+// The body before `298` left the full suite to the landing.
+const TEST_REPORT_V9 = TEST_REPORT_V8.replace(
   '  "notCaught": [',
   '  "knownGaps": [{ "issue": "<what is not right yet>", "owner": "<later step, e.g. @scribe, or \'after commit\'>", "reason": "<why it is not a failure of this step>" }],\n' +
     '  "notCaught": ['
@@ -467,6 +468,17 @@ const TEST_REPORT = TEST_REPORT_V8.replace(
     "reviewer's handoff as `known_gaps`.\n" +
     "\n" +
     "For each new test you write"
+);
+
+// `298`: the full suite runs once, at the landing. Not running it before that is a stated reason.
+const TEST_REPORT = TEST_REPORT_V9.replace(
+  "copied verbatim with their result: the project test suite, ",
+  "copied verbatim with their result: the tests you wrote plus those affected by the change, "
+).replace(
+  "them was skipped without a stated reason.\n",
+  "them was skipped without a stated reason. The project's full suite runs once, at the landing: unless the " +
+    "orchestrator asked you to run it, list it in `gatesSkipped` with the reason `full suite: left to the landing`, " +
+    "which is a valid reason.\n"
 );
 
 /**
@@ -621,6 +633,7 @@ const PRIOR_SEEDS: Record<string, string[]> = (() => {
       TEST_REPORT_V6,
       TEST_REPORT_V7,
       TEST_REPORT_V8,
+      TEST_REPORT_V9,
     ],
   };
 })();

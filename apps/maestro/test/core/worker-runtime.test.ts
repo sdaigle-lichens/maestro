@@ -805,6 +805,8 @@ describe("project toolchain in the image (179)", () => {
     expect(container).toContain("read-only");
     expect(container).not.toContain("sandboxed agent");
     expect(container).toContain("BEFORE the commit stop");
+    // `298`: after the refresh, the parity test and the affected tests; the full verification is the landing's.
+    expect(container).toContain("re-run the parity test and the tests your change affects, not the full verification");
     expect(container).toContain("git rev-parse --show-toplevel");
     expect(container).toContain("manager");
     const named = refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "docker" }, "/home/u/repo-task-258");

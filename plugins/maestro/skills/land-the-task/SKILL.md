@@ -79,12 +79,14 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 | --- | --- |
 | 3 | Skip the rebase: against a stale `<DEFAULT>` a container's rebase reports "up to date" and does nothing. A container never rebases. It brings the default branch in only in its merge turn (**The merge turn**, below), by merging the commit the manager hands over. Outside the merge turn never merge `<DEFAULT>` in the container |
 | 4 | Do not read the current version from `<DEFAULT>` and never bump in the container: a bump is a new commit on a stale base. Name the project's version rule in the `Merge request:` so the host applies it in the merge turn |
+| 6 | Follow the table of section 6: with a merge to come, run nothing here; with a pull request, run it here |
+| 7 | With a merge to come, the report says `full verification left to the landing`, never a result you do not have. The manager's acknowledgement starts your merge turn |
 | 8 | Skip: `switch-back` refuses in a container |
-| 9 | Never merge here. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
+| 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
 
 ### The merge turn (a Docker worker's landing, `288`)
 
-A Docker worker's merge runs only git on the host: no `verify_command`, no `landing.regenerate`, no other project command, and git hooks and fsmonitor are off. What it trusts instead is the worker's own full suite, recorded for the exact commit:
+A Docker worker's merge runs only git on the host: no `verify_command`, no `landing.regenerate`, no other project command, and git hooks and fsmonitor are off. What it trusts instead is the worker's own full verification, recorded for the exact commit. That `tested` run is the task's one full run:
 
 The order is always: commit approval, merge of the handed commit, `tested`, merge approval.
 
@@ -142,14 +144,25 @@ bundles, a refresh of mirrored copies), run it now from `<WT>`, then `git -C <WT
 again. When the step writes a path the sandbox blocks, hand the user the `!` command (step 0).
 In a containerized worker (`MAESTRO_WORKER_RUNTIME` is `docker`), `.claude/scripts` and
 `.claude/settings.json` are read-only by design: a `pnpm refresh:runtime` step is never run there. Ask
-the user to run exactly `pnpm --dir <WT> refresh:runtime` on the host (`<WT>` is this worktree's absolute path, `git rev-parse --show-toplevel`; the user pastes it with the `!` prefix, and plain `pnpm refresh:runtime` would refresh the main checkout instead). Ask once, as soon as the plugin changes are complete and before the commit stop; under manager approval the request goes to the manager, who relays it, and with no manager you ask in your own pane. Wait until it is said to have run, re-run the parity test and the full verification, and only then send the commit request with the green result. A parity failure caused only by the missing refresh is never reported as a red suite.
+the user to run exactly `pnpm --dir <WT> refresh:runtime` on the host (`<WT>` is this worktree's absolute path, `git rev-parse --show-toplevel`; the user pastes it with the `!` prefix, and plain `pnpm refresh:runtime` would refresh the main checkout instead). Ask once, as soon as the plugin changes are complete and before the commit stop; under manager approval the request goes to the manager, who relays it, and with no manager you ask in your own pane. Wait until it is said to have run, re-run the parity test and the tests your change affects, not the full verification, and only then send the commit request with the green result. A parity failure caused only by the missing refresh is never reported as a red suite.
 
 If steps 3 to 5 changed anything, commit it on `<BRANCH>` once approved (**Asking for an
 approval**, `commit`, with the new HEAD) and take the new SHA.
 
 ## 6. Verify
 
-Run the project's full verification in `<WT>`: `verify_command` in `<ROOT>/.claude/maestro.json`,
+The project's full verification runs once per task, at its landing. Where that one run happens:
+
+| Task | The one full run |
+| --- | --- |
+| Docker worker, merge | Not in this step: the `tested` run of **The merge turn** above. Go on to step 7 |
+| Docker worker, pull request | Here, in the container, before the push (a pull request has no merge turn) |
+| Host worker, merge | Here, recorded: `<STATUS> tested "<TASK>" --base <sha>`, `<sha>` being the default-branch commit step 3 rebased onto (`git -C <WT> merge-base HEAD <DEFAULT>`). Give it a long timeout (600000 ms). `merge` then skips its own run when the merged code is identical. A task in no epic has nowhere to record it: run the command below instead, and `merge` runs it again |
+| Host worker, pull request | Here, before the push |
+
+Until then, and for the commits of steps 2 and 5, the type check and the affected tests are enough.
+
+The command is the project's own, run in `<WT>` (`tested` finds it by itself): `verify_command` in `<ROOT>/.claude/maestro.json`,
 else the `package.json` `verify` script, else `test`, through the package manager its lockfile
 names (`pnpm-lock.yaml` gives `pnpm`, `yarn.lock` gives `yarn`, `bun.lock`/`bun.lockb` gives `bun`,
 `package-lock.json` gives `npm`). Never assume `pnpm verify`. With none of these, say the result is
@@ -175,7 +188,7 @@ temp directory and run:
 <EPIC> report --task "<TASK>" --file <report file>
 ```
 
-It must name the commit SHA from step 2 or 5 and the verification result from step 6. The script
+It must name the commit SHA from step 2 or 5, what was run on it and the result, and say either `full verification green on it` (step 6 ran it) or `full verification left to the landing` (a Docker worker whose merge turn is still to come). A run that has not happened is never written as green. The script
 refuses a done report whose SHA is missing, does not exist, or is not on `<BRANCH>` (or on
 `<DEFAULT>` once merged), and writes nothing. Fix the report and run it again. If the output names a
 manager session, send that session ONE short `SendMessage` line naming the report file.
@@ -258,7 +271,7 @@ reason to stop and ask, not to improvise.
 with each `CONFLICT` file, found read-only. A Docker worker's branch is never rebased, by the worker or by the host: `merge-plan` prints no rebase step for it, and its conflict goes back to it through the merge turn (above). For a host worker's branch the host rebases, with at most two `!` commands:
 
 1. The `rebase-start` step (`<STATUS> rebase "<TASK>"`). It stops at the conflict.
-2. Resolve the listed files and verify between the two commands, then give the user the
+2. Resolve the listed files and run the tests they affect between the two commands, then give the user the
    `rebase-continue` step (stage the conflicting files and continue the rebase).
 
 A conflict only in a generated plugin lib or its `.claude/scripts/lib` mirror keeps its named
@@ -266,14 +279,18 @@ resolution: rebuild with `pnpm refresh:runtime`, run the parity test, then conti
 new commit, so ask for the merge approval again afterwards and run `merge-plan` once more.
 
 It merges with `--no-ff`, removes the worktree if any, deletes the branch, records the landing
-result on the task (`merged`, or `refused` with the reason), then runs the verify command on the
-merged result and prints one of:
+result on the task (`merged`, or `refused` with the reason), then, for a host worker's task, runs the
+verify command on the merged result unless step 6 recorded it green on the same code, and prints one of
+these lines. Relay it, the skip line included:
 
 | Line | Meaning |
 | --- | --- |
 | `VERIFY PASSED` | the merged result is green |
+| `VERIFY SKIPPED: ... identical to commit <sha> ...` | nothing was run again: the merged code is the code of `<sha>`, where step 6 recorded the full verification green |
 | `VERIFY FAILED (exit N)` | the merge is in place and red: fix and verify again before calling it done |
 | `VERIFY NOT CONFIGURED` | nothing was run: the merged result is unverified |
+
+Any doubt (no record, a red one, other code on either side) makes it run. A Docker worker's merge prints instead that no project command was run on the host.
 
 On a `REFUSED` or `SANDBOX-BLOCKED`, follow what it prints. Never pass `--accept-ignored` and never
 push or open a pull request unless the user asks.

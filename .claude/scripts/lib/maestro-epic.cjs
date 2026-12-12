@@ -33,6 +33,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/core/plugin-entries/maestro-epic.ts
 var maestro_epic_exports = {};
 __export(maestro_epic_exports, {
+  AFFECTED_GREEN: () => AFFECTED_GREEN,
   APPROVAL_STOPS: () => APPROVAL_STOPS,
   CHANNELS_BLOCKED_FILE: () => CHANNELS_BLOCKED_FILE,
   DEFAULT_SPAWN_CAP: () => DEFAULT_SPAWN_CAP,
@@ -157,6 +158,7 @@ __export(maestro_epic_exports, {
   parseEscalationAnswer: () => parseEscalationAnswer,
   parseEscalationAnswers: () => parseEscalationAnswers,
   parseTestRecord: () => parseTestRecord,
+  planHostVerify: () => planHostVerify,
   planTrust: () => planTrust,
   prefilledMarkedAnswer: () => prefilledMarkedAnswer,
   projectKeyFor: () => projectKeyFor,
@@ -485,6 +487,21 @@ function parseTestRecord(value) {
   if (v.result !== "green" && v.result !== "red") return null;
   return { commit: v.commit, base: v.base, result: v.result, at: typeof v.at === "string" ? v.at : "" };
 }
+function planHostVerify(record, differing) {
+  if (!record) return { skip: false, why: "the task has no recorded full verification" };
+  const at = record.commit.slice(0, 12);
+  if (record.result !== "green") return { skip: false, why: `the recorded full verification on ${at} is red` };
+  if (!differing) return { skip: false, why: `git could not compare the merged code with the recorded commit ${at}` };
+  if (differing.length)
+    return {
+      skip: false,
+      why: `the merged code differs from the recorded commit ${at} (${differing.slice(0, 3).join(", ")}${differing.length > 3 ? ", ..." : ""})`
+    };
+  return {
+    skip: true,
+    line: `VERIFY SKIPPED: the merged code is identical to commit ${record.commit}, where the worker recorded the full verification green (bookkeeping ignored)`
+  };
+}
 var BOOKKEEPING = [
   /^\.claude\/maestro-tasks\/status\.json$/,
   /^\.claude\/maestro-tasks\/[^/]+\.md$/,
@@ -756,6 +773,7 @@ function writeApproval(root, input) {
     source: input.source,
     ...input.escalation ? { escalation: input.escalation } : {},
     ...input.answer ? { answer: input.answer } : {},
+    ...input.suite ? { suite: input.suite } : {},
     ts: (/* @__PURE__ */ new Date()).toISOString()
   };
   if (input.signWith) record.signature = import_node_crypto2.default.sign(null, signingPayload(record), input.signWith).toString("base64");
@@ -875,7 +893,7 @@ function isEscalationReason(v) {
   return typeof v === "string" && ESCALATION_REASONS.includes(v);
 }
 var ESCALATION_TEXT = {
-  "suite-not-green": "the full suite is red or only partly run",
+  "suite-not-green": "the tests this stop needs are red, only partly run or not reported green",
   "scope-change": "the work changes the ticket's scope",
   "decision-conflict": "the work conflicts with an epic decision",
   "outward-git": "a push, or another outward-facing or destructive git operation",
@@ -908,9 +926,15 @@ function isConfigSurface(file) {
   const p = file.replace(/\\/g, "/");
   return CONFIG_SURFACES.some((re) => re.test(p));
 }
-function classifyEscalation(facts) {
+var AFFECTED_GREEN = "affected-green";
+function approvableSuite(suite, stop) {
+  const value = (suite ?? "").trim().toLowerCase();
+  if (value === "green") return "green";
+  return value === AFFECTED_GREEN && (stop === "commit" || stop === "human review") ? AFFECTED_GREEN : null;
+}
+function classifyEscalation(facts, stop) {
   const out = [];
-  if ((facts.suite ?? "").trim().toLowerCase() !== "green") out.push("suite-not-green");
+  if (!approvableSuite(facts.suite, stop)) out.push("suite-not-green");
   if (facts.scopeChange) out.push("scope-change");
   if (facts.decisionConflict) out.push("decision-conflict");
   if ((facts.operations ?? []).some((op) => classifyGitOperation(op) !== null)) out.push("outward-git");
@@ -1099,13 +1123,14 @@ function approveStop(root, input) {
       message: `not recorded: the user already answered this stop at this commit (${settled.decision}). Only a new commit reopens it.`
     };
   if (input.decision === "approved") {
-    const reasons = classifyEscalation(input.facts);
+    const reasons = classifyEscalation(input.facts, stop);
+    const leftToLanding = (input.facts.suite ?? "").trim().toLowerCase() === AFFECTED_GREEN;
     if (reasons.length)
       return {
         ok: false,
         code: "escalation",
         reasons,
-        message: `not approved: ${reasons.map((r) => ESCALATION_TEXT[r]).join("; ")}. This needs the user, not you. ` + (reasons.includes("suite-not-green") ? `A red suite is never approved, whatever the attempt count: run suite-failed --task ${import_node_path5.default.basename(input.task)} --kind <worker-broke|temporary|preexisting|weakens|security|push> to route it (back to the worker once, a rerun once, otherwise the user). ` : "") + `Run approval-escalate --task ${import_node_path5.default.basename(input.task)} --stop "${stop}" --commit ${commit} --reason ${reasons[0]}, ask the user the question it prints, and the hook records their answer.`
+        message: `not approved: ${reasons.map((r) => ESCALATION_TEXT[r]).join("; ")}. This needs the user, not you. ` + (reasons.includes("suite-not-green") && leftToLanding ? `${AFFECTED_GREEN} covers the commit and human review stops only: a merge needs the full verification green on this exact commit, so wait for the worker's tested run. ` : "") + (reasons.includes("suite-not-green") && !leftToLanding ? `A red suite is never approved, whatever the attempt count: run suite-failed --task ${import_node_path5.default.basename(input.task)} --kind <worker-broke|temporary|preexisting|weakens|security|push> to route it (back to the worker once, a rerun once, otherwise the user). ` : "") + `Run approval-escalate --task ${import_node_path5.default.basename(input.task)} --stop "${stop}" --commit ${commit} --reason ${reasons[0]}, ask the user the question it prints, and the hook records their answer.`
       };
     const pending = readPendingEscalation(root, key);
     if (pending)
@@ -1120,7 +1145,8 @@ function approveStop(root, input) {
     commit,
     decision: input.decision,
     note: input.note,
-    source: "manager"
+    source: "manager",
+    suite: input.decision === "approved" ? approvableSuite(input.facts.suite, stop) ?? void 0 : void 0
   });
   return { ok: true, file, record };
 }
@@ -1184,7 +1210,7 @@ function refreshRuntimeWords(env = process.env, worktree) {
     return "run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)";
   const where = worktree?.trim();
   const command = where ? `\`pnpm --dir ${where} refresh:runtime\`` : "`pnpm --dir <worktree> refresh:runtime` with <worktree> the absolute path `git rev-parse --show-toplevel` prints in this session";
-  return `run \`pnpm refresh:runtime\` on the HOST, not in this container: \`.claude/scripts\` and \`.claude/settings.json\` are read-only here by design. Ask once, when your plugin changes are complete and BEFORE the commit stop, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout). Under manager approval send that request to the manager, who relays it; with no manager, ask the user in your own pane. Wait until it is said to have run, then re-run the parity test and the full verification, and only then send the commit request with the green result. A parity failure caused only by the missing refresh is never reported as a red suite`;
+  return `run \`pnpm refresh:runtime\` on the HOST, not in this container: \`.claude/scripts\` and \`.claude/settings.json\` are read-only here by design. Ask once, when your plugin changes are complete and BEFORE the commit stop, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout). Under manager approval send that request to the manager, who relays it; with no manager, ask the user in your own pane. Wait until it is said to have run, then re-run the parity test and the tests your change affects, not the full verification (it runs once, at the landing), and only then send the commit request with the green result. A parity failure caused only by the missing refresh is never reported as a red suite`;
 }
 function shellQuote(value) {
   return `'${value.replace(/'/g, `'\\''`)}'`;
@@ -5225,6 +5251,7 @@ function judgeHandedMerge(input) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  AFFECTED_GREEN,
   APPROVAL_STOPS,
   CHANNELS_BLOCKED_FILE,
   DEFAULT_SPAWN_CAP,
@@ -5349,6 +5376,7 @@ function judgeHandedMerge(input) {
   parseEscalationAnswer,
   parseEscalationAnswers,
   parseTestRecord,
+  planHostVerify,
   planTrust,
   prefilledMarkedAnswer,
   projectKeyFor,

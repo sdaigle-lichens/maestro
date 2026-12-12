@@ -105,10 +105,34 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
 
   it("the test -> reviewer seed carries known_gaps, and the previous body is a prior seed", () => {
     expect(SEED_HANDOFFS["test/reviewer"]).toContain('"known_gaps"');
-    // newest first: [0] is the pre-`164` body (has known_gaps), [1] the pre-known_gaps one.
+    // newest first: [0] is the pre-`298` body, [1] the pre-`164` one (both have known_gaps), [2] the
+    // pre-known_gaps one.
     expect(PRIOR_SEEDS["test/reviewer"][0]).toContain("known_gaps");
-    expect(PRIOR_SEEDS["test/reviewer"][1]).toContain('"test_origin"');
-    expect(PRIOR_SEEDS["test/reviewer"][1]).not.toContain("known_gaps");
+    expect(PRIOR_SEEDS["test/reviewer"][1]).toContain("known_gaps");
+    expect(PRIOR_SEEDS["test/reviewer"][2]).toContain('"test_origin"');
+    expect(PRIOR_SEEDS["test/reviewer"][2]).not.toContain("known_gaps");
+  });
+
+  it("both accept the full suite left to the landing as the stated reason, and keep the old bodies as priors (298)", () => {
+    const reason = "full suite: left to the landing";
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "left-to-landing-"));
+    try {
+      const t = readAgentReportDefault("test", path.join(dir, "r.sqlite"))!.content;
+      expect(t).toContain(reason);
+      expect(t).toContain("the tests you wrote plus those affected by the change");
+      expect(t).not.toContain("the project test suite");
+      const priors = priorReportSeeds("test");
+      expect(priors).not.toContain(t);
+      const before = priors.find((b) => b.includes('"knownGaps"'));
+      expect(before).toContain("the project test suite");
+      expect(before).not.toContain(reason);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    expect(SEED_HANDOFFS["test/reviewer"]).toContain(reason);
+    expect(PRIOR_SEEDS["test/reviewer"]).not.toContain(SEED_HANDOFFS["test/reviewer"]);
+    expect(PRIOR_SEEDS["test/reviewer"][0]).toContain("every one run AFTER your last edit");
+    expect(PRIOR_SEEDS["test/reviewer"][0]).not.toContain(reason);
   });
 });
 

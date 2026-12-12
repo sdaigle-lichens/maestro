@@ -80,7 +80,7 @@ Which label:
 - **The documentation is done but a test pin needs widening or updating, which you may not edit
   or run** → `HANDOFF: test change needed that scribe cannot make`, and name the test file, the
   assertion and the change in your report body. The shipped workflows route this label to `@test`,
-  which makes the change and runs the suite. Use it only for test edits; any other leftover is
+  which makes the change and runs the tests it affects. Use it only for test edits; any other leftover is
   `partial`, below. A workflow without the route treats it as unrouted and asks the user.
 - **You could not finish** (for example, the docs need an application-code change you may not
   make) → end with a condition label from the routes injected into your context when one fits. When

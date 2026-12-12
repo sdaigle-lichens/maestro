@@ -355,7 +355,8 @@ const TEST_TO_REVIEWER_V4 =
 
 // `164`: every check and test reported ran AFTER the tester's last edit, and the report names the
 // tree they ran against. No tool, command or package manager is named: the template is project-agnostic.
-const TEST_TO_REVIEWER =
+// The body before `298` left the full suite to the landing.
+const TEST_TO_REVIEWER_V5 =
   "```json\n" +
   "{\n" +
   '  "tests_added": ["<test name — what it verifies>"],\n' +
@@ -375,6 +376,12 @@ const TEST_TO_REVIEWER =
   '  "files_touched": ["<list, or \'none\'>"]\n' +
   "}\n" +
   "```";
+
+// `298`: the full suite runs once, at the landing, so the tester reports it as left there.
+const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V5.replace(
+  "never report an earlier run>",
+  "never report an earlier run; unless the orchestrator asked for the full suite, add the line 'full suite: left to the landing'>"
+);
 
 /**
  * The 24 handoff protocols Maestro ships, keyed `"<sender>/<receiver>"` — the JSON shape a sender
@@ -684,6 +691,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "test/reviewer": [
+    TEST_TO_REVIEWER_V5,
     TEST_TO_REVIEWER_V4,
     TEST_TO_REVIEWER_V3,
     TEST_TO_REVIEWER_V2,

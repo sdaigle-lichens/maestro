@@ -103,7 +103,8 @@ A project with none sets `landing_skill` to `null`. Landing's own rules are in `
 **The verify command (`170`).** `verify_command` in `.claude/maestro.json` wins (a hand-edited string;
 `resolveConfiguredVerifyCommand` in `config.ts` is its one reader, and an app save keeps it). Otherwise
 `verify`, then `test`, in the root `package.json`, run through the lockfile's package manager. With
-neither, `merge` prints `VERIFY NOT CONFIGURED` and never calls the result passing. This repo sets
+neither, `merge` prints `VERIFY NOT CONFIGURED` and never calls the result passing. A host worker's
+`tested` record on the same code makes `merge` print `VERIFY SKIPPED` instead of running it (`298`). This repo sets
 `pnpm verify`; no Maestro code names a command.
 
 **The design gate is a router, and what it routes to is a third bundled skill.**

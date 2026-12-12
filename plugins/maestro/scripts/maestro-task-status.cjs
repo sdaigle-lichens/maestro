@@ -169,6 +169,9 @@
 //       else package.json `verify`, else `test`, through the lockfile's package manager) and prints
 //       VERIFY PASSED, VERIFY FAILED (exit N; the command exits 1, the merge stays) or VERIFY NOT
 //       CONFIGURED (the merged result is unverified).
+//       `298`: a host worker's merge skips that run, printing VERIFY SKIPPED and the recorded commit, only
+//       when `tested` recorded a green run and the merged code equals that commit's outside bookkeeping
+//       (the paths `288` ignores). No record, a red one, a task in no epic, any other difference: it runs.
 //       `192`: tracked changes matching `landing.auto_commit_paths` do not refuse: once every other
 //       check passes (and after waiting, at most `lock_timeout_seconds`, for `lock_files` to go) they
 //       are committed as one separate chore commit, taken back if the merge then does not happen. A
@@ -2267,8 +2270,29 @@ function mergeWorktreeTask(arg) {
     );
     return 0;
   }
-  // `170`: the merged result is verified here, with the project's own command, every time.
+  // `298`: the full verification runs once per landing. A host worker that ran it on exactly this code has
+  // recorded it, so it is not run again; in any doubt it is (`170`: with the project's own command).
+  const skip = freeform ? null : hostVerifySkip(filename, top, prefix, mergeSha);
+  if (skip?.line) {
+    process.stdout.write(`Maestro tasks: ${skip.line}\n`);
+    return 0;
+  }
+  if (skip?.why) process.stdout.write(`Maestro tasks: the recorded run does not stand in: ${skip.why}\n`);
   return verifyMerged();
+}
+
+// `298`: { line } when the worker's recorded green run covers the merged commit, { why } when a record exists
+// and does not, null when there is none. The runtime was decided before this and is never reconsidered.
+function hostVerifySkip(filename, top, prefix, mergeSha) {
+  try {
+    const lib = epicLibFor288();
+    const record = lib.readTestRecord(projectDir, filename);
+    if (!record) return null;
+    const plan = lib.planHostVerify(record, codeMovedBetween(top, record.commit, mergeSha, prefix));
+    return plan.skip ? { line: plan.line } : { why: plan.why };
+  } catch (err) {
+    return { why: `the record could not be read (${err.message})` };
+  }
 }
 
 // `210`: the clean-up after a task's work is on the default branch, shared by `merge` and
@@ -2548,6 +2572,23 @@ function showGit(top, ref, rel) {
   return r.ok ? r.out : null;
 }
 
+// The paths that differ between two commits outside Maestro's bookkeeping (stamp-only skill changes
+// included in it), or null when git cannot tell.
+function codeMovedBetween(top, from, to, prefix) {
+  const lib = epicLibFor288();
+  const diff = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", from, to]);
+  if (!diff.ok) return null;
+  return lib.movedOutsideBookkeeping(
+    diff.out.split("\0").filter(Boolean),
+    (rel) => {
+      const before = showGit(top, from, rel);
+      const after = showGit(top, to, rel);
+      return before !== null && after !== null && lib.isStampOnlyChange(before, after);
+    },
+    prefix
+  );
+}
+
 // `288`: what a Docker worker's landing may do, computed from git and the host's own records.
 function trustPlanFor({ filename, branch, top, prefix, runtime }) {
   const lib = epicLibFor288();
@@ -2556,20 +2597,8 @@ function trustPlanFor({ filename, branch, top, prefix, runtime }) {
   const branchTip = gitTry(top, ["rev-parse", branch]).out;
   const pre = prefix ? `${prefix.replace(/\/+$/, "")}/` : "";
   let movedOutside = null;
-  if (record && gitTry(top, ["merge-base", "--is-ancestor", record.base, "HEAD"]).ok) {
-    const moved = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", record.base, "HEAD"])
-      .out.split("\0")
-      .filter(Boolean);
-    movedOutside = lib.movedOutsideBookkeeping(
-      moved,
-      (rel) => {
-        const before = showGit(top, record.base, rel);
-        const after = showGit(top, "HEAD", rel);
-        return before !== null && after !== null && lib.isStampOnlyChange(before, after);
-      },
-      prefix
-    );
-  }
+  if (record && gitTry(top, ["merge-base", "--is-ancestor", record.base, "HEAD"]).ok)
+    movedOutside = codeMovedBetween(top, record.base, "HEAD", prefix);
   // What the branch changes against the default branch, read from git and never from the report.
   const mergeBase = gitTry(top, ["merge-base", "HEAD", branch]).out;
   const changed = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", mergeBase, branch])
@@ -2609,8 +2638,9 @@ function trustPlanFor({ filename, branch, top, prefix, runtime }) {
 }
 
 // `288`: the worker's own run of the project's full verification, recorded for the landing. Allowed in a
-// container. The record is the worker's CLAIM: nothing here is proof, and the landing only ever uses it
-// to decide git steps.
+// container, where it needs the merge turn. `298`: a host worker needs no turn: `--base` is the
+// default-branch commit its rebase is on. The record is the worker's CLAIM: nothing here is proof. The
+// landing uses it to decide git steps (Docker) or to skip a repeat of the same run (host), never the runtime.
 function testedCommand(args) {
   const refuseTested = (message) => {
     process.stdout.write(`Maestro tasks: tested REFUSED — ${message}. Nothing was recorded.\n`);
@@ -2624,7 +2654,7 @@ function testedCommand(args) {
   // The worker's own checkout (a worktree, which a container sees as its whole project), not the main one.
   const own = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
   const top = gitTry(own, ["rev-parse", "--show-toplevel"]);
-  const tree = top.ok && top.out ? top.out : own;
+  let tree = top.ok && top.out ? top.out : own;
   const filename = path.basename(named);
   const lib = epicLibFor288();
   const slug = lib.epicSlugForTask(projectDir, filename);
@@ -2638,15 +2668,35 @@ function testedCommand(args) {
   const turn = lib.mergeTurnOf(projectDir, slug);
   const given = turn && turn.task === filename ? turn.base : "";
   const wanted = baseFlag || given;
-  if (!wanted)
+  const inContainer = lib.isContainerWorker();
+  if (!given && inContainer)
     return refuseTested(
       "you do not have the merge turn: the manager gives it with merge-turn and hands you the default-branch commit. Ask the manager first, and do not bring the default branch in until it has"
     );
+  if (!wanted)
+    return refuseTested("pass --base <sha>: the default-branch commit your branch is rebased on (git merge-base)");
+  if (!given) {
+    // The session's project folder may be the main checkout: the run is about the task's own branch.
+    const branch = worktreeBranchFor(filename);
+    const checkout = branch ? worktreeForBranch(branch) : null;
+    if (!checkout) return refuseTested(`branch ${branch || "of this task"} is not checked out anywhere`);
+    tree = checkout;
+  }
   const resolved = gitTry(tree, ["rev-parse", "--verify", "--quiet", `${wanted}^{commit}`]);
   if (!resolved.ok || !resolved.out) return refuseTested(`"${wanted}" is not a commit this worktree can see`);
   const base = resolved.out;
   if (given && !given.startsWith(base) && !base.startsWith(given))
     return refuseTested(`the merge turn handed you ${given}, not ${wanted}`);
+  if (!given) {
+    const def = defaultBranch(gitTry, projectDir);
+    if (!def) return refuseTested(originHeadUnsetMessage(projectDir));
+    const onDefault = [`refs/heads/${def}`, `refs/remotes/origin/${def}`].some(
+      (ref) => gitTry(tree, ["merge-base", "--is-ancestor", base, ref]).ok
+    );
+    if (!onDefault) return refuseTested(`${base.slice(0, 12)} is not a commit of the default branch ${def}`);
+    if (!gitTry(tree, ["merge-base", "--is-ancestor", base, "HEAD"]).ok)
+      return refuseTested(`this branch does not contain ${base.slice(0, 12)}: rebase it first, then run this again`);
+  }
   if (!gitTry(tree, ["merge-base", "--is-ancestor", base, "HEAD"]).ok)
     return refuseTested(
       `this branch does not contain the default-branch commit ${base.slice(0, 12)} the manager handed over. Get the commit approval for your branch's current commit, then merge it, never rebase, with exactly this command, alone in the call: ${lib.handedMergeCommand(tree, base)} (on a conflict, resolve it and run git commit under the same approval), then run this again and ask for the merge approval`
@@ -2696,10 +2746,17 @@ function testedCommand(args) {
   });
   process.stdout.write(
     `Maestro tasks: ${formatVerifyResult(verify, code)}\n` +
-      `Maestro tasks: recorded ${code === 0 ? "GREEN" : "RED"} for ${commit.slice(0, 12)} containing ${base.slice(0, 12)}. It is your own claim: the host checks it against git and its own records, and runs no project command.\n` +
-      (code === 0
-        ? "Next: ask for the merge approval for this commit. It needs no new commit approval.\n"
-        : "Next: this red suite goes to the manager, who routes it (back to you once, a rerun once, otherwise the user). Report it and wait; do not approve anything.\n")
+      `Maestro tasks: recorded ${code === 0 ? "GREEN" : "RED"} for ${commit.slice(0, 12)} containing ${base.slice(0, 12)}. It is your own claim: ` +
+      (given
+        ? "the host checks it against git and its own records, and runs no project command.\n"
+        : "a host worker's merge skips its own run only when the merged code is identical to this commit.\n") +
+      (!given
+        ? code === 0
+          ? "Next: go on with the landing. Any later commit on the branch makes the merge run the verification itself.\n"
+          : "Next: fix it on the branch, commit and run this again. Do not land a red suite.\n"
+        : code === 0
+          ? "Next: ask for the merge approval for this commit. It needs no new commit approval.\n"
+          : "Next: this red suite goes to the manager, who routes it (back to you once, a rerun once, otherwise the user). Report it and wait; do not approve anything.\n")
   );
   return code === 0 ? 0 : 1;
 }

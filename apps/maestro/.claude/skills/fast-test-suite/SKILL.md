@@ -9,10 +9,12 @@ Rules for every test-agent run that adds, changes or removes tests under `apps/m
 target is the unit-suite wall time `apps/maestro/CLAUDE.md` records; the method behind these rules
 is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md`).
 
-1. **Measure before you change anything**:
+1. **Measure before you change anything**, on the test files you are about to change (list them in
+   place of `<files>`). Only when the task is about the suite's own speed, leave `<files>` out and
+   measure the whole suite: for any other task the full suite runs once, at the landing.
 
    ```bash
-   pnpm --filter maestro exec vitest run --project unit --reporter=json --outputFile="$TMPDIR/unit-before.json"
+   pnpm --filter maestro exec vitest run --project unit <files> --reporter=json --outputFile="$TMPDIR/unit-before.json"
    node -e 'const r=require(process.argv[1]),f=r.testResults;console.log("wall",((Math.max(...f.map(t=>t.endTime))-r.startTime)/1e3).toFixed(1)+"s");f.map(t=>[(t.endTime-t.startTime)/1e3,t.name]).sort((a,b)=>b[0]-a[0]).slice(0,5).forEach(([s,n])=>console.log(s.toFixed(1)+"s",n))' "$TMPDIR/unit-before.json"
    ```
 
@@ -50,11 +52,12 @@ is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testin
      duplicates is fine; dropping any other test needs the user's go-ahead. Every script the file
      covers stays spawned by at least one test.
 
-4. **Measure after**: rerun step 1 with `unit-after.json`. A wall time clearly past the target
-   recorded in `apps/maestro/CLAUDE.md` is a finding to report, not a detail.
+4. **Measure after**: rerun step 1 on the same files, plus any you added, with `unit-after.json`. A
+   file that got clearly slower is a finding to report, not a detail. So is, in a suite-speed task, a
+   whole-suite wall time clearly past the target recorded in `apps/maestro/CLAUDE.md`.
 
-5. **Report in your handoff**: wall time before and after, the durations of the slowest files you
-   added or changed, and each removed test with the reason.
+5. **Report in your handoff**: the durations before and after of the files you added or changed (the
+   suite's wall time only in a suite-speed task), and each removed test with the reason.
 
 Not covered here: how to split work into passes (the test agent's own file) and the Electron CDP
 harness (`test-maestro-desktop`).
