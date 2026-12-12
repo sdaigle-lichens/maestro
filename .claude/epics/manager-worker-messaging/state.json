@@ -735,6 +735,48 @@
       "task": "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
       "file": "inbox/r030-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
       "at": "2026-12-12T19:01:04.025Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r029",
+      "file": "inbox/r029-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T19:16:02.832Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "ack",
+      "id": "r030",
+      "file": "inbox/r030-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T19:16:02.959Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "report",
+      "id": "r031",
+      "task": "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "file": "inbox/r031-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T19:16:55.760Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r031",
+      "file": "inbox/r031-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T19:17:46.342Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "report",
+      "id": "r032",
+      "task": "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "file": "inbox/r032-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T19:20:52.939Z"
+    },
+    {
+      "kind": "report",
+      "id": "r033",
+      "task": "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "file": "inbox/r033-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-12T19:26:48.799Z"
     }
   ],
   "boundaries": {
