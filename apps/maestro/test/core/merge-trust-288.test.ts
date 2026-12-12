@@ -18,6 +18,7 @@ import {
   isStampOnlyChange,
   launchesDir,
   movedOutsideBookkeeping,
+  planHostVerify,
   planTrust,
   resolveMergeRuntime,
   writeLaunchRecord,
@@ -618,6 +619,18 @@ describe("the merge turn and the test record (288)", () => {
       wt
     );
     expect(noTurn.out).toContain("you do not have the merge turn");
+    // `298`: naming the base does not replace the turn in a container.
+    const turnless = script(
+      wt,
+      "maestro-task-status.cjs",
+      ["tested", "001-a.md", "--base", later],
+      { MAESTRO_WORKER_RUNTIME: "docker" },
+      wt
+    );
+    expect(turnless.code).toBe(1);
+    expect(turnless.out).toContain("you do not have the merge turn");
+    expect(trace("verify")).toBe(false);
+    expect(epic(root, "merge-turn", "001-a.md", "--base", later).code).toBe(0);
     const lacking = script(
       wt,
       "maestro-task-status.cjs",
@@ -644,6 +657,106 @@ describe("the merge turn and the test record (288)", () => {
       base: later,
       result: "green",
     });
+  });
+});
+
+describe("a host worker's merge skips a verification already recorded on the same code (298)", () => {
+  const SKIP = "VERIFY SKIPPED";
+  /** A host worker's finished task, optionally with its `tested` run done from the main checkout's session. */
+  async function hostTask() {
+    const root = await repo();
+    const task = dockerTask(root, undefined, "none");
+    setRuntimeInState(root, "host");
+    return { root, ...task };
+  }
+  const tested = (root: string, base: string) => status(root, "tested", "001-a.md", "--base", base);
+  const clearTraces = () => {
+    fs.rmSync(TRACES(), { recursive: true, force: true });
+    fs.mkdirSync(TRACES(), { recursive: true });
+  };
+
+  it("planHostVerify skips only on a green record with nothing else different", () => {
+    const yes = planHostVerify(REC, []);
+    expect(yes.skip).toBe(true);
+    if (yes.skip) expect(yes.line).toContain(REC.commit);
+    expect(planHostVerify(null, []).skip).toBe(false);
+    expect(planHostVerify({ ...REC, result: "red" }, []).skip).toBe(false);
+    expect(planHostVerify(REC, ["src/a.ts"]).skip).toBe(false);
+    expect(planHostVerify(REC, null).skip).toBe(false);
+  });
+
+  it("tested records a host worker's run with no merge turn, on the task branch, and the merge then skips its own", async () => {
+    const { root, tip, base } = await hostTask();
+    clearTraces();
+    const run = tested(root, base);
+    expect(run.code, run.out).toBe(0);
+    expect(run.out).toContain("recorded GREEN");
+    expect(trace("verify")).toBe(true);
+    expect(mergeTurnOf(root, "e1")).toBeNull();
+    const state = JSON.parse(read(root, ".claude/epics/e1/state.json")) as { tested: Record<string, TestRecord> };
+    expect(state.tested["001-a.md"]).toMatchObject({ commit: tip, base, result: "green" });
+    // Bookkeeping that moves on the default branch meanwhile does not void the record.
+    write(root, "scribe-output/notes.md", "notes\n");
+    commitAll(root, "scribe output");
+    const r = status(root, "merge", "001-a.md");
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain(SKIP);
+    expect(r.out).toContain(tip);
+    expect(trace("verify")).toBe(false);
+    // The record never turns a host merge into a git-only one.
+    expect(r.out).not.toContain("only git runs");
+    expect(trace("hook-post-merge") || trace("hook-post-commit")).toBe(true);
+  });
+
+  it("tested on a host refuses without a base, or with one that is not on the default branch", async () => {
+    const { root, tip } = await hostTask();
+    const none = status(root, "tested", "001-a.md");
+    expect(none.code).toBe(1);
+    expect(none.out).toContain("--base");
+    const own = tested(root, tip);
+    expect(own.code).toBe(1);
+    expect(own.out).toContain("is not a commit of the default branch");
+  });
+
+  const runs: [string, (t: { root: string; wt: string; tip: string; base: string }) => void][] = [
+    ["no record", () => {}],
+    ["a red record", ({ root, tip, base }) => record(root, tip, base, "red")],
+    [
+      "a default branch that moved in code",
+      ({ root, tip, base }) => {
+        record(root, tip, base);
+        write(root, "src/a.txt", "changed on main\n");
+        commitAll(root, "main moves");
+      },
+    ],
+    [
+      "a commit made after the recorded run",
+      ({ root, wt, tip, base }) => {
+        record(root, tip, base);
+        write(wt, "more.txt", "m\n");
+        commitAll(wt, "more");
+      },
+    ],
+    ["a recorded commit git does not know", ({ root, base }) => record(root, "c".repeat(40), base)],
+    [
+      "a task in no epic",
+      ({ root, tip, base }) => {
+        record(root, tip, base);
+        expect(epic(root, "unlink", "001-a.md").code).toBe(0);
+        const file = path.join(root, ".claude", "epics", "e1", "state.json");
+        const s = JSON.parse(fs.readFileSync(file, "utf8")) as { workers: unknown[] };
+        fs.writeFileSync(file, JSON.stringify({ ...s, workers: [] }));
+      },
+    ],
+  ];
+  it.each(runs)("%s runs the verification after the merge", async (_name, arrange) => {
+    const t = await hostTask();
+    arrange(t);
+    const r = status(t.root, "merge", "001-a.md");
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).not.toContain(SKIP);
+    expect(r.out).toContain("VERIFY PASSED");
+    expect(trace("verify")).toBe(true);
   });
 });
 

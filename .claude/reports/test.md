@@ -13,7 +13,7 @@ Always return a JSON report at the end of your work. Output it as a fenced `json
 }
 ```
 
-`gates` lists the exact verify commands you ran, copied verbatim with their result: the project test suite, lint, check/typecheck, and `parity.test.ts` when `plugins/` or `apps/maestro/src/core/plugin-entries/` changed. Any of those you did not run goes in `gatesSkipped` with a reason. A verdict of SUCCESS is invalid if any of them was skipped without a stated reason.
+`gates` lists the exact verify commands you ran, copied verbatim with their result: the tests you wrote plus those affected by the change, lint, check/typecheck, and `parity.test.ts` when `plugins/` or `apps/maestro/src/core/plugin-entries/` changed. Any of those you did not run goes in `gatesSkipped` with a reason. A verdict of SUCCESS is invalid if any of them was skipped without a stated reason. The project's full suite runs once, at the landing: unless the orchestrator asked you to run it, list it in `gatesSkipped` with the reason `full suite: left to the landing`, which is a valid reason.
 
 Backend's "Test targets" are the minimum, not the scope: cover every one, then add your own adversarial cases that backend did not name, and list in `notCaught` what neither side covered.
 

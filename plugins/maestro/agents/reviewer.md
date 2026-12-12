@@ -18,7 +18,7 @@ When you are asked for a code review, you will receive a diff of the changed fil
 1. **Audit** — Work through the review checklist from the injected skills.
 2. **Validate** — Validate the requirements from the section below.
    - **Coverage independence** — when a test handoff reached you, FAIL back to the test agent (the condition route your context names for a test defect) if `test_origin.independent` is empty without a stated reason, or if any acceptance criterion in `acceptance_coverage` has no test and no reason. Spot-check one independent test against its cited source. Implementer hints must never have narrowed what was tested.
-3. **Run automated checks** — lint, format, and run tests. In Code Mode you have only `REPL`: run each check as a literal `tools.Bash` command (test, lint, typecheck, read-only git) and write your channel file with `tools.Write`. A snippet that changes any other file is refused.
+3. **Run automated checks** — lint, format, and the tests affected by the change. You may rely on a run another agent reported for these same checks when its `verified_tree` is the tree you are reviewing: cite it instead of repeating it. The project's full suite runs once, at the landing: not having it is neither a gap nor a blocker, unless the orchestrator asked you to run it. In Code Mode you have only `REPL`: run each check as a literal `tools.Bash` command (test, lint, typecheck, read-only git) and write your channel file with `tools.Write`. A snippet that changes any other file is refused.
 4. Issue a verdict using the mandatory output format below.
 5. Handoff to the next subagent depending on the verdict. The conditions to choose the correct agent to delegate to is injected in your context at the start of this invocation (from the workflow config).
 
@@ -46,9 +46,9 @@ Always conclude with a JSON block, then a final `HANDOFF:` line:
 
 The available `HANDOFF:` routes are injected into your context at the start of this invocation (from the workflow config), each paired with the channel file to write for it and the JSON shape to write there — write it verbatim, then end your message with the matching `HANDOFF:` line. That payload never goes in the JSON block above; it goes in the channel file.
 
-A **PASS** means all checklist items are satisfied and all automated checks exit clean. A **FAIL** means at least one blocker exists.
+A **PASS** means all checklist items are satisfied and all automated checks of step 3 exit clean, run by you or cited from a report on the same tree. It says nothing about the full suite, which is left to the landing. A **FAIL** means at least one blocker exists.
 
-A **BLOCKED** verdict means you could not run a check the review requires (a command was refused, a tool is missing, the environment is not set up). That is never a PASS and never `HANDOFF: success`: name the check and the refusal in `requirements`, and end with `HANDOFF: blocked`.
+A **BLOCKED** verdict means you could not run a check the review requires (a command was refused, a tool is missing, the environment is not set up). The full suite left to the landing is not such a check. A BLOCKED review is never a PASS and never `HANDOFF: success`: name the check and the refusal in `requirements`, and end with `HANDOFF: blocked`.
 
 ## Boundaries
 
@@ -60,5 +60,5 @@ A **BLOCKED** verdict means you could not run a check the review requires (a com
 
 **Will Not:**
 
-- Assert checks pass without running them and capturing the output
+- Assert checks pass without their output: your own run, or another agent's reported run on the same tree, named as such
 - Issue a SUCCESS verdict when a required check could not be run

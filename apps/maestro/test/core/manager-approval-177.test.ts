@@ -22,6 +22,7 @@ import {
   managerApprovalApplies,
   normalizeStop,
   parseEscalationAnswer,
+  readApproval,
   readPendingEscalation,
   recordUserAnswer,
   resolveManagerApproval,
@@ -181,6 +182,16 @@ describe("classifyEscalation: the fixed list of situations that reach the user (
     expect(classifyEscalation({ suite: "red" })).toEqual(["suite-not-green"]);
     expect(classifyEscalation({ suite: "partial" })).toEqual(["suite-not-green"]);
     expect(classifyEscalation({})).toEqual(["suite-not-green"]);
+  });
+
+  it("affected-green decides a commit or human-review stop, never a merge or an unnamed stop (298)", () => {
+    expect(classifyEscalation({ suite: "affected-green" }, "commit")).toEqual([]);
+    expect(classifyEscalation({ suite: "affected-green" }, "human review")).toEqual([]);
+    expect(classifyEscalation({ suite: "affected-green" }, "merge")).toEqual(["suite-not-green"]);
+    expect(classifyEscalation({ suite: "affected-green" })).toEqual(["suite-not-green"]);
+    for (const stop of APPROVAL_STOPS)
+      for (const suite of ["red", "partial", "", undefined, "affected", "affected-red"])
+        expect(classifyEscalation({ suite }, stop), `${stop}/${suite}`).toEqual(["suite-not-green"]);
   });
 
   it("a scope change and a decision conflict each escalate", () => {
@@ -354,6 +365,20 @@ describe("the manager's writes and the user's answer (177)", () => {
     const r = approve({ facts: { suite: "partial" } });
     expect(r).toMatchObject({ ok: false, code: "escalation", reasons: ["suite-not-green"] });
     expect(fs.existsSync(approvalFile(root, { ...KEY, stop: "commit" }))).toBe(false);
+  });
+
+  it("records which suite value a commit or human-review approval rests on, and refuses affected-green at merge (298)", () => {
+    const facts = { suite: "affected-green" };
+    for (const stop of ["commit", "human review"] as const) {
+      expect(approve({ stop, facts }).ok, stop).toBe(true);
+      expect(readApproval(root, { ...KEY, stop })?.suite).toBe("affected-green");
+    }
+    const merge = approve({ stop: "merge", facts });
+    expect(merge).toMatchObject({ ok: false, code: "escalation", reasons: ["suite-not-green"] });
+    if (!merge.ok) expect(merge.message).toContain("needs the full verification green on this exact commit");
+    expect(fs.existsSync(approvalFile(root, { ...KEY, stop: "merge" }))).toBe(false);
+    expect(approve({ stop: "merge" }).ok).toBe(true);
+    expect(readApproval(root, { ...KEY, stop: "merge" })?.suite).toBe("green");
   });
 
   it("still records the manager's rejection of an escalated stop", () => {

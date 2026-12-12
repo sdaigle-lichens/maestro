@@ -174,6 +174,12 @@ export interface ApprovalRecord {
   ts: string;
   /** `194`: set on a `user` record: the recording hook's Ed25519 signature, base64. */
   signature?: string;
+  /**
+   * `298`: what the manager approved on: `green` (the full verification) or `affected-green` (affected
+   * tests green, the full verification left to the landing). Outside the signature: only a manager's own,
+   * unsigned record carries it.
+   */
+  suite?: ApprovableSuite;
 }
 
 export interface PendingEscalation {
@@ -277,6 +283,7 @@ export interface RecordInput extends ApprovalKey {
   answer?: string;
   /** `194`: the recording hook's private key; without it a `user` record never verifies. */
   signWith?: crypto.KeyObject;
+  suite?: ApprovableSuite;
 }
 
 /** Write a record (replacing the stop's previous one) and clear any pending escalation it answers. */
@@ -293,6 +300,7 @@ export function writeApproval(root: string, input: RecordInput): { file: string;
     source: input.source,
     ...(input.escalation ? { escalation: input.escalation } : {}),
     ...(input.answer ? { answer: input.answer } : {}),
+    ...(input.suite ? { suite: input.suite } : {}),
     ts: new Date().toISOString(),
   };
   if (input.signWith) record.signature = crypto.sign(null, signingPayload(record), input.signWith).toString("base64");
@@ -484,7 +492,7 @@ export function isEscalationReason(v: unknown): v is EscalationReason {
 
 /** What each reason asks the user, in the manager's words. */
 export const ESCALATION_TEXT: Record<EscalationReason, string> = {
-  "suite-not-green": "the full suite is red or only partly run",
+  "suite-not-green": "the tests this stop needs are red, only partly run or not reported green",
   "scope-change": "the work changes the ticket's scope",
   "decision-conflict": "the work conflicts with an epic decision",
   "outward-git": "a push, or another outward-facing or destructive git operation",
@@ -529,8 +537,23 @@ export function isConfigSurface(file: string): boolean {
   return CONFIG_SURFACES.some((re) => re.test(p));
 }
 
+/** `298`: the tests affected by the change are green, the full verification is left to the landing. */
+export const AFFECTED_GREEN = "affected-green";
+export type ApprovableSuite = "green" | typeof AFFECTED_GREEN;
+
+/**
+ * `298`: `suite` as a value `stop` may be approved on, or null (escalate). The full verification runs once,
+ * at the landing, so a commit or human-review stop also accepts `affected-green`; a merge, or a stop not
+ * named, needs `green`.
+ */
+export function approvableSuite(suite: string | null | undefined, stop?: ApprovalStop): ApprovableSuite | null {
+  const value = (suite ?? "").trim().toLowerCase();
+  if (value === "green") return "green";
+  return value === AFFECTED_GREEN && (stop === "commit" || stop === "human review") ? AFFECTED_GREEN : null;
+}
+
 export interface EscalationFacts {
-  /** The full suite on the commit (for a merge, on the merged result). Anything but `green` escalates. */
+  /** The tests on the commit (for a merge, the full verification on it): see `approvableSuite`. */
   suite?: string | null;
   scopeChange?: boolean;
   decisionConflict?: boolean;
@@ -543,10 +566,10 @@ export interface EscalationFacts {
   redirects?: number;
 }
 
-/** The escalation reasons that apply, in list order; empty means the manager may decide alone. */
-export function classifyEscalation(facts: EscalationFacts): EscalationReason[] {
+/** The escalation reasons that apply to `stop`, in list order; empty means the manager may decide alone. */
+export function classifyEscalation(facts: EscalationFacts, stop?: ApprovalStop): EscalationReason[] {
   const out: EscalationReason[] = [];
-  if ((facts.suite ?? "").trim().toLowerCase() !== "green") out.push("suite-not-green");
+  if (!approvableSuite(facts.suite, stop)) out.push("suite-not-green");
   if (facts.scopeChange) out.push("scope-change");
   if (facts.decisionConflict) out.push("decision-conflict");
   if ((facts.operations ?? []).some((op) => classifyGitOperation(op) !== null)) out.push("outward-git");
@@ -874,7 +897,8 @@ export function approveStop(root: string, input: ApproveInput): ApproveResult {
       message: `not recorded: the user already answered this stop at this commit (${settled.decision}). Only a new commit reopens it.`,
     };
   if (input.decision === "approved") {
-    const reasons = classifyEscalation(input.facts);
+    const reasons = classifyEscalation(input.facts, stop);
+    const leftToLanding = (input.facts.suite ?? "").trim().toLowerCase() === AFFECTED_GREEN;
     if (reasons.length)
       return {
         ok: false,
@@ -882,7 +906,10 @@ export function approveStop(root: string, input: ApproveInput): ApproveResult {
         reasons,
         message:
           `not approved: ${reasons.map((r) => ESCALATION_TEXT[r]).join("; ")}. This needs the user, not you. ` +
-          (reasons.includes("suite-not-green")
+          (reasons.includes("suite-not-green") && leftToLanding
+            ? `${AFFECTED_GREEN} covers the commit and human review stops only: a merge needs the full verification green on this exact commit, so wait for the worker's tested run. `
+            : "") +
+          (reasons.includes("suite-not-green") && !leftToLanding
             ? `A red suite is never approved, whatever the attempt count: run suite-failed --task ${path.basename(input.task)} --kind <worker-broke|temporary|preexisting|weakens|security|push> to route it (back to the worker once, a rerun once, otherwise the user). `
             : "") +
           `Run approval-escalate --task ${path.basename(input.task)} --stop "${stop}" --commit ${commit} --reason ${reasons[0]}, ask the user the question it prints, and the hook records their answer.`,
@@ -901,6 +928,7 @@ export function approveStop(root: string, input: ApproveInput): ApproveResult {
     decision: input.decision,
     note: input.note,
     source: "manager",
+    suite: input.decision === "approved" ? (approvableSuite(input.facts.suite, stop) ?? undefined) : undefined,
   });
   return { ok: true, file, record };
 }

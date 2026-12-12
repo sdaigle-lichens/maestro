@@ -215,7 +215,7 @@ describe("orchestrator template red-suite rule", () => {
   const tpl = fs.readFileSync(path.join(path.dirname(SCRIPT), "..", "templates", "maestro", "SKILL.md"), "utf8");
   it("requires a Verified section in the human review file, and in the brief only on the fallback and escalation paths", () => {
     expect(tpl.match(/## Verified/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(tpl).toContain("the commit verified");
+    expect(tpl).toContain("`## Verified` (the commit, what was run on it and the result");
     expect(tpl).toContain("in that case, and on an escalation, also add `## Verified` to the brief");
     // `150`: the manager brief proper has neither `## Done` nor a verified-commit section.
     expect(tpl).toContain(
@@ -234,7 +234,12 @@ describe("orchestrator template red-suite rule", () => {
     expect(tpl).toContain("never reopens it");
     expect(tpl).toContain("keep the passed manager review completed too");
   });
-  it("requires the Step 6 report to state the verified commit and a green suite", () => {
-    expect(tpl).toContain("the commit verified and that the full test suite was green on it");
+  it("requires the Step 6 report to state the commit, what ran on it, and where the full verification stands (298)", () => {
+    const either = "either `full verification green on it` or `full verification left to the landing`";
+    expect(tpl).toContain(`outcome, the commit, what was run on it and the result, and ${either}`);
+    expect(tpl).toContain(`(the commit, what was run on it and the result, and ${either}`);
+    expect(tpl).toContain("Not run yet is not red, and is never written as green");
+    expect(tpl.split("The full verification runs once, at the landing").length).toBe(2);
+    expect(tpl).not.toContain("the parity test and the full verification");
   });
 });

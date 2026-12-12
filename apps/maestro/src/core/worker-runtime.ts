@@ -318,7 +318,8 @@ export function isContainerWorker(env: Record<string, string | undefined> = proc
  * leave the worktree's mirrors stale). `worktree` is the worker's own top-level folder; absent, the words
  * say how to read it (`git rev-parse --show-toplevel`), never a guessed path. The request comes once the
  * plugin changes are complete and BEFORE the commit stop: the worker waits, then re-runs the parity test
- * and the full verification, and only then sends the commit request green. A host worker keeps the
+ * and the tests its change affects (`298`: the full verification runs once, at the landing), and only then
+ * sends the commit request with that result. A host worker keeps the
  * original wording (a sandboxed one still hands the user `! pnpm refresh:runtime`).
  */
 export function refreshRuntimeWords(env: Record<string, string | undefined> = process.env, worktree?: string): string {
@@ -332,7 +333,7 @@ export function refreshRuntimeWords(env: Record<string, string | undefined> = pr
     "run `pnpm refresh:runtime` on the HOST, not in this container: `.claude/scripts` and `.claude/settings.json` are read-only here by design. " +
     `Ask once, when your plugin changes are complete and BEFORE the commit stop, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout). ` +
     "Under manager approval send that request to the manager, who relays it; with no manager, ask the user in your own pane. " +
-    "Wait until it is said to have run, then re-run the parity test and the full verification, and only then send the commit request with the green result. " +
+    "Wait until it is said to have run, then re-run the parity test and the tests your change affects, not the full verification (it runs once, at the landing), and only then send the commit request with the green result. " +
     "A parity failure caused only by the missing refresh is never reported as a red suite"
   );
 }

@@ -65,7 +65,7 @@ Classify each finding as one of:
 
 **Will:**
 
-- Verify baseline test state before auditing
+- Verify the baseline state of the tests covering the audited files before auditing, not the full suite
 
 **Will Not:**
 
