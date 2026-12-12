@@ -30,6 +30,7 @@ import {
 import { SEED_HANDOFFS } from "../../src/core/handoff-seeds.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { refreshSteps } from "../../../../scripts/refresh-runtime.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -54,18 +55,17 @@ const cfgOf = (root: string) => JSON.parse(fs.readFileSync(path.join(root, ".cla
 
 /** A project installed from THIS checkout's seeds, with its own private stores. */
 async function project(): Promise<string> {
-  const root = path.join(tmp, "p");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  return root;
+  return fromTemplate("project", path.join(tmp, "p"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+  });
 }
 
 function install(root: string, ...flags: string[]) {

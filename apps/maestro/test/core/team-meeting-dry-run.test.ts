@@ -27,6 +27,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -69,25 +70,28 @@ afterEach(() => {
 const env = (root: string) => pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: SESSION });
 
 async function project(): Promise<string> {
-  const root = path.join(tmp, "p");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root, stdio: "ignore" });
-  writeConfig(root, CFG);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  const rendered = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
-    encoding: "utf8",
-    env: env(root),
+  return fromTemplate("project", path.join(tmp, "p"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root, stdio: "ignore" });
+    writeConfig(root, CFG);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    const rendered = spawnSync(
+      "node",
+      [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root],
+      {
+        encoding: "utf8",
+        env: env(root),
+      }
+    );
+    expect(rendered.status, rendered.stderr).toBe(0);
+    fs.mkdirSync(path.join(root, ".claude", "handoffs", "backend"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "handoffs", "backend", "frontend.md"), "ORIGINAL TEMPLATE");
   });
-  expect(rendered.status, rendered.stderr).toBe(0);
-  fs.mkdirSync(path.join(root, ".claude", "handoffs", "backend"), { recursive: true });
-  fs.writeFileSync(path.join(root, ".claude", "handoffs", "backend", "frontend.md"), "ORIGINAL TEMPLATE");
-  return root;
 }
 
 /** One moderator tool call: `TM <args> <root>`. */

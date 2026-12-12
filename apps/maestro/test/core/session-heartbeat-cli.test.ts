@@ -23,6 +23,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { isSessionLive } from "../../src/core/claims.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -61,24 +62,23 @@ afterEach(async () => {
 // ── helpers ──────────────────────────────────────────────────────────────────────────────────────
 
 async function installed(name: string): Promise<string> {
-  const root = path.join(tmp, name);
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: root });
-  // `182`: the default branch comes only from origin/HEAD
-  execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"], { cwd: root });
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  // A commit, so the worktree decision can actually create a worktree when it decides to.
-  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init"], {
-    cwd: root,
+  return fromTemplate(JSON.stringify(name), path.join(tmp, name), async (root) => {
+    execFileSync("git", ["init", "-q", "-b", "main"], { cwd: root });
+    // `182`: the default branch comes only from origin/HEAD
+    execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"], { cwd: root });
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "reports.sqlite"),
+      path.join(path.dirname(root), "tags.sqlite"),
+      path.join(path.dirname(root), "handoffs.sqlite")
+    );
+    // A commit, so the worktree decision can actually create a worktree when it decides to.
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init"], {
+      cwd: root,
+    });
   });
-  return root;
 }
 
 function cli(root: string, args: string[], sessionId: string) {

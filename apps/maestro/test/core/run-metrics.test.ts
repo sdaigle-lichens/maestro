@@ -27,6 +27,7 @@ import {
   type MetricsFile,
 } from "../../src/core/run-metrics.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -79,18 +80,17 @@ afterEach(() => {
 });
 
 async function installed(extra: Record<string, unknown> = {}): Promise<string> {
-  const root = path.join(tmp, "p");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, cfg(extra));
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  return root;
+  return fromTemplate(JSON.stringify(extra), path.join(tmp, "p"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, cfg(extra));
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+  });
 }
 
 function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {

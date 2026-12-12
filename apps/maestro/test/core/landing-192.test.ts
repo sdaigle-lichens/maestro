@@ -16,6 +16,7 @@ import { globToRegExp, resolveLandingSettings, waitForLocks } from "../../src/co
 import { mergeTaskTrackers } from "../../src/core/landing-guards.js";
 import { seedMissingSkillLists } from "../../src/core/seed.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -93,29 +94,28 @@ const LANDING = {
 
 /** An installed project on `main` with 001 (no blocker) and 002 (blocked by 001), all committed. */
 async function installed(landing: object = LANDING): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  const cfg = JSON.parse(read(root, ".claude/maestro.json"));
-  write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, landing }, null, 2));
-  write(root, "app.txt", "app\n");
-  write(root, "notes/n.md", "note\n");
-  write(root, "src/a.txt", "a\n");
-  write(root, "gen/out.txt", "a\n");
-  write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
-  write(root, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
-  expect(status(root, "sync").code).toBe(0);
-  commitAll(root, "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  return root;
+  return fromTemplate(JSON.stringify(landing), path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "reports.sqlite"),
+      path.join(path.dirname(root), "tags.sqlite"),
+      path.join(path.dirname(root), "handoffs.sqlite")
+    );
+    const cfg = JSON.parse(read(root, ".claude/maestro.json"));
+    write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, landing }, null, 2));
+    write(root, "app.txt", "app\n");
+    write(root, "notes/n.md", "note\n");
+    write(root, "src/a.txt", "a\n");
+    write(root, "gen/out.txt", "a\n");
+    write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
+    write(root, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
+    expect(status(root, "sync").code).toBe(0);
+    commitAll(root, "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  });
 }
 
 /** Task 001 committed on task-001 in its own worktree, then marked done from the main checkout. */

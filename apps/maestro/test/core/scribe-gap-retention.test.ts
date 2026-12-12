@@ -16,6 +16,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { sweep, CHANNEL_AGE_CAP_MS } from "../../src/core/handoff-channels.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { scribeSeedShapes, noGapPayload, withGapPayload } from "../helpers/scribe-seed-payloads.js";
 import { GAP_EXAMPLE_TEXT } from "../helpers/skill-gaps-contract.js";
@@ -75,17 +76,17 @@ afterEach(() => {
 });
 
 async function installed(config: MaestroConfigV3 = cfg): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, config);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
+  const root = await fromTemplate(JSON.stringify(config), path.join(tmp, "repo"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, config);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+  });
   claim(root, S1, TASK);
   claim(root, S2, TASK);
   return root;

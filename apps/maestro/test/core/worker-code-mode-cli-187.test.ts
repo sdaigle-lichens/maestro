@@ -26,6 +26,7 @@ import {
   resumableSession,
   saveConversationCodeMode,
 } from "../../src/core/worker-runtime.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -84,17 +85,26 @@ function writeStub(name: string, body: string): void {
   fs.chmodSync(p, 0o755);
 }
 
-async function installed(cfg: Partial<MaestroConfigV3>): Promise<void> {
+async function install(root: string, cfg: Partial<MaestroConfigV3>): Promise<void> {
   writeConfig(root, { ...blankConfig(), ...cfg } as MaestroConfigV3);
   await installRuntime(
     root,
     PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
+    path.join(path.dirname(root), "report-defaults.sqlite"),
+    path.join(path.dirname(root), "project-tags.sqlite"),
+    path.join(path.dirname(root), "handoff-defaults.sqlite")
   );
   fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
   fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", TASK), "# task\n");
+}
+
+/** The first install of a test is a copy of a template; a second one really re-installs over the first. */
+async function installed(cfg: Partial<MaestroConfigV3>): Promise<void> {
+  if (fs.existsSync(path.join(root, ".claude"))) return install(root, cfg);
+  await fromTemplate(JSON.stringify(cfg), root, async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    await install(root, cfg);
+  });
 }
 
 function writeToken(): void {

@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 import { pinnedEnv } from "../helpers/env.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -81,35 +82,36 @@ const statePath = (root: string) => path.join(epicDir(root), "state.json");
  */
 async function nestedProject(opts: { tasks?: string[]; epic?: boolean } = {}): Promise<{ repo: string; root: string }> {
   const { tasks = ["001-a.md", "002-b.md"], epic = true } = opts;
-  const repo = path.join(tmp, "outer");
-  const root = path.join(repo, "sub");
-  fs.mkdirSync(root, { recursive: true });
-  git(repo, "init", "-q", "-b", "main");
-  writeConfig(root, {
-    ...defaultish,
-    start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: [] },
-    end_skills: { maestro: [], maestro_manager: ["sweep"] },
+  const repo = await fromTemplate(JSON.stringify(opts), path.join(tmp, "outer"), async (repo) => {
+    const root = path.join(repo, "sub");
+    fs.mkdirSync(root, { recursive: true });
+    git(repo, "init", "-q", "-b", "main");
+    writeConfig(root, {
+      ...defaultish,
+      start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: [] },
+      end_skills: { maestro: [], maestro_manager: ["sweep"] },
+    });
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(repo), "report-defaults.sqlite"),
+      path.join(path.dirname(repo), "project-tags.sqlite"),
+      path.join(path.dirname(repo), "handoff-defaults.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    const dir = path.join(root, ".claude", "maestro-tasks");
+    fs.mkdirSync(dir, { recursive: true });
+    for (const t of tasks) fs.writeFileSync(path.join(dir, t), `# ${t}\n\n## Blocked by\n\nNone\n`);
+    expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
+    if (epic) {
+      expect(cli(root, ["create", "e1", "--manager", "boss"]).code).toBe(0);
+      if (tasks.length) expect(cli(root, ["link", "e1", ...tasks]).code).toBe(0);
+    }
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "init");
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
   });
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  const dir = path.join(root, ".claude", "maestro-tasks");
-  fs.mkdirSync(dir, { recursive: true });
-  for (const t of tasks) fs.writeFileSync(path.join(dir, t), `# ${t}\n\n## Blocked by\n\nNone\n`);
-  expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
-  if (epic) {
-    expect(cli(root, ["create", "e1", "--manager", "boss"]).code).toBe(0);
-    if (tasks.length) expect(cli(root, ["link", "e1", ...tasks]).code).toBe(0);
-  }
-  git(repo, "add", "-A");
-  git(repo, "commit", "-q", "-m", "init");
-  git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
-  return { repo, root };
+  return { repo, root: path.join(repo, "sub") };
 }
 
 /** Task 001 worked in the nested main checkout: branch task-001 with `files`, marked done there, switched back. */

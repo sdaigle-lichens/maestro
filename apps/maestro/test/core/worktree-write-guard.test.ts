@@ -14,6 +14,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { checkWorktreeWrite } from "../../src/core/worktree-write-guard.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -48,29 +49,29 @@ function cli(dir: string, args: string[], sessionId: string) {
 }
 
 async function worktreeRun(): Promise<{ root: string; wt: string }> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "r.sqlite"),
-    path.join(tmp, "p.sqlite"),
-    path.join(tmp, "h.sqlite")
-  );
-  fs.mkdirSync(path.join(root, "src"), { recursive: true });
-  fs.writeFileSync(path.join(root, "src", "app.ts"), "main\n");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  for (const [f, t] of [
-    ["001-a.md", "A"],
-    ["002-b.md", "B"],
-  ]) {
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${t}\n\n## Blocked by\n\nNone\n`);
-  }
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
+  const root = await fromTemplate("worktreeRun", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "r.sqlite"),
+      path.join(path.dirname(root), "p.sqlite"),
+      path.join(path.dirname(root), "h.sqlite")
+    );
+    fs.mkdirSync(path.join(root, "src"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src", "app.ts"), "main\n");
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    for (const [f, t] of [
+      ["001-a.md", "A"],
+      ["002-b.md", "B"],
+    ]) {
+      fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${t}\n\n## Blocked by\n\nNone\n`);
+    }
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
+  });
   for (const id of [SESSION_A, SESSION_B]) {
     fs.mkdirSync(sessionDir(root, id), { recursive: true });
     fs.writeFileSync(path.join(sessionDir(root, id), "log.jsonl"), '{"kind":"tool_call"}\n');

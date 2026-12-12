@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -87,29 +88,31 @@ const LANDING = {
 
 /** As `landing-192-qa.test.ts`: a project on `main` with tasks 001 and 002, committed, origin/HEAD set. */
 async function installed(opts: { projectRel?: string; landing?: object } = {}): Promise<string> {
-  const gitRoot = path.join(tmp, "repo");
+  const gitRoot = await fromTemplate(JSON.stringify(opts), path.join(tmp, "repo"), async (gitRoot) => {
+    const project = opts.projectRel ? path.join(gitRoot, opts.projectRel) : gitRoot;
+    fs.mkdirSync(project, { recursive: true });
+    git(gitRoot, "init", "-q", "-b", "main");
+    writeConfig(project, defaultish);
+    await installRuntime(
+      project,
+      PLUGIN_ROOT,
+      path.join(path.dirname(gitRoot), "reports.sqlite"),
+      path.join(path.dirname(gitRoot), "tags.sqlite"),
+      path.join(path.dirname(gitRoot), "handoffs.sqlite")
+    );
+    const cfg = JSON.parse(fs.readFileSync(path.join(project, ".claude", "maestro.json"), "utf8"));
+    write(project, ".claude/maestro.json", JSON.stringify({ ...cfg, landing: opts.landing ?? LANDING }, null, 2));
+    write(project, "app.txt", "app\n");
+    write(project, "notes/n.md", "note\n");
+    write(project, "src/a.txt", "a\n");
+    write(project, "gen/out.txt", "a\n");
+    write(project, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
+    write(project, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
+    expect(status(project, "sync").code).toBe(0);
+    commitAll(gitRoot, "init");
+    git(gitRoot, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  });
   const project = opts.projectRel ? path.join(gitRoot, opts.projectRel) : gitRoot;
-  fs.mkdirSync(project, { recursive: true });
-  git(gitRoot, "init", "-q", "-b", "main");
-  writeConfig(project, defaultish);
-  await installRuntime(
-    project,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  const cfg = JSON.parse(fs.readFileSync(path.join(project, ".claude", "maestro.json"), "utf8"));
-  write(project, ".claude/maestro.json", JSON.stringify({ ...cfg, landing: opts.landing ?? LANDING }, null, 2));
-  write(project, "app.txt", "app\n");
-  write(project, "notes/n.md", "note\n");
-  write(project, "src/a.txt", "a\n");
-  write(project, "gen/out.txt", "a\n");
-  write(project, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
-  write(project, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\n- `001-a.md`\n");
-  expect(status(project, "sync").code).toBe(0);
-  commitAll(gitRoot, "init");
-  git(gitRoot, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
   return project;
 }
 

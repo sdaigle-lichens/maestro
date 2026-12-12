@@ -20,6 +20,7 @@ import { checkWorktreeWrite } from "../../src/core/worktree-write-guard.js";
 import { channelScopeOf, retireScope, recordActiveTask } from "../../src/core/handoff-channels.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -88,25 +89,24 @@ const gapBody =
   "\n```\n";
 
 async function repo(): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "r.sqlite"),
-    path.join(tmp, "p.sqlite"),
-    path.join(tmp, "h.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  for (const f of ["001-a.md", "002-b.md", "003-c.md"])
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${f}\n\n## Blocked by\n\nNone\n`);
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
-  return root;
+  return fromTemplate("repo", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "r.sqlite"),
+      path.join(path.dirname(root), "p.sqlite"),
+      path.join(path.dirname(root), "h.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    for (const f of ["001-a.md", "002-b.md", "003-c.md"])
+      fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${f}\n\n## Blocked by\n\nNone\n`);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
+  });
 }
 
 /** A in the main checkout on 001; B in a git worktree on 002. */

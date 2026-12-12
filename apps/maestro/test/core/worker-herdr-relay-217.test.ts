@@ -34,6 +34,7 @@ import {
   writeBuildContext,
   type ImageSpec,
 } from "../../src/core/worker-runtime.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -351,16 +352,19 @@ describe("the real launcher (217)", () => {
       ].join("\n")
     );
     stub(bin, "herdr", `printf '%s\\n' "$*" >> "$HERDR_LOG"`);
-    writeConfig(root, defaultish);
-    await installRuntime(
-      root,
-      PLUGIN_ROOT,
-      path.join(tmp, "report-defaults.sqlite"),
-      path.join(tmp, "project-tags.sqlite"),
-      path.join(tmp, "handoff-defaults.sqlite")
-    );
-    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "217-x.md"), "# task\n");
+    await fromTemplate("installed", root, async (root) => {
+      execFileSync("git", ["init", "-q"], { cwd: root });
+      writeConfig(root, defaultish);
+      await installRuntime(
+        root,
+        PLUGIN_ROOT,
+        path.join(path.dirname(root), "report-defaults.sqlite"),
+        path.join(path.dirname(root), "project-tags.sqlite"),
+        path.join(path.dirname(root), "handoff-defaults.sqlite")
+      );
+      fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+      fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "217-x.md"), "# task\n");
+    });
     const dir = path.join(home, ".config", "maestro");
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "worker-token"), "tok-TEST-ONLY-217\n", { mode: 0o600 });

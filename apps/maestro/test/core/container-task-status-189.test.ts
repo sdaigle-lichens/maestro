@@ -16,6 +16,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -58,28 +59,30 @@ const sessionDir = (root: string, id: string) => path.join(root, ".claude", "mae
 
 /** A repo on `main` with two tasks, origin/HEAD set, claimed by session A (001) and B (002). */
 async function repo(): Promise<{ root: string; c0: string }> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "r.sqlite"),
-    path.join(tmp, "p.sqlite"),
-    path.join(tmp, "h.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  for (const [f, t] of [
-    ["001-a.md", "A"],
-    ["002-b.md", "B"],
-  ]) {
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${t}\n\n## Blocked by\n\nNone\n`);
-  }
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  const root = await fromTemplate("repo", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "r.sqlite"),
+      path.join(path.dirname(root), "p.sqlite"),
+      path.join(path.dirname(root), "h.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    for (const [f, t] of [
+      ["001-a.md", "A"],
+      ["002-b.md", "B"],
+    ]) {
+      fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${t}\n\n## Blocked by\n\nNone\n`);
+    }
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  });
+  // Copied files have new inodes, so the first `git status` rewrites the index: do it before a test hashes it.
+  git(root, "status", "--porcelain");
   for (const id of [SESSION_A, SESSION_B]) {
     fs.mkdirSync(sessionDir(root, id), { recursive: true });
     fs.writeFileSync(path.join(sessionDir(root, id), "log.jsonl"), '{"kind":"tool_call"}\n');

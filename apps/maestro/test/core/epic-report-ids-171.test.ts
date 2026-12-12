@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -55,24 +56,23 @@ const unacked = (root: string) =>
   }>;
 
 async function project(...tasks: string[]): Promise<string> {
-  const root = path.join(tmp, "p");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  const dir = path.join(root, ".claude", "maestro-tasks");
-  fs.mkdirSync(dir, { recursive: true });
-  for (const t of tasks) fs.writeFileSync(path.join(dir, t), `# ${t}\n\n## Blocked by\n\nNone\n`);
-  expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
-  expect(epic(root, ["create", "e1", "--manager", "boss"]).code).toBe(0);
-  if (tasks.length) expect(epic(root, ["link", "e1", ...tasks]).code).toBe(0);
-  return root;
+  return fromTemplate(JSON.stringify(tasks), path.join(tmp, "p"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    const dir = path.join(root, ".claude", "maestro-tasks");
+    fs.mkdirSync(dir, { recursive: true });
+    for (const t of tasks) fs.writeFileSync(path.join(dir, t), `# ${t}\n\n## Blocked by\n\nNone\n`);
+    expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
+    expect(epic(root, ["create", "e1", "--manager", "boss"]).code).toBe(0);
+    if (tasks.length) expect(epic(root, ["link", "e1", ...tasks]).code).toBe(0);
+  });
 }
 
 /** A report file as `writeReport` lays it out, for an inbox that predates `171`. */

@@ -23,6 +23,7 @@ import {
   workerPrepareArgs,
   workerRunArgs,
 } from "../../src/core/worker-runtime.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -175,19 +176,23 @@ function agentRuns(): string[][] {
 }
 
 async function committedProject(): Promise<void> {
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "189-x.md"), "# task\n");
-  fs.writeFileSync(path.join(root, "app.txt"), "v1\n");
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
+  // Copied over the `git init`ed root `beforeEach` made.
+  await fromTemplate("committed", root, async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "189-x.md"), "# task\n");
+    fs.writeFileSync(path.join(root, "app.txt"), "v1\n");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+  });
 }
 
 function writeToken(): void {

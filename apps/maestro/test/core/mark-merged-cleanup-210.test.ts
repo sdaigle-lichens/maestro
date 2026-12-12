@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -86,19 +87,18 @@ function makeLiveSession(root: string, id: string) {
 }
 
 async function installed(): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.writeFileSync(path.join(root, "f.txt"), "base\n");
-  writeTask(root, "001-a.md", "A");
-  writeTask(root, "002-b.md", "B");
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`
-  return root;
+  return fromTemplate("installed", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.writeFileSync(path.join(root, "f.txt"), "base\n");
+    writeTask(root, "001-a.md", "A");
+    writeTask(root, "002-b.md", "B");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`
+  });
 }
 
 /** Session A holds 001; session B claims 002 and gets worktree task-002. */

@@ -22,6 +22,7 @@ import { writeHandoffDefault } from "../../src/core/handoff-defaults.js";
 import { SEED_HANDOFFS } from "../../src/core/handoff-seeds.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -57,19 +58,18 @@ function hook(root: string, script: string, payload: unknown, sessionId: string 
 }
 
 async function installed(name = "repo"): Promise<string> {
-  const root = path.join(tmp, name);
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, defaultish);
-  // Every DB is isolated: the install must never read the developer's real stores.
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults-install.sqlite")
-  );
-  return root;
+  return fromTemplate(JSON.stringify(name), path.join(tmp, name), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, defaultish);
+    // Every DB is isolated: the install must never read the developer's real stores.
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults-install.sqlite")
+    );
+  });
 }
 
 /** Calls `readGlobalHandoff` on the COPIED lib in a fresh node process, HOME pinned. */

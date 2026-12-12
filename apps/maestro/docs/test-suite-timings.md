@@ -109,3 +109,28 @@ The saving is small, so it is not ticketed. On an idle machine, `rev-parse` take
 of landing-192-qa's 37 s, and roughly 5–10 s summed (1–2 s wall) across the suite. Most of the
 remaining time is node process start-up, 85–105 ms per script spawn. Fewer spawns per test (task
 214's rule: test the logic in-process, spawn each script once) is the larger lever.
+
+## Follow-up: 53 more files use the template
+
+Same host, 6,753 tests in 344 files. The full suite is too noisy here to show the change: 382 s wall
+before, then 337 s and 399 s after, and the files that were not touched moved by -7 % and +10 % between
+those runs. So the 53 changed files (811 tests) were timed alone, old tree against new, alternating:
+
+| | Old | New |
+| --- | --- | --- |
+| Wall | 110.1 s, 108.5 s | **88.5 s, 84.5 s** |
+| CPU (user + sys) | 699 s, 702 s | **571 s, 542 s** |
+| Summed over files | 725 s, 714 s | **579 s, 550 s** |
+
+No test was removed and no `expect` line changed. `merge-trust-288`, the slowest file, went from 136 s to
+82–94 s in the full suite. Its committed config names the folder its traces go to, so that folder is now one fixed
+path per file, emptied before every test.
+
+Still built per test: landing-192-r3 and worktree-footprint, whose fixtures commit
+`.claude/settings.local.json`, which names the project's own path.
+
+Tried on the same host and not kept:
+
+- Git maintenance off, an empty git template folder, `NODE_COMPILE_CACHE`: no gain.
+- 10 workers instead of 7, and `--pool=threads`: no gain on the 189 smallest files.
+- `--no-isolate` on those 189 files: 23–27 s becomes 12 s, but files then share module state and mocks.

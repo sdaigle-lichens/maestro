@@ -16,6 +16,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { channelPathFor } from "../../src/core/handoff-channels.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -116,18 +117,18 @@ function liveSession(root: string, id: string) {
 
 /** Session SA holds A_TASK in the main checkout; session SB holds B_TASK in a worktree. */
 async function setup(): Promise<{ root: string; wt: string }> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, cfg);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.mkdirSync(path.join(root, ".claude", "reports"), { recursive: true });
+  const root = await fromTemplate("setup", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, cfg);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    fs.mkdirSync(path.join(root, ".claude", "reports"), { recursive: true });
+  });
   for (const id of ["backend", "test"])
     fs.writeFileSync(path.join(root, ".claude", "reports", `${id}.md`), `Report ${id}.\n`);
   fs.writeFileSync(path.join(root, "app.txt"), "main\n");

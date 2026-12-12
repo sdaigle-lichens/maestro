@@ -19,6 +19,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -70,31 +71,37 @@ const epicDir = (root: string) => path.join(root, ".claude", "epics", "e1");
  * below the git top level (`<tmp>/outer/sub`); flat makes the project the top level (`<tmp>/repo`).
  */
 async function project(layout: "top" | "nested"): Promise<{ repo: string; root: string }> {
-  const repo = path.join(tmp, layout === "nested" ? "outer" : "repo");
-  const root = layout === "nested" ? path.join(repo, "sub") : repo;
-  fs.mkdirSync(root, { recursive: true });
-  git(repo, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
+  const repo = await fromTemplate(
+    JSON.stringify(layout),
+    path.join(tmp, layout === "nested" ? "outer" : "repo"),
+    async (repo) => {
+      const root = layout === "nested" ? path.join(repo, "sub") : repo;
+      fs.mkdirSync(root, { recursive: true });
+      git(repo, "init", "-q", "-b", "main");
+      writeConfig(root, defaultish);
+      await installRuntime(
+        root,
+        PLUGIN_ROOT,
+        path.join(path.dirname(repo), "report-defaults.sqlite"),
+        path.join(path.dirname(repo), "project-tags.sqlite"),
+        path.join(path.dirname(repo), "handoff-defaults.sqlite")
+      );
+      fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+      const dir = path.join(root, ".claude", "maestro-tasks");
+      fs.mkdirSync(dir, { recursive: true });
+      for (const file of ["001-a.md", "002-b.md"]) {
+        fs.writeFileSync(path.join(dir, file), `# ${file}\n\n## Blocked by\n\nNone\n`);
+      }
+      expect(run(root, "maestro-epic.cjs", ["create", "e1"]).code).toBe(0);
+      expect(run(root, "maestro-epic.cjs", ["link", "e1", "001-a.md", "002-b.md"]).code).toBe(0);
+      expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
+      git(repo, "add", "-A");
+      git(repo, "commit", "-q", "-m", "init");
+      git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
+      git(repo, "config", "diff.relative", "true");
+    }
   );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  const dir = path.join(root, ".claude", "maestro-tasks");
-  fs.mkdirSync(dir, { recursive: true });
-  for (const file of ["001-a.md", "002-b.md"]) {
-    fs.writeFileSync(path.join(dir, file), `# ${file}\n\n## Blocked by\n\nNone\n`);
-  }
-  expect(run(root, "maestro-epic.cjs", ["create", "e1"]).code).toBe(0);
-  expect(run(root, "maestro-epic.cjs", ["link", "e1", "001-a.md", "002-b.md"]).code).toBe(0);
-  expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
-  git(repo, "add", "-A");
-  git(repo, "commit", "-q", "-m", "init");
-  git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"); // `182`: the default branch comes only from origin/HEAD
-  git(repo, "config", "diff.relative", "true");
+  const root = layout === "nested" ? path.join(repo, "sub") : repo;
   return { repo, root };
 }
 

@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -78,29 +79,28 @@ const commitAll = (cwd: string, message: string) => {
 };
 
 async function installed(landing: object = {}): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  const cfg = JSON.parse(read(root, ".claude/maestro.json"));
-  write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, landing }, null, 2));
-  const ignore = fs.existsSync(path.join(root, ".gitignore")) ? read(root, ".gitignore") : "";
-  write(root, ".gitignore", `${ignore}*.cache\n`);
-  write(root, "app.txt", "app\n");
-  write(root, HEADFILE, "committed\n");
-  write(root, AUTOFILE, "auto\n");
-  write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
-  expect(status(root, ["sync"]).code).toBe(0);
-  commitAll(root, "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  return root;
+  return fromTemplate(JSON.stringify(landing), path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "reports.sqlite"),
+      path.join(path.dirname(root), "tags.sqlite"),
+      path.join(path.dirname(root), "handoffs.sqlite")
+    );
+    const cfg = JSON.parse(read(root, ".claude/maestro.json"));
+    write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, landing }, null, 2));
+    const ignore = fs.existsSync(path.join(root, ".gitignore")) ? read(root, ".gitignore") : "";
+    write(root, ".gitignore", `${ignore}*.cache\n`);
+    write(root, "app.txt", "app\n");
+    write(root, HEADFILE, "committed\n");
+    write(root, AUTOFILE, "auto\n");
+    write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
+    expect(status(root, ["sync"]).code).toBe(0);
+    commitAll(root, "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  });
 }
 
 /** Task 001 finished on its branch with `files`; main then moves on by `mainFiles`, so the merge is a real merge. */

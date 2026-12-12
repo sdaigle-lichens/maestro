@@ -27,6 +27,7 @@ import {
 import { recordTestRecord, mergeTurnOf } from "../../src/core/epics.js";
 import { approveStop, escalateStop, projectKeyFor, recordUserAnswer } from "../../src/core/manager-approval.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -158,13 +159,17 @@ describe("decideFailure: the failure table (288)", () => {
 let tmp: string;
 beforeEach(() => {
   tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "maestro-288-")));
+  fs.rmSync(TRACES(), { recursive: true, force: true });
+  fs.mkdirSync(TRACES(), { recursive: true });
 });
 afterEach(() => {
   execFileSync("chmod", ["-R", "u+w", tmp]);
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-const TRACES = () => path.join(tmp, "traces");
+// One folder for the whole file (HOME is per file, see setup-isolation), emptied before every test: the
+// committed config and the git hooks name it, so a per-test path would make every template unique.
+const TRACES = () => path.join(os.homedir(), "traces-288");
 const trace = (name: string) => fs.existsSync(path.join(TRACES(), name));
 const LAUNCHES = () => path.join(tmp, "launches");
 const APPROVALS = () => path.join(tmp, "approvals");
@@ -225,38 +230,36 @@ const nodeWrite = (name: string) => `node -e "require('fs').writeFileSync('${pat
  * fsmonitor, each leaving a trace file outside the repo when it runs.
  */
 async function repo(): Promise<string> {
-  fs.mkdirSync(TRACES(), { recursive: true });
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, {
-    ...defaultish,
-    verify_command: nodeWrite("verify"),
-    landing: { regenerate: [{ paths: ["scribe-output/**"], command: nodeWrite("regenerate") }] },
-  } as never);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  write(root, "src/a.txt", "a\n");
-  write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
-  write(root, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\nNone\n");
-  expect(status(root, "sync").code).toBe(0);
-  expect(epic(root, "create", "e1").code).toBe(0);
-  expect(epic(root, "link", "e1", "001-a.md", "002-b.md").code).toBe(0);
-  commitAll(root, "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  for (const hook of ["post-merge", "post-commit", "pre-merge-commit", "commit-msg", "post-checkout"]) {
-    const file = path.join(root, ".git", "hooks", hook);
-    fs.writeFileSync(file, `#!/bin/sh\n${nodeWrite("hook-" + hook)}\n`, { mode: 0o755 });
-  }
-  const fsm = path.join(tmp, "fsmonitor.sh");
-  fs.writeFileSync(fsm, `#!/bin/sh\n${nodeWrite("fsmonitor")}\n`, { mode: 0o755 });
-  git(root, "config", "core.fsmonitor", fsm);
-  return root;
+  return fromTemplate("repo", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, {
+      ...defaultish,
+      verify_command: nodeWrite("verify"),
+      landing: { regenerate: [{ paths: ["scribe-output/**"], command: nodeWrite("regenerate") }] },
+    } as never);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "reports.sqlite"),
+      path.join(path.dirname(root), "tags.sqlite"),
+      path.join(path.dirname(root), "handoffs.sqlite")
+    );
+    write(root, "src/a.txt", "a\n");
+    write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
+    write(root, ".claude/maestro-tasks/002-b.md", "# B\n\n## Blocked by\n\nNone\n");
+    expect(status(root, "sync").code).toBe(0);
+    expect(epic(root, "create", "e1").code).toBe(0);
+    expect(epic(root, "link", "e1", "001-a.md", "002-b.md").code).toBe(0);
+    commitAll(root, "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    for (const hook of ["post-merge", "post-commit", "pre-merge-commit", "commit-msg", "post-checkout"]) {
+      const file = path.join(root, ".git", "hooks", hook);
+      fs.writeFileSync(file, `#!/bin/sh\n${nodeWrite("hook-" + hook)}\n`, { mode: 0o755 });
+    }
+    const fsm = path.join(path.dirname(root), "fsmonitor.sh");
+    fs.writeFileSync(fsm, `#!/bin/sh\n${nodeWrite("fsmonitor")}\n`, { mode: 0o755 });
+    git(root, "config", "core.fsmonitor", fsm);
+  });
 }
 
 /** Task 001 committed on task-001 in its own worktree and marked done; its worker recorded as docker. */

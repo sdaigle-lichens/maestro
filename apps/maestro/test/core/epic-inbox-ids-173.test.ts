@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -63,30 +64,29 @@ const inboxNames = (root: string) => fs.readdirSync(path.join(epicDir(root), "in
 
 /** An installed, committed project with epic `e1` (manager end skill `sweep`) holding the tasks. */
 async function project(...tasks: string[]): Promise<string> {
-  const root = path.join(tmp, "p");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: root });
-  // `182`: the default branch comes only from origin/HEAD
-  execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"], { cwd: root });
-  writeConfig(root, {
-    ...defaultish,
-    start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: [] },
-    end_skills: { maestro: [], maestro_manager: ["sweep"] },
+  return fromTemplate(JSON.stringify(tasks), path.join(tmp, "p"), async (root) => {
+    execFileSync("git", ["init", "-q", "-b", "main"], { cwd: root });
+    // `182`: the default branch comes only from origin/HEAD
+    execFileSync("git", ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"], { cwd: root });
+    writeConfig(root, {
+      ...defaultish,
+      start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: [] },
+      end_skills: { maestro: [], maestro_manager: ["sweep"] },
+    });
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    fs.mkdirSync(tasksDir(root), { recursive: true });
+    for (const t of tasks) fs.writeFileSync(path.join(tasksDir(root), t), `# ${t}\n\n## Blocked by\n\nNone\n`);
+    expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
+    expect(cli(root, ["create", "e1", "--manager", "boss"]).code).toBe(0);
+    if (tasks.length) expect(cli(root, ["link", "e1", ...tasks]).code).toBe(0);
+    commitAll(root, "init");
   });
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.mkdirSync(tasksDir(root), { recursive: true });
-  for (const t of tasks) fs.writeFileSync(path.join(tasksDir(root), t), `# ${t}\n\n## Blocked by\n\nNone\n`);
-  expect(run(root, "maestro-task-status.cjs", ["sync"]).code).toBe(0);
-  expect(cli(root, ["create", "e1", "--manager", "boss"]).code).toBe(0);
-  if (tasks.length) expect(cli(root, ["link", "e1", ...tasks]).code).toBe(0);
-  commitAll(root, "init");
-  return root;
 }
 
 function setDone(root: string, ...tasks: string[]) {

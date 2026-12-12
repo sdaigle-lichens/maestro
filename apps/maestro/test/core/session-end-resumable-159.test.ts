@@ -25,6 +25,7 @@ import { CHANNEL_AGE_CAP_MS, readLane, sweep } from "../../src/core/handoff-chan
 import { restoreInterruptedDeliveries } from "../../src/core/resume-delivery.js";
 import { endSessionState } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -130,24 +131,23 @@ function ok<T extends { code: number; stderr: string }>(r: T): T {
 }
 
 async function repo(tasks: string[]): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, cfg);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  for (const f of tasks)
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${f}\n\n## Blocked by\n\nNone\n`);
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  return root;
+  return fromTemplate(JSON.stringify(tasks), path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, cfg);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    for (const f of tasks)
+      fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${f}\n\n## Blocked by\n\nNone\n`);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+  });
 }
 
 /** A bare project folder for the in-process cases: the lib reads only the `.claude/` layout under it. */

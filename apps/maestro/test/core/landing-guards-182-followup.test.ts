@@ -16,6 +16,7 @@ import { checkReportCommit, type GitRunner } from "../../src/core/landing-guards
 import { worktreeBranchFor } from "../../src/core/worktree.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -71,28 +72,27 @@ function run(root: string, script: string, args: string[], input = "") {
 
 /** Local `main` with the installed runtime, a numbered task, a numberless one, and NO origin/HEAD. */
 async function repo(opts: { epic?: boolean } = {}): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.mkdirSync(tasksDir(root), { recursive: true });
-  fs.writeFileSync(path.join(tasksDir(root), "001-a.md"), "# A\n\n## Blocked by\n\nNone\n");
-  fs.writeFileSync(path.join(tasksDir(root), "notes.md"), "# Notes\n\n## Blocked by\n\nNone\n");
-  if (opts.epic) {
-    expect(run(root, "maestro-epic.cjs", ["create", "e1"]).code).toBe(0);
-    expect(run(root, "maestro-epic.cjs", ["link", "e1", "001-a.md"]).code).toBe(0);
-  }
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  return root;
+  return fromTemplate(JSON.stringify(opts), path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.mkdirSync(tasksDir(root), { recursive: true });
+    fs.writeFileSync(path.join(tasksDir(root), "001-a.md"), "# A\n\n## Blocked by\n\nNone\n");
+    fs.writeFileSync(path.join(tasksDir(root), "notes.md"), "# Notes\n\n## Blocked by\n\nNone\n");
+    if (opts.epic) {
+      expect(run(root, "maestro-epic.cjs", ["create", "e1"]).code).toBe(0);
+      expect(run(root, "maestro-epic.cjs", ["link", "e1", "001-a.md"]).code).toBe(0);
+    }
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+  });
 }
 
 /** A commit on a fresh branch `name` cut from main, then back on main. Returns its full SHA. */

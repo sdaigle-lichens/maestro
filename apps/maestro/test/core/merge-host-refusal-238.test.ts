@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 import { recordTestRecord } from "../../src/core/epics.js";
 
@@ -70,29 +71,29 @@ const heard = () => (fs.existsSync(herdrLog) ? fs.readFileSync(herdrLog, "utf8")
 
 /** An installed repo, a docker worker recorded in epic e1 for task 001 (pane 1-2), and its finished worktree. */
 async function setup(opts: { recordWorker?: boolean; runtime?: "docker" | "host" } = {}) {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "reports.sqlite"),
-    path.join(tmp, "tags.sqlite"),
-    path.join(tmp, "handoffs.sqlite")
-  );
-  const cfg = JSON.parse(fs.readFileSync(path.join(root, ".claude/maestro.json"), "utf8"));
-  write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, worker_runtime: opts.runtime ?? "docker" }, null, 2));
-  write(root, "app.txt", "app\n");
-  write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
-  expect(status(root, "sync").code).toBe(0);
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  expect(epic(root, "create", "e1").code).toBe(0);
-  expect(epic(root, "link", "e1", TASK).code).toBe(0);
-  if (opts.recordWorker !== false)
-    expect(epic(root, "add-worker", "e1", "w1", "--task", TASK, "--pane", PANE).code).toBe(0);
+  const root = await fromTemplate(JSON.stringify(opts), path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "reports.sqlite"),
+      path.join(path.dirname(root), "tags.sqlite"),
+      path.join(path.dirname(root), "handoffs.sqlite")
+    );
+    const cfg = JSON.parse(fs.readFileSync(path.join(root, ".claude/maestro.json"), "utf8"));
+    write(root, ".claude/maestro.json", JSON.stringify({ ...cfg, worker_runtime: opts.runtime ?? "docker" }, null, 2));
+    write(root, "app.txt", "app\n");
+    write(root, ".claude/maestro-tasks/001-a.md", "# A\n\n## Blocked by\n\nNone\n");
+    expect(status(root, "sync").code).toBe(0);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    expect(epic(root, "create", "e1").code).toBe(0);
+    expect(epic(root, "link", "e1", TASK).code).toBe(0);
+    if (opts.recordWorker !== false)
+      expect(epic(root, "add-worker", "e1", "w1", "--task", TASK, "--pane", PANE).code).toBe(0);
+  });
   const wt = path.join(tmp, "wt-001");
   git(root, "worktree", "add", "-q", "-b", "task-001", wt, "main");
   write(wt, "feature.txt", "feature\n");

@@ -17,6 +17,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { isInterimStop } from "../../src/core/handoff-label.js";
 import { agentRunStartedAt, runStartedAt } from "../../src/core/handoff-payload.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -101,18 +102,17 @@ const handoffEntries = (root: string, id: string) =>
 const pendingIssues = (root: string): unknown[] => readState(root).handoff_issues ?? [];
 
 async function installed(): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  execFileSync("git", ["init", "-q"], { cwd: root });
-  writeConfig(root, cfg);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  return root;
+  return fromTemplate("installed", path.join(tmp, "repo"), async (root) => {
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    writeConfig(root, cfg);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+  });
 }
 
 const subagentStart = (root: string, agent: string, id: string) =>

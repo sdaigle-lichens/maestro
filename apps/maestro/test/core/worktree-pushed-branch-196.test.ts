@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -64,23 +65,24 @@ function liveSession(root: string, id: string) {
 
 /** A repo with two live sessions, A holding 001, so B's claim of 002 gets a worktree. */
 async function repo(): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "r.sqlite"),
-    path.join(tmp, "p.sqlite"),
-    path.join(tmp, "h.sqlite")
-  );
-  for (const f of ["001-a.md", "002-b.md"])
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${f}\n\n## Blocked by\n\nNone\n`);
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  const root = await fromTemplate("repo", path.join(tmp, "repo"), async (root) => {
+    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "r.sqlite"),
+      path.join(path.dirname(root), "p.sqlite"),
+      path.join(path.dirname(root), "h.sqlite")
+    );
+    for (const f of ["001-a.md", "002-b.md"])
+      fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", f), `# ${f}\n\n## Blocked by\n\nNone\n`);
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+    git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+  });
   liveSession(root, SESSION_A);
   liveSession(root, SESSION_B);
   expect(cli(root, ["claim", "001-a.md"], SESSION_A).stdout).toContain("claimed");

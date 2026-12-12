@@ -16,6 +16,7 @@ import { handoffRoutes } from "../../src/core/handoff-routes.js";
 import { successPathSteps } from "../../src/core/success-path.js";
 import { applyWorkflowSpec } from "../../src/core/workflow-spec.js";
 import { defaultV3Config } from "../../src/core/seed.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -48,23 +49,23 @@ function buildConfig() {
 }
 
 async function installed() {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  writeConfig(root, buildConfig());
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  const dir = path.join(root, ".claude", "maestro_sessions", SESS);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(
-    path.join(dir, "session.json"),
-    JSON.stringify({ workflow: "reviewed", generated_instances: [], run_id: "run-131" })
-  );
-  return { root, dir };
+  const root = await fromTemplate("installed", path.join(tmp, "repo"), async (root) => {
+    writeConfig(root, buildConfig());
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    const dir = path.join(root, ".claude", "maestro_sessions", SESS);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "session.json"),
+      JSON.stringify({ workflow: "reviewed", generated_instances: [], run_id: "run-131" })
+    );
+  });
+  return { root, dir: path.join(root, ".claude", "maestro_sessions", SESS) };
 }
 
 function env(root: string): NodeJS.ProcessEnv {

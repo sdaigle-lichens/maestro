@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -73,26 +74,28 @@ interface Lists {
  * `nested` puts the project at `sub/proj` inside its repository.
  */
 async function project(lists: Lists = { start: ["scan"], end: ["sweep"] }, opts: { nested?: boolean } = {}) {
-  const repo = path.join(tmp, "p");
-  const root = opts.nested ? path.join(repo, "sub", "proj") : repo;
-  fs.mkdirSync(root, { recursive: true });
-  git(repo, "init", "-q", "-b", "main");
-  // `182`: the default branch comes only from origin/HEAD
-  git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
-  writeConfig(root, {
-    ...defaultish,
-    start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: lists.start ?? [] },
-    end_skills: { maestro: [], maestro_manager: lists.end ?? [] },
+  const repo = await fromTemplate(JSON.stringify([lists, opts]), path.join(tmp, "p"), async (repo) => {
+    const root = opts.nested ? path.join(repo, "sub", "proj") : repo;
+    fs.mkdirSync(root, { recursive: true });
+    git(repo, "init", "-q", "-b", "main");
+    // `182`: the default branch comes only from origin/HEAD
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    writeConfig(root, {
+      ...defaultish,
+      start_skills: { maestro: [], to_maestro_tasks: [], maestro_manager: lists.start ?? [] },
+      end_skills: { maestro: [], maestro_manager: lists.end ?? [] },
+    });
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(repo), "report-defaults.sqlite"),
+      path.join(path.dirname(repo), "project-tags.sqlite"),
+      path.join(path.dirname(repo), "handoff-defaults.sqlite")
+    );
+    commitAll(repo, "init");
+    expect(cli(root, ["create", "e1"]).code).toBe(0);
   });
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  commitAll(repo, "init");
-  expect(cli(root, ["create", "e1"]).code).toBe(0);
+  const root = opts.nested ? path.join(repo, "sub", "proj") : repo;
   return root;
 }
 

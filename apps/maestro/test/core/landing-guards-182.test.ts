@@ -17,6 +17,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultBranch, originHeadUnsetMessage, type GitRunner } from "../../src/core/landing-guards.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { fromTemplate } from "../helpers/template.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -71,27 +72,26 @@ const tasksDir = (root: string) => path.join(root, ".claude", "maestro-tasks");
 
 /** A committed repo on main with the install, two tasks, and NO origin/HEAD. */
 async function project(): Promise<string> {
-  const root = path.join(tmp, "repo");
-  fs.mkdirSync(root, { recursive: true });
-  git(root, "init", "-q", "-b", "main");
-  writeConfig(root, defaultish);
-  await installRuntime(
-    root,
-    PLUGIN_ROOT,
-    path.join(tmp, "report-defaults.sqlite"),
-    path.join(tmp, "project-tags.sqlite"),
-    path.join(tmp, "handoff-defaults.sqlite")
-  );
-  fs.writeFileSync(path.join(root, "app.txt"), "main\n");
-  fs.mkdirSync(tasksDir(root), { recursive: true });
-  for (const [file, title] of [
-    ["001-a.md", "A"],
-    ["002-b.md", "B"],
-  ] as const)
-    fs.writeFileSync(path.join(tasksDir(root), file), `# ${title}\n\n## Blocked by\n\nNone\n`);
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", "init");
-  return root;
+  return fromTemplate("project", path.join(tmp, "repo"), async (root) => {
+    git(root, "init", "-q", "-b", "main");
+    writeConfig(root, defaultish);
+    await installRuntime(
+      root,
+      PLUGIN_ROOT,
+      path.join(path.dirname(root), "report-defaults.sqlite"),
+      path.join(path.dirname(root), "project-tags.sqlite"),
+      path.join(path.dirname(root), "handoff-defaults.sqlite")
+    );
+    fs.writeFileSync(path.join(root, "app.txt"), "main\n");
+    fs.mkdirSync(tasksDir(root), { recursive: true });
+    for (const [file, title] of [
+      ["001-a.md", "A"],
+      ["002-b.md", "B"],
+    ] as const)
+      fs.writeFileSync(path.join(tasksDir(root), file), `# ${title}\n\n## Blocked by\n\nNone\n`);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "init");
+  });
 }
 
 /** `project()` with a bare remote whose default is main, plus a `dev` branch one commit ahead. */
