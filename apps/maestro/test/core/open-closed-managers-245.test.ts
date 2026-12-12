@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach } from
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -22,6 +22,7 @@ import {
 } from "../../src/core/config.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -75,7 +76,7 @@ function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 
 /** Run maestro-epic.cjs as the session `session` (SESSION_A by default; null = no session id at all). */
 function epicAs(root: string, args: string[], session: string | null = SESSION_A, input = "") {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
     encoding: "utf8",
     env: env(root, session),
     input,

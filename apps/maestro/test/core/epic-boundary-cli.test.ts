@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -14,6 +14,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runEpicBoundary } from "../../src/core/epic-boundary.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -83,7 +84,7 @@ async function project(
 }
 
 function run(root: string, script: string, args: string[], input = "") {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     encoding: "utf8",
     env: { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: tmp, CLAUDE_CODE_SESSION_ID: SESSION },
     input,
@@ -560,7 +561,7 @@ describe("boundary scope", () => {
       const env: NodeJS.ProcessEnv = { ...process.env, HOME: tmp, CLAUDE_CODE_SESSION_ID: SESSION };
       if (dir) env.CLAUDE_PROJECT_DIR = dir;
       else delete env.CLAUDE_PROJECT_DIR;
-      const res = spawnSync("node", [script, "boundary", "e1", "start", "--force"], { cwd, env, encoding: "utf8" });
+      const res = runScript([script, "boundary", "e1", "start", "--force"], { cwd, env, encoding: "utf8" });
       expect(res.status).toBe(0);
       const scope = scopeOf(res.stdout);
       expect(path.isAbsolute(scope.file)).toBe(true);
@@ -847,7 +848,7 @@ describe("boundary scope: a linked worktree and a symlinked project", () => {
 
     // The CLI spawned from inside the worktree, as a manager session in that worktree would run it.
     const fromWorktree = (args: string[]) => {
-      const res = spawnSync("node", [path.join(repo, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
+      const res = runScript([path.join(repo, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
         cwd: wt,
         encoding: "utf8",
         env: { ...process.env, CLAUDE_PROJECT_DIR: wt, HOME: tmp, CLAUDE_CODE_SESSION_ID: SESSION },

@@ -10,10 +10,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { approvalGuardHit, type ApprovalGuardDirs } from "../../src/core/approval-guard.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const PLUGIN_SCRIPTS = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 const SANDBOX = path.join(PLUGIN_SCRIPTS, "maestro-sandbox-allow.cjs");
@@ -99,7 +99,7 @@ describe("--apply stays the user's now that the guard does not judge it (257)", 
     const root = path.join(tmp, "p");
     fs.mkdirSync(path.join(root, ".claude"), { recursive: true });
     fs.writeFileSync(path.join(root, ".claude", "settings.local.json"), JSON.stringify({ sandbox: { enabled: true } }));
-    const res = spawnSync(process.execPath, [SANDBOX, root], {
+    const res = runScript([SANDBOX, root], {
       encoding: "utf8",
       env: pinnedEnv(tmp),
     });
@@ -176,7 +176,7 @@ describe("the project-local copy of the guard (257)", () => {
   };
 
   function decide(command: string): string | null {
-    const res = spawnSync("node", [path.join(scripts, "maestro-approval-guard.cjs")], {
+    const res = runScript([path.join(scripts, "maestro-approval-guard.cjs")], {
       input: JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: proj }),
       encoding: "utf8",
       env: pinnedEnv(tmp, { MAESTRO_APPROVALS_DIR: dirs.approvals, CLAUDE_PROJECT_DIR: proj }),

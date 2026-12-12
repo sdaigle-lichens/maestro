@@ -6,13 +6,14 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve as at, dirname } from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const PLUGIN_ROOT = findUpPluginRoot(dirname(fileURLToPath(import.meta.url)))!;
 
@@ -44,7 +45,7 @@ async function repo(): Promise<string> {
   git(root, "commit", "-q", "-m", "init");
   git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
   const epic = (...a: string[]) =>
-    spawnSync("node", [at(root, ".claude", "scripts", "maestro-epic.cjs"), ...a], {
+    runScript([at(root, ".claude", "scripts", "maestro-epic.cjs"), ...a], {
       cwd: root,
       env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: "sess-mgr" }),
     });
@@ -55,7 +56,7 @@ async function repo(): Promise<string> {
 
 function prepare(root: string, extra: NodeJS.ProcessEnv): string {
   const script = at(root, ".claude", "scripts", "maestro-task-status.cjs");
-  const res = spawnSync("node", [script, "worker-worktree", "001-a.md"], {
+  const res = runScript([script, "worker-worktree", "001-a.md"], {
     cwd: root,
     encoding: "utf8",
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: "sess-w", ...extra }),

@@ -9,7 +9,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -17,6 +16,7 @@ import { createEpic } from "../../src/core/epics.js";
 import { isFreshShared } from "../../src/core/shared-stamp.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -65,7 +65,7 @@ function goStale(file: string, change: () => void): string {
 }
 
 function run(script: string, args: string[], container: boolean, input?: string) {
-  const res = spawnSync("node", [path.join(scripts, script), ...args], {
+  const res = runScript([path.join(scripts, script), ...args], {
     encoding: "utf8",
     input,
     env: pinnedEnv(home, {

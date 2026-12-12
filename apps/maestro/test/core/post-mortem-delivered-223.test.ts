@@ -2,10 +2,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
+import { runScript } from "../helpers/run-script.js";
 
 // 223: the digest run as the REAL maestro-post-mortem.js against a real session directory (no mocks).
 // A missing_payload whose lane file the orchestrator delivered after the stop (the 104 fallback) is not a
@@ -69,7 +69,7 @@ function writeSession() {
 }
 
 function digest(): { outcomes: Record<string, number>; problems: Array<{ agent_id: string; handoff_issue?: string }> } {
-  const res = spawnSync("node", [SCRIPT, root, "--session", SID, "--json"], { encoding: "utf8" });
+  const res = runScript([SCRIPT, root, "--session", SID, "--json"], { encoding: "utf8" });
   expect(res.status, res.stderr).toBe(0);
   return JSON.parse(res.stdout);
 }

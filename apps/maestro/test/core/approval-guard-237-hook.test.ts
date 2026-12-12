@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { runScript } from "../helpers/run-script.js";
 
 const HOOK = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-approval-guard.js");
 const canChmod = typeof process.getuid === "function" && process.getuid() !== 0;
@@ -38,7 +38,7 @@ afterEach(() => {
 function runHook(tool: string, input: Record<string, unknown>, container: boolean) {
   const env: Record<string, string> = { PATH: process.env.PATH ?? "", HOME: home };
   if (container) env.MAESTRO_WORKER_RUNTIME = "docker";
-  const r = spawnSync("node", [HOOK], {
+  const r = runScript([HOOK], {
     env,
     input: JSON.stringify({ tool_name: tool, tool_input: input, cwd, session_id: "g237-hook" }),
     encoding: "utf8",

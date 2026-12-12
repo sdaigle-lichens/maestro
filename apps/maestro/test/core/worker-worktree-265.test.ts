@@ -7,11 +7,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const INSTALLER = path.join(findUpPluginRoot(here)!, "scripts", "maestro-install.js");
@@ -44,7 +45,7 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 function cli(root: string, args: string[], sessionId = SESSION, script = "maestro-task-status.cjs") {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     cwd: root,
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: sessionId }),
@@ -63,7 +64,7 @@ function repo(include: string): string {
   const root = path.join(tmp, "repo");
   fs.mkdirSync(root, { recursive: true });
   git(root, "init", "-q", "-b", "main");
-  const inst = spawnSync("node", [INSTALLER, root], { encoding: "utf8", env: pinnedEnv(home) });
+  const inst = runScript([INSTALLER, root], { encoding: "utf8", env: pinnedEnv(home) });
   if (inst.status !== 0) throw new Error(`install failed: ${inst.stdout}\n${inst.stderr}`);
   put(root, "app.txt", "main\n");
   put(root, "tracked.txt", "tracked\n");

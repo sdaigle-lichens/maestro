@@ -14,10 +14,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 const GUARD = path.join(scripts, "maestro-approval-guard.js");
@@ -49,7 +49,7 @@ function writeSession(sid: string, state: object) {
 
 /** A guard decision for one tool call: "deny", "ask", or null when allowed. */
 function decide(toolName: string, toolInput: Record<string, unknown>, session = WORKER_SID): string | null {
-  const res = spawnSync("node", [GUARD], {
+  const res = runScript([GUARD], {
     input: JSON.stringify({ cwd: root, session_id: session, tool_name: toolName, tool_input: toolInput }),
     encoding: "utf8",
     env: env(),

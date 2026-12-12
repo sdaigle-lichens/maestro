@@ -8,7 +8,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +20,7 @@ import {
 } from "../../src/core/shared-stamp.js";
 import { appendPostMortem, setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -62,7 +62,7 @@ const taskFile = (name = TASK) => path.join(tasksDir(), name);
 const stateFile = (slug = "e1") => path.join(root, ".claude", "epics", slug, "state.json");
 
 function run(script: string, args: string[], container: boolean) {
-  const res = spawnSync("node", [path.join(scripts, script), ...args], {
+  const res = runScript([path.join(scripts, script), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, {
       CLAUDE_PROJECT_DIR: root,

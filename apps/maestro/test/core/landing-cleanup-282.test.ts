@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -15,6 +15,7 @@ import { defaultish } from "./fixtures/configs.js";
 import { createEpic, addWorker, removeWorker, linkTasks } from "../../src/core/epics.js";
 import { recordWorkerModulesTask, workerModulesDir } from "../../src/core/worker-runtime.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -64,7 +65,7 @@ function hookEnv(projectDir: string, sessionId: string | null): NodeJS.ProcessEn
 }
 
 function cli(dir: string, args: string[], sessionId: string | null) {
-  const res = spawnSync("node", [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const res = runScript([path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: hookEnv(dir, sessionId),
   });

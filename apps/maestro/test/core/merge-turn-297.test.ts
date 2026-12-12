@@ -12,6 +12,7 @@ import { handedMergeCommand, mergeTurnSteps, parseHandedMerge } from "../../src/
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { stampExisting } from "../../src/core/shared-stamp.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const repoRoot = path.resolve(__dirname, "../../../..");
 const scripts = path.join(repoRoot, "plugins/maestro/scripts");
@@ -68,7 +69,7 @@ function writeSession(sid: string, state: object) {
 const GUARD = path.join(scripts, "maestro-approval-guard.js");
 /** The guard's answer for one call: null when it is allowed. */
 function decide(toolName: string, toolInput: unknown, extra: NodeJS.ProcessEnv = DOCKER, guard = GUARD) {
-  const res = spawnSync("node", [guard], {
+  const res = runScript([guard], {
     input: JSON.stringify({ cwd: root, session_id: WORKER_SID, tool_name: toolName, tool_input: toolInput }),
     encoding: "utf8",
     env: env(extra),
@@ -96,7 +97,7 @@ function expectCommitStop(out: ReturnType<typeof decide>) {
 }
 
 const cli = (args: string[], extra: NodeJS.ProcessEnv = {}) =>
-  spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: env(extra) });
+  runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: env(extra) });
 
 /** The user approves `stop` at `commit` through the manager session: escalate, ask, record the answer. */
 function userApproves(stop: "commit" | "merge", commit: string) {
@@ -104,7 +105,7 @@ function userApproves(stop: "commit" | "merge", commit: string) {
   const esc = cli(["approval-escalate", ...at, "--reason", "user-approval"]);
   expect(esc.status, esc.stderr).toBe(0);
   const question = /^\s*(\[approval-escalation:[^\n]*)$/m.exec(esc.stdout)![1]!.trim();
-  spawnSync("node", [GATE], {
+  runScript([GATE], {
     input: JSON.stringify({
       cwd: root,
       session_id: MANAGER_SID,
@@ -380,7 +381,7 @@ describe("a container that shows an old copy of the epic's state (297)", () => {
     );
     git(wt, "merge", "-q", "--no-edit", handed);
     staleView();
-    const r = spawnSync("node", [STATUS, "tested", TASK, "--base", handed], {
+    const r = runScript([STATUS, "tested", TASK, "--base", handed], {
       cwd: root,
       encoding: "utf8",
       env: env(DOCKER),
@@ -406,7 +407,7 @@ describe("merge-turn hands over the one command the gate accepts (297)", () => {
       expectCommitStop(bash(command));
 
       // `tested` names the same command when the branch does not contain the handed commit yet.
-      const tested = spawnSync("node", [STATUS, "tested", TASK, "--base", handed], {
+      const tested = runScript([STATUS, "tested", TASK, "--base", handed], {
         cwd: wt,
         encoding: "utf8",
         env: env({ ...DOCKER, CLAUDE_PROJECT_DIR: wt }),

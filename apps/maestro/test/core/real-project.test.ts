@@ -10,7 +10,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { saveConfig } from "../../src/core/save.js";
@@ -19,6 +18,7 @@ import { defaultV3Config } from "../../src/core/seed.js";
 import { discoverProjectRules } from "../../src/core/discovery.js";
 import { orchestratorSkillPath } from "../../src/core/render.js";
 import { extractRegion } from "../../src/core/skill-regions.js";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -35,7 +35,7 @@ beforeEach(() => {
   // (skill-tags.ts) on every run, and without this override that's the DEVELOPER's real one —
   // this subprocess is the only thing in the suite that runs the live installer for real, so it's
   // the one place that side effect would otherwise leak.
-  execFileSync("node", [INSTALLER, root], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
+  runScriptOrThrow([INSTALLER, root], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
 });
 
 afterEach(() => {

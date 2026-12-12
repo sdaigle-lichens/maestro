@@ -24,6 +24,7 @@ import {
 } from "../../src/core/shared-stamp.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -75,7 +76,7 @@ function goStale(file: string, change: () => void): string {
 }
 
 function run(script: string, args: string[], container: boolean) {
-  const res = spawnSync("node", [path.join(scripts, script), ...args], {
+  const res = runScript([path.join(scripts, script), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, {
       CLAUDE_PROJECT_DIR: root,

@@ -9,10 +9,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -92,7 +92,7 @@ function writeSpecFile(spec: unknown): string {
 
 function runCli(args: string[]): { status: number; stdout: string; stderr: string } {
   try {
-    const stdout = execFileSync("node", [CLI, ...args, tmp], { encoding: "utf8", env: pinnedEnv(tmp) });
+    const stdout = runScriptOrThrow([CLI, ...args, tmp], { encoding: "utf8", env: pinnedEnv(tmp) });
     return { status: 0, stdout, stderr: "" };
   } catch (err) {
     const e = err as { status: number; stdout: string; stderr: string };
@@ -239,7 +239,7 @@ describe("maestro-workflow-spec.cjs to-spec (read-only)", () => {
   it("prints the current spec for an existing workflow without writing anything", () => {
     makeProject(seedConfig());
     const before = fs.readFileSync(maestroJsonPath, "utf8");
-    const result = execFileSync("node", [CLI, "to-spec", "--name", "existing", tmp], {
+    const result = runScriptOrThrow([CLI, "to-spec", "--name", "existing", tmp], {
       encoding: "utf8",
       env: pinnedEnv(tmp),
     });

@@ -6,9 +6,9 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const CLI = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
 
@@ -56,7 +56,7 @@ function cli(args: string[]) {
   const env = pinnedEnv(tmp, { MAESTRO_APPROVALS_DIR: path.join(tmp, "approvals") });
   env.CLAUDE_PROJECT_DIR = root;
   delete env.MAESTRO_WORKER_RUNTIME;
-  return spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env });
+  return runScript([CLI, ...args], { cwd: root, encoding: "utf8", env });
 }
 
 function writeClaim(sessionName: string | null) {

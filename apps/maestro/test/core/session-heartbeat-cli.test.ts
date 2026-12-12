@@ -24,6 +24,7 @@ import { isSessionLive } from "../../src/core/claims.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -82,7 +83,7 @@ async function installed(name: string): Promise<string> {
 }
 
 function cli(root: string, args: string[], sessionId: string) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: sessionId }),
   });

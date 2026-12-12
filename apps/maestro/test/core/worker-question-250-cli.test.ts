@@ -6,12 +6,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { createEpic, addWorker } from "../../src/core/epics.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(here, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
@@ -26,7 +26,7 @@ const taskFile = () => path.join(root, ".claude", "maestro-tasks", TASK);
 const inbox = () => path.join(root, ".claude", "epics", "e1", "inbox");
 
 function run(args: string[], extra: NodeJS.ProcessEnv = {}, stdin?: string) {
-  const r = spawnSync("node", [CLI, ...args], {
+  const r = runScript([CLI, ...args], {
     cwd: root,
     encoding: "utf8",
     input: stdin,

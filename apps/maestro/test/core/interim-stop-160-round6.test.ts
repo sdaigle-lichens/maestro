@@ -10,13 +10,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript, runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -74,7 +75,7 @@ afterEach(() => {
 
 function projectScript(root: string, name: string, args: string[], input?: unknown) {
   const e: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: home, CLAUDE_CODE_SESSION_ID: SESS };
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: e,
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),
@@ -106,7 +107,7 @@ async function installed(): Promise<string> {
 
 /** Activate the `feature` workflow so the unrouted check runs. */
 function activateFeatureWorkflow(root: string) {
-  execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+  runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
     env: { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: home },
   });
   const set = projectScript(root, "maestro-set-session-workflow.cjs", ["feature"]);

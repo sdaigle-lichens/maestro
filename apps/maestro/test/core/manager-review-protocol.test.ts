@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -31,6 +31,7 @@ import { defaultish } from "./fixtures/configs.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript, runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -241,7 +242,7 @@ describe("maestro-epic.cjs review-request / review-verdict (installed scripts)",
       );
     });
   const epic = (root: string, args: string[]) => {
-    const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
       encoding: "utf8",
       env: {
         ...process.env,
@@ -326,7 +327,7 @@ const installedBare = () =>
   });
 
 function run(script: string, root: string, args: string[]) {
-  const res = spawnSync("node", [script, ...args], {
+  const res = runScript([script, ...args], {
     encoding: "utf8",
     cwd: root,
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: SID }),
@@ -503,7 +504,7 @@ describe.each(["installed", "plugin"] as const)(
       expect(r.code, r.stderr).toBe(0);
     };
     const gate = (tool: string, toolInput: object = {}) => {
-      const r = spawnSync("node", [path.join(scripts, `maestro-human-review-gate${ext()}`)], {
+      const r = runScript([path.join(scripts, `maestro-human-review-gate${ext()}`)], {
         input: JSON.stringify({
           cwd: root,
           session_id: SID,
@@ -651,7 +652,7 @@ describe.each(["installed", "plugin"] as const)(
 describe("the review gate's matcher migration (AskUserQuestion -> AskUserQuestion|SendMessage)", () => {
   const INSTALLER = path.join(PLUGIN_ROOT, "scripts", "maestro-install.js");
   const pluginInstall = (root: string) =>
-    execFileSync("node", [INSTALLER, root], { encoding: "utf8", env: pinnedEnv(tmp) });
+    runScriptOrThrow([INSTALLER, root], { encoding: "utf8", env: pinnedEnv(tmp) });
   const settingsPath = (root: string) => path.join(root, ".claude", "settings.json");
   const readSettings = (root: string) => JSON.parse(fs.readFileSync(settingsPath(root), "utf8"));
   const USER_HOOK = { type: "command", command: "echo user-owned" };

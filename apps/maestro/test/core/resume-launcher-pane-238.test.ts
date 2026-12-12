@@ -7,13 +7,14 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { workerTranscriptDir } from "../../src/core/worker-runtime.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -85,7 +86,7 @@ function childEnv(extra: Record<string, string>): NodeJS.ProcessEnv {
 }
 
 function script(name: string, args: string[], extra: Record<string, string> = {}) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     cwd: root,
     encoding: "utf8",
     env: childEnv(extra),

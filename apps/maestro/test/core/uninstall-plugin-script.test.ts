@@ -14,8 +14,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -38,7 +38,7 @@ beforeEach(() => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-uninstall-plugin-"));
   root = path.join(tmp, "project");
   fs.mkdirSync(path.join(root, "src", "backend"), { recursive: true });
-  execFileSync("node", [INSTALLER, root], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
+  runScriptOrThrow([INSTALLER, root], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
 });
 
 afterEach(() => {
@@ -53,7 +53,7 @@ describe("maestro-uninstall.js --purge against a really-installed project", () =
   });
 
   it("leaves no Maestro script in .claude/scripts/ after a purge", () => {
-    execFileSync("node", [UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
+    runScriptOrThrow([UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
 
     for (const name of PREVIOUSLY_ORPHANED_SCRIPTS) {
       expect(fs.existsSync(path.join(root, ".claude", "scripts", name)), name).toBe(false);
@@ -77,7 +77,7 @@ describe("maestro-uninstall.js --purge against a really-installed project", () =
 
   it("leaves no Maestro hook in settings.json after a purge, and reports removedHooks: true", () => {
     const out = JSON.parse(
-      execFileSync("node", [UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } })
+      runScriptOrThrow([UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } })
     );
     expect(out.removedHooks).toBe(true);
 
@@ -92,7 +92,7 @@ describe("maestro-uninstall.js --purge against a really-installed project", () =
   it("does not delete a file in .claude/scripts/ the install never wrote", () => {
     fs.writeFileSync(path.join(root, ".claude", "scripts", "my-own-script.cjs"), "// mine\n");
 
-    execFileSync("node", [UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
+    runScriptOrThrow([UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
 
     expect(fs.existsSync(path.join(root, ".claude", "scripts", "my-own-script.cjs"))).toBe(true);
   });
@@ -102,7 +102,7 @@ describe("maestro-uninstall.js --purge against a really-installed project", () =
     // maestro- namespace but outside the current STATIC_ASSETS/HOOK_REGISTRATIONS manifest.
     fs.writeFileSync(path.join(root, ".claude", "scripts", "maestro-long-retired-script.cjs"), "// old\n");
 
-    execFileSync("node", [UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
+    runScriptOrThrow([UNINSTALLER, root, "--purge"], { encoding: "utf8", env: { ...process.env, HOME: tmp } });
 
     expect(fs.existsSync(path.join(root, ".claude", "scripts", "maestro-long-retired-script.cjs"))).toBe(false);
   });
@@ -126,7 +126,7 @@ describe("maestro-uninstall.js --purge against a really-installed project", () =
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
 
     const out = JSON.parse(
-      execFileSync("node", [UNINSTALLER, root], { encoding: "utf8", env: { ...process.env, HOME: tmp } })
+      runScriptOrThrow([UNINSTALLER, root], { encoding: "utf8", env: { ...process.env, HOME: tmp } })
     );
     expect(out.removedHooks).toBe(true);
 

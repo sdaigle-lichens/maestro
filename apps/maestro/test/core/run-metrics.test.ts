@@ -28,6 +28,7 @@ import {
 } from "../../src/core/run-metrics.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -101,7 +102,7 @@ function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 }
 
 function hook(root: string, script: string, payload: unknown, sessionId: string | null) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", script)], {
+  const r = runScript([path.join(root, ".claude", "scripts", script)], {
     input: JSON.stringify(payload),
     encoding: "utf8",
     env: env(root, sessionId),
@@ -205,7 +206,7 @@ describe("recording a finished run", () => {
         S
       );
     // Establish the workflow through the real CLI.
-    const wf = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-set-session-workflow.cjs"), "build"], {
+    const wf = runScript([path.join(root, ".claude", "scripts", "maestro-set-session-workflow.cjs"), "build"], {
       encoding: "utf8",
       env: env(root, S),
     });
@@ -373,7 +374,7 @@ describe("recording a finished run", () => {
     execFileSync("git", ["worktree", "add", "-q", wt, "-b", "task-9"], { cwd: root });
     fs.mkdirSync(path.join(wt, ".claude"), { recursive: true });
     seedSession(wt, "s1", { log: [disp(t(0), "backend", "x"), hand(t(1), "backend", "x", "success")] });
-    const r = spawnSync("node", [path.join(PLUGIN_SCRIPTS, "maestro-session-cleanup.cjs")], {
+    const r = runScript([path.join(PLUGIN_SCRIPTS, "maestro-session-cleanup.cjs")], {
       input: JSON.stringify({ cwd: wt, session_id: "s1" }),
       encoding: "utf8",
       env: env(wt, null),
@@ -690,19 +691,15 @@ describe("the team-meeting evidence digest", () => {
   it("`maestro-team-meeting.cjs brief` includes the recent runs and the totals from the real file", async () => {
     const root = await installed({ metrics: { recent_runs: 2 } });
     const sh = (args: string[]) =>
-      spawnSync("node", [path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
+      runScript([path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
         encoding: "utf8",
         env: env(root, "sess-brief"),
       });
     // Render the orchestrator once so `start` does not refuse the project as stale.
-    const rendered = spawnSync(
-      "node",
-      [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root],
-      {
-        encoding: "utf8",
-        env: env(root, null),
-      }
-    );
+    const rendered = runScript([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+      encoding: "utf8",
+      env: env(root, null),
+    });
     expect(rendered.status, rendered.stderr).toBe(0);
 
     for (let i = 0; i < 4; i++) {
@@ -732,11 +729,11 @@ describe("the team-meeting evidence digest", () => {
 
   it("brief without a metrics file reports metrics:false and still works", async () => {
     const root = await installed();
-    spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScript([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: env(root, null),
     });
     const sh = (args: string[]) =>
-      spawnSync("node", [path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
+      runScript([path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
         encoding: "utf8",
         env: env(root, "sess-brief2"),
       });

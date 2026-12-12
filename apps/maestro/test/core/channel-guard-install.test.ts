@@ -15,6 +15,7 @@ import { uninstallRuntime } from "../../src/core/uninstall.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -48,8 +49,7 @@ const appInstall = (root: string) =>
     path.join(tmp, "project-tags.sqlite"),
     path.join(tmp, "handoff-defaults.sqlite")
   );
-const pluginInstall = (root: string) =>
-  execFileSync("node", [INSTALLER, root], { encoding: "utf8", env: pinnedEnv(tmp) });
+const pluginInstall = (root: string) => runScriptOrThrow([INSTALLER, root], { encoding: "utf8", env: pinnedEnv(tmp) });
 
 function guardEntries(root: string): Array<[string, string, string]> {
   const settings = JSON.parse(fs.readFileSync(path.join(root, ".claude", "settings.json"), "utf8"));
@@ -83,7 +83,7 @@ function payload(cwd: string, file: string) {
 }
 
 function runPluginGuard(cwd: string, file: string): string {
-  return execFileSync("node", [PLUGIN_GUARD], {
+  return runScriptOrThrow([PLUGIN_GUARD], {
     input: JSON.stringify(payload(cwd, file)),
     encoding: "utf8",
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: cwd }),
@@ -158,10 +158,10 @@ describe("channel write guard registration (121)", () => {
   it("the plugin's uninstall removes it, and --purge removes the script", () => {
     const root = project("un-plugin");
     pluginInstall(root);
-    execFileSync("node", [UNINSTALLER, root], { encoding: "utf8", env: pinnedEnv(tmp) });
+    runScriptOrThrow([UNINSTALLER, root], { encoding: "utf8", env: pinnedEnv(tmp) });
     expect(guardEntries(root)).toEqual([]);
     pluginInstall(root);
-    execFileSync("node", [UNINSTALLER, root, "--purge"], { encoding: "utf8", env: pinnedEnv(tmp) });
+    runScriptOrThrow([UNINSTALLER, root, "--purge"], { encoding: "utf8", env: pinnedEnv(tmp) });
     expect(fs.existsSync(path.join(root, ".claude", "scripts", `${SCRIPT}.cjs`))).toBe(false);
   });
 });

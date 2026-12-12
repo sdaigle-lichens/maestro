@@ -7,8 +7,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // apps/maestro/test/core -> repo root
@@ -39,7 +39,7 @@ function project(body: string | object | null): string {
 function run(script: string, root: string, args: string[] = []) {
   const env: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: path.join(tmp, "home") };
   delete env.CLAUDE_CODE_SESSION_ID; // `064`: never write into the developer's own session dir
-  const res = spawnSync("node", [script, ...args], { encoding: "utf8", env });
+  const res = runScript([script, ...args], { encoding: "utf8", env });
   return { code: res.status ?? -1, stdout: res.stdout, stderr: res.stderr };
 }
 
@@ -157,7 +157,7 @@ describe("plugin copy of maestro-step1-gates.cjs", () => {
     const env: NodeJS.ProcessEnv = { ...process.env, HOME: path.join(tmp, "home") };
     delete env.CLAUDE_PROJECT_DIR;
     delete env.CLAUDE_CODE_SESSION_ID;
-    const res = spawnSync("node", [STEP1], { encoding: "utf8", env, cwd: root });
+    const res = runScript([STEP1], { encoding: "utf8", env, cwd: root });
     expectContract({ code: res.status ?? -1, stdout: res.stdout, stderr: res.stderr }, "cwd");
     expect(res.stdout).toContain("/from-cwd");
   });

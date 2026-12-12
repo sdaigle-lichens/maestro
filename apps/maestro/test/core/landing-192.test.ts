@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -18,6 +18,7 @@ import { seedMissingSkillLists } from "../../src/core/seed.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript, runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -61,7 +62,7 @@ function env(root: string): NodeJS.ProcessEnv {
 }
 
 function run(root: string, script: string, args: string[]) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     cwd: root,
     encoding: "utf8",
     env: env(root),
@@ -559,7 +560,7 @@ describe("the landing_skill setting", () => {
     const root = path.join(tmp, "end");
     write(root, ".claude/maestro.json", JSON.stringify({ version: 3, ...cfg }));
     const script = path.join(PLUGIN_ROOT, "scripts", "maestro-end-skills.cjs");
-    const out = execFileSync("node", [script], { encoding: "utf8", env: env(root) });
+    const out = runScriptOrThrow([script], { encoding: "utf8", env: env(root) });
     const at = order.map((id) => out.indexOf(id));
     expect(at[0]).toBeGreaterThanOrEqual(0);
     expect(at[1]).toBeGreaterThan(at[0]!);

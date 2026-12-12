@@ -6,9 +6,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const CLI = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
 const EPIC = "e252";
@@ -48,7 +49,7 @@ function cliEnv(extra: Record<string, string> = {}) {
 }
 
 function cli(args: string[], extra: Record<string, string> = {}) {
-  return spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: cliEnv(extra) });
+  return runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: cliEnv(extra) });
 }
 
 function cliAsync(args: string[]): Promise<number | null> {

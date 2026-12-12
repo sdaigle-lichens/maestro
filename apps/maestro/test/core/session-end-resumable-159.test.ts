@@ -27,6 +27,7 @@ import { endSessionState } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -110,7 +111,7 @@ function git(cwd: string, ...args: string[]): string {
 
 /** An installed project hook, run with the project as its dir and the session id pinned. */
 function script(root: string, sess: string, name: string, args: string[], input?: unknown) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, {
       CLAUDE_PROJECT_DIR: root,

@@ -7,7 +7,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { addWorker, createEpic, markManagerUnreachable, type WorkerLaunchSettings } from "../../src/core/epics.js";
@@ -15,6 +14,7 @@ import { escalationMarker } from "../../src/core/manager-approval.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const HOOK = path.resolve(here, "../../../../plugins/maestro/scripts/maestro-worker-question-gate.js");
@@ -40,7 +40,7 @@ function setup(opts: { worker?: WorkerLaunchSettings | null; plan?: unknown } = 
 }
 
 function hook(input: unknown, env: Record<string, string> = { MAESTRO_WORKER_RUNTIME: "docker" }) {
-  const r = spawnSync("node", [HOOK], {
+  const r = runScript([HOOK], {
     input: typeof input === "string" ? input : JSON.stringify(input),
     encoding: "utf8",
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: SID, ...env }),

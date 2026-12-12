@@ -33,6 +33,7 @@ import { defaultish, withSkillNodes } from "./fixtures/configs.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { SEED_HANDOFFS } from "../../src/core/handoff-seeds.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript, runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // Snapshotted as .cjs, not .js: this package is "type": "module", so node would refuse to run the
@@ -160,7 +161,7 @@ describe("differential against the legacy installer", () => {
     const theirs = makeProject("theirs");
 
     await installRuntime(mine, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
-    execFileSync("node", [path.join(legacyPluginRoot(), "scripts", "maestro-install.cjs"), theirs], {
+    runScriptOrThrow([path.join(legacyPluginRoot(), "scripts", "maestro-install.cjs"), theirs], {
       encoding: "utf8",
       env: pinnedEnv(tmp),
     });
@@ -818,7 +819,7 @@ describe("handoff sync parity between the app and the plugin's installer (033)",
     writeConfig(theirs, defaultish);
 
     await installRuntime(mine, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, sharedDb);
-    execFileSync("node", [path.join(PLUGIN_ROOT, "scripts", "maestro-install.js"), theirs], {
+    runScriptOrThrow([path.join(PLUGIN_ROOT, "scripts", "maestro-install.js"), theirs], {
       encoding: "utf8",
       env: { ...process.env, HOME: home },
     });
@@ -846,7 +847,7 @@ describe("handoff sync parity between the app and the plugin's installer (033)",
     writeConfig(mine, defaultish);
     writeConfig(theirs, defaultish);
     await installRuntime(mine, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, sharedDb);
-    execFileSync("node", [path.join(PLUGIN_ROOT, "scripts", "maestro-install.js"), theirs], {
+    runScriptOrThrow([path.join(PLUGIN_ROOT, "scripts", "maestro-install.js"), theirs], {
       encoding: "utf8",
       env: { ...process.env, HOME: home },
     });
@@ -857,7 +858,7 @@ describe("handoff sync parity between the app and the plugin's installer (033)",
 
     const report = await installRuntime(mine, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, sharedDb);
     const out = JSON.parse(
-      execFileSync("node", [path.join(PLUGIN_ROOT, "scripts", "maestro-install.js"), theirs], {
+      runScriptOrThrow([path.join(PLUGIN_ROOT, "scripts", "maestro-install.js"), theirs], {
         encoding: "utf8",
         env: { ...process.env, HOME: home },
       })
@@ -926,7 +927,7 @@ describe("first-install config seeding (project tags)", () => {
 describe("maestro-check-runtime.cjs", () => {
   function runCheck(root: string, home: string): { code: number; stdout: string } {
     try {
-      const stdout = execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
+      const stdout = runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
         encoding: "utf8",
         env: { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: home },
       });
@@ -947,7 +948,7 @@ describe("maestro-check-runtime.cjs", () => {
     const root = makeProject(name);
     writeConfig(root, defaultish);
     await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
-    execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: pinnedEnv(tmp),
     });
     const home = path.join(tmp, "home-" + name);
@@ -1080,7 +1081,7 @@ describe("the installed hooks actually run", () => {
   // is the half a test can own: the scripts the commands point at do their job when fed the
   // payload Claude Code would send, from the project copy, with no plugin and no node_modules.
   function runHook(root: string, script: string, payload: unknown, opts: { sessionId?: string | null } = {}): string {
-    return execFileSync("node", [path.join(root, ".claude", "scripts", script)], {
+    return runScriptOrThrow([path.join(root, ".claude", "scripts", script)], {
       input: JSON.stringify(payload),
       encoding: "utf8",
       env: hookEnv(root, opts.sessionId === undefined ? HOOK_SESSION : opts.sessionId, tmp),
@@ -1165,7 +1166,7 @@ describe("the installed hooks actually run", () => {
         tool_input: { file_path: path.join(root, "src", "app.ts") },
       });
       const runPlugin = (root: string) =>
-        execFileSync("node", [pluginGuard], {
+        runScriptOrThrow([pluginGuard], {
           input: JSON.stringify(payload(root)),
           encoding: "utf8",
           env: hookEnv(root, HOOK_SESSION, tmp),
@@ -1740,7 +1741,7 @@ describe("the installed hooks actually run", () => {
     payload: unknown,
     opts: { sessionId?: string | null } = {}
   ): string {
-    return execFileSync("node", [path.join(PLUGIN_ROOT, "scripts", script)], {
+    return runScriptOrThrow([path.join(PLUGIN_ROOT, "scripts", script)], {
       input: JSON.stringify(payload),
       encoding: "utf8",
       env: hookEnv(root, opts.sessionId === undefined ? HOOK_SESSION : opts.sessionId, tmp),
@@ -1942,7 +1943,7 @@ describe("maestro-step1-gates.cjs (032)", () => {
    * where no id resolves and the marker is simply skipped.
    */
   function runGates(root: string, sessionId: string | null = HOOK_SESSION, args: string[] = []) {
-    const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-step1-gates.cjs"), ...args], {
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-step1-gates.cjs"), ...args], {
       encoding: "utf8",
       env: hookEnv(root, sessionId, tmp),
     });
@@ -2034,11 +2035,10 @@ describe("maestro-step1-gates.cjs (032)", () => {
   });
 
   it("the plugin's own copy runs without a project runtime", () => {
-    const res = spawnSync(
-      "node",
-      [path.join(PLUGIN_ROOT, "scripts", "maestro-step1-gates.cjs"), "--for", "to_maestro_tasks"],
-      { encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: path.join(tmp, "no-such-project") } }
-    );
+    const res = runScript([path.join(PLUGIN_ROOT, "scripts", "maestro-step1-gates.cjs"), "--for", "to_maestro_tasks"], {
+      encoding: "utf8",
+      env: { ...process.env, CLAUDE_PROJECT_DIR: path.join(tmp, "no-such-project") },
+    });
     expectContract({ code: res.status ?? -1, stdout: res.stdout, stderr: res.stderr }, "no project");
     // No maestro.json at all: no start skills, so nothing is named.
     expect(res.stdout).not.toContain("/confidence-check");
@@ -2111,12 +2111,12 @@ describe("maestro-step1-gates.cjs (032)", () => {
   // from the app's own content hash above.
   it("makes maestro-check-runtime say update when the script is gone", async () => {
     const root = await installed("check");
-    execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: pinnedEnv(tmp),
     });
     const check = (): { action: string; reason?: string } =>
       JSON.parse(
-        execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
+        runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
           encoding: "utf8",
           env: { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: path.join(tmp, "home-check") },
         })
@@ -2132,7 +2132,7 @@ describe("maestro-step1-gates.cjs (032)", () => {
 
 describe("maestro-end-skills.cjs", () => {
   function runEnd(root: string, sessionId: string | null = HOOK_SESSION) {
-    const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-end-skills.cjs")], {
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-end-skills.cjs")], {
       encoding: "utf8",
       env: hookEnv(root, sessionId, tmp),
     });
@@ -2223,12 +2223,12 @@ describe("maestro-end-skills.cjs", () => {
 
   it("makes maestro-check-runtime say update when the script is gone", async () => {
     const root = await installed("end-check");
-    execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: pinnedEnv(tmp),
     });
     fs.rmSync(path.join(root, ".claude", "scripts", "maestro-end-skills.cjs"));
     const out = JSON.parse(
-      execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
+      runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
         encoding: "utf8",
         env: { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: path.join(tmp, "home-end-check") },
       })
@@ -2243,7 +2243,7 @@ describe("maestro-end-skills.cjs", () => {
 describe("maestro-step4-gate.cjs (046)", () => {
   /** Runs the COPY in the project, not the plugin's original — see runGates on the pinned id. */
   function runGate(root: string, sessionId: string | null = HOOK_SESSION) {
-    const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-step4-gate.cjs")], {
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-step4-gate.cjs")], {
       encoding: "utf8",
       env: hookEnv(root, sessionId, tmp),
     });
@@ -2350,12 +2350,12 @@ describe("maestro-step4-gate.cjs (046)", () => {
 
   it("makes maestro-check-runtime say update when the script is gone", async () => {
     const root = await installed("step4-check");
-    execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: pinnedEnv(tmp),
     });
     const check = (): { action: string; reason?: string } =>
       JSON.parse(
-        execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
+        runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-check-runtime.cjs")], {
           encoding: "utf8",
           env: { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: path.join(tmp, "home-check-step4") },
         })
@@ -2376,7 +2376,7 @@ describe("maestro-step4-gate.cjs (046)", () => {
 describe("maestro-enable-task-routing.cjs (047)", () => {
   /** Runs the COPY in the project, not the plugin's original — that is what a session executes. */
   function runEnable(root: string, payload: unknown): { code: number; stdout: string; stderr: string } {
-    const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-enable-task-routing.cjs")], {
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-enable-task-routing.cjs")], {
       input: JSON.stringify(payload),
       encoding: "utf8",
       env: { ...process.env, CLAUDE_PROJECT_DIR: root },
@@ -2530,7 +2530,7 @@ describe("maestro-enable-task-routing.cjs (047)", () => {
     // Same arbitration maestro-step0.js's tests rely on: the plugin's copy, running from a
     // marketplace-shaped root, must not also fire once the project owns this hook itself.
     const pluginCopy = path.join(PLUGIN_ROOT, "scripts", "maestro-enable-task-routing.js");
-    const res = spawnSync("node", [pluginCopy], {
+    const res = runScript([pluginCopy], {
       input: JSON.stringify(expansion(root, "to-maestro-tasks")),
       encoding: "utf8",
       env: { ...process.env, CLAUDE_PROJECT_DIR: root },

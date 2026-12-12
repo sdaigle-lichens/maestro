@@ -12,6 +12,7 @@ import { spawnSync } from "node:child_process";
 import { renamedManagerHint } from "../../src/core/approval-guard.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const HOOK = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-approval-guard.js");
 const CLI = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
@@ -68,7 +69,7 @@ function runHook(command: string, sid: string | null) {
   const env: Record<string, string> = { PATH: process.env.PATH ?? "", HOME: home, CLAUDE_PROJECT_DIR: root };
   const payload: Record<string, unknown> = { tool_name: "Bash", tool_input: { command }, cwd: root };
   if (sid) payload.session_id = sid;
-  const r = spawnSync("node", [HOOK], { env, input: JSON.stringify(payload), encoding: "utf8" });
+  const r = runScript([HOOK], { env, input: JSON.stringify(payload), encoding: "utf8" });
   expect(r.status).toBe(0);
   if (!r.stdout.trim()) return null;
   const out = JSON.parse(r.stdout).hookSpecificOutput;
@@ -83,7 +84,7 @@ function runCli(args: string[], sid: string | null) {
   delete out.MAESTRO_WORKER_RUNTIME;
   if (sid) out.CLAUDE_CODE_SESSION_ID = sid;
   else delete out.CLAUDE_CODE_SESSION_ID;
-  return spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: out });
+  return runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: out });
 }
 
 beforeEach(() => {

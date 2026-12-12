@@ -6,11 +6,11 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { pinnedEnv } from "../helpers/env.js";
 import { defaultV3Config } from "../../src/core/seed.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(here, "../../../../plugins/maestro/scripts/maestro-workflow-drift.cjs");
@@ -57,7 +57,7 @@ function project(cfg: unknown): { root: string; file: string } {
 }
 
 function run(root: string): Report {
-  const res = spawnSync("node", [SCRIPT, root], { encoding: "utf8", env: pinnedEnv(home) });
+  const res = runScript([SCRIPT, root], { encoding: "utf8", env: pinnedEnv(home) });
   expect(res.status).toBe(0);
   expect(res.stderr).toBe("");
   expect(res.stdout.trimEnd().split("\n")).toHaveLength(1);
@@ -239,7 +239,7 @@ describe("maestro-workflow-drift.cjs, gap coverage", () => {
       path.join(home2, ".claude", "settings.json"),
       JSON.stringify({ enabledPlugins: { "code-graph@test-marketplace": true } })
     );
-    const res = spawnSync("node", [SCRIPT, root], { encoding: "utf8", env: pinnedEnv(home2) });
+    const res = runScript([SCRIPT, root], { encoding: "utf8", env: pinnedEnv(home2) });
     expect(res.status).toBe(0);
     const d = (JSON.parse(res.stdout) as Report).workflows.find((w) => w.name === "Refactor")!;
     expect(d.nodes).toEqual({ added: [], removed: [] });
@@ -319,7 +319,7 @@ describe("maestro-workflow-drift.cjs, round-2 gap coverage", () => {
       path.join(visibleHome, ".claude", "settings.json"),
       JSON.stringify({ enabledPlugins: { "code-graph@test-marketplace": true } })
     );
-    const res = spawnSync("node", [SCRIPT, root], { encoding: "utf8", env: pinnedEnv(visibleHome) });
+    const res = runScript([SCRIPT, root], { encoding: "utf8", env: pinnedEnv(visibleHome) });
     expect(res.status).toBe(0);
     const out = JSON.parse(res.stdout) as Report;
     expect(out.workflows.map((w) => w.verdict)).toEqual(Array(6).fill("identical"));

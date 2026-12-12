@@ -8,10 +8,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { approvalGuardHit, type ApprovalGuardDirs } from "../../src/core/approval-guard.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const REAL_CLI = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
 
@@ -124,7 +124,7 @@ describe("the installed guard trusts only the CLI beside it (228 round 3)", () =
   });
 
   function decide(toolName: string, toolInput: Record<string, unknown>): string | null {
-    const res = spawnSync("node", [path.join(scripts, "maestro-approval-guard.cjs")], {
+    const res = runScript([path.join(scripts, "maestro-approval-guard.cjs")], {
       input: JSON.stringify({ tool_name: toolName, tool_input: toolInput, cwd: proj }),
       encoding: "utf8",
       env: pinnedEnv(tmp, { MAESTRO_APPROVALS_DIR: dirs.approvals, CLAUDE_PROJECT_DIR: proj }),

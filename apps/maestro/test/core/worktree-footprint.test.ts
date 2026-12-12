@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -24,6 +24,7 @@ import {
   type GitRunner,
 } from "../../src/core/worktree-footprint.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -69,7 +70,7 @@ function cli(dir: string, args: string[], sessionId: string | null) {
   };
   if (sessionId === null) delete env.CLAUDE_CODE_SESSION_ID;
   else env.CLAUDE_CODE_SESSION_ID = sessionId;
-  const r = spawnSync("node", [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const r = runScript([path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env,
   });

@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -20,6 +20,7 @@ import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { shaCandidates } from "../../src/core/landing-guards.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -69,7 +70,7 @@ function currentBranch(root: string): string {
 
 /** Spawn an installed script the way Claude Code would: project pinned, no session id inherited. */
 function run(root: string, script: string, args: string[], opts: { input?: string; extra?: NodeJS.ProcessEnv } = {}) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     encoding: "utf8",
     input: opts.input ?? "",
     env: pinnedEnv(home, { ...GIT_IDENTITY, CLAUDE_PROJECT_DIR: root, ...(opts.extra ?? {}) }),

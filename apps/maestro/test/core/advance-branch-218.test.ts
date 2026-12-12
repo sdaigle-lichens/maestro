@@ -19,6 +19,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -54,7 +55,7 @@ const childEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
 
 function run(script: string, cwd: string, args: string[], extraEnv: NodeJS.ProcessEnv = {}) {
   const env = childEnv({ CLAUDE_PROJECT_DIR: cwd, CLAUDE_CODE_SESSION_ID: SESSION, ...extraEnv });
-  const res = spawnSync("node", [script, ...args], { cwd, encoding: "utf8", env });
+  const res = runScript([script, ...args], { cwd, encoding: "utf8", env });
   return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
 

@@ -9,7 +9,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { renderOrchestrator, handoffTable, successPath } from "../../src/core/render.js";
@@ -17,6 +16,7 @@ import { writeConfig, readConfig, serializeConfig, mergeSlice, blankConfig } fro
 import { allConfigs, defaultish } from "./fixtures/configs.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const LEGACY_DIR = path.join(here, "fixtures", "legacy");
@@ -70,7 +70,7 @@ function runLegacyRenderer(projectRoot: string): string {
       fs.copyFileSync(path.join(LEGACY_DIR, lib), path.join(scriptDir, "lib", lib));
     }
   }
-  execFileSync("node", [path.join(scriptDir, "maestro-render-orchestrator.cjs"), projectRoot], {
+  runScriptOrThrow([path.join(scriptDir, "maestro-render-orchestrator.cjs"), projectRoot], {
     encoding: "utf8",
     env: pinnedEnv(tmp),
   });

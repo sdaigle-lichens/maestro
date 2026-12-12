@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
@@ -20,6 +20,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { checkChannelWrite } from "../../src/core/channel-write-guard.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -99,7 +100,7 @@ async function build(root: string): Promise<void> {
   // installRuntime leaves the HANDOFFS region as its placeholder (the app renders on save), so
   // render once the way a configured project would have — otherwise `start` correctly refuses it
   // as stale.
-  const rendered = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+  const rendered = runScript([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
     encoding: "utf8",
     env: env(root, null),
   });
@@ -121,7 +122,7 @@ function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 }
 
 function run(file: string, args: string[], root: string, sessionId: string | null, input?: unknown) {
-  const r = spawnSync("node", [file, ...args], {
+  const r = runScript([file, ...args], {
     input: input === undefined ? undefined : JSON.stringify(input),
     encoding: "utf8",
     env: env(root, sessionId),

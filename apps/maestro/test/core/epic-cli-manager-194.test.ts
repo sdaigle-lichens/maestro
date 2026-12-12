@@ -11,6 +11,7 @@ import { createRequire } from "node:module";
 
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const CLI = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
 // The name a session gets when it has none of its own: the same function the CLI uses to recognise one.
@@ -39,8 +40,7 @@ function env(sid?: string) {
 }
 
 /** Run the CLI from the calling session `sid` (or with no session id at all). */
-const cli = (args: string[], sid?: string) =>
-  spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: env(sid) });
+const cli = (args: string[], sid?: string) => runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: env(sid) });
 
 function session(sid: string, name: string, role: "manager" | "worker") {
   const p = sessionPathsFor(path.join(root, ".claude"), sid)!;

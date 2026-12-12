@@ -5,7 +5,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -13,6 +13,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "../core/fixtures/configs.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "./env.js";
+import { runScript, type RunResult } from "./run-script.js";
 
 export const TASK = "189-x.md";
 export const EPIC = "containerized-workers";
@@ -41,7 +42,7 @@ export interface EpicRepo {
   /** The task worktree's HEAD (the init commit plus one task commit). */
   taskHead: string;
   /** The installed epic CLI (.claude/scripts/maestro-epic.cjs) run from the main root. */
-  cli: (args: string[], extra?: Record<string, string>) => SpawnSyncReturns<string>;
+  cli: (args: string[], extra?: Record<string, string>) => RunResult;
 }
 
 export async function setupEpicRepo(tmp: string): Promise<EpicRepo> {
@@ -75,7 +76,7 @@ export async function setupEpicRepo(tmp: string): Promise<EpicRepo> {
     if (!("MAESTRO_WORKER_RUNTIME" in extra)) delete env.MAESTRO_WORKER_RUNTIME;
     // pinnedEnv does not clear MAESTRO_WORKER_BASE: a launch value must never leak into a host run.
     if (!("MAESTRO_WORKER_BASE" in extra)) delete env.MAESTRO_WORKER_BASE;
-    return spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
+    return runScript([path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
       encoding: "utf8",
       env,
       cwd: root,

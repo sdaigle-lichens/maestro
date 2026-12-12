@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 
 import { sessionPathsFor, SESSION_WORKTREE_NAME } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const script = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-human-review-gate.js");
 const SID = "gate-190-session";
@@ -73,7 +74,7 @@ function intoWorktree(state: object): string {
 }
 
 function ask(cwd: string, projectDir: string = cwd) {
-  const r = spawnSync("node", [script], {
+  const r = runScript([script], {
     input: JSON.stringify({
       cwd,
       session_id: SID,
@@ -150,7 +151,7 @@ describe("the human-review gate from any folder of the checkout (190)", () => {
 
 describe("the other gate hooks from a subfolder (190)", () => {
   const hook = (name: string, payload: object) =>
-    spawnSync("node", [path.join(path.dirname(script), name)], {
+    runScript([path.join(path.dirname(script), name)], {
       input: JSON.stringify({ session_id: SID, hook_event_name: "PreToolUse", ...payload }),
       encoding: "utf8",
       env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root }),

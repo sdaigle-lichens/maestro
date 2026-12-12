@@ -7,7 +7,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -17,6 +16,7 @@ import { successPathSteps } from "../../src/core/success-path.js";
 import { applyWorkflowSpec } from "../../src/core/workflow-spec.js";
 import { defaultV3Config } from "../../src/core/seed.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -73,7 +73,7 @@ function env(root: string): NodeJS.ProcessEnv {
 }
 
 function run(root: string, name: string, args: string[], input?: unknown) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: env(root),
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),

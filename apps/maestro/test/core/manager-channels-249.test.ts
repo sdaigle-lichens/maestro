@@ -25,6 +25,7 @@ import {
   CHANNELS_BLOCKED_FILE,
 } from "../../src/core/manager-channels.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -296,7 +297,7 @@ describe("maestro-epic.cjs channel-blocked (real command)", () => {
       CLAUDE_CODE_SESSION_ID: "sess-a",
     };
     delete env.MAESTRO_WORKER_RUNTIME;
-    const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
       encoding: "utf8",
       env,
     });

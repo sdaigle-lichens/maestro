@@ -6,7 +6,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -16,6 +16,7 @@ import {
   type BrokenRegistration,
 } from "../../src/core/worktree.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TASK_STATUS = path.join(here, "..", "..", "..", "..", "plugins", "maestro", "scripts", "maestro-task-status.cjs");
@@ -142,7 +143,7 @@ describe("a broken task worktree is recovered by the printed commands (281)", ()
       { folder, branch: "task-281", gitdir: path.join(repo, ".git", "worktrees", "repo-task-281") },
     ]);
 
-    const before = spawnSync(process.execPath, [TASK_STATUS, "sync"], {
+    const before = runScript([TASK_STATUS, "sync"], {
       cwd: repo,
       encoding: "utf8",
       env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: repo }),
@@ -162,7 +163,7 @@ describe("a broken task worktree is recovered by the printed commands (281)", ()
     expect(fs.existsSync(`${folder}.broken`)).toBe(true);
     expect(git(repo, home, "worktree", "list", "--porcelain")).not.toContain("prunable");
 
-    const after = spawnSync(process.execPath, [TASK_STATUS, "sync"], {
+    const after = runScript([TASK_STATUS, "sync"], {
       cwd: repo,
       encoding: "utf8",
       env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: repo }),

@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -20,6 +20,7 @@ import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { scribeSeedShapes, noGapPayload, withGapPayload } from "../helpers/scribe-seed-payloads.js";
 import { GAP_EXAMPLE_TEXT } from "../helpers/skill-gaps-contract.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -99,7 +100,7 @@ function claim(root: string, sess: string, task: string) {
 }
 
 function script(root: string, sess: string, name: string, args: string[], input?: unknown) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: sess }),
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),

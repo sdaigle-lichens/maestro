@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -15,6 +15,7 @@ import { checkWorktreeWrite } from "../../src/core/worktree-write-guard.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -42,7 +43,7 @@ function git(cwd: string, ...args: string[]): string {
 const sessionDir = (root: string, id: string) => path.join(root, ".claude", "maestro_sessions", id);
 
 function cli(dir: string, args: string[], sessionId: string) {
-  return spawnSync("node", [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  return runScript([path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: dir, CLAUDE_CODE_SESSION_ID: sessionId }),
   });
@@ -86,7 +87,7 @@ async function worktreeRun(): Promise<{ root: string; wt: string }> {
 
 function runHook(cwd: string, sessionId: string, filePath: string, agentType = "backend") {
   // The project's own copy: the plugin's stands down once the install registers the guard (121).
-  const res = spawnSync("node", [path.join(cwd, ".claude", "scripts", "maestro-channel-write-guard.cjs")], {
+  const res = runScript([path.join(cwd, ".claude", "scripts", "maestro-channel-write-guard.cjs")], {
     encoding: "utf8",
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: cwd, CLAUDE_CODE_SESSION_ID: sessionId }),
     input: JSON.stringify({
@@ -188,7 +189,7 @@ describe("merge conflict on a generated lib names the resolution (082)", () => {
     for (const f of [lib, mirror]) fs.writeFileSync(path.join(root, f), "main\n");
     git(root, "commit", "-qam", "main libs");
 
-    const run = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "002"], {
+    const run = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "002"], {
       encoding: "utf8",
       env: pinnedEnv(tmp, {
         CLAUDE_PROJECT_DIR: root,
@@ -224,7 +225,7 @@ describe("merge conflict on a generated lib names the resolution (082)", () => {
     for (const f of [lib, mirror]) fs.writeFileSync(path.join(root, f), "main\n");
     git(root, "commit", "-qam", "main libs");
 
-    const run = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "002"], {
+    const run = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "002"], {
       encoding: "utf8",
       env: pinnedEnv(tmp, {
         CLAUDE_PROJECT_DIR: root,
@@ -259,7 +260,7 @@ describe("merge conflict on a generated lib names the resolution (082)", () => {
     for (const f of files) fs.writeFileSync(path.join(root, f), "main\n");
     git(root, "commit", "-qam", "main edits");
 
-    const run = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "002"], {
+    const run = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "002"], {
       encoding: "utf8",
       env: pinnedEnv(tmp, {
         CLAUDE_PROJECT_DIR: root,

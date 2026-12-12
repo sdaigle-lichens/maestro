@@ -6,12 +6,13 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { maestroConfigRefusal } from "../../src/core/config-usable.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -75,7 +76,7 @@ const INSTALLERS: Record<string, (root: string) => Promise<Outcome>> = {
     }
   },
   "maestro-install.js (plugin)": async (root) => {
-    const res = spawnSync("node", [INSTALLER, root], { encoding: "utf8", env: pinnedEnv(home) });
+    const res = runScript([INSTALLER, root], { encoding: "utf8", env: pinnedEnv(home) });
     const lastLine = res.stdout.trim().split("\n").pop() ?? "";
     const json = lastLine ? JSON.parse(lastLine) : {};
     const crashed = /\bat .*\(.*:\d+:\d+\)|SyntaxError|TypeError/.test(res.stderr);

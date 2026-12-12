@@ -10,7 +10,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { pinnedEnv } from "../helpers/env.js";
@@ -20,6 +19,7 @@ import {
   seedSkillsFor,
   whyUnavailable,
 } from "../../src/core/skill-availability.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(here, "../../../../plugins/maestro/scripts/maestro-stale-refs.cjs");
@@ -87,8 +87,8 @@ function installedNotEnabled(): void {
   installPlugin("code-graph", ["use-code-architecture-design-check", "scribe"]);
 }
 
-function runScript(projectDir: string) {
-  const res = spawnSync("node", [SCRIPT, projectDir], {
+function staleRefs(projectDir: string) {
+  const res = runScript([SCRIPT, projectDir], {
     encoding: "utf8",
     env: pinnedEnv(home),
   });
@@ -279,7 +279,7 @@ describe("maestro-stale-refs.cjs (spawned): the five settings-file cases", () =>
   it("readable and enabled: no dangling reference, no unconfirmed key", () => {
     installedNotEnabled();
     writeJson(userSettings, { enabledPlugins: { "code-graph@maestro": true } });
-    const out = parseScript(runScript(writeCfg(project)));
+    const out = parseScript(staleRefs(writeCfg(project)));
     expect(out.checked).toBe(true);
     expect(out.dangling.map((d) => d.id)).toEqual(["ghost"]);
     expect(out).not.toHaveProperty("unconfirmed");
@@ -288,14 +288,14 @@ describe("maestro-stale-refs.cjs (spawned): the five settings-file cases", () =>
   it("readable and not enabled: dangling with reason plugin-not-enabled, no unconfirmed key", () => {
     installedNotEnabled();
     writeJson(userSettings, {});
-    const out = parseScript(runScript(writeCfg(project)));
+    const out = parseScript(staleRefs(writeCfg(project)));
     expect(out.dangling.find((d) => d.id === DESIGN)!.reason).toBe("plugin-not-enabled");
     expect(out).not.toHaveProperty("unconfirmed");
   });
 
   it("missing: dangling with reason plugin-not-enabled, no unconfirmed key", () => {
     installedNotEnabled();
-    const out = parseScript(runScript(writeCfg(project)));
+    const out = parseScript(staleRefs(writeCfg(project)));
     expect(out.dangling.find((d) => d.id === DESIGN)!.reason).toBe("plugin-not-enabled");
     expect(out).not.toHaveProperty("unconfirmed");
   });
@@ -304,7 +304,7 @@ describe("maestro-stale-refs.cjs (spawned): the five settings-file cases", () =>
     installedNotEnabled();
     writeJson(userSettings, {});
     fs.chmodSync(userSettings, 0o000);
-    const out = parseScript(runScript(writeCfg(project)));
+    const out = parseScript(staleRefs(writeCfg(project)));
     expect(out.dangling.map((d) => d.id)).toEqual(["ghost"]);
     expect(out.unconfirmed).toEqual([{ id: DESIGN, where: ["skills_available"] }]);
     expect(out.unconfirmedNote).toMatch(/cannot confirm/i);
@@ -315,7 +315,7 @@ describe("maestro-stale-refs.cjs (spawned): the five settings-file cases", () =>
   it("unparseable: dangling with reason plugin-not-enabled, no unconfirmed key", () => {
     installedNotEnabled();
     writeJson(userSettings, "{ not json");
-    const out = parseScript(runScript(writeCfg(project)));
+    const out = parseScript(staleRefs(writeCfg(project)));
     expect(out.dangling.find((d) => d.id === DESIGN)!.reason).toBe("plugin-not-enabled");
     expect(out).not.toHaveProperty("unconfirmed");
   });
@@ -397,7 +397,7 @@ describe("layer precedence: a readable file that names the plugin outranks an un
     writeJson(path.join(project, ".claude", "maestro.json"), cfg);
     unreadable(userSettings);
     writeJson(projectSettings(), off);
-    const out = parseScript(runScript(project));
+    const out = parseScript(staleRefs(project));
     expect(out.dangling.find((d) => d.id === DESIGN)!.reason).toBe("plugin-not-enabled");
     expect(out.unconfirmed).toBeUndefined();
   });
@@ -407,7 +407,7 @@ describe("layer precedence: a readable file that names the plugin outranks an un
     writeJson(path.join(project, ".claude", "maestro.json"), cfg);
     writeJson(projectSettings(), off);
     unreadable(localSettings());
-    const out = parseScript(runScript(project));
+    const out = parseScript(staleRefs(project));
     expect(out.dangling.map((d) => d.id)).toEqual(["ghost"]);
     expect(out.unconfirmed?.map((u) => u.id)).toEqual([DESIGN]);
     expect(out.unconfirmedNote).toContain(localSettings());

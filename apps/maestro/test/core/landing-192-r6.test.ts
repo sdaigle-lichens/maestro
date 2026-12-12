@@ -15,6 +15,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -53,7 +54,7 @@ function status(root: string, ...args: string[]) {
   };
   delete e.MAESTRO_WORKER_RUNTIME;
   delete e.CLAUDE_CODE_SESSION_ID;
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     cwd: root,
     encoding: "utf8",
     env: e,

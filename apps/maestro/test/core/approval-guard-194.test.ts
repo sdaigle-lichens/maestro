@@ -8,7 +8,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { approvalGuardHit, type ApprovalGuardDirs } from "../../src/core/approval-guard.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
@@ -19,6 +18,7 @@ import {
   removeApprovalDenyRules,
 } from "../../src/core/install.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 const GUARD = path.join(scripts, "maestro-approval-guard.js");
@@ -65,7 +65,7 @@ function session(sid: string, state: object) {
 
 /** Run the guard hook as the plugin ships it; returns its deny reason, or null when it stays silent. */
 function guard(payload: Record<string, unknown>): string | null {
-  const out = spawnSync("node", [GUARD], {
+  const out = runScript([GUARD], {
     input: JSON.stringify({ cwd: root, ...payload }),
     encoding: "utf8",
     env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, MAESTRO_APPROVALS_DIR: dirs.approvals }),
@@ -206,7 +206,7 @@ describe("the guard hook, run as the plugin ships it (194)", () => {
   });
 
   it("does not fail the tool call on a payload that is not JSON", () => {
-    const out = spawnSync("node", [GUARD], { input: "not json", encoding: "utf8", env: pinnedEnv(tmp) });
+    const out = runScript([GUARD], { input: "not json", encoding: "utf8", env: pinnedEnv(tmp) });
     expect(out.status).toBe(0);
     expect(out.stdout).toBe("");
   });

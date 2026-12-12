@@ -9,13 +9,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript, runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -75,7 +76,7 @@ function env(root: string, withSession = true): NodeJS.ProcessEnv {
 }
 
 function projectScript(root: string, name: string, args: string[], input?: unknown, withSession = true) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: env(root, withSession),
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),
@@ -160,13 +161,13 @@ const OK = '"verdict": "SUCCESS"\nHANDOFF: success';
 const BAD = '"verdict": "FAIL"\nHANDOFF: success';
 
 function digestLog(root: string): Record<string, any> {
-  const r = spawnSync("node", [DIGEST, root, "--session", SESS, "--json"], { encoding: "utf8", env: env(root) });
+  const r = runScript([DIGEST, root, "--session", SESS, "--json"], { encoding: "utf8", env: env(root) });
   expect(r.status, r.stderr).toBe(0);
   return JSON.parse(r.stdout);
 }
 
 function digestMarkdown(root: string): string {
-  const r = spawnSync("node", [DIGEST, root, "--session", SESS], { encoding: "utf8", env: env(root) });
+  const r = runScript([DIGEST, root, "--session", SESS], { encoding: "utf8", env: env(root) });
   expect(r.status, r.stderr).toBe(0);
   return r.stdout;
 }
@@ -295,7 +296,7 @@ describe("a judged issue on the final outcome is the run's outcome, on time or l
   it("a late hand-back that no condition edge handles settles as unrouted, listed under Problems with its message", async () => {
     const root = await installed();
     // The route check needs an active workflow (160): render the orchestrator, then set the session's.
-    execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: home },
     });
     const set = projectScript(root, "maestro-set-session-workflow.cjs", ["feature"]);

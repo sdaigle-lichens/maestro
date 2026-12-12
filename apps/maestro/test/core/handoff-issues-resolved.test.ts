@@ -8,11 +8,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -50,7 +51,7 @@ afterEach(() => {
 });
 
 function issues(): string {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "handoff-issues"], {
+  const r = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "handoff-issues"], {
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: SESS }),
   });

@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -25,6 +25,7 @@ import { checkPayload } from "../../src/core/handoff-check.js";
 import { handbackHandoff, hasHandbackCall, awaitHandback, runProfile } from "../../src/core/handoff-label.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript, runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -91,7 +92,7 @@ function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 }
 
 function run(file: string, args: string[], root: string, sessionId: string | null, input?: unknown) {
-  const r = spawnSync("node", [file, ...args], {
+  const r = runScript([file, ...args], {
     encoding: "utf8",
     env: env(root, sessionId),
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),
@@ -171,7 +172,7 @@ function inject(root: string, agent: string, id: string): string {
 
 // A meeting needs a ready project (its start runs the readiness check), so render first.
 function startMeeting(root: string) {
-  execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+  runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
     env: env(root, null),
   });
   const m = run(
@@ -209,7 +210,7 @@ describe("readiness check compares versions semantically (087 item 1)", () => {
 
   async function project(stamp: string | undefined): Promise<string> {
     const root = await installed();
-    execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: env(root, null),
     });
     const current = readConfig(root)!;
@@ -1278,7 +1279,7 @@ describe("installStatus().appBehind agrees with the terminal readiness check (08
     execFileSync("git", ["init", "-q"], { cwd: root });
     writeConfig(root, cfg);
     await installRuntime(root, plugin, ...dbs());
-    execFileSync("node", [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+    runScriptOrThrow([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
       env: env(root, null),
     });
     const next = { ...readConfig(root)! } as MaestroConfigV3 & { runtimeVersion?: unknown };

@@ -12,6 +12,7 @@ import { spawnSync } from "node:child_process";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { projectKeyFor, readApproval, stopCommitFor } from "../../src/core/manager-approval.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 const GATE = path.join(scripts, "maestro-human-review-gate.js");
@@ -79,13 +80,13 @@ function workerAt(stop: Stop) {
 }
 
 const cli = (args: string[], runtime?: "docker") =>
-  spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: env(runtime) });
+  runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: env(runtime) });
 
 const check = (stop: Stop, runtime?: "docker", sha?: string) =>
   cli(["approval-check", "--task", TASK, "--stop", stop, ...(sha ? ["--commit", sha] : [])], runtime);
 
 function hook(payload: Record<string, unknown>, runtime?: "docker") {
-  const out = spawnSync("node", [GATE], {
+  const out = runScript([GATE], {
     input: JSON.stringify({ cwd: root, hook_event_name: "PreToolUse", ...payload }),
     encoding: "utf8",
     env: env(runtime),
@@ -119,7 +120,7 @@ function userAnswers(stop: Stop, sha: string, answer = "Approve") {
     tool_name: "AskUserQuestion",
     tool_input: { questions: [{ question: question!, options: [{ label: "Approve" }, { label: "Reject" }] }] },
   });
-  spawnSync("node", [GATE], {
+  runScript([GATE], {
     input: JSON.stringify({
       cwd: root,
       session_id: MANAGER_SID,

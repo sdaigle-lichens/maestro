@@ -7,11 +7,11 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { managedSettingsJson, secretFileDenyRules } from "../../src/core/worker-runtime.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const HOOK = fileURLToPath(new URL("../../../../plugins/maestro/scripts/maestro-secret-guard.js", import.meta.url));
 const ASK_NAMES = "ask the user for the variable NAMES";
@@ -39,7 +39,7 @@ function runHook(payload: unknown, runtime: string | null = "docker", rawStdin?:
   if (runtime !== null) extra.MAESTRO_WORKER_RUNTIME = runtime;
   const env = pinnedEnv(home, extra);
   if (runtime === null) delete env.MAESTRO_WORKER_RUNTIME;
-  const r = spawnSync("node", [HOOK], {
+  const r = runScript([HOOK], {
     input: rawStdin ?? JSON.stringify(payload),
     env,
     encoding: "utf8",

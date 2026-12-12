@@ -6,7 +6,6 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { pinnedEnv } from "../helpers/env.js";
@@ -19,6 +18,7 @@ import { resolvedRoutesFrom } from "../../src/core/handoffs.js";
 import { writeConfig } from "../../src/core/config.js";
 import { syncProjectHandoffs } from "../../src/core/handoff-sync.js";
 import type { MaestroWorkflowV3 } from "../../src/core/types.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(here, "../../../../plugins/maestro/scripts/maestro-workflow-drift.cjs");
@@ -158,7 +158,7 @@ describe("227: the drift check offers the route only to a project that lacks it"
     const root = path.join(tmp, `d${n++}`);
     fs.mkdirSync(path.join(root, ".claude"), { recursive: true });
     fs.writeFileSync(path.join(root, ".claude", "maestro.json"), JSON.stringify(cfg));
-    const res = spawnSync("node", [SCRIPT, root], { encoding: "utf8", env: pinnedEnv(home) });
+    const res = runScript([SCRIPT, root], { encoding: "utf8", env: pinnedEnv(home) });
     expect(res.status).toBe(0);
     return JSON.parse(res.stdout) as Out;
   };

@@ -9,12 +9,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { APPROVAL_GUARD_MATCHER, CHANNEL_GUARD_MATCHER } from "../../src/core/install.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -40,7 +40,7 @@ afterEach(() => {
 
 /** Run the shipped guard on one REPL call. Returns true when it denies (writes a deny decision). */
 function denies(code: string, session = "worker-187"): boolean {
-  const res = spawnSync("node", [GUARD], {
+  const res = runScript([GUARD], {
     input: JSON.stringify({ cwd: root, session_id: session, tool_name: "REPL", tool_input: { code } }),
     encoding: "utf8",
     env: pinnedEnv(home, {
@@ -56,7 +56,7 @@ function denies(code: string, session = "worker-187"): boolean {
 
 /** The same judgement for a Bash call, for parity checks. */
 function deniesBash(command: string): boolean {
-  const res = spawnSync("node", [GUARD], {
+  const res = runScript([GUARD], {
     input: JSON.stringify({ cwd: root, session_id: "worker-187", tool_name: "Bash", tool_input: { command } }),
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: root, MAESTRO_APPROVALS_DIR: path.dirname(recordFile) }),
@@ -171,7 +171,7 @@ describe("evasion spellings are denied (resolved or refused as unjudgeable)", ()
     }
   });
   it("tells the caller how to rewrite a refused call", () => {
-    const res = spawnSync("node", [GUARD], {
+    const res = runScript([GUARD], {
       input: JSON.stringify({
         cwd: root,
         session_id: "worker-187",

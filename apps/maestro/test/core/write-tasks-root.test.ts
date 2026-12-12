@@ -6,11 +6,11 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(findUpPluginRoot(here)!, "scripts", "maestro-write-tasks.cjs");
@@ -38,7 +38,7 @@ function write(cwd: string, projectDir?: string) {
   const childEnv: NodeJS.ProcessEnv = { ...process["env"] };
   delete childEnv.CLAUDE_PROJECT_DIR;
   if (projectDir) childEnv.CLAUDE_PROJECT_DIR = projectDir;
-  const r = spawnSync("node", [SCRIPT, json], { cwd, env: childEnv, encoding: "utf8" });
+  const r = runScript([SCRIPT, json], { cwd, env: childEnv, encoding: "utf8" });
   expect(r.status, r.stderr).toBe(0);
 }
 
@@ -104,7 +104,7 @@ describe("maestro-write-tasks blockedBy on existing tasks", () => {
     fs.writeFileSync(json, JSON.stringify(slices));
     const childEnv: NodeJS.ProcessEnv = { ...process["env"], HOME: tmp, CLAUDE_PROJECT_DIR: repo };
     delete childEnv.CLAUDE_CODE_SESSION_ID;
-    return spawnSync("node", [SCRIPT, json], { cwd: repo, env: childEnv, encoding: "utf8" });
+    return runScript([SCRIPT, json], { cwd: repo, env: childEnv, encoding: "utf8" });
   }
 
   const slice = (title: string, blockedBy: unknown[]) => ({
@@ -156,7 +156,7 @@ describe("maestro-write-tasks touchedSurfaces", () => {
     fs.writeFileSync(json, JSON.stringify(slices));
     const childEnv: NodeJS.ProcessEnv = { ...process["env"], HOME: tmp, CLAUDE_PROJECT_DIR: repo };
     delete childEnv.CLAUDE_CODE_SESSION_ID;
-    return spawnSync("node", [SCRIPT, json], { cwd: repo, env: childEnv, encoding: "utf8" });
+    return runScript([SCRIPT, json], { cwd: repo, env: childEnv, encoding: "utf8" });
   }
 
   const slice = (extra: Record<string, unknown>) => ({

@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -19,6 +19,7 @@ import { readEpicState } from "../../src/core/epics.js";
 import { projectLabelFor } from "../../src/core/worker-runtime.js";
 import { runPrune, PRUNE_INSPECT_FORMAT, type DockerRun, type DockerResult } from "../../src/core/worker-prune.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -157,7 +158,7 @@ function childEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
 }
 
 function run(script: string, args: string[], extra: Record<string, string> = {}) {
-  const res = spawnSync("node", [path.join(root, script), ...args], { encoding: "utf8", env: childEnv(extra) });
+  const res = runScript([path.join(root, script), ...args], { encoding: "utf8", env: childEnv(extra) });
   return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
 

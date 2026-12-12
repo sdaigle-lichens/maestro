@@ -32,6 +32,7 @@ import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { refreshSteps } from "../../../../scripts/refresh-runtime.mjs";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -69,7 +70,7 @@ async function project(): Promise<string> {
 }
 
 function install(root: string, ...flags: string[]) {
-  return JSON.parse(execFileSync("node", [INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) }));
+  return JSON.parse(runScriptOrThrow([INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) }));
 }
 
 /** A tracked handoff route whose file is this checkout's seed. */
@@ -208,7 +209,7 @@ describe("a refresh in a git worktree writes only from that worktree (171)", () 
     });
   const installerOf = (root: string) => path.join(root, "plugins", "maestro", "scripts", "maestro-install.js");
   const installIn = (root: string, ...flags: string[]) =>
-    JSON.parse(execFileSync("node", [installerOf(root), root, ...flags], { encoding: "utf8", env: gitEnv() }));
+    JSON.parse(runScriptOrThrow([installerOf(root), root, ...flags], { encoding: "utf8", env: gitEnv() }));
 
   /** A main checkout with its tracked runtime committed, and a worktree of it on its own branch. */
   async function pairOnDisk(): Promise<{ main: string; wt: string }> {

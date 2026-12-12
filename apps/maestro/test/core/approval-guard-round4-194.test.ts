@@ -8,11 +8,11 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { approvalGuardHit, type ApprovalGuardDirs } from "../../src/core/approval-guard.js";
 import { classifyApprovalPrompt } from "../../src/core/manager-approval.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const PLUGIN = path.resolve(__dirname, "../../../../plugins/maestro");
 const GUARD = path.join(PLUGIN, "scripts", "maestro-approval-guard.js");
@@ -192,7 +192,7 @@ describe("the plugin guard script refuses the generic-rule forms through the rea
   afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   const run = (command: string) => {
-    const out = spawnSync("node", [GUARD], {
+    const out = runScript([GUARD], {
       input: JSON.stringify({
         cwd: root,
         session_id: "worker-r4",

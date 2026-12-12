@@ -24,6 +24,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -58,7 +59,7 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 function run(root: string, script: string, args: string[]) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, { ...GIT_IDENTITY, CLAUDE_PROJECT_DIR: root }),
   });

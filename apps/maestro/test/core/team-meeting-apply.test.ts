@@ -7,7 +7,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import {
   applyAutoTier,
@@ -19,6 +18,7 @@ import {
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { runScript } from "../helpers/run-script.js";
 
 const row = (id: string, kind: string, target: string, extra: Partial<TallyRow> = {}): TallyRow => ({
   id,
@@ -171,7 +171,7 @@ afterEach(() => {
 
 function cli(root: string, args: string[]) {
   const e: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: tmp, CLAUDE_CODE_SESSION_ID: SESSION };
-  const r = spawnSync("node", [path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
+  const r = runScript([path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
     encoding: "utf8",
     env: e,
   });

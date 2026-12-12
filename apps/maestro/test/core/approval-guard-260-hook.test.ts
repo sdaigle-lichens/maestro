@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { runScript } from "../helpers/run-script.js";
 
 const HOOK = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-approval-guard.js");
 const PLUGIN_SCRIPTS = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
@@ -48,7 +48,7 @@ const put = (file: string, text: string) => {
 function runHook(command: string) {
   const env: Record<string, string> = { PATH: process.env.PATH ?? "", HOME: tmp };
   const payload = { tool_name: "Bash", tool_input: { command }, cwd: tmp };
-  const r = spawnSync("node", [HOOK], { env, input: JSON.stringify(payload), encoding: "utf8" });
+  const r = runScript([HOOK], { env, input: JSON.stringify(payload), encoding: "utf8" });
   expect(r.status).toBe(0);
   if (!r.stdout.trim()) return null;
   const out = JSON.parse(r.stdout).hookSpecificOutput;

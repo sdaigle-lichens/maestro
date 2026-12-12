@@ -8,7 +8,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { mergeSlice, resolveManagerPlainQuestions } from "../../src/core/config.js";
@@ -21,6 +20,7 @@ import {
 } from "../../src/core/manager-question-gate.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -122,7 +122,7 @@ describe("the manager question gate hook (266)", () => {
     );
 
   function hook(session: string, toolInput: unknown = PLAIN, script = HOOK, tool = "AskUserQuestion") {
-    const r = spawnSync("node", [script], {
+    const r = runScript([script], {
       input: JSON.stringify({
         cwd: root,
         session_id: session,
@@ -197,7 +197,7 @@ describe("the manager question gate hook (266)", () => {
     fs.writeFileSync(bundle, "throw new Error('broken');\n");
     expect(hook(MGR, PLAIN, script)).toBeNull();
 
-    const r = spawnSync("node", [HOOK], { input: "not json", encoding: "utf8", env: pinnedEnv(tmp) });
+    const r = runScript([HOOK], { input: "not json", encoding: "utf8", env: pinnedEnv(tmp) });
     expect(r.status).toBe(0);
     expect(r.stdout.trim()).toBe("");
   });

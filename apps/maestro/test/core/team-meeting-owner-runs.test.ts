@@ -10,13 +10,13 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { agentRunsFromLog, resumeTarget } from "../../src/core/agent-runs.js";
 import type { DecisionRecord, TallyRow } from "../../src/core/team-meeting.js";
 import type { MaestroConfigV3, MaestroSession } from "../../src/core/types.js";
+import { runScript } from "../helpers/run-script.js";
 
 const PLUGIN_ROOT = findUpPluginRoot(path.dirname(new URL(import.meta.url).pathname))!;
 const PLUGIN_SCRIPTS = path.join(PLUGIN_ROOT, "scripts");
@@ -77,7 +77,7 @@ function readLog(root: string): Record<string, unknown>[] {
 
 function spawn(script: string, args: string[], root: string, input?: unknown) {
   const e: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PROJECT_DIR: root, HOME: tmp, CLAUDE_CODE_SESSION_ID: SESSION };
-  const r = spawnSync("node", [path.join(PLUGIN_SCRIPTS, script), ...args], {
+  const r = runScript([path.join(PLUGIN_SCRIPTS, script), ...args], {
     input: input === undefined ? undefined : JSON.stringify(input),
     encoding: "utf8",
     env: e,

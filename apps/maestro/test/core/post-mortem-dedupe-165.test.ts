@@ -6,13 +6,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -67,7 +68,7 @@ function env(root: string): NodeJS.ProcessEnv {
 }
 
 function projectScript(root: string, name: string, args: string[], input?: unknown) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: env(root),
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),
@@ -148,7 +149,7 @@ const finalTranscript = (report: string) =>
 const OK = '"verdict": "SUCCESS"\nHANDOFF: success';
 
 function digestLog(root: string): Record<string, any> {
-  const r = spawnSync("node", [DIGEST, root, "--session", SESS, "--json"], { encoding: "utf8", env: env(root) });
+  const r = runScript([DIGEST, root, "--session", SESS, "--json"], { encoding: "utf8", env: env(root) });
   expect(r.status, r.stderr).toBe(0);
   return JSON.parse(r.stdout);
 }

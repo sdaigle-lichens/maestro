@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -29,6 +29,7 @@ import { approveStop, escalateStop, projectKeyFor, recordUserAnswer } from "../.
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -195,7 +196,7 @@ function script(root: string, name: string, args: string[], extra: NodeJS.Proces
     fs.rmSync(TRACES(), { recursive: true, force: true });
     fs.mkdirSync(TRACES(), { recursive: true });
   }
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     cwd,
     encoding: "utf8",
     env: envFor(root, extra),

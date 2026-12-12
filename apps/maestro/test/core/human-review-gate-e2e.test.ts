@@ -5,10 +5,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const repo = path.resolve(__dirname, "../../../..");
 const SCRIPTS = {
@@ -35,11 +35,11 @@ describe.each(Object.entries(SCRIPTS))("human review gate e2e (%s copy)", (_name
 
   const env = () => pinnedEnv(root, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: SID });
   const cli = (...args: string[]) => {
-    const r = spawnSync("node", [CLI, ...args], { encoding: "utf8", env: env(), cwd: root });
+    const r = runScript([CLI, ...args], { encoding: "utf8", env: env(), cwd: root });
     expect(r.status, r.stderr).toBe(0);
   };
   const ask = (payload: object = {}) => {
-    const r = spawnSync("node", [script], {
+    const r = runScript([script], {
       input: JSON.stringify({
         cwd: root,
         session_id: SID,
@@ -111,7 +111,7 @@ describe.each(Object.entries(SCRIPTS))("human review gate e2e (%s copy)", (_name
     cli("plan", "human review");
     expect(ask({ tool_name: "Bash" })).toBeNull();
     const e = pinnedEnv(root, { CLAUDE_PROJECT_DIR: root }); // no session id anywhere
-    const noId = spawnSync("node", [script], {
+    const noId = runScript([script], {
       input: JSON.stringify({ cwd: root, hook_event_name: "PreToolUse", tool_name: "AskUserQuestion" }),
       encoding: "utf8",
       env: e,
@@ -119,7 +119,7 @@ describe.each(Object.entries(SCRIPTS))("human review gate e2e (%s copy)", (_name
     expect(noId.status).toBe(0);
     expect(noId.stdout).toBe("");
     for (const input of ["", "{}", "[]", "null"]) {
-      const r = spawnSync("node", [script], { input, encoding: "utf8", env: e });
+      const r = runScript([script], { input, encoding: "utf8", env: e });
       expect(r.status).toBe(0);
       expect(r.stdout).toBe("");
     }

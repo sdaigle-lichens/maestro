@@ -8,9 +8,9 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const CLI = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
 
@@ -72,7 +72,7 @@ function cli(args: string[], opts: { session?: string | null; input?: string } =
   delete env.MAESTRO_WORKER_RUNTIME;
   if (opts.session === null) delete env.CLAUDE_CODE_SESSION_ID;
   else env.CLAUDE_CODE_SESSION_ID = opts.session ?? OWN_SESSION;
-  return spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env, input: opts.input ?? "" });
+  return runScript([CLI, ...args], { cwd: root, encoding: "utf8", env, input: opts.input ?? "" });
 }
 
 function writeClaim(sessionName: string | null) {

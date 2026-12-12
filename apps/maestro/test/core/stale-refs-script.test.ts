@@ -6,10 +6,10 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(here, "../../../../plugins/maestro/scripts/maestro-stale-refs.cjs");
@@ -37,7 +37,7 @@ function project(files: Record<string, string | object>): string {
 }
 
 function run(args: string[], env: NodeJS.ProcessEnv = {}, cwd?: string) {
-  const res = spawnSync("node", [SCRIPT, ...args], {
+  const res = runScript([SCRIPT, ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, env),
     cwd,
@@ -92,7 +92,7 @@ describe("maestro-stale-refs.cjs", () => {
     const env = { ...process.env, HOME: home };
     delete env.CLAUDE_PROJECT_DIR;
     delete env.CLAUDE_CODE_SESSION_ID;
-    const res = spawnSync("node", [SCRIPT], { encoding: "utf8", env, cwd: root });
+    const res = runScript([SCRIPT], { encoding: "utf8", env, cwd: root });
     expect(JSON.parse(res.stdout).dangling.map((d: { id: string }) => d.id)).toEqual(["ghost"]);
   });
 

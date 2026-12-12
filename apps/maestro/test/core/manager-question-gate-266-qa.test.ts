@@ -5,7 +5,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { createEpic, setManager } from "../../src/core/epics.js";
@@ -13,6 +12,7 @@ import { escalationMarker } from "../../src/core/manager-approval.js";
 import { MANAGER_QUESTION_MARKER } from "../../src/core/manager-question-gate.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -56,7 +56,7 @@ describe("manager question gate hook: QA gaps (266)", () => {
   });
 
   function run(session: string, toolInput: unknown, script = HOOK) {
-    const r = spawnSync("node", [script], {
+    const r = runScript([script], {
       input: JSON.stringify({
         cwd: root,
         session_id: session,
@@ -180,7 +180,7 @@ describe("same-class probes: unmarked approval-looking questions in the manager 
   });
   afterEach(() => fs.rmSync(tmp2, { recursive: true, force: true }));
   it.each(probes)("refuses %s from the manager", (_name, toolInput) => {
-    const r = spawnSync("node", [HOOK], {
+    const r = runScript([HOOK], {
       input: JSON.stringify({
         cwd: root2,
         session_id: MGR,

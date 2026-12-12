@@ -19,6 +19,7 @@ import { parseGapsHandled } from "../../src/core/handoff-channels.js";
 import { defaultV3Config } from "../../src/core/seed.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -95,7 +96,7 @@ function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 }
 
 function script(dir: string, name: string, args: string[], sessionId: string | null, input?: unknown) {
-  const r = spawnSync("node", [path.join(dir, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(dir, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: env(dir, sessionId),
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),

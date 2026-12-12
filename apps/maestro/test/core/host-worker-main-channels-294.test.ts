@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -19,6 +19,7 @@ import { SHARED_WRITABLE_DIRS } from "../../src/core/worker-runtime.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -85,7 +86,7 @@ function git(cwd: string, ...args: string[]): string {
 
 /** Runs `projectDir`'s own installed script, as a session started in `projectDir` does. */
 function script(projectDir: string, name: string, args: string[], input?: unknown): string {
-  const r = spawnSync("node", [path.join(projectDir, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(projectDir, ".claude", "scripts", name), ...args], {
     cwd: projectDir,
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: projectDir, CLAUDE_CODE_SESSION_ID: SESSION }),

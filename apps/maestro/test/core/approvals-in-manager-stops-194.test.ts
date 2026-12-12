@@ -24,6 +24,7 @@ import {
   type ApprovalStop,
 } from "../../src/core/manager-approval.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 const GATE = path.join(scripts, "maestro-human-review-gate.js");
@@ -97,7 +98,7 @@ function workerAt(stop: Stop) {
 }
 
 const cli = (args: string[], runtime?: "docker") =>
-  spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: env(runtime) });
+  runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: env(runtime) });
 
 const check = (stop: Stop, runtime?: "docker") =>
   cli(["approval-check", "--task", TASK, "--stop", stop, "--commit", commit], runtime);
@@ -108,7 +109,7 @@ const escalate = (stop: Stop, reason = "user-approval") =>
 
 /** Run a hook script with a payload; returns the PreToolUse decision, or null when it allows. */
 function hook(payload: Record<string, unknown>, runtime?: "docker") {
-  const out = spawnSync("node", [GATE], {
+  const out = runScript([GATE], {
     input: JSON.stringify({ cwd: root, hook_event_name: "PreToolUse", ...payload }),
     encoding: "utf8",
     env: env(runtime),
@@ -142,7 +143,7 @@ function managerAsks(question: string) {
 
 /** The recording hook (PostToolUse, manager session) after the user answered `answer` to `question`. */
 function userAnswered(question: string, answer: string) {
-  spawnSync("node", [GATE], {
+  runScript([GATE], {
     input: JSON.stringify({
       cwd: root,
       session_id: MANAGER_SID,

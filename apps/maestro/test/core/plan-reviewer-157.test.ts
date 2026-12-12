@@ -23,6 +23,7 @@ import { listTasks } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -85,7 +86,7 @@ function frontmatter(text: string): Record<string, string> {
 }
 
 function runHook(script: string, root: string, payload: Record<string, unknown>) {
-  const r = spawnSync("node", [script], {
+  const r = runScript([script], {
     input: JSON.stringify(payload),
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: root }),
@@ -94,7 +95,7 @@ function runHook(script: string, root: string, payload: Record<string, unknown>)
 }
 
 function projectScript(root: string, name: string, args: string[], payload?: Record<string, unknown>) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: SESS }),
     ...(payload !== undefined ? { input: JSON.stringify(payload) } : {}),

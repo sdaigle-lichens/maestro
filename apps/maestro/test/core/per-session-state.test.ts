@@ -25,6 +25,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { isSessionLive } from "../../src/core/claims.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -80,7 +81,7 @@ function hookEnv(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 
 /** Run an installed hook on stdin. Returns stdout, exit code and stderr — never throws. */
 function hook(root: string, script: string, payload: unknown, sessionId: string | null = SESSION_A) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script)], {
+  const res = runScript([path.join(root, ".claude", "scripts", script)], {
     input: JSON.stringify(payload),
     encoding: "utf8",
     env: hookEnv(root, sessionId),
@@ -90,7 +91,7 @@ function hook(root: string, script: string, payload: unknown, sessionId: string 
 
 /** Run an installed CLI with argv (no stdin) — the scripts that resolve from the env var alone. */
 function cli(root: string, script: string, args: string[], sessionId: string | null = SESSION_A) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     encoding: "utf8",
     env: hookEnv(root, sessionId),
   });

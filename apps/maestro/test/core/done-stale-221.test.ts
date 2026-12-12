@@ -8,10 +8,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 function run(args: string[], container: boolean) {
-  const res = spawnSync("node", [path.join(scripts, "maestro-task-status.cjs"), ...args], {
+  const res = runScript([path.join(scripts, "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, {
       CLAUDE_PROJECT_DIR: root,

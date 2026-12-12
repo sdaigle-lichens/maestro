@@ -7,10 +7,10 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = path.resolve(here, "../../../../plugins/maestro");
@@ -43,7 +43,7 @@ function run(root: string, ...flags: string[]) {
 }
 
 function runEnv(extra: NodeJS.ProcessEnv, root: string, ...flags: string[]) {
-  const res = spawnSync(process.execPath, [SCRIPT, root, ...flags], {
+  const res = runScript([SCRIPT, root, ...flags], {
     encoding: "utf8",
     env: pinnedEnv(home, extra),
   });
@@ -647,7 +647,7 @@ describe("maestro-sandbox-allow.cjs herdr decline record, gaps", () => {
   }
   // The raw spawn, for a run that may print nothing (an uncaught write error).
   function rawRun(extra: NodeJS.ProcessEnv, root: string, ...flags: string[]) {
-    return spawnSync(process.execPath, [SCRIPT, root, ...flags], { encoding: "utf8", env: pinnedEnv(home, extra) });
+    return runScript([SCRIPT, root, ...flags], { encoding: "utf8", env: pinnedEnv(home, extra) });
   }
   const writeRecord = (root: string, content: string) => {
     fs.mkdirSync(path.dirname(recordFile(root)), { recursive: true });

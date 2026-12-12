@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -19,6 +19,7 @@ import { defaultBranch, type GitRunner } from "../../src/core/landing-guards.js"
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -66,7 +67,7 @@ function gitMayFail(cwd: string, ...args: string[]): { ok: boolean; out: string 
 }
 
 function cli(root: string, args: string[], sessionId?: string) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, {
       ...IDENTITY,

@@ -24,6 +24,7 @@ import {
 import { uninstallRuntime } from "../../src/core/uninstall.js";
 import { channelPathFor } from "../../src/core/handoff-channels.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -74,14 +75,14 @@ const DBS = () => [
 const appInstall = (root: string) => installRuntime(root, PLUGIN_ROOT, ...(DBS() as [string, string, string]));
 const scriptInstall = (root: string) =>
   JSON.parse(
-    execFileSync("node", [path.join(SCRIPTS, "maestro-install.js"), root], {
+    runScriptOrThrow([path.join(SCRIPTS, "maestro-install.js"), root], {
       encoding: "utf8",
       env: pinnedEnv(tmp),
     })
   );
 const scriptUninstall = (root: string, ...args: string[]) =>
   JSON.parse(
-    execFileSync("node", [path.join(SCRIPTS, "maestro-uninstall.js"), root, ...args], {
+    runScriptOrThrow([path.join(SCRIPTS, "maestro-uninstall.js"), root, ...args], {
       encoding: "utf8",
       env: pinnedEnv(tmp),
     })

@@ -6,12 +6,13 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const PLUGIN_ROOT = findUpPluginRoot(path.dirname(fileURLToPath(import.meta.url)))!;
 const SESSION = "sess-sync-196";
@@ -44,7 +45,7 @@ afterEach(() => {
 });
 
 function cli(args: string[]) {
-  return spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  return runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: {
       ...process.env,

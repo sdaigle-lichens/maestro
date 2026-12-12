@@ -6,12 +6,13 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const INSTALLER = path.join(findUpPluginRoot(here)!, "scripts", "maestro-install.js");
@@ -46,7 +47,7 @@ function project(): string {
 }
 
 function run(root: string, ...flags: string[]) {
-  const r = spawnSync("node", [INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
+  const r = runScript([INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
   return { status: r.status, json: JSON.parse(r.stdout.trim().split("\n").pop()!) };
 }
 
@@ -199,11 +200,11 @@ describe("maestro-install.js formatter ignore step", () => {
     // Only the managed folders, never `.`: formatting the installed scripts' bundles cost 18 s (277),
     // and prettier applies the ignore file to paths named on its command line too.
     const prettierWrite = (root: string) =>
-      spawnSync(
-        process.execPath,
-        [prettierBin, "--write", "--no-error-on-unmatched-pattern", ".claude/reports", ".claude/handoffs"],
-        { cwd: root, encoding: "utf8", env: pinnedEnv(home) }
-      );
+      runScript([prettierBin, "--write", "--no-error-on-unmatched-pattern", ".claude/reports", ".claude/handoffs"], {
+        cwd: root,
+        encoding: "utf8",
+        env: pinnedEnv(home),
+      });
 
     // Control: no ignore file, so prettier rewrites managed files and the sync reports them stale.
     const control = project();

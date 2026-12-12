@@ -8,13 +8,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -55,7 +56,7 @@ function hookEnv(projectDir: string, sessionId: string): NodeJS.ProcessEnv {
 }
 
 function cli(dir: string, args: string[], sessionId: string) {
-  const r = spawnSync("node", [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const r = runScript([path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: hookEnv(dir, sessionId),
   });
@@ -152,7 +153,7 @@ describe("handoff-issues worktree note (104)", () => {
 
 describe("SubagentStart worktree block (104)", () => {
   function startHook(root: string, sessionId: string) {
-    return spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-inject-agent-context.cjs")], {
+    return runScript([path.join(root, ".claude", "scripts", "maestro-inject-agent-context.cjs")], {
       encoding: "utf8",
       env: hookEnv(root, sessionId),
       input: JSON.stringify({

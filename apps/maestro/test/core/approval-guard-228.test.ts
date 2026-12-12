@@ -9,10 +9,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { approvalGuardHit, type ApprovalGuardDirs } from "../../src/core/approval-guard.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const GUARD = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-approval-guard.js");
 
@@ -142,7 +142,7 @@ describe("a file run through an interpreter is judged when it runs (228)", () =>
   it("the hook's pre-filter passes an interpreter call that does not name Maestro, and the hook denies it", () => {
     const file = put("run.js", REAL.js);
     expect(file).not.toContain("maestro");
-    const res = spawnSync("node", [GUARD], {
+    const res = runScript([GUARD], {
       input: JSON.stringify({ tool_name: "Bash", tool_input: { command: `node ${file}` }, cwd: tmp }),
       encoding: "utf8",
       env: pinnedEnv(tmp, { MAESTRO_APPROVALS_DIR: dirs.approvals }),

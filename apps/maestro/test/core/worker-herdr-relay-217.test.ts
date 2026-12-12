@@ -35,6 +35,7 @@ import {
   type ImageSpec,
 } from "../../src/core/worker-runtime.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -84,7 +85,7 @@ describe("hookStateFor (217)", () => {
     for (const [ev, want] of cases) {
       const file = path.join(tmp, "state");
       fs.rmSync(file, { force: true });
-      const r = spawnSync("node", [script], {
+      const r = runScript([script], {
         input: JSON.stringify(ev),
         env: { PATH: process.env.PATH, [HERDR_STATE_FILE_ENV]: file },
       });
@@ -98,7 +99,7 @@ describe("hookStateFor (217)", () => {
     fs.writeFileSync(script, herdrStateScript());
     const file = path.join(tmp, "sub", "state");
     const run = (input: string, env: Record<string, string> = { [HERDR_STATE_FILE_ENV]: file }) =>
-      spawnSync("node", [script], { input, env: { PATH: process.env.PATH, ...env } });
+      runScript([script], { input, env: { PATH: process.env.PATH, ...env } });
     expect(run(JSON.stringify({ hook_event_name: "UserPromptSubmit" })).status).toBe(0);
     expect(run(JSON.stringify({ hook_event_name: "Stop" })).status).toBe(0);
     const rec = readStateFile(file)!;
@@ -229,7 +230,7 @@ describe("the relay (217)", () => {
     const file = path.join(tmp, "fresh", "kept", HERDR_STATE_FILE_NAME);
     const script = path.join(tmp, "herdr-state-fresh.cjs");
     fs.writeFileSync(script, herdrStateScript());
-    const r = spawnSync("node", [script], {
+    const r = runScript([script], {
       input: JSON.stringify({ hook_event_name: "SessionStart" }),
       env: { PATH: process.env.PATH ?? "", HOME: tmp, [HERDR_STATE_FILE_ENV]: file },
       encoding: "utf8",
@@ -379,13 +380,13 @@ describe("the real launcher (217)", () => {
       HERDR_LOG: herdrLog,
       ...extra,
     };
-    const tag = spawnSync("node", [path.join(root, LAUNCHER), "image", "--print-tag"], {
+    const tag = runScript([path.join(root, LAUNCHER), "image", "--print-tag"], {
       encoding: "utf8",
       env,
     }).stdout.trim();
     env.EXISTING_TAG = tag;
     if (!withHerdr) fs.rmSync(path.join(bin, "herdr"), { force: true });
-    return spawnSync("node", [path.join(root, LAUNCHER), ...args], { encoding: "utf8", env });
+    return runScript([path.join(root, LAUNCHER), ...args], { encoding: "utf8", env });
   }
   const herdrCalls = () => (fs.existsSync(herdrLog) ? fs.readFileSync(herdrLog, "utf8").trim().split("\n") : []);
   const states = () =>
@@ -484,7 +485,7 @@ describe("the real launcher (217)", () => {
         HERDR_PANE_ID: "p_5",
         RUN_EXIT: "4",
       };
-      env.EXISTING_TAG = spawnSync("node", [path.join(root, LAUNCHER), "image", "--print-tag"], {
+      env.EXISTING_TAG = runScript([path.join(root, LAUNCHER), "image", "--print-tag"], {
         encoding: "utf8",
         env,
       }).stdout.trim();

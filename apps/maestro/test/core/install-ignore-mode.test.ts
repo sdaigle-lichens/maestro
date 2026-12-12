@@ -6,11 +6,12 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_SCRIPTS = path.join(findUpPluginRoot(here)!, "scripts");
@@ -37,7 +38,7 @@ function gitProject(): string {
 }
 
 function run(root: string, ...flags: string[]) {
-  const r = spawnSync("node", [INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
+  const r = runScript([INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
   return { status: r.status, json: JSON.parse(r.stdout.trim().split("\n").pop()!) };
 }
 
@@ -273,7 +274,7 @@ describe("maestro-uninstall.js --purge and the ignored-mode settings.local.json 
 });
 
 function uninstall(root: string, ...flags: string[]) {
-  const r = spawnSync("node", [UNINSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
+  const r = runScript([UNINSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
   return { status: r.status, json: JSON.parse(r.stdout.trim().split("\n").pop()!) };
 }
 

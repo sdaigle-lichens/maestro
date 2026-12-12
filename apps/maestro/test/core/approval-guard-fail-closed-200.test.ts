@@ -6,9 +6,9 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const GUARD = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-approval-guard.js");
 
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 function decide(toolName: string, toolInput: Record<string, unknown>) {
-  const res = spawnSync("node", [guard], {
+  const res = runScript([guard], {
     input: JSON.stringify({ cwd: tmp, session_id: "s200", tool_name: toolName, tool_input: toolInput }),
     encoding: "utf8",
     env: pinnedEnv(tmp, { MAESTRO_APPROVALS_DIR: path.join(tmp, "approvals") }),

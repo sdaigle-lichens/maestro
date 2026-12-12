@@ -7,9 +7,9 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const HOOK = fileURLToPath(new URL("../../../../plugins/maestro/scripts/maestro-secret-guard.js", import.meta.url));
 const E = [".", "env"].join("");
@@ -29,7 +29,7 @@ afterAll(() => {
 
 function refusedFor(command: string): boolean {
   const env = pinnedEnv(home, { MAESTRO_WORKER_RUNTIME: "docker" });
-  const r = spawnSync("node", [HOOK], {
+  const r = runScript([HOOK], {
     input: JSON.stringify({ tool_name: "Bash", tool_input: { command } }),
     env,
     encoding: "utf8",

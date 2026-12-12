@@ -7,13 +7,14 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach } from
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fileURLToPath } from "node:url";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -71,12 +72,12 @@ function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 function hook(root: string, payload: unknown, opts: { script?: string; envSession?: string | null } = {}) {
   const script = opts.script ?? path.join(root, ".claude", "scripts", "maestro-session-name.cjs");
   const input = typeof payload === "string" ? payload : JSON.stringify(payload);
-  const res = spawnSync("node", [script], { encoding: "utf8", env: env(root, opts.envSession ?? null), input });
+  const res = runScript([script], { encoding: "utf8", env: env(root, opts.envSession ?? null), input });
   return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
 
 function cli(root: string, script: string, args: string[], session: string | null, input = "") {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     encoding: "utf8",
     env: env(root, session),
     input,
@@ -518,7 +519,7 @@ function hookFrom(
   const env = pinnedEnv(tmp, { CLAUDE_CODE_SESSION_ID: opts.session ?? W });
   if (opts.projectDir) env.CLAUDE_PROJECT_DIR = opts.projectDir;
   else delete env.CLAUDE_PROJECT_DIR;
-  const res = spawnSync("node", [script], { encoding: "utf8", env, input: JSON.stringify({ ...payload, cwd }) });
+  const res = runScript([script], { encoding: "utf8", env, input: JSON.stringify({ ...payload, cwd }) });
   return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
 

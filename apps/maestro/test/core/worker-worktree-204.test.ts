@@ -8,13 +8,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot, GITIGNORE_ENTRIES, workerSandboxEntries } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -52,7 +53,7 @@ function cli(
     CLAUDE_CODE_SESSION_ID: sessionId,
   };
   delete env.MAESTRO_WORKER_RUNTIME;
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     cwd: projectDir,
     encoding: "utf8",
     env,
@@ -383,7 +384,7 @@ describe.each([
 ] as const)("a worktree session's epic report and channel payload land in main (204): %s", (_label, at) => {
   // The shell and cwd are the task worktree; the scripts resolve the project from CLAUDE_PROJECT_DIR.
   function fromWorktree(root: string, wt: string, script: string, args: string[], stdin?: string) {
-    const r = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+    const r = runScript([path.join(root, ".claude", "scripts", script), ...args], {
       cwd: wt,
       encoding: "utf8",
       input: stdin,

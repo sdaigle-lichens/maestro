@@ -14,6 +14,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { findStaleSkillRefs } from "../../src/core/skill-availability.js";
 import { seedMissingSkillLists } from "../../src/core/seed.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -73,7 +74,7 @@ const INSTALLERS: Record<string, (root: string) => Promise<Result>> = {
     }
   },
   "maestro-install.js (plugin)": async (root) => {
-    const out = execFileSync("node", [INSTALLER, root], { encoding: "utf8", env: pinnedEnv(home) });
+    const out = runScriptOrThrow([INSTALLER, root], { encoding: "utf8", env: pinnedEnv(home) });
     const json = JSON.parse(out.trim().split("\n").pop()!);
     return { seeded: json.skillListsSeeded, raw: fs.readFileSync(configPath(root), "utf8") };
   },

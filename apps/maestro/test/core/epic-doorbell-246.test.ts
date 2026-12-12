@@ -7,9 +7,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { expectOnlyJsonRpc, readJsonRpc, type Message } from "../helpers/json-rpc-lines.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -49,7 +50,7 @@ afterEach(() => {
 });
 
 function script(name: string, args: string[], input = "") {
-  const res = spawnSync("node", [path.join(SCRIPTS, name), ...args], {
+  const res = runScript([path.join(SCRIPTS, name), ...args], {
     encoding: "utf8",
     env: { ...CLEAN_ENV, CLAUDE_PROJECT_DIR: root, HOME: tmp, CLAUDE_CODE_SESSION_ID: "sess-246" },
     input,

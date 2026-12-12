@@ -6,11 +6,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
 import { addWorker, removeWorker } from "../../src/core/epics.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "./env.js";
+import { runScript, type RunResult } from "./run-script.js";
 
 export const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 export const GATE = path.join(scripts, "maestro-human-review-gate.js");
@@ -91,10 +92,10 @@ export function writeSession(ctx: Ctx, sid: string, state: object) {
 }
 
 /** Run the epic CLI in the project. `docker` sets the container runtime the worker would have. */
-export function cli(ctx: Ctx, args: string[], runtime?: "docker"): SpawnSyncReturns<string> {
+export function cli(ctx: Ctx, args: string[], runtime?: "docker"): RunResult {
   const e = env(ctx);
   if (runtime) e.MAESTRO_WORKER_RUNTIME = runtime;
-  return spawnSync("node", [CLI, ...args], { cwd: ctx.root, encoding: "utf8", env: e });
+  return runScript([CLI, ...args], { cwd: ctx.root, encoding: "utf8", env: e });
 }
 
 /** The question the manager's approval-escalate printed (its marker included). */

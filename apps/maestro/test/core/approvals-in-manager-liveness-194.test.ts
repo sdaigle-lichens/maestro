@@ -7,10 +7,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 const GATE = path.join(scripts, "maestro-human-review-gate.js");
@@ -83,7 +83,7 @@ function env(runtime?: "docker") {
 }
 
 const cli = (args: string[], runtime?: "docker") =>
-  spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: env(runtime) });
+  runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: env(runtime) });
 
 function gate(runtime?: "docker"): string | null {
   const payload = {
@@ -93,7 +93,7 @@ function gate(runtime?: "docker"): string | null {
     tool_name: "AskUserQuestion",
     tool_input: { questions: [{ question: "Approve the work?" }] },
   };
-  const out = spawnSync("node", [GATE], { input: JSON.stringify(payload), encoding: "utf8", env: env(runtime) });
+  const out = runScript([GATE], { input: JSON.stringify(payload), encoding: "utf8", env: env(runtime) });
   return out.stdout ? JSON.parse(out.stdout).hookSpecificOutput.permissionDecision : null;
 }
 

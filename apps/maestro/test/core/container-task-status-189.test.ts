@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -17,6 +17,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -48,7 +49,7 @@ function git(cwd: string, ...args: string[]): string {
 function cli(root: string, args: string[], sessionId: string, extra: Record<string, string> = {}) {
   const env = pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: sessionId, ...extra });
   if (!("MAESTRO_WORKER_BASE" in extra)) delete env.MAESTRO_WORKER_BASE;
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env,
   });
@@ -161,7 +162,7 @@ describe("merge and switch-back in a containerized worker (189)", () => {
     const pluginScript = path.join(PLUGIN_ROOT, "scripts", "maestro-task-status.cjs");
 
     const env = pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, ...CONTAINER });
-    const res = spawnSync("node", [pluginScript, "merge", "002-b.md"], { encoding: "utf8", env });
+    const res = runScript([pluginScript, "merge", "002-b.md"], { encoding: "utf8", env });
 
     expect(res.status).toBe(1);
     expect(res.stdout).toContain("merge REFUSED");

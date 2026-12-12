@@ -19,6 +19,7 @@ import { summarizeVerifyOutput } from "../../src/core/verify-command.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -55,7 +56,7 @@ function env(root: string): NodeJS.ProcessEnv {
   return e;
 }
 function script(root: string, name: string, ...args: string[]) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     cwd: root,
     encoding: "utf8",
     env: env(root),

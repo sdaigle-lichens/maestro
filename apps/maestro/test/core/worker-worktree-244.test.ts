@@ -20,6 +20,7 @@ import {
 } from "../../src/core/shared-stamp.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplateSync } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_SCRIPTS = path.join(findUpPluginRoot(here)!, "scripts");
@@ -55,7 +56,7 @@ function gitStatus(cwd: string): string {
 }
 
 function install(root: string, ...flags: string[]) {
-  const r = spawnSync("node", [INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
+  const r = runScript([INSTALLER, root, ...flags], { encoding: "utf8", env: pinnedEnv(home) });
   if (r.status !== 0) throw new Error(`install failed: ${r.stdout}\n${r.stderr}`);
   return JSON.parse(r.stdout.trim().split("\n").pop()!);
 }
@@ -68,7 +69,7 @@ function cli(
   sessionId = SESSION,
   script = "maestro-task-status.cjs"
 ) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     cwd: projectDir,
     encoding: "utf8",
     env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: projectDir, CLAUDE_CODE_SESSION_ID: sessionId }),
@@ -244,7 +245,7 @@ describe("what the ignored runtime copy must not get wrong (244)", () => {
       mode: 0o755,
     });
     const script = path.join(root, ".claude", "scripts", "maestro-task-status.cjs");
-    const res = spawnSync("node", [script, "worker-worktree", TASK], {
+    const res = runScript([script, "worker-worktree", TASK], {
       cwd: root,
       encoding: "utf8",
       env: pinnedEnv(home, {

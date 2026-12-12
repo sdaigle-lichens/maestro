@@ -19,6 +19,7 @@ import { SEED_HANDOFFS } from "../../src/core/handoff-seeds.js";
 import { readAllAgentReportDefaults } from "../../src/core/report-defaults.js";
 import { pinnedEnv } from "../helpers/env.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { runScriptOrThrow } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -190,7 +191,7 @@ describe("a code-graph:… id in loaded_skills through the SubagentStart hook", 
   const contextOf = (stdout: string): string => JSON.parse(stdout).hookSpecificOutput.additionalContext as string;
 
   function hook(script: string, root: string): string {
-    return execFileSync("node", [script], {
+    return runScriptOrThrow([script], {
       input: JSON.stringify({ cwd: root, agent_type: "scribe" }),
       encoding: "utf8",
       env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: SESSION }),

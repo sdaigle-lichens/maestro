@@ -20,7 +20,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -28,6 +28,7 @@ import { writeConfig } from "../../src/core/config.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -80,14 +81,10 @@ async function project(): Promise<string> {
       path.join(path.dirname(root), "project-tags.sqlite"),
       path.join(path.dirname(root), "handoff-defaults.sqlite")
     );
-    const rendered = spawnSync(
-      "node",
-      [path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root],
-      {
-        encoding: "utf8",
-        env: env(root),
-      }
-    );
+    const rendered = runScript([path.join(root, ".claude", "scripts", "maestro-render-orchestrator.cjs"), root], {
+      encoding: "utf8",
+      env: env(root),
+    });
     expect(rendered.status, rendered.stderr).toBe(0);
     fs.mkdirSync(path.join(root, ".claude", "handoffs", "backend"), { recursive: true });
     fs.writeFileSync(path.join(root, ".claude", "handoffs", "backend", "frontend.md"), "ORIGINAL TEMPLATE");
@@ -96,7 +93,7 @@ async function project(): Promise<string> {
 
 /** One moderator tool call: `TM <args> <root>`. */
 function tm(root: string, ...args: string[]) {
-  const r = spawnSync("node", [path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
+  const r = runScript([path.join(PLUGIN_SCRIPTS, "maestro-team-meeting.cjs"), ...args, root], {
     encoding: "utf8",
     env: env(root),
   });
@@ -134,7 +131,7 @@ function projectFingerprint(root: string): Record<string, string> {
 
 /** The write guard hook, called as Claude Code would for a participant's Write. */
 function participantWrite(root: string, agent: string, file: string) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-channel-write-guard.cjs")], {
+  const r = runScript([path.join(root, ".claude", "scripts", "maestro-channel-write-guard.cjs")], {
     encoding: "utf8",
     env: env(root),
     input: JSON.stringify({

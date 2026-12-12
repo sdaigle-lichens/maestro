@@ -12,6 +12,7 @@ import { spawnSync } from "node:child_process";
 
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const CLI = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-epic.cjs");
 
@@ -42,8 +43,7 @@ function env(sid?: string) {
 }
 
 /** Run the CLI from the calling session `sid` (or with no session id at all). */
-const cli = (args: string[], sid?: string) =>
-  spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: env(sid) });
+const cli = (args: string[], sid?: string) => runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: env(sid) });
 
 const approveArgs = () => [
   APPROVE,

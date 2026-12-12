@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { readConfig, writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -67,7 +68,7 @@ function env(root: string, sessionId: string | null): NodeJS.ProcessEnv {
 }
 
 function run(root: string, script: string, args: string[], opts: { session?: string | null; input?: string } = {}) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", script), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", script), ...args], {
     encoding: "utf8",
     env: env(root, opts.session === undefined ? SESSION_A : opts.session),
     input: opts.input ?? "",
@@ -600,8 +601,7 @@ describe("cross-epic notes", () => {
     const cwd = path.join(tmp, "work");
     fs.mkdirSync(cwd, { recursive: true });
     fs.writeFileSync(path.join(cwd, "body.md"), "relative body\n");
-    const res = spawnSync(
-      "node",
+    const res = runScript(
       [
         path.join(root, ".claude", "scripts", "maestro-epic.cjs"),
         "note",
@@ -1128,15 +1128,11 @@ describe("ready: the manager's spawn list (125)", () => {
     const wt = path.join(tmp, "wt");
     execFileSync("git", ["worktree", "add", "-q", wt], { cwd: root });
 
-    const res = spawnSync(
-      "node",
-      [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), "ready", "e1", "--json"],
-      {
-        encoding: "utf8",
-        cwd: wt,
-        env: env(wt, SESSION_A),
-      }
-    );
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-epic.cjs"), "ready", "e1", "--json"], {
+      encoding: "utf8",
+      cwd: wt,
+      env: env(wt, SESSION_A),
+    });
     expect(res.stderr).toBe("");
     expect(res.status).toBe(0);
     const view = JSON.parse(res.stdout) as ReadyJson;
@@ -1287,7 +1283,7 @@ describe("ready: the manager's spawn list (125)", () => {
 
 describe("to-maestro-tasks linking", () => {
   const writer = (root: string, args: string[]) =>
-    spawnSync("node", [path.join(PLUGIN_ROOT, "scripts", "maestro-write-tasks.cjs"), ...args], {
+    runScript([path.join(PLUGIN_ROOT, "scripts", "maestro-write-tasks.cjs"), ...args], {
       encoding: "utf8",
       env: env(root, SESSION_A),
     });
@@ -1325,7 +1321,7 @@ describe("to-maestro-tasks linking", () => {
 
 // `176`: containerized workers reach the manager through the inbox and a pane, not SendMessage.
 function epicIn(root: string, args: string[], extraEnv: NodeJS.ProcessEnv = {}) {
-  const res = spawnSync("node", [path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
+  const res = runScript([path.join(root, ".claude", "scripts", "maestro-epic.cjs"), ...args], {
     encoding: "utf8",
     env: { ...env(root, SESSION_A), ...extraEnv },
     input: "",

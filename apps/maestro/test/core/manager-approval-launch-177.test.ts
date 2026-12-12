@@ -5,7 +5,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 import { CONTAINER_APPROVALS_DIR, mountArg, workerMounts, workerRunArgs } from "../../src/core/worker-runtime.js";
 import { checkHumanReview, reviewFileName } from "../../src/core/human-review-gate.js";
@@ -20,6 +19,7 @@ import {
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { blankConfig } from "../../src/core/config.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const repo = path.resolve(__dirname, "../../../..");
 const EPIC_CLI = path.join(repo, "plugins/maestro/scripts/maestro-epic.cjs");
@@ -146,7 +146,7 @@ describe("the installed epic CLI refuses approval outside the manager's host ses
     const env = pinnedEnv(root, { CLAUDE_PROJECT_DIR: root, MAESTRO_APPROVALS_DIR: approvals, ...extra });
     // Host unless a test names the container runtime itself: never inherit the developer's value.
     if (!("MAESTRO_WORKER_RUNTIME" in extra)) delete env.MAESTRO_WORKER_RUNTIME;
-    return spawnSync("node", [EPIC_CLI, ...args], { encoding: "utf8", env, cwd: root });
+    return runScript([EPIC_CLI, ...args], { encoding: "utf8", env, cwd: root });
   };
   const approveArgs = [
     "approve",
@@ -241,7 +241,7 @@ describe("the installed epic CLI never overwrites the user's answer for the same
   const cli = (args: string[]) => {
     const env = pinnedEnv(root, { CLAUDE_PROJECT_DIR: root, MAESTRO_APPROVALS_DIR: approvals });
     delete env.MAESTRO_WORKER_RUNTIME;
-    return spawnSync("node", [EPIC_CLI, ...args], { encoding: "utf8", env, cwd: root });
+    return runScript([EPIC_CLI, ...args], { encoding: "utf8", env, cwd: root });
   };
   const recordPath = () =>
     approvalFile(approvals, { project: projectKeyFor(root), epic: EPIC, task: TASK_FILE, stop: "commit" });

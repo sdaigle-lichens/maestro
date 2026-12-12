@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process";
 import { landingStops } from "../../src/core/approval-guard.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 const GUARD = path.join(scripts, "maestro-approval-guard.js");
@@ -61,7 +62,7 @@ function setup(config: object, withEpic = true) {
 
 /** A guard decision for one tool call from `session`: "deny", "ask", or null when it is allowed. */
 function decide(toolName: string, toolInput: Record<string, unknown>, session = WORKER_SID) {
-  const res = spawnSync("node", [GUARD], {
+  const res = runScript([GUARD], {
     input: JSON.stringify({ cwd: root, session_id: session, tool_name: toolName, tool_input: toolInput }),
     encoding: "utf8",
     env: env(),
@@ -77,7 +78,7 @@ function decide(toolName: string, toolInput: Record<string, unknown>, session = 
 const bash = (command: string) => decide("Bash", { command });
 const repl = (code: string) => decide("REPL", { code });
 
-const cli = (args: string[]) => spawnSync("node", [CLI, ...args], { cwd: root, encoding: "utf8", env: env() });
+const cli = (args: string[]) => runScript([CLI, ...args], { cwd: root, encoding: "utf8", env: env() });
 
 /** The user approves `stop` through the manager session (escalate, ask, record the answer). */
 function userApproves(stop: "commit" | "merge") {
@@ -94,7 +95,7 @@ function userApproves(stop: "commit" | "merge") {
   ]);
   expect(esc.status).toBe(0);
   const question = /^\s*(\[approval-escalation:[^\n]*)$/m.exec(esc.stdout)![1].trim();
-  spawnSync("node", [GATE], {
+  runScript([GATE], {
     input: JSON.stringify({
       cwd: root,
       session_id: MANAGER_SID,

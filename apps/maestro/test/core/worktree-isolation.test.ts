@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -28,6 +28,7 @@ import {
   isFreeformBranch,
 } from "../../src/core/worktree.js";
 import { fromTemplate } from "../helpers/template.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -97,7 +98,7 @@ function hookEnv(projectDir: string, sessionId: string | null): NodeJS.ProcessEn
 
 /** Run the installed CLI out of `dir` (a main checkout or a worktree). */
 function cli(dir: string, args: string[], sessionId: string | null, extra: Record<string, string> = {}) {
-  const res = spawnSync("node", [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
+  const res = runScript([path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
     encoding: "utf8",
     env: { ...hookEnv(dir, sessionId), ...extra },
   });
@@ -574,7 +575,7 @@ describe("freeform /maestro session presence (098)", () => {
 
     const epicScript = path.join(root, ".claude", "scripts", "maestro-epic.cjs");
     const epic = (...args: string[]) =>
-      spawnSync("node", [epicScript, ...args], { encoding: "utf8", env: hookEnv(root, SESSION_A) });
+      runScript([epicScript, ...args], { encoding: "utf8", env: hookEnv(root, SESSION_A) });
     expect(epic("create", "demo").status).toBe(0);
     expect(epic("link", "demo", "001-a.md").status).toBe(0);
     const show = epic("show", "demo", "--json");
@@ -668,7 +669,7 @@ describe("agent context injection in a worktree session (074)", () => {
     const script = path.join(root, ".claude", "scripts", "maestro-inject-agent-context.cjs");
 
     const spawnHook = (sessionId: string) =>
-      spawnSync("node", [script], {
+      runScript([script], {
         encoding: "utf8",
         env: hookEnv(root, sessionId),
         input: JSON.stringify({
@@ -694,8 +695,7 @@ describe("agent context injection in a worktree session (074)", () => {
 
 describe("worktree for an epic task or a containerized worker, with no other session (184)", () => {
   function cliEnv(dir: string, sessionId: string, extra: Record<string, string>) {
-    const res = spawnSync(
-      "node",
+    const res = runScript(
       [path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...extra.args!.split(" ")],
       {
         encoding: "utf8",

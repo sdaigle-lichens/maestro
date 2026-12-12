@@ -6,12 +6,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
+import { runScript } from "../helpers/run-script.js";
 
 const PLUGIN_ROOT = fileURLToPath(new URL("../../../../plugins/maestro", import.meta.url));
 
@@ -65,7 +66,7 @@ function hookEnv(projectDir: string, sessionId: string, runtime: string | undefi
 }
 
 function cli(script: string, projectDir: string, args: string[], sessionId: string, runtime: string | undefined) {
-  const r = spawnSync("node", [script, ...args], {
+  const r = runScript([script, ...args], {
     encoding: "utf8",
     env: hookEnv(projectDir, sessionId, runtime),
   });

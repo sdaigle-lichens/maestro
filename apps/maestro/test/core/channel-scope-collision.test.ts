@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
@@ -20,6 +20,7 @@ import { pendingLanes, CHANNEL_AGE_CAP_MS } from "../../src/core/handoff-channel
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
+import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -91,7 +92,7 @@ function git(cwd: string, ...args: string[]): string {
 
 /** Every hook runs with the main checkout as its project dir: a worktree session's shell starts there (`104`). */
 function script(root: string, sess: string, name: string, args: string[], input?: unknown) {
-  const r = spawnSync("node", [path.join(root, ".claude", "scripts", name), ...args], {
+  const r = runScript([path.join(root, ".claude", "scripts", name), ...args], {
     encoding: "utf8",
     env: pinnedEnv(home, {
       CLAUDE_PROJECT_DIR: root,
