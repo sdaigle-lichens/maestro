@@ -97,6 +97,7 @@ export {
   channelScopeFromState,
   channelRelPath,
   channelPathFor,
+  channelRootRef,
   isChannelScope,
   NO_SESSION_SCOPE,
   consumedDir,

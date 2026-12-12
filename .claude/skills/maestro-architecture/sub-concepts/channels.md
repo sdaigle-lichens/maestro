@@ -184,10 +184,19 @@ shown to a reader names the absolute `<main_root>/.claude/channels/...` path:
 
 - Callers pass the session's `worktree.main_root`, never the project dir the hook was given. Outside a
   worktree `channelPathFor` returns the relative path unchanged, so that text is byte-identical.
+- **Lanes always resolve to the main checkout (`294`).** The hooks of a session *started* in its
+  worktree (a host worker) have the worktree as project folder. `channelsRoot` in `handoff-channels.ts`
+  maps it through `mainCheckoutRoot`, so every writer, stamper, reader, retirer and sweep agrees;
+  `hookProjectDir` and `locateSessions` still return the worktree, where the session state is. Never
+  join a project folder with `.claude/channels` yourself: use this module, `channelAbsPath` for one
+  stored file. `channelRootRef(projectDir, state.worktree)` supplies the root for shown paths and the
+  guard, including for a worktree session with no `worktree` block yet. A Maestro project in a
+  subfolder of a repo is not mapped (`mainCheckoutRoot` reads only the checkout root's `.git`).
+  Test: `test/core/host-worker-main-channels-294.test.ts`.
 - **Trap:** a relative route path written by a worktree agent lands in the worktree's own
   `.claude/channels`, outside the lane the receiver reads.
-- **The write guard has a second base.** `maestro-channel-write-guard.js` reads `worktree.main_root`
-  from `session.json` and passes it as `worktreeMainRoot` to `checkChannelWrite`. The main checkout's
+- **The write guard has a second base.** `maestro-channel-write-guard.js` gets the main root from
+  `channelRootRef` (`worktree.main_root` in `session.json` first) and passes it as `worktreeMainRoot` to `checkChannelWrite`. The main checkout's
   own scope directory is accepted next to the project's. **`190`:** the lane base is the project root
   (`projectDir`, from `gate-project.ts`), not the cwd, so a write from a subfolder of the checkout
   resolves to the same lanes; relative targets still resolve against the cwd. Both bases use one test (`inOwnScope`): real

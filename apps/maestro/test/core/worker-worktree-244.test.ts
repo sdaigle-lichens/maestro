@@ -412,7 +412,8 @@ describe("ready's prepare line for an ignored task file (244)", () => {
 });
 
 describe("from an ignored-mode worktree, the worker's commands land in the main checkout (244)", () => {
-  // Claim, adopt the prepared worktree, and let the worker commit its work on the task branch.
+  // Claim (which binds the session to the prepared worktree it started in, `294`), confirm the
+  // worktree, and let the worker commit its work on the task branch.
   function workerRan(): { root: string; wt: string } {
     const root = ignoredRepo();
     expect(cli(root, root, ["worker-worktree", TASK]).code).toBe(0);
@@ -420,7 +421,7 @@ describe("from an ignored-mode worktree, the worker's commands land in the main 
     fs.mkdirSync(path.join(wt, ".claude", "maestro_sessions", SESSION), { recursive: true });
     fs.writeFileSync(path.join(wt, ".claude", "maestro_sessions", SESSION, "log.jsonl"), '{"kind":"tool_call"}\n');
     expect(cli(root, wt, ["claim", TASK]).stdout).toContain("claimed");
-    expect(cli(root, wt, ["worktree", TASK]).stdout).toContain("ADOPTED");
+    expect(cli(root, wt, ["worktree", TASK]).stdout).toContain("already works in");
     fs.writeFileSync(path.join(wt, "worker.txt"), "worker's change\n");
     git(wt, "add", "worker.txt");
     git(wt, "commit", "-q", "-m", "worker change");

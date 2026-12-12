@@ -185,7 +185,14 @@ unreadable or dangling pointer falls back to the given `claudeDir`.
   Step 8 read an empty log.
 - **SubagentStart** (`maestro-inject-agent-context`) prepends a `Git worktree:` block when
   `session.json` has `worktree`: work only in that path, shared state at the main checkout's
-  absolute paths, never merge/push/remove.
+  absolute paths, never merge/push/remove. The wording differs for a session started inside its
+  worktree, whose shell is already there (`294`).
+- **Started in the worktree (`204`, `294`).** A host worker's hooks write its state in the worktree from
+  the start. `bindStartedInWorktree` (`maestro-task-status.cjs`) then writes both the pointer in main and
+  the `worktree` block, at its first claim when only the log exists there, at any command when
+  `session.json` does. `worktree` afterwards says "already works in". The write guard acts only on the
+  block; it lets the six shared folders of main through (`MAIN_CHECKOUT_SHARED_DIRS`, the same list as
+  a Docker worker's writable folders).
 - **Footprint (`163`, `worktree-footprint.ts`).** Creating the worktree copies in the git-excluded nested
   `.claude` directories (`provisionExcludedDirs`). `merge` refuses while ignored files exist only in the
   worktree (`ignoredOnlyInWorktree`) unless `--accept-ignored` is passed; `done` only prints that list.
