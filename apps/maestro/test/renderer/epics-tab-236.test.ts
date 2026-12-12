@@ -44,8 +44,15 @@ const TASKS = [
   task(6, "ready", "removed"),
 ];
 const EPICS: EpicOverview[] = [
-  { slug: "alpha", goal: "Alpha goal", manager: "alpha-manager", unacknowledged: 2 },
-  { slug: "beta", goal: null, manager: null, unacknowledged: 0 },
+  {
+    slug: "alpha",
+    goal: "Alpha goal",
+    manager: "alpha-manager",
+    unacknowledged: 2,
+    channelCommand: null,
+    channelWarning: null,
+  },
+  { slug: "beta", goal: null, manager: null, unacknowledged: 0, channelCommand: null, channelWarning: null },
 ];
 const names = (tasks: MaestroTask[]) => tasks.map((t) => t.title);
 
@@ -87,10 +94,22 @@ describe("EpicsTab", () => {
   it("shows the selected epic's own tasks and the command that starts its manager", () => {
     const html = render(EPICS);
     const detail = html.slice(html.indexOf("<main"));
-    expect(managerCommandFor("alpha")).toBe("/maestro:maestro-manager alpha");
+    expect(managerCommandFor(EPICS[0])).toBe("/maestro:maestro-manager alpha");
     expect(detail).toContain('aria-label="Copy /maestro:maestro-manager alpha"');
     for (const title of ["Task 1", "Task 2", "Task 3"]) expect(detail).toContain(title);
     for (const title of ["Task 4", "Task 5", "Task 6"]) expect(detail).not.toContain(title);
+  });
+
+  it("copies the terminal command when channels are on, and says why when the flag is missing", () => {
+    const channelCommand = "claude start --flag plugin:maestro@market";
+    const on = render([{ ...EPICS[0], channelCommand }]);
+    expect(on).toContain(`aria-label="Copy ${channelCommand}"`);
+    expect(on).toContain("Run in a terminal");
+    expect(on).not.toContain("/maestro:maestro-manager");
+
+    const unknown = render([{ ...EPICS[0], channelWarning: "no marketplace" }]);
+    expect(unknown).toContain('aria-label="Copy /maestro:maestro-manager alpha"');
+    expect(unknown).toContain("no marketplace");
   });
 
   it("explains how epics are created when there are none, but not while loading or on an error", () => {

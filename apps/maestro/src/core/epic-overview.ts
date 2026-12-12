@@ -5,10 +5,14 @@
 // `epic` field, so its counts always agree with its task list.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
+import { readConfig, resolveManagerChannels } from "./config.js";
 import type { EpicOverview } from "./contracts.js";
 import { epicDirFor, listEpicSummaries } from "./epics.js";
+import { installedMaestroMarketplace, managerChannelsView, managerStartCommand } from "./manager-channels.js";
+import { mainCheckoutRoot } from "./worktree.js";
 
 /** The text `createEpic` writes when no goal was given: not a goal. */
 const GOAL_PLACEHOLDER = "_State the goal of this epic._";
@@ -34,8 +38,18 @@ function readGoal(projectRoot: string, slug: string): string | null {
   }
 }
 
-/** Every epic of the project, sorted by slug. `""` (no project open) has none. */
-export function listEpicOverviews(projectRoot: string): EpicOverview[] {
+/** Every epic of the project, sorted by slug. `""` (no project open) has none. `home` is for tests. */
+export function listEpicOverviews(projectRoot: string, home: string = os.homedir()): EpicOverview[] {
   if (!projectRoot) return [];
-  return listEpicSummaries(projectRoot).map((s) => ({ ...s, goal: readGoal(projectRoot, s.slug) }));
+  // The main checkout's setting and install, as `openManagerPlan` reads them.
+  const main = mainCheckoutRoot(projectRoot);
+  const enabled = resolveManagerChannels(readConfig(main));
+  const marketplace = enabled ? installedMaestroMarketplace(main, home) : null;
+  const channelWarning = managerChannelsView(enabled, marketplace, null).marketplaceWarning;
+  return listEpicSummaries(projectRoot).map((s) => ({
+    ...s,
+    goal: readGoal(projectRoot, s.slug),
+    channelCommand: marketplace ? managerStartCommand(s.slug, marketplace) : null,
+    channelWarning,
+  }));
 }

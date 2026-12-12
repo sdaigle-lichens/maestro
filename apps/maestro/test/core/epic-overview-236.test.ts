@@ -16,6 +16,7 @@ afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+const OFF = { channelCommand: null, channelWarning: null };
 const epicFile = (slug: string, file: string) => path.join(root, ".claude", "epics", slug, file);
 
 /** Every file under the epics folder with its content, to prove a read changes nothing. */
@@ -55,8 +56,8 @@ describe("listEpicOverviews", () => {
     const before = snapshot();
 
     expect(listEpicOverviews(root)).toEqual([
-      { slug: "alpha", goal: null, manager: null, unacknowledged: 0 },
-      { slug: "beta", goal: "Second goal", manager: "beta-manager", unacknowledged: 1 },
+      { slug: "alpha", goal: null, manager: null, unacknowledged: 0, ...OFF },
+      { slug: "beta", goal: "Second goal", manager: "beta-manager", unacknowledged: 1, ...OFF },
     ]);
     expect(snapshot()).toEqual(before);
   });
@@ -67,7 +68,33 @@ describe("listEpicOverviews", () => {
     createEpic(root, "broken", { goal: "y" });
     fs.writeFileSync(epicFile("broken", "state.json"), "{ not json");
 
-    expect(listEpicOverviews(root)).toEqual([{ slug: "no-doc", goal: null, manager: null, unacknowledged: 0 }]);
+    expect(listEpicOverviews(root)).toEqual([{ slug: "no-doc", goal: null, manager: null, unacknowledged: 0, ...OFF }]);
+  });
+
+  it("gives the start command with the channel flag only when manager_channels is on", () => {
+    createEpic(root, "alpha");
+    const home = path.join(root, "home");
+    const installed = path.join(home, ".claude", "plugins", "installed_plugins.json");
+    const channels = (on: boolean) =>
+      fs.writeFileSync(
+        path.join(root, ".claude", "maestro.json"),
+        JSON.stringify({ version: 3, ...(on ? { manager_channels: true } : {}) })
+      );
+
+    channels(true);
+    const [unknown] = listEpicOverviews(root, home);
+    expect(unknown.channelCommand).toBeNull();
+    expect(unknown.channelWarning).toContain("not installed from a single marketplace");
+
+    fs.mkdirSync(path.dirname(installed), { recursive: true });
+    fs.writeFileSync(installed, JSON.stringify({ plugins: { "maestro@market": [{ scope: "user" }] } }));
+    expect(listEpicOverviews(root, home)[0]).toMatchObject({
+      channelCommand: "claude '/maestro-manager alpha' --dangerously-load-development-channels plugin:maestro@market",
+      channelWarning: null,
+    });
+
+    channels(false);
+    expect(listEpicOverviews(root, home)[0]).toMatchObject(OFF);
   });
 
   it("is empty with no epics folder and with no project open", () => {

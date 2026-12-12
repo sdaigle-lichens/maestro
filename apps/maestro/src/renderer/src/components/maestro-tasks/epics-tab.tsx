@@ -60,7 +60,7 @@ export default function EpicsTab({ epics, error, tasks, onOpenTask }: EpicsTabPr
 
   const active = epics.find((e) => e.slug === activeSlug) ?? epics[0];
   const activeTasks = tasksOfEpic(tasks, active.slug);
-  const command = managerCommandFor(active.slug);
+  const command = managerCommandFor(active);
 
   return (
     <div className="flex-1 grid overflow-hidden" style={{ gridTemplateColumns: "320px 1fr" }}>
@@ -106,19 +106,36 @@ export default function EpicsTab({ epics, error, tasks, onOpenTask }: EpicsTabPr
               </div>
             </div>
             <CopyableText
-              key={active.slug}
+              key={command}
               text={command}
               copiedText="Command copied!"
-              previewText="Paste into a Claude Code session to start this epic's manager"
+              previewText={
+                active.channelCommand
+                  ? "Run in a terminal, in the project folder, to start this epic's manager"
+                  : "Paste into a Claude Code session to start this epic's manager"
+              }
               className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-maestro-primary-strong bg-maestro-primary-subtle px-3 py-1.5 font-mono text-[12px] font-medium text-maestro transition-colors hover:brightness-110 data-[copied]:border-maestro-success-strong data-[copied]:bg-maestro-success-subtle data-[copied]:text-maestro-success"
             >
               {(copied) => (
                 <>
-                  {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />} {command}
+                  {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}{" "}
+                  {active.channelCommand ? "Copy start command" : command}
                 </>
               )}
             </CopyableText>
           </div>
+
+          {active.channelCommand && (
+            <div className="mb-5 text-[12px] text-maestro-muted">
+              Run in a terminal, in the project folder. Claude Code asks you to confirm the channel flag at every start.
+              <code className="block mt-1 font-mono text-maestro select-all break-all">{active.channelCommand}</code>
+            </div>
+          )}
+          {active.channelWarning && (
+            <div role="alert" className="mb-5 text-[12px] text-maestro-danger">
+              {active.channelWarning}
+            </div>
+          )}
 
           <div className="prose prose-neutral max-w-none mb-6">
             {active.goal ? (

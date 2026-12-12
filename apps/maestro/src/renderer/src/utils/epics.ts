@@ -6,9 +6,12 @@ export function getEpics(): Promise<EpicOverview[]> {
   return window.maestro.epics.list();
 }
 
-/** What starts (or resumes) an epic's manager, pasted into a Claude Code session. */
-export function managerCommandFor(slug: string): string {
-  return `/maestro:maestro-manager ${slug}`;
+/**
+ * What starts an epic's manager: with channels on, a terminal command carrying the channel flag;
+ * otherwise the slash command, pasted into a Claude Code session.
+ */
+export function managerCommandFor(epic: Pick<EpicOverview, "slug" | "channelCommand">): string {
+  return epic.channelCommand ?? `/maestro:maestro-manager ${epic.slug}`;
 }
 
 export function tasksOfEpic(tasks: MaestroTask[], slug: string): MaestroTask[] {

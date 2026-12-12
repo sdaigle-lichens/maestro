@@ -546,6 +546,13 @@ export interface EpicOverview {
   manager: string | null;
   /** Inbox entries waiting for the manager's acknowledgement. */
   unacknowledged: number;
+  /**
+   * With `manager_channels` on, the terminal command that starts this manager with the channel flag (a
+   * launch flag, so a slash command cannot carry it). Null when off or when the marketplace is unknown.
+   */
+  channelCommand: string | null;
+  /** Why `channelCommand` is null although `manager_channels` is on, or null. */
+  channelWarning: string | null;
 }
 
 /** A judged hand-off problem as the log stores it (`108`, `169`) — `HandoffIssue` minus `receivers`. */
