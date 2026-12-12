@@ -157,6 +157,21 @@
 //       `288`: records one red suite on the task (counted per TASK in the epic state, never per commit) and
 //       prints where it goes: the worker once, a rerun once, otherwise the user. It never makes a red suite
 //       approvable: `approve` refuses any non-green suite. Host only.
+//   node maestro-epic.cjs post-mortem-add (--task <NNN-task.md> | <slug>) --description "<text>" --evidence "<text>"
+//                          [--topic "<short label>"] [--priority high|normal|low] [--from "<session name>"]
+//       `252`: records ONE post-mortem item, unreviewed, in the epic's post-mortem store (never hand-edit
+//       it). A worker passes --task (the epic is the task's; a task in no epic is refused with exit 1 and nothing is written) and runs
+//       it before its done report, asking the user nothing and applying no fix; the manager passes the
+//       slug for what a worker cannot see. Each item carries its source (task and session, or the
+//       manager), the date, the description, the evidence and the status. --topic names the cause, so the
+//       same problem on several tasks is grouped and counted.
+//   node maestro-epic.cjs post-mortem-review <slug> [--json]
+//       The manager's list when the user asks to review the post-mortem items: ONLY the unreviewed ones,
+//       repeats grouped and counted, highest priority first, then most repeated, then oldest. The
+//       manager adds a recommendation (fix, explore the cause, create a task or drop) to each.
+//   node maestro-epic.cjs post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note "<text>"]
+//       Records the user's decision on the named items, which are then never listed again. All or
+//       nothing: an unknown or already decided id writes nothing.
 //   node maestro-epic.cjs boundary <slug> start|end [--force]
 //       Decides whether the epic's start or end step is due, claims it and writes its scope, then
 //       prints one line: nothing configured, not due with the reason, already ran, or the skills to
@@ -1008,6 +1023,47 @@ try {
       );
       break;
     }
+    case "post-mortem-add": {
+      const usage =
+        'post-mortem-add (--task <NNN-task.md> | <slug>) --description "<text>" --evidence "<text>" [--topic "<label>"] [--priority high|normal|low] [--from "<session name>"]';
+      const input = {
+        description: need(flags.description, usage),
+        evidence: need(flags.evidence, usage),
+        topic: flags.topic,
+        priority: flags.priority,
+        session: preferOwn(flags.from),
+      };
+      if (flags.task) {
+        const r = epics.recordPostMortemForTask(projectDir, flags.task, input);
+        if (!r)
+          fail(
+            `"${path.basename(flags.task)}" belongs to no epic, so there is no store to record into: nothing was recorded. Keep the problem in the task's own \`## Post-Mortem\` section (maestro-task-status.cjs post-mortem)`
+          );
+        process.stdout.write(`Maestro epic: post-mortem item ${r.item.id} recorded unreviewed in "${r.epic}"\n`);
+        break;
+      }
+      const slug = need(positional[0], usage);
+      const item = epics.recordPostMortemItem(projectDir, slug, input);
+      process.stdout.write(
+        `Maestro epic: post-mortem item ${item.id} recorded unreviewed in "${slug}" (source: manager)\n`
+      );
+      break;
+    }
+    case "post-mortem-review": {
+      const slug = need(positional[0], "post-mortem-review <slug> [--json]");
+      const groups = epics.reviewPostMortem(projectDir, slug);
+      process.stdout.write(flags.json ? `${JSON.stringify(groups)}\n` : epics.formatPostMortemReview(slug, groups));
+      break;
+    }
+    case "post-mortem-decide": {
+      const usage = 'post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note "<text>"]';
+      const slug = need(positional[0], usage);
+      const decision = need(positional[1], usage);
+      if (!epics.isPostMortemDecision(decision)) fail(`"${decision}" is not a decision. Usage: ${usage}`);
+      const done = epics.decidePostMortem(projectDir, slug, positional.slice(2), decision, flags.note);
+      process.stdout.write(`Maestro epic: ${done.map((i) => i.id).join(", ")} decided: ${decision}\n`);
+      break;
+    }
     case "boundary": {
       const usage = "boundary <slug> start|end [--force]";
       const slug = need(positional[0], usage);
@@ -1033,6 +1089,8 @@ try {
           "  approval-escalate --task <task.md> --stop <stop> --commit <sha> --reason <reason>\n" +
           "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--unreachable]\n" +
           "  approval-check --task <task.md> --stop <stop> [--commit <sha>]\n" +
+          "  post-mortem-add (--task <task.md> | <slug>) --description <text> --evidence <text> [--topic <label>] [--priority <p>]\n" +
+          "  post-mortem-review <slug> [--json]\n  post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note <text>]\n" +
           "  boundary <slug> start|end [--force]"
       );
   }

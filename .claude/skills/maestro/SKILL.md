@@ -150,7 +150,9 @@ If the session didn't go cleanly (a major review fix, a mid-task refactor, or th
   **Fix:** none
 ```
 
-**Post-mortem question (only if you wrote a `## Post-Mortem` section).** If `done` printed an epic report command naming a manager, don't offer `/maestro-post-mortem` here: tell the user you will report the problems to manager `<name>` and to run `/maestro-post-mortem` from that session. Otherwise ask once whether to run `/maestro-post-mortem` now.
+**In an epic (`done` printed an epic report command), record the post-mortem yourself, now, before Step 6.** Your session log is deleted when this session ends, so this is the only time it can be read. Load the `maestro-post-mortem` skill for its digest helper and its steps 2 to 4 only (never its step 5, which asks the user and applies fixes), couple the digest with what you remember, and record each real problem with `node .claude/scripts/maestro-epic.cjs post-mortem-add --task <the task file> --description "<what went wrong>" --evidence "<a log line or command>" [--topic "<short cause label>"] [--priority high|normal|low]`. Ask the user nothing, apply no fix, do not offer `/maestro-post-mortem` and do not ask the manager to offer one: the manager presents the epic's unreviewed items when the user asks for them. A clean session records nothing. Then go on to Step 6 and name the recorded item ids in the report.
+
+**Post-mortem question (only if you wrote a `## Post-Mortem` section, and `done` printed no epic report command).** Ask once whether to run `/maestro-post-mortem` now.
 
 ### Step 6 — Report to the epic
 

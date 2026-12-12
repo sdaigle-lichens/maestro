@@ -2777,3 +2777,242 @@ export function formatOpenManagerPlan(plan: OpenManagerPlan): string {
 export function openPolicyFor(projectRoot: string, slug: string): OpenPolicy {
   return resolveOpenClosedManagerPolicy(readConfig(mainCheckoutRoot(projectRoot)), slug);
 }
+
+// `252`: the epic's post-mortem items. A worker records its own before its done report (its session
+// log is deleted when the session ends) and the manager records the ones a worker cannot see; the
+// user later decides them in the manager session. One file per epic, written only through these
+// functions: read-modify-write under the epic's lock, by rename, with task 191's stale-view refusal. Kept out of state.json: a containerized worker's stale view of
+// that file refuses writes, and a post-mortem must never wait on it.
+
+export const POST_MORTEM_FILE = "post-mortem.json";
+export const POST_MORTEM_DECISIONS = ["fix", "explore", "task", "drop"] as const;
+export type PostMortemDecision = (typeof POST_MORTEM_DECISIONS)[number];
+export type PostMortemStatus = "unreviewed" | PostMortemDecision;
+export const POST_MORTEM_PRIORITIES = ["high", "normal", "low"] as const;
+export type PostMortemPriority = (typeof POST_MORTEM_PRIORITIES)[number];
+
+export interface PostMortemSource {
+  kind: "worker" | "manager";
+  /** The task a worker's item is about. */
+  task?: string;
+  /** The recording session's name. */
+  session?: string;
+}
+
+export interface PostMortemItem {
+  id: string;
+  source: PostMortemSource;
+  /** When it was recorded (ISO). */
+  at: string;
+  description: string;
+  evidence: string;
+  /** Short label that groups items that come back across tasks; absent = grouped by description. */
+  topic?: string;
+  priority: PostMortemPriority;
+  status: PostMortemStatus;
+  decided_at?: string;
+  decision_note?: string;
+}
+
+export function isPostMortemDecision(value: unknown): value is PostMortemDecision {
+  return typeof value === "string" && (POST_MORTEM_DECISIONS as readonly string[]).includes(value);
+}
+
+export function isPostMortemPriority(value: unknown): value is PostMortemPriority {
+  return typeof value === "string" && (POST_MORTEM_PRIORITIES as readonly string[]).includes(value);
+}
+
+function postMortemPath(dir: string): string {
+  return path.join(dir, POST_MORTEM_FILE);
+}
+
+function readPostMortemItems(dir: string): PostMortemItem[] {
+  const file = postMortemPath(dir);
+  // `252`: same refusal as the epic's state.json (`191`): a container whose view of the file is behind
+  // the host's must not read it to write it back, so no recorded item is overwritten.
+  assertFreshShared(file, "the epic's post-mortem items", isContainerWorker());
+  let text: string;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch {
+    return []; // no item recorded yet
+  }
+  // A file that exists but does not parse is never read as empty: the next write would erase it.
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+  }
+  const items = data && typeof data === "object" ? (data as { items?: unknown }).items : null;
+  if (!Array.isArray(items))
+    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+  return items as PostMortemItem[];
+}
+
+function writePostMortemItems(dir: string, items: PostMortemItem[]): void {
+  // stamped and written by rename, like state.json: a reader never sees half a file
+  writeStamped(postMortemPath(dir), `${JSON.stringify({ items }, null, 2)}\n`);
+}
+
+export interface PostMortemInput {
+  description: string;
+  evidence: string;
+  topic?: string;
+  priority?: PostMortemPriority;
+  /** The worker's task, or absent for the manager's own item. */
+  task?: string;
+  session?: string;
+}
+
+function postMortemDir(projectRoot: string, slug: string): string {
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !fs.existsSync(path.join(dir, STATE_FILE))) throw new Error(`no epic "${slug}"`);
+  return dir;
+}
+
+/**
+ * Record one unreviewed item. A worker passes `task` (its epic is the task's, see
+ * `epicOfTask`); the manager passes none. Never applies a fix and asks nobody.
+ */
+export function recordPostMortemItem(projectRoot: string, slug: string, input: PostMortemInput): PostMortemItem {
+  const description = (input.description ?? "").trim();
+  const evidence = (input.evidence ?? "").trim();
+  if (!description) throw new Error("a post-mortem item needs a description");
+  if (!evidence) throw new Error("a post-mortem item needs its evidence (a log line, a command, a file)");
+  if (input.priority !== undefined && !isPostMortemPriority(input.priority))
+    throw new Error(`priority must be one of ${POST_MORTEM_PRIORITIES.join(", ")}`);
+  const dir = postMortemDir(projectRoot, slug);
+  const topic = input.topic?.trim();
+  const session = input.session?.trim();
+  const source: PostMortemSource = input.task
+    ? { kind: "worker", task: path.basename(input.task), ...(session ? { session } : {}) }
+    : { kind: "manager", ...(session ? { session } : {}) };
+  return withLock(dir, () => {
+    const items = readPostMortemItems(dir);
+    const max = items.reduce((m, i) => Math.max(m, Number(/^p(\d+)$/.exec(i.id)?.[1] ?? 0)), 0);
+    const item: PostMortemItem = {
+      id: `p${String(max + 1).padStart(3, "0")}`,
+      source,
+      at: now(),
+      description,
+      evidence,
+      ...(topic ? { topic } : {}),
+      priority: input.priority ?? "normal",
+      status: "unreviewed",
+    };
+    items.push(item);
+    writePostMortemItems(dir, items);
+    return item;
+  });
+}
+
+/** The worker's entry point: the item goes to the epic the task belongs to; null when it belongs to none. */
+export function recordPostMortemForTask(
+  projectRoot: string,
+  task: string,
+  input: Omit<PostMortemInput, "task">
+): { epic: string; item: PostMortemItem } | null {
+  const slug = epicOfTask(projectRoot, path.basename(task));
+  if (!slug) return null;
+  return { epic: slug, item: recordPostMortemItem(projectRoot, slug, { ...input, task }) };
+}
+
+export interface PostMortemGroup {
+  key: string;
+  label: string;
+  count: number;
+  priority: PostMortemPriority;
+  /** Distinct tasks the items come from, plus "manager" for the manager's own. */
+  sources: string[];
+  items: PostMortemItem[];
+}
+
+function groupKey(i: PostMortemItem): string {
+  return (i.topic ?? i.description)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const PRIORITY_RANK: Record<PostMortemPriority, number> = { high: 0, normal: 1, low: 2 };
+
+/** Only the unreviewed items, repeated ones grouped and counted, highest priority first, then most repeated, then oldest. */
+export function reviewPostMortem(projectRoot: string, slug: string): PostMortemGroup[] {
+  const dir = postMortemDir(projectRoot, slug);
+  const byKey = new Map<string, PostMortemItem[]>();
+  for (const i of readPostMortemItems(dir)) {
+    if (i.status !== "unreviewed") continue;
+    const key = groupKey(i);
+    byKey.set(key, [...(byKey.get(key) ?? []), i]);
+  }
+  const groups: PostMortemGroup[] = [...byKey.entries()].map(([key, items]) => ({
+    key,
+    label: items[0].topic ?? items[0].description,
+    count: items.length,
+    priority: items.reduce<PostMortemPriority>(
+      (p, i) => (PRIORITY_RANK[i.priority] < PRIORITY_RANK[p] ? i.priority : p),
+      "low"
+    ),
+    sources: [...new Set(items.map((i) => i.source.task ?? "manager"))],
+    items,
+  }));
+  return groups.sort(
+    (a, b) =>
+      PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] ||
+      b.count - a.count ||
+      a.items[0].at.localeCompare(b.items[0].at)
+  );
+}
+
+export function formatPostMortemReview(slug: string, groups: PostMortemGroup[]): string {
+  if (!groups.length) return `Maestro epic: no unreviewed post-mortem items for "${slug}"\n`;
+  const total = groups.reduce((n, g) => n + g.count, 0);
+  const lines = [
+    `Maestro epic: ${total} unreviewed post-mortem item(s) in ${groups.length} group(s) for "${slug}", highest priority first`,
+  ];
+  groups.forEach((g, n) => {
+    lines.push(`\n${n + 1}. [${g.priority}] ${g.label} (x${g.count}; ${g.sources.join(", ")})`);
+    for (const i of g.items) {
+      const who =
+        i.source.kind === "manager" ? "manager" : `${i.source.task}${i.source.session ? ` / ${i.source.session}` : ""}`;
+      lines.push(`   ${i.id} ${i.at.slice(0, 10)} ${who}: ${i.description}`, `      evidence: ${i.evidence}`);
+    }
+    lines.push(`   decide: post-mortem-decide ${slug} <fix|explore|task|drop> ${g.items.map((i) => i.id).join(" ")}`);
+  });
+  return `${lines.join("\n")}\n`;
+}
+
+/**
+ * Record the user's decision on unreviewed items. All or nothing: an unknown id, or one already
+ * decided, throws and nothing is written. A decided item is never listed again.
+ */
+export function decidePostMortem(
+  projectRoot: string,
+  slug: string,
+  ids: string[],
+  decision: PostMortemDecision,
+  note?: string
+): PostMortemItem[] {
+  if (!isPostMortemDecision(decision)) throw new Error(`decision must be one of ${POST_MORTEM_DECISIONS.join(", ")}`);
+  if (!ids.length) throw new Error("name at least one item id");
+  const dir = postMortemDir(projectRoot, slug);
+  return withLock(dir, () => {
+    const items = readPostMortemItems(dir);
+    const picked = ids.map((id) => {
+      const item = items.find((i) => i.id === id);
+      if (!item) throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+      if (item.status !== "unreviewed") throw new Error(`${id} is already decided (${item.status})`);
+      return item;
+    });
+    const at = now();
+    const text = note?.trim();
+    for (const item of picked) {
+      item.status = decision;
+      item.decided_at = at;
+      if (text) item.decision_note = text;
+    }
+    writePostMortemItems(dir, items);
+    return picked;
+  });
+}

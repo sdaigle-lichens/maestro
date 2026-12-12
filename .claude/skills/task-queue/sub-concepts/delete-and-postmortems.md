@@ -21,3 +21,5 @@ on the `Skill` tool, filtered to this one skill), resolves the session's `active
 `## Post-Mortem` section if any, reads a tail of `postmortems.log` if any, and injects both as context
 before the skill's own prompt runs — so the skill's Step 1 is "read what's already in context," not
 three manual lookups it has to remember to run every time. See `maestro-architecture`'s hook reference.
+
+Epic post-mortem items (`252`) are a separate store: `<project>/.claude/epics/<slug>/post-mortem.json`. They are not in `postmortems.log`, are not removed with a task, and this hook does not read them. See [Epics](epics.md#post-mortem-items-252).

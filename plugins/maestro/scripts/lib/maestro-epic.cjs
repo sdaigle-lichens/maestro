@@ -44,6 +44,8 @@ __export(maestro_epic_exports, {
   MANAGER_MESSAGE_MARKER: () => MANAGER_MESSAGE_MARKER,
   MANAGER_QUESTION_MARKER: () => MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP: () => MANAGER_REDIRECT_CAP,
+  POST_MORTEM_DECISIONS: () => POST_MORTEM_DECISIONS,
+  POST_MORTEM_PRIORITIES: () => POST_MORTEM_PRIORITIES,
   REVIEW_VERDICTS: () => REVIEW_VERDICTS,
   WATCH_DEFAULT_INTERVAL_SECONDS: () => WATCH_DEFAULT_INTERVAL_SECONDS,
   WATCH_DEFAULT_SECONDS: () => WATCH_DEFAULT_SECONDS,
@@ -83,6 +85,7 @@ __export(maestro_epic_exports, {
   createEpic: () => createEpic,
   currentLaunchSettings: () => currentLaunchSettings,
   decideFailure: () => decideFailure,
+  decidePostMortem: () => decidePostMortem,
   declaresDone: () => declaresDone,
   deliverToWorker: () => deliverToWorker,
   deliveryReport: () => deliveryReport,
@@ -101,6 +104,7 @@ __export(maestro_epic_exports, {
   formatEpic: () => formatEpic,
   formatInboxEntry: () => formatInboxEntry,
   formatOpenManagerPlan: () => formatOpenManagerPlan,
+  formatPostMortemReview: () => formatPostMortemReview,
   formatReady: () => formatReady,
   gateManagerApproval: () => gateManagerApproval,
   herdrPaneRunner: () => herdrPaneRunner,
@@ -114,6 +118,8 @@ __export(maestro_epic_exports, {
   isFailureKind: () => isFailureKind,
   isManagerSessionLive: () => isManagerSessionLive,
   isMergeRequestReport: () => isMergeRequestReport,
+  isPostMortemDecision: () => isPostMortemDecision,
+  isPostMortemPriority: () => isPostMortemPriority,
   isReviewVerdict: () => isReviewVerdict,
   isStampOnlyChange: () => isStampOnlyChange,
   isValidEpicSlug: () => isValidEpicSlug,
@@ -163,6 +169,8 @@ __export(maestro_epic_exports, {
   recordAnswer: () => recordAnswer,
   recordChannelsBlocked: () => recordChannelsBlocked,
   recordEpicBase: () => recordEpicBase,
+  recordPostMortemForTask: () => recordPostMortemForTask,
+  recordPostMortemItem: () => recordPostMortemItem,
   recordReviewVerdict: () => recordReviewVerdict,
   recordSuiteFailure: () => recordSuiteFailure,
   recordTestRecord: () => recordTestRecord,
@@ -181,6 +189,7 @@ __export(maestro_epic_exports, {
   resolveMergeRuntime: () => resolveMergeRuntime,
   reviewDeliveryWords: () => reviewDeliveryWords,
   reviewHistory: () => reviewHistory,
+  reviewPostMortem: () => reviewPostMortem,
   runEpicBoundary: () => runEpicBoundary,
   sameCommit: () => sameCommit,
   setManager: () => setManager,
@@ -3578,6 +3587,150 @@ function formatOpenManagerPlan(plan) {
 function openPolicyFor(projectRoot, slug) {
   return resolveOpenClosedManagerPolicy(readConfig(mainCheckoutRoot(projectRoot)), slug);
 }
+var POST_MORTEM_FILE = "post-mortem.json";
+var POST_MORTEM_DECISIONS = ["fix", "explore", "task", "drop"];
+var POST_MORTEM_PRIORITIES = ["high", "normal", "low"];
+function isPostMortemDecision(value) {
+  return typeof value === "string" && POST_MORTEM_DECISIONS.includes(value);
+}
+function isPostMortemPriority(value) {
+  return typeof value === "string" && POST_MORTEM_PRIORITIES.includes(value);
+}
+function postMortemPath(dir) {
+  return import_node_path18.default.join(dir, POST_MORTEM_FILE);
+}
+function readPostMortemItems(dir) {
+  const file = postMortemPath(dir);
+  assertFreshShared(file, "the epic's post-mortem items", isContainerWorker());
+  let text2;
+  try {
+    text2 = import_node_fs20.default.readFileSync(file, "utf8");
+  } catch {
+    return [];
+  }
+  let data;
+  try {
+    data = JSON.parse(text2);
+  } catch {
+    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+  }
+  const items = data && typeof data === "object" ? data.items : null;
+  if (!Array.isArray(items))
+    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+  return items;
+}
+function writePostMortemItems(dir, items) {
+  writeStamped(postMortemPath(dir), `${JSON.stringify({ items }, null, 2)}
+`);
+}
+function postMortemDir(projectRoot, slug) {
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !import_node_fs20.default.existsSync(import_node_path18.default.join(dir, STATE_FILE))) throw new Error(`no epic "${slug}"`);
+  return dir;
+}
+function recordPostMortemItem(projectRoot, slug, input) {
+  const description = (input.description ?? "").trim();
+  const evidence = (input.evidence ?? "").trim();
+  if (!description) throw new Error("a post-mortem item needs a description");
+  if (!evidence) throw new Error("a post-mortem item needs its evidence (a log line, a command, a file)");
+  if (input.priority !== void 0 && !isPostMortemPriority(input.priority))
+    throw new Error(`priority must be one of ${POST_MORTEM_PRIORITIES.join(", ")}`);
+  const dir = postMortemDir(projectRoot, slug);
+  const topic = input.topic?.trim();
+  const session = input.session?.trim();
+  const source = input.task ? { kind: "worker", task: import_node_path18.default.basename(input.task), ...session ? { session } : {} } : { kind: "manager", ...session ? { session } : {} };
+  return withLock(dir, () => {
+    const items = readPostMortemItems(dir);
+    const max = items.reduce((m, i) => Math.max(m, Number(/^p(\d+)$/.exec(i.id)?.[1] ?? 0)), 0);
+    const item = {
+      id: `p${String(max + 1).padStart(3, "0")}`,
+      source,
+      at: now(),
+      description,
+      evidence,
+      ...topic ? { topic } : {},
+      priority: input.priority ?? "normal",
+      status: "unreviewed"
+    };
+    items.push(item);
+    writePostMortemItems(dir, items);
+    return item;
+  });
+}
+function recordPostMortemForTask(projectRoot, task, input) {
+  const slug = epicOfTask(projectRoot, import_node_path18.default.basename(task));
+  if (!slug) return null;
+  return { epic: slug, item: recordPostMortemItem(projectRoot, slug, { ...input, task }) };
+}
+function groupKey(i) {
+  return (i.topic ?? i.description).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+var PRIORITY_RANK = { high: 0, normal: 1, low: 2 };
+function reviewPostMortem(projectRoot, slug) {
+  const dir = postMortemDir(projectRoot, slug);
+  const byKey = /* @__PURE__ */ new Map();
+  for (const i of readPostMortemItems(dir)) {
+    if (i.status !== "unreviewed") continue;
+    const key = groupKey(i);
+    byKey.set(key, [...byKey.get(key) ?? [], i]);
+  }
+  const groups = [...byKey.entries()].map(([key, items]) => ({
+    key,
+    label: items[0].topic ?? items[0].description,
+    count: items.length,
+    priority: items.reduce(
+      (p, i) => PRIORITY_RANK[i.priority] < PRIORITY_RANK[p] ? i.priority : p,
+      "low"
+    ),
+    sources: [...new Set(items.map((i) => i.source.task ?? "manager"))],
+    items
+  }));
+  return groups.sort(
+    (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || b.count - a.count || a.items[0].at.localeCompare(b.items[0].at)
+  );
+}
+function formatPostMortemReview(slug, groups) {
+  if (!groups.length) return `Maestro epic: no unreviewed post-mortem items for "${slug}"
+`;
+  const total = groups.reduce((n, g) => n + g.count, 0);
+  const lines = [
+    `Maestro epic: ${total} unreviewed post-mortem item(s) in ${groups.length} group(s) for "${slug}", highest priority first`
+  ];
+  groups.forEach((g, n) => {
+    lines.push(`
+${n + 1}. [${g.priority}] ${g.label} (x${g.count}; ${g.sources.join(", ")})`);
+    for (const i of g.items) {
+      const who = i.source.kind === "manager" ? "manager" : `${i.source.task}${i.source.session ? ` / ${i.source.session}` : ""}`;
+      lines.push(`   ${i.id} ${i.at.slice(0, 10)} ${who}: ${i.description}`, `      evidence: ${i.evidence}`);
+    }
+    lines.push(`   decide: post-mortem-decide ${slug} <fix|explore|task|drop> ${g.items.map((i) => i.id).join(" ")}`);
+  });
+  return `${lines.join("\n")}
+`;
+}
+function decidePostMortem(projectRoot, slug, ids2, decision, note) {
+  if (!isPostMortemDecision(decision)) throw new Error(`decision must be one of ${POST_MORTEM_DECISIONS.join(", ")}`);
+  if (!ids2.length) throw new Error("name at least one item id");
+  const dir = postMortemDir(projectRoot, slug);
+  return withLock(dir, () => {
+    const items = readPostMortemItems(dir);
+    const picked = ids2.map((id) => {
+      const item = items.find((i) => i.id === id);
+      if (!item) throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+      if (item.status !== "unreviewed") throw new Error(`${id} is already decided (${item.status})`);
+      return item;
+    });
+    const at = now();
+    const text2 = note?.trim();
+    for (const item of picked) {
+      item.status = decision;
+      item.decided_at = at;
+      if (text2) item.decision_note = text2;
+    }
+    writePostMortemItems(dir, items);
+    return picked;
+  });
+}
 
 // src/core/worker-question-gate.ts
 function workerQuestionRefusal(task) {
@@ -4967,6 +5120,8 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   MANAGER_MESSAGE_MARKER,
   MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP,
+  POST_MORTEM_DECISIONS,
+  POST_MORTEM_PRIORITIES,
   REVIEW_VERDICTS,
   WATCH_DEFAULT_INTERVAL_SECONDS,
   WATCH_DEFAULT_SECONDS,
@@ -5006,6 +5161,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   createEpic,
   currentLaunchSettings,
   decideFailure,
+  decidePostMortem,
   declaresDone,
   deliverToWorker,
   deliveryReport,
@@ -5024,6 +5180,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   formatEpic,
   formatInboxEntry,
   formatOpenManagerPlan,
+  formatPostMortemReview,
   formatReady,
   gateManagerApproval,
   herdrPaneRunner,
@@ -5037,6 +5194,8 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   isFailureKind,
   isManagerSessionLive,
   isMergeRequestReport,
+  isPostMortemDecision,
+  isPostMortemPriority,
   isReviewVerdict,
   isStampOnlyChange,
   isValidEpicSlug,
@@ -5086,6 +5245,8 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   recordAnswer,
   recordChannelsBlocked,
   recordEpicBase,
+  recordPostMortemForTask,
+  recordPostMortemItem,
   recordReviewVerdict,
   recordSuiteFailure,
   recordTestRecord,
@@ -5104,6 +5265,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
   resolveMergeRuntime,
   reviewDeliveryWords,
   reviewHistory,
+  reviewPostMortem,
   runEpicBoundary,
   sameCommit,
   setManager,
