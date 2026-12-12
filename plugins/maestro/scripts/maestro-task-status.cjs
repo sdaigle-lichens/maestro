@@ -587,14 +587,14 @@ function hostCommand(sub, arg) {
 function refuseInContainer(sub, arg) {
   // `192`: a containerized worker skips the rebase; the host merge integrates, regenerating
   // conflicted generated files the same way.
-  // `288`: the ONLY rebase a container does is bringing the default branch in during its merge turn
-  // (the manager hands it the SHA with merge-turn), then `tested`. This command is not that: the host
+  // `288`, `297`: a container never rebases. It brings the default branch in only during its merge turn
+  // (the manager hands it the SHA with merge-turn), by merging that commit, then runs `tested`. The host
   // merge never integrates for a container.
   if (sub === "rebase") {
     process.stdout.write(
       "Maestro tasks: rebase REFUSED — this is a containerized worker, which does not use this command. " +
-        "Nothing was run or changed. Skip this step. The one rebase a container does is in its merge turn: when the manager hands you the host's default-branch SHA (merge-turn), bring that SHA into your worktree's branch, resolve any conflict, commit, then run tested <task> --base <sha>. " +
-        "Without a merge turn, do not rebase or bring the default branch in.\n"
+        "Nothing was run or changed. Skip this step: a container never rebases. In its merge turn, when the manager hands you the host's default-branch SHA (merge-turn), get the commit approval for your branch's current commit, merge that SHA with exactly git -C <your worktree> merge <sha>, run tested <task> --base <sha>, then ask for the merge approval. " +
+        "Without a merge turn, do not bring the default branch in.\n"
     );
     return 1;
   }
@@ -2150,7 +2150,7 @@ function mergeWorktreeTask(arg) {
             : "") +
           // The advice on resolving assumes an aborted merge.
           (gitOnly
-            ? "This Docker worker's merge runs no project command, so nothing was regenerated; the conflict goes back to the worker with the merge undone. It resolves it in its merge turn (bring the default branch in), runs tested again, and asks again.\n"
+            ? "This Docker worker's merge runs no project command, so nothing was regenerated; the conflict goes back to the worker with the merge undone. It resolves it in its merge turn: commit approval for its current commit, merge of the handed commit (never a rebase), tested, then the merge approval.\n"
             : "") +
           (stuck
             ? ""
@@ -2589,13 +2589,16 @@ function trustPlanFor({ filename, branch, top, prefix, runtime }) {
     userApproved: hostRunPaths.length ? lib.userApprovedMerge(projectDir, filename, branchTip) : false,
     steps: {
       test: !slug
-        ? `this task ran in Docker but is in no epic, so there is nowhere to record its suite run: the user or the manager adds it to an epic (\`maestro-epic.cjs create <epic>\` when there is none, then \`maestro-epic.cjs link <epic> ${filename}\`), gives the worker the merge turn (maestro-epic.cjs merge-turn ${filename} --base <default-branch sha>), the worker brings that SHA in and runs \`maestro-task-status.cjs tested ${filename} --base <sha>\`, gets its commit and merge approvals again, and then the landing is asked again`
+        ? `this task ran in Docker but is in no epic, so there is nowhere to record its suite run: the user or the manager adds it to an epic (\`maestro-epic.cjs create <epic>\` when there is none, then \`maestro-epic.cjs link <epic> ${filename}\`), gives the worker the merge turn (maestro-epic.cjs merge-turn ${filename} --base <default-branch sha>), the worker gets the commit approval for its branch's current commit, merges that SHA into its branch (never a rebase), runs \`maestro-task-status.cjs tested ${filename} --base <sha>\`, gets the merge approval for the new commit, and then the landing is asked again`
         : `the manager gives the worker the merge turn (maestro-epic.cjs merge-turn ${filename} --base <default-branch sha>), ` +
-          `the worker brings that SHA into its branch and runs \`maestro-task-status.cjs tested ${filename} --base <sha>\`, ` +
-          "gets its commit and merge approvals again for the new commit, and then the landing is asked again",
+          "the worker gets the commit approval for its branch's current commit, merges that SHA into its branch (never a rebase), " +
+          `runs \`maestro-task-status.cjs tested ${filename} --base <sha>\`, ` +
+          "gets the merge approval for the new commit, and then the landing is asked again",
+      // Described, not spelled out: the approval guard judges this file's text, and the manager-only
+      // subcommand written beside the epic CLI's name makes it refuse every command of this CLI.
       askUser:
-        `the user decides: maestro-epic.cjs approval-escalate --task ${filename} --stop merge --commit ${branchTip} --reason host-run-change, ` +
-        "ask the user the question it prints, then ask again",
+        `the user decides: the epic's manager escalates the merge stop of ${filename} at commit ${branchTip} with the reason host-run-change ` +
+        "(the escalation command is in the maestro-manager skill, under the merge turn), asks the user the question it prints, then asks for the landing again",
     },
   });
 }
@@ -2624,12 +2627,15 @@ function testedCommand(args) {
     return refuseTested(
       `"${filename}" belongs to no epic, so there is nowhere to record the run. Ask the user or the manager to add it to an epic (maestro-epic.cjs create <epic> if there is none, then link <epic> ${filename}) and to give you the merge turn`
     );
+  // `297`: checked before the suite runs: with an old view the result could not be recorded.
+  const stale = lib.staleEpicStateMessage(projectDir, slug);
+  if (stale) return refuseTested(stale.replace(/\.$/, ""));
   const turn = lib.mergeTurnOf(projectDir, slug);
   const given = turn && turn.task === filename ? turn.base : "";
   const wanted = baseFlag || given;
   if (!wanted)
     return refuseTested(
-      "you do not have the merge turn: the manager gives it with merge-turn and hands you the default-branch commit. Ask the manager first, and do not rebase until it has"
+      "you do not have the merge turn: the manager gives it with merge-turn and hands you the default-branch commit. Ask the manager first, and do not bring the default branch in until it has"
     );
   const resolved = gitTry(tree, ["rev-parse", "--verify", "--quiet", `${wanted}^{commit}`]);
   if (!resolved.ok || !resolved.out) return refuseTested(`"${wanted}" is not a commit this worktree can see`);
@@ -2638,7 +2644,7 @@ function testedCommand(args) {
     return refuseTested(`the merge turn handed you ${given}, not ${wanted}`);
   if (!gitTry(tree, ["merge-base", "--is-ancestor", base, "HEAD"]).ok)
     return refuseTested(
-      `this branch does not contain the default-branch commit ${base.slice(0, 12)} the manager handed over: bring it into your branch in this worktree, resolve, commit, then run this again`
+      `this branch does not contain the default-branch commit ${base.slice(0, 12)} the manager handed over. Get the commit approval for your branch's current commit, then merge it, never rebase, with exactly this command, alone in the call: ${lib.handedMergeCommand(tree, base)} (on a conflict, resolve it and run git commit under the same approval), then run this again and ask for the merge approval`
     );
   const dirty = gitTry(tree, ["status", "--porcelain", "--untracked-files=no"])
     .out.split("\n")
@@ -2687,7 +2693,7 @@ function testedCommand(args) {
     `Maestro tasks: ${formatVerifyResult(verify, code)}\n` +
       `Maestro tasks: recorded ${code === 0 ? "GREEN" : "RED"} for ${commit.slice(0, 12)} containing ${base.slice(0, 12)}. It is your own claim: the host checks it against git and its own records, and runs no project command.\n` +
       (code === 0
-        ? "Next: ask for the commit and merge approvals for this commit.\n"
+        ? "Next: ask for the merge approval for this commit. It needs no new commit approval.\n"
         : "Next: this red suite goes to the manager, who routes it (back to you once, a rerun once, otherwise the user). Report it and wait; do not approve anything.\n")
   );
   return code === 0 ? 0 : 1;
@@ -2855,6 +2861,7 @@ function mergePlanCommand(arg) {
       worktree: wtPath,
       command: selfCommand,
       blockers,
+      docker: mergeRuntimeFor(filename).runtime === "docker",
     });
     process.stdout.write(formatMergePlan(plan));
   } finally {

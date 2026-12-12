@@ -77,7 +77,7 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 
 | Step | In a container |
 | --- | --- |
-| 3 | Skip the rebase: against a stale `<DEFAULT>` a container's rebase reports "up to date" and does nothing. The one rebase a container does is the merge turn's (**The merge turn**, below): the manager hands over the host's current default-branch SHA, you bring exactly that commit into `<BRANCH>`, and you rerun the full suite with `<STATUS> tested`. Outside the merge turn never rebase or merge `<DEFAULT>` in the container |
+| 3 | Skip the rebase: against a stale `<DEFAULT>` a container's rebase reports "up to date" and does nothing. A container never rebases. It brings the default branch in only in its merge turn (**The merge turn**, below), by merging the commit the manager hands over. Outside the merge turn never merge `<DEFAULT>` in the container |
 | 4 | Do not read the current version from `<DEFAULT>` and never bump in the container: a bump is a new commit on a stale base. Name the project's version rule in the `Merge request:` so the host applies it in the merge turn |
 | 8 | Skip: `switch-back` refuses in a container |
 | 9 | Never merge here. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
@@ -86,11 +86,14 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 
 A Docker worker's merge runs only git on the host: no `verify_command`, no `landing.regenerate`, no other project command, and git hooks and fsmonitor are off. What it trusts instead is the worker's own full suite, recorded for the exact commit:
 
+The order is always: commit approval, merge of the handed commit, `tested`, merge approval.
+
 1. The manager gives one worker at a time the turn: `maestro-epic.cjs merge-turn <task> --base <sha>` hands over the host's default-branch SHA. The other workers wait.
-2. You bring that exact SHA into `<BRANCH>` in your worktree (merge or rebase, resolve conflicts, commit). **This is the one rebase a container is allowed.** It makes a new commit, which needs its own commit approval, given by the manager under manager_approval.
-3. You run `<STATUS> tested "<TASK>" --base <sha>`. It refuses unless the branch contains that SHA, runs the project's full verification in the container, and records `{commit, base, result}` for the task. A red result goes to the manager (step 6).
-4. Ask for the merge approval for that commit. The single merge approval and the merge-plan sequence are unchanged. `merge` then refuses, changing nothing and printing the next step, when the record is missing, red, for another commit, or the default branch moved since `<sha>` in anything but bookkeeping (`status.json`, task and review files, `.claude/epics/**`, `scribe-output/**`, stamp-only skill version changes). A conflict outside `status.json` and `scribe-output/**` goes back to you with the merge undone.
-5. A branch that changes a file the host itself runs (`.claude/settings*.json`, `.claude/scripts/**`, `.claude/hooks/**`, a file a registered hook runs, `.claude/skills/**`, `.claude/agents/**`, `.claude/rules/**`, `.claude/maestro.json`, `.mcp.json`, `CLAUDE.md`, a tracked git hooks folder, plugin source run from the checkout) merges only with the user's recorded answer for that commit. `merge` finds these in git, not in your report; the manager asks the user with `approval-escalate --reason host-run-change`.
+2. You ask for the commit approval for `<BRANCH>`'s current commit (`approval-check --stop commit` with `git -C <WT> rev-parse HEAD`).
+3. You merge the handed commit, never rebase, with exactly `git -C <WT> merge <sha>`, alone in one Bash call: `<WT>` as an absolute path, `<sha>` in full, and no option but `--no-ff` or `--no-edit`. The landing gate accepts this one command under the commit approval; any other merge needs the merge approval. On a conflict, resolve it in `<WT>` and run `git commit`: the same approval covers it, so ask for nothing new (`git merge --continue` is refused).
+4. You run `<STATUS> tested "<TASK>" --base <sha>`. It refuses unless the branch contains that SHA, runs the project's full verification in the container, and records `{commit, base, result}` for the task. A red result goes to the manager (section 6, **Verify**).
+5. Ask for the merge approval for the new commit. It needs no commit approval of its own. The single merge approval and the merge-plan sequence are unchanged. `merge` then refuses, changing nothing and printing the next step, when the record is missing, red, for another commit, or the default branch moved since `<sha>` in anything but bookkeeping (`status.json`, task and review files, `.claude/epics/**`, `scribe-output/**`, stamp-only skill version changes). A conflict outside `status.json` and `scribe-output/**` goes back to you with the merge undone.
+6. A branch that changes a file the host itself runs (`.claude/settings*.json`, `.claude/scripts/**`, `.claude/hooks/**`, a file a registered hook runs, `.claude/skills/**`, `.claude/agents/**`, `.claude/rules/**`, `.claude/maestro.json`, `.mcp.json`, `CLAUDE.md`, a tracked git hooks folder, plugin source run from the checkout) merges only with the user's recorded answer for that commit. `merge` finds these in git, not in your report; the manager asks the user with `approval-escalate --reason host-run-change`.
 
 The test record is the worker's claim, nothing more. A false record can put broken code on the default branch. It can never make the host run code, because no project command runs on the host and whether a task is a Docker worker's comes from a host-written launch record, not from anything the container can write. A project teardown (task 284) must follow the same rule: a project command run by an unattended merge is not allowed. Read it from the default branch as it was before the merge, or hand it to the user.
 
@@ -220,7 +223,7 @@ as printed, and never composes a git argument itself.
    untracked file the branch also adds with different content: a stash cannot give it back over
    the branch's copy, so the plan has no steps for it. Put the two options in the `BLOCKER` line to
    the user, run neither, and plan again after they choose. `BEHIND n <base>
-   merges=conflicts` plus `CONFLICT <file>` lines mean the branch must be rebased onto `<DEFAULT>`
+   merges=conflicts` plus `CONFLICT <file>` lines mean the branch must take in `<DEFAULT>`
    before it can merge: see **A branch that conflicts with the default branch** below.
 2. **One approval.** Ask for the merge once (**Asking for an approval**, `merge`; where the user is
    asked, ask whether to merge), and show the plan with the question: the steps, and the path of
@@ -252,7 +255,7 @@ reason to stop and ask, not to improvise.
 ### A branch that conflicts with the default branch
 
 `merge-plan` reports `BEHIND n <base> merges=clean` (the merge needs no rebase) or `merges=conflicts`
-with each `CONFLICT` file, found read-only. A containerized worker is never asked to rebase for a conflict `merge-plan` reports: that is for a host worker, or for the host to run, with at most two `!` commands (a Docker worker's own conflicts go back to it through the merge turn, below):
+with each `CONFLICT` file, found read-only. A Docker worker's branch is never rebased, by the worker or by the host: `merge-plan` prints no rebase step for it, and its conflict goes back to it through the merge turn (above). For a host worker's branch the host rebases, with at most two `!` commands:
 
 1. The `rebase-start` step (`<STATUS> rebase "<TASK>"`). It stops at the conflict.
 2. Resolve the listed files and verify between the two commands, then give the user the

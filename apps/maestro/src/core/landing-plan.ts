@@ -86,6 +86,8 @@ export interface PlanInput {
   command: (sub: string) => string;
   /** Reasons the merge would refuse that no step fixes. */
   blockers: string[];
+  /** `297`: a Docker worker's task. Its conflicts go back to it in its merge turn; the host never rebases it. */
+  docker?: boolean;
 }
 
 /** The name of the stash a merge's set-aside changes go in, so the skill can find it and report it. */
@@ -225,9 +227,13 @@ export function planMerge(input: PlanInput): MergePlan {
   if (behind && behind.merges === "conflicts") {
     notes.push(
       `${branch} is ${behind.behind} commit(s) behind ${behind.base} and does NOT merge cleanly: ${behind.conflicts.length} conflicting file(s). ` +
-        "A containerized worker is asked to rebase only in its merge turn (merge-turn, then tested), never for this conflict: the host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase."
+        (input.docker
+          ? "This is a Docker worker's task: do not rebase it on the host, which would rewrite the approved and tested commits. Give the worker the merge turn (merge-turn) with the default branch's current commit: it merges that commit, resolves the files and runs tested. Run merge-plan again after that."
+          : "The host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase.")
     );
-    if (input.worktree) {
+    if (input.docker) {
+      // No step: the worker resolves it in its merge turn.
+    } else if (input.worktree) {
       add("rebase-start", input.command(`rebase ${shellQuote(task)}`), [], false, false);
       add(
         "rebase-continue",

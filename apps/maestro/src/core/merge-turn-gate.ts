@@ -1,0 +1,220 @@
+// `297`: the one merge the landing gate judges as a COMMIT stop. In its merge turn (`288`) a Docker worker
+// brings the default-branch commit its manager handed over into its own task branch. That makes a commit
+// on the task branch, so the commit approval for the branch's current commit covers it. Every other
+// merge stays a merge stop.
+//
+// Two pure halves, as the guard-design skill asks:
+// - `parseHandedMerge` accepts ONE exact command text and nothing else. It matches the raw text instead of
+//   using the shell parser, which keeps variables and globs unresolved and drops redirections.
+// - `decideHandedMerge` compares plain facts. A fact that could not be read is null, and null never passes.
+//
+// `judgeHandedMerge` reads the facts through the caller's git runner; no process is started here.
+//
+// Limit: the epic's state is writable by the worker, so a forged turn can name another commit. That lets
+// the worker merge that commit into its OWN task branch, which its commit approval already lets it
+// fill with anything. It never reaches the merge stop: landing still needs the merge record.
+
+import fs from "node:fs";
+import path from "node:path";
+import { mainCheckoutRoot, worktreeBranchFor, worktreePathFor } from "./worktree.js";
+import type { GitRead } from "./manager-approval.js";
+
+/** A merge command in the one accepted form: the folder after `-C`, and the full commit id. */
+export interface HandedMerge {
+  dir: string;
+  sha: string;
+}
+
+const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+// An absolute folder written with no character a shell expands: bare, or inside one pair of quotes.
+const FOLDER = String.raw`(?:(\/[A-Za-z0-9_.\/@+,-]*)|'(\/[^'\n\r]*)'|"(\/[^"$\x60\\!\n\r]*)")`;
+const HARMLESS = String.raw`(?:[ \t]+--no-(?:ff|edit))*`;
+const HANDED_MERGE = new RegExp(
+  String.raw`^[ \t\n]*git[ \t]+-C[ \t]+${FOLDER}[ \t]+merge${HARMLESS}[ \t]+([0-9a-f]{40}|[0-9a-f]{64})${HARMLESS}[ \t\n]*$`
+);
+
+/**
+ * `git -C <absolute folder> merge <full commit id>`, alone in a Bash call, with at most `--no-ff` and
+ * `--no-edit`. Null for anything else: another tool, option, spelling or a second command.
+ */
+export function parseHandedMerge(toolName: unknown, toolInput: unknown): HandedMerge | null {
+  if (toolName !== "Bash") return null;
+  const command = (toolInput as { command?: unknown } | null | undefined)?.command;
+  const m = typeof command === "string" ? HANDED_MERGE.exec(command) : null;
+  if (!m) return null;
+  return { dir: (m[1] ?? m[2] ?? m[3]) as string, sha: m[4] as string };
+}
+
+/** What is known about the call. A null was not readable, or is not there; it never passes. */
+export interface HandedMergeFacts {
+  containerWorker: boolean;
+  /** The session's active task file. */
+  task: string;
+  /** The epic's merge turn as its state names it. */
+  turn: { task: unknown; base: unknown } | null;
+  /** True when this container shows an older epic state than the host's, so `turn` may be the old one. */
+  staleView: boolean;
+  command: HandedMerge | null;
+  /** Real path of the command's folder. */
+  dir: string | null;
+  /** Real path of the task's own worktree. */
+  worktree: string | null;
+  /** Real path of the main checkout, which must never be that worktree. */
+  mainCheckout: string | null;
+  /** The folder's git directory and the repository's shared one: the same for a main checkout. */
+  gitDirs: string[] | null;
+  /** Real path of the work tree git would use from the command's folder. */
+  topLevel: string | null;
+  /** The full ref HEAD is on in that folder; null when detached. */
+  headRef: string | null;
+  /** The commit git resolves the id to: the id itself, unless it names a tag, a ref or nothing. */
+  commitId: string | null;
+  /** The repository's `refs/replace/` refs, one per line; empty when it has none. */
+  replaceRefs: string | null;
+  /** The names of every git setting in force in that folder. */
+  configKeys: string[] | null;
+}
+
+/**
+ * The stop this merge needs. `because` says why a container's call is not the allowed one, so the refusal
+ * can name the form that is; null when the call has nothing to do with a merge turn.
+ */
+export interface HandedMergeVerdict {
+  stop: "commit" | "merge";
+  because: string | null;
+}
+
+const NO_TURN = "the epic's state does not give this task the merge turn";
+
+const STALE_VIEW =
+  "this container shows an old copy of the epic's state, so the merge turn cannot be read here. Do not ask for an approval: " +
+  "tell the manager that this worker must be stopped and started again with --resume now that the turn is given, then run the same command again";
+
+/** Settings that add options, another strategy or a default merge driver to a plain `git merge`. */
+function changesMerge(key: string, branch: string): boolean {
+  const k = key.toLowerCase();
+  return k === `branch.${branch}.mergeoptions`.toLowerCase() || k === "pull.twohead" || k === "merge.default";
+}
+
+export function decideHandedMerge(facts: HandedMergeFacts): HandedMergeVerdict {
+  const branch = worktreeBranchFor(facts.task);
+  const mergeStop = (because: string | null): HandedMergeVerdict => ({ stop: "merge", because });
+  if (!facts.containerWorker || !branch) return mergeStop(null);
+  const missed = facts.staleView ? STALE_VIEW : null;
+  if (!facts.turn || facts.turn.task !== path.basename(facts.task))
+    return mergeStop(facts.command ? (missed ?? NO_TURN) : null);
+  const { base } = facts.turn;
+  if (typeof base !== "string" || !FULL_SHA.test(base))
+    return mergeStop("the merge turn does not name a full commit id");
+  if (!facts.command) return mergeStop("the call is not that one command");
+  if (facts.command.sha !== base) return mergeStop(missed ?? "it names another commit than the one handed over");
+  if (!facts.worktree || facts.dir !== facts.worktree || facts.topLevel !== facts.worktree)
+    return mergeStop("its folder is not this task's own worktree");
+  // A worktree path linked to the main checkout, or a `.git` file pointed at its git directory.
+  const [gitDir, commonDir] = facts.gitDirs ?? [];
+  if (!facts.mainCheckout || facts.worktree === facts.mainCheckout || !gitDir || !commonDir || gitDir === commonDir)
+    return mergeStop("its folder is the main checkout, not a worktree of its own");
+  if (facts.headRef !== `refs/heads/${branch}`) return mergeStop(`that worktree is not on ${branch}`);
+  if (facts.commitId !== base) return mergeStop("the handed id is not a commit in this repository");
+  if (facts.replaceRefs !== "")
+    return mergeStop("the repository has replacement objects (refs/replace), so the id may not name its real content");
+  if (!facts.configKeys) return mergeStop("the git settings could not be read");
+  const changing = facts.configKeys.find((k) => changesMerge(k, branch));
+  if (changing) return mergeStop(`the git setting ${changing} changes what a plain merge does`);
+  return { stop: "commit", because: null };
+}
+
+/**
+ * The one command, as every merge-turn text prints it. A folder with both a single quote and a character
+ * that expands in double quotes has no accepted form; it is still printed as valid shell.
+ */
+export function handedMergeCommand(worktree: string, base: string): string {
+  let folder = `'${worktree.replaceAll("'", String.raw`'\''`)}'`;
+  if (/^[A-Za-z0-9_./@+,-]+$/.test(worktree)) folder = worktree;
+  else if (worktree.includes("'") && !/["$`\\!]/.test(worktree)) folder = `"${worktree}"`;
+  return `git -C ${folder} merge ${base}`;
+}
+
+/**
+ * The worker's steps in its merge turn, in the one order every text gives: commit approval, merge of the
+ * handed commit, `tested`, merge approval.
+ */
+export function mergeTurnSteps(task: string, worktree: string, base: string): string {
+  return (
+    "(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); " +
+    `(2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
+    "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); " +
+    `(3) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${path.basename(task)} --base ${base}; ` +
+    "(4) when it is green, ask for the merge approval for the new commit."
+  );
+}
+
+function realOrNull(p: string | null): string | null {
+  try {
+    return p ? fs.realpathSync(p) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads the facts and decides. `hint` is added to a refusal: for a merge stop, the form that needs only the
+ * commit stop; for the commit stop, the commit to approve and what to run after. `relaunch` is true when no
+ * approval would help (the container's view is old), so the hint replaces the request for one.
+ */
+export function judgeHandedMerge(input: {
+  toolName: unknown;
+  toolInput: unknown;
+  root: string;
+  task: string;
+  containerWorker: boolean;
+  turn: { task: unknown; base: unknown } | null;
+  staleView: boolean;
+  git: GitRead;
+}): { stop: "commit" | "merge"; hint: string; relaunch: boolean } {
+  const { task, containerWorker, turn, staleView, git } = input;
+  const command = parseHandedMerge(input.toolName, input.toolInput);
+  const main = mainCheckoutRoot(input.root);
+  const worktreePath = worktreePathFor(main, path.basename(task));
+  const dir = realOrNull(command?.dir ?? null);
+  // git runs only in the task's own worktree: another folder is refused without asking it anything.
+  const worktree = realOrNull(worktreePath);
+  const here = containerWorker && dir && dir === worktree ? dir : null;
+  const verdict = decideHandedMerge({
+    containerWorker,
+    task,
+    turn,
+    staleView,
+    command,
+    dir,
+    worktree,
+    mainCheckout: realOrNull(main),
+    gitDirs: here
+      ? (git(here, ["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"])?.split("\n") ?? null)
+      : null,
+    topLevel: here ? realOrNull(git(here, ["rev-parse", "--show-toplevel"])) : null,
+    headRef: here ? git(here, ["symbolic-ref", "--quiet", "HEAD"]) : null,
+    commitId: here && command ? git(here, ["rev-parse", "--verify", "--quiet", `${command.sha}^{commit}`]) : null,
+    replaceRefs: here ? git(here, ["for-each-ref", "--format=%(refname)", "refs/replace/"]) : null,
+    configKeys: here ? (git(here, ["config", "--list", "--name-only"])?.split("\n") ?? null) : null,
+  });
+  if (verdict.stop === "commit") {
+    const head = here ? git(here, ["rev-parse", "HEAD"]) : null;
+    return {
+      stop: "commit",
+      hint: `This is the merge of your merge turn: it needs the commit approval for your branch's current commit${head ? ` (${head})` : ""}. Once that is recorded, run the same command again.`,
+      relaunch: false,
+    };
+  }
+  if (!verdict.because) return { stop: verdict.stop, hint: "", relaunch: false };
+  if (verdict.because === STALE_VIEW)
+    return { stop: verdict.stop, hint: `Nothing was run: ${STALE_VIEW}.`, relaunch: true };
+  const why = `This call needs the merge stop because ${verdict.because}.`;
+  const holds = verdict.because !== NO_TURN && typeof turn?.base === "string" && FULL_SHA.test(turn.base);
+  const form =
+    holds && worktreePath
+      ? ` In your merge turn the handed commit needs only the commit approval for your branch's current commit, with exactly this command, alone in a Bash call: \`${handedMergeCommand(worktreePath, turn.base as string)}\` (only --no-ff and --no-edit may be added). Never rebase.`
+      : "";
+  return { stop: verdict.stop, hint: why + form, relaunch: false };
+}

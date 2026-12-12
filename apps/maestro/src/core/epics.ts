@@ -33,7 +33,7 @@ import {
   type BrokenRegistration,
 } from "./worktree.js";
 import { isIgnoredFile, type GitRunner } from "./worktree-footprint.js";
-import { assertFreshShared, isFreshShared, writeStamped } from "./shared-stamp.js";
+import { assertFreshShared, isFreshShared, staleSharedMessage, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import {
   decideFailure,
@@ -1269,6 +1269,16 @@ function verdictFileEntries(dir: string): EpicVerdictEntry[] {
 /** `221`: true in a container whose view of this epic's state.json is behind the host's. */
 function viewIsStale(dir: string): boolean {
   return isContainerWorker() && !isFreshShared(path.join(dir, STATE_FILE));
+}
+
+/**
+ * `297`: null, or the refusal to print, when this container shows an older `state.json` than the host's.
+ * The merge turn changes while a worker runs, so a loose read of it can be wrong.
+ */
+export function staleEpicStateMessage(projectRoot: string, slug: string): string | null {
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !viewIsStale(dir)) return null;
+  return staleSharedMessage(path.join(dir, STATE_FILE), `the state of epic "${slug}"`);
 }
 
 /** Adds the review requests whose inbox file the log does not name (see `orphanInboxEntries`) to `s.log`. */

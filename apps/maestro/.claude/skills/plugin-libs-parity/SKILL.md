@@ -471,6 +471,10 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   taken for a host one), and `maestro-worker-runtime.cjs run` calls `writeLaunchRecord` from the epic
   bundle, not `rt`, so the `216` test does not cover it; a failed write starts no worker.
   `merge-trust.ts` imports only `fs` and `path`.
+- `297`: `maestro-epic` re-exports `judgeHandedMerge`, `handedMergeCommand` and `mergeTurnSteps` from the new `merge-turn-gate.ts`
+  (`fs`/`path` and `worktree.ts` only), plus `mainCheckoutRoot`, `worktreePathFor` and
+  `staleEpicStateMessage` (`epics.ts`). The approval guard hook, `merge-turn` and `tested` call them. The hook keeps the merge stop when
+  an older bundle has no `judgeHandedMerge`.
 
 ## Why the build is so specific
 
