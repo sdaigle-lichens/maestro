@@ -1473,11 +1473,9 @@
     }
   },
   "use_maestro_tasks": true,
-  "worker_model": "sonnet",
+  "worker_model": "opus",
   "approvals_in_manager": true,
-  "worker_runtime": "docker",
-  "manager_approval": true,
-  "worker_code_mode": true,
-  "max_parallel_workers": 2,
-  "manager_channels": true
+  "max_parallel_workers": 6,
+  "manager_channels": true,
+  "auto_spawn_workers": true
 }

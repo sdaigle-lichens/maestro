@@ -21,6 +21,13 @@
       "task": "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
       "file": "inbox/r002-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
       "at": "2026-12-12T22:37:37.240Z"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "file": "inbox/r003-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "at": "2026-12-12T22:46:19.547Z"
     }
   ],
   "tested": {
