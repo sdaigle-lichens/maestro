@@ -661,6 +661,66 @@
       "file": "inbox/n006-from-containerized-workers.md",
       "at": "2026-12-12T13:23:32.111Z",
       "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "file": "inbox/r025-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:32:04.297Z",
+      "from": "manager-worker-messaging-252"
+    },
+    {
+      "kind": "ack",
+      "id": "r025",
+      "file": "inbox/r025-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:33:19.681Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "file": "inbox/r026-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:33:40.915Z",
+      "from": "manager-worker-messaging-252"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:34:12.252Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "report",
+      "id": "r027",
+      "task": "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "file": "inbox/r027-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:36:32.683Z",
+      "from": "manager-worker-messaging-252"
+    },
+    {
+      "kind": "ack",
+      "id": "r027",
+      "file": "inbox/r027-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:37:59.059Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "report",
+      "id": "r028",
+      "task": "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "file": "inbox/r028-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:38:52.175Z",
+      "from": "manager-worker-messaging-252"
+    },
+    {
+      "kind": "ack",
+      "id": "r028",
+      "file": "inbox/r028-252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "at": "2026-12-12T16:41:17.846Z",
+      "by": "maestro-mgr-2c1955aa"
     }
   ],
   "boundaries": {
