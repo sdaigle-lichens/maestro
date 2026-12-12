@@ -1806,7 +1806,7 @@
     "epic": "containerized-workers"
   },
   "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md"
     ],
@@ -1835,10 +1835,14 @@
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f1ba82c9fdba7d947911058b0c246bf60758236c",
+      "at": "2026-12-12T15:12:17.564Z"
+    }
   },
   "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
       "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md"
