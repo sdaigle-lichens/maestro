@@ -1200,15 +1200,14 @@
     "status": "done",
     "blockedBy": [],
     "epic": "multi-epic-coordination",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "1 locally modified file(s) in the main checkout (/home/superadmin/gits/maestro) would be overwritten by merging task-212",
-      "at": "2026-12-11T22:38:44.901Z"
+      "result": "merged",
+      "sha": "7d22966f2609237b3b56b1cd5fefa94c3fd393a9",
+      "at": "2026-12-11T23:47:57.456Z"
     }
   },
   "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
@@ -1502,9 +1501,10 @@
     }
   },
   "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
-    "status": "ready",
+    "status": "blocked",
     "blockedBy": [
-      "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md"
+      "246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md",
+      "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md"
     ],
     "epic": "manager-worker-messaging"
   },
@@ -1828,13 +1828,14 @@
     "epic": "worker-services"
   },
   "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md": {
-    "status": "blocked",
+    "status": "done",
     "blockedBy": [
       "218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md",
       "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md",
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md": {
     "status": "blocked",
@@ -1876,5 +1877,15 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "host-workers"
+  },
+  "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-worker-messaging"
   }
 }

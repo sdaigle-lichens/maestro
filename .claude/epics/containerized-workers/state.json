@@ -518,6 +518,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-11T19:41:39.249Z"
+    },
+    {
+      "name": "containerized-workers-288",
+      "task": ".claude/maestro-tasks/288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "pane": "w9:p3G",
+      "added_at": "2026-12-11T23:59:18.772Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -5500,6 +5510,287 @@
       "id": "r197",
       "file": "inbox/r197-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
       "at": "2026-12-11T22:06:15.644Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "note",
+      "id": "n028",
+      "from_epic": "multi-epic-coordination",
+      "from": "maestro-mgr-98659e0c",
+      "subject": "212 merged as 7d22966f; 213 and 288 unblocked",
+      "file": "inbox/n028-from-multi-epic-coordination.md",
+      "at": "2026-12-11T23:55:15.087Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n028",
+      "file": "inbox/n028-from-multi-epic-coordination.md",
+      "at": "2026-12-11T23:55:24.377Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q037",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q037-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288.md",
+      "at": "2026-12-12T00:01:57.001Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q037",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "Your assumption is right: proceed, and verify it first in your worktree before building on it.\n\nWhat task 212 recorded (.claude/maestro-tasks/notes/212-container-rebase-check.md, read it in full):\n\n- The container can technically rebase its own branch. The launcher mounts the git objects, refs and logs folders and the worker's own worktree registration writable, and the ref guard allows updates to the worker's own task branch only.\n- Proven live in 212's container: a rebase on a detached HEAD succeeded, a rebase on the task branch reported \"up to date\", and an update of the task branch to the same commit succeeded.\n- NOT proven: a rebase or merge that brings in new commits and moves the task branch. 212 could not test it because the landing gate blocks commits in a probe. Reaching a default-branch commit made on the host after the container started was not recorded either. The shared objects folder suggests it works, but treat it as unverified.\n\nSo check those two unproven points first: a host commit newer than your launch base is readable by its SHA, and your branch can take it in. Main's current tip may already be newer than your base; if it is not, or a gate blocks the check, say so in your report and do not work around the gate. If either point fails, stop and ask me before building further, as the ticket says.\n\nDirection that still holds: 212's \"never rebase in a container\" is the policy until 288 replaces it, for the merge turn only. The SHA comes from the manager, because the container's own view of the default branch can be stale.\n\nFor your own landing: task 252 (epic manager-worker-messaging) runs beside you and changes the manager skill, the orchestrator template, epics.ts, the libs and the version. The first one ready merges first. If you are second, the host rebases your branch, and the new commit needs its own approval.\n\nThis answers your question only. It is not an approval of any stop.",
+      "at": "2026-12-12T00:02:36.772Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q038",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q038-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288b.md",
+      "at": "2026-12-12T00:03:47.570Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q038",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "Direction is confirmed, with one correction on point 1. How to build it stays with you, your agents and the reviewer.\n\n1. Runtime record: it already exists. The epic's state.json worker record carries `runtime` (docker or host), captured when the worker is launched and kept by add-worker. Don't add a second one in status.json, and don't let the `runtime` inside your `tested` record decide anything: that one is the worker's own claim.\n   Correction: .claude/epics/ and .claude/maestro-tasks/ are both mounted writable in the container (notes/256-main-checkout-writes.md). So a worker could change its own recorded runtime to host, and the merge would then take the path that runs verify_command and landing.regenerate on the host. The decision with the user is that a forged record may cause broken code on the default branch, never code run on the host by the merge. So the choice of merge path must hold even if the worker edits every file it can write. The approvals folder, read-only in the container, is an existing example of a place the host can trust. Whatever you choose, add a test where the epic state is altered to say host, and say what merge does when no runtime is recorded. If you can't meet this without a larger change, ask me before building it.\n2. Attempt count in the epic's state.json: fine. It is command-managed, as the ticket asks. It is also writable by the worker, so state in the docs what a forged count can and cannot do. It must never make a red suite approvable.\n3. Workflow: your classification to make. Backend with the manager review fits the ticket (code, tests, published skill text), and nothing in the epic speaks against it.\n4. Task 252: first ready merges first. If you are second, the host rebases your branch (212's policy until your task lands), then you rebuild the libs, take the next patch version and rerun the full suite. The new commit needs its own approval.\n5. Yes: verify both points first, and stop and ask if either fails.\n\nThe rest of the brief matches the ticket: one merge sequence, no caller flag, no host-side reruns, attempts counted per task.\n\nThis answers your question only. It is not an approval of any stop.",
+      "at": "2026-12-12T00:04:13.800Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q039",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q039-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288c.md",
+      "at": "2026-12-12T00:04:28.355Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q039",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "The lock is gone from the host; nobody had to delete it. Re-run `worktree` now and continue.\n\nCause: it was not a leftover. My inbox watch is a long-running sandboxed command on the host, and the sandbox keeps an empty read-only placeholder at .git/config.lock while such a command runs. I stopped the watch and the file went away. Never delete the file yourself.\n\nIf it comes back, another sandboxed command on the host is running: retry once after a minute. If it is still there, send me a question naming the time and the file's timestamp.\n\nThis answers your question only. It is not an approval of any stop.",
+      "at": "2026-12-12T00:24:56.243Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "note",
+      "id": "n029",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-4b10fd26",
+      "subject": "Doorbell test",
+      "file": "inbox/n029-from-host-workers.md",
+      "at": "2026-12-12T00:49:59.944Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n029",
+      "file": "inbox/n029-from-host-workers.md",
+      "at": "2026-12-12T00:53:02.488Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "review",
+      "id": "m056",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.review.md",
+      "at": "2026-12-12T01:01:04.320Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "verdict",
+      "id": "m056",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "verdict": "redirect",
+      "effective": "redirect",
+      "at": "2026-12-12T01:01:52.910Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "review",
+      "id": "m057",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "round": 2,
+      "file": ".claude/maestro-tasks/288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.review-2.md",
+      "at": "2026-12-12T01:06:42.027Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "verdict",
+      "id": "m057",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-12T01:07:03.971Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q040",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q040-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288d.md",
+      "at": "2026-12-12T01:07:19.149Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q040",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "The host refresh has written its files in /home/superadmin/gits/maestro-task-288 (20:08:40 to 20:08:41 local time, 01:08:41Z). The mirrors I compared are identical to the plugin copies. I did not see the command's own output, so the parity test is the proof: run it first, and ask again if it fails.\n\nThen run the full verification once, on the final tree. Any full run that started before 01:08:41Z tested the old mirrors and does not count.\n\nRun only one full verification at a time. It can take longer than the 10-minute command limit and then moves to the background: wait for that run to finish, do not start a second one. Earlier today a second run was started while the first was still going.\n\nThis is an answer, not an approval. Ask for the commit stop as usual.",
+      "at": "2026-12-12T01:11:19.036Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q041",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q041-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288e.md",
+      "at": "2026-12-12T13:20:18.541Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "question",
+      "id": "q042",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q042-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288f.md",
+      "at": "2026-12-12T13:32:13.349Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q041",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "The refresh ran: your parity test passed 44/44 after it. Nothing more to do for this question.",
+      "at": "2026-12-12T13:32:35.096Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "answer",
+      "id": "q042",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "Restart with `--resume`; `done` is not run on the host, because your report and commit request would meet the same stale files. The user stops your session and the manager resumes it. Until then, do nothing and retry nothing.\n\nOnce resumed, in this order:\n\n1. Run `done` again.\n2. Send the epic report, then the commit request. It names the 01:27:56Z full run, every file changed after it and the targeted tests you ran (Manager direction, point 5).\n3. Take 0aa43e79 into your branch at the commit stop, as point 4 of the direction says, and report the result. If it needs a commit, that commit is part of what the request asks for. If it fails, stop and ask.\n4. Correct the \"not yet proven live\" line in landing.md only if point 4 really proves it.\n\nStill no full run before the merge. If a command again says a file is out of date in this container, stop and ask again. This answer is not an approval.",
+      "at": "2026-12-12T13:32:35.366Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "report",
+      "id": "r198",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/r198-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T13:49:45.128Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "ack",
+      "id": "r198",
+      "file": "inbox/r198-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T13:53:20.482Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "report",
+      "id": "r199",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/r199-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T13:53:50.497Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "ack",
+      "id": "r199",
+      "file": "inbox/r199-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T13:54:17.071Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q043",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q043-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288g.md",
+      "at": "2026-12-12T13:54:35.532Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q043",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "You were right to stop. None of the three options as written: this is a gap in the ticket's own work, and it is fixed in this task.\n\n**Why.** \"What to build\", point 2, makes bringing the default branch in during the merge turn the one permitted case, under its own *commit* approval. The gate asks for a *merge* approval instead, so as built no worker can carry out its merge turn. That is what Manager direction point 4 was meant to find out.\n\n**What to aim for** (how to build it stays with you and your agents):\n\n1. In a container, bringing the exact default-branch commit that the manager handed over for this task's merge turn into this task's own branch is covered by the commit stop, for the branch's current HEAD.\n2. Everything else keeps the merge stop, as today: another commit, another branch, no turn held by this task, a host session. When it can't be decided, the gate denies.\n3. A commit approval never becomes usable as approval of the task's merge into the default branch.\n4. Whichever way the skill tells the worker to do it (merge or rebase), that way passes the gate with the commit approval and is stopped without it. If only one way is supported, the skill names only that one.\n5. Tests for each of these cases, the denied ones included. The re-review covers the gate change explicitly.\n\n**For this task's own landing:** do not take a6d6b36f into your branch. The gate running in your container is the host's current version, so your fix can't act there before it is merged. The host merge brings main in. Keep landing.md line 68 as not proven live, and add what you did learn: a container started earlier can read the newer commit and it merges cleanly, but the old gate refused the step. Add the live proof of the merge turn to the host check steps in your done report.\n\n**The approval recorded at f6e02593 was given for taking main in, and for nothing else.** Do not commit the gate fix on it, even if approval-check accepts it. When the fix is ready, send a new commit request that describes the gate change, and wait for my message that an answer to that new request is recorded.\n\nBefore that request: targeted tests only, no full run (point 5 stands). If plugin files changed, ask once for the host refresh when all changes are complete, then run the parity test.\n\nThis answer is not an approval.",
+      "at": "2026-12-12T13:59:09.317Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q044",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q044-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288h.md",
+      "at": "2026-12-12T14:05:25.060Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q044",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "Option (b). It starts only when the user's own line allowing the direct write is in your pane. This answer does not stand in for that line: until you have it, write nothing for the gate fix.\n\nOnce it is there:\n\n1. Write the files with plain write calls, only those the fix needs. Use the code as designed, not the version reworded to get past the gate: if the staged file carries such a rewording, undo it.\n2. If a write is denied again, by the gate or by auto mode, stop and ask. No rewording, no copy from /tmp, no other route. We then move the fix to its own task on the host (option c).\n3. Then as in q043: targeted tests, a re-review that covers the gate change explicitly, one host refresh if plugin files changed, the parity test, and a new commit request that describes the gate change. The approval at f6e02593 is not used for it.\n4. Say in the report that the gate denies a file write whose text only mentions the merge command, and what that stopped. Do not fix that here.\n\nThis answer is not an approval.",
+      "at": "2026-12-12T14:06:24.763Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "question",
+      "id": "q045",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/q045-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "source": "/tmp/claude-1000/q288i.md",
+      "at": "2026-12-12T14:07:53.892Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "answer",
+      "id": "q045",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "text": "(1): task 288 lands without the gate fix. Stopping there was right.\n\n1. Change nothing more in the worktree. The branch stays at f6e02593, which is committed, reviewed and has its parity and targeted tests. No landing.md edit either: \"not proven live\" is still true, and the host task that does the gate fix updates that text. So there is no new commit and no new commit request. The unused approval at f6e02593 for taking main in is not to be used.\n2. Do not bring main in. The host merge does that for this task, and the full suite runs once on the merged result on the host, run by the manager.\n3. Send the epic report, then the approval request for the merge stop at f6e02593, then the `Merge request:`. Say in the report that the full suite was last green before the final corrections (give the time) and that what came after was covered by targeted tests; do not call the suite green on f6e02593. Do not rerun it.\n4. In the report, describe the gap plainly: in its merge turn a Docker worker cannot bring the default branch in with `git merge`, since the gate takes it for the merge stop, so a merge works unattended only when the default branch moved in nothing but bookkeeping. Add the live-proof host steps, and the q044/q045 finding (a file write is denied when its text only mentions the merge command and also has a regex exec call).\n5. Keep the design for the host task: put the q045 design paragraph in the report. The parser in /tmp/claude-1000/p288/1.ts is not to be moved into the worktree.\n\nThis answer is not an approval.",
+      "at": "2026-12-12T14:08:41.903Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "report",
+      "id": "r200",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/r200-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T14:09:12.678Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "ack",
+      "id": "r200",
+      "file": "inbox/r200-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T14:09:51.981Z",
+      "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "report",
+      "id": "r201",
+      "task": "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "file": "inbox/r201-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T14:09:33.677Z",
+      "from": "containerized-workers-288"
+    },
+    {
+      "kind": "ack",
+      "id": "r201",
+      "file": "inbox/r201-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
+      "at": "2026-12-12T15:11:35.513Z",
       "by": "maestro-mgr-4b10fd26"
     }
   ],
