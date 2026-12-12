@@ -32,4 +32,9 @@ Epic manager-worker-messaging. Goal: the end of a task never waits on the user f
 ## Manager direction
 
 - (m007, round 1, on-track) No recorded post-mortem item may ever be lost or silently overwritten: several workers and the manager record into the same epic at the same time, and a Docker worker can hold a stale view of a file the host replaced (task 191's protection refuses that for the epic's `state.json`; the item store needs the same outcome). The worker's session log is gone afterwards, so a lost item cannot be rebuilt.
-- 288 (containerized-workers) changes the same skill, template, `epics.ts` and generated files in parallel. Whichever is ready first merges first; the other is rebased on the host. Do not pull its work in yourself.
+- 288 (containerized-workers) is merged into main (f1ba82c9), so this replaces the earlier note about it. It changed the same skill, template, `epics.ts` and generated files. Order of work from here:
+  1. Finish and review on the current base. Run only targeted tests (this task's test file, the epic tests, parity), no full suite. Do not rebase, merge main or bump the version yet.
+  2. Ask for the commit approval, and say in the report that only targeted tests ran.
+  3. After that commit, report that you are ready and wait for the merge turn. The manager gives it with the exact main commit to bring in. Only then bring in that commit (rebase; a merge of main is known to be refused by the landing gate during the merge turn). If the rebase is refused too, report the exact message and stop, with no workaround.
+  4. In the merge turn, keep the behaviour of both 288 and this task in every shared file, take the next patch version above main's (0.16.55 if main is still at 0.16.54: both sides currently say 0.16.54, so git shows no conflict), rebuild the generated libs and mirrors, and run the parity test.
+  5. Then run the full suite once, through the `tested` command described in the `land-the-task` skill of the new main, and ask for the commit and merge approvals on that commit.
