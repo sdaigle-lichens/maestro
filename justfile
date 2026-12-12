@@ -28,10 +28,13 @@ check: (_quiet "check" "pnpm check")
 
 typecheck: (_quiet "typecheck" "pnpm typecheck")
 
-test: (_quiet "test" "pnpm test")
+# One full run at a time on this machine; a second one from this checkout is refused.
+# Run every package's tests
+test: (_quiet "test" "MAESTRO_VERIFY_REFUSE_DUPLICATE=1 pnpm test")
 
-# check + typecheck + test
-verify: (_quiet "verify" "pnpm verify")
+# One full run at a time on this machine; a second one from this checkout is refused.
+# lint + check + typecheck + test
+verify: (_quiet "verify" "MAESTRO_VERIFY_REFUSE_DUPLICATE=1 pnpm verify")
 
 # Write prettier formatting
 format: (_quiet "format" "pnpm format")
@@ -61,18 +64,26 @@ design-studio-down:
     PROJECT_DIR="{{ justfile_directory() }}" docker compose -f "{{ design_studio_dir }}/docker-compose.yml" -p design-maestro down
 
 # Run a command quietly: only a summary on success, the tail of the output and the log path on failure.
+# The fifo carries with-verify-slot.mjs's status lines ("waiting for ...") past the log to the caller.
+# Its reader ends by itself when this shell does, so a killed recipe leaves no process behind.
 # Not a shebang recipe: just writes those under XDG_RUNTIME_DIR, which Claude's sandbox can't write.
 [private]
 [no-exit-message]
 _quiet label cmd:
     @if [ -n "${FULL_OUTPUT:-}" ]; then {{cmd}}; exit $?; fi; \
-    log="$(mktemp "${TMPDIR:-/tmp}/just-{{label}}.XXXXXX")"; \
-    if { {{cmd}}; } >"$log" 2>&1; then \
+    log="$(mktemp "${TMPDIR:-/tmp}/just-{{label}}.XXXXXX")" || exit 1; \
+    MAESTRO_VERIFY_NOTICE="$log.notice"; export MAESTRO_VERIFY_NOTICE; \
+    mkfifo "$MAESTRO_VERIFY_NOTICE" || exit 1; \
+    cat "$MAESTRO_VERIFY_NOTICE" >&2 & \
+    exec 3>"$MAESTRO_VERIFY_NOTICE"; \
+    { {{cmd}}; } >"$log" 2>&1 3>&-; \
+    status=$?; \
+    exec 3>&-; wait; rm -f "$MAESTRO_VERIFY_NOTICE"; \
+    if [ "$status" -eq 0 ]; then \
         echo "ok: {{label}} passed ($(wc -l <"$log" | tr -d ' ') lines of output hidden). Last lines:"; \
         tail -n 3 "$log"; \
         rm -f "$log"; \
     else \
-        status=$?; \
         echo "FAILED: {{label}} (exit $status). Last 80 lines of output:"; \
         tail -n 80 "$log"; \
         echo "Full log: $log"; \
