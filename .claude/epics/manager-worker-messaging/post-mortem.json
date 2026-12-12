@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-2c1955aa"
+      },
+      "at": "2026-12-12T16:47:29.895Z",
+      "description": "Worker 252 could not run done, because status.json had changed on the host after its container started. It had to be stopped and resumed.",
+      "evidence": "252's pane, 2026-12-12 16:24 UTC: done refused with 'out of date in this container'. Host commits that day changed the tracker while it ran (new tasks 297 and 298, b8e1e14e).",
+      "topic": "stale tracker in a running container",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-2c1955aa"
+      },
+      "at": "2026-12-12T16:47:30.097Z",
+      "description": "A one-file rule change committed on main during 252's full test run voided its merge turn. merge has no way to accept the user's decision to skip a rerun, so the user merged by hand, and no full suite finished on 252.",
+      "evidence": "f68eb1c5 changed only .claude/rules/auto-lint-format.md after the turn was given at 57716a49; movedOutsideBookkeeping in merge-trust.ts does not exempt rules. Hand merge 0c6c3a87.",
+      "topic": "main moves during a merge turn",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}
