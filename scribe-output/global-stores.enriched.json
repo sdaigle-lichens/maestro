@@ -19,6 +19,22 @@
       "hash_seen": "a4029c646523318c695860dcdd84ef47424e54467a80162bcb862c49e9e347e0"
     },
     {
+      "_key": "03bd7f4c9d0c34a294acb01df45e63e6",
+      "purpose": "Drops agent_avatars when it has the pre-030 shape without a project_root column, a deliberate one-time data loss instead of a migration.",
+      "inputs": [
+        "db: open store handle"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-migration",
+        "project-root-key"
+      ],
+      "sig_seen": "function dropLegacySchema(db: DatabaseSync): void",
+      "hash_seen": "0fbcd6d21560f4aca09a2c86de4b7059bbf1893c85e5efd1b49b16fd7d04a3cf"
+    },
+    {
       "_key": "0475686894c2d7194d8cb5a08bc2894d",
       "purpose": "Puts the resolved skill lists back into the shape maestro.json stores, for the app's read and save handlers.",
       "inputs": [
@@ -132,6 +148,55 @@
       "hash_seen": "c831c35078d5d1882a04e0fadbd92c65c8dd8e31971b3c5b2948b56d7a6d428f"
     },
     {
+      "_key": "2145a9d0a677287d7f9eae607b77e798",
+      "purpose": "Opens the machine-wide project-tag catalog, creating its parent folder and single-column tag table and seeding the starting vocabulary when empty.",
+      "inputs": [
+        "dbPath: sqlite file to open, overridable so tests avoid the real store"
+      ],
+      "outputs": [
+        "DatabaseSync handle with the schema in place"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "node-sqlite",
+        "tag-catalog"
+      ],
+      "sig_seen": "function openDb(dbPath: string): DatabaseSync",
+      "hash_seen": "9521e69fb9c69ed5ae874126b7771f9e34e5cba32328ed120f37186399a288e7"
+    },
+    {
+      "_key": "22bea404c1576c7398e25672b7c7866f",
+      "purpose": "Shape of the resolved skill settings: start and end lists for the orchestrator and the manager, the to-maestro-tasks start list, the one landing skill (or null) and the pull-request skill.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-lists"
+      ],
+      "sig_seen": "export interface ResolvedSkillLists {",
+      "hash_seen": "009ea5e84378c4b0db38051e3eca566faf7e567b8820fed1e3f76bdee2aee76d"
+    },
+    {
+      "_key": "2cde0210b94abe72951968d10073d26b",
+      "purpose": "Builds the scribe report's ending rule, an optional SKILL_GAPS_HANDLED line followed by the final HANDOFF line, for a given gap-channel path so the scoped and unscoped bodies share one text.",
+      "inputs": [
+        "gapsDir: channel folder the skill-gap files are read from"
+      ],
+      "outputs": [
+        "the ending-note text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "prior-seed"
+      ],
+      "sig_seen": "function scribeEndingNote(gapsDir: string): string",
+      "hash_seen": "975f97b8c9f17efef7ce3d5ab8e5bd2b6e97586ebf26c4636913e11b0e2f0d4b"
+    },
+    {
       "_key": "32d46c0c6a1554507be12b5ebe27bb45",
       "purpose": "Pure, unknown-tolerant reader of maestro.json's start/end skill lists, landing skill and PR skill: keeps the landing skill and both built-in landing skills out of maestroEnd and returns empty lists (and the default PR skill) for any degenerate config.",
       "inputs": [
@@ -150,6 +215,22 @@
       ],
       "sig_seen": "function resolveSkillLists(cfg: unknown): ResolvedSkillLists",
       "hash_seen": "706a139a41b7e5914a99fb4197ba6298e7a00b1f6aa4cee70447c086a83c8bc2"
+    },
+    {
+      "_key": "33bec586f490a9fbfe745d72e6c99b9b",
+      "purpose": "Drops agent_project_tags when it has the pre-030 shape without a project_root column, a deliberate one-time data loss instead of a migration.",
+      "inputs": [
+        "db: open store handle"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-migration",
+        "project-root-key"
+      ],
+      "sig_seen": "function dropLegacySchema(db: DatabaseSync): void",
+      "hash_seen": "868ce776c1f0b748a223e11a1181845ee4c4d56cde821b15cc59096ca1b0a6df"
     },
     {
       "_key": "37d992912413a0aaa2247870abc5b035",
@@ -187,6 +268,21 @@
       ],
       "sig_seen": "function addProjectTag(tag: string, dbPath: string = DEFAULT_PROJECT_TAGS_DB_PATH): string[]",
       "hash_seen": "387fcbc4baab40066d0bcff0931e2fa8de80baa1d41d10ad2001ea3c7adeb2e5"
+    },
+    {
+      "_key": "44da8c743b2288eb3cb03e87c7ab0409",
+      "purpose": "Inserts the bundled agents' default types (developer, planner, reviewer, ...) as global rows in one transaction, only when agent_types has no rows.",
+      "inputs": [
+        "db: open store handle"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed"
+      ],
+      "sig_seen": "function seedIfEmpty(db: DatabaseSync): void",
+      "hash_seen": "7e70dcbafdd3c3e629616a646795867e1b850ed6e5fde831be8525520c8bda95"
     },
     {
       "_key": "46c8a0c87287d19fa73ac2568daa6dd1",
@@ -245,6 +341,40 @@
       "hash_seen": "f280348979b0eccc386aab2993524ff7d5510fa65f115d028eff3a889af9c5be"
     },
     {
+      "_key": "6428a8c92815def49cbe8dfc57bc1e32",
+      "purpose": "Inserts the bundled agents' default project tags as global rows (project_root = '') in one transaction, only when the table has no rows.",
+      "inputs": [
+        "db: open store handle"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed"
+      ],
+      "sig_seen": "function seedIfEmpty(db: DatabaseSync): void",
+      "hash_seen": "f0c5e9db6cb6449e08e59af9b76a279b5977395488646af021c919e0de2dc67d"
+    },
+    {
+      "_key": "66388a7a25a148e7fcd7bfeb09f28cfa",
+      "purpose": "Opens the machine-wide handoff-defaults sqlite store, creating its one handoffs table, then seeds it when empty and moves rows still on a superseded seed body to this build's seed.",
+      "inputs": [
+        "dbPath: sqlite file to open, overridable so tests avoid the real store"
+      ],
+      "outputs": [
+        "DatabaseSync handle with schema created and seeds refreshed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "node-sqlite",
+        "fallback-tier",
+        "shared-across-checkouts"
+      ],
+      "sig_seen": "function openDb(dbPath: string): DatabaseSync",
+      "hash_seen": "88f63329956f6e9924cf7e95d9aa015210d87b1ef9f4ced7378da05ac8969984"
+    },
+    {
       "_key": "6f704638ea59ea85f9b2f7f3d9fd785f",
       "purpose": "Reads projects.json into a ProjectState, dropping malformed entries and falling back to an empty state on any error.",
       "inputs": [],
@@ -273,6 +403,109 @@
       ],
       "sig_seen": "function stateFile(): string",
       "hash_seen": "8769357d4b26c8036cb30daff3f5123922b910f53dba36e29e3133779b13751b"
+    },
+    {
+      "_key": "8df4d54a860a9b4de5f2b52e8ebde209",
+      "purpose": "Opens the machine-wide report-defaults sqlite store, creating its reports and agent_reports tables, then seeds it when empty and moves rows still on a superseded seed body to this build's seed.",
+      "inputs": [
+        "dbPath: sqlite file to open, overridable so tests avoid the real store"
+      ],
+      "outputs": [
+        "DatabaseSync handle with schema created and seeds refreshed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "node-sqlite",
+        "fallback-tier",
+        "shared-across-checkouts"
+      ],
+      "sig_seen": "function openDb(dbPath: string): DatabaseSync",
+      "hash_seen": "59294e58b393814b3dbf96d498575b143119872b3903f622815a19f78d695040"
+    },
+    {
+      "_key": "97d940b8083d102ddf7d669c0924ca99",
+      "purpose": "Opens the machine-wide avatar sqlite store, creating its parent folder, dropping a pre-030 table and creating the (project_root, agent_name)-keyed table; unlike the other per-agent stores it seeds nothing.",
+      "inputs": [
+        "dbPath: sqlite file to open, overridable so tests avoid the real store"
+      ],
+      "outputs": [
+        "DatabaseSync handle with the schema in place"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "node-sqlite",
+        "project-root-key"
+      ],
+      "sig_seen": "function openDb(dbPath: string): DatabaseSync",
+      "hash_seen": "c377be8c51a59c7564c298a40c8002cb531e744dd7ee4c81c02b5c911dbbcebc"
+    },
+    {
+      "_key": "99c92645929c0e28bb08d10f47fbd302",
+      "purpose": "Resolves pr_skill to a usable skill id, falling back to the default pull-request skill so the result is never empty.",
+      "inputs": [
+        "value: raw pr_skill value from maestro.json"
+      ],
+      "outputs": [
+        "a skill id"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-lists"
+      ],
+      "sig_seen": "function prSkillOf(value: unknown): string",
+      "hash_seen": "9927fd7350de566617cae250ce63798183af6b29671575c7c92ea19c77b4cd4d"
+    },
+    {
+      "_key": "9ca01ece0aea1ffd781f000c49c4bb79",
+      "purpose": "Returns the report body this build seeds for an agent without opening any store, so a checkout-seeds sync never picks up another checkout's body from the shared database.",
+      "inputs": [
+        "agentName: agent whose seeded report is wanted"
+      ],
+      "outputs": [
+        "the seeded body, or null when the agent has no seed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "shared-across-checkouts"
+      ],
+      "sig_seen": "function seededReportDefault(agentName: string): string | null",
+      "hash_seen": "8a7ccb8e305a070b912b029ff154069ba9b7f8b443ce0d3f51331707d4a2726b"
+    },
+    {
+      "_key": "9d3503e9db77f693b2874f730b07a060",
+      "purpose": "Rebuilds the backend report body from before task 155, with its mandatory testTargets section, so a store row still carrying it is recognised as a superseded seed.",
+      "inputs": [],
+      "outputs": [
+        "the superseded backend report body"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prior-seed"
+      ],
+      "sig_seen": "function backendReportV7(): string",
+      "hash_seen": "cf8f61157219a6d73306a9bfcf214633adce2261e041d860df442d988f8499e1"
+    },
+    {
+      "_key": "9e920fdc6fd9462402aa073e2a1ff061",
+      "purpose": "Inserts every SEED_REPORTS body at version 1 and maps each agent to its own report id in one transaction, only when the reports table has no rows.",
+      "inputs": [
+        "db: open store handle"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "fallback-tier"
+      ],
+      "sig_seen": "function seedIfEmpty(db: DatabaseSync): void",
+      "hash_seen": "fa8a4033627ff804de4406b99965dae2a4efa2a986959b75db76a0ce2d2fd68a"
     },
     {
       "_key": "a1ffb6089c936d7d9001ad9547257cc9",
@@ -368,6 +601,22 @@
       "hash_seen": "51042a502f10e171b7676a8b8235b11cc42f3c3f6793d25e88732b0961f4bd4c"
     },
     {
+      "_key": "c540938cf2bee1e9e2c1429d1ff433f5",
+      "purpose": "Inserts the starting project-tag vocabulary (backend, frontend, mobile, infra) in one transaction, only when the catalog has no rows.",
+      "inputs": [
+        "db: open store handle"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "tag-catalog"
+      ],
+      "sig_seen": "function seedIfEmpty(db: DatabaseSync): void",
+      "hash_seen": "c7f3ee24ae3842ab2b2442a529b7d3d476b2c0a9cf1c2661135079326f2f3bf4"
+    },
+    {
       "_key": "c695538df27597b83c59083e2f45393d",
       "purpose": "Drops a pre-030 agent_types table that lacks the project_root column, so it is recreated without migration.",
       "inputs": [
@@ -381,6 +630,22 @@
       ],
       "sig_seen": "function dropLegacySchema(db: DatabaseSync): void",
       "hash_seen": "feae5384d53fb154e7529ad909aa11f6737dead6cfcaafa9fecbb7b6823fd0ad"
+    },
+    {
+      "_key": "c69835ffc998a9575a71b1f611ea6c57",
+      "purpose": "Inserts every SEED_HANDOFFS body at version 1 in one transaction, only when the handoffs table has no rows.",
+      "inputs": [
+        "db: open store handle"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "fallback-tier"
+      ],
+      "sig_seen": "function seedIfEmpty(db: DatabaseSync): void",
+      "hash_seen": "900f8581135f6fa4055f40424ecda20e9907767ccfe2cb02b21ecf6dd96a35f2"
     },
     {
       "_key": "cebe41443e212dd5d2fa75d4d4a3f212",
@@ -442,6 +707,24 @@
       "hash_seen": "5a9815bbcc7d6d4f3f569500265181937a9f3c3a09c6ba438350838e7c8210a4"
     },
     {
+      "_key": "d84d78b05f48ef906551b02e7392cc73",
+      "purpose": "Opens the machine-wide skill-tags sqlite store, creating its parent folder and the two tables that hold a skill's project tags and agent types; it seeds nothing.",
+      "inputs": [
+        "dbPath: sqlite file to open, overridable so tests avoid the real store"
+      ],
+      "outputs": [
+        "DatabaseSync handle with the schema in place"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "node-sqlite",
+        "two-dimensional-tags"
+      ],
+      "sig_seen": "function openDb(dbPath: string): DatabaseSync",
+      "hash_seen": "2fd5fe6cf90c0187099d515f038f0696c676b39b6943ab7ff515e41ac7d2b3ad"
+    },
+    {
       "_key": "e2a326271ca6737d23ec5c35bbf49a4e",
       "purpose": "Removes a normalized tag from the catalog (no-op if absent) and returns the full catalog.",
       "inputs": [
@@ -458,6 +741,58 @@
       ],
       "sig_seen": "function removeProjectTag(tag: string, dbPath: string = DEFAULT_PROJECT_TAGS_DB_PATH): string[]",
       "hash_seen": "e4b9b2cbbdfdafff639d0706b930fa2b1da74beb8abb5962115ab27b4edda0d8"
+    },
+    {
+      "_key": "e9a84913472ecd794444738a7607109f",
+      "purpose": "Builds the current seeded backend report body: JSON verdict, pre-handoff checks, and a testHints field that only names the channel file the hints were written to.",
+      "inputs": [],
+      "outputs": [
+        "the current backend report body"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "fallback-tier"
+      ],
+      "sig_seen": "function backendReport(): string",
+      "hash_seen": "5c401b1f4d9d324498a55688b663fa153e75d5c974040210eae4d392336b3e8a"
+    },
+    {
+      "_key": "f4e6b19b89bb178782bd80847257787e",
+      "purpose": "Opens the machine-wide agent project-tags sqlite store, creating its parent folder, dropping a pre-030 table, creating the (project_root, agent_name)-keyed table and seeding it when empty.",
+      "inputs": [
+        "dbPath: sqlite file to open, overridable so tests avoid the real store"
+      ],
+      "outputs": [
+        "DatabaseSync handle with the schema in place"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "node-sqlite",
+        "project-root-key"
+      ],
+      "sig_seen": "function openDb(dbPath: string): DatabaseSync",
+      "hash_seen": "fe570c14c85aa935837d6a0abff6f7d417642e2610ddbd3094af274665ed8127"
+    },
+    {
+      "_key": "feba09a1e7f055c560c76c3c278ccf90",
+      "purpose": "Opens the machine-wide agent-types sqlite store, creating its parent folder, dropping a pre-030 table, creating the (project_root, agent_name)-keyed table and seeding it when empty.",
+      "inputs": [
+        "dbPath: sqlite file to open, overridable so tests avoid the real store"
+      ],
+      "outputs": [
+        "DatabaseSync handle with the schema in place"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "node-sqlite",
+        "project-root-key"
+      ],
+      "sig_seen": "function openDb(dbPath: string): DatabaseSync",
+      "hash_seen": "1f25895f701a8a388a422c9081b28bc7932105623559a5e687f35f06cecda707"
     }
   ],
   "edges": [
@@ -470,8 +805,36 @@
       "reason": "The stored-shape view is built from the resolved lists."
     },
     {
+      "_key": "1259c7f58103252905044cef76b45b53",
+      "reason": "Seeding only fills an empty store, so each open also moves rows still on an old seed body to the current one."
+    },
+    {
+      "_key": "1d6624b89fe935bc6415b2d8005f1004",
+      "reason": "Every open makes sure a never-written store holds the bundled agents' default types."
+    },
+    {
+      "_key": "1e14755d91b782b4fca4aef70a586f2b",
+      "reason": "A pre-030 table must be dropped before CREATE TABLE IF NOT EXISTS, or the old shape would be kept."
+    },
+    {
+      "_key": "1e517ee943b69259193347d274939335",
+      "reason": "The superseded body carried the scoped skill-gap note, so it is rebuilt with the same helper."
+    },
+    {
       "_key": "27b8f6e65582507a0ed7b07d0a52a29c",
       "reason": "Resolves which skill, if any, lands a finished task."
+    },
+    {
+      "_key": "27bbd8cafc27380f0901ff307a592c4e",
+      "reason": "A pre-030 table must be dropped before CREATE TABLE IF NOT EXISTS, or the old shape would be kept."
+    },
+    {
+      "_key": "2ccf61f9440d79edfe1bad8a93b1e9b7",
+      "reason": "Seeding only fills an empty store, so each open also moves rows still on an old seed body to the current one."
+    },
+    {
+      "_key": "6303d521af3de040f435a1f515a25bd3",
+      "reason": "Every open makes sure a never-written store holds the shipped handoff protocols."
     },
     {
       "_key": "683d57597d8b2ff234365bfb1b721422",
@@ -490,8 +853,32 @@
       "reason": "getState drops projects whose directory is gone, once, when the cache is filled."
     },
     {
+      "_key": "aa77ed5780134c13e9969128e2111fe6",
+      "reason": "A pre-030 table must be dropped before CREATE TABLE IF NOT EXISTS, or the old shape would be kept."
+    },
+    {
       "_key": "ac4b424c2b2c6a0a9645ae941d73e2a3",
       "reason": "read loads the state from the projects.json path."
+    },
+    {
+      "_key": "b7f26f98529bf0a839d0b21f3789c270",
+      "reason": "Every open makes sure a never-written store holds the bundled agents' default project tags."
+    },
+    {
+      "_key": "bc608ebaa12ca1d41597bfc8c4fb461c",
+      "reason": "Every open makes sure a never-written store holds the shipped report bodies."
+    },
+    {
+      "_key": "c145b8c1846671a7a41489eb6b7e2cb0",
+      "reason": "The backend report tells the agent where to write skill gaps, using the shared scoped note."
+    },
+    {
+      "_key": "c4cf1d43a44bf407642343e1e9fb3e43",
+      "reason": "Reuses the list normaliser on a one-item array to validate and trim the single skill id."
+    },
+    {
+      "_key": "e9e9cc26eeda08e98791be1c22b7575d",
+      "reason": "Every open makes sure a never-written catalog holds the starting tag vocabulary."
     },
     {
       "_key": "eb478c239d7b3b5eaf1efd8188ce1c65",
