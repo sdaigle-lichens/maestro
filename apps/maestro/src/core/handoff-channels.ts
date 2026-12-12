@@ -37,6 +37,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readSession } from "./session-runtime.js";
 import { isResumableEnd, isValidSessionId, listSessionIds, sessionPathsFor } from "./session-paths.js";
+import { mainCheckoutRoot } from "./worktree.js";
 import type { PendingLane } from "./contracts.js";
 
 /** How long a lane file may sit unconsumed before `sweep` removes it. */
@@ -120,9 +121,14 @@ function assertScope(scope: string): void {
   if (!isChannelScope(scope)) throw new Error(`not a channel scope: ${JSON.stringify(scope)}`);
 }
 
-/** `<projectDir>/.claude/channels` — never used directly for I/O outside this module. */
+/**
+ * `<main checkout>/.claude/channels` — never used directly for I/O outside this module. `294`: lanes
+ * are a shared record, so a caller whose project folder is a linked worktree (every hook of a session
+ * STARTED in its task worktree) still writes, stamps, reads and retires in the main checkout. Resolved
+ * here, once, rather than by each caller.
+ */
 function channelsRoot(projectDir: string): string {
-  return path.join(projectDir, ".claude", CHANNELS_DIR_NAME);
+  return path.join(mainCheckoutRoot(projectDir), ".claude", CHANNELS_DIR_NAME);
 }
 
 function scopeRoot(projectDir: string, scope: string): string {
@@ -157,6 +163,27 @@ export function channelPathFor(rel: string, worktree?: { main_root?: string | nu
   const root = worktree && typeof worktree.main_root === "string" ? worktree.main_root : "";
   if (!root) return rel;
   return `${root.replace(/[\\/]+$/, "")}/${rel}`;
+}
+
+/**
+ * `294`: what `channelPathFor` needs to name a lane for a session of `projectDir`. The session's own
+ * `worktree` block when it has one, else the main checkout when `projectDir` is itself a linked
+ * worktree (a session started there that has claimed nothing yet), else null: where the project folder
+ * IS the main checkout, the relative path is already right.
+ */
+export function channelRootRef(
+  projectDir: string,
+  worktree?: { main_root?: string | null } | null
+): { main_root: string } | null {
+  if (worktree && typeof worktree.main_root === "string" && worktree.main_root)
+    return { main_root: worktree.main_root };
+  const main = mainCheckoutRoot(projectDir);
+  return main === projectDir ? null : { main_root: main };
+}
+
+/** The absolute path of a lane file named by its stored relative form (`294`: in the main checkout). */
+export function channelAbsPath(projectDir: string, rel: string): string {
+  return path.join(mainCheckoutRoot(projectDir), ...rel.split("/"));
 }
 
 /**
@@ -580,6 +607,20 @@ export function sweep(
 }
 
 /**
+ * `294`: the `session.json` of every session that can own a lane `projectDir` sees: the main
+ * checkout's (followed through their worktree pointers) and, when `projectDir` is a linked worktree,
+ * those started there that have no pointer yet.
+ */
+function laneOwnerStates(projectDir: string): { id: string; state: string | null }[] {
+  const out: { id: string; state: string | null }[] = [];
+  for (const root of new Set([mainCheckoutRoot(projectDir), projectDir])) {
+    const claudeDir = path.join(root, ".claude");
+    for (const id of listSessionIds(claudeDir)) out.push({ id, state: sessionPathsFor(claudeDir, id)?.state ?? null });
+  }
+  return out;
+}
+
+/**
  * Retire the lanes of a scope this session is leaving (`147`) — the session switched task mid-run,
  * so the old scope's undelivered files would otherwise sit until the 14-day age-out. Each file in
  * every receiver lane of `scope` moves to `<scope>/.consumed/<receiver>/` (recoverable, aged out
@@ -591,11 +632,9 @@ export function sweep(
  */
 export function retireScope(projectDir: string, scope: string, ownSessionId: unknown): string[] {
   if (!isChannelScope(scope)) return [];
-  const claudeDir = path.join(projectDir, ".claude");
-  for (const id of listSessionIds(claudeDir)) {
+  for (const { id, state } of laneOwnerStates(projectDir)) {
     if (id === ownSessionId) continue;
-    const state = sessionPathsFor(claudeDir, id)?.state;
-    if (channelScopeFromState(readSession(state ?? null), id) === scope) return [];
+    if (channelScopeFromState(readSession(state), id) === scope) return [];
   }
   const retired: string[] = [];
   for (const receiver of listDirs(scopeRoot(projectDir, scope))) {
@@ -654,11 +693,9 @@ function readJsonObject(p: string): Record<string, unknown> {
  * the honest answer for a window that opens between sessions.
  */
 function liveRunIds(projectDir: string): Set<string> {
-  const claudeDir = path.join(projectDir, ".claude");
   const ids = new Set<string>();
-  for (const sessionId of listSessionIds(claudeDir)) {
-    const state = sessionPathsFor(claudeDir, sessionId)?.state;
-    const runId = readSession(state ?? null).run_id;
+  for (const { state } of laneOwnerStates(projectDir)) {
+    const runId = readSession(state).run_id;
     if (runId) ids.add(runId);
   }
   return ids;

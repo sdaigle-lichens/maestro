@@ -720,8 +720,11 @@ function setupWorktree(filename, sessionId) {
   const claudeDir = path.join(projectDir, ".claude");
   const existing = readWorktreePointer(claudeDir, sessionId);
   if (existing) {
+    // `294`: with the instructions, since a session started in its worktree is bound by its claim and
+    // reads them nowhere else.
     process.stdout.write(
       `Maestro tasks: this session already works in worktree ${existing.path} (branch ${existing.branch}) — keep using it\n` +
+        worktreeInstructions() +
         existingWorktreeNotice(existing.path)
     );
     return;
@@ -1315,9 +1318,13 @@ function finishPrepare({ branch, wtPath, subject, created, claudeDir, startedFro
 // `204`: a session STARTED in a task worktree (the host worker launch) has its session state written
 // there by the hooks, while this CLI reads the main checkout. Leave the pointer a worktree session
 // normally gets from `worktree`, so claims, `done` and every hook follow the state to the worktree and
-// `worktree` then answers "already works in it" instead of creating a second one. Acts only for a
-// linked worktree on a task-NNN branch whose session directory exists there and has none in main.
-function bindStartedInWorktree() {
+// `worktree` then answers "already works in it" instead of creating a second one. `294`: it also writes
+// the `worktree` block into that state, since `worktree` stops there and never would, and the write guard
+// and the injected worktree note act only on the block. Acts only for a linked worktree on a task-NNN
+// branch whose session directory exists there and has no session.json in main. A session with only its
+// heartbeat and log there (no session.json yet) is bound only by the commands that start a
+// task: a bound session counts as holding the worktree.
+function bindStartedInWorktree(command) {
   try {
     let dir = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
     while (!fs.existsSync(path.join(dir, ".git"))) {
@@ -1328,9 +1335,16 @@ function bindStartedInWorktree() {
     const main = mainCheckoutRoot(dir);
     if (main === dir) return;
     const sess = resolveSessionPaths(path.join(dir, ".claude"));
-    if (!sess || !fs.existsSync(sess.state)) return;
+    if (!sess || !fs.existsSync(sess.dir)) return;
+    if (!fs.existsSync(sess.state) && !["claim", "worktree"].includes(command)) return;
     const mainClaude = path.join(main, ".claude");
-    if (readWorktreePointer(mainClaude, sess.id)) return;
+    const bound = readWorktreePointer(mainClaude, sess.id);
+    if (bound) {
+      // Bound by an older runtime, which left only the pointer: add the block it lacks.
+      if (fs.realpathSync(bound.path) === fs.realpathSync(dir))
+        recordWorktreeBlock(sess.state, { path: dir, branch: bound.branch, main_root: main });
+      return;
+    }
     const mainSessionDir = path.join(mainClaude, "maestro_sessions", sess.id);
     if (fs.existsSync(path.join(mainSessionDir, "session.json"))) return; // state in both: `worktree` merges it
     const head = gitTry(dir, ["rev-parse", "--abbrev-ref", "HEAD"]);
@@ -1346,9 +1360,24 @@ function bindStartedInWorktree() {
     fs.mkdirSync(mainSessionDir, { recursive: true });
     const pointer = { path: dir, branch: head.out, task, main_root: main, created_at: new Date().toISOString() };
     fs.writeFileSync(path.join(mainSessionDir, SESSION_WORKTREE_NAME), `${JSON.stringify(pointer, null, 2)}\n`);
+    recordWorktreeBlock(sess.state, { path: dir, branch: head.out, main_root: main });
   } catch {
     // best effort: without the pointer `worktree` still adopts the registered worktree
   }
+}
+
+// `294`: set the `worktree` block in a session.json that has none, keeping every other key. An unreadable
+// (not missing) file is left alone rather than replaced.
+function recordWorktreeBlock(stateFile, worktree) {
+  let state = {};
+  if (fs.existsSync(stateFile)) {
+    state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+    if (!state || typeof state !== "object" || Array.isArray(state)) return;
+  }
+  if (state.worktree) return;
+  const tmp = `${stateFile}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, `${JSON.stringify({ ...state, worktree }, null, 2)}\n`);
+  fs.renameSync(tmp, stateFile);
 }
 
 // The instructions printed whenever a session starts working in a worktree it was just given.
@@ -3942,7 +3971,7 @@ function configLockProblem() {
   );
 }
 
-if (command !== "worker-worktree") bindStartedInWorktree(); // `204`
+if (command !== "worker-worktree") bindStartedInWorktree(command); // `204`
 
 try {
   if (["merge", "mark-merged", "worktree", "sync"].includes(command)) {

@@ -30,8 +30,8 @@
 // `fs`/`path` only: rides in the maestro-session bundle, which must stay free of `node:sqlite`.
 
 import fs from "node:fs";
-import path from "node:path";
 import {
+  channelAbsPath,
   channelRelPath,
   isGapReport,
   readConsumed,
@@ -271,10 +271,10 @@ export function missingLoopbackPayload(
 /** Slack on the warning's timestamp, as the stop hook's own payload check allows (`MTIME_SLACK_MS`). */
 const RESOLVED_SLACK_MS = 1000;
 
-/** The mtime of a project-relative channel file in ms, or null when it cannot be read. */
+/** The mtime in ms of a channel file named by its relative form (`294`: read in the main checkout), or null. */
 export function channelFileMtime(projectDir: string, file: string): number | null {
   try {
-    return fs.statSync(path.join(projectDir, ...file.split("/"))).mtimeMs;
+    return fs.statSync(channelAbsPath(projectDir, file)).mtimeMs;
   } catch {
     return null;
   }

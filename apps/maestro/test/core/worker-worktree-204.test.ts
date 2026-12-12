@@ -291,7 +291,7 @@ describe("a worker started inside its task worktree (204)", () => {
     return root;
   }
 
-  it("claims into the main checkout and adopts the worktree: no second one is created", async () => {
+  it("claims into the main checkout and works in the prepared worktree: no second one is created", async () => {
     const root = await prepared();
     const wt = wtOf(root);
     fs.mkdirSync(sessionDir(wt, SESSION), { recursive: true });
@@ -301,10 +301,10 @@ describe("a worker started inside its task worktree (204)", () => {
     expect(fs.existsSync(path.join(wt, ".claude", "maestro-tasks", "claims"))).toBe(false);
 
     const res = cli(root, wt, ["worktree", "001-a.md"]);
-    // A fresh worker session takes over the prepared worktree (188 adoption); it never makes another.
-    // This session has no session.json in the worktree, so no pointer is bound: the registered worktree is ADOPTED.
-    expect(res.stdout).toContain("ADOPTED");
-    expect(res.stdout).not.toContain("already works in");
+    // `294`: the claim bound this session (its log is in the worktree), so there is nothing left to adopt.
+    // Adoption (188) stays the path of a session whose directory is in the main checkout, tested below.
+    expect(res.stdout).toContain("already works in");
+    expect(res.stdout).not.toContain("ADOPTED");
     expect(res.stdout).toContain(wt);
     expect(worktrees(root)).toHaveLength(2);
     expect(fs.readdirSync(path.dirname(root)).filter((n) => n.includes("-task-"))).toEqual([
