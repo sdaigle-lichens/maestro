@@ -1890,7 +1890,7 @@
     "epic": "host-workers"
   },
   "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers"
   },
@@ -1914,6 +1914,13 @@
     "blockedBy": [
       "297-in-its-merge-turn-a-docker-worker-can-bring-the-handed-default-branch-commit-into-its-own-branch-under-its-commit-approval.md",
       "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md": {
+    "status": "ready",
+    "blockedBy": [
+      "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md"
     ],
     "epic": "containerized-workers"
   }

@@ -5792,6 +5792,20 @@
       "file": "inbox/r201-288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md",
       "at": "2026-12-12T15:11:35.513Z",
       "by": "maestro-mgr-4b10fd26"
+    },
+    {
+      "kind": "report",
+      "id": "r202",
+      "task": "297-in-its-merge-turn-a-docker-worker-can-bring-the-handed-default-branch-commit-into-its-own-branch-under-its-commit-approval.md",
+      "file": "inbox/r202-297-in-its-merge-turn-a-docker-worker-can-bring-the-handed-default-branch-commit-into-its-own-branch-under-its-commit-approval.md",
+      "at": "2026-12-12T18:40:08.265Z"
+    },
+    {
+      "kind": "report",
+      "id": "r203",
+      "task": "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md",
+      "file": "inbox/r203-295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md",
+      "at": "2026-12-12T18:48:21.686Z"
     }
   ],
   "boundaries": {
