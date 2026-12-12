@@ -1,6 +1,6 @@
 # Draft: the landing gate lets a Docker worker bring main in during its merge turn
 
-Status: DRAFT, not a ticket. Needs the user's yes and a plan review before it joins the queue. Design source: report r200 of task 288.
+Status: DRAFT, not a ticket. The user agreed to the ticket (2026-12-12); it still needs a plan review before it joins the queue. Design source: report r200 of task 288.
 
 ## Title
 

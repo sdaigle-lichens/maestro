@@ -59,3 +59,5 @@ This is security code: run the guard-design skill, including its adversarial rev
 
 - `218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md`
 - `288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md`
+- `297-in-its-merge-turn-a-docker-worker-can-bring-the-handed-default-branch-commit-into-its-own-branch-under-its-commit-approval.md`
+- `298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md`
