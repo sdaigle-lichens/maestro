@@ -1892,7 +1892,12 @@
   "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md": {
     "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "abff2a790db0a625222728117b989c53e30ed6cf",
+      "at": "2026-12-12T18:48:25.443Z"
+    }
   },
   "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md": {
     "status": "ready",
