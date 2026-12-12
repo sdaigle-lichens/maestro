@@ -1,0 +1,4 @@
+.claude/epics/manager-review/EPIC.md
+apps/maestro/src/core/handoff-label.ts
+apps/maestro/test/core/runtime-version-and-payload.test.ts
+plugins/maestro/skills/maestro-manager/SKILL.md
