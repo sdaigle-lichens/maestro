@@ -1413,7 +1413,7 @@
     "blockedBy": []
   },
   "236-the-task-page-has-an-epics-tab-listing-every-epic-with-its-tasks-and-the-command-to-start-its-manager-and-a-tasks-tab-filterable-by-epic.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": []
   },
   "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md": {

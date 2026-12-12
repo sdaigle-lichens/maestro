@@ -777,6 +777,20 @@
       "task": "296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
       "file": "inbox/r033-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
       "at": "2026-12-12T19:26:48.799Z"
+    },
+    {
+      "kind": "report",
+      "id": "r034",
+      "task": "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
+      "file": "inbox/r034-247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
+      "at": "2026-12-12T21:11:31.436Z"
+    },
+    {
+      "kind": "report",
+      "id": "r035",
+      "task": "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
+      "file": "inbox/r035-247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
+      "at": "2026-12-12T21:20:01.266Z"
     }
   ],
   "boundaries": {
