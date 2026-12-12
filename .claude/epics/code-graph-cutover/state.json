@@ -28,7 +28,8 @@
     {
       "name": "maestro-d4",
       "task": "110-enrich-maestro-s-code-graph-concepts-so-search-ranks-domain-terms.md",
-      "added_at": "2026-10-16T22:13:30.406Z"
+      "added_at": "2026-10-16T22:13:30.406Z",
+      "finished_at": "2026-12-12T23:21:50.993Z"
     }
   ],
   "log": [
