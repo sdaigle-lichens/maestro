@@ -10,9 +10,10 @@ Depends on epics: none.
 Covers: a right-hand rail of manager avatars (initials, fixed colour, needs-you badge) across every
 herdr workspace; a manager page with the conversation, the open question and a reply box; a
 per-project `manager_plain_questions` setting enforced by a hook; answering approval and permission
-menus from the page; easy wins in the reply box (`/` and `@` completion, file drop, drafts).
-Out: managers not running in herdr; closed managers; image or clipboard attachments; chips inside
-the text field.
+menus from the page; easy wins in the reply box (`/` and `@` completion, file drop, drafts); a
+"Copy start command" button for the open project's closed managers (task 267).
+Out: managers not running in herdr; anything else for closed managers (the app never launches one);
+image or clipboard attachments; chips inside the text field.
 Owns: the app-only herdr client module (rail task); the plain-question marker line (setting task);
 this epic's only plugin version bump (setting task).
 Expansion: now.
@@ -38,6 +39,9 @@ Expansion: now.
   `~/.claude/projects`.
 - **Live checks are preconditions** the user runs on the host before a task is spawned; the manager
   records the result in the task (as task 217 did).
+- **Closed managers get a copied start command** (user decision, 2026-12-12; they were out of scope
+  before). Task 267 reuses `openManagerPlan()`, which adds the channel flag when `manager_channels`
+  is on. The app copies the command and never launches it.
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
 - **Worker clean-up needs the user until task 271 lands** (containerized-workers epic): this
   sandboxed manager cannot run `finish-worker` or a real worker-image `prune` yet. After each
