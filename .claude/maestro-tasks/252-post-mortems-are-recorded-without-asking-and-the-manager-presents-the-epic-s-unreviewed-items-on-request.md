@@ -28,3 +28,8 @@ Epic manager-worker-messaging. Goal: the end of a task never waits on the user f
 
 - `224-the-post-mortem-skill-checks-a-proposed-fix-against-earlier-decisions-and-says-how-to-digest-a-stopped-worker-s-session.md`
 - `238-a-merge-refused-for-a-host-side-reason-no-longer-tells-the-worker-to-fix-it-and-names-the-paths-the-worker-s-worktree-and-session-log-are-kept-until-the-post-mortem-and-cleanup-and-a-resumed-worker-records-its-new-pane.md`
+
+## Manager direction
+
+- (m007, round 1, on-track) No recorded post-mortem item may ever be lost or silently overwritten: several workers and the manager record into the same epic at the same time, and a Docker worker can hold a stale view of a file the host replaced (task 191's protection refuses that for the epic's `state.json`; the item store needs the same outcome). The worker's session log is gone afterwards, so a lost item cannot be rebuilt.
+- 288 (containerized-workers) changes the same skill, template, `epics.ts` and generated files in parallel. Whichever is ready first merges first; the other is rebased on the host. Do not pull its work in yourself.

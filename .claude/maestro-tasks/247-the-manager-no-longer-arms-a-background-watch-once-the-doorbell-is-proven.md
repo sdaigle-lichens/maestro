@@ -5,10 +5,17 @@ criterion below is met.
 
 ## What to build
 
-> **Parked (ticket review, 2026-12-10): do not spawn this task yet.** Its precondition cannot be met
-> today: EPIC.md records that the org blocks channels for the user's login (`channelsEnabled`), so the
-> doorbell has never woken a real manager. Start it only after an administrator enables channels and
-> a real epic run is recorded in EPIC.md. Since this ticket was written, task 249 added the org-block
+> **Parked (corrected 2026-12-12): do not spawn this task yet, even when `ready` lists it.** The doorbell
+> has never woken a real manager, because its events were malformed (task 296), not because of an
+> organization policy: the "blocked by org policy" line quoted below came from the user's WORK computer
+> only. Start it only when all three hold: 296 is merged, 296's live check passed, and a real epic run
+> where the doorbell woke the manager is recorded in EPIC.md.
+>
+> A `channel-blocked` record does not prove an organization block: the manager skill tells a manager to
+> file one whenever the doorbell stays silent, and 296's bug caused a false one. Correct that rule in the
+> skill here, so a silent doorbell alone is not recorded as an organization block.
+>
+> Since this ticket was written, task 249 added the org-block
 > detection (`manager-channels.ts`: managed-settings `channelsEnabled` plus the `channel-blocked`
 > report a manager files when it sees the notice). Build the "doorbell actually delivers" check on
 > 249's signal; add the test-event check suggested below only if 249's signal can report ON for a
@@ -34,4 +41,5 @@ The watch is retired only for a session whose doorbell actually delivers. A sess
 
 ## Blocked by
 
-- `246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md` (merged; the real blocker is the org policy above, which no task can clear)
+- `246-a-worker-s-report-wakes-the-epic-manager-within-seconds-through-a-doorbell-channel.md` (merged)
+- `296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md` (its merge alone is not enough: see the Parked note)

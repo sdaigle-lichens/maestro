@@ -2,9 +2,9 @@
   "slug": "manager-worker-messaging",
   "created_at": "2026-12-05T16:31:09.639Z",
   "manager": {
-    "name": "maestro-mgr-ca8b4fa6",
-    "set_at": "2026-12-08T20:46:16.122Z",
-    "session_id": "ca8b4fa6-eb7e-4865-adae-14ffc224a873"
+    "name": "maestro-mgr-2c1955aa",
+    "set_at": "2026-12-11T23:57:31.031Z",
+    "session_id": "2c1955aa-4745-4f1c-9895-1b860d4e83a6"
   },
   "workers": [
     {
@@ -66,6 +66,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-06T23:30:07.689Z"
+    },
+    {
+      "name": "manager-worker-messaging-252",
+      "task": ".claude/maestro-tasks/252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "pane": "w9:p3B",
+      "added_at": "2026-12-11T23:58:48.343Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -585,6 +595,72 @@
       "file": "inbox/r024-250-a-worker-under-manager-approval-asks-its-manager-its-clarifying-questions-instead-of-the-user.md",
       "at": "2026-12-06T23:26:39.528Z",
       "by": "maestro-mgr-b3b9ff58"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-4b10fd26",
+      "subject": "288 runs beside 252: shared files and merge rule",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-12-12T00:00:58.363Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-containerized-workers.md",
+      "at": "2026-12-12T00:01:09.573Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.review.md",
+      "at": "2026-12-12T00:18:47.995Z",
+      "from": "manager-worker-messaging-252"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-12T00:19:27.365Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "note",
+      "id": "n005",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-4b10fd26",
+      "subject": "Ticket draft: the doorbell server agrees to an MCP protocol version that may silence channels",
+      "file": "inbox/n005-from-containerized-workers.md",
+      "at": "2026-12-12T01:18:34.091Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-containerized-workers.md",
+      "at": "2026-12-12T01:22:05.890Z",
+      "by": "maestro-mgr-2c1955aa"
+    },
+    {
+      "kind": "note",
+      "id": "n006",
+      "from_epic": "containerized-workers",
+      "from": "maestro-mgr-4b10fd26",
+      "subject": "doorbell live test",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-12-12T12:53:17.679Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-containerized-workers.md",
+      "at": "2026-12-12T13:23:32.111Z",
+      "by": "maestro-mgr-2c1955aa"
     }
   ],
   "boundaries": {
