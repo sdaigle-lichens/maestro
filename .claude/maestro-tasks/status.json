@@ -1881,7 +1881,11 @@
       "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md"
     ],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a29badf6852ad1b23ef7c5b0f5a3d175b7e6800f",
+      "at": "2026-12-13T03:02:39.128Z"
+    }
   },
   "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md": {
     "status": "blocked",
