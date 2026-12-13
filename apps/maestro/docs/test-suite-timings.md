@@ -134,3 +134,28 @@ Tried on the same host and not kept:
 - Git maintenance off, an empty git template folder, `NODE_COMPILE_CACHE`: no gain.
 - 10 workers instead of 7, and `--pool=threads`: no gain on the 189 smallest files.
 - `--no-isolate` on those 189 files: 23–27 s becomes 12 s, but files then share module state and mocks.
+
+## Follow-up: plugin scripts run in-process
+
+`test/helpers/run-script.ts` evaluates a synchronous plugin script inside the test worker instead of
+starting Node for it. Each start cost 80–100 ms on an idle machine, nearly all of it loading Node and
+compiling the script's bundles.
+
+Same host, the 156 files that use the runner (3,318 tests), three alternating pairs on the same tree;
+"Spawned" is `MAESTRO_TEST_SPAWN=1`, which makes every call a real process:
+
+| | Spawned | In-process |
+| --- | --- | --- |
+| Wall | 257.8 s, 242.2 s, 255.3 s | **177.2 s, 166.3 s, 146.9 s** |
+| CPU (user + sys) | 1,543 s, 1,528 s, 1,510 s | **985 s, 1,018 s, 976 s** |
+| Summed over files | 1,690 s, 1,585 s, 1,691 s | **1,134 s, 1,056 s, 935 s** |
+
+The full suite (6,839 tests, 349 files) took 190 s wall in-process on a fairly quiet machine, and 327 s in
+another run while the machine was overloaded. In that second run one time limit in `verify-slot` tripped (7.0 s
+against 6 s); the file passes alone.
+
+No test was removed and no `it`, `describe` or `expect` line was lost. `run-script.test.ts` compares each
+listed script's exit code, output and files with a real process.
+
+What is left is mostly git: landing-192-qa still starts about 2,000 git processes for its 37 tests. The next
+candidates are the hooks that read stdin asynchronously and the worker launcher, which are still spawned.

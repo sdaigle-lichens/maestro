@@ -23,21 +23,49 @@ is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testin
 2. **Write new tests cheaply**: starting a process is the expensive part (about 50 ms per Node
    process on a quiet machine, far more under the parallel suite), so one spawn costs more than
    many in-process assertions.
+   - **Run a plugin script with `runScript`** from `test/helpers/run-script.ts`, not with
+     `spawnSync("node", …)`:
+
+     ```ts
+     const { status, stdout, stderr } = runScript([path.join(root, ".claude", "scripts", "maestro-epic.cjs"), "list"], {
+       cwd: root,
+       env: pinnedEnv(home),
+       input: "", // what the script reads from stdin
+     });
+     ```
+
+     It evaluates the real script inside the test worker, with its own argv, env, cwd, stdin and exit
+     code, for a small part of the cost of a process (`docs/test-suite-timings.md` has the figures).
+     `runScriptOrThrow` is the `execFileSync` form. A script not in its `IN_PROCESS` list (the hooks
+     that read stdin asynchronously, the worker launcher) is spawned as before, so use it for any script.
+     - Keep a real `spawn` only when the process itself is under test: signals, callers racing each
+       other, stdin that arrives late, a watcher, Node flags.
+     - `run-script.test.ts` fails when a test starts a listed script with `spawnSync` or
+       `execFileSync`. Convert the call; don't work around the check.
+     - "needs a real process" or "process.exit() was caught" means the script did something the runner
+       cannot reproduce. Spawn that one command (`needsProcess` in the helper) instead of changing the
+       script for the test.
+     - A new script that finishes synchronously (no timer, promise or `process.stdin`) goes in
+       `IN_PROCESS`; `run-script.test.ts` then compares it with a real process by itself.
+     - A result you doubt: rerun the file with `MAESTRO_TEST_SPAWN=1`, which spawns every call. A test
+       that passes one way and fails the other is a bug in the runner or the test.
    - Test the pure function in-process first: every branch, malformed input and boundary case.
-     Keep at most one spawned-process or real-git test per behaviour (plus one failure run when
+     Keep at most one script-run or real-git test per behaviour (plus one failure run when
      the exit code or stderr is the contract), there only to prove the script or git path runs.
+     `runScript` makes a run cheaper, not free: the git commands the script runs are still real.
    - No logic in-process yet? Add a seam instead of a spawn: pull the decision into a function and
      inject the side effect (a runner, a clock, a timeout), as `runPrune` in
      `src/core/worker-prune.ts` does. Trap: a seam in the import graph of
      `src/core/plugin-entries/` changes the generated plugin libs. Run `just plugin-libs` and
      `pnpm refresh:runtime` (in a sandbox, hand the user `! pnpm refresh:runtime`), and bump the
      maestro plugin's patch version.
-   - Don't multiply spawned runs across a matrix (reasons × script copies × cases). Test the matrix
-     in-process and spawn one run per script copy.
+   - Don't multiply script runs across a matrix (reasons × script copies × cases). Test the matrix on
+     the function and run each script copy once.
    - A fake `docker`/`git`/`gh` CLI is an `sh` script, not a Node script: a Node fake starts a
      Node process on every call.
    - Build temp projects and repos once in `beforeAll` or a shared fixture, and reset what a test
-     changes. Do not rebuild them per test. Keep `beforeEach` when a test writes to the fixture.
+     changes. When tests write to the fixture, build it once with `fromTemplate`
+     (`test/helpers/template.ts`) and copy it in `beforeEach`. Do not rebuild it per test.
    - Add to an existing test file on the same subject rather than a new `<subject>-rN.test.ts`: a
      new file pays the setup again.
    - Never use a fixed sleep. Wait on a condition (a file, an event, `cdp.waitFor`) with a timeout,
@@ -50,7 +78,8 @@ is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testin
      behaviour already tested elsewhere.
    - Never lose an assertion: move a behaviour check in-process or keep it spawned. Merging exact
      duplicates is fine; dropping any other test needs the user's go-ahead. Every script the file
-     covers stays spawned by at least one test.
+     covers is still run by at least one test. For a script in `IN_PROCESS`, `runScript` counts:
+     `run-script.test.ts` holds the run in a real process.
 
 4. **Measure after**: rerun step 1 on the same files, plus any you added, with `unit-after.json`. A
    file that got clearly slower is a finding to report, not a detail. So is, in a suite-speed task, a
