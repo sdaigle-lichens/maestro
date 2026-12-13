@@ -3,25 +3,23 @@
   "vertices": [
     {
       "_key": "011c9d9511983b68497d579a2a7abcf1",
-      "purpose": "Reports whether the current run's transcript contains any hand-back tool call, labelled or not, so a missing label can be judged real.",
+      "purpose": "Reports whether the current run's transcript contains any hand-back tool call, labelled or not.",
       "inputs": [
-        "transcript: JSONL transcript text",
-        "sinceMs: this run's dispatch time, or null"
+        "transcript: string",
+        "sinceMs: number | null",
+        "refusedIds: Iterable<string>"
       ],
       "outputs": [
         "boolean"
       ],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session-bundle",
-        "fs-free",
-        "handback"
+        "handback",
+        "transcript"
       ],
-      "sig_seen": "function hasHandbackCall(transcript: string, sinceMs: number | null = null): boolean",
-      "hash_seen": "02407243e0370577bbeba688012779f66af71b1266cb73c51f8caa926a1a71ab"
+      "sig_seen": "function hasHandbackCall(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
+      "hash_seen": "c7c2b4ba3862795bf3261ca314ef44859c074ca66e437df16e9965ef0f2ea246"
     },
     {
       "_key": "04d7761615c1c3c6624910bf901fa83c",
@@ -41,6 +39,25 @@
       ],
       "sig_seen": "function readDisableRules(projectRoot: string, homeDir: string = os.homedir()): DisableRules",
       "hash_seen": "53d833941e43f6f8152c82b20f040f9aeed96e1b772ab7a178d748f4a4729626"
+    },
+    {
+      "_key": "0771292ba5e20258d0f75f317bafbabd",
+      "purpose": "Collects the ids of hand-back calls the hand-back gate refused, found through the gate's refusal marker in tool_result lines.",
+      "inputs": [
+        "transcript: string"
+      ],
+      "outputs": [
+        "Set<string>"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handback",
+        "refusal-gate",
+        "transcript"
+      ],
+      "sig_seen": "function refusedCallIds(transcript: string): Set<string>",
+      "hash_seen": "0bbcea81fbfc3fb41abf9358656dc8db424e6182d8bbaa1c838070dc6050bb5d"
     },
     {
       "_key": "0e7e31fa975292e0628486b7a4a209e3",
@@ -79,6 +96,25 @@
       "hash_seen": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8"
     },
     {
+      "_key": "130ac3ca352eee79bf20a56fa8bd095a",
+      "purpose": "Decides whether one tool call is an agent's hand-back: any SubagentHandback, or a SendMessage carrying an uppercase HANDOFF label or a malformed HANDOFF line.",
+      "inputs": [
+        "toolName: unknown",
+        "input: unknown"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handback",
+        "handoff-label"
+      ],
+      "sig_seen": "function isHandbackCall(toolName: unknown, input: unknown): boolean",
+      "hash_seen": "0cc9219c6b45faa6664257632d15be764b3e4b2ee3a571caef45c05fd090dc24"
+    },
+    {
       "_key": "18a45ea6daf7c9343deb4298b5ca07bb",
       "purpose": "A settings file that exists but could not be read: its path, the error code (e.g. EPERM) and its layer in the merge order (0 user, 1 project, 2 project local).",
       "inputs": [],
@@ -114,21 +150,22 @@
       "_key": "1b72f88293207e33fbfa4b8927cbf37f",
       "purpose": "Single pass over a transcript that finds run boundaries and, for the current run only, the last hand-back text, whether a hand-back call occurred, whether an earlier run preceded it, and whether file-writing tools were used.",
       "inputs": [
-        "transcript: JSONL text",
-        "sinceMs: dispatch time used to discard earlier runs' calls and edits"
+        "transcript: string",
+        "sinceMs: number | null",
+        "refusedIds: Iterable<string>"
       ],
       "outputs": [
-        "{ text, sawCall, resumed, wroteFiles }"
+        "{ text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session-bundle",
-        "fs-free",
+        "transcript",
+        "run-boundary",
         "handback"
       ],
-      "sig_seen": "function scanRun(transcript: string, sinceMs: number | null): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
-      "hash_seen": "a990a07af091480c872e5a39225fbda674e1ee122a34c63388b4ee7258801168"
+      "sig_seen": "function scanRun(transcript: string, sinceMs: number | null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "c50f2d821e3780c39f80c4643269ac88a27702337c3195fc87d86dae5665407f"
     },
     {
       "_key": "1fe41aacbc2026f64e5108fe1ed06d0b",
@@ -235,25 +272,24 @@
     },
     {
       "_key": "25d34773fac17adb7a1527ee03f0827c",
-      "purpose": "Returns the current run's last hand-back text carrying a HANDOFF line; exported from maestro-session (087) with sendMessageHandoff kept as an alias because the export surface only grows.",
+      "purpose": "Returns the current run's last hand-back text that carries a HANDOFF line, or null.",
       "inputs": [
-        "transcript: JSONL text",
-        "sinceMs: dispatch time or null"
+        "transcript: string",
+        "sinceMs: number | null",
+        "refusedIds: Iterable<string>"
       ],
       "outputs": [
-        "hand-back text or null"
+        "string | null"
       ],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session",
-        "export-surface",
-        "superset-rule"
+        "handback",
+        "handoff-label",
+        "transcript"
       ],
-      "sig_seen": "function handbackHandoff(transcript: string, sinceMs: number | null = null): string | null",
-      "hash_seen": "423d392c7fa9e742637ffe05cede2c9e70002c3325a7e2edf4b4f4e215622ea4"
+      "sig_seen": "function handbackHandoff(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): string | null",
+      "hash_seen": "e8cece7e6c7f1c1b4fe9f65094fea9c6d762e616229a8c19d97c8c5db93c2b74"
     },
     {
       "_key": "289cd5ad3512147542be0d62be7034cd",
@@ -573,29 +609,44 @@
     },
     {
       "_key": "5a9878676defe7702a428384a3a72787",
-      "purpose": "Re-reads a transcript Claude Code may not have flushed yet until a hand-back call appears, the read fails, or the wait expires, returning the hand-back text; reader and sleep are injected to keep it fs-free.",
+      "purpose": "Re-reads a transcript that may not be flushed yet until a hand-back call appears, the read fails, or the wait expires, then returns the hand-back text.",
       "inputs": [
-        "read: transcript reader",
-        "sleep: injected delay",
+        "read: () => string | null",
+        "sleep: (ms) => Promise<void>",
         "waitMs",
         "pollMs",
-        "sinceMs"
+        "sinceMs",
+        "refusedIds"
       ],
       "outputs": [
-        "Promise of hand-back text or null"
+        "Promise<string | null>"
       ],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session-bundle",
-        "fs-free",
         "handback",
-        "injected-port"
+        "transcript",
+        "flush-wait"
       ],
-      "sig_seen": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null): Promise<string | null>",
-      "hash_seen": "78c323d843c0d76006f142c6ab0eba768b5a0c5f756ab441581a2f33cf2fcef4"
+      "sig_seen": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null, refusedIds: Iterable<string> = []): Promise<string | null>",
+      "hash_seen": "c31c6fca15445d01159ab1922a9a31bac17156d934d571149c24f49b9c1ff2fa"
+    },
+    {
+      "_key": "5ccc501796719dd9202396f25595507b",
+      "purpose": "Returns the text of a tool_result block's content, from a string or from its text blocks.",
+      "inputs": [
+        "content: unknown"
+      ],
+      "outputs": [
+        "string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript"
+      ],
+      "sig_seen": "function resultText(content: unknown): string",
+      "hash_seen": "f7110001763e8a6f91cbbeec034e494fa7ac0324b19b550e7901ab5ba9981ade"
     },
     {
       "_key": "5f7f5f0aef9fdbec9eeb8877cc13b3e2",
@@ -618,23 +669,22 @@
       "_key": "641a48dab89f0110c76407ef4180c2c6",
       "purpose": "Describes the current run as resumed or not and whether it wrote files, so the stop hook can excuse a resumed re-verify-only run from writing a payload.",
       "inputs": [
-        "transcript",
-        "sinceMs"
+        "transcript: string",
+        "sinceMs: number | null",
+        "refusedIds: Iterable<string>"
       ],
       "outputs": [
-        "{ resumed, wroteFiles }"
+        "{ resumed: boolean; wroteFiles: boolean }"
       ],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session-bundle",
-        "fs-free",
-        "handback"
+        "stop-hook",
+        "transcript",
+        "run-profile"
       ],
-      "sig_seen": "function runProfile(transcript: string, sinceMs: number | null = null): { resumed: boolean; wroteFiles: boolean; }",
-      "hash_seen": "52c4794b966aaa490aeab726c8d25817f3d083657ae6d093b6b13a6e5dba84de"
+      "sig_seen": "function runProfile(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "e62cffcf73436776b45d654274e22bbf87a0b2337665b972ca8904aad5be3289"
     },
     {
       "_key": "64721adacdab992ef11df588642d0732",
@@ -780,26 +830,25 @@
     },
     {
       "_key": "76b0e4b00a9902c638af8b34a9e40007",
-      "purpose": "Builds the seeded `default` or `tdd` workflow: the impl chain, manager review, test, reviewer and scribe on the happy path, plus the condition routes (code FAILs split per impl agent when there are several, the scribe → test follow-up, the manager-review loop-backs).",
+      "purpose": "Builds the seeded default or tdd workflow: the impl chain, manager review, test, reviewer and scribe on the happy path, plus the condition routes for code FAILs and loop-backs.",
       "inputs": [
-        "name: workflow name",
-        "kind: \"default\" (impl first) or \"tdd\" (tests first)",
-        "impl: implementation-agent chain",
-        "skillCount: per-agent skill count for vertical spacing"
+        "name: string",
+        "kind: 'default' | 'tdd'",
+        "impl: string[]",
+        "skillCount: SkillCount"
       ],
       "outputs": [
-        "MaestroWorkflowV3 with placed condition labels"
+        "MaestroWorkflowV3"
       ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-seed-bundle",
-        "shared-with-app"
+        "seed",
+        "workflow",
+        "condition-edges"
       ],
       "sig_seen": "function buildWorkflow(name: string, kind: \"default\" | \"tdd\", impl: string[], skillCount: SkillCount = () => 0): MaestroWorkflowV3",
-      "hash_seen": "78b2a4945b560cb8970b05b64730293d83996d0ff311451a5d92795dc6dd5ef8"
+      "hash_seen": "b70b21656c1ce26ffe3d5d6e7a884d146c434177a700399491d64b2407210883"
     },
     {
       "_key": "7c957003088f3ec4948ac888ba22ec66",
@@ -911,25 +960,24 @@
     },
     {
       "_key": "8f0c9cb0b9b75388707a7ae93647d936",
-      "purpose": "True when the current run made no hand-back call (an interim stop); exported from maestro-session for the SubagentStop hook (160, 173).",
+      "purpose": "Returns true when the current run made no hand-back call, meaning the stop is an interim one.",
       "inputs": [
-        "transcript: JSONL text",
-        "sinceMs: dispatch time or null"
+        "transcript: string",
+        "sinceMs: number | null",
+        "refusedIds: Iterable<string>"
       ],
       "outputs": [
         "boolean"
       ],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session",
-        "export-surface",
-        "fs-free"
+        "stop-hook",
+        "interim-stop",
+        "transcript"
       ],
-      "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null): boolean",
-      "hash_seen": "7985d1c143635cd8d72f45303d4dbbe569570512f9e9b0a0aed4566d09122c83"
+      "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
+      "hash_seen": "27dd197fe2109be1df6de23c1b92a278d6610e77de4f403cc87bf7a1064af7f0"
     },
     {
       "_key": "9dc1dc9912ba659049d2b5e406a12a73",
@@ -1171,25 +1219,24 @@
     },
     {
       "_key": "c4b290a379d75cdc6ae8f8c353e9e7ed",
-      "purpose": "Returns the current run's hand-back message when one landed, else null; added to maestro-session by 173 for settling interim stops.",
+      "purpose": "Returns the current run's hand-back message when one landed, else null, for settling a pending interim stop.",
       "inputs": [
-        "transcript: JSONL text",
-        "sinceMs: dispatch time or null"
+        "transcript: string",
+        "sinceMs: number | null",
+        "refusedIds: Iterable<string>"
       ],
       "outputs": [
-        "{ message } or null"
+        "{ message: string | null } | null"
       ],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session",
-        "export-surface",
-        "fs-free"
+        "handback",
+        "transcript",
+        "stop-hook"
       ],
-      "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null; } | null",
-      "hash_seen": "ca6bdbbe3f4da179c65230c6837f751a9df5c7232caff1d30c13616c4ba3edf4"
+      "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { message: string | null; } | null",
+      "hash_seen": "aa21f99570b44c9dc975a531f1e214fb2ca0653075885e5a1c47941491a9ca5b"
     },
     {
       "_key": "d68463d0d7a42eca3004578a7a8788f5",
@@ -1281,21 +1328,21 @@
       "_key": "eb13199d6d91056c34b402dac9fa2ef3",
       "purpose": "Returns the current run's hand-back text and whether a hand-back call was seen, by narrowing scanRun's result.",
       "inputs": [
-        "transcript",
-        "sinceMs"
+        "transcript: string",
+        "sinceMs: number | null",
+        "refusedIds: Iterable<string>"
       ],
       "outputs": [
-        "{ text, sawCall }"
+        "{ text: string | null; sawCall: boolean }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session-bundle",
-        "fs-free",
-        "handback"
+        "handback",
+        "transcript"
       ],
-      "sig_seen": "function scanHandbacks(transcript: string, sinceMs: number | null = null): { text: string | null; sawCall: boolean; }",
-      "hash_seen": "1bb6aa52159072e016cd8331c231cea8e870ef6f80a967e128a254e20ee00758"
+      "sig_seen": "function scanHandbacks(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; }",
+      "hash_seen": "4c3048e0532587c0fb07eb1e9c4199917b99a351636cf328f40a9ab79b04af7f"
     },
     {
       "_key": "ebaccec57076902b65e5bc77004d7a84",
@@ -1437,6 +1484,10 @@
       "reason": "firstAvailableSkill checks candidates against a SkillSources record."
     },
     {
+      "_key": "0ca7ac7ce0629988a4c211063e60c49d",
+      "reason": "isHandbackCall accepts a SendMessage whose input carries a malformed HANDOFF line."
+    },
+    {
       "_key": "0d58c145df53e3367f4b377d5c761946",
       "reason": "resolveSkillLists treats a non-object start_skills as empty."
     },
@@ -1455,6 +1506,10 @@
     {
       "_key": "1833844093551269d27f562e33515f47",
       "reason": "readDisableRules returns DisableRules."
+    },
+    {
+      "_key": "18c1238c625f2cff8203f08fb3c399af",
+      "reason": "refusedCallIds types each parsed transcript line as an Entry."
     },
     {
       "_key": "1c78ef7c9c1c73359288a327b43d53eb",
@@ -1485,8 +1540,16 @@
       "reason": "buildWorkflow labels each multi-agent test → impl failure edge with testFailLabel."
     },
     {
+      "_key": "217fb1bf00a53327da510f5f4dc40f16",
+      "reason": "scanRun reads the hand-back text from a tool_use input through messageText."
+    },
+    {
       "_key": "22218143be2f1b9f7b7cb9354bdc8cb3",
       "reason": "linearWorkflow takes a SkillCount callback to size each node's vertical spacing."
+    },
+    {
+      "_key": "2646aa7269525b0e09a4bd9a534a992b",
+      "reason": "refusedCallIds types the parsed transcript line as an Entry in its second parse."
     },
     {
       "_key": "2691fe14f6118486e2e2c2c85a426370",
@@ -1513,8 +1576,20 @@
       "reason": "testHintRoutes accumulates its result as HandoffRoute records."
     },
     {
+      "_key": "2b1af9188bc4ff979ba30f371168bff3",
+      "reason": "buildWorkflow builds the happy-path success edges from the column order with successChain."
+    },
+    {
       "_key": "2cf8fd6324ba7aad97c91993fdbdff8b",
       "reason": "buildWorkflow lays out the happy-path column nodes with columnNodes."
+    },
+    {
+      "_key": "30eabf384de42d61a30a708884a9714b",
+      "reason": "isInterimStop is the negation of scanRun's sawCall."
+    },
+    {
+      "_key": "348d2035723447600f16c491a887b2a0",
+      "reason": "buildWorkflow calls placeConditionLabels at its end to place the condition labels on the built edges."
     },
     {
       "_key": "349f779364f7ccada744468dd4117245",
@@ -1547,6 +1622,18 @@
     {
       "_key": "3974cacf71f6a05935bca111c039f9aa",
       "reason": "resolveSkillLists sanitizes start_skills.maestro with ids."
+    },
+    {
+      "_key": "3a04159517a0f8793884c5cc5a8516f4",
+      "reason": "refusedCallIds uses resultText to check a tool_result for the refusal marker."
+    },
+    {
+      "_key": "3e2a054e60ea3a393d3eb03df910b0ef",
+      "reason": "scanRun asks startsRun whether each transcript entry opens a new run."
+    },
+    {
+      "_key": "3e827cf3e316f806693c03b88fada2f8",
+      "reason": "isHandbackCall reads the SendMessage text to look for the uppercase HANDOFF label."
     },
     {
       "_key": "3f2fa66cf150b194f6e9af0c6fe14e78",
@@ -1617,6 +1704,10 @@
       "reason": "handbackHandoff returns the text of scanHandbacks' current-run scan."
     },
     {
+      "_key": "52724fac7882ae914b3d0aa1a252dcb1",
+      "reason": "buildWorkflow uses testFailLabel to label the per-impl test FAIL route in the multi-agent case."
+    },
+    {
       "_key": "53f82f6e80bc806b7ecffe125ddd0b2d",
       "reason": "hasHandbackCall reads the sawCall flag from scanHandbacks."
     },
@@ -1649,6 +1740,10 @@
       "reason": "readSkillSources takes the merged settings, unreadable files and plugin layers from readSkillSettings."
     },
     {
+      "_key": "629462d5a97df3df863330e1f2478a34",
+      "reason": "scanRun asks isHandbackCall whether a named tool call is a hand-back."
+    },
+    {
       "_key": "63386f627cbdb704ccbb7990dbe6ab8a",
       "reason": "whyUnavailableRaw checks whether a plugin:skill id is switched off before checking the plugin."
     },
@@ -1659,6 +1754,10 @@
     {
       "_key": "6a1038ec211fc9052d87673101a076df",
       "reason": "findStaleSkillRefs prints one note for the references it could not confirm."
+    },
+    {
+      "_key": "6bebdeaf6c632c8979f981de710d77bb",
+      "reason": "awaitHandback checks each re-read transcript with scanHandbacks until a hand-back call appears."
     },
     {
       "_key": "6fa1c859a8c30411dda73b89420ae107",
@@ -1673,8 +1772,16 @@
       "reason": "buildInfraWorkflow uses sideTracker to place loop-back condition edges."
     },
     {
+      "_key": "70b6247287ca2d082c2b8ef66331b8f3",
+      "reason": "buildWorkflow lays out the column nodes with columnNodes."
+    },
+    {
       "_key": "71fb7f5cde0cc478905e0e2821a1018b",
       "reason": "skillDisabledReason decides from DisableRules alone."
+    },
+    {
+      "_key": "7460351ad33c91dbdf1bb53a5066314d",
+      "reason": "handbackHandoff takes its text from scanHandbacks."
     },
     {
       "_key": "7537f11e953d88275fe9d8e5aa700051",
@@ -1749,6 +1856,18 @@
       "reason": "buildInfraWorkflow takes a SkillCount callback for layout spacing."
     },
     {
+      "_key": "9831896ffa7daa3311e5e33c7940f790",
+      "reason": "landedHandback calls scanRun to read the current run's hand-back and sawCall."
+    },
+    {
+      "_key": "99ca1dd3e9c9da472c086e2e71c188ac",
+      "reason": "buildWorkflow makes its condition-edge factory with conditionEdger over the nodes."
+    },
+    {
+      "_key": "9bd3fa5f6fd65a640ee2683e2e64c8f5",
+      "reason": "runProfile takes its resumed and wroteFiles flags from scanRun."
+    },
+    {
       "_key": "9f34292fb80061823a5b7638b83b533b",
       "reason": "checkWorktreeWrite allows a channel write inside the session's own scope."
     },
@@ -1807,6 +1926,10 @@
     {
       "_key": "bbb6fa06177b658596bf237ee8fa0cca",
       "reason": "checkWorktreeWrite allows targets inside the worktree."
+    },
+    {
+      "_key": "bc7fb7db25d58df251f6d1d9211e0e30",
+      "reason": "scanHandbacks narrows the scanRun result to its text and sawCall fields."
     },
     {
       "_key": "bd859565225aa116fc9ad8fb8cfad42b",
@@ -1917,6 +2040,10 @@
       "reason": "resolveSkillLists sanitizes start_skills.to_maestro_tasks with ids."
     },
     {
+      "_key": "e13458dbc160433576e53fded1480d81",
+      "reason": "buildWorkflow's skillCount parameter has the SkillCount type."
+    },
+    {
       "_key": "e6206af81d8e253e79222ea137e44a76",
       "reason": "readSkillSettings initializes its accumulator as SkillSettings."
     },
@@ -1925,8 +2052,20 @@
       "reason": "scanRun counts an unlabelled SendMessage as a hand-back only if it carries a malformed HANDOFF line."
     },
     {
+      "_key": "e9addd06771f43cdea78f66add70a8f0",
+      "reason": "scanRun collects refused call ids so it can skip them."
+    },
+    {
+      "_key": "ec647026c68646657921d91126d37fbe",
+      "reason": "hasHandbackCall takes its sawCall flag from scanHandbacks."
+    },
+    {
       "_key": "f0c6471ce7ee95df78d6946eb34ec96b",
       "reason": "readJsonChecked returns an UnreadableFile for a read error other than a missing file."
+    },
+    {
+      "_key": "f361240b26c7508a02a0839357a34b67",
+      "reason": "scanRun types each parsed transcript line as an Entry."
     },
     {
       "_key": "fa344b645655972a9c5cd0f00fd48036",

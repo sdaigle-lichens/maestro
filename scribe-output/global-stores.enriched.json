@@ -200,19 +200,21 @@
       "_key": "2cde0210b94abe72951968d10073d26b",
       "purpose": "Builds the scribe report's ending rule, an optional SKILL_GAPS_HANDLED line followed by the final HANDOFF line, for a given gap-channel path so the scoped and unscoped bodies share one text.",
       "inputs": [
-        "gapsDir: channel folder the skill-gap files are read from"
+        "gapsDir: gap-channel path shown in the rule",
+        "unfinished: text appended after the rule"
       ],
       "outputs": [
-        "the ending-note text"
+        "plain-text ending-rule string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "seed",
-        "prior-seed"
+        "report-defaults",
+        "scribe",
+        "handoff-label"
       ],
-      "sig_seen": "function scribeEndingNote(gapsDir: string): string",
-      "hash_seen": "975f97b8c9f17efef7ce3d5ab8e5bd2b6e97586ebf26c4636913e11b0e2f0d4b"
+      "sig_seen": "function scribeEndingNote(gapsDir: string, unfinished: string): string",
+      "hash_seen": "383289719868cd62efc4b2ba3f218ff23b6536e1aff27125ee377e3200a96e7e"
     },
     {
       "_key": "32d46c0c6a1554507be12b5ebe27bb45",
@@ -560,6 +562,63 @@
       ],
       "sig_seen": "function ids(v: unknown): string[]",
       "hash_seen": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8"
+    },
+    {
+      "_key": "a22367e5ecc97ae20e5f2f935c972fa6",
+      "purpose": "Builds the scribe's JSON report template, which names each file with its verification source and stamp failures, and ends with the shared scribe ending rule.",
+      "inputs": [
+        "unfinished: text for the unfinished-work clause of the ending rule"
+      ],
+      "outputs": [
+        "scribe report prompt body string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "scribe",
+        "report"
+      ],
+      "sig_seen": "scribeReport(unfinished: string): string",
+      "hash_seen": "1fad7dbd640e0ab5c4adaf69bc0bc3df13cdc8ef8266e16a5adaacca37986043"
+    },
+    {
+      "_key": "b09cd08f15f918cb6c1b98a2b5f4cbae",
+      "purpose": "Appends one more JSON field line after the last field of a fenced JSON body, so a seed body can gain a field without rewriting its text.",
+      "inputs": [
+        "body: fenced JSON body string",
+        "field: JSON field line to append"
+      ],
+      "outputs": [
+        "the body with the field appended before the closing fence"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-seeds",
+        "json-body"
+      ],
+      "sig_seen": "function withField(body: string, field: string): string",
+      "hash_seen": "9e83abe3335475e6ebf755630813d52699ad05d56a2c23ad1bc91272dcf10ba1"
+    },
+    {
+      "_key": "b767e5b632c3c983c9c8b4e9a89b140a",
+      "purpose": "Builds the scribe-to-builder partial handoff JSON body, with fields for the requested changes, follow-on test edits, documentation files changed and left, and a once-per-task request bound.",
+      "inputs": [
+        "files: the files the requested change applies to, named in the body text"
+      ],
+      "outputs": [
+        "fenced JSON handoff body string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-seeds",
+        "scribe",
+        "builder"
+      ],
+      "sig_seen": "function scribeToBuilder(files: string): string",
+      "hash_seen": "a3910819f02de9608e5fbeab1f5a145b28fd934607c9f95f03b7b14ca581cd59"
     },
     {
       "_key": "b9b9420170ee618683d6159a096c27a9",
@@ -917,6 +976,10 @@
     {
       "_key": "8e52bbed7f754d53a1f3718ab846b877",
       "reason": "getState drops projects whose directory is gone, once, when the cache is filled."
+    },
+    {
+      "_key": "9ab98eea0c4182a9b211f13bf28637bc",
+      "reason": "scribeReport calls scribeEndingNote to append the scribe's three-way ending rule (SKILL_GAPS_HANDLED line and HANDOFF label) to its report body, scoped to the scribe gap channel path."
     },
     {
       "_key": "aa77ed5780134c13e9969128e2111fe6",

@@ -66,22 +66,25 @@
     },
     {
       "_key": "05e22510b581346013311d0ff3f2137d",
-      "purpose": "Finds the hand-back text of the current run in a transcript, ignoring a hand-back call older than the run's dispatch time (less 1 s of slack) so a resumed agent's earlier hand-back is not taken as this run's.",
+      "purpose": "Finds the current run's hand-back text and whether any hand-back call exists in it, ignoring calls older than the run's dispatch time (less 1 s slack) so a resumed agent's earlier hand-back is not taken as this run's.",
       "inputs": [
-        "transcript: the transcript text",
-        "sinceMs: this run's dispatch time in ms, or null to keep every call"
+        "transcript: JSONL transcript text",
+        "sinceMs: run dispatch time in ms or null",
+        "refusedIds: tool_use ids of refused hand-back calls"
       ],
       "outputs": [
-        "an object with text (the hand-back text or null) and sawCall (whether a hand-back call exists)"
+        "{ text: string | null, sawCall: boolean }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handback-recovery",
+        "handoff",
+        "hand-back",
+        "transcript",
         "run-boundary"
       ],
-      "sig_seen": "function scanHandbacks(transcript: string, sinceMs: number | null = null): { text: string | null; sawCall: boolean; }",
-      "hash_seen": "1bb6aa52159072e016cd8331c231cea8e870ef6f80a967e128a254e20ee00758"
+      "sig_seen": "function scanHandbacks(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; }",
+      "hash_seen": "4c3048e0532587c0fb07eb1e9c4199917b99a351636cf328f40a9ab79b04af7f"
     },
     {
       "_key": "0605c4ed2680e8bbbab3b0d0d244e0b6",
@@ -225,24 +228,27 @@
     },
     {
       "_key": "0b742bff4c969ff6c046d266fb5518ba",
-      "purpose": "Waits for an agent's final hand-back to appear in a transcript that may not be fully written yet, re-reading it until a hand-back call shows up, the transcript is unreadable, or waitMs runs out, because SubagentStop can fire before the last line is flushed.",
+      "purpose": "Re-reads a transcript that may not be fully flushed yet until a hand-back call appears, the transcript is unreadable, or the wait time runs out.",
       "inputs": [
-        "read: returns the transcript text or null",
+        "read: returns transcript text or null",
         "sleep: injected delay function",
-        "waitMs and pollMs: total wait and poll interval",
-        "sinceMs: this run's dispatch time or null"
+        "waitMs and pollMs timing values",
+        "sinceMs: dispatch time or null",
+        "refusedIds: refused tool_use ids"
       ],
       "outputs": [
-        "the hand-back text, or null when none appears or the transcript is unreadable"
+        "Promise<string | null> hand-back text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handback-recovery",
-        "run-boundary"
+        "handoff",
+        "hand-back",
+        "transcript",
+        "polling"
       ],
-      "sig_seen": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null): Promise<string | null>",
-      "hash_seen": "78c323d843c0d76006f142c6ab0eba768b5a0c5f756ab441581a2f33cf2fcef4"
+      "sig_seen": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null, refusedIds: Iterable<string> = []): Promise<string | null>",
+      "hash_seen": "c31c6fca15445d01159ab1922a9a31bac17156d934d571149c24f49b9c1ff2fa"
     },
     {
       "_key": "0bf32df14568cb445b88144f786a1de2",
@@ -481,23 +487,25 @@
     },
     {
       "_key": "16925508df4cfc37bbb765113649dba0",
-      "purpose": "Summarises the current run as resumed (an earlier run's hand-back precedes the boundary) and wroteFiles (a Write/Edit/MultiEdit/NotebookEdit call), so the stop hook can excuse a re-verify-only resumed run from writing a payload (153).",
+      "purpose": "Summarises the current run as resumed (an earlier run's hand-back precedes the run boundary) and as having written files, so the stop hook can excuse a re-verify-only resumed run from writing a payload.",
       "inputs": [
         "transcript: JSONL transcript text",
-        "sinceMs: this run's dispatch time, or null"
+        "sinceMs: run dispatch time in ms or null",
+        "refusedIds: tool_use ids of refused hand-back calls"
       ],
       "outputs": [
-        "{ resumed, wroteFiles }"
+        "{ resumed: boolean, wroteFiles: boolean }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "run-boundary",
-        "agent-resume",
-        "payload-check"
+        "handoff",
+        "stop-hook",
+        "transcript",
+        "run-boundary"
       ],
-      "sig_seen": "function runProfile(transcript: string, sinceMs: number | null = null): { resumed: boolean; wroteFiles: boolean; }",
-      "hash_seen": "52c4794b966aaa490aeab726c8d25817f3d083657ae6d093b6b13a6e5dba84de"
+      "sig_seen": "function runProfile(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "e62cffcf73436776b45d654274e22bbf87a0b2337665b972ca8904aad5be3289"
     },
     {
       "_key": "171e5d53ec3f897bd2862efbdcc1496e",
@@ -521,21 +529,23 @@
     },
     {
       "_key": "18634fe1945c6356943f3c51297d7502",
-      "purpose": "Closing instructions for the scribe: a SKILL_GAPS_HANDLED line naming the gap files it acted on, then a HANDOFF label last, with success when the docs are done even if steps were skipped, and never done or complete.",
+      "purpose": "Writes the scribe's closing instructions: a SKILL_GAPS_HANDLED line naming the gap files acted on, then a HANDOFF label last, with success whenever the docs are done even if steps were skipped.",
       "inputs": [
-        "gapsDir: folder where gap reports are read"
+        "gapsDir: the scribe's skill-gap channel path",
+        "unfinished: extra text about unfinished work"
       ],
       "outputs": [
-        "closing instruction text"
+        "plain-text closing instruction string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "gap-report",
-        "handoff"
+        "report",
+        "scribe",
+        "handoff-label"
       ],
-      "sig_seen": "function scribeEndingNote(gapsDir: string): string",
-      "hash_seen": "975f97b8c9f17efef7ce3d5ab8e5bd2b6e97586ebf26c4636913e11b0e2f0d4b"
+      "sig_seen": "function scribeEndingNote(gapsDir: string, unfinished: string): string",
+      "hash_seen": "383289719868cd62efc4b2ba3f218ff23b6536e1aff27125ee377e3200a96e7e"
     },
     {
       "_key": "18a15f306803fad06147b538488a966c",
@@ -924,6 +934,27 @@
       "hash_seen": "4d465a49ee91cf7e1b3297176020cce1fe99460b4772ed5d7e2f6b42dc775bea"
     },
     {
+      "_key": "38c3778433334aef4cfcef909b5f06ec",
+      "purpose": "Decides whether a tool call is an agent's hand-back: any SubagentHandback is, and a SendMessage is only when it carries an uppercase HANDOFF line or a malformed one.",
+      "inputs": [
+        "toolName: name of the tool call",
+        "input: the tool call's input object"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "hand-back",
+        "tool-call",
+        "gate"
+      ],
+      "sig_seen": "function isHandbackCall(toolName: unknown, input: unknown): boolean",
+      "hash_seen": "0cc9219c6b45faa6664257632d15be764b3e4b2ee3a571caef45c05fd090dc24"
+    },
+    {
       "_key": "3a58e7ea181ba7e6fe72a447fa0401a3",
       "purpose": "Closes the meeting in a parsed session.json. It removes the meeting key and records the participants' current unstamped lane files as meeting_leftovers, with the newest mark per path winning. This is the one way a meeting ends, so no leftover can be stamped later. When there was no meeting key, it returns ended false with the state unchanged.",
       "inputs": [
@@ -979,6 +1010,26 @@
       "hash_seen": "b337defb22685d80c40d0a7813e6b07c738d19c5931662979f8aee1c3712c915"
     },
     {
+      "_key": "3c5a7e5180faffbe5e2156aeb36b3a52",
+      "purpose": "Collects the tool_use ids of hand-back calls whose tool_result carries the hand-back gate's refusal marker, so scanRun can skip them.",
+      "inputs": [
+        "transcript: JSONL transcript text"
+      ],
+      "outputs": [
+        "Set<string> of refused tool_use ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "hand-back",
+        "transcript",
+        "gate"
+      ],
+      "sig_seen": "function refusedCallIds(transcript: string): Set<string>",
+      "hash_seen": "0bbcea81fbfc3fb41abf9358656dc8db424e6182d8bbaa1c838070dc6050bb5d"
+    },
+    {
       "_key": "3c60a93c63c6b7af541bf10e2ff08733",
       "purpose": "Returns the start time of an agent's whole run, taken from the first dispatch log entry for its agent id, so a payload written before an interim stop still counts after a later resume. Returns null when there is no agent id or no dispatch entry.",
       "inputs": [
@@ -999,22 +1050,25 @@
     },
     {
       "_key": "3cf50187b13884ea6f3276198cc9cfc9",
-      "purpose": "True when the current run made no hand-back call, marking a SubagentStop as interim so its HANDOFF line is not judged yet (160).",
+      "purpose": "Marks a SubagentStop as interim when the current run has made no hand-back call, so its HANDOFF line is not judged yet.",
       "inputs": [
-        "transcript: JSONL transcript text, already given time to flush",
-        "sinceMs: this run's dispatch time, or null"
+        "transcript: JSONL transcript text",
+        "sinceMs: run dispatch time in ms or null",
+        "refusedIds: tool_use ids of refused hand-back calls"
       ],
       "outputs": [
-        "boolean"
+        "boolean (true when no hand-back call in the current run)"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "handoff",
+        "stop-hook",
         "interim-stop",
-        "handoff-contract"
+        "transcript"
       ],
-      "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null): boolean",
-      "hash_seen": "7985d1c143635cd8d72f45303d4dbbe569570512f9e9b0a0aed4566d09122c83"
+      "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
+      "hash_seen": "27dd197fe2109be1df6de23c1b92a278d6610e77de4f403cc87bf7a1064af7f0"
     },
     {
       "_key": "3e9fe5855fb44dddb9acee9f2c10e06e",
@@ -1304,23 +1358,26 @@
     },
     {
       "_key": "4eec1f01f8acf3a2be31a5b976860635",
-      "purpose": "Finds a hand-back of the current run in a transcript, used to settle a pending interim stop once the flushed hand-back appears (160).",
+      "purpose": "Returns the current run's hand-back message if one has landed in the transcript, so a pending interim stop can be settled once the flushed hand-back appears.",
       "inputs": [
         "transcript: JSONL transcript text",
-        "sinceMs: this run's dispatch time, or null"
+        "sinceMs: run dispatch time in ms or null",
+        "refusedIds: tool_use ids of refused hand-back calls"
       ],
       "outputs": [
-        "{ message } when a current-run hand-back call exists, else null"
+        "{ message } when a hand-back call of the current run exists",
+        "null otherwise"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract",
-        "interim-stop",
-        "run-boundary"
+        "handoff",
+        "hand-back",
+        "transcript",
+        "interim-stop"
       ],
-      "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null; } | null",
-      "hash_seen": "ca6bdbbe3f4da179c65230c6837f751a9df5c7232caff1d30c13616c4ba3edf4"
+      "sig_seen": "function landedHandback(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { message: string | null; } | null",
+      "hash_seen": "aa21f99570b44c9dc975a531f1e214fb2ca0653075885e5a1c47941491a9ca5b"
     },
     {
       "_key": "53332e2acc385c9c2dfc6118f28755b2",
@@ -1455,10 +1512,11 @@
     },
     {
       "_key": "57fd4a749f5684171240d8e773703bbd",
-      "purpose": "Single pass over a JSONL transcript that resets at each run boundary and collects the current run's hand-back text, whether a hand-back call happened, whether the run is a resume, and whether it wrote files; a SendMessage counts only with an uppercase line-start HANDOFF: (leading quote tolerated) or a malformed HANDOFF line.",
+      "purpose": "Makes one pass over a subagent transcript, resetting at each run boundary, and returns the current run's hand-back text, whether a hand-back call happened, whether it is a resume, and whether it wrote files.",
       "inputs": [
         "transcript: JSONL transcript text",
-        "sinceMs: dispatch time; earlier-timestamped calls and edits belong to an earlier run"
+        "sinceMs: dispatch time in ms or null",
+        "refusedIds: tool_use ids the gate recorded as refused"
       ],
       "outputs": [
         "{ text, sawCall, resumed, wroteFiles }"
@@ -1466,12 +1524,13 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "run-boundary",
-        "interim-stop",
-        "handback-recovery"
+        "handoff",
+        "hand-back",
+        "transcript",
+        "run-boundary"
       ],
-      "sig_seen": "function scanRun(transcript: string, sinceMs: number | null): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
-      "hash_seen": "a990a07af091480c872e5a39225fbda674e1ee122a34c63388b4ee7258801168"
+      "sig_seen": "function scanRun(transcript: string, sinceMs: number | null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
+      "hash_seen": "c50f2d821e3780c39f80c4643269ac88a27702337c3195fc87d86dae5665407f"
     },
     {
       "_key": "59351071154e5fc2b177eb4430e56c80",
@@ -2724,6 +2783,25 @@
       "hash_seen": "b117bc554c1cf90d3462844f09ca5cd3017000e73776ebde0e9c27d2d4ac85a0"
     },
     {
+      "_key": "9f1329fef9a7aef5b6a4f8694812a697",
+      "purpose": "Builds the default scribe report template: a fenced JSON report listing each file, its verification source and stamp failures, plus plain-text lines and the scribe's closing note.",
+      "inputs": [
+        "unfinished: extra text about unfinished work"
+      ],
+      "outputs": [
+        "report template string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report",
+        "scribe",
+        "template"
+      ],
+      "sig_seen": "scribeReport(unfinished: string): string",
+      "hash_seen": "1fad7dbd640e0ab5c4adaf69bc0bc3df13cdc8ef8266e16a5adaacca37986043"
+    },
+    {
       "_key": "9f9bf598e8924ae97bd44b2f807977e8",
       "purpose": "Returns the first candidate skill id, in preference order, that resolves to an installed skill; returns null if none does. It is strict: a plugin skill that cannot be confirmed is never returned, so a seed never names a dangling skill.",
       "inputs": [
@@ -3015,6 +3093,26 @@
       ],
       "sig_seen": "function retire(projectDir: string, scope: string, receiver: string, entry: ChannelEntry): void",
       "hash_seen": "1eb6de8f23245a3f62d148bdddb5b91d178212560677a6537f1a48c5154daf5e"
+    },
+    {
+      "_key": "b530526867a8d31b28b425074664eb61",
+      "purpose": "Appends one JSON field line after the last field of a fenced JSON protocol body.",
+      "inputs": [
+        "body: fenced JSON protocol body string",
+        "field: JSON field line to add"
+      ],
+      "outputs": [
+        "body string with the field added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "seed",
+        "protocol-body"
+      ],
+      "sig_seen": "function withField(body: string, field: string): string",
+      "hash_seen": "9e83abe3335475e6ebf755630813d52699ad05d56a2c23ad1bc91272dcf10ba1"
     },
     {
       "_key": "b55eba7071c0a4dda52de26f1b8d4bcf",
@@ -3311,22 +3409,26 @@
     },
     {
       "_key": "c115e7f7c14da31647f6764462b2c6ce",
-      "purpose": "Returns the text of the current run's last SubagentHandback/SendMessage call carrying a HANDOFF line, recovering the label when SubagentStop has no last_assistant_message (087).",
+      "purpose": "Returns the text of the current run's last hand-back call that carries a HANDOFF line, recovering the label when SubagentStop has no last_assistant_message.",
       "inputs": [
         "transcript: JSONL transcript text",
-        "sinceMs: this run's dispatch time, or null"
+        "sinceMs: run dispatch time in ms or null",
+        "refusedIds: tool_use ids of refused hand-back calls"
       ],
       "outputs": [
-        "hand-back text or null"
+        "HANDOFF-carrying hand-back text string",
+        "null when none"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract",
-        "handback-recovery"
+        "handoff",
+        "hand-back",
+        "transcript",
+        "label-recovery"
       ],
-      "sig_seen": "function handbackHandoff(transcript: string, sinceMs: number | null = null): string | null",
-      "hash_seen": "423d392c7fa9e742637ffe05cede2c9e70002c3325a7e2edf4b4f4e215622ea4"
+      "sig_seen": "function handbackHandoff(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): string | null",
+      "hash_seen": "e8cece7e6c7f1c1b4fe9f65094fea9c6d762e616229a8c19d97c8c5db93c2b74"
     },
     {
       "_key": "c1c1f340ee1a3991d4bc82e7f01d9d8c",
@@ -3589,10 +3691,11 @@
     },
     {
       "_key": "d4ad1d0e1557275de8b4b6f1e3b56044",
-      "purpose": "Tells whether the current run made any hand-back call, labelled or not, so a missing label after one is a real missing (124).",
+      "purpose": "Tells whether the current run made any hand-back call, labelled or not, so a missing label after such a call is treated as a real omission.",
       "inputs": [
         "transcript: JSONL transcript text",
-        "sinceMs: this run's dispatch time, or null"
+        "sinceMs: run dispatch time in ms or null",
+        "refusedIds: tool_use ids of refused hand-back calls"
       ],
       "outputs": [
         "boolean"
@@ -3600,11 +3703,12 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract",
-        "handback-recovery"
+        "handoff",
+        "hand-back",
+        "transcript"
       ],
-      "sig_seen": "function hasHandbackCall(transcript: string, sinceMs: number | null = null): boolean",
-      "hash_seen": "02407243e0370577bbeba688012779f66af71b1266cb73c51f8caa926a1a71ab"
+      "sig_seen": "function hasHandbackCall(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
+      "hash_seen": "c7c2b4ba3862795bf3261ca314ef44859c074ca66e437df16e9965ef0f2ea246"
     },
     {
       "_key": "d5b04fc03da4e21694a508a78b6bc877",
@@ -3853,6 +3957,27 @@
       ],
       "sig_seen": "function readDirEntries(dir: string, now: number): ChannelEntry[]",
       "hash_seen": "a3e4bbace44d72b62967759f0698fcfcbb6d357fbdc763138be2061c913d5488"
+    },
+    {
+      "_key": "e60f0fcfe5b9310c09ea06ec1957d7cb",
+      "purpose": "Builds the shipped scribe-to-builder handoff protocol body, a fenced JSON block naming the change needed in the given files, the follow-on test edits, the docs changed and left, and a once-per-task request flag.",
+      "inputs": [
+        "files: the files the change applies to"
+      ],
+      "outputs": [
+        "fenced JSON protocol body string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "seed",
+        "scribe",
+        "builder",
+        "protocol-body"
+      ],
+      "sig_seen": "function scribeToBuilder(files: string): string",
+      "hash_seen": "a3910819f02de9608e5fbeab1f5a145b28fd934607c9f95f03b7b14ca581cd59"
     },
     {
       "_key": "e613252ba2c951c5d30ad459396ff389",
@@ -4160,6 +4285,24 @@
       "hash_seen": "52b2ae60f014878ba76ac3857f8d152a510f413fe69a9be3bb71fad4927ef5bf"
     },
     {
+      "_key": "fb060cf9cac5b6142bd26e66b2e1458d",
+      "purpose": "Extracts the plain text of a tool_result block, whether its content is a string or an array of text blocks.",
+      "inputs": [
+        "content: tool_result content (string or block array)"
+      ],
+      "outputs": [
+        "string (empty when content is neither)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript",
+        "tool-result"
+      ],
+      "sig_seen": "function resultText(content: unknown): string",
+      "hash_seen": "f7110001763e8a6f91cbbeec034e494fa7ac0324b19b550e7901ab5ba9981ade"
+    },
+    {
       "_key": "fc29cef8616082a26da6a763fb1b2d2a",
       "purpose": "Type guard telling whether a directory name is a channel scope (task-<digits> or session-<up to 8 id characters>) rather than a legacy receiver folder or .consumed.",
       "inputs": [
@@ -4323,6 +4466,10 @@
     {
       "_key": "0a8fb76b3986ad88aa10419831637184",
       "reason": "readDirEntries returns ChannelEntry values, one per readable file in the folder."
+    },
+    {
+      "_key": "0aa0cf99f932b791322555b8432bd013",
+      "reason": "handbackHandoff takes its text from scanHandbacks, which handles the run boundary and refused-call skipping."
     },
     {
       "_key": "0b28a04d9ee711a0fc72ef3f5c002ae1",
@@ -4693,6 +4840,10 @@
       "reason": "findStaleSkillRefs calls missingListsSuggestions to add the suggestions for missing start or end lists."
     },
     {
+      "_key": "408984bf61e2480dfc7144bc139983c9",
+      "reason": "isInterimStop is the negation of the sawCall result that scanRun reports for the current run."
+    },
+    {
       "_key": "409f67ba6b85075842b1e04f7d77a6bd",
       "reason": "It reduces the receiver to its bare name for the lane path and the finished-run lookup."
     },
@@ -4805,6 +4956,10 @@
       "reason": "backendLikeV5 delegates the shared JSON report body to backendLikeBody and passes it the unscoped gap note."
     },
     {
+      "_key": "4e0f720c07447e757b4223278265100c",
+      "reason": "runProfile takes its resumed and wroteFiles flags from scanRun."
+    },
+    {
       "_key": "4ed630b18e91617d04fa8ec2e09872ae",
       "reason": "syncProjectHandoffs calls handoffRoutes to get the workflow routes it must wire project files for."
     },
@@ -4889,6 +5044,10 @@
       "reason": "resolveHandoffRoute calls namesWord so a route whose receiver is named in the written text can match."
     },
     {
+      "_key": "5792464d5841e5fb715bc3e3d2285546",
+      "reason": "scanHandbacks delegates the per-run transcript scan to scanRun, which does the actual boundary and call detection."
+    },
+    {
       "_key": "582cbf1fcfee3e157461cfa9ae7421b1",
       "reason": "Reports duplicate agent types in the resulting config, without repairing them or refusing the write."
     },
@@ -4899,6 +5058,10 @@
     {
       "_key": "58e27c8289a87c57fe468b7ad51b32ff",
       "reason": "Picks the first design check candidate that resolves."
+    },
+    {
+      "_key": "58fd748c7e51487698d50c6709544f4e",
+      "reason": "refusedCallIds calls resultText to read a tool_result's text before checking it for the refusal marker."
     },
     {
       "_key": "5af20ac87e32f39dfc02a335348eaadd",
@@ -5041,6 +5204,10 @@
       "reason": "buildCommonBrief calls resolveSkillLists to list the start and end skills and the landing skill in the brief."
     },
     {
+      "_key": "6804ac8be354f5a6759ed6fa0059a89d",
+      "reason": "refusedCallIds types each parsed transcript line as an Entry."
+    },
+    {
       "_key": "6807a5cc53629e4c8bfe557b72b656ba",
       "reason": "checkPayload calls routedEdgeLabel so the payload check is judged against the resolved edge's label."
     },
@@ -5093,6 +5260,10 @@
       "reason": "It rebuilds the Pending map, marking the other markers as moved on."
     },
     {
+      "_key": "6d5b72e1475b615fb363a47194b0963b",
+      "reason": "isHandbackCall reads the SendMessage text through messageText to test for an uppercase HANDOFF line."
+    },
+    {
       "_key": "6e2d1a76fc744a12ff2709665a77ac22",
       "reason": "retire calls consumedDir to get the destination folder for the renamed file."
     },
@@ -5123,6 +5294,10 @@
     {
       "_key": "7125003f4d7249669fea304512f67f99",
       "reason": "It resolves the relative channel path to the absolute file whose time is read."
+    },
+    {
+      "_key": "716c9d39960dd05e7105d7db7fc3d197",
+      "reason": "scanRun casts each parsed transcript line to Entry."
     },
     {
       "_key": "72b0d058d1aa35f6f9eff19a9bc2fb0c",
@@ -5223,6 +5398,10 @@
     {
       "_key": "7cb76bef836862b00569714e0b450608",
       "reason": "locateSessions calls readWorktreePointer to check whether a worktree pointer leads to a real location."
+    },
+    {
+      "_key": "7dd48a9a9dc8dc8b7079aee459096b23",
+      "reason": "scribeReport calls scribeEndingNote to append the scribe's closing instructions to the report."
     },
     {
       "_key": "7e6fde0c58d0ad98111ca61c08e760cb",
@@ -5433,6 +5612,10 @@
       "reason": "Picks the free numbered slot a gap report moves to."
     },
     {
+      "_key": "9984d473b19b899d2beef9f76cdee3a3",
+      "reason": "landedHandback reads the current run's hand-back state through scanRun to decide whether a hand-back has landed."
+    },
+    {
       "_key": "99a718f8836602f93c29a006970a64e2",
       "reason": "collectSkillRefs calls strings to read a workflow instance's list before adding its ids."
     },
@@ -5471,6 +5654,10 @@
     {
       "_key": "9e59bea633717dc3657feca64a58e32b",
       "reason": "unretire calls channelDir to get the receiver's lane folder, the destination for the restored file."
+    },
+    {
+      "_key": "a03808291c788d4e7568ef69bbe8d11c",
+      "reason": "isHandbackCall calls carriesMalformedHandoff to accept a malformed HANDOFF line as a hand-back."
     },
     {
       "_key": "a230fae8a5e299ef02f6cdb51cb1c783",
@@ -5577,6 +5764,10 @@
       "reason": "payloadRoutes calls readProjectHandoff to read the project-tier file first, before the global tier."
     },
     {
+      "_key": "b0212abc271a61c52346b87011ada6cf",
+      "reason": "scanRun calls startsRun to detect a run boundary and reset its state."
+    },
+    {
       "_key": "b0e44499782125414dd73f48cbc333ac",
       "reason": "testHintRoutes calls bareAgentName to name the agent on each node, so implementers and @test can be found."
     },
@@ -5599,6 +5790,10 @@
     {
       "_key": "b23940a53ada582892f96f71ffb66706",
       "reason": "findStaleSkillRefs calls readSkillSources to gather the installed skills and settings first."
+    },
+    {
+      "_key": "b24d890ab19e2d7a0f31de4f9556be3f",
+      "reason": "scanRun calls isHandbackCall to decide whether a tool call counts as a hand-back."
     },
     {
       "_key": "b282ab4b8773aee39b5da372ecfc2547",
@@ -5655,6 +5850,10 @@
     {
       "_key": "ba419f2e5bbf1d59e78036772e459b99",
       "reason": "unstampedFilesOf calls isChannelScope to return an empty list for an invalid scope before walking any folder."
+    },
+    {
+      "_key": "ba66244c99f216449c908d6eb2b3559c",
+      "reason": "awaitHandback calls scanHandbacks on each re-read of the transcript."
     },
     {
       "_key": "babfdda70c502bd51fa8a37827dc668f",
@@ -5799,6 +5998,10 @@
     {
       "_key": "c6f0c39bc820490d2b701600efc3f32e",
       "reason": "checkoutRootOf calls ancestorsOf to search upward from dir for the nearest .git entry."
+    },
+    {
+      "_key": "c7557489a988910fe52160041958ff59",
+      "reason": "refusedCallIds types each parsed transcript line as an Entry."
     },
     {
       "_key": "c77d3fafd5b7db9acaec0c160f5b3bb4",
@@ -6045,6 +6248,14 @@
       "reason": "It builds each lane entry's scoped path to match against the recorded paths."
     },
     {
+      "_key": "ecdf202edeeb226b58809d2da84c6d86",
+      "reason": "scanRun calls refusedCallIds so calls the gate refused are skipped."
+    },
+    {
+      "_key": "ed5f86a22687a407c01d33b54e547a1d",
+      "reason": "scanRun calls messageText to extract the hand-back text from the tool input."
+    },
+    {
       "_key": "edbc159defd094ba671358a105d90902",
       "reason": "collectSkillRefs calls strings to read the workflow skill lists."
     },
@@ -6135,6 +6346,10 @@
     {
       "_key": "fc36fa9a99ced52e40a24048f2453ff1",
       "reason": "ownerOf calls bareAgentName to take the sender out of a handoff target, so the sender is the owner."
+    },
+    {
+      "_key": "fc88dba239bb8b932738a09283c99e94",
+      "reason": "hasHandbackCall reads its sawCall flag from scanHandbacks."
     },
     {
       "_key": "fcfcc07b129af57838673dd7eae96e70",

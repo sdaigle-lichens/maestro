@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist."
 metadata:
   type: concept-skill
-  version: "3.51"
-  last-update: 
+  version: "3.52"
+  last-update: c18f627b4cef5ee963ea9a106aad61ee52b649c1
 ---
 
 # Core ↔ plugin parity
@@ -493,6 +493,16 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) now lists the same six folders as
   `SHARED_WRITABLE_DIRS`, duplicated on purpose so `worker-runtime.ts` stays out of this bundle;
   `host-worker-main-channels-294.test.ts` keeps the two equal. The grep stays `0`.
+- `275`: `maestro-session` adds all of the new `handback-gate.ts` (`judgeHandback`, `acceptedLabels`,
+  `handbackRefusalReason`, `refusedThisRun`, `recordHandbackRefusal`, `clearHandbackRefusal`,
+  `refusedHandbackIds`, `DELIBERATELY_UNROUTED`, `HANDBACK_REFUSAL_MARKER`) plus `isHandbackCall`
+  (`handoff-label.ts`), backing the new `maestro-handback-gate.js` (PreToolUse on
+  `SubagentHandback|SendMessage`). Pure: the refusal record is passed in and returned, never read from
+  disk, and `handback-gate.ts` imports only `handoff-check.ts`, `handoff-label.ts` and `success-path.ts`.
+  The grep stays `0`.
+- `280`: `maestro-epic` adds `closeWorkerPane` and `closeReport` (`worker-delivery.ts`), called by
+  `maestro-epic.cjs close-worker` to close a merged Docker worker's recorded herdr pane. No new imports;
+  the grep stays `0`.
 
 ## Why the build is so specific
 
