@@ -573,6 +573,21 @@
       "file": "inbox/r015-301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
       "at": "2026-12-13T13:40:24.724Z",
       "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "file": "inbox/r016-301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "at": "2026-12-13T14:20:12.622Z",
+      "from": "install-update-hygiene-301"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "at": "2026-12-13T22:13:46.939Z",
+      "by": "maestro-mgr-26b3a118"
     }
   ],
   "boundaries": {
@@ -589,10 +604,10 @@
       "at": "2026-12-13T03:11:07.806Z"
     },
     "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md": {
-      "commit": "5c65b34cc2aeb7c41e26ff6d0c7b114311312238",
-      "base": "5c8fa13e98ff62c511b2e9c58e4896fc6364adf5",
+      "commit": "28efcdfcf300f2396eefdd69786fccdfba5b5b44",
+      "base": "16955b1b472518036e9accebe7c0d4f8c03bf4ed",
       "result": "green",
-      "at": "2026-12-13T13:35:30.197Z"
+      "at": "2026-12-13T14:19:59.836Z"
     }
   }
 }

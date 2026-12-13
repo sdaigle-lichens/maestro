@@ -92,3 +92,17 @@ Merge plan (`merge-plan`, READY): main is 1 commit ahead, merges clean. One step
 `maestro-task-status.cjs merge 301-…` (`--no-ff` into main, removes the worktree and branch, records
 the landing; it re-runs the verification because main moved). The bookkeeping files it lists are
 committed by the merge itself. The step is sandbox-blocked here, so the user runs it with `!`.
+
+## Proposed merge, round 2 (merge stop)
+
+The first merge run (approved for 5c65b34c) stopped on a conflict and changed nothing: main had moved
+to 0.16.67 (tasks 222, 225, 275). The user merged main into the worktree (`git merge main`); the
+only conflicts were plugin.json `version` and .claude/maestro.json `runtimeVersion`, both set to
+**0.16.68**. Libs and mirrors rebuilt with `pnpm refresh:runtime` (no further changes).
+
+New tip: merge commit `28efcdfc` on task-301 (contains main 16955b1b). Verified on it: parity + 281
+test 51/51, `just typecheck` passed, `pnpm verify` exited 0 — **full verification green on it**
+(recorded with `tested --base 16955b1b`).
+
+Merge plan: READY, BEHIND 0, merges clean. One step: `maestro-task-status.cjs merge 301-…`; it will
+skip its own verification run when the merged code is identical to 28efcdfc.
