@@ -1788,7 +1788,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "agent-hand-offs",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "6942b635c5a7e963a5366962087061bb119a277b",
+      "at": "2026-12-13T14:05:42.635Z"
+    }
   },
   "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md": {
     "status": "done",
