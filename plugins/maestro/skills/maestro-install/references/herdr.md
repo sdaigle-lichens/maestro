@@ -45,9 +45,10 @@ Code from its screen without it, but less reliably.
 
 ## 3. Let the sandbox reach herdr's socket
 
-The manager drives herdr through its CLI (`herdr tab create`, `herdr pane run`), which talks to the
-herdr server over a Unix socket at `~/.config/herdr/herdr.sock`. If Claude Code's Bash sandbox is
-on, it blocks that socket, and the manager falls back to printing the launch commands for you to run.
+The manager drives herdr through its CLI (`herdr tab create`, `herdr pane run`, and
+`herdr pane close` for a Docker worker whose task is merged), which talks to the herdr server over a
+Unix socket at `~/.config/herdr/herdr.sock`. If Claude Code's Bash sandbox is on, it blocks that
+socket, and the manager falls back to printing the commands for you to run.
 
 **Letting the sandbox reach this socket is a sandbox escape.** `herdr pane run` runs any command it
 is given outside the sandbox, so once the socket is reachable, any sandboxed command can run

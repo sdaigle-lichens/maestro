@@ -107,7 +107,8 @@ export interface EpicWorker {
   pane?: string;
   added_at: string;
   /**
-   * `180`: set once the user confirmed the worker's session was stopped. A finished worker keeps its
+   * `180`: set once the user confirmed the worker's session was stopped, or (`280`) once the manager
+   * closed a Docker worker's pane itself. A finished worker keeps its
    * record (name, task) but its pane id is dropped, so it is no longer listed as active.
    */
   finished_at?: string;
@@ -772,7 +773,8 @@ export function managerApprovalForTask(
 }
 
 /**
- * `180`: record a worker as finished, after the user confirmed its session was stopped. Drops the
+ * `180`: record a worker as finished, after the user confirmed its session was stopped or (`280`)
+ * `closeWorkerPane` closed it; it must come after the close, which needs the pane id. Drops the
  * stale pane id; the worker stays on record with `finished_at`. Throws for a worker the epic does
  * not know. Finishing twice keeps the first time.
  */

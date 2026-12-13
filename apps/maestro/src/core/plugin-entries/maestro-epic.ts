@@ -154,6 +154,9 @@ export {
   mergeOutcomeMessage,
   mergeOutcomeNotifiesWorker,
   herdrPaneRunner,
+  // `280`: `close-worker` closes a merged Docker worker's recorded pane.
+  closeWorkerPane,
+  closeReport,
 } from "../worker-delivery.js";
 
 // `177`: manager approval. The epic CLI's approve / approval-escalate / approval-check commands and
