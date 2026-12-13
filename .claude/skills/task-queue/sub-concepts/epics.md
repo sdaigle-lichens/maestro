@@ -10,8 +10,8 @@ resumable `maestro-manager` session. A task in no epic behaves exactly as before
 CLI `plugins/maestro/scripts/maestro-epic.cjs`. One job: epic state, membership, the report inbox and the post-mortem items (`252`).
 
 **Interface:** `create | list [--json] | link | unlink | show [--json] | set-manager | add-worker |
-remove-worker | finish-worker | of | ready | report --task | note | review-request | review-verdict | reports | watch | ack | post-mortem-add | post-mortem-review | post-mortem-decide` (`085` added `note` and `list`'s manager and
-backlog columns; `100` added `of`; `125` added `ready`; `132` added `review-request`/`review-verdict`; `158` added `boundary`; `176` added `watch` and `add-worker --pane`; `180` added `finish-worker`). Callers never see the lock, the file layout or the id
+remove-worker | finish-worker | close-worker | of | ready | report --task | note | review-request | review-verdict | reports | watch | ack | post-mortem-add | post-mortem-review | post-mortem-decide` (`085` added `note` and `list`'s manager and
+backlog columns; `100` added `of`; `125` added `ready`; `132` added `review-request`/`review-verdict`; `158` added `boundary`; `176` added `watch` and `add-worker --pane`; `180` added `finish-worker`; `280` added `close-worker`). Callers never see the lock, the file layout or the id
 scheme.
 
 **Decisions**
@@ -149,7 +149,7 @@ Before the first spawn the manager makes sure `EPIC.md` holds a merge-plan table
 `maestro-manager` skill runs it, then opens one herdr tab per `[spawn]` task (`herdr tab create`,
 `herdr pane run <launch command>`, then `add-worker --task`); without herdr, or outside a herdr pane
 (`HERDR_ENV` not `1`), or with `herdr status server` not printing `status: running`, it prints the
-commands instead. The CLI itself never touches herdr. With `auto_spawn_workers` on (`251`) the manager starts the `[spawn]` tasks without asking, on open or resume and when a finished task frees a slot; off, it asks first. Under the Bash sandbox the herdr calls need
+commands instead. The spawn commands never touch herdr; `close-worker` (`280`) is the one epic command that calls `herdr pane close`. With `auto_spawn_workers` on (`251`) the manager starts the `[spawn]` tasks without asking, on open or resume and when a finished task frees a slot; off, it asks first. Under the Bash sandbox the herdr calls need
 the opt-in `maestro-sandbox-allow.cjs --herdr` entries (`127`; offered by install and update, never
 default, since `herdr pane run` escapes the sandbox) — see `installing-maestro`.
 
@@ -239,8 +239,18 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 
 ## Finishing and pruning workers (`180`)
 
+- **`close-worker <slug> <name>`** (`280`, `closeWorkerPane` and `closeReport` in `worker-delivery.ts`) closes a
+  merged Docker worker's recorded herdr pane (`herdr pane close <w<n>:p<n>>`), so the manager needs no user
+  step. It runs after the merge is recorded and before `finish-worker`, and changes no record. It refuses, naming
+  the reason and the fallback, for a host worker, an unreadable or host launch record, a task not recorded as
+  merged, no pane, a pane id that is not `w<n>:p<n>`, a session outside herdr, the manager's own pane, a pane
+  another unfinished worker holds, and a close herdr refuses or cannot be reached for. A close herdr was not
+  reached for (a sandbox block, for one) prints one `!` command for the close, `finish-worker` and `prune`. Only this gate requires `w<n>:p<n>`;
+  the shared `isValidPaneId` is unchanged. Whether the post-mortem was recorded is enforced by the skill text
+  only, not the code. What a running container does when its pane closes is not confirmed yet; it is watched
+  on the first real use.
 - **`finish-worker <slug> <name>`** (`maestro-epic.cjs`, `finishWorker`) records a worker whose session the
-  user confirmed stopped. It sets `EpicWorker.finished_at` and drops `pane`. `showEpic` moves it to
+  user confirmed stopped, or whose pane `close-worker` closed. It sets `EpicWorker.finished_at` and drops `pane`. `showEpic` moves it to
   `finishedWorkers`, so `show` no longer lists it as active; `readyTasks` stops counting its task as recorded.
 - **`prune [--dry-run]`** (`maestro-worker-runtime.cjs`, `planPrune`/`formatPrune`) removes stopped worker
   containers and this project's superseded worker images. An image is removed only when its `maestro.worker.project`

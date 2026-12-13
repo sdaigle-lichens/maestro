@@ -3,7 +3,7 @@ name: workers-and-landing
 description: "Core modules behind epic workers and landing: the worker container (image, mounts, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "3.0"
+  version: "3.1"
   last-update: 58bc5d0a869207ee3d4159fe3b574951dd4e3aac
 ---
 
@@ -37,7 +37,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
 | `worker-launcher.ts` | The app's spawns: `probeDockerDaemon`, `rebuildWorkerImage`, `pruneWorkerImages`. |
 | `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |
-| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. |
+| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<n>:p<n>` pane through `herdrPaneCloser`, `herdr pane close`). |
 | `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. |
 
 ## Manager and epic files
@@ -83,7 +83,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   it; `docker run` gets it through the environment. `worker-readiness.ts` only checks that the file exists.
 - **Most of these modules start no process.** Git, docker and pane runners are injected. The spawns are
   in `worker-launcher.ts` (docker and the launcher script), `worker-delivery.ts` (the default pane
-  runner) and `epic-boundary.ts` (read-only git); `test/isolation.test.ts` holds the allow-list. The
+  runner and `herdrPaneCloser`, `280`) and `epic-boundary.ts` (read-only git); `test/isolation.test.ts` holds the allow-list. The
   container's own spawns belong to `plugins/maestro/scripts/maestro-worker-runtime.cjs`.
 - **The app never builds or prunes an image itself.** It runs the same launcher command a user would, so
   the lock, the tag and the prune rules exist once.
@@ -109,6 +109,8 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   text, so rewording a landing skill can stop the gate seeing them.
 - **`worker-delivery.ts` skips host workers**, and a refused merge reaches the worker only when
   `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.
+- **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a
+  close after it finds no pane and refuses. Only the close gate requires `w<n>:p<n>`; `isValidPaneId` is unchanged.
 - **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.
 
 ## Related skills

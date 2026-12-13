@@ -44,6 +44,14 @@ Waiting for the manager writes nothing Maestro-specific, so it shows as `idle`. 
 Not checked against a live herdr: that the reported pane then appears in the agents pane. The argument order
 is the one the task record gives.
 
+## Closing the pane (`280`)
+
+- The manager closes a merged Docker worker's recorded pane with `maestro-epic.cjs close-worker` (`herdrPaneCloser`:
+  `herdr pane close <w<n>:p<n>>`), then runs `finish-worker` and `prune`. Host workers are never closed.
+- Checked on herdr 0.9.5: closing a tab's only pane closes the tab; a second close of the
+  same pane fails with `pane_not_found`, exit 1. A closed pane id is not reused.
+- Not confirmed: what the running container does when its pane closes. It is watched on the first real use.
+
 ## Seams
 
 | Seam | Why |
