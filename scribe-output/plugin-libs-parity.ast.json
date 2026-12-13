@@ -8,10 +8,10 @@
       "type": "function",
       "name": "hasHandbackCall",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 100,
-      "end_line": 102,
-      "signature": "function hasHandbackCall(transcript: string, sinceMs: number | null = null): boolean",
-      "contentHash": "02407243e0370577bbeba688012779f66af71b1266cb73c51f8caa926a1a71ab",
+      "start_line": 115,
+      "end_line": 121,
+      "signature": "function hasHandbackCall(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
+      "contentHash": "c7c2b4ba3862795bf3261ca314ef44859c074ca66e437df16e9965ef0f2ea246",
       "status": "live",
       "ast": {},
       "agent": {
@@ -30,6 +30,24 @@
       "end_line": 257,
       "signature": "function readDisableRules(projectRoot: string, homeDir: string = os.homedir()): DisableRules",
       "contentHash": "53d833941e43f6f8152c82b20f040f9aeed96e1b772ab7a178d748f4a4729626",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "0771292ba5e20258d0f75f317bafbabd",
+      "displayKey": "plugin-libs-parity::function::refusedCallIds",
+      "concept": "plugin-libs-parity",
+      "type": "function",
+      "name": "refusedCallIds",
+      "filepath": "apps/maestro/src/core/handoff-label.ts",
+      "start_line": 241,
+      "end_line": 260,
+      "signature": "function refusedCallIds(transcript: string): Set<string>",
+      "contentHash": "0bbcea81fbfc3fb41abf9358656dc8db424e6182d8bbaa1c838070dc6050bb5d",
       "status": "live",
       "ast": {},
       "agent": {
@@ -98,8 +116,8 @@
       "type": "function",
       "name": "messageText",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 42,
-      "end_line": 50,
+      "start_line": 49,
+      "end_line": 57,
       "signature": "function messageText(input: unknown): string",
       "contentHash": "b8c13ebc24af7b82d4d943173bcbc575a51b52d4e2a8d82d5b08f74b05ea781b",
       "status": "live",
@@ -120,6 +138,24 @@
       "end_line": 431,
       "signature": "isPresent(v: unknown): boolean",
       "contentHash": "fd45fdb5c3b42d604788c496f9d37b6a10e1010cb1ae01479d322d1c232328e1",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "130ac3ca352eee79bf20a56fa8bd095a",
+      "displayKey": "plugin-libs-parity::function::isHandbackCall",
+      "concept": "plugin-libs-parity",
+      "type": "function",
+      "name": "isHandbackCall",
+      "filepath": "apps/maestro/src/core/handoff-label.ts",
+      "start_line": 221,
+      "end_line": 225,
+      "signature": "function isHandbackCall(toolName: unknown, input: unknown): boolean",
+      "contentHash": "0cc9219c6b45faa6664257632d15be764b3e4b2ee3a571caef45c05fd090dc24",
       "status": "live",
       "ast": {},
       "agent": {
@@ -170,10 +206,10 @@
       "type": "function",
       "name": "scanRun",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 186,
-      "end_line": 253,
-      "signature": "function scanRun(transcript: string, sinceMs: number | null): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
-      "contentHash": "a990a07af091480c872e5a39225fbda674e1ee122a34c63388b4ee7258801168",
+      "start_line": 268,
+      "end_line": 338,
+      "signature": "function scanRun(transcript: string, sinceMs: number | null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
+      "contentHash": "c50f2d821e3780c39f80c4643269ac88a27702337c3195fc87d86dae5665407f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -206,8 +242,8 @@
       "type": "function",
       "name": "normalizeHandoffLabel",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 30,
-      "end_line": 32,
+      "start_line": 37,
+      "end_line": 39,
       "signature": "function normalizeHandoffLabel(raw: string): string",
       "contentHash": "90ccb46f9d8cab85de5003f337d8583163078f6f9ccdc3613ca0dbdc3eb5a4cc",
       "status": "live",
@@ -314,10 +350,10 @@
       "type": "function",
       "name": "handbackHandoff",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 92,
-      "end_line": 94,
-      "signature": "function handbackHandoff(transcript: string, sinceMs: number | null = null): string | null",
-      "contentHash": "423d392c7fa9e742637ffe05cede2c9e70002c3325a7e2edf4b4f4e215622ea4",
+      "start_line": 103,
+      "end_line": 109,
+      "signature": "function handbackHandoff(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): string | null",
+      "contentHash": "e8cece7e6c7f1c1b4fe9f65094fea9c6d762e616229a8c19d97c8c5db93c2b74",
       "status": "live",
       "ast": {},
       "agent": {
@@ -782,10 +818,28 @@
       "type": "function",
       "name": "awaitHandback",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 271,
-      "end_line": 287,
-      "signature": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null): Promise<string | null>",
-      "contentHash": "78c323d843c0d76006f142c6ab0eba768b5a0c5f756ab441581a2f33cf2fcef4",
+      "start_line": 356,
+      "end_line": 373,
+      "signature": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null, refusedIds: Iterable<string> = []): Promise<string | null>",
+      "contentHash": "c31c6fca15445d01159ab1922a9a31bac17156d934d571149c24f49b9c1ff2fa",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "5ccc501796719dd9202396f25595507b",
+      "displayKey": "plugin-libs-parity::function::resultText",
+      "concept": "plugin-libs-parity",
+      "type": "function",
+      "name": "resultText",
+      "filepath": "apps/maestro/src/core/handoff-label.ts",
+      "start_line": 228,
+      "end_line": 234,
+      "signature": "function resultText(content: unknown): string",
+      "contentHash": "f7110001763e8a6f91cbbeec034e494fa7ac0324b19b550e7901ab5ba9981ade",
       "status": "live",
       "ast": {},
       "agent": {
@@ -836,10 +890,10 @@
       "type": "function",
       "name": "runProfile",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 163,
-      "end_line": 169,
-      "signature": "function runProfile(transcript: string, sinceMs: number | null = null): { resumed: boolean; wroteFiles: boolean; }",
-      "contentHash": "52c4794b966aaa490aeab726c8d25817f3d083657ae6d093b6b13a6e5dba84de",
+      "start_line": 186,
+      "end_line": 193,
+      "signature": "function runProfile(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { resumed: boolean; wroteFiles: boolean; }",
+      "contentHash": "e62cffcf73436776b45d654274e22bbf87a0b2337665b972ca8904aad5be3289",
       "status": "live",
       "ast": {},
       "agent": {
@@ -854,8 +908,8 @@
       "type": "function",
       "name": "startsRun",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 129,
-      "end_line": 142,
+      "start_line": 148,
+      "end_line": 161,
       "signature": "function startsRun(e: Entry, state: { prompt: string | null }, sawCall: boolean): boolean",
       "contentHash": "52ab37ac89a8b7755f6e608c17f17a837b25d4f45d6cf0f009b2707ed945da9c",
       "status": "live",
@@ -1196,10 +1250,10 @@
       "type": "function",
       "name": "isInterimStop",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 182,
-      "end_line": 184,
-      "signature": "function isInterimStop(transcript: string, sinceMs: number | null = null): boolean",
-      "contentHash": "7985d1c143635cd8d72f45303d4dbbe569570512f9e9b0a0aed4566d09122c83",
+      "start_line": 206,
+      "end_line": 212,
+      "signature": "function isInterimStop(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
+      "contentHash": "27dd197fe2109be1df6de23c1b92a278d6610e77de4f403cc87bf7a1064af7f0",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1286,8 +1340,8 @@
       "type": "function",
       "name": "carriesMalformedHandoff",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 70,
-      "end_line": 76,
+      "start_line": 77,
+      "end_line": 83,
       "signature": "function carriesMalformedHandoff(input: unknown): boolean",
       "contentHash": "901f204a65a81e750633a757727e2ff38808e579de448f44e2c14be1bb6f8988",
       "status": "live",
@@ -1466,10 +1520,10 @@
       "type": "function",
       "name": "landedHandback",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 82,
-      "end_line": 85,
-      "signature": "function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null; } | null",
-      "contentHash": "ca6bdbbe3f4da179c65230c6837f751a9df5c7232caff1d30c13616c4ba3edf4",
+      "start_line": 89,
+      "end_line": 96,
+      "signature": "function landedHandback(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { message: string | null; } | null",
+      "contentHash": "aa21f99570b44c9dc975a531f1e214fb2ca0653075885e5a1c47941491a9ca5b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1502,8 +1556,8 @@
       "type": "type-def",
       "name": "Entry",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 104,
-      "end_line": 112,
+      "start_line": 123,
+      "end_line": 131,
       "signature": "type Entry = {",
       "contentHash": "f24ac557106fe2da0f765ce8a11fe1499eb65d0def8d948c3345deec73944145",
       "status": "live",
@@ -1628,10 +1682,10 @@
       "type": "function",
       "name": "scanHandbacks",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 150,
-      "end_line": 153,
-      "signature": "function scanHandbacks(transcript: string, sinceMs: number | null = null): { text: string | null; sawCall: boolean; }",
-      "contentHash": "1bb6aa52159072e016cd8331c231cea8e870ef6f80a967e128a254e20ee00758",
+      "start_line": 169,
+      "end_line": 176,
+      "signature": "function scanHandbacks(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; }",
+      "contentHash": "4c3048e0532587c0fb07eb1e9c4199917b99a351636cf328f40a9ab79b04af7f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1646,8 +1700,8 @@
       "type": "function",
       "name": "lastHandoffLabel",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 35,
-      "end_line": 40,
+      "start_line": 42,
+      "end_line": 47,
       "signature": "function lastHandoffLabel(msg: unknown): string | null",
       "contentHash": "f60321db353ff2f091d8058da4a96237af0921b3d0300b761403935d8cae8051",
       "status": "live",
@@ -1914,6 +1968,19 @@
       }
     },
     {
+      "_key": "0ca7ac7ce0629988a4c211063e60c49d",
+      "_from": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
+      "_to": "vertices/a131dd421044c70768c485ee012aabe8",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 224,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "0ec0907b2d22a72d749f38eeed93cf08",
       "_from": "vertices/8dec0390a3b2ba9582fb127289cd7f1e",
       "_to": "vertices/5f7f5f0aef9fdbec9eeb8877cc13b3e2",
@@ -1953,6 +2020,19 @@
       }
     },
     {
+      "_key": "18c1238c625f2cff8203f08fb3c399af",
+      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
+      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 246,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1bc0cb8a5191127617c5eaeaffc80e2c",
       "_from": "vertices/8dec0390a3b2ba9582fb127289cd7f1e",
       "_to": "vertices/5f7f5f0aef9fdbec9eeb8877cc13b3e2",
@@ -1960,32 +2040,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 384,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1c97588d22b432e0ef49671b440bd235",
-      "_from": "vertices/5a9878676defe7702a428384a3a72787",
-      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 282,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1cc765d7f1db63dc207ef1e1f530995c",
-      "_from": "vertices/641a48dab89f0110c76407ef4180c2c6",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 167,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2012,6 +2066,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 30,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "217fb1bf00a53327da510f5f4dc40f16",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 323,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2051,6 +2118,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 125,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2646aa7269525b0e09a4bd9a534a992b",
+      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
+      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 248,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2103,19 +2183,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 80,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2a7e1785f718e4595df8de675442a398",
-      "_from": "vertices/c4b290a379d75cdc6ae8f8c353e9e7ed",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 83,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2233,6 +2300,32 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 385,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2f9f2e9287ea503be82b98e647c16862",
+      "_from": "vertices/64721adacdab992ef11df588642d0732",
+      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 148,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "30eabf384de42d61a30a708884a9714b",
+      "_from": "vertices/8f0c9cb0b9b75388707a7ae93647d936",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 211,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2369,6 +2462,19 @@
       }
     },
     {
+      "_key": "3a04159517a0f8793884c5cc5a8516f4",
+      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
+      "_to": "vertices/5ccc501796719dd9202396f25595507b",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 256,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3c6c446ff3bcca9d5823ba0d9173a23d",
       "_from": "vertices/dc42a24576a8ee631312720d83abbb9c",
       "_to": "vertices/e2cc4d6e516ff1bab7d795384e0d530b",
@@ -2376,6 +2482,32 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 210,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3e2a054e60ea3a393d3eb03df910b0ef",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/64721adacdab992ef11df588642d0732",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 297,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3e827cf3e316f806693c03b88fada2f8",
+      "_from": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
+      "_to": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 224,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2441,19 +2573,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 107,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4971e0cbbe1a033e7e0c273a4af697ea",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
-      "type": "has-type",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 210,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2590,32 +2709,6 @@
       }
     },
     {
-      "_key": "50195e7616e9ebf3b64bc0ac39946cd3",
-      "_from": "vertices/8f0c9cb0b9b75388707a7ae93647d936",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 183,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "50ae1fd6fc39cc904b59c50092adae25",
-      "_from": "vertices/25d34773fac17adb7a1527ee03f0827c",
-      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 93,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "52724fac7882ae914b3d0aa1a252dcb1",
       "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
       "_to": "vertices/59a39fb7217c2765cfacb623887fc44f",
@@ -2649,19 +2742,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 370,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "53f82f6e80bc806b7ecffe125ddd0b2d",
-      "_from": "vertices/011c9d9511983b68497d579a2a7abcf1",
-      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 101,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2733,19 +2813,6 @@
       }
     },
     {
-      "_key": "5b1e6bfcc2f3352db5b47e084c4630b3",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/64721adacdab992ef11df588642d0732",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 212,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5b9f7f56ea843a28009d40f3573a64e3",
       "_from": "vertices/4f1fabcc705df9e4d929c33c238a4f76",
       "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
@@ -2792,6 +2859,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 255,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "629462d5a97df3df863330e1f2478a34",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 331,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2889,6 +2969,19 @@
       }
     },
     {
+      "_key": "6bebdeaf6c632c8979f981de710d77bb",
+      "_from": "vertices/5a9878676defe7702a428384a3a72787",
+      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 368,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6fc9cc7b6d2089685b1dca19d0ea7f2b",
       "_from": "vertices/8dec0390a3b2ba9582fb127289cd7f1e",
       "_to": "vertices/29daca6f72378527f19ec0bf39d53a3a",
@@ -2922,6 +3015,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 106,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7460351ad33c91dbdf1bb53a5066314d",
+      "_from": "vertices/25d34773fac17adb7a1527ee03f0827c",
+      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 108,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3227,6 +3333,19 @@
       }
     },
     {
+      "_key": "9379f299c741a1dfc6e1e4cde82b49d3",
+      "_from": "vertices/ebaccec57076902b65e5bc77004d7a84",
+      "_to": "vertices/1fe41aacbc2026f64e5108fe1ed06d0b",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 46,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "95eaf1dd416c1aa57388e8149d2f8abc",
       "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
       "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
@@ -3253,6 +3372,19 @@
       }
     },
     {
+      "_key": "9831896ffa7daa3311e5e33c7940f790",
+      "_from": "vertices/c4b290a379d75cdc6ae8f8c353e9e7ed",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 94,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "99ca1dd3e9c9da472c086e2e71c188ac",
       "_from": "vertices/76b0e4b00a9902c638af8b34a9e40007",
       "_to": "vertices/24a8e5718c40051b1912918494c66571",
@@ -3260,6 +3392,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 151,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9bd3fa5f6fd65a640ee2683e2e64c8f5",
+      "_from": "vertices/641a48dab89f0110c76407ef4180c2c6",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 191,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3370,19 +3515,6 @@
       }
     },
     {
-      "_key": "aa012c51364417f2d02ebbb394333dd0",
-      "_from": "vertices/ebaccec57076902b65e5bc77004d7a84",
-      "_to": "vertices/1fe41aacbc2026f64e5108fe1ed06d0b",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 39,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "aa171602d8d906876655ccfb7468bbbb",
       "_from": "vertices/22fc657583fa0a3d897c061a7c3792eb",
       "_to": "vertices/3c553ee9fc2db49b23161c8ddd70f321",
@@ -3487,19 +3619,6 @@
       }
     },
     {
-      "_key": "b5ac8e42a7dbcefc165eaae2c1feee76",
-      "_from": "vertices/64721adacdab992ef11df588642d0732",
-      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
-      "type": "has-type",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 129,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b63fec509c0280025c8207f4183cdc7f",
       "_from": "vertices/b0c80f805a160d40425883f3808b4644",
       "_to": "vertices/3ba86c797cfa744bd5e923ae2b2ffd4a",
@@ -3578,6 +3697,19 @@
       }
     },
     {
+      "_key": "bc7fb7db25d58df251f6d1d9211e0e30",
+      "_from": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 174,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "bd859565225aa116fc9ad8fb8cfad42b",
       "_from": "vertices/3f569698ad78cb7ac4f1e7a5d7f98702",
       "_to": "vertices/54bbea79eb5be170267fc62eca71c0f0",
@@ -3643,19 +3775,6 @@
       }
     },
     {
-      "_key": "c06edf5fc3cce14f040f53030ec42822",
-      "_from": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 151,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c1bec833b1195dab3bbc55d205b86568",
       "_from": "vertices/6e41be76b83764e6854f356523ec8706",
       "_to": "vertices/5edf00550d26db81af4c67682370bd51",
@@ -3689,19 +3808,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": true,
       "line": 125,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c4acaf4c6ac34ac1162897313c1daf94",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 237,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3793,19 +3899,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 189,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ceec6f29e8d771073f900ba00b86ee82",
-      "_from": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
-      "_to": "vertices/ebaccec57076902b65e5bc77004d7a84",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 47,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3994,6 +4087,19 @@
       }
     },
     {
+      "_key": "e18e70b800516e0b68bfcc1563e92813",
+      "_from": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
+      "_to": "vertices/ebaccec57076902b65e5bc77004d7a84",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 54,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e2012d4cd6b738851703f745fc4ffb0f",
       "_from": "vertices/a0ffedb087403921369b0cabd064b5dd",
       "_to": "vertices/37b1de21e728fe0e31a57c670a9482ca",
@@ -4007,13 +4113,26 @@
       }
     },
     {
-      "_key": "e6361ea0b7bb3cdb1f17ffa02541c0c1",
+      "_key": "e9addd06771f43cdea78f66add70a8f0",
       "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/a131dd421044c70768c485ee012aabe8",
+      "_to": "vertices/0771292ba5e20258d0f75f317bafbabd",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 245,
+      "line": 283,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ec647026c68646657921d91126d37fbe",
+      "_from": "vertices/011c9d9511983b68497d579a2a7abcf1",
+      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 120,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4053,6 +4172,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 240,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f361240b26c7508a02a0839357a34b67",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 295,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4204,30 +4336,30 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/plugin-libs-parity/SKILL.md",
-    "body": "---\nname: plugin-libs-parity\ndescription: \"Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict.\"\nmetadata:\n  type: concept-skill\n  version: \"3.50\"\n  last-update: 6e998d09a1eb061eb14781b3736cc6ba2137d5eb\n---\n\n# Core ↔ plugin parity\n\nSome logic is needed by **both** the desktop app and the standalone scripts the plugin ships — and\nthose scripts run under bare `node` with no `node_modules`, sometimes after being copied into a\nproject's `.claude/scripts/`. They cannot import from this workspace, and there is no build step\nwhere they run, which is why `plugins/maestro/scripts/lib/*.cjs` are **generated and committed**\nbundles rather than built at install time. `apps/maestro/src/core` is the source.\n\n```\nsrc/core/*.ts  →  src/core/plugin-entries/<name>.ts  →  esbuild  →  plugins/maestro/scripts/lib/<name>.cjs\n```\n\nRegenerate with `pnpm --filter maestro build:plugin-libs`.\n\n## This fails quietly — the single most important fact here\n\nThe build script's own header says it: **if it stops producing correct output, the committed `.cjs`\nfiles keep working.** The symptom is an edit to a source module that stops reaching the plugin while\nthe hooks go on running the old behaviour. Since `066` one test does catch a stale bundle —\n`parity.test.ts`'s \"generated bundle freshness (066)\" rebuilds into a scratch dir and diffs every\ncommitted lib — but it only fires if the suite is run, and it cannot notice a build that is wrong in\na way both the fresh and the committed output share (a lost `\"use strict\"`, a dropped entry).\n\nSo after changing anything in `plugin-entries/` or in a `src/core` module one of them pulls in,\nre-run the build and **read `git diff plugins/maestro/scripts/lib/`** rather than trusting green\ntests. The root `CLAUDE.md` states the same rule.\n\n**`contracts.ts` counts as \"a module one of them pulls in\", even though no `plugin-entries/*.ts`\nimports it directly (`045`).** Several entries import a `src/core` module that in turn imports a\ntype or a value export (`EDITABLE_AGENT_SOURCES` and friends) from it. So **a commit that touches\n`contracts.ts` needs `build:plugin-libs`**, whether or not it touches `plugin-entries/*.ts` — easy\nto miss precisely because the diff that triggers it never touches `plugin-entries/` at all.\n\nThree recorded instances of this one failure, each worse than the last:\n\n- **`045`** — `maestro-agent-sync`, `maestro-agent-types` and `maestro-skill-tags` were already stale\n  against `contracts.ts` before that task's own edits, most likely from an earlier commit that\n  touched `contracts.ts` without re-running the build. No symptom at all; it sat unnoticed.\n- **`053`** — `052` landed the `infra`-only seed profile (`isInfraOnlyChain`/`buildInfraWorkflow`, a\n  chain-dependent `seededAgentNames()` in `seed.ts`, the `infra` category in `detect.ts`, plus the\n  stores six other entries pull from) without rebuilding. `lib/maestro-seed.cjs` and six siblings\n  kept exporting pre-`052` behaviour, so the terminal install path (`maestro-install.js`, which\n  `require`s them) seeded the old six-workflow graph for an infrastructure repo while the app's\n  `defaultV3Config` seeded the new three-workflow one. Every test green; found a task later.\n- **`066`** — `CLAIM_IDLE_CAP_MS` was added to `handoff-channels.ts` and re-exported from\n  `maestro-session`, but both `plugins/maestro/scripts/lib/maestro-session.cjs` and\n  `.claude/scripts/lib/maestro-session.cjs` were committed without a rebuild. This one didn't keep\n  old behaviour, it silently disabled the feature the commit shipped: `maestro-task-status.cjs`\n  destructures `CLAIM_IDLE_CAP_MS` out of that bundle, got `undefined`, and `isSessionLive`'s\n  `now - mtime <= undefined` is `false` for every claim — the shipped CLI could create a claim but\n  never see one as live. Only `test/core/task-claims-cli.test.ts`'s 3 failures signalled it, caught\n  only because @reviewer ran the suite against the committed diff rather than the implementer's own\n  green run. Fixed by rebuilding **and** mirroring the `.claude/scripts/lib/` copy by hand.\n\n## The export surface is a superset, not an identity\n\nEach bundle's export list must stay a **superset** of what the hook scripts `require()` — adding an\nexport is safe, renaming or removing one breaks a script that runs outside this workspace (from the\nmarketplace cache, or from a copy inside someone else's project). `test/core/parity.test.ts` asserts\nthe original name list is still all there, not that the lists match exactly. `maestro-session.ts`\ngrew `projectOwnsHook` this way, which is how the hook-arbitration guard reaches the plugin's hook\nscripts at all.\n\n**A name kept but given a different ARITY is the break the superset rule does not catch, and `064`\nproduced one.** `sessionLogPath` went from `(claudeDir)` to `(claudeDir, sessionId)`: the export is\nstill there, the name list still passes, and an old caller passing one argument now gets `null`\n(`sessionPathsFor` rejects `undefined` as a session id) rather than a `TypeError` — a silent wrong\nanswer instead of a crash. When you must change a signature in a bundle, grep the `.js`/`.cjs` hook\nscripts for the name across `plugins/maestro/scripts/` rather than trusting the export assertion.\n\nRelated, same task: `SESSION_LOG_FILE` is now an alias for `SESSION_LOG_NAME` with **no live\ncallers** — retained solely because this rule forbids removing it. An export you find with no\ncallers is probably load-bearing for exactly that reason; check before deleting it.\n\n**`216`: the launcher's own calls.** `plugins/maestro/scripts/maestro-worker-runtime.cjs` calls each worker-runtime helper as `rt.<name>`. Each one must be exported by `plugin-entries/maestro-worker-runtime.ts`, or the launcher fails only when a Docker worker starts. `apps/maestro/test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated `lib/maestro-worker-runtime.cjs`. Export a helper from the entry before the launcher uses it.\n\n## The eighteen generated entries\n\n`maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), and `192`: `skill-lists.ts`, so an edit to any of them reaches this bundle too), `maestro-skill-tags`,\n`maestro-report-defaults`, `maestro-project-tags`, `maestro-agent-project-tags`,\n`maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too; `193` adds `planPrLanding` and `PrLandingPlan` from `landing-pr.ts`, which imports `landing-guards.ts`, so the bundle also moves with that file; `collectSkillRefs` in `skill-availability.ts` now counts `pr_skill` as a skill reference; `226` adds `readJsonChecked`, `UnreadableFile` and the `unconfirmed`/`unconfirmedNote` report fields, so an edit there needs the rebuild too), `maestro-agent-sync` (`031`),\n`maestro-handoff-defaults` (`033`), `maestro-workflow-spec` (`063`), `maestro-team-meeting`,\n`maestro-agent-fork`, `maestro-rule-move` (`081`), `maestro-skill-lists` (`089`: `resolveSkillLists`, behind both Step-1/end-skills scripts; `193` adds `prSkill`, `PR_LANDING_SKILL`, `BUILT_IN_LANDING_SKILLS` and `DEFAULT_PR_SKILL`) and `maestro-epic` (`084`: epics, the report\ninbox; `085`: cross-epic notes, adding `listEpicSummaries`, `checkNoteRoute`, `writeNote` and\n`formatInboxEntry`; `125`: the spawn list, adding `DEFAULT_SPAWN_CAP`, `workerNameFor`,\n`launchCommandFor`, `readyTasks` and `formatReady`; `132`: manager review, adding\n`MANAGER_REDIRECT_CAP`, `REVIEW_VERDICTS`, `isReviewVerdict`, `reviewHistory`, `writeReviewRequest`\nand `recordReviewVerdict`, and pulling in `human-review-gate.ts`, which imports nothing;\n`maestro-human-review-gate.js` requires `epicOfTask`/`readEpicState` from it; `158`: epic\nboundaries, adding `runEpicBoundary` and `formatBoundary` from `epic-boundary.ts`, which imports\n`node:child_process` for read-only git calls; copied into projects, no `node:sqlite`). `170`: `maestro-epic` also takes `checkReportCommit`, `shaCandidates`, `declaresDone` and `taskStatusOf` from `landing-guards.ts` (the report's commit guard). `173`: `epics.ts` claims review ids from the inbox, and `epic-boundary.ts`'s end check reads `unacknowledgedHandles`; neither is a new export of the bundle, so the list above is unchanged. `175`: `maestro-worker-runtime` is the eighteenth entry (`worker-runtime.ts`: the container launcher's image tag, mount list and settings filter; `fs`/`path`/`crypto` only (through `worktree.ts`), copied into projects, `grep -c \"node:sqlite\"` on the committed `.cjs` stays `0`). `176`: `maestro-epic` now also re-exports `isContainerWorker` from `worker-runtime.ts`, a new import edge from the epic bundle into that module, plus the `watch` helpers from `epics.ts` (`newInboxAnnouncements`, `inboxPointer`, `deliveryWords`, `reviewDeliveryWords`, `MANAGER_MESSAGE_MARKER`, `isValidPaneId`, `WATCH_*`); `maestro-worker-runtime` adds `userSettingsJsonFor`, `imagePluginProbe`, `parseProbeOutput`, `missingPluginMessage` and `isContainerWorker`. `177`: `manager-approval.ts` (`fs`/`path`/`crypto` only) is pulled into `maestro-epic` (the approve, approval-escalate and approval-check commands, and the gate's recorder) and into `maestro-worker-runtime` (the approvals mount); `maestro-session` is unchanged because the gate takes the manager-approval verdict as an argument. The hook script reads the epic bundle lazily, so an older install without it still works. `grep -c \"node:sqlite\"` stays `0` on both bundles. `179`: `maestro-worker-runtime` adds `refreshRuntimeWords`, `parsePackageManager`, `detectToolchain`, `packageManagerInstall` and `EMPTY_TOOLCHAIN`; `maestro-epic` re-exports `refreshRuntimeWords` (used by `maestro-task-status.cjs`'s refresh hint). Still `fs`/`path`/`crypto` only; the grep stays `0`. `181`: `worker-lock.ts` (`fs`/`path`/`crypto`, through `worker-runtime.ts`) rides `maestro-worker-runtime` only (`workerLockDir`, `acquireWorkerLock`, `describeLockHolder`, `readLockOwner`, `isProcessAlive`, `WORKER_LOCK_REL`, `WORKER_LOCK_TIMEOUT_MS`); `maestro-epic` does not import it. `maestro-epic` adds the per-worker recorded settings from `epics.ts` (`currentLaunchSettings`, `recordedManagerApproval`, `managerApprovalForTask`) and re-exports `gateManagerApproval` from `human-review-gate.ts` (a worker's recorded `manager_approval` wins over the live config). `maestro-rule-move` also regenerates, because it `readConfig`s from `config.ts`, which now carries the `worker-runtime` arm of `mergeSlice`. The grep stays `0` on all three. `186`: `maestro-worker-runtime` replaces `CONTAINER_SETTINGS_OVERRIDE` with `containerSettingsOverride(worktreePath)` and adds `liftReadBlock` (the settings copy without the read block); `grep -c \"node:sqlite\"` stays `0`. `184`: `maestro-worker-runtime` adds `TAG_INPUTS_LABEL`, `tagInputsLabelValue`, `parseTagInputsLabel`, `diffTagInputs` and `missingImageMessage` (the image records its tag inputs as a label, so a missing image names what changed). No new imports in `worker-runtime.ts`; the grep stays `0`. `189`: `maestro-worker-runtime` adds `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the `.git` subpaths a Docker worker may write, so it never overwrites the host's index or refs) and `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`); `maestro-epic` re-exports `WORKER_BASE_ENV` too, so both bundles regenerate. No new imports in `worker-runtime.ts`; the grep stays `0` on both. `249`: `maestro-epic` now pulls in `manager-channels.ts` (`fs`/`os`/`path`, and `shellQuote` from `worker-runtime.ts`) through `epics.ts`, for the `open-manager` flag and the `channel-blocked` command; `grep -c \"node:sqlite\"` stays `0`.\n\nEach `apps/maestro/src/core/plugin-entries/<name>.ts` is a thin re-export naming exactly what the\nplugin's scripts need from `src/core`, mapping 1:1 to a `.cjs` in `plugins/maestro/scripts/lib/`.\nThe list is hard-coded in the `entries` array in `build-plugin-libs.mjs`, so adding an entry means\nediting that array as well as creating the file. The constraint an entry inherits: everything it\npulls in must run under bare `node` with no `node_modules` and no Electron. Node built-ins stay\nexternal (`node:fs`, `node:path`, `node:os`, `node:sqlite`, and their bare aliases); anything else\nit imports is inlined into the bundle. Reaching into a module that touches Electron, the Agent SDK\nor a third-party dependency is how an entry stops being buildable — or worse, builds and fails at\nhook time in a project with no dependencies installed.\n\n**Built-ins are allowed, but `node:child_process` is not, in a core module the app's preview path\nreaches.** `claims.ts` and everything it imports sit in `claude-preview.ts`'s import graph, and\n`test/isolation.test.ts` (a reviewed allow-list of `src/core`/`src/main` files importing\n`child_process`) plus `test/core/claude.test.ts`'s \"spawns nothing\" walk fail the moment one does.\nWhen a hook needs a process spawn (`141`'s macOS `ps` fallback), put the spawn in the hook script\nunder `plugins/maestro/scripts/` and keep a pure parser in core (`parsePsLine`), or pass the\nspawner in as a port. `epic-boundary.ts` (`158`) is the reviewed exception: nothing on the preview\npath imports it, so it is on the isolation allow-list for its read-only `git` calls.\n\n**Ten of the eighteen are also COPIED into projects, which widens what a rename breaks (`035`).** A\nbundle runs from the marketplace cache _and_, if it is in `install.ts`'s `STATIC_ASSETS`, from\n`<project>/.claude/scripts/lib/` — where the copy is a snapshot that only a re-install refreshes.\nThe copied set is `maestro-session`, `maestro-skill-regions`, `maestro-agent-sync`,\n`maestro-report-defaults` and `maestro-handoff-defaults` (since `035`), and — since `063` —\n`maestro-workflow-spec`, which backs the `maestro-workflow-spec.cjs` CLI the `create-workflow`/\n`update-workflow` skills invoke directly, and — since `084` — `maestro-epic`, behind the\n`maestro-epic.cjs` CLI, and — since `089` — `maestro-skill-lists`, and — since `175` — `maestro-worker-runtime` (behind the `maestro-worker-runtime.cjs` CLI), and — since `193` — `maestro-skill-availability` (behind `maestro-task-status.cjs pr-plan`) (plus the hand-maintained `maestro-tasks.cjs`). So removing\nor renaming an export from one of those breaks two populations with different clocks: the cache\nre-pulls on a `plugin.json` version bump, the project copies do not move until someone re-installs.\nSee `installing-maestro`'s manifest sub-concept for the rule the copied list answers to, and why a\nlib missing from it fails silently.\n\n**`maestro-agent-sync` must not pull in `node:sqlite`.** It backs **two** callers, both running\nunder whatever bare `node` is on the session's PATH: `plugins/maestro/scripts/maestro-agent-forks.cjs`\n(the user-facing CLI, driven by `/maestro-update`) and `plugins/maestro/scripts/maestro-step0.js`,\nthe readiness hook, which `require`s `computeAgentSync` out of the bundle directly rather than\nspawning the CLI. Its source (`agent-sync.ts`) therefore imports `agent-fork-record.ts` and never\n`agent-fork.ts` — the latter reaches three sqlite stores through `copyAgentAttributeRows`, which is\nexactly why `031` split the file (see `global-stores`). The check is\n`grep -c \"node:sqlite\" plugins/maestro/scripts/lib/maestro-agent-sync.cjs` → `0`. Nothing fails if\nit stops being 0; the script just starts throwing on machines with an older `node`.\n\n**`maestro-session` must not pull in `node:sqlite` either (`033`).** It is the bundle every hook\n`require`s **unconditionally**, and it has now absorbed three surfaces on the same \"it's `fs`/`path`\nonly and every hook already requires this bundle\" argument:\n\n- `033` — the handoff seed tier (`SEED_HANDOFFS`, `isSeededHandoff`, `isValidHandoffId`), the pure\n  route walk (`handoffRoutes`, `routesFrom`, `handoffPairs`) and `resolveHandoff`. `155` added\n  `testHintRoutes` and `laterSuccessSteps` to the same walk (`handoff-routes.ts`), and `27e12e8`\n  the `blocked` route check (`BLOCKED_LABEL`, `handoff-check.ts`).\n- `036` — the agent-channel surface from `handoff-channels.ts` (`channelDir`, `laneFor`,\n  `writeStamp`, `readLane`, `retire`, `sweep`, `formatStampedContent`/`parseStampedContent`,\n  `CHANNEL_AGE_CAP_MS`) and `ensureSessionRunId`, re-exported here rather than given a 13th bundle;\n  `066` added `CLAIM_IDLE_CAP_MS`, the claims subsystem's mtime cap, to the same list.\n- `064` — all of `session-paths.ts` (`resolveSessionId`, `isValidSessionId`, `sessionPathsFor`,\n  `resolveSessionPaths`, `ensureSessionPaths`, `ensureSessionsRoot`, `listSessionIds`,\n  `removeSessionState`, `LEGACY_SESSION_FILES`, `SESSIONS_DIR_NAME`).\n- `078` — the channel write guard (`checkChannelWrite`, `isChannelOnlyAgent`, `CHANNEL_ONLY_AGENTS`,\n  from `channel-write-guard.ts`, backing `maestro-channel-write-guard.js`) and the transcript\n  hand-back parser (`lastHandoffLabel`, `sendMessageHandoff`, from `handoff-label.ts`). Still `fs`/`path`\n  only; keep the `node:sqlite` grep at `0`.\n- `087` — `handbackHandoff` + `HANDBACK_TOOLS` (`sendMessageHandoff` stays as an alias: the export\n  surface only grows), `checkPayload` (`handoff-check.ts`), all of `handoff-payload.ts`\n  (`payloadRoutes`, `payloadRequirement`, `payloadWrittenSince`, `runStartedAt`,\n  `readProjectHandoff`) and `runtime-version.ts` (`compareRuntimeVersions`, `runtimeNeedsRefresh`).\n  The global handoff tier is passed **in** as a reader, so the sqlite bundle stays out; the grep is\n  still `0`.\n- `130` — the human-review gate (`checkHumanReview`, `currentReviewRound`, `reviewFileName`,\n  `isReviewFile`, `HUMAN_REVIEW_LABEL`, from `human-review-gate.ts`, backing\n  `maestro-human-review-gate.js`). `132` added `currentReviewStop` and `MANAGER_REVIEW_LABEL` (the\n  gate now covers `manager review` too). It imports nothing (the file probe and the manager's name\n  are passed in); keep the `node:sqlite` grep at `0`. `tasks.ts` inlines the same `.review(-N).md` pattern to skip review files.\n- `080` — the durable run-metrics module (`run-metrics.ts`: `recordSessionRun`, `readMetrics`,\n  `renderMetricsDigest`, `compactMetrics`, …) called by both SessionEnd cleanup hooks and by\n  `maestro-team-meeting.cjs`. `fs`/`path` only.\n- team meetings — all of `meeting-mode.ts` (`readMeeting`, `meetingFor`, `startMeeting`,\n  `endMeeting`, `closeMeeting`, `meetingLeftovers`, `meetingNotice`, …) and `unstampedFilesOf`, read\n  by the SubagentStart/Stop hooks, the write guard and `maestro-set-session-workflow.cjs`.\n- `088` — all of `resume-delivery.ts` (`pendingResumeDeliveries`, `recordResumeDeliveries`,\n  `retireResumeDeliveries`, `latestWorkflowHandoff`, `expectedLoopbackPayloads`,\n  `missingLoopbackPayload`, `appendHandoffIssue`), read by `maestro-resume-target.cjs` and the\n  SubagentStop hook. `fs`/`path` only; the grep is still `0`. `223` adds `fallbackDeliveries` and\n  `payloadDeliveredAfter` (see the `223` bullet below).\n- `112` — `isGapReport`, `acknowledgeGaps` and `parseGapsHandled` from `handoff-channels.ts`, read\n  by the SubagentStart delivery block and the SubagentStop hook. `fs`/`path` only.\n- `113` — all of `session-name.ts` (`sessionNameFor`, `entranceRoleFor`, `promptEntranceRole`,\n  `noteEntrance`, `titleFor`, `storedName`, `storedSessionName`, `rederiveSessionName`), read by\n  `maestro-session-name.js`, `maestro-task-status.cjs claim` and `maestro-epic.cjs`. `fs`/`path`\n  only; the grep is still `0`.\n- `124` — `awaitHandback`, `hasHandbackCall`, `HANDBACK_WAIT_MS` and `HANDBACK_POLL_MS` from\n  `handoff-label.ts`, used by the SubagentStop hook to keep re-reading a transcript that Claude\n  Code hasn't finished writing. `fs`-free (the reader and the sleep are passed in); the grep is\n  still `0`.\n- `141` — all of `session-heartbeat.ts` (`heartbeatVerdict`, `heartbeatTick`, `heartbeatTargets`,\n  `heartbeatIntervalMs`, `writeHeartbeatPid`, `isProcessAlive`, `processInfo`, `parsePsLine`,\n  `watchedPid`, `parentProbe`) plus `HEARTBEAT_INTERVAL_MS`/`HEARTBEAT_STALE_MS`/\n  `HEARTBEAT_INTERVAL_ENV` and `SESSION_HEARTBEAT_NAME`/`SESSION_HEARTBEAT_PID_NAME`, read by\n  `maestro-session-heartbeat.js` and `maestro-task-status.cjs`. `fs`/`path` only (it reads `/proc`,\n  never spawns); the grep is still `0`. `maestro-epic` also rebuilt, because `claims.ts` now\n  imports `session-heartbeat.ts`.\n- `144` — channel scopes from `handoff-channels.ts` (`channelScopeOf`, `channelScopeFromState`,\n  `channelRelPath`, `isChannelScope`, `NO_SESSION_SCOPE`, `consumedDir`, `pendingLanes`). Also an\n  **arity change**: every lane function (`channelDir`, `laneFor`, `writeStamp`, `readLane`, `retire`,\n  `acknowledgeGaps`, `unstampedFilesOf`, `payloadRoutes`, `pendingResumeDeliveries`, `retireResumeDeliveries`,\n  `closeMeeting`, `closeOwnerRuns`) now takes a `scope` argument, so every hook calling one changed\n  in the same commit. The export-superset test can't catch a stale call shape — only a rebuild plus\n  the hook tests can. `fs`/`path` only; the grep is still `0`.\n- `160` — all of `interim-stop.ts` (`recordInterimStop`, `clearInterimStop`, `noteDispatch`,\n  `settleInterimStops`), read by the SubagentStart/Stop hooks and `maestro-task-status.cjs handoff-issues`.\n  It imports only `handoff-check.ts` and types; `isInterimStop`, `landedHandback` and `runProfile` come\n  from `handoff-label.ts`, `agentRunStartedAt` from `handoff-payload.ts`. `fs`-free; the grep is still `0`.\n\nThe argument is sound every time, and it is also how a bundle acquires a sqlite import by accident.\nRe-run `grep -c \"node:sqlite\" plugins/maestro/scripts/lib/maestro-session.cjs` → `0` after any\naddition. The sqlite tier is a **separate** bundle, `maestro-handoff-defaults`, which\n`readGlobalHandoff` (`src/core/global-handoff.ts`, shipped through `maestro-session`) `require`s inside\na try/catch — the one definition the three hooks that read the global tier share (`152`). On a `node`\nolder than 22.5 the sqlite `require` fails and the seed still answers. The trap: `handoff-seeds.ts` imports **nothing**,\nand adding one store import to it moves 30 protocol bodies (`227` added `scribe/test`, `239` five more) behind a `node` version check without\nfailing a single test.\n\n**`maestro-workflow-spec` carries no `node:sqlite`-free requirement of its own.** It is `require`d\nonly by the standalone `maestro-workflow-spec.cjs` CLI, which has no try/catch degrade path at all —\na missing or throwing `require` fails it outright regardless of cause. It happens to pull in no\n`node:sqlite` (`workflow-spec.ts` only reaches `config.ts`, `success-path.ts` and `seed.ts`'s layout\nhelpers), but that is incidental, not an invariant.\n\n**`maestro-team-meeting` is plugin-only.** It holds `team-meeting.ts`'s pure logic (briefs,\nproposal schema, conflicts, tally), is `require`d only by `plugins/maestro/scripts/maestro-team-meeting.cjs`,\nand is **not** copied into projects. The meeting flag the hooks read is not in it; that lives in\n`maestro-session`.\n\n**`maestro-agent-fork` and `maestro-rule-move` are plugin-only too (`081`).** Each is `require`d by\nexactly one plugin script, `maestro-agent-fork.cjs` and `maestro-rules.cjs`, run from the plugin and\nnever copied into a project (`maestro-agent-forks.cjs` is the copied one, which is why `fork` is not a\nsubcommand of it). **`maestro-agent-fork` DOES contain `node:sqlite`** (`forkAgent`'s\n`copyAgentAttributeRows`), so its script requires it lazily and turns a failed require into a refusal;\nit must never be imported by `maestro-session` or `maestro-agent-sync`. `maestro-rule-move` has none.\nThe owner-run marker (`startOwnerRuns`, `ownerRunFor`, `closeOwnerRuns`, ...) lives in\n`maestro-session`, from `meeting-mode.ts`, and stays `fs`/`path` only.\n\n**`maestro-tasks.cjs` is not generated.** It has no entry in `plugin-entries/` and is hand-maintained\nalongside `src/core/tasks.ts`, kept in sync so a task close from the UI and one from the orchestrator\ncannot disagree about which tasks are ready. Editing `tasks.ts` alone is not enough.\n\n## After rebuilding: refresh the `.claude/scripts/lib` mirrors and run the parity test (`082`)\n\nThis repo's own `.claude/scripts/lib/*.cjs` are **tracked copies** of the plugin libs listed in\n`install.ts`'s `STATIC_ASSETS` (the repo is a Maestro project too). `build:plugin-libs` writes only\n`plugins/maestro/scripts/lib/`, so a rebuild leaves the mirrors stale and `parity.test.ts`'s\n\"plugin-lib project mirror parity (066)\" fails. After every rebuild:\n\n1. **`pnpm refresh:runtime`** (`scripts/refresh-runtime.mjs`) — one idempotent command that rebuilds\n   the libs, runs `maestro-install.js .` (copies every `runtimeAssets()` file over its\n   `.claude/scripts/` mirror, re-syncs the STEPS/PRINCIPLES regions of the rendered\n   `.claude/skills/maestro/SKILL.md`, merges the hook registrations into `.claude/settings.json`,\n   and (`171`) syncs `.claude/handoffs/` and `.claude/reports/` with `--checkout-seeds`, from this\n   checkout's own seeds and never the shared `~/.claude` stores) and then re-renders the HANDOFFS table. A sandboxed agent cannot write those paths, so it hands the\n   user exactly `! pnpm refresh:runtime` instead of hand-built `cp` lines;\n2. `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, before handing off.\n\n**`maestro-render-orchestrator.cjs` alone does NOT refresh STEPS.** It rewrites only the HANDOFFS\ntable; STEPS comes from the template via `maestro-install.js`. Giving the user the render script as\nthe re-sync step cost task 132 a second round-trip. `parity.test.ts` fails with a message naming\n`pnpm refresh:runtime` for a stale mirror, a stale bundle or a stale STEPS region.\n\nSince `087` that test covers **every** `.claude/scripts/` asset in `runtimeAssets()` — hand-written\nscripts and hook scripts (with the `.js` → `.cjs` rename) as well as libs — via\n`test/helpers/mirror-parity.ts` (`staleMirrors`, `describeStale`). A stale or missing mirror fails\nand the message names `pnpm refresh:runtime` as the fix. Task 084's stale\n`maestro-epic.cjs` passed the old lib-only check.\n\n**Decision (`082`): the mirrors stay tracked.** Untracking them would leave a fresh clone without a\nworking runtime for the repo's own hooks. The cost is a guaranteed merge conflict whenever two task\nbranches both rebuild a lib; `maestro-task-status.cjs merge` therefore detects \"every conflicting\nfile is a generated lib or its mirror\" and prints the resolution: resolve `src/core` first, rebuild,\ncopy over the mirrors, run the parity test, commit, merge again. Never hand-merge bundle text.\n\n**Worktree path comments.** The bundle's `// <path>` comments must not depend on where the checkout\nlives. A worktree's `node_modules/@repo/*` is a symlink into the main checkout, which used to stamp\n`// ../../../maestro/packages/...` and fail the freshness check; `build-plugin-libs.mjs` now aliases\n`@repo/claude-fs` to this checkout's own `packages/` source. A new workspace import in a bundled\nmodule needs an alias there too.\n\n`maestro-session` also carries `retireScope` and `recordActiveTask` (`handoff-channels.ts`, `147`;\n`maestro-task-status.cjs claim` and `maestro-set-session-workflow.cjs --task` require them) and\n`checkWorktreeWrite` (`worktree-write-guard.ts`, now taking `channelScope`), which backs the\nworktree branch of `maestro-channel-write-guard.js` (a `HOOK_SCRIPTS` entry since `121`, so a copy\nlives at `.claude/scripts/maestro-channel-write-guard.cjs` and `parity.test.ts` checks it), and the worktree helpers from `worktree.ts`\n(`mainCheckoutRoot`, `isLinkedWorktree`, `worktreeBranchFor`, `freeformBranchFor`, …) — all still\n`fs`/`path` only.\n\n`163` adds to `maestro-session`: `channelPathFor` (`handoff-channels.ts`, pure: reads only\n`worktree.main_root`) and the footprint helpers from `worktree-footprint.ts` (`ignoredOnlyInWorktree`,\n`formatIgnoredNotice`, `provisionExcludedDirs`, `formatExcludedProvision`, and the `GitRunner` type).\nThe module cannot spawn git itself (a core module on the app's preview path may not import\n`child_process`), so the git runner is injected and the CLI owns the spawn. `grep -c \"node:sqlite\"` on\nthe committed `maestro-session.cjs` is still 0.\n\n`173` adds to `maestro-session`: the merge helpers from `landing-guards.ts` (`gitTopLevel`,\n`trackerRelPath`, `locallyModifiedPaths`, `compareWithBranch`, `overwrittenByMerge`, `parseOverwriteError`,\n`formatOverwriteRefusal`, `parseTracker`, `mergeTaskTrackers`, `trackerMarksDone`), plus `channelPathFor`,\n`agentRunStartedAt`, and `landedHandback`/`isInterimStop` (`160`, from `handoff-label.ts`). The git runner\nis still injected. **Trap:** `landing-guards.ts` has two path bases, repo paths (relative to the git top\nlevel, forward slashes, `diff.relative=false`) and project paths, and only `projectPrefixFor` converts one\ninto the other. Joining a repo path onto a project that sits below the top level checks a path that does\nnot exist and passes. Still `fs`/`path` only; the grep stays `0`.\n\n`182` adds `originHeadUnsetMessage` (`landing-guards.ts`) to `maestro-session`, and changes what\n`defaultBranch` returns without changing its signature: `origin/HEAD` only, else `null`, with no\nfallback to a local `main` or `master`. Same name, same arity, different answer, so the export-superset\ntest passes either way; `maestro-session` and `maestro-epic` (whose `checkReportCommit` refuses on a\n`null` default) must both be rebuilt, or a hook keeps landing on the old fallback. Still `fs`/`path`\nonly; the grep stays `0`.\n\n`183` changes what `lastHandoffLabel` (`handoff-label.ts`, in `maestro-session`) returns without changing\nits signature: the label is read through the new `normalizeHandoffLabel`, which strips surrounding quotes\nand trailing `. , ; : !`. Same name, same arity, a different answer for `\"success\"` or `success.`, so only a\nrebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`.\n`190` adds `gate-project.ts` to `maestro-session` (`projectRootCandidates`, `hasMaestroProject`,\n`checkoutRootOf`, `enclosingProjectRoot`, `locateSessions`), and `human-review-gate.ts` adds\n`isInMaestroRun`, `cannotTellReason` and `ReviewGateState`; `session-name.ts` and `hook-arbitration.ts`\nimport the walk from `gate-project.ts`. Both are the shared source of truth, so editing either file\nwithout a rebuild leaves the hooks on the old walk. `fs`/`path`-only; the grep stays `0`.\n`202` adds two more to `maestro-session`: `hookProjectDir` (`gate-project.ts`, the hooks' project root\nfrom a subfolder session) and `logChannelWriteAttempt`/`channelWriteLogPath` (`channel-write-log.ts`, the\nwrite guard's attempt log at `.claude/logs/channel-write-guard.jsonl` in the main checkout). The new module\nimports only `fs`, `path` and `worktree.ts`; the grep stays `0`.\n\n`187`–`194` add the following. The new modules import only `fs`/`path`/`crypto` and each other's\n`src/core` neighbours, and the `node:sqlite` grep stays `0` on `maestro-session`, `maestro-epic` and\n`maestro-worker-runtime`.\n\n- `188`: `maestro-session` adds `worktreeHolders` and `adoptionVerdict` (`worktree-adoption.ts`; the\n  caller runs git). `maestro-worker-runtime` adds the worker-transcript helpers behind `--resume`.\n- `191`: `shared-stamp.ts` is imported by `epics.ts` and `tasks.ts`, and `maestro-worker-runtime`\n  exports `stampSharedFiles`, `installRefGuard`, `refGuardScript` and `WORKER_BRANCH_ENV`.\n- `192`: `maestro-session` adds the `landing.ts` and `landing-user-files.ts` helpers and\n  `projectPrefixFor`; `landing-record.ts` is imported by `epics.ts`, `landing-guards.ts` and\n  `tasks.ts`.\n- `193`: `landing-pr.ts` (`planPrLanding`: the PR skill's availability and the base branch from\n  `defaultBranch`; the git runner and the `whyUnavailable` verdict are injected) rides the\n  `maestro-skill-availability` bundle, which is why that bundle is now a copied asset. A new\n  `skill-lists.ts` export (`prSkill`) reaches both `maestro-skill-lists` and `maestro-seed`.\n- `194`: `maestro-epic` adds the approval-routing exports and `approvalGuardHit`/`approvalGuardReason`\n  (`approval-guard.ts`, with `shell-commands.ts`), which `maestro-approval-guard.js` requires from the\n  epic bundle; `maestro-worker-runtime` adds `resolveApprovalsInManager`. `221`: `maestro-epic` adds `worker-delivery.ts` (`deliverToWorker`, `deliveryReport`, `managerMessageLine`, `verdictMessage`, `mergeOutcomeMessage`, `herdrPaneRunner`), `isMergeRequestReport` from `landing-guards.ts`, `acknowledgeMergeRequestReports`, `watchEndLine`, `waitingInboxCount` and `parseEscalationAnswers`; the bundle's built-ins are unchanged and `grep -c \"node:sqlite\"` stays `0`.\n- `187`: `maestro-epic` adds `landingStops`; `repl-code.ts` is imported by both `approval-guard.ts`\n  and `channel-write-guard.ts`, so an edit there reaches `maestro-epic` and `maestro-session`.\n  `maestro-worker-runtime` adds `resolveWorkerCodeMode`, `resolveCodeModeModel` and `CODE_MODE_ENV`.\n- `198`: `maestro-session` adds `resolveHandoffRoute` and `resolvedEdgeLabel` from `handoff-route.ts` (pure;\n  imports only `handoff-label.ts`). `handoff-check.ts` and the loop-back payload expectation both call it, so an\n  edit to `handoff-route.ts` reaches `maestro-session` and needs the build.\n- `209`: `maestro-session` adds `BOOKKEEPING_DIRS`, `isBookkeepingPath`, `bookkeepingChanges` and\n  `bookkeepingSubject` (`landing-guards.ts`; what `merge` commits first: `status.json`,\n  `.claude/epics/**`, `scribe-output/**`, and since `212` a task's `.review(-N).md` briefs) and all of\n  `rebase-guard.ts` (`pathsRebaseRewrites`,\n  `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`, plus the `RebaseSnapshot`,\n  `RebaseRestore` and `RebaseWriteCheck` types), which `rebase` uses to check writability first and\n  undo a failed start. The git runner is injected; `fs`/`path` only, the grep stays `0`. A script the\n  skill runs only as `${CLAUDE_PLUGIN_ROOT}/scripts/…` (`maestro-write-tasks.cjs`) is deliberately\n  absent from `STATIC_ASSETS`: no project copy exists, so there is no mirror for parity to compare.\n- `212`: `maestro-session` adds `planMerge`, `formatMergePlan` and `mergeStashName` (`landing-plan.ts`, a new\n  module: the read-only `merge-plan` report; it imports only `fs`, `path` and `landing-guards.ts`, and both\n  git runners are injected), `commitLandingRecord`, `landingRecordLine` and `landingRecordSubject`\n  (`landing.ts`: the landing record's own commit) and `summarizeVerifyOutput` (`verify-command.ts`).\n  `maestro-task-status.cjs` destructures all of them except `mergeStashName`. `maestro-epic` re-exports\n  `commitLandingRecord` and `landingRecordLine`, so an edit to `landing.ts` now regenerates **both** bundles;\n  `maestro-epic.cjs finish-worker` calls them with no guard, after the worker is already recorded finished,\n  so a stale bundle fails the command late. Also an **arity change**: `formatOverwriteRefusal` takes a fourth\n  argument, `planCommand`, which an old caller would print as `undefined`. The grep stays `0` on both.\n- `210`: `maestro-epic` adds `recordEpicBase` (`epic-boundary.ts`: records the main checkout's HEAD as\n  the epic's base the first time one of its tasks is claimed, never moving a recorded base). Only\n  `maestro-task-status.cjs claim` requires it, lazily and inside a try/catch, so an older epic bundle\n  without the export leaves the base unrecorded instead of failing the claim. The end boundary now\n  scopes from each task's landing commit, all inside `epic-boundary.ts`, so no other export changed.\n  The grep stays `0`.\n- `223`: `maestro-session` adds `fallbackDeliveries` and `payloadDeliveredAfter` (`resume-delivery.ts`).\n  The orchestrator's own fallback payload carries no run stamp, so `pendingResumeDeliveries` never lists\n  it. `maestro-resume-target.cjs` adds `fallbackDeliveries` to the deliveries it counts, and\n  `maestro-post-mortem.js` uses `payloadDeliveredAfter`, so a payload the fallback delivered is not\n  reported as missing. The same task grew `repl-code.ts` (the channel-only Code Mode guard, read by\n  `channel-write-guard.ts`), so `maestro-epic` and `maestro-session` both regenerated, as `187` predicts.\n  `repl-code.ts` still imports nothing; the grep stays `0` on both bundles.\n- `233`: `maestro-worker-runtime` adds `secretFileDenyRules` and `SECRET_FILE_PATTERNS` (`worker-runtime.ts`:\n  the `Read(...)`/`Edit(...)` deny rules a Docker worker's managed settings carry for `.env*` and the common\n  secret files). No new imports; the grep stays `0`. The hook half, `maestro-secret-guard.js`, is\n  self-contained and requires no bundle, so editing its patterns does not need a rebuild, but its list and\n  `SECRET_FILE_PATTERNS` must be kept in step by hand.\n- `246`: `maestro-epic` adds `newInboxViews` and `waitingInboxViews` (`epics.ts`: the inbox entries still\n  waiting for an epic's manager, with their file paths). Their caller is `maestro-epic-channel.cjs`, the\n  doorbell MCP server started from the plugin's `.mcp.json` as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. It\n  requires `./lib/maestro-epic.cjs` from the plugin, is not in `STATIC_ASSETS`, and so has no project\n  mirror. No new imports; the grep stays `0`.\n- `237`: `maestro-epic` adds `containerProtections` and `textChecksNote` (`approval-guard.ts`: whether the\n  container's own protections hold, judged from what the process can do (the approvals folder refuses\n  writes, the signing key is unreadable) and never from an environment variable, and the sentence a\n  text-check refusal carries naming which check failed). `maestro-approval-guard.js` requires both from the epic bundle, so an edit to how the\n  guard credits the container needs the rebuild. `approval-guard.ts` gained no imports; the grep stays `0`.\n- `241`: `maestro-epic` adds `renamedManagerHint` (`approval-guard.ts`, with its `HintEpic` type: the line an\n  `approve`/`approval-escalate` refusal carries for a session that is not the epic's recorded manager,\n  naming both names and telling it to ask the user before `set-manager`; empty for a recorded worker or a\n  session with no stored name). `maestro-approval-guard.js` calls it as `epics.renamedManagerHint`, so the\n  hint reaches the hook only after a rebuild. `approval-guard.ts` gained no imports; the grep stays `0`.\n- `249`/`250`: `maestro-epic` re-exports the blocked-channels record from `manager-channels.ts`\n  (`recordChannelsBlocked`, `clearChannelsBlocked`, `readChannelsBlocked`, `CHANNELS_BLOCKED_FILE`;\n  `maestro-epic.cjs channel-blocked` writes it, and the app reads it for the `/maestro` page's warning), the\n  worker-question flow from `epics.ts` (`writeQuestion`, `recordAnswer`, `questionStatus`,\n  `questionsGoToManager`, `questionDeliveryWords`) with `answerMessage` from `worker-delivery.ts`, and\n  `250`'s gate rule (`checkWorkerQuestion`, `workerQuestionRefusal`, from `worker-question-gate.ts`).\n  `maestro-worker-question-gate.js` and `maestro-manager-question-gate.js` each require both `maestro-session` and `maestro-epic`, so an edit to the\n  gate's rule needs the rebuild. The grep stays `0`.\n- `258`: `maestro-session` adds `lockHolder` (`landing.ts`: parses code-graph's JSON skills-update lock\n  into `KIND, pid PID, started …, concepts: …`, or `\"\"` for a bare-token, missing or malformed lock).\n  `waitForLocks` already calls it inside the bundle, so the merge-lock wait names the holder after a\n  rebuild even without the export; no plugin script or test requires the export yet. `landing.ts` gained no\n  imports; the grep stays `0`.\n- `244`: `maestro-session` adds `isIgnoredFile`, `provisionIgnoredTask` and `formatIgnoredTaskProvision`\n  (`worktree-footprint.ts`: in a project installed in ignored mode, copies the git-ignored task file and the\n  `.claude` runtime files a worker's session needs into its new worktree; the git runner is injected).\n  `maestro-task-status.cjs` requires all three, so an edit to what gets copied needs the rebuild. The grep\n  stays `0`.\n- `263`: `maestro-worker-runtime` adds `PRUNE_REPORT_MARKER` and `dockerDataDirCandidates`\n  (`worker-prune.ts`), plus the `PruneReport` and `HostFree` types. The launcher calls both as `rt.<name>`\n  (`prune --build-cache --json` prints the report as one `MAESTRO_PRUNE_REPORT <json>` line; the host\n  free-space probe walks the candidate Docker data folders), so the `216` test covers them. The report\n  types live in `types.ts` (re-exported from `contracts.ts`) so the renderer-safe `shared/ipc.ts` can name\n  them; `worker-prune.ts` imports them as types only and still reaches only `worker-runtime.ts`, so the grep\n  stays `0`.\n- `264`: `maestro-worker-runtime` adds `CODE_MODE_FILE`, `saveConversationCodeMode`,\n  `readConversationCodeMode` and `resolveResumeCodeMode` (`worker-runtime.ts`: a fresh launch writes the\n  Code Mode into the worker's kept transcript folder as `maestro-code-mode`, and a `--resume` prefers that\n  file, then the epic's worker record, then `maestro.json`). The launcher calls the three functions as\n  `rt.<name>`, so the `216` test covers them. No new imports; the grep stays `0`.\n- `265`: `maestro-session` adds `provisionWorktreeInclude` and `formatWorktreeInclude`\n  (`worktree-footprint.ts`: copy the git-ignored paths the main checkout's `.worktreeinclude` lists into a\n  new task worktree, merging `.claude/settings.local.json` instead of overwriting it; git itself matches the\n  list, through the injected runner). `maestro-task-status.cjs` requires both on both worktree-creating\n  paths, so an edit to what gets copied needs the rebuild. No new imports; the grep stays `0`.\n- `238`: `maestro-epic` adds `activeWorkerOfTask` and `launchPane` (`epics.ts`) and\n  `mergeOutcomeNotifiesWorker` (`worker-delivery.ts`). Three plugin scripts call them through the epic\n  bundle: `maestro-task-status.cjs merge` (`activeWorkerOfTask`, required lazily in a try/catch, so an\n  older bundle without it reads as \"no worker\" and the worktree is removed as before;\n  `mergeOutcomeNotifiesWorker` is called without a guard, but inside the merge-outcome try/catch, so a\n  missing export means no message rather than a failed merge), and `maestro-worker-runtime.cjs run`\n  (`epics.launchPane`, called while it records the worker inside a best-effort try/catch, so with a\n  missing export the launch-time record is skipped and only the manager's later `add-worker` records it).\n  No new imports; the grep stays `0`.\n- `281`: `maestro-session` adds `brokenRegistrations` and `formatBrokenRegistration` (`worktree.ts`: task\n  folders whose `.git` file names a deleted `.git/worktrees/<name>`, and the report with its recovery\n  commands). `maestro-task-status.cjs` destructures both from the bundle and calls them inside\n  `reportBrokenRegistrations`'s try/catch, so a stale bundle drops the report silently instead of failing\n  `sync` or `worktree`. `epics.ts` imports them too (`readyTasks`' `brokenWorktrees`), so `maestro-epic`\n  regenerates with the same edit. `maestro-worker-runtime` adds `worktreeAdminDir` (`worker-runtime.ts`),\n  which the launcher calls as `rt.worktreeAdminDir`, so the `216` test covers it. No new imports; the grep\n  stays `0`.\n\n- `282`: `maestro-epic` adds `removeLandedTaskModules` (`epics.ts`), which `maestro-task-status.cjs` calls after a clean-up inside a try/catch. `maestro-worker-runtime` adds `recordWorkerModulesTask`, which the launcher calls as `rt.recordWorkerModulesTask` inside a try/catch. No new imports; the grep stays `0`.\n- `256`: `maestro-worker-runtime` adds `SHARED_WRITABLE_DIRS` and `WORKER_WORKTREE_ENV` (`worker-runtime.ts`:\n  the `.claude` shared-record folders a Docker worker's read-only main-checkout mount lays back writable, and\n  `MAESTRO_WORKER_WORKTREE`, which the launcher sets to the worker's own worktree). The launcher calls\n  `rt.SHARED_WRITABLE_DIRS` to pre-create missing folders before mounting them, so the `216` test covers it.\n  The hook `maestro-inject-agent-context.js` requires no bundle: it spells the env name and the folder list\n  literally, so both must be kept in step with `worker-runtime.ts` by hand. No new imports; the grep stays `0`.\n- `288`: `maestro-epic` re-exports the new `merge-trust.ts` (launch records, `planTrust`,\n  `classifyHostRun`, `decideFailure` and the rest) and adds the merge-turn, test-record and red-suite\n  functions from `epics.ts`. `manager-approval.ts` imports `classifyHostRun`, so an edit to\n  `merge-trust.ts` also reaches `maestro-worker-runtime`. `maestro-task-status.cjs` calls them through a\n  lazy `require` of the epic bundle (`epicLibFor288`; a runtime it cannot read is `unreadable`, never\n  taken for a host one), and `maestro-worker-runtime.cjs run` calls `writeLaunchRecord` from the epic\n  bundle, not `rt`, so the `216` test does not cover it; a failed write starts no worker.\n  `merge-trust.ts` imports only `fs` and `path`.\n- `297`: `maestro-epic` re-exports `judgeHandedMerge`, `handedMergeCommand` and `mergeTurnSteps` from the new `merge-turn-gate.ts`\n  (`fs`/`path` and `worktree.ts` only), plus `mainCheckoutRoot`, `worktreePathFor` and\n  `staleEpicStateMessage` (`epics.ts`). The approval guard hook, `merge-turn` and `tested` call them. The hook keeps the merge stop when\n  an older bundle has no `judgeHandedMerge`.\n- `294`: `maestro-session` adds `channelRootRef` (`handoff-channels.ts`, which now imports\n  `mainCheckoutRoot` from `worktree.ts`: lanes resolve to the main checkout). Three scripts destructure it,\n  and a stale bundle hurts each differently: `maestro-channel-write-guard.js` calls it inside the fail-open\n  try, so the worktree write check is silently off; `maestro-inject-agent-context.js` calls it with no\n  guard, so the hook throws and the agent gets no context. `maestro-resume-target.cjs` is the third.\n  `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) now lists the same six folders as\n  `SHARED_WRITABLE_DIRS`, duplicated on purpose so `worker-runtime.ts` stays out of this bundle;\n  `host-worker-main-channels-294.test.ts` keeps the two equal. The grep stays `0`.\n\n## Why the build is so specific\n\n- **`absWorkingDir` is pinned to the app root.** esbuild stamps a `// <path>` comment above each\n  bundled module _relative to its working directory_, so the bundle's bytes depend on where the\n  build was launched. Without the pin, `pnpm --filter maestro build:plugin-libs` and\n  `node apps/maestro/scripts/build-plugin-libs.mjs` from the repo root produce a spurious diff.\n- **`tsconfig` is pinned to `tsconfig.node.json`.** esbuild otherwise walks up for one, and `strict`\n  there is what makes it emit `\"use strict\";`. A previous move changed which file that walk found and\n  the bundles silently came out non-strict — nothing failed, the hooks just stopped throwing on the\n  assignments strict mode catches.\n- **Node built-ins stay `external`.** In particular `node:sqlite`: keeping the `require()` in the\n  output is what lets `maestro-skill-tags.cjs` degrade gracefully on an older `node` on the session's\n  PATH, since the script's own try/catch can catch it. An inlined shim would throw at a different,\n  harder-to-catch point.\n\n## Files\n\n| File                                           | Role                                                        |\n| ---------------------------------------------- | ----------------------------------------------------------- |\n| `apps/maestro/scripts/build-plugin-libs.mjs`   | The generator. Carries the reasoning above in comments.     |\n| `apps/maestro/src/core/plugin-entries/*.ts`    | The eighteen entry points — thin re-exports of `src/core`. |\n| `plugins/maestro/scripts/lib/*.cjs`            | Committed output, banner-marked `DO NOT EDIT`.              |\n| `apps/maestro/test/core/parity.test.ts`        | Differential test vs legacy CJS, plus bundle freshness and mirror checks. |\n| `apps/maestro/test/core/avatar-parity.test.ts` | Unrelated drift check: avatar part ids vs the renderer manifest. |\n| `apps/maestro/test/helpers/mirror-parity.ts`   | `staleMirrors` / `describeStale`, behind the mirror checks. |\n\n## Relationships\n\n- [`agent-fork-sync`](../agent-fork-sync/SKILL.md) — what `maestro-agent-sync` carries, and why it\n  must stay free of `node:sqlite`.\n- [`global-stores`](../global-stores/SKILL.md) — five of the generated entries are its stores, and\n  the two splits (`031`'s `agent-fork-record.ts`, `033`'s `handoff-seeds.ts`) that keep the bundles\n  above free of them.\n- [`agents-view`](../agents-view/SKILL.md) — what `maestro-agent-sync` computes, and the app-side\n  surface that shares the verdict with the CLI.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md) — `maestro-session` and\n  `maestro-skill-regions` read and rewrite what it defines.\n- `maestro-architecture` and `updating-maestro` (at the repo root `.claude/skills`) — the hooks\n  that consume these bundles, and the _other_ staleness problem (delivery, not generation).\n- `installing-maestro`'s **hook arbitration** sub-concept — `projectOwnsHook` ships through the\n  `maestro-session` bundle, so editing `hook-arbitration.ts` without re-running the build leaves the\n  plugin's hooks arbitrating with the old rule.\n\n## The approval guard and its bundle (`228`)\n\n`approval-guard.ts` rides the `maestro-epic` bundle, and `maestro-approval-guard.js` (hand-written) requires it, so an edit to the guard needs `just plugin-libs`, a plugin version bump (0.16.11, then 0.16.12 to 0.16.15 for the fix that stops the guard judging the real epic CLI file as a run: the guard compares a script's text with the CLI and library bundle found only in its own `__dirname`, that folder's parent and its `lib` sibling (never a project-root ancestor; from the app's source tree it also trusts that checkout's `plugins/maestro/scripts`), so the bundle keeps working only while the CLI ships beside it) and, on the host, `pnpm refresh:runtime` for the `.claude/scripts` mirrors (the parity test names them). The guard now reads a file an interpreter runs (`readScript`, size-capped, relative to the call's cwd), so it touches `fs` at judgement time, still `fs`/`path` only: `grep -c \"node:sqlite\"` stays `0`. The hook script's pre-filter also lets any command naming an interpreter through to the bundle. Known limits: a script that builds the command from pieces, and code a test runner runs without the call naming its file, are not seen (the guard's tests pin both). Fails open for a script that is missing, unreadable, not a regular file, over 1 MB, or whose path contains `$`.\n\n## Sub-concepts\n\n- [Parity tests](sub-concepts/parity-tests.md) — the snapshot baseline, why it is not the live file,\n  the user-visible strings it freezes byte for byte, and the freshness/manifest/mirror blocks.\n",
-    "contentHash": "sha256:47065eba826e31458c0715b23afb2e2645e8353246f4e205fd4b90fab9f08a69"
+    "body": "---\nname: plugin-libs-parity\ndescription: \"Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist.\"\nmetadata:\n  type: concept-skill\n  version: \"3.51\"\n  last-update: \n---\n\n# Core ↔ plugin parity\n\nSome logic is needed by **both** the desktop app and the standalone scripts the plugin ships — and\nthose scripts run under bare `node` with no `node_modules`, sometimes after being copied into a\nproject's `.claude/scripts/`. They cannot import from this workspace, and there is no build step\nwhere they run, which is why `plugins/maestro/scripts/lib/*.cjs` are **generated and committed**\nbundles rather than built at install time. `apps/maestro/src/core` is the source.\n\n```\nsrc/core/*.ts  →  src/core/plugin-entries/<name>.ts  →  esbuild  →  plugins/maestro/scripts/lib/<name>.cjs\n```\n\nRegenerate with `pnpm --filter maestro build:plugin-libs`.\n\n## This fails quietly — the single most important fact here\n\nThe build script's own header says it: **if it stops producing correct output, the committed `.cjs`\nfiles keep working.** The symptom is an edit to a source module that stops reaching the plugin while\nthe hooks go on running the old behaviour. Since `066` one test does catch a stale bundle —\n`parity.test.ts`'s \"generated bundle freshness (066)\" rebuilds into a scratch dir and diffs every\ncommitted lib — but it only fires if the suite is run, and it cannot notice a build that is wrong in\na way both the fresh and the committed output share (a lost `\"use strict\"`, a dropped entry).\n\nSo after changing anything in `plugin-entries/` or in a `src/core` module one of them pulls in,\nre-run the build and **read `git diff plugins/maestro/scripts/lib/`** rather than trusting green\ntests. The root `CLAUDE.md` states the same rule.\n\n**`contracts.ts` counts as \"a module one of them pulls in\", even though no `plugin-entries/*.ts`\nimports it directly (`045`).** Several entries import a `src/core` module that in turn imports a\ntype or a value export (`EDITABLE_AGENT_SOURCES` and friends) from it. So **a commit that touches\n`contracts.ts` needs `build:plugin-libs`**, whether or not it touches `plugin-entries/*.ts` — easy\nto miss precisely because the diff that triggers it never touches `plugin-entries/` at all.\n\nThree recorded instances of this one failure, each worse than the last:\n\n- **`045`** — `maestro-agent-sync`, `maestro-agent-types` and `maestro-skill-tags` were already stale\n  against `contracts.ts` before that task's own edits, most likely from an earlier commit that\n  touched `contracts.ts` without re-running the build. No symptom at all; it sat unnoticed.\n- **`053`** — `052` landed the `infra`-only seed profile (`isInfraOnlyChain`/`buildInfraWorkflow`, a\n  chain-dependent `seededAgentNames()` in `seed.ts`, the `infra` category in `detect.ts`, plus the\n  stores six other entries pull from) without rebuilding. `lib/maestro-seed.cjs` and six siblings\n  kept exporting pre-`052` behaviour, so the terminal install path (`maestro-install.js`, which\n  `require`s them) seeded the old six-workflow graph for an infrastructure repo while the app's\n  `defaultV3Config` seeded the new three-workflow one. Every test green; found a task later.\n- **`066`** — `CLAIM_IDLE_CAP_MS` was added to `handoff-channels.ts` and re-exported from\n  `maestro-session`, but both `plugins/maestro/scripts/lib/maestro-session.cjs` and\n  `.claude/scripts/lib/maestro-session.cjs` were committed without a rebuild. This one didn't keep\n  old behaviour, it silently disabled the feature the commit shipped: `maestro-task-status.cjs`\n  destructures `CLAIM_IDLE_CAP_MS` out of that bundle, got `undefined`, and `isSessionLive`'s\n  `now - mtime <= undefined` is `false` for every claim — the shipped CLI could create a claim but\n  never see one as live. Only `test/core/task-claims-cli.test.ts`'s 3 failures signalled it, caught\n  only because @reviewer ran the suite against the committed diff rather than the implementer's own\n  green run. Fixed by rebuilding **and** mirroring the `.claude/scripts/lib/` copy by hand.\n\n## Before saying a subcommand or option does not exist\n\nThe entries are not the whole plugin. Subcommands, flags and usage text mostly live in the\n**hand-written** scripts (`plugins/maestro/scripts/*.cjs` and `*.js`, such as `maestro-epic.cjs` and\n`maestro-task-status.cjs`), which have no source under `src/core`. Before you conclude that a\nsubcommand, option or function does not exist, or write its name in a skill, a template or a message,\nsearch all three places: `apps/maestro/src/core/` (with `plugin-entries/`), `plugins/maestro/scripts/`\nand the built `plugins/maestro/scripts/lib/`. In `221` a search of the entries alone missed a\nsubcommand defined in a hand-written script, and the manager skill shipped with a wrong name.\n\n## The export surface is a superset, not an identity\n\nEach bundle's export list must stay a **superset** of what the hook scripts `require()` — adding an\nexport is safe, renaming or removing one breaks a script that runs outside this workspace (from the\nmarketplace cache, or from a copy inside someone else's project). `test/core/parity.test.ts` asserts\nthe original name list is still all there, not that the lists match exactly. `maestro-session.ts`\ngrew `projectOwnsHook` this way, which is how the hook-arbitration guard reaches the plugin's hook\nscripts at all.\n\n**A name kept but given a different ARITY is the break the superset rule does not catch, and `064`\nproduced one.** `sessionLogPath` went from `(claudeDir)` to `(claudeDir, sessionId)`: the export is\nstill there, the name list still passes, and an old caller passing one argument now gets `null`\n(`sessionPathsFor` rejects `undefined` as a session id) rather than a `TypeError` — a silent wrong\nanswer instead of a crash. When you must change a signature in a bundle, grep the `.js`/`.cjs` hook\nscripts for the name across `plugins/maestro/scripts/` rather than trusting the export assertion.\n\nRelated, same task: `SESSION_LOG_FILE` is now an alias for `SESSION_LOG_NAME` with **no live\ncallers** — retained solely because this rule forbids removing it. An export you find with no\ncallers is probably load-bearing for exactly that reason; check before deleting it.\n\n**`216`: the launcher's own calls.** `plugins/maestro/scripts/maestro-worker-runtime.cjs` calls each worker-runtime helper as `rt.<name>`. Each one must be exported by `plugin-entries/maestro-worker-runtime.ts`, or the launcher fails only when a Docker worker starts. `apps/maestro/test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated `lib/maestro-worker-runtime.cjs`. Export a helper from the entry before the launcher uses it.\n\n## The eighteen generated entries\n\n`maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), and `192`: `skill-lists.ts`, so an edit to any of them reaches this bundle too), `maestro-skill-tags`,\n`maestro-report-defaults`, `maestro-project-tags`, `maestro-agent-project-tags`,\n`maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too; `193` adds `planPrLanding` and `PrLandingPlan` from `landing-pr.ts`, which imports `landing-guards.ts`, so the bundle also moves with that file; `collectSkillRefs` in `skill-availability.ts` now counts `pr_skill` as a skill reference; `226` adds `readJsonChecked`, `UnreadableFile` and the `unconfirmed`/`unconfirmedNote` report fields, so an edit there needs the rebuild too), `maestro-agent-sync` (`031`),\n`maestro-handoff-defaults` (`033`), `maestro-workflow-spec` (`063`), `maestro-team-meeting`,\n`maestro-agent-fork`, `maestro-rule-move` (`081`), `maestro-skill-lists` (`089`: `resolveSkillLists`, behind both Step-1/end-skills scripts; `193` adds `prSkill`, `PR_LANDING_SKILL`, `BUILT_IN_LANDING_SKILLS` and `DEFAULT_PR_SKILL`) and `maestro-epic` (`084`: epics, the report\ninbox; `085`: cross-epic notes, adding `listEpicSummaries`, `checkNoteRoute`, `writeNote` and\n`formatInboxEntry`; `125`: the spawn list, adding `DEFAULT_SPAWN_CAP`, `workerNameFor`,\n`launchCommandFor`, `readyTasks` and `formatReady`; `132`: manager review, adding\n`MANAGER_REDIRECT_CAP`, `REVIEW_VERDICTS`, `isReviewVerdict`, `reviewHistory`, `writeReviewRequest`\nand `recordReviewVerdict`, and pulling in `human-review-gate.ts`, which imports nothing;\n`maestro-human-review-gate.js` requires `epicOfTask`/`readEpicState` from it; `158`: epic\nboundaries, adding `runEpicBoundary` and `formatBoundary` from `epic-boundary.ts`, which imports\n`node:child_process` for read-only git calls; copied into projects, no `node:sqlite`). `170`: `maestro-epic` also takes `checkReportCommit`, `shaCandidates`, `declaresDone` and `taskStatusOf` from `landing-guards.ts` (the report's commit guard). `173`: `epics.ts` claims review ids from the inbox, and `epic-boundary.ts`'s end check reads `unacknowledgedHandles`; neither is a new export of the bundle, so the list above is unchanged. `175`: `maestro-worker-runtime` is the eighteenth entry (`worker-runtime.ts`: the container launcher's image tag, mount list and settings filter; `fs`/`path`/`crypto` only (through `worktree.ts`), copied into projects, `grep -c \"node:sqlite\"` on the committed `.cjs` stays `0`). `176`: `maestro-epic` now also re-exports `isContainerWorker` from `worker-runtime.ts`, a new import edge from the epic bundle into that module, plus the `watch` helpers from `epics.ts` (`newInboxAnnouncements`, `inboxPointer`, `deliveryWords`, `reviewDeliveryWords`, `MANAGER_MESSAGE_MARKER`, `isValidPaneId`, `WATCH_*`); `maestro-worker-runtime` adds `userSettingsJsonFor`, `imagePluginProbe`, `parseProbeOutput`, `missingPluginMessage` and `isContainerWorker`. `177`: `manager-approval.ts` (`fs`/`path`/`crypto` only) is pulled into `maestro-epic` (the approve, approval-escalate and approval-check commands, and the gate's recorder) and into `maestro-worker-runtime` (the approvals mount); `maestro-session` is unchanged because the gate takes the manager-approval verdict as an argument. The hook script reads the epic bundle lazily, so an older install without it still works. `grep -c \"node:sqlite\"` stays `0` on both bundles. `179`: `maestro-worker-runtime` adds `refreshRuntimeWords`, `parsePackageManager`, `detectToolchain`, `packageManagerInstall` and `EMPTY_TOOLCHAIN`; `maestro-epic` re-exports `refreshRuntimeWords` (used by `maestro-task-status.cjs`'s refresh hint). Still `fs`/`path`/`crypto` only; the grep stays `0`. `181`: `worker-lock.ts` (`fs`/`path`/`crypto`, through `worker-runtime.ts`) rides `maestro-worker-runtime` only (`workerLockDir`, `acquireWorkerLock`, `describeLockHolder`, `readLockOwner`, `isProcessAlive`, `WORKER_LOCK_REL`, `WORKER_LOCK_TIMEOUT_MS`); `maestro-epic` does not import it. `maestro-epic` adds the per-worker recorded settings from `epics.ts` (`currentLaunchSettings`, `recordedManagerApproval`, `managerApprovalForTask`) and re-exports `gateManagerApproval` from `human-review-gate.ts` (a worker's recorded `manager_approval` wins over the live config). `maestro-rule-move` also regenerates, because it `readConfig`s from `config.ts`, which now carries the `worker-runtime` arm of `mergeSlice`. The grep stays `0` on all three. `186`: `maestro-worker-runtime` replaces `CONTAINER_SETTINGS_OVERRIDE` with `containerSettingsOverride(worktreePath)` and adds `liftReadBlock` (the settings copy without the read block); `grep -c \"node:sqlite\"` stays `0`. `184`: `maestro-worker-runtime` adds `TAG_INPUTS_LABEL`, `tagInputsLabelValue`, `parseTagInputsLabel`, `diffTagInputs` and `missingImageMessage` (the image records its tag inputs as a label, so a missing image names what changed). No new imports in `worker-runtime.ts`; the grep stays `0`. `189`: `maestro-worker-runtime` adds `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the `.git` subpaths a Docker worker may write, so it never overwrites the host's index or refs) and `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`); `maestro-epic` re-exports `WORKER_BASE_ENV` too, so both bundles regenerate. No new imports in `worker-runtime.ts`; the grep stays `0` on both. `249`: `maestro-epic` now pulls in `manager-channels.ts` (`fs`/`os`/`path`, and `shellQuote` from `worker-runtime.ts`) through `epics.ts`, for the `open-manager` flag and the `channel-blocked` command; `grep -c \"node:sqlite\"` stays `0`.\n\nEach `apps/maestro/src/core/plugin-entries/<name>.ts` is a thin re-export naming exactly what the\nplugin's scripts need from `src/core`, mapping 1:1 to a `.cjs` in `plugins/maestro/scripts/lib/`.\nThe list is hard-coded in the `entries` array in `build-plugin-libs.mjs`, so adding an entry means\nediting that array as well as creating the file. The constraint an entry inherits: everything it\npulls in must run under bare `node` with no `node_modules` and no Electron. Node built-ins stay\nexternal (`node:fs`, `node:path`, `node:os`, `node:sqlite`, and their bare aliases); anything else\nit imports is inlined into the bundle. Reaching into a module that touches Electron, the Agent SDK\nor a third-party dependency is how an entry stops being buildable — or worse, builds and fails at\nhook time in a project with no dependencies installed.\n\n**Built-ins are allowed, but `node:child_process` is not, in a core module the app's preview path\nreaches.** `claims.ts` and everything it imports sit in `claude-preview.ts`'s import graph, and\n`test/isolation.test.ts` (a reviewed allow-list of `src/core`/`src/main` files importing\n`child_process`) plus `test/core/claude.test.ts`'s \"spawns nothing\" walk fail the moment one does.\nWhen a hook needs a process spawn (`141`'s macOS `ps` fallback), put the spawn in the hook script\nunder `plugins/maestro/scripts/` and keep a pure parser in core (`parsePsLine`), or pass the\nspawner in as a port. `epic-boundary.ts` (`158`) is the reviewed exception: nothing on the preview\npath imports it, so it is on the isolation allow-list for its read-only `git` calls.\n\n**Ten of the eighteen are also COPIED into projects, which widens what a rename breaks (`035`).** A\nbundle runs from the marketplace cache _and_, if it is in `install.ts`'s `STATIC_ASSETS`, from\n`<project>/.claude/scripts/lib/` — where the copy is a snapshot that only a re-install refreshes.\nThe copied set is `maestro-session`, `maestro-skill-regions`, `maestro-agent-sync`,\n`maestro-report-defaults` and `maestro-handoff-defaults` (since `035`), and — since `063` —\n`maestro-workflow-spec`, which backs the `maestro-workflow-spec.cjs` CLI the `create-workflow`/\n`update-workflow` skills invoke directly, and — since `084` — `maestro-epic`, behind the\n`maestro-epic.cjs` CLI, and — since `089` — `maestro-skill-lists`, and — since `175` — `maestro-worker-runtime` (behind the `maestro-worker-runtime.cjs` CLI), and — since `193` — `maestro-skill-availability` (behind `maestro-task-status.cjs pr-plan`) (plus the hand-maintained `maestro-tasks.cjs`). So removing\nor renaming an export from one of those breaks two populations with different clocks: the cache\nre-pulls on a `plugin.json` version bump, the project copies do not move until someone re-installs.\nSee `installing-maestro`'s manifest sub-concept for the rule the copied list answers to, and why a\nlib missing from it fails silently.\n\n**`maestro-agent-sync` must not pull in `node:sqlite`.** It backs **two** callers, both running\nunder whatever bare `node` is on the session's PATH: `plugins/maestro/scripts/maestro-agent-forks.cjs`\n(the user-facing CLI, driven by `/maestro-update`) and `plugins/maestro/scripts/maestro-step0.js`,\nthe readiness hook, which `require`s `computeAgentSync` out of the bundle directly rather than\nspawning the CLI. Its source (`agent-sync.ts`) therefore imports `agent-fork-record.ts` and never\n`agent-fork.ts` — the latter reaches three sqlite stores through `copyAgentAttributeRows`, which is\nexactly why `031` split the file (see `global-stores`). The check is\n`grep -c \"node:sqlite\" plugins/maestro/scripts/lib/maestro-agent-sync.cjs` → `0`. Nothing fails if\nit stops being 0; the script just starts throwing on machines with an older `node`.\n\n**`maestro-session` must not pull in `node:sqlite` either (`033`).** It is the bundle every hook\n`require`s **unconditionally**, and it has now absorbed three surfaces on the same \"it's `fs`/`path`\nonly and every hook already requires this bundle\" argument:\n\n- `033` — the handoff seed tier (`SEED_HANDOFFS`, `isSeededHandoff`, `isValidHandoffId`), the pure\n  route walk (`handoffRoutes`, `routesFrom`, `handoffPairs`) and `resolveHandoff`. `155` added\n  `testHintRoutes` and `laterSuccessSteps` to the same walk (`handoff-routes.ts`), and `27e12e8`\n  the `blocked` route check (`BLOCKED_LABEL`, `handoff-check.ts`).\n- `036` — the agent-channel surface from `handoff-channels.ts` (`channelDir`, `laneFor`,\n  `writeStamp`, `readLane`, `retire`, `sweep`, `formatStampedContent`/`parseStampedContent`,\n  `CHANNEL_AGE_CAP_MS`) and `ensureSessionRunId`, re-exported here rather than given a 13th bundle;\n  `066` added `CLAIM_IDLE_CAP_MS`, the claims subsystem's mtime cap, to the same list.\n- `064` — all of `session-paths.ts` (`resolveSessionId`, `isValidSessionId`, `sessionPathsFor`,\n  `resolveSessionPaths`, `ensureSessionPaths`, `ensureSessionsRoot`, `listSessionIds`,\n  `removeSessionState`, `LEGACY_SESSION_FILES`, `SESSIONS_DIR_NAME`).\n- `078` — the channel write guard (`checkChannelWrite`, `isChannelOnlyAgent`, `CHANNEL_ONLY_AGENTS`,\n  from `channel-write-guard.ts`, backing `maestro-channel-write-guard.js`) and the transcript\n  hand-back parser (`lastHandoffLabel`, `sendMessageHandoff`, from `handoff-label.ts`). Still `fs`/`path`\n  only; keep the `node:sqlite` grep at `0`.\n- `087` — `handbackHandoff` + `HANDBACK_TOOLS` (`sendMessageHandoff` stays as an alias: the export\n  surface only grows), `checkPayload` (`handoff-check.ts`), all of `handoff-payload.ts`\n  (`payloadRoutes`, `payloadRequirement`, `payloadWrittenSince`, `runStartedAt`,\n  `readProjectHandoff`) and `runtime-version.ts` (`compareRuntimeVersions`, `runtimeNeedsRefresh`).\n  The global handoff tier is passed **in** as a reader, so the sqlite bundle stays out; the grep is\n  still `0`.\n- `130` — the human-review gate (`checkHumanReview`, `currentReviewRound`, `reviewFileName`,\n  `isReviewFile`, `HUMAN_REVIEW_LABEL`, from `human-review-gate.ts`, backing\n  `maestro-human-review-gate.js`). `132` added `currentReviewStop` and `MANAGER_REVIEW_LABEL` (the\n  gate now covers `manager review` too). It imports nothing (the file probe and the manager's name\n  are passed in); keep the `node:sqlite` grep at `0`. `tasks.ts` inlines the same `.review(-N).md` pattern to skip review files.\n- `080` — the durable run-metrics module (`run-metrics.ts`: `recordSessionRun`, `readMetrics`,\n  `renderMetricsDigest`, `compactMetrics`, …) called by both SessionEnd cleanup hooks and by\n  `maestro-team-meeting.cjs`. `fs`/`path` only.\n- team meetings — all of `meeting-mode.ts` (`readMeeting`, `meetingFor`, `startMeeting`,\n  `endMeeting`, `closeMeeting`, `meetingLeftovers`, `meetingNotice`, …) and `unstampedFilesOf`, read\n  by the SubagentStart/Stop hooks, the write guard and `maestro-set-session-workflow.cjs`.\n- `088` — all of `resume-delivery.ts` (`pendingResumeDeliveries`, `recordResumeDeliveries`,\n  `retireResumeDeliveries`, `latestWorkflowHandoff`, `expectedLoopbackPayloads`,\n  `missingLoopbackPayload`, `appendHandoffIssue`), read by `maestro-resume-target.cjs` and the\n  SubagentStop hook. `fs`/`path` only; the grep is still `0`. `223` adds `fallbackDeliveries` and\n  `payloadDeliveredAfter` (see the `223` bullet below).\n- `112` — `isGapReport`, `acknowledgeGaps` and `parseGapsHandled` from `handoff-channels.ts`, read\n  by the SubagentStart delivery block and the SubagentStop hook. `fs`/`path` only.\n- `113` — all of `session-name.ts` (`sessionNameFor`, `entranceRoleFor`, `promptEntranceRole`,\n  `noteEntrance`, `titleFor`, `storedName`, `storedSessionName`, `rederiveSessionName`), read by\n  `maestro-session-name.js`, `maestro-task-status.cjs claim` and `maestro-epic.cjs`. `fs`/`path`\n  only; the grep is still `0`.\n- `124` — `awaitHandback`, `hasHandbackCall`, `HANDBACK_WAIT_MS` and `HANDBACK_POLL_MS` from\n  `handoff-label.ts`, used by the SubagentStop hook to keep re-reading a transcript that Claude\n  Code hasn't finished writing. `fs`-free (the reader and the sleep are passed in); the grep is\n  still `0`.\n- `141` — all of `session-heartbeat.ts` (`heartbeatVerdict`, `heartbeatTick`, `heartbeatTargets`,\n  `heartbeatIntervalMs`, `writeHeartbeatPid`, `isProcessAlive`, `processInfo`, `parsePsLine`,\n  `watchedPid`, `parentProbe`) plus `HEARTBEAT_INTERVAL_MS`/`HEARTBEAT_STALE_MS`/\n  `HEARTBEAT_INTERVAL_ENV` and `SESSION_HEARTBEAT_NAME`/`SESSION_HEARTBEAT_PID_NAME`, read by\n  `maestro-session-heartbeat.js` and `maestro-task-status.cjs`. `fs`/`path` only (it reads `/proc`,\n  never spawns); the grep is still `0`. `maestro-epic` also rebuilt, because `claims.ts` now\n  imports `session-heartbeat.ts`.\n- `144` — channel scopes from `handoff-channels.ts` (`channelScopeOf`, `channelScopeFromState`,\n  `channelRelPath`, `isChannelScope`, `NO_SESSION_SCOPE`, `consumedDir`, `pendingLanes`). Also an\n  **arity change**: every lane function (`channelDir`, `laneFor`, `writeStamp`, `readLane`, `retire`,\n  `acknowledgeGaps`, `unstampedFilesOf`, `payloadRoutes`, `pendingResumeDeliveries`, `retireResumeDeliveries`,\n  `closeMeeting`, `closeOwnerRuns`) now takes a `scope` argument, so every hook calling one changed\n  in the same commit. The export-superset test can't catch a stale call shape — only a rebuild plus\n  the hook tests can. `fs`/`path` only; the grep is still `0`.\n- `160` — all of `interim-stop.ts` (`recordInterimStop`, `clearInterimStop`, `noteDispatch`,\n  `settleInterimStops`), read by the SubagentStart/Stop hooks and `maestro-task-status.cjs handoff-issues`.\n  It imports only `handoff-check.ts` and types; `isInterimStop`, `landedHandback` and `runProfile` come\n  from `handoff-label.ts`, `agentRunStartedAt` from `handoff-payload.ts`. `fs`-free; the grep is still `0`.\n\nThe argument is sound every time, and it is also how a bundle acquires a sqlite import by accident.\nRe-run `grep -c \"node:sqlite\" plugins/maestro/scripts/lib/maestro-session.cjs` → `0` after any\naddition. The sqlite tier is a **separate** bundle, `maestro-handoff-defaults`, which\n`readGlobalHandoff` (`src/core/global-handoff.ts`, shipped through `maestro-session`) `require`s inside\na try/catch — the one definition the three hooks that read the global tier share (`152`). On a `node`\nolder than 22.5 the sqlite `require` fails and the seed still answers. The trap: `handoff-seeds.ts` imports **nothing**,\nand adding one store import to it moves 30 protocol bodies (`227` added `scribe/test`, `239` five more) behind a `node` version check without\nfailing a single test.\n\n**`maestro-workflow-spec` carries no `node:sqlite`-free requirement of its own.** It is `require`d\nonly by the standalone `maestro-workflow-spec.cjs` CLI, which has no try/catch degrade path at all —\na missing or throwing `require` fails it outright regardless of cause. It happens to pull in no\n`node:sqlite` (`workflow-spec.ts` only reaches `config.ts`, `success-path.ts` and `seed.ts`'s layout\nhelpers), but that is incidental, not an invariant.\n\n**`maestro-team-meeting` is plugin-only.** It holds `team-meeting.ts`'s pure logic (briefs,\nproposal schema, conflicts, tally), is `require`d only by `plugins/maestro/scripts/maestro-team-meeting.cjs`,\nand is **not** copied into projects. The meeting flag the hooks read is not in it; that lives in\n`maestro-session`.\n\n**`maestro-agent-fork` and `maestro-rule-move` are plugin-only too (`081`).** Each is `require`d by\nexactly one plugin script, `maestro-agent-fork.cjs` and `maestro-rules.cjs`, run from the plugin and\nnever copied into a project (`maestro-agent-forks.cjs` is the copied one, which is why `fork` is not a\nsubcommand of it). **`maestro-agent-fork` DOES contain `node:sqlite`** (`forkAgent`'s\n`copyAgentAttributeRows`), so its script requires it lazily and turns a failed require into a refusal;\nit must never be imported by `maestro-session` or `maestro-agent-sync`. `maestro-rule-move` has none.\nThe owner-run marker (`startOwnerRuns`, `ownerRunFor`, `closeOwnerRuns`, ...) lives in\n`maestro-session`, from `meeting-mode.ts`, and stays `fs`/`path` only.\n\n**`maestro-tasks.cjs` is not generated.** It has no entry in `plugin-entries/` and is hand-maintained\nalongside `src/core/tasks.ts`, kept in sync so a task close from the UI and one from the orchestrator\ncannot disagree about which tasks are ready. Editing `tasks.ts` alone is not enough.\n\n## After rebuilding: refresh the `.claude/scripts/lib` mirrors and run the parity test (`082`)\n\nThis repo's own `.claude/scripts/lib/*.cjs` are **tracked copies** of the plugin libs listed in\n`install.ts`'s `STATIC_ASSETS` (the repo is a Maestro project too). `build:plugin-libs` writes only\n`plugins/maestro/scripts/lib/`, so a rebuild leaves the mirrors stale and `parity.test.ts`'s\n\"plugin-lib project mirror parity (066)\" fails. After every rebuild:\n\n1. **`pnpm refresh:runtime`** (`scripts/refresh-runtime.mjs`) — one idempotent command that rebuilds\n   the libs, runs `maestro-install.js .` (copies every `runtimeAssets()` file over its\n   `.claude/scripts/` mirror, re-syncs the STEPS/PRINCIPLES regions of the rendered\n   `.claude/skills/maestro/SKILL.md`, merges the hook registrations into `.claude/settings.json`,\n   and (`171`) syncs `.claude/handoffs/` and `.claude/reports/` with `--checkout-seeds`, from this\n   checkout's own seeds and never the shared `~/.claude` stores) and then re-renders the HANDOFFS table. A sandboxed agent cannot write those paths, so it hands the\n   user exactly `! pnpm refresh:runtime` instead of hand-built `cp` lines;\n2. `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, before handing off.\n\n**`maestro-render-orchestrator.cjs` alone does NOT refresh STEPS.** It rewrites only the HANDOFFS\ntable; STEPS comes from the template via `maestro-install.js`. Giving the user the render script as\nthe re-sync step cost task 132 a second round-trip. `parity.test.ts` fails with a message naming\n`pnpm refresh:runtime` for a stale mirror, a stale bundle or a stale STEPS region.\n\nSince `087` that test covers **every** `.claude/scripts/` asset in `runtimeAssets()` — hand-written\nscripts and hook scripts (with the `.js` → `.cjs` rename) as well as libs — via\n`test/helpers/mirror-parity.ts` (`staleMirrors`, `describeStale`). A stale or missing mirror fails\nand the message names `pnpm refresh:runtime` as the fix. Task 084's stale\n`maestro-epic.cjs` passed the old lib-only check.\n\n**Decision (`082`): the mirrors stay tracked.** Untracking them would leave a fresh clone without a\nworking runtime for the repo's own hooks. The cost is a guaranteed merge conflict whenever two task\nbranches both rebuild a lib; `maestro-task-status.cjs merge` therefore detects \"every conflicting\nfile is a generated lib or its mirror\" and prints the resolution: resolve `src/core` first, rebuild,\ncopy over the mirrors, run the parity test, commit, merge again. Never hand-merge bundle text.\n\n**Worktree path comments.** The bundle's `// <path>` comments must not depend on where the checkout\nlives. A worktree's `node_modules/@repo/*` is a symlink into the main checkout, which used to stamp\n`// ../../../maestro/packages/...` and fail the freshness check; `build-plugin-libs.mjs` now aliases\n`@repo/claude-fs` to this checkout's own `packages/` source. A new workspace import in a bundled\nmodule needs an alias there too.\n\n`maestro-session` also carries `retireScope` and `recordActiveTask` (`handoff-channels.ts`, `147`;\n`maestro-task-status.cjs claim` and `maestro-set-session-workflow.cjs --task` require them) and\n`checkWorktreeWrite` (`worktree-write-guard.ts`, now taking `channelScope`), which backs the\nworktree branch of `maestro-channel-write-guard.js` (a `HOOK_SCRIPTS` entry since `121`, so a copy\nlives at `.claude/scripts/maestro-channel-write-guard.cjs` and `parity.test.ts` checks it), and the worktree helpers from `worktree.ts`\n(`mainCheckoutRoot`, `isLinkedWorktree`, `worktreeBranchFor`, `freeformBranchFor`, …) — all still\n`fs`/`path` only.\n\n`163` adds to `maestro-session`: `channelPathFor` (`handoff-channels.ts`, pure: reads only\n`worktree.main_root`) and the footprint helpers from `worktree-footprint.ts` (`ignoredOnlyInWorktree`,\n`formatIgnoredNotice`, `provisionExcludedDirs`, `formatExcludedProvision`, and the `GitRunner` type).\nThe module cannot spawn git itself (a core module on the app's preview path may not import\n`child_process`), so the git runner is injected and the CLI owns the spawn. `grep -c \"node:sqlite\"` on\nthe committed `maestro-session.cjs` is still 0.\n\n`173` adds to `maestro-session`: the merge helpers from `landing-guards.ts` (`gitTopLevel`,\n`trackerRelPath`, `locallyModifiedPaths`, `compareWithBranch`, `overwrittenByMerge`, `parseOverwriteError`,\n`formatOverwriteRefusal`, `parseTracker`, `mergeTaskTrackers`, `trackerMarksDone`), plus `channelPathFor`,\n`agentRunStartedAt`, and `landedHandback`/`isInterimStop` (`160`, from `handoff-label.ts`). The git runner\nis still injected. **Trap:** `landing-guards.ts` has two path bases, repo paths (relative to the git top\nlevel, forward slashes, `diff.relative=false`) and project paths, and only `projectPrefixFor` converts one\ninto the other. Joining a repo path onto a project that sits below the top level checks a path that does\nnot exist and passes. Still `fs`/`path` only; the grep stays `0`.\n\n`182` adds `originHeadUnsetMessage` (`landing-guards.ts`) to `maestro-session`, and changes what\n`defaultBranch` returns without changing its signature: `origin/HEAD` only, else `null`, with no\nfallback to a local `main` or `master`. Same name, same arity, different answer, so the export-superset\ntest passes either way; `maestro-session` and `maestro-epic` (whose `checkReportCommit` refuses on a\n`null` default) must both be rebuilt, or a hook keeps landing on the old fallback. Still `fs`/`path`\nonly; the grep stays `0`.\n\n`183` changes what `lastHandoffLabel` (`handoff-label.ts`, in `maestro-session`) returns without changing\nits signature: the label is read through the new `normalizeHandoffLabel`, which strips surrounding quotes\nand trailing `. , ; : !`. Same name, same arity, a different answer for `\"success\"` or `success.`, so only a\nrebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`.\n`190` adds `gate-project.ts` to `maestro-session` (`projectRootCandidates`, `hasMaestroProject`,\n`checkoutRootOf`, `enclosingProjectRoot`, `locateSessions`), and `human-review-gate.ts` adds\n`isInMaestroRun`, `cannotTellReason` and `ReviewGateState`; `session-name.ts` and `hook-arbitration.ts`\nimport the walk from `gate-project.ts`. Both are the shared source of truth, so editing either file\nwithout a rebuild leaves the hooks on the old walk. `fs`/`path`-only; the grep stays `0`.\n`202` adds two more to `maestro-session`: `hookProjectDir` (`gate-project.ts`, the hooks' project root\nfrom a subfolder session) and `logChannelWriteAttempt`/`channelWriteLogPath` (`channel-write-log.ts`, the\nwrite guard's attempt log at `.claude/logs/channel-write-guard.jsonl` in the main checkout). The new module\nimports only `fs`, `path` and `worktree.ts`; the grep stays `0`.\n\n`187`–`194` add the following. The new modules import only `fs`/`path`/`crypto` and each other's\n`src/core` neighbours, and the `node:sqlite` grep stays `0` on `maestro-session`, `maestro-epic` and\n`maestro-worker-runtime`.\n\n- `188`: `maestro-session` adds `worktreeHolders` and `adoptionVerdict` (`worktree-adoption.ts`; the\n  caller runs git). `maestro-worker-runtime` adds the worker-transcript helpers behind `--resume`.\n- `191`: `shared-stamp.ts` is imported by `epics.ts` and `tasks.ts`, and `maestro-worker-runtime`\n  exports `stampSharedFiles`, `installRefGuard`, `refGuardScript` and `WORKER_BRANCH_ENV`.\n- `192`: `maestro-session` adds the `landing.ts` and `landing-user-files.ts` helpers and\n  `projectPrefixFor`; `landing-record.ts` is imported by `epics.ts`, `landing-guards.ts` and\n  `tasks.ts`.\n- `193`: `landing-pr.ts` (`planPrLanding`: the PR skill's availability and the base branch from\n  `defaultBranch`; the git runner and the `whyUnavailable` verdict are injected) rides the\n  `maestro-skill-availability` bundle, which is why that bundle is now a copied asset. A new\n  `skill-lists.ts` export (`prSkill`) reaches both `maestro-skill-lists` and `maestro-seed`.\n- `194`: `maestro-epic` adds the approval-routing exports and `approvalGuardHit`/`approvalGuardReason`\n  (`approval-guard.ts`, with `shell-commands.ts`), which `maestro-approval-guard.js` requires from the\n  epic bundle; `maestro-worker-runtime` adds `resolveApprovalsInManager`. `221`: `maestro-epic` adds `worker-delivery.ts` (`deliverToWorker`, `deliveryReport`, `managerMessageLine`, `verdictMessage`, `mergeOutcomeMessage`, `herdrPaneRunner`), `isMergeRequestReport` from `landing-guards.ts`, `acknowledgeMergeRequestReports`, `watchEndLine`, `waitingInboxCount` and `parseEscalationAnswers`; the bundle's built-ins are unchanged and `grep -c \"node:sqlite\"` stays `0`.\n- `187`: `maestro-epic` adds `landingStops`; `repl-code.ts` is imported by both `approval-guard.ts`\n  and `channel-write-guard.ts`, so an edit there reaches `maestro-epic` and `maestro-session`.\n  `maestro-worker-runtime` adds `resolveWorkerCodeMode`, `resolveCodeModeModel` and `CODE_MODE_ENV`.\n- `198`: `maestro-session` adds `resolveHandoffRoute` and `resolvedEdgeLabel` from `handoff-route.ts` (pure;\n  imports only `handoff-label.ts`). `handoff-check.ts` and the loop-back payload expectation both call it, so an\n  edit to `handoff-route.ts` reaches `maestro-session` and needs the build.\n- `209`: `maestro-session` adds `BOOKKEEPING_DIRS`, `isBookkeepingPath`, `bookkeepingChanges` and\n  `bookkeepingSubject` (`landing-guards.ts`; what `merge` commits first: `status.json`,\n  `.claude/epics/**`, `scribe-output/**`, and since `212` a task's `.review(-N).md` briefs) and all of\n  `rebase-guard.ts` (`pathsRebaseRewrites`,\n  `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`, plus the `RebaseSnapshot`,\n  `RebaseRestore` and `RebaseWriteCheck` types), which `rebase` uses to check writability first and\n  undo a failed start. The git runner is injected; `fs`/`path` only, the grep stays `0`. A script the\n  skill runs only as `${CLAUDE_PLUGIN_ROOT}/scripts/…` (`maestro-write-tasks.cjs`) is deliberately\n  absent from `STATIC_ASSETS`: no project copy exists, so there is no mirror for parity to compare.\n- `212`: `maestro-session` adds `planMerge`, `formatMergePlan` and `mergeStashName` (`landing-plan.ts`, a new\n  module: the read-only `merge-plan` report; it imports only `fs`, `path` and `landing-guards.ts`, and both\n  git runners are injected), `commitLandingRecord`, `landingRecordLine` and `landingRecordSubject`\n  (`landing.ts`: the landing record's own commit) and `summarizeVerifyOutput` (`verify-command.ts`).\n  `maestro-task-status.cjs` destructures all of them except `mergeStashName`. `maestro-epic` re-exports\n  `commitLandingRecord` and `landingRecordLine`, so an edit to `landing.ts` now regenerates **both** bundles;\n  `maestro-epic.cjs finish-worker` calls them with no guard, after the worker is already recorded finished,\n  so a stale bundle fails the command late. Also an **arity change**: `formatOverwriteRefusal` takes a fourth\n  argument, `planCommand`, which an old caller would print as `undefined`. The grep stays `0` on both.\n- `210`: `maestro-epic` adds `recordEpicBase` (`epic-boundary.ts`: records the main checkout's HEAD as\n  the epic's base the first time one of its tasks is claimed, never moving a recorded base). Only\n  `maestro-task-status.cjs claim` requires it, lazily and inside a try/catch, so an older epic bundle\n  without the export leaves the base unrecorded instead of failing the claim. The end boundary now\n  scopes from each task's landing commit, all inside `epic-boundary.ts`, so no other export changed.\n  The grep stays `0`.\n- `223`: `maestro-session` adds `fallbackDeliveries` and `payloadDeliveredAfter` (`resume-delivery.ts`).\n  The orchestrator's own fallback payload carries no run stamp, so `pendingResumeDeliveries` never lists\n  it. `maestro-resume-target.cjs` adds `fallbackDeliveries` to the deliveries it counts, and\n  `maestro-post-mortem.js` uses `payloadDeliveredAfter`, so a payload the fallback delivered is not\n  reported as missing. The same task grew `repl-code.ts` (the channel-only Code Mode guard, read by\n  `channel-write-guard.ts`), so `maestro-epic` and `maestro-session` both regenerated, as `187` predicts.\n  `repl-code.ts` still imports nothing; the grep stays `0` on both bundles.\n- `233`: `maestro-worker-runtime` adds `secretFileDenyRules` and `SECRET_FILE_PATTERNS` (`worker-runtime.ts`:\n  the `Read(...)`/`Edit(...)` deny rules a Docker worker's managed settings carry for `.env*` and the common\n  secret files). No new imports; the grep stays `0`. The hook half, `maestro-secret-guard.js`, is\n  self-contained and requires no bundle, so editing its patterns does not need a rebuild, but its list and\n  `SECRET_FILE_PATTERNS` must be kept in step by hand.\n- `246`: `maestro-epic` adds `newInboxViews` and `waitingInboxViews` (`epics.ts`: the inbox entries still\n  waiting for an epic's manager, with their file paths). Their caller is `maestro-epic-channel.cjs`, the\n  doorbell MCP server started from the plugin's `.mcp.json` as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. It\n  requires `./lib/maestro-epic.cjs` from the plugin, is not in `STATIC_ASSETS`, and so has no project\n  mirror. No new imports; the grep stays `0`.\n- `237`: `maestro-epic` adds `containerProtections` and `textChecksNote` (`approval-guard.ts`: whether the\n  container's own protections hold, judged from what the process can do (the approvals folder refuses\n  writes, the signing key is unreadable) and never from an environment variable, and the sentence a\n  text-check refusal carries naming which check failed). `maestro-approval-guard.js` requires both from the epic bundle, so an edit to how the\n  guard credits the container needs the rebuild. `approval-guard.ts` gained no imports; the grep stays `0`.\n- `241`: `maestro-epic` adds `renamedManagerHint` (`approval-guard.ts`, with its `HintEpic` type: the line an\n  `approve`/`approval-escalate` refusal carries for a session that is not the epic's recorded manager,\n  naming both names and telling it to ask the user before `set-manager`; empty for a recorded worker or a\n  session with no stored name). `maestro-approval-guard.js` calls it as `epics.renamedManagerHint`, so the\n  hint reaches the hook only after a rebuild. `approval-guard.ts` gained no imports; the grep stays `0`.\n- `249`/`250`: `maestro-epic` re-exports the blocked-channels record from `manager-channels.ts`\n  (`recordChannelsBlocked`, `clearChannelsBlocked`, `readChannelsBlocked`, `CHANNELS_BLOCKED_FILE`;\n  `maestro-epic.cjs channel-blocked` writes it, and the app reads it for the `/maestro` page's warning), the\n  worker-question flow from `epics.ts` (`writeQuestion`, `recordAnswer`, `questionStatus`,\n  `questionsGoToManager`, `questionDeliveryWords`) with `answerMessage` from `worker-delivery.ts`, and\n  `250`'s gate rule (`checkWorkerQuestion`, `workerQuestionRefusal`, from `worker-question-gate.ts`).\n  `maestro-worker-question-gate.js` and `maestro-manager-question-gate.js` each require both `maestro-session` and `maestro-epic`, so an edit to the\n  gate's rule needs the rebuild. The grep stays `0`.\n- `258`: `maestro-session` adds `lockHolder` (`landing.ts`: parses code-graph's JSON skills-update lock\n  into `KIND, pid PID, started …, concepts: …`, or `\"\"` for a bare-token, missing or malformed lock).\n  `waitForLocks` already calls it inside the bundle, so the merge-lock wait names the holder after a\n  rebuild even without the export; no plugin script or test requires the export yet. `landing.ts` gained no\n  imports; the grep stays `0`.\n- `244`: `maestro-session` adds `isIgnoredFile`, `provisionIgnoredTask` and `formatIgnoredTaskProvision`\n  (`worktree-footprint.ts`: in a project installed in ignored mode, copies the git-ignored task file and the\n  `.claude` runtime files a worker's session needs into its new worktree; the git runner is injected).\n  `maestro-task-status.cjs` requires all three, so an edit to what gets copied needs the rebuild. The grep\n  stays `0`.\n- `263`: `maestro-worker-runtime` adds `PRUNE_REPORT_MARKER` and `dockerDataDirCandidates`\n  (`worker-prune.ts`), plus the `PruneReport` and `HostFree` types. The launcher calls both as `rt.<name>`\n  (`prune --build-cache --json` prints the report as one `MAESTRO_PRUNE_REPORT <json>` line; the host\n  free-space probe walks the candidate Docker data folders), so the `216` test covers them. The report\n  types live in `types.ts` (re-exported from `contracts.ts`) so the renderer-safe `shared/ipc.ts` can name\n  them; `worker-prune.ts` imports them as types only and still reaches only `worker-runtime.ts`, so the grep\n  stays `0`.\n- `264`: `maestro-worker-runtime` adds `CODE_MODE_FILE`, `saveConversationCodeMode`,\n  `readConversationCodeMode` and `resolveResumeCodeMode` (`worker-runtime.ts`: a fresh launch writes the\n  Code Mode into the worker's kept transcript folder as `maestro-code-mode`, and a `--resume` prefers that\n  file, then the epic's worker record, then `maestro.json`). The launcher calls the three functions as\n  `rt.<name>`, so the `216` test covers them. No new imports; the grep stays `0`.\n- `265`: `maestro-session` adds `provisionWorktreeInclude` and `formatWorktreeInclude`\n  (`worktree-footprint.ts`: copy the git-ignored paths the main checkout's `.worktreeinclude` lists into a\n  new task worktree, merging `.claude/settings.local.json` instead of overwriting it; git itself matches the\n  list, through the injected runner). `maestro-task-status.cjs` requires both on both worktree-creating\n  paths, so an edit to what gets copied needs the rebuild. No new imports; the grep stays `0`.\n- `238`: `maestro-epic` adds `activeWorkerOfTask` and `launchPane` (`epics.ts`) and\n  `mergeOutcomeNotifiesWorker` (`worker-delivery.ts`). Three plugin scripts call them through the epic\n  bundle: `maestro-task-status.cjs merge` (`activeWorkerOfTask`, required lazily in a try/catch, so an\n  older bundle without it reads as \"no worker\" and the worktree is removed as before;\n  `mergeOutcomeNotifiesWorker` is called without a guard, but inside the merge-outcome try/catch, so a\n  missing export means no message rather than a failed merge), and `maestro-worker-runtime.cjs run`\n  (`epics.launchPane`, called while it records the worker inside a best-effort try/catch, so with a\n  missing export the launch-time record is skipped and only the manager's later `add-worker` records it).\n  No new imports; the grep stays `0`.\n- `281`: `maestro-session` adds `brokenRegistrations` and `formatBrokenRegistration` (`worktree.ts`: task\n  folders whose `.git` file names a deleted `.git/worktrees/<name>`, and the report with its recovery\n  commands). `maestro-task-status.cjs` destructures both from the bundle and calls them inside\n  `reportBrokenRegistrations`'s try/catch, so a stale bundle drops the report silently instead of failing\n  `sync` or `worktree`. `epics.ts` imports them too (`readyTasks`' `brokenWorktrees`), so `maestro-epic`\n  regenerates with the same edit. `maestro-worker-runtime` adds `worktreeAdminDir` (`worker-runtime.ts`),\n  which the launcher calls as `rt.worktreeAdminDir`, so the `216` test covers it. No new imports; the grep\n  stays `0`.\n\n- `282`: `maestro-epic` adds `removeLandedTaskModules` (`epics.ts`), which `maestro-task-status.cjs` calls after a clean-up inside a try/catch. `maestro-worker-runtime` adds `recordWorkerModulesTask`, which the launcher calls as `rt.recordWorkerModulesTask` inside a try/catch. No new imports; the grep stays `0`.\n- `256`: `maestro-worker-runtime` adds `SHARED_WRITABLE_DIRS` and `WORKER_WORKTREE_ENV` (`worker-runtime.ts`:\n  the `.claude` shared-record folders a Docker worker's read-only main-checkout mount lays back writable, and\n  `MAESTRO_WORKER_WORKTREE`, which the launcher sets to the worker's own worktree). The launcher calls\n  `rt.SHARED_WRITABLE_DIRS` to pre-create missing folders before mounting them, so the `216` test covers it.\n  The hook `maestro-inject-agent-context.js` requires no bundle: it spells the env name and the folder list\n  literally, so both must be kept in step with `worker-runtime.ts` by hand. No new imports; the grep stays `0`.\n- `288`: `maestro-epic` re-exports the new `merge-trust.ts` (launch records, `planTrust`,\n  `classifyHostRun`, `decideFailure` and the rest) and adds the merge-turn, test-record and red-suite\n  functions from `epics.ts`. `manager-approval.ts` imports `classifyHostRun`, so an edit to\n  `merge-trust.ts` also reaches `maestro-worker-runtime`. `maestro-task-status.cjs` calls them through a\n  lazy `require` of the epic bundle (`epicLibFor288`; a runtime it cannot read is `unreadable`, never\n  taken for a host one), and `maestro-worker-runtime.cjs run` calls `writeLaunchRecord` from the epic\n  bundle, not `rt`, so the `216` test does not cover it; a failed write starts no worker.\n  `merge-trust.ts` imports only `fs` and `path`.\n- `297`: `maestro-epic` re-exports `judgeHandedMerge`, `handedMergeCommand` and `mergeTurnSteps` from the new `merge-turn-gate.ts`\n  (`fs`/`path` and `worktree.ts` only), plus `mainCheckoutRoot`, `worktreePathFor` and\n  `staleEpicStateMessage` (`epics.ts`). The approval guard hook, `merge-turn` and `tested` call them. The hook keeps the merge stop when\n  an older bundle has no `judgeHandedMerge`.\n- `294`: `maestro-session` adds `channelRootRef` (`handoff-channels.ts`, which now imports\n  `mainCheckoutRoot` from `worktree.ts`: lanes resolve to the main checkout). Three scripts destructure it,\n  and a stale bundle hurts each differently: `maestro-channel-write-guard.js` calls it inside the fail-open\n  try, so the worktree write check is silently off; `maestro-inject-agent-context.js` calls it with no\n  guard, so the hook throws and the agent gets no context. `maestro-resume-target.cjs` is the third.\n  `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) now lists the same six folders as\n  `SHARED_WRITABLE_DIRS`, duplicated on purpose so `worker-runtime.ts` stays out of this bundle;\n  `host-worker-main-channels-294.test.ts` keeps the two equal. The grep stays `0`.\n\n## Why the build is so specific\n\n- **`absWorkingDir` is pinned to the app root.** esbuild stamps a `// <path>` comment above each\n  bundled module _relative to its working directory_, so the bundle's bytes depend on where the\n  build was launched. Without the pin, `pnpm --filter maestro build:plugin-libs` and\n  `node apps/maestro/scripts/build-plugin-libs.mjs` from the repo root produce a spurious diff.\n- **`tsconfig` is pinned to `tsconfig.node.json`.** esbuild otherwise walks up for one, and `strict`\n  there is what makes it emit `\"use strict\";`. A previous move changed which file that walk found and\n  the bundles silently came out non-strict — nothing failed, the hooks just stopped throwing on the\n  assignments strict mode catches.\n- **Node built-ins stay `external`.** In particular `node:sqlite`: keeping the `require()` in the\n  output is what lets `maestro-skill-tags.cjs` degrade gracefully on an older `node` on the session's\n  PATH, since the script's own try/catch can catch it. An inlined shim would throw at a different,\n  harder-to-catch point.\n\n## Files\n\n| File                                           | Role                                                        |\n| ---------------------------------------------- | ----------------------------------------------------------- |\n| `apps/maestro/scripts/build-plugin-libs.mjs`   | The generator. Carries the reasoning above in comments.     |\n| `apps/maestro/src/core/plugin-entries/*.ts`    | The eighteen entry points — thin re-exports of `src/core`. |\n| `plugins/maestro/scripts/lib/*.cjs`            | Committed output, banner-marked `DO NOT EDIT`.              |\n| `apps/maestro/test/core/parity.test.ts`        | Differential test vs legacy CJS, plus bundle freshness and mirror checks. |\n| `apps/maestro/test/core/avatar-parity.test.ts` | Unrelated drift check: avatar part ids vs the renderer manifest. |\n| `apps/maestro/test/helpers/mirror-parity.ts`   | `staleMirrors` / `describeStale`, behind the mirror checks. |\n\n## Relationships\n\n- [`agent-fork-sync`](../agent-fork-sync/SKILL.md) — what `maestro-agent-sync` carries, and why it\n  must stay free of `node:sqlite`.\n- [`global-stores`](../global-stores/SKILL.md) — five of the generated entries are its stores, and\n  the two splits (`031`'s `agent-fork-record.ts`, `033`'s `handoff-seeds.ts`) that keep the bundles\n  above free of them.\n- [`agents-view`](../agents-view/SKILL.md) — what `maestro-agent-sync` computes, and the app-side\n  surface that shares the verdict with the CLI.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md) — `maestro-session` and\n  `maestro-skill-regions` read and rewrite what it defines.\n- `maestro-architecture` and `updating-maestro` (at the repo root `.claude/skills`) — the hooks\n  that consume these bundles, and the _other_ staleness problem (delivery, not generation).\n- `installing-maestro`'s **hook arbitration** sub-concept — `projectOwnsHook` ships through the\n  `maestro-session` bundle, so editing `hook-arbitration.ts` without re-running the build leaves the\n  plugin's hooks arbitrating with the old rule.\n\n## The approval guard and its bundle (`228`)\n\n`approval-guard.ts` rides the `maestro-epic` bundle, and `maestro-approval-guard.js` (hand-written) requires it, so an edit to the guard needs `just plugin-libs`, a plugin version bump (0.16.11, then 0.16.12 to 0.16.15 for the fix that stops the guard judging the real epic CLI file as a run: the guard compares a script's text with the CLI and library bundle found only in its own `__dirname`, that folder's parent and its `lib` sibling (never a project-root ancestor; from the app's source tree it also trusts that checkout's `plugins/maestro/scripts`), so the bundle keeps working only while the CLI ships beside it) and, on the host, `pnpm refresh:runtime` for the `.claude/scripts` mirrors (the parity test names them). The guard now reads a file an interpreter runs (`readScript`, size-capped, relative to the call's cwd), so it touches `fs` at judgement time, still `fs`/`path` only: `grep -c \"node:sqlite\"` stays `0`. The hook script's pre-filter also lets any command naming an interpreter through to the bundle. Known limits: a script that builds the command from pieces, and code a test runner runs without the call naming its file, are not seen (the guard's tests pin both). Fails open for a script that is missing, unreadable, not a regular file, over 1 MB, or whose path contains `$`.\n\n## Sub-concepts\n\n- [Parity tests](sub-concepts/parity-tests.md) — the snapshot baseline, why it is not the live file,\n  the user-visible strings it freezes byte for byte, and the freshness/manifest/mirror blocks.\n",
+    "contentHash": "sha256:f7bf28d2b7df300b85e9eac84579ecd9a44ec70a8762e13dd2ac8ee454c32599"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.68",
-    "extracted_at": "2026-12-13T03:05:59.054Z",
+    "extracted_at": "2026-12-13T22:16:12.516Z",
     "files": {
       "apps/maestro/src/core/agent-runs.ts": "sha256:3d88951ed3d496e0224e3426f717f00fc3b0ccfb894ec37a1ee4faa3ad4712c5",
       "apps/maestro/src/core/config-usable.ts": "sha256:5c737f4eabdc2bdb4d4caf95cb3016b09ffe2b66c0e1d4654b1314866bee929a",
       "apps/maestro/src/core/config-validate.ts": "sha256:d54d8f25928bba6b14d42d1ff355b882d49c32f638804d58ce8bb2b6d9cd33cb",
       "apps/maestro/src/core/diff.ts": "sha256:7f5850c7edae7ea22c8784e40347eb76183e1d4c955ba62adf88ad1edccdc263",
-      "apps/maestro/src/core/handoff-label.ts": "sha256:249072b1e1501d63bddc62228b3c631ad3fb742182dd7402e7a0d756f6e4a428",
+      "apps/maestro/src/core/handoff-label.ts": "sha256:f7cc36aafcd16a4802442695e05a8b361d1f047fa20ec14fde8c20670ccad91c",
       "apps/maestro/src/core/handoff-routes.ts": "sha256:fc1fae2440f2f5059858342100740983d8df591a578409f46365c1161905faaa",
       "apps/maestro/src/core/plugin-entries/maestro-agent-fork.ts": "sha256:330c614d51dbc669ae534f554a324f2353e8a3d75ed6d81c2378a887d03cf08a",
       "apps/maestro/src/core/plugin-entries/maestro-agent-project-tags.ts": "sha256:e57208a9681b649257af543dd018e4cac4c53f5af015ffe7febf9de0a18e1795",
       "apps/maestro/src/core/plugin-entries/maestro-agent-sync.ts": "sha256:70737126b642a8e02f47a7d8fadde63714ad9c9183423693b934a3e9c4f75c95",
       "apps/maestro/src/core/plugin-entries/maestro-agent-types.ts": "sha256:c392977aec6c5ae87068c39a9a59deb829c357e641e4b047337cf459b6447c1d",
-      "apps/maestro/src/core/plugin-entries/maestro-epic.ts": "sha256:82b7d2d8e0f621ebed24f56e28436aa3991f9d4a47c0a8f00fa6de438711f64c",
+      "apps/maestro/src/core/plugin-entries/maestro-epic.ts": "sha256:0b3596bc7c37be6625aef02ff858f1bc4620799fdb165c180cfa1e1bed16d12d",
       "apps/maestro/src/core/plugin-entries/maestro-handoff-defaults.ts": "sha256:b201a9f73048858d4a7ea0619d492bbf5365cf4a0e5040b1800230c6ed4bb910",
       "apps/maestro/src/core/plugin-entries/maestro-project-tags.ts": "sha256:b4b13c2f6842542ea0615cd2ced1f88f9bb251e76eba2611cad1d8094f84bfcc",
       "apps/maestro/src/core/plugin-entries/maestro-report-defaults.ts": "sha256:76f6c803c67d2f43c976b73c9bbd5aa1eeb5c34c760bf480b06edeb69cc985af",
       "apps/maestro/src/core/plugin-entries/maestro-rule-move.ts": "sha256:6414183f2d2db0709b0b7a40a0ed016d0951e9f9cfd50f7a6f9b75ca8a0a4f9d",
       "apps/maestro/src/core/plugin-entries/maestro-seed.ts": "sha256:6d6972ecfbf9afebbb57f2499028eaf939591507bfad3d149a3d09854e1a5e6e",
-      "apps/maestro/src/core/plugin-entries/maestro-session.ts": "sha256:de8f2e62f82703c4ce58558ce8a7afb7a364b1c4dfc0e1dc00c247b61bd58d51",
+      "apps/maestro/src/core/plugin-entries/maestro-session.ts": "sha256:feec0b75b9f28cf4fea2af329c275eb15853f247120cae0916d96bd024d29a1e",
       "apps/maestro/src/core/plugin-entries/maestro-skill-availability.ts": "sha256:aaabccc3f9480d4b64733837de3971df156071e71446a39a2e68409a97a72385",
       "apps/maestro/src/core/plugin-entries/maestro-skill-lists.ts": "sha256:062e78c7cdc4fc49153e2124ed5cdb54a264cf240533b654f4fc8e69ebe748fb",
       "apps/maestro/src/core/plugin-entries/maestro-skill-regions.ts": "sha256:8fff00a30208bc85dca630ba604cd286515dfcdfa1d0050f20bced2e70881943",
