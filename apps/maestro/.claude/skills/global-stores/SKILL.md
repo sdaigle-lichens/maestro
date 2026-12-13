@@ -3,8 +3,8 @@ name: global-stores
 description: "Explains Maestro's machine-wide node:sqlite stores under ~/.claude — skill tags, agent types, agent project tags, report defaults, handoff defaults and avatars — why each is global rather than per-project (the reasons differ), why node:sqlite rather than a JSON blob or a native module, why a store whose floor must survive an old `node` keeps its seed in a separate sqlite-free module, and how the two-dimensional skill/agent classification routes a skill to an agent. Use when working inside apps/maestro and adding a store, wondering why a tag survives switching projects, why SKILL_TAGS is gone, where a report or handoff default comes from before the project has an opinion, why handoff-defaults.ts has one table where report-defaults.ts has two, which surface edits which handoff tier and why a shipped pair offers Reset to default rather than Delete, why an agent's description is written back to its own .md instead of a store, or why agent-fork.ts was split in two."
 metadata:
   type: concept-skill
-  version: "2.9"
-  last-update: f93c8112897952bf5b8e6c7c2597dc50c6f21524
+  version: "2.10"
+  last-update: 
 ---
 
 # Global stores
@@ -101,11 +101,13 @@ Same argument for being global, deliberately different shape: one table instead 
 path-shaped id, a sqlite-free seed module, and two editing surfaces since `034`. All of it is in
 [Handoff defaults](sub-concepts/handoff-defaults.md).
 
-**25 seeded keys since `227`.** `handoff-seeds.ts` gained `scribe/test` (`SCRIBE_TO_TEST`): the
+**30 seeded keys since `239`** (25 before it). `handoff-seeds.ts` gained `scribe/test` (`SCRIBE_TO_TEST`, `227`): the
 scribe's route back to @test when a documentation change needs a test edit the scribe may not make,
 labelled with `SCRIBE_TEST_FOLLOWUP_LABEL` (`scribe-test-label.ts`). The body asks for the edit at most
-once per run, which is what bounds the scribe → test → … → scribe cycle the seeded workflows form. It is
-a new key, so it has no `PRIOR_SEEDS` entry. The module still imports nothing.
+once per task, which is what bounds the scribe → test → … → scribe cycle the seeded workflows form; its
+pre-`239` "once per run" body is `SCRIBE_TO_TEST_V1`, a `PRIOR_SEEDS` entry. `239` also added
+`infra/test` and `scribe/backend|frontend|infra|mobile`, and the builder routes (`builder-followup-routes.ts`).
+The module still imports nothing.
 
 ## The exception: a description is not a store
 

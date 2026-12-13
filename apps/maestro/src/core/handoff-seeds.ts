@@ -48,7 +48,8 @@ const BACKEND_TO_MOBILE =
   "}\n" +
   "```";
 
-const BACKEND_TO_REVIEWER =
+// The `*_TO_REVIEWER_V2` bodies predate `239`; each current one adds RE_REVIEW_FIELD to it.
+const BACKEND_TO_REVIEWER_V2 =
   "```json\n" +
   "{\n" +
   '  "files_added_removed_renamed": ["<list, or \'none\'>"],\n' +
@@ -58,7 +59,7 @@ const BACKEND_TO_REVIEWER =
   "}\n" +
   "```";
 
-const INFRA_TO_REVIEWER =
+const INFRA_TO_REVIEWER_V2 =
   "```json\n" +
   "{\n" +
   '  "files_added_removed_renamed": ["<list, or \'none\'>"],\n' +
@@ -72,13 +73,32 @@ const INFRA_TO_REVIEWER =
 // inside the payload so @test reads the framing on every route, a resume included. `edge_cases` is
 // gone: it listed what the implementer already handled; `failureModes` and `notHandled` replace it.
 // The same shape is written on a direct edge to @test and as test hints for a later @test step
-// (`testHintRoutes`). One builder for the three senders on purpose: this framing is a shared
+// (`testHintRoutes`). One builder for the four senders on purpose: this framing is a shared
 // contract, unlike the per-pair bodies the comment on `SEED_HANDOFFS` warns against factoring.
 const TEST_HINTS_ONLY =
   "Implementer hints, not the test scope. Derive your test plan from the ticket's acceptance criteria and the " +
   "code first, then check these hints against it. They never narrow what you test: this list is biased toward " +
   "what the implementer already handled, and the gaps are what it did not think of.";
 
+// `239`: a builder's PARTIAL route to @test. In a tests-first workflow @test runs before the builder, so
+// the route closes a cycle; the once-per-task rule bounds it and says where a second need goes.
+const PARTIAL_REQUEST_FIELD =
+  '  "partialRequest": "<only when you end with the PARTIAL label that routes to test: the test file or test run you ' +
+  "could not write or make, and why. Use that label at most once per task: a second need goes in notHandled and you " +
+  "end with success. Else 'none'>\"";
+
+// `239`: a builder's re-review route. Every use answers one request made after the review, so the route
+// adds no round the reviewer, refactor or scribe did not ask for.
+const RE_REVIEW_FIELD =
+  '  "fixes_requested_after_review": ["<only when you end with the re-review label: the request (who asked, what for) ' +
+  "=> the fix. One re-review per request: with no new request since your last hand-off, never use that label. Else 'none'>\"]";
+
+/** `body` with one more JSON field line after its last one. */
+function withField(body: string, field: string): string {
+  return body.replace(/\n}\n```$/, () => `,\n${field}\n}\n\`\`\``);
+}
+
+// The `155` shape: the superseded `*_V3` bodies, and the base the current ones add `partialRequest` to.
 function testHints(behavior: string, failureModes: string): string {
   return (
     "```json\n" +
@@ -111,9 +131,19 @@ const BACKEND_TO_TEST_V2 =
   "}\n" +
   "```";
 
-const BACKEND_TO_TEST = testHints(
+// Before `239`.
+const BACKEND_TO_TEST_V3 = testHints(
   "function/endpoint/store method",
   "empty/closed input | missing row | conflict | stale generated copy | edge input"
+);
+const BACKEND_TO_TEST = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+
+const INFRA_TO_TEST = withField(
+  testHints(
+    "module/manifest/playbook",
+    "missing or invalid variable | unexpected plan or diff | not idempotent | edge input"
+  ),
+  PARTIAL_REQUEST_FIELD
 );
 
 const FRONTEND_TO_MOBILE =
@@ -126,7 +156,7 @@ const FRONTEND_TO_MOBILE =
   "}\n" +
   "```";
 
-const FRONTEND_TO_REVIEWER =
+const FRONTEND_TO_REVIEWER_V2 =
   "```json\n" +
   "{\n" +
   '  "files_added_removed_renamed": ["<list, or \'none\'>"],\n' +
@@ -147,10 +177,12 @@ const FRONTEND_TO_TEST_V2 =
   "}\n" +
   "```";
 
-const FRONTEND_TO_TEST = testHints(
+// Before `239`.
+const FRONTEND_TO_TEST_V3 = testHints(
   "component/page",
   "empty/loading/error state | invalid input | missing data | edge input"
 );
+const FRONTEND_TO_TEST = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
 
 const MOBILE_TO_FRONTEND =
   "```json\n" +
@@ -162,7 +194,7 @@ const MOBILE_TO_FRONTEND =
   "}\n" +
   "```";
 
-const MOBILE_TO_REVIEWER =
+const MOBILE_TO_REVIEWER_V2 =
   "```json\n" +
   "{\n" +
   '  "files_added_removed_renamed": ["<list, or \'none\'>"],\n' +
@@ -183,10 +215,17 @@ const MOBILE_TO_TEST_V2 =
   "}\n" +
   "```";
 
-const MOBILE_TO_TEST = testHints(
+// Before `239`.
+const MOBILE_TO_TEST_V3 = testHints(
   "screen/component",
   "empty/loading/error state | offline | invalid input | edge input"
 );
+const MOBILE_TO_TEST = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+
+const BACKEND_TO_REVIEWER = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+const INFRA_TO_REVIEWER = withField(INFRA_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+const FRONTEND_TO_REVIEWER = withField(FRONTEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+const MOBILE_TO_REVIEWER = withField(MOBILE_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 
 const REFACTOR_TO_BACKEND =
   "```json\n" + "{\n" + '  "issues": ["<file:line — description of the problem>"]\n' + "}\n" + "```";
@@ -265,8 +304,18 @@ const REVIEWER_TO_TEST =
 
 // `227`: the scribe's route back to @test, labelled with SCRIBE_TEST_FOLLOWUP_LABEL (scribe-test-label.ts):
 // a documentation change needs a test edit the scribe may not make. The scribe uses it at most once
-// per run, so the scribe -> test -> ... -> scribe cycle the seeded workflows form is bounded.
+// per task, so the scribe -> test -> ... -> scribe cycle the seeded workflows form is bounded.
 const SCRIBE_TO_TEST =
+  "```json\n" +
+  "{\n" +
+  '  "test_edits_needed": ["<file:line - the exact test edit (a pin to widen or update) and the documentation change that requires it>"],\n' +
+  '  "documentation_files_changed": ["<list, or \'none\'>"],\n' +
+  '  "first_request_this_task": "<true; the scribe asks for a test edit at most once per task, so a second need is reported as a known gap instead>"\n' +
+  "}\n" +
+  "```";
+
+// Before `239` (from 254): "once per run", while the orchestrator template already said once per task.
+const SCRIBE_TO_TEST_V1 =
   "```json\n" +
   "{\n" +
   '  "test_edits_needed": ["<file:line - the exact test edit (a pin to widen or update) and the documentation change that requires it>"],\n' +
@@ -274,6 +323,28 @@ const SCRIBE_TO_TEST =
   '  "first_request_this_run": "<true; the scribe asks for a test edit at most once per run, so a second need is reported as a known gap instead>"\n' +
   "}\n" +
   "```";
+
+// `239`: the scribe's route to the builder whose files must change (builder-followup-routes.ts). Once per
+// task, like scribe -> test, which bounds the scribe -> builder -> reviewer -> scribe cycle. One builder
+// for the four receivers on purpose: the bound and the fields are one shared contract.
+function scribeToBuilder(files: string): string {
+  return (
+    "```json\n" +
+    "{\n" +
+    `  "changes_needed": ["<file:line - the exact change to ${files}, and what the scribe found that requires it>"],\n` +
+    '  "test_edits_that_follow": ["<test file:line - the edit that follows from a change above, or \'none\'>"],\n' +
+    '  "documentation_files_changed": ["<list, or \'none\'>"],\n' +
+    '  "documentation_left": ["<what the scribe still has to write once the change is in, or \'none\'>"],\n' +
+    '  "first_request_this_task": "<true; the scribe asks for a change at most once per task, so a second need is reported as a known gap instead>"\n' +
+    "}\n" +
+    "```"
+  );
+}
+
+const SCRIBE_TO_BACKEND = scribeToBuilder("application code, a generated file's source or a published plugin doc");
+const SCRIBE_TO_FRONTEND = scribeToBuilder("a component, a page, user-facing text or a published plugin doc");
+const SCRIBE_TO_MOBILE = scribeToBuilder("a screen, a component, user-facing text or a published plugin doc");
+const SCRIBE_TO_INFRA = scribeToBuilder("a manifest, a module, a generated file's source or a published plugin doc");
 
 const TEST_TO_BACKEND =
   "```json\n" +
@@ -384,7 +455,7 @@ const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V5.replace(
 );
 
 /**
- * The 24 handoff protocols Maestro ships, keyed `"<sender>/<receiver>"` — the JSON shape a sender
+ * The 30 handoff protocols Maestro ships, keyed `"<sender>/<receiver>"` — the JSON shape a sender
  * writes VERBATIM to `.claude/channels/<scope>/<receiver>/<sender>.1.md` (`036`, scoped by `144`).
  *
  * Written out one constant per pair, deliberately NOT factored through shared helpers even where
@@ -406,6 +477,7 @@ export const SEED_HANDOFFS: Record<string, string> = {
   "frontend/reviewer": FRONTEND_TO_REVIEWER,
   "frontend/test": FRONTEND_TO_TEST,
   "infra/reviewer": INFRA_TO_REVIEWER,
+  "infra/test": INFRA_TO_TEST,
   "mobile/frontend": MOBILE_TO_FRONTEND,
   "mobile/reviewer": MOBILE_TO_REVIEWER,
   "mobile/test": MOBILE_TO_TEST,
@@ -419,6 +491,10 @@ export const SEED_HANDOFFS: Record<string, string> = {
   "reviewer/refactor": REVIEWER_TO_REFACTOR,
   "reviewer/scribe": REVIEWER_TO_SCRIBE,
   "reviewer/test": REVIEWER_TO_TEST,
+  "scribe/backend": SCRIBE_TO_BACKEND,
+  "scribe/frontend": SCRIBE_TO_FRONTEND,
+  "scribe/infra": SCRIBE_TO_INFRA,
+  "scribe/mobile": SCRIBE_TO_MOBILE,
   "scribe/test": SCRIBE_TO_TEST,
   "test/backend": TEST_TO_BACKEND,
   "test/frontend": TEST_TO_FRONTEND,
@@ -469,6 +545,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "backend/reviewer": [
+    BACKEND_TO_REVIEWER_V2,
     "```json\n" +
       "{\n" +
       '  "handoff_details": {\n' +
@@ -481,6 +558,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "backend/test": [
+    BACKEND_TO_TEST_V3,
     BACKEND_TO_TEST_V2,
     "```json\n" +
       "{\n" +
@@ -506,6 +584,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "frontend/reviewer": [
+    FRONTEND_TO_REVIEWER_V2,
     "```json\n" +
       "{\n" +
       '  "handoff_details": {\n' +
@@ -518,6 +597,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "frontend/test": [
+    FRONTEND_TO_TEST_V3,
     FRONTEND_TO_TEST_V2,
     "```json\n" +
       "{\n" +
@@ -542,7 +622,9 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "}\n" +
       "```",
   ],
+  "infra/reviewer": [INFRA_TO_REVIEWER_V2],
   "mobile/reviewer": [
+    MOBILE_TO_REVIEWER_V2,
     "```json\n" +
       "{\n" +
       '  "handoff_details": {\n' +
@@ -555,6 +637,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "mobile/test": [
+    MOBILE_TO_TEST_V3,
     MOBILE_TO_TEST_V2,
     "```json\n" +
       "{\n" +
@@ -666,6 +749,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "}\n" +
       "```",
   ],
+  "scribe/test": [SCRIBE_TO_TEST_V1],
   "test/backend": [
     "```json\n" +
       "{\n" +

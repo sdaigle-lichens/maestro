@@ -5,6 +5,7 @@
 // here it is just a parameter, and the caller decides where it comes from (M3 replaces the
 // ["backend"] default with repo detection).
 
+import { builderFollowupRoutes } from "./builder-followup-routes.js";
 import { placeConditionLabels } from "./label-layout.js";
 import { MANAGER_DIRECTION_CHANGE_LABEL } from "./manager-review-label.js";
 import { SCRIBE_TEST_FOLLOWUP_LABEL } from "./scribe-test-label.js";
@@ -195,6 +196,10 @@ export function buildWorkflow(
   } else {
     for (const a of impl) edges.push(c(MANAGER_REVIEW_ID, a, MANAGER_DIRECTION_CHANGE_LABEL));
   }
+
+  // `239`: a partial hand-off from a builder or the scribe, and a fix made after the review. Last, so
+  // the sides and label positions of the edges above stay as they were.
+  for (const r of builderFollowupRoutes(impl)) edges.push(c(r.from, r.to, r.label));
 
   return placeConditionLabels({ name, nodes, edges }, skillCount);
 }

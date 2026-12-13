@@ -36,7 +36,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { SCRIBE_BUILDER_PARTIAL_LABEL } from "./builder-followup-routes.js";
 import type { ReportDefault } from "./contracts.js";
+import { SCRIBE_TEST_FOLLOWUP_LABEL } from "./scribe-test-label.js";
 
 export type { ReportDefault };
 
@@ -272,7 +274,26 @@ const SCRIBE_REPORT_V1 =
 // `112`'s acknowledgement line lived only in the SubagentStart block, which a RESUMED scribe never
 // gets. Both rules travel here (and in plugins/maestro/agents/scribe.md), in the order
 // `parseGapsHandled` and `lastHandoffLabel` read them: the gap line first, the HANDOFF line last.
-function scribeEndingNote(gapsDir: string): string {
+//
+// `239` (from 254): an unfinished scribe picks its label by which files must still change. A prior body
+// must stay character-for-character what shipped, so the sentence it had is kept as `_V1`.
+const SCRIBE_UNFINISHED_V1 =
+  "When you could not finish, end with a condition label from your injected routes when one fits, " +
+  "else `HANDOFF: partial` with the reason in the body: the orchestrator's unrouted check stops there and asks the user.";
+
+const SCRIBE_UNFINISHED =
+  "When an edit you may not make is left, pick the label by the files that must still change:\n" +
+  `   - Every remaining edit is in a test file (a pin to widen or update): \`HANDOFF: ${SCRIBE_TEST_FOLLOWUP_LABEL}\`.\n` +
+  "   - Any other file must change too, even when the test edit follows from it: " +
+  `\`HANDOFF: ${SCRIBE_BUILDER_PARTIAL_LABEL}\`. When your injected routes hold one such label per builder, ` +
+  "copy the one that names the builder of those files.\n" +
+  "   - Your injected routes have no such label: `HANDOFF: partial` with the reason in the body. The orchestrator's " +
+  "unrouted check stops there and asks the user. Write the bare word only in this case: where the label above " +
+  "exists, `partial` is read as that label.\n" +
+  "   Use each of the first two labels at most once per task: report a second need as a known gap in the body " +
+  "and end with `HANDOFF: success`.";
+
+function scribeEndingNote(gapsDir: string, unfinished: string): string {
   return (
     "End your final message with these plain-text lines, in this order:\n" +
     "\n" +
@@ -283,20 +304,21 @@ function scribeEndingNote(gapsDir: string): string {
     "2. `HANDOFF: <label>` — always last. `HANDOFF: success` when the documentation is done, even if you " +
     "skipped a step (a graph refresh skipped for lack of a tsconfig, targets left to enrich): report skipped " +
     "steps in the report body, never through the label. `done` or `complete` is not a label — no workflow " +
-    "routes it. When you could not finish, end with a condition label from your injected routes when one fits, " +
-    "else `HANDOFF: partial` with the reason in the body: the orchestrator's unrouted check stops there and asks the user."
+    "routes it. " +
+    unfinished
   );
 }
 
 // The body before `144` scoped the scribe lane's path.
-const SCRIBE_REPORT_V3 = SCRIBE_REPORT_V1 + "\n\n" + scribeEndingNote(".claude/channels/scribe/");
+const SCRIBE_REPORT_V3 = SCRIBE_REPORT_V1 + "\n\n" + scribeEndingNote(".claude/channels/scribe/", SCRIBE_UNFINISHED_V1);
 
 // The body before `148` made the scribe report list per-file evidence.
-const SCRIBE_REPORT_V4 = SCRIBE_REPORT_V1 + "\n\n" + scribeEndingNote(".claude/channels/<scope>/scribe/");
+const SCRIBE_REPORT_V4 =
+  SCRIBE_REPORT_V1 + "\n\n" + scribeEndingNote(".claude/channels/<scope>/scribe/", SCRIBE_UNFINISHED_V1);
 
 // `148`: a count tells the reader nothing checkable, so the report names each file, the source it
 // was verified against, any stamp failure, and what was deliberately left alone. Project-neutral.
-const SCRIBE_REPORT =
+const scribeReport = (unfinished: string): string =>
   "Always return a JSON report at the end of your work. Output it as a fenced `json` code block:\n" +
   "\n" +
   "```json\n" +
@@ -330,10 +352,15 @@ const SCRIBE_REPORT =
   "\n" +
   "The scribe is read-only on application code and on published or generated files: never edit them.\n" +
   "\n" +
-  scribeEndingNote(".claude/channels/<scope>/scribe/") +
+  scribeEndingNote(".claude/channels/<scope>/scribe/", unfinished) +
   "\n\n" +
   '"Claude files" covers any file under `.claude/agents/`, `.claude/rules/`, or `.claude/skills/`. ' +
   "Use the counts to keep the handoff message small — do not list individual file names unless the caller asks.";
+
+// The body before `239` split the unfinished rule by the files that must still change.
+const SCRIBE_REPORT_V5 = scribeReport(SCRIBE_UNFINISHED_V1);
+
+const SCRIBE_REPORT = scribeReport(SCRIBE_UNFINISHED);
 
 function testReportBody(gapsNote: string): string {
   return (
@@ -623,7 +650,7 @@ const PRIOR_SEEDS: Record<string, string[]> = (() => {
       backendLikeV5("mobile"),
     ],
     infra: [backendLikeV3("infra"), backendLikeV4("infra"), backendLikeV5("infra")],
-    scribe: [SCRIBE_REPORT_V2, SCRIBE_REPORT_V1, SCRIBE_REPORT_V3, SCRIBE_REPORT_V4],
+    scribe: [SCRIBE_REPORT_V2, SCRIBE_REPORT_V1, SCRIBE_REPORT_V3, SCRIBE_REPORT_V4, SCRIBE_REPORT_V5],
     test: [
       testV1,
       testV2,

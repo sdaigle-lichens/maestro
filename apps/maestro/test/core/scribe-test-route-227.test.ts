@@ -63,11 +63,11 @@ describe("227: the scribe -> test handoff details", () => {
     }
   });
 
-  it("the seeded body is valid JSON, names the test edit, and caps the route at once per run", () => {
+  it("the seeded body is valid JSON, names the test edit, and caps the route at once per task", () => {
     const body = SEED_HANDOFFS["scribe/test"];
     const json = JSON.parse(body.replace(/^```json\n/, "").replace(/\n```$/, ""));
     expect(Object.keys(json)).toContain("test_edits_needed");
-    expect(body).toContain("at most once per run");
+    expect(body).toContain("at most once per task");
   });
 
   it("resolves through the three tiers: project file, then global store, then bundled seed", () => {
@@ -101,7 +101,7 @@ describe("227: the scribe -> test handoff details", () => {
 // The loop is bounded because (1) no seeded workflow lets the scribe reach @test by success edges, so
 // the only way back is the one labelled condition edge the scribe chooses to end with, (2) @test then
 // continues down its normal success path to the scribe again, and (3) the handoff details tell the
-// scribe to use the route at most once per run (above). The runtime has no per-edge counter.
+// scribe to use the route at most once per task (above). The runtime has no per-edge counter.
 describe("227: the scribe -> test route cannot loop without a bound", () => {
   const successReach = (w: MaestroWorkflowV3, from: string): Set<string> => {
     const seen = new Set<string>();

@@ -101,7 +101,11 @@ describe("183: scribe routes test edits it cannot make to @test", () => {
       .filter((e) => e.from === "scribe" && e.kind === "condition")
       .map((e) => ({ label: e.label! }));
     expect(checkRoute(`HANDOFF: ${SCRIBE_TEST_FOLLOWUP_LABEL}`, routes, "default")).toBeNull();
-    expect(checkRoute("HANDOFF: partial", routes, "default")?.kind).toBe("unrouted");
+    // `239`: the bare word is a near miss of the one `PARTIAL: …` edge the scribe has, and still
+    // unrouted in a workflow without that edge (a project that has not taken the drift offer).
+    expect(checkRoute("HANDOFF: partial", routes, "default")?.kind).toBe("near_miss");
+    const without = routes.filter((r) => !r.label.startsWith("PARTIAL"));
+    expect(checkRoute("HANDOFF: partial", without, "default")?.kind).toBe("unrouted");
   });
 
   it("this repo's own workflows with scribe and test carry the route", async () => {
