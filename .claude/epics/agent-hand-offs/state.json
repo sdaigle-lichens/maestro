@@ -2,10 +2,96 @@
   "slug": "agent-hand-offs",
   "created_at": "2026-12-11T23:44:15.341Z",
   "manager": {
-    "name": "maestro-mgr-4b10fd26",
-    "set_at": "2026-12-11T23:44:15.342Z",
-    "session_id": "4b10fd26-96a2-4984-9881-3d934cc11ac3"
+    "name": "maestro-mgr-3c123c0f",
+    "set_at": "2026-12-13T01:49:50.773Z",
+    "session_id": "3c123c0f-2a7e-4b84-b3f0-d9cfd0afa3b7"
   },
-  "workers": [],
-  "log": []
+  "workers": [
+    {
+      "name": "agent-hand-offs-239",
+      "task": "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+      "pane": "w9:p44",
+      "added_at": "2026-12-13T01:55:53.189Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "agent-hand-offs-225",
+      "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+      "pane": "w9:p45",
+      "added_at": "2026-12-13T01:56:03.137Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "agent-hand-offs-275",
+      "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "pane": "w9:p46",
+      "added_at": "2026-12-13T01:56:09.244Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    }
+  ],
+  "log": [
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.review.md",
+      "at": "2026-12-13T02:15:00.081Z",
+      "from": "agent-hand-offs-239"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.review.md",
+      "at": "2026-12-13T02:17:45.805Z",
+      "from": "agent-hand-offs-225"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T02:28:22.701Z"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T02:28:25.694Z"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.review.md",
+      "at": "2026-12-13T02:36:37.153Z",
+      "from": "agent-hand-offs-275"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T02:45:02.638Z"
+    }
+  ],
+  "boundaries": {
+    "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac"
+  }
 }

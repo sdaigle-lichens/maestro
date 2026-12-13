@@ -54,6 +54,11 @@ containerized-workers manager's request (n007): this epic owns 255. Whoever merg
 `pnpm refresh:runtime`, takes the next patch, re-runs parity and full verify. The epic end boundary
 must be re-run with `--force` after these land.
 
+**Revised (user's ticket review, 2026-12-10; recorded 2026-12-12):** 254 and 255 were closed without
+work. 254 is folded into containerized-workers 239, 255 into containerized-workers 213 (items 10 and
+11), so the order proposed in note n008 (241, 257, then 255) no longer concerns this epic. 253 is the
+only open task: base `main` (origin/HEAD), no version bump expected, no shared surface with a sibling.
+
 ## Follow-ups (remind the user)
 
 - [x] (PR #25 merged; report run and shown to the user, applying is theirs) **After the 161+162 PR merges:** remind the user to run

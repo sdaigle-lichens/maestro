@@ -1572,9 +1572,10 @@
     }
   },
   "253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "install-update-hygiene"
+    "epic": "install-update-hygiene",
+    "unmerged": true
   },
   "254-the-scribe-uses-the-scribe-to-test-route-only-when-every-remaining-edit-is-a-test-edit-and-ends-partial-when-a-source-change-is-needed-too.md": {
     "status": "done",
@@ -1789,11 +1790,12 @@
     "epic": "containerized-workers"
   },
   "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "252-post-mortems-are-recorded-without-asking-and-the-manager-presents-the-epic-s-unreviewed-items-on-request.md"
     ],
-    "epic": "manager-worker-messaging"
+    "epic": "manager-worker-messaging",
+    "unmerged": true
   },
   "281-a-docker-worker-cannot-delete-or-move-another-worktree-s-git-registration.md": {
     "status": "done",
@@ -1874,11 +1876,12 @@
     "epic": "containerized-workers"
   },
   "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "256-a-docker-worker-cannot-write-into-the-main-checkout-except-its-shared-records-and-its-scribe-stamp-lands-in-its-own-worktree.md"
     ],
-    "epic": "host-workers"
+    "epic": "host-workers",
+    "unmerged": true
   },
   "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md": {
     "status": "blocked",

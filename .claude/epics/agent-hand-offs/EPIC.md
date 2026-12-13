@@ -17,6 +17,8 @@ Out: where channel files are stored for a worktree session (294, epic `host-work
 - 229 is folded into 225, and 254 into 239. 243's two findings are parts (8) and (9) of 225.
 - No payload-timing rule in the template: the SubagentStart hook already injects the payload requirement (225).
 - 275's hook point is decided from the Claude Code documentation, not from a live run. If the live check contradicts it, the worker stops and reports.
+- 239 (manager review m001, 2026-12-12): with several builders, the scribe-to-builder label ends with ` (<builder>)`, and a bare `HANDOFF: partial` with exactly one PARTIAL edge from the sender routes along it. Loop bounds are stated in the handoff details and pinned by tests, as in 227. 275 accepts the suffixed label (told 2026-12-12).
+- 225 (manager review m002): the manager skill's handling of a `blocked` stop sent as a report is not in 225 (host-workers 291 is editing that skill). It goes to the user as a follow-up, with 225's follow-ups on `of` exiting 0 for a missing or corrupt status.json and on handoff-issues printing the payload shape.
 
 ## Merge plan
 

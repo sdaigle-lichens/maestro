@@ -25,6 +25,62 @@
       "topic": "main moves during a merge turn",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+        "session": "manager-worker-messaging-280"
+      },
+      "at": "2026-12-13T02:37:19.706Z",
+      "description": "The test agent ended its FAIL report with 'HANDOFF: test -> backend', which matches no condition edge of the Backend workflow, so routing stopped and the user had to choose the obvious 'FAIL: backend code' edge",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: test -> backend",
+      "topic": "handoff label not an edge label",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+        "session": "manager-worker-messaging-280"
+      },
+      "at": "2026-12-13T02:37:20.145Z",
+      "description": "Two success payloads were not written by their agents in this worktree run: the test agent said its route's channel path was not in its context, and the reviewer's Write to the main checkout's channels was refused by the auto-mode classifier. The orchestrator wrote both files",
+      "evidence": "handoff-issues: NO PAYLOAD written for HANDOFF: success (test -> reviewer/test.1.md, reviewer -> scribe/reviewer.1.md)",
+      "topic": "channel payload not written from worktree",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+        "session": "manager-worker-messaging-280"
+      },
+      "at": "2026-12-13T02:37:20.590Z",
+      "description": "The first close-worker gate let an unreadable launch record and non-herdr pane words (focused, all, 1) through; the test step caught both and one backend loop-back fixed them",
+      "evidence": "test round 1: defectClass unverified-input-admitted-by-close-gate, 6 failing tests in worker-close-280.test.ts",
+      "topic": "gate admits unreadable or unverified input",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+        "session": "manager-worker-messaging-280"
+      },
+      "at": "2026-12-13T02:37:21.039Z",
+      "description": "The scribe's skills stamp failed with EROFS on the worktree's .claude/skills (sandbox write-denied there), so it applied the version metadata by hand with Edit",
+      "evidence": "skills stamp exit 9: EROFS on .claude/skills/workers-and-landing/SKILL.md in maestro-task-280",
+      "topic": "sandbox blocks skills stamp in worktree",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

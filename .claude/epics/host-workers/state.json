@@ -2,11 +2,32 @@
   "slug": "host-workers",
   "created_at": "2026-12-11T23:44:15.226Z",
   "manager": {
-    "name": "maestro-mgr-4b10fd26",
-    "set_at": "2026-12-11T23:44:15.227Z",
-    "session_id": "4b10fd26-96a2-4984-9881-3d934cc11ac3"
+    "name": "maestro-mgr-90c5f993",
+    "set_at": "2026-12-13T01:24:36.473Z",
+    "session_id": "90c5f993-0905-41b2-801f-c371ea0f2606"
   },
-  "workers": [],
+  "workers": [
+    {
+      "name": "host-workers-291",
+      "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "pane": "w9:p3Y",
+      "added_at": "2026-12-13T01:30:28.502Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "host-workers-222",
+      "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "pane": "w9:p48",
+      "added_at": "2026-12-13T02:28:19.991Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    }
+  ],
   "log": [
     {
       "kind": "report",
@@ -28,14 +49,141 @@
       "task": "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
       "file": "inbox/r003-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
       "at": "2026-12-12T22:46:19.547Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "at": "2026-12-13T01:24:50.077Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "at": "2026-12-13T01:24:50.162Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.review.md",
+      "at": "2026-12-13T01:36:50.686Z",
+      "from": "host-workers-291"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T01:49:29.242Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "manager-worker-messaging",
+      "from": "maestro-mgr-f76ef424",
+      "subject": "280 and 291 both edit the manager skill and bump the plugin version",
+      "file": "inbox/n001-from-manager-worker-messaging.md",
+      "at": "2026-12-13T01:53:13.779Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-manager-worker-messaging.md",
+      "at": "2026-12-13T01:53:40.427Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md",
+      "at": "2026-12-13T01:53:40.559Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "file": "inbox/r004-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "at": "2026-12-13T02:03:11.128Z",
+      "from": "host-workers-291"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "at": "2026-12-13T02:10:13.444Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.review.md",
+      "at": "2026-12-13T02:56:33.831Z",
+      "from": "host-workers-222"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T02:58:56.743Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "file": "inbox/r005-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "at": "2026-12-13T02:59:15.387Z",
+      "from": "host-workers-291"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "file": "inbox/r006-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "at": "2026-12-13T02:59:37.499Z",
+      "from": "host-workers-291"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "at": "2026-12-13T03:01:10.644Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+      "at": "2026-12-13T03:01:48.496Z",
+      "by": "maestro-mgr-90c5f993"
     }
   ],
+  "boundaries": {
+    "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac"
+  },
   "tested": {
     "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
       "commit": "5fee151c9fbc4858195abf8c18e1897ecf20dc2e",
       "base": "54e18dce369209120c09a76ba39bb1aca96ec29c",
       "result": "green",
       "at": "2026-12-12T22:32:58.330Z"
+    },
+    "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md": {
+      "commit": "9b0398b4a820f49257cbb743cf8ce5b794aff531",
+      "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac",
+      "result": "green",
+      "at": "2026-12-13T02:47:59.580Z"
     }
   }
 }

@@ -2,9 +2,9 @@
   "slug": "manager-worker-messaging",
   "created_at": "2026-12-05T16:31:09.639Z",
   "manager": {
-    "name": "maestro-mgr-2c1955aa",
-    "set_at": "2026-12-11T23:57:31.031Z",
-    "session_id": "2c1955aa-4745-4f1c-9895-1b860d4e83a6"
+    "name": "maestro-mgr-f76ef424",
+    "set_at": "2026-12-13T01:51:31.811Z",
+    "session_id": "f76ef424-39be-4a9a-abe5-8dedf5bcd532"
   },
   "workers": [
     {
@@ -76,6 +76,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-12T16:47:30.463Z"
+    },
+    {
+      "name": "manager-worker-messaging-280",
+      "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "pane": "w9:p43",
+      "added_at": "2026-12-13T01:54:46.341Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -791,6 +801,52 @@
       "task": "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
       "file": "inbox/r035-247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
       "at": "2026-12-12T21:20:01.266Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r032",
+      "file": "inbox/r032-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-13T01:52:55.250Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "ack",
+      "id": "r033",
+      "file": "inbox/r033-296-the-epic-doorbell-s-events-are-valid-json-rpc-messages-so-claude-code-delivers-them-and-the-manager-wakes-up.md",
+      "at": "2026-12-13T01:52:55.438Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "ack",
+      "id": "r034",
+      "file": "inbox/r034-247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
+      "at": "2026-12-13T01:52:55.572Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "ack",
+      "id": "r035",
+      "file": "inbox/r035-247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md",
+      "at": "2026-12-13T01:52:55.724Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.review.md",
+      "at": "2026-12-13T02:19:10.707Z",
+      "from": "manager-worker-messaging-280"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T02:19:25.216Z",
+      "by": "maestro-mgr-f76ef424"
     }
   ],
   "boundaries": {

@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "worker",
+        "task": "253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md",
+        "session": "install-update-hygiene-253"
+      },
+      "at": "2026-12-13T02:29:13.998Z",
+      "description": "The root just lint-file recipe lints nothing for files under apps/: the root eslint.config.mjs ignores apps/** and packages/**, so it prints only an ignored-file warning that the test agent read as 0 errors. Lint on the app was unverified until the orchestrator ran the app's own ESLint.",
+      "evidence": "test agent: just lint-file ... 0 errors (ignored-file warning only); reviewer: root eslint.config.mjs ignores apps/**",
+      "topic": "lint-file skips apps",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md",
+        "session": "install-update-hygiene-253"
+      },
+      "at": "2026-12-13T02:29:14.452Z",
+      "description": "Worktree run: the auto mode check denied the frontend agent's Write of its channel file into the main checkout (.claude/channels/task-253/test/frontend.1.md). The orchestrator did not write it in the agent's place, since it was a denied action, and passed the payload in the test agent's prompt instead. The later test and reviewer channel writes succeeded, so the denial is intermittent.",
+      "evidence": "frontend report: auto mode check denied my Write to .../channels/task-253/test/frontend.1.md; handoff-issues: NO PAYLOAD written",
+      "topic": "channel write denied in worktree",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}

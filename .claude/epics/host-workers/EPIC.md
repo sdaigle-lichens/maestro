@@ -19,7 +19,11 @@ Cross-epic: `containerized-workers` 292 is blocked by 222 and 294. 288, 289 and 
 - **Docker is the isolated runtime; a host worker is not isolated (user, 2026-12-11).** 291 is documentation only. The evidence is in 291's Manager direction and in `.claude/epics/containerized-workers/probe-291/` (the folder stays there, tickets point to it).
 - **Session state stays in the worktree, with a pointer in main (user, 2026-12-11; design `074`).** Asked twice, kept twice. Only shared records (tasks, claims, epics, channels, metrics, logs) go to main.
 - **Hold on host workers (user, 2026-12-11):** no host worker starts until 293 merges, then only for trusted tasks. Until 294 also merges, a host worker's hand-offs between agents may fail.
-- The tickets here are built by Docker workers (`worker_runtime: docker`). Anything that needs a real host worker is a step for the user, named in the done report.
+- The tickets here were built by Docker workers until 2026-12-12. Since b993a8bc `worker_runtime` is unset, so new workers run on the host.
+- **The live host check of 294 runs on 291 (user, 2026-12-12).** 291 starts alone, as a host worker; 222 and 234 are held until the check passes. The steps are in `inbox/r001-...`. **Result:** everything 294 changed passes; the second agent's starting context was cut to a preview, so it did not see the hand-off or its HANDOFF labels (details in 294's task file, post-mortem item p001). The user approved starting 222 (2026-12-13) and asked for an investigation of the cut context before any ticket.
+- **Cut starting context, findings (2026-12-13):** Claude Code's hooks page gives a 10,000-character cap per hook output string (read through a summary, not word for word); over it the agent gets a 2,000-character preview and a file path. Measured with `maestro-inject-agent-context.cjs` in a throwaway project with this project's config (approximate, longer paths than the real ones; the user's global report defaults not included), in characters without / with 291's 3,008-character hand-off: backend 10,157 / 13,314 in main and 12,169 / 15,380 in a worktree; test 8,224 / 11,378 and 10,146 / 13,351; scribe 5,184 / 8,340 and 7,077 / 10,286; reviewer 4,122 / 7,280 and 6,092 / 9,305. So it is not specific to host workers. The hook retires the hand-off and logs it as delivered whatever its size. Docker workers get an extra note on top; not measured.
+- **291 and `manager-worker-messaging` 280 (n001, 2026-12-13):** no fixed merge order; the later one rebases and takes the next patch version.
+- **Missing dependencies in a host worker's pnpm worktree (user, 2026-12-12).** When `$GUARDRAILS_PNPM_STORE` is set and a Maestro command prints a STOP notice about them, the manager runs the worktree install command from `.claude/rules/guardrails.md` itself, once, then re-runs the Maestro command to confirm. If the install exits non-zero, the dependencies count as not installed even if the notice is gone, and the user gets the `!` command. Not for Docker workers.
 
 ## Merge plan
 
@@ -33,7 +37,7 @@ Cross-epic: `containerized-workers` 292 is blocked by 222 and 294. 288, 289 and 
 
 **Order (user, 2026-12-11):** 293, then 294 (they may run side by side). 222 and 291 after 293. 234 in any order: its first step is a live check the user runs.
 
-**Starting workers:** `ready` lists oldest first, so it marks 234 and 291 `[spawn]` before 293 and 294. Follow this table instead: offer 293 and 294 first, and 291 only once 293 is merged. The user has approved starting 293; they have not yet answered about 294. The worker cap (`max_parallel_workers`, 2) counts per epic, not across epics.
+**Starting workers (2026-12-12):** 293 and 294 are merged (plugin 0.16.61). Remaining order: 291 alone, then 222 once the live host check passes, then 234. `ready` marks all three `[spawn]`; follow this order instead. The worker cap (`max_parallel_workers`, 6) counts per epic, not across epics.
 
 Every open plugin task of every epic also changes `plugin.json`, the generated libs and their mirrors: whoever merges second rebases, rebuilds the libs and takes the next patch version. After each merge the merger re-runs the full suite on the merged result, and the user runs `! pnpm refresh:runtime`.
 

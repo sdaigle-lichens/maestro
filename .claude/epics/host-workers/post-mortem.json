@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-90c5f993"
+      },
+      "at": "2026-12-13T01:53:18.607Z",
+      "description": "A subagent's SubagentStart context was replaced by a 2KB preview and a file path. The test agent did not see the backend hand-off or its HANDOFF route labels, ended with an invalid HANDOFF line and had to be asked again. The session log still records the hand-off as delivered. The size limit is assumed, not measured.",
+      "evidence": "task 291, session 389d0212, agent a17bdee76eeb9b8c0, 2026-12-13T01:49:42Z; worker's account: cat of the saved additionalContext file failed with No such file or directory; hand-off read from the consumed channel file",
+      "topic": "subagent start context cut to a preview",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+        "session": "host-workers-291"
+      },
+      "at": "2026-12-13T02:03:11.579Z",
+      "description": "The test agent got only a 2KB preview of its injected starting context and could not open the saved full copy from the sandboxed shell, so it never saw its HANDOFF routes, guessed an invalid label and addressed its payload to the wrong agent. It had to be resumed for a corrected line.",
+      "evidence": "test ended 'HANDOFF: pass -> scribe'; its first cat of the SubagentStart additionalContext file in the session tool-results folder gave 'No such file or directory'",
+      "topic": "injected context truncated",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
+        "session": "host-workers-291"
+      },
+      "at": "2026-12-13T02:03:12.041Z",
+      "description": "The first round of published docs overstated two protections (the write guard before the task is claimed, and Docker branch refs), although the probe record and the task-queue skill already held the contrary facts. It cost one review loop.",
+      "evidence": "reviewer round 1 FAIL: sandbox.md:88-90 contradicted by probe round 2 check A6; herdr.md:158-165 contradicted by epics.md:502",
+      "topic": "docs overstate protection",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-90c5f993"
+      },
+      "at": "2026-12-13T03:01:53.998Z",
+      "description": "The full suite cannot go green inside a host worker's sandbox: worktree-broken-registration-281.test.ts writes a fixed /tmp/maestro-recover-task-281 path (mkdir: Read-only file system). 291 needed the user to run the verification outside the sandbox.",
+      "evidence": "291 report r005; verify log .claude/logs/verify-20261213T024759.log",
+      "topic": "fixed tmp path in a test blocks sandboxed full suite",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}
