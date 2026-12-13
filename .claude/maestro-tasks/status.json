@@ -2003,7 +2003,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "75b54e0328a11ccc5351e6f1f0dcbb2576cddf3d",
+      "at": "2026-12-13T22:23:47.439Z"
+    }
   },
   "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md": {
     "status": "ready",
