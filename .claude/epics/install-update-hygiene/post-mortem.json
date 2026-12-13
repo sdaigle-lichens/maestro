@@ -51,6 +51,62 @@
       "topic": "approvals_in_manager not applied to host worker",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+        "session": "install-update-hygiene-301"
+      },
+      "at": "2026-12-13T13:06:07.744Z",
+      "description": "The forked test agent ended with an unroutable HANDOFF (test -> orchestrator ...) and wrote its payload to channels/task-301/orchestrator/ instead of reviewer/; it said the injected route names were not in its context. Needed a resume to fix.",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: test -> orchestrator (pass; defectClass null; full suite left to the landing); session start warned test is a fork behind its template",
+      "topic": "test agent handoff routes missing",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+        "session": "install-update-hygiene-301"
+      },
+      "at": "2026-12-13T13:06:07.845Z",
+      "description": "SubagentStart injected a skill fast-test-suite into the test agent that the Skill tool reports as Unknown skill; it is not a project skill or listed skill.",
+      "evidence": "test report: the injected test skill fast-test-suite returned Unknown skill from the Skill tool",
+      "topic": "unknown injected skill",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+        "session": "install-update-hygiene-301"
+      },
+      "at": "2026-12-13T13:06:07.932Z",
+      "description": "maestro-task-status worktree stopped because the main checkout's .git/config.lock was an empty read-only file (likely a sandbox placeholder); the user had to rm it by hand before the worktree check could pass.",
+      "evidence": "worktree stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox config.lock placeholder",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+        "session": "install-update-hygiene-301"
+      },
+      "at": "2026-12-13T13:06:08.039Z",
+      "description": "scribe's skills stamp of task-queue failed with EROFS on the worktree's .claude/skills (sandbox deny); scribe applied the stamp lines by hand with Edit.",
+      "evidence": "skills stamp task-queue --bump minor: EROFS: read-only file system, open .../maestro-task-301/.claude/skills/task-queue/SKILL.md",
+      "topic": "skills stamp blocked by sandbox",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

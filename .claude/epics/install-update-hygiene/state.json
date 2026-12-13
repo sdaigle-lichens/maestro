@@ -510,6 +510,39 @@
       "file": "inbox/n010-from-host-workers.md",
       "at": "2026-12-13T13:00:17.450Z",
       "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.review.md",
+      "at": "2026-12-13T13:02:44.864Z",
+      "from": "install-update-hygiene-302"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T13:03:04.097Z",
+      "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "file": "inbox/r013-301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "at": "2026-12-13T13:06:24.626Z",
+      "from": "install-update-hygiene-301"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "at": "2026-12-13T13:16:15.186Z",
+      "by": "maestro-mgr-26b3a118"
     }
   ],
   "boundaries": {

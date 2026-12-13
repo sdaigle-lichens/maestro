@@ -150,6 +150,21 @@
       "file": "inbox/n003-from-host-workers.md",
       "at": "2026-12-13T13:00:18.479Z",
       "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "file": "inbox/r002-275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "at": "2026-12-13T13:19:09.844Z",
+      "from": "agent-hand-offs-275"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "at": "2026-12-13T13:19:46.122Z",
+      "by": "maestro-mgr-3c123c0f"
     }
   ],
   "boundaries": {

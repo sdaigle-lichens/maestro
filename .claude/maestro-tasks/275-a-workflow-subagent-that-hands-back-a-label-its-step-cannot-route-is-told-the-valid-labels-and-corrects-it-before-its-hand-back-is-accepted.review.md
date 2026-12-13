@@ -29,6 +29,41 @@ A new PreToolUse hook, `maestro-handback-gate`, matched on `SubagentHandback|Sen
 - 239: merge order is unchanged (239 first, this branch rebases). The rebase overlaps on `handoff-label.ts`/`handoff-check.ts` and the regenerated `maestro-session.cjs`, which is rebuilt, never hand-merged.
 - Other open plugin tasks (213, 238, 273, 274): the version, the libs and the mirrors overlap. Whichever merges second rebuilds.
 
+## Commit request (task branch task-275, on top of 58bc5d0a)
+
+Files: the 24 paths in `git -C /home/superadmin/gits/maestro-task-275 status --short`, all made by this task. They are:
+- the code and tests listed under Touches;
+- the refreshed `.claude/scripts` mirrors and the new `maestro-handback-gate.cjs`;
+- `.claude/settings.json` (adds only the PreToolUse `SubagentHandback|SendMessage` entry for the gate);
+- `.claude/maestro.json` (runtimeVersion 0.16.61 → 0.16.62 only);
+- the maestro-architecture `hooks.md` and `handoff-contract.md`, `guard-design/SKILL.md` (1.0 → 1.1) and `scribe-output/guard-design.ast.json`.
+
+Verified on the working tree: `pnpm --filter maestro typecheck` clean; vitest `handback-gate-275` + `parity` 88/88; 20 related handoff/interim/registration files 488/488; `interim-stop-160-gaps` + `qa-probes-187-round3` passed (5 expected-fail); lint clean. Full verification left to the landing (it runs after the rebase onto main, 7bd98943 with 239).
+
+Live checks (user): installed mode, run 1 found a defect, now fixed; installed mode, run 2 and plugin mode, run 3 both observed the refusal with the full label list; Docker worker unverified. Raw results: `.claude/maestro-tasks/notes/275-live-checks.md`.
+
+After this commit: rebase onto main, take the next free plugin patch version, rebuild the libs (the user runs refresh:runtime), and a second commit for those, which gets its own approval.
+
+Proposed message:
+
+```
+feat(maestro): refuse an unroutable workflow hand-back once, listing the labels its step accepts (275)
+
+A PreToolUse hook (maestro-handback-gate) on SubagentHandback|SendMessage
+denies a workflow subagent's hand-back whose label has no route, has no
+HANDOFF line, or is FAIL ending success. The deny reason names the label
+written and every label the step accepts (from the same judgeRoute the
+gate uses; success always listed). Refused at most once per run: the mark
+lives in session.json handback_refusals and SubagentStart clears it. A
+refused call is never read as the run's hand-back by the stop hook,
+handoff-issues or the post-mortem digest. Fails open on everything it
+cannot judge. Registered in hooks.json, both installers and runtime
+assets; docs in maestro-architecture hooks and handoff-contract.
+Plugin 0.16.62.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
 ## Questions
 
 - Is the extra scribe exemption (`test change needed that scribe cannot make`) acceptable, or should the gate judge it like any other label?

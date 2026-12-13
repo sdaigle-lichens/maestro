@@ -182,6 +182,51 @@
       "file": "inbox/r007-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
       "at": "2026-12-13T03:19:36.084Z",
       "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "file": "inbox/r008-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T13:04:07.471Z",
+      "from": "host-workers-222"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T13:04:16.931Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "file": "inbox/r009-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T13:08:11.932Z",
+      "from": "host-workers-222"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T13:08:58.647Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "file": "inbox/r010-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T13:19:25.864Z",
+      "from": "host-workers-222"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T13:19:49.912Z",
+      "by": "maestro-mgr-90c5f993"
     }
   ],
   "boundaries": {
@@ -201,10 +246,10 @@
       "at": "2026-12-13T02:47:59.580Z"
     },
     "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
-      "commit": "d3edf4227cfdb5c72cb145590d9fba68f3ddd847",
-      "base": "669dec1c1a96bf3164cea03504901af2e133c3e7",
-      "result": "red",
-      "at": "2026-12-13T03:39:50.886Z"
+      "commit": "bab6da56434664db0ea70765e35acf37a587fb67",
+      "base": "78358b0f18105fdcbb880d028e62605cf11b39a2",
+      "result": "green",
+      "at": "2026-12-13T13:16:03.305Z"
     }
   }
 }

@@ -65,6 +65,34 @@ Message:
 Checked on the uncommitted tree: typecheck, lint, worker-worktree 222/244 tests (39/39), parity 44/44
 after refresh:runtime. Full verification left to the landing.
 
+## Proposed commit 2: version bump after the rebase (task-222, on 1cd260d1)
+
+task-222 was rebased twice onto main (now containing 291, 239 and 280); 280 took 0.16.64, so this
+task takes 0.16.65. Concept graphs (scribe-output/*.ast.json) were resolved by taking main's copy and
+re-running extract + apply. Libs rebuilt with no drift.
+
+Files (2): plugins/maestro/.claude-plugin/plugin.json, .claude/maestro.json (runtimeVersion)
+
+Message:
+
+    chore(maestro): bump plugin to 0.16.65 after the rebase (222)
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Checked on the tree: typecheck pass; parity and worker-worktree 222/244 tests 83/83 pass. Full
+verification: recorded green on d3edf422 (before the second rebase); it runs again on the new tip
+before the merge (left to the landing).
+
+## Merge plan (task-222 at bab6da56 into main)
+
+- Full verification: `tested --base 78358b0f` on bab6da56, run by the user on the host: VERIFY PASSED.
+  Full verification green on it.
+- merge-plan: MERGE-PLAN READY, BEHIND 2 main merges=clean, no local change set aside (the manager's
+  maestro.json and orchestrator SKILL.md changes are not touched).
+- One step: `maestro-task-status.cjs merge 222-...md` (SANDBOX-BLOCKED here, so the user runs it with
+  `!`): merges with --no-ff, commits the bookkeeping files itself, removes the worktree, deletes the
+  branch, records the landing; skips the verify run when the merged code is identical to bab6da56.
+
 ## Questions
 
 - Is leaving item 4 as host steps for the user (not a recorded live run) acceptable for this ticket?

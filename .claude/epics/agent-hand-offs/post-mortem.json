@@ -109,6 +109,76 @@
       "topic": "approvals_in_manager not applied",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+        "session": "agent-hand-offs-275"
+      },
+      "at": "2026-12-13T13:16:21.318Z",
+      "description": "The gate's refusal omitted success on a step with no outgoing success edge (the Review workflow's only step), so the first live run's subagent handed back a false blocked. The ticket wording ('success when a success edge exists') led there. 38 unit tests and two reviews missed it because no test covered a terminal step; only the user's live run caught it, costing a full backend, test, reviewer and scribe loop.",
+      "evidence": "Live run 1 (installed mode): 'the only label the hook accepted was blocked'; loop-back plan-step @backend pending; fix: judgeRoute shared by acceptedLabels and judgeHandback",
+      "topic": "spec ambiguity and test gap",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "worker",
+        "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+        "session": "agent-hand-offs-275"
+      },
+      "at": "2026-12-13T13:16:21.449Z",
+      "description": "@test wrote its success payload to the scribe channel instead of the reviewer channel, in both rounds, and its round-1 report carried no payload JSON. The orchestrator had to resume it for the JSON and write reviewer/test.1.md by hand; in round 2 the reviewer channel still held the round-1 payload, re-stamped, and had to be overwritten. The test agent's injected routing context apparently did not make the success receiver clear.",
+      "evidence": "handoff-issues: 'test: NO PAYLOAD written for HANDOFF: success ... reviewer/test.1.md'; test report: 'I wrote scribe/test.1.md earlier without the routing context. It may be the wrong receiver'",
+      "topic": "handoff payload routing",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "worker",
+        "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+        "session": "agent-hand-offs-275"
+      },
+      "at": "2026-12-13T13:16:21.526Z",
+      "description": "The fast-test-suite skill is injected into @test by name, but the Skill tool answers 'Unknown skill' and no SKILL.md exists, in both test rounds; the agent fell back to the existing test conventions.",
+      "evidence": "test report, both rounds: 'fast-test-suite was injected but is not available. The Skill tool answers Unknown skill'",
+      "topic": "skill availability",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "worker",
+        "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+        "session": "agent-hand-offs-275"
+      },
+      "at": "2026-12-13T13:16:21.636Z",
+      "description": "Another session's sandbox left a short-lived read-only .git/config.lock placeholder in the main checkout. maestro-task-status worktree refused twice and told the user to rm it, though it vanished by itself about 30 seconds later. Later git status calls hit 'unable to access .git/config: Permission denied' the same way.",
+      "evidence": "worktree: '.git/config.lock is a leftover empty, read-only file ... remove it yourself'; stat showed an mtime 10 s old, and the file was gone at 20:56:22",
+      "topic": "sandbox placeholder",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "worker",
+        "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+        "session": "agent-hand-offs-275"
+      },
+      "at": "2026-12-13T13:16:21.732Z",
+      "description": "Round-1 @reviewer ran just format-file (a formatter that writes) on five changed files; it reported a no-op but could not prove it against a baseline. Round-2 @scribe could not run the affected tests (its boundaries forbid them) or write the skills stamp (EROFS), so the orchestrator ran the tests and the stamp was applied by Edit.",
+      "evidence": "reviewer warning: 'I ran just format-file on five changed files by mistake'; scribe: 'skills stamp --bump minor wrote nothing: exit 9, EROFS' and 'Tests were not run ... this agent's boundaries forbid test runs'",
+      "topic": "agent boundaries",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

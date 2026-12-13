@@ -5847,6 +5847,15 @@
       "subject": "New workflow: Frontend - Simple",
       "file": "inbox/n032-from-host-workers.md",
       "at": "2026-12-13T13:00:10.355Z"
+    },
+    {
+      "kind": "note",
+      "id": "n033",
+      "from_epic": "manager-worker-messaging",
+      "from": "maestro-mgr-f76ef424",
+      "subject": "Refactor scan items for task 213 (duplicated runtime helpers), incl. an isProcessAlive pid-1 difference",
+      "file": "inbox/n033-from-manager-worker-messaging.md",
+      "at": "2026-12-13T13:12:53.881Z"
     }
   ],
   "boundaries": {

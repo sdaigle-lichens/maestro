@@ -1777,9 +1777,10 @@
     }
   },
   "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "agent-hand-offs"
+    "epic": "agent-hand-offs",
+    "unmerged": true
   },
   "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md": {
     "status": "done",
@@ -1977,9 +1978,10 @@
     "epic": "host-workers"
   },
   "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "install-update-hygiene"
+    "epic": "install-update-hygiene",
+    "unmerged": true
   },
   "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md": {
     "status": "ready",
