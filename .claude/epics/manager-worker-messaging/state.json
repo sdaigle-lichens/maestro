@@ -80,12 +80,12 @@
     {
       "name": "manager-worker-messaging-280",
       "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
-      "pane": "w9:p43",
       "added_at": "2026-12-13T01:54:46.341Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-13T13:06:34.498Z"
     }
   ],
   "log": [
@@ -942,7 +942,10 @@
     }
   ],
   "boundaries": {
-    "base": "8daf909df37e8c77155e2de329562dbcf2bfd528"
+    "base": "8daf909df37e8c77155e2de329562dbcf2bfd528",
+    "end": {
+      "at": "2026-12-13T13:05:32.332Z"
+    }
   },
   "tested": {
     "247-the-manager-no-longer-arms-a-background-watch-once-the-doorbell-is-proven.md": {
