@@ -1993,11 +1993,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "conflict merging task-301: .claude/maestro.json, plugins/maestro/.claude-plugin/plugin.json",
-      "at": "2026-12-13T14:07:57.434Z"
+      "result": "merged",
+      "sha": "959090b0d066d8ea1f67ba90c3904407eaf542e8",
+      "at": "2026-12-13T22:14:17.979Z"
     }
   },
   "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md": {
