@@ -39,7 +39,7 @@ Cross-epic: `containerized-workers` 292 is blocked by 222 and 294, and merges af
 
 **Order (user, 2026-12-11):** 293, then 294 (they may run side by side). 222 and 291 after 293. 234 in any order: its first step is a live check the user runs.
 
-**Starting workers (2026-12-12):** 293 and 294 are merged (plugin 0.16.61). Remaining order: 291 alone, then 222 once the live host check passes, then 234. `ready` marks all three `[spawn]`; follow this order instead. **300 waits until 222 is done (user, 2026-12-13)**; its order against 234 is not set yet. 222 merged (983184f8, 0.16.65); the user chose to start neither 300 nor 234 yet (2026-12-13). 300's task file is not committed. The worker cap (`max_parallel_workers`, 2 since ef5fa9e5 on 2026-12-13, was 6) counts per epic, not across epics.
+**Starting workers (2026-12-12):** 293 and 294 are merged (plugin 0.16.61). Remaining order: 291 alone, then 222 once the live host check passes, then 234. `ready` marks all three `[spawn]`; follow this order instead. **300 waits until 222 is done (user, 2026-12-13)**; its order against 234 is not set yet. 222 merged (983184f8, 0.16.65); the user chose to start neither 300 nor 234 yet (2026-12-13). 225 merged (1a4f13d1, 0.16.66), unblocking 304; the user chose to start none of 234, 300, 304 yet (2026-12-13). 300's task file is not committed. The worker cap (`max_parallel_workers`, 2 since ef5fa9e5 on 2026-12-13, was 6) counts per epic, not across epics.
 
 Every open plugin task of every epic also changes `plugin.json`, the generated libs and their mirrors: whoever merges second rebases, rebuilds the libs and takes the next patch version. After each merge the merger re-runs the full suite on the merged result, and the user runs `! pnpm refresh:runtime`.
 

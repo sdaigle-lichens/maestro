@@ -94,3 +94,32 @@ Live checks, all run by the user (Samuel) in their logged-in Claude Code. The ra
 - Docker worker: unverified (verdict m003).
 
 Amended message: the same as Commit request 1 above, with its last body line changed to "Plugin 0.16.66."
+
+## Commit request 3 (rebase onto 616e9b4e with 225, then the version bump amended in; task-275 at 041b8b3409e910d2e2bda5c6ad6d987b5d9e3f3d)
+
+The user rebased task-275 onto main 616e9b4e, which includes 225 at 0.16.66. There were no conflicts, and the result is 041b8b34. Main already carried an identical 0.16.66 bump, so 275's own bump merged away. This request amends 041b8b34 with two changes:
+- plugins/maestro/.claude-plugin/plugin.json: 0.16.66 to 0.16.67.
+- .claude/maestro.json: runtimeVersion 0.16.67, written by the user's refresh:runtime. Its only diff is that line.
+
+The message is commit request 1's, with "Plugin 0.16.67." as its last line.
+
+Checks run on the working tree after the refresh:
+- refresh:runtime: libs rebuilt, no mirror or hook changes, runtimeVersion 0.16.67.
+- Type check: clean.
+- vitest, 272/272 across 9 files: parity, orchestrator-template-commands (225's), handback-gate-275, handoff-label-*, interim-stop-160-gaps, hook-registration-parity, install, handoff-issues-resolved.
+- Full verification: left to the landing. The user runs `tested` outside the sandbox on the amended commit. The sandboxed run on 1b5d20bf failed only on 281's hard-coded /tmp path (task 301, p002).
+
+Live checks: unchanged from commit request 2. All were run by the user (Samuel); the raw results are in .claude/maestro-tasks/notes/275-live-checks.md.
+
+## Merge request (task-275 at a4c17e094925c9aa64e42a4086a40b7cf34a635e into main)
+
+Full verification green on it: the user ran `tested` outside the sandbox on a4c17e09 with base 616e9b4e; VERIFY PASSED. The epic report is r009.
+
+merge-plan: MERGE-PLAN READY. task-275 is BEHIND 2 main, and the merge is clean. The 2 commits are epic bookkeeping only: b7ee7b75 (state.json) and 0ed0bb68 (the task 303 file).
+
+BOOKKEEPING (the merge commits these itself): the r008 and r009 inbox files, the agent-hand-offs post-mortem.json and state.json, host-workers EPIC.md, and this review file.
+
+STEP 1 merge, which is SANDBOX-BLOCKED, so the user runs it with !:
+CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge 275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md
+
+The merge uses --no-ff, removes the worktree, deletes the branch and records the landing. The branch changes host-run files: .claude/settings.json, .claude/scripts/*, .claude/maestro.json and .claude/skills/*.
