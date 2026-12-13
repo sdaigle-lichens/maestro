@@ -36,6 +36,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-13T14:07:23.236Z"
+    },
+    {
+      "name": "agent-hand-offs-303",
+      "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "pane": "w9:p4H",
+      "added_at": "2026-12-13T22:49:16.933Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -300,6 +310,24 @@
       "id": "r010",
       "file": "inbox/r010-275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
       "at": "2026-12-13T14:05:21.408Z",
+      "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.review.md",
+      "at": "2026-12-13T22:55:13.327Z",
+      "from": "agent-hand-offs-303"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T22:56:12.088Z",
       "by": "maestro-mgr-3c123c0f"
     }
   ],

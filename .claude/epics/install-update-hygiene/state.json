@@ -68,6 +68,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-13T22:37:41.984Z"
+    },
+    {
+      "name": "install-update-hygiene-305",
+      "task": "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "pane": "w9:p4G",
+      "added_at": "2026-12-13T22:39:26.303Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -633,6 +643,69 @@
       "file": "inbox/r019-302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
       "at": "2026-12-13T22:21:54.935Z",
       "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.review.md",
+      "at": "2026-12-13T22:46:18.423Z",
+      "from": "install-update-hygiene-305"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T22:46:35.330Z",
+      "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r020",
+      "task": "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "file": "inbox/r020-305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "at": "2026-12-13T22:56:19.525Z",
+      "from": "install-update-hygiene-305"
+    },
+    {
+      "kind": "ack",
+      "id": "r020",
+      "file": "inbox/r020-305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "at": "2026-12-13T22:56:45.477Z",
+      "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r021",
+      "task": "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "file": "inbox/r021-305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "at": "2026-12-13T23:36:31.455Z",
+      "from": "install-update-hygiene-305"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "at": "2026-12-13T23:36:43.079Z",
+      "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r022",
+      "task": "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "file": "inbox/r022-305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "at": "2026-12-13T23:36:48.182Z",
+      "from": "install-update-hygiene-305"
+    },
+    {
+      "kind": "ack",
+      "id": "r022",
+      "file": "inbox/r022-305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
+      "at": "2026-12-13T23:37:09.744Z",
+      "by": "maestro-mgr-26b3a118"
     }
   ],
   "boundaries": {
@@ -659,6 +732,12 @@
       "base": "39ccc4d8437560d3667192b260953ed8e1fe63fc",
       "result": "green",
       "at": "2026-12-13T22:20:27.266Z"
+    },
+    "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md": {
+      "commit": "266287d6d77c5987707e2c60ee4d72c213d5cb86",
+      "base": "4c7500a2f2ce7cb8515c99940c8ce65c3a93ac29",
+      "result": "green",
+      "at": "2026-12-13T23:36:21.456Z"
     }
   }
 }
