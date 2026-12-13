@@ -3,8 +3,8 @@ name: task-queue
 description: "Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task."
 metadata:
   type: concept-skill
-  version: "4.42"
-  last-update: 57716a4998e5cea66fe34107770250c2d0aba150
+  version: "5.0"
+  last-update: 58bc5d0a869207ee3d4159fe3b574951dd4e3aac
 ---
 
 # Task queue
@@ -145,7 +145,7 @@ files": a stale `state.json` no longer refuses a worker's `report`, `review-requ
   and the batch write via `maestro-write-tasks.cjs`.
 - [TaskCreate validation](sub-concepts/task-validation.md) — the hook, its warnings, its limits.
 - [Claims](sub-concepts/task-claims.md) — `066`'s `claims/` overlay, liveness, reaping, the
-  second parity pair, `074`'s worktree isolation (queue root stays the main checkout), and `098`'s
+  second parity pair, `074`'s worktree separation, not isolation (queue root stays the main checkout), and `098`'s
   freeform session presence, `freeform-check`, `103`'s `freeform-<id>` worktree, and `163`'s worktree
   footprint (ignored-only refusal, nested `.claude` copies).
 - [Epics](sub-concepts/epics.md) — `084`: grouping tasks, the `epic` tracker field, the manager's

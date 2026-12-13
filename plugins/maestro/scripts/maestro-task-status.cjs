@@ -89,8 +89,10 @@
 //       --worktree <worktree>` (absolute; only when no folder the worker can write holds that file), with
 //       denyWrite on the worktree's .git and .claude/scripts and permissions.deny Edit on .claude/scripts. The file is first SEEDED from the main
 //       checkout's .claude/settings.local.json (absent keys copied, existing keys and list entries kept,
-//       so the worker keeps the channel Edit rule); main's file is only read. `265`: before that grant, the
-//       git-ignored paths the main checkout's .worktreeinclude lists (a per-user guardrail hook, its rules
+//       so the worker keeps the channel Edit rule); main's file is only read.
+//       `291`: the grant is not a boundary. Claude Code also opens the whole shared .git to the session and
+//       merges main's local settings into it, so a host worker is not isolated from the main checkout.
+//       `265`: before that grant, the git-ignored paths the main checkout's .worktreeinclude lists (a per-user guardrail hook, its rules
 //       file) are copied in too (subset: gitignore syntax read by git; a tracked or missing path is skipped;
 //       nothing is overwritten; settings.local.json is merged) and the output names each copied and skipped
 //       path. `worktree` and `freeform-check` apply the same copy to their own new worktree. Refuses, creating
@@ -1179,8 +1181,9 @@ function writeWorktreeGrant(wtPath, branch) {
     } catch (err) {
       if (err.code !== "ENOENT") return { grant, why: `${file} exists but is not readable JSON, so it was left alone` };
     }
-    // Seed from the main checkout's local settings first (a session in the worktree loads only this
-    // file): absent keys are copied, objects merge, lists gain the entries they lack. Main is only read.
+    // Seed from the main checkout's local settings first, so this file carries them whether or not Claude
+    // Code also merges main's own file into the session (`291`: observed on Linux). Absent keys are
+    // copied, objects merge, lists gain the entries they lack. Main is only read.
     try {
       const main = JSON.parse(fs.readFileSync(path.join(projectDir, ".claude", "settings.local.json"), "utf8"));
       const seed = (dst, src) => {
@@ -1271,7 +1274,7 @@ function finishPrepare({ branch, wtPath, subject, created, claudeDir, startedFro
     `  worktree: ${wtPath}\n  branch:   ${branch}${startedFrom ? ` (${startedFrom})` : ""}\n` +
     `  launch from: ${wtPath}\n`;
   if (written.file) {
-    out += `  commit grant written to ${written.file} (this worktree only; the main checkout's settings were not touched):\n`;
+    out += `  commit grant written to ${written.file} (the main checkout's settings were not touched). This grant lets the worker commit; it does not isolate the worker from the main checkout:\n`;
   } else {
     out +=
       `  commit grant NOT written: ${written.why}. Add these names to the worktree's .claude/settings.local.json by hand ` +
@@ -1502,7 +1505,7 @@ function resolveTaskName(arg) {
 
 // `238`: `workerPaths` is given only for a refusal the WORKER must fix on its task branch (an array of
 // the exact paths, possibly empty); only then is the worker messaged. Every other refusal is about the
-// host or the main checkout, which the worker cannot touch: the manager is told so and the worker hears
+// host or the main checkout, which is not the worker's to fix: the manager is told so and the worker hears
 // nothing. Either way the manager's own output below names the paths.
 function refuse(message, extra, workerPaths) {
   const workerFixes = Array.isArray(workerPaths);

@@ -688,6 +688,8 @@ describe("agent context injection in a worktree session (074)", () => {
     expect(inWt.stdout).toContain("Git worktree");
     expect(inWt.stdout).toContain(wt);
     expect(inWt.stdout).toContain("task-002");
+    // `291`: the note says the worktree is its own, never that it is isolated from the main checkout.
+    expect(inWt.stdout).not.toMatch(/isolated/i);
     expect(solo.status).toBe(0);
     expect(solo.stdout).not.toContain("Git worktree");
   });

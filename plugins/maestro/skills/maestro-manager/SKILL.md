@@ -207,7 +207,8 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       it prints the exact `! git ... worktree add ...` command: hand it to the user, record nothing for
       that task, and launch only after the user says it ran and you have run the prepare command again
       (which finds the worktree and writes the grant). Never run the `!` command yourself or launch
-      before it. A worker started before the grant exists, or in the main checkout, cannot commit.
+      before it. A worker started before the grant exists, or in the main checkout, runs without it:
+      prepare the worktree, then start the worker there.
       The grant also adds, on every platform, `denyWrite` on the worktree's `.git` file and
       `.claude/scripts`, `permissions.deny` `Edit(/.claude/scripts/**)`, and the `sandbox.excludedCommands`
       entry `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <worktree>`
@@ -220,6 +221,14 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       command as its own call, which moves only branch `task-NNN`, fast-forward only (`218`). The path
       names the plugin version: after a plugin update, run the prepare command again. A rebase inside
       the sandbox still cannot move the branch.
+
+      **A host worker is not isolated.** The worktree's settings file holds the commit grant; it is not a
+      boundary. Claude Code lets a session in a linked worktree write the main checkout's branches and
+      almost all of its `.git`, and every folder the main checkout's own `.claude/settings.local.json`
+      grants, which can include main's source files. A host worker is for a task the user trusts with the
+      main checkout; when isolation matters, the answer is the Docker runtime (step 2). Say so when the
+      user chooses a runtime or asks what a worker can reach. Details, and what was not tested:
+      [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md).
    1. `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "<launch from>" --label "<worker name>" --no-focus`,
       with the `launch from` directory `ready` printed on that task's `2. launch from` line (a host
       worker's own task worktree, which makes its session load that worktree's grant; a Docker worker's
@@ -240,8 +249,10 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       **Docker runtime.** When `.claude/maestro.json` sets `"worker_runtime": "docker"` (default
       `"host"`), `ready` prints `node .claude/scripts/maestro-worker-runtime.cjs run --name '<worker
       name>' ... '.claude/maestro-tasks/<task.md>'` in place of the `claude -n ...` line. Run it the
-      same way, unchanged: it starts the worker in a per-project container (repo mounted at its real
-      path, settings and hooks read-only, no login or first-run screens). It needs a one-time setup
+      same way, unchanged: it starts the worker in a per-project container (no login or first-run
+      screens). This is the isolated runtime: the repo is mounted read-only at its real path, except the
+      task's worktree, the shared `.claude/` records and the parts of `.git` that commits on the task
+      branch need. It needs a one-time setup
       by the user, below. If the launcher prints a setup message (no token file, no image), that is
       the user's step: relay it, record nothing for that task, and do not retry. Remote Control stays
       on you, the manager; workers never have it. The herdr pane is still the only control channel
@@ -512,11 +523,13 @@ approval, and sends a report starting `Merge request:` naming the task and the c
 
 Three protections keep a container from acting on a stale or shared view (`191`):
 
-- **It cannot move the host's branches.** The launcher installs a git `reference-transaction` hook in
-  the repository that rejects, inside the container, any ref update except the worker's own `task-NNN`
-  branch, and mounts `packed-refs` and the default branch's ref file read-only. The launcher says when
-  it could not install the hook (a hooks path outside `.git/hooks`, or a hook the project already
-  has: it never overwrites one); the read-only mounts still apply then.
+- **Its git commands cannot move the host's branches.** The launcher installs a git
+  `reference-transaction` hook in the repository that rejects, inside the container, any ref update
+  except the worker's own `task-NNN` branch. It also mounts `packed-refs` read-only, and the default
+  branch's ref file when `origin/HEAD` names that branch and the file exists at launch. The launcher says
+  when it could not install the hook (a hooks path outside `.git/hooks`, or a hook the project already
+  has: it never overwrites one); the read-only mounts still apply then. The hook does not stop a process
+  that writes a ref file directly or turns git hooks off: other branches' ref files stay writable.
 - **A report counts only the task's own commits.** After the worker merged a host commit newer than
   its launch base (the one you hand over in its merge turn), commits already on the default branch are no longer
   counted as its own.
