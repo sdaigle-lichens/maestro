@@ -13,25 +13,38 @@
       "commands": ["just format-file {file}"]
     },
     {
-      "match": ["apps/maestro/**/*.ts", "apps/maestro/**/*.tsx", "apps/maestro/**/*.js", "apps/maestro/**/*.mjs"],
+      "match": [
+        "apps/maestro/**/*.ts",
+        "apps/maestro/**/*.mts",
+        "apps/maestro/**/*.js",
+        "apps/maestro/**/*.mjs",
+        "apps/maestro/src/renderer/**/*.tsx",
+        "apps/maestro/test/renderer/**/*.tsx"
+      ],
+      "ignore": ["apps/maestro/.claude/**", "apps/maestro/src/renderer/public/**", "apps/maestro/storybook-static/**"],
       "cwd": "apps/maestro",
       "timeout": 60,
       "commands": ["just --justfile ../../justfile lint-file {file}"]
     },
     {
-      "match": ["packages/ui/**/*.ts", "packages/ui/**/*.tsx", "packages/ui/**/*.js", "packages/ui/**/*.mjs"],
+      "match": ["packages/ui/**/*.ts", "packages/ui/**/*.tsx"],
       "cwd": "packages/ui",
       "timeout": 60,
       "commands": ["just --justfile ../../justfile lint-file {file}"]
     },
     {
-      "match": ["packages/claude-fs/**/*.ts", "packages/claude-fs/**/*.tsx", "packages/claude-fs/**/*.js", "packages/claude-fs/**/*.mjs"],
+      "match": [
+        "packages/claude-fs/**/*.ts",
+        "packages/claude-fs/**/*.mts",
+        "packages/claude-fs/**/*.js",
+        "packages/claude-fs/**/*.mjs"
+      ],
       "cwd": "packages/claude-fs",
       "timeout": 60,
       "commands": ["just --justfile ../../justfile lint-file {file}"]
     },
     {
-      "match": ["plugins/maestro/scripts/*"],
+      "match": ["plugins/maestro/scripts/*.js", "plugins/maestro/scripts/*.cjs"],
       "timeout": 60,
       "commands": ["just lint-file {file}"]
     }

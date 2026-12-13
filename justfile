@@ -44,11 +44,32 @@ format: (_quiet "format" "pnpm format")
 format-file file:
     @pnpm exec prettier --write --ignore-path .prettierignore {{ quote(file) }}
 
-# Lint one file, no fixes, with the eslint of the package it is run from (used by the Claude auto-lint-format hook)
+# Lint one file, no fixes (used by the Claude auto-lint-format hook). A file under apps/<pkg>/ or
+# packages/<pkg>/ is linted from that package's dir, so with its own eslint and config; any other
+# file with the root config. A relative path resolves from where `just` is run ([no-cd]). A file
+# the applicable config ignores fails with "NOT linted" instead of ESLint's exit-0 warning.
+# Not a shebang recipe: see `_quiet`.
 [no-cd]
 [no-exit-message]
 lint-file file:
-    @pnpm exec eslint {{ quote(file) }}
+    @f={{ quote(file) }}; \
+    case "$f" in /*) ;; *) f="$PWD/$f" ;; esac; \
+    d="$(dirname "$f")"; \
+    [ -f "$f" ] && d="$(cd "$d" && pwd -P)" || { echo "lint-file: NOT linted: no such file: $f" >&2; exit 2; }; \
+    f="$d/$(basename "$f")"; \
+    root="$(cd {{ quote(justfile_directory()) }} && pwd -P)"; \
+    case "$f" in "$root"/*) rel="${f#"$root"/}" ;; *) echo "lint-file: NOT linted: $f is outside $root" >&2; exit 2 ;; esac; \
+    case "$rel" in apps/*/*|packages/*/*) pkg="$(printf '%s\n' "$rel" | cut -d/ -f1-2)" ;; *) pkg="" ;; esac; \
+    out="$(cd "$root${pkg:+/$pkg}" && pnpm exec eslint "$f" 2>&1)"; \
+    status=$?; \
+    [ -n "$out" ] && printf '%s\n' "$out"; \
+    [ "$status" -ne 0 ] && exit "$status"; \
+    if printf '%s\n' "$out" | grep -q "File ignored"; then \
+        by="the repository root"; \
+        if [ -n "$pkg" ]; then by="$pkg"; ls "$root/$pkg"/eslint.config.* >/dev/null 2>&1 || by="the repository root ($pkg has none of its own)"; fi; \
+        echo "lint-file: NOT linted: $rel is ignored by the ESLint config of $by" >&2; \
+        exit 1; \
+    fi
 
 # Local design studio (Docker). The compose file lives in the ai-dev-tools checkout; override with DESIGN_STUDIO_DIR.
 design_studio_dir := env('DESIGN_STUDIO_DIR', home_directory() / 'gits/ai-dev-tools/apps/design-studio')

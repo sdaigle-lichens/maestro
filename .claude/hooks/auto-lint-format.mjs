@@ -12,7 +12,8 @@
 //                { "match": ["*.ts", "*.tsx"], "cwd": "apps/web", "commands": ["pnpm exec eslint {file}"] } ] }
 //
 // `match` globs are tested against the project-relative path (a pattern without `/` matches the file
-// name only). `{file}` is replaced by the quoted absolute path; `cwd` is relative to the project root;
+// name only). A rule's own `ignore` globs (same syntax) skip just that rule, e.g. paths its linter's
+// config ignores while the formatter rule still runs. `{file}` is replaced by the quoted absolute path; `cwd` is relative to the project root;
 // `timeout` (seconds per command, default 30, max 120) drops a slow command silently.
 // A file in another git worktree of the same repo (e.g. `git worktree add ../wt`, or a nested
 // .claude/worktrees/<name>) uses that worktree as its root: its relative path, `cwd`, and its own
@@ -133,6 +134,7 @@ const main = () => {
   const setupProblems = [];
   for (const rule of config.rules) {
     if (!Array.isArray(rule.match) || !Array.isArray(rule.commands) || !matches(rule.match, relPath)) continue;
+    if (Array.isArray(rule.ignore) && matches(rule.ignore, relPath)) continue;
     const cwd = path.resolve(root, rule.cwd ?? ".");
     const seconds = Number(rule.timeout) > 0 ? Math.min(Number(rule.timeout), MAX_TIMEOUT_S) : DEFAULT_TIMEOUT_S;
     for (const template of rule.commands) {
