@@ -182,7 +182,10 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
   when unset. The
   `maestro-session-name` hook keeps a `claude -n` name (`113`).
 - **`cwd` is `mainCheckoutRoot`**, so run from a worktree it still prints the main checkout (as
-  `main checkout:`; each task prints its own `launch from`, `204`).
+  `main checkout:`; each task prints its own `launch from`, `204`). It is not where host workers launch.
+- **One launch path in ignored mode (`222`).** A host task marked `copiesIgnoredTask` gets
+  `IGNORED_LAUNCH_NOTE` on its `launch from` line: the prepared worktree is the only launch path, never
+  the main checkout (which has no task worktree and no commit grant).
 - **The docker runtime (`175`).** With `worker_runtime: "docker"` in `maestro.json`, `launchCommandFor`
   prints `node .claude/scripts/maestro-worker-runtime.cjs run --name '<name>' [--model '<m>']
   '.claude/maestro-tasks/<task.md>'` instead; the herdr steps do not change. `run` (in
@@ -552,7 +555,8 @@ claims; one line per outcome; and that the command, manager skill and core modul
   worktree is removed; for the task file that prints `NOT ready`. `ready` says the file will be copied
   (`copiesIgnoredTask`, only when the CLI passes `readyTasks` a git runner). Edits made to the copies in
   the worktree are lost with it. `node_modules`, `.venv` and secret dot-env files are never copied; a
-  link is recreated with its own text (a dangling one is reported); a failed `git ls-files` prints
+  link into the main checkout is re-pointed into the worktree (`222`, `task-claims.md`); a dangling one
+  is reported on every run; a failed `git ls-files` prints
   `NOT ready`.
 - **The grant is WRITTEN, not just printed** (decision recorded for the review brief). It goes into the
   new worktree's own `.claude/settings.local.json` (gitignored), merged into any lists already there, as

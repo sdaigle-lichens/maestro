@@ -333,14 +333,22 @@ runs from `worker-worktree`'s `finishPrepare`, also on a re-run, and copies the 
 agents, commands, rules, hooks, handoffs, reports, output-styles, `settings.json`, `CLAUDE.md`).
 
 - **Never copied:** the queue, epics, channels and session state (read from the main checkout), any
-  `node_modules` or `.venv`, and secret dot-env files (templates still copy).
+  `node_modules` or `.venv`, secret dot-env files (templates still copy), and `agent-forks.json` and
+  `concept-skills.json` (no worker session reads them; reasons in `provisionIgnoredTask`'s doc comment).
 - **Never overwritten:** content the worktree already has is kept.
-- **Links:** a link keeps its own text. An absolute link into the main checkout is copied as is, so it
-  still points there. A dangling link is reported as `NOT copied`.
+- **Links (`222`, `worktreeLinkText`):** a link that would resolve into the main checkout is re-pointed at
+  the same place inside the worktree, keeping absolute or relative form. The target is never copied. When
+  the re-pointed target is missing in the worktree, the link stays inside it and is reported `NOT copied`.
+  A link to a path outside the repository is kept as is.
 - **Failure:** a task file that cannot be copied prints `NOT ready` and leaves the worktree in place; do
   not launch. `git ls-files` failing prints `NOT ready` too.
-- **Re-runs:** a second run does not repeat the dangling-link warning, because the existing copy counts
-  as present.
+- **Re-runs:** every run checks every listed runtime entry, including ones already in the worktree, so a
+  dangling link prints `NOT copied` on each run until its cause is gone, and `ready` is never printed
+  without it. A link an earlier prepare copied as is is re-pointed on the next run (top-level runtime
+  entries only).
+- **Known limits:** a project folder below the git top level is out of scope. A `.claude` folder nested
+  in the worktree that already exists is skipped, so an absolute link an earlier prepare copied inside it
+  is not repaired.
 - **Copies are never refreshed.** Later edits to the main checkout's `.claude` files do not reach an
   existing worktree; edits made in the worktree are lost with it.
 - `ready` marks such a task `copiesIgnoredTask` (only when given a git runner) and says the prepare step

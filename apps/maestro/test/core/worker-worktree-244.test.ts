@@ -285,7 +285,8 @@ describe("what the ignored runtime copy must not get wrong (244)", () => {
     expect(res.stdout).toContain(".claude/skills/ext");
     const link = path.join(wtOf(root), ".claude", "skills", "ext");
     expect(fs.readlinkSync(link)).toBe("../../.agents/ext");
-    cli(root, root, ["worker-worktree", TASK]);
+    // `222`: the re-run keeps the link and repeats the warning.
+    expect(cli(root, root, ["worker-worktree", TASK]).stdout).toContain("NOT copied");
     expect(fs.readlinkSync(link)).toBe("../../.agents/ext");
   });
 

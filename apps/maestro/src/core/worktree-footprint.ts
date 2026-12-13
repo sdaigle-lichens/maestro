@@ -74,7 +74,8 @@ function nestedClaudeEntry(rel: string): boolean {
 /**
  * Copy every git-excluded entry that sits in a `.claude` directory below the repo root of the main
  * checkout (`apps/web/.claude`) into the same place in the worktree. A COPY, never a symlink: a
- * `dir/` ignore rule does not match a symlink, so a link would show up as untracked. After copying,
+ * `dir/` ignore rule does not match a symlink, so a link would show up as untracked. A link INSIDE a
+ * copied folder that points into the main checkout is re-pointed at the worktree (`222`). After copying,
  * `git status` in the worktree must not list any copy as untracked; one that does (no ignore rule
  * covers it there) is removed again and goes into `warned`, so nothing is left to clean by hand.
  */
@@ -95,7 +96,16 @@ export function provisionExcludedDirs(
     if (fs.existsSync(dest)) continue; // tracked content already there: never overwritten
     try {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.cpSync(src, dest, { recursive: true, force: false, errorOnExist: false, dereference: false });
+      // `222`: links keep their text (without `verbatimSymlinks`, `cpSync` turns a relative link into an
+      // absolute one into the MAIN checkout), then any that points into the main checkout is re-pointed.
+      fs.cpSync(src, dest, {
+        recursive: true,
+        force: false,
+        errorOnExist: false,
+        dereference: false,
+        verbatimSymlinks: true,
+      });
+      repointLinksUnder(dest, mainRoot, wtPath);
       done.push(clean);
       copied.push(clean);
     } catch {
@@ -182,16 +192,88 @@ function pathPresent(p: string): boolean {
   }
 }
 
+/** Is `p` the folder `base` or inside it? */
+function isWithin(p: string, base: string): boolean {
+  return p === base || p.startsWith(base.endsWith(path.sep) ? base : `${base}${path.sep}`);
+}
+
+/**
+ * `222`: the text a link placed at `linkPath` in the worktree gets, for link text `text` copied from the
+ * main checkout. A link that would resolve into the main checkout (an absolute one, or a relative one that
+ * climbs out of the worktree into it) is RE-POINTED at the same place in the worktree, keeping its form
+ * (absolute stays absolute, relative stays relative), so a worker's edit through it never reaches main.
+ * Anything else (a relative link inside the checkout, an absolute one outside the repository) is kept.
+ */
+export function worktreeLinkText(text: string, linkPath: string, mainRoot: string, wtPath: string): string {
+  const resolved = path.resolve(path.dirname(linkPath), text);
+  if (isWithin(resolved, wtPath)) return text;
+  let real = mainRoot;
+  try {
+    real = fs.realpathSync(mainRoot);
+  } catch {
+    // the given path is the only one
+  }
+  for (const base of new Set([path.resolve(mainRoot), real])) {
+    if (!isWithin(resolved, base)) continue;
+    const target = path.join(wtPath, path.relative(base, resolved));
+    return path.isAbsolute(text) ? target : path.relative(path.dirname(linkPath), target) || ".";
+  }
+  return text;
+}
+
+/**
+ * `222`: re-point the link at `linkPath` (in the worktree) when it points into the main checkout. Returns
+ * whether it was rewritten. Not a link, or one already pointing elsewhere: left alone.
+ */
+function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolean {
+  try {
+    if (!fs.lstatSync(linkPath).isSymbolicLink()) return false;
+    const text = fs.readlinkSync(linkPath);
+    const next = worktreeLinkText(text, linkPath, mainRoot, wtPath);
+    if (next === text) return false;
+    fs.rmSync(linkPath, { force: true });
+    fs.symlinkSync(next, linkPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** `222`: re-point every link below `dir` (not following links) that points into the main checkout. */
+function repointLinksUnder(dir: string, mainRoot: string, wtPath: string): void {
+  let entries: fs.Dirent[];
+  try {
+    if (fs.lstatSync(dir).isSymbolicLink()) {
+      repointLink(dir, mainRoot, wtPath);
+      return;
+    }
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isSymbolicLink()) repointLink(p, mainRoot, wtPath);
+    else if (e.isDirectory()) repointLinksUnder(p, mainRoot, wtPath);
+  }
+}
+
 /** Copy `rel` from `mainRoot` to `wtPath` unless it is there. A copy git would not ignore is removed. */
 function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): "copied" | "present" | "failed" {
   const dest = path.join(wtPath, rel);
-  if (pathPresent(dest)) return "present"; // never overwritten
+  if (pathPresent(dest)) {
+    // Never overwritten, except a link an earlier prepare copied as is into the main checkout (`222`).
+    repointLink(dest, mainRoot, wtPath);
+    return "present";
+  }
   try {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     const src = path.join(mainRoot, rel);
     // A link keeps its own text: `cpSync` rewrites a relative one into a path into the MAIN checkout,
-    // and refuses one that points at a folder.
-    if (fs.lstatSync(src).isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(src), dest);
+    // and refuses one that points at a folder. `222`: one that points into the main checkout is
+    // re-pointed at the same place in the worktree instead.
+    if (fs.lstatSync(src).isSymbolicLink())
+      fs.symlinkSync(worktreeLinkText(fs.readlinkSync(src), dest, mainRoot, wtPath), dest);
     else fs.cpSync(src, dest);
     if (git(wtPath, ["check-ignore", "-q", "--", rel]).ok) return "copied";
   } catch {
@@ -210,6 +292,13 @@ function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: stri
  * the task file nor the scripts, skills and settings a worker's session needs. When git ignores the task
  * file `taskRel`, copy it and those runtime files into the same places in the worktree. Ignored there
  * too, so no commit, bookkeeping commit or merge ever sees them.
+ *
+ * `222`: a link into the main checkout is re-pointed at the same place in the worktree (also one an
+ * earlier run copied as is), never copied as is and never replaced by a copy of its target. A link that
+ * leads nowhere in the worktree is in `warned` on every run, not only the first. `agent-forks.json` and
+ * `concept-skills.json` are deliberately not runtime entries: a worker session never needs them (the
+ * fork record is read only by the update review and Step 0's informational notice, the concept list only
+ * by the stale-reference suggestion), and both stay with the main checkout.
  */
 export function provisionIgnoredTask(
   git: GitRunner,
@@ -229,16 +318,19 @@ export function provisionIgnoredTask(
   const listed = git(mainRoot, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", ...specs]);
   if (!listed.ok) return { task, runtime, warned, unlisted: true };
   const copied: string[] = [];
+  const kept: string[] = [];
   for (const rel of listed.out.split("\0").filter((p) => p !== "")) {
     const parts = rel.split("/");
     if (parts.some((p) => NEVER_COPIED_DIRS.includes(p)) || isSecretEnvFile(parts[parts.length - 1])) continue;
     const result = copyIgnored(git, mainRoot, wtPath, rel);
     if (result === "copied") copied.push(rel);
-    else if (result === "failed") warned.push(rel);
+    else if (result === "present") kept.push(rel);
+    else warned.push(rel);
   }
   runtime = copied.length;
-  // A relative link whose target is not part of the checkout or the copy leads nowhere here.
-  for (const rel of copied) {
+  // A link whose target is not part of the checkout or the copy leads nowhere here. `222`: checked for
+  // the links an earlier run left too, so a re-run repeats the warning until the cause is gone.
+  for (const rel of [...copied, ...kept]) {
     if (!fs.existsSync(path.join(wtPath, rel)) && fs.existsSync(path.join(mainRoot, rel))) warned.push(rel);
   }
   return { task, runtime, warned };

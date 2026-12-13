@@ -112,6 +112,10 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a
   close after it finds no pane and refuses. Only the close gate requires `w<n>:p<n>`; `isValidPaneId` is unchanged.
 - **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.
+- **Ignored-mode Docker launch (`222`).** The launcher's prepare step (`worker-worktree` with
+  `MAESTRO_WORKER_RUNTIME=docker`) copies the ignored task file and `.claude` runtime into the worktree; the
+  worker's claude starts in the main checkout, where that `.claude` exists. Checked by a test only, not by
+  a real container run. Prepare details: `task-queue`'s `sub-concepts/task-claims.md`.
 
 ## Related skills
 

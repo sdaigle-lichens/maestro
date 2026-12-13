@@ -197,7 +197,12 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       refuses and creates nothing otherwise). The one exception is a task file git ignores (an
       ignored-mode install; the `1. prepare` line says so): do not try to commit it, the command copies
       it into the worktree, with the ignored `.claude` scripts, skills and settings the worker needs,
-      and says so. If it prints `NOT ready` or `NOT copied`, do not launch; tell the user. Then run that command exactly as printed. It creates the
+      and says so. If it prints `NOT ready` or `NOT copied`, do not launch; tell the user (a re-run
+      prints `NOT copied` again until its cause is fixed). In such a project this prepare step and a
+      launch from the worktree it names are the only way to start a host worker: never launch one from
+      the main checkout, where it gets no task worktree with its task file and no commit grant. A link in
+      the copied `.claude` files that points into the main checkout is re-pointed at the worktree, so a
+      worker's edits stay in its worktree. Then run that command exactly as printed. It creates the
       task's worktree and branch `task-NNN` (the same worktree the worker's orchestrator would have
       made), and writes the worktree's commit grant into that worktree's own gitignored
       `.claude/settings.local.json` (`sandbox.filesystem.allowWrite`: the worktree's git directory, the

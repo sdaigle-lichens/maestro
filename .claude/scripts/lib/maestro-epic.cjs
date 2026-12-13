@@ -3499,6 +3499,7 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os2.d
   view.slots = Math.max(0, cap - view.running.length - view.pending.length);
   return view;
 }
+var IGNORED_LAUNCH_NOTE = " (the only launch path in this ignored-mode project: from this worktree, after step 1 printed `is ready` with no `NOT ready` or `NOT copied`; never from the main checkout, where the worker has no task worktree with its task file and no commit grant)";
 function formatReady(view) {
   const lines = [
     `Epic ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
@@ -3510,7 +3511,7 @@ function formatReady(view) {
     if (t.prepare)
       lines.push(
         `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching${t.copiesIgnoredTask ? "; git ignores this task file, so this step copies it into the worktree" : ""}): ${t.prepare}`,
-        `    2. launch from ${t.launchFrom}: ${t.command}`
+        `    2. launch from ${t.launchFrom}${t.copiesIgnoredTask ? IGNORED_LAUNCH_NOTE : ""}: ${t.command}`
       );
     else lines.push(`    launch from ${t.launchFrom}: ${t.command}`);
   });
