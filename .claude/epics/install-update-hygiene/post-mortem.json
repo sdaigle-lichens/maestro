@@ -107,6 +107,62 @@
       "topic": "skills stamp blocked by sandbox",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+        "session": "install-update-hygiene-302"
+      },
+      "at": "2026-12-13T22:17:03.257Z",
+      "description": "Ticket scoped the change to the justfile only, but making lint-file fail on ignored files regressed the auto-lint hook (its globs were wider than the ESLint configs); a backend loop-back and a scope widening to .claude/hooks were needed",
+      "evidence": "test: hook exits 2 NOT linted on theme-bootstrap.js and maestro-session-cleanup.sh",
+      "topic": "ticket missed a caller of the changed recipe",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "worker",
+        "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+        "session": "install-update-hygiene-302"
+      },
+      "at": "2026-12-13T22:17:04.065Z",
+      "description": "Backend's loop-back ended HANDOFF: success with no test payload, and the first test run wrote none either; the orchestrator had to request and write the channel file",
+      "evidence": "handoff-issues: NO PAYLOAD written for HANDOFF: success ... .claude/channels/task-302/test/backend.1.md",
+      "topic": "missing handoff payload on resumed agent",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "worker",
+        "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+        "session": "install-update-hygiene-302"
+      },
+      "at": "2026-12-13T22:17:04.891Z",
+      "description": "worktree step was blocked by a leftover read-only .git/config.lock (likely a sandbox placeholder); the user had to remove it by hand",
+      "evidence": "worktree stopped before any git step: .git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox placeholder config.lock",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "worker",
+        "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+        "session": "install-update-hygiene-302"
+      },
+      "at": "2026-12-13T22:17:08.406Z",
+      "description": "Subagents ended with labels no edge routes (backend 'HANDOFF: done', test 'HANDOFF: pass'), forcing two stops to ask the user for what was plainly success",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: done, and NO ROUTE for HANDOFF: pass (verdict SUCCESS)",
+      "topic": "handoff label drift",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }

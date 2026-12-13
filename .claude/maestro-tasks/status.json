@@ -2000,9 +2000,10 @@
     }
   },
   "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "install-update-hygiene"
+    "epic": "install-update-hygiene",
+    "unmerged": true
   },
   "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md": {
     "status": "ready",

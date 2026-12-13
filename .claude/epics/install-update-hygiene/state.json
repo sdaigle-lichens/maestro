@@ -588,6 +588,51 @@
       "file": "inbox/r016-301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
       "at": "2026-12-13T22:13:46.939Z",
       "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "file": "inbox/r017-302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "at": "2026-12-13T22:17:26.144Z",
+      "from": "install-update-hygiene-302"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "at": "2026-12-13T22:17:46.855Z",
+      "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "file": "inbox/r018-302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "at": "2026-12-13T22:21:14.449Z",
+      "from": "install-update-hygiene-302"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "at": "2026-12-13T22:21:24.715Z",
+      "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "report",
+      "id": "r019",
+      "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "file": "inbox/r019-302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "at": "2026-12-13T22:21:34.435Z",
+      "from": "install-update-hygiene-302"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "at": "2026-12-13T22:21:54.935Z",
+      "by": "maestro-mgr-26b3a118"
     }
   ],
   "boundaries": {
@@ -608,6 +653,12 @@
       "base": "16955b1b472518036e9accebe7c0d4f8c03bf4ed",
       "result": "green",
       "at": "2026-12-13T14:19:59.836Z"
+    },
+    "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md": {
+      "commit": "8513bc97bd27197dd03e5664cf52cf0b95336af4",
+      "base": "39ccc4d8437560d3667192b260953ed8e1fe63fc",
+      "result": "green",
+      "at": "2026-12-13T22:20:27.266Z"
     }
   }
 }
