@@ -69,7 +69,7 @@ only open task: base `main` (origin/HEAD), no version bump expected, no shared s
 301 and 302 share nothing and start in parallel. Whoever merges later rebases; a lib conflict is
 resolved with `pnpm refresh:runtime` and the parity test, never by hand.
 
-**Hold (user, 2026-12-12):** do not spawn 301 or 302 until 253 is merged, even with `auto_spawn_workers` on.
+**Hold (user, 2026-12-12), lifted:** 301 and 302 waited for 253, which merged as `111266d0`.
 
 ## Follow-ups (remind the user)
 

@@ -5829,6 +5829,24 @@
       "subject": "300 merges before 292: same hook notes",
       "file": "inbox/n030-from-host-workers.md",
       "at": "2026-12-13T03:15:45.777Z"
+    },
+    {
+      "kind": "note",
+      "id": "n031",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n031-from-host-workers.md",
+      "at": "2026-12-13T12:58:46.400Z"
+    },
+    {
+      "kind": "note",
+      "id": "n032",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n032-from-host-workers.md",
+      "at": "2026-12-13T13:00:10.355Z"
     }
   ],
   "boundaries": {

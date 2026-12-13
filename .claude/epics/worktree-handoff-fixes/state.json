@@ -580,6 +580,24 @@
       "file": "inbox/r013-208-share-the-implementation-agent-fallback-in-the-seed-and-reuse-the-handoff-id-helpers-in-handoff-payloads.md",
       "at": "2026-12-01T19:13:27.843Z",
       "by": "maestro-mgr-87f9f4c4"
+    },
+    {
+      "kind": "note",
+      "id": "n009",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n009-from-host-workers.md",
+      "at": "2026-12-13T12:58:47.196Z"
+    },
+    {
+      "kind": "note",
+      "id": "n010",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n010-from-host-workers.md",
+      "at": "2026-12-13T13:00:11.527Z"
     }
   ],
   "boundaries": {

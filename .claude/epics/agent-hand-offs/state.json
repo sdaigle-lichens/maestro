@@ -118,6 +118,38 @@
       "id": "r001",
       "file": "inbox/r001-239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
       "at": "2026-12-13T03:18:28.465Z"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n002-from-host-workers.md",
+      "at": "2026-12-13T12:58:46.014Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-host-workers.md",
+      "at": "2026-12-13T12:59:33.902Z",
+      "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n003-from-host-workers.md",
+      "at": "2026-12-13T13:00:09.827Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-host-workers.md",
+      "at": "2026-12-13T13:00:18.479Z",
+      "by": "maestro-mgr-3c123c0f"
     }
   ],
   "boundaries": {

@@ -3,5 +3,24 @@
   "created_at": "2026-12-11T15:39:09.148Z",
   "manager": null,
   "workers": [],
-  "log": []
+  "log": [
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n001-from-host-workers.md",
+      "at": "2026-12-13T12:58:47.068Z"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n002-from-host-workers.md",
+      "at": "2026-12-13T13:00:11.389Z"
+    }
+  ]
 }

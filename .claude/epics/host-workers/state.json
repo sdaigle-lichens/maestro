@@ -199,6 +199,12 @@
       "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac",
       "result": "green",
       "at": "2026-12-13T02:47:59.580Z"
+    },
+    "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
+      "commit": "d3edf4227cfdb5c72cb145590d9fba68f3ddd847",
+      "base": "669dec1c1a96bf3164cea03504901af2e133c3e7",
+      "result": "red",
+      "at": "2026-12-13T03:39:50.886Z"
     }
   }
 }

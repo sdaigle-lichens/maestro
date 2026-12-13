@@ -803,6 +803,24 @@
       "file": "inbox/r018-212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md",
       "at": "2026-12-11T23:11:46.859Z",
       "by": "maestro-mgr-98659e0c"
+    },
+    {
+      "kind": "note",
+      "id": "n017",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n017-from-host-workers.md",
+      "at": "2026-12-13T12:58:46.926Z"
+    },
+    {
+      "kind": "note",
+      "id": "n018",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n018-from-host-workers.md",
+      "at": "2026-12-13T13:00:11.243Z"
     }
   ],
   "boundaries": {

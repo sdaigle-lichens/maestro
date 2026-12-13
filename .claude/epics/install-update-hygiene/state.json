@@ -478,6 +478,38 @@
       "verdict": "on-track",
       "effective": "on-track",
       "at": "2026-12-13T03:37:22.003Z"
+    },
+    {
+      "kind": "note",
+      "id": "n009",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n009-from-host-workers.md",
+      "at": "2026-12-13T12:58:46.500Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n009",
+      "file": "inbox/n009-from-host-workers.md",
+      "at": "2026-12-13T12:59:02.155Z",
+      "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "note",
+      "id": "n010",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n010-from-host-workers.md",
+      "at": "2026-12-13T13:00:10.533Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n010",
+      "file": "inbox/n010-from-host-workers.md",
+      "at": "2026-12-13T13:00:17.450Z",
+      "by": "maestro-mgr-26b3a118"
     }
   ],
   "boundaries": {

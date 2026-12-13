@@ -27,6 +27,30 @@
       "topic": "channel write denied in worktree",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "manager"
+      },
+      "at": "2026-12-13T03:24:31.386Z",
+      "description": "Host worker install-update-hygiene-253, spawned via herdr tab + add-worker with approvals_in_manager true in maestro.json, had its commit and merge stops asked in its own pane instead of the manager session; approval-check for those stops prints NOT-APPLICABLE (setting not recorded for that worker).",
+      "evidence": "approval-check --task 253-... --stop merge --commit a40ea7e3 -> NOT-APPLICABLE; merged as 111266d0 without an Approval request report",
+      "topic": "approvals_in_manager not applied to host worker",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "manager"
+      },
+      "at": "2026-12-13T03:26:35.370Z",
+      "description": "Correction to p003: state.json DID record approvals_in_manager=true (runtime host) for install-update-hygiene-253, yet its commit and merge stops were asked in its own pane, and approval-check still answers NOT-APPLICABLE ('not asked in a manager session'). The recorded setting is ignored for this host worker; cause not yet known.",
+      "evidence": "state.json workers[install-update-hygiene-253].approvals_in_manager=true; approval-check --stop merge --commit a40ea7e3 -> NOT-APPLICABLE exit 4",
+      "topic": "approvals_in_manager not applied to host worker",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

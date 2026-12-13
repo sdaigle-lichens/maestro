@@ -427,6 +427,24 @@
       "file": "inbox/n006-from-worktree-handoff-fixes.md",
       "at": "2026-12-12T23:24:30.785Z",
       "by": "maestro-mgr-ee3ac6e9"
+    },
+    {
+      "kind": "note",
+      "id": "n007",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n007-from-host-workers.md",
+      "at": "2026-12-13T12:58:46.299Z"
+    },
+    {
+      "kind": "note",
+      "id": "n008",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n008-from-host-workers.md",
+      "at": "2026-12-13T13:00:10.202Z"
     }
   ],
   "boundaries": {

@@ -77,3 +77,24 @@ three concept skills and their scribe-output graphs.
 Uncommitted tree on 58bc5d0a, after refresh:runtime: parity, worker-close-280, close-worker-cli-280,
 worker-delivery-221, worker-cleanup-180 and isolation tests: 200 passed, 5 skipped, 0 failed; type
 check passed. Full verification left to the landing (step 6, `tested`).
+
+## Proposed commit 2 (version bump after the rebase)
+
+Rebased onto main 669dec1c (task 239 took 0.16.63). Feature commit is now 228c622f.
+Conflicts resolved as the user chose: workers-and-landing skill version 3.1; task-queue and
+workers-and-landing ast.json rebuilt with code-graph extract + apply on the rebased code.
+
+Message: `chore(maestro): bump plugin to 0.16.64 for 280 after the rebase`
+Files: plugins/maestro/.claude-plugin/plugin.json, .claude/maestro.json (runtimeVersion only).
+Verified on it: parity test + 280's two test files, 3 files, 92 passed, 0 failed.
+Full verification left to the landing.
+
+## Merge plan
+
+Merge task-280 (05056932) into main with --no-ff. Main is 2 commits ahead (f0dffc23, b6347e2c, epic bookkeeping only); merges=clean.
+Full verification: `tested --base 669dec1c` green on 05056932 (recorded).
+Steps (merge-plan):
+1. set-aside: the main checkout's uncommitted `.claude/maestro.json` change (it removes the `tdd` workflow; not this task's) goes into stash maestro-merge-task-280.
+2. merge: maestro-task-status.cjs merge (sandbox-blocked here, so it is handed to the user as one `!` line).
+3. restore-stash: puts that `.claude/maestro.json` change back.
+Bookkeeping files (epic inboxes, state.json, review files) are committed by the merge itself.

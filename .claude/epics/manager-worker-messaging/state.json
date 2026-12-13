@@ -862,6 +862,83 @@
       "file": "inbox/r036-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
       "at": "2026-12-13T03:07:58.928Z",
       "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "report",
+      "id": "r037",
+      "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "file": "inbox/r037-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T03:27:44.347Z",
+      "from": "manager-worker-messaging-280"
+    },
+    {
+      "kind": "ack",
+      "id": "r037",
+      "file": "inbox/r037-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T03:28:10.620Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "note",
+      "id": "n007",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Backend - Simple",
+      "file": "inbox/n007-from-host-workers.md",
+      "at": "2026-12-13T12:58:46.812Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-host-workers.md",
+      "at": "2026-12-13T12:58:58.427Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "report",
+      "id": "r038",
+      "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "file": "inbox/r038-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T12:59:21.763Z",
+      "from": "manager-worker-messaging-280"
+    },
+    {
+      "kind": "ack",
+      "id": "r038",
+      "file": "inbox/r038-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T12:59:33.367Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "report",
+      "id": "r039",
+      "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "file": "inbox/r039-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T12:59:46.730Z",
+      "from": "manager-worker-messaging-280"
+    },
+    {
+      "kind": "note",
+      "id": "n008",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "New workflow: Frontend - Simple",
+      "file": "inbox/n008-from-host-workers.md",
+      "at": "2026-12-13T13:00:11.084Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r039",
+      "file": "inbox/r039-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T13:00:15.158Z",
+      "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "ack",
+      "id": "n008",
+      "file": "inbox/n008-from-host-workers.md",
+      "at": "2026-12-13T13:00:22.649Z",
+      "by": "maestro-mgr-f76ef424"
     }
   ],
   "boundaries": {
@@ -873,6 +950,12 @@
       "base": "de2d08872bbae51490a8b25954352ece1a45fdd3",
       "result": "green",
       "at": "2026-12-12T21:10:07.303Z"
+    },
+    "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md": {
+      "commit": "0505693297aa7b6ee4cf91c4adc0c763724ce985",
+      "base": "669dec1c1a96bf3164cea03504901af2e133c3e7",
+      "result": "green",
+      "at": "2026-12-13T12:52:10.001Z"
     }
   }
 }
