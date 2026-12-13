@@ -30,12 +30,12 @@
     {
       "name": "agent-hand-offs-275",
       "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
-      "pane": "w9:p46",
       "added_at": "2026-12-13T01:56:09.244Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-13T14:07:23.236Z"
     }
   ],
   "log": [
