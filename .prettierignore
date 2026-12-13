@@ -19,6 +19,8 @@ coverage/
 # Generated code — owned by its generator, which rewrites it wholesale
 routeTree.gen.ts
 plugins/*/scripts/lib/
+# the concept-graph JSON the code-graph extract/apply step writes; anchored to the repo root
+/scribe-output/
 
 # Prose that prettier does not own — the markdown under the published plugin tree (SKILL.md bodies,
 # references, templates, READMEs): hand-formatted, read as much in a GitHub blob and a Claude
