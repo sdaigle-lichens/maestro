@@ -1991,5 +1991,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "install-update-hygiene"
+  },
+  "304-the-manager-answers-a-blocked-verdict-that-a-worker-sends-as-a-report.md": {
+    "status": "ready",
+    "blockedBy": [
+      "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
+    ],
+    "epic": "host-workers"
   }
 }
