@@ -209,16 +209,26 @@ place the refresh procedure is written down.
      with how to apply. Never apply a change yourself and never offer to overwrite: the workflows
      are the user's graph, changed only through the Maestro app's workflow view or the
      `update-workflow` skill.
-   - **Any workflow whose entry carries `offers`** (it has both a `scribe` and a `test` step but no
-     `scribe` → `test` condition edge, whether forked from an older seed or edited by hand; the script
-     never lists it for a workflow that has the edge, or lacks either step): say once that the route
-     `test change needed that scribe cannot make` is available to add, so test edits scribe cannot
-     make get routed to `@test`, through the `update-workflow` skill or the app. The seeded
-     `default`, `tdd` and `Tests` workflows carry it for a new install only: an existing project gets
-     it only through this offer, because an update never rewrites a project's workflows. The route
-     is bounded: the scribe uses it once per run (the `scribe/test` handoff details say so, resolved
-     like any route: project file, global store, bundled seed), then `@test` continues down its normal
-     path. Never add it yourself.
+   - **Any workflow whose entry carries `offers`** (it has the steps of a seeded route but no condition
+     edge between them, whether forked from an older seed or edited by hand): say once per offer that
+     the route is available to add through the `update-workflow` skill or the app, naming the two steps
+     and the label as the offer prints them. Four routes can be offered:
+
+     | Route | Label | Offered to a workflow with |
+     | --- | --- | --- |
+     | `scribe` → `test` | `test change needed that scribe cannot make` | a `scribe` and a `test` step |
+     | `<builder>` → `test` | `PARTIAL: a test file or test run the <builder> could not write or make` | a builder on its success path, plus `test`, `reviewer` and `scribe` steps |
+     | `scribe` → `<builder>` | `PARTIAL: a code change or published plugin doc the scribe may not make` | the same |
+     | `<builder>` → `reviewer` | `a fix asked for after the review (by reviewer, refactor or scribe) is done: re-review` | the same |
+
+     With several builders, each gets its own three routes, and the `scribe` → `<builder>` label ends
+     with the builder's name in parentheses so the labels stay distinct. A route is never offered to a
+     workflow that already has a condition edge between the two steps, whatever its label. The seeded
+     `default` and `tdd` workflows carry all four for a new install only (`Tests` carries the first):
+     an existing project gets them only through this offer, because an update never rewrites a
+     project's workflows. Each route is bounded by its handoff details (resolved like any route:
+     project file, global store, bundled seed): the scribe's two routes and `<builder>` → `test` are
+     used once per task each, and the re-review runs once per fix asked for. Never add one yourself.
 
 9. **Report**: scripts refreshed, what happened to the skill body (`orchestratorSkill.action`), the
    workflow → success-path rows now in the table, and the decision for each forked agent (or that

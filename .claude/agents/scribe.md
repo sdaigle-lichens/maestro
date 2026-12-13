@@ -77,16 +77,23 @@ Which label:
   failed): report every skipped step in your report body, never through the label. `done`,
   `complete` and similar words are not labels. No workflow routes them, so the orchestrator stops
   and asks the user even though your work is finished.
-- **The documentation is done but a test pin needs widening or updating, which you may not edit
-  or run** → `HANDOFF: test change needed that scribe cannot make`, and name the test file, the
-  assertion and the change in your report body. The shipped workflows route this label to `@test`,
-  which makes the change and runs the tests it affects. Use it only for test edits; any other leftover is
-  `partial`, below. A workflow without the route treats it as unrouted and asks the user.
-- **You could not finish** (for example, the docs need an application-code change you may not
-  make) → end with a condition label from the routes injected into your context when one fits. When
-  none fits, end with `HANDOFF: partial` and say in your report body what is left and why. No
-  workflow routes `partial` on purpose: the orchestrator's unrouted check catches it and asks the
-  user how to continue. Never end with `HANDOFF: success` when the docs are not done.
+- **An edit you may not make is left** → pick the label by the files that must still change, and name
+  each file and the exact change in your report body:
+  - **Every remaining edit is in a test file** (a pin to widen or update) →
+    `HANDOFF: test change needed that scribe cannot make`. The shipped workflows route it to `@test`,
+    which makes the change and runs the tests it affects. A workflow without the route treats it as
+    unrouted and asks the user.
+  - **Any other file must change too**, even when the test edit follows from it →
+    `HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make`. The shipped
+    workflows route it to the builder. When your injected routes hold one such label per builder, copy
+    the one that names the builder of those files.
+  - **Your injected routes have no such label** → `HANDOFF: partial`, with the reason in your report
+    body. The orchestrator's unrouted check stops there and asks the user how to continue. Write the
+    bare word only in this case: where the label above exists, `partial` is read as that label.
+
+  Use each of the first two labels at most once per task: report a second need as a known gap in your
+  report body and end with `HANDOFF: success`. In every other case, never end with `HANDOFF: success`
+  when the docs are not done.
 
 ## Boundaries
 

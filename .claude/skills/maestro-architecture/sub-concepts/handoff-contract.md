@@ -155,6 +155,23 @@ scribe back to test, so the only way back is the one labelled edge, and the hand
 orchestrator template let the scribe use it once per task. A custom workflow whose scribe runs before
 test is not given the route by any seed.
 
+**Three routes per builder (`239`).** The seeded `default` and `tdd` workflows also give each builder
+(`builderFollowupRoutes`, `builder-followup-routes.ts`, the one spelling of the labels) three condition
+edges. `Tests` and the infra-only `default` do not get them.
+
+| Route | Label | Bound |
+| --- | --- | --- |
+| builder → `test` | `PARTIAL: a test file or test run the <builder> could not write or make` | once per task (`partialRequest` in `<builder>/test`) |
+| `scribe` → builder | `PARTIAL: a code change or published plugin doc the scribe may not make`, plus ` (<builder>)` when the workflow has several | once per task (`first_request_this_task` in `scribe/<builder>`) |
+| builder → `reviewer` | `a fix asked for after the review (by reviewer, refactor or scribe) is done: re-review` | one re-review per request (`fixes_requested_after_review` in `<builder>/reviewer`) |
+
+The scribe picks its label by the files that must still change: only test files → the `@test` label; any
+other file → the builder label; neither edge in the workflow → `partial`. Where the builder edge exists,
+a bare `partial` is a near miss of it and routes there (`198`), so a scribe with a second need ends
+`success` and reports a known gap. An existing project gets the routes only through the same `offers` of
+`maestro-workflow-drift.cjs`: one per missing route, for a workflow with `test`, `reviewer` and `scribe`
+steps and a builder on its success path, never when any condition edge already joins the two steps.
+
 **The line may arrive in a tool call (`078`, `087`).** Current Claude Code tells every subagent to
 end with a `SubagentHandback({message})` call, and then the `SubagentStop` payload has no
 `last_assistant_message`. The hook recovers the label from the agent's transcript via

@@ -40,6 +40,10 @@ is a prior again beside `SCRIBE_REPORT_V2`. `144` scoped the gap note's path to
 so each backend-like/test body before it is a v5 prior (`backendLikeV5`, `TEST_REPORT_V5`) and the
 scribe's unscoped ending note is `SCRIBE_REPORT_V3` (`scribeEndingNote(gapsDir)` builds both).
 
+`239` (from `254`) split the scribe's unfinished rule by the files that must still change, so the
+pre-`239` body `SCRIBE_REPORT_V5` (`scribeReport(SCRIBE_UNFINISHED_V1)`) is a prior beside the current
+`SCRIBE_REPORT`.
+
 `148` rewrote three current bodies, so each predecessor is a prior: backend gained a mandatory
 `testTargets` section (`backendReport()`; the old shared body is `backendLikeV6("backend")` — frontend,
 mobile and infra still use `backendLikeReport`), test gained `gates`/`gatesSkipped`/`notCaught`

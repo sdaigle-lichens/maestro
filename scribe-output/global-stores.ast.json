@@ -8,8 +8,8 @@
       "type": "function",
       "name": "backendLikeV6",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 118,
-      "end_line": 120,
+      "start_line": 120,
+      "end_line": 122,
       "signature": "function backendLikeV6(subagent: string): string",
       "contentHash": "094286b63143cbc0a8f32875195a62233a08004ceb36878ee44f6def1f98c345",
       "status": "live",
@@ -134,8 +134,8 @@
       "type": "function",
       "name": "writeAgentReportDefault",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 801,
-      "end_line": 830,
+      "start_line": 828,
+      "end_line": 857,
       "signature": "function writeAgentReportDefault(agentName: string, content: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportDefault",
       "contentHash": "829cb20f3fe4728cfa922e83ea9dd4d5f9ee336d5ee227065205f5882868b8f3",
       "status": "live",
@@ -152,8 +152,8 @@
       "type": "function",
       "name": "handoffId",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 750,
-      "end_line": 752,
+      "start_line": 834,
+      "end_line": 836,
       "signature": "function handoffId(sender: string, receiver: string): string",
       "contentHash": "4f7d50b4816d68a3a61522aaab826495ba6f62de91ab6738b0c1e17869f510dd",
       "status": "live",
@@ -170,8 +170,8 @@
       "type": "function",
       "name": "backendLikeV4",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 108,
-      "end_line": 110,
+      "start_line": 110,
+      "end_line": 112,
       "signature": "function backendLikeV4(subagent: string): string",
       "contentHash": "65a02b35111ae1d4c93915aaf0fcbaa74d130ee1b18f0aa82e0f7de16d97cc74",
       "status": "live",
@@ -206,8 +206,8 @@
       "type": "function",
       "name": "testHints",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 82,
-      "end_line": 101,
+      "start_line": 102,
+      "end_line": 121,
       "signature": "function testHints(behavior: string, failureModes: string): string",
       "contentHash": "1325e639a565705d76ea404d4fb160870767720a67f2a6c047c6f0fd5e01cd07",
       "status": "live",
@@ -332,10 +332,10 @@
       "type": "function",
       "name": "scribeEndingNote",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 275,
-      "end_line": 289,
-      "signature": "function scribeEndingNote(gapsDir: string): string",
-      "contentHash": "975f97b8c9f17efef7ce3d5ab8e5bd2b6e97586ebf26c4636913e11b0e2f0d4b",
+      "start_line": 296,
+      "end_line": 310,
+      "signature": "function scribeEndingNote(gapsDir: string, unfinished: string): string",
+      "contentHash": "383289719868cd62efc4b2ba3f218ff23b6536e1aff27125ee377e3200a96e7e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -350,8 +350,8 @@
       "type": "function",
       "name": "readAllAgentReportDefaults",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 772,
-      "end_line": 789,
+      "start_line": 799,
+      "end_line": 816,
       "signature": "function readAllAgentReportDefaults(dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): Record<string, ReportDefault>",
       "contentHash": "d41921d770d423cfe8edb95afc7ee3e4d917068b34b3d0a156872e375efec315",
       "status": "live",
@@ -548,8 +548,8 @@
       "type": "function",
       "name": "conceptGapsChannelNote",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 82,
-      "end_line": 89,
+      "start_line": 84,
+      "end_line": 91,
       "signature": "function conceptGapsChannelNote(subagent: string): string",
       "contentHash": "00aa1e1c5134486d7827a6f824f59e7983190e26b062e5e8285a516a7b16ddd1",
       "status": "live",
@@ -674,8 +674,8 @@
       "type": "function",
       "name": "testReportBody",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 338,
-      "end_line": 354,
+      "start_line": 365,
+      "end_line": 381,
       "signature": "function testReportBody(gapsNote: string): string",
       "contentHash": "3f319a0d3ab37dda2d991ec72519c359d56251e318fa9f361cd61bd8c930291a",
       "status": "live",
@@ -746,8 +746,8 @@
       "type": "function",
       "name": "priorReportSeeds",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 722,
-      "end_line": 724,
+      "start_line": 749,
+      "end_line": 751,
       "signature": "function priorReportSeeds(agentName: string): string[]",
       "contentHash": "bfa857a6232820bb529079d116f0e60205f3e863c41a14d9a78db0c216d25ec9",
       "status": "live",
@@ -782,8 +782,8 @@
       "type": "function",
       "name": "isValidHandoffId",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 738,
-      "end_line": 740,
+      "start_line": 822,
+      "end_line": 824,
       "signature": "function isValidHandoffId(handoffId: unknown): boolean",
       "contentHash": "44b5e70eff3a698f48143d01c5906fa7ab4503dfc1d118a0c5db6847d6f06f15",
       "status": "live",
@@ -872,8 +872,8 @@
       "type": "function",
       "name": "openDb",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 641,
-      "end_line": 663,
+      "start_line": 668,
+      "end_line": 690,
       "signature": "function openDb(dbPath: string): DatabaseSync",
       "contentHash": "59294e58b393814b3dbf96d498575b143119872b3903f622815a19f78d695040",
       "status": "live",
@@ -890,8 +890,8 @@
       "type": "function",
       "name": "skillGapsChannelNoteUnscoped",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 51,
-      "end_line": 58,
+      "start_line": 53,
+      "end_line": 60,
       "signature": "function skillGapsChannelNoteUnscoped(subagent: string): string",
       "contentHash": "6e2fcfb2496a5f663b500029897b605da59d413b3a27db0d434846043c5c9ceb",
       "status": "live",
@@ -944,8 +944,8 @@
       "type": "function",
       "name": "seededReportDefault",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 732,
-      "end_line": 734,
+      "start_line": 759,
+      "end_line": 761,
       "signature": "function seededReportDefault(agentName: string): string | null",
       "contentHash": "8a7ccb8e305a070b912b029ff154069ba9b7f8b443ce0d3f51331707d4a2726b",
       "status": "live",
@@ -962,8 +962,8 @@
       "type": "function",
       "name": "backendReportV7",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 135,
-      "end_line": 166,
+      "start_line": 137,
+      "end_line": 168,
       "signature": "function backendReportV7(): string",
       "contentHash": "cf8f61157219a6d73306a9bfcf214633adce2261e041d860df442d988f8499e1",
       "status": "live",
@@ -998,8 +998,8 @@
       "type": "function",
       "name": "seedIfEmpty",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 696,
-      "end_line": 712,
+      "start_line": 723,
+      "end_line": 739,
       "signature": "function seedIfEmpty(db: DatabaseSync): void",
       "contentHash": "fa8a4033627ff804de4406b99965dae2a4efa2a986959b75db76a0ce2d2fd68a",
       "status": "live",
@@ -1020,6 +1020,24 @@
       "end_line": 51,
       "signature": "function ids(v: unknown): string[]",
       "contentHash": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "a22367e5ecc97ae20e5f2f935c972fa6",
+      "displayKey": "global-stores::function::scribeReport",
+      "concept": "global-stores",
+      "type": "function",
+      "name": "scribeReport",
+      "filepath": "apps/maestro/src/core/report-defaults.ts",
+      "start_line": 321,
+      "end_line": 358,
+      "signature": "scribeReport(unfinished: string): string",
+      "contentHash": "1fad7dbd640e0ab5c4adaf69bc0bc3df13cdc8ef8266e16a5adaacca37986043",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1064,16 +1082,52 @@
       }
     },
     {
+      "_key": "b09cd08f15f918cb6c1b98a2b5f4cbae",
+      "displayKey": "global-stores::function::withField",
+      "concept": "global-stores",
+      "type": "function",
+      "name": "withField",
+      "filepath": "apps/maestro/src/core/handoff-seeds.ts",
+      "start_line": 97,
+      "end_line": 99,
+      "signature": "function withField(body: string, field: string): string",
+      "contentHash": "9e83abe3335475e6ebf755630813d52699ad05d56a2c23ad1bc91272dcf10ba1",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "b24616774c5a26501d08c3d617f102af",
       "displayKey": "global-stores::function::splitHandoffId",
       "concept": "global-stores",
       "type": "function",
       "name": "splitHandoffId",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 743,
-      "end_line": 747,
+      "start_line": 827,
+      "end_line": 831,
       "signature": "function splitHandoffId(handoffId: string): { sender: string; receiver: string; }",
       "contentHash": "29eb61236021e1f6560e7547dbbc6d28455a86430f5ffb8f7e836a9d743f6372",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "b767e5b632c3c983c9c8b4e9a89b140a",
+      "displayKey": "global-stores::function::scribeToBuilder",
+      "concept": "global-stores",
+      "type": "function",
+      "name": "scribeToBuilder",
+      "filepath": "apps/maestro/src/core/handoff-seeds.ts",
+      "start_line": 330,
+      "end_line": 342,
+      "signature": "function scribeToBuilder(files: string): string",
+      "contentHash": "a3910819f02de9608e5fbeab1f5a145b28fd934607c9f95f03b7b14ca581cd59",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1178,8 +1232,8 @@
       "type": "function",
       "name": "refreshSupersededSeeds",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 673,
-      "end_line": 693,
+      "start_line": 700,
+      "end_line": 720,
       "signature": "function refreshSupersededSeeds(db: DatabaseSync): void",
       "contentHash": "ac87bd78960c69460dac628eab740f370e1529ab3cbc1e684765cc4101ab7d30",
       "status": "live",
@@ -1268,8 +1322,8 @@
       "type": "function",
       "name": "readReportById",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 757,
-      "end_line": 769,
+      "start_line": 784,
+      "end_line": 796,
       "signature": "function readReportById(reportId: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): { content: string; version: number; } | null",
       "contentHash": "1069e9a6b7f4d2b25592861ddefd7f8c7680561ae1f0aeee9b63df18f555f4e6",
       "status": "live",
@@ -1286,8 +1340,8 @@
       "type": "function",
       "name": "backendLikeBody",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 207,
-      "end_line": 222,
+      "start_line": 209,
+      "end_line": 224,
       "signature": "function backendLikeBody(subagent: string, gapsNote: string): string",
       "contentHash": "8ae991163a33c80ed6a28f574764c58cfd0d4dce147a9bb77379c41dab6b0c19",
       "status": "live",
@@ -1304,8 +1358,8 @@
       "type": "function",
       "name": "skillGapsChannelNote",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 64,
-      "end_line": 72,
+      "start_line": 66,
+      "end_line": 74,
       "signature": "function skillGapsChannelNote(subagent: string): string",
       "contentHash": "9131b692d702daccd57750e620123e281c3c39fe365fce99ddf4c95e6820ee0e",
       "status": "live",
@@ -1394,8 +1448,8 @@
       "type": "function",
       "name": "backendLikeV5",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 113,
-      "end_line": 115,
+      "start_line": 115,
+      "end_line": 117,
       "signature": "function backendLikeV5(subagent: string): string",
       "contentHash": "712d3ad747ad294cd41785f87b4956e1c722f19baf1e33ed867b0b87606af912",
       "status": "live",
@@ -1430,8 +1484,8 @@
       "type": "function",
       "name": "backendLikeReport",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 98,
-      "end_line": 100,
+      "start_line": 100,
+      "end_line": 102,
       "signature": "function backendLikeReport(subagent: string): string",
       "contentHash": "7d832c6df3027e6beca38a6907fbafebaaa7e7cbc9b09224806ab63721deeaca",
       "status": "live",
@@ -1448,8 +1502,8 @@
       "type": "function",
       "name": "backendReport",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 184,
-      "end_line": 205,
+      "start_line": 186,
+      "end_line": 207,
       "signature": "function backendReport(): string",
       "contentHash": "5c401b1f4d9d324498a55688b663fa153e75d5c974040210eae4d392336b3e8a",
       "status": "live",
@@ -1466,8 +1520,8 @@
       "type": "function",
       "name": "readAgentReportDefault",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 737,
-      "end_line": 754,
+      "start_line": 764,
+      "end_line": 781,
       "signature": "function readAgentReportDefault(agentName: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportDefault | null",
       "contentHash": "404130549ec80594a7cc93da3303d821b41c883c4fbdac9e7d5131d91de8221b",
       "status": "live",
@@ -1484,8 +1538,8 @@
       "type": "function",
       "name": "backendLikeV3",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 103,
-      "end_line": 105,
+      "start_line": 105,
+      "end_line": 107,
       "signature": "function backendLikeV3(subagent: string): string",
       "contentHash": "e64454c0ae5737ecabb1edb1f41f4abd9e87bcc440909bf09f652a0f7e78f367",
       "status": "live",
@@ -1520,8 +1574,8 @@
       "type": "function",
       "name": "isSeededHandoff",
       "filepath": "apps/maestro/src/core/handoff-seeds.ts",
-      "start_line": 724,
-      "end_line": 726,
+      "start_line": 808,
+      "end_line": 810,
       "signature": "function isSeededHandoff(handoffId: string): boolean",
       "contentHash": "47833602aa9d212d08fe2f693d8d2b275ee5a5b965f1c5374d145cb7a83a9a05",
       "status": "live",
@@ -1604,26 +1658,26 @@
       }
     },
     {
-      "_key": "0a312927fa4c8e2c03bb7e30d1d3d5d7",
-      "_from": "vertices/f45e1fac13883706af7c32413a63a715",
-      "_to": "vertices/49d94cf02c24bb7d75ed373039b5e121",
+      "_key": "098a67868a60edfd92843147a0ba2d19",
+      "_from": "vertices/1556e3a76b817ba68afea58627641ff1",
+      "_to": "vertices/f45e1fac13883706af7c32413a63a715",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 104,
+      "line": 111,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "1259c7f58103252905044cef76b45b53",
-      "_from": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
-      "_to": "vertices/c3974ba5e8a066668202f84e2225a0c4",
+      "_key": "194b5faf782fef976de1dafff622cb6b",
+      "_from": "vertices/e5edf320345e0e468cb00b1e6310d316",
+      "_to": "vertices/cfce25d27948c282537bc523226d7b6e",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 661,
+      "line": 101,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1650,6 +1704,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 102,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1d32ba1b9ef7f39e5c545307b9724a78",
+      "_from": "vertices/3053c4eb995fce2c248382752cac0ddc",
+      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 802,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1695,45 +1762,6 @@
       }
     },
     {
-      "_key": "1e517ee943b69259193347d274939335",
-      "_from": "vertices/9d3503e9db77f693b2874f730b07a060",
-      "_to": "vertices/cfce25d27948c282537bc523226d7b6e",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 162,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "21fc8b7b23cea9bd60be2c887ac097bb",
-      "_from": "vertices/f45e1fac13883706af7c32413a63a715",
-      "_to": "vertices/cebe41443e212dd5d2fa75d4d4a3f212",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 104,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2726ca9b459152c7cfe4b69de49f68cb",
-      "_from": "vertices/b24616774c5a26501d08c3d617f102af",
-      "_to": "vertices/7574c16e4d4391c3b14f2bbe7327c70d",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 744,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "27bbd8cafc27380f0901ff307a592c4e",
       "_from": "vertices/f4e6b19b89bb178782bd80847257787e",
       "_to": "vertices/33bec586f490a9fbfe745d72e6c99b9b",
@@ -1741,6 +1769,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 56,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "28305b6d62eb776c2a8adaafd55de4f5",
+      "_from": "vertices/e4930ce06d27cd7cb2d69768c20fd36a",
+      "_to": "vertices/cebe41443e212dd5d2fa75d4d4a3f212",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 116,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1838,13 +1879,13 @@
       }
     },
     {
-      "_key": "413ef30c26b950d71ebbc81a456dddbf",
-      "_from": "vertices/3053c4eb995fce2c248382752cac0ddc",
-      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
+      "_key": "43b64e86b96bdadade5cf7eb45748e50",
+      "_from": "vertices/b24616774c5a26501d08c3d617f102af",
+      "_to": "vertices/7574c16e4d4391c3b14f2bbe7327c70d",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 775,
+      "line": 828,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1890,19 +1931,6 @@
       }
     },
     {
-      "_key": "4b41a4491234d6353e594206d4832eae",
-      "_from": "vertices/000b764420468a7b6b7d6fbb08c8f8a4",
-      "_to": "vertices/e5edf320345e0e468cb00b1e6310d316",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 119,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4d05b8ca0a296f2a9ec45eaf18c4eaa0",
       "_from": "vertices/32d46c0c6a1554507be12b5ebe27bb45",
       "_to": "vertices/99c92645929c0e28bb08d10f47fbd302",
@@ -1910,32 +1938,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 101,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4e9d7eb1b6b42a5900cfbe7c74a26a47",
-      "_from": "vertices/e4930ce06d27cd7cb2d69768c20fd36a",
-      "_to": "vertices/9563ac9e755a9e05d25bb2e21715c64c",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 114,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "53492b264bcd8d793187850cadf440f2",
-      "_from": "vertices/1556e3a76b817ba68afea58627641ff1",
-      "_to": "vertices/f45e1fac13883706af7c32413a63a715",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 109,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1994,6 +1996,19 @@
       }
     },
     {
+      "_key": "5beb479dc9e811752ad9f5639d73bdfd",
+      "_from": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
+      "_to": "vertices/9e920fdc6fd9462402aa073e2a1ff061",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 687,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "60e5049f829eee3554299cddf43a3bdb",
       "_from": "vertices/e2a326271ca6737d23ec5c35bbf49a4e",
       "_to": "vertices/2145a9d0a677287d7f9eae607b77e798",
@@ -2001,19 +2016,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 99,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "62215638cc0beca570c90709accce675",
-      "_from": "vertices/f29bf12a50080e9f95a08884773bc081",
-      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 741,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2098,6 +2100,45 @@
       }
     },
     {
+      "_key": "6f298287a7bc96bb3f815f4219f4c598",
+      "_from": "vertices/000b764420468a7b6b7d6fbb08c8f8a4",
+      "_to": "vertices/e5edf320345e0e468cb00b1e6310d316",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 121,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "700b176d6f3aadf2d49f102b0238c086",
+      "_from": "vertices/e5edf320345e0e468cb00b1e6310d316",
+      "_to": "vertices/cebe41443e212dd5d2fa75d4d4a3f212",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 101,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7353c41c222789a00db635ac38c6c3d9",
+      "_from": "vertices/13bf29d15cddf7b9e1d2b09e4b5ccb62",
+      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 833,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7809d755b5493776ac23a9b8f9793724",
       "_from": "vertices/33f37a13b62db3905122988f25090355",
       "_to": "vertices/6a0caf098a3c364966f18873d08278b6",
@@ -2105,19 +2146,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 147,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "78d45f4774f6446ef2c98fb5effa901a",
-      "_from": "vertices/e4930ce06d27cd7cb2d69768c20fd36a",
-      "_to": "vertices/cebe41443e212dd5d2fa75d4d4a3f212",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 114,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2254,13 +2282,26 @@
       }
     },
     {
-      "_key": "978a198b77b454cdb7542299ce3418c8",
-      "_from": "vertices/e5edf320345e0e468cb00b1e6310d316",
-      "_to": "vertices/cfce25d27948c282537bc523226d7b6e",
+      "_key": "9ab98eea0c4182a9b211f13bf28637bc",
+      "_from": "vertices/a22367e5ecc97ae20e5f2f935c972fa6",
+      "_to": "vertices/2cde0210b94abe72951968d10073d26b",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 99,
+      "line": 355,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9b814c25a5eea7ec847f821f4bca2d12",
+      "_from": "vertices/f45e1fac13883706af7c32413a63a715",
+      "_to": "vertices/49d94cf02c24bb7d75ed373039b5e121",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 106,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2280,6 +2321,19 @@
       }
     },
     {
+      "_key": "a161bea8576f06a692576f4fabfc5e5a",
+      "_from": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
+      "_to": "vertices/c3974ba5e8a066668202f84e2225a0c4",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 688,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a17d19db41481741bc03eaebd3c3d473",
       "_from": "vertices/36f05f48ec3ecd33eac31f08e8460704",
       "_to": "vertices/c80d985129359ec591a8fc837ce953b6",
@@ -2287,6 +2341,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 254,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a65a8eb4e656002d049ac3d7163e00fa",
+      "_from": "vertices/e9a84913472ecd794444738a7607109f",
+      "_to": "vertices/cfce25d27948c282537bc523226d7b6e",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 203,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2371,6 +2438,19 @@
       }
     },
     {
+      "_key": "b18dd432c440aaae71703d933002a778",
+      "_from": "vertices/9d3503e9db77f693b2874f730b07a060",
+      "_to": "vertices/cfce25d27948c282537bc523226d7b6e",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 164,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "b7f26f98529bf0a839d0b21f3789c270",
       "_from": "vertices/f4e6b19b89bb178782bd80847257787e",
       "_to": "vertices/6428a8c92815def49cbe8dfc57bc1e32",
@@ -2384,19 +2464,6 @@
       }
     },
     {
-      "_key": "bc608ebaa12ca1d41597bfc8c4fb461c",
-      "_from": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
-      "_to": "vertices/9e920fdc6fd9462402aa073e2a1ff061",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 660,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "bd3e57268c2ad8ae422a2fdbbd0e045a",
       "_from": "vertices/3e9b42ca8957a30903066325cb8b90e8",
       "_to": "vertices/4aa9836981c69ba7eb2593b15f5d0a3b",
@@ -2404,19 +2471,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 85,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c145b8c1846671a7a41489eb6b7e2cb0",
-      "_from": "vertices/e9a84913472ecd794444738a7607109f",
-      "_to": "vertices/cfce25d27948c282537bc523226d7b6e",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 201,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2514,6 +2568,19 @@
       }
     },
     {
+      "_key": "d90bcb41f43feecffadbf719dd6f5056",
+      "_from": "vertices/f45e1fac13883706af7c32413a63a715",
+      "_to": "vertices/cebe41443e212dd5d2fa75d4d4a3f212",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 106,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "dba61784db3369ff1e10bd16933ca293",
       "_from": "vertices/c80d985129359ec591a8fc837ce953b6",
       "_to": "vertices/6a0caf098a3c364966f18873d08278b6",
@@ -2521,6 +2588,19 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 156,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dfa3423db8f257fd586b1f82ad22d9dc",
+      "_from": "vertices/cb9ffc016121bb2ab5552933df451847",
+      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 788,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2592,19 +2672,6 @@
       }
     },
     {
-      "_key": "eaba197c689acb5d09c21bdc51f62eb6",
-      "_from": "vertices/13bf29d15cddf7b9e1d2b09e4b5ccb62",
-      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 806,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "eb478c239d7b3b5eaf1efd8188ce1c65",
       "_from": "vertices/c2371299799a36437ea965aff982cd90",
       "_to": "vertices/85d237bba846b57ac1b2dba480863915",
@@ -2612,19 +2679,6 @@
       "concept": "global-stores",
       "crosses_concept": false,
       "line": 36,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ef0102c0e240c8a2877c0ff827dc0c61",
-      "_from": "vertices/cb9ffc016121bb2ab5552933df451847",
-      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
-      "type": "calls",
-      "concept": "global-stores",
-      "crosses_concept": false,
-      "line": 761,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2644,13 +2698,26 @@
       }
     },
     {
-      "_key": "f45be125ea2621965b35e200a654474f",
-      "_from": "vertices/e5edf320345e0e468cb00b1e6310d316",
-      "_to": "vertices/cebe41443e212dd5d2fa75d4d4a3f212",
+      "_key": "efb663597008c7eeaadd3f217bf1e600",
+      "_from": "vertices/e4930ce06d27cd7cb2d69768c20fd36a",
+      "_to": "vertices/9563ac9e755a9e05d25bb2e21715c64c",
       "type": "calls",
       "concept": "global-stores",
       "crosses_concept": false,
-      "line": 99,
+      "line": 116,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f1073d2f95013ab329c981f2cb8af8bf",
+      "_from": "vertices/f29bf12a50080e9f95a08884773bc081",
+      "_to": "vertices/8df4d54a860a9b4de5f2b52e8ebde209",
+      "type": "calls",
+      "concept": "global-stores",
+      "crosses_concept": false,
+      "line": 768,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2724,20 +2791,20 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/global-stores/SKILL.md",
-    "body": "---\nname: global-stores\ndescription: \"Explains Maestro's machine-wide node:sqlite stores under ~/.claude — skill tags, agent types, agent project tags, report defaults, handoff defaults and avatars — why each is global rather than per-project (the reasons differ), why node:sqlite rather than a JSON blob or a native module, why a store whose floor must survive an old `node` keeps its seed in a separate sqlite-free module, and how the two-dimensional skill/agent classification routes a skill to an agent. Use when working inside apps/maestro and adding a store, wondering why a tag survives switching projects, why SKILL_TAGS is gone, where a report or handoff default comes from before the project has an opinion, why handoff-defaults.ts has one table where report-defaults.ts has two, which surface edits which handoff tier and why a shipped pair offers Reset to default rather than Delete, why an agent's description is written back to its own .md instead of a store, or why agent-fork.ts was split in two.\"\nmetadata:\n  type: concept-skill\n  version: \"2.9\"\n  last-update: f93c8112897952bf5b8e6c7c2597dc50c6f21524\n---\n\n# Global stores\n\nSix modules in `apps/maestro/src/core` share one mechanism: a `node:sqlite` database under\n`~/.claude`, one store per machine, read by every project the app opens. They are the deliberate\ncounterweight to [`maestro-config-model`](../maestro-config-model/SKILL.md) — state that is\nexplicitly _not_ per-project.\n\n| Store                                         | File                    | Keyed by                            |\n| --------------------------------------------- | ----------------------- | ------------------------------------ |\n| `~/.claude/maestro-skill-tags.sqlite`         | `skill-tags.ts`         | skill id                            |\n| `~/.claude/maestro-agent-types.sqlite`        | `agent-types.ts`        | `(project_root, agent_name)` (`030`) |\n| `~/.claude/maestro-agent-project-tags.sqlite` | `agent-project-tags.ts` | `(project_root, agent_name)` (`030`) |\n| `~/.claude/maestro-report-defaults.sqlite`    | `report-defaults.ts`    | agent name → report id              |\n| `~/.claude/maestro-handoff-defaults.sqlite`   | `handoff-defaults.ts`   | `\"<sender>/<receiver>\"` (`033`)      |\n| `~/.claude/maestro-avatars.sqlite`            | `avatar-store.ts`       | `(project_root, agent_name)` (`030`) |\n\nEach exports a `DEFAULT_*_DB_PATH` constant, and each accepts an override so tests never touch the\nreal machine's store.\n\n**Shared, not per checkout (`171`).** One file serves every checkout and worktree on the machine, and\nopening the report or handoff store runs a seed refresh that moves rows to the opening build's seed. So\na script that syncs a checkout's tracked files from these stores can pick up another branch's body.\n`maestro-install.js --checkout-seeds` avoids the stores entirely (see\n[handoff defaults](sub-concepts/handoff-defaults.md)).\n\nA seventh sqlite file sits beside them but is a catalog, not a per-thing store:\n`~/.claude/maestro-project-tags.sqlite` (`project-tags.ts`: `readAllProjectTags`, `addProjectTag`,\n`removeProjectTag`), the vocabulary skill tags and agent project tags key against — see\n[Agent types and project tags](sub-concepts/agent-classification.md). `skill-lists.ts` (also mapped\nhere) is **not** a store: it is the pure, `unknown`-tolerant reader of `maestro.json`'s start/end skill\nlists, its one landing skill (`192`) and its pull-request skill (`193`), shared by the app and the runtime scripts via\n`lib/maestro-skill-lists.cjs`. `resolveSkillLists` returns `landingSkill` and keeps it (and both built-in\nlanding skills, `maestro:land-the-task` and `maestro:land-the-task-with-pr`, `BUILT_IN_LANDING_SKILLS`) out of\n`maestroEnd`; it also returns `prSkill`, which is `pr_skill` when usable and `git:create-pr` otherwise\n(`DEFAULT_PR_SKILL`, never empty). `skillListsSlice` puts the resolved result back\ninto the shape `maestro.json` stores, for the app's read and save handlers. See\n[`maestro-config-model`](../maestro-config-model/SKILL.md)'s skill-lists sub-concept.\n\n## Keyed by project, not just agent name (`030`)\n\nThe three per-agent stores — types, project tags, avatars — widened their primary key from\n`agent_name` alone to `(project_root, agent_name)`, `project_root = ''` meaning \"global\". This\nmatters only for a `project`-tier agent: two unrelated projects that each define\n`.claude/agents/reviewer.md` no longer share one avatar/type/tag row. `user`/`maestro`/plugin-tier\nagents are unaffected — they're the same agent everywhere, so they still key on `''` (global).\n\nEvery read/write function on these three takes an optional trailing `projectRoot?: string`:\n\n- **Omitted** → touches the GLOBAL row only. This is what `/templates` and the plugin's\n  install-time reader do, unchanged from before `030`.\n- **Passed on a bulk read** (`readAllAgentTypes`, `readAllAgentProjectTags`, `readAllAvatars`) →\n  one SQL query returns the global rows unioned with `projectRoot`'s own rows; a later row for the\n  same agent name overwrites the earlier one as the result map is built, because `''` collates\n  before any real path — so a project's own override wins over the global default for that project\n  only.\n- **Passed on a write** (`setAgentType`, `setAgentProjectTag`, `setAvatar`) → targets that\n  project's own row exclusively.\n\n**No migration.** Each store's `openDb()` calls a `dropLegacySchema()` helper that `DROP TABLE`s a\npre-`030` shape (no `project_root` column) before the `CREATE TABLE IF NOT EXISTS`/`seedIfEmpty`\nthat follows — a deliberate, one-time data loss, acceptable because Maestro wasn't installed\nanywhere that mattered yet.\n\n`report-defaults.ts` was deliberately **not** touched — it's already the global fallback tier by\ndefinition (see below), a different kind of thing from these three's per-instance metadata.\n\n## Why global — the reasons are not the same\n\nDo not collapse these into one rationale; the modules' own headers distinguish them:\n\n- **Skill tags and avatars** are global because _the thing is the same thing everywhere_: a skill is\n  the same skill wherever it is used, an agent of the same name should look the same everywhere.\n- **Report defaults and handoff defaults** are global for a different reason: they are the\n  **fallback tier** a project falls back to when it has no opinion of its own, and the thing\n  install/update syncs a project's `.claude/reports/*.md` and `.claude/handoffs/**.md` _from_.\n\n**These two are the only stores a HOOK reads, and since `035` it reads them from the project's own\ncopy too.** Their generated bundles (`lib/maestro-report-defaults.cjs`,\n`lib/maestro-handoff-defaults.cjs`) are in `install.ts`'s `STATIC_ASSETS`, so\n`maestro-inject-agent-context` resolves both tiers whether it runs from the marketplace cache or\nfrom `<project>/.claude/scripts/`. Before `035` the project copy's `require` resolved nothing, its\ntry/catch swallowed the failure, and the tier silently did not exist: no output format at all for an\nagent whose report is only global (reports have **no** seed tier), and the shipped seed instead of\nthe user's global row for a handoff. So a store these hooks read must keep a bundle safe under a\nbare, possibly old `node`, and `require`ing a *third* store from the hook means adding its bundle to\n`STATIC_ASSETS` in **both** install implementations. See `installing-maestro`'s manifest\nsub-concept.\n\n## `handoff-defaults.ts` is not a copy of `report-defaults.ts` (`033`)\n\nSame argument for being global, deliberately different shape: one table instead of two, a\npath-shaped id, a sqlite-free seed module, and two editing surfaces since `034`. All of it is in\n[Handoff defaults](sub-concepts/handoff-defaults.md).\n\n**25 seeded keys since `227`.** `handoff-seeds.ts` gained `scribe/test` (`SCRIBE_TO_TEST`): the\nscribe's route back to @test when a documentation change needs a test edit the scribe may not make,\nlabelled with `SCRIBE_TEST_FOLLOWUP_LABEL` (`scribe-test-label.ts`). The body asks for the edit at most\nonce per run, which is what bounds the scribe → test → … → scribe cycle the seeded workflows form. It is\na new key, so it has no `PRIOR_SEEDS` entry. The module still imports nothing.\n\n## The exception: a description is not a store\n\n`/agents` also edits an agent's **description**, and that one deliberately does *not* get a store:\n`src/core/agent-descriptions.ts` writes it back into the agent's own `.md` frontmatter over the\n`agent:describe` channel. That is the test to apply before adding another store — type, project\ntag and avatar are **Maestro's own metadata**, meaningless to a Claude session, so a machine-wide\ncopy is the truth; a description is the line **Claude Code itself reads** to decide when to dispatch\nthe agent, so a copy beside the app would make the page show one sentence while every run used\nanother.\n\nTwo guards bound the write, and both are about not lying to the user:\n\n- `EDITABLE_AGENT_SOURCES` (`contracts.ts`) is `[\"project\"]` (narrowed from `[\"project\", \"user\",\n  \"maestro\"]` in `029` — the `maestro` entry was editable by accident: bundled agents are ordinary\n  files in a repo checkout but live inside `app.asar` in a packaged build). Every non-project tier is\n  refused: `user`-tier agents belong to no project and are shared by every project on the machine;\n  `maestro`/an **installed plugin's** agents live in a version-keyed marketplace cache that the next\n  plugin update overwrites, so an edit there is discarded, not merely unowned.\n  `describeUneditableSource` gives each its own message — see `agents-view`. `contracts.ts` is\n  otherwise interfaces-only; this is a deliberate value export (alongside `GLOBAL_TAG` /\n  `AVATAR_CATEGORIES` / `AGENT_TYPES`) so the renderer can decide from `source` alone with no round\n  trip. (`034`'s `BUNDLED_AGENT_NAMES` used to join this list; `043` removed it once the Handoffs\n  tab's pair roster moved to a picked project's own `agents_available` — see `handoff-defaults.md`.)\n- `setAgentDescription` additionally `fs.access(W_OK)`-checks the file, so a packaged build's\n  read-only bundled agents report why instead of appearing to save.\n\n`replaceDescriptionInFrontmatter` **refuses** a YAML block scalar (`|`, `>`) or a value continued on\nthe next line rather than flattening it: `parseFrontmatter` already misreads those, and rewriting\nonly the first line would leave the continuation dangling as garbage keys.\n\n## A fourth writer, on a fork\n\n`agent-fork.ts`'s `copyAgentAttributeRows(fromName, toName, projectRoot, dbPaths?)` (`029`, rekeyed\n`030`) is a new consumer of three of these six stores — avatar, agent type, project tag — called\nonly for a **renamed** fork on `/agents`. The read side stays name-only/global (a fork's source is\nalways a global-tier template), but the write side passes `projectRoot` — the new fork's own\nproject — since the copy always lands on a project-tier agent, and after `030`'s rekey landing it on\nthe global row would leak into every other project. A same-name fork needs no copy at all: the\nshadowing row *is* the template's own global row. See `agents-view`.\n\n**This writer is why `agent-fork.ts` was split in two (`031`).** It touches three sqlite stores, so\n`agent-fork.ts` transitively imports `node:sqlite` — and `031`'s fork-staleness check reaches the\nplugin's hook scripts through a generated bundle that runs under a bare `node` which may predate\nthat module (the same constraint `maestro-skill-tags.cjs` lives with). So the sidecar and the\nfrontmatter arithmetic moved to **`agent-fork-record.ts`** (`agentForksPath`, `readAgentForks`,\n`writeAgentForkRecord`, `removeAgentFork`, `bodyForHashing`, `hashAgentBody`, `mergeForkBody`,\n`renameAgentInFrontmatter`), which imports no store; `agent-fork.ts` keeps `forkAgent` and\n`copyAgentAttributeRows` and re-exports the rest, so every existing import still resolves. The\nproperty to preserve: `grep -c \"node:sqlite\" plugins/maestro/scripts/lib/maestro-agent-sync.cjs`\nmust stay **0**. Adding a store import to `agent-fork-record.ts` breaks that silently — the bundle\nstill builds, and only a bare-`node` run notices.\n\n## Why `node:sqlite`\n\nNo native module, and therefore no `electron-rebuild` step. `skill-tags.ts`'s header carries the\nfull argument — the other five cite it rather than restating it. A new store should use the same\nmechanism for the same reason.\n\n**The version floor is not the app's, it's whatever `node` is on the session's PATH.** Electron 40\nbundles Node 24, where `node:sqlite` loads fine (with the standard experimental-feature warning). The\ntest suite or `maestro-install.js` running under an older *system* `node` needs at least **22.5** for\nthe module to exist at all — which is why `maestro-install.js` wraps its\n`require(\"./lib/maestro-skill-tags.cjs\")` in try/catch: an old `node` degrades to the pre-tags, fully\nClaude-driven best-fit flow instead of failing the install. That degradation only works because the\nbundler keeps `node:sqlite` as a real `require()` rather than inlining a shim — see\n[`plugin-libs-parity`](../plugin-libs-parity/SKILL.md).\n\n## Skill tags, and the trap: `SKILL_TAGS` is gone\n\n`skill-tags.ts` stores a user's manual annotation once per skill id in\n`~/.claude/maestro-skill-tags.sqlite`, shared across every project. It has **two** dimensions:\n\n- **`projectTags`** — which `project-tags.ts` catalog entries the skill applies to, plus `GLOBAL_TAG`\n  for \"regardless of project tag\".\n- **`agentTypes`** — which of `agent-types.ts`'s closed vocabulary the skill applies to, plus\n  `GLOBAL_TAG` for \"regardless of agent type\".\n\nBoth are edited together in one Skills-tab row and always read together — `skillMapFromTags` is\nwhere they combine to decide which skills a given seeded agent instance receives. Routing is by\n_what kind of agent and what kind of project_, never by agent name. Edited from the `/skills` route;\nsee also `plugins/maestro/skills/update-skill-tags`.\n\nThe old single-dimension `SKILL_TAGS` was literally the seven built-in agent _names_, matched 1:1\nagainst an agent's name. It conflated \"which kind of project\" with \"which kind of agent\" into one\nflat list and could only route a skill to an agent whose name it already knew. The two dimensions\nmatch instead against a seeded agent _instance's_ own stored attributes, which is what decouples\nMaestro from a fixed agent roster. Any code or doc still routing by agent name is working from the\nretired model.\n\n## Relationships\n\n- [`agent-fork-sync`](../agent-fork-sync/SKILL.md) — why the sidecar and the frontmatter helpers had\n  to leave `agent-fork.ts`: its `copyAgentAttributeRows` writes three of these stores, so it drags\n  `node:sqlite` into any bundle that imports it. Also `syncProjectHandoffs`, `decideSync`'s third\n  caller, which syncs `.claude/handoffs/` from this store the way `report-sync.ts` syncs\n  `.claude/reports/`.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md) — the per-project counterpart; the\n  `reports` and `handoffs` slices are what override the `report-defaults` and `handoff-defaults`\n  tiers.\n- `maestro-architecture` (at the repo root `.claude/skills`) — the `SubagentStart` hook resolves a\n  report *and* a per-route handoff protocol across these tiers at dispatch time.\n- [`plugin-libs-parity`](../plugin-libs-parity/SKILL.md) — five of these six have a generated CJS\n  twin under `plugins/maestro/scripts/lib/` so hooks can read them without `node_modules` (every one\n  but `avatar-store.ts`).\n- [`agents-view`](../agents-view/SKILL.md) — the fourth writer above, and the \"Fork into this\n  project\" button that triggers it.\n\n## Sub-concepts\n\n- [Agent types and project tags](sub-concepts/agent-classification.md) — the per-agent half of the\n  two-dimensional match above.\n- [Report defaults](sub-concepts/report-defaults.md) — the global fallback tier and its two tables.\n- [Handoff defaults](sub-concepts/handoff-defaults.md) — the one-table twin, its path-shaped id, and\n  the sqlite-free seed module that keeps the floor alive on an old `node`.\n- [Avatars](sub-concepts/avatars.md) — cosmetic, layered, keyed by agent name.\n",
-    "contentHash": "sha256:8a98607611d19a87d6818a9aedc7184632b3d4269ff8fd34404f867ee83fc77e"
+    "body": "---\nname: global-stores\ndescription: \"Explains Maestro's machine-wide node:sqlite stores under ~/.claude — skill tags, agent types, agent project tags, report defaults, handoff defaults and avatars — why each is global rather than per-project (the reasons differ), why node:sqlite rather than a JSON blob or a native module, why a store whose floor must survive an old `node` keeps its seed in a separate sqlite-free module, and how the two-dimensional skill/agent classification routes a skill to an agent. Use when working inside apps/maestro and adding a store, wondering why a tag survives switching projects, why SKILL_TAGS is gone, where a report or handoff default comes from before the project has an opinion, why handoff-defaults.ts has one table where report-defaults.ts has two, which surface edits which handoff tier and why a shipped pair offers Reset to default rather than Delete, why an agent's description is written back to its own .md instead of a store, or why agent-fork.ts was split in two.\"\nmetadata:\n  type: concept-skill\n  version: \"2.9\"\n  last-update: f93c8112897952bf5b8e6c7c2597dc50c6f21524\n---\n\n# Global stores\n\nSix modules in `apps/maestro/src/core` share one mechanism: a `node:sqlite` database under\n`~/.claude`, one store per machine, read by every project the app opens. They are the deliberate\ncounterweight to [`maestro-config-model`](../maestro-config-model/SKILL.md) — state that is\nexplicitly _not_ per-project.\n\n| Store                                         | File                    | Keyed by                            |\n| --------------------------------------------- | ----------------------- | ------------------------------------ |\n| `~/.claude/maestro-skill-tags.sqlite`         | `skill-tags.ts`         | skill id                            |\n| `~/.claude/maestro-agent-types.sqlite`        | `agent-types.ts`        | `(project_root, agent_name)` (`030`) |\n| `~/.claude/maestro-agent-project-tags.sqlite` | `agent-project-tags.ts` | `(project_root, agent_name)` (`030`) |\n| `~/.claude/maestro-report-defaults.sqlite`    | `report-defaults.ts`    | agent name → report id              |\n| `~/.claude/maestro-handoff-defaults.sqlite`   | `handoff-defaults.ts`   | `\"<sender>/<receiver>\"` (`033`)      |\n| `~/.claude/maestro-avatars.sqlite`            | `avatar-store.ts`       | `(project_root, agent_name)` (`030`) |\n\nEach exports a `DEFAULT_*_DB_PATH` constant, and each accepts an override so tests never touch the\nreal machine's store.\n\n**Shared, not per checkout (`171`).** One file serves every checkout and worktree on the machine, and\nopening the report or handoff store runs a seed refresh that moves rows to the opening build's seed. So\na script that syncs a checkout's tracked files from these stores can pick up another branch's body.\n`maestro-install.js --checkout-seeds` avoids the stores entirely (see\n[handoff defaults](sub-concepts/handoff-defaults.md)).\n\nA seventh sqlite file sits beside them but is a catalog, not a per-thing store:\n`~/.claude/maestro-project-tags.sqlite` (`project-tags.ts`: `readAllProjectTags`, `addProjectTag`,\n`removeProjectTag`), the vocabulary skill tags and agent project tags key against — see\n[Agent types and project tags](sub-concepts/agent-classification.md). `skill-lists.ts` (also mapped\nhere) is **not** a store: it is the pure, `unknown`-tolerant reader of `maestro.json`'s start/end skill\nlists, its one landing skill (`192`) and its pull-request skill (`193`), shared by the app and the runtime scripts via\n`lib/maestro-skill-lists.cjs`. `resolveSkillLists` returns `landingSkill` and keeps it (and both built-in\nlanding skills, `maestro:land-the-task` and `maestro:land-the-task-with-pr`, `BUILT_IN_LANDING_SKILLS`) out of\n`maestroEnd`; it also returns `prSkill`, which is `pr_skill` when usable and `git:create-pr` otherwise\n(`DEFAULT_PR_SKILL`, never empty). `skillListsSlice` puts the resolved result back\ninto the shape `maestro.json` stores, for the app's read and save handlers. See\n[`maestro-config-model`](../maestro-config-model/SKILL.md)'s skill-lists sub-concept.\n\n## Keyed by project, not just agent name (`030`)\n\nThe three per-agent stores — types, project tags, avatars — widened their primary key from\n`agent_name` alone to `(project_root, agent_name)`, `project_root = ''` meaning \"global\". This\nmatters only for a `project`-tier agent: two unrelated projects that each define\n`.claude/agents/reviewer.md` no longer share one avatar/type/tag row. `user`/`maestro`/plugin-tier\nagents are unaffected — they're the same agent everywhere, so they still key on `''` (global).\n\nEvery read/write function on these three takes an optional trailing `projectRoot?: string`:\n\n- **Omitted** → touches the GLOBAL row only. This is what `/templates` and the plugin's\n  install-time reader do, unchanged from before `030`.\n- **Passed on a bulk read** (`readAllAgentTypes`, `readAllAgentProjectTags`, `readAllAvatars`) →\n  one SQL query returns the global rows unioned with `projectRoot`'s own rows; a later row for the\n  same agent name overwrites the earlier one as the result map is built, because `''` collates\n  before any real path — so a project's own override wins over the global default for that project\n  only.\n- **Passed on a write** (`setAgentType`, `setAgentProjectTag`, `setAvatar`) → targets that\n  project's own row exclusively.\n\n**No migration.** Each store's `openDb()` calls a `dropLegacySchema()` helper that `DROP TABLE`s a\npre-`030` shape (no `project_root` column) before the `CREATE TABLE IF NOT EXISTS`/`seedIfEmpty`\nthat follows — a deliberate, one-time data loss, acceptable because Maestro wasn't installed\nanywhere that mattered yet.\n\n`report-defaults.ts` was deliberately **not** touched — it's already the global fallback tier by\ndefinition (see below), a different kind of thing from these three's per-instance metadata.\n\n## Why global — the reasons are not the same\n\nDo not collapse these into one rationale; the modules' own headers distinguish them:\n\n- **Skill tags and avatars** are global because _the thing is the same thing everywhere_: a skill is\n  the same skill wherever it is used, an agent of the same name should look the same everywhere.\n- **Report defaults and handoff defaults** are global for a different reason: they are the\n  **fallback tier** a project falls back to when it has no opinion of its own, and the thing\n  install/update syncs a project's `.claude/reports/*.md` and `.claude/handoffs/**.md` _from_.\n\n**These two are the only stores a HOOK reads, and since `035` it reads them from the project's own\ncopy too.** Their generated bundles (`lib/maestro-report-defaults.cjs`,\n`lib/maestro-handoff-defaults.cjs`) are in `install.ts`'s `STATIC_ASSETS`, so\n`maestro-inject-agent-context` resolves both tiers whether it runs from the marketplace cache or\nfrom `<project>/.claude/scripts/`. Before `035` the project copy's `require` resolved nothing, its\ntry/catch swallowed the failure, and the tier silently did not exist: no output format at all for an\nagent whose report is only global (reports have **no** seed tier), and the shipped seed instead of\nthe user's global row for a handoff. So a store these hooks read must keep a bundle safe under a\nbare, possibly old `node`, and `require`ing a *third* store from the hook means adding its bundle to\n`STATIC_ASSETS` in **both** install implementations. See `installing-maestro`'s manifest\nsub-concept.\n\n## `handoff-defaults.ts` is not a copy of `report-defaults.ts` (`033`)\n\nSame argument for being global, deliberately different shape: one table instead of two, a\npath-shaped id, a sqlite-free seed module, and two editing surfaces since `034`. All of it is in\n[Handoff defaults](sub-concepts/handoff-defaults.md).\n\n**30 seeded keys since `239`** (25 before it). `handoff-seeds.ts` gained `scribe/test` (`SCRIBE_TO_TEST`, `227`): the\nscribe's route back to @test when a documentation change needs a test edit the scribe may not make,\nlabelled with `SCRIBE_TEST_FOLLOWUP_LABEL` (`scribe-test-label.ts`). The body asks for the edit at most\nonce per task, which is what bounds the scribe → test → … → scribe cycle the seeded workflows form; its\npre-`239` \"once per run\" body is `SCRIBE_TO_TEST_V1`, a `PRIOR_SEEDS` entry. `239` also added\n`infra/test` and `scribe/backend|frontend|infra|mobile`, and the builder routes (`builder-followup-routes.ts`).\nThe module still imports nothing.\n\n## The exception: a description is not a store\n\n`/agents` also edits an agent's **description**, and that one deliberately does *not* get a store:\n`src/core/agent-descriptions.ts` writes it back into the agent's own `.md` frontmatter over the\n`agent:describe` channel. That is the test to apply before adding another store — type, project\ntag and avatar are **Maestro's own metadata**, meaningless to a Claude session, so a machine-wide\ncopy is the truth; a description is the line **Claude Code itself reads** to decide when to dispatch\nthe agent, so a copy beside the app would make the page show one sentence while every run used\nanother.\n\nTwo guards bound the write, and both are about not lying to the user:\n\n- `EDITABLE_AGENT_SOURCES` (`contracts.ts`) is `[\"project\"]` (narrowed from `[\"project\", \"user\",\n  \"maestro\"]` in `029` — the `maestro` entry was editable by accident: bundled agents are ordinary\n  files in a repo checkout but live inside `app.asar` in a packaged build). Every non-project tier is\n  refused: `user`-tier agents belong to no project and are shared by every project on the machine;\n  `maestro`/an **installed plugin's** agents live in a version-keyed marketplace cache that the next\n  plugin update overwrites, so an edit there is discarded, not merely unowned.\n  `describeUneditableSource` gives each its own message — see `agents-view`. `contracts.ts` is\n  otherwise interfaces-only; this is a deliberate value export (alongside `GLOBAL_TAG` /\n  `AVATAR_CATEGORIES` / `AGENT_TYPES`) so the renderer can decide from `source` alone with no round\n  trip. (`034`'s `BUNDLED_AGENT_NAMES` used to join this list; `043` removed it once the Handoffs\n  tab's pair roster moved to a picked project's own `agents_available` — see `handoff-defaults.md`.)\n- `setAgentDescription` additionally `fs.access(W_OK)`-checks the file, so a packaged build's\n  read-only bundled agents report why instead of appearing to save.\n\n`replaceDescriptionInFrontmatter` **refuses** a YAML block scalar (`|`, `>`) or a value continued on\nthe next line rather than flattening it: `parseFrontmatter` already misreads those, and rewriting\nonly the first line would leave the continuation dangling as garbage keys.\n\n## A fourth writer, on a fork\n\n`agent-fork.ts`'s `copyAgentAttributeRows(fromName, toName, projectRoot, dbPaths?)` (`029`, rekeyed\n`030`) is a new consumer of three of these six stores — avatar, agent type, project tag — called\nonly for a **renamed** fork on `/agents`. The read side stays name-only/global (a fork's source is\nalways a global-tier template), but the write side passes `projectRoot` — the new fork's own\nproject — since the copy always lands on a project-tier agent, and after `030`'s rekey landing it on\nthe global row would leak into every other project. A same-name fork needs no copy at all: the\nshadowing row *is* the template's own global row. See `agents-view`.\n\n**This writer is why `agent-fork.ts` was split in two (`031`).** It touches three sqlite stores, so\n`agent-fork.ts` transitively imports `node:sqlite` — and `031`'s fork-staleness check reaches the\nplugin's hook scripts through a generated bundle that runs under a bare `node` which may predate\nthat module (the same constraint `maestro-skill-tags.cjs` lives with). So the sidecar and the\nfrontmatter arithmetic moved to **`agent-fork-record.ts`** (`agentForksPath`, `readAgentForks`,\n`writeAgentForkRecord`, `removeAgentFork`, `bodyForHashing`, `hashAgentBody`, `mergeForkBody`,\n`renameAgentInFrontmatter`), which imports no store; `agent-fork.ts` keeps `forkAgent` and\n`copyAgentAttributeRows` and re-exports the rest, so every existing import still resolves. The\nproperty to preserve: `grep -c \"node:sqlite\" plugins/maestro/scripts/lib/maestro-agent-sync.cjs`\nmust stay **0**. Adding a store import to `agent-fork-record.ts` breaks that silently — the bundle\nstill builds, and only a bare-`node` run notices.\n\n## Why `node:sqlite`\n\nNo native module, and therefore no `electron-rebuild` step. `skill-tags.ts`'s header carries the\nfull argument — the other five cite it rather than restating it. A new store should use the same\nmechanism for the same reason.\n\n**The version floor is not the app's, it's whatever `node` is on the session's PATH.** Electron 40\nbundles Node 24, where `node:sqlite` loads fine (with the standard experimental-feature warning). The\ntest suite or `maestro-install.js` running under an older *system* `node` needs at least **22.5** for\nthe module to exist at all — which is why `maestro-install.js` wraps its\n`require(\"./lib/maestro-skill-tags.cjs\")` in try/catch: an old `node` degrades to the pre-tags, fully\nClaude-driven best-fit flow instead of failing the install. That degradation only works because the\nbundler keeps `node:sqlite` as a real `require()` rather than inlining a shim — see\n[`plugin-libs-parity`](../plugin-libs-parity/SKILL.md).\n\n## Skill tags, and the trap: `SKILL_TAGS` is gone\n\n`skill-tags.ts` stores a user's manual annotation once per skill id in\n`~/.claude/maestro-skill-tags.sqlite`, shared across every project. It has **two** dimensions:\n\n- **`projectTags`** — which `project-tags.ts` catalog entries the skill applies to, plus `GLOBAL_TAG`\n  for \"regardless of project tag\".\n- **`agentTypes`** — which of `agent-types.ts`'s closed vocabulary the skill applies to, plus\n  `GLOBAL_TAG` for \"regardless of agent type\".\n\nBoth are edited together in one Skills-tab row and always read together — `skillMapFromTags` is\nwhere they combine to decide which skills a given seeded agent instance receives. Routing is by\n_what kind of agent and what kind of project_, never by agent name. Edited from the `/skills` route;\nsee also `plugins/maestro/skills/update-skill-tags`.\n\nThe old single-dimension `SKILL_TAGS` was literally the seven built-in agent _names_, matched 1:1\nagainst an agent's name. It conflated \"which kind of project\" with \"which kind of agent\" into one\nflat list and could only route a skill to an agent whose name it already knew. The two dimensions\nmatch instead against a seeded agent _instance's_ own stored attributes, which is what decouples\nMaestro from a fixed agent roster. Any code or doc still routing by agent name is working from the\nretired model.\n\n## Relationships\n\n- [`agent-fork-sync`](../agent-fork-sync/SKILL.md) — why the sidecar and the frontmatter helpers had\n  to leave `agent-fork.ts`: its `copyAgentAttributeRows` writes three of these stores, so it drags\n  `node:sqlite` into any bundle that imports it. Also `syncProjectHandoffs`, `decideSync`'s third\n  caller, which syncs `.claude/handoffs/` from this store the way `report-sync.ts` syncs\n  `.claude/reports/`.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md) — the per-project counterpart; the\n  `reports` and `handoffs` slices are what override the `report-defaults` and `handoff-defaults`\n  tiers.\n- `maestro-architecture` (at the repo root `.claude/skills`) — the `SubagentStart` hook resolves a\n  report *and* a per-route handoff protocol across these tiers at dispatch time.\n- [`plugin-libs-parity`](../plugin-libs-parity/SKILL.md) — five of these six have a generated CJS\n  twin under `plugins/maestro/scripts/lib/` so hooks can read them without `node_modules` (every one\n  but `avatar-store.ts`).\n- [`agents-view`](../agents-view/SKILL.md) — the fourth writer above, and the \"Fork into this\n  project\" button that triggers it.\n\n## Sub-concepts\n\n- [Agent types and project tags](sub-concepts/agent-classification.md) — the per-agent half of the\n  two-dimensional match above.\n- [Report defaults](sub-concepts/report-defaults.md) — the global fallback tier and its two tables.\n- [Handoff defaults](sub-concepts/handoff-defaults.md) — the one-table twin, its path-shaped id, and\n  the sqlite-free seed module that keeps the floor alive on an old `node`.\n- [Avatars](sub-concepts/avatars.md) — cosmetic, layered, keyed by agent name.\n",
+    "contentHash": "sha256:017a2f2bbd32cdc91ba7373fbd2fa1d7e036b25d452d8c01f73b62535e5898bc"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.67",
-    "extracted_at": "2026-12-12T20:20:13.074Z",
+    "extractor_version": "code-graph@0.3.68",
+    "extracted_at": "2026-12-13T03:05:49.244Z",
     "files": {
       "apps/maestro/src/core/agent-project-tags.ts": "sha256:f85eba64471a0c2cf29b7d2f0085bd70d8114700b46844497b80f0f8ad19db0c",
       "apps/maestro/src/core/agent-types.ts": "sha256:27a118dfadf30099855371796a61f5e1f47f9f12c24a37f84c4623c7d0f661c3",
       "apps/maestro/src/core/avatar-store.ts": "sha256:8d037cfc7aab0e180f6fcea32b652525f41597edfff181a55451e1d17468b58f",
       "apps/maestro/src/core/handoff-defaults.ts": "sha256:c600746fa9a55f74322d779e596f8bcd74ef779fea68e7c55f4e8facc6ce7811",
-      "apps/maestro/src/core/handoff-seeds.ts": "sha256:3ad5902ef2f980ad619096259777986d614b3c0a763d8ac99e641e942a6856c3",
+      "apps/maestro/src/core/handoff-seeds.ts": "sha256:4bf514000ad0afaec40d7e4b2c54a3196a25fa40f711c6dd568753586fb9437d",
       "apps/maestro/src/core/project-tags.ts": "sha256:3fea889f4f272a834a6ebcf144913de57154889c9b4227b01c459b568d373b06",
-      "apps/maestro/src/core/report-defaults.ts": "sha256:68b4922bd159ce4d8da88b37a39a2745f631736c987bf882f6d171a6c5f8de65",
+      "apps/maestro/src/core/report-defaults.ts": "sha256:e944d0174631ced29c79b98ee4119b911d09db6811a014edf1fa928f5fb9dfa0",
       "apps/maestro/src/core/skill-lists.ts": "sha256:cc106a756d95eefae8e26f8b730513ed2c31ab0c042b69d89af19ea8841e59c8",
       "apps/maestro/src/core/skill-tags.ts": "sha256:bee4976107be303aa9899d5cc9d9d5ff17f42db1ea6f5bf4335ae29db28b1f61",
       "apps/maestro/src/main/project-store.ts": "sha256:515390f1bb2ca284e7be283ede46e3af3287f00157ae0b81feb86b23ca7895c4"
