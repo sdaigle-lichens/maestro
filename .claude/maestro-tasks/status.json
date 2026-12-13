@@ -1304,7 +1304,11 @@
       "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md"
     ],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "983184f8d891418965922493635abd0591d7c76d",
+      "at": "2026-12-13T13:21:45.814Z"
+    }
   },
   "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md": {
     "status": "done",
