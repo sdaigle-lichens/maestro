@@ -3,7 +3,7 @@ name: guard-design
 description: "Rules and bypass catalogue for changing a Maestro guard: approval-guard.ts, repl-code.ts and the channel-write guard. Fail closed from the first design, judge by effect and target path, trust nothing by name or location. Use when editing approval-guard.ts, repl-code.ts, core/channel-write-guard.ts, or any PreToolUse guard that judges shell, REPL or file text, or when a guard allows or refuses something it should not."
 metadata:
   type: concept-skill
-  version: "2.0"
+  version: "2.1"
   last-update: 58bc5d0a869207ee3d4159fe3b574951dd4e3aac
 ---
 
@@ -12,6 +12,8 @@ metadata:
 Read this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),
 its merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,
 with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
+
+Out of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.
 
 The approval guard reads Bash text through `apps/maestro/src/core/shell-commands.ts`, which splits it into the simple commands
 it would run, with quoting removed. It is not a shell: variables, globs and aliases stay as written. Its `inlineProgramText`

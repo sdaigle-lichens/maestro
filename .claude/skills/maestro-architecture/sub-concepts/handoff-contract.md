@@ -447,6 +447,15 @@ then found its neighbour. Three project-local pieces, none of them in the plugin
 - **`runtimeVersion` moved as a side effect.** `.claude/maestro.json` `runtimeVersion` went
   0.13.34 -> 0.13.36 when the runtime was refreshed; it is not a workflow change.
 
+## A hand-back the gate refuses (`275`)
+
+The gate itself is in `hooks.md` ("Hand-back gate"). For the contract:
+
+- A refused hand-back is not the run's hand-back. The corrected call is the one judged by the stop hook and `handoff-issues`.
+- The stop hook, the post-mortem digest and `handoff-issues` read a refused call as absent: it is skipped by its `[maestro-handback-gate]` marker or its recorded `tool_use_id`.
+- One refusal per run. A second wrong label is judged and flagged as before (`083`, `108`, `198`).
+- The labels the deny reason lists are exactly the labels the gate lets through (one rule, `judgeRoute`). `success` is always listed, with "this step ends the workflow's path" on a step with no success edge. Near misses and the scribe's deliberately unrouted labels pass but are not listed, so the gate adds no route.
+
 ## Things that bite
 
 - **Anything `.md` under `agents/` is discovered as an agent.** A frontmatter-less `.md` inside the

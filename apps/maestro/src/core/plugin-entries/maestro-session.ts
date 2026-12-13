@@ -269,7 +269,23 @@ export {
   HANDBACK_TOOLS,
   HANDBACK_WAIT_MS,
   HANDBACK_POLL_MS,
+  isHandbackCall,
 } from "../handoff-label.js";
+
+// The hand-back gate (`275`): refuse a bad hand-back once per run, at the PreToolUse of the call. Pure.
+export {
+  judgeHandback,
+  acceptedLabels,
+  handbackRefusalReason,
+  refusedThisRun,
+  recordHandbackRefusal,
+  clearHandbackRefusal,
+  refusedHandbackIds,
+  DELIBERATELY_UNROUTED,
+  HANDBACK_REFUSAL_MARKER,
+  type HandbackGateInput,
+  type HandbackGateVerdict,
+} from "../handback-gate.js";
 
 // Does a final message agree with itself — report verdict vs HANDOFF line (`083`)? Read by the
 // SubagentStop hook. `fs`-free. `087` adds the third issue, a route expecting a payload whose
