@@ -341,6 +341,7 @@ const {
   landingRecordLine,
   landingRecordSubject,
   summarizeVerifyOutput,
+  refusedHandbackIds,
 } = require("./lib/maestro-session.cjs");
 
 // `074`: the QUEUE root is always the main checkout — even if this runs with a worktree as its
@@ -3740,7 +3741,7 @@ function judgeLandedHandback(stop, message, transcript, runSince, state) {
   } catch {
     since = null;
   }
-  const prof = runProfile(transcript, runSince);
+  const prof = runProfile(transcript, runSince, refusedHandbackIds(state.handback_refusals, stop.agent_id));
   if (prof.resumed && !prof.wroteFiles) return nearMiss;
   const routes = routesFrom(handoffRoutes(searchList, instances), stop.agent);
   const hints = routesFrom(testHintRoutes(searchList, instances), stop.agent);
@@ -3783,7 +3784,8 @@ function handoffIssuesCommand(final = false) {
       try {
         const text = fs.readFileSync(stop.transcript_path, "utf8");
         const runSince = typeof stop.run_since === "number" ? stop.run_since : null;
-        const landed = landedHandback(text, runSince);
+        // `275`: a hand-back the gate refused never reached the orchestrator, so it is never the landed one.
+        const landed = landedHandback(text, runSince, refusedHandbackIds(state.handback_refusals, stop.agent_id));
         if (!landed) return null;
         return { issue: judgeLandedHandback(stop, landed.message, text, runSince, state), message: landed.message };
       } catch {

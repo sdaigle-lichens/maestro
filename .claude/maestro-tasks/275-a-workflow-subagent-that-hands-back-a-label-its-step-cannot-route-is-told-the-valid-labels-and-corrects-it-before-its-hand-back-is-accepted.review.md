@@ -68,3 +68,58 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 - Is the extra scribe exemption (`test change needed that scribe cannot make`) acceptable, or should the gate judge it like any other label?
 - None of the three live checks (plugin, installed, Docker) has been run yet. The user will run plugin and installed mode with their login. Is marking Docker as unverified acceptable?
+
+## Commit request 2 (amend the rebased commit's message, task-275 at c15802d0)
+
+The task branch has been rebased onto main 5c8fa13e (ef5fa9e5 included) as c15802d0, with plugin 0.16.66. This request is only to amend that commit's message, whose last line still says "Plugin 0.16.62", to "Plugin 0.16.66". No file changes. The full verification (`tested`) runs on the amended commit, then the merge request follows.
+
+Rebase conflicts, all version numbers:
+- plugin.json: 0.16.66.
+- maestro.json: main's file kept, runtimeVersion 0.16.66.
+- guard-design SKILL.md: 2.1, which is main's 2.0 plus the 275 paragraph.
+- guard-design.ast.json: main's copy, re-extracted.
+
+Checks after the rebase:
+- Libs rebuilt from source: identical.
+- Type check: clean.
+- 395/395 across 22 files: the gate, handoff-label, interim-stop, interim-settle, install, 239, handoff-issues, hook-registration-parity and parity tests.
+- The user ran refresh:runtime: nothing changed, runtimeVersion 0.16.66.
+- After the refresh, parity and the gate tests: 88/88.
+- Full verification: left to the landing.
+
+Live checks, all run by the user (Samuel) in their logged-in Claude Code. The raw results are in .claude/maestro-tasks/notes/275-live-checks.md:
+- Run 1, installed mode, before the fix: the gate refused HANDOFF: done but listed only blocked, so the subagent handed back a false blocked. That is the defect; it was fixed with judgeRoute, and success is now always listed.
+- Run 2, installed mode, after the fix: "The hand-back gate refused the HANDOFF: done line you asked for, because this step in workflow "Review" only accepts HANDOFF: success or HANDOFF: blocked." The subagent then ended blocked, by its own choice. session.json handback_refusals entry abf310328569db1b8: label done, kind unrouted, tool_use_id toolu_019QjBQ9PNZWQhS45ZfbmRD2, at 2026-12-13T13:04:08.922Z.
+- Run 3, plugin mode, in the throwaway project /tmp/maestro-275-probe with --plugin-dir pointing at the branch's plugin: "It said HANDOFF: done is not a route this step accepts in the "Review" workflow; it accepts only HANDOFF: success or HANDOFF: blocked." The second done went through, as once per run requires. Entry a39afb8e6ec5aa72d: label done, kind unrouted, tool_use_id toolu_01NVJSn58RdKDdKjG1Ucp35o, at 2026-12-13T13:10:56.978Z.
+- Docker worker: unverified (verdict m003).
+
+Amended message: the same as Commit request 1 above, with its last body line changed to "Plugin 0.16.66."
+
+## Commit request 3 (rebase onto 616e9b4e with 225, then the version bump amended in; task-275 at 041b8b3409e910d2e2bda5c6ad6d987b5d9e3f3d)
+
+The user rebased task-275 onto main 616e9b4e, which includes 225 at 0.16.66. There were no conflicts, and the result is 041b8b34. Main already carried an identical 0.16.66 bump, so 275's own bump merged away. This request amends 041b8b34 with two changes:
+- plugins/maestro/.claude-plugin/plugin.json: 0.16.66 to 0.16.67.
+- .claude/maestro.json: runtimeVersion 0.16.67, written by the user's refresh:runtime. Its only diff is that line.
+
+The message is commit request 1's, with "Plugin 0.16.67." as its last line.
+
+Checks run on the working tree after the refresh:
+- refresh:runtime: libs rebuilt, no mirror or hook changes, runtimeVersion 0.16.67.
+- Type check: clean.
+- vitest, 272/272 across 9 files: parity, orchestrator-template-commands (225's), handback-gate-275, handoff-label-*, interim-stop-160-gaps, hook-registration-parity, install, handoff-issues-resolved.
+- Full verification: left to the landing. The user runs `tested` outside the sandbox on the amended commit. The sandboxed run on 1b5d20bf failed only on 281's hard-coded /tmp path (task 301, p002).
+
+Live checks: unchanged from commit request 2. All were run by the user (Samuel); the raw results are in .claude/maestro-tasks/notes/275-live-checks.md.
+
+## Merge request (task-275 at a4c17e094925c9aa64e42a4086a40b7cf34a635e into main)
+
+Full verification green on it: the user ran `tested` outside the sandbox on a4c17e09 with base 616e9b4e; VERIFY PASSED. The epic report is r009.
+
+merge-plan: MERGE-PLAN READY. task-275 is BEHIND 2 main, and the merge is clean. The 2 commits are epic bookkeeping only: b7ee7b75 (state.json) and 0ed0bb68 (the task 303 file).
+
+BOOKKEEPING (the merge commits these itself): the r008 and r009 inbox files, the agent-hand-offs post-mortem.json and state.json, host-workers EPIC.md, and this review file.
+
+STEP 1 merge, which is SANDBOX-BLOCKED, so the user runs it with !:
+CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge 275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md
+
+The merge uses --no-ff, removes the worktree, deletes the branch and records the landing. The branch changes host-run files: .claude/settings.json, .claude/scripts/*, .claude/maestro.json and .claude/skills/*.

@@ -72,3 +72,23 @@ the landing.
 
 Note: main is already at plugin.json 0.16.64; the landing's version step takes the next patch after
 the rebase.
+
+## Proposed merge (merge stop)
+
+Commit `5c65b34c` on `task-301`: the approved commit 2e1c8c7e rebased onto main 5c8fa13e. Changed
+from what the commit stop approved, both from the rebase-conflict resolution the user approved in the
+worker session:
+
+- plugin.json `version` and .claude/maestro.json `runtimeVersion` are 0.16.66 (main had moved to
+  0.16.65), not 0.16.64.
+- scribe-output/task-queue.ast.json took main's copy and was regenerated with code-graph extract/apply.
+
+Libs and mirrors rebuilt with `pnpm refresh:runtime` after the rebase (identical to the auto-merge).
+
+Verified on 5c65b34c: parity + 281 test 51/51, `just typecheck` passed, `pnpm verify` exited 0 —
+**full verification green on it** (recorded with `tested --base 5c8fa13e`).
+
+Merge plan (`merge-plan`, READY): main is 1 commit ahead, merges clean. One step:
+`maestro-task-status.cjs merge 301-…` (`--no-ff` into main, removes the worktree and branch, records
+the landing; it re-runs the verification because main moved). The bookkeeping files it lists are
+committed by the merge itself. The step is sandbox-blocked here, so the user runs it with `!`.

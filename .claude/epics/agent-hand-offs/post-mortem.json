@@ -179,6 +179,19 @@
       "topic": "agent boundaries",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3c123c0f"
+      },
+      "at": "2026-12-13T13:58:35.105Z",
+      "description": "An empty read-only .git/config.lock (dated 08:53) sat in the main checkout, so the user's own worktree prune and branch -d printed 'could not lock config file .git/config' twice; the branches were deleted, but any git config write in the main checkout fails while it is there",
+      "evidence": "ls -la .git/config.lock: -r--r--r-- 0 bytes; user's ! git worktree prune && git branch -d task-225 task-239 output",
+      "topic": "sandbox git config lock",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

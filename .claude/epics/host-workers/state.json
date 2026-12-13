@@ -20,12 +20,12 @@
     {
       "name": "host-workers-222",
       "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
-      "pane": "w9:p48",
       "added_at": "2026-12-13T02:28:19.991Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-13T13:31:09.570Z"
     }
   ],
   "log": [
@@ -226,6 +226,23 @@
       "id": "r010",
       "file": "inbox/r010-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
       "at": "2026-12-13T13:19:49.912Z",
+      "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "agent-hand-offs",
+      "from": "maestro-mgr-3c123c0f",
+      "subject": "225 follow-ups: blocked-as-report in the manager skill (291), resumed agent's payload shape (300)",
+      "needs_reply": true,
+      "file": "inbox/n002-from-agent-hand-offs.md",
+      "at": "2026-12-13T13:27:51.452Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-agent-hand-offs.md",
+      "at": "2026-12-13T13:28:03.170Z",
       "by": "maestro-mgr-90c5f993"
     }
   ],

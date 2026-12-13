@@ -1,6 +1,6 @@
 ---
 name: plugin-libs-parity
-description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
+description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist."
 metadata:
   type: concept-skill
   version: "3.51"
@@ -60,6 +60,16 @@ Three recorded instances of this one failure, each worse than the last:
   never see one as live. Only `test/core/task-claims-cli.test.ts`'s 3 failures signalled it, caught
   only because @reviewer ran the suite against the committed diff rather than the implementer's own
   green run. Fixed by rebuilding **and** mirroring the `.claude/scripts/lib/` copy by hand.
+
+## Before saying a subcommand or option does not exist
+
+The entries are not the whole plugin. Subcommands, flags and usage text mostly live in the
+**hand-written** scripts (`plugins/maestro/scripts/*.cjs` and `*.js`, such as `maestro-epic.cjs` and
+`maestro-task-status.cjs`), which have no source under `src/core`. Before you conclude that a
+subcommand, option or function does not exist, or write its name in a skill, a template or a message,
+search all three places: `apps/maestro/src/core/` (with `plugin-entries/`), `plugins/maestro/scripts/`
+and the built `plugins/maestro/scripts/lib/`. In `221` a search of the entries alone missed a
+subcommand defined in a hand-written script, and the manager skill shipped with a wrong name.
 
 ## The export surface is a superset, not an identity
 

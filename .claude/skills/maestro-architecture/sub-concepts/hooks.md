@@ -26,6 +26,7 @@ Registered in `plugins/maestro/hooks/hooks.json` (plugin copy) and in the projec
 | `PreToolUse` | `AskUserQuestion\|SendMessage` | `maestro-human-review-gate.js` (`130`, `132`, `177`, `190`, `194`) | The review gate. Denies the question (or, at a manager review, the `SendMessage` to the epic's manager) until the round's `<task>.review.md` / `<task>.review-<n>.md` exists, so the summary is structural. In a containerized worker, or with `approvals_in_manager`, it also denies the question and says whether an approval record covers the stop. **Fails closed (`190`):** it ASKS the user (`permissionDecision: "ask"`) when it cannot tell whether a stop applies (unreadable state, a dangling worktree pointer, a run with no plan or no active task, its own failure inside a Maestro project); it allows everything clearly outside a run. The project is found from any folder of the checkout or task worktree (`gate-project.ts`). Detail: SKILL.md's "Review gate" paragraph. Logic is `core/human-review-gate.ts`. |
 | `PreToolUse` | `AskUserQuestion` | `maestro-manager-question-gate.js` (`266`) | With `manager_plain_questions` on in `maestro.json`, refuses the AskUserQuestion of an epic's manager session (matched on its recorded `manager.session_id`, so a rename is covered), in any skill that session runs, and tells it to ask in plain text with the `[maestro-question]` marker. The approval-escalation question (its marker) stays a menu. Fails open. Logic is `core/manager-question-gate.ts`. |
 | `PreToolUse` | `AskUserQuestion` | `maestro-worker-question-gate.js` (`250`) | The worker question gate. In a covered Docker worker (`manager_approval` recorded for its launch, its epic and manager recorded) it refuses every AskUserQuestion that is not an approval stop, and names `maestro-epic.cjs question` and `answer-check` as the way to reach its manager. Approval stops (review, commit, merge, a marked escalation) stay with the review gate and are allowed here. Fails open. Logic is `core/worker-question-gate.ts`. |
+| `PreToolUse` | `SubagentHandback\|SendMessage` | `maestro-handback-gate.js` (`275`) | Refuses, at most once per run, a workflow subagent's hand-back at the call when it has no `HANDOFF:` line, a FAIL verdict ending `HANDOFF: success`, or a label no route of its step accepts. The deny reason (it opens `[maestro-handback-gate]`) names the label written and every accepted label; Claude Code shows it to the subagent, which calls again. Fails open. Never-refused cases: "Hand-back gate" below. Logic is `core/handback-gate.ts`. Dual-registered (`hooks.json` and `HOOK_REGISTRATIONS`); the plugin copy stands down when the project registers it. |
 | `PostToolUse` | `AskUserQuestion` | `maestro-human-review-gate.js` (`177`) | Records the user's answer to an escalation question as a `source: "user"` signed approval record (Ed25519, `194`). Acts only in the epic's manager session and only for a question carrying the `approval-escalation:` marker; a pending escalation (written by `approval-escalate`) is the gate, no config flag (`219`). It reads the answer from any known `tool_response` shape (`answers` map, bare label, the "User has answered your questions" sentence, content blocks). Every marked question gets a PostToolUse message in the manager session (`additionalContext`, plus a `systemMessage` when it failed): recorded (only after `findApproval` accepts the written record; a signed Reject counts as recorded, since `findApproval` reports it as `rejected`) or the reason it was not (unreadable marker, not a clear Approve/Reject, not the manager session, no pending escalation, wrong commit, a thrown error, a stale bundle). A question without the marker exits 0 silently. The manager runs `approval-check` before telling the worker. If nothing was recorded, `approval-request --unreachable` works even under `manager_approval` while the manager's pending escalation for that exact stop and commit exists: it marks `unreachable[task].escalated`, which turns `manager-judges` into `ask-here` (`userFallback` in `approvalRoute`), and the worker asks the user in its own pane. The same script's PreToolUse registration is the review gate (`130`, `132`), described in SKILL.md's "Review gate" paragraph. |
 | `PostToolUse` | `TaskCreate` | `maestro-validate-tasks.js` | Validate that the created task matches a step in the active workflow's success path. Tracks created steps across the session in **its own** session's `tasks.json` (`064`), so a concurrent session's coverage is no longer read as this one's; validation is skipped entirely (exit 0) when no session id resolves. Warns via `additionalContext` + `systemMessage` when a task doesn't match any workflow node or when a success-path step was skipped (e.g. `human review`). No-op when `maestro.json` is absent or no active workflow. |
 | `SessionEnd` | `` | `maestro-session-cleanup.sh` | Delete **only the ending session's** (only when the payload's `reason` is not resumable, `077` — see `session-end-reasons.md`) `.claude/maestro_sessions/<session_id>/` plus the three pre-`064` flat files if an older runtime left them (`removeSessionState`, shared with the `.cjs` twin so the two cannot disagree). A sibling session's directory is never touched; with no session id resolvable, nothing is removed at all. **Also (`036`)**: `sweep({ scope })` `.claude/channels/` — retires only the ending session's own scope's `.consumed/` (`144`), ages out the rest; see `channels.md`. `maestro.json` and the orchestrator skill are deliberately preserved. No-op when the payload carries no `cwd`. |
@@ -71,6 +72,63 @@ nothing replaced it. The two `SessionStart` entries above are unrelated: `113` o
 session name, and `141`'s heartbeat watches one session's own process, counting nothing. `UserPromptExpansion` is registered again, but for an unrelated job: the container-era
 entries launched a web form and blocked the prompt until a result file appeared, whereas
 `maestro-step0.js` answers a question about this project and gets out of the way.
+
+## Hand-back gate (`275`)
+
+`maestro-handback-gate.js` judges a hand-back when it is made, not when the subagent stops. Its
+judgement is the stop hook's (`checkHandoff`, then `checkRoute`), so the labels its deny reason lists
+are the labels the stop hook would accept.
+
+**Source of the mechanism, and what is unconfirmed.** Claude Code hooks documentation,
+https://code.claude.com/docs/en/hooks (read 2026-12-08, partly from a summary). As recorded: a
+PreToolUse deny on `SubagentHandback` makes Claude Code report the report as not delivered, shows the
+subagent the deny reason, and lets it call again (up to three times). **Confirmed by a live run in
+installed mode:** the subagent was shown the deny reason and retried. **Not yet confirmed:** plugin
+mode and the Docker worker. Also assumed, not observed: how a denied call appears in a subagent transcript (a `tool_result`
+carrying the deny reason).
+
+**Refused**, at most once per run and per agent:
+
+- a hand-back with no `HANDOFF:` line (a `SendMessage` counts only when it carries one);
+- a FAIL verdict paired with `HANDOFF: success`;
+- a label that fits no edge of the agent's step in the active workflow.
+
+**Deny reason.** Opens `[maestro-handback-gate]`, names the label written (or the missing line), and
+lists the accepted labels: `success`, each condition-edge label, `blocked`. The list comes from the
+same judgement the gate applies (`judgeRoute`, shared by `acceptedLabels` and `judgeHandback`), so it is
+exactly what the gate lets through. `success` is always listed; on a step with no success edge it reads
+"this step ends the workflow's path". A near miss and the scribe's deliberately unrouted labels pass but
+are not listed. It stands alone, because a resumed subagent never saw the routing block.
+
+**Once per run.** The mark is `session.json` `handback_refusals[agent_id]`, with `run_since` set to the
+run's start (the stop hook's `runStartedAt`). It is written before the deny; if the write fails, the
+call goes through. SubagentStart clears the mark, so a resumed agent can be refused again. A second
+wrong hand-back in the same run is let through and flagged as before.
+
+**Refused calls are not hand-backs.** Their `tool_result` carries the marker, or their `tool_use_id`
+is the one in the mark. The stop hook's transcript read, the post-mortem digest and `handoff-issues`
+skip them, and a refused call does not end the stop hook's wait for the hand-back to be flushed.
+
+**Never refused** (all fail open unless noted):
+
+| Case | Why |
+| --- | --- |
+| No `agent_type` or no `agent_id` | The main session, the orchestrator's own `SendMessage`, a worker's message to its manager. A main session started with `--agent` has a type but no id. |
+| Agent mapped to no instance of the active workflow | Nothing to judge it against. |
+| Team-meeting participant, owner run | Not workflow hand-backs. |
+| `SendMessage` with no HANDOFF line | A progress note or an interim stop. |
+| Label that fits exactly one edge (near miss, `198`) | Already routed today. |
+| `blocked` | Always accepted. |
+| Scribe's `partial` and `test change needed that scribe cannot make` | Documented as deliberately unrouted in `agents/scribe.md`. Exempt only where no edge fits. |
+| Bare `partial` with one PARTIAL edge | A near miss (`198`), routed. |
+| Suffixed `PARTIAL: ... (<builder>)` (`239`) | Routed exactly, like any label. |
+| Bare `partial` where two builder edges fit | Ambiguous, so refused, and both labels are listed. |
+| No active workflow, unreadable config or session, a lib that fails to load, a mark that cannot be written | Fail open. |
+
+**Plugin copy stands down.** Registered in `plugins/maestro/hooks/hooks.json` (matcher
+`SubagentHandback|SendMessage`) and, for a project-local install, in its `settings.json` as the
+`.cjs` copy (`HOOK_REGISTRATIONS`, `hook-registrations.ts`). The plugin copy calls `projectOwnsHook`
+and exits when the project registers the hook, so only the project copy runs.
 
 ## Shipped-script trust rule and the refusal text (`260`)
 

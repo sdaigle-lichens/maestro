@@ -40,7 +40,9 @@ __export(maestro_session_exports, {
   CHANNEL_ONLY_AGENTS: () => CHANNEL_ONLY_AGENTS,
   CLAIM_IDLE_CAP_MS: () => CLAIM_IDLE_CAP_MS,
   DEFAULT_RECENT_RUNS: () => DEFAULT_RECENT_RUNS,
+  DELIBERATELY_UNROUTED: () => DELIBERATELY_UNROUTED,
   HANDBACK_POLL_MS: () => HANDBACK_POLL_MS,
+  HANDBACK_REFUSAL_MARKER: () => HANDBACK_REFUSAL_MARKER,
   HANDBACK_TOOLS: () => HANDBACK_TOOLS,
   HANDBACK_WAIT_MS: () => HANDBACK_WAIT_MS,
   HEARTBEAT_INTERVAL_ENV: () => HEARTBEAT_INTERVAL_ENV,
@@ -71,6 +73,7 @@ __export(maestro_session_exports, {
   SESSION_STATE_NAME: () => SESSION_STATE_NAME,
   SESSION_TASKS_NAME: () => SESSION_TASKS_NAME,
   SESSION_WORKTREE_NAME: () => SESSION_WORKTREE_NAME,
+  acceptedLabels: () => acceptedLabels,
   acknowledgeGaps: () => acknowledgeGaps,
   adoptionVerdict: () => adoptionVerdict,
   agentRunStartedAt: () => agentRunStartedAt,
@@ -103,6 +106,7 @@ __export(maestro_session_exports, {
   checkWorktreeWrite: () => checkWorktreeWrite,
   checkoutDifferences: () => checkoutDifferences,
   checkoutRootOf: () => checkoutRootOf,
+  clearHandbackRefusal: () => clearHandbackRefusal,
   clearInterimStop: () => clearInterimStop,
   closeMeeting: () => closeMeeting,
   closeOwnerRuns: () => closeOwnerRuns,
@@ -147,6 +151,7 @@ __export(maestro_session_exports, {
   freeformWorktreePathFor: () => freeformWorktreePathFor,
   gitTopLevel: () => gitTopLevel,
   handbackHandoff: () => handbackHandoff,
+  handbackRefusalReason: () => handbackRefusalReason,
   handoffId: () => handoffId,
   handoffPairs: () => handoffPairs,
   handoffRoutes: () => handoffRoutes,
@@ -169,6 +174,7 @@ __export(maestro_session_exports, {
   isFreeformBranch: () => isFreeformBranch,
   isGapReport: () => isGapReport,
   isGeneratedSessionName: () => isGeneratedSessionName,
+  isHandbackCall: () => isHandbackCall,
   isIgnoredFile: () => isIgnoredFile,
   isInMaestroRun: () => isInMaestroRun,
   isInterimStop: () => isInterimStop,
@@ -183,6 +189,7 @@ __export(maestro_session_exports, {
   isSeededHandoff: () => isSeededHandoff,
   isValidHandoffId: () => isValidHandoffId,
   isValidSessionId: () => isValidSessionId,
+  judgeHandback: () => judgeHandback,
   landedHandback: () => landedHandback,
   landingRecordLine: () => landingRecordLine,
   landingRecordSubject: () => landingRecordSubject,
@@ -258,11 +265,14 @@ __export(maestro_session_exports, {
   readWorktreePointer: () => readWorktreePointer,
   recentRunsLimit: () => recentRunsLimit,
   recordActiveTask: () => recordActiveTask,
+  recordHandbackRefusal: () => recordHandbackRefusal,
   recordInterimStop: () => recordInterimStop,
   recordResumeDeliveries: () => recordResumeDeliveries,
   recordRun: () => recordRun,
   recordSessionRun: () => recordSessionRun,
   rederiveSessionName: () => rederiveSessionName,
+  refusedHandbackIds: () => refusedHandbackIds,
+  refusedThisRun: () => refusedThisRun,
   regenerateConflicts: () => regenerateConflicts,
   removeSessionState: () => removeSessionState,
   removedUncheckedDirs: () => removedUncheckedDirs,
@@ -3258,6 +3268,7 @@ function checkHumanReview(input) {
 // src/core/handoff-label.ts
 var HANDOFF_RE = /[`*]*HANDOFF:[ \t]*([^\n`*]+)[`*]*/gi;
 var HANDBACK_TOOLS = ["SubagentHandback", "SendMessage"];
+var HANDBACK_REFUSAL_MARKER = "[maestro-handback-gate]";
 var LABEL_EDGE_RE = /^[\s"'“”‘’]+|[\s"'“”‘’.,;:!]+$/g;
 function normalizeHandoffLabel(raw) {
   return raw.replace(LABEL_EDGE_RE, "");
@@ -3286,15 +3297,15 @@ function carriesMalformedHandoff(input) {
     (v) => typeof v === "string" && MALFORMED_HANDOFF_LINE_RE.test(v)
   );
 }
-function landedHandback(transcript, sinceMs = null) {
-  const scan = scanRun(transcript, sinceMs);
+function landedHandback(transcript, sinceMs = null, refusedIds = []) {
+  const scan = scanRun(transcript, sinceMs, refusedIds);
   return scan.sawCall ? { message: scan.text } : null;
 }
-function handbackHandoff(transcript, sinceMs = null) {
-  return scanHandbacks(transcript, sinceMs).text;
+function handbackHandoff(transcript, sinceMs = null, refusedIds = []) {
+  return scanHandbacks(transcript, sinceMs, refusedIds).text;
 }
-function hasHandbackCall(transcript, sinceMs = null) {
-  return scanHandbacks(transcript, sinceMs).sawCall;
+function hasHandbackCall(transcript, sinceMs = null, refusedIds = []) {
+  return scanHandbacks(transcript, sinceMs, refusedIds).sawCall;
 }
 var DISPATCH_SLACK_MS = 1e3;
 function startsRun(e, state, sawCall) {
@@ -3311,24 +3322,56 @@ function startsRun(e, state, sawCall) {
   }
   return opens;
 }
-function scanHandbacks(transcript, sinceMs = null) {
-  const { text: text2, sawCall } = scanRun(transcript, sinceMs);
+function scanHandbacks(transcript, sinceMs = null, refusedIds = []) {
+  const { text: text2, sawCall } = scanRun(transcript, sinceMs, refusedIds);
   return { text: text2, sawCall };
 }
 var EDIT_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
-function runProfile(transcript, sinceMs = null) {
-  const { resumed, wroteFiles } = scanRun(transcript, sinceMs);
+function runProfile(transcript, sinceMs = null, refusedIds = []) {
+  const { resumed, wroteFiles } = scanRun(transcript, sinceMs, refusedIds);
   return { resumed, wroteFiles };
 }
-function isInterimStop(transcript, sinceMs = null) {
-  return !scanRun(transcript, sinceMs).sawCall;
+function isInterimStop(transcript, sinceMs = null, refusedIds = []) {
+  return !scanRun(transcript, sinceMs, refusedIds).sawCall;
 }
-function scanRun(transcript, sinceMs) {
+function isHandbackCall(toolName, input) {
+  if (toolName === "SubagentHandback") return true;
+  if (toolName !== "SendMessage") return false;
+  return UPPER_HANDOFF_LABEL_RE.test(messageText(input)) || carriesMalformedHandoff(input);
+}
+function resultText(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content.map((b) => b && typeof b === "object" && typeof b.text === "string" ? b.text : "").join("\n");
+}
+function refusedCallIds(transcript) {
+  const ids = /* @__PURE__ */ new Set();
+  if (!transcript.includes(HANDBACK_REFUSAL_MARKER)) return ids;
+  for (const line of transcript.split("\n")) {
+    if (!line.includes(HANDBACK_REFUSAL_MARKER)) continue;
+    let e;
+    try {
+      e = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const content = e?.message?.content ?? e?.content;
+    if (!Array.isArray(content)) continue;
+    for (const b of content) {
+      if (!b || b.type !== "tool_result" || b.is_error === false || typeof b.tool_use_id !== "string") continue;
+      if (resultText(b.content).includes(HANDBACK_REFUSAL_MARKER)) ids.add(b.tool_use_id);
+    }
+  }
+  return ids;
+}
+function scanRun(transcript, sinceMs, refusedIds = []) {
   let found = null;
   let sawCall = false;
   let resumed = false;
   let wroteFiles = false;
   const state = { prompt: null };
+  const refused = refusedCallIds(transcript);
+  for (const id of refusedIds) if (typeof id === "string" && id) refused.add(id);
   for (const line of transcript.split("\n")) {
     const named = HANDBACK_TOOLS.some((t) => line.includes(t));
     const edits = EDIT_TOOLS.some((t) => line.includes(`"${t}"`));
@@ -3360,14 +3403,14 @@ function scanRun(transcript, sinceMs) {
     if (!Array.isArray(content)) continue;
     for (const block of content) {
       if (block && block.type === "tool_use" && HANDBACK_TOOLS.includes(block.name)) {
+        if (typeof block.id === "string" && refused.has(block.id)) continue;
         const at = typeof e.timestamp === "string" ? Date.parse(e.timestamp) : NaN;
         if (sinceMs !== null && !Number.isNaN(at) && at < sinceMs - DISPATCH_SLACK_MS) {
           resumed = true;
           continue;
         }
         const text2 = messageText(block.input);
-        if (block.name === "SendMessage" && !UPPER_HANDOFF_LABEL_RE.test(text2) && !carriesMalformedHandoff(block.input))
-          continue;
+        if (!isHandbackCall(block.name, block.input)) continue;
         sawCall = true;
         if (text2) found = text2;
       }
@@ -3377,12 +3420,12 @@ function scanRun(transcript, sinceMs) {
 }
 var HANDBACK_WAIT_MS = 3e3;
 var HANDBACK_POLL_MS = 100;
-async function awaitHandback(read, sleep, waitMs = HANDBACK_WAIT_MS, pollMs = HANDBACK_POLL_MS, sinceMs = null) {
+async function awaitHandback(read, sleep, waitMs = HANDBACK_WAIT_MS, pollMs = HANDBACK_POLL_MS, sinceMs = null, refusedIds = []) {
   const attempts = Math.max(1, Math.ceil(waitMs / pollMs) + 1);
   for (let i = 0; i < attempts; i++) {
     const transcript = read();
     if (transcript === null) return null;
-    const scan = scanHandbacks(transcript, sinceMs);
+    const scan = scanHandbacks(transcript, sinceMs, refusedIds);
     if (scan.sawCall) return scan.text;
     if (i < attempts - 1) await sleep(pollMs);
   }
@@ -3527,6 +3570,90 @@ function checkPayload(msg, routes, written, allRoutes) {
     files,
     message: "The subagent ended HANDOFF: " + label + " but wrote no payload to " + files.join(", ") + " during this run. Do not dispatch " + receivers.join(", ") + " without it, and do not skip it: resume this agent (SendMessage to its agent_id) and ask it to write that file, then route."
   };
+}
+
+// src/core/handback-gate.ts
+var DELIBERATELY_UNROUTED = {
+  scribe: ["partial", "test change needed that scribe cannot make"]
+};
+function reportText(input) {
+  if (typeof input === "string") return input;
+  if (!input || typeof input !== "object") return "";
+  const o = input;
+  const fields = ["message", "content", "text", "summary", "report"];
+  for (const k of fields) if (typeof o[k] === "string" && lastHandoffLabel(o[k])) return o[k];
+  for (const k of fields) if (typeof o[k] === "string") return o[k];
+  return "";
+}
+function judgeRoute(text2, routes, workflow, agentType) {
+  const issue = checkRoute(text2, routes, workflow);
+  if (!issue) return { refuse: false, why: "sound" };
+  if (issue.kind === "near_miss") return { refuse: false, why: "near_miss" };
+  if (issue.kind === "blocked") return { refuse: false, why: "blocked" };
+  if (issue.kind !== "unrouted") return { refuse: false, why: "sound" };
+  const kept = DELIBERATELY_UNROUTED[bareAgentName(agentType)] ?? [];
+  if (!issue.candidates?.length && kept.includes((issue.label ?? "").toLowerCase()))
+    return { refuse: false, why: "deliberately_unrouted" };
+  return { refuse: true, issue };
+}
+function acceptedLabels(routes, workflow = "", agentType = "") {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const candidates = ["success", ...routes.map((r) => r.label), BLOCKED_LABEL];
+  for (const label of candidates) {
+    const key = label.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const v = judgeRoute(`HANDOFF: ${label}`, routes, workflow, agentType);
+    if (!v.refuse && (v.why === "sound" || v.why === "blocked")) out.push(label);
+  }
+  return out;
+}
+function handbackRefusalReason(issue, routes, workflow, toolName, agentType = "") {
+  const ends = !routes.some((r) => r.label.toLowerCase() === "success");
+  const what = issue.kind === "missing" ? "your report has no `HANDOFF: <label>` line" : issue.kind === "contradiction" ? "your report's verdict is FAIL but it ends `HANDOFF: success`" : issue.candidates && issue.candidates.length ? `you wrote \`HANDOFF: ${issue.label}\`, which fits more than one route of this step in workflow "${workflow}" (${issue.candidates.join("; ")})` : `you wrote \`HANDOFF: ${issue.label}\`, which no route of this step in workflow "${workflow}" accepts`;
+  const labels = acceptedLabels(routes, workflow, agentType).map(
+    (l) => l === BLOCKED_LABEL ? `- \`HANDOFF: ${l}\` (only when you cannot go on without the user: a setup or environment problem)` : l.toLowerCase() === "success" ? `- \`HANDOFF: ${l}\` (the work is done${ends ? "; this step ends the workflow's path" : ""})` : `- \`HANDOFF: ${l}\``
+  );
+  const fix = issue.kind === "contradiction" ? " A FAIL verdict ends with the condition label for that defect; if the verdict itself is wrong, correct the verdict instead." : "";
+  return `${HANDBACK_REFUSAL_MARKER} Your hand-back was NOT delivered: ${what}.${fix}
+This step accepts exactly these labels:
+${labels.join("\n")}
+Call ${toolName} again with your whole report, its last line changed to one of these labels, copied exactly (including any text in parentheses). Change nothing else about your work. This check refuses a hand-back only once per run.`;
+}
+function judgeHandback(input) {
+  const toolName = typeof input.toolName === "string" ? input.toolName : "";
+  if (!isHandbackCall(toolName, input.toolInput)) return { refuse: false, why: "not_handback" };
+  const text2 = reportText(input.toolInput);
+  let issue = checkHandoff(text2);
+  if (!issue) {
+    const v = judgeRoute(text2, input.routes, input.workflow, input.agentType);
+    if (!v.refuse) return v;
+    issue = v.issue;
+  }
+  return {
+    refuse: true,
+    issue,
+    reason: handbackRefusalReason(issue, input.routes, input.workflow, toolName, input.agentType)
+  };
+}
+function refusedThisRun(refusals, agentId, runSince) {
+  const mark = refusals?.[agentId];
+  if (!mark) return false;
+  return (mark.run_since ?? null) === runSince;
+}
+function recordHandbackRefusal(refusals, mark) {
+  return { ...refusals ?? {}, [mark.agent_id]: mark };
+}
+function clearHandbackRefusal(refusals, agentId) {
+  if (!refusals) return void 0;
+  const rest = { ...refusals };
+  delete rest[agentId];
+  return Object.keys(rest).length ? rest : void 0;
+}
+function refusedHandbackIds(refusals, agentId) {
+  const id = refusals?.[agentId]?.tool_use_id;
+  return typeof id === "string" && id ? [id] : [];
 }
 
 // src/core/handoff-payload.ts
@@ -6339,7 +6466,9 @@ function meetingNotice(meeting, agentType) {
   CHANNEL_ONLY_AGENTS,
   CLAIM_IDLE_CAP_MS,
   DEFAULT_RECENT_RUNS,
+  DELIBERATELY_UNROUTED,
   HANDBACK_POLL_MS,
+  HANDBACK_REFUSAL_MARKER,
   HANDBACK_TOOLS,
   HANDBACK_WAIT_MS,
   HEARTBEAT_INTERVAL_ENV,
@@ -6370,6 +6499,7 @@ function meetingNotice(meeting, agentType) {
   SESSION_STATE_NAME,
   SESSION_TASKS_NAME,
   SESSION_WORKTREE_NAME,
+  acceptedLabels,
   acknowledgeGaps,
   adoptionVerdict,
   agentRunStartedAt,
@@ -6402,6 +6532,7 @@ function meetingNotice(meeting, agentType) {
   checkWorktreeWrite,
   checkoutDifferences,
   checkoutRootOf,
+  clearHandbackRefusal,
   clearInterimStop,
   closeMeeting,
   closeOwnerRuns,
@@ -6446,6 +6577,7 @@ function meetingNotice(meeting, agentType) {
   freeformWorktreePathFor,
   gitTopLevel,
   handbackHandoff,
+  handbackRefusalReason,
   handoffId,
   handoffPairs,
   handoffRoutes,
@@ -6468,6 +6600,7 @@ function meetingNotice(meeting, agentType) {
   isFreeformBranch,
   isGapReport,
   isGeneratedSessionName,
+  isHandbackCall,
   isIgnoredFile,
   isInMaestroRun,
   isInterimStop,
@@ -6482,6 +6615,7 @@ function meetingNotice(meeting, agentType) {
   isSeededHandoff,
   isValidHandoffId,
   isValidSessionId,
+  judgeHandback,
   landedHandback,
   landingRecordLine,
   landingRecordSubject,
@@ -6557,11 +6691,14 @@ function meetingNotice(meeting, agentType) {
   readWorktreePointer,
   recentRunsLimit,
   recordActiveTask,
+  recordHandbackRefusal,
   recordInterimStop,
   recordResumeDeliveries,
   recordRun,
   recordSessionRun,
   rederiveSessionName,
+  refusedHandbackIds,
+  refusedThisRun,
   regenerateConflicts,
   removeSessionState,
   removedUncheckedDirs,

@@ -1334,7 +1334,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "agent-hand-offs",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "1a4f13d1397bf6dad4d1744a485fd73c40a7e077",
+      "at": "2026-12-13T13:53:02.192Z"
+    }
   },
   "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md": {
     "status": "done",
@@ -1784,7 +1788,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "agent-hand-offs",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "6942b635c5a7e963a5366962087061bb119a277b",
+      "at": "2026-12-13T14:05:42.635Z"
+    }
   },
   "276-the-test-agent-loads-a-fast-suite-skill-that-keeps-new-tests-short-and-prunes-slow-duplicate-or-out-of-scope-tests.md": {
     "status": "done",
@@ -1991,5 +1999,19 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "install-update-hygiene"
+  },
+  "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md": {
+    "status": "ready",
+    "blockedBy": [
+      "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
+    ],
+    "epic": "agent-hand-offs"
+  },
+  "304-the-manager-answers-a-blocked-verdict-that-a-worker-sends-as-a-report.md": {
+    "status": "ready",
+    "blockedBy": [
+      "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
+    ],
+    "epic": "host-workers"
   }
 }
