@@ -62,12 +62,12 @@
     {
       "name": "install-update-hygiene-302",
       "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
-      "pane": "w9:p4B",
       "added_at": "2026-12-13T03:26:15.133Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-13T22:37:41.984Z"
     }
   ],
   "log": [
