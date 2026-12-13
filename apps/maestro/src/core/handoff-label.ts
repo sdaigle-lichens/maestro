@@ -19,6 +19,13 @@ const HANDOFF_RE = /[`*]*HANDOFF:[ \t]*([^\n`*]+)[`*]*/gi;
 /** Tool names whose `input` carries an agent's hand-back report. */
 export const HANDBACK_TOOLS: readonly string[] = ["SubagentHandback", "SendMessage"];
 
+/**
+ * The fixed text that opens every refusal of the hand-back gate (`275`, `maestro-handback-gate.js`).
+ * A hand-back call whose `tool_result` carries it was denied by that hook, so the report never reached
+ * the caller: `scanRun` skips such a call, and it is never read as the run's hand-back.
+ */
+export const HANDBACK_REFUSAL_MARKER = "[maestro-handback-gate]";
+
 /** Quotes (straight and curly, single and double) and trailing punctuation a label may carry. */
 const LABEL_EDGE_RE = /^[\s"'“”‘’]+|[\s"'“”‘’.,;:!]+$/g;
 
@@ -79,8 +86,12 @@ function carriesMalformedHandoff(input: unknown): boolean {
  * A hand-back of the CURRENT run found in a transcript, or null when there is none (`160`). Used when
  * a pending interim stop is promoted: a hand-back flushed after the stop's bounded wait settles it.
  */
-export function landedHandback(transcript: string, sinceMs: number | null = null): { message: string | null } | null {
-  const scan = scanRun(transcript, sinceMs);
+export function landedHandback(
+  transcript: string,
+  sinceMs: number | null = null,
+  refusedIds: Iterable<string> = []
+): { message: string | null } | null {
+  const scan = scanRun(transcript, sinceMs, refusedIds);
   return scan.sawCall ? { message: scan.text } : null;
 }
 
@@ -89,16 +100,24 @@ export function landedHandback(transcript: string, sinceMs: number | null = null
  * transcript that carries a `HANDOFF:` line, or null. Tolerates malformed lines and both
  * transcript shapes (`message.content[]` and a top-level `content[]`).
  */
-export function handbackHandoff(transcript: string, sinceMs: number | null = null): string | null {
-  return scanHandbacks(transcript, sinceMs).text;
+export function handbackHandoff(
+  transcript: string,
+  sinceMs: number | null = null,
+  refusedIds: Iterable<string> = []
+): string | null {
+  return scanHandbacks(transcript, sinceMs, refusedIds).text;
 }
 
 /**
  * Whether a hand-back tool call is in the transcript at all, labelled or not. Once one is there
  * the transcript is complete as far as the hand-back goes, so a missing label is real (`124`).
  */
-export function hasHandbackCall(transcript: string, sinceMs: number | null = null): boolean {
-  return scanHandbacks(transcript, sinceMs).sawCall;
+export function hasHandbackCall(
+  transcript: string,
+  sinceMs: number | null = null,
+  refusedIds: Iterable<string> = []
+): boolean {
+  return scanHandbacks(transcript, sinceMs, refusedIds).sawCall;
 }
 
 type Entry = {
@@ -147,8 +166,12 @@ function startsRun(e: Entry, state: { prompt: string | null }, sawCall: boolean)
  * an earlier run and is ignored even when the resume prompt has not reached the file yet. No
  * `sinceMs`, or no timestamp on the entry, keeps the call, as a first run always did.
  */
-function scanHandbacks(transcript: string, sinceMs: number | null = null): { text: string | null; sawCall: boolean } {
-  const { text, sawCall } = scanRun(transcript, sinceMs);
+function scanHandbacks(
+  transcript: string,
+  sinceMs: number | null = null,
+  refusedIds: Iterable<string> = []
+): { text: string | null; sawCall: boolean } {
+  const { text, sawCall } = scanRun(transcript, sinceMs, refusedIds);
   return { text, sawCall };
 }
 
@@ -162,9 +185,10 @@ const EDIT_TOOLS: readonly string[] = ["Write", "Edit", "MultiEdit", "NotebookEd
  */
 export function runProfile(
   transcript: string,
-  sinceMs: number | null = null
+  sinceMs: number | null = null,
+  refusedIds: Iterable<string> = []
 ): { resumed: boolean; wroteFiles: boolean } {
-  const { resumed, wroteFiles } = scanRun(transcript, sinceMs);
+  const { resumed, wroteFiles } = scanRun(transcript, sinceMs, refusedIds);
   return { resumed, wroteFiles };
 }
 
@@ -179,13 +203,72 @@ export function runProfile(
  * an unreadable transcript as "cannot tell", not as interim. Limit: a run that really ends in plain
  * text with no hand-back call looks identical, so it is not flagged by this signal.
  */
-export function isInterimStop(transcript: string, sinceMs: number | null = null): boolean {
-  return !scanRun(transcript, sinceMs).sawCall;
+export function isInterimStop(
+  transcript: string,
+  sinceMs: number | null = null,
+  refusedIds: Iterable<string> = []
+): boolean {
+  return !scanRun(transcript, sinceMs, refusedIds).sawCall;
 }
 
+/**
+ * Is this tool call an agent's hand-back (`160`, `275`)? A `SubagentHandback` always is. A `SendMessage`
+ * is one only when it carries an uppercase `HANDOFF:` line at the start of a line, or a malformed HANDOFF
+ * line such as `HANDOFF success` on a line of its own; any other `SendMessage`, including prose that
+ * mentions the handoff, is a mid-run progress note. The one rule the stop hook's transcript read and the
+ * hand-back gate share.
+ */
+export function isHandbackCall(toolName: unknown, input: unknown): boolean {
+  if (toolName === "SubagentHandback") return true;
+  if (toolName !== "SendMessage") return false;
+  return UPPER_HANDOFF_LABEL_RE.test(messageText(input)) || carriesMalformedHandoff(input);
+}
+
+/** The text of a `tool_result` block's content: a string, or the text of its `text` blocks. */
+function resultText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .map((b) => (b && typeof b === "object" && typeof (b as { text?: unknown }).text === "string" ? b.text : ""))
+    .join("\n");
+}
+
+/**
+ * The ids of hand-back calls the hand-back gate refused (`275`): every `tool_result` carrying
+ * `HANDBACK_REFUSAL_MARKER` and not marked `is_error: false`. A tool_result answers exactly one call, so
+ * its `tool_use_id` names the refused call.
+ */
+function refusedCallIds(transcript: string): Set<string> {
+  const ids = new Set<string>();
+  if (!transcript.includes(HANDBACK_REFUSAL_MARKER)) return ids;
+  for (const line of transcript.split("\n")) {
+    if (!line.includes(HANDBACK_REFUSAL_MARKER)) continue;
+    let e: Entry;
+    try {
+      e = JSON.parse(line) as Entry;
+    } catch {
+      continue;
+    }
+    const content = e?.message?.content ?? e?.content;
+    if (!Array.isArray(content)) continue;
+    for (const b of content) {
+      if (!b || b.type !== "tool_result" || b.is_error === false || typeof b.tool_use_id !== "string") continue;
+      if (resultText(b.content).includes(HANDBACK_REFUSAL_MARKER)) ids.add(b.tool_use_id);
+    }
+  }
+  return ids;
+}
+
+/**
+ * `refusedIds` (`275`): calls the hand-back gate recorded as refused in session.json, skipped even
+ * before their denial's tool_result has reached the transcript. A call whose tool_result carries the
+ * gate's marker is skipped as well. A refused call never reached the caller, so it is neither the run's
+ * hand-back nor the end of the wait for one.
+ */
 function scanRun(
   transcript: string,
-  sinceMs: number | null
+  sinceMs: number | null,
+  refusedIds: Iterable<string> = []
 ): {
   text: string | null;
   sawCall: boolean;
@@ -197,6 +280,8 @@ function scanRun(
   let resumed = false;
   let wroteFiles = false;
   const state = { prompt: null as string | null };
+  const refused = refusedCallIds(transcript);
+  for (const id of refusedIds) if (typeof id === "string" && id) refused.add(id);
   for (const line of transcript.split("\n")) {
     const named = HANDBACK_TOOLS.some((t) => line.includes(t));
     const edits = EDIT_TOOLS.some((t) => line.includes(`"${t}"`));
@@ -229,6 +314,7 @@ function scanRun(
     if (!Array.isArray(content)) continue;
     for (const block of content) {
       if (block && block.type === "tool_use" && HANDBACK_TOOLS.includes(block.name)) {
+        if (typeof block.id === "string" && refused.has(block.id)) continue; // `275`: refused, never delivered
         const at = typeof e.timestamp === "string" ? Date.parse(e.timestamp) : NaN;
         if (sinceMs !== null && !Number.isNaN(at) && at < sinceMs - DISPATCH_SLACK_MS) {
           resumed = true; // an earlier run's hand-back, ahead of this run's dispatch
@@ -242,8 +328,7 @@ function scanRun(
         // neither ends the wait nor makes the stop a final one.
         // The label's token is case-sensitive here: a prose note such as `Handoff: waiting on the
         // build` is not a hand-back (the contract's form is uppercase `HANDOFF:`).
-        if (block.name === "SendMessage" && !UPPER_HANDOFF_LABEL_RE.test(text) && !carriesMalformedHandoff(block.input))
-          continue;
+        if (!isHandbackCall(block.name, block.input)) continue;
         sawCall = true;
         if (text) found = text;
       }
@@ -273,13 +358,14 @@ export async function awaitHandback(
   sleep: (ms: number) => Promise<void>,
   waitMs: number = HANDBACK_WAIT_MS,
   pollMs: number = HANDBACK_POLL_MS,
-  sinceMs: number | null = null
+  sinceMs: number | null = null,
+  refusedIds: Iterable<string> = []
 ): Promise<string | null> {
   const attempts = Math.max(1, Math.ceil(waitMs / pollMs) + 1);
   for (let i = 0; i < attempts; i++) {
     const transcript = read();
     if (transcript === null) return null;
-    const scan = scanHandbacks(transcript, sinceMs);
+    const scan = scanHandbacks(transcript, sinceMs, refusedIds);
     if (scan.sawCall) return scan.text;
     if (i < attempts - 1) await sleep(pollMs);
   }

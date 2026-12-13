@@ -445,6 +445,8 @@ const HOOK_REGISTRATIONS = [
   nodeHook("PreToolUse", "AskUserQuestion", "maestro-worker-question-gate.cjs"),
   // `266`: with manager_plain_questions on, the epic manager asks in plain marked text, not the menu.
   nodeHook("PreToolUse", "AskUserQuestion", "maestro-manager-question-gate.cjs"),
+  // `275`: refuses a workflow subagent's unroutable hand-back once per run, naming the accepted labels.
+  nodeHook("PreToolUse", "SubagentHandback|SendMessage", "maestro-handback-gate.cjs"),
   nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs"),
 ];
 
@@ -786,6 +788,8 @@ const HOOK_SCRIPTS = [
   "maestro-worker-question-gate",
   // `266`: with manager_plain_questions on, refuses the epic manager's question menu.
   "maestro-manager-question-gate",
+  // `275`: refuses a workflow subagent's unroutable hand-back once per run.
+  "maestro-handback-gate",
   // SessionStart: spawns the detached session heartbeat that keeps an open session's claim live (141).
   "maestro-session-heartbeat",
 ];

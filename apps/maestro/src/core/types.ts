@@ -472,6 +472,13 @@ export interface MaestroSession {
    */
   pending_interim?: Record<string, PendingInterimStop>;
   /**
+   * Hand-backs the hand-back gate refused (`275`), keyed by `agent_id`: one per agent, so a second
+   * wrong hand-back in the same run (same `run_since`) goes through and is flagged by the stop hook.
+   * Written by `maestro-handback-gate.js`, cleared when that agent is resumed (SubagentStart). See
+   * `handback-gate.ts`.
+   */
+  handback_refusals?: Record<string, HandbackRefusal>;
+  /**
    * Channel files handed to a RESUMED agent by path (`088`), keyed by that agent's `agent_id`.
    * Written by `maestro-resume-target.cjs` (which prints them as `deliver:` lines for the
    * orchestrator's SendMessage), retired and removed by the resumed run's own SubagentStop. A resume
@@ -520,6 +527,21 @@ export interface PendingInterimStop {
   /** The hook's project dir and channel scope, so the late re-judgement checks the same payload lanes. */
   cwd?: string;
   scope?: string;
+}
+
+/** One refused hand-back (`275`): the mark that keeps the gate to one refusal per run. */
+export interface HandbackRefusal {
+  ts: string;
+  agent: string;
+  agent_id: string;
+  /** The run's start (`runStartedAt`, ms), or null when the log has no dispatch for it. */
+  run_since: number | null;
+  /** The refused call's id (PreToolUse `tool_use_id`), skipped by the stop hook's transcript read. */
+  tool_use_id?: string;
+  /** The label written, null when the report had no HANDOFF line. */
+  label: string | null;
+  /** Why it was refused: `missing`, `contradiction` or `unrouted`. */
+  kind: string;
 }
 
 export interface HandoffIssueRecord {
