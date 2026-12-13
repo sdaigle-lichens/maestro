@@ -50,13 +50,14 @@ node .claude/scripts/maestro-set-session-workflow.cjs "<workflow name>" [--task 
 | Workflow | Success path |
 | --- | --- |
 | default | @backend → @frontend → manager review → @test → @reviewer → @scribe |
-| tdd | @test → manager review → @backend → @frontend → @reviewer → @scribe |
 | Refactor | /code-graph:use-code-architecture-design-check → manager review → @refactor |
 | Documentation | @scribe |
 | Review | @reviewer |
 | Tests | @test → @reviewer → @scribe |
 | Backend | @backend → manager review → @test → @reviewer → @scribe |
 | Frontend | @frontend → manager review → @test → @reviewer → @scribe |
+| Backend - Simple | @backend → manager review → @test → @scribe |
+| Frontend - Simple | @frontend → manager review → @test → @scribe |
 <!-- Maestro:HANDOFFS:END -->
 
 ### Step 3 — Execute the workflow
