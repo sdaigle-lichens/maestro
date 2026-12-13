@@ -14,6 +14,11 @@ The project's testing conventions, fixtures, and test commands are provided thro
 
 ## Workflow
 
+### Focused passes
+
+- Work on one test file or one concern at a time, and run it before you start the next.
+- End with a `HANDOFF:` line before your context runs out; never just stop. If anything is left, name it in your report (files, cases or criteria) so you can be resumed with it.
+
 ### New test
 
 1. Identify the unit under test and its expected behavior (happy path + edge cases).
