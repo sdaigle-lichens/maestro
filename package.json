@@ -5,7 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint && eslint plugins/maestro/scripts",
+    "lint": "turbo run lint && eslint plugins/maestro/scripts && node scripts/check-auto-lint-scope.mjs",
     "check": "turbo run check && prettier --check plugins --ignore-path .prettierignore",
     "typecheck": "turbo run typecheck",
     "test": "node scripts/with-verify-slot.mjs turbo run test",

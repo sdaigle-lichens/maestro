@@ -30,6 +30,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const CONFIG = path.join(".claude", "hooks", "auto-lint-format.json");
 const DEFAULT_TIMEOUT_S = 30;
@@ -64,6 +65,20 @@ const globToRegExp = (glob) => {
 
 const matches = (globs, relPath) =>
   globs.some((g) => globToRegExp(g).test(g.includes("/") ? relPath : path.posix.basename(relPath)));
+
+// The rules that run for a project-relative path, in config order. Exported for
+// scripts/check-auto-lint-scope.mjs, which checks the lint rules against each ESLint config.
+export const rulesFor = (config, relPath) => {
+  if (!Array.isArray(config?.rules)) return [];
+  if (matches([...ALWAYS_IGNORED, ...(config.ignore ?? [])], relPath)) return [];
+  return config.rules.filter(
+    (rule) =>
+      Array.isArray(rule.match) &&
+      Array.isArray(rule.commands) &&
+      matches(rule.match, relPath) &&
+      !(Array.isArray(rule.ignore) && matches(rule.ignore, relPath))
+  );
+};
 
 const shellQuote = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
 
@@ -127,14 +142,10 @@ const main = () => {
     }
   }
   if (!config) return 0;
-  if (!Array.isArray(config.rules)) return 0;
-  if (matches([...ALWAYS_IGNORED, ...(config.ignore ?? [])], relPath)) return 0;
 
   const findings = [];
   const setupProblems = [];
-  for (const rule of config.rules) {
-    if (!Array.isArray(rule.match) || !Array.isArray(rule.commands) || !matches(rule.match, relPath)) continue;
-    if (Array.isArray(rule.ignore) && matches(rule.ignore, relPath)) continue;
+  for (const rule of rulesFor(config, relPath)) {
     const cwd = path.resolve(root, rule.cwd ?? ".");
     const seconds = Number(rule.timeout) > 0 ? Math.min(Number(rule.timeout), MAX_TIMEOUT_S) : DEFAULT_TIMEOUT_S;
     for (const template of rule.commands) {
@@ -159,9 +170,12 @@ const main = () => {
   return 0;
 };
 
-try {
-  process.exit(main());
-} catch (error) {
-  console.error(`[auto-lint-format] hook error, ignoring: ${error?.message ?? error}`);
-  process.exit(0);
+// Run only as the hook itself, not when imported for rulesFor.
+if (process.argv[1] && realpath(process.argv[1]) === realpath(fileURLToPath(import.meta.url))) {
+  try {
+    process.exit(main());
+  } catch (error) {
+    console.error(`[auto-lint-format] hook error, ignoring: ${error?.message ?? error}`);
+    process.exit(0);
+  }
 }

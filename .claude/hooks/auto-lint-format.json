@@ -1,15 +1,9 @@
 {
-  "ignore": [
-    ".claude/**",
-    "**/out/**",
-    "**/dist/**",
-    "**/coverage/**",
-    "**/routeTree.gen.ts",
-    "plugins/*/scripts/lib/**"
-  ],
+  "ignore": [".claude/**", "**/out/**", "**/dist/**", "**/coverage/**", "**/routeTree.gen.ts", "scribe-output/**"],
   "rules": [
     {
       "match": ["*.ts", "*.tsx", "*.js", "*.mjs", "*.cjs", "*.json", "*.css"],
+      "ignore": ["plugins/*/scripts/lib/**"],
       "commands": ["just format-file {file}"]
     },
     {
@@ -44,7 +38,17 @@
       "commands": ["just --justfile ../../justfile lint-file {file}"]
     },
     {
-      "match": ["plugins/maestro/scripts/*.js", "plugins/maestro/scripts/*.cjs"],
+      "match": ["packages/eslint-config/**/*.js"],
+      "cwd": "packages/eslint-config",
+      "timeout": 60,
+      "commands": ["just --justfile ../../justfile lint-file {file}"]
+    },
+    {
+      "match": [
+        "plugins/maestro/scripts/*.js",
+        "plugins/maestro/scripts/*.cjs",
+        "plugins/maestro/scripts/lib/maestro-tasks.cjs"
+      ],
       "timeout": 60,
       "commands": ["just lint-file {file}"]
     }
