@@ -1529,11 +1529,7 @@
       "id": "scribe/test"
     },
     "scribe/backend": {
-      "id": "scribe/backend",
-      "syncedFrom": {
-        "version": 1,
-        "hash": "0cb19068068a5c0e199c7d3017d101c9904501772aa7afe5d7753f71104dd623"
-      }
+      "id": "scribe/backend"
     }
   },
   "use_maestro_tasks": true,
