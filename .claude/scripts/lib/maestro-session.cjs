@@ -685,9 +685,9 @@ function brokenRegistrations(mainRoot) {
 function shq(s) {
   return `'${s.replace(/'/g, `'\\''`)}'`;
 }
-function recoveryCommands(mainRoot, b) {
+function recoveryCommands(mainRoot, b, recoverDir = `/tmp/maestro-recover-${b.branch}`) {
   const gitDir = import_node_path2.default.join(mainRoot, ".git");
-  const tmp = `/tmp/maestro-recover-${b.branch}`;
+  const tmp = recoverDir;
   const idx = `GIT_INDEX_FILE=${shq(`${tmp}/index`)} git --git-dir=${shq(gitDir)} --work-tree=${shq(b.folder)}`;
   const fresh2 = `${b.folder}.new`;
   return [

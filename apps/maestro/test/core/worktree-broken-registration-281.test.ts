@@ -21,12 +21,10 @@ import { runScript } from "../helpers/run-script.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TASK_STATUS = path.join(here, "..", "..", "..", "..", "plugins", "maestro", "scripts", "maestro-task-status.cjs");
 const IDENTITY = ["-c", "user.name=t", "-c", "user.email=t@t"];
-const RECOVER_TMP = "/tmp/maestro-recover-task-281";
 
 const dirs: string[] = [];
 afterEach(() => {
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });
-  fs.rmSync(RECOVER_TMP, { recursive: true, force: true });
 });
 
 function temp(): { base: string; home: string } {
@@ -118,6 +116,42 @@ describe("the report and the recovery commands (281)", () => {
     }
     expect(cmds.join("\n")).toContain("'/w/o'\\''x/repo'");
   });
+
+  it("by default saves the work under /tmp/maestro-recover-<branch>, the folder the user is shown (301)", () => {
+    const cmds = recoveryCommands("/w/repo", b);
+    expect(cmds[0]).toBe("rm -rf '/tmp/maestro-recover-task-281' && mkdir -p '/tmp/maestro-recover-task-281'");
+    expect(cmds[1]).toContain("GIT_INDEX_FILE='/tmp/maestro-recover-task-281/index'");
+    expect(cmds[3]).toContain("> '/tmp/maestro-recover-task-281/work.patch'");
+    expect(cmds[5]).toContain("apply --index '/tmp/maestro-recover-task-281/work.patch'");
+    const text = formatBrokenRegistration("/w/repo", b);
+    expect(text).toContain("  rm -rf '/tmp/maestro-recover-task-281' && mkdir -p '/tmp/maestro-recover-task-281'");
+    expect(text).toContain("'/tmp/maestro-recover-task-281/work.patch'");
+  });
+
+  it("a caller-chosen folder replaces the default in every command and leaves /tmp out (301)", () => {
+    const cmds = recoveryCommands("/w/repo", b, "/sandbox/tmp/rec");
+    expect(cmds).toEqual(
+      recoveryCommands("/w/repo", b).map((c) => c.replaceAll("/tmp/maestro-recover-task-281", "/sandbox/tmp/rec"))
+    );
+    expect(cmds.join("\n")).not.toContain("/tmp/maestro-recover");
+  });
+
+  it("a caller folder with an apostrophe and a space is single-quoted in every command and is created as one path (301)", () => {
+    const dir = "/sandbox/it's a dir/rec";
+    const cmds = recoveryCommands("/w/repo", b, dir);
+    const inner = "/sandbox/it'\\''s a dir/rec";
+    const quoted = `'${inner}'`;
+    expect(cmds[0]).toBe(`rm -rf ${quoted} && mkdir -p ${quoted}`);
+    expect(cmds[1]).toContain(`GIT_INDEX_FILE='${inner}/index'`);
+    expect(cmds[3]).toContain(`> '${inner}/work.patch'`);
+    expect(cmds[5]).toContain(`apply --index '${inner}/work.patch'`);
+    // The first command, run for real, creates the folder under its literal name, apostrophe and space included.
+    const { base } = temp();
+    const real = path.join(base, "it's a dir", "rec");
+    const realQuoted = `'${real.replace(/'/g, `'\\''`)}'`;
+    execFileSync("/bin/sh", ["-c", cmds[0]!.replaceAll(quoted, realQuoted)], { stdio: "pipe" });
+    expect(fs.statSync(real).isDirectory()).toBe(true);
+  });
 });
 
 describe("a broken task worktree is recovered by the printed commands (281)", () => {
@@ -152,8 +186,12 @@ describe("a broken task worktree is recovered by the printed commands (281)", ()
     expect(before.stdout).toContain(`BROKEN WORKTREE ${folder}`);
     expect(before.stdout).toContain(`git -C '${repo}' worktree repair '${folder}'`);
 
-    for (const c of recoveryCommands(repo, found[0]!))
+    // `301`: the recovery files go under this test's own temp dir (a sandbox can write only its TMPDIR);
+    // `temp()` registers `base`, so afterEach removes them.
+    const recoverDir = path.join(base, "recover");
+    for (const c of recoveryCommands(repo, found[0]!, recoverDir))
       execFileSync("/bin/sh", ["-c", c], { env: pinnedEnv(home, {}), stdio: "pipe" });
+    expect(fs.existsSync(path.join(recoverDir, "work.patch"))).toBe(true);
 
     expect(fs.readFileSync(path.join(folder, "app.txt"), "utf8")).toBe("v2 edited\n");
     expect(fs.readFileSync(path.join(folder, "new.txt"), "utf8")).toBe("untracked\n");

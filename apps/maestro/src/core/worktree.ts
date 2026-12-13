@@ -162,10 +162,18 @@ function shq(s: string): string {
  * first, as a patch from a TEMPORARY index (the folder's own index went with the admin directory), then
  * the task branch is checked out in a new folder, the patch is applied there, the folders are swapped
  * and `git worktree repair` points the new registration at the original path.
+ *
+ * `recoverDir` is the folder that holds the saved patch and temporary index. It defaults to
+ * `/tmp/maestro-recover-<branch>`, which is what the user is shown (they run the commands on the host);
+ * `301`: a caller that runs them inside a sandbox, where only its TMPDIR is writable, passes its own.
  */
-export function recoveryCommands(mainRoot: string, b: BrokenRegistration): string[] {
+export function recoveryCommands(
+  mainRoot: string,
+  b: BrokenRegistration,
+  recoverDir = `/tmp/maestro-recover-${b.branch}`
+): string[] {
   const gitDir = path.join(mainRoot, ".git");
-  const tmp = `/tmp/maestro-recover-${b.branch}`;
+  const tmp = recoverDir;
   const idx = `GIT_INDEX_FILE=${shq(`${tmp}/index`)} git --git-dir=${shq(gitDir)} --work-tree=${shq(b.folder)}`;
   const fresh = `${b.folder}.new`;
   return [
