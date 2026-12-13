@@ -10,12 +10,12 @@
     {
       "name": "agent-hand-offs-239",
       "task": "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
-      "pane": "w9:p44",
       "added_at": "2026-12-13T01:55:53.189Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-13T12:58:19.133Z"
     },
     {
       "name": "agent-hand-offs-225",
@@ -129,6 +129,12 @@
       "base": "657535d44fbaf7ba335cb48f53c563b58dd39f98",
       "result": "green",
       "at": "2026-12-13T03:15:49.354Z"
+    },
+    "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
+      "commit": "599b239e5cc88886de8feae4bab6757aec4888e6",
+      "base": "54631d9b42f1db6438cd0e1ba5b65d6e350f4c9a",
+      "result": "green",
+      "at": "2026-12-13T03:35:51.843Z"
     }
   }
 }
