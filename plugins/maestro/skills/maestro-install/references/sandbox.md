@@ -61,6 +61,40 @@ because its sandbox cannot update the task branch's ref: a plain commit fails, f
 the entry it cannot move its task branch after a detached commit. A command with an environment prefix (`NODE_OPTIONS=… node …`)
 does not match it.
 
+This grant lets the worker commit. It is not a boundary: see the next section.
+
+## A host worker is not isolated from the main checkout
+
+A host worker (`worker_runtime` `"host"`, the default) works in its own git worktree, but the sandbox
+does not keep it there. **Use a host worker only for a task you trust with the main checkout. Use a
+Docker worker (`"worker_runtime": "docker"`) when isolation matters.**
+
+What a host worker's session can write, as observed on Linux with the Claude Code version of
+2026-12-11 (macOS was not tested, and a later version may differ):
+
+- **The main checkout's branches and almost all of its `.git`.** Claude Code itself gives a session in
+  a linked worktree write access to the whole shared `.git`, with no settings entry asking for it. Only
+  `.git/hooks` and `.git/config` stayed read-only.
+- **Every folder granted in the main checkout's `.claude/settings.local.json`.** Claude Code merges that
+  file into the session, whatever the worktree's own file says. When one of those folders contains the
+  main checkout (its parent folder, for example), the main checkout's source files are writable too,
+  and so is every other project in that folder.
+
+**Not tested:** whether Claude Code merges that file's `sandbox.excludedCommands` the same way.
+`worker-worktree` copies the ones it finds there into the worktree's file when it prepares the worker,
+so count on a host worker having them.
+
+The worktree's own `.claude/settings.local.json` holds the commit grant above. Removing entries from it
+does not take away what Claude Code and the main checkout's file grant.
+
+Once a worker has claimed its task, Maestro's write guard refuses its Write and Edit calls on the main
+checkout outside the shared `.claude/` folders. That catches mistakes, but it is not isolation either: it
+does not apply before the claim, and it never reads shell commands.
+
+A Docker worker sees the repository read-only, except its own worktree, the shared `.claude/` records and
+the parts of `.git` its commits need. Setup, the exact list and its limits:
+[Run the workers in Docker](herdr.md#5-optional-run-the-workers-in-docker).
+
 ## The herdr opt-in (`--herdr`), a sandbox escape
 
 The default list never includes herdr. `/maestro-manager` talks to herdr over its socket, and

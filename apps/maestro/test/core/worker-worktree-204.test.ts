@@ -151,6 +151,10 @@ describe("worker-worktree (204)", () => {
     // folder the worker can write, so nothing is excluded here and the output says why.
     expect(settings.sandbox.excludedCommands).toEqual([]);
     expect(res.stdout).toContain("advance-branch NOT granted");
+    // `291`: the grant lets the worker commit and is not a boundary. The output must not call it "this worktree only".
+    expect(res.stdout).toContain("commit grant written to");
+    expect(res.stdout).toContain("does not isolate the worker from the main checkout");
+    expect(res.stdout).not.toContain("this worktree only");
     // The main checkout's settings are untouched.
     expect(fs.existsSync(mainSettings) ? fs.readFileSync(mainSettings, "utf8") : null).toBe(before);
     expect(before ?? "").not.toContain("config.worktree");

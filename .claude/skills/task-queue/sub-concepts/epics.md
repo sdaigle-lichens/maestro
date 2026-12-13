@@ -428,7 +428,7 @@ commit only through reason `user-approval`.
 `PreToolUse`, `core/approval-guard.ts`) and the deny rules `install.ts` adds (`APPROVAL_DENY_RULES`:
 `Read` and `Edit` on the keys, `Edit` on the approvals) stop a worker session writing records or reading
 the key. It misses relative paths in Bash, command aliases, a `MAESTRO_APPROVALS_DIR` override, obfuscated
-commands, and a session renamed to the manager's name. Docker workers are isolated by their read-only mount.
+commands, and a session renamed to the manager's name. Docker workers are isolated by their read-only mount. A host worker is not isolated from the main checkout at all: see the probe record in `guard-design`.
 `200`: if `lib/maestro-epic.cjs` cannot load, the guard asks about a `git commit` or `git merge` through a shell
 tool instead of allowing it (fail closed); other calls are unaffected. `241`: a refused `approve` or `approval-escalate` (command hit) names a renamed manager's both names and says to ask the user before `set-manager`; a recorded worker or unnamed session gets no such hint, and the refusal stands.
 
@@ -551,10 +551,9 @@ claims; one line per outcome; and that the command, manager skill and core modul
   it holds every branch's refs, so granting it would widen past this branch);
   `denyWrite` = the git directory's `config.worktree`, `gitdir`, `commondir`. The file is first SEEDED
   from the main checkout's `.claude/settings.local.json` (absent keys copied, objects merged, list
-  entries added, nothing overwritten), because a session in the worktree loads only that file and would
-  otherwise lose the channel Edit rule (`197`). So the worker inherits main's local permission rules, and a re-run re-adds any seeded entry the user removed from the worktree's file.
-  Why written: the session loads the file when it starts, the names are exact per worktree (hand-typing them is what the 201 trial had to do), and the file is the worktree's own, so it widens
-  nothing in main and is never committed. The names are also printed, so `/setup-claude-guardrails` can
+  entries added, nothing overwritten), so the worktree's copy keeps the channel Edit rule (`197`). So the worker inherits main's local permission rules, and a re-run re-adds any seeded entry the user removed from the worktree's file.
+  **Not a boundary (probe, 2026-12-11, Linux).** Claude Code also merges main's `settings.local.json` into the session and grants the whole shared `.git` with no settings entry, so this file does not confine the worker. The seed is still kept for the channel rule, not for isolation. Details: `guard-design`'s probe record.
+  Why written: the names are exact per worktree (hand-typing them is what the 201 trial had to do), and the file is the worktree's own, so it does not change main's file and is never committed. The names are also printed, so `/setup-claude-guardrails` can
   take them instead. The main checkout's settings are only read (to seed), never written.
 - **Adoption, no second worktree.** The worker's `worktree` command finds the worktree already its own:
   `bindStartedInWorktree` (run before every command except `worker-worktree`) writes the `worktree.json` pointer in the main

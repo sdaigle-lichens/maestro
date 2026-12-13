@@ -127,9 +127,13 @@ worker's session name. To skip herdr for one epic, tell the manager so: it print
 
 ## 5. Optional: run the workers in Docker
 
-By default each worker is a `claude` session on your machine. To run them in a per-project Docker
-container instead (no login, no first-run screens, no sandbox or personal-guardrail prompts; only
-the worker's real review stops remain), set it up once:
+By default each worker is a `claude` session on your machine. Such a host worker is **not isolated**:
+it can write the main checkout's branches and, depending on your settings, its source files
+([what it can write](sandbox.md#a-host-worker-is-not-isolated-from-the-main-checkout)). Use it only for
+tasks you trust with the main checkout, and Docker workers when isolation matters.
+
+To run the workers in a per-project Docker container instead (no login, no first-run screens, no
+sandbox or personal-guardrail prompts; only the worker's real review stops remain), set it up once:
 
 1. Build the project's image: `node .claude/scripts/maestro-worker-runtime.cjs image`. The image
    pins each plugin the project enables to the version installed on this machine, installs the
@@ -149,13 +153,25 @@ the worker's real review stops remain), set it up once:
 3. Set `"worker_runtime": "docker"` in `.claude/maestro.json` (`"host"` is the default).
 
 From then on `maestro-epic.cjs ready` prints the container launch command and the manager spawns
-workers exactly as above. The repo is mounted at its real path with `.claude/settings.json`,
-`.claude/settings.local.json` (with its `hooks` removed), `.claude/scripts`, `.claude/hooks`,
-`.git` read-only, except `.git/objects`, `.git/refs`, `.git/logs` and `.git/worktrees` (plus
-`.git/lfs` and `.git/rr-cache` when present), which commits on a task branch need. So a worker cannot
-write the main checkout's index or HEAD; branch refs stay writable. Each task's worktree
-(`<repo>-task-N`) is mounted at its own path so it exists on the host too, and starts from the default
-branch's commit on the host at launch. A worker never merges: `merge` and `switch-back` refuse in the
+workers exactly as above. The repo is mounted **read-only** at its real path, except:
+
+- the shared `.claude/` folders `maestro-tasks`, `epics`, `channels`, `maestro_sessions`,
+  `maestro-metrics` and `logs`;
+- `.git/objects`, `.git/refs`, `.git/logs` and the worker's own entry in `.git/worktrees` (plus
+  `.git/lfs` and `.git/rr-cache` when present), which commits on a task branch need.
+
+So a worker cannot write the main checkout's source files, index or HEAD. Branches are protected less
+strictly, because `.git/refs` holds every branch:
+
+- A git hook refuses a git command that moves any branch but the worker's own (the launcher says when it
+  could not install that hook). It does not stop a process that writes a ref file directly or turns git
+  hooks off, so other branches' ref files stay writable.
+- `packed-refs` is read-only. So is the default branch's ref file, when `origin/HEAD` names that branch
+  and the file exists at launch; otherwise only the hook protects it.
+
+`.claude/settings.local.json` is mounted with its `hooks` removed. Each task's worktree
+(`<repo>-task-N`) is mounted writable at its own path so it exists on the host too, and starts from the
+default branch's commit on the host at launch. A worker never merges: `merge` and `switch-back` refuse in the
 container and print the command for the host, which the manager or the user runs. The herdr socket is
 never mounted: pane input stays the only way the manager reaches a worker.
 

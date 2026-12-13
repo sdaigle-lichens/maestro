@@ -154,7 +154,9 @@ before it existed), kept in the **main checkout's** `.claude/` even when a sessi
 - **Read by** the team-meeting evidence digest: `maestro-team-meeting.cjs brief` puts the recent runs
   (detail) and the totals (trends) under "Run metrics across sessions" in `brief.md`.
 
-## Worktree isolation (`074`)
+## Worktree separation (`074`)
+
+Separation, not isolation: session state moves into the worktree, but a host worker's writes are not confined to it, and the main checkout stays writable to it. Probe record: `guard-design`.
 
 `sessionPathsFor` is **no longer purely path-only**: it reads one small pointer,
 `<main>/.claude/maestro_sessions/<id>/worktree.json` `{path, branch, task, main_root, created_at}`,

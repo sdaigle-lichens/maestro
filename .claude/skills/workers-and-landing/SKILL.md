@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Core modules behind epic workers and landing: the worker container (image, mounts, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "2.1"
-  last-update: d177e2217e8334b71f87b43ceea1cae896540c62
+  version: "3.0"
+  last-update: 58bc5d0a869207ee3d4159fe3b574951dd4e3aac
 ---
 
 # Workers and landing
@@ -67,6 +67,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 ## Rules that hold across these files
 
+- **A host worker is not isolated.** Its session can write the main checkout's branches, almost all of its `.git` and every folder granted in main's local settings. Its `settings.local.json` commit grant is not a boundary. Use a Docker worker when isolation matters. Probe record: `guard-design`.
 - **What a worker can write proves nothing in its favour.** A container can edit the epic's state, the
   tracker and its test record. Whether a task ran in Docker comes from the launch record the host
   launcher writes under the user's home.

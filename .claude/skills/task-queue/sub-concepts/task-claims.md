@@ -87,7 +87,9 @@ from `lib/maestro-session.cjs` — change one, change both. Parity is checked in
 `session-heartbeat.test.ts` and `session-heartbeat-cli.test.ts`), not by `parity.test.ts`'s
 snapshot-diff pattern, since there is no legacy CJS claims module being replaced.
 
-## Worktree isolation (`074`)
+## Worktree separation (`074`)
+
+> Separation, not isolation. The worktree keeps the sessions' state apart; it does not confine a session's writes. A host worker can still write the main checkout (probe, 2026-12-11, Linux: `guard-design`'s probe record).
 
 When `claim` succeeds but **another live session is active** (holds a claim, or is a live freeform
 session, below), the orchestrator runs
@@ -394,7 +396,7 @@ platform. Only the need for them is Linux-specific:
 - **Written only when safe (`advanceHelperFor`).** No grant if the plugin with the helper is not installed (`installed_plugins.json`, the install for this project first). None either if a folder the worker can write holds the helper. Those folders are the worktree, its parent, `TMPDIR` and `/tmp/claude`, and every `allowWrite` and `additionalDirectories` in the user (`~/.claude` and `CLAUDE_CONFIG_DIR`), project, local and managed settings (`managed-settings.json` and every `managed-settings.d/*.json`). Otherwise prepare prints `advance-branch NOT granted` and fails closed.
 - `sandbox.filesystem.denyWrite`: `<wt>/.claude/scripts` and `<wt>/.git`. A second layer only; the helper no longer lives there.
 - `permissions.deny`: `Edit(/.claude/scripts/**)`. Also a second layer.
-- The existing ref, lock and reflog grants are kept, so macOS behaviour is unchanged.
+- The existing ref, lock and reflog grants are kept, so macOS behaviour is unchanged. None of these is a boundary: Claude Code grants the whole shared `.git` with no entry, and merges main's `settings.local.json` into the session (`guard-design`'s probe record). The `denyWrite` and `Edit` entries are second layers for the helper only.
 
 **Why the helper lives in the installed plugin (`218`).** The helper runs outside the sandbox, so anything a
 sandboxed worker can write is untrusted input to it. A host probe showed a worker can rename `<wt>/.claude`
@@ -409,6 +411,7 @@ runs until prepare is re-run.
 
 - Nothing is granted until a plugin with the helper is installed (0.16.51).
 - Writable folders are read at prepare time only, from settings files. `--add-dir` or `/add-dir` at launch or mid-session is not detected.
+- Prepare reads main's local settings once, when it seeds the worktree file. Claude Code merges that file into the session at start, so a grant added to it later is open to the worker (inferred from the probe's write list; not tested).
 - A rebase inside the sandbox still cannot move the branch, because the helper is fast-forward only.
 - An env-prefixed command (for example `NODE_OPTIONS=… node …`) is not excluded. Exact-match exclusion is Claude Code's behaviour as expected; it was not live-probed.
 - Untested: a `managed-settings.d` drop-in, and a symlink swapped in after the checks. On macOS the swapped reflog can take at most one fixed reflog line.
