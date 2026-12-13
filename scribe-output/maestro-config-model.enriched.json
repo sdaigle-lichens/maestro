@@ -48,6 +48,20 @@
       "hash_seen": "9e0f6270b5ea15ea66bb638dfa7e6988ace45bfd7dcd5fdddf5c143ffdd3716b"
     },
     {
+      "_key": "194745c4c255b5011dfe8caf794c492f",
+      "purpose": "Save payload of the worker-runtime slice: worker_runtime (host is the default and removes the key), manager_approval, and the optional approvals_in_manager and worker_code_mode, which keep their stored value when omitted; saving host removes worker_code_mode.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "worker_runtime"
+      ],
+      "sig_seen": "export interface MaestroWorkerRuntimeSlice {",
+      "hash_seen": "823f993c98f0de4adc8bf93ad387c25d655cf9bca4e4af680657fd47682aff66"
+    },
+    {
       "_key": "1b14fff59895f23704423d7b5b43042e",
       "purpose": "Builds an empty version-3 config with empty agent, skill, instance, workflow and rule lists.",
       "inputs": [],
@@ -101,6 +115,20 @@
       ],
       "sig_seen": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
       "hash_seen": "84b21fc456d2ab07c1c0271852472cfee053c4f9a3f8252b664e01e2d63a6f64"
+    },
+    {
+      "_key": "2a9693f18900ba716aed47a74ba019fe",
+      "purpose": "Save payload of the manager-channels slice, which writes only manager_channels; off is the default and removes the key.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "manager_channels"
+      ],
+      "sig_seen": "export interface MaestroManagerChannelsSlice {",
+      "hash_seen": "68d39ba684b76db873b64869d1d2287210c86ca0c59452b6dfae8feb4dcee18a"
     },
     {
       "_key": "35d667bd51a29b28c7490c9d6d457cb6",
@@ -388,6 +416,20 @@
       "hash_seen": "6f165f81d0698a86878994ca02c2226ff26f2e9fb9194cab1f6ff6c748dd77a3"
     },
     {
+      "_key": "73b10a3aaa40203b5345755e75d61a2e",
+      "purpose": "Save payload of the worker-model slice, which writes only worker_model; undefined or blank removes the key.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "worker_model"
+      ],
+      "sig_seen": "export interface MaestroWorkerModelSlice {",
+      "hash_seen": "34d55585ceb08a2bba05464edd2bbd3ed0c4e2cc3660a99547832945988913ec"
+    },
+    {
       "_key": "80dee1fcb24c65760131717a288a042b",
       "purpose": "Sole reader of auto_spawn_workers: true only for the boolean true, so an epic manager asks before spawning workers by default.",
       "inputs": [
@@ -404,6 +446,20 @@
       ],
       "sig_seen": "function resolveAutoSpawnWorkers(cfg: MaestroConfigV3 | null): boolean",
       "hash_seen": "9a2baaf38537c146f7ae616e3c222116f06522f859fd55dc54d224bc4616d62a"
+    },
+    {
+      "_key": "82694513273e1d29b2c06d015d23bedc",
+      "purpose": "Save payload for the user-chosen ordered skill lists: start and end skills per entry skill, plus the optional landing_skill (null means none) and pr_skill, where an omitted key leaves the stored value unchanged.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "skill-lists"
+      ],
+      "sig_seen": "export interface MaestroSkillListsSlice {",
+      "hash_seen": "4cdaae112535ea6f863c86b1a502d0f032297c20b92ffcce80e08dfbf159f676"
     },
     {
       "_key": "85b27ae177e8e17db38e0a1d95c8dc10",
@@ -457,6 +513,20 @@
       ],
       "sig_seen": "function watchConfigFile(projectRoot: string, onChange: () => void, intervalMs = 1000): () => void",
       "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
+    },
+    {
+      "_key": "9ecb07016b496af7ebee60ff23c14093",
+      "purpose": "Save payload of the open-closed-managers slice: the ask, auto or never mode for opening a closed epic manager, and the epic slugs listed in open_closed_managers_always; ask and an empty list remove their key.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "open_closed_managers"
+      ],
+      "sig_seen": "export interface MaestroOpenClosedManagersSlice {",
+      "hash_seen": "27df029f47e918c4b4cda985518ca7440072b99d8bc33e3a3f1189d2059d1f8b"
     },
     {
       "_key": "a075289bfdc8a65e6e59401eab447cd4",
@@ -559,6 +629,22 @@
       "hash_seen": "e355a2d8a6e4b6d7a97e6a55a195d93629567a133e023cb014391dbff5aea719"
     },
     {
+      "_key": "b2f14f8e0e6c833f2079358ba2501c9d",
+      "purpose": "One epic as the app's Epics tab lists it: slug, goal text, recorded manager, count of unacknowledged inbox entries, and, with manager_channels on, either the terminal command that starts the manager with the channel flag or the warning saying why there is none. Its tasks are not included; they come from MaestroTask.epic.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager_channels",
+        "epic"
+      ],
+      "sig_seen": "export interface EpicOverview {",
+      "hash_seen": "5561596860089e9657892952fbaac95e83245cdb5c12b6af9c7b3d3098b68dcc"
+    },
+    {
       "_key": "b84a1b872b6befcc3fa2e1e6c4148bdd",
       "purpose": "One `docker system df` reading (images, containers, build cache) in Docker's own human units, each null when unreadable; part of a worker prune report.",
       "inputs": [],
@@ -626,6 +712,20 @@
       "hash_seen": "4f5521455a9cff2b7de9a1832a783ddfb8d0e5704473d3e835162a3d49ff15ce"
     },
     {
+      "_key": "d2bd30d5eacd667ae42cdbc7a09af248",
+      "purpose": "Save payload of the worker-image slice, which writes only worker_image (apt packages, rust, node); the caller validates it with parseWorkerImage first, and an empty apt and a missing rust remove the key.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "worker_image"
+      ],
+      "sig_seen": "export interface MaestroWorkerImageSlice {",
+      "hash_seen": "ece47994ae4819b512147c0e3e2da96869256eba559446df97164f1ce060fa92"
+    },
+    {
       "_key": "da1963b60ab7d5d4e3c1a17e37aa013d",
       "purpose": "A channel payload delivered to the receiving agent's own dispatch, or the scribe's acknowledgement of a gap report.",
       "inputs": [],
@@ -657,6 +757,39 @@
       "tags": [],
       "sig_seen": "function maestroJsonPath(projectRoot: string): string",
       "hash_seen": "39112c5c53c89e8c7a12c8e15babd94b3840b1db0558417c8d7779078eeb34ae"
+    },
+    {
+      "_key": "e36613f8864ad51a22329409f2cf8d61",
+      "purpose": "Save payload of the manager-spawn slice: whether the epic manager starts ready workers without asking, and how many run at once; the defaults (off and 5) are stored as absent keys.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "auto_spawn_workers",
+        "max_parallel_workers"
+      ],
+      "sig_seen": "export interface MaestroManagerSpawnSlice {",
+      "hash_seen": "5655f7663c1668857139e79292827d91f4f1aca89db7daf579ad0f84ab1a513e"
+    },
+    {
+      "_key": "eaf0e5c5a11d7cd0c293971397f0cbc8",
+      "purpose": "The one reader of verify_command: returns set with the trimmed command, absent when the field is missing or the config is null or not v3, and invalid when it is present but blank or not a string, so the caller reports it instead of falling back to a detected command.",
+      "inputs": [
+        "cfg: the parsed maestro.json, or null"
+      ],
+      "outputs": [
+        "a { kind } union: set (with command), absent or invalid"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "verify_command",
+        "sole-reader"
+      ],
+      "sig_seen": "function resolveConfiguredVerifyCommand(cfg: MaestroConfigV3 | null): { kind: \"set\"; command: string; } | { kind: \"absent\"; } | { kind: \"invalid\"; }",
+      "hash_seen": "9cefb7c7f3ae80cb323252c202bf9ed1848d1c76796486b5298db14e518b971a"
     },
     {
       "_key": "eb989359b956bcd0861ef264e58bdf29",
@@ -929,6 +1062,10 @@
     {
       "_key": "9e030b2f098ceb6dc8765135df53acd2",
       "reason": "The manager-spawn arm normalises max_parallel_workers, storing the default as absence."
+    },
+    {
+      "_key": "a07197ad033bb85a7e82a3df51ac6cb1",
+      "reason": "Takes the parsed v3 config, or null, whose verify_command field it judges."
     },
     {
       "_key": "a10276ff9718d85ea6458f4037e23bc2",

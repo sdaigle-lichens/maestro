@@ -2,6 +2,26 @@
   "concept": "maestro-architecture",
   "vertices": [
     {
+      "_key": "0e1ad35f1356ecc5084fea0ed9a72034",
+      "purpose": "Returns the lane folder of one receiver in one scope, where senders write and SubagentStart reads.",
+      "inputs": [
+        "projectDir",
+        "scope",
+        "receiver: the agent the lane delivers to"
+      ],
+      "outputs": [
+        "absolute path of the lane folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "channel-scope"
+      ],
+      "sig_seen": "function channelDir(projectDir: string, scope: string, receiver: string): string",
+      "hash_seen": "aebb638ae5e2d42a7e2410a648b49d3bd044c895a07fcbebc4a51d9f14f739ce"
+    },
+    {
       "_key": "1022a74a2e4fd890a46e60ea44601ad0",
       "purpose": "Strips surrounding straight/curly quotes and trailing . , ; : ! from a HANDOFF label so \"success\", success. and success\" all route as success; the label's inner text is untouched (183).",
       "inputs": [
@@ -41,18 +61,16 @@
     },
     {
       "_key": "19f30baef430b5724ebb59fc12cbed96",
-      "purpose": "The five handoff problems a SubagentStop can flag: missing (no HANDOFF line), contradiction (FAIL verdict with HANDOFF: success), missing_payload (a route's channel file not written), unrouted (a label no condition edge handles) and blocked (the agent ended HANDOFF: blocked on a setup problem only the user can fix).",
+      "purpose": "The six handoff problems the stop-time check can flag: missing (no HANDOFF line), contradiction (a FAIL verdict with HANDOFF: success), missing_payload (a route's channel file was not written), unrouted (a label no condition edge handles), blocked (a setup problem only the user can fix) and near_miss (a label that was not exact but was routed to one edge).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff",
-        "issues",
-        "types"
+        "handoff-contract"
       ],
-      "sig_seen": "export type HandoffIssueKind = \"missing\" | \"contradiction\" | \"missing_payload\" | \"unrouted\" | \"blocked\";",
-      "hash_seen": "f61a47fd216ef2eab41c9f7a67137a9f927e74b0a030cb7a2a7e88c1b7ca1f65"
+      "sig_seen": "export type HandoffIssueKind = \"missing\" | \"contradiction\" | \"missing_payload\" | \"unrouted\" | \"blocked\" | \"near_miss\";",
+      "hash_seen": "805aa3bf99b51ca80ab5f13500fdc9dcc8a073f0e50fa76156087820ee2a0eda"
     },
     {
       "_key": "21e560bbee57f95f28653797f923955d",
@@ -75,6 +93,28 @@
       "hash_seen": "52ab37ac89a8b7755f6e608c17f17a837b25d4f45d6cf0f009b2707ed945da9c"
     },
     {
+      "_key": "3743dd5df2a24b161baf42e803a11d2a",
+      "purpose": "Derives a session's channel scope from its parsed state: task-<NNN> when active_task starts with digits, else session-<first 8 id characters>, else session-none when the id is not valid.",
+      "inputs": [
+        "state: the parsed session.json",
+        "sessionId"
+      ],
+      "outputs": [
+        "the scope name"
+      ],
+      "cross_concept_refs": [
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "channel-scope",
+        "session-state"
+      ],
+      "sig_seen": "function channelScopeFromState(state: unknown, sessionId: unknown): string",
+      "hash_seen": "4d465a49ee91cf7e1b3297176020cce1fe99460b4772ed5d7e2f6b42dc775bea"
+    },
+    {
       "_key": "3cf50187b13884ea6f3276198cc9cfc9",
       "purpose": "True when the current run made no hand-back call, marking a SubagentStop as interim so its HANDOFF line is not judged yet (160).",
       "inputs": [
@@ -92,6 +132,27 @@
       ],
       "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null): boolean",
       "hash_seen": "7985d1c143635cd8d72f45303d4dbbe569570512f9e9b0a0aed4566d09122c83"
+    },
+    {
+      "_key": "41f247d25b36e2e9f3f869b605e0fcda",
+      "purpose": "Decides which root channelPathFor must show in lane paths: the session's recorded worktree.main_root, else the main checkout when the project folder is itself a linked worktree, else null because the relative path is already right.",
+      "inputs": [
+        "projectDir: the session's project folder",
+        "worktree: the session's worktree block, if any"
+      ],
+      "outputs": [
+        "{ main_root } or null"
+      ],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "worktree"
+      ],
+      "sig_seen": "function channelRootRef(projectDir: string, worktree?: { main_root?: string | null } | null): { main_root: string; } | null",
+      "hash_seen": "c31dd1b96bc2ac59d6d95b2ef0b224fb933cd7466415bd0bd70619043feb7773"
     },
     {
       "_key": "4eec1f01f8acf3a2be31a5b976860635",
@@ -132,6 +193,27 @@
       ],
       "sig_seen": "function scanRun(transcript: string, sinceMs: number | null): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
       "hash_seen": "a990a07af091480c872e5a39225fbda674e1ee122a34c63388b4ee7258801168"
+    },
+    {
+      "_key": "735ff091bb85a219f51be4e0303e4f41",
+      "purpose": "Turns a lane file's stored relative path into its absolute path in the main checkout.",
+      "inputs": [
+        "projectDir: the main checkout or a linked worktree",
+        "rel: the stored project-relative lane path"
+      ],
+      "outputs": [
+        "absolute file path"
+      ],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "worktree"
+      ],
+      "sig_seen": "function channelAbsPath(projectDir: string, rel: string): string",
+      "hash_seen": "d3d7ab243a3cb7064f82ea40c4c5df140960feca0e0109df6840a69f728120d1"
     },
     {
       "_key": "7767864fdfa65ab49f8f0979fd41fed7",
@@ -176,6 +258,26 @@
       "hash_seen": "927dfb7249ed763cf78c6174cf0c51ea1b944fcab4622677186857c8698266be"
     },
     {
+      "_key": "9d125993d78fee3293f3d81d5b63c332",
+      "purpose": "Moves the undelivered lane files of a scope the session is leaving into .consumed, keeping skill-gap reports in place and moving nothing when another session still owns the scope.",
+      "inputs": [
+        "projectDir",
+        "scope: the channel scope being left",
+        "ownSessionId: the session to ignore when checking for owners"
+      ],
+      "outputs": [
+        "the lane paths that were retired"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "channel-scope"
+      ],
+      "sig_seen": "function retireScope(projectDir: string, scope: string, ownSessionId: unknown): string[]",
+      "hash_seen": "d979dbfe816797d265fe5220404d3ddf474faf3093346511c36a5cbb6c6e57a4"
+    },
+    {
       "_key": "b55eba7071c0a4dda52de26f1b8d4bcf",
       "purpose": "Stamps, within one channel scope only (144), every unstamped channel file the sender wrote with the session run_id. Already-stamped files are left alone, and a meeting leftover whose mtime and size are unchanged is skipped. A stamped scribe-lane gap report is moved off the <sender>.1.md write slot to the next free <sender>.<n>.md (112).",
       "inputs": [
@@ -199,6 +301,67 @@
       ],
       "sig_seen": "function writeStamp(projectDir: string, scope: string, sender: string, runId: string, opts: { skip?: readonly ChannelFileMark[] | null } = {}): string[]",
       "hash_seen": "13bd8868112644affe01417581a03d5586c90b9c41e4b0a6efc1d69efad2a3db"
+    },
+    {
+      "_key": "b74dd8074a7d0c0d62024ab0b2ff997a",
+      "purpose": "Returns the folder of one channel scope, throwing when the name is not a valid scope.",
+      "inputs": [
+        "projectDir",
+        "scope"
+      ],
+      "outputs": [
+        "absolute path of the scope folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "channel-scope"
+      ],
+      "sig_seen": "function scopeRoot(projectDir: string, scope: string): string",
+      "hash_seen": "804c47f07368a002627273cd9cd9f59c5327ed49e38329664436f26fbdde3d29"
+    },
+    {
+      "_key": "baf0abcbcf72860dc825a2e2351f1430",
+      "purpose": "Lists the session id and session.json path of every session that can own a lane: the main checkout's sessions plus, when the project folder is a linked worktree, those started there.",
+      "inputs": [
+        "projectDir: the main checkout or a linked worktree"
+      ],
+      "outputs": [
+        "array of { id, state }, where state is a path or null"
+      ],
+      "cross_concept_refs": [
+        "claude-session-bridge",
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "session-state",
+        "worktree"
+      ],
+      "sig_seen": "function laneOwnerStates(projectDir: string): { id: string; state: string | null; }[]",
+      "hash_seen": "a238d437fb2144bd1c1eb58f5f357bcb6ed0a1eaea86833ff04b789164059908"
+    },
+    {
+      "_key": "bd079602a5fa65095efb3c071bdca466",
+      "purpose": "Returns the main checkout's .claude/channels folder, so a caller whose project folder is a linked worktree still writes, reads and retires lanes in the shared record.",
+      "inputs": [
+        "projectDir: the main checkout or a linked worktree"
+      ],
+      "outputs": [
+        "absolute path of the channels folder"
+      ],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "worktree"
+      ],
+      "sig_seen": "function channelsRoot(projectDir: string): string",
+      "hash_seen": "c0644f9e7256ff18e28577032749865cc239ecbb564a40af493e6e6fb366856c"
     },
     {
       "_key": "c0c2f639302dddb0a0ba5a22078fd636",
@@ -238,6 +401,24 @@
       ],
       "sig_seen": "function handbackHandoff(transcript: string, sinceMs: number | null = null): string | null",
       "hash_seen": "423d392c7fa9e742637ffe05cede2c9e70002c3325a7e2edf4b4f4e215622ea4"
+    },
+    {
+      "_key": "d2f4dfe01cc9ede4a2788e9fe6de9e61",
+      "purpose": "Collects the run_id of every session that can own a lane, so a lane file stamped with any of them counts as in flight.",
+      "inputs": [
+        "projectDir"
+      ],
+      "outputs": [
+        "set of run ids, empty when no session is active"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "run_id"
+      ],
+      "sig_seen": "function liveRunIds(projectDir: string): Set<string>",
+      "hash_seen": "154c82a52fcf4b0d53fba67ff94583c613bbde46baaecc9b503ab2eaf5aae218"
     },
     {
       "_key": "d4ad1d0e1557275de8b4b6f1e3b56044",
@@ -294,16 +475,46 @@
       ],
       "sig_seen": "function pluginSuggestions(projectRoot: string, sources: SkillSources): string[]",
       "hash_seen": "52b2ae60f014878ba76ac3857f8d152a510f413fe69a9be3bb71fad4927ef5bf"
+    },
+    {
+      "_key": "fc29cef8616082a26da6a763fb1b2d2a",
+      "purpose": "Type guard telling whether a directory name is a channel scope (task-<digits> or session-<up to 8 id characters>) rather than a legacy receiver folder or .consumed.",
+      "inputs": [
+        "name: a candidate directory name"
+      ],
+      "outputs": [
+        "true when the name is a scope"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-channel",
+        "channel-scope"
+      ],
+      "sig_seen": "function isChannelScope(name: unknown): boolean",
+      "hash_seen": "570bdfe37261571ee76f6b0659d7a4fa999b5456390905e8453e5a44412acda2"
     }
   ],
   "edges": [
+    {
+      "_key": "014d88aa945cbf381d6d5096ee60ebf2",
+      "reason": "Works out each other session's scope to see whether one still owns the scope being retired."
+    },
     {
       "_key": "03d027efed52964c4052a9bc3e054d51",
       "reason": "Enumerates the receiver lanes under the scope."
     },
     {
+      "_key": "0fc11e6765f2af8e7fe0ae4136003828",
+      "reason": "Resolves each session id to the path of its session.json."
+    },
+    {
       "_key": "138432e0c6eb9398ca53e1738ba05121",
       "reason": "Confines the stamp to the stopping session's own scope."
+    },
+    {
+      "_key": "1cb66e195a315383d445f7b1255724e4",
+      "reason": "Gets the sessions, in the main checkout and the worktree, that could still own the scope."
     },
     {
       "_key": "2718751ee780c2630a906550a4853c8e",
@@ -330,8 +541,24 @@
       "reason": "Lists the channel files in each receiver lane."
     },
     {
+      "_key": "40de413dd8614e374c1ca44637b78349",
+      "reason": "Lists the receiver lanes inside the scope folder."
+    },
+    {
+      "_key": "47ac6c1340a09fc71d3d2ac5ca067d4b",
+      "reason": "Lists the session ids recorded under each root's .claude folder."
+    },
+    {
       "_key": "48b98c0eadeb9d61aafb8dc91ffc2744",
       "reason": "lastHandoffLabel trims the captured label through normalizeHandoffLabel so quotes and trailing punctuation do not break route matching."
+    },
+    {
+      "_key": "4c41713fb0d7a3332b8ebbd1e0262446",
+      "reason": "Anchors the stored relative path in the main checkout instead of the worktree."
+    },
+    {
+      "_key": "503e5a0b8245f358e8f263873a9594b5",
+      "reason": "Maps a linked worktree to the main checkout, where the shared lanes live."
     },
     {
       "_key": "50cbb327068403e575ae8a35119ab666",
@@ -352,6 +579,14 @@
     {
       "_key": "64d020e25b0a70d3d3ff982589b63d66",
       "reason": "scanRun counts a SendMessage as a hand-back when it carries a malformed HANDOFF line, so the stop is final and flagged missing."
+    },
+    {
+      "_key": "6a2a3aa51d1e1d3236c8f737cd260444",
+      "reason": "Reads the other session's state to derive its scope."
+    },
+    {
+      "_key": "6a5bce689874478259ada3b78074ff3c",
+      "reason": "Reads the files waiting in each receiver's lane."
     },
     {
       "_key": "6e7766a409b6e281a3468fdc36cea45a",
@@ -378,8 +613,28 @@
       "reason": "Reads which skills the project can invoke before choosing."
     },
     {
+      "_key": "870d39d432de7d55a3a381dc4857e0f8",
+      "reason": "Adds the main checkout to the roots whose sessions are listed."
+    },
+    {
+      "_key": "915861f3b1e5a8f91d10f342143d4a07",
+      "reason": "Skips skill-gap reports, which stay in their lane by design."
+    },
+    {
+      "_key": "9455680723e8aea23f0d44577c2f5fd8",
+      "reason": "Places the receiver's lane inside its scope folder."
+    },
+    {
+      "_key": "95294b8b2fad3b332a77d5dfd9387e4b",
+      "reason": "Returns early when the given name is not a scope."
+    },
+    {
       "_key": "98f961aa7901398bc71a12bfac2d7d64",
       "reason": "Picks the free numbered slot a gap report moves to."
+    },
+    {
+      "_key": "9a410276170b1b8073230eeec84b44bf",
+      "reason": "Places the scope folder under the main checkout's channels folder."
     },
     {
       "_key": "a3c03038670487d250e960357ba30fe8",
@@ -398,6 +653,18 @@
       "reason": "Refuses an invalid scope, stamping nothing."
     },
     {
+      "_key": "b3cce919401f6eeeb3b3eea9eddb28d4",
+      "reason": "Locates the folder of the scope being retired."
+    },
+    {
+      "_key": "b572776f4c7eb3fd27259244494c7153",
+      "reason": "Moves each remaining lane file into the scope's .consumed folder."
+    },
+    {
+      "_key": "b6c4e61ef638d419271aad52598b000f",
+      "reason": "Gets every session whose run could own a lane file."
+    },
+    {
       "_key": "c43e575f6484170fcb9158bec6d9fe42",
       "reason": "scanRun resets its collected state whenever startsRun detects a run boundary."
     },
@@ -412,6 +679,22 @@
     {
       "_key": "e5b3601dfd6bda601a987193ecf040e8",
       "reason": "The sender's write-slot path in the receiver's lane."
+    },
+    {
+      "_key": "f0ced435b99c63824f31f7115f5ca526",
+      "reason": "Rejects an invalid scope name before it becomes part of a path."
+    },
+    {
+      "_key": "f23fb8c24cff33eee90f6726c0188776",
+      "reason": "Checks the session id before using its first characters as the scope name."
+    },
+    {
+      "_key": "f6b10402e21aa222d63aa91fb95b0641",
+      "reason": "Reads the run_id recorded in each session's state."
+    },
+    {
+      "_key": "ff66016d6583aeeb912d493211b796fe",
+      "reason": "Finds the main checkout when the session has no worktree block, and compares it with the project folder."
     }
   ]
 }

@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, or when a bundle silently came out non-strict."
 metadata:
   type: concept-skill
-  version: "3.49"
-  last-update: f93c8112897952bf5b8e6c7c2597dc50c6f21524
+  version: "3.50"
+  last-update: 6e998d09a1eb061eb14781b3736cc6ba2137d5eb
 ---
 
 # Core ↔ plugin parity
@@ -475,6 +475,14 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   (`fs`/`path` and `worktree.ts` only), plus `mainCheckoutRoot`, `worktreePathFor` and
   `staleEpicStateMessage` (`epics.ts`). The approval guard hook, `merge-turn` and `tested` call them. The hook keeps the merge stop when
   an older bundle has no `judgeHandedMerge`.
+- `294`: `maestro-session` adds `channelRootRef` (`handoff-channels.ts`, which now imports
+  `mainCheckoutRoot` from `worktree.ts`: lanes resolve to the main checkout). Three scripts destructure it,
+  and a stale bundle hurts each differently: `maestro-channel-write-guard.js` calls it inside the fail-open
+  try, so the worktree write check is silently off; `maestro-inject-agent-context.js` calls it with no
+  guard, so the hook throws and the agent gets no context. `maestro-resume-target.cjs` is the third.
+  `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) now lists the same six folders as
+  `SHARED_WRITABLE_DIRS`, duplicated on purpose so `worker-runtime.ts` stays out of this bundle;
+  `host-worker-main-channels-294.test.ts` keeps the two equal. The grep stays `0`.
 
 ## Why the build is so specific
 
