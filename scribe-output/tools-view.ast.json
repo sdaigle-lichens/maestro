@@ -1,0 +1,3254 @@
+{
+  "concept": "tools-view",
+  "vertices": [
+    {
+      "_key": "0a27818f3d86cff0e5cb0fc491b75b4a",
+      "displayKey": "tools-view::effect::effect-31",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-31",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-reports-tab.tsx",
+      "start_line": 31,
+      "end_line": 36,
+      "signature": "useEffect(() => {",
+      "contentHash": "352b3b5cd32d821d99fffba36fc7beb0206e2efc0424f919cb5aab1387193229",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "1665f5dc4b1548d56413cf87cd468e8b",
+      "displayKey": "tools-view::type-def::CcusageCli",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "CcusageCli",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 106,
+      "end_line": 111,
+      "signature": "export interface CcusageCli {",
+      "contentHash": "a906496f46eb4914a70f406f90843ce1c9a65400dee06b4caa35577389164419",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "1666c0c25b224317594b8ccd62fd8296",
+      "displayKey": "tools-view::component::MarketplaceCard",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "MarketplaceCard",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/marketplace.tsx",
+      "start_line": 11,
+      "end_line": 46,
+      "signature": "function MarketplaceCard({ marketplace }: { marketplace: MarketplaceEntry }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "fd987914c1fea18b05ed38bb5d16ed97be1d006201ef7798b4042d4bc040e890",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "17a92b5df8b99305e2c40a8082de50e6",
+      "displayKey": "tools-view::function::getToolsData",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "getToolsData",
+      "filepath": "apps/maestro/src/renderer/src/utils/tools.ts",
+      "start_line": 23,
+      "end_line": 25,
+      "signature": "function getToolsData(projectRoot?: string): Promise<ToolsData>",
+      "contentHash": "dc6f11c5c18eb1507af93b535d07c7d4bcc40a9d2a9cf0ec112c1f8680307275",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "1885fcb5c9d1768b85149cfdd4cae11e",
+      "displayKey": "tools-view::function::names",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "names",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 126,
+      "end_line": 128,
+      "signature": "function names(base: string, platform: NodeJS.Platform): string[]",
+      "contentHash": "30c840b2ed09d4db8c5628627ca64d479b0446caf16dbe9fabdbe9ac05aa3dc8",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "197ba65e661c4611cdb84994295d138c",
+      "displayKey": "tools-view::component::Section",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "Section",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 343,
+      "end_line": 376,
+      "signature": "function Section({\n  label,\n  ids,\n  selected,\n  onSelect,\n}: {\n  label: string;\n  ids: string[];\n  selected: string | null;\n  onSelect: (id: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element | null",
+      "contentHash": "d05a74711a1b9bd088efbc754c062fa92a12805c8370eb51f2c7bd524861b66d",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "1d56802634e5588dde4c92dec6acdf83",
+      "displayKey": "tools-view::component::CuratedTools",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "CuratedTools",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/curated-tools.tsx",
+      "start_line": 19,
+      "end_line": 161,
+      "signature": "function CuratedTools({ plugins }: { plugins: CuratedPlugin[] }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "daa62e3e80503323510298fb0ca50caa3c2930d05ccafd7bad4f1ee4d21997b1",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "1ef96629c5edb528fa5bce64178d1c3d",
+      "displayKey": "tools-view::component::TypeTag",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "TypeTag",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/project-marketplace.tsx",
+      "start_line": 29,
+      "end_line": 41,
+      "signature": "function TypeTag({ type }: { type: \"skill\" | \"agent\" }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "9e4304a1efc81b2a42022b77501900bc154fc16cb58ef47771f842e87bc8f03a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "21e8797c2cac9569d61bd7ad9c42ab3e",
+      "displayKey": "tools-view::component::CreateLink",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "CreateLink",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/create-link.tsx",
+      "start_line": 9,
+      "end_line": 26,
+      "signature": "function CreateLink({\n  to,\n  label,\n}: {\n  to: \"/create-marketplace\" | \"/create-plugin\" | \"/create-subagent\" | \"/create-skill\";\n  label: string;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "c420d36a5c49752b9b00a19e63937db2e141348044d9c3cb2e18b37684fc6a9b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "242e45a9dfb638f99480e89ec0c68b82",
+      "displayKey": "tools-view::function::endsOf",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "endsOf",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 54,
+      "end_line": 57,
+      "signature": "function endsOf(handoffId: string): [string, string]",
+      "contentHash": "2d21ff842e10907ddd5c49d3bf527ba7311d9998a5b067933e9514746d950832",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "2a3ad05cd182a2363054b111455a28fd",
+      "displayKey": "tools-view::component::GlobalHandoffsTab",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "GlobalHandoffsTab",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 59,
+      "end_line": 329,
+      "signature": "function GlobalHandoffsTab({ initial }: { initial: HandoffDefaultsListing }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "493a0deadb9c6075dcdb17437e344d37f2172d816c6c980a2422e08edca397c6",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "2a400b71ebb9a7e4c5e7aa9a081bcb08",
+      "displayKey": "tools-view::effect::effect-72",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-72",
+      "filepath": "apps/maestro/src/renderer/src/routes/tools.tsx",
+      "start_line": 72,
+      "end_line": 76,
+      "signature": "useEffect(() => {",
+      "contentHash": "0d93c6bbebe5e654e7b85ee7bfb73cdc1c4f0411624953a9d2fcd6c0b0306f1f",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "310b35081541b772454f7695d5ff1c95",
+      "displayKey": "tools-view::function::tokens",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "tokens",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx",
+      "start_line": 41,
+      "end_line": 41,
+      "signature": "tokens(n: number): string",
+      "contentHash": "684b5ff1d67fc8664adcf990ac7c1b4f9d85153940c1ef6eab07501a370b65f7",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "35614ec40a8f38c2ae0d8f152022726c",
+      "displayKey": "tools-view::function::resolveCcusage",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "resolveCcusage",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 187,
+      "end_line": 204,
+      "signature": "function resolveCcusage(projectRoot: string, opts: CcusageResolveOptions = {}): CcusageCli",
+      "contentHash": "2656c90b4e005562ffbbc1dd3de290c79bae2be464756ebde493223f0c636140",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "3963d55e4650ec97d7627e8594c4c3bd",
+      "displayKey": "tools-view::type-def::CcusageResolveOptions",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "CcusageResolveOptions",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 69,
+      "end_line": 71,
+      "signature": "export interface CcusageResolveOptions extends ResolveOptions {",
+      "contentHash": "c3ac8d1c10ff226830a9af3fb15bb9d6bf05dc295286a9e9db29863ee9a820a9",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "3f85be4d02cdd6ab22c554d62bb19eda",
+      "displayKey": "tools-view::function::setSkillProjectTags",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "setSkillProjectTags",
+      "filepath": "apps/maestro/src/renderer/src/utils/tools.ts",
+      "start_line": 27,
+      "end_line": 29,
+      "signature": "function setSkillProjectTags(skillId: string, tags: string[]): Promise<string[]>",
+      "contentHash": "55789ef0bafb9df1c1b23939a0080c7cf8530d44a889186b3d7127b86039f56d",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "41454b695d13d32404b10b1ddd82b3c1",
+      "displayKey": "tools-view::function::readClaudeCommands",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "readClaudeCommands",
+      "filepath": "apps/maestro/src/core/commands.ts",
+      "start_line": 23,
+      "end_line": 45,
+      "signature": "function readClaudeCommands(projectRoot: string): ClaudeCommand[]",
+      "contentHash": "5d9ce17f37864b32e55fc4f9d2bb90460d5a1b2965f7d246491c320dc0ed915e",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "4271cd540b8012f00918b2c090a36bf8",
+      "displayKey": "tools-view::function::groupOrder",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "groupOrder",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/discovered-definitions.tsx",
+      "start_line": 23,
+      "end_line": 28,
+      "signature": "function groupOrder(source: string): number",
+      "contentHash": "cad31a6bf6a1e9a39f6dc7f96b87708b93537325d1fab41eba53e93956d2c9da",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "46ab6a9558493ac12f3e2da3df2789bf",
+      "displayKey": "tools-view::component::InstalledDot",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "InstalledDot",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/project-marketplace.tsx",
+      "start_line": 15,
+      "end_line": 27,
+      "signature": "function InstalledDot({ installed }: { installed: boolean }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "c89b0f81c644dc986d3309813e70a295c3704449561aec6723412318258d3656",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "48036a7a14222a70d33742eaaf0d43f7",
+      "displayKey": "tools-view::function::ccusageNotFoundMessage",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "ccusageNotFoundMessage",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 219,
+      "end_line": 225,
+      "signature": "function ccusageNotFoundMessage(cli: CcusageCli): string",
+      "contentHash": "c1376da4112008cca18eb68c72c6ea1f4f7fce74432f0b1630b6b04a2f3ab99c",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "482f3a6340464bfe8f49a0a8d25e21f8",
+      "displayKey": "tools-view::function::emptyUsageStats",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "emptyUsageStats",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 92,
+      "end_line": 103,
+      "signature": "function emptyUsageStats(view: UsageStatsView): UsageStats",
+      "contentHash": "19e032807fee705f54f25b83f381a507d8bf40505bbfa3ab26bc6696ca916aba",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "4b04748942fe29c2ded8005256ea5158",
+      "displayKey": "tools-view::component::StatCard",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "StatCard",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx",
+      "start_line": 57,
+      "end_line": 64,
+      "signature": "function StatCard({ label, value }: { label: string; value: string }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "3d9c514221120e6115c1b03044046bf2e30e2916ab605f0966d5d7518428a6ce",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "4dabac0599403b390300c7caa9745ea8",
+      "displayKey": "tools-view::effect::effect-50",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-50",
+      "filepath": "apps/maestro/src/renderer/src/routes/skills.tsx",
+      "start_line": 50,
+      "end_line": 58,
+      "signature": "useEffect(() => {",
+      "contentHash": "88121a48db69c17fc67ce7242cb6717b8f7f95ae733dc5814c93198bfc163c07",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "50abe822a76e0fa23439f71cabaafe98",
+      "displayKey": "tools-view::component::SkillsPage",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "SkillsPage",
+      "filepath": "apps/maestro/src/renderer/src/routes/skills.tsx",
+      "start_line": 35,
+      "end_line": 154,
+      "signature": "function SkillsPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "0d9aaf5aec2e2fc37bcb9ee6fd7af6563a49d39b3ffd5a99e165293645c667ee",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "591687eaff9970411b7e1bea514987a5",
+      "displayKey": "tools-view::function::groupLabel",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "groupLabel",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/discovered-definitions.tsx",
+      "start_line": 15,
+      "end_line": 20,
+      "signature": "function groupLabel(source: string): string",
+      "contentHash": "25ca86062f1e1ba9ea0812e27e99a0d2846d79db56838bd524dda8154650cc2f",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "5a10d00c0faadb8410be8ad3ce7f6942",
+      "displayKey": "tools-view::effect::effect-78",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-78",
+      "filepath": "apps/maestro/src/renderer/src/routes/tools.tsx",
+      "start_line": 78,
+      "end_line": 86,
+      "signature": "useEffect(() => {",
+      "contentHash": "88121a48db69c17fc67ce7242cb6717b8f7f95ae733dc5814c93198bfc163c07",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "5a1e0e928cf480083bd4c48e4c0bdc17",
+      "displayKey": "tools-view::function::runUsageStats",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "runUsageStats",
+      "filepath": "apps/maestro/src/renderer/src/utils/stats.ts",
+      "start_line": 23,
+      "end_line": 25,
+      "signature": "function runUsageStats(token: string, view: UsageStatsView): Promise<UsageStatsResult>",
+      "contentHash": "bf1f32aafc3cbc1cc201e79ef982b6b976381f7f26f8d0d2fe82a6e6b21a03d4",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "5bcc2ee18946cfd66f18c63033b1cbad",
+      "displayKey": "tools-view::component::PluginCard",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "PluginCard",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/project-marketplace.tsx",
+      "start_line": 43,
+      "end_line": 108,
+      "signature": "function PluginCard({ plugin }: { plugin: MarketplacePluginInfo }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "52f3629699119beba1ba0477197b97a1a4559b0a47a16961d336051fcc3c3d17",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "5c87851870102b93b9550e4315590858",
+      "displayKey": "tools-view::function::ccusageArgv",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "ccusageArgv",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 207,
+      "end_line": 216,
+      "signature": "function ccusageArgv(cli: CcusageCli, view: UsageStatsView): string[]",
+      "contentHash": "567b04856d6a5ea2f34f353d18423cd5ab9f5e0f166d9403e90f6cc40859ac02",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "61a35f6bf75217c029fdca4bd322e665",
+      "displayKey": "tools-view::component::RulesTab",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "RulesTab",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/rules-tab.tsx",
+      "start_line": 14,
+      "end_line": 63,
+      "signature": "function RulesTab({ projectRules }: { projectRules: ProjectRule[] }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "91985e76295264bd49b116de486fb74b4777a26c1bcda022b70d7875c10d321a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "6991a021dd46cbb1273910ad15764c3d",
+      "displayKey": "tools-view::type-def::StatusFilter",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "StatusFilter",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/curated-tools.tsx",
+      "start_line": 17,
+      "end_line": 17,
+      "signature": "type StatusFilter = \"all\" | \"installed\" | \"not-installed\";",
+      "contentHash": "634f5c4b959d1d028abe2cbc981bdf0ca069cdfef53005c6d7c691974fde4b53",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "6d21426e3307fd253ce47b9ee9fde355",
+      "displayKey": "tools-view::component::CommandCenter",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "CommandCenter",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/command-center.tsx",
+      "start_line": 34,
+      "end_line": 166,
+      "signature": "function CommandCenter({\n  installedPlugins,\n  commands,\n}: {\n  installedPlugins: InstalledPluginInfo[];\n  commands: ClaudeCommand[];\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "b6b7b9a7cc7ebbf5742dea2b0f0b73338305ded1fa0d93ce3273539669ebdeb5",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "6dbb629136c60483886c4166371b5509",
+      "displayKey": "tools-view::function::usd",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "usd",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx",
+      "start_line": 42,
+      "end_line": 42,
+      "signature": "usd(n: number): string",
+      "contentHash": "b7a1098aabbb8be43d656619952323e22e94a91811b196dacc8430af733b1c47",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "709dc37134eb448f32e561351ed2d566",
+      "displayKey": "tools-view::function::previewUsageStats",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "previewUsageStats",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 233,
+      "end_line": 286,
+      "signature": "function previewUsageStats(projectRoot: string, view: UsageStatsView, opts: CcusageResolveOptions = {}): UsageStatsPreview",
+      "contentHash": "0400549e3af0b3080b68305576cbce18673b62271dd1ba870b60fd15f0e8c616",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "71af0812139850af7b79863d1fb94e4f",
+      "displayKey": "tools-view::component::ProjectTagsTab",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "ProjectTagsTab",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/project-tags-tab.tsx",
+      "start_line": 24,
+      "end_line": 190,
+      "signature": "function ProjectTagsTab({\n  initial,\n  initialAgentTags,\n}: {\n  initial: string[];\n  initialAgentTags: Record<string, string>;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "3bb240c10cb337747b224f45c2e508dcc43fe73d2a3530d0e8308a2cfd86c9fd",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "81e6cd5b20cef780c398dcb5f1e84c04",
+      "displayKey": "tools-view::effect::effect-103",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-103",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 103,
+      "end_line": 106,
+      "signature": "useEffect(() => {",
+      "contentHash": "863b0feb35ae1e3cc06968b3e6625b9b06f7e7cf1125d2d85f046e769108bd98",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "87cb248153a5bebc8af6cbc217fb7457",
+      "displayKey": "tools-view::type-def::Phase",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "Phase",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-reports-tab.tsx",
+      "start_line": 19,
+      "end_line": 19,
+      "signature": "type Phase = \"idle\" | \"saving\";",
+      "contentHash": "f5ebd442fd5cb3a57c86855f65d0cb54227696cf15fcefd5b8e294f13413a3da",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "8e5b07eddb08cc5ea847c2fc194a7608",
+      "displayKey": "tools-view::component::SkillTagEditor",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "SkillTagEditor",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/skill-tag-editor.tsx",
+      "start_line": 51,
+      "end_line": 119,
+      "signature": "function SkillTagEditor({\n  skillId,\n  projectTagCatalog,\n  projectTags,\n  agentTypes,\n  onChange,\n}: {\n  skillId: string;\n  /** The live Project Tags catalog — dynamic, unlike AGENT_TYPES. */\n  projectTagCatalog: string[];\n  projectTags: string[];\n  agentTypes: string[];\n  /** Called with the store's own echo once a toggle persists — never with the optimistic guess. */\n  onChange: (next: { projectTags: string[]; agentTypes: string[] }) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "c18629997b5dca5977fb10cb17b7aca78c1760b26b03fd241fc29445d5d482f0",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "90a41d5485f3afda9a0943d5298a274a",
+      "displayKey": "tools-view::component::TemplatesPage",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "TemplatesPage",
+      "filepath": "apps/maestro/src/renderer/src/routes/templates.tsx",
+      "start_line": 50,
+      "end_line": 114,
+      "signature": "function TemplatesPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "8511c1567294f847f35008c1726a3cbf5ff8db7e597e16303d843eeead066365",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "93852b0491a1be5a63a31bc8d53d7936",
+      "displayKey": "tools-view::component::ToolsPage",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "ToolsPage",
+      "filepath": "apps/maestro/src/renderer/src/routes/tools.tsx",
+      "start_line": 56,
+      "end_line": 173,
+      "signature": "function ToolsPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "b67fcf36cd397667b61215df7d7101cb27696980a067fa3ca9123b46524f97da",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "991e43413ed6f7be0ceb901c1cc20ade",
+      "displayKey": "tools-view::function::setSkillAgentTypes",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "setSkillAgentTypes",
+      "filepath": "apps/maestro/src/renderer/src/utils/tools.ts",
+      "start_line": 31,
+      "end_line": 33,
+      "signature": "function setSkillAgentTypes(skillId: string, tags: string[]): Promise<string[]>",
+      "contentHash": "b46810d102cb4cd35e7b95db0d918690298ecb7ddd4f37ee1dcf74fbd8393120",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "9bc2483fb890a9faf187f3566a08eff2",
+      "displayKey": "tools-view::function::num",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "num",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 288,
+      "end_line": 288,
+      "signature": "num(v: unknown): number",
+      "contentHash": "c34cd18517608ea6ebcc51d3d350080f56c067341f25c1f2ecc22e20e63c5cab",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "9ea0055db263b9e6c5449b11f9a58627",
+      "displayKey": "tools-view::function::parseJson",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "parseJson",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 433,
+      "end_line": 446,
+      "signature": "function parseJson(stdout: string): unknown",
+      "contentHash": "2f2f0d4d63f530c63a6aa612b138f3db9b3ea9ca97c2bcd10ef36a7c786eebbe",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "9f101af97bf625c65f6ed9a2238c5165",
+      "displayKey": "tools-view::function::groupDefinitions",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "groupDefinitions",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/discovered-definitions.tsx",
+      "start_line": 30,
+      "end_line": 46,
+      "signature": "function groupDefinitions(items: DiscoveredDefinition[]): { source: string; label: string; items: DiscoveredDefinition[]; }[]",
+      "contentHash": "114e144fca3e77bf34bf1e6455d23ba49ab2287dc96198c76269f57af0285234",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "a0339ebb6d189ed29b536ce538f6b77e",
+      "displayKey": "tools-view::component::DiscoveredDefinitionsList",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "DiscoveredDefinitionsList",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/discovered-definitions.tsx",
+      "start_line": 48,
+      "end_line": 137,
+      "signature": "function DiscoveredDefinitionsList({\n  items,\n  emptyLabel,\n  projectTagCatalog,\n  onTagsChange,\n  selectedId,\n  onSelect,\n}: {\n  items: DiscoveredDefinition[];\n  /** e.g. \"skills\" or \"agents\" — used only in the empty-state sentence. */\n  emptyLabel: string;\n  /** The live Project Tags catalog — only needed (and only supplied) alongside `onTagsChange`. */\n  projectTagCatalog?: string[];\n  /**\n   * Only the Skills page supplies this. Its presence is what turns on the Tags column — Agents\n   * reuses this same list component but has nothing to tag, so it keeps its plain two-column table.\n   */\n  onTagsChange?: (id: string, next: { projectTags: string[]; agentTypes: string[] }) => void;\n  /**\n   * Only the /agents page supplies these. Their presence is what makes rows clickable — the\n   * table's own look (grouping, columns, no status badge) is unchanged either way, since /agents\n   * uses \"the exact same list\" on purpose. `selectedId` highlights the row across a re-render\n   * (e.g. after the resolved report finishes loading).\n   */\n  selectedId?: string | null;\n  onSelect?: (id: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "b27eec1dd970f8b1d03a0f58235946c9f3c5a2c98a1e60e5205d2057caa39522",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "a1619f963447e7250e120a0b33bbf533",
+      "displayKey": "tools-view::function::claudeCommandsDocPath",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "claudeCommandsDocPath",
+      "filepath": "apps/maestro/src/core/commands.ts",
+      "start_line": 19,
+      "end_line": 21,
+      "signature": "function claudeCommandsDocPath(projectRoot: string): string",
+      "contentHash": "11d2fea58edb34523a27163cde90f56442a57acc1b00d46a9c06e90f3c8d5f2d",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "a4ae0a41655284e85ce53c2e68f95be9",
+      "displayKey": "tools-view::component::AgentTypesTab",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "AgentTypesTab",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/agent-types-tab.tsx",
+      "start_line": 16,
+      "end_line": 76,
+      "signature": "function AgentTypesTab({ initial }: { initial: Record<string, AgentType> }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "66f0142af9515b6995e27a30125c72cdec2ae9bd0a0c394086a017fa50b8df6c",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "a5ce8f5b3cc0cfaf83a1a7946d708f66",
+      "displayKey": "tools-view::function::reduceUsage",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "reduceUsage",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 405,
+      "end_line": 425,
+      "signature": "function reduceUsage(view: UsageStatsView, payload: unknown): UsageStats | null",
+      "contentHash": "61c8e680bca6574f913c6f5e530f1ab400892ef1a7808d6c17a8b29f2757b1cd",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "aa21a35e28cf561d0a463b4236cf08f7",
+      "displayKey": "tools-view::component::ProjectSelect",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "ProjectSelect",
+      "filepath": "apps/maestro/src/renderer/src/components/project-select.tsx",
+      "start_line": 15,
+      "end_line": 111,
+      "signature": "function ProjectSelect({\n  value,\n  onChange,\n}: {\n  /** The root currently being viewed. */\n  value: string | null;\n  onChange: (root: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "a24d14ad8efea03924c65f5d88c1b90419809b4ee85024fc2827569411545325",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "b8a780795a5d5497fb90afc789ba0121",
+      "displayKey": "tools-view::effect::effect-44",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-44",
+      "filepath": "apps/maestro/src/renderer/src/routes/skills.tsx",
+      "start_line": 44,
+      "end_line": 48,
+      "signature": "useEffect(() => {",
+      "contentHash": "0d93c6bbebe5e654e7b85ee7bfb73cdc1c4f0411624953a9d2fcd6c0b0306f1f",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "bbcd9f33c6d05ade89864b6c8522b376",
+      "displayKey": "tools-view::type-def::TabId",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "TabId",
+      "filepath": "apps/maestro/src/renderer/src/routes/tools.tsx",
+      "start_line": 46,
+      "end_line": 46,
+      "signature": "type TabId = \"plugins\" | \"stats\" | \"marketplace\" | \"curated\" | \"rules\";",
+      "contentHash": "9e8783446f365a44fffc99dce2ff6ab1bf6aff34d36837a664a3cbf459021694",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "bbe3aff9729d771e5c2498f39f216977",
+      "displayKey": "tools-view::component::TotalsGrid",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "TotalsGrid",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx",
+      "start_line": 66,
+      "end_line": 78,
+      "signature": "function TotalsGrid({ label, totals }: { label: string; totals: UsageTotals }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "1a83aad662dd3f47f33799f34a4d06da63cd927dc96148802aa8a54a4eef7c40",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "c029ce8c101fcb3d5abb59eb7fce277b",
+      "displayKey": "tools-view::type-def::Row",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "Row",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 301,
+      "end_line": 307,
+      "signature": "interface Row {",
+      "contentHash": "2bac1739a09c28dfb118e30abf16a4baf824cdefed3ae52e5c8d841d450502ac",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "c5984f827c2a6631a49dc31ced4c8315",
+      "displayKey": "tools-view::component::MarketplaceTab",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "MarketplaceTab",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/marketplace.tsx",
+      "start_line": 48,
+      "end_line": 90,
+      "signature": "function MarketplaceTab({\n  marketplaces,\n  projectMarketplace,\n  ruleLibrary,\n}: {\n  marketplaces: MarketplaceEntry[];\n  projectMarketplace: MarketplacePluginInfo[];\n  ruleLibrary: RuleLibraryEntry[];\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "c002ba1aad3357f0a387fb8485721469cdf6b79ca27fae9830a97009c13f983f",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "c85591ec8b7555ead0531c0749fb853d",
+      "displayKey": "tools-view::function::listCuratedPlugins",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "listCuratedPlugins",
+      "filepath": "apps/maestro/src/core/curated.ts",
+      "start_line": 19,
+      "end_line": 36,
+      "signature": "function listCuratedPlugins(): Promise<CuratedPlugin[]>",
+      "contentHash": "53e67f4cb484e9ba4bdf3cc250113ecf3c2d439372fc18ab59dad28588f9ea4a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "c9628df10659d5c174f5f1657cc4590e",
+      "displayKey": "tools-view::component::AgentPicker",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "AgentPicker",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 382,
+      "end_line": 414,
+      "signature": "function AgentPicker({\n  id,\n  label,\n  value,\n  onChange,\n  options,\n}: {\n  id: string;\n  label: string;\n  value: string;\n  onChange: (value: string) => void;\n  options: string[];\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "3cd5c9a76a26eb162a8f4642d83270ff3690e07a0f70a0a61180f5fe8a842820",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "cc954be4ecce3e648e248187ef537058",
+      "displayKey": "tools-view::function::rowsFor",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "rowsFor",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 310,
+      "end_line": 395,
+      "signature": "function rowsFor(view: UsageStatsView, data: Record<string, unknown>): Row[] | null",
+      "contentHash": "a71cf35d51639827d32f112c46c99abcfc5e1feeb86dd4a4daf1dd38e3f7bf5e",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "cde6aa1de91fea4a7ebe59608b7fd1e4",
+      "displayKey": "tools-view::function::findIn",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "findIn",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 130,
+      "end_line": 138,
+      "signature": "function findIn(dirs: string[], base: string, platform: NodeJS.Platform): string | null",
+      "contentHash": "6e0dcdd7be41d1fa1eb15f6f81a98470cb6a05ed2c7661ea6a10d1b8bc443960",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "d0ab504abcf91187dc5a579d00fa4a40",
+      "displayKey": "tools-view::component::ProjectMarketplace",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "ProjectMarketplace",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/project-marketplace.tsx",
+      "start_line": 110,
+      "end_line": 216,
+      "signature": "function ProjectMarketplace({\n  plugins,\n  ruleLibrary,\n}: {\n  plugins: MarketplacePluginInfo[];\n  ruleLibrary: RuleLibraryEntry[];\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "a31e07b7d137c8ddf7df640b96949c4c798bd65ffa1fc189cf559d16c502d3dc",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "d311455f2d64d5e44dfa79a0412fc8fb",
+      "displayKey": "tools-view::function::runUsageStats",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "runUsageStats",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 457,
+      "end_line": 506,
+      "signature": "function runUsageStats(token: unknown, view: UsageStatsView): Promise<UsageStatsResult>",
+      "contentHash": "3f1c9f9097cd4fdfedf9b753478c9c40a94d27b6c439ce57f82640a1cc3c44d1",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "d94256399d29c3fd33cbddbf810ee1da",
+      "displayKey": "tools-view::component::ScopeChip",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "ScopeChip",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/command-center.tsx",
+      "start_line": 19,
+      "end_line": 32,
+      "signature": "function ScopeChip({ scope }: { scope: string }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "7c4fddfac3a8c272729a06f789ecde84c7c0a6c10fe6b604dd31fc7da82a5df7",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "daac3973538b6c5e1160a997ee1079b0",
+      "displayKey": "tools-view::type-def::TabId",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "TabId",
+      "filepath": "apps/maestro/src/renderer/src/routes/templates.tsx",
+      "start_line": 41,
+      "end_line": 41,
+      "signature": "type TabId = \"reports\" | \"handoffs\" | \"agent-types\" | \"project-tags\";",
+      "contentHash": "17db6730279c749b14b8b50053866a0732d818b5f9d59640d9ffdca334285176",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "dbcebaab2f327c7baa44ac1b7ce4ac8d",
+      "displayKey": "tools-view::effect::effect-117",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-117",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 117,
+      "end_line": 122,
+      "signature": "useEffect(() => {",
+      "contentHash": "219bb4f078d1d55319809e6f04ee13641ea5452df0bc490e3e26ba6c1ac277b5",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "ddc7ccfacec35f222b4d1006765325ff",
+      "displayKey": "tools-view::component::UsageStatsTab",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "UsageStatsTab",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx",
+      "start_line": 80,
+      "end_line": 213,
+      "signature": "function UsageStatsTab(): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "4515cc86d52fe81bd9b256834a46e9eb69d253f7107fb052c743941b5c4f3bb7",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "displayKey": "tools-view::component::HandoffName",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "HandoffName",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 332,
+      "end_line": 341,
+      "signature": "function HandoffName({ id }: { id: string }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "a825a60018cc3c11f9a1a26a4e4b06c09e947db1bc0b3bf60d20c60d5273cdb2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "e34b734c3052d86f411729f32add21ee",
+      "displayKey": "tools-view::effect::effect-85",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-85",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 85,
+      "end_line": 97,
+      "signature": "useEffect(() => {",
+      "contentHash": "999a8a4493467bd4b7c9b637c98344eaa54e5184f55b525291b3dea897c32c80",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "e573eb996ab0e40c3c3417cb91db9593",
+      "displayKey": "tools-view::effect::effect-79",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-79",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 79,
+      "end_line": 83,
+      "signature": "useEffect(() => {",
+      "contentHash": "0d93c6bbebe5e654e7b85ee7bfb73cdc1c4f0411624953a9d2fcd6c0b0306f1f",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "e5e60a1c2e0306d026972e4d260ce7c7",
+      "displayKey": "tools-view::component::PillRow",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "PillRow",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/skill-tag-editor.tsx",
+      "start_line": 22,
+      "end_line": 49,
+      "signature": "function PillRow({\n  values,\n  active,\n  pending,\n  onToggle,\n}: {\n  values: readonly string[];\n  active: string[];\n  pending: string | null;\n  onToggle: (value: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "869e3e9cb2fe99f14d3f6845675c3189ba1f897a032d7669aa4e07b0863c85f2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "e89df93b98d1ed86218c8cf46febfffe",
+      "displayKey": "tools-view::function::previewUsageStats",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "previewUsageStats",
+      "filepath": "apps/maestro/src/renderer/src/utils/stats.ts",
+      "start_line": 19,
+      "end_line": 21,
+      "signature": "function previewUsageStats(view: UsageStatsView): Promise<UsageStatsPreview>",
+      "contentHash": "28c57d46f0429bffa111e819832bf23f03c8042d05f7490fab616cc8c3eca91b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "f1180a12710843bd3286370f50f96f9b",
+      "displayKey": "tools-view::function::isExecutable",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "isExecutable",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 113,
+      "end_line": 124,
+      "signature": "function isExecutable(file: string, platform: NodeJS.Platform): boolean",
+      "contentHash": "13a6cfd486b5c57e68e1ed4259c26e8653e53d5f3fb0208f8d545b7467afe099",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "f203c312fb39c1e9c7718333be3273e5",
+      "displayKey": "tools-view::component::GlobalReportsTab",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "GlobalReportsTab",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-reports-tab.tsx",
+      "start_line": 21,
+      "end_line": 134,
+      "signature": "function GlobalReportsTab({ initial }: { initial: Record<string, ReportDefault> }): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "dcdea7b35b0651d68c1530c654e82d74679cb36e7c21894e2056439b13f9a11a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "f2ec6bfc9fa12e8130cb9cd8ba044cc4",
+      "displayKey": "tools-view::function::sum",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "sum",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 290,
+      "end_line": 299,
+      "signature": "sum(rows: UsageTotals[]): UsageTotals",
+      "contentHash": "e16e709cf7ebb64c6ffe0e9f59489eff60b3dc23350f0136099fba685472719f",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "f811097ae245d6a0e2d7affde2f9ac48",
+      "displayKey": "tools-view::type-def::Phase",
+      "concept": "tools-view",
+      "type": "type-def",
+      "name": "Phase",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx",
+      "start_line": 47,
+      "end_line": 47,
+      "signature": "type Phase = \"idle\" | \"saving\" | \"deleting\";",
+      "contentHash": "23ab07b1da9919307cff5eefa9d3e1db34bf28d7f4c8172087ee331760841220",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "fd41d358a48b92aefc87b408a4405829",
+      "displayKey": "tools-view::function::resolveVendoredCcusage",
+      "concept": "tools-view",
+      "type": "function",
+      "name": "resolveVendoredCcusage",
+      "filepath": "apps/maestro/src/core/ccusage.ts",
+      "start_line": 159,
+      "end_line": 170,
+      "signature": "function resolveVendoredCcusage(platform: NodeJS.Platform): string | null",
+      "contentHash": "2c8ae4d83102e4b374916972256acb4ec54a5db79a9d6cd48b8a085861b7d838",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "fe8c379860b7dd04dea76a4e77db9cc7",
+      "displayKey": "tools-view::component::RunBar",
+      "concept": "tools-view",
+      "type": "component",
+      "name": "RunBar",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx",
+      "start_line": 223,
+      "end_line": 320,
+      "signature": "function RunBar({\n  preview,\n  running,\n  hasStats,\n  onRun,\n}: {\n  preview: UsageStatsPreview;\n  running: boolean;\n  hasStats: boolean;\n  onRun(): void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "98454b16214b88e66ed241e3e2f2069e68c050328399727788283b0c4a1ad733",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "fea8e9cd84ec5482e08e79d0e1a54c3d",
+      "displayKey": "tools-view::effect::effect-105",
+      "concept": "tools-view",
+      "type": "effect",
+      "name": "effect-105",
+      "filepath": "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx",
+      "start_line": 105,
+      "end_line": 110,
+      "signature": "useEffect(() => {",
+      "contentHash": "69aebc54fc04b135e2c57b79c541092519130f12d3b825954331cf5e21ac7ad3",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "_key": "03d4ad3dc1124e8483c75385e371d031",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/aa21a35e28cf561d0a463b4236cf08f7",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 127,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "04b810a9c96510f58ff6379ff27e5770",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 91,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "07232bbc1acba9fc373974af7ade701c",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
+      "type": "uses-hook",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 37,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "090923b7de85beb95979ead61165a925",
+      "_from": "vertices/8e5b07eddb08cc5ea847c2fc194a7608",
+      "_to": "vertices/3f85be4d02cdd6ab22c554d62bb19eda",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 72,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "099f7c4dbacc78867f83b1a84f8b7d2b",
+      "_from": "vertices/a5ce8f5b3cc0cfaf83a1a7946d708f66",
+      "_to": "vertices/f2ec6bfc9fa12e8130cb9cd8ba044cc4",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 422,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0a66d0ab3b344bfa1a1d7f0818ceaa9b",
+      "_from": "vertices/35614ec40a8f38c2ae0d8f152022726c",
+      "_to": "vertices/05bd68bae200221532170a905c3438d3",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 191,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0e8f660c97e9b47b15ad8c969ba994a9",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/5a1e0e928cf480083bd4c48e4c0bdc17",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 117,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0eaa6678b624fc7d9c9972e6ab6217f6",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 74,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0f3008485afa5069f40e1fe440c449d8",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
+      "type": "uses-hook",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 71,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "113538847f30ff42e49b1c416c4ef664",
+      "_from": "vertices/9f101af97bf625c65f6ed9a2238c5165",
+      "_to": "vertices/4271cd540b8012f00918b2c090a36bf8",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 42,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "113997b2b40d32c6167cd0aafd29b9f3",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/6dbb629136c60483886c4166371b5509",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 197,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "14122078848bb2bcc569af12d2e1f339",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/310b35081541b772454f7695d5ff1c95",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 193,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "144ebb48f6ab0f903c4032e0ba663b85",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/310b35081541b772454f7695d5ff1c95",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 194,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "146bc2b55630fee5b001cb4967f16812",
+      "_from": "vertices/71af0812139850af7b79863d1fb94e4f",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 46,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1933cccc7fc07cdbf557d554b1768f45",
+      "_from": "vertices/35614ec40a8f38c2ae0d8f152022726c",
+      "_to": "vertices/cde6aa1de91fea4a7ebe59608b7fd1e4",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 200,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1afe013899c1d58ec9369074cd151d08",
+      "_from": "vertices/8e5b07eddb08cc5ea847c2fc194a7608",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 89,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1c3b6ff836d457742da60985de889620",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 72,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1d2e0ba76a3f36885699c6a30dc7fcc0",
+      "_from": "vertices/f203c312fb39c1e9c7718333be3273e5",
+      "_to": "vertices/87cb248153a5bebc8af6cbc217fb7457",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 25,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1dbdc8e454c93c20a29da038fb647951",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 185,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1e1f47c809c2b24ec06ccd65162b155e",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 371,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1ea7e772c3c5b909c1a06ca7a22735b3",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 332,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1f143fb64cb82d31fc6a1facac7ac508",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 200,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1f3afc6d1093a29e19d159ce2b8b5fcb",
+      "_from": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "_to": "vertices/242e45a9dfb638f99480e89ec0c68b82",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 333,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "206c4563f6886aad099883c8d380d315",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/c5984f827c2a6631a49dc31ced4c8315",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 161,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "20d9bdd9ad5e494e50308b0c0d2e3afa",
+      "_from": "vertices/6d21426e3307fd253ce47b9ee9fde355",
+      "_to": "vertices/21e8797c2cac9569d61bd7ad9c42ab3e",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 163,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2168091ebfabe6844fd8a412b48a65b5",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 266,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "22d2cd65b37b03dd37816a2f17c45d87",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 368,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "230cd367759a1af22076263c84ba7e7b",
+      "_from": "vertices/9f101af97bf625c65f6ed9a2238c5165",
+      "_to": "vertices/591687eaff9970411b7e1bea514987a5",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 40,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "24b6587d8f9420eb43d05552770717db",
+      "_from": "vertices/5c87851870102b93b9550e4315590858",
+      "_to": "vertices/1665f5dc4b1548d56413cf87cd468e8b",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 207,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "25ee9f2972231227b7fabac503cacea2",
+      "_from": "vertices/41454b695d13d32404b10b1ddd82b3c1",
+      "_to": "vertices/a1619f963447e7250e120a0b33bbf533",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 27,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "294d7dcc05b539dc432aa9c57ac3bf3a",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/c029ce8c101fcb3d5abb59eb7fce277b",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 310,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "29c58cc6e64dc26d414b37fd42a33a92",
+      "_from": "vertices/c5984f827c2a6631a49dc31ced4c8315",
+      "_to": "vertices/21e8797c2cac9569d61bd7ad9c42ab3e",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 78,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2d99d2e23efad8caa150b689acf24afa",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 370,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2dc6a1ef1537f571775a982d49dc0816",
+      "_from": "vertices/d0ab504abcf91187dc5a579d00fa4a40",
+      "_to": "vertices/5bcc2ee18946cfd66f18c63033b1cbad",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 135,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2e322729dbae53451308b3f92996cbec",
+      "_from": "vertices/fd41d358a48b92aefc87b408a4405829",
+      "_to": "vertices/f1180a12710843bd3286370f50f96f9b",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 166,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "328ac43cae79d6fa0bbcba595ce466b4",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 198,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "358b648f662c8fcc2fe34f3822a4e9e5",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 173,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "35b5efe0519f753136a099bcf24475c5",
+      "_from": "vertices/9f101af97bf625c65f6ed9a2238c5165",
+      "_to": "vertices/4271cd540b8012f00918b2c090a36bf8",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 43,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "35f109c8261739955d08d8d66a1028b6",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 135,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "36a5fc31b57fcbb16e210bca8352d997",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 71,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "379674fb41db30f59704f6ab896d548c",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 386,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "380883d308a3c9a1f0d5d003f172c9a9",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 197,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3bb52dd73ce6ead9d232df8a93d2e39b",
+      "_from": "vertices/709dc37134eb448f32e561351ed2d566",
+      "_to": "vertices/b809bb24b2077044f24c48bb67275199",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 260,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3d135b7867ad77915261e9d0ba1dd2b5",
+      "_from": "vertices/48036a7a14222a70d33742eaaf0d43f7",
+      "_to": "vertices/1665f5dc4b1548d56413cf87cd468e8b",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 219,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3eba097951bf8caa423b38aefde9746a",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/17a92b5df8b99305e2c40a8082de50e6",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 80,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3f45c5eed3aa8de50083555f6228e9f3",
+      "_from": "vertices/709dc37134eb448f32e561351ed2d566",
+      "_to": "vertices/35614ec40a8f38c2ae0d8f152022726c",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 238,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "456a123fd437a33f513f7d6bd877d195",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/6dbb629136c60483886c4166371b5509",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 74,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "46cdf9ea73eeb956e61a7bf776b54890",
+      "_from": "vertices/35614ec40a8f38c2ae0d8f152022726c",
+      "_to": "vertices/3963d55e4650ec97d7627e8594c4c3bd",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 187,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4812dad4d9c9dc3260a572c5f6b766f3",
+      "_from": "vertices/c5984f827c2a6631a49dc31ced4c8315",
+      "_to": "vertices/1666c0c25b224317594b8ccd62fd8296",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 74,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "48174518022f0c98228749dc0158926c",
+      "_from": "vertices/d311455f2d64d5e44dfa79a0412fc8fb",
+      "_to": "vertices/b3bafab2ac78f2d08b2d052bc76853fa",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 479,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4d63006288d1edaa6fd4c15495ae5d5a",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/6dbb629136c60483886c4166371b5509",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 196,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4ec8842f5c631c20e4ea4af620a31df4",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 334,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5060b2285becf60a96e1ee4b142c1c06",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 201,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "50f987d80050d3e563fab5ac5f11a660",
+      "_from": "vertices/f203c312fb39c1e9c7718333be3273e5",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 42,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "510942a9ef5e93ef3b476f4b2388aee6",
+      "_from": "vertices/8e5b07eddb08cc5ea847c2fc194a7608",
+      "_to": "vertices/e5e60a1c2e0306d026972e4d260ce7c7",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 111,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5111d1a3a5d4469e9a835f5eca3ada09",
+      "_from": "vertices/aa21a35e28cf561d0a463b4236cf08f7",
+      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
+      "type": "uses-hook",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 25,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5172b0af987dc688be21c485587923b3",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 97,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "527144ca27d9d7d56639c37fabb32895",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/fe8c379860b7dd04dea76a4e77db9cc7",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 181,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "56149672c416aec0fc0c3f68fbe6e949",
+      "_from": "vertices/a5ce8f5b3cc0cfaf83a1a7946d708f66",
+      "_to": "vertices/f2ec6bfc9fa12e8130cb9cd8ba044cc4",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 418,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "57622a3fabcef2300e0527136088c72b",
+      "_from": "vertices/d311455f2d64d5e44dfa79a0412fc8fb",
+      "_to": "vertices/bb985ffdd019773da4c2edcd45fe14ed",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 458,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "587351db648c88b9631443694da55216",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/f811097ae245d6a0e2d7affde2f9ac48",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 63,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "589d07fe38b00660ac1e04f2a10dd1fa",
+      "_from": "vertices/cde6aa1de91fea4a7ebe59608b7fd1e4",
+      "_to": "vertices/f1180a12710843bd3286370f50f96f9b",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 134,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5d56e8d9564a7d2f9cbcf8a79ad5da75",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 193,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5dc3140fcdda481b4384e3be56409279",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 73,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5ea25eea24347f54f163ce85abdaa2fe",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/310b35081541b772454f7695d5ff1c95",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 73,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5f62935afbf1727e5d3f330fb16bbec1",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 387,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "628ffe69237e9ecacbf68e61cee3dcfe",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 152,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "671f0c3bc3eac0ec2f199ed0d1714bb3",
+      "_from": "vertices/35614ec40a8f38c2ae0d8f152022726c",
+      "_to": "vertices/cde6aa1de91fea4a7ebe59608b7fd1e4",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 197,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "700383bb52256d5208a5953625dd01bf",
+      "_from": "vertices/1d56802634e5588dde4c92dec6acdf83",
+      "_to": "vertices/6991a021dd46cbb1273910ad15764c3d",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 22,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "708a544ef7a2b1cd1c8d27996c334de2",
+      "_from": "vertices/5bcc2ee18946cfd66f18c63033b1cbad",
+      "_to": "vertices/1ef96629c5edb528fa5bce64178d1c3d",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7095111badeff8973ef22f29fc7d95d0",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/310b35081541b772454f7695d5ff1c95",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 72,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7214c20d60aa29b3619758d8a7c8af11",
+      "_from": "vertices/cde6aa1de91fea4a7ebe59608b7fd1e4",
+      "_to": "vertices/1885fcb5c9d1768b85149cfdd4cae11e",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 132,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7692a5072e82c85c4dd4f1b8111ee953",
+      "_from": "vertices/8e5b07eddb08cc5ea847c2fc194a7608",
+      "_to": "vertices/991e43413ed6f7be0ceb901c1cc20ade",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 89,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "77cbb5243bf6febe5d16b1f552ba5767",
+      "_from": "vertices/8e5b07eddb08cc5ea847c2fc194a7608",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 72,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "78749077af4db051997eb9c3fc855c6d",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/197ba65e661c4611cdb84994295d138c",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 220,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7acc8cf840b6aff23a7d9bb17ac6eb98",
+      "_from": "vertices/197ba65e661c4611cdb84994295d138c",
+      "_to": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 371,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7d7179e8a5fc86fcfe16b4be19283e3d",
+      "_from": "vertices/90a41d5485f3afda9a0943d5298a274a",
+      "_to": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 105,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7d9ce6dd9994939054822ebe6d2ed7a2",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 389,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7dae8fff139e2a0d9fe6c354ef98bd6e",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 196,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7fdc0779fe1427a5843e838505f514ee",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 388,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "802a9549f6f61992a6671423dd810ad6",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 349,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "82873bd88a31bf2a2de10957fbf6ef55",
+      "_from": "vertices/a4ae0a41655284e85ce53c2e68f95be9",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 27,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "83390bc4b220ef0622b311959f30b232",
+      "_from": "vertices/d311455f2d64d5e44dfa79a0412fc8fb",
+      "_to": "vertices/a5ce8f5b3cc0cfaf83a1a7946d708f66",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 497,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "86f8ac264085bf4b3478082cfc27698e",
+      "_from": "vertices/a0339ebb6d189ed29b536ce538f6b77e",
+      "_to": "vertices/8e5b07eddb08cc5ea847c2fc194a7608",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 119,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "878267561b1b83619c674319af1df80d",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/aa21a35e28cf561d0a463b4236cf08f7",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 126,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8d85027c54eb15a4e766b393cdb4f9f9",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 117,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8ff193d1a8c6529dc82bf4f31fc36b59",
+      "_from": "vertices/8e5b07eddb08cc5ea847c2fc194a7608",
+      "_to": "vertices/e5e60a1c2e0306d026972e4d260ce7c7",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 105,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9569b0aff0ca33625673bfe661a3e982",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/aa21a35e28cf561d0a463b4236cf08f7",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 234,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9587aba770616f0b7b2391e6b850972b",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 333,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "98699c9eaca91f339058fcc1588be43c",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/a0339ebb6d189ed29b536ce538f6b77e",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 142,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9bb13b1fd309ccefa4e56abcb4e31f3f",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/17a92b5df8b99305e2c40a8082de50e6",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 52,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9c99a769fcf5c127a555b02ce12f6302",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/e89df93b98d1ed86218c8cf46febfffe",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 135,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9d619d31498c41b3d8470cc05e9713ba",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/310b35081541b772454f7695d5ff1c95",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 195,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9ee2d7784dd3cf1cce84cbb9b52d4823",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/61a35f6bf75217c029fdca4bd322e665",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 168,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a2b9cd9034d4c30af41498e51b54a9ec",
+      "_from": "vertices/71af0812139850af7b79863d1fb94e4f",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 68,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a4cd0350391ac58bd5481ceddc3df7bf",
+      "_from": "vertices/90a41d5485f3afda9a0943d5298a274a",
+      "_to": "vertices/f203c312fb39c1e9c7718333be3273e5",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 104,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a62410fb23c4e3d241a72b5a15a2e108",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 93,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a7a3d47ed4b2983c95c92617fbb8027e",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 351,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "aad4f637640c92f70f9396cd670c3301",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 369,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ad878c1b49e000fedc004d379e856933",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 352,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b0450d9d96b02686450fb8988528e98c",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 148,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b06b32b9766a524c947dbf6e95270499",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/1d56802634e5588dde4c92dec6acdf83",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 167,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b12b43d339df577942c1b33e9d0ac557",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/197ba65e661c4611cdb84994295d138c",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 221,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b1978ebdd4c1a878d03d597730cdee0b",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 195,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b6ddb359d955da894aa56f464f255097",
+      "_from": "vertices/c5984f827c2a6631a49dc31ced4c8315",
+      "_to": "vertices/d0ab504abcf91187dc5a579d00fa4a40",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 86,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bd4f3ada19d513ad0656cf8a1aec6af1",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
+      "type": "uses-hook",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 58,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c08158d9850c7f261503542170291b48",
+      "_from": "vertices/35614ec40a8f38c2ae0d8f152022726c",
+      "_to": "vertices/fd41d358a48b92aefc87b408a4405829",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 194,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c2beab0e344b53635d198dda0fa4d1b0",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/e89df93b98d1ed86218c8cf46febfffe",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 97,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c38c1946ba243e74cca27b5031ed1951",
+      "_from": "vertices/5bcc2ee18946cfd66f18c63033b1cbad",
+      "_to": "vertices/46ab6a9558493ac12f3e2da3df2789bf",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 52,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c5031d4dfa468fd7fedae292f289f859",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/4b04748942fe29c2ded8005256ea5158",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 194,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cc820b35e822b82c5a47284c0ad106b3",
+      "_from": "vertices/1d56802634e5588dde4c92dec6acdf83",
+      "_to": "vertices/6991a021dd46cbb1273910ad15764c3d",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 79,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cdb10046b9eb7478b425691712ee81c6",
+      "_from": "vertices/6d21426e3307fd253ce47b9ee9fde355",
+      "_to": "vertices/d94256399d29c3fd33cbddbf810ee1da",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 85,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cf5fe0e1d33972bd200838c257f14e09",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 52,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d07073043a2a4ead11fa36d25af1bff0",
+      "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "_to": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 202,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d0a2ff67ed005c3ee15d3e0854122a66",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 350,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d2138fabfb89584c3e5849e1dc43f3c3",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 80,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d2cf0c0cff2e55bc22e3ef16917d0400",
+      "_from": "vertices/a5ce8f5b3cc0cfaf83a1a7946d708f66",
+      "_to": "vertices/cc954be4ecce3e648e248187ef537058",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 407,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d33a10c626fe45d3a2195f28bc618703",
+      "_from": "vertices/71af0812139850af7b79863d1fb94e4f",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d3754fe0c5fe76b52576a28e17c1a75c",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/c9628df10659d5c174f5f1657cc4590e",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 236,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d404c465daf984032b484637f1617faa",
+      "_from": "vertices/90a41d5485f3afda9a0943d5298a274a",
+      "_to": "vertices/71af0812139850af7b79863d1fb94e4f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 108,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d49d7e27ef734d53a541d87f0aeaed4a",
+      "_from": "vertices/90a41d5485f3afda9a0943d5298a274a",
+      "_to": "vertices/daac3973538b6c5e1160a997ee1079b0",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 52,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d62dd1ec143ccd674686e57631b305f9",
+      "_from": "vertices/c85591ec8b7555ead0531c0749fb853d",
+      "_to": "vertices/f4af348f8ba8feae667dc7af20f85a83",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 20,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d8ea776ede273bdbd7438fb8716b3216",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/c9628df10659d5c174f5f1657cc4590e",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 237,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d992ce0d21b1f42c3ee5cdda9bdd18f7",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 132,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dc15ef1b2fe378e384579e5e8d22d9ad",
+      "_from": "vertices/bbe3aff9729d771e5c2498f39f216977",
+      "_to": "vertices/310b35081541b772454f7695d5ff1c95",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 71,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dc1d3268f5d9fe294f51637872e80502",
+      "_from": "vertices/709dc37134eb448f32e561351ed2d566",
+      "_to": "vertices/3963d55e4650ec97d7627e8594c4c3bd",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 236,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dfeeac047a33acd0e133f87e77f65a11",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 144,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e45fba7c53591d595cd486b2a6f5fe47",
+      "_from": "vertices/d311455f2d64d5e44dfa79a0412fc8fb",
+      "_to": "vertices/9ea0055db263b9e6c5449b11f9a58627",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 497,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e53acbef02a120039381daf0fa119747",
+      "_from": "vertices/35614ec40a8f38c2ae0d8f152022726c",
+      "_to": "vertices/1665f5dc4b1548d56413cf87cd468e8b",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 187,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e68c435d9bc279e146dd2e0024b17447",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/ddc7ccfacec35f222b4d1006765325ff",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 159,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e7fe03703cee5384188d711eeafcdb96",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/21e8797c2cac9569d61bd7ad9c42ab3e",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 148,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eb0a87e683898a18b042d667b234e86b",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/f1ef897429a2c832d99043c93bf31839",
+      "type": "uses-hook",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 38,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eb0d2801681ef91d56e161447b7266eb",
+      "_from": "vertices/a0339ebb6d189ed29b536ce538f6b77e",
+      "_to": "vertices/9f101af97bf625c65f6ed9a2238c5165",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eb26bcf2999e4f2dd737ad3b02c12495",
+      "_from": "vertices/709dc37134eb448f32e561351ed2d566",
+      "_to": "vertices/5c87851870102b93b9550e4315590858",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 239,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ecabffe514a51103ae0284f8ffacfd23",
+      "_from": "vertices/5bcc2ee18946cfd66f18c63033b1cbad",
+      "_to": "vertices/1ef96629c5edb528fa5bce64178d1c3d",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 96,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ef4c68fb746de3215bd6a58e527a903f",
+      "_from": "vertices/2a3ad05cd182a2363054b111455a28fd",
+      "_to": "vertices/f345900b1f9ba159b87eb1035370c52d",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 99,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f02faa6be7cf3b5cfa5c0bdc32eab25f",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/6d21426e3307fd253ce47b9ee9fde355",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 157,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f12a8e3ce57fde0211e8cfbfc25d383e",
+      "_from": "vertices/90a41d5485f3afda9a0943d5298a274a",
+      "_to": "vertices/a4ae0a41655284e85ce53c2e68f95be9",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 106,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f20e68f8205603c27c3da6b882f1b44b",
+      "_from": "vertices/709dc37134eb448f32e561351ed2d566",
+      "_to": "vertices/48036a7a14222a70d33742eaaf0d43f7",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 255,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f3a0fd516e50fd3c9e3b4e58d59ac86c",
+      "_from": "vertices/cc954be4ecce3e648e248187ef537058",
+      "_to": "vertices/9bc2483fb890a9faf187f3566a08eff2",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 331,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "fbf21e5398ae726ef353381479e328e0",
+      "_from": "vertices/93852b0491a1be5a63a31bc8d53d7936",
+      "_to": "vertices/bbcd9f33c6d05ade89864b6c8522b376",
+      "type": "has-type",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 59,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ffeba2a5c67bb5a09d5d045e7f5e8eea",
+      "_from": "vertices/c85591ec8b7555ead0531c0749fb853d",
+      "_to": "vertices/73283730c134ae5f2ecceda0e427421f",
+      "type": "calls",
+      "concept": "tools-view",
+      "crosses_concept": true,
+      "line": 24,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    }
+  ],
+  "skill": {
+    "path": "apps/maestro/.claude/skills/tools-view/SKILL.md",
+    "body": "---\nname: tools-view\ndescription: \"The desktop app's machine and project read-outs and global settings: /tools (plugins, marketplaces, usage stats, curated tools, rules), /skills and /templates. Use when changing those routes, a components/tabs/*.tsx file, the project selector, ccusage.ts, curated.ts or commands.ts, or when a tab is empty, shows the wrong project, or usage stats won't run.\"\nmetadata:\n  type: concept-skill\n  version: \"1.0\"\n  last-update: d177e2217e8334b71f87b43ceea1cae896540c62\n---\n\n# Tools, Skills and Templates views\n\nThree routes that share the `components/tabs/` folder. `/tools` and `/skills` read the machine and one\nviewed project through a single IPC call, `data:tools`. `/templates` edits the global stores. Paths below\nare under `apps/maestro/src/`; `renderer/src/` is shortened to `r/`.\n\n## File map\n\n| File | What it holds |\n| --- | --- |\n| `r/routes/tools.tsx` | `ToolsPage`: five tabs (Plugins, Marketplace, Usage Stats, Curated Tools, Rules). |\n| `r/routes/skills.tsx` | `SkillsPage`: every discovered skill with inline tags, and \"Update skill tags\". |\n| `r/routes/templates.tsx` | `TemplatesPage`: Reports, Handoffs, Agent Types, Project Tags. |\n| `r/components/project-select.tsx` | `ProjectSelect`: which project this page is viewing. |\n| `r/components/tabs/command-center.tsx` | Plugins tab: installed plugins and the filterable command table. |\n| `r/components/tabs/marketplace.tsx` | Marketplace tab: this machine's marketplaces, with `project-marketplace.tsx` below. |\n| `r/components/tabs/project-marketplace.tsx` | What the viewed project publishes, and its `rules/` library. |\n| `r/components/tabs/curated-tools.tsx` | Curated plugins, filtered by text, source and installed state. |\n| `r/components/tabs/usage-stats.tsx` | Usage Stats: preview, Run, results. |\n| `r/components/tabs/rules-tab.tsx` | Read-only list of the rules under `.claude/rules/`. Editing is in `rule-view`. |\n| `r/components/tabs/discovered-definitions.tsx`, `skill-tag-editor.tsx` | The skill list grouped by source, and its two rows of tag pills. |\n| `r/components/tabs/global-reports-tab.tsx`, `global-handoffs-tab.tsx`, `agent-types-tab.tsx`, `project-tags-tab.tsx` | The four `/templates` tabs. |\n| `r/utils/tools.ts`, `r/utils/stats.ts` | Renderer wrappers over the `data:tools` and `stats:*` channels. |\n| `core/ccusage.ts` | `resolveCcusage`, `previewUsageStats`, `runUsageStats`, `reduceUsage`. |\n| `core/curated.ts` | `CURATED_MARKETPLACES`, `listCuratedPlugins`. |\n| `core/commands.ts` | `readClaudeCommands`: the command table parsed from the project's `docs/claude-code.md`. |\n\n## One read for both pages\n\n- The `data:tools` handler in `main/ipc.ts` reads everything once, so two tabs can't disagree on what is\n  installed. `/skills`, `/agents` and `/maestro` use the same call for the part they need.\n- **A missing folder is an empty section, not an error.** No `.claude-plugin/`, `rules/` or\n  `docs/claude-code.md` is a normal project. Each tab says which source is empty.\n- **The viewed project is not the open project.** The page keeps `viewedRoot` in local state and passes it\n  to the call. Main accepts only the open project or a recent one (`resolveProjectRoot`); any other path\n  falls back to the open project with a console warning.\n- `ProjectSelect` never switches the app's project, except through \"Open another project…\", which does.\n- The route loader reads the open project. An effect re-fetches when `viewedRoot` changes, and another\n  adopts `current` once it is known, because the project context starts as `null`.\n\n## Usage Stats runs a command\n\nThis is the one tab that isn't a read: with no local `ccusage`, running it downloads a package from npm.\n\n- Opening the tab or changing view only **previews** what would run. `stats:run` accepts only the\n  single-use token the preview issued. Its purpose is `usage-stats`, so a `claude:run` token doesn't work\n  here, nor the reverse. After a run, the tab previews again to get a new token.\n- `resolveCcusage` tries the app's own dependency, the project's `node_modules/.bin`, the usual binary\n  folders, then `npx` at `PINNED_CCUSAGE_VERSION`. Never `@latest`. The `npx` preview says it uses the network.\n- `reduceUsage` returns `null` for an output shape it doesn't know, and the tab shows an error rather than\n  zeroes. **Re-check `rowsFor` whenever the pinned version or the dependency moves.**\n- Results are cached per view in a module variable, with no project key: `ccusage` reads the whole\n  machine's `~/.claude`. A reload clears them.\n\n## Skills page\n\n- A tag click saves at once and shows what the store returned. A skill reaches an agent only when **both**\n  rows match (project tags and agent types); `global` matches everything on its row.\n- \"Update skill tags\" opens the Claude session pane with a token from `claude.preview`. There is no\n  confirmation step in between.\n\n## Templates page\n\nIt edits the per-machine stores that `global-stores` describes. No project is involved, except that the\nHandoffs create row reads a project's agent names through its own `ProjectSelect`.\n\n- **Reports** edits existing defaults; it can't create one.\n- **Handoffs** offers \"Reset to default\" on a shipped pair, never Delete. Main refuses that delete too,\n  since the store re-seeds only when it is empty and the pair would be gone for good.\n- **Project Tags** adds and removes tags, with no rename. A tag you invent gets no automatic detection.\n\n## Things that bite\n\n- **Curated Tools reads Claude Code's local marketplace cache**, with no network call. An empty list means\n  no curated marketplace was added on this machine.\n- **The Rule Library and the Rules tab are different sets**: `rules/` is what a project publishes,\n  `.claude/rules/` is what it uses.\n- **A new global store gets a tab in `/templates`**, not a new menu entry.\n- **`DiscoveredDefinitionsList` is used by `/skills` only.** `/agents` has its own list component.\n\n## Tests\n\n`test/core/ccusage.test.ts`, `test/core/help-surface.test.ts` and\n`test/renderer/global-handoffs-tab.test.ts`.\n\n## Related skills\n\n- `global-stores`: the stores behind `/templates` and the tags.\n- `rule-view`, `agents-view`, `docs-view`: the pages that grew out of this one or sit beside it.\n- `create-skills-architecture`: the \"Create\" links, and the plugin and marketplace readers.\n- `claude-session-bridge`: the preview-then-run tokens and the session pane.\n- `electron-shell-invariants`: the rules for any new IPC channel.\n",
+    "contentHash": "sha256:ed88ae985d3d0814eef2f2509dbcda5ab0cc61b537ac96aca6e7f0552d7c84d5"
+  },
+  "meta": {
+    "extractor_version": "code-graph@0.3.68",
+    "extracted_at": "2026-12-13T01:16:58.151Z",
+    "files": {
+      "apps/maestro/src/core/ccusage.ts": "sha256:b74c6adf52db29395934395f104e0e0b4418b9340a9e8c5b41c0f8312d3c0308",
+      "apps/maestro/src/core/commands.ts": "sha256:10e9307eb6a90993d0088574dcb52caf654816533a07f1a24839543a3eeb72aa",
+      "apps/maestro/src/core/curated.ts": "sha256:ef790afb4424e2f0370d1da7a4f4554cf1a9e532d5bbd9389235b75293e1b773",
+      "apps/maestro/src/renderer/src/components/project-select.tsx": "sha256:6b43cdebcf4be4958eabdd405719cfdb701c2046b3757858c130363a57b4c862",
+      "apps/maestro/src/renderer/src/components/tabs/agent-types-tab.tsx": "sha256:aa2d9163141c8d6eb17595108e513c7781692dd356f729eb1862ab43860a6c49",
+      "apps/maestro/src/renderer/src/components/tabs/command-center.tsx": "sha256:8bb35777a8bb48a7cc87b9ccbcc52ebaaf8a5bb4ef3f34300cc9b2eab5cefe5e",
+      "apps/maestro/src/renderer/src/components/tabs/create-link.tsx": "sha256:d11980b3f8183b2465a7c8af7c20670ce86becb1aea4223c00e66cefa12b06e4",
+      "apps/maestro/src/renderer/src/components/tabs/curated-tools.tsx": "sha256:424fe9e66d6109b5e12ab5171b9876a576db36f2732de167dd8895749f9e8614",
+      "apps/maestro/src/renderer/src/components/tabs/discovered-definitions.tsx": "sha256:ddc64336b2a5a357181764f70bbb5a7b6dff7f03137445c3b138bb21994cc254",
+      "apps/maestro/src/renderer/src/components/tabs/global-handoffs-tab.tsx": "sha256:bda294c4f5a61b69e58e8a6e8e780de98dd95748795c945b84f5eb9de2866a2f",
+      "apps/maestro/src/renderer/src/components/tabs/global-reports-tab.tsx": "sha256:56ceae45674192f5fd63d859d3445d71bb0fcefe860ab9f1778eb9d8dbdaf5a5",
+      "apps/maestro/src/renderer/src/components/tabs/marketplace.tsx": "sha256:f61e9a640be17af31a02104153ab51073e09e481866b50634545ea24a3863a60",
+      "apps/maestro/src/renderer/src/components/tabs/project-marketplace.tsx": "sha256:afe1e2b38da5ba170a3364307b225c5465f3fe69b1d4d21c2d3e4d7fdc3ade9a",
+      "apps/maestro/src/renderer/src/components/tabs/project-tags-tab.tsx": "sha256:9bb112c0e72bd02331c1ad3e3f41fb890a93b126a7ea86fbb25c90e47b1095e2",
+      "apps/maestro/src/renderer/src/components/tabs/rules-tab.tsx": "sha256:e3a90b4e9c075902204fcf8c3a4e1ed24c43a6a28e95d652b72a5eab3c04c8c8",
+      "apps/maestro/src/renderer/src/components/tabs/skill-tag-editor.tsx": "sha256:d2420c185f1ae7e7a0ee5d4e48104568b34576eb8dde3c957dd475faaf8a637b",
+      "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx": "sha256:a19f2de1a4698415680cc1a105f0d1e7ebf0dde71050a08616928767160f5cef",
+      "apps/maestro/src/renderer/src/routes/skills.tsx": "sha256:f8cf18ad8935ce217a2def0d6f6ae0722d1ac1f0b79b6beebfc9a550cb6b2fdc",
+      "apps/maestro/src/renderer/src/routes/templates.tsx": "sha256:eab0535d71961c5231bef937d60da46582af91e11059a330a44ddf63077c9d51",
+      "apps/maestro/src/renderer/src/routes/tools.tsx": "sha256:1e7f2d1047d64dfc5aedf3f4509ab1d1f0f78d2f3bb0335d233e65c68fe8bae8",
+      "apps/maestro/src/renderer/src/utils/stats.ts": "sha256:3cfe46929e6c675e20e5d0dd52c2ed2f61af6e7c394462bb17707563364df407",
+      "apps/maestro/src/renderer/src/utils/tools.ts": "sha256:0c2d89cfaa002bbfc68acfd4a091bdad56d2f0748f251813cd8098c07435b08f"
+    }
+  }
+}

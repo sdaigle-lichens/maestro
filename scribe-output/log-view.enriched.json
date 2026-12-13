@@ -2,6 +2,45 @@
   "concept": "log-view",
   "vertices": [
     {
+      "_key": "050a79d9ae4dd1049bc76ded5985b218",
+      "purpose": "Polls the project's session log at each interval, emitting init with the existing entries and then only the newly appended ones; it emits reset when the file disappears (session end) and resyncs wholesale when the resolved file changes or shrinks. It polls rather than relying on fs.watch because the file is created, appended to and deleted at session boundaries, where fs.watch is inconsistent. Returns an unsubscribe function.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "events: optional init, entry and reset callbacks",
+        "intervalMs: poll interval, default 1000"
+      ],
+      "outputs": [
+        "unsubscribe function that stops the poll timer"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tailing",
+        "session-log"
+      ],
+      "sig_seen": "function tailSessionLog(projectRoot: string, events: Partial<SessionLogTailEvents>, intervalMs = 1000): () => void",
+      "hash_seen": "b3639ddf95fdad960573d66c0a16165750a51577323cb25c6400427e4190a9e2"
+    },
+    {
+      "_key": "078d5d876dcef22029b208dedb29a212",
+      "purpose": "Reports whether a starting subagent is resuming an agent that already completed a run this session. It returns true only when the session log has a handoff entry for that agent id, since handoff entries are written only at SubagentStop. It returns false for an empty id or a missing or unreadable log, so a first run gets the full injection rather than the one-line reminder.",
+      "inputs": [
+        "lines: the parsed session log entries",
+        "agentId: the agent id of the starting subagent"
+      ],
+      "outputs": [
+        "boolean: true when the agent has a completed run in the log"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-correlation",
+        "session-log"
+      ],
+      "sig_seen": "function hasCompletedRun(lines: unknown[], agentId: string): boolean",
+      "hash_seen": "ff7c2e1ba2fb9f4abb48ff5f67f9d95e2b1c7493188b9831b87115d7ee675160"
+    },
+    {
       "_key": "0be72d7007762840719c7c2f4fc0a792",
       "purpose": "Formats the BROKEN WORKTREE report for one broken registration, followed by its indented recovery commands; shared by maestro-task-status.cjs and the epic ready list.",
       "inputs": [
@@ -21,6 +60,36 @@
       ],
       "sig_seen": "function formatBrokenRegistration(mainRoot: string, b: BrokenRegistration): string",
       "hash_seen": "558cbfadf899b64f92ccdda46f863c18cc8f0d488111861b57d304a414afa32f"
+    },
+    {
+      "_key": "0dad75caa5ed7f163f445871b3ef2e2f",
+      "purpose": "Names the package manager from the lockfiles present in a directory: none gives unknown, lockfiles from more than one manager give ambiguous (listing them), and exactly one manager gives detected.",
+      "inputs": [
+        "dir: the directory to inspect"
+      ],
+      "outputs": [
+        "PackageManagerDetection"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function detectPackageManager(dir: string): PackageManagerDetection",
+      "hash_seen": "d6a1bda963f37ba448788d67d28a19ce976ee5c225462384ac0583782b3cf11e"
+    },
+    {
+      "_key": "0eeb8bf786e7a3da955e8d02efb4ecd9",
+      "purpose": "Whether a worktree has its dependencies: not-applicable when there is no package.json, installed when node_modules holds a real install, otherwise missing with the lockfile detection and the suggested install command (null when no single manager is named).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export type DependencyStatus =",
+      "hash_seen": "dd243a12d1af584fb2c2d1787cd4fd3e150ffe7243313a1c4bea2880ff05512a"
     },
     {
       "_key": "0fad6d329da99349e467fef8c67d9479",
@@ -43,6 +112,24 @@
       "hash_seen": "f5c8020dd857ca04d10da1b349910a43a1216613641ef2b47cf6b964a702aebe"
     },
     {
+      "_key": "109b276db7a41864809a85c1b149d3b6",
+      "purpose": "Builds the install command for a package manager targeting a directory, written as the user would type it after the bang prefix (pnpm --dir, npm --prefix, yarn --cwd, bun --cwd).",
+      "inputs": [
+        "manager: the package manager",
+        "dir: the target directory"
+      ],
+      "outputs": [
+        "the install command as a string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function installCommand(manager: PackageManager, dir: string): string",
+      "hash_seen": "7c90968892ffb5263d0c164a0a7810dc27f0c8b8e8d1897c056f1d8af20b4b81"
+    },
+    {
       "_key": "12bd89286f16f65cbdfed544169b4799",
       "purpose": "De-duplicates sessions by key and orders them by project order, then start time.",
       "inputs": [
@@ -59,6 +146,23 @@
       ],
       "sig_seen": "function orderSessions(sessions: SessionRecord[], roots: string[]): SessionRecord[]",
       "hash_seen": "1324afb21c2b3462d5beed6cb1fc5a60d0c0d841dcacb01fd1ceebf60569228c"
+    },
+    {
+      "_key": "15f7d9268f239feaceaf7d82865bac26",
+      "purpose": "Names the git branch a freeform run's worktree is created on. A freeform run has no task number, so the name is freeform- plus a short form of its session id; an id with no usable characters gets no name.",
+      "inputs": [
+        "sessionId: the freeform run's session id"
+      ],
+      "outputs": [
+        "branch name such as freeform-1a2b3c4d, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function freeformBranchFor(sessionId: string): string | null",
+      "hash_seen": "c1da6657ae9ba6f82f19c60fc2ad73abefada4c67e3bfc92e81b77a2a348bcec"
     },
     {
       "_key": "16cb70fc3f804addf99bf5c890385cc0",
@@ -137,6 +241,24 @@
       "hash_seen": "a0acdaf68796bd72bdb8a37026fd341922b4778dedcd4c351ab1d995f5dd675d"
     },
     {
+      "_key": "1e5cc58f65129b67f0d094206d05a3d6",
+      "purpose": "Decides whether a new session may adopt an existing worktree: refused when git does not list the worktree on the task's branch, refused when any holder is live, otherwise allowed, replacing the dead holders.",
+      "inputs": [
+        "registered: whether git lists the worktree on the task's branch",
+        "holders: WorktreeHolder[] for the worktree"
+      ],
+      "outputs": [
+        "AdoptionVerdict: adopt with the replaced session ids, or a refusal with its reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function adoptionVerdict(input: { registered: boolean; holders: readonly WorktreeHolder[] }): AdoptionVerdict",
+      "hash_seen": "865509dec33749e577f56c45d60613132cfe99640bccea147f6b3b75c2901800"
+    },
+    {
       "_key": "230d665796d3326c85f09bbe6cf60f59",
       "purpose": "Result of copying .worktreeinclude paths into a task worktree: the repo-relative paths copied (settings.local.json marked merged or copied) and each listed path skipped with its reason.",
       "inputs": [],
@@ -152,6 +274,84 @@
       ],
       "sig_seen": "export interface WorktreeIncludeProvision {",
       "hash_seen": "38b8dacbe66c072f68bfe0792455a0dc5c947230fe9799193a2be74d8b16c90c"
+    },
+    {
+      "_key": "25ec3d2c5b3eb1fb67dffab6d29398ad",
+      "purpose": "Tells whether a folder is a linked worktree rather than the main checkout. It is true exactly when mainCheckoutRoot finds a different root for the folder.",
+      "inputs": [
+        "dir: a folder path"
+      ],
+      "outputs": [
+        "true for a linked worktree, false for the main checkout or a non-git folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function isLinkedWorktree(dir: string): boolean",
+      "hash_seen": "7ef80c787e57c749a62fa5cd88c679671413e11547c6dad928749c446deca477"
+    },
+    {
+      "_key": "267d2ca9f3af08b523821541d2c8e214",
+      "purpose": "Renders a labelled block in the session log detail panel: a small bold heading above muted body content.",
+      "inputs": [
+        "title: the heading text",
+        "children: the section content"
+      ],
+      "outputs": [
+        "a JSX block"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "detail",
+        "renderer"
+      ],
+      "sig_seen": "function Section({ title, children }: { title: string; children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "248f2d5cf93ea0cbcffacb74548c33dbbaba91f5fe56909712035dfe8620cd79"
+    },
+    {
+      "_key": "275d0934f260c1dadacd22d675e39450",
+      "purpose": "Renders the tab bar above the three-pane session log, with one tab per session ordered by current project first, then recent projects, then start time. Each tab shows project name, date and time, and a title; ended sessions are dimmed and marked (ended), and a delete button appears for ended sessions or any session listed as deletable.",
+      "inputs": [
+        "sessions: the session records",
+        "projectState: current and recent projects",
+        "selectedKey: the active tab key",
+        "deletable: keys of sessions that can be deleted",
+        "titles: stored titles by key",
+        "onSelect: tab selection callback",
+        "onDelete: delete callback, optional",
+        "actions: extra controls shown at the right, optional"
+      ],
+      "outputs": [
+        "a JSX tab bar"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tab-state",
+        "session-log-ui"
+      ],
+      "sig_seen": "function SessionLogTabs({\n  sessions,\n  projectState,\n  selectedKey,\n  deletable,\n  titles,\n  onSelect,\n  onDelete,\n  actions,\n}: SessionLogTabsProps): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "49fbc7252f115679d6ff6eeaf4bf06fb76433dcb172933ef67ed1f84cfd1c47e"
+    },
+    {
+      "_key": "27ea9999e03b08f48300d4b479f0d755",
+      "purpose": "Says whether a relative path is one of the BOOKKEEPING entries or lies inside one, matching the entry exactly or as a directory prefix.",
+      "inputs": [
+        "rel: a relative path"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint"
+      ],
+      "sig_seen": "isBookkeeping(rel: string): boolean",
+      "hash_seen": "af64dbbf8c79c841250e55dcc49ed1a5dedc564fc9cb4572f0b9ce4d040957c8"
     },
     {
       "_key": "29745a0bce24963ee9015bcb8aadf979",
@@ -186,6 +386,44 @@
       "hash_seen": "25cf75fa911fb9ced3ddd085f294b91a44b26f33e4ef882a43377c2839e29906"
     },
     {
+      "_key": "31aa8b6e8848ea283ab67eab9c31cf02",
+      "purpose": "Shortens an absolute path to be relative to the project folder, so files inside the project display relatively. The project folder itself shows as a dot, and a path outside it is returned unchanged. An empty folder leaves the path as it is.",
+      "inputs": [
+        "p: an absolute path",
+        "cwd: the project folder"
+      ],
+      "outputs": [
+        "the relative path, or the original path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "renderer",
+        "session-log-ui"
+      ],
+      "sig_seen": "function relPath(p: string, cwd: string): string",
+      "hash_seen": "dd4d02a00ab65002d7135330d8c0913362b9deec1ebc2f8d1bfe643c052bc5ea"
+    },
+    {
+      "_key": "31dbb0b674dddabcc51dc3fb325fa2bc",
+      "purpose": "Renders the top-level tab row of the Session Log: a Main checkout tab followed by one tab per worktree that has a log. Live worktrees get a green dot, and removed worktrees are dimmed and marked (removed).",
+      "inputs": [
+        "tabs: the worktree tab list",
+        "active: the selected key, main or a worktree path",
+        "onSelect: callback receiving the chosen key"
+      ],
+      "outputs": [
+        "a JSX tablist"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs"
+      ],
+      "sig_seen": "function WorktreeTabBar({ tabs, active, onSelect }: WorktreeTabBarProps): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "821b1de7067ddc21ce35ffbe35ad0e77a34c707b1109700d572b35c24f4c01d7"
+    },
+    {
       "_key": "329c638aa28dc3c0ac533ac20d3e088d",
       "purpose": "Pure fold of one tail event into the tracked-session map, capping how many ended sessions are retained.",
       "inputs": [
@@ -203,6 +441,24 @@
       ],
       "sig_seen": "function reduceSessionLog(sessions: Map<string, SessionRecord>, event: SessionLogTailEvent, now: () => number = Date.now): Map<string, SessionRecord>",
       "hash_seen": "7655a714b8d6c115a15a7a4d7e6a15f3ed771f3b72b9d5fda65ae34690e90ee9"
+    },
+    {
+      "_key": "350498509edc630746dc847aef4feaf3",
+      "purpose": "React provider that subscribes to the session log stream and applies each init, entry, end and reset event to the session map through the reducer. A reset clears every session so the init burst that follows rebuilds the list. It also tracks connection state and exposes dismiss to remove one session.",
+      "inputs": [
+        "children: the components under the provider"
+      ],
+      "outputs": [
+        "a context provider exposing sessions, connected and dismiss"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log",
+        "tailing"
+      ],
+      "sig_seen": "function SessionLogProvider({ children }: { children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "63485e7f1445a37ab56a8679314f6d1b13f89f06a34bbef7688d155e224f4041"
     },
     {
       "_key": "3831525914210b19611342601168d370",
@@ -225,6 +481,19 @@
       "hash_seen": "26914e3c76c432b6146f65d338bb1487ee84d47f49ab583fb4c3e56484186265"
     },
     {
+      "_key": "3c875ee9a781d548a2429ccf0d521039",
+      "purpose": "The package managers the worktree dependency check can recognise from a lockfile.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export type PackageManager = \"pnpm\" | \"npm\" | \"yarn\" | \"bun\";",
+      "hash_seen": "d98a9791cb0916facd15e0c73906c1e7d3f343f84c102f57bfee18be8f203b25"
+    },
+    {
       "_key": "3d5b7001eb0ff315c2de60a370c630c8",
       "purpose": "Segments the flat log entries into ordered instance runs, a new one whenever origin changes, filling each run's input, output, status and deliveries from its dispatch and handoff entries.",
       "inputs": [
@@ -244,6 +513,63 @@
       "hash_seen": "bd6f31f9a0251a2adb0773bd120d93890f9d92fa7f03a24e29ab23169905c32c"
     },
     {
+      "_key": "3de2d60d24c4292da3e0475a331b67b7",
+      "purpose": "Decides whether a file-writing tool call from a session running in a git worktree is allowed: it refuses writes that resolve into the main checkout, except its shared .claude folders, and, when a channel scope is given, refuses .claude/channels writes outside that session's own scope. Anything it cannot resolve is allowed (fails open).",
+      "inputs": [
+        "cwd: the working folder the relative path is resolved from",
+        "toolName: the write tool being called",
+        "toolInput: the tool arguments holding the target path",
+        "worktree: the path and main_root the session records",
+        "channelScope: this session's channel scope, optional"
+      ],
+      "outputs": [
+        "ChannelWriteVerdict: allow true, or allow false with a reason naming the blocked path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "write-guard"
+      ],
+      "sig_seen": "function checkWorktreeWrite(input: {\n  cwd: string;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  worktree: { path?: unknown; main_root?: unknown } | null | undefined;\n  /**\n   * This session's channel scope (`147`, `channelScopeOf`). When given, EVERY caller of a worktree\n   * session — any agent, and the main session — may write under a `.claude/channels/` only inside\n   * `<scope>/`; another scope and the legacy unscoped root are refused. Absent: no channel rule.\n   */\n  channelScope?: string | null;\n}): ChannelWriteVerdict",
+      "hash_seen": "5c8c3837b09809141831c6eaf4064d5dee6348925ac8561f9d0eac7e507125e2"
+    },
+    {
+      "_key": "3ead4ea3bc31f5646fa0a84379fa5882",
+      "purpose": "Returns a session's start time in milliseconds: the timestamp of its first entry when that parses, otherwise the time the session was first seen.",
+      "inputs": [
+        "s: a SessionRecord"
+      ],
+      "outputs": [
+        "epoch milliseconds"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "function startedAt(s: SessionRecord): number",
+      "hash_seen": "3102251fd857ed0442f37aa61f7daa05c3da2596cdea0ac20a91f41ffb6206be"
+    },
+    {
+      "_key": "413e474559e09b656ffab162e94e2251",
+      "purpose": "Builds a short title for a session tab: the first non-empty line of the first dispatch's input, else the dispatched agent's name, else the first entry's origin, else Session plus the first 8 characters of the id. Long titles are cut to the maximum length with an ellipsis.",
+      "inputs": [
+        "s: a SessionRecord",
+        "max: the length cap, optional"
+      ],
+      "outputs": [
+        "the title string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-ui"
+      ],
+      "sig_seen": "function sessionTitle(s: SessionRecord, max = TITLE_MAX): string",
+      "hash_seen": "74717a923035e4e2d2dfd6afec81e36e0a1f61fdb486693014541128e1bc3a9b"
+    },
+    {
       "_key": "426d2aeb7fee005ed1e2a602e00e121c",
       "purpose": "Lists the open project's linked worktrees with whether each has a session log.",
       "inputs": [
@@ -260,6 +586,37 @@
       ],
       "sig_seen": "function describeWorktrees(openProject: string | null, list: WorktreeLister = listWorktrees): WorktreeTabInfo[]",
       "hash_seen": "a30a848dfa28ca7d633025f318eecdbf1b01a6f9e86f98e535a373bbb6e32973"
+    },
+    {
+      "_key": "447c1a5ff811b445bc5c310eeef73e0b",
+      "purpose": "Represents the row shown for an interim_settled entry: the agent and its run id, when it stopped and when it was settled, whether it was settled as missing or as a late hand-back, the hand-back's label, and any handoff issue.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "export interface InterimSettledRow {",
+      "hash_seen": "baeb891da7d97465b189ff01a9be61a86358e01f8d4ca1a552d871f3c2b1524f"
+    },
+    {
+      "_key": "45f609817d57c7220490f505c2f348da",
+      "purpose": "Says whether a target path equals a root or lies inside it. The check requires a path separator after the root, so a sibling such as /a/bc is not treated as inside /a/b.",
+      "inputs": [
+        "target: the path to test",
+        "root: the containing path"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "within(target: string, root: string): boolean",
+      "hash_seen": "b89e961a27ac0e6832f3e5421db47cd2fff04c6be359d239ab1d27d1d16c22f3"
     },
     {
       "_key": "469d52874f09b49239fa21839fc9c2c8",
@@ -287,6 +644,62 @@
       "hash_seen": "e95cc3d9796cd37814a0fd9d4b0b7e590fcb17c9081aaab9bb37c72569beb9d0"
     },
     {
+      "_key": "471a5711380e20911ecf563d5bcdf53e",
+      "purpose": "Lists the other sessions that point at a worktree path through their worktree pointer file, plus the session holding the task's claim file, marking each live or not; the calling session is skipped and a session already listed by pointer is not added twice.",
+      "inputs": [
+        "claudeDir: the project .claude folder",
+        "wtPath: the worktree path",
+        "filename: the task file name whose claim is checked",
+        "ownSessionId: the calling session",
+        "isLive: the liveness rule for a session id"
+      ],
+      "outputs": [
+        "WorktreeHolder[] with one entry per other holding session"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function worktreeHolders(claudeDir: string, wtPath: string, filename: string, ownSessionId: string, isLive: (sessionId: string) => boolean): WorktreeHolder[]",
+      "hash_seen": "1b6c9adc5f518f0be07954db365827c4c8bb44728865c6fe15c05a6503972de3"
+    },
+    {
+      "_key": "488895323d206af0fdf33f5da14200a3",
+      "purpose": "Returns the row model for an interim_settled entry, reading every field from that one entry. It returns null for other kinds of entry, and for an entry whose settled_as value is not one it knows, which then shows as a plain log line.",
+      "inputs": [
+        "entry: a SessionLogEntry"
+      ],
+      "outputs": [
+        "an InterimSettledRow, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "function interimSettledRow(entry: SessionLogEntry): InterimSettledRow | null",
+      "hash_seen": "dd5d2ac388d71133ea0e35b124a5ecbe60aedd16a2357df308655676f7a0d8a7"
+    },
+    {
+      "_key": "48d916fc7e81c02cd0ec0321dc534b52",
+      "purpose": "Finds the main checkout that owns a folder's repository. When the folder is a linked worktree, its .git file points into the main checkout's .git/worktrees folder and the main checkout root is returned. Any other case, including a non-git folder, a main checkout, or an unreadable or unexpected .git entry, returns the folder unchanged.",
+      "inputs": [
+        "dir: a folder path"
+      ],
+      "outputs": [
+        "the main checkout root path, or dir itself"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "worktree-path-helper"
+      ],
+      "sig_seen": "function mainCheckoutRoot(dir: string): string",
+      "hash_seen": "4941c08bc4022ccd83b2205f6167733cb0cce9cadd5008d45c963ea22ad7df85"
+    },
+    {
       "_key": "4ac99e86eda7e8ff2f9241df1143853c",
       "purpose": "Keeps the current tab selected while it exists, else picks the most recently active session, preferring live ones.",
       "inputs": [
@@ -303,6 +716,23 @@
       ],
       "sig_seen": "function pickSelection(sessions: SessionRecord[], currentKey: string | null): string | null",
       "hash_seen": "99f15001ac68654e4d52be0bf6dca6b794d627563708965a355a80e77cf964fb"
+    },
+    {
+      "_key": "4d46133ba50014f803ae270538af7fe1",
+      "purpose": "Builds the composite key projectRoot::sessionId that identifies a session for its whole life. Tab selection and dismissal use this key.",
+      "inputs": [
+        "s: an object with projectRoot and sessionId"
+      ],
+      "outputs": [
+        "the key string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "function sessionKey(s: Pick<SessionRecord, \"projectRoot\" | \"sessionId\">): string",
+      "hash_seen": "6de89e8c1d1f3d1cb2de4cfcd039a544b5500ba88c7496506cc2470c2e951502"
     },
     {
       "_key": "5253d68343f6883c42ef4a12a241f982",
@@ -325,6 +755,148 @@
       "hash_seen": "590afc3f71341acc80d951d1b85f86985fb014e1e57d2bee1984d0f11f83031e"
     },
     {
+      "_key": "5254c7b4159633d6a7f2fe24f33219c2",
+      "purpose": "The injected git runner: the caller supplies a function that runs git with arguments in a directory and returns success and stdout, so the footprint checks do not call git directly.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "injected-git-runner"
+      ],
+      "sig_seen": "export type GitRunner = (cwd: string, args: string[]) => { ok: boolean; out: string };",
+      "hash_seen": "aaeccc80e8bfd482dc23e3a35a6e9f6e3d121ddf81bfc58e49e2e6f5e9d680e3"
+    },
+    {
+      "_key": "53bdd05b9f4e4ab3dd78e64d39f368c4",
+      "purpose": "Renderer-side record of one session tracked by the session log provider: its project, session id, entries, live or ended status, the time it was first seen, and the time it ended. It is dropped when the ended-tab cap evicts it, when the user dismisses it, or on a reset.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "export interface SessionRecord {",
+      "hash_seen": "ad4729f197b8fe3c976383b0960dbcba34ab87df86f59259f257f7786219f8cb"
+    },
+    {
+      "_key": "553b82472cc5a8eed588788c08335e9e",
+      "purpose": "Says whether two paths name the same directory by comparing their canonical forms, so symlinks and trailing slashes do not matter.",
+      "inputs": [
+        "a: a path",
+        "b: a path to compare with a"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function samePath(a: string, b: string): boolean",
+      "hash_seen": "5db703b084d612f41b6668889b017847dc05eff95d8b902d00c9d74a3409627c"
+    },
+    {
+      "_key": "5d3c84d54042916589e77b75be83ae05",
+      "purpose": "Parses git worktree list --porcelain output into WorktreeInfo records, treating the first block as the main checkout and reading the branch (with refs/heads stripped), head, and the detached, locked and prunable flags.",
+      "inputs": [
+        "porcelain: the porcelain text from git"
+      ],
+      "outputs": [
+        "WorktreeInfo[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function parseWorktreeList(porcelain: string): WorktreeInfo[]",
+      "hash_seen": "f92073c07aad85f193649c9e7bf36e61417d2042f9c4a4b21e32a24a4b24ffc7"
+    },
+    {
+      "_key": "5efcef757a55a63c951e342fa5abd54a",
+      "purpose": "Resolves a path to its real location through symlinks: it takes the realpath of the deepest existing ancestor and appends the not-yet-existing tail. Returns null when the existing part cannot be resolved.",
+      "inputs": [
+        "p: a path that may not exist yet"
+      ],
+      "outputs": [
+        "the resolved absolute path, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function realResolve(p: string): string | null",
+      "hash_seen": "2a123c4c38dd5c5206ccef7a6ce737f8d6b1e095cd873a9c9bfe92914b7453c8"
+    },
+    {
+      "_key": "603a026ece5b322b6bd36591fc469558",
+      "purpose": "Reports a worktree root's dependency state: not-applicable without a package.json, installed when node_modules has a real install, otherwise missing with the lockfile detection and the install command, which is null when the lockfile does not name exactly one manager.",
+      "inputs": [
+        "dir: the worktree root"
+      ],
+      "outputs": [
+        "DependencyStatus"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function dependencyStatus(dir: string): DependencyStatus",
+      "hash_seen": "c4edd9ac1521e507fefb514b9b543197a1fead22e282c4d35ca0bbd61a0d7ad6"
+    },
+    {
+      "_key": "6c1bc1b84cdce27534191ee11a315046",
+      "purpose": "Lists every worktree of a project's repository by running git worktree list --porcelain with a 5 second timeout and parsing it; returns an empty list when the folder is not a repository, git is missing, or the call fails.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "WorktreeInfo[], empty on failure"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function listWorktrees(projectRoot: string): WorktreeInfo[]",
+      "hash_seen": "4b5bc6852cd357c1bc8449d758384e933ffc0c075af831797af2103e9e20cd00"
+    },
+    {
+      "_key": "6d53d2d1c15da468220c5588eaa22dfa",
+      "purpose": "Extracts the skillsTriage block from an agent's final message. It checks the fenced blocks from last to first and returns null on any parse or shape failure, so the UI omits the section for agents that do not emit one.",
+      "inputs": [
+        "output: the final message text, or null"
+      ],
+      "outputs": [
+        "a SkillsTriage, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "function parseSkillsTriage(output: string | null): SkillsTriage | null",
+      "hash_seen": "d4f00f5e85e429bcb7f355608f0ffb6168f8f8d287cca7138c92dab9e1046e99"
+    },
+    {
+      "_key": "6fbe9b23422982cf99fdf3ae228d9b0a",
+      "purpose": "The result of asking whether a new session may take over an existing worktree: adopt, with the holders it would replace; refused as not-registered; or refused as held by live sessions, naming them.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export type AdoptionVerdict =",
+      "hash_seen": "7a1555040fd1c9ceac7d2167ca8d958c10e47b2c3849b34883951ad11009068e"
+    },
+    {
       "_key": "78ce13c8ffa4ade5d581b37ac64457e7",
       "purpose": "Result of provisioning an ignored task into a worktree: the task file outcome, the runtime file count, the files not copied and whether listing failed.",
       "inputs": [],
@@ -336,6 +908,84 @@
       ],
       "sig_seen": "export interface IgnoredTaskProvision {",
       "hash_seen": "d8d76b4fe1281601c09ca4de5381f2d21c5b5ac3ddcdbc96da2dd9c6cc19dafd"
+    },
+    {
+      "_key": "79390e1ce94ada41d2cd0bbc31d9f644",
+      "purpose": "Describes one other session that holds a worktree: how it holds it (through its worktree pointer or a task claim) and whether that session is still live.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export interface WorktreeHolder {",
+      "hash_seen": "728773f9d23e7e9846fe7b67a252432d3562a1813be340c290b592ecb9617ec0"
+    },
+    {
+      "_key": "7dd1a98a8d4dcb22646745df8de1f240",
+      "purpose": "Hook that returns the session log context (sessions, connection state and dismiss) for components inside SessionLogProvider.",
+      "inputs": [],
+      "outputs": [
+        "the SessionLogContextValue"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log"
+      ],
+      "sig_seen": "function useSessionLog(): SessionLogContextValue",
+      "hash_seen": "3094f139d6e07f4f0fab9c4bc587a8a5d08d85d5e8669d892e16e5fb77859680"
+    },
+    {
+      "_key": "80b1ea37aa8deacb564efce71f05ac08",
+      "purpose": "The per-worktree tab bookkeeping record: the project that owned the worktree when the tab opened, the attached sessions, the tab state, whether the worktree was removed, the time of the last git check, and the handles to stop its tail and timer.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs"
+      ],
+      "sig_seen": "interface Tab {",
+      "hash_seen": "7c30112a8596a5105fd82ec5aae0c88cd1b3dfb4b55a5acba6ef845c93d7b7f2"
+    },
+    {
+      "_key": "83d1c16fd18e7e7b7b65383c9042710c",
+      "purpose": "Lists skills the SubagentStart hook offered an agent that its report neither loaded nor explicitly skipped, meaning they were silently dropped. It returns an empty list unless both the offered list and the parsed triage are present.",
+      "inputs": [
+        "inst: an Instance"
+      ],
+      "outputs": [
+        "the list of silently dropped skill ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "function unaccountedSkills(inst: Instance): string[]",
+      "hash_seen": "4e177f15153bd5103135dfca541085f61e13f5ef2e26e43707937d3a04e3093c"
+    },
+    {
+      "_key": "85037930858cb4c6a37a2f4966c9fc7c",
+      "purpose": "Copies git-ignored nested .claude entries from the main checkout into the worktree at the same paths, never overwriting existing content. Each copy is checked with git status in the worktree; a copy git reports as untracked is removed again and listed as warned, so nothing is left to clean by hand.",
+      "inputs": [
+        "git: the injected git runner",
+        "mainRoot: the main checkout root",
+        "wtPath: the worktree path"
+      ],
+      "outputs": [
+        "{ copied, warned } path lists"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "injected-git-runner"
+      ],
+      "sig_seen": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): { copied: string[]; warned: string[]; }",
+      "hash_seen": "806f452dc13f7c2d7801cdb8ef014c5f6c35b8dcc163013f8f4f73d1302eae0b"
     },
     {
       "_key": "865c948b67a5e061b8ee9dbc2ac18e7f",
@@ -353,6 +1003,23 @@
       ],
       "sig_seen": "function dedupeProjectRoots(roots: string[]): string[]",
       "hash_seen": "6889f9b6faef64089271311187418e9eca520b45eec7450d47f8f5463a2e7047"
+    },
+    {
+      "_key": "8bbe09bdcc11c85b66128523b02c8baa",
+      "purpose": "Turns the copied and warned lists from provisionExcludedDirs into the CLI text: which directories were copied (ignored in the worktree too), and which were not copied and must be reported to the user. Returns an empty string when both lists are empty.",
+      "inputs": [
+        "r: the copied and warned lists"
+      ],
+      "outputs": [
+        "the message text, or an empty string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint"
+      ],
+      "sig_seen": "function formatExcludedProvision(r: { copied: string[]; warned: string[] }): string",
+      "hash_seen": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a"
     },
     {
       "_key": "8ddeb9e44e21d6ed01c086dae38806ae",
@@ -394,6 +1061,23 @@
       "hash_seen": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0"
     },
     {
+      "_key": "96c77398f0775d8e2f7364103ad5d271",
+      "purpose": "Says whether a path is a .claude entry nested below the repo root (such as apps/web/.claude), as opposed to the root's own .claude folder.",
+      "inputs": [
+        "rel: a relative path"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint"
+      ],
+      "sig_seen": "function nestedClaudeEntry(rel: string): boolean",
+      "hash_seen": "ecdf8ce932a2314936b41f6d3b85093d5ae1a4434fdf64baad4bd660c3ea86ae"
+    },
+    {
       "_key": "978abd0758627c069fd8010da1666411",
       "purpose": "Formats a WorktreeIncludeProvision as the CLI's notice lines (copied paths and paths NOT copied with reasons, each capped at 40 with an 'and N more' tail); empty string when nothing was listed.",
       "inputs": [
@@ -411,6 +1095,88 @@
       ],
       "sig_seen": "function formatWorktreeInclude(r: WorktreeIncludeProvision): string",
       "hash_seen": "ee5dc007af005fd757a2391405e8b7c656269ddeca6c3898658a3d6fcf4e2e37"
+    },
+    {
+      "_key": "97af785cf9ccbd697aa41b19cc6ae995",
+      "purpose": "Counts the payloads an instance actually received. It excludes acknowledgement deliveries, which record a scribe retiring a gap report it already had, so they are not counted as second deliveries. The detail panel still lists them.",
+      "inputs": [
+        "inst: an Instance"
+      ],
+      "outputs": [
+        "the received count"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "function receivedCount(inst: Instance): number",
+      "hash_seen": "84128e2ce9e6339772afc58032207aad8241863216490f01a80cb67b04b438c1"
+    },
+    {
+      "_key": "9b42abe37362d5cc1b9329edecc6a307",
+      "purpose": "The result of reading a directory's lockfiles: exactly one manager detected with its lockfile, ambiguous when several managers' lockfiles are present, or unknown when none is.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export type PackageManagerDetection =",
+      "hash_seen": "f49c66fb6c9e60acbd3abbc8e78a445bf380bb60d33ffe34f0427ba9daef7a5d"
+    },
+    {
+      "_key": "9dad1ea9c6a641f96e80d73de89da76d",
+      "purpose": "Turns one session log entry into a one-line description. It covers settled interim stops, agent dispatches, handoffs, transitions, and tool calls such as Read, Write, Edit, Bash and Skill, with file paths shortened against the project folder. Bare Agent and Task tool-call lines return null because the dispatch entry already covers them.",
+      "inputs": [
+        "entry: a SessionLogEntry",
+        "cwd: the project folder, optional"
+      ],
+      "outputs": [
+        "the display line, or null when the entry is suppressed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "renderer",
+        "session-log-ui"
+      ],
+      "sig_seen": "function humanizeLog(entry: SessionLogEntry, cwd = \"\"): string | null",
+      "hash_seen": "9ddb18627ff862f09b04f5a9cad02c34479db9480a869655549bb5c7f50c33b1"
+    },
+    {
+      "_key": "9e575613dc7779c423243e9b943607bf",
+      "purpose": "Hook that returns the worktree log context (tabs and close) for components inside WorktreeLogProvider.",
+      "inputs": [],
+      "outputs": [
+        "the WorktreeLogContextValue"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs"
+      ],
+      "sig_seen": "function useWorktreeLog(): WorktreeLogContextValue",
+      "hash_seen": "9d965adc593ebf818bf282fb60df699a593eacf97004dbba3ab6de68262987e5"
+    },
+    {
+      "_key": "9ef41792862e5f4f2e725c3adb3420c3",
+      "purpose": "Checks whether a worktree root has at least one session whose own log file exists in its .claude/maestro_sessions folders.",
+      "inputs": [
+        "root: the worktree root"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log",
+        "worktree-tabs"
+      ],
+      "sig_seen": "function worktreeHasLog(root: string): boolean",
+      "hash_seen": "6c992ce5a6b6d219853b87c353048adae887880079612d8f5ed882d046f55f22"
     },
     {
       "_key": "a05ed06fe5d7d501c711f4883b12bdca",
@@ -475,6 +1241,46 @@
       "hash_seen": "abbb2518e4e17681e7509ad256f7ff0927422116220e2f767dc19d81655608e5"
     },
     {
+      "_key": "a82cae7a2e1bbd40a8e889d3025fbfeb",
+      "purpose": "Renders the content of one worktree tab. A removed worktree shows a notice with a Close tab button and no log. Otherwise it shows that worktree's sessions in the shared panes, with an Opening notice while the tab is pending or a No session log notice once there are none.",
+      "inputs": [
+        "tab: the WorktreeTab to show",
+        "projectState: the project state",
+        "connected: whether the log stream is connected",
+        "onClose: callback that closes the tab by path"
+      ],
+      "outputs": [
+        "a JSX element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs",
+        "panes"
+      ],
+      "sig_seen": "function WorktreeView({\n  tab,\n  projectState,\n  connected,\n  onClose,\n}: {\n  tab: WorktreeTab;\n  projectState: ProjectState;\n  connected: boolean;\n  onClose: (path: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "ea13b0d9fdd530a57a05f508fa1af5ace36718d3e0b2d59ad0b6d74fd00749bb"
+    },
+    {
+      "_key": "a979de64cadf26cbc36ec52aaacde22c",
+      "purpose": "Builds the display rows for a run of entries, in order. An interim_settled entry becomes its structured row, every other entry becomes its humanized line, and entries that produce no line are dropped.",
+      "inputs": [
+        "entries: the session log entries",
+        "cwd: the project folder, optional"
+      ],
+      "outputs": [
+        "a list of line strings and InterimSettledRow objects"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "renderer",
+        "session-log-ui"
+      ],
+      "sig_seen": "function logRows(entries: SessionLogEntry[], cwd = \"\"): (string | InterimSettledRow)[]",
+      "hash_seen": "86967470873bf263840e608825ed87df21bf2c8344ea67eb3942cbcdfe9f04c1"
+    },
+    {
       "_key": "b130eb16e93fa3bffdf3dfe348e49895",
       "purpose": "Tells whether a repo-relative path is a symlink whose resolved target lies outside the repository root, so it is never copied into a worktree.",
       "inputs": [
@@ -491,6 +1297,57 @@
       ],
       "sig_seen": "function linkLeavesRepo(root: string, rel: string): boolean",
       "hash_seen": "87caa881cc2e99ae0cfb12ea75326c0b4e8ea5c1ac15f9fc4352e0c0894e4669"
+    },
+    {
+      "_key": "b6ca8f2a7649d9beb1e89836bc00cbac",
+      "purpose": "Represents one agent run segment within a session log: its origin, entries, status (success, condition, unknown, transition, or null for the main session), handoff label, input and output messages, parsed skills triage, offered skills, and the channel deliveries logged at its start.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model",
+        "agent-correlation"
+      ],
+      "sig_seen": "export interface Instance {",
+      "hash_seen": "90f35a31479f640dd9be7dd08e8ef68ee3baf28c8171a86779500a9130fb787e"
+    },
+    {
+      "_key": "ba01506df7022e9957496f855998b7c7",
+      "purpose": "Lists the linked worktrees of a project's repository, leaving out the main checkout and the project's own folder, which may itself be a linked worktree. The lister is injectable and defaults to listWorktrees.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "list: optional worktree lister, default listWorktrees"
+      ],
+      "outputs": [
+        "WorktreeInfo[] of the linked worktrees"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function linkedWorktrees(projectRoot: string, list: WorktreeLister = listWorktrees): WorktreeInfo[]",
+      "hash_seen": "24d42806f3497923b10a042799d14b7559840b3ebf245c9b6ab6af8c4acc8230"
+    },
+    {
+      "_key": "ba42c1153e59f18b4165e4511c45d560",
+      "purpose": "Resolves which session log file to tail: the named session's log when a sessionId is given, otherwise the most recently written session's log, falling back to the pre-064 flat legacy path when the project has no session directories.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "sessionId: optional session to read; omitted means the newest session"
+      ],
+      "outputs": [
+        "path to the session log file, which may be the legacy flat path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log",
+        "tailing"
+      ],
+      "sig_seen": "function sessionLogFileFor(projectRoot: string, sessionId?: string | null): string",
+      "hash_seen": "f8c45a255f8d4fd12fcb922da8f178cba8a6f7c004ba94d8d0e8bd2258c1c56a"
     },
     {
       "_key": "c7a42daa0df145cbd8b2b2aeb57f1c6e",
@@ -549,6 +1406,19 @@
       ],
       "sig_seen": "function SessionLogView({\n  instances,\n  activeId,\n  onSelect,\n  sectionRefs,\n  connected,\n  cwd,\n}: SessionLogViewProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "42e1d3f907495d34bd434f4e9b2d9cde3884a53e6fd5fc3b28a5e3437ce51200"
+    },
+    {
+      "_key": "d63fa60afe85b89ead72beec271069e6",
+      "purpose": "Represents an agent's account of which injected skills it loaded and which it skipped with a reason. It is parsed from the JSON report at the end of the agent's final message.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log-model"
+      ],
+      "sig_seen": "export interface SkillsTriage {",
+      "hash_seen": "73637f5ec547a0c92d3fffd680284582f91ba38a5cca83bd58099ef6739c407a"
     },
     {
       "_key": "d9ed967f051994be9708a3c52370bb9b",
@@ -622,6 +1492,43 @@
       "hash_seen": "ec390d940a6e2c2b25fd26eab9001dfe695347ac28c5f81e6af3452372261cd2"
     },
     {
+      "_key": "de23692312c09fa08ce8efbbe97045b5",
+      "purpose": "React provider for worktree logs. It subscribes to worktree log events and polls the worktree list, again when the project changes. It opens each listed worktree that has a log, forgets roots git no longer lists, and remembers a closed worktree so it is not reopened while still listed. A failed listing keeps the current tabs.",
+      "inputs": [
+        "children: the components under the provider"
+      ],
+      "outputs": [
+        "a context provider exposing tabs, sorted by path, and close"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-tabs",
+        "tailing"
+      ],
+      "sig_seen": "function WorktreeLogProvider({ children }: { children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "4772cda0100be67f072549d0ffe055f923b3d69e885284e6690ba13a81dae34d"
+    },
+    {
+      "_key": "e1c8637c8117a808ddd563df9c4facad",
+      "purpose": "Builds the warning for a worktree holding git-ignored paths that exist only there: it lists up to 20 and gives the three ways out (force-add and commit, delete, or waive with the accept-ignored flag). Returns an empty string for an empty list.",
+      "inputs": [
+        "list: the ignored paths",
+        "wtPath: the worktree path"
+      ],
+      "outputs": [
+        "the notice text, or an empty string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "worktree"
+      ],
+      "sig_seen": "function formatIgnoredNotice(list: string[], wtPath: string): string",
+      "hash_seen": "50c74036441d0c96702a9447f294bf0b692d05754dad0902b91cf49815c22bfb"
+    },
+    {
       "_key": "e1cb7d11f23c1341386a1b920111ce29",
       "purpose": "Creates the registry of worktree tabs, each with its own log tail and a live, no-log or removed state.",
       "inputs": [
@@ -658,6 +1565,58 @@
       ],
       "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): \"copied\" | \"present\" | \"failed\"",
       "hash_seen": "6676a28d768f7fb1e71445d6936c14b972478d1e393762ade136d8877db10915"
+    },
+    {
+      "_key": "ec3110f9e43b38629220d249827115d0",
+      "purpose": "Builds the stop message for a worktree with missing dependencies: it forbids dispatching test or review agents and reporting the task as tested until installed, and asks the user to run the install command, since package installs cannot run in the agent sandbox. With an unknown or ambiguous lockfile setup it asks the user which package manager to use instead of guessing a command. Returns null when nothing is missing.",
+      "inputs": [
+        "dir: the worktree root"
+      ],
+      "outputs": [
+        "the stop message string, or null when dependencies are present or not applicable"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function missingDependenciesNotice(dir: string): string | null",
+      "hash_seen": "744925b0c8140a395515b9bd6baefc256b07b037b5372a54dc359d4b1f4060dd"
+    },
+    {
+      "_key": "ec77dcb000cb61e4d20af678bc9219b1",
+      "purpose": "Says whether a node_modules directory holds an actual install. It counts only when it has a non-dot entry or a known install marker, so tool state left by a failed run (such as pnpm's run-state file) does not count.",
+      "inputs": [
+        "nodeModules: the node_modules path"
+      ],
+      "outputs": [
+        "true when installed, false when missing or unreadable"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function hasInstalledModules(nodeModules: string): boolean",
+      "hash_seen": "ea31bd8587dbdab5b234ad16ba2b43769c1bb6fb02e4d721aa67b3a375bc066d"
+    },
+    {
+      "_key": "ef44c07631d9e67df4f3198bf1ad4785",
+      "purpose": "Parses a JSONL session log string into entries, skipping blank lines, lines that are not valid JSON, and any object without a string origin field.",
+      "inputs": [
+        "raw: the JSONL text of a session log"
+      ],
+      "outputs": [
+        "SessionLogEntry[] of the well-formed entries in file order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log",
+        "session-log-model"
+      ],
+      "sig_seen": "function parseLogLines(raw: string): SessionLogEntry[]",
+      "hash_seen": "a1c496bc904b09536ae668164290dd31720d0c56c117e74020f15e07f485f828"
     },
     {
       "_key": "effc4a76e7d123f77add781588091749",
@@ -721,6 +1680,42 @@
       ],
       "sig_seen": "function formatIgnoredTaskProvision(r: IgnoredTaskProvision, taskRel: string): string",
       "hash_seen": "c8cee67f9245ccb132c44df61458cd64023542d59b01af3668d054bd87e9d664"
+    },
+    {
+      "_key": "fa0cb2a2c437ffd5ef2c610eae6b8bd5",
+      "purpose": "Names the git branch a task's worktree is created on, as task-NNN taken from the task number in the filename. A filename with no task number gets no branch name.",
+      "inputs": [
+        "filename: a task file name"
+      ],
+      "outputs": [
+        "branch name such as task-074, or null when the filename has no number"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function worktreeBranchFor(filename: string): string | null",
+      "hash_seen": "bd9fac8c9db8a1a19c7ec659d0b5fa955afc1fe803dd3a7dfd38b3674c257012"
+    },
+    {
+      "_key": "faf7fc0db40c3e58edc4944e40330992",
+      "purpose": "Lists git-ignored paths under a directory using git ls-files, with wholly ignored directories collapsed to one entry; returns an empty list when git fails.",
+      "inputs": [
+        "git: the injected git runner",
+        "cwd: the directory to list"
+      ],
+      "outputs": [
+        "string[] of ignored paths"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "injected-git-runner",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function ignoredPaths(git: GitRunner, cwd: string): string[]",
+      "hash_seen": "f6d8c6f9ba504b38283fd18d1c52471e4a05d543d2dc740e17fc08c6a565c1f3"
     }
   ],
   "edges": [
@@ -731,6 +1726,14 @@
     {
       "_key": "01442f170a17cba105ea0b09242a6a9f",
       "reason": "formatWorktreeInclude renders a WorktreeIncludeProvision as notice text."
+    },
+    {
+      "_key": "02734276401b3f472c648cb5da468820",
+      "reason": "Stores session records in its state map."
+    },
+    {
+      "_key": "030b63497e1ddcbdddaa321dc0767f2b",
+      "reason": "Counts the deliveries recorded on an Instance."
     },
     {
       "_key": "0547b1588db9d864b41604a273c6d40a",
@@ -745,12 +1748,24 @@
       "reason": "Finds the ending session."
     },
     {
+      "_key": "090f90b5a034cdf7636dbcfd9e665562",
+      "reason": "Tests whether the write target is inside the worktree or the main checkout, which decides whether the call is allowed."
+    },
+    {
       "_key": "09d1127465dd98e72bdd838e7e49d57a",
       "reason": "A literal .worktreeinclude entry that names nothing in the main checkout is reported as missing, checked with pathPresent."
     },
     {
+      "_key": "0a12699861fd72ff522d1243fc408f28",
+      "reason": "Resolves the worktree path to its real location so the containment checks compare real paths."
+    },
+    {
       "_key": "0b03fb64f53748f2c752f70d78f267b3",
       "reason": "Copies each listed runtime file."
+    },
+    {
+      "_key": "0d85540b61c669e54eb0b77a77c29af4",
+      "reason": "Gets each tab's title from the session and its stored title."
     },
     {
       "_key": "0ddc7b0119d3a028b114c7eb20a50d09",
@@ -777,24 +1792,52 @@
       "reason": "Git is run through an injected runner."
     },
     {
+      "_key": "1367e944c54a3cc471294a926ce68b28",
+      "reason": "dependencyStatus calls installCommand to build the suggested command when the lockfile names exactly one manager."
+    },
+    {
+      "_key": "148aca879b85d29c51bbc1e78b6939d3",
+      "reason": "Tests whether the target is inside this session's own channel scope folder."
+    },
+    {
       "_key": "155e2ef5ffd07376669b8efff9db07df",
       "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
+      "_key": "16b4d57ca6d77c680c819b22e0e9e63a",
+      "reason": "Declares the component's props type."
     },
     {
       "_key": "17c64902dabf0ad70999b44b6b2d4037",
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
+      "_key": "1a051267b38a0aa00eb69fe913d6b420",
+      "reason": "detectPackageManager returns a PackageManagerDetection describing the lockfiles it found."
+    },
+    {
       "_key": "1b18ad4b27484abeb7ad85097a7ff045",
       "reason": "Matches the requested path against git's spelling."
+    },
+    {
+      "_key": "1d459de39f47a87df1b5db0c283ef979",
+      "reason": "Formats the date and time label shown on each tab."
     },
     {
       "_key": "1d89351ff3cab456986ff4ae5aac2500",
       "reason": "listTracked takes the injected git runner, since the core module may not spawn git itself."
     },
     {
+      "_key": "1dfe5d38729772c211a7d9101d2128cb",
+      "reason": "Orders the tabs by project priority and then by start time."
+    },
+    {
       "_key": "1f2b078c0b6e40c730ac8b216bf55349",
       "reason": ".claude/settings.local.json is merged into the worktree's copy instead of being copied over it."
+    },
+    {
+      "_key": "1f832a4f9ea7b724d4fe58ca3c09e607",
+      "reason": "Resolves the main checkout root to its real path so the containment checks compare real paths."
     },
     {
       "_key": "22cf990ee2b58b792262de1f604a3aae",
@@ -805,8 +1848,16 @@
       "reason": "Every other matched ignored path is copied with copyIgnored, which never overwrites a file already in the worktree."
     },
     {
+      "_key": "2486c8284c57992fb6d494c445bbf840",
+      "reason": "provisionExcludedDirs calls nestedClaudeEntry to keep only the nested .claude entries among the ignored paths."
+    },
+    {
       "_key": "2554d13ccaa5df70d3dba9f53433a603",
       "reason": "Collects the broken folders it finds as BrokenRegistration records."
+    },
+    {
+      "_key": "262d2551d63b525d31246bad58ec653c",
+      "reason": "parseWorktreeList creates each block's record as a WorktreeInfo before filling in its fields."
     },
     {
       "_key": "2878934703664bce929f934b023543c1",
@@ -829,12 +1880,32 @@
       "reason": "Fetches session titles."
     },
     {
+      "_key": "2bfd10557a358d5fcdc50ebdd7d7916c",
+      "reason": "Hands the init event to the reducer, which applies the retention and cap rules."
+    },
+    {
       "_key": "2c7d31c33ce62619898dfd4d41835ee7",
       "reason": "Gets the worktree's ignored paths from git ls-files, the candidate list it then filters."
     },
     {
+      "_key": "2df536165ea7a90ec2923aa045816c9f",
+      "reason": "Reads the session's entries and id to build its title."
+    },
+    {
+      "_key": "2e500c452d0fc19936fa34aeecebcc07",
+      "reason": "Gets the project name shown on each tab."
+    },
+    {
       "_key": "2e649c282aad2be67693e4204d8945d7",
       "reason": "Validates the requested root before opening a tab."
+    },
+    {
+      "_key": "2fb612ade35a967450c2ff7ae0fd1381",
+      "reason": "samePath calls canon to normalise both paths before comparing them."
+    },
+    {
+      "_key": "2ff1208bb98750228e534c3b0d9faefc",
+      "reason": "adoptionVerdict takes WorktreeHolder[] as its holders input and checks the live flag on each one."
     },
     {
       "_key": "31520ad861ed8ee74e32d8bbf7ca12f3",
@@ -847,6 +1918,18 @@
     {
       "_key": "32dc20d77ae7dff61b164738f3c75693",
       "reason": "Types the folded tail event."
+    },
+    {
+      "_key": "33f230f18a4331bfcc967d479d6c8d88",
+      "reason": "tailSessionLog types its init, entry and reset callbacks as SessionLogTailEvents."
+    },
+    {
+      "_key": "3562bcbfd543c3744b96dcd07e872727",
+      "reason": "Calls extractTriage on each fenced block, last first, until one yields a triage."
+    },
+    {
+      "_key": "3684170bae8c79cae03254f92b15d6a2",
+      "reason": "Checks for an interim_settled entry first, so that entry gets its own row."
     },
     {
       "_key": "369038e2462dfbb5596d18d392f6cfcf",
@@ -881,16 +1964,48 @@
       "reason": "Unaccounted skill count shown on the card."
     },
     {
+      "_key": "42a665d18ba8f0c7fa5c020ab82ad476",
+      "reason": "Turns each interim_settled entry into a structured row."
+    },
+    {
       "_key": "467408bfae65168db8eab2ce51a639fb",
       "reason": "De-duplicates sessions by key."
+    },
+    {
+      "_key": "4716922004746e40194e0f8cb01b243c",
+      "reason": "Declares the component's props type."
+    },
+    {
+      "_key": "4805e6b73e516deecc8f8ff7037cf640",
+      "reason": "Returns an InterimSettledRow built from the entry."
+    },
+    {
+      "_key": "49a27aacd809da21b43742512706b8a7",
+      "reason": "sessionLogFileFor uses newestSessionLog to pick the most recently written session's log when no sessionId is given."
     },
     {
       "_key": "4aa6f93414fba2cc2e34e2bf64e0c621",
       "reason": "Formats a provisioning result."
     },
     {
+      "_key": "4ba750fb1e92ffe25a2f69bddaa3c1fa",
+      "reason": "Shortens a file path in a tool-call line to be relative to the project."
+    },
+    {
+      "_key": "4cb949ead969ace9c83c60e442c23524",
+      "reason": "linkedWorktrees calls samePath to drop the entry that is the project's own folder."
+    },
+    {
+      "_key": "50094f8ad0eb5f05fe7fa2707a1f8361",
+      "reason": "Compares the result of mainCheckoutRoot with dir, and a difference means dir is a linked worktree."
+    },
+    {
       "_key": "50463ff9c238b68df231092deee0b446",
       "reason": "Strips the namespace from the wanted agent type."
+    },
+    {
+      "_key": "50fb4bad9800d35d6dfa6e37f7824287",
+      "reason": "Applies the channel-lane check only when the session has a valid channel scope."
     },
     {
       "_key": "529e810c624b1603d058b7a7f297b1b3",
@@ -905,6 +2020,10 @@
       "reason": "Only a linked worktree of the open project is accepted."
     },
     {
+      "_key": "5a57fadd5e002032f4b5ed2a22efe1e2",
+      "reason": "Shows a live worktree's sessions in the shared panes."
+    },
+    {
       "_key": "5d1e3ce55b043b4f3c145ba0bddc1728",
       "reason": "Finds the session receiving an entry."
     },
@@ -917,8 +2036,28 @@
       "reason": "Types the folded event."
     },
     {
+      "_key": "60bd9ba189a206425adbe8d04d7f98e7",
+      "reason": "linkedWorktrees takes a WorktreeLister as its list argument, so a caller can supply the worktree list."
+    },
+    {
       "_key": "60d8d14298b426621ee67f33a2c23ef8",
       "reason": "Renders the right detail panel."
+    },
+    {
+      "_key": "62c8305175aee7b3e50122ac82648b1d",
+      "reason": "Shortens a file path in a tool-call line to be relative to the project."
+    },
+    {
+      "_key": "650be2b5b7832ef61cf20d539bd62172",
+      "reason": "tailSessionLog re-resolves the file through sessionLogFileFor on each poll, because the newest session can change between polls."
+    },
+    {
+      "_key": "68dd38d2c9ebf87bb87e047e3c6229ac",
+      "reason": "Hands the entry event to the reducer, which applies the retention and cap rules."
+    },
+    {
+      "_key": "695467e5e07b8bf31777809892cc26c7",
+      "reason": "tailSessionLog parses the whole file with parseLogLines to build the initial snapshot."
     },
     {
       "_key": "69cd52e618d8e86cd26c5245c947a78f",
@@ -937,6 +2076,18 @@
       "reason": "Reuses the main session fold for a worktree tab's sessions."
     },
     {
+      "_key": "6de792d22de267c62da5c631eff03ff5",
+      "reason": "Extracts the task number from the filename, which becomes the task-NNN branch name."
+    },
+    {
+      "_key": "6ed7da68bd2cf1ef9e519e17b7223cb0",
+      "reason": "Shortens a file path in a tool-call line to be relative to the project."
+    },
+    {
+      "_key": "6f8adbaa6bf9afb6e1d6dc8c6ada3f04",
+      "reason": "worktreeHasLog calls the session-id lookup for the worktree's .claude folder before checking each session's log."
+    },
+    {
       "_key": "71adf66c69b2a0e0b94176bf6474d03f",
       "reason": "Resolves the active workflow's search list."
     },
@@ -945,12 +2096,20 @@
       "reason": "Flags which worktrees have a session log."
     },
     {
+      "_key": "73944c51e3fd236f3f3236fbdd988622",
+      "reason": "Resolves the target path to its real location before the containment checks."
+    },
+    {
       "_key": "750b3851770875feaec9ad84b756119d",
       "reason": "Gives each tab its own tail of that worktree only."
     },
     {
       "_key": "759a5d466b49f50bc41c3d79ecc26d2e",
       "reason": "Tracked files the list matches are named as skipped, since git already puts them in the worktree."
+    },
+    {
+      "_key": "771f6ffc604fe5e1e2270922061585f1",
+      "reason": "Tests the target against a folder to choose between the allow and refuse outcomes."
     },
     {
       "_key": "779ca12956089f0b960b873ea9d3d0e0",
@@ -965,6 +2124,14 @@
       "reason": "Lists skills offered but not reported, shown in red."
     },
     {
+      "_key": "7a50f793985126a37b78784d20e62359",
+      "reason": "parseWorktreeList returns its records as a WorktreeInfo[] array."
+    },
+    {
+      "_key": "7daed36dc36e062b1213aed44422f5ee",
+      "reason": "Takes a WorktreeTab as its input type."
+    },
+    {
       "_key": "7dc8c602965a275f7ab88e5e9bf62156",
       "reason": "Takes the registry options."
     },
@@ -973,16 +2140,44 @@
       "reason": "The Skills Triage section."
     },
     {
+      "_key": "7fc11b1d3f7021e2b95195b802644b1f",
+      "reason": "adoptionVerdict returns an AdoptionVerdict as its result."
+    },
+    {
+      "_key": "7feb90813ee5f472d7c959ad25842c26",
+      "reason": "tailSessionLog parses the file again with parseLogLines on each poll to find the entries appended since the last one."
+    },
+    {
+      "_key": "80d6016c29b4b4392430c103e8b033b9",
+      "reason": "Builds the key used when a session is dismissed."
+    },
+    {
       "_key": "811bff80d0d6d5d00d5dd7f9574d1bcf",
       "reason": "Checks whether a tab's worktree was removed."
+    },
+    {
+      "_key": "81dc223e713adf364e1f08d35a6bdcbb",
+      "reason": "missingDependenciesNotice calls dependencyStatus to decide whether anything is missing before it writes the message."
     },
     {
       "_key": "83d512b387f01bd7fae7afb6d00e4975",
       "reason": "Collects the agent ids that had a side run."
     },
     {
+      "_key": "83fbdcfa6cd03b9a3772c2481d624764",
+      "reason": "Produces the label text shown on each worktree tab."
+    },
+    {
       "_key": "87af908fcfb5713ef8c64077d8d089b9",
       "reason": "Renders the left step list."
+    },
+    {
+      "_key": "8841b5971dd0fa729e8731332ae1920e",
+      "reason": "Gets the label used in the pending, no-log and removed notices."
+    },
+    {
+      "_key": "8a3a1fc0c68320bfbd35f7de2002e996",
+      "reason": "installCommand takes a PackageManager as its manager argument to pick the command form."
     },
     {
       "_key": "8bb45aac5077e628efa60071741d7e25",
@@ -993,8 +2188,28 @@
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
+      "_key": "8bde33db43588380ead1bbb99a2319cf",
+      "reason": "dependencyStatus calls detectPackageManager to find which lockfile the directory has."
+    },
+    {
       "_key": "8c03ff4fcfc8feb36872fd1f2ecc2209",
       "reason": "Compares logged agent types by bare name."
+    },
+    {
+      "_key": "8c3782f1953543a931cc8fca4df788ef",
+      "reason": "parseWorktreeList fills the WorktreeInfo fields for branch, head and the status flags from each block's lines."
+    },
+    {
+      "_key": "8dc347f07a15b7b16d72381c44762b90",
+      "reason": "Tests the target against a folder to choose between the allow and refuse outcomes."
+    },
+    {
+      "_key": "8e442f358815510405c00eecf64998a3",
+      "reason": "Shows the notice for a removed worktree."
+    },
+    {
+      "_key": "8ee4cb754593a5b4ce0199600877eb58",
+      "reason": "Returns the context value type."
     },
     {
       "_key": "912599ef0c5b78929694177fd32325c3",
@@ -1003,6 +2218,10 @@
     {
       "_key": "913bf8c31fcf84c9b91f9111e32cc2e6",
       "reason": "Holds the latest matching run."
+    },
+    {
+      "_key": "9159e8b3f9060ef900dd21b8e86224b7",
+      "reason": "Stores worktree tabs in its state."
     },
     {
       "_key": "929de30cba930bc0530144c74c63a04c",
@@ -1021,8 +2240,16 @@
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
+      "_key": "93e69ec5cab5a82991aa6fc64327278d",
+      "reason": "listWorktrees returns a WorktreeInfo[] list as its result."
+    },
+    {
       "_key": "93f66b958c103f9ba4ba51fdf6bb7e52",
       "reason": "Git is run through an injected runner."
+    },
+    {
+      "_key": "9425ec90e240b195e643d16be4bfa723",
+      "reason": "Tests whether the target is inside the channels folder before the scope check."
     },
     {
       "_key": "95b403eb8cac4da28704a4d39a68d8e5",
@@ -1033,8 +2260,20 @@
       "reason": "Evicts the oldest ended sessions over the cap."
     },
     {
+      "_key": "99759b757416372e94af9e116eb63985",
+      "reason": "provisionExcludedDirs calls ignoredPaths to get the git-ignored candidates from the main checkout."
+    },
+    {
       "_key": "9e08201d6c98869e514dcc21e1d247e4",
       "reason": "Renders the center log."
+    },
+    {
+      "_key": "9e353b1c067e758e1b6cc7b0ff8ffc83",
+      "reason": "Declares the type of the context value it provides."
+    },
+    {
+      "_key": "9efb4904a9df1ed05a951c4754a8b232",
+      "reason": "Shortens the session id to the suffix used in the freeform branch name."
     },
     {
       "_key": "9f399fb17eaafbdf47a4e08775b58424",
@@ -1043,6 +2282,10 @@
     {
       "_key": "a1e488077263655c3436fefd212ca0bd",
       "reason": "Selects among session records."
+    },
+    {
+      "_key": "a208d6255eb20dd998a2d8c1f1bbc7a2",
+      "reason": "listWorktrees calls parseWorktreeList to parse the porcelain output of git worktree list."
     },
     {
       "_key": "a2850d33490fea2d54cfc1d5bc58629a",
@@ -1055,6 +2298,10 @@
     {
       "_key": "a490f23f17ffd9495096d1778d949eec",
       "reason": "Searches the logged runs for the latest one of the agent type."
+    },
+    {
+      "_key": "a4f1128fb7ef1b91ebc08fa0d646ff93",
+      "reason": "worktreeHolders builds a WorktreeHolder for each other session whose pointer file names this worktree."
     },
     {
       "_key": "a56617423d6aa29ca83419ac230b8578",
@@ -1073,12 +2320,24 @@
       "reason": "Takes git as an injected GitRunner because a core module on the app's preview path may not spawn processes."
     },
     {
+      "_key": "a7e0be29ed9f699ffc3234f0b1875020",
+      "reason": "Builds the key used to select a tab and to check whether it can be deleted."
+    },
+    {
       "_key": "a7e3827aa34f871446a6642da61e63e8",
       "reason": "Copies the task file into the worktree."
     },
     {
       "_key": "a97f93c4e6db597147e5aa24357cb5ad",
       "reason": "Keys a new session on init."
+    },
+    {
+      "_key": "aa692b128d0ee982973aa0fe810fca52",
+      "reason": "Takes a SessionRecord's project root and session id as its input type."
+    },
+    {
+      "_key": "ae93f2fc9ec92f07b7bcc167dfc076bb",
+      "reason": "Shortens a file path in a tool-call line to be relative to the project."
     },
     {
       "_key": "b061a7a8bd0a737b71617eac9e7b7cb5",
@@ -1093,12 +2352,24 @@
       "reason": "The returned map holds session records."
     },
     {
+      "_key": "b677341c0f4fb386021f8b0b873f94f6",
+      "reason": "provisionExcludedDirs takes a GitRunner as its git argument to run the untracked-file check in the worktree."
+    },
+    {
+      "_key": "b7d279aff6e530cf55bdd7d60c032a27",
+      "reason": "Returns a SkillsTriage value."
+    },
+    {
       "_key": "b9b16357bf1ac57a415061ea82dd729b",
       "reason": "Delivered payload count shown on the card."
     },
     {
       "_key": "baf85f459a3b684e566824b368d6eb93",
       "reason": "Git is run through an injected runner."
+    },
+    {
+      "_key": "bc3e66d24abd08b3cd35bb98557c9eff",
+      "reason": "dependencyStatus returns a DependencyStatus as its result."
     },
     {
       "_key": "bcba2dec0c831ba10c5cf7daadee1666",
@@ -1113,6 +2384,14 @@
       "reason": "Queries which sessions are deletable."
     },
     {
+      "_key": "c06fd55b8c84d7cb28c535886f93796b",
+      "reason": "Reads a SessionRecord's entries and first-seen time to compute its start time."
+    },
+    {
+      "_key": "c2763e7c5372449b411ab32998a8fc86",
+      "reason": "Uses InterimSettledRow as a row type in its result."
+    },
+    {
       "_key": "c31b47eb4455ca7b4026ae5a29ff194a",
       "reason": "Each card's process rows."
     },
@@ -1123,6 +2402,10 @@
     {
       "_key": "c4b01ba5b372ba16137e5a20bedd218e",
       "reason": "Derives step instances from the selected session's entries."
+    },
+    {
+      "_key": "c50867df784845e4f6c36382ceb152de",
+      "reason": "Lists InterimSettledRow as one of the row types it can return."
     },
     {
       "_key": "c57f4af7bc404f9470b5c0723936e06e",
@@ -1137,12 +2420,28 @@
       "reason": "Shows the delivered badge only when non-zero."
     },
     {
+      "_key": "ccf4e9892cbb2773274e78f0bfda3fa6",
+      "reason": "worktreeHolders builds a WorktreeHolder for the session that holds the task's claim file."
+    },
+    {
+      "_key": "cde50e1c2fa184447b433643d5a46015",
+      "reason": "worktreeHasLog calls the per-session path lookup to get each session's log path before testing whether it exists."
+    },
+    {
       "_key": "ce01813c136ebbbe6a5fa7c2263bf8b5",
       "reason": "Holds the copied state during a listing."
     },
     {
       "_key": "d29be1069c7379b171cc0beb29263f00",
       "reason": "Keeps secret dot-env files out of the copy."
+    },
+    {
+      "_key": "d43c48b31272ed390b27492d87128180",
+      "reason": "Hands the end event to the reducer, which marks the session as ended."
+    },
+    {
+      "_key": "d7e72707e623de6b12176c392e5c0db1",
+      "reason": "Reads an Instance's offered skills and parsed triage to find the dropped ones."
     },
     {
       "_key": "d7ffd08470057357667b015c3b80933a",
@@ -1153,12 +2452,24 @@
       "reason": "Lists the project's linked worktrees."
     },
     {
+      "_key": "de75a66f052afa36eca3739206b860f9",
+      "reason": "sessionLogFileFor uses the per-session path lookup to get a named session's log path instead of building it itself."
+    },
+    {
       "_key": "e003f9b94b77c18c280f796536beed47",
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
       "_key": "e0218c1c14e722f13320b37242bba10d",
       "reason": "The worktree lister is injectable."
+    },
+    {
+      "_key": "e034a48e16cab75cf8ebad2ebf37d207",
+      "reason": "Declares the type of the context value it provides."
+    },
+    {
+      "_key": "e06ae373ef560c81322014629a828656",
+      "reason": "Resolves the target path to a real path for the containment checks."
     },
     {
       "_key": "e13ad574905fda371c362485e472eb64",
@@ -1181,8 +2492,24 @@
       "reason": "provisionWorktreeInclude returns a WorktreeIncludeProvision."
     },
     {
+      "_key": "e8ec76e5ac9897d71e41a1056a82ece6",
+      "reason": "Shows the pending or no-log notice as the empty state."
+    },
+    {
       "_key": "ec6839aafb2ec03c53e5208766a05147",
       "reason": "Takes and returns the tabs state."
+    },
+    {
+      "_key": "ed141a6ac26244121867d41f6e40b3df",
+      "reason": "Hands an incoming log event to the reducer, which applies the retention and reset rules."
+    },
+    {
+      "_key": "ed886890152c169df02445a8f1605c1c",
+      "reason": "Returns the context value type."
+    },
+    {
+      "_key": "eeda605396b0e193ab681ebfb99edb91",
+      "reason": "dependencyStatus calls hasInstalledModules to tell a real install from leftover tool state in node_modules."
     },
     {
       "_key": "eedfccad7eccb132150d8584466a5b7f",
@@ -1195,6 +2522,14 @@
     {
       "_key": "f1974f98fc42a6bc21490c15a3fe9059",
       "reason": "Compares sessions by latest activity."
+    },
+    {
+      "_key": "f53d1aff99184a215899eea90cf2cef9",
+      "reason": "ignoredPaths takes a GitRunner as its git argument so it can run git ls-files through the injected runner."
+    },
+    {
+      "_key": "f704cfa8c0cea530ded105754bbe21da",
+      "reason": "linkedWorktrees returns WorktreeInfo records for the linked worktrees."
     },
     {
       "_key": "f75a72c89ebd842e869348ac7eed5e4c",
@@ -1215,6 +2550,10 @@
     {
       "_key": "fec087ae26cc261981f309069f3764da",
       "reason": "Quotes the temporary index path used to save the stranded work."
+    },
+    {
+      "_key": "ff8c67512ff692cf946e6247ee4bb106",
+      "reason": "Turns each other entry into its display line."
     }
   ]
 }

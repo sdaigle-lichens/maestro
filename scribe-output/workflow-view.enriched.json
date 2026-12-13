@@ -63,6 +63,74 @@
       "hash_seen": "ba9e607d6a8c41f07779cd1f4a72dfa423877526608511005ac55e8b705af84a"
     },
     {
+      "_key": "1d06e05875e2e8cf5d023d40c28a0c95",
+      "purpose": "The inverse of applyWorkflowSpec: rebuilds the spec that would round-trip a saved workflow. It walks success edges from main-session to list the steps, and keeps only labeled condition edges as conditions, because an unlabeled one is not routable.",
+      "inputs": [
+        "wf: the saved workflow",
+        "_instances: unused today, kept for symmetry with applyWorkflowSpec"
+      ],
+      "outputs": [
+        "a WorkflowSpec with name, steps and optional conditions"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "success-path",
+        "condition-edge"
+      ],
+      "sig_seen": "function workflowToSpec(wf: MaestroWorkflowV3, _instances: MaestroInstanceV3[]): WorkflowSpec",
+      "hash_seen": "f8d816cecdade414f7a1b13fdcee33c69273a2cc1e8d77fe0713fecb56f44f64"
+    },
+    {
+      "_key": "2074e2a62d458c406e71dba4724c0c71",
+      "purpose": "Applies a workflow spec to the config in create or update mode and returns the new config and workflow. It rejects create over an existing name, update of a missing name, a step whose agent is not in agents_available, and two steps resolving to the same bare agent. On update, node ids already in the workflow keep their stored position, new nodes are laid out in columns, and condition label offsets are recomputed. Duplicate-agent problems are reported in issues and never used to refuse the write.",
+      "inputs": [
+        "cfg: the current config",
+        "spec: the workflow spec to apply",
+        "mode: create or update"
+      ],
+      "outputs": [
+        "config, workflow, createdInstances, issues and errors"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "workflow-edit",
+        "skill-selection"
+      ],
+      "sig_seen": "function applyWorkflowSpec(cfg: MaestroConfigV3, spec: WorkflowSpec, mode: \"create\" | \"update\"): ApplyWorkflowSpecResult",
+      "hash_seen": "7565f3370cf49e6de9f1e1903ee34968cee3bed2a590e7587583120b35999872"
+    },
+    {
+      "_key": "238a00754a29744ae8dbd2bf42602ba9",
+      "purpose": "Keeps the displayed offset in step with the stored offset whenever its x or y changes, falling back to {x: 0, y: 0} when none is stored, so a save or load shows the saved value.",
+      "inputs": [
+        "storedOffset: the stored {x, y} offset, possibly undefined"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "save",
+        "canvas"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "629bfeb8582a3691f53404161ac63736a6b57222ec29fa6f6491e4aad96b5adc"
+    },
+    {
+      "_key": "240fe1ba6e6ae25487e1488d9ed04b51",
+      "purpose": "Cancels the pending fit timer on unmount, so the fit never runs after the canvas is gone.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "viewport"
+      ],
+      "sig_seen": "useEffect(() => () => clearTimeout(timerRef.current), [])",
+      "hash_seen": "c201bcb5dbe63ffdc39585732cf4113ab9a99c94380faaa9b4d07362a6d9c715"
+    },
+    {
       "_key": "287ada06eb67d7da556732e51fb9512e",
       "purpose": "Converts canvas nodes back to MaestroNodeV3 entries for saving, dropping the synthetic main-session node and keeping the stored id, type, instance, skill and the current position.",
       "inputs": [
@@ -80,6 +148,24 @@
       "hash_seen": "7d8865a7cd5d80cfb685f64a391af833e8cf248ddfca63ef6bb3047149412b58"
     },
     {
+      "_key": "2b0631f66ca62cef7b7ed1446e479027",
+      "purpose": "Returns the attachment point of a box on the given side (left, top, bottom, or right as the default), matching React Flow's Position sides.",
+      "inputs": [
+        "b: the box",
+        "side: the handle side name, or undefined"
+      ],
+      "outputs": [
+        "the handle's Point on that side"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "function handlePoint(b: Box, side: string | undefined): Point",
+      "hash_seen": "e1423824aa815826f4e16601b4121533ffc2c702b76ec0b03d0e39a575428017"
+    },
+    {
       "_key": "2f4b9baebf126979928a93324e8fe375",
       "purpose": "Renames the workflow at a given index in the config's workflows list by copying it with a new name.",
       "inputs": [
@@ -95,6 +181,25 @@
       ],
       "sig_seen": "function renameWorkflow(idx: number, name: string): void",
       "hash_seen": "5b830a6f8aff5450da711d6500f0791cddb395ac0b50e940893e0dd65124376c"
+    },
+    {
+      "_key": "3046807feef3f7a6adbd33fd28b83341",
+      "purpose": "Returns the bezier control point for a handle point on a given side, pushed outward by controlOffset of the distance to the other end.",
+      "inputs": [
+        "p: the handle point",
+        "side: the handle side name, or undefined",
+        "other: the point at the far end of the curve"
+      ],
+      "outputs": [
+        "the control Point"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "function control(p: Point, side: string | undefined, other: Point): Point",
+      "hash_seen": "bab0cb9ddbd70983f22fdfe50817ca1d7816e8fb2ac3743e314e49251810ef1d"
     },
     {
       "_key": "30a0ec962ae2dd0584774a6c9a1c9572",
@@ -153,6 +258,25 @@
       "hash_seen": "10b6d9422adf81a0938eace0640a1b39bef357568ad21b33a6fbc3de790f2a47"
     },
     {
+      "_key": "39a331b7c7b5280a02f7be82bc23d182",
+      "purpose": "Gives every labelled condition edge a label position clear of all nodes. A label already clear keeps the canvas default with no label_offset. Any other label moves into the nearest node-free lane on its source's exit side and stacks vertically against labels already placed, with the offset rounded to the grid.",
+      "inputs": [
+        "workflow: the workflow with its nodes and edges",
+        "skillCount: returns the skill count of an agent instance, default 0"
+      ],
+      "outputs": [
+        "the workflow with label_offset set on the edges that needed one"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "condition-edge",
+        "canvas"
+      ],
+      "sig_seen": "function placeConditionLabels(workflow: MaestroWorkflowV3, skillCount: SkillCount = () => 0): MaestroWorkflowV3",
+      "hash_seen": "6932b430532ad1a69a2e8d076c1856ea77ad56a85b4486a55b64a4ba2f4cbb20"
+    },
+    {
       "_key": "39d189c24f341248e98d04ab5d735e82",
       "purpose": "Resolves the external-change banner by discarding canvas edits and adopting the flagged disk slice as the config and baseline, clamping the active workflow index.",
       "inputs": [],
@@ -165,6 +289,34 @@
       ],
       "sig_seen": "function reloadFromDisk(): void",
       "hash_seen": "327d8c3a9ef0798bd1bb1c3334e1a1a2515730528cd92ced262c752b9af9eb74"
+    },
+    {
+      "_key": "3b114378235e828109cd8757b1fba34e",
+      "purpose": "Clears the checked condition ids whenever the selected instance changes, so one instance's checklist does not carry over to another.",
+      "inputs": [
+        "selectedInstanceId: the effect runs when it changes"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "instance-picker"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "95cd72b2d86c0ba395a31982279edc973c8f2f7263598310a2f9cb5ac80c4670"
+    },
+    {
+      "_key": "3bd8b55aa4dc3564c7b88bc33c7a9699",
+      "purpose": "A canvas coordinate pair, used for handle attachment points, bezier control points and label anchors.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "label-layout"
+      ],
+      "sig_seen": "interface Point {",
+      "hash_seen": "a53ef2ed0f3ac53d720085754c7724340e3ca13d11f47a7002051fbf925864a2"
     },
     {
       "_key": "3ffe546d409009b95c330bb74c46bbd3",
@@ -184,6 +336,19 @@
       "hash_seen": "d5864d9f3c754bf60f54032369edb9116c7a4550bfafe28c5c049dd57dddc98b"
     },
     {
+      "_key": "42690bd05c619e01dc4811b712cb7ca7",
+      "purpose": "A rectangle in canvas coordinates (top-left x and y, width w, height h), used for node footprints and label boxes in the layout math.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "label-layout"
+      ],
+      "sig_seen": "export interface Box {",
+      "hash_seen": "7285a36170695d5577285389a89ea7ab003fb43275328f85d14c68fb70ee6666"
+    },
+    {
       "_key": "4890d35e3dd858670a52172e9c75e91f",
       "purpose": "Replaces the config's skills_available list with the given skill ids when a config is loaded.",
       "inputs": [
@@ -197,6 +362,59 @@
       ],
       "sig_seen": "function setSkillsAvailable(ids: string[]): void",
       "hash_seen": "4e8ed597d16639ebc186b840c1bcc4dc7a22f8f38df54511ff54e92489d6b9fe"
+    },
+    {
+      "_key": "49d749884f930d248c36361064c3fa9e",
+      "purpose": "Returns a copy of a box grown by pad above and below only, adding vertical slack around nodes and labels while x and width stay the same.",
+      "inputs": [
+        "b: the box to pad",
+        "pad: extra room added above and below"
+      ],
+      "outputs": [
+        "the padded box"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "label-layout"
+      ],
+      "sig_seen": "function padY(b: Box, pad: number): Box",
+      "hash_seen": "26ef918a49eaa039e026c8e43fa1666adb61a8d301eb940d4537b9f09eeeb608"
+    },
+    {
+      "_key": "5464b10831efb241420802a71b378bf4",
+      "purpose": "Tests whether two boxes intersect using strict inequalities, so boxes that only touch edge to edge do not count as overlapping.",
+      "inputs": [
+        "a: first box",
+        "b: second box"
+      ],
+      "outputs": [
+        "true when the boxes overlap, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "label-layout"
+      ],
+      "sig_seen": "function overlaps(a: Box, b: Box): boolean",
+      "hash_seen": "b17d1664b25a9a3e3b32d850ab1c1d35f08c9858de2fc94347d0ae65cccfec09"
+    },
+    {
+      "_key": "60a0bbe16a1fdf4579d35849ebe27d17",
+      "purpose": "Turns a signed distance into a bezier control-handle length: half the distance when it is positive, and for a back-routed (negative) distance a curvature-scaled square-root bulge so the curve loops out.",
+      "inputs": [
+        "distance: signed distance between a point and the other end"
+      ],
+      "outputs": [
+        "the control handle length"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "function controlOffset(distance: number): number",
+      "hash_seen": "84ac4017339699cfbe2459f64eb556caa582557c118c8ec3c14b7c5bc31e55ff"
     },
     {
       "_key": "671ac9e2ed15982e82bf91d1ac9abb4c",
@@ -214,6 +432,25 @@
       ],
       "sig_seen": "function blankInstancePicker(defaultAgent = \"\"): InstancePickerValue",
       "hash_seen": "4728c4c3ba4247657f5115d3e5d67492e124043958b4fe46dd357e7d8a8d679f"
+    },
+    {
+      "_key": "6cd11e901387f50a9f256e5edb286aa6",
+      "purpose": "Gives a workflow node's footprint: human and manager review nodes get a fixed human size, agent nodes add one chip height per attached skill, and other nodes get the base node size.",
+      "inputs": [
+        "n: the workflow node, with its position and type",
+        "skillCount: returns the skill count of an agent instance"
+      ],
+      "outputs": [
+        "the node's Box at its position"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas",
+        "skills-available"
+      ],
+      "sig_seen": "function nodeBox(n: MaestroNodeV3, skillCount: SkillCount): Box",
+      "hash_seen": "0db11aad8d3e9ce21f12f700182d083a06d6c0e0c5aa5dc516a0805b4b418643"
     },
     {
       "_key": "6e0b21968a292285466d1906e4a8aed6",
@@ -250,6 +487,22 @@
       "hash_seen": "4224cdbee0d9f483a548e24f99282ce240d627d9f9625b54e2de257b90e473cf"
     },
     {
+      "_key": "7cbcf4a0189c1f2c8dbc8afbeb26c377",
+      "purpose": "When the workflow name changes, schedules a fitView with 0.4 padding after 50 ms, so the incoming workflow's nodes are drawn first. A newer switch or an unmount cancels the pending fit so it never runs against a replaced workflow.",
+      "inputs": [
+        "workflowName: the current workflow name",
+        "fitView: the React Flow fit function"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "viewport"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "43f133956598bb3afeacb5777ab5ff5ccff17d8bfa2fb743d3c88b2dbd696427"
+    },
+    {
       "_key": "7ce2307b6a34b31ee9dc2b3fc2dffa6b",
       "purpose": "Folds the on-disk workflow slice into the edit state: no-op when unchanged, adopt as baseline when it matches the canvas, take the disk slice when the canvas is clean, otherwise keep edits and raise externalChange.",
       "inputs": [
@@ -271,6 +524,27 @@
       "hash_seen": "0753cc1bacfcc6a39e29e8d91a6a7330db6a5aa527a08a4990f0f27079eb22f6"
     },
     {
+      "_key": "7de7b564bb75be9a9886451e3844e596",
+      "purpose": "Computes where a condition-edge label sits: the midpoint (t = 0.5) of the cubic bezier between the source and target handles, using the default right and top sides when no handle is given.",
+      "inputs": [
+        "source: the source box",
+        "target: the target box",
+        "sourceHandle: optional source side",
+        "targetHandle: optional target side"
+      ],
+      "outputs": [
+        "the label anchor Point"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "condition-edge",
+        "canvas"
+      ],
+      "sig_seen": "function bezierLabelAnchor(source: Box, target: Box, sourceHandle?: string, targetHandle?: string): Point",
+      "hash_seen": "fb823234f5676dcf7758cea7d8f3d73c6dd993980c263815735479525dbff1bf"
+    },
+    {
       "_key": "8447d78379ebcae21c5fd613dad16993",
       "purpose": "Seeds the workflow store from loader data: on the same project it reconciles the disk slice against the baseline without discarding edits, and on a project switch it replaces the config and resets the active workflow index.",
       "inputs": [
@@ -287,6 +561,34 @@
       ],
       "sig_seen": "function seedWorkflowStore(config: MaestroConfigV3, projectRoot: string): void",
       "hash_seen": "044218587d2b42d6f292ff9042a36acb099ac48e87d3552251a8faefabaf4aa7"
+    },
+    {
+      "_key": "852adec0ae3530b2230f2c15322402e6",
+      "purpose": "Callback that returns how many skills are attached to a seeded agent instance; each skill makes that node taller.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "label-layout"
+      ],
+      "sig_seen": "type SkillCount = (instanceName: string) => number;",
+      "hash_seen": "ff52b23d78aea21b9fb53103f608d6bebf260c9e8f7fa29393c893d14e3755b8"
+    },
+    {
+      "_key": "8e57ef2375ef9f985b12aedaf76d5cf5",
+      "purpose": "Closes the step kebab menu when a mousedown lands outside it. The listener is attached only while the menu is open and is removed on cleanup.",
+      "inputs": [
+        "menuOpen: the effect runs only while this is true"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb"
     },
     {
       "_key": "9810cac22aa82f7eb78c4379a7cd4787",
@@ -321,6 +623,21 @@
       "hash_seen": "bab401441df3abae836cb0a71d6327d2bbb1497396e63dbc646d6cabd0efc246"
     },
     {
+      "_key": "995aba205773ac5923b4fa5aefcf19b1",
+      "purpose": "Closes the kebab menu on a mousedown outside its container while the menu is open, and detaches the listener on cleanup. Same outside-click logic as effect-401, at its own line.",
+      "inputs": [
+        "menuOpen: the effect runs only while this is true"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb"
+    },
+    {
       "_key": "9c516b533801d5178c37752cf6d7cf80",
       "purpose": "Renders nothing; re-runs fitView after a short delay whenever the active workflow name changes, cancelling any pending fit on a newer switch or unmount.",
       "inputs": [
@@ -338,6 +655,54 @@
       "hash_seen": "103afd85e9da32939f444323d0a25ae333d8431f64094dffe4015a5ed087469a"
     },
     {
+      "_key": "a2b814a79aa417e2cfdb5693035ae0b6",
+      "purpose": "Rebuilds the React Flow nodes and edges from the incoming workflow. On a workflow switch it clears the selection and rebuilds. It skips the echo of the canvas's own last emitted change. It lays out with dagre when no node has a saved position, and otherwise aligns the main session.",
+      "inputs": [
+        "workflow: the incoming workflow",
+        "instances: the instance list",
+        "workflowKey: identifies the workflow for switch detection"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reconcile",
+        "external-change"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "4a8a2110b67342e032194e45a4790ae754b542faf73bc75c21afd1c400f09c15"
+    },
+    {
+      "_key": "aaa6204c437c006ca10dfd6b980c7242",
+      "purpose": "Keeps a light or dark mode value in sync with the dark class on the document element. It reads the class on mount and observes later class changes with a MutationObserver, disconnecting on unmount.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "6b72d090d0ba6a7479e18ac3c80a1395cb3596cc27d70c8405a011ec526d08e4"
+    },
+    {
+      "_key": "b151afa36c6916db87c48a0447024029",
+      "purpose": "Lists the node-free vertical corridors between node columns, plus the open space left of the leftmost node and right of the rightmost one, where condition labels can go. main-session is excluded so it does not narrow the first gutter.",
+      "inputs": [
+        "boxes: the node boxes of the layout"
+      ],
+      "outputs": [
+        "lanes, each with start, end and center"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "function freeLanes(boxes: Box[]): { start: number; end: number; center: number; }[]",
+      "hash_seen": "978efbd690ae1e8a5fae4a62bf0e75fd116c44e37504e3bde47ac448193ac36d"
+    },
+    {
       "_key": "b746946fac5a3833930d2190b2f24e70",
       "purpose": "Replaces the config's agents_available list with the given agent ids when a config is loaded.",
       "inputs": [
@@ -351,6 +716,37 @@
       ],
       "sig_seen": "function setAgentsAvailable(ids: string[]): void",
       "hash_seen": "d31396274887926364398dfa174bcfca17e051564a862f511a934cc5522f629b"
+    },
+    {
+      "_key": "b919c9478e04ede535924b9ac2ce256e",
+      "purpose": "The parsed form of one workflow step token: its node id, its step type (agent, human_review, manager_review or skill), and the instance name for agent steps or the bare skill id for skill steps.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "step-id-parsing",
+        "instance-reference"
+      ],
+      "sig_seen": "interface ParsedStep {",
+      "hash_seen": "c01e736bdcd1a134e6cb29a6722f7ce8097f6722d6ab195c7a00c6113e1774d7"
+    },
+    {
+      "_key": "bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "purpose": "Returns the box of a label centred on the given point, at the fixed label size.",
+      "inputs": [
+        "at: the centre point of the label"
+      ],
+      "outputs": [
+        "the label's Box"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "function labelBox(at: Point): Box",
+      "hash_seen": "57622103081c515f05884d61b32138e5ac46767df64531410918d80149011c44"
     },
     {
       "_key": "ce1b8d9b76fe1137c0d381e135c363c4",
@@ -428,6 +824,23 @@
       "hash_seen": "5c75c89de8689b303934592a88e2c5f8c1c16e7ea74324050340372bf0fb2f74"
     },
     {
+      "_key": "dee9ac6e83b5b6855a263a4a66250af5",
+      "purpose": "Drops checked condition ids whose edge no longer exists, for example when the edge was deleted from the standalone condition panel or the instance was removed. It returns the previous set when nothing changed, so state does not churn.",
+      "inputs": [
+        "relatedConditionEdges: the current related condition edges"
+      ],
+      "outputs": [
+        "the pruned set of checked condition ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reconcile"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "66d6d9576732732ff23a69700c28bb672ff2bc0fe9da651ea34459b2b160decc"
+    },
+    {
       "_key": "e0e9322f6858c7472af458221a391a4a",
       "purpose": "Maps workflow edges to React Flow edges: success edges leave from the bottom and enter at the top, condition edges leave from the right with an orange dashed animated style, and the original maestro edge is kept in data.",
       "inputs": [
@@ -444,6 +857,44 @@
       ],
       "sig_seen": "function workflowToRfEdges(workflow: MaestroWorkflowV3): Edge[]",
       "hash_seen": "104e1630cb223c7cf3d30ad5b36e118d1f26529e1c880392ff2b24035caad7fa"
+    },
+    {
+      "_key": "f1a95d789087219ffb80856fd16ce3e5",
+      "purpose": "Rounds a value to the offset grid and turns a negative zero into 0, so maestro.json never gets an odd-looking -0.",
+      "inputs": [
+        "v: the value to round"
+      ],
+      "outputs": [
+        "the value rounded to a multiple of the offset grid"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "function roundToGrid(v: number): number",
+      "hash_seen": "e47d1d6255f3abb7b76acb525fd2234f42d1506443aa17bceecd5a6ff7d6c77a"
+    },
+    {
+      "_key": "f6488d6bcc0f2a7f0f212431a2ffd1be",
+      "purpose": "The canvas node for a human or manager review step, drawn as a diamond. It has a kebab menu with Delete, a bottom button that adds the next step, and left and right condition buttons that both open the add-condition action for this node.",
+      "inputs": [
+        "data.maestroNode: the review step",
+        "data.onDelete, onAddNext, onAddConditionEdge: callbacks",
+        "data.isPickingConditionSource: highlights the side buttons",
+        "selected: whether the node is selected"
+      ],
+      "outputs": [
+        "the rendered node markup"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas",
+        "condition-edge"
+      ],
+      "sig_seen": "function HumanStepNode({\n  data,\n  selected,\n}: NodeProps & {\n  data: {\n    maestroNode: MaestroNodeV3;\n    onDelete?: (id: string) => void;\n    onAddNext?: (id: string) => void;\n    onAddConditionEdge?: (id: string) => void;\n    isPickingConditionSource?: boolean;\n  };\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "f296ae9fef11117eff785caa11fc6ba0ed8da77d33e5b968500828087e44f9f6"
     }
   ],
   "edges": [
@@ -456,8 +907,16 @@
       "reason": "The condition-add path calls findSuccessTerminalId to locate the end of the success chain."
     },
     {
+      "_key": "0a09e298475e9f7637ee732625610f57",
+      "reason": "placeConditionLabels uses labelBox to get the rectangle of a label placed at its anchor."
+    },
+    {
       "_key": "0cf7247a11f3bf139b00776f7bdc3377",
       "reason": "The condition picker state is typed with the InstancePickerValue type."
+    },
+    {
+      "_key": "0d044fda2ad167c560703c8aa09902fa",
+      "reason": "labelBox returns a Box because a label occupies a rectangle that must be checked for overlaps."
     },
     {
       "_key": "0dc9a3494543e7d91ae1274acb414abd",
@@ -484,6 +943,14 @@
       "reason": "The add-step path uses isSuccessEdge to find the edge displaced by an insertion."
     },
     {
+      "_key": "17f6e408c79ead743e3a4dd0f3f02324",
+      "reason": "Turns the spec steps into node ids to form the success path, starting at main-session."
+    },
+    {
+      "_key": "18aa2d879637fefcc0a7f7c1e6b0b2c9",
+      "reason": "placeConditionLabels takes the skill count callback so nodeBox can size agent nodes."
+    },
+    {
       "_key": "198ac6b5f814e8944959bb4c9db0291c",
       "reason": "pushChange converts React Flow edges back into maestro edges via rfEdgesToMaestroEdges."
     },
@@ -498,6 +965,10 @@
     {
       "_key": "21d07ac6e0f5692cf5d095c3b3b1b299",
       "reason": "reconcileWorkflowSlice's state parameter is typed as WorkflowEditState."
+    },
+    {
+      "_key": "246bfb1e311fb23468a4983e7b3acf87",
+      "reason": "placeConditionLabels uses overlaps to check each candidate label against nodes and already placed labels."
     },
     {
       "_key": "284fa68f21400565db1c9a583cebda93",
@@ -516,6 +987,10 @@
       "reason": "The add-condition confirm path resolves the picked instance via resolveInstanceFromPicker."
     },
     {
+      "_key": "2dadafee3abec8e91225c1569b92dcf1",
+      "reason": "Gets the node id of each condition endpoint, so one not on the success path is placed in the side column."
+    },
+    {
       "_key": "3010d9f021815ef7e74cb0bfca5e38dc",
       "reason": "The canvas mounts FitViewEffect inside the React Flow provider so it re-fits on workflow switch."
     },
@@ -528,12 +1003,36 @@
       "reason": "The selected-instance side panel mounts InstanceSkillPicker to edit loaded and referenced skills."
     },
     {
+      "_key": "3202ac9fba015733c6091c15fd8d88f7",
+      "reason": "bezierLabelAnchor uses handlePoint to find the source attachment point."
+    },
+    {
       "_key": "3207066a293bdf15a5def27f2560be9a",
       "reason": "The sync effect builds React Flow nodes from the workflow via workflowToRfNodes."
     },
     {
+      "_key": "33cc288757cda046d6be211953674d5b",
+      "reason": "control uses controlOffset to set how far the control point is pushed outward."
+    },
+    {
+      "_key": "34f75399c1abae4e0d3ff75b1e05e6dd",
+      "reason": "placeConditionLabels works with Box values for nodes, obstacles and placed labels."
+    },
+    {
       "_key": "3690102350eb6903ef5960e48775d2df",
       "reason": "reconcileWorkflowSlice calls deepEqual to test whether the canvas matches the disk slice."
+    },
+    {
+      "_key": "379a585c204b9a7486afe22a69899da9",
+      "reason": "bezierLabelAnchor uses control to place the source-side control point of the curve."
+    },
+    {
+      "_key": "3a6c1accbe0e8af2f20dc0afce05d63d",
+      "reason": "placeConditionLabels uses nodeBox to get the footprint of every node."
+    },
+    {
+      "_key": "3bb03a6be6782c93733fae37b9ca1552",
+      "reason": "Gets the node id of a condition's source when building its edge."
     },
     {
       "_key": "3c996e791388a1bb479e79c82a022704",
@@ -544,8 +1043,16 @@
       "reason": "The page mounts WorkflowCanvas for the active workflow."
     },
     {
+      "_key": "48eb8ea94b6749d88417918360259aa4",
+      "reason": "handlePoint takes a Box because the handle location is a point on that box's edge."
+    },
+    {
       "_key": "4c9713a6f612220c7a2a73256a837f06",
       "reason": "The add-step path creates the success edge from the source to the new node via makeSuccessEdge."
+    },
+    {
+      "_key": "4f0844543702779906c452c62a34f41e",
+      "reason": "freeLanes takes the node Box list because the free corridors are the gaps between those boxes."
     },
     {
       "_key": "4fb56b924685c16974be281d19d9f4ab",
@@ -556,16 +1063,44 @@
       "reason": "blankInstancePicker is declared to return an InstancePickerValue."
     },
     {
+      "_key": "53c92592b98357591ea0c57808c16770",
+      "reason": "labelBox takes a Point because a label is centred on an anchor point."
+    },
+    {
       "_key": "57ba825c74c3e93833f568aabe7628f8",
       "reason": "deleteNode uses isSuccessEdge to find the incoming success edge of the deleted node."
+    },
+    {
+      "_key": "5ddc270ce3b5a1ca9a365cbe2fac935f",
+      "reason": "padY takes and returns a Box, so the padded result can be tested with overlaps like any other box."
     },
     {
       "_key": "5e18d29c178894f12daed75652725e3e",
       "reason": "resetAddStep resets the add-step picker to a blank value via blankInstancePicker."
     },
     {
+      "_key": "5e5d897aba7ede9e21e89e5b852374f5",
+      "reason": "overlaps takes Box arguments because it tests two rectangles."
+    },
+    {
+      "_key": "60cc1d0c3ce3531711475d85f5c65704",
+      "reason": "placeConditionLabels uses freeLanes to get the corridors a label can move into."
+    },
+    {
+      "_key": "67db2d63ddeb08ae6953b917afbc747f",
+      "reason": "Builds the success edge between each pair of consecutive steps."
+    },
+    {
       "_key": "680138add3dcb1e12aeb13bb6a0b8e11",
       "reason": "InstanceSkillPicker's modeOf helper is annotated to return a SkillMode."
+    },
+    {
+      "_key": "68eab99518386ff56ca9d8ba946e1104",
+      "reason": "placeConditionLabels uses padY to add the node slack that decides whether a label is clear."
+    },
+    {
+      "_key": "6feafe43f1ab8ca04f6eaf94bd35d862",
+      "reason": "placeConditionLabels keeps its placed labels as a list of Box values so later labels avoid them."
     },
     {
       "_key": "72148c28b4c4491875dc5578168090d0",
@@ -574,6 +1109,10 @@
     {
       "_key": "756cade19479e575d41f98f18cd86192",
       "reason": "seedWorkflowStore calls workflowSlice on the incoming config to reconcile it against the current state on the same-project path."
+    },
+    {
+      "_key": "7aaeb8aefc83e463b524722b183ab1be",
+      "reason": "placeConditionLabels uses labelBox to test each shifted candidate position for a label."
     },
     {
       "_key": "7bd17bcf6ca8f1d57aff309ec1990c4d",
@@ -608,6 +1147,10 @@
       "reason": "The loader effect seeds the store from loader data via seedWorkflowStore."
     },
     {
+      "_key": "8958553673b76bbfde00981a6a3f1d1b",
+      "reason": "resolveAgentInstance compares agent names without their plugin prefix, so a prefixed and a bare name match."
+    },
+    {
       "_key": "8cd628834a39e43ed01f3348b178f403",
       "reason": "InstanceSkillPicker's setMode helper takes a SkillMode parameter."
     },
@@ -620,8 +1163,20 @@
       "reason": "changeImplAgents calls the reseed IPC through callMain for the corrected implementation chain."
     },
     {
+      "_key": "904147eb689c36f76a65717118afdeb1",
+      "reason": "nodeBox needs the skill count to size agent nodes taller for each attached skill."
+    },
+    {
       "_key": "935183d5642a77d79e5f7812fb0d601f",
       "reason": "blankInstancePicker calls emptySelection to build the empty skill selection it returns."
+    },
+    {
+      "_key": "9417a2c7da06dc57022d0aa072843ac7",
+      "reason": "bezierLabelAnchor returns a Point because the label anchor is a point on the curve."
+    },
+    {
+      "_key": "98189b98878097a22b9a95e5496a47c5",
+      "reason": "bezierLabelAnchor uses handlePoint to find the target attachment point."
     },
     {
       "_key": "98dc0b149f1e099eb98bad485bfdca33",
@@ -632,16 +1187,44 @@
       "reason": "The condition picker's initial state is set to a blank value via blankInstancePicker."
     },
     {
+      "_key": "9f41ad949ec45e2e6eccb94034f19fdc",
+      "reason": "placeConditionLabels uses the clear check, which takes a Box, to decide each candidate."
+    },
+    {
       "_key": "a071199fecb0ed31630457da5aacded4",
       "reason": "The page mounts the ExternalChangeBanner to show a disk change the canvas must resolve."
+    },
+    {
+      "_key": "a08ea1eb1705a2a513e70715055f8dc5",
+      "reason": "placeConditionLabels uses bezierLabelAnchor to find where a label sits on its curve before any move."
     },
     {
       "_key": "a0fb6821a9efca0ea0c2d1b0ebcfcd81",
       "reason": "changeImplAgents calls storeReplaceConfig to replace the config with the reseeded one."
     },
     {
+      "_key": "a1a08f1cd6b395cc096ad43b04d7b9ca",
+      "reason": "placeConditionLabels uses labelBox to test whether the label at its anchor is already clear."
+    },
+    {
+      "_key": "a1be93b4535321b4a32760e758b978ba",
+      "reason": "control uses controlOffset to set the vertical push for a top handle."
+    },
+    {
+      "_key": "a2492b3f849f1b0d26620a23b2c8e67c",
+      "reason": "placeConditionLabels uses roundToGrid to snap the candidate offset to the grid."
+    },
+    {
       "_key": "a3a874c63546dfd961506f69b78ee0e7",
       "reason": "The add-step path re-attaches the displaced downstream node with makeSuccessEdge."
+    },
+    {
+      "_key": "a51fcc70d341b401c796021ea7efe83b",
+      "reason": "resolveAgentInstance strips the prefix of each available agent to check that the named one is offered before creating an instance."
+    },
+    {
+      "_key": "a7807c4a65829405eb41c8ca510cfa83",
+      "reason": "placeConditionLabels uses overlaps again to test the node obstacles inside its clear check."
     },
     {
       "_key": "acf8894cceb47fd11c273d88fa370069",
@@ -654,6 +1237,14 @@
     {
       "_key": "b5314f9b54f9906cb066e1e96f4b8cdb",
       "reason": "The sync effect runs applyDagreLayout when the workflow has no saved node positions."
+    },
+    {
+      "_key": "b5ce57a0d440549ddcaa678d79fcf579",
+      "reason": "Picks which side each condition edge leaves from; an existing route keeps its stored side."
+    },
+    {
+      "_key": "b7ae675cde379a462e98a65a8553d4b3",
+      "reason": "bezierLabelAnchor takes the source and target as Box values to place the curve between them."
     },
     {
       "_key": "bd5c2626e2840e9247ff8e17f03301f7",
@@ -676,12 +1267,20 @@
       "reason": "reconcileWorkflowSlice's diskSlice parameter is typed as WorkflowSlice."
     },
     {
+      "_key": "ced6b79af9e09671903aec4648f7fb6c",
+      "reason": "Gets the node id of a condition's target when building its edge."
+    },
+    {
       "_key": "cee5c2ccc817800f9e5d6c409ebd3b89",
       "reason": "The add-step modal mounts InstancePicker for agent steps."
     },
     {
       "_key": "d465a0f9d56486f7b3561d11e29941f3",
       "reason": "resetConditionState resets the condition picker to blank via blankInstancePicker."
+    },
+    {
+      "_key": "d5d440bb3d73ffc28796988e756611b5",
+      "reason": "control uses controlOffset to set the horizontal push for a right handle."
     },
     {
       "_key": "d6129af29395b46c4a876e0e51076b2f",
@@ -700,6 +1299,10 @@
       "reason": "changeImplAgents wraps the reseed IPC in callMain."
     },
     {
+      "_key": "de98a34f956ec778eeab17a5da168d8a",
+      "reason": "placeConditionLabels uses roundToGrid to snap the initial horizontal offset toward the lane centre."
+    },
+    {
       "_key": "e3ee01bb01637cd0189a000af80296ba",
       "reason": "deleteNode calls makeSuccessEdge to re-join the predecessor to the successor."
     },
@@ -708,16 +1311,44 @@
       "reason": "openConditionModal seeds the condition picker with a blank value via blankInstancePicker."
     },
     {
+      "_key": "e56378eccb4429742528753d2cc49737",
+      "reason": "buildNode parses the step token to get its node id and type, and reuses a node already placed."
+    },
+    {
+      "_key": "e5f31b0d0ab05d988c0f721a1349639a",
+      "reason": "control uses controlOffset to set the vertical push for a bottom handle."
+    },
+    {
+      "_key": "e69b55036de43d789b9c57362b558797",
+      "reason": "handlePoint returns a Point because it gives the exact coordinates a curve attaches to."
+    },
+    {
       "_key": "ea8d456b6ff71ce3780de94050d64cc8",
       "reason": "reconcileWorkflowSlice builds the canvas-side slice via workflowSlice."
+    },
+    {
+      "_key": "ed5f452defb2b5654996f9cdcc08b7c8",
+      "reason": "buildNode keys placed agents by bare name, to refuse two instances of the same agent in one workflow."
     },
     {
       "_key": "ee40b9658889507575943e7ccd1792a1",
       "reason": "The add-step picker's initial state is set to a blank value via blankInstancePicker."
     },
     {
+      "_key": "eed6d57cb8be692946bf78ae68121fb0",
+      "reason": "placeConditionLabels uses labelBox to record the fallback position when no candidate is clear."
+    },
+    {
+      "_key": "f4db3cea4c488f0a727884638675b14d",
+      "reason": "nodeBox returns a Box because the layout tests node footprints with overlaps and lane math."
+    },
+    {
       "_key": "f58520d13f480f843f155e5bc862c437",
       "reason": "The agent-id prompt path adds an agent via setAgentsAvailable."
+    },
+    {
+      "_key": "f64afbe24178361652dd16f4323d5243",
+      "reason": "control returns a Point because it is a bezier control point."
     },
     {
       "_key": "f75ac78c1faa0612224f58918b634fb1",
@@ -732,12 +1363,24 @@
       "reason": "The agent checkbox path toggles the agent list via setAgentsAvailable."
     },
     {
+      "_key": "fa8011f558dd71d5fcda175d95ec0088",
+      "reason": "placeConditionLabels uses padY to add the label slack that keeps placed labels apart."
+    },
+    {
       "_key": "fad02e1579ea0304b3bfca21aaca3c2f",
       "reason": "The sync effect calls hasSavedPositions to choose between dagre layout and saved positions."
     },
     {
+      "_key": "fbaf1295991118d00084abc3565d06ec",
+      "reason": "bezierLabelAnchor uses control to place the target-side control point of the curve."
+    },
+    {
       "_key": "fe01970c84f9526528ff6be34f3f5507",
       "reason": "The add-step path calls replaceSuccessEdgeFrom so the new node is the only success successor of the source."
+    },
+    {
+      "_key": "ff7fb2cc168b615d3d5200903d5adf06",
+      "reason": "Reports duplicate agent types in the resulting config, without repairing them or refusing the write."
     },
     {
       "_key": "ffb29e7b7017b97b87848f2d513cceee",

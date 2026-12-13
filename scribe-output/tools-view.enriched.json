@@ -1,0 +1,675 @@
+{
+  "concept": "tools-view",
+  "vertices": [
+    {
+      "_key": "1885fcb5c9d1768b85149cfdd4cae11e",
+      "purpose": "Returns the file names to try for a command on the given platform: on win32 the .cmd, .exe and .bat variants come before the bare name, on every other platform only the bare name.",
+      "inputs": [
+        "base: the bare command name, e.g. ccusage",
+        "platform: the Node platform string"
+      ],
+      "outputs": [
+        "candidate file names in preference order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats"
+      ],
+      "sig_seen": "function names(base: string, platform: NodeJS.Platform): string[]",
+      "hash_seen": "30c840b2ed09d4db8c5628627ca64d479b0446caf16dbe9fabdbe9ac05aa3dc8"
+    },
+    {
+      "_key": "21e8797c2cac9569d61bd7ad9c42ab3e",
+      "purpose": "Link button with a plus icon that opens one of the four create forms: marketplace, plugin, subagent or skill.",
+      "inputs": [
+        "to: one of the four create routes",
+        "label: the button text"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "create-flow"
+      ],
+      "sig_seen": "function CreateLink({\n  to,\n  label,\n}: {\n  to: \"/create-marketplace\" | \"/create-plugin\" | \"/create-subagent\" | \"/create-skill\";\n  label: string;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "c420d36a5c49752b9b00a19e63937db2e141348044d9c3cb2e18b37684fc6a9b"
+    },
+    {
+      "_key": "310b35081541b772454f7695d5ff1c95",
+      "purpose": "Formats a token count with US thousands separators for the usage cards.",
+      "inputs": [
+        "n: the token count"
+      ],
+      "outputs": [
+        "the formatted string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats"
+      ],
+      "sig_seen": "tokens(n: number): string",
+      "hash_seen": "684b5ff1d67fc8664adcf990ac7c1b4f9d85153940c1ef6eab07501a370b65f7"
+    },
+    {
+      "_key": "35614ec40a8f38c2ae0d8f152022726c",
+      "purpose": "Finds where a usable ccusage is, in preference order, without spawning anything: the app's vendored copy first, then the project's node_modules/.bin, then the claude CLI's expanded search directories, then npx pinned to PINNED_CCUSAGE_VERSION. Availability is checked on the filesystem, so the not-installed message can show before Run is pressed. Returns source none when nothing is found.",
+      "inputs": [
+        "projectRoot: the project folder, may be empty",
+        "opts: resolve options such as platform and skipVendored"
+      ],
+      "outputs": [
+        "CcusageCli with source local, npx or none, the bin path or null, and the list of searched directories"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats",
+        "pinned-version"
+      ],
+      "sig_seen": "function resolveCcusage(projectRoot: string, opts: CcusageResolveOptions = {}): CcusageCli",
+      "hash_seen": "2656c90b4e005562ffbbc1dd3de290c79bae2be464756ebde493223f0c636140"
+    },
+    {
+      "_key": "41454b695d13d32404b10b1ddd82b3c1",
+      "purpose": "Reads the command table from the project's claude-code docs file. It keeps each row with a command and a description, skips the markdown separator row and strips backticks from the command. It returns an empty list when there is no project or the file cannot be read.",
+      "inputs": [
+        "projectRoot: the project folder, may be empty"
+      ],
+      "outputs": [
+        "ClaudeCommand list, empty when there is no project or no file"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "plugin-list",
+        "read-only-tab"
+      ],
+      "sig_seen": "function readClaudeCommands(projectRoot: string): ClaudeCommand[]",
+      "hash_seen": "5d9ce17f37864b32e55fc4f9d2bb90460d5a1b2965f7d246491c320dc0ed915e"
+    },
+    {
+      "_key": "4b04748942fe29c2ded8005256ea5158",
+      "purpose": "One labelled figure card on the usage tab: the value in the primary colour in monospace, with a small uppercase label beneath it.",
+      "inputs": [
+        "label: the caption",
+        "value: the already-formatted figure"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats"
+      ],
+      "sig_seen": "function StatCard({ label, value }: { label: string; value: string }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "3d9c514221120e6115c1b03044046bf2e30e2916ab605f0966d5d7518428a6ce"
+    },
+    {
+      "_key": "50abe822a76e0fa23439f71cabaafe98",
+      "purpose": "The /skills route. It loads the skills for the viewed project, lets the user set each skill's tags, and starts the update-skill-tags session in the Claude pane with no confirmation step in between. If loading fails it shows an error card. The Update button is disabled when no project is open. A project selector switches which project is viewed without changing the app's open project.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-tags",
+        "viewed-project"
+      ],
+      "sig_seen": "function SkillsPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "0d9aaf5aec2e2fc37bcb9ee6fd7af6563a49d39b3ffd5a99e165293645c667ee"
+    },
+    {
+      "_key": "5a1e0e928cf480083bd4c48e4c0bdc17",
+      "purpose": "Renderer wrapper that sends the preview's single-use token and the view to the main process, which runs only the invocation that token authorises.",
+      "inputs": [
+        "token: the single-use token from the preview",
+        "view: the usage view"
+      ],
+      "outputs": [
+        "a promise of the UsageStatsResult"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview-then-run",
+        "usage-stats"
+      ],
+      "sig_seen": "function runUsageStats(token: string, view: UsageStatsView): Promise<UsageStatsResult>",
+      "hash_seen": "bf1f32aafc3cbc1cc201e79ef982b6b976381f7f26f8d0d2fe82a6e6b21a03d4"
+    },
+    {
+      "_key": "6dbb629136c60483886c4166371b5509",
+      "purpose": "Formats a USD amount to two decimal places with a dollar sign, for the cost figure on the usage cards.",
+      "inputs": [
+        "n: the amount in dollars"
+      ],
+      "outputs": [
+        "the formatted string, e.g. $1.25"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats"
+      ],
+      "sig_seen": "usd(n: number): string",
+      "hash_seen": "b7a1098aabbb8be43d656619952323e22e94a91811b196dacc8430af733b1c47"
+    },
+    {
+      "_key": "709dc37134eb448f32e561351ed2d566",
+      "purpose": "Builds the invocation the Stats tab shows and issues a single-use token for it, without spawning anything. When no ccusage is found it returns source none with an unavailable message; when the resolved source is npx it sets network to true, because Run would download the pinned package from npm.",
+      "inputs": [
+        "projectRoot: the open project, may be empty",
+        "view: the usage view to preview",
+        "opts: resolve options"
+      ],
+      "outputs": [
+        "UsageStatsPreview with token, argv, cwd, network flag, pinned version and an unavailable message when nothing is found"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview-then-run",
+        "usage-stats"
+      ],
+      "sig_seen": "function previewUsageStats(projectRoot: string, view: UsageStatsView, opts: CcusageResolveOptions = {}): UsageStatsPreview",
+      "hash_seen": "0400549e3af0b3080b68305576cbce18673b62271dd1ba870b60fd15f0e8c616"
+    },
+    {
+      "_key": "90a41d5485f3afda9a0943d5298a274a",
+      "purpose": "The /templates route. If any of its five loader results failed it shows one error card naming the first failure; otherwise it shows the Reports, Handoffs, Agent Types and Project Tags tabs. It edits the global stores and reads no project, apart from the tag mapping loaded alongside the project tags.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-templates"
+      ],
+      "sig_seen": "function TemplatesPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "8511c1567294f847f35008c1726a3cbf5ff8db7e597e16303d843eeead066365"
+    },
+    {
+      "_key": "93852b0491a1be5a63a31bc8d53d7936",
+      "purpose": "The /tools route. It reads the machine and the viewed project through one data call, and shows a notice when no project is open, since the project-scoped tabs are then empty. It renders five tabs: Plugins, Marketplace, Usage Stats, Curated Tools and Rules. When the viewed root is missing or no longer known it adopts the open project, which covers the startup race where the project is still null.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-read",
+        "viewed-project"
+      ],
+      "sig_seen": "function ToolsPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "b67fcf36cd397667b61215df7d7101cb27696980a067fa3ca9123b46524f97da"
+    },
+    {
+      "_key": "9bc2483fb890a9faf187f3566a08eff2",
+      "purpose": "Coerces one value from parsed JSON to a finite number and uses 0 for anything else, so a missing or non-numeric ccusage field reads as zero within a row.",
+      "inputs": [
+        "v: any value from the parsed ccusage output"
+      ],
+      "outputs": [
+        "the number, or 0"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats"
+      ],
+      "sig_seen": "num(v: unknown): number",
+      "hash_seen": "c34cd18517608ea6ebcc51d3d350080f56c067341f25c1f2ecc22e20e63c5cab"
+    },
+    {
+      "_key": "a0339ebb6d189ed29b536ce538f6b77e",
+      "purpose": "Renders skill or agent definitions as one table per source. The Tags column appears only when onTagsChange is supplied, so the Agents page keeps its plain two-column table. Rows are clickable only when onSelect is supplied. With no items it shows a sentence saying none were found.",
+      "inputs": [
+        "items: the definitions",
+        "emptyLabel: the word used in the empty sentence",
+        "projectTagCatalog: the project's tag list",
+        "onTagsChange: saves tag edits",
+        "selectedId: the highlighted row",
+        "onSelect: called with a row id"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-tags",
+        "plugin-list"
+      ],
+      "sig_seen": "function DiscoveredDefinitionsList({\n  items,\n  emptyLabel,\n  projectTagCatalog,\n  onTagsChange,\n  selectedId,\n  onSelect,\n}: {\n  items: DiscoveredDefinition[];\n  /** e.g. \"skills\" or \"agents\" — used only in the empty-state sentence. */\n  emptyLabel: string;\n  /** The live Project Tags catalog — only needed (and only supplied) alongside `onTagsChange`. */\n  projectTagCatalog?: string[];\n  /**\n   * Only the Skills page supplies this. Its presence is what turns on the Tags column — Agents\n   * reuses this same list component but has nothing to tag, so it keeps its plain two-column table.\n   */\n  onTagsChange?: (id: string, next: { projectTags: string[]; agentTypes: string[] }) => void;\n  /**\n   * Only the /agents page supplies these. Their presence is what makes rows clickable — the\n   * table's own look (grouping, columns, no status badge) is unchanged either way, since /agents\n   * uses \"the exact same list\" on purpose. `selectedId` highlights the row across a re-render\n   * (e.g. after the resolved report finishes loading).\n   */\n  selectedId?: string | null;\n  onSelect?: (id: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "b27eec1dd970f8b1d03a0f58235946c9f3c5a2c98a1e60e5205d2057caa39522"
+    },
+    {
+      "_key": "a5ce8f5b3cc0cfaf83a1a7946d708f66",
+      "purpose": "Reduces one view's payload to the figures the tab renders: the latest row, the total, a seven-day recent figure for daily only, the active block count and the last-updated date. It is pure. It returns null when the payload lacks the view's array, so the UI shows an error instead of a grid of zeroes.",
+      "inputs": [
+        "view: the usage view",
+        "payload: the parsed ccusage output"
+      ],
+      "outputs": [
+        "UsageStats, or null when the output shape is not the one expected"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats"
+      ],
+      "sig_seen": "function reduceUsage(view: UsageStatsView, payload: unknown): UsageStats | null",
+      "hash_seen": "61c8e680bca6574f913c6f5e530f1ab400892ef1a7808d6c17a8b29f2757b1cd"
+    },
+    {
+      "_key": "aa21a35e28cf561d0a463b4236cf08f7",
+      "purpose": "Dropdown that shows which project a page is viewing. It lists the open project, marked (open), and the recent projects, and it offers Open another project, which picks a folder and applies it as the app's current project before reporting the choice back to the page.",
+      "inputs": [
+        "value: the project root being viewed",
+        "onChange: called with the chosen root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "viewed-project"
+      ],
+      "sig_seen": "function ProjectSelect({\n  value,\n  onChange,\n}: {\n  /** The root currently being viewed. */\n  value: string | null;\n  onChange: (root: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "a24d14ad8efea03924c65f5d88c1b90419809b4ee85024fc2827569411545325"
+    },
+    {
+      "_key": "bbe3aff9729d771e5c2498f39f216977",
+      "purpose": "A titled section that shows one totals object as four cards: input tokens, output tokens, total tokens and cost. The counts are formatted with thousands separators and the cost as dollars.",
+      "inputs": [
+        "label: the section title",
+        "totals: input, output and total token counts and cost"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats"
+      ],
+      "sig_seen": "function TotalsGrid({ label, totals }: { label: string; totals: UsageTotals }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "1a83aad662dd3f47f33799f34a4d06da63cd927dc96148802aa8a54a4eef7c40"
+    },
+    {
+      "_key": "c85591ec8b7555ead0531c0749fb853d",
+      "purpose": "Lists the plugins from each curated marketplace, marking each one installed or not against a single read of the installed plugin keys, and gives the install command to show for it.",
+      "inputs": [],
+      "outputs": [
+        "CuratedPlugin list with name, marketplace, label, description, installed flag and install command"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "curated",
+        "marketplace"
+      ],
+      "sig_seen": "function listCuratedPlugins(): Promise<CuratedPlugin[]>",
+      "hash_seen": "53e67f4cb484e9ba4bdf3cc250113ecf3c2d439372fc18ab59dad28588f9ea4a"
+    },
+    {
+      "_key": "cc954be4ecce3e648e248187ef537058",
+      "purpose": "Takes the array a view's --json output puts its rows in (daily, session, blocks or monthly) and maps each row to a label, a sort key, an active flag and four totals. Daily and session read the period field, blocks read tokenCounts and the active flag, and monthly gets a -01 day on its sort key so it sorts like the other views. Returns null when the expected array is absent. The source comment says to re-check this switch whenever the pinned ccusage version changes.",
+      "inputs": [
+        "view: daily, session, blocks or monthly",
+        "data: the parsed --json payload"
+      ],
+      "outputs": [
+        "the mapped rows, or null when the view's array is missing"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "usage-stats",
+        "pinned-version"
+      ],
+      "sig_seen": "function rowsFor(view: UsageStatsView, data: Record<string, unknown>): Row[] | null",
+      "hash_seen": "a71cf35d51639827d32f112c46c99abcfc5e1feeb86dd4a4daf1dd38e3f7bf5e"
+    },
+    {
+      "_key": "d311455f2d64d5e44dfa79a0412fc8fb",
+      "purpose": "Runs only the invocation that a token authorises and reduces its output. A forged, replayed, expired or wrong-purpose token is rejected with TokenRefused; any other failure, such as a non-zero exit or an unexpected output shape, comes back as a result with ok false and an error message rather than a thrown rejection. The child gets a PATH built from the claude CLI's expanded directories.",
+      "inputs": [
+        "token: the single-use token from the preview",
+        "view: the usage view"
+      ],
+      "outputs": [
+        "UsageStatsResult with ok flag, stats or error, the argv used and the duration"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview-then-run",
+        "usage-stats"
+      ],
+      "sig_seen": "function runUsageStats(token: unknown, view: UsageStatsView): Promise<UsageStatsResult>",
+      "hash_seen": "3f1c9f9097cd4fdfedf9b753478c9c40a94d27b6c439ce57f82640a1cc3c44d1"
+    },
+    {
+      "_key": "e1d7ef2d08fa0bdea5bbc33f240f203f",
+      "purpose": "Shows a handoff id as sender, an arrow and receiver in one place, so every handoff in the global list renders its direction the same way.",
+      "inputs": [
+        "id: the handoff id"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "global-templates"
+      ],
+      "sig_seen": "function HandoffName({ id }: { id: string }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "a825a60018cc3c11f9a1a26a4e4b06c09e947db1bc0b3bf60d20c60d5273cdb2"
+    },
+    {
+      "_key": "e89df93b98d1ed86218c8cf46febfffe",
+      "purpose": "Renderer wrapper that asks the main process to preview a usage-stats run for one view. It returns the preview with its token and spawns nothing.",
+      "inputs": [
+        "view: the usage view"
+      ],
+      "outputs": [
+        "a promise of the UsageStatsPreview"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview-then-run",
+        "usage-stats"
+      ],
+      "sig_seen": "function previewUsageStats(view: UsageStatsView): Promise<UsageStatsPreview>",
+      "hash_seen": "28c57d46f0429bffa111e819832bf23f03c8042d05f7490fab616cc8c3eca91b"
+    }
+  ],
+  "edges": [
+    {
+      "_key": "03d4ad3dc1124e8483c75385e371d031",
+      "reason": "ToolsPage mounts ProjectSelect so the user can choose which project the tabs read."
+    },
+    {
+      "_key": "07232bbc1acba9fc373974af7ade701c",
+      "reason": "SkillsPage uses useProject to read the open project and the recent list when it chooses which project to view."
+    },
+    {
+      "_key": "099f7c4dbacc78867f83b1a84f8b7d2b",
+      "reason": "reduceUsage calls sum to add the totals of the seven newest daily rows for the recent figure."
+    },
+    {
+      "_key": "0a66d0ab3b344bfa1a1d7f0818ceaa9b",
+      "reason": "resolveCcusage calls claudeSearchDirs so the search includes the claude CLI's expanded directories, because a GUI-launched app's PATH does not contain binaries such as those in ~/.local/bin."
+    },
+    {
+      "_key": "0eaa6678b624fc7d9c9972e6ab6217f6",
+      "reason": "TotalsGrid mounts StatCard to show the cost figure as a card."
+    },
+    {
+      "_key": "1933cccc7fc07cdbf557d554b1768f45",
+      "reason": "resolveCcusage calls findIn to see whether npx is present in the same directories before it offers the npx fallback."
+    },
+    {
+      "_key": "1c3b6ff836d457742da60985de889620",
+      "reason": "TotalsGrid mounts StatCard to show the output token count as a card."
+    },
+    {
+      "_key": "1e1f47c809c2b24ec06ccd65162b155e",
+      "reason": "rowsFor calls num to coerce the cost field of a blocks row to a number."
+    },
+    {
+      "_key": "1ea7e772c3c5b909c1a06ca7a22735b3",
+      "reason": "rowsFor calls num to coerce the output tokens of a daily row to a number."
+    },
+    {
+      "_key": "1f3afc6d1093a29e19d159ce2b8b5fcb",
+      "reason": "HandoffName calls endsOf to split the handoff id into its sender and receiver for display."
+    },
+    {
+      "_key": "206c4563f6886aad099883c8d380d315",
+      "reason": "ToolsPage mounts MarketplaceTab to show the marketplaces, the project's marketplace and its rules library."
+    },
+    {
+      "_key": "22d2cd65b37b03dd37816a2f17c45d87",
+      "reason": "rowsFor calls num to coerce the input tokens of a blocks row's counts to a number."
+    },
+    {
+      "_key": "25ee9f2972231227b7fabac503cacea2",
+      "reason": "readClaudeCommands calls claudeCommandsDocPath to get the path of the docs file whose command table it parses."
+    },
+    {
+      "_key": "294d7dcc05b539dc432aa9c57ac3bf3a",
+      "reason": "rowsFor returns Row objects, the shape every view is mapped into so that all four views reduce the same way."
+    },
+    {
+      "_key": "2d99d2e23efad8caa150b689acf24afa",
+      "reason": "rowsFor calls num to coerce the total tokens of a blocks row to a number."
+    },
+    {
+      "_key": "36a5fc31b57fcbb16e210bca8352d997",
+      "reason": "TotalsGrid mounts StatCard to show the input token count as a card."
+    },
+    {
+      "_key": "379674fb41db30f59704f6ab896d548c",
+      "reason": "rowsFor calls num to coerce the input tokens of a monthly row to a number."
+    },
+    {
+      "_key": "3bb52dd73ce6ead9d232df8a93d2e39b",
+      "reason": "previewUsageStats calls issueInvocation to turn the resolved command into the single-use token that runUsageStats later requires."
+    },
+    {
+      "_key": "3eba097951bf8caa423b38aefde9746a",
+      "reason": "ToolsPage calls getToolsData to fetch the data for every tab of the viewed project in one call."
+    },
+    {
+      "_key": "3f45c5eed3aa8de50083555f6228e9f3",
+      "reason": "previewUsageStats calls resolveCcusage because it needs the resolved source before it can build the argv and the network flag."
+    },
+    {
+      "_key": "456a123fd437a33f513f7d6bd877d195",
+      "reason": "TotalsGrid calls usd to format the cost as dollars before it is shown."
+    },
+    {
+      "_key": "46cdf9ea73eeb956e61a7bf776b54890",
+      "reason": "resolveCcusage takes CcusageResolveOptions, which carries the platform override and the skipVendored switch."
+    },
+    {
+      "_key": "48174518022f0c98228749dc0158926c",
+      "reason": "runUsageStats calls claudeChildPath so the npx child gets a PATH that includes the claude CLI's expanded directories, because a GUI-launched app's PATH may not contain node."
+    },
+    {
+      "_key": "4ec8842f5c631c20e4ea4af620a31df4",
+      "reason": "rowsFor calls num to coerce the cost of a daily row to a number."
+    },
+    {
+      "_key": "5111d1a3a5d4469e9a835f5eca3ada09",
+      "reason": "ProjectSelect uses useProject to read the open project, the recent list and the pick action from the shared project context."
+    },
+    {
+      "_key": "56149672c416aec0fc0c3f68fbe6e949",
+      "reason": "reduceUsage calls sum to add the totals of every row for the overall total."
+    },
+    {
+      "_key": "57622a3fabcef2300e0527136088c72b",
+      "reason": "runUsageStats calls claimInvocation to redeem the token for the bin, args and cwd that were previewed, which are the only inputs the run takes."
+    },
+    {
+      "_key": "5dc3140fcdda481b4384e3be56409279",
+      "reason": "TotalsGrid mounts StatCard to show the total token count as a card."
+    },
+    {
+      "_key": "5ea25eea24347f54f163ce85abdaa2fe",
+      "reason": "TotalsGrid calls tokens to format the total token count with thousands separators."
+    },
+    {
+      "_key": "5f62935afbf1727e5d3f330fb16bbec1",
+      "reason": "rowsFor calls num to coerce the output tokens of a monthly row to a number."
+    },
+    {
+      "_key": "671f0c3bc3eac0ec2f199ed0d1714bb3",
+      "reason": "resolveCcusage calls findIn to look for a ccusage binary in the search list once the vendored copy has been ruled out."
+    },
+    {
+      "_key": "7095111badeff8973ef22f29fc7d95d0",
+      "reason": "TotalsGrid calls tokens to format the output token count with thousands separators."
+    },
+    {
+      "_key": "7d7179e8a5fc86fcfe16b4be19283e3d",
+      "reason": "TemplatesPage mounts GlobalHandoffsTab to show the handoffs tab once that data has loaded."
+    },
+    {
+      "_key": "7d9ce6dd9994939054822ebe6d2ed7a2",
+      "reason": "rowsFor calls num to coerce the cost of a monthly row to a number."
+    },
+    {
+      "_key": "7fdc0779fe1427a5843e838505f514ee",
+      "reason": "rowsFor calls num to coerce the total tokens of a monthly row to a number."
+    },
+    {
+      "_key": "802a9549f6f61992a6671423dd810ad6",
+      "reason": "rowsFor calls num to coerce the input tokens of a session row to a number."
+    },
+    {
+      "_key": "83390bc4b220ef0622b311959f30b232",
+      "reason": "runUsageStats calls reduceUsage to turn a successful run's output into the rendered figures."
+    },
+    {
+      "_key": "86f8ac264085bf4b3478082cfc27698e",
+      "reason": "DiscoveredDefinitionsList mounts SkillTagEditor to show the tag pills on each row when tagging is enabled."
+    },
+    {
+      "_key": "878267561b1b83619c674319af1df80d",
+      "reason": "SkillsPage mounts ProjectSelect so the user can pick whose skills are shown."
+    },
+    {
+      "_key": "9587aba770616f0b7b2391e6b850972b",
+      "reason": "rowsFor calls num to coerce the total tokens of a daily row to a number."
+    },
+    {
+      "_key": "98699c9eaca91f339058fcc1588be43c",
+      "reason": "SkillsPage mounts DiscoveredDefinitionsList to render the skill list with its tag editing."
+    },
+    {
+      "_key": "9bb13b1fd309ccefa4e56abcb4e31f3f",
+      "reason": "SkillsPage calls getToolsData to fetch the skills for the viewed project in one call."
+    },
+    {
+      "_key": "9ee2d7784dd3cf1cce84cbb9b52d4823",
+      "reason": "ToolsPage mounts RulesTab to show the project's rules read-only."
+    },
+    {
+      "_key": "a4cd0350391ac58bd5481ceddc3df7bf",
+      "reason": "TemplatesPage mounts GlobalReportsTab to show the reports tab once that data has loaded."
+    },
+    {
+      "_key": "a62410fb23c4e3d241a72b5a15a2e108",
+      "reason": "SkillsPage calls callMain so that a failed preview comes back as a result the page can report."
+    },
+    {
+      "_key": "a7a3d47ed4b2983c95c92617fbb8027e",
+      "reason": "rowsFor calls num to coerce the total tokens of a session row to a number."
+    },
+    {
+      "_key": "aad4f637640c92f70f9396cd670c3301",
+      "reason": "rowsFor calls num to coerce the output tokens of a blocks row's counts to a number."
+    },
+    {
+      "_key": "ad878c1b49e000fedc004d379e856933",
+      "reason": "rowsFor calls num to coerce the cost of a session row to a number."
+    },
+    {
+      "_key": "b06b32b9766a524c947dbf6e95270499",
+      "reason": "ToolsPage mounts CuratedTools to show the curated plugin list."
+    },
+    {
+      "_key": "bd4f3ada19d513ad0656cf8a1aec6af1",
+      "reason": "ToolsPage uses useProject to read the open project and the recent list when it sets the viewed root."
+    },
+    {
+      "_key": "c08158d9850c7f261503542170291b48",
+      "reason": "resolveCcusage calls resolveVendoredCcusage first, so the app's own dependency is preferred unless skipVendored is set."
+    },
+    {
+      "_key": "cf5fe0e1d33972bd200838c257f14e09",
+      "reason": "SkillsPage calls callMain so that a failed tools-data fetch comes back as a result instead of throwing."
+    },
+    {
+      "_key": "d0a2ff67ed005c3ee15d3e0854122a66",
+      "reason": "rowsFor calls num to coerce the output tokens of a session row to a number."
+    },
+    {
+      "_key": "d2138fabfb89584c3e5849e1dc43f3c3",
+      "reason": "ToolsPage calls callMain so that a failed data fetch is shown as a result, not an unhandled error."
+    },
+    {
+      "_key": "d2cf0c0cff2e55bc22e3ef16917d0400",
+      "reason": "reduceUsage calls rowsFor first to get the rows for the view, since the reduction works over them."
+    },
+    {
+      "_key": "d404c465daf984032b484637f1617faa",
+      "reason": "TemplatesPage mounts ProjectTagsTab with both the project tags and the agent tag mapping, which must have loaded together."
+    },
+    {
+      "_key": "d49d7e27ef734d53a541d87f0aeaed4a",
+      "reason": "TemplatesPage uses TabId to type which of the four tabs is active."
+    },
+    {
+      "_key": "d62dd1ec143ccd674686e57631b305f9",
+      "reason": "listCuratedPlugins calls getInstalledPlugins to read the installed plugin keys, so each curated entry can say whether it is already installed."
+    },
+    {
+      "_key": "dc15ef1b2fe378e384579e5e8d22d9ad",
+      "reason": "TotalsGrid calls tokens to format the input token count with thousands separators."
+    },
+    {
+      "_key": "dc1d3268f5d9fe294f51637872e80502",
+      "reason": "previewUsageStats takes CcusageResolveOptions and passes them on to the resolver."
+    },
+    {
+      "_key": "e45fba7c53591d595cd486b2a6f5fe47",
+      "reason": "runUsageStats calls parseJson on the stdout before reduceUsage reads it."
+    },
+    {
+      "_key": "e53acbef02a120039381daf0fa119747",
+      "reason": "resolveCcusage returns a CcusageCli, which says where the binary came from and its path."
+    },
+    {
+      "_key": "e68c435d9bc279e146dd2e0024b17447",
+      "reason": "ToolsPage mounts UsageStatsTab, which reads nothing until the user runs it."
+    },
+    {
+      "_key": "e7fe03703cee5384188d711eeafcdb96",
+      "reason": "SkillsPage mounts CreateLink to offer a link that creates a new skill."
+    },
+    {
+      "_key": "eb0a87e683898a18b042d667b234e86b",
+      "reason": "SkillsPage uses useSession to hand the preview token to the Claude session pane."
+    },
+    {
+      "_key": "eb0d2801681ef91d56e161447b7266eb",
+      "reason": "DiscoveredDefinitionsList calls groupDefinitions so each source gets its own table."
+    },
+    {
+      "_key": "eb26bcf2999e4f2dd737ad3b02c12495",
+      "reason": "previewUsageStats calls ccusageArgv to build the argument list for the chosen view from the resolved binary."
+    },
+    {
+      "_key": "f02faa6be7cf3b5cfa5c0bdc32eab25f",
+      "reason": "ToolsPage mounts CommandCenter to show the installed plugins and the command table."
+    },
+    {
+      "_key": "f12a8e3ce57fde0211e8cfbfc25d383e",
+      "reason": "TemplatesPage mounts AgentTypesTab to show the agent types tab once that data has loaded."
+    },
+    {
+      "_key": "f20e68f8205603c27c3da6b882f1b44b",
+      "reason": "previewUsageStats calls ccusageNotFoundMessage to produce the text the tab shows when no ccusage is available."
+    },
+    {
+      "_key": "f3a0fd516e50fd3c9e3b4e58d59ac86c",
+      "reason": "rowsFor calls num to coerce the input tokens of a daily row to a number."
+    },
+    {
+      "_key": "fbf21e5398ae726ef353381479e328e0",
+      "reason": "ToolsPage uses TabId to type which of the five tabs is active."
+    },
+    {
+      "_key": "ffeba2a5c67bb5a09d5d045e7f5e8eea",
+      "reason": "listCuratedPlugins calls getCachedMarketplacePlugins to read each curated marketplace's cached plugin list."
+    }
+  ]
+}

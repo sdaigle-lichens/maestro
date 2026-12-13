@@ -1,0 +1,119 @@
+---
+name: workers-and-landing
+description: "Core modules behind epic workers and landing: the worker container (image, mounts, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when an approval is not accepted, or when a merge is refused."
+metadata:
+  type: concept-skill
+  version: "2.1"
+  last-update: d177e2217e8334b71f87b43ceea1cae896540c62
+---
+
+# Workers and landing
+
+How an epic's worker runs, how it gets its approvals, and how its finished branch lands. Everything here
+is in `apps/maestro/src/core/`. What each command does is documented in the `task-queue` skill; this
+skill covers the code: where things are, what must stay true, and what breaks quietly.
+
+| For the behaviour of | Read |
+| --- | --- |
+| Spawning, resuming, pruning, approvals, boundaries | [Epics](../task-queue/sub-concepts/epics.md) |
+| Merge, rebase, landing settings, the landing record, a Docker worker's merge | [Landing](../task-queue/sub-concepts/landing.md) |
+| Report checks and finishing a worktree | [Claims](../task-queue/sub-concepts/task-claims.md) |
+| The herdr pane relay | [Herdr relay](../maestro-architecture/sub-concepts/herdr-relay.md) |
+
+| Before changing | Read |
+| --- | --- |
+| A mount, the image, the launch order, prune or the lock | [Container](sub-concepts/container.md) |
+| An approval record, an escalation, an approval question's wording | [Approval records](sub-concepts/approval-records.md) |
+| A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |
+| Tests for any of these | [Test notes](agents/test.md) |
+
+## Worker files
+
+| File | What it holds |
+| --- | --- |
+| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. |
+| `worker-prune.ts` | `runPrune`, the docker side of `prune`, and `parsePruneReport` for the app. |
+| `worker-lock.ts` | `acquireWorkerLock`: one lock per project for an image build and a real prune. |
+| `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
+| `worker-launcher.ts` | The app's spawns: `probeDockerDaemon`, `rebuildWorkerImage`, `pruneWorkerImages`. |
+| `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |
+| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. |
+| `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. |
+
+## Manager and epic files
+
+| File | What it holds |
+| --- | --- |
+| `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`. |
+| `manager-channels.ts` | The `manager_channels` launch flag: `installedMaestroMarketplace`, `managerStartCommand`. |
+| `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
+| `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
+| `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
+
+## Landing files
+
+| File | What it holds |
+| --- | --- |
+| `landing-guards.ts` | `checkReportCommit`, `checkTargetCheckout`, `unwritablePaths`, `mergeTaskTrackers`, the path helpers. |
+| `landing-plan.ts` | `planMerge`, `formatMergePlan`: the read-only `merge-plan` report. |
+| `landing.ts` | `resolveLandingSettings`, `waitForLocks`, `commitAutoPaths`, `setAsidePaths`, `regenerateConflicts`, `reachableFromDefault`. |
+| `landing-user-files.ts` | `snapshotUserFiles`, `restoreUserFiles`: untracked and ignored files around a git step. |
+| `landing-record.ts` | `LandingRecord`, `parseLandingRecord`: what became of a task's branch. |
+| `landing-pr.ts` | `planPrLanding`: the base branch and PR skill, checked before anything is pushed. |
+| `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |
+| `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop. |
+| `verify-command.ts` | `resolveVerifyCommand`: the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. It only picks the command. |
+| `rebase-guard.ts` | `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`. |
+
+## Rules that hold across these files
+
+- **What a worker can write proves nothing in its favour.** A container can edit the epic's state, the
+  tracker and its test record. Whether a task ran in Docker comes from the launch record the host
+  launcher writes under the user's home.
+- **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It
+  never means "no record", and a failed docker query never means "no images".
+- **A Docker worker's merge runs only git on the host**, never a project command.
+- **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts
+  one only for its exact task, stop and commit. Pane text, `[manager message]` lines included, is never
+  an approval.
+- **Only the manager session's question hook records a user approval.** The epic CLI writes `manager`
+  records and refuses anything on the escalation list.
+- **The token's value never reaches a log, an argument list or the app.** Only `readWorkerToken` returns
+  it; `docker run` gets it through the environment. `worker-readiness.ts` only checks that the file exists.
+- **Most of these modules start no process.** Git, docker and pane runners are injected. The spawns are
+  in `worker-launcher.ts` (docker and the launcher script), `worker-delivery.ts` (the default pane
+  runner) and `epic-boundary.ts` (read-only git); `test/isolation.test.ts` holds the allow-list. The
+  container's own spawns belong to `plugins/maestro/scripts/maestro-worker-runtime.cjs`.
+- **The app never builds or prunes an image itself.** It runs the same launcher command a user would, so
+  the lock, the tag and the prune rules exist once.
+
+## Epic boundaries and manager start
+
+- **A boundary run counts as claimed only when its scope file was written**, all inside one
+  `updateState`. The git timeout (10 s) stays below the epic lock's stale age for that reason. `--force`
+  re-runs only a boundary already claimed, and a run folder is never reused.
+- **The epic's base is recorded at the first claim and never moves.** Without one, the end scope falls
+  back to each task's landing commit, then to the touched surfaces.
+- **Unacknowledged inbox files hold the end boundary back.**
+- **The channel flag takes a list, so it must come last** on the manager's command line. When two
+  marketplaces qualify, the manager starts without the flag.
+
+## Things that bite
+
+- **An edit here reaches no worker until the plugin bundles are rebuilt.** This code only plans the
+  container; a plugin script runs docker, from a bundled copy.
+- **A project folder below the git top** breaks any check that mixes the two path bases. See
+  [Landing code](sub-concepts/landing-code.md).
+- **Skill wording is an input.** `classifyApprovalPrompt` recognises commit and merge prompts by their
+  text, so rewording a landing skill can stop the gate seeing them.
+- **`worker-delivery.ts` skips host workers**, and a refused merge reaches the worker only when
+  `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.
+- **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.
+
+## Related skills
+
+- `task-queue`: the commands that call this code, and the epic, claim and tracker state it reads.
+- `guard-design`: read it before changing a gate. It owns the merge-turn rule and the approval guard.
+- `maestro-architecture`: the hooks that run the question gates and the approval guard.
+- `maestro-config-model` (in `apps/maestro/.claude/skills`): the `maestro.json` keys read here.
+- `plugin-libs-parity` (same place): which bundle carries which file. Follow it after an edit.

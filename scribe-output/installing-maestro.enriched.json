@@ -38,6 +38,110 @@
       "hash_seen": "559dfd99c71bc105635fa1f990a617e2458c9005b2e6f980786387e893673e63"
     },
     {
+      "_key": "024bbb9c1d339cb8db69570a16bd1d14",
+      "purpose": "Loads the manager plain-questions view for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "52712dd273ffa3bf5123b7d0b00ea10dfefe69c82d314bc60ca815a5a1afed9c"
+    },
+    {
+      "_key": "02f2c777c417965559143dd7f8986fe8",
+      "purpose": "Builds the absolute allow rule covering the main checkout's channels directory, so writes to it are permitted from any checkout.",
+      "inputs": [
+        "mainRoot: the main checkout root"
+      ],
+      "outputs": [
+        "the Edit allow-rule string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule",
+        "settings-local"
+      ],
+      "sig_seen": "function channelWriteAbsoluteRule(mainRoot: string): string",
+      "hash_seen": "37892c753a550c2e8db5af2ac90533098b36ef0376cd530e82e0e7abf89929ea"
+    },
+    {
+      "_key": "05514ae04c1372766e2331ceb7952c1a",
+      "purpose": "Loads the closed-manager settings for the viewed project into the card's state. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "7aa31db5d040ff972510924bc021af6e330280461d1059d45cad4cc4be61bc49"
+    },
+    {
+      "_key": "0693d061ac966131db86706c8400a7aa",
+      "purpose": "The start and end skills section of the install page. It shows one ordered picker per list over the discovered skills, plus the landing-skill and PR-skill pickers after the Maestro end list. Each change saves the whole slice to maestro.json at once. The saved lists are read by the next /maestro run, not by anything on screen. Renders nothing until the saved lists have loaded.",
+      "inputs": [
+        "viewedRoot: the project root whose lists and skills are loaded"
+      ],
+      "outputs": [
+        "the skill lists card element; a failed save shows an error toast"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "maestro-page",
+        "install-page-card"
+      ],
+      "sig_seen": "function SkillListsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "74090c234b541c36e49b13ac4337d16fdb1beb286c0094013188f7b804263437"
+    },
+    {
+      "_key": "08bb8e1c0ab7689d0e71aef0c947664a",
+      "purpose": "Finds every rule file in any .claude/rules folder of the project, including rules an earlier save moved into a subfolder, taking each id from the frontmatter name or else the file name.",
+      "inputs": [
+        "projectRoot: project folder, an empty string returns nothing"
+      ],
+      "outputs": [
+        "rule list sorted by id, each with id, description, body with frontmatter removed, and dir relative to the project root"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-discovery"
+      ],
+      "sig_seen": "function discoverProjectRules(projectRoot: string): ProjectRule[]",
+      "hash_seen": "4eeff4ebd4a19f908c0ca9897ab1bb80f73393abb4f9f71d58c6e84c8df59019"
+    },
+    {
+      "_key": "0fc3d836018820e80a37d6a1f4a5fe22",
+      "purpose": "Builds the install report for an install refused on an unusable maestro.json; it reports that nothing was written and carries the refusal reason.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "root: the plugin root",
+        "refusal: the config refusal"
+      ],
+      "outputs": [
+        "Promise of an InstallReport with every change empty and configRefusal set"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preflight-refusal",
+        "atomic-write"
+      ],
+      "sig_seen": "function refusedReport(projectRoot: string, root: string, refusal: ConfigRefusal): Promise<InstallReport>",
+      "hash_seen": "c932683014f6f183d8152665e0f82b47f8b6034f3690d7a83a9a99dcfc95de5a"
+    },
+    {
       "_key": "1077dfc89dfa425f1a690bd2d8e080a3",
       "purpose": "Type shape of a Claude Code settings file as far as hook arbitration needs it: a hooks map from event name to HookEntry lists.",
       "inputs": [],
@@ -88,6 +192,60 @@
       "hash_seen": "2ec5c64e1b4ae0ce4b2a428a630f195035265ee712601c31645454def890f30e"
     },
     {
+      "_key": "156dac752e18cb677d5f5b21dd270404",
+      "purpose": "Strips every Maestro hook from a settings object in place by delegating to removeHooksWhere with the Maestro-script matcher, and returns the ids of the hooks it removed.",
+      "inputs": [
+        "settings: the parsed settings.json object, modified in place"
+      ],
+      "outputs": [
+        "ids of the removed Maestro hooks"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-ownership",
+        "settings-merge"
+      ],
+      "sig_seen": "function removeMaestroHooks(settings: Settings): string[]",
+      "hash_seen": "c8d4b82679e858e30a36bfa8a17ba4ef70f56fea80af590787eff8e9b9953ed4"
+    },
+    {
+      "_key": "1720fc2a7746a3b280ba26ee21c17451",
+      "purpose": "Adds the given entries to the sandbox read list of the settings, delegating to the shared list helper.",
+      "inputs": [
+        "settings: the settings object, changed in place",
+        "entries: the paths to add"
+      ],
+      "outputs": [
+        "the entries added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries",
+        "merge-not-clobber"
+      ],
+      "sig_seen": "function addSandboxAllowRead(settings: Settings, entries: string[]): string[]",
+      "hash_seen": "0a6f5bf5ca726f4e138f87201bff36b085b2a46d2fda5a603573d9d545cde289"
+    },
+    {
+      "_key": "1b8c793d288499a03e912d2099dd9740",
+      "purpose": "Runs refreshReadiness only when the docker flag is set, and again when the project root or that function changes.",
+      "inputs": [
+        "docker: whether Docker is available",
+        "viewedRoot: the project root",
+        "refreshReadiness: the readiness refresh function"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948"
+    },
+    {
       "_key": "204e1008b61e8e771b9d30b16bf2543b",
       "purpose": "Lists the Markdown files a project has materialized in a given directory (reports or handoffs) so a purge or uninstall can report them as left behind.",
       "inputs": [
@@ -109,26 +267,41 @@
     },
     {
       "_key": "21bc17fd1d0af38101af2e3d9f0d0af6",
-      "purpose": "The app's install: preflights everything that can refuse (unusable maestro.json, unparseable settings), then copies the runtime manifest, merges hook registrations, channel allow rules, approval deny rules and (248) the workers-cache sandbox allowed write into settings.local.json, and seeds maestro.json on a first install.",
+      "purpose": "The app's install of Maestro's runtime into a project. It refuses before any write on an unparseable settings file or an unusable maestro.json, then copies only the runtime assets that differ, rewrites hooks and permissions in settings, removes retired hooks and scripts, updates the gitignore and the local settings rule, seeds maestro.json on a first install, stamps the runtime version last, and syncs reports and handoffs. A second run changes nothing, and the report says whether anything changed.",
       "inputs": [
-        "projectRoot: the project to install into",
-        "options: plugin root and install options"
+        "projectRoot: the project folder",
+        "pluginRoot: the plugin folder, optional",
+        "reportsDbPath, projectTagsDbPath, handoffsDbPath: test-only overrides for the global stores"
       ],
       "outputs": [
-        "InstallReport: files written, hooks and permissions added, skill lists seeded, or configRefusal"
+        "Promise of the InstallReport"
       ],
-      "cross_concept_refs": [
-        "maestro-config-model",
-        "global-stores"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "idempotent-install",
         "preflight-before-write",
-        "manifest",
-        "settings-merge"
+        "project-local-install"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "1bcd73152e090b28b7c85fe687b81360eed19a2dcfb8f96aa814ccac4efd5145"
+      "hash_seen": "3340e5a0d746ee854d91ed7b2b0607fa47f816b272fec430794a1ff0e044eaa8"
+    },
+    {
+      "_key": "230d846bf5813579af19888810f0e9f7",
+      "purpose": "Lists the .md files in dir/.claude/rules as absolute paths, returning an empty list when that folder does not exist or cannot be read.",
+      "inputs": [
+        "dir: folder that may contain a .claude/rules directory"
+      ],
+      "outputs": [
+        "absolute paths of the .md rule files, or an empty list"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-discovery"
+      ],
+      "sig_seen": "function rulesFilesIn(dir: string): string[]",
+      "hash_seen": "3d73dda7832c459c58761b7d469b4db10b6fd858784bef8c631b5fdafe53ad55"
     },
     {
       "_key": "267a66d9ba09eaed54c665b20c57867f",
@@ -166,6 +339,89 @@
       "hash_seen": "db31de156a427534ccb60f7844c92568425e7c791268a14087f800f9cf64f042"
     },
     {
+      "_key": "2c90427c9243fc93988a0ab3ba884751",
+      "purpose": "Returns the real root of the main checkout for a project: the parent of the git common dir, so an install run from a linked worktree still names the main checkout; otherwise the project root itself. Symlinks are resolved.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "the main checkout's real root path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-local-install",
+        "symlink-safe-paths"
+      ],
+      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
+      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
+    },
+    {
+      "_key": "2d95c11ad17881f49fe2e3885991724e",
+      "purpose": "Returns every sandbox entry a manager needs to finish a Docker worker and prune its images: the workers cache folder and the worker-modules folder, which go in both the read and write lists because a recursive delete must read the tree.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "the combined sandbox entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries",
+        "worker-runtime"
+      ],
+      "sig_seen": "function workerSandboxEntries(projectRoot: string): string[]",
+      "hash_seen": "4784335249f155d793e4d9c7b40e8451ee223e60e1cf0a3bd6509ebc8af0be73"
+    },
+    {
+      "_key": "2e0ee76d00ff2122cc9b44e315ac8309",
+      "purpose": "Lists every non-ignored directory of the project as a tree node with its relative path, name and depth, which the /rules view uses as the targets for assigning rules.",
+      "inputs": [
+        "projectRoot: project folder, an empty string returns nothing"
+      ],
+      "outputs": [
+        "list of nodes, each with path, name and depth"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-discovery"
+      ],
+      "sig_seen": "function discoverProjectTree(projectRoot: string): TreeNode[]",
+      "hash_seen": "696e4473406196f995f8b091afedc1a8e2fb3e914d44eb580a0dfab11d6be8a5"
+    },
+    {
+      "_key": "307790acf6d99c35671010d4fd0115a6",
+      "purpose": "Loads the project's tags whenever the viewed project root changes. It stores the result only if this effect run has not been cleaned up by a newer one, so a late response cannot overwrite a newer project's data.",
+      "inputs": [
+        "viewedRoot: the project root whose tags are loaded"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "2c57ef50f1cd1b98aca02a75e48f07762349d75aa4f659bcd0cc6b4fe6c25361"
+    },
+    {
+      "_key": "356f16a5f3f8707d1044ce1215929685",
+      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
+      "inputs": [
+        "refreshStatus: reloads the install status for viewedRoot"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
+    },
+    {
       "_key": "35e27725e81cdd4bbc249d74ca1fe8ad",
       "purpose": "Compares two paths by their real path (falling back to path.resolve when one does not exist), so hook arbitration can tell whether a registered command points at this project's own .claude/scripts copy.",
       "inputs": [
@@ -182,6 +438,41 @@
       ],
       "sig_seen": "function samePath(a: string, b: string): boolean",
       "hash_seen": "9c0b0b8c15b6ff1d22c4053389fec2e0939c6a4b934b97a4cecfc3944735a5ae"
+    },
+    {
+      "_key": "360fb848db8a635aef31060278d7567d",
+      "purpose": "Lists the skills the user can pick from (project skills across the whole tree, user skills and installed plugin skills) minus any the project's disable rules switch off; it warns about id collisions, qualifies non-maestro plugin skills as plugin:name, attaches saved project tags and agent types, and sorts by id.",
+      "inputs": [
+        "projectRoot: project folder",
+        "homeDir: optional home folder used when reading the disable rules"
+      ],
+      "outputs": [
+        "definition list sorted by id, each with id, description, source, projectTags and agentTypes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-discovery"
+      ],
+      "sig_seen": "function discoverSkills(projectRoot: string, homeDir?: string): Promise<DiscoveredDefinition[]>",
+      "hash_seen": "57e3d314f303e2bdb0722b0c7b91f36f4661431641a6976de0bb43f15d5d04a7"
+    },
+    {
+      "_key": "36cd03eb962de0b1e17af44499927b19",
+      "purpose": "Read-only card that lists each channel lane still holding a pending file, including pre-scope lanes shown as legacy. It only names what is waiting and delivers or sweeps nothing. Renders nothing when there are no pending lanes.",
+      "inputs": [
+        "viewedRoot: the project root whose pending lanes are loaded"
+      ],
+      "outputs": [
+        "a ChannelLanes element, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "function ChannelsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "a7d0c655331e3304bee1d6c6c78feff417907a70b19a217d8e3117e57201d12f"
     },
     {
       "_key": "373d4b0a9fcf5e577c7521608cda9383",
@@ -219,19 +510,40 @@
       "hash_seen": "439e7ece8c767bf9495b38ea7533f8c7072fc42b04bad6c62afc529cb0daeff5"
     },
     {
-      "_key": "3bd146b6e708d7be054b2adcd23355bf",
-      "purpose": "Names the eight Claude Code hook events the install can register.",
-      "inputs": [],
+      "_key": "3b612a027a21f74c5e0579429218c07c",
+      "purpose": "Walks up from start until it finds plugins/maestro/agents and returns null at the filesystem root; start must come from the caller (app.getAppPath()) because import.meta.dirname points at the build output or inside app.asar.",
+      "inputs": [
+        "start: directory to begin the upward search from"
+      ],
       "outputs": [
-        "string union of hook event names"
+        "absolute path of the first plugins/maestro/agents directory found, or null when no ancestor has one"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "hook-manifest"
+        "agent-discovery"
       ],
-      "sig_seen": "export type HookEvent =",
-      "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
+      "sig_seen": "function findUpBundledAgents(start: string): string | null",
+      "hash_seen": "efa5175fbae38a6aff2bb433604be9b8812c0c2844bfb3d68f25d2da06bd550a"
+    },
+    {
+      "_key": "3cdf2b1504147b383ddce7e8b42b214f",
+      "purpose": "Returns a copy of the skill-lists slice with one list replaced by the given ids and the other lists left unchanged. It is the write-side counterpart of listsOf for a single key.",
+      "inputs": [
+        "lists: the current MaestroSkillListsSlice",
+        "key: which list to replace",
+        "ids: the new ordered skill ids"
+      ],
+      "outputs": [
+        "a new MaestroSkillListsSlice"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice"
+      ],
+      "sig_seen": "function withList(lists: MaestroSkillListsSlice, key: ListKey, ids: string[]): MaestroSkillListsSlice",
+      "hash_seen": "291b99e684bb5763d69eee0f57b23ff148e689bd33ff65fbe2350c3ea93eaf11"
     },
     {
       "_key": "3f207a802b6dc346f7a9911fe7f15c1b",
@@ -272,6 +584,19 @@
       "hash_seen": "f32047b6f384056b8279f02cfdb4d7b1b71d5bdd3132d1cdb7964f64cc619dcf"
     },
     {
+      "_key": "3fecda6f3c09bf0468cef344cdcdbac6",
+      "purpose": "Option shape for walkDirs: an optional maximum depth, an optional list of directory names to skip, and a flag to skip .claude folders, which callers that read .claude/rules directly need.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-discovery"
+      ],
+      "sig_seen": "export interface WalkOptions {",
+      "hash_seen": "9697df86de8c3dc8ba3c5dfe7f09896dba6d99fa21e936a0f26e543114ee995d"
+    },
+    {
       "_key": "443311fb3734a1cf6bd8a417e8313d7e",
       "purpose": "Reads a project's settings.json as an object, returning an empty object when the file is absent and throwing (writing nothing) when it exists but is not a valid JSON object.",
       "inputs": [
@@ -288,6 +613,24 @@
       ],
       "sig_seen": "function readSettings(settingsPath: string): Settings",
       "hash_seen": "a0bab745829004c8ade1593c8c510be7ac9a503a38ad9677c658a182c6dfa0ed"
+    },
+    {
+      "_key": "453a465449ffa8b8df3f61b91c09a503",
+      "purpose": "Returns the name of the Maestro hook script a command runs, counting both the registered and the retired scripts, or null when it runs none of them.",
+      "inputs": [
+        "command: the hook command, of unknown type"
+      ],
+      "outputs": [
+        "the script name, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-ownership",
+        "uninstall"
+      ],
+      "sig_seen": "function maestroScriptIn(command: unknown): string | null",
+      "hash_seen": "c36b9ad137332b7c39ccf89df8868e7c8f999a428523c4cad5a2b1b4b2862543"
     },
     {
       "_key": "470122f628bb9c07cf5ff98889445238",
@@ -307,6 +650,58 @@
       "hash_seen": "fa7cb998043fc69fde1bfbaf9213de2cc1b20b4b59810e1a020a8fc6eacf6a80"
     },
     {
+      "_key": "48aa2bfeed3833fe0e45b5a52a592341",
+      "purpose": "Checks whether the vibe-rules CLI is on PATH by running it with --version, so the UI can say the CLI is absent instead of silently listing no rules.",
+      "inputs": [],
+      "outputs": [
+        "true when the command runs, false when it fails"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "vibe-rules",
+        "rule-discovery"
+      ],
+      "sig_seen": "function hasVibeRules(): Promise<boolean>",
+      "hash_seen": "6236c041abeea8a0812285492eaa86783f3b2a1fcadd6dc2ef283f8c79f91461"
+    },
+    {
+      "_key": "4991c0fab1affa10327cb8bc502fdeca",
+      "purpose": "Renders the install report as a 'What changed on disk' card. If the install refused an unusable maestro.json it shows a red refusal alert and nothing else. Otherwise it shows either a 'nothing changed' line or a list of the orchestrator skill action, written runtime files, registered hooks, the gitignore update, the report and handoff sync tiers and skill-list changes. Config issues are listed in amber even when nothing else changed.",
+      "inputs": [
+        "report: the InstallReport from the install run"
+      ],
+      "outputs": [
+        "the install report card element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-report-card",
+        "preflight-refusal",
+        "install-page-card"
+      ],
+      "sig_seen": "function InstallReportCard({ report }: { report: InstallReport }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "6105296ad3b917028545c9a22e11222ab72d90dbfb855f940f86ee92cc4ae2a6"
+    },
+    {
+      "_key": "49c2aa7b32c20e7b7cd0709b21ec103f",
+      "purpose": "Returns dir/.claude/skills when that path is a directory, and null when it is missing or not a directory.",
+      "inputs": [
+        "dir: folder to check"
+      ],
+      "outputs": [
+        "absolute path of the skills directory, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-discovery"
+      ],
+      "sig_seen": "function skillsDirIn(dir: string): string | null",
+      "hash_seen": "bb2324aa05619672bcff56b751c59e2070191721d7fdd1ae5eb7fdfa11544c93"
+    },
+    {
       "_key": "4b169b1254313e69eb29bc3b61e0c83e",
       "purpose": "Reports whether a settings object already registers a given hook registration, by delegating to settingsRegisterScript so install and runtime agree on what 'registered' means.",
       "inputs": [
@@ -324,6 +719,73 @@
       ],
       "sig_seen": "function hasHook(settings: Settings, reg: HookRegistration): boolean",
       "hash_seen": "758d8a52b7402ba6262db6f9aad6626551819d7bfa551d53c16cda10c1a759d0"
+    },
+    {
+      "_key": "4c9ba78aec09957a88c08210a03f3a79",
+      "purpose": "Returns the project root and every subdirectory (skipping .claude folders) as the places that might hold a .claude/rules folder, so rules that an earlier save moved into a subfolder are still found by both the picker and the applier.",
+      "inputs": [
+        "root: project folder"
+      ],
+      "outputs": [
+        "list of absolute directory paths, root first"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-discovery"
+      ],
+      "sig_seen": "function ruleSearchDirs(root: string): string[]",
+      "hash_seen": "3644abe6bda28cdfe199da07e1541184d39675ee376e05b52d0604997c61696f"
+    },
+    {
+      "_key": "4cd3bcb52d09ae4211161350dc193bd1",
+      "purpose": "The worker-model section: a free-text field for the optional worker_model in maestro.json, which epic tooling passes as --model on each worker launch command. It saves only from the Save button or Enter. A blank value clears the setting, restoring the user's default model.",
+      "inputs": [
+        "viewedRoot: the project root whose worker model is loaded"
+      ],
+      "outputs": [
+        "the worker model card element; save writes the value through project.workerModel.set and shows an error toast on failure"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime",
+        "config-slice",
+        "install-page-card"
+      ],
+      "sig_seen": "function WorkerModelCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "0ae5d96085973287b3ba0fed5c5de439d9084a33712b89f4d3e0861f27debce0"
+    },
+    {
+      "_key": "4d8e6d2009e7d195fcbf7a20a9c22b2b",
+      "purpose": "Runs vibe-rules list and returns the installable rule ids, or an empty list when the CLI is missing or fails, so the /rules view falls back to project rules only.",
+      "inputs": [],
+      "outputs": [
+        "rule ids from the local vibe-rules store, or an empty list"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "vibe-rules",
+        "rule-discovery"
+      ],
+      "sig_seen": "function discoverVibeRules(): Promise<string[]>",
+      "hash_seen": "ab437027728c99e9cfc5ff7b752ebb7be3e3bd42185c7236fd80cc6cf4e2e390"
+    },
+    {
+      "_key": "514abb9627baee4d190a0cfd2336f83e",
+      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
     },
     {
       "_key": "5483c02a8519f9f61938faac157011ed",
@@ -404,6 +866,19 @@
       "hash_seen": "c624cdb700b22358cee1c6d262762e24ca6d19ff491d23751f7899ee3c17172a"
     },
     {
+      "_key": "5f62b9ee8ae8113f57dbe8515db2be8d",
+      "purpose": "Names the two sandbox filesystem lists a sandbox entry can be added to.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries"
+      ],
+      "sig_seen": "type SandboxList = \"allowWrite\" | \"allowRead\";",
+      "hash_seen": "dde325867fe94dd71fe077a296e1ca04ad53fb9edeb6446e06a98d0deaecec61"
+    },
+    {
       "_key": "61b8f02e935c69fff8645ea5db103892",
       "purpose": "Decides whether the plugin's copy of a hook should stand down for a hook whose project is not the payload's cwd: never for a project .cjs copy, and for the plugin copy only when the checkout has the project twin and registers the hook there.",
       "inputs": [
@@ -446,6 +921,19 @@
       "hash_seen": "96bf72920ec58670673aa6e86608f1f8e8abb058a3540990a3da20708111eace"
     },
     {
+      "_key": "6c09bb4793dfc15b0bd5186ac5c4274e",
+      "purpose": "Type alias for the three file lists one sync tier reports (materialized, refreshed, staleCustomized), taken from an install report's reportsSync. SyncLines renders it.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-report-card"
+      ],
+      "sig_seen": "type SyncRecord = Pick<InstallReport[\"reportsSync\"], \"materialized\" | \"refreshed\" | \"staleCustomized\">;",
+      "hash_seen": "6514d056ec26657e080cc322aebf63cca123b6fd871270d65ee1165ddb6051d3"
+    },
+    {
       "_key": "6e376a3f144e897dcf3acd01c372d441",
       "purpose": "Removes our rules from permissions.allow or deny in place, deleting the list and the permissions object only when this removal emptied them.",
       "inputs": [
@@ -466,6 +954,93 @@
       "hash_seen": "28c206002d9fff7113bcd2d6cee9586075cdf04b05cbb024271108773433e215"
     },
     {
+      "_key": "6e6a7a5c3c8cac55881ab423306f9122",
+      "purpose": "Returns the sandbox entries for the worker-modules project folder under the home cache, which finish-worker deletes container-only node_modules from.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "the home-relative sandbox entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries",
+        "worker-runtime"
+      ],
+      "sig_seen": "function workerModulesAllowEntries(projectRoot: string): string[]",
+      "hash_seen": "7877ae8af5641efe75d727006a7af2c8240979bff59f0176648b3bc328121d56"
+    },
+    {
+      "_key": "700d12dfb4942814b8b52205985a14aa",
+      "purpose": "Loads the saved skill lists and the discovered skills for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "d46a7cbcce8748fc7b9661d45cd53fcb8d1bf653df0f9cd16e41bed3a3a58228"
+    },
+    {
+      "_key": "713a2cb5a1339a5457d01b59c2166ff8",
+      "purpose": "Reads the flat rules/*.md library at the project root (the files vibe-rules installs and the /tools dashboard lists), deliberately not the .claude/rules set that discoverProjectRules reads.",
+      "inputs": [
+        "projectRoot: project folder, an empty string returns nothing"
+      ],
+      "outputs": [
+        "one entry per .md file, sorted by file name, with filename, title (first heading or file name), parsed paths and description; empty list when rules/ is missing"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "vibe-rules",
+        "rule-discovery"
+      ],
+      "sig_seen": "function discoverRuleLibrary(projectRoot: string): RuleLibraryEntry[]",
+      "hash_seen": "e912131567f7419656e76b9985a3ce2aef8150e4f05de6d7e8ef95658a311c5d"
+    },
+    {
+      "_key": "74720b85e39fdcfc4de6b4672bacad19",
+      "purpose": "Builds the agent picker list from the project's .claude/agents, the user's global agents, the bundled Maestro agents (only when bundledDir is given) and every installed plugin's agents, deduplicated by name with earlier sources winning and sorted by id.",
+      "inputs": [
+        "projectRoot: project folder, an empty string skips the project agents",
+        "bundledDir: bundled agents directory, or null to skip them"
+      ],
+      "outputs": [
+        "definition list sorted by id, each with id, description, source (project, user, maestro or the plugin name), and empty projectTags and agentTypes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-discovery"
+      ],
+      "sig_seen": "function discoverAgents(projectRoot: string, bundledDir: string | null): Promise<DiscoveredDefinition[]>",
+      "hash_seen": "d95c514902e8ca90439e86d0d94ed15c4ba0cf8b40496c6ad1be2e042d49c906"
+    },
+    {
+      "_key": "7ca23f3843ed122bb2e3388fb5a9d2b6",
+      "purpose": "Removes the hooks of retired scripts from the settings in place, counting a command as Maestro's only when it points into the scripts folder and names a retired script.",
+      "inputs": [
+        "settings: the settings object, changed in place"
+      ],
+      "outputs": [
+        "the ids of the hooks removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-ownership",
+        "prune-only-what-we-emptied"
+      ],
+      "sig_seen": "function removeRetiredHooks(settings: Settings): string[]",
+      "hash_seen": "dde408d93889a1f1c9a53f4641ca1a23022b4f06c16c80f9c5d4626fde041bf1"
+    },
+    {
       "_key": "7d50339cdfa93068d8ffb9169e871944",
       "purpose": "Joins a manifest destination (slash-separated, relative to the project) onto the project root as a platform path.",
       "inputs": [
@@ -483,6 +1058,21 @@
       ],
       "sig_seen": "function projectPath(projectRoot: string, dest: string): string",
       "hash_seen": "8b30392325aee3a0382ec8bf4a5e088cb1c1e3015630650a7dcc4a1898e1f5f8"
+    },
+    {
+      "_key": "7e27494a13235d95230849c2075fff6c",
+      "purpose": "Loads the task-routing data for the viewed project into the card's state. A result that arrives after the root changes is dropped.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "19b33f9e0cb762bf15550f7e4e4af2a904f7f4d2a064af988fea7e71a1bcb89e"
     },
     {
       "_key": "80dcc20be00cb8ab5565cfd996a13d3a",
@@ -544,25 +1134,110 @@
       "hash_seen": "216886202d5caefa613b07fb18772c2ba420015d7ff80ce8080447480a3ed6cc"
     },
     {
-      "_key": "8b1a2ef4a1a7765dccbe0f9070b3a90e",
-      "purpose": "The app's uninstall: preflights the runtime manifest and settings files before the first deletion, then removes Maestro's hooks, channel allow rule, approval deny rules and the workers-cache sandbox allowed write, and on purge deletes the copied runtime files.",
+      "_key": "891c138e6dc050404dbc6b5e1a63df5e",
+      "purpose": "Returns the path of the gitignored, clone-local settings file, where the machine-specific absolute channel rule is kept.",
       "inputs": [
-        "projectRoot: the project to uninstall from",
-        "options: purge, deleteMaestroTasks, pluginRoot"
+        "projectRoot: the project folder"
       ],
       "outputs": [
-        "UninstallReport, with noop set when nothing was installed"
+        "the settings.local.json path"
       ],
-      "cross_concept_refs": [
-        "task-queue"
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "settings-local",
+        "project-local"
       ],
+      "sig_seen": "function localSettingsPathFor(projectRoot: string): string",
+      "hash_seen": "2d092c55a3d78b1b03ff171b47ce843dcbb61b5ad4684b4696498e408f338f5e"
+    },
+    {
+      "_key": "89de7d6f6f41afcf1a13761075557f1e",
+      "purpose": "Adds the given entries to both the sandbox write and read lists, for the worker folders; returns the distinct entries added to either list.",
+      "inputs": [
+        "settings: the settings object, changed in place",
+        "entries: the paths to add"
+      ],
+      "outputs": [
+        "the distinct entries added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries",
+        "worker-runtime"
+      ],
+      "sig_seen": "function addSandboxReadWrite(settings: Settings, entries: string[]): string[]",
+      "hash_seen": "acc1225b99e87f81a8609600e4b8c789c4b9f9e09ad8df987add026dd943df39"
+    },
+    {
+      "_key": "8b1a2ef4a1a7765dccbe0f9070b3a90e",
+      "purpose": "Uninstalls Maestro's runtime from a project folder, idempotently. It preflights the plugin root, the purge targets and both settings files before any deletion, then removes Maestro's hooks, channel and approval deny rules, workers-cache sandbox entries, session files and task claims. On purge it also deletes the copied runtime files, and deletes a settings file only when it is left empty. Returns an UninstallReport.",
+      "inputs": [
+        "projectRoot: the project folder to uninstall from",
+        "options: purge and deleteMaestroTasks flags, and an optional pluginRoot"
+      ],
+      "outputs": [
+        "UninstallReport: what was removed, purged and pruned, whether the config was kept, materialized leftovers, a noop flag, warnings and the closing install status"
+      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "preflight-before-write",
-        "uninstall-mirror"
+        "purge",
+        "prune-only-what-we-emptied"
       ],
       "sig_seen": "function uninstallRuntime(projectRoot: string, options: UninstallOptions = {}): Promise<UninstallReport>",
-      "hash_seen": "c6a33d6a9e85c353f17ab69c7e25c4b74a663dbab0eb619112feef85dd8116da"
+      "hash_seen": "a5bbead543194e328580798f05218aca167fe4c5028bc766c639b939e8abddee"
+    },
+    {
+      "_key": "8f8f9a2a961740c3653110db5f2e82ff",
+      "purpose": "One hook the install writes into a project's settings.json: its event, matcher, script, exact command, and an `<Event>:<script>` id that stays unique when one script is registered on two events.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-manifest"
+      ],
+      "sig_seen": "export interface HookRegistration {",
+      "hash_seen": "3dfebcbfb1b42e5c92d165b4653543c24186b8e72246629747fef5244b531f94"
+    },
+    {
+      "_key": "907a1b1ac17ddc3b77e12064b760a7b7",
+      "purpose": "Gathers skills from every .claude/skills directory in the project tree, keeping the first copy of each id and reporting ids defined in more than one directory as collisions instead of dropping them silently; returns nothing for an empty root.",
+      "inputs": [
+        "projectRoot: project folder"
+      ],
+      "outputs": [
+        "skills: name and description for each unique id",
+        "collisions: each duplicated id with the directories that define it"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-discovery"
+      ],
+      "sig_seen": "function discoverProjectSkillsTree(projectRoot: string): Promise<{ skills: { name: string; description: string; }[]; collisions: SkillIdCollision[]; }>",
+      "hash_seen": "19985b2dd99d52743b4ffe20f4c675928f328b502a0809237efef81007d22885"
+    },
+    {
+      "_key": "91d7aeb78184036ffdb0670307943e80",
+      "purpose": "Pulls rule names out of vibe-rules list output by keeping only dash-prefixed name lines and ignoring the header; exported so tests can run without the CLI.",
+      "inputs": [
+        "out: stdout text of vibe-rules list"
+      ],
+      "outputs": [
+        "rule names in the order printed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "vibe-rules",
+        "rule-discovery"
+      ],
+      "sig_seen": "function parseVibeList(out: string): string[]",
+      "hash_seen": "95689eef5b4a06143d60ebb3bd69f8c06996b3aff53416fbb68487d56e66d091"
     },
     {
       "_key": "936777ef272dc838fcb690a73822ac45",
@@ -603,6 +1278,36 @@
       "hash_seen": "4f7a1b6bf41f463292519f48d99d64a4bb21b116cc0206b32121cbfa85bb8fe8"
     },
     {
+      "_key": "98ea729163d4b546d1a7a51d7e53b33b",
+      "purpose": "Loads the saved worker model for the viewed project into the card's saved and draft state. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "95d073fbdce254ea49c640efd1d7511388c8072dea78dce8b31a8843d76d532a"
+    },
+    {
+      "_key": "9910cb1a7506b73ea4b22a457ee60fc2",
+      "purpose": "Loads the manager channels view for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "fa3c266b4b5d90f1f0169c2936c7d174e0584a04b8dea0fa15092b8f7504250f"
+    },
+    {
       "_key": "99f065c7ed9d05c8716b090f249c73d8",
       "purpose": "Returns the plugin root directory, falling back to the default location, and throws an error telling the user to set MAESTRO_PLUGIN_ROOT when none can be found.",
       "inputs": [
@@ -616,6 +1321,49 @@
       "tags": [],
       "sig_seen": "function requirePluginRoot(pluginRoot?: string): string",
       "hash_seen": "d4e272ccc8d60472ca1c435b1e5d42f945f8ceab8decc01af99de8247576db57"
+    },
+    {
+      "_key": "9be805e63ca9188505879fb488f4b7e2",
+      "purpose": "Loads the saved worker runtime settings for the viewed project into the card's saved and draft state. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0"
+    },
+    {
+      "_key": "a3679036b89b8408f7386c89cdfdf116",
+      "purpose": "Loads the worker image settings for the viewed project: the apt package list, joined with spaces into the text field, and the Rust flag. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "72e0689aafa43baed579120bf9530e3123028db19b3ff6554b9258e13b03f962"
+    },
+    {
+      "_key": "a8445a87a8e7d8760c554d9a575c652d",
+      "purpose": "Union type naming the five skill-list slots on the Maestro page: maestro start, to-maestro-tasks start, maestro end, manager start and manager end.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "type ListKey = \"maestroStart\" | \"toMaestroTasksStart\" | \"maestroEnd\" | \"managerStart\" | \"managerEnd\";",
+      "hash_seen": "e759178b18081ec51da8d8759f67c740abedb1666269e63891e6899244727e76"
     },
     {
       "_key": "a970330211511f5fd1763da42a99030f",
@@ -677,6 +1425,40 @@
       "hash_seen": "8bbd92a05dd2130542f380d3d37282f3966e1223cd478d8a4dec963e4774f3fd"
     },
     {
+      "_key": "aec8d34a28346e58d031264d9692107c",
+      "purpose": "Loads the manager spawn settings for the viewed project: the auto-spawn-workers flag and the max parallel workers count. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime",
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "9237a9d5f11a99829e2f6e8c64d8d492423b2b27f9d2eca336e58b89d310bff2"
+    },
+    {
+      "_key": "b0deece9c2a483335c5a55bc4fa921c1",
+      "purpose": "Lists every channel allow rule an install writes for a project, with the anchored rule first.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "the allow-rule strings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-allow-rule",
+        "permissions-allow"
+      ],
+      "sig_seen": "function channelAllowRules(projectRoot: string): string[]",
+      "hash_seen": "f3a2b3a6694a3508f6e07562f8aa598a9a9a678055611fdae1d77be50888a707"
+    },
+    {
       "_key": "b179dd27c1a9bedf7c2cd5f26fbeca6e",
       "purpose": "Install-page card for the manager_plain_questions setting (266): loads its view, and a checkbox saves only that key through its own slice so epic managers ask questions as plain marked text.",
       "inputs": [
@@ -695,6 +1477,42 @@
       ],
       "sig_seen": "function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
       "hash_seen": "075f88db403fb1559f1a4748a0c54bba9361efaae8279f502f0c817e9d16febc"
+    },
+    {
+      "_key": "b6e955612307d95985c781e7d1d8ff5d",
+      "purpose": "Rewrites hook commands still using the legacy project-dir variable to the current command in place, since the install's add step skips a script that is already registered and would otherwise leave the broken command forever.",
+      "inputs": [
+        "settings: the settings object, changed in place",
+        "regs: the hook registrations, defaulting to the shared list"
+      ],
+      "outputs": [
+        "the ids of the hooks rewritten"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-registration",
+        "idempotent"
+      ],
+      "sig_seen": "function updateHookCommands(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
+      "hash_seen": "cfaef4f715fac367dd9d475ec0ffe92f1e25b4087b912fab6a60d28215399331"
+    },
+    {
+      "_key": "b7f897b8fb7f58e6a0e658154ed4290c",
+      "purpose": "Removes duplicates by id, keeping the first item seen, so callers that push sources in priority order get the highest-priority copy of each id.",
+      "inputs": [
+        "items: array of objects that each have a string id, in priority order"
+      ],
+      "outputs": [
+        "new array with at most one item per id, in the original order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "discovery"
+      ],
+      "sig_seen": "function dedupeById(items: T[]): T[]",
+      "hash_seen": "bd64d79afa7944befff0367e0b7602cb0924dc783c595b1c66fd6d32cb4f4266"
     },
     {
       "_key": "ba86c53e751e29f5136c5af1866904bc",
@@ -716,6 +1534,69 @@
       "hash_seen": "ce335b377fe9269f3672057d22b02f7a023fe67ac1e3a6a3fcb7e98a6639fce6"
     },
     {
+      "_key": "c17e1a3700c06b96c3e99c0b4587b20f",
+      "purpose": "Describes one skill id that more than one .claude/skills directory defines, listing those directories in walk order so the first one is the one that wins.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-discovery"
+      ],
+      "sig_seen": "export interface SkillIdCollision {",
+      "hash_seen": "88664b5269c3a47f08749226fce9985c418ade816d5045887a27d7106e2eeb97"
+    },
+    {
+      "_key": "c45939cbd770fe885a1d1c33139d0552",
+      "purpose": "Builds one hook registration whose command runs the given script with node from the project's scripts folder, and whose id joins the event and the script name.",
+      "inputs": [
+        "event: the Claude Code hook event",
+        "matcher: the tool or agent matcher",
+        "script: the script's file name"
+      ],
+      "outputs": [
+        "the HookRegistration"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-manifest"
+      ],
+      "sig_seen": "function nodeHook(event: HookEvent, matcher: string, script: string): HookRegistration",
+      "hash_seen": "e0938ac8b659e25f6e3e19f1643a1c8f33ee6cd487dd4b7617245e69d6665e72"
+    },
+    {
+      "_key": "c4946c8e553940d2d2bda588eb3d293f",
+      "purpose": "Names the eight Claude Code hook events the install can register.",
+      "inputs": [],
+      "outputs": [
+        "string union of hook event names"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-manifest"
+      ],
+      "sig_seen": "export type HookEvent =",
+      "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
+    },
+    {
+      "_key": "cc6b453ca27d8b828a808fada8b58912",
+      "purpose": "Adds a window keydown listener that calls onCancel when Escape is pressed, but only while busy is false. The listener is removed on cleanup.",
+      "inputs": [
+        "busy: suppresses the Escape handler while true",
+        "onCancel: called when Escape is pressed"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b"
+    },
+    {
       "_key": "cd90b0a703ef8cf8f666c20680fc9c0b",
       "purpose": "Parses a semver-like runtime version string (optional leading v, optional prerelease) into core numeric parts and prerelease tag, or null when it is not a string or does not match.",
       "inputs": [
@@ -734,23 +1615,58 @@
       "hash_seen": "f5596724b42623c6214158e202fa19d4c630a3140b864825cccce8e32b061cd2"
     },
     {
-      "_key": "cfc79d315d9e81658ddcc0ec5dab5bc4",
-      "purpose": "Adds the single channel-write permission allow rule to settings.permissions.allow in place, unless already present, leaving every other key alone and refusing to repair non-object or non-array shapes.",
+      "_key": "cdc3ab5957d405146750aaff27c78bab",
+      "purpose": "Flattens the nested start_skills and end_skills slice into one map keyed by ListKey, so the picker code can address each list by a single name.",
       "inputs": [
-        "settings: parsed project settings.json (mutated in place)"
+        "lists: the MaestroSkillListsSlice"
       ],
       "outputs": [
-        "string[]: the rules added (empty when already present or the shape is the user's own)"
+        "Record of ListKey to the ordered skill ids of that list"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "permissions-allow",
-        "merge-not-clobber",
-        "idempotent"
+        "config-slice",
+        "maestro-page"
       ],
-      "sig_seen": "function addChannelAllowRule(settings: Settings): string[]",
-      "hash_seen": "58652d2cd09b4a1f2af5d87923d6537c3fc85d7f5b1033e53a10d5d7b45914a5"
+      "sig_seen": "function listsOf(lists: MaestroSkillListsSlice): Record<ListKey, string[]>",
+      "hash_seen": "704952d2935a75c205c5d99d5dbe6963b62fdcee170a1a0aa98a8c9b062a17f3"
+    },
+    {
+      "_key": "cf779d07dc9db28ddafa805efb93fe89",
+      "purpose": "Builds the home-relative worker-modules entries for both the main checkout root and the given project root, de-duplicated, so a worktree and its main checkout share the folder.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "rel: the path relative to home"
+      ],
+      "outputs": [
+        "the de-duplicated home-relative entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-entries",
+        "symlink-safe-paths"
+      ],
+      "sig_seen": "function homeRelativeEntries(projectRoot: string, rel: string): string[]",
+      "hash_seen": "58c65b687df79eb51be4265836567e947b765d50cbc6357ec3bdf7379718c141"
+    },
+    {
+      "_key": "d024e8214970fbd7ae3b037db4ba79c1",
+      "purpose": "Turns a one-line YAML list in a rule's paths frontmatter into plain strings by stripping the brackets, splitting on commas, and removing surrounding quotes and empty entries.",
+      "inputs": [
+        "raw: the paths frontmatter value as text, or undefined"
+      ],
+      "outputs": [
+        "list of path strings, empty when the value is missing or empty"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-discovery"
+      ],
+      "sig_seen": "function parsePathsList(raw: string | undefined): string[]",
+      "hash_seen": "32629085992df0263e476b2e18ba985bab464786fc9ecb9f8e61ab74936142bf"
     },
     {
       "_key": "d388997d856b6224edd9fed9ac188f42",
@@ -764,6 +1680,24 @@
       ],
       "sig_seen": "export interface HookCommand {",
       "hash_seen": "1dcdbff63747d885ad912310eeeeed6c45542e15994f8160797cd39ebeaea256"
+    },
+    {
+      "_key": "d432e99514e5995cbbdebbd626a22d73",
+      "purpose": "Reports what the install did to the skill settings in maestro.json: which start or end skill lists it seeded, whether a leftover gates key was removed, and whether the landing skill was migrated. Each item is worded only when that step actually happened.",
+      "inputs": [
+        "seeded: the install report's skillListsSeeded record"
+      ],
+      "outputs": [
+        "list item elements describing the seeding, gates removal and landing-skill migration"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-report-card",
+        "config-slice"
+      ],
+      "sig_seen": "function SkillListsLines({ seeded }: { seeded: NonNullable<InstallReport[\"skillListsSeeded\"]> }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "b1043ac9ac3d5532d19ad17453cf82852df29fb4123ac48d73e0a595a598e76a"
     },
     {
       "_key": "d4a2da2c00dcff26b6aa1eace361af48",
@@ -815,6 +1749,24 @@
       "hash_seen": "cb398c8692e279df838cfabefb183ebba9030dc33ce682d7beaac8f16da278c0"
     },
     {
+      "_key": "d663b8a5790ef2c4e13e304cec6683b3",
+      "purpose": "Lists the file-based task queue's markdown task files and whether a status file exists, so the uninstall plan can show what a later task purge would remove; a missing folder gives an empty list.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "the task directory, sorted file names and the status-file flag"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "task-queue"
+      ],
+      "sig_seen": "function findMaestroTasks(projectRoot: string): MaestroTasksFinding",
+      "hash_seen": "1c2c5072a7d6a2b1149f24a8b92455221e3fe3e71f309c768b100583b554184d"
+    },
+    {
       "_key": "d86ff7d43084a36fa7e050a5be3b6bce",
       "purpose": "Renders a warning or error note banner with an icon and message text, used to surface install or uninstall caveats in the route.",
       "inputs": [
@@ -831,6 +1783,37 @@
       ],
       "sig_seen": "function Note({ variant, children }: { variant: \"warn\" | \"error\"; children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "ca0236cadfdc888302f554489cafbe48339bb9d58f7f57c80bda63810d9a57c4"
+    },
+    {
+      "_key": "d8ab7141f0cb9530987e546bb44eaab3",
+      "purpose": "Adds the approval deny rules missing from the deny list in place, leaving existing rules alone; does nothing when the deny list is absent.",
+      "inputs": [
+        "settings: the settings object, changed in place"
+      ],
+      "outputs": [
+        "the rules added"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions-allow",
+        "idempotent"
+      ],
+      "sig_seen": "function addApprovalDenyRules(settings: Settings): string[]",
+      "hash_seen": "7f866354c9229c5acdea14b5317e015adf340347eb5ecee19de7ef294d5e39e2"
+    },
+    {
+      "_key": "d98939e25534c244a2caccbeb7dc5c85",
+      "purpose": "Names the two permission lists, allow and deny, that install rules are written to.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions-allow"
+      ],
+      "sig_seen": "type PermissionKey = \"allow\" | \"deny\";",
+      "hash_seen": "2f90b9c6169a0303c8a45ea41476387dd53a604bfbecb3c27ef5e285200e5a75"
     },
     {
       "_key": "dcd8623025cb10692fdc3e701e6e28f5",
@@ -853,6 +1836,24 @@
       "hash_seen": "7f6fb791dc07424c27afd1cdba50d0427225dfdffb513a0418404927db686a59"
     },
     {
+      "_key": "dd3ddb62c2db1ae4804a7bf2796a5062",
+      "purpose": "Settings card for what happens when a note needing a reply reaches an epic whose manager is closed. It has a mode select and an 'Always open' list of epic slugs that may be opened without asking. Edits stay local until Save, and the card renders nothing until the saved data loads.",
+      "inputs": [
+        "viewedRoot: the project root whose settings are loaded"
+      ],
+      "outputs": [
+        "the closed managers card element; save writes the mode and always-open list through project.openClosedManagers.set"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config-slice",
+        "install-page-card"
+      ],
+      "sig_seen": "function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "28bf2f67b02d13479c6ec9782ac436016e5ba517f32570c976b36bded9a390ef"
+    },
+    {
       "_key": "dea8e2d56fae751b8eb06375b24e8bba",
       "purpose": "Uninstall's inverse of addSandboxReadWrite: drops exactly the given entries from both allowWrite and allowRead, and removes the lists, filesystem and sandbox objects only where this removal emptied them (exported also as removeSandboxAllowWrite).",
       "inputs": [
@@ -871,6 +1872,118 @@
       ],
       "sig_seen": "function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean",
       "hash_seen": "2e7746d5a30276efbf374b327c4723fc1d9a6134de999f8b73af42a1a80906ab"
+    },
+    {
+      "_key": "e61d3d2a7b991830d6b5367cedeae8f7",
+      "purpose": "Removes the channel allow rules from the settings in place during uninstall; it removes only the exact rules, and drops the allow list or permissions block only when the uninstall emptied them.",
+      "inputs": [
+        "settings: the settings object, changed in place",
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "true when a rule was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "prune-only-what-we-emptied"
+      ],
+      "sig_seen": "function removeChannelAllowRule(settings: Settings, projectRoot: string): boolean",
+      "hash_seen": "43295524d183c413935160a5cdb435f6cc8ba88012f8645bb549fd6689fa5227"
+    },
+    {
+      "_key": "ea7a0c85e6b9a17db89ff3bbbe6f7e58",
+      "purpose": "Removes the approval deny rules from the settings in place during uninstall, mirroring addApprovalDenyRules.",
+      "inputs": [
+        "settings: the settings object, changed in place"
+      ],
+      "outputs": [
+        "true when a rule was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "permissions-allow"
+      ],
+      "sig_seen": "function removeApprovalDenyRules(settings: Settings): boolean",
+      "hash_seen": "fb0e08342470c5c916fe46e14200d1a3b55fe56e6c5a72e2f96823a2bd432e91"
+    },
+    {
+      "_key": "ebaf9ff768b50527fb326cad1a59da54",
+      "purpose": "The install page for the project's Maestro runtime. It shows the install status, installs or updates the runtime in one IPC call, and offers uninstall and purge behind a confirmation dialog. It mounts the settings cards for the project and reloads its status when the viewed project changes.",
+      "inputs": [
+        "none: the project comes from the project context"
+      ],
+      "outputs": [
+        "the install page element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card",
+        "preflight-refusal",
+        "two-level-uninstall"
+      ],
+      "sig_seen": "function InstallPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "79cacb1683174089f576594049d2b331d6885867a41c25dce4bc39908fbf30e3"
+    },
+    {
+      "_key": "ef7214c13040dc344e959c3a379a3bfe",
+      "purpose": "Returns every existing .claude/skills directory in the project tree, so a skill kept beside code in a monorepo package such as apps/x is found along with the root's copy.",
+      "inputs": [
+        "root: project folder"
+      ],
+      "outputs": [
+        "absolute paths of the existing .claude/skills directories, root first"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-discovery"
+      ],
+      "sig_seen": "function skillSearchDirs(root: string): string[]",
+      "hash_seen": "19b72460b6729e39cb272a384bb5c849aa8fa117e8f61e3f1d184ddee32bdeed"
+    },
+    {
+      "_key": "f1ad6b3b9e9a9dae0b76c300c5cf287b",
+      "purpose": "Renders up to three list items for one sync tier of the install report: files materialized from the global default, files refreshed from a newer default, and stale files the user has customized. Each line appears only when its list is non-empty, and the caller supplies the wording of the stale line.",
+      "inputs": [
+        "sync: the tier's SyncRecord",
+        "noun: the item noun used in the labels",
+        "staleLead: function that words the stale-but-customized line"
+      ],
+      "outputs": [
+        "list item elements for the install report card"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-report-card",
+        "staleness",
+        "materialized-files"
+      ],
+      "sig_seen": "function SyncLines({\n  sync,\n  noun,\n  staleLead,\n}: {\n  sync: SyncRecord;\n  noun: string;\n  staleLead: (many: boolean) => string;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "5dce7d4e3967e593b464f5155041990a6ead0285fc2bb4b6e91b8488ca2c754d"
+    },
+    {
+      "_key": "f63bb66616acc041b26bbf21259792d7",
+      "purpose": "Walks every subdirectory under root depth-first in readdir order, skipping ignored names and optionally .claude folders, stopping at the max depth; unreadable directories are skipped silently, and the root itself is never yielded.",
+      "inputs": [
+        "root: folder to walk",
+        "opts: optional maxDepth, ignore list and skipClaudeDir flag"
+      ],
+      "outputs": [
+        "generator of directories, each with absolute path, path relative to root, name and depth (0 for direct children)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "discovery"
+      ],
+      "sig_seen": "function walkDirs(root: string, opts: WalkOptions = {}): Generator<{ absolute: string; relative: string; name: string; depth: number; }, any, any>",
+      "hash_seen": "48bc02d7823133a0c70af6857fe22dc4fc2be984c40634231074d7c463a0b2dd"
     },
     {
       "_key": "f8b053f81c1499189588512acdda63d4",
@@ -913,6 +2026,10 @@
   ],
   "edges": [
     {
+      "_key": "00cd7a304be1f2ad5b147871970e407c",
+      "reason": "It asks purgeTargets for the runtime paths a purge would delete, computed in preflight before any removal."
+    },
+    {
       "_key": "012a3a139e81cc7afbf5be3c66ccbf19",
       "reason": "uninstallPlan calls projectPath at line 334 to test which session files exist."
     },
@@ -923,6 +2040,10 @@
     {
       "_key": "01efbbdad9ca81fdb12a40610c96e41f",
       "reason": "installRuntime writes the seeded maestro.json on a first install with no config."
+    },
+    {
+      "_key": "0217ba2dc9166435ed715e27dbb6337b",
+      "reason": "Supplies the start and end skill lists for the config seeded on a first install."
     },
     {
       "_key": "0266e9cc67d30f44db84b20be078e8f3",
@@ -937,12 +2058,36 @@
       "reason": "uninstallPlan calls maestroHookIds at line 332 to list the Maestro hook registrations the uninstall would remove."
     },
     {
+      "_key": "08cd29c1151e76eb65a1271ad9ed69eb",
+      "reason": "discoverSkills drops plugin skills that the disable rules switch off, passing the plugin name as well as the skill name."
+    },
+    {
       "_key": "098d0a273c11ed9ee14980d84b819134",
       "reason": "installRuntime resolves each retired script's path before removing it."
     },
     {
+      "_key": "0a590529f7b652229c0d4e317622b678",
+      "reason": "discoverProjectRules needs the project root and every subdirectory as places that might hold a .claude/rules folder."
+    },
+    {
+      "_key": "0a9be74105e17520f7e3cd10f0d88680",
+      "reason": "Shows the error when the install status could not be read."
+    },
+    {
+      "_key": "0aee056baf1feda4d8e4656ca3040f9b",
+      "reason": "The outcome state holds an Outcome, the install or uninstall result shown on the page."
+    },
+    {
+      "_key": "0b68b23507bd3d38e88519882c76dafc",
+      "reason": "Each picker's onChange builds the next slice with withList and saves it."
+    },
+    {
       "_key": "0bea6c365979b260545aea887b15c690",
       "reason": "installRuntime builds the default v3 config that a first install seeds."
+    },
+    {
+      "_key": "0d34df12064caa531b5548979aaedac7",
+      "reason": "It reads agentSync from the install context."
     },
     {
       "_key": "0d60d0c8a1047043977e2a3f080a77b6",
@@ -953,16 +2098,36 @@
       "reason": "findMaterializedFiles calls filesUnder at line 116 to enumerate the files under the directory."
     },
     {
+      "_key": "0f64001c77916dd83abdc2ddfcda6aa5",
+      "reason": "It builds the maestro.json path near the end (line 429) so the report can say whether the config file was kept."
+    },
+    {
       "_key": "1155dfa46d4df1ed6c56bbe290d32ec5",
       "reason": "installRuntime hashes the shipped script bytes to skip files already current."
+    },
+    {
+      "_key": "119f8508a5ecb8e1c886b30c02f52756",
+      "reason": "It writes the trimmed shared settings atomically when something was removed and the file was not deleted."
     },
     {
       "_key": "1213e5e0fe6776a6b2dd6bfa588cec68",
       "reason": "Delegates to the shared list adder with the allowWrite key."
     },
     {
+      "_key": "1285e22de4c1aedbeb66f898cf3a8cfa",
+      "reason": "Shows the report of an uninstall once it has run."
+    },
+    {
+      "_key": "12a36f71c672d05c0b27e1f442622a97",
+      "reason": "installRuntime calls removeRetiredHooks to strip retired hook registrations before the settings write."
+    },
+    {
       "_key": "14990ee0ad3469fa06acc30c2e062c31",
       "reason": "addChannelAllowRule mutates the shared Settings shape passed in."
+    },
+    {
+      "_key": "14f8579ca6a977254685e09c3f92ef3d",
+      "reason": "It renders the task-routing settings card for the project."
     },
     {
       "_key": "156fdf90e2944c25116b26c00615afa1",
@@ -977,16 +2142,60 @@
       "reason": "findMaterializedFiles calls projectPath at line 111 to resolve the absolute directory before checking existence."
     },
     {
+      "_key": "18c5a844b6b7fe526e49f5251c11e7a0",
+      "reason": "After the removals it prunes the directories they emptied, and the result is reported as dirsPruned."
+    },
+    {
+      "_key": "1bb156a06c2dba550352f54691e471db",
+      "reason": "It drops the workers-cache sandbox read and write entries from the shared settings."
+    },
+    {
       "_key": "1ccb5bd37808c4a8459a48b3a97c0957",
       "reason": "installRuntime builds the skill map for the seeded agents from skill tags."
+    },
+    {
+      "_key": "1f2c0bb2bffaf729bce98d0b9a81734b",
+      "reason": "Stamps the shipped runtime version into maestro.json after the files it describes are current on disk."
+    },
+    {
+      "_key": "1f5d80b808fb2a9dc76b04cfa0370a24",
+      "reason": "Its return type is keyed by ListKey, so each key names one of the five lists."
+    },
+    {
+      "_key": "228848671bea4420a7931f17ed7481f3",
+      "reason": "discoverProjectSkillsTree needs every .claude/skills directory in the tree, root first, so the walk order decides which duplicate wins."
+    },
+    {
+      "_key": "22b36fe2c9506a3007514a271cc7a522",
+      "reason": "discoverAgents reads the bundled Maestro agents from the directory the caller passed in, and only when one was given."
     },
     {
       "_key": "22dcc6b0e1e482e4cc77072b37ada675",
       "reason": "projectOwnsHook computes the project-local twin name by calling projectTwinName."
     },
     {
+      "_key": "22e558591f0da6757da635465a471173",
+      "reason": "discoverProjectSkillsTree builds its collision list in the SkillIdCollision shape so duplicate ids can be reported."
+    },
+    {
+      "_key": "231e01345fc9d704b24b81d83773de61",
+      "reason": "The key parameter is typed as ListKey, the closed set of list slots it can replace."
+    },
+    {
+      "_key": "24ef484fff78dd46902cb5c4f2630f17",
+      "reason": "It renders the reports tier with the 'Stale but customized' wording."
+    },
+    {
+      "_key": "2800dd42315ebee6b56f93e06609cf78",
+      "reason": "discoverProjectRules reads each rule's name and description from its frontmatter."
+    },
+    {
       "_key": "28a08246e40611c31c6959702bde43f7",
       "reason": "uninstallRuntime calls findMaterializedFiles at line 457 to report report files left behind in the result."
+    },
+    {
+      "_key": "2a8a30c6e600d998408b502a83a96d2d",
+      "reason": "addApprovalDenyRules takes the settings object it changes as a Settings type."
     },
     {
       "_key": "2ac2f051b89c1cd3aa8a5ca6e34caa8e",
@@ -997,16 +2206,60 @@
       "reason": "Formats the absolute rule for the resolved main checkout."
     },
     {
+      "_key": "2b7c599a66ac7699bb0b77c0c1a19dbf",
+      "reason": "addSandboxReadWrite takes the settings object it changes as a Settings type."
+    },
+    {
       "_key": "2d67073a22afe8ebe602a82199700461",
       "reason": "installRuntime adds the channel-write allow rule to the settings it writes."
+    },
+    {
+      "_key": "2ff5a1dc97340176b4e860a2585a3182",
+      "reason": "installRuntime calls readSettings to preflight-parse settings.json before writing anything."
+    },
+    {
+      "_key": "301947f0c4409f06074fa73d7d79c4fa",
+      "reason": "It loads the saved worker model through the IPC wrapper."
     },
     {
       "_key": "30f7e8e0984645dfb56b00b9b97d2e13",
       "reason": "uninstallPlan calls maestroJsonPath at line 345 to decide whether a purge would remove the config."
     },
     {
+      "_key": "30fae806a2cf6a229dfe0cc5b42ac029",
+      "reason": "It builds the absolute path of each session file before checking and removing it."
+    },
+    {
+      "_key": "33024eed8554ba2aadaaeaa7c6cb3182",
+      "reason": "discoverSkills collects the skills of every installed plugin."
+    },
+    {
+      "_key": "33be3c0ca70c1dabcb22e00b9f81c9ac",
+      "reason": "Finds maestro.json for the preflight that refuses an unparseable or foreign-version config before the first write."
+    },
+    {
+      "_key": "34919d4ff335f03a2cdc6c3fb08da4db",
+      "reason": "It shows the offer for project categories the catalog never held, which is set only right after a first install."
+    },
+    {
+      "_key": "35f9bb2b38402ef4f3e2b9f4df00e6b1",
+      "reason": "Shows the summary of forked agents when an agent sync result is available."
+    },
+    {
       "_key": "35ffbdbd8a579ab8f9731d7a28ca6c28",
       "reason": "uninstallRuntime calls removeMaestroHooks at line 379 to strip Maestro's hook registrations from settings."
+    },
+    {
+      "_key": "37435377da364026861b0ff1f2fec474",
+      "reason": "refusedReport calls shippedRuntimeVersion to report the runtime version without stamping it."
+    },
+    {
+      "_key": "37f17f950cc43f546a2ad77cf43b7cf2",
+      "reason": "It drops the same workers-cache sandbox entries from the local settings file, in case they were hand-moved there."
+    },
+    {
+      "_key": "387deec28506f9003d5076ada3c1cf4c",
+      "reason": "installRuntime calls ensureDir to create the folder an asset is copied into."
     },
     {
       "_key": "39a812d1f9817bf113c2b7a6bf75dc09",
@@ -1017,8 +2270,28 @@
       "reason": "installStatus resolves each manifest asset's destination path with projectPath."
     },
     {
+      "_key": "3a638cce45c9ddac596d52213e77fc54",
+      "reason": "installRuntime calls projectPath to resolve each asset's destination inside the project."
+    },
+    {
+      "_key": "3ba870e82e98cfeae7a7894bdae9c2da",
+      "reason": "walkDirs takes its options in the WalkOptions shape, empty by default."
+    },
+    {
+      "_key": "3beb62ba6ed9394e07be0283bb86b1e2",
+      "reason": "Syncs the project handoff files once maestro.json exists and is stamped, so the version write cannot clobber them."
+    },
+    {
       "_key": "3c01e7315e55b17ef4dc1c9af41e9e8d",
       "reason": "installRuntime writes back the config with filled-in skill lists on a re-install of an older config."
+    },
+    {
+      "_key": "3c59930da85572ed84d4c8ce2e624530",
+      "reason": "removeChannelAllowRule calls channelAllowRules to get the current rules it removes."
+    },
+    {
+      "_key": "3fbb48878859b56a27af20f25c26d210",
+      "reason": "installRuntime calls addChannelAllowRules to add the channel allow rules to the settings."
     },
     {
       "_key": "40ae13ad7c2351ab924a572d032a5359",
@@ -1045,6 +2318,10 @@
       "reason": "uninstallRuntime calls purgeTargets at line 375 to compute the purge list during preflight."
     },
     {
+      "_key": "47c12dcdab8d88e0901a679e6dda4119",
+      "reason": "It renders the manager plain-questions settings card."
+    },
+    {
       "_key": "48c0612a9af2089688bb40a2fefa90e0",
       "reason": "installStatus compares the stamped runtime version with the shipped one to detect an app-behind project."
     },
@@ -1065,8 +2342,16 @@
       "reason": "installRuntime requires a resolvable plugin root before any write."
     },
     {
+      "_key": "4c1f775b514294da0be23c746255730a",
+      "reason": "discoverProjectSkillsTree reads the skill entries of each skills directory in turn."
+    },
+    {
       "_key": "4c7df61beef4c4132bf7f99d187ccb89",
       "reason": "installStatus locates maestro.json to read its runtimeVersion stamp."
+    },
+    {
+      "_key": "4ce4e943de2a01fc766924e2ae60915e",
+      "reason": "installRuntime calls ensureRepoRootGitignore to make sure the local settings file is ignored by git."
     },
     {
       "_key": "4d963bd6b4516da6126e5a6299d714d9",
@@ -1081,6 +2366,34 @@
       "reason": "refreshStaleRuntime calls runtimeNeedsRefresh at line 1055 to decide, semantically, whether the project's stamped runtime is behind the shipped one."
     },
     {
+      "_key": "509484fb36ef89f15c307d13501614ed",
+      "reason": "Gives the path where the orchestrator skill is installed in the project."
+    },
+    {
+      "_key": "50dd0c7b282d0d7094880ba909206aba",
+      "reason": "installRuntime calls projectPath to resolve each retired script's path inside the project."
+    },
+    {
+      "_key": "50f8c3b6fce3af684eb3b4c5516eef6d",
+      "reason": "Reports duplicate agent types in the config on disk, including one this run did not touch; it never repairs them."
+    },
+    {
+      "_key": "51b607e8291e3076a037ffb0bf81eba2",
+      "reason": "Derives each seeded agent's skills from skill tags and agent attributes on a first install."
+    },
+    {
+      "_key": "51cc1b020f6059745e730d66fdf1642c",
+      "reason": "discoverSkills takes its project skills and their id collisions from the whole-tree discovery."
+    },
+    {
+      "_key": "5476caabeb0fda5f4b424c17771a23f4",
+      "reason": "installRuntime calls updateHookMatchers to rewrite hook matchers that predate the current ones."
+    },
+    {
+      "_key": "549cf4cc3eca2f48d30625e7b833e3cf",
+      "reason": "It renders the handoff-protocol tier, passing a staleLead that pluralises its wording."
+    },
+    {
       "_key": "551971d1b9d2b58361e26d20f64c2a19",
       "reason": "installStatus checks whether maestro.json exists for the configFile flag."
     },
@@ -1089,12 +2402,20 @@
       "reason": "uninstallRuntime calls maestroJsonPath at line 456 to report whether the config file was kept."
     },
     {
+      "_key": "56e10f5da6feede3ecbc98228542d6cc",
+      "reason": "It renders the skill-list changes only when the report carries skillListsSeeded."
+    },
+    {
       "_key": "571b3176e3f18bd38419425dd70d8889",
       "reason": "installStatus resolves the installed destination of each asset to hash it."
     },
     {
       "_key": "5779ebaee2038a926a66062a9206ae00",
       "reason": "installRuntime reads the existing config safely to decide whether a skill-list fill is needed."
+    },
+    {
+      "_key": "591fe2a6ac1f8691901428b70ccb7d2a",
+      "reason": "It saves the edited worker model through the IPC wrapper."
     },
     {
       "_key": "59b2327ae08d64ddc3c2d3e7198023f5",
@@ -1109,8 +2430,24 @@
       "reason": "installRuntime reads the shipped runtime version it is about to stamp."
     },
     {
+      "_key": "5c09687a170f5009fda8dc9769f9996f",
+      "reason": "removeApprovalDenyRules takes the settings object it changes as a Settings type."
+    },
+    {
+      "_key": "5d54c589559e0ba7c4d7c04ed91ff0c7",
+      "reason": "mainCheckoutRoot calls realPathOrResolved to resolve the common-dir path to its real location."
+    },
+    {
+      "_key": "5d556e66c5bf0942a51bd0ab28de96b3",
+      "reason": "Syncs project reports from the global defaults once maestro.json exists and is stamped."
+    },
+    {
       "_key": "5e7545b6a18408a8512e70bedb2050e1",
       "reason": "installRuntime reports duplicate agent types in the config as configIssues without repairing them."
+    },
+    {
+      "_key": "5ebc82bcbf95c3d3f7c8e50ddd3660c0",
+      "reason": "installRuntime calls detectImplAgents to find the agent types to seed into a first-install config."
     },
     {
       "_key": "6023bccc754fc04aed723f633f0eb1e3",
@@ -1119,6 +2456,22 @@
     {
       "_key": "609eb19ddaea2c6ae83248a4335012df",
       "reason": "updateHookMatchers iterates HookRegistration entries from the manifest."
+    },
+    {
+      "_key": "6161b95781bd75269f5ebed92bc7054b",
+      "reason": "It builds the absolute claims directory path before removing it."
+    },
+    {
+      "_key": "61ea0a6f1db61491177c1191fb420ba6",
+      "reason": "It renders the worker-model card."
+    },
+    {
+      "_key": "62920daa7966b2c1f5dfb2bf3d81872c",
+      "reason": "It loads the saved closed-manager settings through the IPC wrapper."
+    },
+    {
+      "_key": "62bea1ae8d83ada25677f5b1110f28b5",
+      "reason": "discoverVibeRules turns the CLI's list output into rule ids."
     },
     {
       "_key": "63fd08c63851ede215818aac27222dda",
@@ -1133,8 +2486,28 @@
       "reason": "installRuntime stamps the shipped runtimeVersion into maestro.json last, after the files it describes are on disk."
     },
     {
+      "_key": "6833abfc971711b9b17cf81b30037bea",
+      "reason": "Gets the project's task directory to look for task files in."
+    },
+    {
+      "_key": "68fc5abf202e8c33d1a47357f65275c5",
+      "reason": "discoverSkills drops project skills that the disable rules switch off."
+    },
+    {
       "_key": "697cfe8bc3476e46cb0c626a1b77ea52",
       "reason": "installRuntime removes hook registrations for retired scripts from settings."
+    },
+    {
+      "_key": "6b12f64024753a1fc9efa2a98d288b82",
+      "reason": "It renders one ordered picker per list row in the card."
+    },
+    {
+      "_key": "6c278c035bbd8286e49825bf8a13c330",
+      "reason": "Checks that an existing maestro.json is a parseable version-3 config, and refuses the install otherwise."
+    },
+    {
+      "_key": "6cf8eb73594016a05657429b9820cfa6",
+      "reason": "It drops the absolute channel allow rule from the clone-local settings file, where that rule is kept."
     },
     {
       "_key": "6d6dcdc8d03582f115bb61e4674d8a76",
@@ -1149,16 +2522,44 @@
       "reason": "The plugin copy yields only when a candidate checkout registers the hook itself."
     },
     {
+      "_key": "6f3af21f9090320b8f1f0a4b23d7e20b",
+      "reason": "It removes the channel allow rule from the shared settings object, the first of the two places it can live."
+    },
+    {
       "_key": "6f95129b4f3ba5b850d2c948c6b533f9",
       "reason": "uninstallRuntime calls projectPath at line 397 to resolve each session file before removing it."
+    },
+    {
+      "_key": "714f682bcbd53ed8550fe2aa37d2e89e",
+      "reason": "installRuntime calls runtimeAssets to get the list of files to copy into the project."
+    },
+    {
+      "_key": "71633fed3716614a300f462ede4ba42a",
+      "reason": "It runs the project.skillLists.set save through the IPC wrapper, so a failure comes back as a result rather than a throw."
+    },
+    {
+      "_key": "717d4a1567aea366460770504b6e94b3",
+      "reason": "channelAllowRules calls channelLocalAllowRule to build the machine-local rule it returns alongside the shared one."
     },
     {
       "_key": "7201bf695a73a643a04fbbca97818e61",
       "reason": "installStatus uses hasHook to split hook registrations into registered and missing."
     },
     {
+      "_key": "7263eb063341dabdcdfffa359ca745ff",
+      "reason": "It gets the path of the clone-local settings file, which preflight reads as an optional second settings file."
+    },
+    {
+      "_key": "72d624bc593165d70e8dcc3682bc2a20",
+      "reason": "refusedReport calls installStatus to report the project's install status alongside the refusal."
+    },
+    {
       "_key": "730f3a63c5210fd97f804179be77ee2d",
       "reason": "settingsRegisterScript takes a Settings parameter, so it references that type."
+    },
+    {
+      "_key": "738d7399891f9ed92bb94cb46b9e2492",
+      "reason": "The sync parameter is typed as SyncRecord, the per-tier list record this component renders."
     },
     {
       "_key": "7537733a447930ba518fdfd198afaf89",
@@ -1173,52 +2574,168 @@
       "reason": "installRuntime reads the global agent types to seed the config's agent attributes."
     },
     {
+      "_key": "76c278965cf28276989e2728a1ee92dc",
+      "reason": "removeRetiredHooks takes the settings object it changes as a Settings type."
+    },
+    {
       "_key": "76cce901af69cc4d9dfc28e211b96acd",
       "reason": "Finds the project's .cjs twin name to tell a project copy from the plugin copy and check the twin exists."
+    },
+    {
+      "_key": "774f0b667201c2932dbe0f44285942aa",
+      "reason": "installRuntime calls installOrchestratorSkill to write the orchestrator skill file."
+    },
+    {
+      "_key": "786349a6b20aa2fc816edcf1021e387e",
+      "reason": "It builds an absolute path under the project root for a file this step checks or removes."
+    },
+    {
+      "_key": "78ae8316ba670ca3e192d1d35bfe9e5c",
+      "reason": "updateHookCommands takes the settings object it changes as a Settings type."
     },
     {
       "_key": "78e13b5ec3de8efc4a4d0dbb97dc36f6",
       "reason": "Runs an IPC call through callMain so a rejection becomes a result instead of a stuck busy state."
     },
     {
+      "_key": "796ac4c9c74716914c57477aee2ae53f",
+      "reason": "It loads the discovered skills through the same IPC wrapper, in the same effect."
+    },
+    {
+      "_key": "79d27d91dee6d7c074c067ea6ae36e00",
+      "reason": "Saves the config after missing skill lists were filled in, only when something changed."
+    },
+    {
+      "_key": "7a0410377fe1e8ce4c04928d4a9aa4ac",
+      "reason": "It gets the shared settings.json path that preflight reads and the write step targets."
+    },
+    {
+      "_key": "7a12932a7fafe45080796e8575a532e5",
+      "reason": "Reads saved agent types, to give each seeded agent its type (developer by default)."
+    },
+    {
       "_key": "7ae16f46b2f387441b431ea2d8702caa",
       "reason": "installStatus declares its settings local as the shared Settings type."
+    },
+    {
+      "_key": "7aef42ab304d380726963879e3da9267",
+      "reason": "It renders the pending channel lanes card."
     },
     {
       "_key": "7b644c89f058cc7584e60140165421c8",
       "reason": "installRuntime takes the manifest of files to copy from runtimeAssets."
     },
     {
+      "_key": "7cdc2ff7cc1598bda6df1d595e867447",
+      "reason": "Warns that settings.json is not valid JSON, so nothing is written until the user fixes it."
+    },
+    {
+      "_key": "7dc83224865a9bb12a2b1a3d9f84c661",
+      "reason": "Writes the freshly seeded config on a first install."
+    },
+    {
       "_key": "7e98aad3db864a1a5943f40fc3f67d5a",
       "reason": "readSettings returns the shared Settings type."
+    },
+    {
+      "_key": "7ee21b8224994ef72875240f26af1459",
+      "reason": "Warns that the project runtime is newer than the one the app ships, so the app is what needs updating."
+    },
+    {
+      "_key": "7f004cc99ab57207003bdc9da6b3f2f3",
+      "reason": "installRuntime calls channelLocalAllowRule to get the machine-local channel rule for settings.local.json."
+    },
+    {
+      "_key": "81ade1ad912e766d4f8d74c08186f730",
+      "reason": "Builds the default version-3 config from the detected agents and the skill map."
+    },
+    {
+      "_key": "81e21cff5ba5137f02844a583b397a1d",
+      "reason": "discoverSkills loads the manually set project tags and agent types, keyed by skill id, to attach to each listed skill."
+    },
+    {
+      "_key": "83499afd373818f9468991476d99e653",
+      "reason": "workerSandboxEntries calls workerModulesAllowEntries to include the worker-modules folder among its entries."
+    },
+    {
+      "_key": "85af0435d12c3ec3cbd48fad74f99043",
+      "reason": "It hands the matching to removeHooksWhere with the Maestro-script predicate, so this function only decides which hooks count as Maestro's."
     },
     {
       "_key": "85d1a06222502c7be5919ae08c6c9f65",
       "reason": "uninstallPlan calls readSettings at line 327 to read settings.json and find the Maestro hooks."
     },
     {
+      "_key": "8698336c3f185970755bbac6c774ee1f",
+      "reason": "It reads the current project from the project context, which is the source of viewedRoot."
+    },
+    {
+      "_key": "88615b1e0bd4e9471a3e4f0e7f587dad",
+      "reason": "Tells the user that no project is open."
+    },
+    {
       "_key": "8887a89f051a45d4a62ef51825654ecf",
       "reason": "parse is annotated to return the Parsed type declared in runtime-version.ts."
+    },
+    {
+      "_key": "89065bc07b71efdaf1291932460bdbd4",
+      "reason": "Parses maestro.json raw on a re-install, because readConfig would turn a corrupt file into a blank that a write would then save."
+    },
+    {
+      "_key": "8c85b22e9a436f688babcea7e637e60f",
+      "reason": "It renders the manager spawn settings card with the auto-spawn and max-parallel fields."
+    },
+    {
+      "_key": "8d7faa99331ec6691f68d2f8a68832ee",
+      "reason": "It flattens the saved slice with listsOf so the pickers can show each list's ids."
     },
     {
       "_key": "8e854ff9bc5a63a5a68635fa1cdf96af",
       "reason": "refreshStaleRuntime calls shippedRuntimeVersion at line 1051 to get the version this app ships to compare against."
     },
     {
+      "_key": "8ea0fe54ccc226c9334d6aa1b91902ec",
+      "reason": "installRuntime calls refusedReport to return a report with nothing written when maestro.json is unusable."
+    },
+    {
       "_key": "8f2926991e614d28d03a6cc1a104873d",
       "reason": "uninstallRuntime calls settingsPathFor at line 376 to locate the settings.json it edits."
+    },
+    {
+      "_key": "90fe68ce9ffa5a7c726199b0a5503f7c",
+      "reason": "skillSearchDirs reuses the rule-search directory list and keeps only the entries that contain a .claude/skills folder."
     },
     {
       "_key": "910f6d2395974d8bdcfacb7560a4e3b0",
       "reason": "refreshStaleRuntime calls maestroJsonPath at line 1048 to locate maestro.json for the raw parse."
     },
     {
+      "_key": "92cc90c88e898c47644f79757b399809",
+      "reason": "discoverSkills drops user skills that the disable rules switch off."
+    },
+    {
       "_key": "92db17d3d73b424b433cae6a7d223e7d",
       "reason": "purgeTargets calls filesUnder at line 272 to sweep app-installed scripts in .claude/scripts."
     },
     {
+      "_key": "935cb04b658c2408efcb9a31611d406f",
+      "reason": "installRuntime calls workerSandboxEntries to get the sandbox entries for the worker folders."
+    },
+    {
+      "_key": "94c3f1ee05bda31a31d15e0abb1c5831",
+      "reason": "discoverRuleLibrary turns each library rule's paths frontmatter into a list, because the shared frontmatter reader only returns the raw text."
+    },
+    {
       "_key": "94d29001aacbdbe0379c990a858023d0",
       "reason": "uninstallRuntime is annotated to take the UninstallOptions type at line 365."
+    },
+    {
+      "_key": "962f7b4489eedc96cefec41c034f2400",
+      "reason": "Fills in missing start and end skill lists on a re-install, leaving present ones alone."
+    },
+    {
+      "_key": "9786f200e4eb0ee66d36053fde0e8ac7",
+      "reason": "removeApprovalDenyRules calls removePermissionRules to remove the rules from the deny list."
     },
     {
       "_key": "978f824e7858124ee6763bc4b9be0063",
@@ -1229,8 +2746,36 @@
       "reason": "purgeTargets calls filesUnder at line 273 to include the handoff templates directory in the purge list."
     },
     {
+      "_key": "9ac016509826d72c21644672ba20a01d",
+      "reason": "The phase state is typed as Phase, which tracks idle, installing, uninstalling and purging."
+    },
+    {
+      "_key": "9ad25e81f988e0040e90cc1d7164ba6e",
+      "reason": "discoverProjectSkillsTree returns the collisions as SkillIdCollision values so callers can surface them."
+    },
+    {
+      "_key": "9b1dea50369fd9d5d7f56a8317d07e9d",
+      "reason": "Shows the report of an install once it has run."
+    },
+    {
+      "_key": "9b7bd7a3b0e97cd3ffa0349d03ff8dd4",
+      "reason": "It runs the uninstall call through the IPC wrapper, passing the purge and deleteMaestroTasks flags."
+    },
+    {
+      "_key": "9cdd693294665c26ac3f6aa402632e64",
+      "reason": "It writes the local settings file atomically after its Maestro entries are removed, unless the file is empty on purge."
+    },
+    {
       "_key": "9ce3e21a42a2781de76061e22003b5fd",
       "reason": "installRuntime adds any missing hook registrations to settings."
+    },
+    {
+      "_key": "9dee3fcc7d34952d4ef619b21381cde9",
+      "reason": "Reads the project tag catalog, to split detected categories into recorded ones and ones to report."
+    },
+    {
+      "_key": "9e210ab609aac5af7219b2e6e3c7b873",
+      "reason": "installRuntime calls addMissingHooks to register any hooks the settings lack."
     },
     {
       "_key": "9e66291672b70e9e4b6dccc07633b7cf",
@@ -1239,6 +2784,10 @@
     {
       "_key": "9ee569246eac4af1096ffecfcf1e0a95",
       "reason": "projectOwnsHook casts the parsed JSON to Settings before checking its hooks map."
+    },
+    {
+      "_key": "9f6240d72a869f4fc42b8b5d1b4f6203",
+      "reason": "It shows the purge confirmation when purgePlan is set, which is the only path to a purge."
     },
     {
       "_key": "9f98c160125c338d5efac5c99ead3cb7",
@@ -1261,36 +2810,108 @@
       "reason": "refreshStaleRuntime calls installRuntime at line 1058 to perform the actual refresh copy once all gates pass."
     },
     {
+      "_key": "a30320ff2fab5079c48e162330315f7a",
+      "reason": "It loads the saved skill lists through the IPC wrapper."
+    },
+    {
       "_key": "a3d69684560152d69a5087ed7e3020dd",
       "reason": "installStatus resolves the project's settings.json path before reading it."
+    },
+    {
+      "_key": "a4bbb4d1f5b3cd50c68875babf96ad09",
+      "reason": "installRuntime calls writeJsonAtomic to write the settings file in one atomic step."
+    },
+    {
+      "_key": "a4df0ddb80004aa5fc3c6046b6b2c319",
+      "reason": "installRuntime calls findRepoRoot to find the repository root for the gitignore update."
     },
     {
       "_key": "a57badde08b218f7aba59ecea7babad8",
       "reason": "installStatus hashes installed and shipped script bytes to find out-of-date files."
     },
     {
+      "_key": "a6342b0c197d29353ca718d2311551de",
+      "reason": "discoverAgents merges the four agent sources through dedupeById so that a name clash is won by the earlier source in the list."
+    },
+    {
       "_key": "a6475df65a2477b7cd39f5010712bfac",
       "reason": "uninstallRuntime calls requirePluginRoot at line 374 so it refuses before any deletion when the plugin root is missing."
+    },
+    {
+      "_key": "a66038568175b3f3625a5a9d47c3c086",
+      "reason": "installRuntime calls sha256 to compare each existing asset with its source and skip identical copies."
     },
     {
       "_key": "a6a3e910abbdb398e67295de871a9cca",
       "reason": "installRuntime checks an existing maestro.json with maestroConfigRefusal before writing anything."
     },
     {
+      "_key": "a6bda51dce7a742f03e6f34e4ab07524",
+      "reason": "installRuntime calls ensureDir to make sure the scripts folder exists even when nothing was copied."
+    },
+    {
+      "_key": "a7e2f399ea02e6e16b600ba067b2eff0",
+      "reason": "installRuntime calls channelLocalAllowRule to get the machine-local channel rule for the local settings file."
+    },
+    {
+      "_key": "a894433e35aabfc2588cf45fe064bf54",
+      "reason": "It saves the edited closed-manager settings through the IPC wrapper."
+    },
+    {
       "_key": "a8b9f9c0af6a65245969c98eb92b2f8a",
       "reason": "installStatus computes the shipped runtime digest over the manifest."
+    },
+    {
+      "_key": "a99a6ef63a9f38ab1d7f92f6f20efe8f",
+      "reason": "It builds the path of the maestro-tasks directory before the optional delete."
     },
     {
       "_key": "aa693586c7111230c4a18099c8d11bce",
       "reason": "uninstallRuntime calls projectPath at line 426 to resolve the maestro-tasks directory for the opt-in delete."
     },
     {
+      "_key": "aa6e7367eadee3a83124dbd55ee426ad",
+      "reason": "Every entry of the hook list is returned in this one shape, so the install and the dev-stub report read the same fields."
+    },
+    {
+      "_key": "ab6202bc8a24541534934fe00dd52756",
+      "reason": "It renders the manager channels settings card."
+    },
+    {
+      "_key": "aca45e8e9f7d7b4c62e65b8fc8d2cb85",
+      "reason": "It strips Maestro's hook registrations from the shared settings as the first removal step."
+    },
+    {
+      "_key": "ad01dd746696238315c889f270783089",
+      "reason": "It fetches the uninstall plan through the IPC wrapper before opening the purge confirmation."
+    },
+    {
+      "_key": "ad57ba78b6712739ece8115e5cab21e5",
+      "reason": "It renders the worker image card for apt packages and Rust."
+    },
+    {
+      "_key": "ae1861974d50ec45b1d2f03c720708ea",
+      "reason": "Reads saved agent project tags, to give each seeded agent its tag (global by default)."
+    },
+    {
       "_key": "af052b773081ce30bb92efcd2fd9a637",
       "reason": "installRuntime moves hook matchers that an older install registered under a previous matcher."
     },
     {
+      "_key": "af523dbafc389c6198d197120725ec3b",
+      "reason": "It requires the plugin root during preflight, so a missing root refuses before anything is removed."
+    },
+    {
+      "_key": "b0df7a6429028bcb4ab6b5913a82797c",
+      "reason": "addSandboxAllowRead calls addSandboxList to add the entries to the read list."
+    },
+    {
       "_key": "b154a079024c7e2e168ad5e5083a9533",
       "reason": "uninstallRuntime calls installStatus at line 436 to report the post-uninstall install state."
+    },
+    {
+      "_key": "b29a39ea39fb6981582383c04a827b6d",
+      "reason": "homeRelativeEntries calls mainCheckoutRoot so the main checkout's folder is included with the project's own."
     },
     {
       "_key": "b33cea429b762e9f9363a869b88ab765",
@@ -1301,12 +2922,20 @@
       "reason": "installRuntime adds any missing skill lists to an existing config on a re-install."
     },
     {
+      "_key": "b408319d9d56df2e56880dd6ccdcb18c",
+      "reason": "discoverAgents reads the project's own agents from its .claude/agents folder, but only when a project root is set."
+    },
+    {
       "_key": "b4ae7d6bfaf08b2904090c5531497179",
       "reason": "installStatus computes the installed runtime digest over the same manifest."
     },
     {
       "_key": "b69f37e592120156fc61bc62c5acc91f",
       "reason": "uninstallRuntime calls pruneEmptyDirs at line 434 to remove directories emptied by the removal."
+    },
+    {
+      "_key": "b8386da90e6a5024334d8d17d97bb75d",
+      "reason": "removeChannelAllowRule takes the settings object it changes as a Settings type."
     },
     {
       "_key": "b86ad446011340de16f2d07efbcbc763",
@@ -1325,20 +2954,60 @@
       "reason": "installRuntime resolves the maestro.json path to check, read and write it."
     },
     {
+      "_key": "bcd40dad24ffd6174721582443a8fa89",
+      "reason": "discoverProjectRules lists the .md rule files in each directory's .claude/rules folder."
+    },
+    {
+      "_key": "bd135733da7ac7dc0e78d2cc90c3cf8d",
+      "reason": "Restricts the event to the Claude Code hook events the install can register."
+    },
+    {
+      "_key": "bf5abe1df9d9e9d703e3ff8c0dd8507d",
+      "reason": "installRuntime calls addSandboxReadWrite to add the worker folders to both sandbox lists."
+    },
+    {
+      "_key": "bff5dc25e8a5f7d39f5d4e3199aa535c",
+      "reason": "It renders the start and end skills card."
+    },
+    {
       "_key": "c031872be1e863404e2c1d947a5f27fd",
       "reason": "Gets the allow list to edit, or bails when its shape belongs to the user."
+    },
+    {
+      "_key": "c04387b32c15c2d239731c59bb99f346",
+      "reason": "It gets the workers-cache sandbox entries for this project, which the sandbox cleanup then removes from both settings files."
+    },
+    {
+      "_key": "c0e7558590cb96f9608bbbfbfa0e22f4",
+      "reason": "installRuntime calls readSettings to preflight-parse settings.local.json before writing anything."
     },
     {
       "_key": "c0fb0304fd6755c2fe84351cb5e0f885",
       "reason": "Skips a registration whose script is already registered on its event."
     },
     {
+      "_key": "c191e1fcb2c350eb4b880a69987cf581",
+      "reason": "discoverRuleLibrary reads the paths and description of each library file from its frontmatter."
+    },
+    {
       "_key": "c290859541438444622fea701cc77ac5",
       "reason": "installRuntime resolves each asset's destination path before copying it."
     },
     {
+      "_key": "c2c193689ba65db1863536d448977eb7",
+      "reason": "installRuntime calls addApprovalDenyRules to add the approval deny rules to the settings."
+    },
+    {
+      "_key": "c3140e7f3eeacbb6436221450c522766",
+      "reason": "installRuntime calls localSettingsPathFor to find the settings.local.json path."
+    },
+    {
       "_key": "c4d115d5c1c1cc22729057be922cce5a",
       "reason": "readSettings casts the parsed object to the shared Settings type after validation."
+    },
+    {
+      "_key": "c65f156aaaf408c872b2e8a40e7f47a3",
+      "reason": "It drops Maestro's approval deny rules from the shared settings."
     },
     {
       "_key": "c75823da60373bca4899be13e24cc1a3",
@@ -1353,44 +3022,116 @@
       "reason": "Builds the ~/-relative entry for each distinct project root under the workers cache folder."
     },
     {
+      "_key": "c87f2cb3e962a9ea1256ff72028bab2b",
+      "reason": "Locates maestro.json for the raw parse done on a re-install."
+    },
+    {
       "_key": "c8ac0a224286fa324ae9d93e2fa9cf1c",
       "reason": "installRuntime reads settings.json as a preflight before any write."
+    },
+    {
+      "_key": "ca5ee42129a9a8b4420af15bf11d7f4f",
+      "reason": "installRuntime calls updateHookCommands to rewrite hook commands still using the legacy form."
     },
     {
       "_key": "cb222c312679e3d1f60e3bb713143251",
       "reason": "purgeTargets calls projectPath at line 278 to test whether each candidate exists before listing it."
     },
     {
+      "_key": "cb36443210ef8d57afd367844f4d61a7",
+      "reason": "installRuntime calls settingsPathFor to find the settings.json path it preflights."
+    },
+    {
       "_key": "cb4ec7dc448b06981a2b306745c234f8",
       "reason": "uninstallRuntime calls findMaterializedFiles at line 458 to report handoff files left behind in the result."
+    },
+    {
+      "_key": "cc3ba4d738f66a9bf4f5eacdb7c0865a",
+      "reason": "workerSandboxEntries calls workersCacheAllowEntries to include the workers cache folder among its entries."
     },
     {
       "_key": "cc706557cd2afd591d5a1dab80d45b02",
       "reason": "purgeTargets calls runtimeAssets at line 270 so the purge list covers every destination in the install manifest."
     },
     {
+      "_key": "cd2bb4575b91fef45ed0dd105158ce4a",
+      "reason": "workerModulesAllowEntries calls homeRelativeEntries to turn the worker-modules path into home-relative entries."
+    },
+    {
+      "_key": "cd35ceed4493d3d92248a0041f0ecdda",
+      "reason": "addApprovalDenyRules calls permissionList to read the deny list it adds to."
+    },
+    {
       "_key": "cde8b1479771584813aa55a9304469a8",
       "reason": "installRuntime resolves the maestro.json path to read it for the skill-list fill."
+    },
+    {
+      "_key": "d0110df06eebcaa0948367022f1bbf8b",
+      "reason": "installRuntime calls writeJsonAtomic to write the local settings file in one atomic step."
     },
     {
       "_key": "d14a67ec4c3e8e5fdc8c876f11562224",
       "reason": "installRuntime computes the final installed status to return in its report."
     },
     {
+      "_key": "d37b12ace1ad6218b1a36576b7c3bf87",
+      "reason": "Reads the skill tags that the seeded skill map is derived from."
+    },
+    {
       "_key": "d52fad0d77b406a376b06feeb9adeb2b",
       "reason": "installStatus compares the installed orchestrator skill with the template's managed regions to detect drift."
+    },
+    {
+      "_key": "d741b27b3133af9e3437accba0030c03",
+      "reason": "discoverProjectTree walks the project's directories, skipping ignored folder names, to build the tree the /rules view uses."
     },
     {
       "_key": "da518fb58fae468ec5b31b02b1fbd4a3",
       "reason": "installRuntime ensures the destination directory exists before copying a script."
     },
     {
+      "_key": "dabedee79640fb9107163ee6ee88056c",
+      "reason": "The options parameter (purge, deleteMaestroTasks, pluginRoot) is typed as UninstallOptions."
+    },
+    {
+      "_key": "dc35656f80aa48730451855021a4ef50",
+      "reason": "removeRetiredHooks calls removeHooksWhere to remove the hooks matched by its retired-script test."
+    },
+    {
+      "_key": "dcbb166723766dff2d92be403f1cf781",
+      "reason": "Reads the config fresh, so the duplicate check also covers one this run did not seed."
+    },
+    {
+      "_key": "dd25d08ffddc192fdd94f4bf920358ff",
+      "reason": "It runs the install through the IPC wrapper, which is the install button's action."
+    },
+    {
+      "_key": "ddeb7d5f3b7e0126233146843d4ee628",
+      "reason": "installRuntime calls installStatus to build the status it returns in the report."
+    },
+    {
       "_key": "de298bd8ecc0628f3e31adcad406faa7",
       "reason": "installRuntime syncs project handoffs from the global handoffs tier."
     },
     {
+      "_key": "dfab8ffb6fe2a41d6552826a0c7a83d4",
+      "reason": "It reads and parses the shared settings.json during preflight, so an unparseable file refuses before any deletion."
+    },
+    {
+      "_key": "e00b414ca6d8ae9d21e664dce626786d",
+      "reason": "It renders the project tags card, which reloads when the tags refresh key changes."
+    },
+    {
       "_key": "e132e060e76340668d84532b5f9f0e86",
       "reason": "uninstallPlan is annotated to use the Settings type from hook-arbitration.ts at line 324."
+    },
+    {
+      "_key": "e1a258f6a7c1f972a1d92c13d5af91b2",
+      "reason": "ruleSearchDirs walks every subdirectory with skipClaudeDir set, so .claude folders are not listed as places to look for rules."
+    },
+    {
+      "_key": "e1cf64ef0f97c93a97e00555cccc3166",
+      "reason": "installRuntime calls shippedRuntimeVersion to get the version it stamps into maestro.json."
     },
     {
       "_key": "e215f1759b716e668fdcf96524ab181e",
@@ -1409,20 +3150,48 @@
       "reason": "filesUnder calls projectPath at line 231 to resolve the absolute directory it walks."
     },
     {
+      "_key": "e3a3f0b27e584817d4eb835c8dc3d45f",
+      "reason": "maestroScriptIn calls scriptNameIn to test the command against the registered script names."
+    },
+    {
       "_key": "e3f6b96a6a9a755e540c08168fbd46e5",
       "reason": "hasHook delegates the registration test to settingsRegisterScript so install and runtime share one definition of registered."
+    },
+    {
+      "_key": "e5c8595ed753e721d8b8a39201e657ff",
+      "reason": "discoverAgents collects the agents of every installed plugin, each tagged with its plugin name as source."
+    },
+    {
+      "_key": "e6c147e8caa23635df242df100d59826",
+      "reason": "removeRetiredHooks calls scriptNameIn to tell whether a hook command runs a retired script."
+    },
+    {
+      "_key": "e6efe98d88a2bfa20f3149a15573e79e",
+      "reason": "It reads the clone-local settings file when it exists, also during preflight."
     },
     {
       "_key": "e7f0d2b5e84caaa0679a9c0cdd77c587",
       "reason": "hasHook's reg parameter is typed as HookRegistration from the manifest."
     },
     {
+      "_key": "e8a56eaf8f63a70390b959e5bd9da462",
+      "reason": "It lists the materialized handoff files under .claude/handoffs for the report's materializedHandoffs field."
+    },
+    {
       "_key": "e8c967a15081ace987db202a89b7ef47",
       "reason": "installStatus takes the manifest from runtimeAssets to know which files to check."
     },
     {
+      "_key": "e915566886cd1a0d30552ffe54e21f96",
+      "reason": "discoverAgents collects the user's global agents from the user-level .claude folder."
+    },
+    {
       "_key": "e92f1239f7f5ecabaebeb3771afdc745",
       "reason": "installStatus requires a resolvable plugin root before it can compare anything."
+    },
+    {
+      "_key": "e9faac45117a2babeb1f0b6b2c268b50",
+      "reason": "It reads the install status after the removals, so the report's status reflects the project as it now is."
     },
     {
       "_key": "ea6a7f33eae41105cb0ecb1630272f4e",
@@ -1437,6 +3206,10 @@
       "reason": "Runs an IPC call through callMain so a rejection becomes a result instead of a stuck busy state."
     },
     {
+      "_key": "ec3b0924c699ee8f0b0208a9a96bf9d2",
+      "reason": "discoverSkills collects the user's global skills."
+    },
+    {
       "_key": "ed7010298b455352d432016fa8330052",
       "reason": "Names the main checkout, so an install from a linked worktree still covers the main channels directory."
     },
@@ -1445,8 +3218,24 @@
       "reason": "installStatus reads settings.json, catching a parse failure as settingsUnreadable."
     },
     {
+      "_key": "ee324be8f454a12eefd7bb1592381841",
+      "reason": "It loads the install status through the IPC wrapper inside refreshStatus."
+    },
+    {
+      "_key": "ee9ad8480b97dba2267cb4959b9b65ad",
+      "reason": "installRuntime calls requirePluginRoot to check that a plugin root is available before anything else."
+    },
+    {
+      "_key": "eec3f93c87e3a8497441de1b5675d8bc",
+      "reason": "The settings parameter is typed as Settings, the object whose hooks are stripped in place."
+    },
+    {
       "_key": "eecba320d28b418f1f6a9d9d3902ecc2",
       "reason": "installRuntime resolves the settings.json path for its preflight and its write."
+    },
+    {
+      "_key": "eefa66dff6c9c8e49540300ec180e845",
+      "reason": "Supplies the default start and end skills used to fill in missing lists on a re-install."
     },
     {
       "_key": "effa1c3ee89f02a66ce6fe14a956c1c1",
@@ -1465,12 +3254,72 @@
       "reason": "updateHookMatchers mutates the shared Settings shape passed in."
     },
     {
+      "_key": "f1c867b45f66c678ba7296b90c59a92d",
+      "reason": "It renders the status card that shows the install status."
+    },
+    {
       "_key": "f39613692a75a5ba9946b37db0ffb27d",
       "reason": "installRuntime reads the per-agent project tags to seed agent attributes."
     },
     {
       "_key": "f4745c8c8b0d048094c6bec11e22847f",
       "reason": "uninstallRuntime calls projectPath at line 410 to resolve the claims directory before removing it."
+    },
+    {
+      "_key": "f56bf4521c86781e6382b564abb9ad7d",
+      "reason": "addSandboxReadWrite calls addSandboxList once for the write list and once for the read list."
+    },
+    {
+      "_key": "f5b14d8796f8e63b063beca44fe9e94f",
+      "reason": "Checks whether the project already has a config; a first install seeds one."
+    },
+    {
+      "_key": "f74376ad7fd87835fc6b14e9d91d2e61",
+      "reason": "addSandboxAllowRead takes the settings object it changes as a Settings type."
+    },
+    {
+      "_key": "f7c128bae5a28b1e062fa694fd7a2fdc",
+      "reason": "installRuntime calls addChannelAllowRules to add the channel allow rules to the local settings."
+    },
+    {
+      "_key": "f8993751c627250699fd7103f38d63cd",
+      "reason": "discoverSkills removes duplicate ids across the project, user and plugin lists, so the project copy wins."
+    },
+    {
+      "_key": "f9644ac790f76a54e778a7ff0532dffc",
+      "reason": "removeChannelAllowRule calls removePermissionRules to remove the rules from the allow list."
+    },
+    {
+      "_key": "fa3cac1d398b80fabaff29a76e40d43e",
+      "reason": "It fetches the pending channel lanes through the IPC wrapper to decide what to render."
+    },
+    {
+      "_key": "fac91ada570d138fcd75f6e0ff8a4f59",
+      "reason": "Lists the agents the seed will contain, so their type and project tag can be looked up."
+    },
+    {
+      "_key": "fc9306afff557e59e3f0f3dbe7c3df09",
+      "reason": "It builds the maestro.json path again for the purge warning, to check whether the config file could not be deleted."
+    },
+    {
+      "_key": "fcfb220a40a6ec58bcb6d60d694a29dc",
+      "reason": "It renders the open and closed managers card."
+    },
+    {
+      "_key": "fd37d0b7f1e0045ecc548ef752eedb35",
+      "reason": "It renders the worker runtime card."
+    },
+    {
+      "_key": "fe43dc32cd02eb953e132e624f940e3e",
+      "reason": "discoverSkills reads the one shared set of disable rules, so the list and the dangling-reference check agree on which skills are left out."
+    },
+    {
+      "_key": "fe4547d897c75cedcdd08098d7018c18",
+      "reason": "It lists the materialized report files under .claude/reports for the report's materializedReports field."
+    },
+    {
+      "_key": "fe6e57f4783704362dec9e164461419d",
+      "reason": "mainCheckoutRoot calls realPathOrResolved to resolve the project root when it is not a git checkout."
     }
   ]
 }

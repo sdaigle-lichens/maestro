@@ -1,0 +1,3513 @@
+{
+  "concept": "workers-and-landing",
+  "vertices": [
+    {
+      "_key": "0386458f2193f78f726c1b3efe3093bd",
+      "purpose": "Filters a list of changed paths down to those that run in a host session. These are settings, scripts, hooks, skills, agents, rules, maestro.json, the MCP config, CLAUDE.md, tracked git hook folders, plugin source, and the files that registered hook commands run. The merge uses this list to know which changes need the user's approval.",
+      "inputs": [
+        "paths: the changed repository paths",
+        "registeredHookFiles: the hook script files that registered hook commands run",
+        "options: the project prefix and the tracked git hook folders"
+      ],
+      "outputs": [
+        "the subset of the input paths that run in a host session"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust"
+      ],
+      "sig_seen": "function classifyHostRun(paths: readonly string[], registeredHookFiles: readonly string[] = [], options: HostRunOptions = {}): string[]",
+      "hash_seen": "e5720e0cf6ed86ca00200ba75a12c9e9d9ae77775dea7f849cfbece38eeb5e5d"
+    },
+    {
+      "_key": "06c6533909f1525a9e7777fd38e58d43",
+      "purpose": "The gate's decision on whether an approval record covers this task, stop and commit. It returns a coded refusal for a missing, malformed, wrong-task, wrong-stop, unresolvable-commit, wrong-commit or rejected record. It returns ok only for an approved record that matches all three.",
+      "inputs": [
+        "record: the approval record, or null or undefined",
+        "want: the task, stop, commit and an optional reason the commit could not be resolved"
+      ],
+      "outputs": [
+        "ApprovalCheck: ok with the record, or a code and a reason the user can act on"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "fail-closed"
+      ],
+      "sig_seen": "function checkApproval(record: ApprovalRecord | null | undefined, want: { task: string; stop: ApprovalStop; commit: string | null | undefined; noCommitBecause?: string }): ApprovalCheck",
+      "hash_seen": "3b6a067c3521575b81273327f9d949b7b155e403c7b7eb86472a9903b17602bc"
+    },
+    {
+      "_key": "06f8b7e0b3ce80c222cd1cdf7f7cf25d",
+      "purpose": "Gate on the user-question tool inside a manager session. It allows the question when the setting is off or the session is not an epic's manager. It also allows a question carrying the approval-escalation marker, which only the user can answer. Any other question from a manager is refused with the refusal text.",
+      "inputs": [
+        "isManager: whether this session is an epic's manager",
+        "enabled: whether the setting is on",
+        "toolInput: the question tool's input"
+      ],
+      "outputs": [
+        "a verdict: allow, or refuse with the reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "question-gate"
+      ],
+      "sig_seen": "function checkManagerQuestion(input: {\n  isManager: boolean;\n  enabled: boolean;\n  toolInput: unknown;\n}): ManagerQuestionVerdict",
+      "hash_seen": "f04994b1b6f0ea50e80d921d46429413b7afe4e4bd9eefc2cd5d8c170df7fbeb"
+    },
+    {
+      "_key": "072d68d32158973a87cf904667dff389",
+      "purpose": "Maps a stop name in any spelling (case, hyphen, underscore or space) onto the canonical approval stop. It returns null for a non-string or for anything that is not a listed stop, so an unknown stop never passes the gate.",
+      "inputs": [
+        "stop: the raw stop name from a record or a command"
+      ],
+      "outputs": [
+        "ApprovalStop, or null when the value is not a known stop"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record"
+      ],
+      "sig_seen": "function normalizeStop(stop: unknown): \"human review\" | \"commit\" | \"merge\" | null",
+      "hash_seen": "661bec7b8f74c0a2e9482d9fb9a3dcb796502b9ac64120cfb365608aa4c704de"
+    },
+    {
+      "_key": "0f7d31016beab3578282f204f03441e5",
+      "purpose": "Puts a file back to a saved copy after a git step. If the file already matches, it does nothing; otherwise it removes the current file and recreates it as a symlink or a regular file with the saved mode, or leaves it absent when the saved copy was absent.",
+      "inputs": [
+        "file: the absolute path to restore",
+        "copy: the saved FileCopy to restore to"
+      ],
+      "outputs": [
+        "none; the file is rewritten or removed on disk"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files",
+        "landing"
+      ],
+      "sig_seen": "function putBack(file: string, copy: FileCopy): void",
+      "hash_seen": "756f1da3e7c677277924f132e5881eea663002f9177747fa936368fe9256ae08"
+    },
+    {
+      "_key": "160f51c27ed7f92271b9cfcb9ba52f5c",
+      "purpose": "Reads the owner record of a worker-image lock directory. It returns null when the file is missing, is not valid JSON, or lacks a numeric pid or string token, so a damaged record is treated as no owner. Any kind other than prune is normalised to build.",
+      "inputs": [
+        "dir: the lock directory whose owner file is read"
+      ],
+      "outputs": [
+        "WorkerLockOwner with pid, token, kind and started_at, or null when no valid owner is recorded"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container"
+      ],
+      "sig_seen": "function readLockOwner(dir: string): WorkerLockOwner | null",
+      "hash_seen": "b2b3e2416b9ab6d1c7614712d1a2cfaeada288c3729f4cfd3f74969ec6ee5c79"
+    },
+    {
+      "_key": "17c67c222238f155b549010009b4527e",
+      "purpose": "Describes the outcome of choosing a verification command for a project: either a command to run, with the place it came from, or none, with the reason no command could be picked. The none case makes a merge report its result as unverified.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "verdict",
+        "merge"
+      ],
+      "sig_seen": "export type VerifyCommand = { kind: \"command\"; command: string; source: string } | { kind: \"none\"; reason: string };",
+      "hash_seen": "59032e99781a52a7745e0c780fdd409858ff705436f762f218e9418f8bd89969"
+    },
+    {
+      "_key": "1ae82ce9d74740ac70999ce350d737cb",
+      "purpose": "Runs one docker query and turns its result into either a list of trimmed, non-empty output lines or a null list with the first line of the failure as the reason. A failed query is never mistaken for an empty result.",
+      "inputs": [
+        "docker: the injected docker runner",
+        "args: docker command arguments"
+      ],
+      "outputs": [
+        "an object with lines (string array, or null on failure) and an optional reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune",
+        "injected-runner"
+      ],
+      "sig_seen": "function queryOf(docker: DockerRun, args: string[]): { lines: string[] | null; reason?: string; }",
+      "hash_seen": "0a3d22fe021de1f48a2245a2ac302a23bc63556860d8bf260e2ef8f8088f266e"
+    },
+    {
+      "_key": "1ff273848d9230657b79f3774a354e62",
+      "purpose": "Runs one git command in the given root and returns its stdout, or null when git fails (no git, not a repository, no commit, bad revision, or the timeout passes), so a caller can refuse instead of guessing.",
+      "inputs": [
+        "root: the folder git runs in, passed with -C",
+        "args: the git subcommand and its arguments"
+      ],
+      "outputs": [
+        "the command's stdout as a string, or null when git failed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-closed"
+      ],
+      "sig_seen": "function git(root: string, args: string[]): string | null",
+      "hash_seen": "890ba28e98b07a2ec5a4a05dd09f0368d99de80429550c65e158c4780b2c5987"
+    },
+    {
+      "_key": "22c9e7f3cbff3aeac8334bd99495f73e",
+      "purpose": "Runs the project's worker launcher script (maestro-worker-runtime.cjs) with the given arguments under plain Node, and never rejects. A project without the script gets a failed result whose sentence names the fix (re-run the Maestro install); a failed run returns its numeric exit code when there is one, plus the bounded output tail.",
+      "inputs": [
+        "projectRoot: the project folder the launcher runs for",
+        "args: arguments passed to the launcher script"
+      ],
+      "outputs": [
+        "WorkerLauncherResult: ok flag, exit code (null when the script is missing or the error has no numeric code), and the output tail"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "launch"
+      ],
+      "sig_seen": "function runWorkerLauncher(projectRoot: string, args: string[]): Promise<WorkerLauncherResult>",
+      "hash_seen": "c4469dbe7c20113afbfed4fc6da0a7e56d03c5f690a60bad9061552b3b7b79c8"
+    },
+    {
+      "_key": "22d43f5c87f985f9085ab56267bc7fa6",
+      "purpose": "Tells whether two commit identifiers name the same commit when one may be abbreviated. Both must be non-empty, and one must be a prefix of the other.",
+      "inputs": [
+        "a: a commit identifier",
+        "b: a commit identifier, possibly abbreviated"
+      ],
+      "outputs": [
+        "true when they match, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust"
+      ],
+      "sig_seen": "same(a: string, b: string): boolean",
+      "hash_seen": "e3bdcfeb1cada7b4e6b94b2765d292ac7927076c26f0cec082f2ac0e638878cc"
+    },
+    {
+      "_key": "26bd9eea42e222f0a8af63be067c9200",
+      "purpose": "Formats one Mount as the docker volume spec source:target, adding the :ro suffix when the mount is read-only.",
+      "inputs": [
+        "m: a Mount with source, target and readonly"
+      ],
+      "outputs": [
+        "the volume argument string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "mounts"
+      ],
+      "sig_seen": "function mountArg(m: Mount): string",
+      "hash_seen": "4cf929e1855c5bd5c4d1171a860296cb4e467f337e22608a0af5af81152f8f2e"
+    },
+    {
+      "_key": "2727827f29b8706a4e7814af820e9bf8",
+      "purpose": "Checks before a rebase whether this process can write every path the rebase would rewrite, including the directories git would unlink files from or create them in. When some cannot be written, it returns the blocked paths and the command the user should run themselves with the bang prefix. When the set of rewritten paths cannot be read, it reports unreadable. Nothing is changed by the check itself.",
+      "inputs": [
+        "git: the git runner",
+        "checkout: the checkout path",
+        "top: the git top level",
+        "branch: the branch being rebased",
+        "onto: the ref to rebase onto"
+      ],
+      "outputs": [
+        "RebaseWriteCheck: ok, or blocked paths with the user command, or unreadable"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "user-files"
+      ],
+      "sig_seen": "function checkRebaseWritable(git: GitRunner, checkout: string, top: string, branch: string, onto: string): RebaseWriteCheck",
+      "hash_seen": "bee88b63b0bd335416d58916199edcb4bbe6b0d92926b356b80af12cb0b7f64b"
+    },
+    {
+      "_key": "27dad0f06fe97b6d1159a82f655b6bd1",
+      "purpose": "Lists the snapshotted files that are no longer as they were, deleted ones included. A partial entry is compared by a fresh fingerprint, a full entry by a fresh copy, and any error while checking counts as changed.",
+      "inputs": [
+        "top: the checkout root",
+        "before: the UserFiles snapshot taken earlier"
+      ],
+      "outputs": [
+        "the relative paths that changed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files",
+        "fail-closed"
+      ],
+      "sig_seen": "function changedUserFiles(top: string, before: UserFiles): string[]",
+      "hash_seen": "ec3fdac908c2d0a19bdf63467a11d48f20f9c0b5fe466ee8642a6f841c88ea06"
+    },
+    {
+      "_key": "28493562ed01da1327e79959655d5c3a",
+      "purpose": "Tells whether a repo path is inside one of Maestro's state directories. It normalises slashes and a leading ./, and it adds the project's prefix when the project sits below the git top level, because git reports paths from the top level.",
+      "inputs": [
+        "rel: a repo path relative to the git top level",
+        "projectPrefix: the project's folder below the top level, empty when it is the top level"
+      ],
+      "outputs": [
+        "true when the path is under a Maestro state directory of that project, otherwise false"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base"
+      ],
+      "sig_seen": "function isMaestroStatePath(rel: string, projectPrefix = \"\"): boolean",
+      "hash_seen": "e6728e0e18ed80286aa152fbbec9d115eb218026b04295f12b747d73b1f24d9c"
+    },
+    {
+      "_key": "2880fa4ce04ce5fe3287118a9c80a620",
+      "purpose": "Builds the docker container name maestro-worker-<name>, replacing any character outside letters, digits, underscore, dot and hyphen with a hyphen so docker accepts it.",
+      "inputs": [
+        "name: the worker name"
+      ],
+      "outputs": [
+        "the docker container name string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container"
+      ],
+      "sig_seen": "function containerNameFor(name: string): string",
+      "hash_seen": "b42023866806095061951cd7a9d590b04c9f2a1cec4265ad713d4b5b5b71f697"
+    },
+    {
+      "_key": "2d2eeb38f2c1d0b0fcfd99800e557a7b",
+      "purpose": "Builds the refusal text shown when origin/HEAD is unset, naming the folder and the two git remote set-head commands that fix it, so the user can repair the clone instead of Maestro guessing a branch.",
+      "inputs": [
+        "root: the checkout path"
+      ],
+      "outputs": [
+        "the refusal message as a string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing"
+      ],
+      "sig_seen": "function originHeadUnsetMessage(root: string): string",
+      "hash_seen": "d058c91ed62e1b533ef1c3667c5d7d09164d75e3238be33541d8031b4142b21a"
+    },
+    {
+      "_key": "2e425c9856523685f49078e90b356d55",
+      "purpose": "Returns the source text of a standalone herdr-state.cjs script. The script maps a Claude Code hook event (SessionStart, Stop, PreToolUse, Notification, SessionEnd and others) to a worker state (idle, working, blocked or released), and writes it to the state file with an incremented sequence number. It is standalone because it runs in the container image without any Maestro library, and it always exits 0 so a hook never fails a turn.",
+      "inputs": [],
+      "outputs": [
+        "the script text as a string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "herdr-relay",
+        "worker-container"
+      ],
+      "sig_seen": "function herdrStateScript(): string",
+      "hash_seen": "00e942e2dd29109171cbadd6b9299ec75824ab0c7f04a2000d83cb0e45d50097"
+    },
+    {
+      "_key": "2f06b85a79eb49acd7591e9122ec6982",
+      "purpose": "Lists the work-tree paths that match the given diff filter arguments, as unique repo paths. It returns an empty list if git fails.",
+      "inputs": [
+        "git: the git runner",
+        "top: the repository root",
+        "extra: optional extra diff arguments"
+      ],
+      "outputs": [
+        "unique repo-relative paths with changes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "pure-helper"
+      ],
+      "sig_seen": "function diffNames(git: GitRunner, top: string, extra: string[] = []): string[]",
+      "hash_seen": "c5a8ed02602a3b8bdd0b937e4ad395473a8f1ce44f69f26d9fa7375d5426ff3a"
+    },
+    {
+      "_key": "31ca87ced2de16b3a20f709fcb3ea2f1",
+      "purpose": "The write behind the AskUserQuestion hook. It turns the user's answer to a marked escalation question into a signed user approval record. It writes nothing unless the answer is a clear Approve or Reject, an escalation is pending for that task and stop, and the question names the pending commit. The record keeps the escalation reason and the user's answer.",
+      "inputs": [
+        "root: the project folder",
+        "input: project, epic, the user's answer (task, stop, question, decision, answer) and the keys folder used for signing"
+      ],
+      "outputs": [
+        "ok result with the written record file and the commit it covers, or a refusal message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "escalation",
+        "question-gate"
+      ],
+      "sig_seen": "function recordUserAnswer(root: string, input: { project: string; epic: string; answer: EscalationAnswer; keysDir: string }): { ok: true; file: string; commit: string; } | { ok: false; message: string; }",
+      "hash_seen": "06006657a536b9be109c8d8d03f87c8081b718c96af1e951d9448fd57d681d92"
+    },
+    {
+      "_key": "3551b703638a434f3dfc039a02bf293c",
+      "purpose": "Reads the `landing` block of the config into LandingSettings. It is tolerant: a lock timeout that is not a finite non-negative number falls back to the default, and a regenerate rule without both usable paths and a command is skipped instead of raising an error.",
+      "inputs": [
+        "cfg: the parsed project config, possibly malformed"
+      ],
+      "outputs": [
+        "LandingSettings: auto-commit, never-commit and lock paths, lock timeout, and regenerate rules"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "path-base"
+      ],
+      "sig_seen": "function resolveLandingSettings(cfg: unknown): LandingSettings",
+      "hash_seen": "37c2541157fd71338d50bcc8e81842dbd3ff6c2b85f2f266fc5e008fa47c679b"
+    },
+    {
+      "_key": "35c879860e69f26cd32d0ffcd6612b2c",
+      "purpose": "Lists the repo-relative files present in `after` but not in `before`, skipping any path under an `unchecked` directory prefix that `before` never looked into, so a file the snapshot could not see is not reported as newly added.",
+      "inputs": [
+        "before: the UserFiles snapshot taken earlier",
+        "after: the UserFiles snapshot taken later"
+      ],
+      "outputs": [
+        "repo-relative paths of files that appeared between the two snapshots"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files",
+        "pure-helper"
+      ],
+      "sig_seen": "function addedUserFiles(before: UserFiles, after: UserFiles): string[]",
+      "hash_seen": "adfeb42fc1ea63d1a2c23cc1327fcf06f5a1a4de08ca9b61a92b195391cf9cf8"
+    },
+    {
+      "_key": "36e2c0427e24ffae5172a148663ca930",
+      "purpose": "Asks the Docker daemon for its version with docker info. It reports the daemon reachable with its version, or not reachable with the reason: docker not on PATH, the first line of the error from docker, or a fallback message when the daemon does not answer.",
+      "inputs": [],
+      "outputs": [
+        "a Promise of DockerProbeResult with reachable and detail"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "launch"
+      ],
+      "sig_seen": "function probeDockerDaemon(): Promise<DockerProbeResult>",
+      "hash_seen": "b1b5ce64ffd888af56b446797a9fa63cfe6664990b721f6b144b7dc7785b4cca"
+    },
+    {
+      "_key": "372e8e1978aeefb903362b821a9aff0f",
+      "purpose": "Reads a path as it is now, so it can be saved and compared exactly. A missing path (ENOENT or ENOTDIR) is absent; a symlink keeps its target; a regular file keeps its base64 content and permission bits. Any other read error is rethrown rather than treated as absent.",
+      "inputs": [
+        "file: the absolute path to read"
+      ],
+      "outputs": [
+        "FileCopy: kind absent, link or file, with its data and mode"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files",
+        "fail-closed"
+      ],
+      "sig_seen": "function workingCopy(file: string): FileCopy",
+      "hash_seen": "50edf6fc1b7954dc3682d9651035d338d1b976ea0e8fe475bd4b1a65e2b2455e"
+    },
+    {
+      "_key": "37e362676d49ab7185eefa4eb89d76fc",
+      "purpose": "Merges two task trackers that both moved on from a common base, task by task. A task only one side changed takes that side's entry, including a removal. A task both sides changed keeps both sides' fields with ours winning a clash, is done when either side says so so a merge never un-does a task, and takes the later landing record. The result can be stale in ready and blocked fields, which the caller recomputes afterwards.",
+      "inputs": [
+        "base: the tracker both sides started from",
+        "ours: the tracker on this side",
+        "theirs: the tracker on the other side"
+      ],
+      "outputs": [
+        "the merged tracker map"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "pure-helper"
+      ],
+      "sig_seen": "function mergeTaskTrackers(base: TrackerMap, ours: TrackerMap, theirs: TrackerMap): TrackerMap",
+      "hash_seen": "66d4fb3e26005200563bd7700e59551cfeda33d93a2dc3fa2478609d380a0c8e"
+    },
+    {
+      "_key": "3954c93a8ac4baf43e322bb394339c84",
+      "purpose": "Plans what a merge does for one task. A host worker's merge is unchanged. A Docker worker's merge refuses, with a reason and next step, unless the record is green, is for this exact commit, and the default branch changed only in bookkeeping since the tested commit. If host-run paths changed and the user has not approved them, it returns needs-user with those paths. Otherwise it returns git-only.",
+      "inputs": [
+        "input: the runtime, the test record, the branch tip, the default-branch changes outside bookkeeping, the host-run paths and whether the user approved them"
+      ],
+      "outputs": [
+        "a plan: host, refuse with a reason and next step, needs-user with the host-run paths, or git-only"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust",
+        "merge-plan",
+        "fail-closed"
+      ],
+      "sig_seen": "function planTrust(input: TrustInput): TrustPlan",
+      "hash_seen": "e73d629384f3aff7909c2e79832144da2cfbbaeeb78a6e7fa61e20a3477de61a"
+    },
+    {
+      "_key": "3c3bcc201b777a94592b67303cb6e1a8",
+      "purpose": "Converts a repository-relative path into a path relative to a project sub-folder. It normalises slashes and a leading ./, and returns null when the path is outside that folder, so the host-run matching only sees paths inside the project.",
+      "inputs": [
+        "rel: the repository-relative path",
+        "prefix: the project's folder inside the repository, or empty"
+      ],
+      "outputs": [
+        "the project-relative path, or null when the path is outside the project"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base"
+      ],
+      "sig_seen": "function inProject(rel: string, prefix: string): string | null",
+      "hash_seen": "1a52cc323dbd7eb7bf394ec7008a29ac9e239d2a0e0d2e0de06f167482f7a047"
+    },
+    {
+      "_key": "3f62407630779183387c2f6236bbd6f9",
+      "purpose": "Decides whether a merge outcome is sent to the worker. Merged and verify-failed outcomes always notify. A refusal notifies only when it is marked workerFixes, because a refusal caused by the host or the main checkout (the manager's own uncommitted change, a staged file, a lock) is not the worker's to fix.",
+      "inputs": [
+        "outcome: the merge outcome, with its kind and workerFixes flag"
+      ],
+      "outputs": [
+        "true when the worker should hear about the outcome, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-delivery",
+        "landing"
+      ],
+      "sig_seen": "function mergeOutcomeNotifiesWorker(outcome: MergeOutcome): boolean",
+      "hash_seen": "9591126189a1787a9b25bba5216dac20333281da893ab1e1af9bd3a3d5d13bd0"
+    },
+    {
+      "_key": "413744e8e979a72d54cec54836735e13",
+      "purpose": "Returns the repository's default branch from origin/HEAD alone. It never falls back to a local main or master, because that would land task work on the wrong branch; it returns null when origin/HEAD is unset so the caller refuses.",
+      "inputs": [
+        "git: the git runner",
+        "root: the checkout to read"
+      ],
+      "outputs": [
+        "the default branch name, or null when origin/HEAD is not set"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function defaultBranch(git: GitRunner, root: string): string | null",
+      "hash_seen": "426d88c44e7f97a0880bc73dabafb588d37955e3bb76e78f9c95afcfad6ff196"
+    },
+    {
+      "_key": "422bc20212ecaa46ec781455b58a358c",
+      "purpose": "Produces the two readiness lines shown for a project: the docker state and whether the worker token file exists in the given home. A docker probe that throws is reported as not reachable with its first error line, so readiness never rejects.",
+      "inputs": [
+        "home: the home folder where the worker token is looked for",
+        "probeDocker: async docker probe"
+      ],
+      "outputs": [
+        "WorkerReadiness: the docker result and the token existence and path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container"
+      ],
+      "sig_seen": "function computeWorkerReadiness(input: {\n  home: string;\n  probeDocker: () => Promise<DockerProbeResult>;\n}): Promise<WorkerReadiness>",
+      "hash_seen": "aab1c8ca9591fc7ceb620838bad5d2a50eeee1ab23c11c5a19f5c11236c959d6"
+    },
+    {
+      "_key": "4576229237262b4203762dc219100592",
+      "purpose": "Decides whether a worker's question may proceed. An uncovered worker is always allowed. A covered worker is allowed any question while the plan is at a current review stop, and otherwise only an escalation question or an approval prompt. Any other question is refused with a reason naming the worker's task.",
+      "inputs": [
+        "covered: whether this worker is under the question gate",
+        "task: the worker's task name, used in the refusal",
+        "toolInput: the question tool input to classify",
+        "plan: the plan whose current review stop is checked"
+      ],
+      "outputs": [
+        "WorkerQuestionVerdict: allow true, or allow false with a refusal reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "question-gate"
+      ],
+      "sig_seen": "function checkWorkerQuestion(input: {\n  covered: boolean;\n  task: string;\n  toolInput: unknown;\n  plan: Parameters<typeof currentReviewStop>[0];\n}): WorkerQuestionVerdict",
+      "hash_seen": "34f6706d176cfc13685d30ffab23ffb9a84cd1b8cd7ced98a3c973fed2f7c8ca"
+    },
+    {
+      "_key": "47a4a39a175bc15c5d8df9d1a0cfc5f4",
+      "purpose": "Type guard that accepts only a non-blank string, so a landing record's sha or url is kept only when it has real content.",
+      "inputs": [
+        "value: any unknown value"
+      ],
+      "outputs": [
+        "true when the value is a string with non-whitespace content"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper",
+        "landing"
+      ],
+      "sig_seen": "text(v: unknown): boolean",
+      "hash_seen": "38014d4b833260ec8d942a020f0d96c19ea5b6a65273b77e21d2f8c7e14d5d15"
+    },
+    {
+      "_key": "4b062372c7ae8ebf32eb74937137cbfc",
+      "purpose": "Renders a MergePlan as the line-per-fact text report the merge-plan command prints, so a script or the skill can read it without parsing prose: a MERGE-PLAN header with the verdict, change lines, BEHIND, CONFLICT, STASH, BLOCKER and NOTE lines, and a STEP line per command, marked SANDBOX-BLOCKED or SEPARATE where that applies.",
+      "inputs": [
+        "plan: the MergePlan to render"
+      ],
+      "outputs": [
+        "the report text, one fact per line, ending in a newline"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-plan",
+        "landing",
+        "pure-helper"
+      ],
+      "sig_seen": "function formatMergePlan(plan: MergePlan): string",
+      "hash_seen": "de7f83c52409de77706cd8030ce5e9363a320c888aa0a3c372a948137d627d38"
+    },
+    {
+      "_key": "52645403adc148c670f2bc50ab7346a3",
+      "purpose": "Shortens a verification run's full output for the merge's console. It keeps the runner's count and duration lines when present, otherwise the last 8 lines. A failed run adds the last 25 lines, where the failure is, and every line is cut at 240 characters.",
+      "inputs": [
+        "output: the full text of the run",
+        "exitCode: the command's exit status, or null"
+      ],
+      "outputs": [
+        "the shortened output text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "verdict",
+        "merge"
+      ],
+      "sig_seen": "function summarizeVerifyOutput(output: string, exitCode: number | null): string",
+      "hash_seen": "85427710607f1616296e901802dced2fdb444feb1fc4b09c827c447b1c2551ec"
+    },
+    {
+      "_key": "5351c36c737f1a73b97bc9f301e648d9",
+      "purpose": "Reads the worker token file and returns the trimmed token. A missing or blank file returns the setup message from tokenSetupMessage instead, and the message never contains the token itself.",
+      "inputs": [
+        "tokenPath: path of the token file"
+      ],
+      "outputs": [
+        "TokenResult: ok with the trimmed token, or ok false with a setup message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container"
+      ],
+      "sig_seen": "function readWorkerToken(tokenPath: string): TokenResult",
+      "hash_seen": "902a8397299126e5a56b63ba1541a36e54388c1678df899b048341b7ac54362d"
+    },
+    {
+      "_key": "579448eacd2da2f45141eeeab109e5b7",
+      "purpose": "Decides whether a host worker's merge may skip its own full verification run. It skips only when the worker recorded a green run, git could compare the merged code with that commit, and the only differences are bookkeeping. Every other case runs the suite and says why. The skip line tells the user the verification was skipped on purpose.",
+      "inputs": [
+        "record: the worker's recorded full verification, or null",
+        "differing: the paths that differ from the recorded commit outside bookkeeping, or null when git could not tell"
+      ],
+      "outputs": [
+        "skip true with a VERIFY SKIPPED line, or skip false with the reason the suite must run"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust",
+        "report-check"
+      ],
+      "sig_seen": "function planHostVerify(record: TestRecord | null, differing: readonly string[] | null): { skip: true; line: string; } | { skip: false; why: string; }",
+      "hash_seen": "cd5790dc1f4429347fdf166d2a1766ed29d5ad272cc0711e8716252f03877b25"
+    },
+    {
+      "_key": "5a0c5c543eaca8115eeb57dfda2a1051",
+      "purpose": "Turns a stop that needs the user into a pending escalation. It refuses an invalid stop, an unknown escalation reason, a missing commit, or a stop the user already answered at this commit. The one exception is a user-approval escalation when the earlier answer was a rejection, so a worker that made the requested changes may ask again at the same commit. It then deletes any stale approval from an earlier round, writes the pending escalation, and builds the marked question the manager must ask.",
+      "inputs": [
+        "root: the project folder",
+        "input: project, epic, task, stop, commit and the escalation reason"
+      ],
+      "outputs": [
+        "ok result with the pending escalation file and the question text, or a refusal message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "escalation",
+        "question-gate",
+        "approval-record"
+      ],
+      "sig_seen": "function escalateStop(root: string, input: {\n    project: string;\n    epic: string;\n    task: string;\n    stop: unknown;\n    commit: string | null | undefined;\n    reason: unknown;\n  }): { ok: true; file: string; question: string; } | { ok: false; message: string; }",
+      "hash_seen": "cb1940bfd66c9ac372d3d7def14ee2ee4537aa922b6530ba3501bfbcfe05c20d"
+    },
+    {
+      "_key": "5ed3d235b1d98102bcbbd6761ee4966a",
+      "purpose": "Decides whether two commit ids name the same commit. Each is trimmed and lowercased, both must then be at least seven hex characters, and one must be a prefix of the other, so a short sha matches its full form.",
+      "inputs": [
+        "a: one commit id",
+        "b: the other commit id"
+      ],
+      "outputs": [
+        "true when the two ids match, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record"
+      ],
+      "sig_seen": "function sameCommit(a: unknown, b: unknown): boolean",
+      "hash_seen": "1d76841908cf18d0ad03b5d07f192ba1b90ac78b808e2776bef24106e62df036"
+    },
+    {
+      "_key": "5f2d99f4ab8a23a84f16d0b97154afe7",
+      "purpose": "Decides whether a report about a task may be written. A report that declares the task done or starts with Merge request: must name a commit SHA that exists and either sits on the task branch (task-NNN) beyond the base, or, when the branch has no work of its own, is on the default branch with a message naming the task. Any passing candidate is enough. Other reports pass unchecked, and a refusal returns a message telling the author to commit first and then rerun.",
+      "inputs": [
+        "git: the git runner",
+        "root: the main checkout path",
+        "input: the task, the report body, an optional trackerDone flag and an optional defaultRef commit for a containerized worker"
+      ],
+      "outputs": [
+        "ReportCommitVerdict: ok with checked false for a note, ok with the matched sha and branch, or a refusal with a missing reason and a message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-check",
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function checkReportCommit(git: GitRunner, root: string, input: { task: string; body: string; trackerDone?: boolean; defaultRef?: string }): ReportCommitVerdict",
+      "hash_seen": "dfb35d5337deb271d5e7e2a948897e72eb1dfb174437bec8d3b6b383080978a4"
+    },
+    {
+      "_key": "605d56318177b6a02a5183badfad6a05",
+      "purpose": "Chooses where a worker's approval request goes. A containerized worker with manager approval is judged by the manager unless a user fallback is pending. Otherwise the request goes to the manager when approvals route there and the manager is named, reachable and live. Anything else is asked in the worker's own session.",
+      "inputs": [
+        "input: the worker's manager-approval and approvals-in-manager flags, the manager session name, and the unreachable, manager-live and user-fallback states"
+      ],
+      "outputs": [
+        "ApprovalRoute: manager-judges, ask-manager or ask-here"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "escalation"
+      ],
+      "sig_seen": "function approvalRoute(input: {\n  containerWorker: boolean;\n  /** The worker's `manager_approval` (recorded at launch, else live). */\n  managerApproval: boolean;\n  /** The worker's `approvals_in_manager` (recorded at launch, else live). */\n  approvalsInManager: boolean;\n  /** The task's epic manager session name, or null when there is none. */\n  manager: string | null | undefined;\n  /** A send to that manager failed and was recorded (`approval-request --unreachable`). */\n  unreachable?: boolean;\n  /**\n   * Whether the manager's session is open. `false` makes the worker ask in its own session. Null or\n   * absent means it cannot be told (a containerized worker): the recorded manager counts as live.\n   */\n  managerLive?: boolean | null;\n  /**\n   * `219`: the manager escalated this worker's stop to the user and the user's answer could not be\n   * recorded, so the user answers in the worker's own pane (`approval-request --unreachable`, accepted\n   * under `manager_approval` only while that escalation is pending). It ends `manager-judges`.\n   */\n  userFallback?: boolean;\n}): ApprovalRoute",
+      "hash_seen": "3ebe6461bb84cc9438897d93812defc6836de620d7ad835ae182a382bec790ad"
+    },
+    {
+      "_key": "61d3430f26664daf2fb5373c8ea2df07",
+      "purpose": "Polls until none of the lock files exists or the timeout passes. It returns at once with waited false when nothing is held; otherwise it logs which lock files and holders it is waiting for, and returns ok with waited true when released or ok false with the files still held at the deadline.",
+      "inputs": [
+        "input.files: the lock files to watch",
+        "input.timeoutSeconds: how long to wait",
+        "input.exists, input.read: file checks and reads",
+        "input.log, input.now, input.sleep: injected logging, clock and wait",
+        "input.pollMs: optional poll interval, default 1000 ms"
+      ],
+      "outputs": [
+        "ok with waited set when released, or ok false with the files still held at the deadline"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "pure-helper"
+      ],
+      "sig_seen": "function waitForLocks(input: LockWaitInput): LockWaitResult",
+      "hash_seen": "20466c59bb105f87ceb474a43e5171986dd691860232725612a83baf6654359d"
+    },
+    {
+      "_key": "6778378d14a49b316e25ffeef7495001",
+      "purpose": "Quotes a string for a POSIX shell. Plain names of letters, digits and a few safe symbols pass unchanged; anything else is wrapped in single quotes with embedded single quotes escaped, so a command shown to the user can be pasted safely.",
+      "inputs": [
+        "s: the string to quote"
+      ],
+      "outputs": [
+        "the string unchanged when it is shell-safe, otherwise a single-quoted version"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "function shellQuote(s: string): string",
+      "hash_seen": "9ff77b3e3f0d2aa45871ac1d9125665310a2d080a689fa415fab7e84e938ddfa"
+    },
+    {
+      "_key": "68dd7a9e50e675af9ff00142013d953b",
+      "purpose": "Commits only the given paths as one separate commit. Paths that are present but untracked are added first, and that add is undone if the commit fails. Other staged changes are left staged and uncommitted. It returns the new sha and the previous HEAD so the commit can be traced.",
+      "inputs": [
+        "git: the git runner",
+        "top: the repository root",
+        "paths: repo paths to commit",
+        "subject: the commit subject, default AUTO_COMMIT_SUBJECT"
+      ],
+      "outputs": [
+        "ok with the AutoCommit record (sha, previous HEAD, paths, index entries), or ok false with a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "user-files"
+      ],
+      "sig_seen": "function commitAutoPaths(git: GitRunner, top: string, paths: string[], subject: string = AUTO_COMMIT_SUBJECT): { ok: true; commit: AutoCommit; } | { ok: false; reason: string; }",
+      "hash_seen": "31a9988b437757e40dbed83afc7b3131b80b05da28b5f2d5de19ebad2270a0ab"
+    },
+    {
+      "_key": "6c43b9333df331c6e9dcc2cccd00f15b",
+      "purpose": "Turns an approval stop name into its file-name form by replacing spaces with hyphens, so approval and escalation files use one consistent spelling.",
+      "inputs": [
+        "stop: the approval stop name"
+      ],
+      "outputs": [
+        "the hyphenated slug string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record"
+      ],
+      "sig_seen": "function stopSlug(stop: ApprovalStop): string",
+      "hash_seen": "ff72adcd3407bd1c17adec117e04f519d879f6d6dde9f7fe89456c6081a9a1ba"
+    },
+    {
+      "_key": "6cf6b2d4b496a5a28abaaa01ec58126f",
+      "purpose": "Removes this project's superseded worker images and stopped worker containers, and clears the Docker build cache, by running the launcher's prune with build-cache and JSON flags. It also splits the human-readable text from the marker line so callers get both the printable output and the parsed report.",
+      "inputs": [
+        "projectRoot: the project folder whose worker images are pruned"
+      ],
+      "outputs": [
+        "WorkerPruneRun: the launcher result with the output reduced to readable text and a parsed PruneReport (or null)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune",
+        "worker-container"
+      ],
+      "sig_seen": "function pruneWorkerImages(projectRoot: string): Promise<WorkerPruneRun>",
+      "hash_seen": "efc850e6e499101bc83d433cd500c875790f53dcf3b26c456aa1b849046a1d93"
+    },
+    {
+      "_key": "7173b553f30899d4fbe894b6a313ad27",
+      "purpose": "Decides, claims and scopes one epic boundary (start or end). It refuses an unknown epic or a bad phase, returns already-ran for a boundary claimed before unless forced, returns not-due with the blocker reason when the boundary is not yet due, and otherwise writes the scope file for a new run and records the claim. The start phase also records the HEAD commit as the base so the end scope can be computed later.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "slug: the epic's slug",
+        "phase: start or end",
+        "options.force: re-run a boundary already claimed"
+      ],
+      "outputs": [
+        "EpicBoundaryResult: none, already-ran with the claim time, not-due with a reason, or run with the skill list, the scope file path and the path count"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-boundary",
+        "landing"
+      ],
+      "sig_seen": "function runEpicBoundary(projectRoot: string, slug: string, phase: EpicBoundaryPhase, options: { force?: boolean } = {}): EpicBoundaryResult",
+      "hash_seen": "a70cb0a4f591322a3484957b56213af93ec5f6447430081f482703eaceed84ea"
+    },
+    {
+      "_key": "738d6de0951716bd76c022d8e8e770ef",
+      "purpose": "Checks whether one revision is an ancestor of another, using git merge-base --is-ancestor. It returns false when git fails, so an unknown revision never counts as an ancestor.",
+      "inputs": [
+        "git: the git runner",
+        "root: the folder to run in",
+        "a: the candidate ancestor revision",
+        "b: the descendant revision"
+      ],
+      "outputs": [
+        "true when a is an ancestor of b, otherwise false"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function isAncestor(git: GitRunner, root: string, a: string, b: string): boolean",
+      "hash_seen": "3c65434a9335adc0ea877159b4a8b1ec2fb6c3b08c24b12e36f3ce3d4fdfb218"
+    },
+    {
+      "_key": "74fd1f92c3c40f0049a75b5477c6b9be",
+      "purpose": "Polls the worker's state file and relays each new state to herdr as a report-agent call, and releases the agent when the state is released. It returns a no-op handle when there is no pane, when the pane or source id is unsafe, or when herdr is not on PATH. Its stop() does a final poll, releases the agent if one was reported, and can be called more than once safely.",
+      "inputs": [
+        "o: HerdrRelayOptions with the pane, env, source, state file, run function, poll interval and resume command"
+      ],
+      "outputs": [
+        "a handle with stop(), which ends the polling and releases the agent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "herdr-relay"
+      ],
+      "sig_seen": "function startHerdrRelay(o: HerdrRelayOptions): { stop(): void; }",
+      "hash_seen": "88a704cc136a25404989d21d3ec933f04b9eee88fa7e779690483f904573714c"
+    },
+    {
+      "_key": "75237588d58eecc46f80cc7a82c79947",
+      "purpose": "Takes the project's worker-image lock, polling while a live holder keeps it. It breaks the lock when the recorded holder process is dead, or when there is no owner record and the directory is older than the grace period. On timeout it returns a message naming the holder instead of throwing. The returned release removes the lock only while the token still belongs to this acquisition.",
+      "inputs": [
+        "dir: the lock directory to take",
+        "opts: lock kind, optional pid, and optional clock, sleep, liveness, timeout, poll and grace settings"
+      ],
+      "outputs": [
+        "WorkerLockResult: ok with a waited flag and release callback, or ok false with a timeout message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container"
+      ],
+      "sig_seen": "function acquireWorkerLock(dir: string, opts: WorkerLockOptions): WorkerLockResult",
+      "hash_seen": "9f21c5d79fb900512296e4051c0d9d70b858299488d6722622755190990c8311"
+    },
+    {
+      "_key": "7573439847c1e8dfe82b77813ab817c4",
+      "purpose": "Builds the image spec for one project from the host's Claude setup. It collects enabled plugins from the project's settings.json and settings.local.json and the user's own settings, pins them to the host's installed versions, and drops any install whose files are gone. It adds a marketplace pin for each used marketplace that has a known entry (its folder is set to null when the install location is missing), plus the toolchain and hook npm packages. Enabled plugins with no usable host install are returned in missing so the caller can refuse to build; an invalid worker image setting throws.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "g.home: the host user's home folder, used to find the Claude settings and plugin registry",
+        "g.workerImage: the worker image setting, validated first and throws if invalid",
+        "g.uid and g.gid: the host user's ids for the container user",
+        "g.claudeVersion: the Claude Code version to install in the image",
+        "g.verifyCommand: the project's verify command, used to detect the toolchain",
+        "g.extraPackages: optional extra package specs for the hooks"
+      ],
+      "outputs": [
+        "spec: the ImageSpec for the project",
+        "missing: sorted ids of enabled plugins with no host install or with installed files that are gone"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "image-build",
+        "worker-container"
+      ],
+      "sig_seen": "function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: ImageSpec; missing: string[]; }",
+      "hash_seen": "ca58bdeca0581103a8e1f4ecd1602300a201acb54901283fa61457a66eaf101f"
+    },
+    {
+      "_key": "76699aa8d0a623fb923403afeca1b679",
+      "purpose": "Turns a scope file's candidate paths into a stable list: de-duplicated, sorted, and limited to paths that exist as files under the base folder, so deleted files are left out of the scope.",
+      "inputs": [
+        "base: the folder the paths are relative to",
+        "paths: candidate relative paths"
+      ],
+      "outputs": [
+        "sorted unique list of the paths that exist as files"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-boundary",
+        "pure-helper"
+      ],
+      "sig_seen": "function scopeEntries(base: string, paths: string[]): string[]",
+      "hash_seen": "c7b2817d164e59c18921a3f2e242e018127c82264d69a76c738a1e5941901bb5"
+    },
+    {
+      "_key": "76e1bc42ba5264d19ad23b2a7c608695",
+      "purpose": "Works out the toolchain a project's verify run needs: the package manager from package.json, the playwright version and browsers from vitest config files that use playwright (at the root and one level under apps/ and packages/), the apt packages named by words in the verify command, and whether a justfile exists. Playwright and browsers are reported only when both are found.",
+      "inputs": [
+        "projectRoot: project folder",
+        "verifyCommand: verify_command from maestro.json, optional"
+      ],
+      "outputs": [
+        "Toolchain with packageManager, playwright, browsers, apt and just"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "image-build"
+      ],
+      "sig_seen": "function detectToolchain(projectRoot: string, verifyCommand?: string | null): Toolchain",
+      "hash_seen": "33ecf0e02b9842166aebfcae70ce83a0728c1a5ffe478ef89e668449770ae613"
+    },
+    {
+      "_key": "7709922fc0fcadea4ccefab4b66399c4",
+      "purpose": "Builds the worker image tag for a project as maestro-worker-<slug>:<hash>. The hash is a 12-character prefix of a SHA-256 over the image inputs, so the tag changes whenever those inputs change. The slug is the project folder name lowercased with unsafe characters replaced by dashes, falling back to project when nothing usable remains.",
+      "inputs": [
+        "spec: the ImageSpec describing the project's worker image"
+      ],
+      "outputs": [
+        "the image reference string, e.g. maestro-worker-<slug>:<12-hex-hash>"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "image-build"
+      ],
+      "sig_seen": "function imageTag(spec: ImageSpec): string",
+      "hash_seen": "6dbf838cd13bd930f17ebc9cbf81338e268bc021957e4cf1d661e4b7b6ffce1c"
+    },
+    {
+      "_key": "775327731d6c97f5d8b0204f73f4ab7d",
+      "purpose": "Type guard that accepts a non-null, non-array object as a JSON object record and rejects null, arrays and primitives.",
+      "inputs": [
+        "value: unknown value to test"
+      ],
+      "outputs": [
+        "boolean type guard"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "function isJsonObject(value: unknown): boolean",
+      "hash_seen": "a6cc54796df53860dfd0a7173f0670ae3a2c430a9dbec34ce3227415db8ab22c"
+    },
+    {
+      "_key": "78580ab4b0843ea88cc612f07fb35699",
+      "purpose": "Gives the path of the escalation record for a key. It uses the same stop file name with an .escalation.json suffix, so it sits beside the approval record for that stop.",
+      "inputs": [
+        "root: the project folder",
+        "key: the approval key naming the task and stop"
+      ],
+      "outputs": [
+        "the absolute path of the escalation record file"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "escalation",
+        "approval-record"
+      ],
+      "sig_seen": "function escalationFile(root: string, key: ApprovalKey): string",
+      "hash_seen": "0e29345b92f4bd6738496160424f5d324d59a09554bea602311d5212d915e4f3"
+    },
+    {
+      "_key": "78e961b9453cc0f99b2455319b450c9d",
+      "purpose": "Builds the report for a prune run that changed nothing: no removals, zero bytes, unknown usage, and the lag note. The docker state it records shows why nothing ran, such as missing, not-running, or ready.",
+      "inputs": [
+        "dryRun: whether the run was a dry run",
+        "docker: the docker state the report records"
+      ],
+      "outputs": [
+        "PruneReport with empty removal lists, zero bytes and null usage figures"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune"
+      ],
+      "sig_seen": "function emptyReport(dryRun: boolean, docker: PruneReport[\"docker\"]): PruneReport",
+      "hash_seen": "72275df79776fb5f723c0817e20a80ce03b7aa76e8aa4a4d189c0ce5925279aa"
+    },
+    {
+      "_key": "790dbb561fd3920afadb52187d5c1fff",
+      "purpose": "POSIX single-quotes a string for safe use as one shell word, escaping any embedded single quote as '\\'' so the value cannot break out of the quoting.",
+      "inputs": [
+        "value: the raw string to quote"
+      ],
+      "outputs": [
+        "the single-quoted shell word"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "function shellQuote(value: string): string",
+      "hash_seen": "a9a2114dab270838012dc9f82db0b9296f23d890310cf59f9cd18f62060e4975"
+    },
+    {
+      "_key": "81eb9dd26e1c548812a409c775734c99",
+      "purpose": "Decides whether a task ran in Docker or on the host, which selects the merge path. A launch record that exists but cannot be read gives unreadable, so the merge refuses. A launch record gives its own runtime. With no launch record, an epic worker record that says docker gives docker, since some workers were launched before the record existed. Anything else is host, including a task in no epic.",
+      "inputs": [
+        "e: the evidence, made of the host launch record and the epic's recorded runtime"
+      ],
+      "outputs": [
+        "the runtime (host, docker or unreadable) and a sentence explaining why"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust",
+        "merge-plan",
+        "launch"
+      ],
+      "sig_seen": "function resolveMergeRuntime(e: RuntimeEvidence): { runtime: MergeRuntime | \"unreadable\"; why: string; }",
+      "hash_seen": "49dde08cce70d1b290b8ad6c608e296f1b593bdbee9c2e2cdee5c3333abff441"
+    },
+    {
+      "_key": "832b87fb2c29749c6b99488d7506be38",
+      "purpose": "Plans how a task branch will land in the default branch, as a read-only report that makes no change to files, index, refs or objects. It sorts the checkout's dirty and colliding files into restore, remove-copy, set-aside, commit and bookkeeping changes, and marks steps that the sandbox blocks. When the branch is behind and conflicts it plans two host rebase steps in a worktree, no step for a Docker worker (which gets a merge turn), and a blocker when there is no worktree; the verdict is READY only when every step is a plain merge and nothing blocks.",
+      "inputs": [
+        "input: the PlanInput with git runner, checkout top, branch, task, tracker path, prefix, collisions, the handled check, blockers, the command builder, worktree and docker flags"
+      ],
+      "outputs": [
+        "MergePlan: the READY or NEEDS verdict, the changes, the behind report, blockers, notes, the stash name and the ordered steps"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-plan",
+        "landing",
+        "pure-helper"
+      ],
+      "sig_seen": "function planMerge(input: PlanInput): MergePlan",
+      "hash_seen": "a156022abfc31def0ffb2adbfe0c95583cfd4681cdf91d7807d413094d977d43"
+    },
+    {
+      "_key": "85bcdcb2a72c36f157c1c671df1df376",
+      "purpose": "Undoes a rebase that failed for a reason other than a conflict. It aborts any rebase git left in progress. If the checkout no longer matches the snapshot, it puts the branch, the commit and a clean tracked tree back, and removes the untracked files the rebase left behind. A reset happens only when the tracked tree was clean before; otherwise it reports the remaining differences, so the user's uncommitted work is never discarded.",
+      "inputs": [
+        "git: the git runner",
+        "top: the git top level",
+        "before: the snapshot taken before the rebase",
+        "rebasing: whether git left a rebase in progress"
+      ],
+      "outputs": [
+        "RebaseRestore: restored (true when no differences remain), changed, and the remaining differences"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "fail-closed"
+      ],
+      "sig_seen": "function restoreAfterFailedRebase(git: GitRunner, top: string, before: RebaseSnapshot, rebasing: boolean): RebaseRestore",
+      "hash_seen": "7c442128f75ff000b6bb75aa54af61fd4c09058ad31a845051cbbf476241444e"
+    },
+    {
+      "_key": "870bca8ce0b53292cd39781ba2a586b3",
+      "purpose": "Checks that a commit is reachable from the local default branch, meaning the user has pulled it. It returns a specific failure message at each step: no origin HEAD, the commit not resolvable, no local default branch, or the commit not an ancestor of that branch.",
+      "inputs": [
+        "git: the git runner",
+        "root: the repository folder",
+        "rev: the commit reference to test"
+      ],
+      "outputs": [
+        "ReachVerdict: ok with the full sha and default branch name, or a message telling the user what to pull"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "merge-trust"
+      ],
+      "sig_seen": "function reachableFromDefault(git: GitRunner, root: string, rev: string): ReachVerdict",
+      "hash_seen": "f926d36676947da1c5c0f4db168d20a528992b7a5bd210b4529a50f291ef3066"
+    },
+    {
+      "_key": "88796cf3280a5f9de1f6adb5ba212ff3",
+      "purpose": "Makes a worker name safe to use as one directory name: characters outside letters, digits, underscore, dot and hyphen become hyphens, a leading dot run becomes an underscore, and an empty result becomes an underscore.",
+      "inputs": [
+        "value: a worker name"
+      ],
+      "outputs": [
+        "a directory-safe segment string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base"
+      ],
+      "sig_seen": "function safeSegment(value: string): string",
+      "hash_seen": "5ef9c8b41424552d0087f9c434b8c7b6fe836f010aa86c4c40f941f6fa911c61"
+    },
+    {
+      "_key": "8f250c853b6dbcf50c714f0ab84713f5",
+      "purpose": "Classifies an AskUserQuestion as a worker's commit or merge approval prompt, returning commit, merge or null. A marked escalation question never counts. A question counts when a declining option sits beside one that acts on the work (merge wins over commit), or when an approve or yes option sits under a question that asks for the commit or merge.",
+      "inputs": [
+        "toolInput: the AskUserQuestion tool input"
+      ],
+      "outputs": [
+        "\"commit\", \"merge\" or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "question-gate"
+      ],
+      "sig_seen": "function classifyApprovalPrompt(toolInput: unknown): \"commit\" | \"merge\" | null",
+      "hash_seen": "8ae05a8d648bc6f11136ff5dfc9a895107239b36e25b89e75f6706c5233da57b"
+    },
+    {
+      "_key": "91a8caf8e3908c2c659a78a574853d32",
+      "purpose": "Finds which marketplace the maestro plugin was installed from for this project. It reads the installed plugins file in the user's home and counts user-scope installs plus project or local installs for this exact project path. It returns null when the file cannot be read, when none qualifies, or when two different marketplaces qualify, so it never guesses.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "home: the user's home folder, defaulting to the OS home"
+      ],
+      "outputs": [
+        "the marketplace name, or null when none or more than one qualifies"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "launch"
+      ],
+      "sig_seen": "function installedMaestroMarketplace(projectRoot: string, home: string = os.homedir()): string | null",
+      "hash_seen": "0e0f366786695bd0ce84a6f5d4dbbe4bc5862f434a4742777337749093327f26"
+    },
+    {
+      "_key": "92339e965ac7547ec77d12396b944d2d",
+      "purpose": "Reads a JSON file and parses it. A missing, unreadable or invalid JSON file yields null instead of throwing, so callers can treat absent configuration as empty.",
+      "inputs": [
+        "p: absolute path of the JSON file"
+      ],
+      "outputs": [
+        "the parsed value, or null when the file cannot be read or parsed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files"
+      ],
+      "sig_seen": "function readJsonFile(p: string): unknown",
+      "hash_seen": "c08cd40e398b2881fd753f1a6dd64b2b07961d277364d99cb8901efd7ee32862"
+    },
+    {
+      "_key": "92b0f8b71c4a2c9cb43e32f45596d9f8",
+      "purpose": "Lists the repo paths a checkout from one revision to another would rewrite, using a NUL-separated name-only diff so that unusual file names parse safely. It returns null when git fails, so the caller cannot treat a failed diff as no changes.",
+      "inputs": [
+        "git: the git runner",
+        "root: the folder to run in",
+        "from: the starting revision",
+        "to: the ending revision"
+      ],
+      "outputs": [
+        "the changed repo paths relative to the git top level, or null when the diff fails"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base",
+        "fail-closed"
+      ],
+      "sig_seen": "function pathsChangedBetween(git: GitRunner, root: string, from: string, to: string): string[] | null",
+      "hash_seen": "51db44409d73049f7338b8d8ad1176643099e916101ce4a262c7eb68fce93ee8"
+    },
+    {
+      "_key": "93792a8f31da5d22f3ff2060ead9c281",
+      "purpose": "Chooses the base branch and PR skill for a landing before anything is pushed. It stops with the missing-base reason when there is no default branch, and with the missing-skill reason when the configured PR skill is unavailable, each message saying that nothing was pushed; otherwise it returns the skill and the base argument.",
+      "inputs": [
+        "input: git runner, the main checkout root, the prSkill name and the unavailable reason or null"
+      ],
+      "outputs": [
+        "PrLandingPlan: ok with the prSkill, base and args, or a refusal with a reason and a message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function planPrLanding(input: {\n  git: GitRunner;\n  root: string;\n  prSkill: string;\n  unavailable: UnavailableReason | null;\n}): PrLandingPlan",
+      "hash_seen": "46140266f2cb24f2b6fb91a6a61951ba38f620da777730e7812224af35845307"
+    },
+    {
+      "_key": "96c5050df81cf5ef9b68e6cfaceb8b9d",
+      "purpose": "Reads the prune report from the launcher's --json output. It scans from the end for the last marker line, parses its JSON, and accepts it only when it is an object with a note. It returns null when no marker is present or the JSON is invalid.",
+      "inputs": [
+        "output: the full text the launcher printed"
+      ],
+      "outputs": [
+        "PruneReport parsed from the last marker line, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune"
+      ],
+      "sig_seen": "function parsePruneReport(output: string): PruneReport | null",
+      "hash_seen": "319ae48e5cef118a0032df455f24ecb3b1cc3dcbf29b828fef40e3720b7f3215"
+    },
+    {
+      "_key": "9a20574c2521efeccec824199590a289",
+      "purpose": "Turns a configured value into a deduplicated list of project-relative paths. A non-array value gives an empty list, and entries that are not project paths are dropped.",
+      "inputs": [
+        "value: an unknown config value expected to be a list of paths"
+      ],
+      "outputs": [
+        "unique project-relative path strings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base",
+        "pure-helper"
+      ],
+      "sig_seen": "function relativeList(value: unknown): string[]",
+      "hash_seen": "dbc1808059030b337e56c5d84ff3623584ac456556dc32222ea128ef9105299b"
+    },
+    {
+      "_key": "9f3d2c60c213542182ad6b3569dcb9fe",
+      "purpose": "Gives the path of the approval record for a key: a JSON file named after the stop, inside the key's directory under the root.",
+      "inputs": [
+        "root: the project folder",
+        "key: the approval key naming the task and stop"
+      ],
+      "outputs": [
+        "the absolute path of the approval record file"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record"
+      ],
+      "sig_seen": "function approvalFile(root: string, key: ApprovalKey): string",
+      "hash_seen": "6258208b2f552a4b7dd45e60e3629714929b78607e27aa8b17e0ee4f4a1fc917"
+    },
+    {
+      "_key": "a0af4c437c16ab2f3c35723b3fb445d5",
+      "purpose": "Plans and, unless it is a dry run, performs removal of this project's superseded worker images and stopped worker containers, never touching an image a running container uses, another project's image, or a non-worker image. With no docker it exits 0 as a no-op, and when the daemon does not answer the image listing it exits 0 and says nothing was checked. If the container list or the current image's inspect fails, it plans over no images so nothing is removed; any failed query, an image it could not inspect (skipped, never removed), or a refused removal makes it exit 1. It can also clear the Docker build cache and, on real runs, adds docker usage and host free space to the report.",
+      "inputs": [
+        "docker: the injected docker runner",
+        "req: dry-run flag, project label, current tag getter, build-cache flag and host free getter"
+      ],
+      "outputs": [
+        "PruneOutcome: printable stdout text, exit code 0 or 1, and the structured PruneReport"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune",
+        "fail-closed"
+      ],
+      "sig_seen": "function runPrune(docker: DockerRun, req: PruneRequest): PruneOutcome",
+      "hash_seen": "de655468beed9afa2407ea7d0d3febce4f38b257dd80b7f53b307120189e7526"
+    },
+    {
+      "_key": "a23dcc5e11128df79e6b3c4161f8fc98",
+      "purpose": "Picks the verification command a merge runs for a project. A verify_command set in .claude/maestro.json wins; a blank or non-string value gives none. Otherwise it uses a verify or test script from package.json that is not the npm placeholder, prefixed with the detected package manager (npm when none is detected). It gives none, with a reason, when package.json is unreadable, has no usable script, or has lockfiles from several package managers.",
+      "inputs": [
+        "root: the project folder"
+      ],
+      "outputs": [
+        "a VerifyCommand: a command with its source, or none with a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge",
+        "landing"
+      ],
+      "sig_seen": "function resolveVerifyCommand(root: string): VerifyCommand",
+      "hash_seen": "f5c1080cc7306db3477d1e048e26d2f68a1b644cc0af3b0004c578ee935047a6"
+    },
+    {
+      "_key": "a334e9c58c882dd9d76816ba3ece3967",
+      "purpose": "Plans what worker prune removes, without removing anything. With no current tag nothing is removed. Only this project's labelled images of the current tag's repository are candidates. Stopped worker containers of those images are removed. The current tag and images used by running containers are kept with a reason. Unlabelled images of the same repository are reported as skipped and never removed, and other projects' images are never touched. The plan also gives the bytes that removal would free.",
+      "inputs": [
+        "input: the PruneInput, which holds the image list, the container list, the current tag and the project label"
+      ],
+      "outputs": [
+        "PrunePlan: containers and images to remove, bytes freed, kept images with reasons, and skipped images with the docker rmi command"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune"
+      ],
+      "sig_seen": "function planPrune(input: PruneInput): PrunePlan",
+      "hash_seen": "4d6b995aec738934d22e383858a76807a195f06f119fe537f60e5f45fb75266c"
+    },
+    {
+      "_key": "a617755ad1740f95e5f9ad64dca61beb",
+      "purpose": "Builds the ordered bind-mount list for a worker container: the repo read-only, then the shared writable folders, read-only overrides (with filtered settings copies), the git writable directories, the worktrees registration folder with the worker's own entry writable over it, read-only ref-guard files, the task worktree, the approvals folder, the kept-conversation folder, node_modules overlays and the pnpm store. If the worker's own worktree entry is missing, it throws unless the step is agent-free, in which case the worktrees folder is mounted writable instead of read-only. The herdr socket is never mounted.",
+      "inputs": [
+        "input: MountInput with the repo root, an existence check, filtered settings copies, worktree and approvals paths, transcript and module folders, the pnpm store volume, and the default branch"
+      ],
+      "outputs": [
+        "Mount[] in order, where a later mount wins over an earlier one on the same target"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "mounts",
+        "worker-container"
+      ],
+      "sig_seen": "function workerMounts(input: MountInput): Mount[]",
+      "hash_seen": "20be0069f21a02cc5df2c1b44f6d5c9c11d5f5b2df6671847698dae0f929734b"
+    },
+    {
+      "_key": "a98a39b241cd809c194e77f9326491b8",
+      "purpose": "Builds the command a user runs to start an epic's manager by hand. The command starts the manager skill for the epic slug and appends the channel flag for the marketplace last, so the doorbell channel is enabled.",
+      "inputs": [
+        "slug: the epic's slug",
+        "marketplace: the marketplace the maestro plugin came from"
+      ],
+      "outputs": [
+        "the shell command string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "launch"
+      ],
+      "sig_seen": "function managerStartCommand(slug: string, marketplace: string): string",
+      "hash_seen": "e5d1337f5b6f526360d85ce97c3241326a7bdf0823b496427ee7fa672f28b9fc"
+    },
+    {
+      "_key": "aa68395dc8395afbe5120c61bf5b281e",
+      "purpose": "Shortens a failed git result to one line for a failure reason: stderr if present, else stdout, else the text 'git refused'.",
+      "inputs": [
+        "r: a git result with its stdout and optional stderr"
+      ],
+      "outputs": [
+        "the first line of the message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper",
+        "landing"
+      ],
+      "sig_seen": "firstLine(r: { out: string; err?: string }): string",
+      "hash_seen": "9c79d89aa702da49dc7801db945f3aa5c037594093321a6761c8a25a487a30fb"
+    },
+    {
+      "_key": "abeffd2e353da21f6941cf590e5bda18",
+      "purpose": "Reads the scripts object of the project's package.json. Returns an empty object when the file has no scripts object, and null when package.json is missing or cannot be parsed, so the caller can tell the two cases apart.",
+      "inputs": [
+        "root: the project folder"
+      ],
+      "outputs": [
+        "the scripts map, an empty map, or null when package.json cannot be read"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge"
+      ],
+      "sig_seen": "function readScripts(root: string): Record<string, unknown> | null",
+      "hash_seen": "56e36786399f71fb7ab1b67127f9c74b0293ef5cd19cd698114382c5425a6b4b"
+    },
+    {
+      "_key": "ad0ae5bbe5d32c2a12598a51420cf707",
+      "purpose": "Records the manager's own approve or reject decision for one workflow stop. It refuses, with a code and message, when the stop is not valid, when no commit is given, or when the user already answered this stop at this commit (a rejection is refused too). An approval is also refused when an escalation reason applies (such as a red suite) or an escalation for the same stop still awaits the user's answer. Otherwise it writes a manager-source record, with the suite status attached for an approval when approvable.",
+      "inputs": [
+        "root: the project folder",
+        "input: the stop, commit, decision, facts, optional note and project/epic/task identity of the manager's decision"
+      ],
+      "outputs": [
+        "ok result with the written record file and record, or a refusal with a code and a message telling the manager what to do next"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "escalation",
+        "fail-closed"
+      ],
+      "sig_seen": "function approveStop(root: string, input: ApproveInput): ApproveResult",
+      "hash_seen": "c94113079c1108307daa7adfcfb8df9cf62da5b91610972f4b047a471c2ed444"
+    },
+    {
+      "_key": "b41bbf9c79c944423124fb753be1f23b",
+      "purpose": "Puts the named user files back to their `before` copies. A file that was added to the index since the snapshot and is not in HEAD is removed from the index first; a path with no copy, or with a partial copy, is reported as failed instead of written.",
+      "inputs": [
+        "git: the git runner",
+        "top: the repository root",
+        "before: the UserFiles snapshot to restore from",
+        "rels: the repo paths to put back"
+      ],
+      "outputs": [
+        "restored: paths written back",
+        "failed: paths that could not be restored"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files",
+        "landing"
+      ],
+      "sig_seen": "function restoreUserFiles(git: GitRunner, top: string, before: UserFiles, rels: readonly string[]): { restored: string[]; failed: string[]; }",
+      "hash_seen": "e2219fcfc8c3e498ab58635cf83caf7d534d821de88c7b254e9af6c6cb16c8b1"
+    },
+    {
+      "_key": "b66a43fa4bc80ffb82ba8cbb319e9a33",
+      "purpose": "Lists the reasons a stop must go to the user rather than the manager deciding alone: suite not green, scope change, decision conflict, outward git operation, config change, host-run change, security finding, or a second redirect. An empty list means the manager may decide alone.",
+      "inputs": [
+        "facts: the escalation facts (suite, scope, conflicts, git operations, changed paths, security, redirects)",
+        "stop: the optional approval stop, used to judge suite approvability"
+      ],
+      "outputs": [
+        "EscalationReason list in list order, empty when the manager may decide alone"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "escalation"
+      ],
+      "sig_seen": "function classifyEscalation(facts: EscalationFacts, stop?: ApprovalStop): (\"suite-not-green\" | \"scope-change\" | \"decision-conflict\" | \"outward-git\" | \"config-change\" | \"host-run-change\" | \"security-finding\" | \"second-redirect\" | \"user-approval\")[]",
+      "hash_seen": "81648741ce4bf6e4fde9dbcf65b386155858ae3d52adc379c45d1c77cf04c72f"
+    },
+    {
+      "_key": "b7f80c9ceb54f7e4039eb72013f323ec",
+      "purpose": "Finds the paths a checkout would rewrite that this process cannot write: it checks the file itself when it exists and the folder git would unlink it from or create it in. This catches the sandbox's read-only mounts before git switch stops halfway. It checks against the git top level, not the project folder, so a project below the top level does not check a path that does not exist.",
+      "inputs": [
+        "top: the git top level",
+        "rels: repo paths relative to the top level"
+      ],
+      "outputs": [
+        "the subset of rels that cannot be written"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base",
+        "fail-closed"
+      ],
+      "sig_seen": "function unwritablePaths(top: string, rels: string[]): string[]",
+      "hash_seen": "1bee7437dda13592e5d6c828744dc5561386a6d715d43c87efea4059c6a8d524"
+    },
+    {
+      "_key": "b8246f10ffeac3a240a57856546f9421",
+      "purpose": "Lists the untracked files in the checkout that are not ignored, as paths relative to the top level. The output is NUL-separated so unusual file names survive. When git fails it returns an empty list rather than throwing.",
+      "inputs": [
+        "git: the git runner",
+        "top: the git top level"
+      ],
+      "outputs": [
+        "the relative paths of untracked, non-ignored files; an empty list when git fails"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase"
+      ],
+      "sig_seen": "function untrackedIn(git: GitRunner, top: string): string[]",
+      "hash_seen": "7895b850ce43c3a6a26fb4dccb80a1203b08d9cd01c7a4f0b7b754ab1b810d29"
+    },
+    {
+      "_key": "bc78a0d1ba724393efce7ae43290329c",
+      "purpose": "Splits a plugin id of the form name@marketplace into its name and marketplace. An id with no @ is treated as a local plugin with marketplace local.",
+      "inputs": [
+        "id: a plugin id string"
+      ],
+      "outputs": [
+        "{ name, marketplace } for the plugin"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "function pluginParts(id: string): { name: string; marketplace: string; }",
+      "hash_seen": "c7fc496e29a3e82179deef502458263731c0f6c1791f62f587173492a5350095"
+    },
+    {
+      "_key": "c85f3546e7625e5a0115a10cd4ac046e",
+      "purpose": "Formats a byte count for display. Values under 1024 show as bytes. Larger values are scaled by 1024 through KB, MB, GB and TB, with one decimal place.",
+      "inputs": [
+        "n: a size in bytes"
+      ],
+      "outputs": [
+        "the size as text, e.g. 1.5 GB"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "function formatBytes(n: number): string",
+      "hash_seen": "cf50d7434e5b1047e0c447234822b97b6bcc2111160b3386d676dbc1059491a0"
+    },
+    {
+      "_key": "cb00339abdd0fe188be4de035dfc34f0",
+      "purpose": "Turns the worker model setting into the full model id that Code Mode requires: a full claude- id passes through, a family alias (opus, sonnet, haiku, fable, with an optional [1m]) is expanded, and any other value is refused with a message naming the fix. A missing or blank model passes through as undefined so the account default is used.",
+      "inputs": [
+        "model: the worker_model string from config, optional"
+      ],
+      "outputs": [
+        "CodeModeModelResult: ok with the resolved model id, or a refusal message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "launch",
+        "fail-closed"
+      ],
+      "sig_seen": "function resolveCodeModeModel(model: string | undefined): CodeModeModelResult",
+      "hash_seen": "35a291d7521c5350ac27613d435f42511ee9d728b76ed2b1b21befc0979eccff"
+    },
+    {
+      "_key": "cbb86cc864d9bf2fa3ff75e236925ab8",
+      "purpose": "Renders the Dockerfile text for a worker image. It installs the base apt packages, the toolchain's extra apt packages, the pinned Claude Code and hook npm packages, the package manager, just, rustup at the pinned version, extra Node majors copied from official images, and Playwright browsers. It then creates a container user with the host's uid and gid and copies the host's plugin and marketplace state into the container home. It re-validates the toolchain values through the worker image parser before writing them, so hand-built input never reaches the file.",
+      "inputs": [
+        "spec: the ImageSpec for the project"
+      ],
+      "outputs": [
+        "the Dockerfile contents as one string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "image-build",
+        "worker-container"
+      ],
+      "sig_seen": "function dockerfileFor(spec: ImageSpec): string",
+      "hash_seen": "e1bef70bff1038cf59d5dbd80e30e7d76f0698bd1586d95f52bc1ba132f38104"
+    },
+    {
+      "_key": "d746ade6d57db9530893159651751211",
+      "purpose": "Records the checkout as it is before a rebase: the HEAD commit, the branch ref (null when HEAD is detached), the untracked files, and whether the tracked files are clean. It returns null when git cannot name HEAD, so the caller skips the guard.",
+      "inputs": [
+        "git: the git runner",
+        "top: the git top level"
+      ],
+      "outputs": [
+        "RebaseSnapshot with headRef, head, untracked and clean; or null when HEAD cannot be named"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase"
+      ],
+      "sig_seen": "function snapshotForRebase(git: GitRunner, top: string): RebaseSnapshot | null",
+      "hash_seen": "70f4a5719676da46cb82b9f3658de7d19eea0db435e9e9c54cee9d000d2856b4"
+    },
+    {
+      "_key": "d7acbda9174f8c60bb132aa0f00af7ef",
+      "purpose": "The only reader of the worker_runtime setting: returns docker only for the exact string docker (trimmed, case-insensitive) in a version 3 config, and falls back to host for a missing config, a wrong config version, a blank or unknown value, or a non-string.",
+      "inputs": [
+        "cfg: the parsed MaestroConfigV3 or null when no config is loaded"
+      ],
+      "outputs": [
+        "'docker' or 'host' as the WorkerRuntime"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "fail-closed"
+      ],
+      "sig_seen": "function resolveWorkerRuntime(cfg: MaestroConfigV3 | null): WorkerRuntime",
+      "hash_seen": "365584ffc34e62dc5d1d34b302f16a6a3adba62fa37adf6323a48cbac6776290"
+    },
+    {
+      "_key": "d7dbad75be78b5745581f1a63f77b44a",
+      "purpose": "Decides which approval stop a handed merge call needs: the commit stop when it is exactly the handed merge in the task's own worktree, otherwise the merge stop. It reads git facts only from the task's own worktree and asks git nothing for any other folder. It returns a hint for the refusal: the commit to approve, or the exact command to run in the merge turn. When the container's view is stale it asks for a relaunch instead, because no approval would help.",
+      "inputs": [
+        "toolName and toolInput: the tool call being judged",
+        "root: the project root, used to find the main checkout",
+        "task: the task name, used to find its worktree",
+        "containerWorker: whether the caller is a containerized worker",
+        "turn: the merge turn's task and base commit, or null",
+        "staleView: whether the container's view of the repository is old",
+        "git: a read-only git runner"
+      ],
+      "outputs": [
+        "stop: commit or merge",
+        "hint: text added to the refusal, empty when no specific reason or form applies",
+        "relaunch: true when a fresh container is needed rather than an approval"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "merge-trust"
+      ],
+      "sig_seen": "function judgeHandedMerge(input: {\n  toolName: unknown;\n  toolInput: unknown;\n  root: string;\n  task: string;\n  containerWorker: boolean;\n  turn: { task: unknown; base: unknown } | null;\n  staleView: boolean;\n  git: GitRead;\n}): { stop: \"commit\" | \"merge\"; hint: string; relaunch: boolean; }",
+      "hash_seen": "e68769bd41eda07957f1e764a28cd27bca433925e4adab4ab541ef0e0df9f14e"
+    },
+    {
+      "_key": "d830529e776e0b228017c9d727ddace0",
+      "purpose": "Records the untracked and ignored files of a checkout before a git step. Files within the size limits are copied in full; larger ones keep only a fingerprint, are marked partial and are also listed as unchecked, as are directories it cannot walk (node_modules, nested repos, too many ignored files) and files it cannot read, so they are not treated as verified. It skips lock files and Maestro's own state.",
+      "inputs": [
+        "git: the git runner",
+        "top: the checkout root",
+        "prefix: the project path prefix",
+        "lockFiles: project paths to leave out"
+      ],
+      "outputs": [
+        "UserFiles: a map of recorded files and the list of unchecked paths"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files",
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function snapshotUserFiles(git: GitRunner, top: string, prefix: string, lockFiles: string[]): UserFiles",
+      "hash_seen": "f6326bca5125b107914026709c1b5cb3926243e2e801e4315237e97a83774ee4"
+    },
+    {
+      "_key": "df0628e222d012fa6436e4306654e5af",
+      "purpose": "Reports whether a repo path matches at least one of the given glob patterns, each compiled to a regular expression before the test.",
+      "inputs": [
+        "rel: a repo-relative path",
+        "globs: the glob patterns to try"
+      ],
+      "outputs": [
+        "true when any glob matches the path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "pure-helper"
+      ],
+      "sig_seen": "function matchesAnyGlob(rel: string, globs: readonly string[]): boolean",
+      "hash_seen": "c88533fae621cd3d081933bea26c60a92a7c128dd8f75c0bc3eb3ebde16968f5"
+    },
+    {
+      "_key": "e17695e69e25f3fa923041bbc24c8350",
+      "purpose": "Resolves a path to its real location with symlinks followed, and returns null when the path is null or cannot be resolved (for example a missing folder), so callers can compare paths without a throw.",
+      "inputs": [
+        "p: a path string, or null"
+      ],
+      "outputs": [
+        "the real path, or null when there is no path or it cannot be resolved"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base"
+      ],
+      "sig_seen": "function realOrNull(p: string | null): string | null",
+      "hash_seen": "89d99cb3bd8d698f3221ed6d04186b77c28a362033233f5ee62c9ef72029466f"
+    },
+    {
+      "_key": "e2bf5d4cc5a20ad6c6ee0a22340282a0",
+      "purpose": "Builds the <project>-<hash8> folder name that every per-project host folder shares: a directory-safe project basename followed by the first 8 hex characters of the path's hash, built in this one place.",
+      "inputs": [
+        "projectRoot: absolute path of the project"
+      ],
+      "outputs": [
+        "the folder name string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base"
+      ],
+      "sig_seen": "function workerProjectSegment(projectRoot: string): string",
+      "hash_seen": "421dccde4a7f370eb3b31c576c97bf62263e7a672e548cf99bbce3a98efbb2a3"
+    },
+    {
+      "_key": "e330a1a088612270f32fe4a3b2c8078c",
+      "purpose": "Resolves a stopped merge or rebase whose conflicts all sit on configured generated paths. It refuses before running anything when a conflict is on an uncovered path or when one side deleted the file. Otherwise it runs each covering regenerate command once, checks that every conflicted file lost its conflict markers, and stages the results. Any failed check goes through fail(), which puts the user's own files back and reports what was touched.",
+      "inputs": [
+        "input: RegenerateInput with the git runner, repository top, project prefix, settings and the conflicted paths"
+      ],
+      "outputs": [
+        "RegenerateResult: ok with the staged files and overwritten user files, or a failure reason with the files it concerns"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "rebase",
+        "user-files"
+      ],
+      "sig_seen": "function regenerateConflicts(input: RegenerateInput): RegenerateResult",
+      "hash_seen": "77ef3dbace622610ddec39d272c51b982b3a6d3f985234c5ad986f5214452e7e"
+    },
+    {
+      "_key": "e783e6d9ba8a9aaa0d49c29c04e82989",
+      "purpose": "Turns an unknown value, such as a hand-edited landing file, into a LandingRecord. It returns null for a non-object, an array, or an unknown result, for a pr-opened record without a non-blank url, and keeps the sha of a merged record only when it is non-blank.",
+      "inputs": [
+        "value: the parsed JSON value of a landing record"
+      ],
+      "outputs": [
+        "the LandingRecord, or null when the value is not a valid record"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function parseLandingRecord(value: unknown): LandingRecord | null",
+      "hash_seen": "c8c93204dc00788451ab7b2d618b4627386d5050ceb3360f1f17d8202226fdd0"
+    },
+    {
+      "_key": "ea7244c40e5100c06cba3282a4ca2b35",
+      "purpose": "Recognises a manager escalation question by the marker in any question's text, so the gate can tell a question the manager raised from a worker's own question.",
+      "inputs": [
+        "toolInput: the AskUserQuestion tool input"
+      ],
+      "outputs": [
+        "true when any question carries the escalation marker"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "escalation",
+        "question-gate"
+      ],
+      "sig_seen": "function isEscalationQuestion(toolInput: unknown): boolean",
+      "hash_seen": "9ff2cb59bdb3236046aa9ae28d8cbc5c35e1582abe516b7cbe239485c5b46ac0"
+    },
+    {
+      "_key": "ebe15b333ecf9280198f7aea8bbc7e09",
+      "purpose": "Produces the one verdict line a merge prints after verifying. An unconfigured check is reported as unverified and not to be called passing; exit 0 is reported as passed; any other exit, including one where the command never ran to completion, is reported as failed, and the line says the merge is already in place and must be fixed and verified again.",
+      "inputs": [
+        "verify: the VerifyCommand that was run or not configured",
+        "exitCode: the command's exit status, or null when it did not start or was killed by a signal"
+      ],
+      "outputs": [
+        "the verdict line text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "verdict",
+        "merge"
+      ],
+      "sig_seen": "function formatVerifyResult(verify: VerifyCommand, exitCode: number | null): string",
+      "hash_seen": "fd6e9e583b43af595920c01316ec36f1354ebedea18c5ceb25c8dd2d35647fd7"
+    },
+    {
+      "_key": "ecd9b188e3050cd7fecbd30cb54fd626",
+      "purpose": "Returns the plugin ids a settings object enables: only entries in enabledPlugins whose value is exactly true. Returns an empty list when the input is not an object or has no enabledPlugins map, so a missing or malformed settings file enables nothing.",
+      "inputs": [
+        "settings: parsed settings file content of any shape"
+      ],
+      "outputs": [
+        "ids of the plugins switched on in that settings file"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "function enabledPluginIds(settings: unknown): string[]",
+      "hash_seen": "3e8317fd7bd8d6351e4b8584e4f88b553d6800b923b6edf6793989c699e9039f"
+    },
+    {
+      "_key": "ed2c726e861878fbae89ad6e2855ea5f",
+      "purpose": "Saves the user's local state of the given paths under `saved`, then resets each path to HEAD so the git operation can run. A path not passed is never touched. On a failure the paths already moved are restored, and the returned restore function puts back what it can and reports the paths it could not.",
+      "inputs": [
+        "git: the git runner",
+        "top: the repository root",
+        "rels: repo paths git cannot run over",
+        "saved: a directory that does not exist yet, for the copies"
+      ],
+      "outputs": [
+        "ok with a HeldPaths handle (paths, saved folder, deleted paths, restore function), or ok false with a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files",
+        "rebase"
+      ],
+      "sig_seen": "function setAsidePaths(git: GitRunner, top: string, rels: string[], saved: string): { ok: true; held: HeldPaths; } | { ok: false; reason: string; }",
+      "hash_seen": "6fae91628243090f54da45d88845e7322244c8b208920c3103f36e565eb29b9a"
+    },
+    {
+      "_key": "ed4d06a6f9502478a810a8ee516f76bd",
+      "purpose": "Builds the docker -e arguments that pass the container git config to the worker. It sends the entry count and each key and value as numbered GIT_CONFIG_KEY and GIT_CONFIG_VALUE variables, so git inside the container reads the same config.",
+      "inputs": [],
+      "outputs": [
+        "string array of docker -e flag arguments for the container git config"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "worker-delivery"
+      ],
+      "sig_seen": "function containerGitConfigArgs(): string[]",
+      "hash_seen": "62dd8e1424ef55940373b63ba76c23a0eb7504b4d0317fd2c2222fd4640dafcf"
+    },
+    {
+      "_key": "ed70aa862c6e8455b898baaa6cfcfbbe",
+      "purpose": "Stands in for a file's content with a cheap fingerprint made from its size, its mtime and its permission bits. It is used for files too large to copy, so a later change is still detected without reading the whole file.",
+      "inputs": [
+        "stat: the fs.Stats of the file"
+      ],
+      "outputs": [
+        "a FileCopy of kind file whose data is size:mtime and whose mode is the permission bits"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "user-files"
+      ],
+      "sig_seen": "fingerprint(stat: fs.Stats): FileCopy",
+      "hash_seen": "3b4ce71959fd660f69b7ff163f6eae54206f599e1a49d281a4bf210e067fa571"
+    },
+    {
+      "_key": "ee0a2d457e082f2cdb66e2a1de240499",
+      "purpose": "Decides whether the main checkout can receive a merge. It refuses a detached HEAD, a merge already in progress, a missing default branch, a checkout on another branch, an unreadable status, and tracked changes other than the ones the caller tolerates or treats as bookkeeping. Untracked files do not refuse; they are returned so the caller can report them.",
+      "inputs": [
+        "git: the git runner",
+        "root: the main checkout",
+        "options.tolerate: tests a tracked path the project auto-commits",
+        "options.bookkeeping: tests a path the merge commits itself"
+      ],
+      "outputs": [
+        "TargetCheckoutVerdict: ok with branch, default branch, untracked and tolerated paths, or a refusal kind with its message and the dirty paths"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function checkTargetCheckout(git: GitRunner, root: string, options: { tolerate?: (rel: string) => boolean; bookkeeping?: (rel: string) => boolean } = {}): TargetCheckoutVerdict",
+      "hash_seen": "d041d5b8f8dff450f4ad5be1dc6b22b8e76c2ccda10de8ff2df5dbb9b4a055e6"
+    },
+    {
+      "_key": "efe97010aa851c028f16e11bba5fad27",
+      "purpose": "The recorded outcome of a task's branch: merged (with an optional sha), pr-opened (with the PR url and head branch), or refused (with a reason), each with an at timestamp. Read back by parseLandingRecord.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing"
+      ],
+      "sig_seen": "export type LandingRecord =",
+      "hash_seen": "e42433656b0f147894b3f2547c9d60a37d067467c8f95e290061b0e47c379ccb"
+    },
+    {
+      "_key": "f0dcdfb5fc7120163a05575c90049492",
+      "purpose": "Rebuilds the project's worker container image by running the launcher's image subcommand through the same launch path as every other launcher call.",
+      "inputs": [
+        "projectRoot: the project folder whose worker image is rebuilt"
+      ],
+      "outputs": [
+        "WorkerLauncherResult from the image build run"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "image-build",
+        "worker-container"
+      ],
+      "sig_seen": "function rebuildWorkerImage(projectRoot: string): Promise<WorkerLauncherResult>",
+      "hash_seen": "f2252c9dca91fb556f085aa3a4abd5fd1774380953230413b196cd581de8679b"
+    },
+    {
+      "_key": "f2746e262a5973344a66ab4cc92e45b5",
+      "purpose": "Routes a red suite to one place: the user for a failure already on the default branch, a fix that weakens a test or changes scope, a security finding, a push, or a second red suite on the task; a single rerun for a temporary failure; or one fix attempt by the worker for a break the worker caused. It only routes and never approves a merge, and any kind other than temporary or the listed ones is treated as a worker break.",
+      "inputs": [
+        "kind: the failure kind (preexisting, weakens, security, push, temporary, or a worker-caused break)",
+        "attempts: the red suites already recorded for this task"
+      ],
+      "outputs": [
+        "FailureDecision: the route (user, rerun or worker) with the text that tells the user or worker why"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-trust",
+        "fail-closed"
+      ],
+      "sig_seen": "function decideFailure(kind: FailureKind, attempts: number): FailureDecision",
+      "hash_seen": "8dcaff5c76f948bac5c4036a8dfbea393dbc9a25d3e9e7f1c9d382b1705bc034"
+    },
+    {
+      "_key": "f5882c54e184c68abff279244a8be335",
+      "purpose": "Builds git pathspecs that match exactly the given repo paths. The `:(top,literal)` magic makes each path match from the repo root and as literal text, so the current directory and special characters in names do not change what is matched.",
+      "inputs": [
+        "paths: repo-relative paths"
+      ],
+      "outputs": [
+        "one literal top-anchored pathspec per path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base",
+        "landing"
+      ],
+      "sig_seen": "literal(paths: string[]): string[]",
+      "hash_seen": "605ceed550e4a9973be8c620278eef5d219820738fac81f8541b017991cd901a"
+    },
+    {
+      "_key": "f5c35f05ceba29af0cbbd02101b2afa3",
+      "purpose": "Tells whether a container's image reference points at a given image. It matches an exact reference, or a hex id prefix of at least six characters that the image id starts with, after removing any sha256: prefix.",
+      "inputs": [
+        "ref: the image reference a container was created from",
+        "img: the image record from the Docker listing"
+      ],
+      "outputs": [
+        "true when the reference names that image"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune"
+      ],
+      "sig_seen": "function sameImage(ref: string, img: PruneImage): boolean",
+      "hash_seen": "dbdd57da8cae92f8448225a9fc86afd57947966fd136e3f6f28f7551f27f8893"
+    },
+    {
+      "_key": "f89c7996d84a22f3781b65dbfc254a15",
+      "purpose": "Assembles the docker run argument list that starts a worker container. The token goes in as a bare -e name so its value stays out of argv and logs. The list adds sandbox-off and guardrails-off settings, git config overrides, Code Mode, approvals, base commit, state-file and pnpm store env vars, the branch and worktree env vars for the reference guard, git identity, the volume mounts, then the claude command. A new run gets the /maestro task prompt, and a resumed run gets --resume with no prompt, so the prompt is not sent twice.",
+      "inputs": [
+        "o: RunArgsInput with the worker name, repo root, task path, image tag, mounts, Code Mode flag, model, resume session id, base commit and git identity"
+      ],
+      "outputs": [
+        "the string[] of docker run arguments, without the leading docker"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "launch"
+      ],
+      "sig_seen": "function workerRunArgs(o: RunArgsInput): string[]",
+      "hash_seen": "1571cd3e5f78e1e0df7586b69d3d9eb3827d0f08b6904eef9120a6b661a40918"
+    },
+    {
+      "_key": "fa407bb375b255ebbf5f81ad53e083bf",
+      "purpose": "Maps a repo path to a project-relative path by removing the project prefix. It returns the path unchanged when the prefix is empty, and null when the path lies outside the project.",
+      "inputs": [
+        "rel: a repo-relative path",
+        "prefix: the project's folder prefix inside the repo, or empty"
+      ],
+      "outputs": [
+        "the project-relative path, or null when outside the project"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-base",
+        "pure-helper"
+      ],
+      "sig_seen": "function inProject(rel: string, prefix: string): string | null",
+      "hash_seen": "fe331abcaa7a466c07a0b560214965281b9a53c16310f46857b5b604c3b64715"
+    },
+    {
+      "_key": "ffc569f6f1e6fc6e0b75938a1c943e42",
+      "purpose": "Types a manager message into the herdr pane recorded for a containerized worker on the task. It skips a task with no recorded worker or with a host worker. For a missing, malformed or unreachable pane, it reports failed with the reason and detail, so the caller can say so plainly instead of assuming the worker heard.",
+      "inputs": [
+        "projectRoot: the project root, used to look up the recorded worker",
+        "task: the task name",
+        "text: the manager message to send",
+        "runner: the pane runner that types the line (defaults to the herdr runner)"
+      ],
+      "outputs": [
+        "DeliveryResult: skipped, or failed with reason and detail, or delivered with the pane and the typed line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-delivery",
+        "herdr-relay"
+      ],
+      "sig_seen": "function deliverToWorker(projectRoot: string, task: string, text: string, runner: PaneRunner = herdrPaneRunner): DeliveryResult",
+      "hash_seen": "3376a9ff296b6e3431f302e9f124fdf2ca946aa9cb34b196c1813316ec9d25cd"
+    }
+  ],
+  "edges": [
+    {
+      "_key": "00e54c7d90f9dbadf5393f8768ed82e2",
+      "reason": "mergeTaskTrackers calls sameEntry first so that an entry both sides agree on, or one side left unchanged from the base, is taken without a field-level merge."
+    },
+    {
+      "_key": "01237e86bb61bf8ec53850c34aacaa24",
+      "reason": "runEpicBoundary calls endBlocker on the end phase so that the end boundary is judged due or not-due against the epic's end conditions, instead of the start check."
+    },
+    {
+      "_key": "01d65511ad88f28ed3b8be0e9a5906dd",
+      "reason": "workerMounts calls moduleMounts so the worker's node_modules folders are mounted after the worktree, and land over the host's own node_modules."
+    },
+    {
+      "_key": "026dd7ec46a36b139c3e570e2123b7c3",
+      "reason": "Types the steps array that collects the ordered commands the host or the skill will run, so each added step keeps its kind, command, paths and flags."
+    },
+    {
+      "_key": "03bad52aeac7cdc97c48dcd2e6810e2d",
+      "reason": "Quotes each conflicted path as a literal pathspec so git ls-files -u reports the unmerged stages of exactly those files, not glob matches."
+    },
+    {
+      "_key": "049dc8c106269677598ac957626834b6",
+      "reason": "checkTargetCheckout names TargetCheckoutVerdict in the type of its no helper, so each refusal kind and its fields match the verdict type."
+    },
+    {
+      "_key": "0515e6a2c1e78cfb8950e48cffa644ae",
+      "reason": "Declares the success type, so a successful commit returns the AutoCommit record that the caller needs to trace it."
+    },
+    {
+      "_key": "069eeb58911f84acdb1da9572059c827",
+      "reason": "Declares the return type, a LandingRecord or null that callers check before using the record."
+    },
+    {
+      "_key": "06d51c485e6bcc03a98f5a7e27953230",
+      "reason": "planPrune uses sameImage to find images that a running container uses, so those images are recorded as kept."
+    },
+    {
+      "_key": "0781616a03d974215b3e20ae30ef3a00",
+      "reason": "unwritablePaths calls writable on the file, or on its folder, to check whether git could rewrite that path in this process."
+    },
+    {
+      "_key": "087e4e630dd746f22596ae52c18cd048",
+      "reason": "runEpicBoundary wraps its decide-and-claim logic in updateState so the boundary claim and base commit are written back into the epic's stored state as one update."
+    },
+    {
+      "_key": "089e3f4636567f7e3718ee6b68c5ed6e",
+      "reason": "Declares the shape of the manager's decision that approveStop reads, such as the stop, commit and facts."
+    },
+    {
+      "_key": "0a4c783449bc74df4b50b8622ad77fcd",
+      "reason": "Quotes the checkout path and the onto ref inside the suggested user command, so the git rebase line can be pasted safely."
+    },
+    {
+      "_key": "0b50bd53b732443397e114f76ff5221e",
+      "reason": "Declares the variable that holds the user-files snapshot, which stays null until the regenerate commands are about to run so fail() knows whether anything was changed."
+    },
+    {
+      "_key": "0b522ab9c8412c6f21dd701238c93525",
+      "reason": "runEpicBoundary reads the project config so resolveSkillLists can take the start and end manager skill lists from it."
+    },
+    {
+      "_key": "0b56398a8806c28bbad47e3241c725d0",
+      "reason": "Derives the task-NNN branch name from the task file's base name, which the commit check then uses to find the commits that hold the task's work."
+    },
+    {
+      "_key": "0c6308b2dc2873aba1ba45ad0ab46bf7",
+      "reason": "Declares the return type: the list of escalation reasons."
+    },
+    {
+      "_key": "0d62f73418e548d04bf9d6e49c5e32fd",
+      "reason": "The declared return type CodeModeModelResult is the ok-with-model or refused-with-message shape that resolveCodeModeModel returns on every path."
+    },
+    {
+      "_key": "0e091cb6e1a92a69f7d650007139a825",
+      "reason": "resolveVerifyCommand reads the package.json scripts through readScripts only when the project's maestro.json names no verify command."
+    },
+    {
+      "_key": "0ed29b22cef48552ce145ff90907349d",
+      "reason": "checkTargetCheckout calls defaultBranch to get the branch the merge must land on, which it compares with the current branch and returns in every verdict."
+    },
+    {
+      "_key": "0f279e1867a53a839abe4f11e9d2c5fc",
+      "reason": "planPrune uses sameImage to leave images used by running containers out of the skipped list."
+    },
+    {
+      "_key": "0fbdf4ad41d3602eb00489375b474d95",
+      "reason": "Types the add helper's kind argument, so every step added to the plan is one of the known kinds such as restore, commit, merge or rebase-start."
+    },
+    {
+      "_key": "0fcff48f07e915a165e4e2b6ab625b9d",
+      "reason": "detectToolchain returns a Toolchain, the record of package manager, playwright, browsers, apt packages and just flag that the worker image build reads."
+    },
+    {
+      "_key": "10d986e1ee796ce265df5b8e4d1d4059",
+      "reason": "Turns a failed checkout-index result into the message of the error thrown, which the enclosing try turns into the failure reason."
+    },
+    {
+      "_key": "10df36f33e6baaf83c678671aee71799",
+      "reason": "Types the plan parameter as the MergePlan the report is rendered from."
+    },
+    {
+      "_key": "10fd690244768d8ddf1bbe3fbe2c280e",
+      "reason": "Declares the input facts that the escalation reasons are derived from."
+    },
+    {
+      "_key": "1101307c3f76ceb479851f2bb8b483fc",
+      "reason": "gatherImageSpec reads the host's installed_plugins.json so the enabled plugins can be pinned to the versions actually installed."
+    },
+    {
+      "_key": "1118866b01b29908ef35f7096d2d9d61",
+      "reason": "Types the changes list, the per-path explanations the report prints as BOOKKEEPING, RESTORE, SET-ASIDE, COMMIT and similar lines."
+    },
+    {
+      "_key": "130b271a1d0d64c12be957d19aa68cc4",
+      "reason": "gatherImageSpec reads known_marketplaces.json so it can find each marketplace's install location."
+    },
+    {
+      "_key": "136a489db2067a28f62758d5a10126e7",
+      "reason": "Puts the set-head fix text into the missing-base refusal, so the user learns why nothing was pushed and how to fix the base."
+    },
+    {
+      "_key": "15056bfc020455f52e97be36af552c41",
+      "reason": "Declares the options carrying the project prefix and tracked git hook folders used when matching paths."
+    },
+    {
+      "_key": "159e133e84c514e01ac0cb3f463e7cf0",
+      "reason": "Declares the return type, the files map plus the unchecked list the caller must not treat as verified."
+    },
+    {
+      "_key": "15d7dba0c95062f1caa5d7d7e34e07b5",
+      "reason": "Reads the file's current state so putBack can skip the write when it already matches the saved copy."
+    },
+    {
+      "_key": "167138adbc9ca03958fc7b376f6a1cb4",
+      "reason": "Declares the runtime names the function returns, which are host or docker."
+    },
+    {
+      "_key": "1690ad3fce4e765314643c9de369bf09",
+      "reason": "Declares the return type as a lock owner or null, so a missing or damaged owner file is a valid outcome."
+    },
+    {
+      "_key": "171d941248d8d10ec7f10ad93b1eb492",
+      "reason": "The return type shows that planPrune returns the prune plan."
+    },
+    {
+      "_key": "176c486d580b2c8b51a3807e273caea9",
+      "reason": "Runs the launcher's prune subcommand with build-cache and JSON flags, and waits for its result before the output is split."
+    },
+    {
+      "_key": "1ae2f71729692dac0fcf2ae1eac9f9c5",
+      "reason": "mergeTaskTrackers uses TrackerMap as the type of its base parameter, so the three inputs are typed as the same tracker shape."
+    },
+    {
+      "_key": "1ba3540376ab95ca3df53addb2b6b7b6",
+      "reason": "Lists the bookkeeping paths with local changes, which the merge commits by itself; paths already handled, overlapping the branch's changes or colliding with the branch's added files are filtered out so they are not planned twice."
+    },
+    {
+      "_key": "1bfd4486008304bd4e895e8a86c58449",
+      "reason": "Returns the no-change report when the daemon does not answer the image listing, so the run never claims nothing needed removing."
+    },
+    {
+      "_key": "1e8561e42dcb4475cd9b934e1ac1bf25",
+      "reason": "Builds the exact handed merge command text that goes into the refusal hint, so the agent can run the form that needs only the commit stop."
+    },
+    {
+      "_key": "1eaab8885321ba5b66f89dff64826deb",
+      "reason": "Checks whether the user already answered this stop at this commit, so a manager cannot record over the user's decision."
+    },
+    {
+      "_key": "1fcef9aed323819efa89423f9b30378d",
+      "reason": "mergeTaskTrackers declares its output as TrackerMap, so the merged result has the same shape as the inputs."
+    },
+    {
+      "_key": "20026d4524a8bececa435a2c2a7f0a65",
+      "reason": "Supplies the signing key so the user's record is signed and can be told apart from a manager's record."
+    },
+    {
+      "_key": "2041f6839b7c95c6a4965202aa35438c",
+      "reason": "Captures the untracked file list now, so restoration can later tell which files the rebase itself left behind."
+    },
+    {
+      "_key": "20edcce62d5e9150adbe20c1d449ea2e",
+      "reason": "Declares the return union, which is host, refuse, needs-user or git-only."
+    },
+    {
+      "_key": "2107b44a728c6fc9ee34076cd2c369cc",
+      "reason": "Inspects each candidate worker image to read its id, size and project label before any removal is planned."
+    },
+    {
+      "_key": "215f075c7d268b7f316c4fdc85c1d072",
+      "reason": "runEpicBoundary calls readEpicState first so a missing epic throws \"no epic\" before any boundary work starts."
+    },
+    {
+      "_key": "2170dcd3ef1f8c0d62060b6dda987729",
+      "reason": "Breaks a stale lock when its holder is dead or, with no owner record, the grace period has passed, and then the loop retries."
+    },
+    {
+      "_key": "218003fe5489fc4f9ec47f6a370ba08c",
+      "reason": "Requires a pending escalation before accepting the answer; with none, nothing is written."
+    },
+    {
+      "_key": "21cd45e41e675797bef853697176693b",
+      "reason": "Gets the patterns that say a question asks for this stop, so a text match can name the stop the prompt is about."
+    },
+    {
+      "_key": "21f0da53d343cb9fa4672bf30a8ce1f3",
+      "reason": "checkTargetCheckout calls untrackedPaths on the success path so untracked files are returned to the caller for its report without refusing the merge."
+    },
+    {
+      "_key": "222e39b1a4c8f4d4e2fb4767290fb2b8",
+      "reason": "Types the word map keyed by change kind, which gives each change its printed label such as SET-ASIDE or REMOVE-COPY."
+    },
+    {
+      "_key": "2289781f0a856d369f5d65584616cfa9",
+      "reason": "The declared return type WorkerRuntime is the two-value union (docker or host) that this function's result is limited to."
+    },
+    {
+      "_key": "22f4e31fe7c173b22448b2264f146afd",
+      "reason": "Declares the return type as the readiness record carrying both the docker line and the token line."
+    },
+    {
+      "_key": "235a83f38188e356303716cfff708382",
+      "reason": "Types the return value as a verdict that either allows or refuses the worker's question."
+    },
+    {
+      "_key": "26053c9e350a6f8226a982af0c29df74",
+      "reason": "Puts the user's own held files back after the commands and staging finish, and keeps the list of any that could not be restored."
+    },
+    {
+      "_key": "2617a3814898c9bc10033b4f24e3ae8f",
+      "reason": "Checks that the task branch exists, so a missing branch takes the default-branch message path instead of the branch-ancestry path."
+    },
+    {
+      "_key": "288f4e6cbfcc6c2157402d1430722c71",
+      "reason": "Declares the options type that supplies the clock, liveness check, timeouts, lock kind and the optional pid."
+    },
+    {
+      "_key": "290c4e63de5cf9550d66098cf2315904",
+      "reason": "gatherImageSpec uses pluginParts to group the pinned plugins by marketplace, so each marketplace entry is looked up once."
+    },
+    {
+      "_key": "2a0ecc68cac692d0d6095c108d1cea02",
+      "reason": "Delegates the image rebuild to the launcher with the image argument, so rebuilding uses the same launch path and error handling."
+    },
+    {
+      "_key": "2c4d012d165e4413e91c61397ae48b97",
+      "reason": "mountArg takes a Mount, the record whose source, target and readonly flag it turns into the docker volume spec."
+    },
+    {
+      "_key": "2d0ee380a89080af092c362c7594797a",
+      "reason": "Compares the dirty tracked files with the branch's copies, so a file that differs from the branch is classified as set-aside or restore instead of being left in place."
+    },
+    {
+      "_key": "2d4374f5b2d2c97a2213577e2e024d55",
+      "reason": "Defines the held predicate that tells whether a path is a never-commit file, which resetHeld and the later filters use."
+    },
+    {
+      "_key": "2e27148fb5a8bab15852f0b05b4dcff2",
+      "reason": "checkTargetCheckout calls dirtyTrackedPaths to list the tracked changes that decide whether the checkout is dirty."
+    },
+    {
+      "_key": "2eb69356f02bfcea36caef1504ecb9a1",
+      "reason": "Quotes the stash name inside the restore-stash step, so the printed stash pop command, which finds the stash by its reflog message, is safe to paste."
+    },
+    {
+      "_key": "2fee372f3a166c739be5b9ea8683d588",
+      "reason": "planPrune uses sameImage to pick the stopped worker containers whose image is one of this project's images for removal."
+    },
+    {
+      "_key": "30728050e0f703538f36052c1cf24188",
+      "reason": "Reads the default branch (origin/HEAD) that the commit is measured against when the task branch has no work of its own."
+    },
+    {
+      "_key": "30afa4e7cc15637f484fc5e3cc3e88d7",
+      "reason": "Declares fingerprint's return type as a FileCopy, so a fingerprint can be stored and compared with a full copy."
+    },
+    {
+      "_key": "31257602f5d8c9e2ef53a7e67c762406",
+      "reason": "Lists all containers, running or stopped, so the plan can tell which images are in use before anything is removed."
+    },
+    {
+      "_key": "31d87ff0f1e88f5e2c5f0913067578a9",
+      "reason": "Declares the return type of the routing decision: manager-judges, ask-manager or ask-here."
+    },
+    {
+      "_key": "31de636f25f2378f20ed1ab38df712ff",
+      "reason": "Derives the task's own worktree path from the main checkout and the task name; that path is the only place git is allowed to run."
+    },
+    {
+      "_key": "3225945c096cc0f5c1b982c45eb01761",
+      "reason": "For an ignored file when the ignored-file budget is already used up, stores a fingerprint marked partial and lists it as unchecked, so a later change to that file is still seen."
+    },
+    {
+      "_key": "330a2915b582ae0f16e101324d563d01",
+      "reason": "Return type reporting whether the checkout was restored, whether anything changed, and what differences remain."
+    },
+    {
+      "_key": "342ebbd2381c0fbe81a9d027d799e191",
+      "reason": "workerProjectSegment passes the project basename through safeSegment so that the folder part of the name is safe to use as a directory."
+    },
+    {
+      "_key": "347c4b79e10ef67fd6bc7bc7a75a6c68",
+      "reason": "Types the `before` and `after` snapshots as UserFiles, so the comparison works on the recorded file map that the snapshot function produced."
+    },
+    {
+      "_key": "34f0c26bb32bcce5cbb81bc5e6b1d321",
+      "reason": "Checks the reason passed in is a known escalation reason, so an unknown reason is never recorded."
+    },
+    {
+      "_key": "34fc99f7c90702f2b180e1a59a48cd07",
+      "reason": "Checks that herdr is on PATH; without it the relay returns the no-op handle instead of polling."
+    },
+    {
+      "_key": "35470a46c26cfe691e4e39d27e1969e3",
+      "reason": "Declares the recorded test run whose result and commit planHostVerify checks."
+    },
+    {
+      "_key": "360351346b39ce6148df736164058228",
+      "reason": "Finds the files the merge would overwrite, the tracker path included, so they are planned first as the overlap set."
+    },
+    {
+      "_key": "36b4226bec7bab366e45394f37849f20",
+      "reason": "readWorkerToken returns a TokenResult, the ok-with-token or failed-with-message shape that its callers branch on."
+    },
+    {
+      "_key": "388ac11ab0eee9ce5f69c5699d35a5af",
+      "reason": "detectToolchain calls readJsonFile on the root package.json so its packageManager field can be parsed."
+    },
+    {
+      "_key": "3a1c4749f655471f37415268b2d21930",
+      "reason": "dockerfileFor adds the package manager's install lines to the Dockerfile for the detected package manager."
+    },
+    {
+      "_key": "3a4b1cf96685f9f4f964a011c42e7278",
+      "reason": "Declares workingCopy's return type as a FileCopy, the snapshot form that the snapshot and restore code compare and write back."
+    },
+    {
+      "_key": "3bdda35371744aa357169f0c2e29c3bc",
+      "reason": "runEpicBoundary calls startBlocker on the start phase so that a start boundary that is not yet due returns not-due with the reason."
+    },
+    {
+      "_key": "3c053271e75bd2da18b709fe3d41c01b",
+      "reason": "Formats the text as the manager message line that is typed into the pane; that line is returned in the failed and delivered results (not when skipped)."
+    },
+    {
+      "_key": "3d4bb69449e39f4716a802dd787e3e3c",
+      "reason": "Turns a failed `git add` result into the short reason string returned to the caller."
+    },
+    {
+      "_key": "3dd1c4ac523d4a738236a29caaba0753",
+      "reason": "runEpicBoundary names EpicBoundaryResult as the type argument of updateState so the returned outcome is typed for its callers."
+    },
+    {
+      "_key": "3e5d7e9ee01286b60ea05553446be678",
+      "reason": "Builds the commit pathspec from `paths`, so the commit includes only those files and leaves any other staged change uncommitted."
+    },
+    {
+      "_key": "3e771e4a448be7e7b5a2ade21f3e05fd",
+      "reason": "runEpicBoundary calls epicDirFor to get the epic's folder, and a null result is what triggers the no-epic error."
+    },
+    {
+      "_key": "3f3c77626187adfb1ce8f4b41c025f99",
+      "reason": "workerMounts takes a MountInput, the record carrying the repo root, existence check, filtered settings, worktree and approval paths that the function reads to decide each mount."
+    },
+    {
+      "_key": "3f52fefebc56baab734fee24b19fee69",
+      "reason": "Declares the parsed owner record as a partial type, since any field in the file may be absent before validation."
+    },
+    {
+      "_key": "40bb61b0dfb7bc2b2200ff0dc0393bb4",
+      "reason": "Supplies the explanation for a missing origin HEAD, so the failure tells the user what is unset."
+    },
+    {
+      "_key": "42d51e35aec4ea246a32c78e8459824b",
+      "reason": "gatherImageSpec adds the plugins enabled in the project's settings.local.json to the ids it pins."
+    },
+    {
+      "_key": "42d5475b33942719247693d8468d1fbd",
+      "reason": "Types the injected probe the function awaits; a throw from it is caught and turned into a not-reachable result."
+    },
+    {
+      "_key": "434807e8f8e181f5531ceaabb76633bc",
+      "reason": "Checks that the local default branch ref resolves, so the check refuses early when that branch does not exist locally."
+    },
+    {
+      "_key": "4440feb81f0928f50c9ccdb88bef78b7",
+      "reason": "Builds the `ls-files` pathspec for one path, so the index entry is read for that exact path and nothing matches by pattern."
+    },
+    {
+      "_key": "449e43bbc98002fb3fc588f98b9a9c10",
+      "reason": "gatherImageSpec takes the plugins enabled in the user's own settings as the user plugins that the worker session also loads."
+    },
+    {
+      "_key": "45af4bf789d0526db459b559dbbe069b",
+      "reason": "Reads the reclaimed byte total from the build-cache prune output, so the report can state how much space was freed."
+    },
+    {
+      "_key": "45d3f0d8e2f11e56ab4ead7a993009de",
+      "reason": "scopeEntries uses isFile in its filter so that only paths that still exist as files under base are kept in the scope list."
+    },
+    {
+      "_key": "45f841f2bb555a25dbb08717a56ed9fe",
+      "reason": "Builds the `git restore` pathspec, so the reset to HEAD touches only the named path."
+    },
+    {
+      "_key": "46263f7c5fcfae1e1fe283ffade8e4a7",
+      "reason": "Gives the token path shown in the readiness token line, so the user can see where the worker token is expected."
+    },
+    {
+      "_key": "4677471efac144b06b4008dd2fbad0e6",
+      "reason": "planPrune uses repositoryOf to compare each image's repository with the current tag's, so only this project's repository is considered."
+    },
+    {
+      "_key": "49835fbd23f84af580b53c43a66e951a",
+      "reason": "workerRunArgs passes the worker's own in-container worktree path into containerSettingsOverride, so the settings override names the one worktree that this claude may read."
+    },
+    {
+      "_key": "49be1b7dde471d15ecd66d083a1c9eb9",
+      "reason": "runEpicBoundary reads the task tracker so it can select the tasks belonging to this epic for the blocker checks and the scope."
+    },
+    {
+      "_key": "4a3bbd2697ca3b1015f567bc9f9e6173",
+      "reason": "Builds the escalation file name from the same stop slug, so it sits beside the approval record."
+    },
+    {
+      "_key": "4b16bbbb18117691a152c8753948e9bc",
+      "reason": "Takes the first line of the failed git add output so the failure reason stays short and readable."
+    },
+    {
+      "_key": "4cde3b03f1bb02290d28a9605e7e6f12",
+      "reason": "Types the combined entries array, the paths the plan will restore, set aside, commit or leave alone."
+    },
+    {
+      "_key": "4cfe64ba74b793029b1fa5ab0e674c60",
+      "reason": "Normalises the `never_commit_paths` value into the neverCommitPaths field of the returned settings."
+    },
+    {
+      "_key": "4e0bfc7ad4ea5009ad02c33582efbcfb",
+      "reason": "Declares the docker variable that holds the probe result inside the try block; the catch fills it with a not-reachable value."
+    },
+    {
+      "_key": "4eadd8d90fc24cf6116b225c74a12119",
+      "reason": "Asks lockHolder for the holder named in each lock file's text, so the wait log can say who is holding the lock."
+    },
+    {
+      "_key": "4f3abd542cfd4de93940e18916eb5b18",
+      "reason": "Recomputes the differences after the reset and clean, so the result says whether the checkout now matches the snapshot."
+    },
+    {
+      "_key": "4f89a92991423ead75e692ae73f96989",
+      "reason": "Attaches the normalised suite status to the record, but only for an approval, so the record keeps what the suite showed."
+    },
+    {
+      "_key": "4f9084eda5b6fb0452d0c3b070214264",
+      "reason": "Builds the key that identifies the project, epic, task and stop, so the later lookups and the written record use the same identity."
+    },
+    {
+      "_key": "4f98172fdb30b5779d0bf3a2988b8200",
+      "reason": "Declares the result shape approveStop returns: a success with the written file, or a refusal with a code and message."
+    },
+    {
+      "_key": "4fc566749e32dd66f8a58836ae9f6e5d",
+      "reason": "Turns a failed `ls-files` result into the short reason string returned to the caller."
+    },
+    {
+      "_key": "523fc4d4240b4ecb727acaf9e949837c",
+      "reason": "resolveVerifyCommand reads .claude/maestro.json first, because a verify_command set there takes precedence over any script."
+    },
+    {
+      "_key": "529b0f8f56073b99fdef40f26da42fbb",
+      "reason": "Turns the stop into its hyphenated file name, so the approval record is named consistently."
+    },
+    {
+      "_key": "5322b15fce2e4c225f16f4b0538cc927",
+      "reason": "Casts each conflicted path's matching rule to read its command, so the distinct commands can be collected and each one run once."
+    },
+    {
+      "_key": "5338cfe34bd1cbc8a858ecf5f7bac869",
+      "reason": "runEpicBoundary types its phase parameter as EpicBoundaryPhase, which limits it to start or end before the runtime check on the first line."
+    },
+    {
+      "_key": "539479fe4da4aa396abcd6f62a4b67a2",
+      "reason": "Types the function's input parameter, which carries the git runner, checkout, branch, collisions, blockers and command builder the plan reads."
+    },
+    {
+      "_key": "54bd0b203c2287d9ce92369163410e9e",
+      "reason": "Declares the input type; the raw stop value is the one that gets normalized."
+    },
+    {
+      "_key": "555a78b6bcf4468458e58c591971b1e8",
+      "reason": "Compares the recorded test commit with the branch tip, allowing an abbreviated commit, so the test is only trusted for this exact code."
+    },
+    {
+      "_key": "5581d90cc60a82e81b643eb0d3ceb3e7",
+      "reason": "Quotes the stash name and the set-aside paths in the stash push step, so the printed command can be run as written."
+    },
+    {
+      "_key": "5661ecb076f3e7549d6750cf834ae46e",
+      "reason": "Finds which of the rewritten paths this process cannot write; an empty result means the rebase may proceed."
+    },
+    {
+      "_key": "56900531186db0dafbf6149a45634caf",
+      "reason": "Declares the return type, so callers read the ok, waited and held fields of the wait outcome."
+    },
+    {
+      "_key": "570e3a8f6fa6b34945a3e3fd88d53242",
+      "reason": "Resolves the worktree's top-level directory to a real path so it can be compared with the expected worktree."
+    },
+    {
+      "_key": "59cd1aaccd38fad61b2ea1b237059adc",
+      "reason": "Types each entry as a FileCopy with a repo path and an index entry, so the saved copies carry what the restore needs."
+    },
+    {
+      "_key": "59f8cc8574c75b3499133a3be30890f2",
+      "reason": "dockerfileFor re-validates the toolchain's extra apt, Rust and Node values through parseWorkerImage before writing them into the Dockerfile."
+    },
+    {
+      "_key": "5ac54870eda74e28c83cb2b9559199c8",
+      "reason": "The kind parameter is typed as FailureKind so the routing branches on its known values such as preexisting, weakens and temporary."
+    },
+    {
+      "_key": "5aeba114df79c9202d2b7db0caa8adc9",
+      "reason": "Supplies the refusal text returned when a manager tries an ordinary question that is not an escalation."
+    },
+    {
+      "_key": "5af1770e4ea8caf9a6e8afd5e9135df5",
+      "reason": "Tells whether the body has a done line; a done report needs a commit, so this sets the refusal wording and whether the check runs."
+    },
+    {
+      "_key": "5b0bceeacca00bc5988e32c7ac4249d6",
+      "reason": "Types the output list that the function fills as each reason is found."
+    },
+    {
+      "_key": "5bd62b19fe2f347c2b2d534228a48854",
+      "reason": "Reads the current content of each path through workingCopy, so the copy saved under `saved` is what the user had before the reset."
+    },
+    {
+      "_key": "5c766be15a7ab3ac4ec4bdd44bd0a3bb",
+      "reason": "Declares the evidence passed in: the host launch record and the epic's recorded runtime."
+    },
+    {
+      "_key": "5c99b1e31aea6a19efe4fcd9893e41e7",
+      "reason": "Resolves the script path that runWorkerLauncher then checks and runs, so the launch uses the project's installed launcher."
+    },
+    {
+      "_key": "5cf3e03ac93ed2d6abded1d4808890e2",
+      "reason": "The annotation types the kept list as the plan's kept entries."
+    },
+    {
+      "_key": "5db0097f74b12970cef221359ecb11c5",
+      "reason": "Quotes the task name in the rebase-start step, so the host's rebase command for that task is correctly escaped when the step is printed."
+    },
+    {
+      "_key": "5dd04fe68ef53fc74a361ac604edbfa3",
+      "reason": "Adds host-run-change when a changed path is something the host session runs; this runs only when no config surface was found, so a path is reported once."
+    },
+    {
+      "_key": "5dd2022637b6228f77e70c085267ed7f",
+      "reason": "Names the current lock holder in the timeout message, so the user knows what to wait for before retrying."
+    },
+    {
+      "_key": "5f12b210413242b3b8ef41f20f122264",
+      "reason": "Splits the marker report line out of the launcher output for display, so the printable text carries no JSON."
+    },
+    {
+      "_key": "5f5de7b2aac0a2304e5ceda64feb3d35",
+      "reason": "Return type of the snapshot that the caller keeps and passes back for comparison."
+    },
+    {
+      "_key": "600554dffd8e0739cb0d1e7f11114719",
+      "reason": "Gets the default branch name, the first step, and returns the failure when it cannot be found."
+    },
+    {
+      "_key": "601261be6714ee12f9392ef53ffd91e8",
+      "reason": "Declares the return type: either ok with the staged files, or a failure reason with the files it concerns."
+    },
+    {
+      "_key": "60c94fd2a3712471afc8c6fd0dca5a05",
+      "reason": "Writes the manager's accepted decision as a manager-source record, which is the only output for a rejection or an allowed approval."
+    },
+    {
+      "_key": "62171c3d5dcd2f7709ce8541f757e39f",
+      "reason": "The annotation types the skipped list as the plan's skipped entries."
+    },
+    {
+      "_key": "62fe38c45ed1af24196d6de6b1a0f4f2",
+      "reason": "workerRunArgs takes a RunArgsInput, whose fields decide each flag and env var the docker run list gets."
+    },
+    {
+      "_key": "631d314859ae8df02143e6cd24b7e5df",
+      "reason": "Drops Maestro's own state files from the set of changes the commands are judged to have made."
+    },
+    {
+      "_key": "637fc725d457e98dee7b734bc7ca6877",
+      "reason": "Quotes the rewritten held paths as literal pathspecs so git restore resets only those never-commit files in the worktree."
+    },
+    {
+      "_key": "63bf6430eb9eded2704763ac7189fcc1",
+      "reason": "Reads the current owner record to decide whether the lock is live, stale or ownerless on this poll."
+    },
+    {
+      "_key": "657ce48834d0f15ea59831810d8528c8",
+      "reason": "Records the current working copy of each user-edited held file in the snapshot, so the user's version can be restored after the commands run."
+    },
+    {
+      "_key": "65d44f1a2ca548f2260a3acfad1d3a30",
+      "reason": "workerRunArgs calls containerNameFor so the container gets a --name that docker accepts, derived from the worker name."
+    },
+    {
+      "_key": "662f62e240a6073d9a6f9e8fc32bf34c",
+      "reason": "Stores a fingerprint instead of content for a file that is over the per-file or total size limit, marking it partial and listing it as unchecked."
+    },
+    {
+      "_key": "664f56d348860055d5232d2fddae7226",
+      "reason": "The outcome parameter whose kind and workerFixes fields decide whether the worker is notified."
+    },
+    {
+      "_key": "667e674574ac3e025b1e50a30e88199c",
+      "reason": "workerMounts starts its list with a Mount for the whole repo, read-only, so every later writable mount is an explicit exception over that read-only base."
+    },
+    {
+      "_key": "669b059235f747ffbeff04ae1cb088c9",
+      "reason": "Builds the pathspec for the `git add` of untracked files, so only those present, untracked paths are added before the commit."
+    },
+    {
+      "_key": "679fdc8f5115036b5684dd5e67d6d615",
+      "reason": "Quotes the absolute path of the untracked file and its .local side path in the choose blocker, so the user can paste the mv line that keeps one copy."
+    },
+    {
+      "_key": "67e1ef8c069672d0240f3a25a8830d2c",
+      "reason": "Builds the channel flag that enables the doorbell, which managerStartCommand appends after the quoted slug command."
+    },
+    {
+      "_key": "6815bf6420a897a026fdbf6af24d3ce0",
+      "reason": "Checks that docker is reachable first; when it is not, the run returns early as a no-op with exit 0."
+    },
+    {
+      "_key": "686b70d65b023b1ddbf069162aa2c4a6",
+      "reason": "Resolves the command's directory to a real path so it can be checked against the task's worktree."
+    },
+    {
+      "_key": "689f93974f4f565db15909db19bfb781",
+      "reason": "Lists local image refs so the run can pick out this project's worker images."
+    },
+    {
+      "_key": "6a909241dd0353cc239b5193ca599449",
+      "reason": "Re-reads the owner before release, so the lock directory is removed only while its token still matches this acquisition."
+    },
+    {
+      "_key": "6c963ff9397b70be3814474c9e76c31c",
+      "reason": "Validates the stop name first, so an unknown stop is refused with bad-stop before any record is read or written."
+    },
+    {
+      "_key": "6d021c9031ae701309d57aad9037d85a",
+      "reason": "runEpicBoundary calls nextRunDir to pick a fresh run folder for this boundary's scope file, so each run's output stays separate."
+    },
+    {
+      "_key": "6d9ca008dbce7cede29033cb2de1627d",
+      "reason": "gatherImageSpec parses the extra package setting so those packages are merged into the hook npm packages."
+    },
+    {
+      "_key": "6db3aac4ce0d59dcd2e7737c64b590d7",
+      "reason": "Computes how far the branch is behind the default branch and whether a merge would conflict; that result picks the merge step or the rebase steps."
+    },
+    {
+      "_key": "6de604c86b89168380238e43cb0267d0",
+      "reason": "Stops a second question at the same commit when the user already answered, except when the earlier answer was a rejection and the reason is user-approval, so a worker may ask again."
+    },
+    {
+      "_key": "6ed066b565e25f6bb4481a343ea94055",
+      "reason": "Lists paths the checkout cannot write, so any step that touches them is marked SANDBOX-BLOCKED in the report."
+    },
+    {
+      "_key": "6efea27760bc7cc2a628a86f2c0dc3ff",
+      "reason": "Excludes Maestro's own state files from the snapshot by prefix, so the snapshot never records or restores them."
+    },
+    {
+      "_key": "6f0db4a8a7b1b45516e3c7e757c1ecd8",
+      "reason": "workerRunArgs calls containerSettingsOverride to produce the --settings value for the in-container claude, which turns the sandbox off for that claude only."
+    },
+    {
+      "_key": "740ae9ea797759c144990126b46f401b",
+      "reason": "Validates the stop name before any state is read or written, so a bad stop cannot create a pending escalation."
+    },
+    {
+      "_key": "76e244f5f4d250df07fd510d7a020a01",
+      "reason": "mergeTaskTrackers calls newestLanding when both sides changed a task, so the landing record kept is the later one by time."
+    },
+    {
+      "_key": "77be8ba5e5380468ecf9af2fc1ad9012",
+      "reason": "Declares the return type, so every caller receives the launcher result with ok, exit code and output."
+    },
+    {
+      "_key": "78085f09c87b9eed5b382d56331f46ae",
+      "reason": "Tests the project-relative path against each regenerate rule's glob list to find the rule that covers it."
+    },
+    {
+      "_key": "7896c0f946b10bb84404065a2803f9d6",
+      "reason": "Options type with the pane, the environment, the source id, the state file, the run function, the poll interval and the resume command."
+    },
+    {
+      "_key": "78d9cd2175c4853fc425baea991c2095",
+      "reason": "Lists the tracked files with uncommitted changes, which are the candidates the plan restores or sets aside before merging."
+    },
+    {
+      "_key": "7ac26bcc7f63b1ac74f74240e6c099f5",
+      "reason": "Lists the files git reports as changed, which changedSince compares against the baseline to find what the commands touched."
+    },
+    {
+      "_key": "7b0ac2738ae309ae13f4f67afdaab6ab",
+      "reason": "Declares the return type of the image rebuild as the launcher result."
+    },
+    {
+      "_key": "7b7b2d1751911e7159574e77b616ee1a",
+      "reason": "Checks whether the worker token file exists in the given home, which fills the token line of readiness."
+    },
+    {
+      "_key": "7b7e86e504d61c4af9784a5f6d51f5cf",
+      "reason": "Declares the record this acquisition writes as its owner, with its pid, kind, random token and start time."
+    },
+    {
+      "_key": "7c0989f7a3ce65288febb615fc7f5b43",
+      "reason": "Turns a failed `rev-parse HEAD` result into the short reason string returned to the caller."
+    },
+    {
+      "_key": "7c249802e53572aa5dc8cb97277a397b",
+      "reason": "Quotes the untracked file's absolute path into the mv command the choose blocker prints, so the user's move of their copy is safe to paste."
+    },
+    {
+      "_key": "7dbc2bb9cac7b0492b450ad77ce7d747",
+      "reason": "Lets an approval prompt through as an allowed stop, so a covered worker can still ask for approval."
+    },
+    {
+      "_key": "7dc13bc5e6ab7d7f26f8816e9a180470",
+      "reason": "Stages the conflicted, changed and built files with git add -A, limited to the literal list, so only the regenerated output is staged."
+    },
+    {
+      "_key": "7dda00ad574fda2e14c7f9947fbd289b",
+      "reason": "Computes the escalation reasons for an approval. Any reason blocks the approval and sends the manager to ask the user."
+    },
+    {
+      "_key": "7e245467e460002c12c0a8131573a8d8",
+      "reason": "checkTargetCheckout declares TargetCheckoutVerdict as its return type, so each return path is either an ok verdict or one of the refusal kinds."
+    },
+    {
+      "_key": "7e993858d518c702157754fb2d7e30b4",
+      "reason": "Parses the docker system df output into the report's usage figures after the removals."
+    },
+    {
+      "_key": "7ec65938257667a547a7d0dc522d010f",
+      "reason": "Types the refuse helper's missing argument as the failing branch of the verdict, so every refusal carries a reason the caller can switch on."
+    },
+    {
+      "_key": "7fb36452a00aae6dfcabb6b45fdc63d6",
+      "reason": "Declares the return type: ok with the record, or a coded refusal."
+    },
+    {
+      "_key": "7fbad5d8399cab0c128a61d669534043",
+      "reason": "unwritablePaths calls nearestExistingDir for a path that does not exist yet, so the check looks at the folder git would create the file in."
+    },
+    {
+      "_key": "7ff01973c0cb65642ffdde17205c93f2",
+      "reason": "Quotes the task name in the merge step, which is the step that actually merges the task branch into the default branch."
+    },
+    {
+      "_key": "8031ca9d6f4634aae69848183e7911bc",
+      "reason": "runEpicBoundary passes the config to resolveSkillLists to get the start and end manager skill lists that decide whether the boundary has any work."
+    },
+    {
+      "_key": "82f4673ec0f2759ccf29696d34a8f281",
+      "reason": "gatherImageSpec reads the user's settings.json to get the user-level enabled plugins."
+    },
+    {
+      "_key": "831dcc24caf07d99665a39fa18533891",
+      "reason": "For a partial entry, takes a fresh fingerprint from lstat rather than reading content, so the comparison uses the same form that was recorded."
+    },
+    {
+      "_key": "835b4accf3487325a7a510ffe90100a8",
+      "reason": "Takes the snapshot of the user's untracked and ignored files, using the project prefix and lock-file settings, so it can be compared before and after the commands."
+    },
+    {
+      "_key": "83cb7c57db7e2ce7216895c9aeac8046",
+      "reason": "Calls putBack in restore() to write each saved copy back to its working-tree path when the set-aside is undone."
+    },
+    {
+      "_key": "844528f9cbb894b3f43b1a8f5928926f",
+      "reason": "dockerfileFor calls toolchainOf to get the spec's toolchain with defaults filled in, so the Dockerfile lines can read its fields."
+    },
+    {
+      "_key": "845039d850b3953875d425cf3e7b993f",
+      "reason": "workerRunArgs spreads the result of containerGitConfigArgs into the run list, which adds the git config that stops age-based worktree pruning from removing a sibling worker's registration."
+    },
+    {
+      "_key": "85770a0b152a767ebec5287d909ed18f",
+      "reason": "Drops bookkeeping paths from the dirty-file entries unless they overlap the merge, so the manager's own state files are not reported as user changes."
+    },
+    {
+      "_key": "8617b9e1ad37903b667c498dd47a86ed",
+      "reason": "Returns null early for a marked escalation question, so it is never read as a worker's approval prompt."
+    },
+    {
+      "_key": "86d0472f1c022b45c2b02393cb186e29",
+      "reason": "resolveVerifyCommand passes the parsed config to resolveConfiguredVerifyCommand to read the verify_command setting."
+    },
+    {
+      "_key": "878723034f1dda3ffd5e10c1630817a8",
+      "reason": "gatherImageSpec passes the enabled ids to pinPlugins, which resolves them against the host install list into pins and missing ids."
+    },
+    {
+      "_key": "878b55dfbf8b050205db1e9895cb5014",
+      "reason": "Gives the directory that holds this key's records, inside which the stop's file sits."
+    },
+    {
+      "_key": "883ab82d9f820c18307809e51b6f9b48",
+      "reason": "Finds which user files changed since the snapshot, so the held ones among them can be restored after staging."
+    },
+    {
+      "_key": "891a4c012ed857382d3896d8be464469",
+      "reason": "workerRunArgs calls containerTranscriptDir to get the kept-conversation folder path, then checks it against the mounts so the herdr state-file env var is set only when that folder is actually mounted."
+    },
+    {
+      "_key": "8b2f56afd34a1903aad507b4af1c4f26",
+      "reason": "The parameter type shows that planPrune takes the Docker state: images, containers, current tag and project label."
+    },
+    {
+      "_key": "8d2952b3bd380948dd39ebae2c32112a",
+      "reason": "Lists files that were not in the snapshot but exist now, so the ones on configured paths can be staged as new built output."
+    },
+    {
+      "_key": "8e567ed5107d465979dfb40ae38a12cd",
+      "reason": "Resolves the main checkout root, which becomes the working directory the launcher runs in and the project path it receives."
+    },
+    {
+      "_key": "8f1375d177d1269b31ac9abb77802ce4",
+      "reason": "resolveVerifyCommand returns the VerifyCommand type, which is the shape of its result."
+    },
+    {
+      "_key": "8f1a54e3f75b25b323a27040df654061",
+      "reason": "Types the stop the gate expects, which the record's stop must equal."
+    },
+    {
+      "_key": "8f2d2b20072c696689f5e1e3d175da0e",
+      "reason": "gatherImageSpec reads the project's settings.json as one source of enabled plugins."
+    },
+    {
+      "_key": "931f96eace9f86995e57d4c075965668",
+      "reason": "Gets the unstaged paths, so a path with both staged and unstaged changes gets its index version saved separately."
+    },
+    {
+      "_key": "943e7189f2d05d019569db779cc57272",
+      "reason": "Builds the pathspec for the `git rm --cached` rollback, so only the paths this call added are unstaged after a failed commit."
+    },
+    {
+      "_key": "94b4d605a5a06424663abb86f90f138a",
+      "reason": "formatVerifyResult takes a VerifyCommand as its first input, so it can tell a configured run from an unconfigured one."
+    },
+    {
+      "_key": "963341a5669e406f929dba1dbcac223a",
+      "reason": "The parameter type shows that sameImage compares a reference against one image record from the Docker listing."
+    },
+    {
+      "_key": "966cc9a2113d43a9503c1edc2e2b7dcf",
+      "reason": "Locates the directory holding the key's escalation file."
+    },
+    {
+      "_key": "97f7d301dc907d4981782ca5b7e3762a",
+      "reason": "runEpicBoundary calls buildScope to compute the entries written to the scope file for this run."
+    },
+    {
+      "_key": "987e4e785bc6a88e81f1d06d3b3ea063",
+      "reason": "Rejects a malformed pane id before anything is typed into a pane."
+    },
+    {
+      "_key": "990af0a39939c38b9422e5be51735dbf",
+      "reason": "Confirms the candidate SHA is reachable from the task branch, so a commit that is only on the default branch cannot pass the branch path."
+    },
+    {
+      "_key": "9a64885273a555c467ea4165f89c990c",
+      "reason": "workerMounts calls containerTranscriptDir to get the in-container path for the kept-conversation folder, mounted writable so the transcripts persist on the host."
+    },
+    {
+      "_key": "9adec83c65cd76ae573cc3689433ac39",
+      "reason": "The return type shows that gatherImageSpec returns the ImageSpec together with the missing plugin list."
+    },
+    {
+      "_key": "9bd0cf4a3e3998003400220fa65f510a",
+      "reason": "Requires a non-blank url before a pr-opened record is accepted; a blank url makes the function fall through to null."
+    },
+    {
+      "_key": "9c93fdaf8a0b36871f1a4175c918d976",
+      "reason": "detectToolchain calls readJsonFile on each package folder's package.json to find that package's playwright dependency."
+    },
+    {
+      "_key": "9e8343344ef43f47bf9f347351065363",
+      "reason": "Converts the repository-relative conflict path to a project-relative one, returning null outside the project, which ruleFor treats as uncovered."
+    },
+    {
+      "_key": "9e89c0487dc7bf5c7a9dc330afa2b22b",
+      "reason": "gatherImageSpec validates the worker image setting first, so an invalid setting throws before any spec is built."
+    },
+    {
+      "_key": "9f84c53bada7c9dfc89e775d89d69db3",
+      "reason": "Checks that the git directory is writable; when it is not, every step whose blocked flag comes from the writability check (all but the rebase steps) is marked blocked."
+    },
+    {
+      "_key": "9f996c8ef7b690835ed628e1670fb4d7",
+      "reason": "Types the before parameter as the earlier UserFiles snapshot whose files are compared with the current state."
+    },
+    {
+      "_key": "a093c6efee2d5f538fcdd3b6bf0b5782",
+      "reason": "Injectable runner that types the line into the pane; production uses the herdr runner, and a test can pass a fake."
+    },
+    {
+      "_key": "a09ae0513774ee25f8546fc0e332aab7",
+      "reason": "gatherImageSpec reads the project's settings.local.json as another source of enabled plugins."
+    },
+    {
+      "_key": "a175c3da82fd96660f5a2437c5c69e7c",
+      "reason": "Calls putBack to write each saved copy under the `saved` directory, keeping the user's local content before any reset."
+    },
+    {
+      "_key": "a1c14a5c29c7b3bd208407f5a47fc713",
+      "reason": "Adds the set-head fix text to the refusal when the task branch exists but there is no default branch to measure it against."
+    },
+    {
+      "_key": "a3003f8c397c1c66f6050e7faa4b240e",
+      "reason": "resolveVerifyCommand asks detectPackageManager which package manager to prefix the script with, and stops with a reason when the lockfiles disagree."
+    },
+    {
+      "_key": "a34ad21bd73a15412b743da3fbfa3dfe",
+      "reason": "On the failure path, restores the user's files that changed during the failed run so the failed command does not leave them overwritten."
+    },
+    {
+      "_key": "a3aaa534202e5af0805fc7bfe81f57d5",
+      "reason": "Finds the base branch the pull request targets; a null result sends the function to the missing-base refusal."
+    },
+    {
+      "_key": "a5490c697b5e845a0e1b86ae1df6e2d4",
+      "reason": "Builds the key from the answer's task and stop, so the pending escalation is found for the right stop."
+    },
+    {
+      "_key": "a5f2ffa51e250e6501a060f5f0890440",
+      "reason": "workerProjectSegment gets the path hash from projectLabelFor and keeps its first 8 hex characters as the suffix that makes the folder name unique per project path."
+    },
+    {
+      "_key": "a724604095af9a0c10dd8d6e8605e08d",
+      "reason": "readWorkerToken calls tokenSetupMessage when the file cannot be read, so the user gets the setup instructions in place of a token."
+    },
+    {
+      "_key": "a93c768644a1b43f0708b57fef024f94",
+      "reason": "Return type for the skipped, failed or delivered outcome of the delivery attempt."
+    },
+    {
+      "_key": "aa3760fb9f6682284475236848f6a15e",
+      "reason": "readWorkerToken calls tokenSetupMessage again when the file exists but is blank after trimming, giving the same setup guidance for an empty token."
+    },
+    {
+      "_key": "ac240888d753a7129d5e17b2600a9671",
+      "reason": "Extracts the merge command's directory and commit from the raw tool name and input; a null result takes the early exit paths."
+    },
+    {
+      "_key": "ae153776f5bb0361af744d805ba771a8",
+      "reason": "Looks up the worker recorded for the task; when there is none or it is a host worker, the delivery is skipped."
+    },
+    {
+      "_key": "aeac1077296bd24d6fa7bb173852825a",
+      "reason": "Return type with reachable and a detail string that the caller shows to the user."
+    },
+    {
+      "_key": "aedc906c83ceb2b38532c2fab3690848",
+      "reason": "detectToolchain calls parsePackageManager on the root packageManager field to get the package manager name for the toolchain."
+    },
+    {
+      "_key": "aedefba6b3cfc038c4cf6884a0dc9d23",
+      "reason": "Quotes the manager skill and slug as one shell argument, so the start command runs correctly in the shell."
+    },
+    {
+      "_key": "af95c18e469883fc9025063dab99bc80",
+      "reason": "Trims the combined stdout and stderr to a tail, so the result's output stays bounded however much the launcher prints."
+    },
+    {
+      "_key": "b0317bf728416ce936eff154bb420afb",
+      "reason": "Declares the return type as either an acquired lock with a release callback or a timeout failure."
+    },
+    {
+      "_key": "b064990f0a394ded344a3b6b923be328",
+      "reason": "Deletes any approval file left from an earlier round, because only the user's new answer may settle the stop."
+    },
+    {
+      "_key": "b0b0aecb3c0c03ad6e9b8ddbeb016eb3",
+      "reason": "Appends the docker usage and host free lines to the printed output on real, non-dry runs."
+    },
+    {
+      "_key": "b29ed208965b05eead9231e45fcc84ad",
+      "reason": "Keeps the sha on a merged record only when it is a non-blank string, so a blank sha is dropped rather than stored."
+    },
+    {
+      "_key": "b3914dfd1d24c26ece835cc3c5066609",
+      "reason": "Extracts the question list from the tool input so the marker test runs on each question's text."
+    },
+    {
+      "_key": "b3a87d45a7a75dec6928da9f53b4447b",
+      "reason": "Computes the owner file path inside the lock directory, which is the file this function reads and parses."
+    },
+    {
+      "_key": "b3c2378fab238048ba801fa31a5b5782",
+      "reason": "imageTag hashes the result of imageTagInputs so that the tag changes whenever the image inputs change."
+    },
+    {
+      "_key": "b4e1e8d6c17ae3a011a127607acc3d3b",
+      "reason": "runEpicBoundary calls git for rev-parse HEAD so that the start boundary records the current commit as the base, and only when no base is recorded yet."
+    },
+    {
+      "_key": "b5e92a89f847b317272fff446876d27a",
+      "reason": "Compares the record's commit with the commit the stop is about, so a record approving a different commit is refused as wrong-commit."
+    },
+    {
+      "_key": "b641acfc10383f97ca956f1741604079",
+      "reason": "Types putBack's copy parameter as the saved snapshot it restores the file from."
+    },
+    {
+      "_key": "b71239dd6a801fcb2968651ba3df8aff",
+      "reason": "Types the `before` parameter as UserFiles, so the restore reads each saved copy from the snapshot taken before the operation."
+    },
+    {
+      "_key": "b7bb54b23491416b0933cea8e974e4c6",
+      "reason": "Passes the extra untracked paths as literal pathspecs, so clean removes exactly those files and no glob matches anything else."
+    },
+    {
+      "_key": "b814e6c451869ef4a4e6af4ab76b84a6",
+      "reason": "Attempts to create the lock directory with this owner record, the first step of each poll; success means the lock is taken."
+    },
+    {
+      "_key": "b81a7b16fb9e3c6e25e063a0f0d40001",
+      "reason": "Calls putBack to write the saved copy of each path back to its working-tree location once the index entry has been cleared."
+    },
+    {
+      "_key": "b8d6b558f7956cf526750b5bafdeb45b",
+      "reason": "Declares the function's return type, the MergePlan with its verdict and ordered steps that the report is rendered from."
+    },
+    {
+      "_key": "b91ef1bda6c7a420c19f7352bc5ec082",
+      "reason": "Types each installed entry so its scope and project path can be checked when deciding whether it counts."
+    },
+    {
+      "_key": "ba7bc09a7b09a103d701bc52762b3c12",
+      "reason": "Types the docker parameter as the injected runner that every docker call in the prune goes through."
+    },
+    {
+      "_key": "baa4f413a270135b6027bae91a33bc6b",
+      "reason": "Adds suite-not-green when the suite result is not approvable for this stop."
+    },
+    {
+      "_key": "bacda036838dc09739c98cc1fdee5ae3",
+      "reason": "Lets a report that starts with Merge request: count as needing a commit even without a done line, so the check still runs for it."
+    },
+    {
+      "_key": "bae97f45116a55fc8e7d6d92e8903e85",
+      "reason": "Checks first, before any repair, whether the checkout differs from the snapshot at all; a clean result returns early."
+    },
+    {
+      "_key": "bc247906f632388b92a0372f192750e3",
+      "reason": "Quotes the fresh paths and the commit message in the add-then-commit step, so the printed commit of new files before the merge is safe to run."
+    },
+    {
+      "_key": "bc40e26f6a436b2093f28174da2d7abb",
+      "reason": "mergeTaskTrackers calls sameEntry a second time to see if ours is unchanged from base, in which case only theirs changed and the theirs entry is taken."
+    },
+    {
+      "_key": "bde0e454e7128cb0440251a28c45a647",
+      "reason": "Quotes the worktree path and the conflicting files in the rebase-continue step, so the printed add and rebase --continue run in the task's worktree."
+    },
+    {
+      "_key": "be97312563f70f75afc996ec3f4c866c",
+      "reason": "Extracts the SHA-looking tokens from the body; these are the candidates the rest of the check resolves and tests."
+    },
+    {
+      "_key": "c0fda83b1c9577ae870c20ef44639a48",
+      "reason": "Return type that carries the chosen route and its explanation text back to the caller."
+    },
+    {
+      "_key": "c13341b80571d27a03e1cb7abe06d377",
+      "reason": "Lists the paths the branch changes since its merge base; those become the merge step's written paths, used for its blocked check."
+    },
+    {
+      "_key": "c16032c5f2d231ccbd85776c0452d52f",
+      "reason": "Finds files created during the failed run so they can be reported in the failure result."
+    },
+    {
+      "_key": "c1b9f366fcd931d063ef80c751618795",
+      "reason": "Starts the final report from the empty shape with the ready docker state, and then fills in what was removed."
+    },
+    {
+      "_key": "c21d4c6fae40e67e7f3a77f22ee89ac6",
+      "reason": "On the default-branch path, accepts a commit only when its message names the task branch or task file, which separates the task's merge commit from the base commit the task started from."
+    },
+    {
+      "_key": "c234a48f0865797ac3b786bb1a0e7bd6",
+      "reason": "Types the optional stop argument that the suite check uses to decide approvability."
+    },
+    {
+      "_key": "c32712965cf8d082e6e3f3448993bf75",
+      "reason": "Passes the gathered facts (directories, git dirs, head ref, commit id) into the decision that sets the stop and the reason."
+    },
+    {
+      "_key": "c39b98de638fa6ee62f97e2cfdb0d7db",
+      "reason": "Declares the input type, so callers pass the files, timeout and injected functions that the wait loop needs."
+    },
+    {
+      "_key": "c44565be1f9c2c78c6b0e389571c6a70",
+      "reason": "Declares the parameter type, since the slug can only be built from a known approval stop."
+    },
+    {
+      "_key": "c4578ea6ff0173c73c9fc90c97799123",
+      "reason": "Turns a failed reset result into the reason naming the path that could not be set aside."
+    },
+    {
+      "_key": "c4fab06c0877b51139a0517a5e7daef3",
+      "reason": "Lists the questions to scan for an approval prompt, one at a time."
+    },
+    {
+      "_key": "c5ef8a4cb4b28178541f0f3421f5fa99",
+      "reason": "Normalises the `auto_commit_paths` value into the autoCommitPaths field of the returned settings."
+    },
+    {
+      "_key": "c6349c46c54a54024494302c71ceb803",
+      "reason": "gatherImageSpec uses hookPackagesFor to derive the npm packages needed by the pinned plugins' and the project's hook and script folders."
+    },
+    {
+      "_key": "c674a574af8366b469c6b0a76a7b2e53",
+      "reason": "Resolves the main checkout to a real path so the decision can tell the task worktree apart from the main checkout."
+    },
+    {
+      "_key": "c67eebfb43cd29d5ad882865fd2c6fd7",
+      "reason": "Declares the function's return type, so callers receive the ok, checked and refusal shapes they branch on."
+    },
+    {
+      "_key": "c694fffa64dbca40e9499b561102ac85",
+      "reason": "Lists the task branch's commits that are not in the excluded history; a non-empty list means the branch holds work of its own and the branch path applies."
+    },
+    {
+      "_key": "c73f563ea655ce9106b97c20ea6c920a",
+      "reason": "Supplies the set-head fix text in the refusal when there is neither a task branch nor a default branch to look on."
+    },
+    {
+      "_key": "c77b33aca538adb58a8e7223f4335fd4",
+      "reason": "detectToolchain calls projectPackageDirs to list the root and one-level-down package folders, each of which is scanned for vitest config files."
+    },
+    {
+      "_key": "c851bdacedb9a8022c53d61acaa34afc",
+      "reason": "workerRunArgs calls worktreeMountPath to set the env var that tells the worker where its own worktree is, which is where a write refused by the read-only main checkout should go instead."
+    },
+    {
+      "_key": "c89a4c210c2d12aa9096cd322ead47e2",
+      "reason": "Saves the pending escalation with its commit and reason, which recordUserAnswer later reads to match the user's answer."
+    },
+    {
+      "_key": "c91afb94d838aea856ad80058fb49a90",
+      "reason": "Return type for the ok, blocked or unreadable result of the writability check."
+    },
+    {
+      "_key": "ca188610eb38b95809f885ba24c8cb1c",
+      "reason": "Declares the return type: ok with the full sha and default branch name, or a failure message."
+    },
+    {
+      "_key": "ca35acb9d3dfd365500553d281905376",
+      "reason": "runEpicBoundary names EpicBoundaryResult as its declared return type, so every return path must produce one of its outcomes."
+    },
+    {
+      "_key": "cb2c33a0e7db31037eb3342c5455ff31",
+      "reason": "Checks the question names the pending commit, so the user's answer is tied to the commit that was asked about."
+    },
+    {
+      "_key": "cbb09786a4ed1785fe0d74a6cc5c5daf",
+      "reason": "workerRunArgs calls worktreeBranchFor to name the one branch that the reference-transaction guard lets this worker move, passed in through an env var."
+    },
+    {
+      "_key": "cbca9c6a0c2380c91350ff15dd4f8431",
+      "reason": "The annotation declares the marketplaces array that gatherImageSpec fills in its loop."
+    },
+    {
+      "_key": "cbd90e09fbe1179f7741818b642c1fbb",
+      "reason": "Records whether tracked files are clean, which later decides whether a hard reset is safe to run."
+    },
+    {
+      "_key": "ccaa7912a86c923c84ffb218c001fc25",
+      "reason": "runEpicBoundary calls mainCheckoutRoot so that the config and task tracker are read from the main checkout, not from a worktree."
+    },
+    {
+      "_key": "cdfccd9dadb2609b6f2685dadfef469c",
+      "reason": "Compiles each glob with globToRegExp so that the path test can run against every pattern in the list."
+    },
+    {
+      "_key": "ce410a1d994130ae354f9fb55c16a9c3",
+      "reason": "Declares the return shape: the printed text, the exit code and the structured report."
+    },
+    {
+      "_key": "ce42ba0a22c7a694e785fc9e92c3dfc2",
+      "reason": "Puts the escalation marker into the question text, so the question gate lets it through and the answer hook can recognise it."
+    },
+    {
+      "_key": "ce96f815c01eb8e3e5fdcca28e2d02ce",
+      "reason": "Converts each path to project-relative and drops those outside the project before matching the host-run patterns."
+    },
+    {
+      "_key": "cf5797f9615b6002a15a62835acf33f4",
+      "reason": "Declares the key type that identifies the task and stop whose record path is wanted."
+    },
+    {
+      "_key": "d0510458f752d896d6a53a7ab53c7abb",
+      "reason": "Normalises the `lock_files` value into the lockFiles field of the returned settings."
+    },
+    {
+      "_key": "d19e4b55fba8528596582c51161fdd41",
+      "reason": "Checks that the candidate commit is on the default branch before the message rule can accept it as the task's own merge commit."
+    },
+    {
+      "_key": "d213f02cabb51ca2735f8c70177f6d3e",
+      "reason": "gatherImageSpec detects the project's toolchain from its files and verify command, and this becomes the spec's toolchain."
+    },
+    {
+      "_key": "d257293bc372b5f5ec5b661213d6d2e5",
+      "reason": "Records the set of already-changed files before any command runs, as the baseline that changedSince measures against."
+    },
+    {
+      "_key": "d35d508dc88031ebd1e69327fb4c46b5",
+      "reason": "Blocks a manager approval while an escalation for the same stop is still waiting for the user's answer."
+    },
+    {
+      "_key": "d3f43aa58d7c0f3ca0777439dd4afa26",
+      "reason": "Names the stash used to set the paths aside, so the stash push step and the restore-stash step refer to the same stash."
+    },
+    {
+      "_key": "d3ff9f165968b8c2b7ab6b6a920436f1",
+      "reason": "Types the map values as UserFile records, one per snapshotted path with its copy, ignored flag and partial flag."
+    },
+    {
+      "_key": "d46a821d4d9c5e3a2b5fa9391e7216ea",
+      "reason": "Describes why the PR skill is unavailable inside the missing-skill message, so the user knows whether to install it or change the configured skill."
+    },
+    {
+      "_key": "d522ee7f620bb4b593e3c2de51dc6306",
+      "reason": "Types the injected read-only git function, so the judge can query git without writing to the repository."
+    },
+    {
+      "_key": "d6743ca8ec1c8e112194935754361a29",
+      "reason": "The before parameter is the snapshot the restore compares the current checkout against and resets to."
+    },
+    {
+      "_key": "d6f9b4f4e8af93303cf574e9e5f8f052",
+      "reason": "The annotation types the sameRepo helper's parameter as one image record."
+    },
+    {
+      "_key": "d73b0e749e0150eea7d41967630df8f9",
+      "reason": "Formats the plan into the printed text, adding the dry-run wording and the current-tag note where they apply."
+    },
+    {
+      "_key": "d7aac89f4862f729327babb36e52fd01",
+      "reason": "Type of the last relayed state, so an unchanged state is not reported to herdr twice."
+    },
+    {
+      "_key": "d87ca6f3f890c2770e58aa2783eff2f4",
+      "reason": "Casts the matched canonical string to the approval stop type after the list check confirms it is a known stop."
+    },
+    {
+      "_key": "d89cef97cdf5bd14e29de438ad626877",
+      "reason": "checkTargetCheckout calls originHeadUnsetMessage when no default branch exists, so the refusal tells the user how to set origin/HEAD."
+    },
+    {
+      "_key": "d9a66e66f9950f71acaf216894b8f305",
+      "reason": "gatherImageSpec applies the worker image setting on top of the detected toolchain."
+    },
+    {
+      "_key": "da2e1450198592c96a33d622e08bd3a8",
+      "reason": "Computes the set of paths the rebase would rewrite; a null result means that set could not be read, so the check reports unreadable."
+    },
+    {
+      "_key": "dad811ae54f5396a03c079b6c2a6ab8d",
+      "reason": "For a full entry, reads the current copy to compare with the saved one, so a change in content, kind or mode is detected."
+    },
+    {
+      "_key": "dbc7358654478c0f54a42c4d0bf1ed11",
+      "reason": "Reads the state file on each poll to get the worker's current state, which is then relayed if it changed."
+    },
+    {
+      "_key": "dbed1d4fb0a53c7a8e4b937d3549ef1b",
+      "reason": "The parameter type shows that dockerfileFor takes the project's ImageSpec."
+    },
+    {
+      "_key": "dc428eb3ad45ac6f4d4529eda1e87d5e",
+      "reason": "Finds the main checkout root from the project root; the task worktree path is computed from it."
+    },
+    {
+      "_key": "dd4e45394018c5f0aa0659adafdc19c4",
+      "reason": "Declares the answer shape the hook passes in, which holds the decision, the answer text and the question."
+    },
+    {
+      "_key": "e1594805f58227908ccc439d9dfaedd7",
+      "reason": "Copies a file in full, with content, mode or link target, while it fits within the per-file and total byte limits."
+    },
+    {
+      "_key": "e2c841da9b989ee342e8b0079f0e8f88",
+      "reason": "Adds outward-git when any recorded git operation is an outward-facing one."
+    },
+    {
+      "_key": "e2ee246988fa63b01b24663b4d2d8792",
+      "reason": "Finds the default branch the plan merges into; it is shown in the report header and used by the behind check."
+    },
+    {
+      "_key": "e3bbb2d1356eef5c6a4b6d7d130c1842",
+      "reason": "Declares the return type as the launcher result with a parsed prune report added."
+    },
+    {
+      "_key": "e3ed2c05effb3dd996695b2f91e90130",
+      "reason": "Builds the refusal reason sent back to a covered worker that asks an off-plan question, naming its task."
+    },
+    {
+      "_key": "e47747b9c8d0cfd57f7536fae298e219",
+      "reason": "Passes the user files that changed during the failed run to restoreUserFiles, which puts them back."
+    },
+    {
+      "_key": "e4b5d5e5866ecda304b7fa24ff7db185",
+      "reason": "Parses the JSON prune report from the launcher output, so callers get structured data alongside the text."
+    },
+    {
+      "_key": "e4e0861ab30bfc594dac9bcbb5a29359",
+      "reason": "Turns a failed commit result into the short reason string returned to the caller."
+    },
+    {
+      "_key": "e55c0b08d320081170bc1fb05088f4ef",
+      "reason": "Declares the injected docker runner type for the first parameter, so queries can be tested without a real daemon."
+    },
+    {
+      "_key": "e5ecd04bb68362ff538496b77de0df9f",
+      "reason": "Resolves the expected worktree path to a real path so it can be compared with the command's directory."
+    },
+    {
+      "_key": "e5f15d59c7a15b9fb9e48cc9941161b7",
+      "reason": "Gets the staged paths, so the set-aside knows which entries need their index version restored later."
+    },
+    {
+      "_key": "e7b5ae651b699c7028c4b885a2d537be",
+      "reason": "Turns the inspected images and listed containers into the removal plan; the plan is empty when the state is blind."
+    },
+    {
+      "_key": "e84d3bd596b5dccf242182d6f69af704",
+      "reason": "Types the key used to write the pending escalation, tying it to the same project, epic, task and stop."
+    },
+    {
+      "_key": "e8ef73df1b23d27d569655ca0c5ff79b",
+      "reason": "Declares the input type: git runner, repository top, prefix, settings and the conflicted paths that the function resolves."
+    },
+    {
+      "_key": "e953fcf681f834bec65481f2862e609b",
+      "reason": "Types the req parameter with the dry-run flag, project label, current tag getter and host-free getter."
+    },
+    {
+      "_key": "e97cd7ee01dde817b3b56fa7e0ec342b",
+      "reason": "Declares the key type for the escalation file path."
+    },
+    {
+      "_key": "ea10be7f2cd4a5a589152c63e9b6f5e3",
+      "reason": "Declares the input that planTrust reads: runtime, test record, branch tip and the approval state."
+    },
+    {
+      "_key": "ec9e961f3d03b1917dc9ba214e190c80",
+      "reason": "The declared return type Mount[] is the ordered list that workerRunArgs later turns into docker -v arguments, so the order of the mounts is what decides which path wins."
+    },
+    {
+      "_key": "ede35826bbb9b346117549acd6b3f5d9",
+      "reason": "Builds the pathspec for `ls-files`, so the index entries are read only for the paths being committed."
+    },
+    {
+      "_key": "edf82bd42691644d0733b93e499a96aa",
+      "reason": "The annotation types removeImages as the list of images planPrune will remove."
+    },
+    {
+      "_key": "eeb2059eab7af51d943a71f965fa60de",
+      "reason": "checkTargetCheckout calls currentBranch first so that a detached HEAD, which returns no branch, is refused before anything else is checked."
+    },
+    {
+      "_key": "f02754a257f6147476c5abffb26c3329",
+      "reason": "planPrune calls repositoryOf on the current tag to get the repository that all candidates must share, and gets null when there is no current tag."
+    },
+    {
+      "_key": "f079629dfc706b6847d1c4e254c4348d",
+      "reason": "Lets through only the question carrying the escalation marker, so a manager can still ask the user about an approval."
+    },
+    {
+      "_key": "f0e9d4c4ab7e402105968a28a7959045",
+      "reason": "Normalises each regenerate rule's `paths` so that a rule with no usable paths is dropped."
+    },
+    {
+      "_key": "f1e97babdcbdcd3c26995240d28fa3be",
+      "reason": "gatherImageSpec reads the project's settings.json to collect its enabled plugin ids."
+    },
+    {
+      "_key": "f2bdafb088e17f688c92d16e98e1e7d9",
+      "reason": "Lists the current untracked files so the extra ones (not present in the snapshot) can be removed; the files that existed before are kept."
+    },
+    {
+      "_key": "f3868f17e370b80daeb01e87757e7ce1",
+      "reason": "Builds the exclusion set of base and default-branch history (using defaultRef when given), so only the task's own commits are left to match; it is null when there is no default branch or no task branch."
+    },
+    {
+      "_key": "f3e27bd9cf9ccfe456952d7156e4f32a",
+      "reason": "Declares the return type, so the settings object built here has the LandingSettings shape its callers read."
+    },
+    {
+      "_key": "f44343b28572594beda6d51edcaaa3fa",
+      "reason": "workerRunArgs calls mountArg on each mount to turn it into the -v argument that docker run receives."
+    },
+    {
+      "_key": "f4c3e58f6aa6bd064183922db245168b",
+      "reason": "Quotes the checkout root into the git -C prefix that every git command the plan prints starts with."
+    },
+    {
+      "_key": "f54470c993bf02c985666081e0748d0b",
+      "reason": "Types the success value as a HeldPaths handle, which the caller uses to restore the paths later."
+    },
+    {
+      "_key": "f719813611538977d57ed83c03c37a95",
+      "reason": "Returns the empty report with a missing docker state when docker is not available, so the run exits 0 with nothing removed."
+    },
+    {
+      "_key": "f778beb8ce776f38b91114eb2a46726f",
+      "reason": "Lets an escalation question through, so a covered worker can still raise a problem rather than being refused."
+    },
+    {
+      "_key": "f82df8493a891c3516ae382c5fc93b5a",
+      "reason": "Quotes each file path in the remove-copy rm command, so the printed line removes exactly the identical untracked copies."
+    },
+    {
+      "_key": "f95b715677bd4dfff22ff9ac670b0292",
+      "reason": "detectToolchain calls pinnedVersion on the playwright devDependency or dependency to get the version the image should install."
+    },
+    {
+      "_key": "fb034028592e8e3fc9c521149e40c57a",
+      "reason": "Declares the return type, the ok or refused PrLandingPlan that the caller branches on before pushing."
+    },
+    {
+      "_key": "fb7590a957f1d08824633df958455654",
+      "reason": "The parameter type shows that gatherImageSpec receives the host-side inputs: home, ids, versions and the worker image setting."
+    },
+    {
+      "_key": "fc3ed42967b9b43bbed383cee3e30932",
+      "reason": "Declares the verdict type: allow, or refuse with a reason."
+    },
+    {
+      "_key": "fca4fd215087dd5691e3df7e094382ef",
+      "reason": "Gets the pattern that matches an option label acting on the work for this stop, used only when a declining option is present."
+    },
+    {
+      "_key": "fdddecc284c740fd5a669395e344ca03",
+      "reason": "Declares the record type that the check reads and validates."
+    },
+    {
+      "_key": "fe9340657456e83b268a27efd28246c1",
+      "reason": "The parameter type tells the reader that imageTag takes the project's ImageSpec."
+    },
+    {
+      "_key": "fef41c964d35431f3f6a6e959f2ac58c",
+      "reason": "Resolves the given rev to a full commit id, which the ancestor test and the verdict both use."
+    },
+    {
+      "_key": "ff9a95c8310ebac3bd23c009501bd96f",
+      "reason": "Writes the user's answer as a user-source record that keeps the escalation reason and the answer text."
+    }
+  ]
+}

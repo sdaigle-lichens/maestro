@@ -2,6 +2,24 @@
   "concept": "global-stores",
   "vertices": [
     {
+      "_key": "000b764420468a7b6b7d6fbb08c8f8a4",
+      "purpose": "Keeps the back-end report seed as it was before its testTargets section was added, delegating to the current back-end report builder.",
+      "inputs": [
+        "subagent: the subagent name"
+      ],
+      "outputs": [
+        "the back-end report text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prior-seed",
+        "report-defaults"
+      ],
+      "sig_seen": "function backendLikeV6(subagent: string): string",
+      "hash_seen": "094286b63143cbc0a8f32875195a62233a08004ceb36878ee44f6def1f98c345"
+    },
+    {
       "_key": "0387739a797064f4d4da9d3b90764e33",
       "purpose": "Reads every tag in the machine-wide project tag catalog, sorted.",
       "inputs": [
@@ -424,6 +442,24 @@
       "hash_seen": "59294e58b393814b3dbf96d498575b143119872b3903f622815a19f78d695040"
     },
     {
+      "_key": "9563ac9e755a9e05d25bb2e21715c64c",
+      "purpose": "Builds the generic note telling an agent to write a skill-gap report to the scribe channel for its subagent name when a loaded skill was missing something; it names no particular skill kind and leaves the file unwritten when nothing was missing.",
+      "inputs": [
+        "subagent: the subagent name used in the channel path"
+      ],
+      "outputs": [
+        "the note text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "channels"
+      ],
+      "sig_seen": "function skillGapsChannelNoteUnscoped(subagent: string): string",
+      "hash_seen": "6e2fcfb2496a5f663b500029897b605da59d413b3a27db0d434846043c5c9ceb"
+    },
+    {
       "_key": "97d940b8083d102ddf7d669c0924ca99",
       "purpose": "Opens the machine-wide avatar sqlite store, creating its parent folder, dropping a pre-030 table and creating the (project_root, agent_name)-keyed table; unlike the other per-agent stores it seeds nothing.",
       "inputs": [
@@ -743,6 +779,24 @@
       "hash_seen": "e4b9b2cbbdfdafff639d0706b930fa2b1da74beb8abb5962115ab27b4edda0d8"
     },
     {
+      "_key": "e4930ce06d27cd7cb2d69768c20fd36a",
+      "purpose": "Reproduces the back-end report body as it was before the channel path was scoped, so the superseded seed text can be rebuilt exactly.",
+      "inputs": [
+        "subagent: the subagent name"
+      ],
+      "outputs": [
+        "the body text followed by the verdict handoff note"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prior-seed",
+        "report-defaults"
+      ],
+      "sig_seen": "function backendLikeV5(subagent: string): string",
+      "hash_seen": "712d3ad747ad294cd41785f87b4956e1c722f19baf1e33ed867b0b87606af912"
+    },
+    {
       "_key": "e9a84913472ecd794444738a7607109f",
       "purpose": "Builds the current seeded backend report body: JSON verdict, pre-handoff checks, and a testHints field that only names the channel file the hints were written to.",
       "inputs": [],
@@ -833,6 +887,14 @@
       "reason": "Seeding only fills an empty store, so each open also moves rows still on an old seed body to the current one."
     },
     {
+      "_key": "4b41a4491234d6353e594206d4832eae",
+      "reason": "backendLikeV6 calls backendLikeReport to return the current back-end report."
+    },
+    {
+      "_key": "4e9d7eb1b6b42a5900cfbe7c74a26a47",
+      "reason": "backendLikeV5 calls skillGapsChannelNoteUnscoped to produce the gap note in the form used before the channel path was scoped."
+    },
+    {
       "_key": "6303d521af3de040f435a1f515a25bd3",
       "reason": "Every open makes sure a never-written store holds the shipped handoff protocols."
     },
@@ -843,6 +905,10 @@
     {
       "_key": "69778d36c73fb0fd78d58664fdf8b04f",
       "reason": "The store reuses the seed module's id pattern so an id is validated before it becomes a path."
+    },
+    {
+      "_key": "78d45f4774f6446ef2c98fb5effa901a",
+      "reason": "backendLikeV5 calls backendLikeBody to build the body that the gap note is appended to."
     },
     {
       "_key": "8c7993caf89c2c00b759f1400214acac",

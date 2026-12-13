@@ -2,6 +2,295 @@
   "concept": "create-skills-architecture",
   "vertices": [
     {
+      "_key": "02d48d02077664c24c1c3cb929697c80",
+      "purpose": "Produces the default body for a manually written agent file: a placeholder When-to-apply section listing the triggers, plus numbered workflow and output sections to fill in.",
+      "inputs": [
+        "name: the agent name",
+        "triggers: the trigger phrases, may be empty"
+      ],
+      "outputs": [
+        "the agent body as Markdown text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function manualAgentBody(name: string, triggers: string[]): string",
+      "hash_seen": "79cb4c4816a96a33fa9fb8cb57649fa5ef59ae7569bb181a544d8aa8a1c14be2"
+    },
+    {
+      "_key": "09eb2dd6e88365382e7e3d0f06d080c9",
+      "purpose": "Resolves the home directory to read .claude under: the opts.home override first, then the HOME environment variable, then the OS home directory.",
+      "inputs": [
+        "opts: MarketplaceOptions with an optional home override"
+      ],
+      "outputs": [
+        "the home directory path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "function homeDir(opts: MarketplaceOptions): string",
+      "hash_seen": "4ef2e696a735aeeb0de6e33c60f0f6819b8287c479d7dff62b984be97872a39a"
+    },
+    {
+      "_key": "1550801c764beb78302230c30886f5d7",
+      "purpose": "Lists the file names to search for git: on Windows git.exe, git.cmd and git so a shim is resolved, and only git on every other platform.",
+      "inputs": [
+        "platform: the NodeJS platform name"
+      ],
+      "outputs": [
+        "the candidate binary names, in search order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git",
+        "create-flow"
+      ],
+      "sig_seen": "function gitNames(platform: NodeJS.Platform): string[]",
+      "hash_seen": "706663bd5400da358d0e28d20d4687bbb4e44c2ca838d8257b435a7fc0c88634"
+    },
+    {
+      "_key": "163d493ce6ff100694c10739b4d5dbe4",
+      "purpose": "Lays out a create form: heading, mode pills, help and theme controls, the form children, a submit button, and a preview column. It yields the preview column to the session pane while a session is open, and binds the Cmd/Ctrl shortcuts for field jumps, mode toggle, submit and help.",
+      "inputs": [
+        "title, subtitle, pills",
+        "fieldIds, rowIds: field and row ids for shortcuts",
+        "shortcuts: the help sections",
+        "onSubmit, onToggleMode, submitLabel, busy",
+        "banner, preview, children"
+      ],
+      "outputs": [
+        "the create-form shell element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function CreateShell({\n  title,\n  subtitle,\n  pills,\n  fieldIds,\n  rowIds,\n  shortcuts,\n  helpOpen,\n  onHelpOpenChange,\n  onSubmit,\n  onToggleMode,\n  submitLabel,\n  busy,\n  banner,\n  preview,\n  children,\n}: {\n  title: string;\n  subtitle: ReactNode;\n  /** Mode / target toggles, rendered beside the heading. */\n  pills?: ReactNode;\n  fieldIds: string[];\n  rowIds: string[];\n  shortcuts: ShortcutSection[];\n  helpOpen: boolean;\n  onHelpOpenChange: (open: boolean) => void;\n  onSubmit: () => void;\n  /** ⌘M. Absent on the routes with no auto/manual choice, where the key does nothing. */\n  onToggleMode?: () => void;\n  submitLabel: string;\n  busy: boolean;\n  /** What the last submit produced, above the form. */\n  banner?: ReactNode;\n  preview: ReactNode;\n  children: ReactNode;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "29a9f247fbf37ee859e3facc80629fb8722fba779625834ef8e8efa38537658d"
+    },
+    {
+      "_key": "1b5ae7d249424c958f33b44a587d79d0",
+      "purpose": "Lists the user's marketplaces from known_marketplaces.json, keeping only directory-sourced entries unless includeRemote is set, each with its plugins and owner, sorted by name. The directory-only default exists because a GitHub-sourced marketplace is overwritten by the next plugin marketplace update.",
+      "inputs": [
+        "opts: MarketplaceOptions (home, includeRemote)"
+      ],
+      "outputs": [
+        "a list of MarketplaceEntry with name, path, plugins and owner, sorted by name"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "function listMarketplaces(opts: MarketplaceOptions = {}): MarketplaceEntry[]",
+      "hash_seen": "90eee17e6942fd66eea15d506e88fff94d59a4a09ef3e99e04ee4eb4165d7686"
+    },
+    {
+      "_key": "2040fce0d6475cc39f6d8c3ceb08a4fc",
+      "purpose": "Returns the owner name and email from a marketplace manifest, or null when there is no owner name, so a new plugin can inherit its author.",
+      "inputs": [
+        "marketplacePath: folder of the marketplace repo"
+      ],
+      "outputs": [
+        "{ name, email } of the owner, or null when there is no owner name"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "function marketplaceOwner(marketplacePath: string): { name: string; email: string; } | null",
+      "hash_seen": "d9f54baed60d15da6213416cb0358dd32c6d8debbb5fafcdb671c3cb70c0b77b"
+    },
+    {
+      "_key": "387f1b6219dc2584a4fc972775d66831",
+      "purpose": "Focuses the nth field (1-based) and briefly flashes its row. Routes call it from react-hook-form's onError to jump to the first invalid field.",
+      "inputs": [
+        "fieldIds: the field element ids",
+        "rowIds: the row element ids",
+        "n: 1-based field number"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function jumpToField(fieldIds: string[], rowIds: string[], n: number): void",
+      "hash_seen": "072683c662982d54b175d4afd0a930e7c99e9062395e792ebee5436c303d460a"
+    },
+    {
+      "_key": "38e848d334eb87d576764ccfa803f401",
+      "purpose": "Builds the one-line description for a created artifact using the same helper as the preview, clipped to 140 characters, so the written file matches what the preview showed.",
+      "inputs": [
+        "mode: auto or manual",
+        "idea: the user's idea text",
+        "triggers: trigger phrases",
+        "what: the kind of artifact being described"
+      ],
+      "outputs": [
+        "the description string, at most 140 characters"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function description(mode: \"auto\" | \"manual\", idea: string, triggers: string[], what: string): string",
+      "hash_seen": "fc27e563c68161bbe2f5fa70d9af7a5ef1705357281ebe2d841c2bc7db95dfed"
+    },
+    {
+      "_key": "4218fac052601287d75403e333c3ff24",
+      "purpose": "Reads the installed-plugins registry file from the plugins directory, returning null when it is missing or unparseable.",
+      "inputs": [],
+      "outputs": [
+        "the raw installed-plugins record, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function readInstalledPluginsRaw(): Promise<RawInstalledPlugins | null>",
+      "hash_seen": "f297fdf14c49b8cb4efe55cd360126ef9f2a8b777568d2fee428b9a22aea9e45"
+    },
+    {
+      "_key": "4d55a8441750853c79068b45a04c97d8",
+      "purpose": "Trims a string and strips one leading and one trailing quote character.",
+      "inputs": [
+        "s: the string"
+      ],
+      "outputs": [
+        "the unquoted string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function unquote(s: string): string",
+      "hash_seen": "1c70d109e48195b943ea6aad6cb9e0c827ef15639a4ca2c13258f67a728107ba"
+    },
+    {
+      "_key": "5237f1ba56fb1b5f046051aa3abc24ae",
+      "purpose": "Describes one filesystem change in a create flow: write a file, make a directory, patch an existing JSON file (restoring its old bytes if a later step fails), git init, or commit. A flow lists all its steps before any of them run.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "type Step =",
+      "hash_seen": "0a517cce34eb963c4f3a02e7e9805fb57e58242b78b960c82feccc47a8b5deec"
+    },
+    {
+      "_key": "62f2ff93d1ff08a3f7c4c6e4abcbba49",
+      "purpose": "Reads every skill under a directory of <id>/SKILL.md folders, returning each one's name (falling back to the folder name) and description. It returns an empty list when the directory is missing and skips folders without a SKILL.md.",
+      "inputs": [
+        "dir: the skills directory"
+      ],
+      "outputs": [
+        "DefinitionInfo list of { name, description }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function readSkillsFromDir(dir: string): Promise<DefinitionInfo[]>",
+      "hash_seen": "14f98b6cb8c99467bd91fa7f962c2fc7dae3c0b5e4478ed7b334689f99705e4e"
+    },
+    {
+      "_key": "692e9c673342adb40250659d472a5782",
+      "purpose": "Reads and parses a JSON file, returning null instead of throwing when the file is missing or not valid JSON.",
+      "inputs": [
+        "filePath: the JSON file path"
+      ],
+      "outputs": [
+        "the parsed value, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function readJsonSafe(filePath: string): Promise<T | null>",
+      "hash_seen": "08c553794beed2ce7ea1fcab3beec96febf52c5edc9faa0208c17cf44661aeac"
+    },
+    {
+      "_key": "7f47f99e5226754f0f4b1676defb7215",
+      "purpose": "Builds the table of this project's own skills (from .claude/skills) with their descriptions and tags, leaving out any skill the project has switched off, sorted by id. It avoids discoverSkills so the module does not pull in child_process.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "a list of { id, description, projectTags, agentTypes } sorted by id"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prompt-builder"
+      ],
+      "sig_seen": "function projectSkillsForTagging(projectRoot: string): Promise<{ id: string; description: string; projectTags: string[]; agentTypes: string[]; }[]>",
+      "hash_seen": "d82f706cc6bef962ed88c227697e9c895dfed5145cebf18894b26f91a9a829b4"
+    },
+    {
+      "_key": "8553be2f64d01f03ba24e0e49c7ec15c",
+      "purpose": "Builds a GitPort over the git binary found on PATH: it reports availability with the directories searched, runs init (retrying without -b on an old git), and commits all changes, using the marketplace owner as the commit identity only when the user has no git user.name or user.email set.",
+      "inputs": [
+        "opts: optional ResolveOptions (platform, env and PATH inputs)"
+      ],
+      "outputs": [
+        "a GitPort with availability(), init(dir) and commit(dir, message, author)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git",
+        "create-flow"
+      ],
+      "sig_seen": "function nodeGit(opts: ResolveOptions = {}): GitPort",
+      "hash_seen": "3575bd5bfa55be54a7c391ad67fcbf319f49fa7f2653bb78e594477709f7b2e2"
+    },
+    {
+      "_key": "8651a43ccbafbb06df7f40783906bbcc",
+      "purpose": "Resolves where a create request's artifact will be written and what it is named, using the same resolution for the write and for the confirmation shown to the user. It throws on an invalid request instead of inventing a path.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "request: the create request (skill, subagent, plugin or marketplace)",
+        "opts: marketplace options"
+      ],
+      "outputs": [
+        "CreateTarget with name, path, dir and marketplacePath"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function resolveCreateTarget(projectRoot: string, request: CreateRequest, opts: MarketplaceOptions = {}): CreateTarget",
+      "hash_seen": "7ea368229c7f30096c6a8b59d8763865af7d8e07d0433da300691453dab41459"
+    },
+    {
+      "_key": "87c0e25381ab11fa20470b4f7f266a22",
+      "purpose": "Returns the plugin names a marketplace repo's manifest lists, and an empty list for a path that has no manifest.",
+      "inputs": [
+        "marketplacePath: folder of the marketplace repo"
+      ],
+      "outputs": [
+        "the plugin names from .claude-plugin/marketplace.json, empty when there are none"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "function marketplacePlugins(marketplacePath: string): string[]",
+      "hash_seen": "e934d23f6dfad292416ffc4de21ac7707105fac0b835a8b20a332d599310be3b"
+    },
+    {
       "_key": "a22e814206eb85adf36923616063a839",
       "purpose": "Turns one request kind into its fixed prompt and the paths it may touch; the four create kinds delegate to buildCreate.",
       "inputs": [
@@ -22,7 +311,266 @@
       ],
       "sig_seen": "function build(projectRoot: string, request: ClaudeRequest, opts: ResolveOptions): Promise<BuiltRequest>",
       "hash_seen": "ba11255243a3f1ddb72e6f36026beeeb0f43a86b713732a4fae4257473c3a696"
+    },
+    {
+      "_key": "a550f07902d5b39c17bf5dc2ae41a5bf",
+      "purpose": "Reads and parses a JSON file, returning null instead of throwing when the file is missing or is not valid JSON.",
+      "inputs": [
+        "file: path of the JSON file to read"
+      ],
+      "outputs": [
+        "the parsed value, or null when it cannot be read or parsed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "function readJson(file: string): T | null",
+      "hash_seen": "6cd998ac50d97d1c4b5ef7ecd09780ebd8cd4f261954f6253996c568128774a8"
+    },
+    {
+      "_key": "baa8e42d7e638974c81eb55ca503543b",
+      "purpose": "Reads the top-level scalar keys of a leading YAML frontmatter block, enough for name and description. It does not understand nesting: nested blocks flatten into top-level keys, so nested values need parseFrontmatterMetadata.",
+      "inputs": [
+        "content: the file text"
+      ],
+      "outputs": [
+        "a record of key to string value, or {} when there is no frontmatter"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function parseFrontmatter(content: string): Record<string, string>",
+      "hash_seen": "3cdfe2061fbf165d0747f1ab93d9346122aa82f27316c772aae6dec329f75cd8"
+    },
+    {
+      "_key": "bbacf9c98d8a9035842feab705b251cd",
+      "purpose": "Writes everything a create request implies that needs no model: it validates the request, plans the steps and any git repository, and applies them. It reports the files written and whether a model step is still needed afterwards, and it reports a failed git init honestly rather than the plan.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "request: the create request",
+        "opts: scaffold options such as git"
+      ],
+      "outputs": [
+        "ScaffoldResult with scaffolded, name, path, written, remaining, needsModel and an optional repo note, or a reason when it fails"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function scaffoldCreate(projectRoot: string, request: CreateRequest, opts: ScaffoldOptions = {}): ScaffoldResult",
+      "hash_seen": "5cd9b672e6b4816d08c2009bd61977816cd0098494270c31a02c5d77534bb665"
+    },
+    {
+      "_key": "bbde2386a477b7edf0bb12977cf6c1fe",
+      "purpose": "Finds the on-disk path of a marketplace by its name among the listMarketplaces results, or null when no listed marketplace has that name. Create flows take their write target from here so a renderer cannot aim a write at an arbitrary directory.",
+      "inputs": [
+        "name: a marketplace name the user picked from the list",
+        "opts: MarketplaceOptions"
+      ],
+      "outputs": [
+        "the marketplace's path, or null when the name is not listed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "function marketplacePath(name: string, opts: MarketplaceOptions = {}): string | null",
+      "hash_seen": "0c3e164cbb25f9dbdf2ff2b2117ba7fc62b399fba20c6490c61ce9692fe0cc5c"
+    },
+    {
+      "_key": "d4f096f39d0d6d5183ebbb3478855980",
+      "purpose": "Shows the result of the last submit: the files written, a note on the git repository state, any remaining work, a Show-in-folder button, and a Finish-with-Claude button that is the only route from this page to a model.",
+      "inputs": [
+        "outcome: the CreateOutcome from the last submit",
+        "busy: whether a run is in progress",
+        "onFinish: called by the Finish button"
+      ],
+      "outputs": [
+        "the result panel element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function CreateResult({\n  outcome,\n  busy,\n  onFinish,\n}: {\n  outcome: CreateOutcome;\n  busy: boolean;\n  onFinish: () => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "15ce43ac30f97cb44123b523d55d3633ca94984dbfbdaece5ef59ce0509846d8"
+    },
+    {
+      "_key": "e7630239852367d7e782a37385644fa7",
+      "purpose": "Options for reading marketplaces: a home directory override, and includeRemote to also list GitHub-sourced marketplaces. The create forms leave includeRemote false so they only write into local directory marketplaces.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "export interface MarketplaceOptions {",
+      "hash_seen": "1a9f19ecb9fc4f167b8c7dd5a7facd0ea81a8c4b1d8a8219af8e87e4448483e9"
+    },
+    {
+      "_key": "e844550bc73ad6db8489d3e9bd34c5fc",
+      "purpose": "One entry of ~/.claude/plugins/known_marketplaces.json, holding the source kind and the install location that listMarketplaces filters on and reads.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "marketplace",
+        "create-flow"
+      ],
+      "sig_seen": "interface KnownMarketplace {",
+      "hash_seen": "15b20882d3f653a7d8d5d444386580747f4381f47d9163314a5f9030f4711d38"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "_key": "03628ca0975ed6e3ca5d79cd4404a28c",
+      "reason": "marketplaceOwner reads the manifest through readJson so a missing manifest gives no owner rather than an error."
+    },
+    {
+      "_key": "15a74e32143ab77841145296938186f0",
+      "reason": "CreateShell calls jumpToField at line 83 for the Cmd/Ctrl-number shortcut that focuses a field."
+    },
+    {
+      "_key": "1acf928ad19b31ace9a57d31287d5ce4",
+      "reason": "CreateShell uses a hook at line 105 to read whether a session pane is open and hide the preview column when it is."
+    },
+    {
+      "_key": "2d4f35cdf78cc40beac3e00bed9e0d14",
+      "reason": "marketplacePath takes MarketplaceOptions and passes them on to listMarketplaces."
+    },
+    {
+      "_key": "3b4c634c82a6f59f74c10b1759c95f65",
+      "reason": "listMarketplaces parses known_marketplaces.json as KnownMarketplace records so it can filter them by source."
+    },
+    {
+      "_key": "4bea34d8aeaa41fe35a02ce2b1b39d65",
+      "reason": "nodeGit asks gitNames for the binary names to search PATH for."
+    },
+    {
+      "_key": "4c88987379a40e1a60d3cc1753574232",
+      "reason": "listMarketplaces uses homeDir to find known_marketplaces.json under the chosen home directory."
+    },
+    {
+      "_key": "5fb429ed0918faf113fabf5388262e25",
+      "reason": "readInstalledPluginsRaw uses readJsonSafe so a missing or broken registry file gives null rather than an error."
+    },
+    {
+      "_key": "6b856d47d266c077963b35b7d6647244",
+      "reason": "listMarketplaces calls marketplacePlugins to fill each entry's plugin names from its manifest."
+    },
+    {
+      "_key": "6d8d6858a7db04ecafe5d50d385935fa",
+      "reason": "scaffoldCreate takes ScaffoldOptions for the marketplace and git dependencies it passes on."
+    },
+    {
+      "_key": "6f77c973fcecfefea93679f7e507344b",
+      "reason": "marketplacePlugins reads the manifest through readJson so a missing file gives an empty list instead of an error."
+    },
+    {
+      "_key": "70b1801a565a41dd24082f8747bba315",
+      "reason": "scaffoldCreate calls resolveCreateTarget so the write and the confirmation name the same file."
+    },
+    {
+      "_key": "721d9dd26767f090e5cba9a07331123a",
+      "reason": "Leaves out skills that the project's disable rules switch off."
+    },
+    {
+      "_key": "7a158236b8c5ee7a77badbfd955e486f",
+      "reason": "nodeGit resolves the git binary through resolveOnPath, the same search claude uses, so both agree on which git runs."
+    },
+    {
+      "_key": "7e1dbb7c98d37986817e9a0fedde8e1b",
+      "reason": "resolveCreateTarget calls validateCreateRequest first and throws if the request is invalid, so no path is produced from a bad request."
+    },
+    {
+      "_key": "7fee261c09ac5612b087677d7b474edb",
+      "reason": "readInstalledPluginsRaw returns a RawInstalledPlugins value, so the raw registry shape is named there."
+    },
+    {
+      "_key": "8165b1fadfb080e2b0271d5c5f046120",
+      "reason": "marketplacePath finds its result among the listMarketplaces output, so only a listed name ever resolves to a path."
+    },
+    {
+      "_key": "8f318ac12355c37727697c4b7d6f8a9c",
+      "reason": "readSkillsFromDir uses parseFrontmatter to read each SKILL.md's name and description."
+    },
+    {
+      "_key": "9968dcae611c78470260d0b471e83878",
+      "reason": "listMarketplaces calls marketplaceOwner to fill each entry's owner from its manifest."
+    },
+    {
+      "_key": "9a113824da5af8e842732378ce5bd7f0",
+      "reason": "scaffoldCreate calls apply at line 604 to write the planned steps to disk."
+    },
+    {
+      "_key": "a3b2a8d82874715892a30f2b37df55db",
+      "reason": "scaffoldCreate calls stepsFor at line 602 to build the list of file changes for this request."
+    },
+    {
+      "_key": "a6ea1de9a7e307fb3f493cc9050c191b",
+      "reason": "scaffoldCreate calls validateCreateRequest at line 588 to refuse an invalid request before anything is written."
+    },
+    {
+      "_key": "a7c10de905b0a7ae03a93d79f85ca2b0",
+      "reason": "listMarketplaces takes MarketplaceOptions for the home directory and the includeRemote filter."
+    },
+    {
+      "_key": "a9170e67bb6671fd87df54401d714aa0",
+      "reason": "resolveCreateTarget returns a CreateTarget, so its name, path and dir have a stated shape."
+    },
+    {
+      "_key": "af4f421ad94e52e968fe88a180678615",
+      "reason": "Reads the saved tags of every skill, to pair them with the project skills."
+    },
+    {
+      "_key": "ba8f0b4b82bbc6b6754bf4c1403be78d",
+      "reason": "Reads the project's disable rules, so switched-off skills can be left out."
+    },
+    {
+      "_key": "c15f0b540c73bd7d08766c7d91be44c9",
+      "reason": "listMarketplaces reads known_marketplaces.json through readJson, so a missing file means no marketplaces rather than an error."
+    },
+    {
+      "_key": "c84d329b5c379524b73ad5ed86bd52d2",
+      "reason": "readSkillsFromDir returns DefinitionInfo entries, so its result shape is the one defined there."
+    },
+    {
+      "_key": "cb01c9a50a8f3250a3e00441e3b87d4e",
+      "reason": "projectSkillsForTagging calls readSkillsFromDir at line 232 to read the project's skill folder for names and descriptions."
+    },
+    {
+      "_key": "cbbf10dfac230394610e4850c8ade6cb",
+      "reason": "CreateResult takes a CreateOutcome as its outcome prop, which holds the result of the last submit."
+    },
+    {
+      "_key": "d3117c539680b6414fd73fd3e5ccb851",
+      "reason": "homeDir reads its home override from a MarketplaceOptions argument."
+    },
+    {
+      "_key": "da3458a12405f9b5438d5b1016cd8c02",
+      "reason": "readSkillsFromDir returns DefinitionInfo entries, so its result shape is the one defined there."
+    },
+    {
+      "_key": "e1184dba474ad74beb2bb4473985e3b3",
+      "reason": "CreateShell takes ShortcutSection values for its help dialog's sections."
+    },
+    {
+      "_key": "e6718f6f5c114aab7f9e51b1b66bc048",
+      "reason": "scaffoldCreate calls planRepo at line 603 to plan whether a git repository is created."
+    },
+    {
+      "_key": "f8e74401d3c5d327cb98c1a5f7634957",
+      "reason": "readInstalledPluginsRaw returns a RawInstalledPlugins value, so the raw registry shape is named there."
+    }
+  ]
 }

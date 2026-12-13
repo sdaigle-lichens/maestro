@@ -3,8 +3,8 @@ name: workflow-view
 description: "Explains how the /workflows view in the Maestro desktop app is built end-to-end: the React Flow canvas (workflow-canvas.tsx), the left agents/skills pane and top workflow selector, and how the diagram maps to the MaestroConfigV3 model written to .claude/maestro.json. Use when the user is working inside apps/maestro and asks how the workflow view/canvas works, how nodes and edges map to maestro.json, how the success vs condition paths are built, how workflow instances and per-instance skills work, why a duplicate-agent-type banner is showing and what the instance picker's fork-an-agent affordance does about it (`041`), or why a workflow change isn't reaching the config."
 metadata:
   type: concept-skill
-  version: "2.2"
-  last-update: 9b11fe4dbc86f22c84fb8e1d9b30651605fc41f0
+  version: "2.3"
+  last-update: d177e2217e8334b71f87b43ceea1cae896540c62
 ---
 
 # Workflow View
@@ -109,6 +109,7 @@ Paths are relative to `apps/maestro/`.
 | The typed channel contract                                             | `src/shared/ipc.ts` (`data:workflows`, `data:reseed`, `config:save`)                                          |
 | Main-process handlers (the only side that touches `fs`)                | `src/main/ipc.ts`                                                                                             |
 | Read/merge/write, render, apply — all of it                            | `saveConfig()`, `seed.ts`, `render.ts`, `rules.ts` in `apps/maestro/src/core/`                                |
+| Where a seeded condition label sits                                    | `src/core/label-layout.ts`: `placeConditionLabels` gives an edge a `label_offset` only when its default spot would cover a node. Its sizes are measured from the rendered canvas: re-measure after restyling a node or label. Dragging a label overwrites the offset. |
 | Agents list sources (`discoverAgents`)                                 | project `.claude/agents`, `~/.claude/agents`, bundled `plugins/maestro/agents/*.md`, every installed plugin's agents |
 | Skills list sources (`discoverSkills`)                                 | every `.claude/skills` in the project tree, `~/.claude/skills`, every installed plugin's skills (non-maestro ids are `plugin:skill`) |
 

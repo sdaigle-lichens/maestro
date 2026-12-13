@@ -1,0 +1,368 @@
+{
+  "concept": "rule-view",
+  "vertices": [
+    {
+      "_key": "00bef7d95b7bbb74c5c7fae56af87d8b",
+      "purpose": "Removes a rule's assignment from maestro.json. The rule file is never touched, and it refuses when the rule is not assigned.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "ruleId: the rule id"
+      ],
+      "outputs": [
+        "RuleUnassignResult: ok with warnings, or ok false with a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-assignment",
+        "rules-slice"
+      ],
+      "sig_seen": "function unassignRule(projectRoot: string, ruleId: string): Promise<RuleUnassignResult>",
+      "hash_seen": "f087c99b5b4db7d4576386495fbe5e60f0d2ba2775414736dbd7de373efa7e1e"
+    },
+    {
+      "_key": "2f5cfabbf39a52cd603c1b557028e0da",
+      "purpose": "Lists every project rule file found under the rule search folders, sorted by id, with its folder and its current assignment from maestro.json. When two files share an id, the first one found wins.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "RuleListEntry list: id, dir, and assignment or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-rules",
+        "rules-slice"
+      ],
+      "sig_seen": "function listRules(projectRoot: string): RuleListEntry[]",
+      "hash_seen": "fb0eaa4d7298cf51288bf8403c00a1fd6c7f8126b9b2f23c6d2506ee33bf4440"
+    },
+    {
+      "_key": "3fefd4282ab85b1ea1972053291d7807",
+      "purpose": "Returns the rules list after an assignment: any earlier assignment of the same id is removed and the new one is appended with its source (project by default). This is the pure form of the rules page's assign handler.",
+      "inputs": [
+        "rules: the current rules list",
+        "assignment: the new rule assignment",
+        "source: project or vibe-rules"
+      ],
+      "outputs": [
+        "the new MaestroRuleV3 list"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-assignment",
+        "rules-slice",
+        "project-rules"
+      ],
+      "sig_seen": "function assignRule(rules: MaestroRuleV3[], assignment: MaestroRuleV3, source: \"project\" | \"vibe-rules\" = \"project\"): MaestroRuleV3[]",
+      "hash_seen": "59eefcbb2954bd55a4dc52ac5ce25eadb57d7e6d38dcc431469d0567ef7e1e91"
+    },
+    {
+      "_key": "63dc7d35a6f0ff73c1ad62a8be5a4df4",
+      "purpose": "Assigns a project rule to a directory or the root, and moves its file there unless scopeOnly is set. It refuses an unknown rule id or an invalid destination, reads the config just before writing, and reports a failure when the save returns an error or the rule file disappeared.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "ruleId: the rule id",
+        "destination: the target folder",
+        "opts.scopeOnly: scope without moving the file"
+      ],
+      "outputs": [
+        "RuleMoveResult: ok with the new placement and rules, or ok false with a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-placement",
+        "rules-slice",
+        "project-rules"
+      ],
+      "sig_seen": "function moveRule(projectRoot: string, ruleId: string, destination: string, opts: { scopeOnly?: boolean } = {}): Promise<RuleMoveResult>",
+      "hash_seen": "fb8064065a9f3d4783c15e4efac3c44812f64276bd2ee8a370a9246b07b6e030"
+    },
+    {
+      "_key": "6b5caa2921dcda35803a24c15e5e061d",
+      "purpose": "The body of the rules editor. It holds the working maestro config and the selected rule ids, and it adopts outside edits to maestro.json only when it has no unsaved changes. It splits selected rules into project-file and vibe-rules groups, lets the user assign or unassign each rule to a path so that each rule has one location, and on save submits the rules slice so the main process writes maestro.json and places the rule files, then invalidates the router.",
+      "inputs": [
+        "loaderData: projectRoot, tree, availableRules, vibeRules, vibeRulesAvailable, seeded flag and the saved config"
+      ],
+      "outputs": [
+        "the rendered two-pane editor with the rule selectors and the RuleTree"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rules-editor",
+        "rules-slice"
+      ],
+      "sig_seen": "function RulesEditor({ loaderData }: { loaderData: RulesLoaderData }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "543e4b2301fd1dfadc054d0c116b9ecc019ff5193e00b430b3eb0718045ee992"
+    },
+    {
+      "_key": "72c7a2a04eac9e802055c386ad5d598c",
+      "purpose": "The centre pane of the rules editor. It renders a project-root row followed by one TreeRow for each directory node in the tree, or a note saying no subdirectories were found when the tree is empty.",
+      "inputs": [
+        "tree: the directory nodes with path, name and depth",
+        "rules: the available rules",
+        "selectedRuleIds: rules the user has selected",
+        "ruleAssignments: the current rule assignments",
+        "ruleSource: which source each rule id comes from",
+        "onAssign: assignment handler passed to each row",
+        "onUnassign: removal handler passed to each row"
+      ],
+      "outputs": [
+        "the rendered tree element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-tree",
+        "rules-editor"
+      ],
+      "sig_seen": "function RuleTree({\n  tree,\n  rules,\n  selectedRuleIds,\n  ruleAssignments,\n  ruleSource,\n  onAssign,\n  onUnassign,\n}: RuleTreeProps): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "d4252cccc12933efc01ff37c27d9b594331e5630171ba6f002db6d6d2fd9826a"
+    },
+    {
+      "_key": "9378e0bdc1911f63d4cca4b13e65d5fe",
+      "purpose": "Normalises a user-supplied destination to a project-relative directory ('' for the root), or refuses it. It refuses absolute paths, paths outside the project, paths under .claude, .git or node_modules, and anything that is not an existing directory.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "raw: the destination the user typed"
+      ],
+      "outputs": [
+        "{ ok: true, relDir } or { ok: false, reason }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-rules",
+        "rule-placement",
+        "destination"
+      ],
+      "sig_seen": "function resolveDestination(projectRoot: string, raw: string): { ok: true; relDir: string; } | { ok: false; reason: string; }",
+      "hash_seen": "d21d555208e9faeff736064cc5c2c658fa1e152ba7720230448da0fb7c07b458"
+    },
+    {
+      "_key": "d39e69eb46a768a903dd14979e26444e",
+      "purpose": "One row of the rules directory tree for a single path, the project root or a subdirectory. It shows the rules assigned to that path as chips (vibe-installed chips are marked, scope-only chips are dashed), lets the user toggle scope-only or remove a chip, and offers a hover plus picker to assign a selected rule that is not yet on the path. The root row only takes project-scoped assignments that have no paths.",
+      "inputs": [
+        "dirPath: the path this row stands for, empty for the project root",
+        "name: the label shown for the row",
+        "depth: the indent level",
+        "selectedRuleIds: rules the user has selected",
+        "ruleAssignments: the current rule assignments",
+        "ruleSource: which source each rule id comes from",
+        "onAssign: called with a new or changed assignment",
+        "onUnassign: called with a rule id to remove"
+      ],
+      "outputs": [
+        "the rendered row element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-tree",
+        "scope-only"
+      ],
+      "sig_seen": "function TreeRow({\n  dirPath,\n  name,\n  depth,\n  rules: _rules,\n  selectedRuleIds,\n  ruleAssignments,\n  ruleSource,\n  onAssign,\n  onUnassign,\n}: TreeRowProps): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "6184f1cdf949e0938d2bb61aefb037f7517fac392f90875cb0a093f64b2f324b"
+    },
+    {
+      "_key": "d3b4840e83d3d81263a14e863d47148e",
+      "purpose": "Builds the rule-tree assignment for a project-relative directory. The project root ('') gives scope project, and any other directory gives a paths entry of dir/**. scope-only placement is added when requested.",
+      "inputs": [
+        "id: the rule id",
+        "relDir: the project-relative directory, '' for the root",
+        "scopeOnly: whether to scope without moving"
+      ],
+      "outputs": [
+        "MaestroRuleV3 assignment"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rule-assignment",
+        "rule-placement",
+        "project-rules"
+      ],
+      "sig_seen": "function assignmentFor(id: string, relDir: string, scopeOnly: boolean): MaestroRuleV3",
+      "hash_seen": "ad4fac762bfc3917303ae786606f6073b6f9ce0feb22d0aa770b5098fc08d2aa"
+    },
+    {
+      "_key": "ee933c6950831472945a0640a5cf2391",
+      "purpose": "The route component for the rules page. It renders RulesEditor keyed on projectRoot, so switching to another project remounts the editor and its config and selection come from the new project's loader data rather than the old project's state.",
+      "inputs": [
+        "loader data for the route, read with Route.useLoaderData"
+      ],
+      "outputs": [
+        "the RulesEditor element keyed by projectRoot"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rules-editor",
+        "project-switch"
+      ],
+      "sig_seen": "function RulesPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "91aabee5946abdf6167d425cf4b90c31375601713cd8491d773a771b48ef982a"
+    },
+    {
+      "_key": "fe18edb6cca91a0f8ffa60185a136278",
+      "purpose": "Places each rule assignment from the config on disk: a project rule file is moved into the assigned directory, a vibe-rules rule is installed there with the vibe-rules CLI, and a scope-only assignment leaves its file where it is. Skips a vibe-rules rule that is already installed, never deletes a file, and returns a summary of installed, moved, skipped, unchanged, missing and failed rules.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "cfg: the config's rules slice; null or no rules array returns an empty summary"
+      ],
+      "outputs": [
+        "ApplyRulesSummary with installed, moved, skipped, unchanged, missing and errors lists"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "file-placement",
+        "vibe-rules"
+      ],
+      "sig_seen": "function applyRules(projectRoot: string, cfg: Pick<MaestroConfigV3, \"rules\"> | null): Promise<ApplyRulesSummary>",
+      "hash_seen": "18936eeac98970dbd5c491136eb8624e21709e4fae7bf09a76d7ac1474b68b07"
+    }
+  ],
+  "edges": [
+    {
+      "_key": "003e0c601f5b3de7722254006a715b84",
+      "reason": "listRules calls ruleIdOf to read the id from each rule file."
+    },
+    {
+      "_key": "01ca37c083f38d6b97781712217de832",
+      "reason": "listRules is typed to return RuleListEntry records."
+    },
+    {
+      "_key": "0a5773c021ed8d75850bc759d85204f5",
+      "reason": "RuleTree mounts a TreeRow for each directory node in the tree."
+    },
+    {
+      "_key": "0a6c9a5fa3a0146c54f5338f94a22b74",
+      "reason": "moveRule calls resolveDestination to check that the destination is a real folder in the project."
+    },
+    {
+      "_key": "0eb4fc6c5e9b2fc48d8a00aa770eac27",
+      "reason": "listRules calls targetDirFor to turn a saved assignment into its folder and placement."
+    },
+    {
+      "_key": "167081117e87a76c5e91ff5a36ad92c6",
+      "reason": "RulesEditor uses Phase as the type of its save state, idle or saving."
+    },
+    {
+      "_key": "17c099b969477821931f3242449c0a46",
+      "reason": "unassignRule returns a RuleUnassignResult."
+    },
+    {
+      "_key": "18c169886225f5cc3aba49fb5cf51f02",
+      "reason": "RulesEditor calls submitMaestroConfig at line 125 to save the rules slice, which writes maestro.json and places the rule files."
+    },
+    {
+      "_key": "2669aea5929dbd4142484ba6418331d3",
+      "reason": "unassignRule calls saveConfig to write the rules slice without the removed rule."
+    },
+    {
+      "_key": "397ab015108c7e00f4ce5d6982c685b8",
+      "reason": "RulesEditor mounts RuleTree to let the user assign selected rules to directory paths."
+    },
+    {
+      "_key": "3b8e43a0083b5cea2a4f373e27aa06a8",
+      "reason": "moveRule returns a RuleMoveResult."
+    },
+    {
+      "_key": "445af3691731c013a862a57593d6f1e9",
+      "reason": "RulesEditor mounts ChipMultiSelect for the installable vibe-rules selection."
+    },
+    {
+      "_key": "57e62185a69593fc4869e8caba9caa57",
+      "reason": "RulesEditor mounts ChipMultiSelect for the project rule selection."
+    },
+    {
+      "_key": "5d759e5050377f98c2a6e9baf0b20581",
+      "reason": "applyRules checks alreadyInstalled so a vibe-rules rule that is already in place is skipped rather than installed again."
+    },
+    {
+      "_key": "66d7b002534ede6741a2e91d929dd04b",
+      "reason": "moveRule calls saveConfig to write the rules slice."
+    },
+    {
+      "_key": "679ac6bdd9c73339e745ab1a2ab7749a",
+      "reason": "RulesEditor uses RuleSource to type the lookup that says whether each rule is a project file or a vibe-rules entry."
+    },
+    {
+      "_key": "6a00f5ce0a7160f2edb1db09d67ca46c",
+      "reason": "RulesEditor sends the save request through callMain."
+    },
+    {
+      "_key": "6c89335addb8521c6ebeff04c57c469f",
+      "reason": "RuleTree mounts a TreeRow for the project root row."
+    },
+    {
+      "_key": "6ce895ab55495e12a75cab75aeb6eee4",
+      "reason": "applyRules calls findProjectRuleFile to find the rule's existing file before it moves that file."
+    },
+    {
+      "_key": "6cffc6e954af436d56362a2979118785",
+      "reason": "RulesPage uses RulesLoaderData as the type of the loader data it reads."
+    },
+    {
+      "_key": "7114bcd739a2bfe326572dbef7e7a730",
+      "reason": "unassignRule calls configToWriteOnto to read the current config before removing the rule."
+    },
+    {
+      "_key": "83e87ca6889f8911e244e47b53a15384",
+      "reason": "moveRule calls assignmentFor to build the new assignment."
+    },
+    {
+      "_key": "878b51aa5b0b7647da34c82ec14eb81d",
+      "reason": "listRules calls dirOfRuleFile to find the folder each rule file sits in."
+    },
+    {
+      "_key": "8ceab7fa8dbf1964d42b334fe662f358",
+      "reason": "moveRule calls configToWriteOnto to read the current config just before the write."
+    },
+    {
+      "_key": "a28c853355983e7a7a08a5f5c1eceb42",
+      "reason": "RulesPage mounts RulesEditor, passing the loader data and keying it on projectRoot."
+    },
+    {
+      "_key": "a8a0146f827338da0da5016129143484",
+      "reason": "listRules builds each entry as a RuleListEntry."
+    },
+    {
+      "_key": "b1afc32c14a4ac396724e6eb14bb7449",
+      "reason": "applyRules starts from emptySummary so the returned summary has every list present even when nothing happens."
+    },
+    {
+      "_key": "cc3ee8a7e8a184bf4b63b938161a5e5f",
+      "reason": "listRules calls readConfig to load maestro.json before listing the rules."
+    },
+    {
+      "_key": "cda2dac846568fa5933d901fa468e153",
+      "reason": "RuleTree uses RuleTreeProps as the type of its props."
+    },
+    {
+      "_key": "eb037e22e9c7e82db5d209fe61cbcdb4",
+      "reason": "RulesEditor uses RulesLoaderData as the type of the loader data it receives."
+    },
+    {
+      "_key": "edb733be61833b47febeeaf3cbea06c9",
+      "reason": "applyRules calls targetDirFor to turn each assignment into the directory the rule belongs in."
+    },
+    {
+      "_key": "f9b692b9ceaaf1fa34c249ae772c3da6",
+      "reason": "moveRule calls findProjectRuleFile to check that the rule exists."
+    },
+    {
+      "_key": "fb880ad027ae83bdb92c14a35447ec1f",
+      "reason": "moveRule calls assignRule to produce the new rules list."
+    },
+    {
+      "_key": "fef7b2eb943421ca524ef59ecde9b08b",
+      "reason": "TreeRow uses TreeRowProps as the type of its props, which carry the path, selection and assignment data the row needs."
+    }
+  ]
+}

@@ -2,6 +2,32 @@
   "concept": "agents-view",
   "vertices": [
     {
+      "_key": "1bf5fa273bb1865a559acc34078d5213",
+      "purpose": "Renders the right-hand Interactions panel of the agents view, with an Interactions tab listing the agent's outgoing handoff routes and a Content tab for the agent's markdown body. It can be resized by dragging its left edge, and the drag writes the width to the DOM and only updates React state on mouse up. Editing uses the draft values passed in from the parent.",
+      "inputs": [
+        "report: the report text",
+        "routes: outgoing handoff routes",
+        "content: the agent's markdown body",
+        "contentEditable: whether the body may be edited",
+        "handoffs: draft handoff bodies by id",
+        "editing: whether the view is in edit mode",
+        "open: whether the panel is expanded",
+        "width: current panel width"
+      ],
+      "outputs": [
+        "none; reports changes through onReport, onContent, onHandoff, onWidth and onToggleOpen"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tabs-and-arrows",
+        "handoffs",
+        "edit-session"
+      ],
+      "sig_seen": "function InteractionsPane({\n  report,\n  reportNote,\n  routes,\n  content,\n  contentEditable,\n  contentNote,\n  handoffs,\n  editing,\n  open,\n  width,\n  onToggleOpen,\n  onStartEdit,\n  onReport,\n  onContent,\n  onHandoff,\n  onWidth,\n}: {\n  report: string;\n  reportNote: string | null;\n  /** The routes leaving the selected agent, in the graph walk's own order. */\n  routes: ResolvedHandoffRoute[];\n  /**\n   * The selected agent's markdown body — everything after the closing frontmatter `---` — for the\n   * Content tab. The DRAFT value while editing (`045`), same as `report`/`handoffs` below.\n   */\n  content: string;\n  /** Whether the Content tab's body may be edited — project-tier only, same gate as the description. */\n  contentEditable: boolean;\n  /** Why the Content tab is locked, when it is. Null when `contentEditable`. */\n  contentNote: string | null;\n  /** The DRAFT bodies, keyed by handoff id — what the editors show and what Save compares. */\n  handoffs: Record<string, string>;\n  editing: boolean;\n  open: boolean;\n  width: number;\n  onToggleOpen: () => void;\n  onStartEdit: () => void;\n  onReport: (value: string) => void;\n  onContent: (value: string) => void;\n  onHandoff: (handoffId: string, value: string) => void;\n  onWidth: (width: number) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "5bb06525be580cc81a2c1657ebce68e8dd52a0a2df3d1fc4f9077535fe38aac1"
+    },
+    {
       "_key": "1d14ccf264a35431ae321dd126372bf2",
       "purpose": "Truncates text to about 108 characters at a word boundary with an ellipsis, leaving short text unchanged.",
       "inputs": [
@@ -134,6 +160,25 @@
       ],
       "sig_seen": "function setAgentContent(projectRoot: string, bundledDir: string | null, agentName: string, body: string): Promise<AgentContentResult>",
       "hash_seen": "90a398ba1664577e139cf8bf4488a7cd2455b378aeaa7620f3a9f05a8a6b4715"
+    },
+    {
+      "_key": "82fb650622cd32d6521c51f9b06a614d",
+      "purpose": "Grows a protocol textarea to fit its whole content whenever its value or the panel's open state changes. The panel then scrolls as one, instead of showing a fixed-height box with its own scrollbar.",
+      "inputs": [
+        "value: the textarea text",
+        "open: whether the panel is expanded"
+      ],
+      "outputs": [
+        "none; sets the textarea height"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoffs",
+        "edit-session"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "e80bb62188a5acfdfe66021711083ea3f9c1e22cbb94f8d50308116f2b2eacc4"
     },
     {
       "_key": "9b1549976d12544bfa16debe2f10c6d4",
@@ -361,6 +406,10 @@
       "reason": "Takes and returns the draft type the edit session copies."
     },
     {
+      "_key": "4412bd73a334ded0f848532a78fe3754",
+      "reason": "InteractionsPane mounts one Entry per outgoing handoff route, to show and edit that route's template."
+    },
+    {
       "_key": "4a3d3d586f167ba5f1f144dc9f790194",
       "reason": "Types the filtered layer list drawn onto the canvas."
     },
@@ -371,6 +420,10 @@
     {
       "_key": "715b0fbf95b6d901c0aa0adeeec8fbde",
       "reason": "Builds the new file contents, keeping the frontmatter intact, before the write."
+    },
+    {
+      "_key": "797574ff9f4815424b6af2e07ec4e3cd",
+      "reason": "InteractionsPane uses PaneTab as the type of its tab state."
     },
     {
       "_key": "94a580406b4ff711469ee06f83f97879",
@@ -391,6 +444,10 @@
     {
       "_key": "f2a3ca29eb05eb1e0341d55da006262f",
       "reason": "Resolves which file the body write targets."
+    },
+    {
+      "_key": "f9bea4931e916e211b4151065e4e6eae",
+      "reason": "InteractionsPane mounts an Entry for the Main Session report, above the handoff routes."
     }
   ]
 }

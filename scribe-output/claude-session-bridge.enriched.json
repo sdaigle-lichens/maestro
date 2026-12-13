@@ -2,6 +2,569 @@
   "concept": "claude-session-bridge",
   "vertices": [
     {
+      "_key": "011c5ef0e6e02b23df8e6430356cc2d7",
+      "purpose": "Lists the .json file names in a directory. Returns an empty list when the directory cannot be read.",
+      "inputs": [
+        "dir: directory path"
+      ],
+      "outputs": [
+        "file names ending in .json"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function listJson(dir: string): string[]",
+      "hash_seen": "43c3880804d49050b367f69a63032233cb1e2582fabba54f3ec46588486219a1"
+    },
+    {
+      "_key": "036055ff17063bf60bc0cb824a44bd4f",
+      "purpose": "The single SessionEnd decision: a resumable end keeps all session state and appends a session-end line to log.jsonl when the session directory exists, returning no removed paths; any other end removes the session state.",
+      "inputs": [
+        "claudeDir: the project's .claude folder",
+        "sessionId: the ending session's id",
+        "reason: why the session ended",
+        "now: timestamp for the log line"
+      ],
+      "outputs": [
+        "the session paths actually removed, empty for a resumable end"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state",
+        "lifecycle"
+      ],
+      "sig_seen": "function endSessionState(claudeDir: string, sessionId: unknown, reason: unknown, now: Date = new Date()): string[]",
+      "hash_seen": "23062a068d1031ccca77ca4acece64aa71eea1c8b6c5cb843f777222e888aeab"
+    },
+    {
+      "_key": "04550cb6f9ad4612830e58fcfb923024",
+      "purpose": "Lists the sessions on disk that deleteSession would currently accept: abandoned sessions in the allowed roots, excluding the current session.",
+      "inputs": [
+        "allowedRoots: project roots to scan",
+        "options: clock, idle cap and env overrides"
+      ],
+      "outputs": [
+        "SessionRef[] of deletable sessions"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function listDeletableSessions(allowedRoots: string[], options: SessionSweepOptions = {}): SessionRef[]",
+      "hash_seen": "ceaeabec1269307275a88a8121f7efd2e3bd075ee50103dcafcc97974a8fcad7"
+    },
+    {
+      "_key": "05bd68bae200221532170a905c3438d3",
+      "purpose": "Builds the single ordered, deduplicated list of directories searched for claude: PATH entries first, then the install fallbacks, then the nvm bin directories. The same list is used as the child process PATH.",
+      "inputs": [
+        "opts: ResolveOptions with env, home, platform and systemDirs"
+      ],
+      "outputs": [
+        "array of normalised directory paths with duplicates removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function claudeSearchDirs(opts: ResolveOptions = {}): string[]",
+      "hash_seen": "7975887db65817c05f42a5a9a53bfe8b7309214fd7c8a3e47a05663f3bf3c412"
+    },
+    {
+      "_key": "09d2419205babcdf98022c0df938aaca",
+      "purpose": "Checks whether one tool call stays inside the directories a session may read. Tools with no path fall through to allow, and a call with no path for file tools is refused; a path, or a search pattern that escapes the base, outside the directories is refused with the readable list named in the reason.",
+      "inputs": [
+        "tool: tool name",
+        "input: tool arguments",
+        "directories: readable directories",
+        "cwd: working directory used to resolve relative paths"
+      ],
+      "outputs": [
+        "BoundaryDecision: allow, or out-of-scope with the resolved path and a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions",
+        "preview"
+      ],
+      "sig_seen": "function decideBoundary({ tool, input, directories, cwd }: BoundaryInput): BoundaryDecision",
+      "hash_seen": "de0c0755218ee24cb0a993e08ab2397e0af0d8b21890d7785340a19aac220702"
+    },
+    {
+      "_key": "0b423b738d79539cb39007ceae7c8062",
+      "purpose": "Returns the entrance role of a typed prompt's first word when that word starts with a slash. It lets the first prompt of a typed entrance record its name, because UserPromptSubmit fires before the expansion of the same prompt.",
+      "inputs": [
+        "prompt: the submitted prompt text"
+      ],
+      "outputs": [
+        "role, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function promptEntranceRole(prompt: unknown): SessionNameRole | null",
+      "hash_seen": "580139c73a67671c0f33db716492b2d159d1a9a479727f4a968eea127afa4b48"
+    },
+    {
+      "_key": "0f82ab3e2b7b59ec720084ff8622320c",
+      "purpose": "The result of one heartbeat tick: continue to keep running, or stop.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export type HeartbeatTickResult = \"continue\" | \"stop\";",
+      "hash_seen": "a5614e0bb89291ae02d03017536142e33c2b88654b2a9a8722431887047a473f"
+    },
+    {
+      "_key": "10467889337feefd7d286be171eff8b7",
+      "purpose": "Lists the subdirectory names of a directory. Returns an empty list when the directory cannot be read.",
+      "inputs": [
+        "dir: directory path"
+      ],
+      "outputs": [
+        "subdirectory names"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function listDirs(dir: string): string[]",
+      "hash_seen": "2f902deb3649f9fe4bd190fce31ec6e85d4eb55e7093ce7ede4fafb31a349dac"
+    },
+    {
+      "_key": "1094d5c6d3726448076e0f1d2e99009d",
+      "purpose": "Builds the spend ceilings for pane sessions from the MAESTRO_SESSION_CEILING_USD and MAESTRO_SESSION_MAX_TURNS environment variables, so a probe can lower the ceiling; invalid values fall back to the defaults.",
+      "inputs": [
+        "process environment: MAESTRO_SESSION_CEILING_USD, MAESTRO_SESSION_MAX_TURNS"
+      ],
+      "outputs": [
+        "the budget returned by paneBudget"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "budget"
+      ],
+      "sig_seen": "function sessionBudget(): import(\"../core/session-budget.js\").BudgetPolicy",
+      "hash_seen": "1f7107a71a9fc3e51a058efb34264558b1d6f9e9170039b78d4fac4dda8b46f7"
+    },
+    {
+      "_key": "1431df95bfa5171e5718eca1eaea6941",
+      "purpose": "Sends a signal to the child's whole process group so grandchildren are reached too. If the group signal fails it falls back to signalling the child alone, and it ignores a child that is already gone.",
+      "inputs": [
+        "child: the spawned ChildProcess",
+        "signal: the Node signal to send"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function signalGroup(child: ChildProcess, signal: NodeJS.Signals): void",
+      "hash_seen": "7dd017421794de793db92807f52f4a28c7b1852168fae59535184cafc97f9972"
+    },
+    {
+      "_key": "1435d4b6eea9a9ffeae2c337b99bde6d",
+      "purpose": "Creates the starting spend ledger for a session from its budget policy: zero estimated cost and zero turns, with the policy's dollar ceiling and turn limit, one allowance, and not yet ended.",
+      "inputs": [
+        "policy: BudgetPolicy with maxBudgetUsd and maxTurns"
+      ],
+      "outputs": [
+        "SessionSpend ledger"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function newSpend(policy: BudgetPolicy): SessionSpend",
+      "hash_seen": "6a2f58e1d91c3b935053fb5d07ee07b563219acd7e43ea93fdb9e934e8598c33"
+    },
+    {
+      "_key": "1bea8b06816bcfcc296cc642b4d9aea6",
+      "purpose": "Fills in the clock, the idle cap (each caller's default when not given) and this process's own session id from the environment.",
+      "inputs": [
+        "options: sweep options that may override now, idleCapMs and env",
+        "defaultIdleCapMs: the caller's default cap"
+      ],
+      "outputs": [
+        "an object with now, idleCapMs and ownId"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function resolveOptions(options: SessionSweepOptions, defaultIdleCapMs: number): { now: number; idleCapMs: number; ownId: string | undefined; }",
+      "hash_seen": "b84c343ffbfeb0d5eb3ce70116021552f39a14b56097c4fa34bbbc0dab95de30"
+    },
+    {
+      "_key": "1ce302be47f54d7ee7aae44fee7e984d",
+      "purpose": "Returns the full name record stored for a session id. Returns null when the id is invalid or no name is recorded.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "sessionId: the session id"
+      ],
+      "outputs": [
+        "StoredSessionName, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function storedSessionName(claudeDir: string, sessionId: unknown): StoredSessionName | null",
+      "hash_seen": "b97872294229cc50378cdde72023fea4a00414957129e06e39874c1785481cc7"
+    },
+    {
+      "_key": "25d5b732e8fca81195524597013cdd84",
+      "purpose": "Tests whether a path exists and is a directory. Any stat error counts as not a directory.",
+      "inputs": [
+        "p: path to check"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function isDir(p: string): boolean",
+      "hash_seen": "5f9ffeb160ac7991a5e3b1cedf73f3211e19df492f5a693f3a92e7ceab37bd9f"
+    },
+    {
+      "_key": "273a02511f5beca2c58e1ee8f643bc65",
+      "purpose": "Returns the first argument that is a non-blank string, trimmed, or null when none is.",
+      "inputs": [
+        "values: candidate strings or null or undefined"
+      ],
+      "outputs": [
+        "the first trimmed non-blank string, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function firstText(...values: Array<string | null | undefined>): string | null",
+      "hash_seen": "83d095203f8ed5e7ea01cbcf3c2800638c1ea0e341f37fecfdbb9fa037d9f3ad"
+    },
+    {
+      "_key": "283d1377587f33f78287062ea4b68944",
+      "purpose": "Records the role's derived name for a session on first entrance. A name already recorded is kept, so the first entrance wins and a custom title survives. Does nothing for an invalid id or a project without maestro.json.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "sessionId: the session id",
+        "role: worker or manager"
+      ],
+      "outputs": [
+        "the session's name after the call, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function noteEntrance(claudeDir: string, sessionId: unknown, role: SessionNameRole): string | null",
+      "hash_seen": "6017fa7f9a7e3a509077a52fd3930ebb1ecbb27ff2594f36ad00bc2c0a99e4ab"
+    },
+    {
+      "_key": "2984f65d757997012fe0015657c9f46a",
+      "purpose": "Sends one session event to the window's web contents, and does nothing if the window is gone or destroyed.",
+      "inputs": [
+        "webContentsId: target window",
+        "event: session event"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function send(webContentsId: number, event: SessionEvent): void",
+      "hash_seen": "442044db58cee3687441e728596b88e4e3632449d1d886ef580b09f452fd0028"
+    },
+    {
+      "_key": "2b23ca887d9af6a54a45019e25f9c0dd",
+      "purpose": "Decides one tool call in a pane session in a fixed order: network tools always ask; read-only tools are checked against the read boundary; everything else goes to decideWrite, and its deny becomes a question only for tools the app recognises as writes.",
+      "inputs": [
+        "tool: tool name",
+        "input: tool arguments",
+        "writable: directories the session may write",
+        "directories: directories the session may read",
+        "cwd: working directory"
+      ],
+      "outputs": [
+        "a PaneVerdict: either a settled allow or deny, or an ask with reason, denyReason, target, detail and grantable"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions",
+        "preview"
+      ],
+      "sig_seen": "function decidePaneCall({ tool, input, writable, directories, cwd }: PaneCallInput): PaneVerdict",
+      "hash_seen": "c918a9aecbe998169780041dd931e6f2a3d564032cba32682660dc53b31153c8"
+    },
+    {
+      "_key": "2bf472fd78a69d5767afca71e976897e",
+      "purpose": "Merges a patch into a session's session.json, creating the session directory first. Does nothing when the session paths cannot be resolved.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "sessionId: the session id",
+        "patch: fields to merge"
+      ],
+      "outputs": [
+        "none; writes session.json"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function patchState(claudeDir: string, sessionId: string, patch: Partial<MaestroSession>): void",
+      "hash_seen": "2beb4dde51cdb5e9b0695c056b5deef85a173bd5685325413dca5c7b69c74c2a"
+    },
+    {
+      "_key": "324f457a93c071bb7a23fae7c96af9f9",
+      "purpose": "Provides session state and actions to the window: it holds the single subscription to session events for the life of the window, routes each event to transcript, prompt, question, scope or spend state, and exposes the start, say, answer, resume, end and related calls through context.",
+      "inputs": [
+        "children: the React subtree that gets the session context"
+      ],
+      "outputs": [
+        "the SessionContext provider wrapping its children"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function SessionProvider({ children }: { children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "9cab3ba45cf69be3819f9775d7e4d39d3537e33b5d018579e3808e3391a6ae1c"
+    },
+    {
+      "_key": "32edc9dd76528d9884c7e417caf21fbb",
+      "purpose": "Allows or denies one tool call against the session's write scope. It denies tools the session does not offer, every call when the session has no write authority, a write with no path, and any path outside the writable directories; it never returns null, so no call hangs unanswered.",
+      "inputs": [
+        "tool: tool name",
+        "input: tool arguments",
+        "writable: directories the session may write",
+        "cwd: working directory"
+      ],
+      "outputs": [
+        "WriteDecision: allow, or deny with a message the model can act on"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions",
+        "preview"
+      ],
+      "sig_seen": "function decideWrite({ tool, input, writable, cwd }: WriteScopeInput): PermissionAnswer",
+      "hash_seen": "cf1a6abb06c7c0ab2dffe28b938ab64fd8d521331c4d0534f25bf676b4019095"
+    },
+    {
+      "_key": "3b4a730474fdcdafcc3b488d47668616",
+      "purpose": "Shape of one process record: parent pid, short executable name, and the Linux start time that tells a reused pid apart.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-liveness"
+      ],
+      "sig_seen": "export interface ProcessInfo {",
+      "hash_seen": "32c4324fb79f0b5d0fd941e8313b8610a742cd58eee7c557e5189e85e19a20d7"
+    },
+    {
+      "_key": "3d7b9294ce3d76feb54d4a135f0569f4",
+      "purpose": "Rounds a dollar amount to six decimal places so a lifetime total does not drift into float noise.",
+      "inputs": [
+        "usd: dollar amount"
+      ],
+      "outputs": [
+        "the rounded number"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function round(usd: number): number",
+      "hash_seen": "551ef69b90dd6b5fa248373f5444b7296961e9bdcff172e45e27a1275a4545a8"
+    },
+    {
+      "_key": "415eab97a5b471905e47726058935345",
+      "purpose": "True only for a live session: the entry exists and has no endReason. An exhausted entry is kept as a record of the conversation but is not live.",
+      "inputs": [
+        "entry: a session entry or undefined"
+      ],
+      "outputs": [
+        "boolean type guard for LiveSession"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function isLive(entry: LiveSession | undefined): boolean",
+      "hash_seen": "bb799945b99e25b4ca318d371062d6bbfdbc533484f044be514b745af4291389"
+    },
+    {
+      "_key": "44a14b2ddbae39b75148b4ec8ca168ed",
+      "purpose": "Reads a session.json as a partial session object. Returns an empty object when the file is missing, unreadable, or not a plain object.",
+      "inputs": [
+        "statePath: path to session.json"
+      ],
+      "outputs": [
+        "partial session object, or an empty object on failure"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function readState(statePath: string): Partial<MaestroSession>",
+      "hash_seen": "22975f340edc6d9d62948cffccaca3f4fb9d0fd6009b8472938dabea77e4e0a2"
+    },
+    {
+      "_key": "468ab37fcef0566832d4b4497c4ba98f",
+      "purpose": "True when a name equals one of the two names derived from the session id, which means the user did not choose it. Non-string names are false.",
+      "inputs": [
+        "sessionId: the session id",
+        "name: candidate name"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function isGeneratedSessionName(sessionId: unknown, name: unknown): boolean",
+      "hash_seen": "d0a11fe512df089c390e2a62020a422be59cefefcf516e2ed33c035aabe369b4"
+    },
+    {
+      "_key": "4a376c0350c91b7e7bc1be4b318642a0",
+      "purpose": "Batch form of title lookup: resolves each session's title into a record keyed by sessionTitleKey, keeping sessions with no title as null so 'no title' is distinct from 'not asked'.",
+      "inputs": [
+        "refs: sessions to resolve",
+        "env: environment passed to the single-title lookup"
+      ],
+      "outputs": [
+        "Record mapping each session key to its title or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function resolveSessionTitles(refs: SessionRef[], env: Record<string, string | undefined> = process.env): Record<string, string | null>",
+      "hash_seen": "648de7d811ed2cd501970dd21bca04d3a89f0b8a24beb897f0de456a9e235302"
+    },
+    {
+      "_key": "4d573b5340a98ffe17a51606b085c03c",
+      "purpose": "Records a pid in the heartbeat pid file so that one heartbeat owns the session. It is best-effort: the directory must already exist, and a failed write returns false instead of throwing.",
+      "inputs": [
+        "pidFile: path of the heartbeat.pid file",
+        "pid: process id to record"
+      ],
+      "outputs": [
+        "boolean: true if written, false if the write failed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function writeHeartbeatPid(pidFile: string, pid: number): boolean",
+      "hash_seen": "746a574035ed7be7dff78ee3d60267400c79ea60c86860f7906125c2a4dfbcc5"
+    },
+    {
+      "_key": "54b573bd5a9e2bd39558531f82f68820",
+      "purpose": "Lists the valid session ids that have a directory under maestro_sessions, sorted. Returns an empty list when there are none.",
+      "inputs": [
+        "claudeDir: the .claude directory"
+      ],
+      "outputs": [
+        "sorted session id strings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-paths"
+      ],
+      "sig_seen": "function listSessionIds(claudeDir: string): string[]",
+      "hash_seen": "1e1ff18de002f355efb2c4cded5aab9aaa0c71c5a327ddac6d39f4170623b723"
+    },
+    {
+      "_key": "5b01c14c86605440771073001f072d6f",
+      "purpose": "Builds a liveness check for a pid that also detects pid reuse on Linux: the start time is recorded when the probe is made and must still match later. Where start times are unknown, the check falls back to plain liveness.",
+      "inputs": [
+        "pid: the process to watch",
+        "infoOf: process lookup, defaults to processInfo"
+      ],
+      "outputs": [
+        "function returning true while the process is alive and not reused"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-liveness"
+      ],
+      "sig_seen": "function parentProbe(pid: number, infoOf: (pid: number) => ProcessInfo | null = processInfo): () => boolean",
+      "hash_seen": "9cbcf300e1fbc0a4c8385a328a2ce79078aa2e15faa7d9ce041cec6c57b35ceb"
+    },
+    {
+      "_key": "625c9b92ae25adfb1872dd883d191aa6",
+      "purpose": "Reports whether a pid is running. Non-integer pids and pids of 1 or less count as not alive; EPERM counts as alive because the process exists but belongs to someone else.",
+      "inputs": [
+        "pid: process id"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function isProcessAlive(pid: number): boolean",
+      "hash_seen": "51e492aad4e57e48683600a92e1d62b8a907691368072ada4c63992498e73222"
+    },
+    {
+      "_key": "634699a42cf68a25196f9c5f4f4e12c2",
+      "purpose": "Attaches a window to a stored conversation by forking it, so the original keeps its history. It carries over no grants, write scope or spend, and posts a notice saying what was resumed.",
+      "inputs": [
+        "webContentsId: window",
+        "projectRoot: open project",
+        "id: stored session to resume"
+      ],
+      "outputs": [
+        "Promise of SessionInfo"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function resumeSession(webContentsId: number, projectRoot: string, id: string): Promise<SessionInfo>",
+      "hash_seen": "54e9ca86a3ae47389ab30b6532e4a1510db106eb65d55664bd107bbfa8b1876d"
+    },
+    {
+      "_key": "641ac33ec854180aea309ad65e51556d",
+      "purpose": "Returns the heartbeat tick interval: the value of MAESTRO_HEARTBEAT_INTERVAL_MS when it is a positive finite number, otherwise the default interval.",
+      "inputs": [
+        "env: environment variables, defaulting to process.env"
+      ],
+      "outputs": [
+        "interval in milliseconds"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function heartbeatIntervalMs(env: Record<string, string | undefined> = process.env): number",
+      "hash_seen": "74cb0fef5b73c5debcde5380fe10faeff445e4ac660e1175b54ccd430a2a5fa5"
+    },
+    {
       "_key": "6444f89a18b44e3227f1c9f46caea8c5",
       "purpose": "Turns one request kind into its fixed prompt and the paths it may touch; no branch takes prompt text from the caller, and the maestro-task kind starts with /maestro.",
       "inputs": [
@@ -22,7 +585,2074 @@
       ],
       "sig_seen": "function build(projectRoot: string, request: ClaudeRequest, opts: ResolveOptions): Promise<BuiltRequest>",
       "hash_seen": "ba11255243a3f1ddb72e6f36026beeeb0f43a86b713732a4fae4257473c3a696"
+    },
+    {
+      "_key": "6623b0d6fef967885210f4817b381f91",
+      "purpose": "Formats a dollar amount for display: negatives clamp to zero, zero shows as $0.00, amounts under a cent show four decimals, and everything else shows two.",
+      "inputs": [
+        "usd: dollar amount"
+      ],
+      "outputs": [
+        "display string such as $0.50, $0.02 or $0.004"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function formatUsd(usd: number): string",
+      "hash_seen": "da6ff980eb7201ba9e190889c6ea43f92a4d97ddd7113af3b7b1803ff1de6f14"
+    },
+    {
+      "_key": "6e5b68f1e1a15333d30d02973cbdcd30",
+      "purpose": "Runs one heartbeat step, in this order: stop if no session directory remains, so the directory is never recreated; stop without touching anything if the pid file names another process, meaning a later session took over; if the parent process is gone, mark every heartbeat dead at mtime 0 and stop; otherwise stamp every heartbeat with the current time and continue.",
+      "inputs": [
+        "input: HeartbeatTickInput with parentAlive, ownPid, pidFile, sessionDirs and now"
+      ],
+      "outputs": [
+        "continue or stop"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function heartbeatTick(input: HeartbeatTickInput): HeartbeatTickResult",
+      "hash_seen": "84a15aabfc13f0360f72c8ddc7fe8c589ddeee300a563d799a064d25d5b4323c"
+    },
+    {
+      "_key": "6f5be64c9d758865344bde4d701b1a10",
+      "purpose": "Turns a partial session state into a StoredSessionName. The name is trimmed, the role is kept only when it is worker or manager, and the custom and applied flags are true only when exactly true. Returns null when there is no name.",
+      "inputs": [
+        "state: partial session state"
+      ],
+      "outputs": [
+        "StoredSessionName, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function storedFrom(state: Partial<MaestroSession>): StoredSessionName | null",
+      "hash_seen": "249ef5f34d57ad914abca1bb5c3e88889903cc82d4560303474a94d9171c3399"
+    },
+    {
+      "_key": "706a682d490858113db9fec53e32cfc9",
+      "purpose": "Infers a name's role from its prefix: manager when it starts with the manager prefix, otherwise worker.",
+      "inputs": [
+        "name: a session name"
+      ],
+      "outputs": [
+        "manager or worker"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function roleOfName(name: string): SessionNameRole",
+      "hash_seen": "706458885174c95ba21c0b278e1f4c4615322736ef83b2fccf3de23b911b358a"
+    },
+    {
+      "_key": "71e24cdcb2c5c6867b693897574542b0",
+      "purpose": "Lists every directory holding a session's state: the resolved one, the own .claude directory when it differs, and the main checkout's directory when the state names a worktree main_root. The worktree itself is never listed, so it is left for the user to merge. Returns an empty list for an invalid id.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "sessionId: the session id"
+      ],
+      "outputs": [
+        "array of directory paths"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-paths"
+      ],
+      "sig_seen": "function sessionDirsFor(claudeDir: string, sessionId: unknown): string[]",
+      "hash_seen": "01919b3cb3281f8fd2b0293440e964472265b396d3cb4d0e825f5729a6d2a3b6"
+    },
+    {
+      "_key": "79b5e1d5d6d40e3c7e59d269f6677f39",
+      "purpose": "Reads ppid, executable name and start time for a pid from /proc/<pid>/stat on Linux. Returns null on other platforms, when the stat text is malformed, or when no such process exists. Starts no process, per the core isolation rule.",
+      "inputs": [
+        "pid: the process id to inspect"
+      ],
+      "outputs": [
+        "ProcessInfo record, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-liveness"
+      ],
+      "sig_seen": "function processInfo(pid: number): ProcessInfo | null",
+      "hash_seen": "e0032d2fd7f07ea4f85123e59e8f0668cc037510edfd87448120a5f6f21f8810"
+    },
+    {
+      "_key": "7a7a2d036983940616b57f54c63d3e3f",
+      "purpose": "The hook payload fields the session-naming code reads: event name, session id, custom title, start source and submitted prompt. Every field is optional and untrusted.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "export interface SessionNamePayload {",
+      "hash_seen": "bbc18eb100194caba9ee2fca1fe65350e371e6147d1d484ab770eed49793b3e3"
+    },
+    {
+      "_key": "7c5a3c66d941cf0a5c6250e237c13a9e",
+      "purpose": "Lists the directories a claude install may occupy beyond PATH, in priority order: the official installer target first, then the older local layout, package-manager bins, and the system directories last. On Windows it returns the LocalAppData, AppData npm and bun locations instead, and systemDirs replaces the system fallbacks.",
+      "inputs": [
+        "home: user home directory",
+        "platform: operating system name",
+        "systemDirs: optional replacement for the system directories"
+      ],
+      "outputs": [
+        "ordered array of candidate directory paths"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function fallbackDirs(home: string, platform: NodeJS.Platform, systemDirs?: string[]): string[]",
+      "hash_seen": "55a6d7ddde4aa2c949d3295b8af3a6357ac15e21d120d21dfcc540207c047195"
+    },
+    {
+      "_key": "7d51e0c5293a7bfb1bcfab9821460231",
+      "purpose": "Reads one key from a tool input record and returns it only when it is a non-blank string, otherwise null.",
+      "inputs": [
+        "input: tool input record",
+        "key: field name to read"
+      ],
+      "outputs": [
+        "the string value, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions"
+      ],
+      "sig_seen": "function str(input: Record<string, unknown>, key: string): string | null",
+      "hash_seen": "874d9c49c4ece2588079f77d8361505f27e60bdedbb2fb46ab762a1fa649e56d"
+    },
+    {
+      "_key": "7de556a413a45bec73edddc1c2a717f1",
+      "purpose": "Builds the read scope shown for one previewed run. The working directory is always listed, even when settings failed to resolve, followed by app additions, session grants and settings additionalDirectories, each attributed to its source. It also reports whether the project is readable, which write targets fall outside the scope, and the deny, ask and allow rules, capped with deny and ask kept first.",
+      "inputs": [
+        "input: ReadScopeInput with projectRoot, cwd, targets, settings, additional and granted directories, and an unresolved reason"
+      ],
+      "outputs": [
+        "ClaudeReadScope with directories, readability flags, writesOutsideReadScope, summary, capped rules, rulesOmitted, sources and defaultMode"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function buildReadScope(input: ReadScopeInput): ClaudeReadScope",
+      "hash_seen": "15a5e89edb4bdf0720bcd8f6694b525bcda0a2488c45945d25724d5bc10f410c"
+    },
+    {
+      "_key": "815c69bc49dd68181ed9d1e53492f541",
+      "purpose": "Parses session log JSONL text into entries. Blank lines, malformed JSON and any object without a string origin field are dropped.",
+      "inputs": [
+        "raw: the JSONL text of a session log"
+      ],
+      "outputs": [
+        "SessionLogEntry array"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-log"
+      ],
+      "sig_seen": "function parseLogLines(raw: string): SessionLogEntry[]",
+      "hash_seen": "a1c496bc904b09536ae668164290dd31720d0c56c117e74020f15e07f485f828"
+    },
+    {
+      "_key": "8274857b00b61a28ea4d0296bd678866",
+      "purpose": "Type guard that is true for any non-null object, used to narrow untrusted resume data before reading fields.",
+      "inputs": [
+        "value: unknown value"
+      ],
+      "outputs": [
+        "boolean, narrowing to a record"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function isRecord(value: unknown): boolean",
+      "hash_seen": "924e991c3639693416c3c0ac1382b1d360bb754ef67f2e95eb9c44f3570a3b98"
+    },
+    {
+      "_key": "847ce47d631467ed7b1acc4fd3647fe0",
+      "purpose": "Finds which settings tier supplies a value: it walks the sources from lowest to highest and returns the first whose file contains the value under the picked list. It returns null when no file contains it.",
+      "inputs": [
+        "sources: settings sources ordered low to high",
+        "pick: selects a permissions list from each source",
+        "value: the string to look up"
+      ],
+      "outputs": [
+        "{tier, file} of the first match, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function attribute(sources: SettingsSourceInfo[], pick: (s: SettingsSourceInfo) => string[], value: string): { tier: SettingsTier; file: string | null; } | null",
+      "hash_seen": "1af5d65c91f28ca256481e64eaa79e90e4310cda30736415980abb65d81638a9"
+    },
+    {
+      "_key": "863fda305e49865a7bb7022244e1bdc4",
+      "purpose": "Checks that a value is a string matching the session id pattern. The id is validated, never sanitised.",
+      "inputs": [
+        "id: any value"
+      ],
+      "outputs": [
+        "boolean type guard"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-paths"
+      ],
+      "sig_seen": "function isValidSessionId(id: unknown): boolean",
+      "hash_seen": "c42308b111df4a0890b430ac7e182161bed11bfcf86c9ad9f3551685ad6bb97b"
+    },
+    {
+      "_key": "89bdb94e3bfb1cf0ea5604a2b371ff48",
+      "purpose": "Runs the one claude invocation a previewed token authorises and streams its output. It claims the token before anything spawns, so a forged, replayed or expired token is refused with TokenRefused. Other failures, including a session error or a CLI that cannot run, come back as a resolved result with its output.",
+      "inputs": [
+        "token: the preview token",
+        "events: output and plugin-directory callbacks",
+        "deps: start function, defaulting to startAgentSession"
+      ],
+      "outputs": [
+        "Promise of ClaudeRunResult with outcome (ok, failed, cancelled or crashed), exit details, captured stdout and stderr, and argv"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function runPreviewedClaude(token: unknown, events: ClaudeRunEvents, deps: ClaudeRunDeps = { start: startAgentSession }): Promise<ClaudeRunResult>",
+      "hash_seen": "b46102169726f426c79b871fbf94ef27c25c545f6437ecc28c1c33065bbac390"
+    },
+    {
+      "_key": "8b7db1aecd6fe195d46bf5667100b7a5",
+      "purpose": "Resolves where a session's heartbeat looks: the heartbeat.pid path in the session's directory, or null for a bad session id, plus the session's directories.",
+      "inputs": [
+        "claudeDir: the claude state directory",
+        "sessionId: the session id"
+      ],
+      "outputs": [
+        "HeartbeatTargets with pidFile and sessionDirs"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function heartbeatTargets(claudeDir: string, sessionId: string): HeartbeatTargets",
+      "hash_seen": "b8010e9f9c219c043fa69655304d4ccdbb8e27325c54ec737cc8ecbffb6766ae"
+    },
+    {
+      "_key": "8dcae859ad46e610e4934c39a7e04871",
+      "purpose": "Reads a file and parses it as JSON; any failure, including a missing file or invalid JSON, yields null instead of throwing.",
+      "inputs": [
+        "p: path to a JSON file"
+      ],
+      "outputs": [
+        "the parsed value typed as T, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function readJson(p: string): T | null",
+      "hash_seen": "37a5a09285dad2809d8030d57c55772760066ba7e296a9b0edbb3b675511e2a5"
+    },
+    {
+      "_key": "8f16653867af683af0a883cb538890e5",
+      "purpose": "Parses the output of ps -o ppid=,comm= -p <pid>, the non-Linux fallback the hook script runs. The start time is always null and the name is reduced to its basename.",
+      "inputs": [
+        "out: text printed by ps"
+      ],
+      "outputs": [
+        "ProcessInfo record, or null when the line does not match"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-liveness"
+      ],
+      "sig_seen": "function parsePsLine(out: string): ProcessInfo | null",
+      "hash_seen": "3d9597890dbbd33a77d0351e7a5638c24901b7c392a817629aeb795437cafbac"
+    },
+    {
+      "_key": "8f22fb9c474bfce01d5f205c9841ba7b",
+      "purpose": "Starts a live pane session driven by a stream of user turns; returns synchronously, queues turns typed before the SDK import resolves, and reports every failure as an ended event rather than a rejection. It enforces the spend ceilings, the write scope and the read scope while the session runs.",
+      "inputs": [
+        "request: PaneSessionRequest with the cwd, additional directories, budget, effort, model, env options and emit callback"
+      ],
+      "outputs": [
+        "PaneSession handle with say, stop and close; session events are delivered through request.emit"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function startPaneSession(request: PaneSessionRequest): PaneSession",
+      "hash_seen": "dc999c91808349141bf04776046ea632ef81b238f380718372642ce040ec5391"
+    },
+    {
+      "_key": "90acddcea2eb622e8c24c8471477c1a7",
+      "purpose": "Returns the first non-blank path from the write tool's input under the known path keys, or null when the call names no path.",
+      "inputs": [
+        "input: write tool arguments"
+      ],
+      "outputs": [
+        "the path string, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions"
+      ],
+      "sig_seen": "function targetPathOf(input: Record<string, unknown>): string | null",
+      "hash_seen": "95a0cf5050d90cdf78d7cff6aa5d4b920ea51bf473053cea5b1d8e97def50188"
+    },
+    {
+      "_key": "93787c04e4679e6f8dc0b53df6aeff96",
+      "purpose": "Removes abandoned session directories across every distinct project root. It skips invalid ids and the current session, and never throws: a directory that fails to delete is left for the next sweep.",
+      "inputs": [
+        "projectRoots: project folders to sweep",
+        "options: clock, idle cap and env overrides"
+      ],
+      "outputs": [
+        "SessionSweepResult with the removed projectRoot and sessionId pairs and their count"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function sweepStaleSessions(projectRoots: string[], options: SessionSweepOptions = {}): SessionSweepResult",
+      "hash_seen": "f240c2a988cdc93389bcc0095de2e4ea513540bbbfcd3e18a976f12c8faba393"
+    },
+    {
+      "_key": "976648cfe9c3e63f8e394f2457c3cdb9",
+      "purpose": "Injection points for locating the claude CLI, so tests resolve against a fixture instead of the developer's machine. Passing an empty systemDirs list makes a test that expects no CLI anywhere ignore system-wide installs.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface ResolveOptions {",
+      "hash_seen": "b83d5241ac9e9756cf665e30cd62595b1fda2b1e00a9fe324c207ab58331985c"
+    },
+    {
+      "_key": "98efe348f565a3effeb9679a84e6a3c4",
+      "purpose": "Reads a session's heartbeat file and says whether the session is live: true if its mtime is within the stale window, false if older. It returns null when no heartbeat file exists, so the caller falls back to the log rule. A stale heartbeat counts as dead even when the log is fresh, which lets an ended session be reclaimed at once.",
+      "inputs": [
+        "dir: session directory",
+        "now: current time in ms, defaulting to Date.now()"
+      ],
+      "outputs": [
+        "true (live), false (stale), or null (no heartbeat file)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function heartbeatVerdict(dir: string, now: number = Date.now()): boolean | null",
+      "hash_seen": "b166458d235309c44f04ed54c3d59c9dd23ec581e1e4c191fec370f95f126c0c"
+    },
+    {
+      "_key": "99cb72b2df922c1d9483d79354a452f5",
+      "purpose": "Derives the generated name from a session id: maestro- plus the first 8 characters for a worker, maestro-mgr- plus the same for a manager. Returns null when the id is invalid.",
+      "inputs": [
+        "sessionId: candidate session id",
+        "role: worker or manager"
+      ],
+      "outputs": [
+        "generated name string, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function sessionNameFor(sessionId: unknown, role: SessionNameRole): string | null",
+      "hash_seen": "cdd943823526cf7da6dc39d3890ad17d2271a42f573c2c7ce0d3ea620369ea77"
+    },
+    {
+      "_key": "9b066380e7159bda10759a772a76e3e6",
+      "purpose": "Formats a dollar amount for a session header: zero as $0.00, sub-cent amounts with four decimals, everything else with two. It only renders; the spend figures are decided in main, not here.",
+      "inputs": [
+        "value: a dollar amount, clamped to zero when negative"
+      ],
+      "outputs": [
+        "the formatted dollar string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function usd(value: number): string",
+      "hash_seen": "5a67f470530310973dd3b7b9b107d5f6bd0ea1117c94554f45a8be58d7026ef1"
+    },
+    {
+      "_key": "a41c73bdb2fdcf077b1f9f8b389b3253",
+      "purpose": "Stops the run registered under a token: it closes the session, sends SIGTERM to the process group, and schedules SIGKILL after a grace period if anything remains. It returns false when no run is registered under that token.",
+      "inputs": [
+        "token: the run's token"
+      ],
+      "outputs": [
+        "boolean: true if a run was found and stopped, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function cancelClaudeRun(token: string): boolean",
+      "hash_seen": "c192f5c51ef1437601bc76fc96a0c657f3d18750f0705dc0c680a0a93a69e7da"
+    },
+    {
+      "_key": "a5ce3bb776ca52b244d6e515420adc89",
+      "purpose": "Reports whether a session directory may be deleted: it must be a real directory, not a symlink, with a last activity older than the idle cap. Any doubt, including a missing activity time or a future timestamp, returns false.",
+      "inputs": [
+        "dir: session directory",
+        "now: current time in ms",
+        "idleCapMs: idle time that counts as abandoned"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function isAbandoned(dir: string, now: number, idleCapMs: number): boolean",
+      "hash_seen": "ea6f98b4b2415e6f7335686b8c40f8da68392e058826eacbb876435d05d972e1"
+    },
+    {
+      "_key": "a7aeb15203e27e437b2c684a68ce0da8",
+      "purpose": "Returns the labels picked for one question, or an empty list when nothing is picked yet, so a single-select card can read its current answer.",
+      "inputs": [
+        "picked: the picks made so far, keyed by question index",
+        "at: the index of the question to read"
+      ],
+      "outputs": [
+        "the picked labels for that question, or []"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function chosen(picked: Picked, at: number): string[]",
+      "hash_seen": "37a56e6f018526d593de3f6951bb4ef3c083bbb757cd4acc4b6a833ee597e6fa"
+    },
+    {
+      "_key": "ac1b585055e7f6830e2ca5a4a5775b72",
+      "purpose": "Finds the claude process to watch by walking up from the hook's parent and skipping shell levels, at most four. An exec-form plugin hook already has claude as its parent; a project-local command string may sit under a shell. Returns startPid when no process info can be read.",
+      "inputs": [
+        "startPid: the hook's parent pid",
+        "infoOf: process lookup, defaults to processInfo"
+      ],
+      "outputs": [
+        "pid of the claude process to watch"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-liveness"
+      ],
+      "sig_seen": "function watchedPid(startPid: number, infoOf: (pid: number) => ProcessInfo | null = processInfo): number",
+      "hash_seen": "9ab8fe23ad7f23e01366796b8b359a7cc05fec4f380692a6a45e5721196ebf49"
+    },
+    {
+      "_key": "ac779399e2c1c633879b0766fce6c956",
+      "purpose": "Builds the table of this project's own skills under .claude/skills for tagging, with each skill's description and existing project and agent tags. It drops skills the project has switched off and sorts by id. It reads the skill files directly rather than through discoverSkills so this module does not import child_process.",
+      "inputs": [
+        "projectRoot: path of the project whose .claude/skills folder is read"
+      ],
+      "outputs": [
+        "sorted array of {id, description, projectTags, agentTypes} entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function projectSkillsForTagging(projectRoot: string): Promise<{ id: string; description: string; projectTags: string[]; agentTypes: string[]; }[]>",
+      "hash_seen": "d82f706cc6bef962ed88c227697e9c895dfed5145cebf18894b26f91a9a829b4"
+    },
+    {
+      "_key": "ad94fb0c8fb8d3c18d4c61e758e0ab72",
+      "purpose": "Recovers the name a session had before its session directory was swept. It checks the main checkout's claims first, for a claim held by this session that recorded a name, then the epics whose manager or worker matches the derived name. Returns null when nothing matches.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "sessionId: the session id"
+      ],
+      "outputs": [
+        "{ name, role } or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming",
+        "claims"
+      ],
+      "sig_seen": "function rederiveSessionName(claudeDir: string, sessionId: unknown): { name: string; role: SessionNameRole; } | null",
+      "hash_seen": "1dcb4ef0717977209573022f2297428e88ac85916388d70443c23ed680e4c923"
+    },
+    {
+      "_key": "aff8b474a9e6a628954ed6077b139184",
+      "purpose": "Returns the trimmed string value, or an empty string for any non-string value.",
+      "inputs": [
+        "value: any value from a question payload"
+      ],
+      "outputs": [
+        "trimmed string, or empty string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prompt-builder"
+      ],
+      "sig_seen": "function text(value: unknown): string",
+      "hash_seen": "8a9e5bbfde79a4c0667d3f4704646a596f2db4442c0d5640ecbca7d0cd8c025c"
+    },
+    {
+      "_key": "b14fe3dba5b514bfcc975055fd5dc904",
+      "purpose": "Builds the dir, log, state and tasks paths for a session id without creating anything. It reads at most one pointer file, so a session moved into a worktree resolves into that worktree's folder. Returns null for an invalid id.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "id: the session id"
+      ],
+      "outputs": [
+        "SessionPaths, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-paths"
+      ],
+      "sig_seen": "function sessionPathsFor(claudeDir: string, id: unknown): SessionPaths | null",
+      "hash_seen": "f4cccd7ab219a440f4ca1a4dbf723d9eda03a5330b66f18920dea14fe1f54686"
+    },
+    {
+      "_key": "b4199b978d92daebdc78ca1adb440eab",
+      "purpose": "Supplies the settings port the composition root hands to the preview, so the app's single wiring point provides the capability. Its resolve step reads the effective settings for a working directory.",
+      "inputs": [],
+      "outputs": [
+        "SettingsPort whose resolve(cwd) returns the effective settings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function nodeSettings(): SettingsPort",
+      "hash_seen": "ccfd9365821da84ff8bc55b94bb8a34f61d3570246756c645f9159d3d0a71ee4"
+    },
+    {
+      "_key": "b49b37fc1729d8401c0123db0240b7d4",
+      "purpose": "Starts a pane session for a window by first ending any existing session there, so a window never holds two transcripts.",
+      "inputs": [
+        "webContentsId: window",
+        "projectRoot: open project"
+      ],
+      "outputs": [
+        "Promise of SessionInfo"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function startSession(webContentsId: number, projectRoot: string): Promise<SessionInfo>",
+      "hash_seen": "30703faee175f1d5383cf94677d587d95faecc8a467380c819649b89a2b9144e"
+    },
+    {
+      "_key": "b9ad380668d439d6a70855525a512581",
+      "purpose": "Deletes one named session when its project root is allowed, its id is valid, it is not the current session, and it is abandoned. Each refusal returns a specific reason: invalid, own-session, not-found, running or failed.",
+      "inputs": [
+        "allowedRoots: roots the caller may touch",
+        "projectRoot: project of the session",
+        "sessionId: session to delete",
+        "options: clock, idle cap and env overrides"
+      ],
+      "outputs": [
+        "DeleteSessionResult with removed and, when false, a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function deleteSession(allowedRoots: string[], projectRoot: string, sessionId: string, options: SessionSweepOptions = {}): DeleteSessionResult",
+      "hash_seen": "d58251461066eed82c2263960c066d3cbdd705c295c204dd9202dfd8213157e5"
+    },
+    {
+      "_key": "ba96631ccec0d3d0f41be3c5bfc000c7",
+      "purpose": "Ends a window's session: removes its entry, closes the SDK session and terminates the child process group.",
+      "inputs": [
+        "webContentsId: window"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function endSession(webContentsId: number): void",
+      "hash_seen": "9616117f5466ee22dccc67d41366fb778ac4017922a68da8d88239761dc0c69b"
+    },
+    {
+      "_key": "bbf485def16b6338c73b11bf09943c66",
+      "purpose": "Normalises a settings file's permissions block into plain lists for additionalDirectories, allow, deny and ask, and a defaultMode string or null. Absent or malformed entries become empty values, never undefined.",
+      "inputs": [
+        "settings: parsed settings object with an optional permissions record"
+      ],
+      "outputs": [
+        "SettingsPermissions with the four lists and defaultMode (string or null)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function permissionsOf(settings: { permissions?: Record<string, unknown> } | undefined): SettingsPermissions",
+      "hash_seen": "4ce0e8f7df1c13b57a7d610fcb0efa8c9c2fdf4c87a5b2c65fe4b7dd1117cadf"
+    },
+    {
+      "_key": "bc37563a64ee94760dad69e48360964f",
+      "purpose": "What a session's session.json says about its name: the name, its role, whether the user chose it, and whether it was already applied. Null in the reader means no name is recorded.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "export interface StoredSessionName {",
+      "hash_seen": "2dc21298f2bd33f2fff3c8cae0388cdcb930e438fe28508debd08181edbcebde"
+    },
+    {
+      "_key": "bca259bfae8792e5aecde4e520a4deb8",
+      "purpose": "Builds the session header for one session id, or for the session that would be started when there is none: spend, resumability, readable and writable scope, tools and skills. A write directory is added only when no directory already in scope contains it.",
+      "inputs": [
+        "projectRoot: open project",
+        "entry: the live session entry, or null"
+      ],
+      "outputs": [
+        "Promise of SessionInfo"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state",
+        "budget"
+      ],
+      "sig_seen": "function describeSession(projectRoot: string, entry: LiveSession | null): Promise<SessionInfo>",
+      "hash_seen": "0d4f170ceb6a7404d5d64fabc607f8d00ecc597c769eafb24c2895100b773d4a"
+    },
+    {
+      "_key": "bf197f6513dad5e092b6c7e6d1c64137",
+      "purpose": "The one place a pane session is opened: it builds the live entry, wires the SDK session's events into the window, reaps the child when the session ends, keeps a ceiling-ended session for Continue, and returns only a description when no CLI is installed.",
+      "inputs": [
+        "webContentsId: window",
+        "projectRoot: open project",
+        "carried: grants, writes, spend, effort, model, resume id, fork and pacing carried from an earlier session"
+      ],
+      "outputs": [
+        "Promise of SessionInfo"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state",
+        "budget"
+      ],
+      "sig_seen": "function openSession(webContentsId: number, projectRoot: string, carried: CarriedSession): Promise<SessionInfo>",
+      "hash_seen": "6968805f2f0bdc802030a665df90254c92becf3f329ccf7a01d3ba6873e19cca"
+    },
+    {
+      "_key": "c318cd238dd7ad9ae57951c5850915e3",
+      "purpose": "Type for where one heartbeat tick looks, re-resolved on every tick so a worktree move relocates the session's state: the pid file path, or null for a bad session id, and every session directory, whether or not it exists yet.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface HeartbeatTargets {",
+      "hash_seen": "6f07a25d725ceb511836b0219b578edc0d15e971d3c705c9df0766614be128e4"
+    },
+    {
+      "_key": "c389bfb3941cd1a5dd2051f7bebdb4a9",
+      "purpose": "Recursively deletes every state directory of one session; the first failure throws, as fs.rmSync does.",
+      "inputs": [
+        "claudeDir: the project's .claude folder",
+        "sessionId: session to remove"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function removeSessionDirs(claudeDir: string, sessionId: string): void",
+      "hash_seen": "b20e700f4ab1606fc3dbabba28d45a7e4de23edaf8ee0c165b11f1ab762b4bb9"
+    },
+    {
+      "_key": "c4a65cb0993290d3ba850f03b59d32f6",
+      "purpose": "Maps a skill or command name to the role it enters as: maestro gives worker, maestro-manager gives manager. Tolerates a leading slash and a plugin namespace; anything else gives null.",
+      "inputs": [
+        "name: skill or command name"
+      ],
+      "outputs": [
+        "worker, manager, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function entranceRoleFor(name: unknown): SessionNameRole | null",
+      "hash_seen": "fe32e2f4620c3084800bb7a4dc4ce842135d4361cbb15e29e56b069fa668eb77"
+    },
+    {
+      "_key": "caac697f1016c3c7484a3e5d94e5ac39",
+      "purpose": "Lists the marketplaces the user registered as directory sources, so a session can read the marketplace it is asked about. Main resolves the list itself, so no path comes from the renderer.",
+      "inputs": [
+        "none: reads the registered marketplaces"
+      ],
+      "outputs": [
+        "array of {path, note} for each marketplace"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions"
+      ],
+      "sig_seen": "function additionalDirectories(): { path: string; note: string; }[]",
+      "hash_seen": "1706bad6e3d86c53fca0acbaf22881a5c91a1f37db8892b860cd2f9d1e8612d5"
+    },
+    {
+      "_key": "cbc02975185090f3025be1066bac9591",
+      "purpose": "Chooses which project's .claude the name hook works on. It takes the first candidate project that already records a name for this session, so a rename made from a subfolder or another checkout reaches the right record. With no record anywhere it takes the first candidate. Returns null when this is not a Maestro project.",
+      "inputs": [
+        "cwd: the session's working directory",
+        "sessionId: the session id",
+        "projectDirEnv: optional CLAUDE_PROJECT_DIR value"
+      ],
+      "outputs": [
+        "project directory, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function sessionProjectDir(cwd: string, sessionId: unknown, projectDirEnv?: string): string | null",
+      "hash_seen": "54dbe43c5069c1e9dcc1611c05411d4b1650aa2cda64f4eed5360f9def0b6665"
+    },
+    {
+      "_key": "cbfaa66d83023f0e653b550496bd0ec0",
+      "purpose": "Sets the heartbeat file's mtime in a session directory to the given time, creating the file if needed. Errors are swallowed because the next tick tries again.",
+      "inputs": [
+        "dir: session directory",
+        "atMs: timestamp in milliseconds"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function stamp(dir: string, atMs: number): void",
+      "hash_seen": "40f478452853b6eadd855abc5035b8d56ad63d68dc1294348aa0a01632c2c34d"
+    },
+    {
+      "_key": "d01b5df88b5832e67cbdc28dfbd23df0",
+      "purpose": "Checks whether a child path is the same as the parent or lies inside it. The check is lexical only, so no file is stat-ed and a missing path can still match.",
+      "inputs": [
+        "parent: directory path",
+        "child: path to test"
+      ],
+      "outputs": [
+        "boolean: true if child is parent or inside it, false if either is empty or it lies outside"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function withinDirectory(parent: string, child: string): boolean",
+      "hash_seen": "4c5c142081e4da13b1dcfea987d66edb4fa5facae5ed99dc71b787dbc0c4ac4a"
+    },
+    {
+      "_key": "d465ac8febd04b6e187b2fbdb7741372",
+      "purpose": "Gives the words for a write scope, used in the header and shown to the model: a directory scope means the directory and everything under it, and any other scope means this one file only.",
+      "inputs": [
+        "scope: the handoff scope, directory or file"
+      ],
+      "outputs": [
+        "scope description string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function writeScopeNote(scope: HandoffContext[\"scope\"]): string",
+      "hash_seen": "6103f329ace065e19351127872bd0a02f84fa0ffc1ee90551e3acbd669d2419e"
+    },
+    {
+      "_key": "d52cc387ea43b80b6d97dd8e257b83ab",
+      "purpose": "Decides the sessionTitle a SessionStart or UserPromptSubmit hook should emit, and records state as it goes. A custom title becomes the stored name. SessionStart re-applies the name every time; UserPromptSubmit applies it once. Non-Maestro sessions get null and nothing is written.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "payload: the hook payload"
+      ],
+      "outputs": [
+        "title to emit, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function titleFor(claudeDir: string, payload: SessionNamePayload | null | undefined): string | null",
+      "hash_seen": "c843c2ca48b9a6f0c6e6a2c89e6348b5c590f22a8e9b5cee2124e2e4a12bc45c"
+    },
+    {
+      "_key": "d654930daa2871f84dbaca16c192ea18",
+      "purpose": "Stops a child's process group in two steps: SIGTERM now, then SIGKILL after a grace period if it is still running. The pane teardown uses it because closing the SDK query does not reach the child's grandchildren. The grace timer is unref'd so it does not hold the process open.",
+      "inputs": [
+        "child: the spawned ChildProcess"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "preview"
+      ],
+      "sig_seen": "function terminateChildGroup(child: ChildProcess): void",
+      "hash_seen": "ae3a2b828fd6d093c4ab2a8f3534a55e3849ff77a2a921ad1aae81dd438d0d8b"
+    },
+    {
+      "_key": "da6bef6a22d58a0c028c0db9f3b5ee62",
+      "purpose": "Builds the environment for the claude child process from scratch rather than inheriting the parent's. It deletes billing API key variables so that no API bill can be incurred, and sets PATH to the expanded list the CLI search uses. It also reports which keys were dropped and which other provider variables are set.",
+      "inputs": [
+        "opts: optional resolve options, including an env override"
+      ],
+      "outputs": [
+        "the child env, the list of dropped billing keys, and the other provider variables present"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "child-env",
+        "billing-guard"
+      ],
+      "sig_seen": "function agentChildEnv(opts: ResolveOptions = {}): AgentChildEnv",
+      "hash_seen": "f736f831472f075f8ccdc5495abb039b4ef58eeea2269169f4ee43f753ffd569"
+    },
+    {
+      "_key": "dbef9a3cffafa739114822a905bf6196",
+      "purpose": "Finds the claude binary by searching the search directories for the platform's binary names. It never throws and never spawns a process; an unreadable directory simply has no match.",
+      "inputs": [
+        "opts: optional ResolveOptions for env, home, platform and systemDirs"
+      ],
+      "outputs": [
+        "ClaudeCli result giving where claude was found, or the places it was not"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function resolveClaudeCli(opts: ResolveOptions = {}): ClaudeCli",
+      "hash_seen": "173a6a3b6b50d01d6a1b991b6d452f84312dd79cfe8e4e5f8e4849cc4abdf7ad"
+    },
+    {
+      "_key": "e47877180d42f074e23f92175d713152",
+      "purpose": "Starts a Claude session for a previewed invocation and streams its output. It returns at once and never rejects: import failures, spawn failures, aborts and errored sessions all come back as a result with an error message. Write requests are decided by a permission callback, and each denial is reported on stderr.",
+      "inputs": [
+        "request: the session request with prompt, cwd, binary path, plugin dir, writable scope and output callback"
+      ],
+      "outputs": [
+        "an AgentSession with a result promise and a close function"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "claude-session",
+        "tool-permission",
+        "preview"
+      ],
+      "sig_seen": "function startAgentSession(request: AgentSessionRequest): AgentSession",
+      "hash_seen": "3eeeaa7bfda1f708ff2ca3c1d4d3f49093305b92d0dc34878275c81592485d50"
+    },
+    {
+      "_key": "eaea689c063795cb31e63ed5aa833cef",
+      "purpose": "Returns the trimmed session_title from a hook payload. Returns null when the title is absent, not a string, or blank.",
+      "inputs": [
+        "payload: the hook payload"
+      ],
+      "outputs": [
+        "title string, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function titleOf(payload: SessionNamePayload): string | null",
+      "hash_seen": "e809cade25042cc128fb33bc1e29c3beb08183be81567eb7006f49b2b5bf2718"
+    },
+    {
+      "_key": "ef7446e7bea44c7ef5c4bec607c09f38",
+      "purpose": "Returns the maestro_sessions folder under a .claude directory, the parent of every session directory.",
+      "inputs": [
+        "claudeDir: the .claude directory"
+      ],
+      "outputs": [
+        "path string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-paths"
+      ],
+      "sig_seen": "function sessionsRoot(claudeDir: string): string",
+      "hash_seen": "f90d0d5d4b008ea8557285dbdee40a9310831878c5a72f159364e85d727ef796"
+    },
+    {
+      "_key": "ef7706269aff033d2b3747899c0d54c9",
+      "purpose": "Input for one heartbeat tick: whether the watched claude process is alive, this heartbeat's own pid, the pid file to check ownership against, the session directories, and the current time.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface HeartbeatTickInput {",
+      "hash_seen": "01ab1e9d81b8859cf623029b97472cbc63a5e5de1be6ec858444afeb0fea9205"
+    },
+    {
+      "_key": "f196accd3477f19c840f84de30b38d16",
+      "purpose": "Normalises a title: collapses whitespace, trims it and cuts it to the maximum title length; non-strings and blank strings become null.",
+      "inputs": [
+        "v: raw title value"
+      ],
+      "outputs": [
+        "cleaned title string, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "function clean(v: unknown): string | null",
+      "hash_seen": "125da7aff8290e2ae4b45eaab51d6c7828bf515e126d7f1c019ab806f887ed0c"
+    },
+    {
+      "_key": "fb4acb1bb036a4aef547c113dbbb59e5",
+      "purpose": "Returns only the recorded name string for a session. The epic and claim CLIs prefer this name.",
+      "inputs": [
+        "claudeDir: the .claude directory",
+        "sessionId: the session id"
+      ],
+      "outputs": [
+        "recorded name, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-naming"
+      ],
+      "sig_seen": "function storedName(claudeDir: string, sessionId: unknown): string | null",
+      "hash_seen": "7407262b3d2fc93ce03a6e06f993ddfd22b66eba85d6a54774e22da87c000b96"
+    },
+    {
+      "_key": "fc1841851fa7dbf69c0e851e57f341d0",
+      "purpose": "Maps the init message's apiKeySource to a billing kind. The oauth and none sources mean the subscription. A null source means unknown. Any other value means an API key is being billed.",
+      "inputs": [
+        "apiKeySource: the apiKeySource string from the SDK init message, or null"
+      ],
+      "outputs": [
+        "subscription, api-key or unknown"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "billing-guard",
+        "claude-session"
+      ],
+      "sig_seen": "function billingFrom(apiKeySource: string | null): AgentBilling",
+      "hash_seen": "13f0741438e4f0ec2662c55f907ba324d9fcea9a913b8e2cd1a44bde8cc97599"
+    },
+    {
+      "_key": "fcae1249b87d5f9a8c60e16439076e90",
+      "purpose": "Turns a permission_denied stream event into a refusal record for refusals the SDK makes without calling canUseTool, such as a deny rule or permission mode, keeping the deciding component's type.",
+      "inputs": [
+        "message: tool_name, decision_reason, decision_reason_type and message from the stream event"
+      ],
+      "outputs": [
+        "a refusal SessionEventBody with no target, source auto, and decidedBy set to the decision reason type"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions"
+      ],
+      "sig_seen": "function autoRefusal(message: {\n  tool_name?: string;\n  decision_reason?: string;\n  decision_reason_type?: string;\n  message?: string;\n}): Omit<{ kind: \"assistant\"; seq: number; text: string; }, \"seq\"> | Omit<{ kind: \"tool\"; seq: number; tool: string; target: string | null; }, \"seq\"> | Omit<{ kind: \"refusal\"; seq: number; tool: string; target: string | null; reason: string; source: import(\"./contracts.js\").RefusalSource; decidedBy: string | null; }, \"seq\"> | Omit<{ kind: \"permission\"; seq: number; request: import(\"./contracts.js\").PermissionPrompt; }, \"seq\"> | Omit<{ kind: \"question\"; seq: number; request: import(\"./contracts.js\").QuestionPrompt; }, \"seq\"> | Omit<{ kind: \"permission-resolved\"; seq: number; requestId: string; outcome: import(\"./contracts.js\").PermissionOutcome; }, \"seq\"> | Omit<{ kind: \"scope\"; seq: number; read: import(\"./contracts.js\").ClaudeReadScope; grants: import(\"./contracts.js\").SessionGrant[]; writable: string[]; writes: import(\"./contracts.js\").SessionWrite[]; }, \"seq\"> | Omit<{ kind: \"context\"; seq: number; title: string; text: string; }, \"seq\"> | Omit<{ kind: \"notice\"; seq: number; text: string; }, \"seq\"> | Omit<{ kind: \"turn\"; seq: number; ok: boolean; error: string | null; costUsd: number | null; }, \"seq\"> | Omit<{ kind: \"spend\"; seq: number; spend: import(\"./contracts.js\").SessionSpend; }, \"seq\"> | Omit<{ kind: \"settings\"; seq: number; effort: import(\"./contracts.js\").SessionEffort; model: string | null; models: import(\"./contracts.js\").SessionModel[]; }, \"seq\"> | Omit<{ kind: \"ended\"; seq: number; error: string | null; reason: import(\"./contracts.js\").SessionEndReason; spend: import(\"./contracts.js\").SessionSpend | null; canContinue: boolean; }, \"seq\">",
+      "hash_seen": "6cbe06eb5c6c9043075cba341869d4ba46748911f8abed479822d83baeeb20c3"
+    },
+    {
+      "_key": "fe075a2cdb8309ca3dfa49a7f2566f8e",
+      "purpose": "Tells the window that the read scope changed after a grant, by sending the current read scope, grants and writable and written paths. It only sends if the session is still the one in the window.",
+      "inputs": [
+        "webContentsId: window",
+        "entry: the live session entry"
+      ],
+      "outputs": [
+        "Promise of void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions"
+      ],
+      "sig_seen": "function announceScope(webContentsId: number, entry: LiveSession): Promise<void>",
+      "hash_seen": "7f632ca180bc39c3dafffc5840bfcdbc77a97e79d83d6d7ea204e8a453889753"
+    },
+    {
+      "_key": "ff56a5ebcd2d7757ec54a8a3cfb19d8e",
+      "purpose": "Returns the trimmed text as a reason, or the fallback when the text is missing or blank, so a refusal is never an empty bare denial.",
+      "inputs": [
+        "text: candidate reason, possibly null or undefined",
+        "fallback: sentence used when text is blank"
+      ],
+      "outputs": [
+        "a non-empty reason string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "permissions"
+      ],
+      "sig_seen": "function permissionReason(text: string | null | undefined, fallback: string): string",
+      "hash_seen": "a71ae29806aafcde179f53248cdd88ea79b8a2cc1de4df14903e17dc121ffec4"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "_key": "001fef9db2a117135de5f9b0b6644206",
+      "reason": "deleteSession refuses to delete a session that isAbandoned reports as still running."
+    },
+    {
+      "_key": "02315ecbc3ab06b2d018e8805df589b6",
+      "reason": "sweepStaleSessions deletes each abandoned session through removeSessionDirs."
+    },
+    {
+      "_key": "02a20ef17393e7eddc4ba077c249d607",
+      "reason": "noteEntrance derives the name to record for the role."
+    },
+    {
+      "_key": "02e681d33389eb10365a9c9061557f43",
+      "reason": "sweepStaleSessions accepts this options type."
+    },
+    {
+      "_key": "032cfa894edff12f07ff5ba53aae02a1",
+      "reason": "resolveOptions accepts the sweep options type."
+    },
+    {
+      "_key": "03530c5994de89ac32aa7dc9e830f407",
+      "reason": "The permission callback sends a tool call's target to decideBoundary to decide whether the pane may act on it without asking."
+    },
+    {
+      "_key": "041a3977e44bf68427fa8499955b3f21",
+      "reason": "openSession accepts this carried-state type for its third argument."
+    },
+    {
+      "_key": "053e2cd0da4f6595ba72d46fb704e037",
+      "reason": "The read loop turns a permission_denied system message, an automatic denial that never reached canUseTool, into a visible refusal event."
+    },
+    {
+      "_key": "062b045e038d5b31aeffe0e8f1b488ac",
+      "reason": "Leaves out skills that the project's disable rules switch off."
+    },
+    {
+      "_key": "096b655281e71f313d77a8ba9b4d82f9",
+      "reason": "openSession builds the ceiling-ended notice text with ceilingEnding."
+    },
+    {
+      "_key": "09e9c4de97c94f4ca38b1c22c0689d47",
+      "reason": "rederiveSessionName finds the main checkout root, so it can search that checkout's claims and epics."
+    },
+    {
+      "_key": "0a2f16c9b5586479ae7c9ba31db2d076",
+      "reason": "The permission callback publishes the grant options with the question, only when the verdict is grantable and has a target."
+    },
+    {
+      "_key": "0ad6b02df0d7c4d614ef414aaad83ce7",
+      "reason": "storedSessionName reads the state file to find the recorded name."
+    },
+    {
+      "_key": "0cef594bba3f3e28735181970c301202",
+      "reason": "listDeletableSessions returns a list of this reference type."
+    },
+    {
+      "_key": "0dc2ecac1b14fbb799a6c320e3590818",
+      "reason": "SessionProvider calls the session resumeDetail operation at line 469 to load the disclosure for one resumable row."
+    },
+    {
+      "_key": "0de12d8712da72a7d7316a18a36a367b",
+      "reason": "heartbeatTick returns a HeartbeatTickResult, which is its return type."
+    },
+    {
+      "_key": "0e20271610d7756f2b786df83d65ef09",
+      "reason": "startAgentSession uses AgentSession as its return type."
+    },
+    {
+      "_key": "0f03c9eb9252114b662ed37847994c84",
+      "reason": "sessionPathsFor calls effectiveClaudeDir so it resolves a worktree pointer before building paths."
+    },
+    {
+      "_key": "0ffc691e08e125770d3aca3b9ff55f05",
+      "reason": "The permission callback's options parameter is typed CanUseToolOptions."
+    },
+    {
+      "_key": "1285a6657a17502e49f0d9ab66dad318",
+      "reason": "startAgentSession calls billingFrom to report the billing kind when the stream ends."
+    },
+    {
+      "_key": "132ab915002050f0ad00348febeeb777",
+      "reason": "runPreviewedClaude holds its run as an AgentSession, the session type it starts and awaits."
+    },
+    {
+      "_key": "1605909e55a2a4993251a2bc6da1daa8",
+      "reason": "runPreviewedClaude calls spawnClaudeChild to spawn the claude child process through the session's spawn option."
+    },
+    {
+      "_key": "170b1d76d7a7faab2e8f66a36283e893",
+      "reason": "finish records which ceiling (budget or turns) ended the session on its spend figures."
+    },
+    {
+      "_key": "187bf284addfc85fbd9968289f5b4c41",
+      "reason": "describeSession describes each grant in the header through grantNote."
+    },
+    {
+      "_key": "198e96b359ba42c374e9ecc5a2a18c6a",
+      "reason": "buildReadScope calls summarise to produce the scope's summary line."
+    },
+    {
+      "_key": "1a87b3a1b531a4c2bf6cbcc3fb08d059",
+      "reason": "resumeSession builds the disclosure of what is shown before resuming through describeResume."
+    },
+    {
+      "_key": "1ab7f571a49861eac5a3220b2eb91af1",
+      "reason": "SessionProvider's state and context use SessionContextValue as the type of the value it provides."
+    },
+    {
+      "_key": "1be46e44086c96bea9fe53b7e102d5a0",
+      "reason": "buildReadScope calls tierLabel to turn a settings tier into the label shown for an added directory."
+    },
+    {
+      "_key": "1e0e266454234f66d672937a2b288a64",
+      "reason": "buildReadScope calls attribute to find which settings file contributes each deny, ask or allow rule."
+    },
+    {
+      "_key": "1e2a21eea6d377126501e842849e4645",
+      "reason": "promptEntranceRole reuses the entrance name rules on the typed first word."
+    },
+    {
+      "_key": "20a36b081780423f44b68aebf4b55fc5",
+      "reason": "openSession returns the session header from describeSession."
+    },
+    {
+      "_key": "210d03e4fb0d0ec0ca2a8591efadca15",
+      "reason": "heartbeatTick calls stamp to set each session directory's heartbeat to the current time when it continues."
+    },
+    {
+      "_key": "223eb0e6c587a043b0f9946ed2b0f152",
+      "reason": "startAgentSession uses AgentSessionResult as the type of its result promise."
+    },
+    {
+      "_key": "2258c074d07761c4dfeb3b44d6dd2a99",
+      "reason": "openSession sets the session's ceiling through sessionBudget."
+    },
+    {
+      "_key": "22e0de792c74fe72e2f02b40e1a6c03f",
+      "reason": "describeSession uses sessionBudget for the figures when there is no session yet."
+    },
+    {
+      "_key": "230def135d400dff4623544415cd4ed9",
+      "reason": "resumeSession checks that the stored conversation may be resumed through resumableById."
+    },
+    {
+      "_key": "27aeaac8988fa7e7adc81aaebd163ba1",
+      "reason": "startSession ends any existing session in the window first, through endSession."
+    },
+    {
+      "_key": "2953587d69a68e2dc1d7f29e87b18316",
+      "reason": "endSession terminates the child's process group through terminateChildGroup."
+    },
+    {
+      "_key": "29dcc0fa323ba048eee44b812aec6333",
+      "reason": "startSession opens the new session through openSession."
+    },
+    {
+      "_key": "2a59ebbc5a88438706cb3efc49c31313",
+      "reason": "titleFor calls patchState when the title already matches the stored name, to mark it applied."
+    },
+    {
+      "_key": "2aef0ee3aa879c7b867d5a5370485439",
+      "reason": "decideBoundary returns this decision type."
+    },
+    {
+      "_key": "2b3249e211bd118d0ea836b871f7e9db",
+      "reason": "watchedPid reads a ProcessInfo for each ancestor to decide which shell levels to skip."
+    },
+    {
+      "_key": "2b427a203c070c08304057c286b20d3b",
+      "reason": "The read loop checks whether a result message ended on a budget or turn ceiling, which is not treated as a failure."
+    },
+    {
+      "_key": "2ca51f2148ddcb4dbce89a5e2321a7e0",
+      "reason": "openSession sends session events to the window through send."
+    },
+    {
+      "_key": "2cd40130bd9bceee4893fca920eb01af",
+      "reason": "listDeletableSessions accepts this options type."
+    },
+    {
+      "_key": "2e805be5e4282a1cb93482b33e11f786",
+      "reason": "openSession applies skill tag updates found in assistant text through applyUpdateSkillTagsIfAny."
+    },
+    {
+      "_key": "2f80dd2b83d519c003bfdaf5e7d96439",
+      "reason": "storedFrom builds the StoredSessionName record."
+    },
+    {
+      "_key": "303718445c2a87507d955c6b44fc2b57",
+      "reason": "sessionDirsFor calls sessionPathsFor to get the resolved directory first."
+    },
+    {
+      "_key": "306489d7c6f89df47ea072393d73e956",
+      "reason": "SessionProvider calls the session start operation at line 311 when the user starts a session."
+    },
+    {
+      "_key": "326c9b992efb8ff81d8d80114982ed63",
+      "reason": "decideBoundary accepts this input type."
+    },
+    {
+      "_key": "338a2a968ddbf298a3e3621359fb6d93",
+      "reason": "The pane takes its start request typed as PaneSessionRequest."
+    },
+    {
+      "_key": "33c1e1ef3e9b9df20dbfc4b28a06ec91",
+      "reason": "storedSessionName hands the raw state to storedFrom to get the name record."
+    },
+    {
+      "_key": "341d70628ae92e92f5e2974f802ced21",
+      "reason": "billingFrom uses AgentBilling as its return type."
+    },
+    {
+      "_key": "343cc607c602e177af58665b0912bcbb",
+      "reason": "openSession sends the ceiling-ended notice to the window through send."
+    },
+    {
+      "_key": "3500478e3261694530f1ea9ac15369c5",
+      "reason": "The read loop scans assistant text for the error that means the model does not support a pacing budget."
+    },
+    {
+      "_key": "3987f02fc1ac3218d9acae103fe9bd47",
+      "reason": "The return type of storedSessionName is the StoredSessionName record."
+    },
+    {
+      "_key": "3a08e46af849d9698d7a370701f35b42",
+      "reason": "describeSession uses withinDirectory to avoid listing a write directory that is already covered."
+    },
+    {
+      "_key": "3aab9d22862b618b036a72306798febf",
+      "reason": "SessionProvider calls the session info operation at line 301 to show what a session would be able to see before one exists."
+    },
+    {
+      "_key": "3af8060dce52378fc4e619f9c42da680",
+      "reason": "decidePaneCall hands the write-tool decision to the shared decideWrite engine so the pane and the form path agree."
+    },
+    {
+      "_key": "3bcb204fad36cf6d264204e366611691",
+      "reason": "parsePsLine builds the same record from ps output for the non-Linux fallback."
+    },
+    {
+      "_key": "3c0cf8f5c2458ec3a10d9ffecd77f732",
+      "reason": "runPreviewedClaude takes injected ClaudeRunDeps, defaulting the start function to startAgentSession."
+    },
+    {
+      "_key": "3dfc882436b160473dfbb5767581eb24",
+      "reason": "runPreviewedClaude records each run as an ActiveRun entry in the active map, keyed by token."
+    },
+    {
+      "_key": "40456dba4f09e0a3d156358afebe205b",
+      "reason": "resolveSessionTitles resolves each reference's title through resolveSessionTitle."
+    },
+    {
+      "_key": "41240ab4bc434573353103e84c7b9e2e",
+      "reason": "startAgentSession calls decideWrite in the permission callback to allow or deny each tool request."
+    },
+    {
+      "_key": "4261ae6e323679b3ffaa8b9f1e637055",
+      "reason": "rederiveSessionName rejects an invalid session id before searching."
+    },
+    {
+      "_key": "4289b068074530caba5a281a32f1ff9d",
+      "reason": "sessionPathsFor calls sessionsRoot to place the session directory under the sessions root."
+    },
+    {
+      "_key": "43da9645cfc8420c52eb5f4159fc395f",
+      "reason": "The return type of sessionPathsFor is the SessionPaths record."
+    },
+    {
+      "_key": "4416e750282e1a4399761f2e3bf1e4aa",
+      "reason": "The pane creates its permission registry with createPermissionRegistry so pending prompts can be released at teardown."
+    },
+    {
+      "_key": "444b9933ae2a5aa2f180d57d50a499af",
+      "reason": "startAgentSession calls renderAssistant to turn each assistant message into text."
+    },
+    {
+      "_key": "450c71c2108785cf72ea5577dc508d03",
+      "reason": "terminateChildGroup sends SIGTERM to the child's process group first."
+    },
+    {
+      "_key": "474cb78e88b27beca8a716e5f80f2bad",
+      "reason": "decideWrite accepts this input type."
+    },
+    {
+      "_key": "49a027a3328efdc8ccb3b339f5c2e14e",
+      "reason": "describeSession takes a live session entry as input."
+    },
+    {
+      "_key": "4c60389c1d3df54eac8073d18b1ae93d",
+      "reason": "askQuestion takes the same callback options, which give the parked question its idempotency key."
+    },
+    {
+      "_key": "4e787e3a1442208b8f0d57074ab30a5a",
+      "reason": "rederiveSessionName uses roleOfName to give the role of a claim's recorded name."
+    },
+    {
+      "_key": "4eeba9c35e6fabe9e26d27126f72758f",
+      "reason": "rederiveSessionName reads each epic's state.json to match the manager or worker."
+    },
+    {
+      "_key": "4ffc57d727b86535ff922e4ff96aeb9f",
+      "reason": "isGeneratedSessionName checks the name against both names sessionNameFor derives."
+    },
+    {
+      "_key": "5001889f38bf00d6f3530284f15c3c05",
+      "reason": "askKey reads the request id or tool-use id from the callback options to key one ask."
+    },
+    {
+      "_key": "52264ac76eff6c22fa33073f7e49e6b8",
+      "reason": "readState reads session.json through the shared JSON reader."
+    },
+    {
+      "_key": "54f3594fe41cad1bdf763e1eed65029c",
+      "reason": "announceScope recomputes the header through describeSession after the read scope changed."
+    },
+    {
+      "_key": "55bf3ad8ee55c385ed43c4e0274bc81d",
+      "reason": "sessionDirsFor calls sessionsRoot to build the main checkout's session directory from the worktree's main_root."
+    },
+    {
+      "_key": "5b56725bb7ea0e55fe9da212f97b5ba7",
+      "reason": "SessionProvider calls the session setEffort operation at line 522 to change effort from the next turn."
+    },
+    {
+      "_key": "5c7cb8249c3f0a0ace942191671e7f0c",
+      "reason": "isLive is a type guard that narrows an entry to this live session type."
+    },
+    {
+      "_key": "5cf1b055289b03383fbfc07c2873be16",
+      "reason": "resumeSession posts the resumed notice to the window through send."
+    },
+    {
+      "_key": "5eeda309f2abe9938f0cbde316eae06d",
+      "reason": "newSpend takes a BudgetPolicy, which gives its ceiling and turn limit."
+    },
+    {
+      "_key": "604d6ed8e00ec425f6de3bd3c7e9c1db",
+      "reason": "decideBoundary uses boundaryTargetOf to split the tool input into a base path and a pattern."
+    },
+    {
+      "_key": "608a6afbcd7b68fccb3b4de0a2a64a9c",
+      "reason": "resumeSession starts the forked session through openSession."
+    },
+    {
+      "_key": "60ce5a8b139ceb1ccba927f138faa113",
+      "reason": "describeSession describes each write entry through writeNote."
+    },
+    {
+      "_key": "63594a42cbf3424a7966d9eac5e5f99e",
+      "reason": "sessionProjectDir checks each candidate project for an existing recorded name."
+    },
+    {
+      "_key": "64611976de5452515e3bca59346f7387",
+      "reason": "describeSession uses newSpend to show a fresh spend when there is no session."
+    },
+    {
+      "_key": "65d7a47311d119d7b9fdd09890b31afc",
+      "reason": "runPreviewedClaude takes ClaudeRunEvents to deliver output and plugin-directory callbacks."
+    },
+    {
+      "_key": "69de5034e2ec966df3dd05c9d8f561bb",
+      "reason": "heartbeatTick takes one HeartbeatTickInput per tick."
+    },
+    {
+      "_key": "6b3931a9710f2cf1cec31c5e8c0844f0",
+      "reason": "sweepStaleSessions returns this result type."
+    },
+    {
+      "_key": "6c86c36123add6b2be0dd038072f634d",
+      "reason": "decideWrite uses targetPathOf to get the path it checks against the writable directories."
+    },
+    {
+      "_key": "6cc2f9db4672efbc51a5c9ebd744fb4b",
+      "reason": "terminateChildGroup sends SIGKILL to the group after the grace period if it is still running."
+    },
+    {
+      "_key": "6cdccaae3a086cf39e85f2eef92f9db8",
+      "reason": "decidePaneCall takes this input type as its parameter shape."
+    },
+    {
+      "_key": "6d4c665e7875cb87d1e7c19879d9efcd",
+      "reason": "The inner verdict helper inside decideBoundary builds this decision type."
+    },
+    {
+      "_key": "6ef14c429e307b346af2324241010ff6",
+      "reason": "The pane returns a PaneSession handle, which is its return type."
+    },
+    {
+      "_key": "6f3c20093928c6fde09032383a6c7165",
+      "reason": "runPreviewedClaude calls appendCapped to add stdout chunks under a size cap while tracking truncation."
+    },
+    {
+      "_key": "6fcf156ce6d7d7258d7259bcfe28e06a",
+      "reason": "decideBoundary lists the readable directories in the reason when a call has no path."
+    },
+    {
+      "_key": "6fdc53c7dc6124a440fd3d1afa7143d9",
+      "reason": "heartbeatTargets returns a HeartbeatTargets value, which is its return type."
+    },
+    {
+      "_key": "70c6cd492eac06254698da7167976234",
+      "reason": "rederiveSessionName lists the claim files to find one held by this session."
+    },
+    {
+      "_key": "714e19ff495ef1dcdc509cdd8f0e0f2a",
+      "reason": "rederiveSessionName resolves the claims folder of the main checkout's queue."
+    },
+    {
+      "_key": "728a8f6b753ae2d00c77ebbbdee24842",
+      "reason": "SessionProvider calls the session setModel operation at line 530 to change the model mid-conversation."
+    },
+    {
+      "_key": "72f7612a99044e2ee981c94cb12c31b3",
+      "reason": "SessionProvider calls the session continue operation at line 431 to carry on a conversation that stopped at its ceiling."
+    },
+    {
+      "_key": "75b4e90d91121ff5dfeb20d2fe71e2fe",
+      "reason": "deleteSession uses sessionPathsFor to locate the session's directory."
+    },
+    {
+      "_key": "76d224a49588c09f1de3ad83a9f308c9",
+      "reason": "patchState saves the merged state through writeSession."
+    },
+    {
+      "_key": "772411a081671f9c03848c50e4adf36d",
+      "reason": "titleFor calls titleOf to read the payload's session title."
+    },
+    {
+      "_key": "779619ab2188939de079c7e2f5400bae",
+      "reason": "Gives the turn event its message when the turn ended at a ceiling."
+    },
+    {
+      "_key": "77aa563619ae4d3c9f0352ab320509cb",
+      "reason": "buildReadScope calls withinDirectory to test whether each write target lies under a readable directory."
+    },
+    {
+      "_key": "782ff33100f57d5a716f1496de5d872f",
+      "reason": "The pane calls newSpend to start a spend ledger when the request does not carry one."
+    },
+    {
+      "_key": "790560e1b434825dc8801b191d349434",
+      "reason": "resumeSession builds the resumed notice text through resumedNotice."
+    },
+    {
+      "_key": "79102a7a9bca1534aec0ccc8eb660bce",
+      "reason": "parentProbe reads the start time from a ProcessInfo to detect pid reuse."
+    },
+    {
+      "_key": "7b8a6d8711aaaec593f6babdbc6395b3",
+      "reason": "startAgentSession uses AgentDenial as the type of the list of denied tool requests."
+    },
+    {
+      "_key": "7c77c3c86f8f092221dacaf6360ce0e1",
+      "reason": "claudeSearchDirs takes its options as ResolveOptions."
+    },
+    {
+      "_key": "7ce61c4b38c8dd8499923ceaba648803",
+      "reason": "sessionBudget builds its budget through paneBudget, which clamps out-of-range values."
+    },
+    {
+      "_key": "7d6969a58f2b2f116b4f7626bb8fe1dc",
+      "reason": "autoRefusal relies on permissionReason to keep the refusal reason non-empty."
+    },
+    {
+      "_key": "7f9428a20ab1012433d873a849896239",
+      "reason": "seed queues handoff text as context that does not ask the model for a turn."
+    },
+    {
+      "_key": "816235c2754d4d6254e60e1b8b900333",
+      "reason": "A write-scope refusal event names the path the refused call targeted."
+    },
+    {
+      "_key": "81fa2c023d4ef5a0f20451d934eac5c7",
+      "reason": "listDeletableSessions reads its clock, cap and own id through resolveOptions."
+    },
+    {
+      "_key": "8330317b5fe38ae3d9c3a78305a0d704",
+      "reason": "listSessionIds calls isValidSessionId to keep only directories named as valid session ids."
+    },
+    {
+      "_key": "8371a37587e5b8d718039228dfa5b9b8",
+      "reason": "sessionDirsFor calls sessionsRoot to build the session's own directory under the given claude dir."
+    },
+    {
+      "_key": "8375aa65646b154179a32a65090868bc",
+      "reason": "titleFor calls isGeneratedSessionName to tell a generated title from a custom one."
+    },
+    {
+      "_key": "842ae0e7abab9c8fe24f5916476df3dc",
+      "reason": "The pane calls accrueTurn so a completed turn's cost is added to the spend in the result branch."
+    },
+    {
+      "_key": "844d30df835e4c83bdd4421a1ab04be2",
+      "reason": "listSessionIds calls sessionsRoot to know which folder to read."
+    },
+    {
+      "_key": "8564bad4218c935c2c064ba40f3dd9df",
+      "reason": "decidePaneCall returns this verdict type, which is either settled or ask."
+    },
+    {
+      "_key": "869edb8a52e26ae54763b48de4429b04",
+      "reason": "cancelClaudeRun sends SIGTERM to the run's process group when it is stopped."
+    },
+    {
+      "_key": "8856bbf24a23edc58fcb615138a4836f",
+      "reason": "heartbeatTargets calls sessionPathsFor to resolve the session's paths, which give the pid file location."
+    },
+    {
+      "_key": "88cf905164ba9cb2c37592d0972cf23d",
+      "reason": "startAgentSession calls agentChildEnv to build the environment for the child process."
+    },
+    {
+      "_key": "8934f05ad564a97eb20fa5aa1eb0148f",
+      "reason": "resolveClaudeCli calls resolveOnPath to search the directories for the claude binary."
+    },
+    {
+      "_key": "89389005da077ce2bc5000957b29eccd",
+      "reason": "chosen reads the Picked map to get the picks for one question."
+    },
+    {
+      "_key": "8b438e7628e0d4666933d8841bb6c8ce",
+      "reason": "rederiveSessionName reads each claim file to check which session holds it."
+    },
+    {
+      "_key": "8ba304b143028b8e05b142ad8c1bf480",
+      "reason": "SessionProvider stores TranscriptEntry values as its transcript state."
+    },
+    {
+      "_key": "8f56f720ec07bbbfb4d38763adb8f911",
+      "reason": "SessionProvider calls the session resumable operation at line 455 to fetch the list of conversations that can be resumed."
+    },
+    {
+      "_key": "8f67b72353a5bac2eb58bb429216baef",
+      "reason": "decideBoundary lists the readable directories in the reason when a path is out of scope."
+    },
+    {
+      "_key": "8fffea9a36430018aeaa6683439ba1b0",
+      "reason": "deleteSession rejects a bad id up front with isValidSessionId."
+    },
+    {
+      "_key": "9397dd674dcd19d647322e36721a304b",
+      "reason": "sweepStaleSessions checks each id with isValidSessionId before touching the disk."
+    },
+    {
+      "_key": "9496d9de6517a98b7ce7ede2aa9eb9b8",
+      "reason": "claudeSearchDirs calls fallbackDirs to add the install-location fallbacks after the PATH entries."
+    },
+    {
+      "_key": "94aebc1addc023c2ebc1acbd3b4c649d",
+      "reason": "resolveSessionTitles takes a list of this reference type."
+    },
+    {
+      "_key": "95b4ab0d46843cca6b2fd9710a336c9b",
+      "reason": "resolveClaudeCli calls binaryNames to get the executable names to look for on the platform."
+    },
+    {
+      "_key": "95eb2d1620c6178085acaf4726bb5e1a",
+      "reason": "The pane calls paneBudget to turn the request's budget into the policy the ceilings are measured against."
+    },
+    {
+      "_key": "96112da1babd5e0bb545859bc08f124c",
+      "reason": "openSession starts the SDK session through startPaneSession."
+    },
+    {
+      "_key": "9745b1bde3ccbffe180bbdca5b5b49a4",
+      "reason": "patchState reads the current state before merging the patch into it."
+    },
+    {
+      "_key": "98db010f53d3a47a04add20774402b1f",
+      "reason": "rederiveSessionName derives the worker name to match against each epic's workers."
+    },
+    {
+      "_key": "9bfdec290d1b8d2f6e7271f5aed54b8b",
+      "reason": "On a first SessionStart with a custom title and no stored name, titleFor records the custom title through patchState."
+    },
+    {
+      "_key": "9cdb6e9373ec2ff3e5a4d9ede9f16540",
+      "reason": "decideWrite lists the allowed directories in the denial message when the path is outside them."
+    },
+    {
+      "_key": "9e3ab9c8bc6f156f80747f4d35832896",
+      "reason": "runPreviewedClaude calls appendCapped to add stderr chunks under the same cap."
+    },
+    {
+      "_key": "9f1298011433b66023c58d2a385cbe16",
+      "reason": "heartbeatTargets calls sessionDirsFor to list the session directories the heartbeat touches."
+    },
+    {
+      "_key": "a1d9ba80c86b1f0384f9fdc7f370b84f",
+      "reason": "rederiveSessionName derives the manager name to match against each epic's manager."
+    },
+    {
+      "_key": "a22a3ccacbccb81eeccf3e151dd49741",
+      "reason": "resolveClaudeCli takes its options as ResolveOptions."
+    },
+    {
+      "_key": "a36cc572a5670a0df1c81bc2e1c59b6a",
+      "reason": "sessionDirsFor calls isValidSessionId and returns an empty list for an invalid id."
+    },
+    {
+      "_key": "a3d16edc4aaaae18775d19184cb9bbf5",
+      "reason": "patchState creates the session directory before it writes."
+    },
+    {
+      "_key": "a48558ce9c6455ab53cfd9984bda3209",
+      "reason": "openSession spawns the child process through spawnClaudeChild."
+    },
+    {
+      "_key": "a57c9fb18c4871152e8ccf02b4305674",
+      "reason": "When a custom title differs from the stored name, titleFor records it through patchState."
+    },
+    {
+      "_key": "a77f07ef86757df7155d941b8413b90d",
+      "reason": "endSessionState branches on whether the end is resumable, which is the one decision that makes it keep state or remove it."
+    },
+    {
+      "_key": "a787712963334c9cc90e49b0f8617a1c",
+      "reason": "openSession reopens without pacing through reopenWithoutPacing when the model rejects pacing."
+    },
+    {
+      "_key": "a88727ef2fd8ffe69df07a18a48e1372",
+      "reason": "announceScope takes a live session entry as input."
+    },
+    {
+      "_key": "aaba5c893364ef7ce24a58e3a95a3e39",
+      "reason": "decidePaneCall calls describeCall to build the detail shown in the permission prompt."
+    },
+    {
+      "_key": "ae1bab39eb6210fd406ef798cb68ce06",
+      "reason": "parentProbe checks the process is still alive before comparing start times."
+    },
+    {
+      "_key": "aefe79c539f0f8a2ded83f57f4b7e63d",
+      "reason": "claudeSearchDirs calls nvmBinDirs to add the nvm bin directories to the search order."
+    },
+    {
+      "_key": "b27fde9e87d4385bb8f8ca6b3e53ca3f",
+      "reason": "askQuestion reads the questions out of the tool input, and refuses one with nothing to pick between."
+    },
+    {
+      "_key": "b280598b6965e8e583a2b502a2865a25",
+      "reason": "startAgentSession uses AgentSessionRequest as the type of its request argument."
+    },
+    {
+      "_key": "b34e4b3c922ef4685d257fe2a86adfb0",
+      "reason": "openSession sets the session's ceiling through sessionBudget."
+    },
+    {
+      "_key": "b35e999553538ae2f5e436658deddecd",
+      "reason": "rederiveSessionName lists the epic folders under the epics directory."
+    },
+    {
+      "_key": "b36c132c69aef02f2a265b216fb0f2f9",
+      "reason": "titleFor takes a SessionNamePayload as its input."
+    },
+    {
+      "_key": "b3fa70b46a7961c66997d8736a45c534",
+      "reason": "decideWrite lists the allowed directories in the denial message when no path was given."
+    },
+    {
+      "_key": "b6b063a54d7fc22dd5b5ba34167c0557",
+      "reason": "openSession passes the bundled plugin directory from bundledPluginDir so that the pane skills resolve."
+    },
+    {
+      "_key": "b6bcfa41feee466325c7e49f348f57cc",
+      "reason": "processInfo returns a ProcessInfo record, so the type describes its result."
+    },
+    {
+      "_key": "b6f6acc56ec025d3c94ef1fc68740b07",
+      "reason": "On a first SessionStart with no stored name, titleFor records the re-derived name through patchState."
+    },
+    {
+      "_key": "b7720ea2c62202050d0b2f9715963291",
+      "reason": "sweepStaleSessions returns this result type, the same as the other result reference."
+    },
+    {
+      "_key": "b7d78da54d37fee73d16a1b35c96e183",
+      "reason": "buildReadScope takes its input as ReadScopeInput."
+    },
+    {
+      "_key": "b96a94d179a73ee6ac3cf0f87229b029",
+      "reason": "SessionProvider calls the session stop operation at line 537 to stop a running turn."
+    },
+    {
+      "_key": "ba49578810f877a72119e07f1ed078d9",
+      "reason": "describeSession uses paneSessionTarget to report whether the CLI is available."
+    },
+    {
+      "_key": "baf1ed31c5d09cb6ab9215aab084b358",
+      "reason": "SessionProvider stores TranscriptEntry values as its transcript state."
+    },
+    {
+      "_key": "bbb07cec93ab8925ae045c8f944d72d7",
+      "reason": "decidePaneCall lists the writable directories in the ask reason, so the user sees what is currently allowed."
+    },
+    {
+      "_key": "be03b01a0828dcadbaf5f9e3b1dca86b",
+      "reason": "When no name is stored on SessionStart, titleFor calls rederiveSessionName to recover one."
+    },
+    {
+      "_key": "bec0481564f7e9ea39a408e52dd01cec",
+      "reason": "Reads the project's own skills from .claude/skills."
+    },
+    {
+      "_key": "bf4a135e6ff56996426b35317c1fae31",
+      "reason": "listDeletableSessions includes a session only when isAbandoned reports it as idle."
+    },
+    {
+      "_key": "bf6732eeea06f4a300a1f6960ba11cff",
+      "reason": "deleteSession performs the actual deletion through removeSessionDirs."
+    },
+    {
+      "_key": "bf9ba01bfcc1e04e11427bdac5d44c0c",
+      "reason": "The pane calls agentChildEnv to build the child process environment from the request's env options."
+    },
+    {
+      "_key": "bfc7e7122ab9bf8f9b0a1c807433d12d",
+      "reason": "openSession passes the marketplace directories from additionalDirectories as the session's extra readable paths."
+    },
+    {
+      "_key": "c077939b40109ebee5214fb14b0359fc",
+      "reason": "SessionProvider reads the currently open project from useProject."
+    },
+    {
+      "_key": "c0d24c81bab669b75f3b298f156e9529",
+      "reason": "titleFor calls resolveSessionId to get the session id from the payload."
+    },
+    {
+      "_key": "c0d94e081005fe150c7891d80c58bd40",
+      "reason": "titleFor marks the name applied through patchState before emitting it."
+    },
+    {
+      "_key": "c2479675b796ddc0547f25679bff7eb3",
+      "reason": "storedName returns only the name field of the full stored record."
+    },
+    {
+      "_key": "c28823e3c1b0c7f5531573a358890daf",
+      "reason": "SessionProvider calls the session answerQuestion operation at line 403 to send the user's choice for a parked question."
+    },
+    {
+      "_key": "c3678a33282aaf188be4dc4ca3f5f566",
+      "reason": "isAbandoned takes the idle time from lastActivityMs, so it knows when the session was last used."
+    },
+    {
+      "_key": "c38f1c60e7962cfbc266d351a29172bb",
+      "reason": "SessionProvider calls the session answer operation at line 386 to send the user's choice for a parked permission prompt."
+    },
+    {
+      "_key": "c533578f90f3d33672782d583525c672",
+      "reason": "runPreviewedClaude calls claimInvocation to claim the token before anything spawns, refusing forged or replayed tokens."
+    },
+    {
+      "_key": "c55ddbf0f520c51e22fae5d2f0dbe808",
+      "reason": "decideWrite uses withinDirectory to test whether the target lies inside a writable directory."
+    },
+    {
+      "_key": "c5dd5335f1017bf78172dfb5471002cd",
+      "reason": "Gives the permission prompt its reason, with a default sentence when the verdict has none."
+    },
+    {
+      "_key": "c785f903ddf95333464d149df6e4372d",
+      "reason": "openSession returns the header from describeSession once the session is open."
+    },
+    {
+      "_key": "ca768a047107532a8facbd3f20b59246",
+      "reason": "sweepStaleSessions uses sessionPathsFor to find each session's directory."
+    },
+    {
+      "_key": "ca8c5ed70f344b2d08255dc5cfe3f6f9",
+      "reason": "openSession creates a fresh spend record with newSpend when none is carried in."
+    },
+    {
+      "_key": "cbd54775c13d48d49273d281aca39a76",
+      "reason": "agentChildEnv uses AgentChildEnv as its return type."
+    },
+    {
+      "_key": "ccc6b11a8ce1122fcaa139fcb3e24e07",
+      "reason": "sweepStaleSessions only deletes a session that isAbandoned reports as idle past the cap."
+    },
+    {
+      "_key": "ccd2d1d6bce2fa1e1d7c5f3e5a6931d1",
+      "reason": "decideWrite returns this decision type."
+    },
+    {
+      "_key": "cd586ead6477c1d9607518f9692d71c3",
+      "reason": "titleFor calls storedSessionName to read the name already recorded for the session."
+    },
+    {
+      "_key": "ce2880494a24818f3f373a143e020f29",
+      "reason": "endSessionState needs the session's log path to append the resumable-end line."
+    },
+    {
+      "_key": "cf250f0e095a9f83b920cb25e43133fc",
+      "reason": "listDeletableSessions uses listSessionIds to enumerate sessions in each root."
+    },
+    {
+      "_key": "d0a3902bf95d0a1c26bd7bca6bcfbbe4",
+      "reason": "describeSession includes the marketplace directories through additionalDirectories."
+    },
+    {
+      "_key": "d12f84edb52e8e07f4fc0a6dfeba90db",
+      "reason": "titleOf reads the session_title field of the payload, so the payload type describes its input."
+    },
+    {
+      "_key": "d28e78ac592bebea0e17a5c4ac4350a8",
+      "reason": "Reads the saved tags of every skill, to pair them with the project skills."
+    },
+    {
+      "_key": "d47ecd88fe0424c94442185eea9af871",
+      "reason": "describeSession builds the readable scope through readScopeFor."
+    },
+    {
+      "_key": "d68b322f8ddcc8da4d9110b6d8bae4cf",
+      "reason": "startAgentSession uses AgentSessionResult as the type of its base result."
+    },
+    {
+      "_key": "d749829f526742219c0ae11bb0d6a514",
+      "reason": "announceScope sends the scope event to the window through send."
+    },
+    {
+      "_key": "d7679b9b21c17b8197a0022e3ff67a0a",
+      "reason": "deleteSession reads its defaults through resolveOptions."
+    },
+    {
+      "_key": "d8d8f5ed52d9a8951fbf0a58266a3b11",
+      "reason": "sessionPathsFor calls isValidSessionId and returns null for an invalid id."
+    },
+    {
+      "_key": "da094ac44a4e19df7bd58ee4a2384a97",
+      "reason": "listDeletableSessions uses sessionPathsFor to get each session's directory."
+    },
+    {
+      "_key": "dacd97121c39f9296fe92abc958f12d7",
+      "reason": "SessionProvider calls the session revoke operation at line 413 to remove a grant."
+    },
+    {
+      "_key": "db0a9492f4b1058b7397c9941cade677",
+      "reason": "canUseTool decides each tool call other than a question from the write scope and the readable directories: settle it, or ask."
+    },
+    {
+      "_key": "db86c3880e577f1ebd924965cfe96648",
+      "reason": "decidePaneCall sends read-only tools through the read boundary before any other check."
+    },
+    {
+      "_key": "db8cd22a80d7d5b7afe9cdc68c0d2466",
+      "reason": "noteEntrance returns early when a name is already recorded."
+    },
+    {
+      "_key": "dd333e9a9db1f7221058f0ba5309bd2d",
+      "reason": "deleteSession accepts this options type."
+    },
+    {
+      "_key": "dd4573cd993a3c065aebe4e1cac8a358",
+      "reason": "decidePaneCall uses targetPathOf to get the path it resolves for the prompt's target."
+    },
+    {
+      "_key": "ddc30bf85b0cd250de8f2e8f30c9497f",
+      "reason": "decideBoundary uses withinDirectory to test each path against the readable directories."
+    },
+    {
+      "_key": "de29153573538c120eef3793e6d086c4",
+      "reason": "Reads the project's disable rules, so switched-off skills can be left out."
+    },
+    {
+      "_key": "e01d2df7aae3b66586c5abd3c2b3cb74",
+      "reason": "openSession sets the session type to this PaneSession."
+    },
+    {
+      "_key": "e0be33761af302e8ea9025ba14258df8",
+      "reason": "sessionNameFor rejects an invalid session id before taking the first 8 characters."
+    },
+    {
+      "_key": "e15819d3c63c914b89ffdb56eb58a84a",
+      "reason": "noteEntrance rejects an invalid session id before recording anything."
+    },
+    {
+      "_key": "e1892e9314743a9fa149ea9d4acc7118",
+      "reason": "resumeSession ends the current session through endSession before forking."
+    },
+    {
+      "_key": "e1d608db3c8f8ee5023c3f5e6baa7767",
+      "reason": "announceWriteScope finds which not-yet-announced writable directory contains the target path."
+    },
+    {
+      "_key": "e2f6fe447f56767421beb914397e120c",
+      "reason": "Gives the reason sent back to the model if the user denies the call."
+    },
+    {
+      "_key": "ea33aab42d26a341ab9ccba96757f878",
+      "reason": "heartbeatTick calls stamp to set each heartbeat to mtime 0 when the parent process is gone."
+    },
+    {
+      "_key": "ea62ab3c1889ef91ba7ce34096ec7c8d",
+      "reason": "nodeSettings calls resolveEffectiveSettings with the working directory to supply the settings port."
+    },
+    {
+      "_key": "eb8c6bd44ab865204c1b6c0da8acf25e",
+      "reason": "agentChildEnv uses ResolveOptions as the type of its options argument."
+    },
+    {
+      "_key": "ec0cde200fae63400cd6431ac783f6d7",
+      "reason": "listDeletableSessions takes this reference type as its element type."
+    },
+    {
+      "_key": "ecd7ca15b94dc251ed545b31fc64da75",
+      "reason": "resolveSessionTitles builds each record key with sessionTitleKey."
+    },
+    {
+      "_key": "ed6498fe7e5b984b30a2ec5ab00cde9c",
+      "reason": "On a silent allow, the target path tells announceWriteScope whether a newly opened directory must be announced to the CLI."
+    },
+    {
+      "_key": "eed8b4bfb796b39c0d1b2ea38485aedd",
+      "reason": "noteEntrance writes the new name, role and applied flag through patchState."
+    },
+    {
+      "_key": "f099b2b1653118556d1be803e9fb32c1",
+      "reason": "A final end, which is not resumable, removes the whole session state through this function."
+    },
+    {
+      "_key": "f239f4d4a7870f09048732982a7e1513",
+      "reason": "resolveClaudeCli returns a ClaudeCli result, which is its return type."
+    },
+    {
+      "_key": "f242d06219055c876a8c764d4fbf554f",
+      "reason": "removeSessionDirs gets the list of directories to delete from sessionDirsFor."
+    },
+    {
+      "_key": "f31a86558210e6ab4fc1bddb0c95fd94",
+      "reason": "storedSessionName resolves the session's paths before reading its state."
+    },
+    {
+      "_key": "f410cf7bb9b174952842a2a2103fee8f",
+      "reason": "openSession checks the CLI through paneSessionTarget before opening anything."
+    },
+    {
+      "_key": "f4afb603f27a2092de93f52f6987322d",
+      "reason": "buildReadScope calls attribute to find which settings file sets the default permission mode."
+    },
+    {
+      "_key": "f5973f49186b45c16a3db3ed0c2d5f2e",
+      "reason": "agentChildEnv calls claudeChildPath to set PATH to the list the CLI search uses."
+    },
+    {
+      "_key": "f69555f8af0f5767f059b3154c70b74f",
+      "reason": "openSession builds its live entry as this LiveSession type."
+    },
+    {
+      "_key": "f7182d0fc4533c9fde528afa0dd3c62a",
+      "reason": "sweepStaleSessions uses resolveOptions to read the clock, idle cap and own id."
+    },
+    {
+      "_key": "f7446185fecd0c9220f1859eb12de74b",
+      "reason": "SessionProvider calls the session handoff operation at line 336 to start or reuse a session from a create form's token."
+    },
+    {
+      "_key": "f7dc99ab3107b303df0e3e08b1a52938",
+      "reason": "buildReadScope calls attribute to find which settings file adds each extra directory."
+    },
+    {
+      "_key": "f87a48d3d1acd048649d2c25c447ae0c",
+      "reason": "openSession terminates the child's process group through terminateChildGroup when the session ends."
+    },
+    {
+      "_key": "f950caedafddacf7942ce3d2a9ce5ef2",
+      "reason": "SessionProvider calls the session end operation at line 542 to end the session."
+    },
+    {
+      "_key": "f9899006d0eb3d1ff843afbc92ae61d3",
+      "reason": "openSession sends the child's spawn error to the window through send."
+    },
+    {
+      "_key": "fa6fcda0d0f2c7d3d672ed35d0053981",
+      "reason": "The pane calls assistantEvents to turn assistant messages into pane events."
+    },
+    {
+      "_key": "fadb19d42f9329059085805cd22c6ba9",
+      "reason": "SessionProvider calls the session say operation at line 365 to send one user turn."
+    },
+    {
+      "_key": "fcc1980e44383593179ff86e51067eed",
+      "reason": "resolveOptions reads the own session id through this env type."
+    },
+    {
+      "_key": "fce39f1a9c92c8e1a6206a7acf26a980",
+      "reason": "SessionProvider calls the session resume operation at line 501 to attach to a conversation the app did not start."
+    },
+    {
+      "_key": "fce9d8fe3f0c32d8177d552e7b5c7dca",
+      "reason": "The pane calls humanTurn to wrap a person's typed text as a user turn for the input queue."
+    },
+    {
+      "_key": "fd5f3f24add19efc0758597c2251ca02",
+      "reason": "sweepStaleSessions uses listSessionIds to enumerate sessions in each project."
+    },
+    {
+      "_key": "fefbb2dab6e1d17109d9fcbe9e58cc9a",
+      "reason": "startAgentSession calls billingFrom again to report the billing kind in the result."
+    },
+    {
+      "_key": "ff7e348906ce976b351fe485fc44be60",
+      "reason": "deleteSession returns this result type."
+    },
+    {
+      "_key": "ffaf015220823a35f92765f5bb5a2ff3",
+      "reason": "Checks the user's choice against the questions the model asked before the answer is sent back."
+    },
+    {
+      "_key": "ffe4cde67e76b45e6e7bf60448fb4074",
+      "reason": "cancelClaudeRun schedules SIGKILL to the run's process group after the grace period if it is still running."
+    }
+  ]
 }

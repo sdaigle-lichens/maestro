@@ -254,6 +254,24 @@
       }
     },
     {
+      "_key": "2b0631f66ca62cef7b7ed1446e479027",
+      "displayKey": "workflow-view::function::handlePoint",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "handlePoint",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 104,
+      "end_line": 115,
+      "signature": "function handlePoint(b: Box, side: string | undefined): Point",
+      "contentHash": "e1423824aa815826f4e16601b4121533ffc2c702b76ec0b03d0e39a575428017",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "2bbc5fac64d7485eafefdc4d47b3bfc3",
       "displayKey": "workflow-view::component::SkillNodeComponent",
       "concept": "workflow-view",
@@ -282,6 +300,24 @@
       "end_line": 224,
       "signature": "function renameWorkflow(idx: number, name: string): void",
       "contentHash": "5b830a6f8aff5450da711d6500f0791cddb395ac0b50e940893e0dd65124376c",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "3046807feef3f7a6adbd33fd28b83341",
+      "displayKey": "workflow-view::function::control",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "control",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 131,
+      "end_line": 142,
+      "signature": "function control(p: Point, side: string | undefined, other: Point): Point",
+      "contentHash": "bab0cb9ddbd70983f22fdfe50817ca1d7816e8fb2ac3743e314e49251810ef1d",
       "status": "live",
       "ast": {},
       "agent": {
@@ -380,6 +416,24 @@
       }
     },
     {
+      "_key": "39a331b7c7b5280a02f7be82bc23d182",
+      "displayKey": "workflow-view::function::placeConditionLabels",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "placeConditionLabels",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 220,
+      "end_line": 273,
+      "signature": "function placeConditionLabels(workflow: MaestroWorkflowV3, skillCount: SkillCount = () => 0): MaestroWorkflowV3",
+      "contentHash": "6932b430532ad1a69a2e8d076c1856ea77ad56a85b4486a55b64a4ba2f4cbb20",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "39d189c24f341248e98d04ab5d735e82",
       "displayKey": "workflow-view::function::reloadFromDisk",
       "concept": "workflow-view",
@@ -434,6 +488,24 @@
       }
     },
     {
+      "_key": "3bd8b55aa4dc3564c7b88bc33c7a9699",
+      "displayKey": "workflow-view::type-def::Point",
+      "concept": "workflow-view",
+      "type": "type-def",
+      "name": "Point",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 77,
+      "end_line": 80,
+      "signature": "interface Point {",
+      "contentHash": "a53ef2ed0f3ac53d720085754c7724340e3ca13d11f47a7002051fbf925864a2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "3e4ccad1b38023f1a072c890023e792a",
       "displayKey": "workflow-view::hook::useColorMode",
       "concept": "workflow-view",
@@ -462,6 +534,24 @@
       "end_line": 179,
       "signature": "function isSuccessEdge(e: Edge): boolean",
       "contentHash": "d5864d9f3c754bf60f54032369edb9116c7a4550bfafe28c5c049dd57dddc98b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "42690bd05c619e01dc4811b712cb7ca7",
+      "displayKey": "workflow-view::type-def::Box",
+      "concept": "workflow-view",
+      "type": "type-def",
+      "name": "Box",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 70,
+      "end_line": 75,
+      "signature": "export interface Box {",
+      "contentHash": "7285a36170695d5577285389a89ea7ab003fb43275328f85d14c68fb70ee6666",
       "status": "live",
       "ast": {},
       "agent": {
@@ -506,6 +596,42 @@
       }
     },
     {
+      "_key": "49d749884f930d248c36361064c3fa9e",
+      "displayKey": "workflow-view::function::padY",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "padY",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 92,
+      "end_line": 94,
+      "signature": "function padY(b: Box, pad: number): Box",
+      "contentHash": "26ef918a49eaa039e026c8e43fa1666adb61a8d301eb940d4537b9f09eeeb608",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "5464b10831efb241420802a71b378bf4",
+      "displayKey": "workflow-view::function::overlaps",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "overlaps",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 87,
+      "end_line": 89,
+      "signature": "function overlaps(a: Box, b: Box): boolean",
+      "contentHash": "b17d1664b25a9a3e3b32d850ab1c1d35f08c9858de2fc94347d0ae65cccfec09",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "59a396c08e3ab23ece6b5c2aa6a23ed6",
       "displayKey": "workflow-view::function::applyDagreLayout",
       "concept": "workflow-view",
@@ -516,6 +642,24 @@
       "end_line": 102,
       "signature": "function applyDagreLayout(nodes: Node[], edges: Edge[]): Node[]",
       "contentHash": "566bd63dbf8afc297d535f0887f6960ad2069f3926e12fd92b54f2c40d932a9b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "60a0bbe16a1fdf4579d35849ebe27d17",
+      "displayKey": "workflow-view::function::controlOffset",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "controlOffset",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 127,
+      "end_line": 129,
+      "signature": "function controlOffset(distance: number): number",
+      "contentHash": "84ac4017339699cfbe2459f64eb556caa582557c118c8ec3c14b7c5bc31e55ff",
       "status": "live",
       "ast": {},
       "agent": {
@@ -578,6 +722,24 @@
       }
     },
     {
+      "_key": "6cd11e901387f50a9f256e5edb286aa6",
+      "displayKey": "workflow-view::function::nodeBox",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "nodeBox",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 96,
+      "end_line": 101,
+      "signature": "function nodeBox(n: MaestroNodeV3, skillCount: SkillCount): Box",
+      "contentHash": "0db11aad8d3e9ce21f12f700182d083a06d6c0e0c5aa5dc516a0805b4b418643",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "6e0b21968a292285466d1906e4a8aed6",
       "displayKey": "workflow-view::component::WorkflowCanvas",
       "concept": "workflow-view",
@@ -632,6 +794,24 @@
       }
     },
     {
+      "_key": "7de7b564bb75be9a9886451e3844e596",
+      "displayKey": "workflow-view::function::bezierLabelAnchor",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "bezierLabelAnchor",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 144,
+      "end_line": 154,
+      "signature": "function bezierLabelAnchor(source: Box, target: Box, sourceHandle?: string, targetHandle?: string): Point",
+      "contentHash": "fb823234f5676dcf7758cea7d8f3d73c6dd993980c263815735479525dbff1bf",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "8447d78379ebcae21c5fd613dad16993",
       "displayKey": "workflow-view::function::seedWorkflowStore",
       "concept": "workflow-view",
@@ -642,6 +822,24 @@
       "end_line": 160,
       "signature": "function seedWorkflowStore(config: MaestroConfigV3, projectRoot: string): void",
       "contentHash": "044218587d2b42d6f292ff9042a36acb099ac48e87d3552251a8faefabaf4aa7",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "852adec0ae3530b2230f2c15322402e6",
+      "displayKey": "workflow-view::type-def::SkillCount",
+      "concept": "workflow-view",
+      "type": "type-def",
+      "name": "SkillCount",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 83,
+      "end_line": 83,
+      "signature": "type SkillCount = (instanceName: string) => number;",
+      "contentHash": "ff52b23d78aea21b9fb53103f608d6bebf260c9e8f7fa29393c893d14e3755b8",
       "status": "live",
       "ast": {},
       "agent": {
@@ -920,6 +1118,24 @@
       }
     },
     {
+      "_key": "b151afa36c6916db87c48a0447024029",
+      "displayKey": "workflow-view::function::freeLanes",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "freeLanes",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 174,
+      "end_line": 194,
+      "signature": "function freeLanes(boxes: Box[]): { start: number; end: number; center: number; }[]",
+      "contentHash": "978efbd690ae1e8a5fae4a62bf0e75fd116c44e37504e3bde47ac448193ac36d",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "b746946fac5a3833930d2190b2f24e70",
       "displayKey": "workflow-view::function::setAgentsAvailable",
       "concept": "workflow-view",
@@ -966,6 +1182,24 @@
       "end_line": 382,
       "signature": "function AgentNodeComponent({\n  data,\n}: NodeProps & {\n  data: {\n    maestroNode: MaestroNodeV3;\n    instanceData?: MaestroInstanceV3;\n    onAddConditionEdge?: (id: string) => void;\n    onAddNext?: (id: string) => void;\n    isPickingConditionSource?: boolean;\n    isTerminal?: boolean;\n    isSelectedInstance?: boolean;\n  };\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "7c98fe32665571c247b6848ce9374026b7f5eaf9efb6633d111075dd47373651",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "displayKey": "workflow-view::function::labelBox",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "labelBox",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 196,
+      "end_line": 198,
+      "signature": "function labelBox(at: Point): Box",
+      "contentHash": "57622103081c515f05884d61b32138e5ac46767df64531410918d80149011c44",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1244,6 +1478,24 @@
       }
     },
     {
+      "_key": "f1a95d789087219ffb80856fd16ce3e5",
+      "displayKey": "workflow-view::function::roundToGrid",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "roundToGrid",
+      "filepath": "apps/maestro/src/core/label-layout.ts",
+      "start_line": 200,
+      "end_line": 204,
+      "signature": "function roundToGrid(v: number): number",
+      "contentHash": "e47d1d6255f3abb7b76acb525fd2234f42d1506443aa17bceecd5a6ff7d6c77a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "f6488d6bcc0f2a7f0f212431a2ffd1be",
       "displayKey": "workflow-view::component::HumanStepNode",
       "concept": "workflow-view",
@@ -1290,6 +1542,19 @@
       }
     },
     {
+      "_key": "0a09e298475e9f7637ee732625610f57",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 238,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "0ab9657703c15079770a866f6ea96b3f",
       "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
       "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
@@ -1310,6 +1575,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 855,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0d044fda2ad167c560703c8aa09902fa",
+      "_from": "vertices/bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 196,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1433,6 +1711,19 @@
       }
     },
     {
+      "_key": "18aa2d879637fefcc0a7f7c1e6b0b2c9",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/852adec0ae3530b2230f2c15322402e6",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 220,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "198ac6b5f814e8944959bb4c9db0291c",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/9810cac22aa82f7eb78c4379a7cd4787",
@@ -1492,6 +1783,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 71,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "246bfb1e311fb23468a4983e7b3acf87",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/5464b10831efb241420802a71b378bf4",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 228,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1602,6 +1906,19 @@
       }
     },
     {
+      "_key": "3202ac9fba015733c6091c15fd8d88f7",
+      "_from": "vertices/7de7b564bb75be9a9886451e3844e596",
+      "_to": "vertices/2b0631f66ca62cef7b7ed1446e479027",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 146,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3207066a293bdf15a5def27f2560be9a",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/15f1489406f54fe5151a038f9a434a5b",
@@ -1609,6 +1926,32 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 888,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "33cc288757cda046d6be211953674d5b",
+      "_from": "vertices/3046807feef3f7a6adbd33fd28b83341",
+      "_to": "vertices/60a0bbe16a1fdf4579d35849ebe27d17",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 134,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "34f75399c1abae4e0d3ff75b1e05e6dd",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 221,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1635,6 +1978,32 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 242,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "379a585c204b9a7486afe22a69899da9",
+      "_from": "vertices/7de7b564bb75be9a9886451e3844e596",
+      "_to": "vertices/3046807feef3f7a6adbd33fd28b83341",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 148,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3a6c1accbe0e8af2f20dc0afce05d63d",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/6cd11e901387f50a9f256e5edb286aa6",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 221,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1693,6 +2062,19 @@
       }
     },
     {
+      "_key": "48eb8ea94b6749d88417918360259aa4",
+      "_from": "vertices/2b0631f66ca62cef7b7ed1446e479027",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 104,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4c9713a6f612220c7a2a73256a837f06",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/0af234c70ff964d65cab8b0455557909",
@@ -1700,6 +2082,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 1331,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4f0844543702779906c452c62a34f41e",
+      "_from": "vertices/b151afa36c6916db87c48a0447024029",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 174,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1732,6 +2127,19 @@
       }
     },
     {
+      "_key": "53c92592b98357591ea0c57808c16770",
+      "_from": "vertices/bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "_to": "vertices/3bd8b55aa4dc3564c7b88bc33c7a9699",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 196,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "57ba825c74c3e93833f568aabe7628f8",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
@@ -1745,6 +2153,19 @@
       }
     },
     {
+      "_key": "5ddc270ce3b5a1ca9a365cbe2fac935f",
+      "_from": "vertices/49d749884f930d248c36361064c3fa9e",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 92,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5e18d29c178894f12daed75652725e3e",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
@@ -1752,6 +2173,32 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 1270,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5e5d897aba7ede9e21e89e5b852374f5",
+      "_from": "vertices/5464b10831efb241420802a71b378bf4",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 87,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "60cc1d0c3ce3531711475d85f5c65704",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/b151afa36c6916db87c48a0447024029",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 223,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1784,6 +2231,32 @@
       }
     },
     {
+      "_key": "68eab99518386ff56ca9d8ba946e1104",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/49d749884f930d248c36361064c3fa9e",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 227,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6feafe43f1ab8ca04f6eaf94bd35d862",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 224,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "72148c28b4c4491875dc5578168090d0",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
       "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
@@ -1791,6 +2264,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 210,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "73291992422080fa31d96b97bc6670f7",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 259,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1817,6 +2303,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 147,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7aaeb8aefc83e463b524722b183ab1be",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 260,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1992,6 +2491,19 @@
       }
     },
     {
+      "_key": "904147eb689c36f76a65717118afdeb1",
+      "_from": "vertices/6cd11e901387f50a9f256e5edb286aa6",
+      "_to": "vertices/852adec0ae3530b2230f2c15322402e6",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 96,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "935183d5642a77d79e5f7812fb0d601f",
       "_from": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
       "_to": "vertices/245d785c121becfc72c2f06ad7994307",
@@ -1999,6 +2511,32 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 15,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9417a2c7da06dc57022d0aa072843ac7",
+      "_from": "vertices/7de7b564bb75be9a9886451e3844e596",
+      "_to": "vertices/3bd8b55aa4dc3564c7b88bc33c7a9699",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 144,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "98189b98878097a22b9a95e5496a47c5",
+      "_from": "vertices/7de7b564bb75be9a9886451e3844e596",
+      "_to": "vertices/2b0631f66ca62cef7b7ed1446e479027",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 145,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2031,6 +2569,19 @@
       }
     },
     {
+      "_key": "9f41ad949ec45e2e6eccb94034f19fdc",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 226,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a071199fecb0ed31630457da5aacded4",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
       "_to": "vertices/c9bdc3e682c20ef5a444782cce68d2c9",
@@ -2044,6 +2595,19 @@
       }
     },
     {
+      "_key": "a08ea1eb1705a2a513e70715055f8dc5",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/7de7b564bb75be9a9886451e3844e596",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 236,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a0fb6821a9efca0ea0c2d1b0ebcfcd81",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
       "_to": "vertices/07d38ff1bc45224a4e5a982ac48e6901",
@@ -2051,6 +2615,45 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 124,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a1a08f1cd6b395cc096ad43b04d7b9ca",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 237,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a1be93b4535321b4a32760e758b978ba",
+      "_from": "vertices/3046807feef3f7a6adbd33fd28b83341",
+      "_to": "vertices/60a0bbe16a1fdf4579d35849ebe27d17",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 136,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a2492b3f849f1b0d26620a23b2c8e67c",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/f1a95d789087219ffb80856fd16ce3e5",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 259,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2077,6 +2680,19 @@
       "concept": "workflow-view",
       "crosses_concept": true,
       "line": 125,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a7807c4a65829405eb41c8ca510cfa83",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/5464b10831efb241420802a71b378bf4",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 227,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2142,6 +2758,19 @@
       "concept": "workflow-view",
       "crosses_concept": true,
       "line": 250,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b7ae675cde379a462e98a65a8553d4b3",
+      "_from": "vertices/7de7b564bb75be9a9886451e3844e596",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 144,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2291,6 +2920,19 @@
       }
     },
     {
+      "_key": "d5d440bb3d73ffc28796988e756611b5",
+      "_from": "vertices/3046807feef3f7a6adbd33fd28b83341",
+      "_to": "vertices/60a0bbe16a1fdf4579d35849ebe27d17",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 140,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d6129af29395b46c4a876e0e51076b2f",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -2337,6 +2979,19 @@
       "concept": "workflow-view",
       "crosses_concept": true,
       "line": 119,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "de98a34f956ec778eeab17a5da168d8a",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/f1a95d789087219ffb80856fd16ce3e5",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 256,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2395,6 +3050,32 @@
       }
     },
     {
+      "_key": "e5f31b0d0ab05d988c0f721a1349639a",
+      "_from": "vertices/3046807feef3f7a6adbd33fd28b83341",
+      "_to": "vertices/60a0bbe16a1fdf4579d35849ebe27d17",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 138,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e69b55036de43d789b9c57362b558797",
+      "_from": "vertices/2b0631f66ca62cef7b7ed1446e479027",
+      "_to": "vertices/3bd8b55aa4dc3564c7b88bc33c7a9699",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 104,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ea8d456b6ff71ce3780de94050d64cc8",
       "_from": "vertices/7ce2307b6a34b31ee9dc2b3fc2dffa6b",
       "_to": "vertices/344152f976dc3bf1ab699aff5ac50878",
@@ -2434,6 +3115,32 @@
       }
     },
     {
+      "_key": "eed6d57cb8be692946bf78ae68121fb0",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 268,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f4db3cea4c488f0a727884638675b14d",
+      "_from": "vertices/6cd11e901387f50a9f256e5edb286aa6",
+      "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 96,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f58520d13f480f843f155e5bc862c437",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
       "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
@@ -2441,6 +3148,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 329,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f64afbe24178361652dd16f4323d5243",
+      "_from": "vertices/3046807feef3f7a6adbd33fd28b83341",
+      "_to": "vertices/3bd8b55aa4dc3564c7b88bc33c7a9699",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 131,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2486,6 +3206,19 @@
       }
     },
     {
+      "_key": "fa8011f558dd71d5fcda175d95ec0088",
+      "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_to": "vertices/49d749884f930d248c36361064c3fa9e",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 228,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "fad02e1579ea0304b3bfca21aaca3c2f",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/ac1affae1c5204c0000eeff0c3f46ebb",
@@ -2493,6 +3226,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 890,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "fbaf1295991118d00084abc3565d06ec",
+      "_from": "vertices/7de7b564bb75be9a9886451e3844e596",
+      "_to": "vertices/3046807feef3f7a6adbd33fd28b83341",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 147,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2540,14 +3286,15 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/workflow-view/SKILL.md",
-    "body": "---\nname: workflow-view\ndescription: \"Explains how the /workflows view in the Maestro desktop app is built end-to-end: the React Flow canvas (workflow-canvas.tsx), the left agents/skills pane and top workflow selector, and how the diagram maps to the MaestroConfigV3 model written to .claude/maestro.json. Use when the user is working inside apps/maestro and asks how the workflow view/canvas works, how nodes and edges map to maestro.json, how the success vs condition paths are built, how workflow instances and per-instance skills work, why a duplicate-agent-type banner is showing and what the instance picker's fork-an-agent affordance does about it (`041`), or why a workflow change isn't reaching the config.\"\nmetadata:\n  type: concept-skill\n  version: \"2.2\"\n  last-update: 9b11fe4dbc86f22c84fb8e1d9b30651605fc41f0\n---\n\n# Workflow View\n\nThe `/workflows` route (`src/renderer/src/routes/workflows.tsx`) is a visual editor for a project's agent workflows. The user picks which bundled subagents and project skills to make available (left pane), then wires reusable **workflow instances** (agent + skills) into an editable graph (center canvas). On save it persists the workflow slice of `.claude/maestro.json` (v3).\n\nIt is the workflow half of the desktop app's config editor — the `/rules` route owns the other half, and the two share one `maestro.json`. Saving is a single IPC call with **no Claude session in the loop**: `config:save` → `saveConfig()` in `src/core` merges the slice, writes the file, re-renders the orchestrator's handoff table, and applies rule placements. See the `maestro-architecture` skill for what then reads that config at runtime.\n\n## Layout\n\n```\n┌──────────────────────────── TopNav (top-nav.tsx) ───────────────────────────┐\n│ Workflows | Rules        ◀ workflow selector (name + ✎ + ＋ + ✕) ▶         ☀│\n├───────────────┬─────────────────────────────────────────────────────────────┤\n│ Left pane     │ Center — WorkflowCanvas                                     │\n│ (workflows    │ (workflow-canvas.tsx, @xyflow/react)                        │\n│  .tsx)        │   ● Claude Main Session  (synthetic)                        │\n│  Agents ☑     │        │ success (bottom→top)                              │\n│   backend     │   ▭ agent node  + skill chips + ⋮                          │\n│   test …      │        ◇ human step (Review)                                │\n│  ＋ Agent     │        ⋯ condition edges (orange dashed)                    │\n│  Skills ☑     │                                                             │\n│  ＋ Skill     │   [ ＋ Add Agent | ＋ Add condition ] panel                 │\n│  [Save]       │                                                             │\n└───────────────┴─────────────────────────────────────────────────────────────┘\n   280px                          1fr\n```\n\nThe grid is a fixed `280px 1fr` (left pane + center; `workflows.tsx`, `gridTemplateColumns`).\n\n## Data flow\n\n```\nRoute loader: getMaestroConfig()             (src/renderer/src/utils/maestro.ts)\n  → window.maestro.data.workflows()  = IPC `data:workflows`, handled in src/main/ipc.ts\n      main reads <projectRoot>/.claude/maestro.json → MaestroConfigV3\n      no file yet: detectImplAgents() → defaultV3Config(chain, skillMap, seedSkills), seeded:true + RepoDetection\n      corrupt / wrong version: blankConfig()   (also what no open project returns)\n      on-disk config: configIssues = duplicateAgentTypes(config)   (see 041 below)\n  • returns { config, projectRoot, seeded, detection, agents, skills, configIssues } in one round trip\n        │\n        ▼\nWorkflowsPage seeds the workflow store, KEYED ON projectRoot (see Things that bite)\n        │   passes slices down as props (incl. workflow_instances)\n        ▼\nWorkflowCanvas mirrors the active workflow into React Flow state (rfNodes/rfEdges)\n  • workflowToRfNodes / workflowToRfEdges  on the way in\n  • rfNodesToMaestroNodes / rfEdgesToMaestroEdges  on the way out → onChange(workflow)\n        │   every edit calls onChange → updateWorkflow → store\n        │   instance edits go via onInstancesChange\n        ▼ (Save workflows)\nsubmitMaestroConfig({ data: { sliceType: \"workflows\", slice } })\n  → window.maestro.config.save(...)  = IPC `config:save` → saveConfig() in src/core\n      1. merge the workflow slice into maestro.json (preserves `rules`) and write it\n         (2-space indent, NO trailing newline — preserved so existing repos show no diff)\n      2. re-render the orchestrator's Maestro:HANDOFFS table from it\n      3. apply the rule assignments\n  ← SaveResult { success paths, rule summary } → the toast reports what changed on disk\n        │\n        ▼ router.invalidate()   (a save is neither a navigation nor a project switch)\n```\n\n**Outside changes to `maestro.json`** (a hand edit, `/maestro-update`) take a second path in:\n\n```\nmain: watchConfigFile(projectRoot)  (src/core/config-watch.ts, ~1s poll of the raw text)\n  → broadcasts `config:changed` to every window     (preload: config.onChanged(cb))\n  → ConfigWatchProvider (utils/config-watch-context.tsx, mounted in __root.tsx) → router.invalidate()\n  → /workflows loader re-runs → the seed effect calls seedWorkflowStore(config, projectRoot)\n  → same project: reconcileWorkflowSlice(state, diskSlice)   (store/workflow-store.ts)\n```\n\nThe store keeps `baseline` (the workflow slice as last known to be on disk), `externalChange` and the\nflagged `externalSlice`. Only the workflow slice is compared, so a `rules` or `runtimeVersion` change\nalone never touches the canvas. Reconcile, in order: disk == baseline → no-op; disk == canvas (our own\nsave echoing back) → adopt as baseline, clear the flag; canvas clean → take the disk slice; canvas dirty\n→ keep the edits and set `externalChange`. A successful Save calls `markSaved(slice, projectRoot)` so its\nown echo is recognised. `external-change-banner.tsx` (keyed by `projectRoot`, dismissible) then offers\n**Reload from disk** (`reloadFromDisk`, discards edits) or **Keep mine** (`keepMine`, adopts the flagged\nslice as baseline; Save then overwrites only the workflow slice). `/agents` refetches because its\n`refresh()` effect depends on the loader result; `/rules` adopts new rules only while its editor is clean.\n\nSteps 2 and 3 are pure node, no model: there is no result file, no `aiToolsAction`, and no session between the canvas and the disk.\n\n**First install seeds rather than opening empty** — `defaultV3Config(detectImplAgents())`, two seed profiles, the `DetectedChain` correction chips and the exclusive `infra` category: see `sub-concepts/first-install-seed.md`.\n\n## File-by-file map\n\nPaths are relative to `apps/maestro/`.\n\n| Concern                                                                | File                                                                                                          |\n| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |\n| Route, left pane, save, workflow CRUD                                  | `src/renderer/src/routes/workflows.tsx`                                                                       |\n| Canvas state kept across re-renders, keyed by project                  | `src/renderer/src/store/workflow-store.ts`                                                                    |\n| The canvas (React Flow nodes/edges, all interactions)                  | `src/renderer/src/components/workflow-canvas.tsx`                                                             |\n| Reuse/create instance picker + skill pickers (shared by canvas modals) | `src/renderer/src/components/instance-picker.tsx`, `.../instance-skill-picker.tsx` (loaded/referenced toggle) |\n| Detected-chain banner + correction chips                               | `src/renderer/src/components/detected-chain.tsx`, `.../seeded-banner.tsx`                                     |\n| Dangling skill-ref marks + notice (`091`)                              | `src/core/skill-ref-report.ts`, `.../components/skill-ref-mark.tsx`, `.../utils/skill-ref-context.tsx`, `.../utils/group-dangling.ts` |\n| Duplicate-agent-type banner (`041`)                                    | `src/renderer/src/components/config-issue-banner.tsx`, validator in `src/core/config-validate.ts`             |\n| Top bar — hamburger menu, direct links, workflow selector              | `src/renderer/src/components/top-nav.tsx`, `.../hamburger-menu.tsx`                                            |\n| Renderer-side loader + save wrappers over the IPC bridge               | `src/renderer/src/utils/maestro.ts`                                                                           |\n| The typed channel contract                                             | `src/shared/ipc.ts` (`data:workflows`, `data:reseed`, `config:save`)                                          |\n| Main-process handlers (the only side that touches `fs`)                | `src/main/ipc.ts`                                                                                             |\n| Read/merge/write, render, apply — all of it                            | `saveConfig()`, `seed.ts`, `render.ts`, `rules.ts` in `apps/maestro/src/core/`                                |\n| Agents list sources (`discoverAgents`)                                 | project `.claude/agents`, `~/.claude/agents`, bundled `plugins/maestro/agents/*.md`, every installed plugin's agents |\n| Skills list sources (`discoverSkills`)                                 | every `.claude/skills` in the project tree, `~/.claude/skills`, every installed plugin's skills (non-maestro ids are `plugin:skill`) |\n\n## The data model (MaestroConfigV3)\n\nThe whole view edits one object. The **schema itself is owned by the `maestro-config-model` skill** — go there for field-by-field meaning and the slice-merge discipline. The types are re-exported by `src/renderer/src/utils/maestro.ts` from `src/core/contracts.ts` — that **module**, never the `src/core/index.ts` barrel, which re-exports `fs` and `child_process`.\n\nThe three shapes the canvas maps onto directly:\n\n```ts\nMaestroInstanceV3 { name, agent, loaded_skills: string[], referenced_skills: string[] }  // referenced by name from agent nodes\nMaestroWorkflowV3 { name, nodes: MaestroNodeV3[], edges: MaestroEdgeV3[] }               // one per entry in the top selector; success_path is DERIVED, never stored\nMaestroNodeV3     { id, type: \"agent\"|\"human_review\"|\"manager_review\"|\"skill\", instance?, skill?, position? }\nMaestroEdgeV3     { from, to, kind: \"success\"|\"condition\", label?, sourceHandle?, targetHandle? }\n```\n\n`agents_available` / `skills_available` are the left pane's checkbox lists; `rules` is in the same\nfile but **not edited here** — it is `/rules`' slice.\n\nWhat the canvas adds on top of that schema:\n\n- **Instances carry the agent + skills, nodes just reference them.** An agent node's `instance` field (and its `id`, which equals the instance name) points at a `workflow_instances` entry. Skills are stored once per instance, not per node — the same instance reused across workflows shares one skill list, and editing an instance updates every placement. Each instance keeps two skill lists: `loaded_skills` (auto-loaded by the `SubagentStart` hook before the agent works) and `referenced_skills` (surfaced as available; the agent loads one only if the task needs it). The canvas chips render loaded skills solid and referenced skills dashed/muted.\n- **`main-session` is synthetic.** `workflowToRfNodes` always prepends a non-deletable `main-session` node, and `rfNodesToMaestroNodes` filters it back out — so it never appears in `nodes[]`. But `rfEdgesToMaestroEdges` does **not** filter edges, so edges _from_ it persist with `from: \"main-session\"`. It is the implicit entry point every workflow starts from; the success path that reaches the terminal node marks the task complete.\n- **`success_path` is derived, never stored.** It is computed by the plugin renderer (`successPath` in `maestro-render-orchestrator.cjs`) from the success edges and rendered into the orchestrator's `Maestro:HANDOFFS` table, but it is absent from `maestro.json`.\n\n## Left pane (workflows.tsx)\n\n- **Agents** checkboxes come from `bundledAgents` (a legacy loader-field name: the list is everything `discoverAgents()` in `src/core` finds in the main process — project, user, the bundled Maestro agents and every installed plugin's, each with a `source`). Toggling edits `config.agents_available`. `＋ Agent` `window.prompt`s for a manual id (for agents not discovered).\n- **Skills** checkboxes come from `projectSkills` (likewise a legacy name) — `discoverSkills()` in main: project skills from EVERY `.claude/skills` in the tree (`discoverProjectSkillsTree`/`skillSearchDirs` in `src/core`), not just the root's, plus user and installed-plugin skills (maestro's own stay bare, other plugins' are `plugin:skill`). Toggling edits `config.skills_available` (a plain `string[]` of skill ids). `＋ Skill` prompts for a manual id.\n- `skills_available` is the menu of skills the canvas can attach to instances — only a skill checked here can be attached.\n- **Save workflows** → `handleSubmit` → `submitMaestroConfig` → `router.invalidate()`. On success the page fires a `toast` (`@repo/ui/toast`) naming what changed on disk and **stays on the canvas** — the window is long-lived and the user saves repeatedly, so there is no terminal success view.\n\n## Center canvas (workflow-canvas.tsx)\n\nBuilt on `@xyflow/react`. The node and edge types, dagre layout, `FitViewEffect` and the\n`pushChange` state-sync rules are in `sub-concepts/canvas-nodes-and-edges.md`; adding steps and\nconditions, editing labels and instances, the mid-chain relink and the `041` fork affordance are in\n`sub-concepts/canvas-interactions.md`.\n\n## Top selector (top-nav.tsx)\n\nThe centered control drives `config.workflows` through a custom dropdown (hand-rolled with an outside-click handler, not a native `<select>`):\n\n- The trigger shows the active workflow name; clicking opens the menu.\n- Each menu row switches the active workflow (`onSelect` → `activeWorkflowIdx`) and carries a trailing 🗑 button. Delete does **not** fire immediately — it opens a confirmation modal; only its **Delete** button calls `onRemove(i)` (dismissable via Cancel, backdrop, or Escape).\n- **+ Add workflow** is pinned at the bottom of the menu (`onAdd` → `confirmCreateWorkflow` pushes a blank `{ name, nodes: [], edges: [] }`).\n- The `✎` pencil beside the trigger renames the active workflow (`renameWorkflow`).\n\n`WorkflowSelectorProps` is unchanged — `onRemove(i)` deletes the clicked row (not necessarily the active one). One workflow is edited at a time.\n\n## Persistence (submitMaestroConfig)\n\nSaving sends only the **workflow slice** (`agents_available`, `skills_available`, `workflow_instances`, `workflows`) with `sliceType: \"workflows\"`, over `config:save` — so `/rules`' `rules` survive the merge.\n\nThe route then calls `router.invalidate()` on the success path, after the `!res.ok` bail-out. A save is neither a navigation nor a project switch, so without it the loader data stays pinned at its load-time value and the `seeded` banner keeps telling the user their config is unsaved while it sits on disk. This is safe only because `seedWorkflowStore` bails on an unchanged `projectRoot` — re-running the loader cannot discard in-flight edits.\n\nAt runtime the `SubagentStart` hook (`maestro-inject-agent-context.js`) reads that same `.claude/maestro.json` (v3) at each subagent start to inject the instance's skills + condition-edge handoff rules. It reads the file directly, so a save is visible to the next dispatched subagent with nothing in between.\n\n## Duplicate-agent-type banner (`041`)\n\nOn load, `workflows.tsx` renders a dismissible `config-issue-banner.tsx` (own component, not an extension of `seeded-banner.tsx` — that banner has no dismiss affordance and covers an unrelated, independently-occurring condition) when `loaderData.configIssues` is non-empty — a hand-edited config with two placed instances on one bare agent, computed in main by `config-validate.ts`'s `duplicateAgentTypes` (see `maestro-config-model`). `key={projectRoot}` so a project switch remounts it with fresh dismissal state. It never blocks editing.\n\n## Dangling skill references (`091`)\n\nA config can name a skill that no longer resolves (plugin not installed / not enabled / skill not in plugin / not found). The report is advisory: it never blocks a save and never removes a reference.\n\n- **Core:** `src/core/skill-ref-report.ts` `skillRefReport(projectRoot)` reads the on-disk `maestro.json` and calls `findStaleSkillRefs` (`skill-availability.ts`, shared with `maestro-stale-refs.cjs`). Never throws: no project or a missing/corrupt config is an empty report. Not in the plugin-entries graph. `UnavailableReason` / `DanglingSkillRef` / `SkillRefReport` live in `core/contracts.ts` (re-exported by `skill-availability.ts` and `shared/ipc.ts`).\n- **Disabled skills (`142`):** one decision, `skill-availability.ts` `skillDisabledReason` / `isSkillListed` / `readDisableRules` (fs/os/path only; exported from `core/index.ts`). `discoverSkills(projectRoot, homeDir?)` and `claude-preview.ts` `projectSkillsForTagging` filter every list through `isSkillListed`, and `whyUnavailable` asks the same `skillDisabledReason`, so a list and the dangling report cannot disagree. Settings merge per key, **user < project `settings.json` < project `settings.local.json`** (`readSkillSettings`); a later file wins. Rules: `skillOverrides[<plugin:name> then <name>] === \"off\"` (first key present decides, so an explicit \"on\" beats \"off\" on the other spelling), `enabledPlugins[plugin] === false` (absent is not disabled), `disableBundledSkills`. New reasons: `skill-disabled`, `bundled-skills-disabled` (labels in `SKILL_REF_REASON_LABEL`). The app lists **no built-ins**, so `disableBundledSkills` only affects the dangling report (a reference to a name in `CLAUDE_CODE_BUNDLED_SKILLS`; a real project/user/plugin skill of that name wins); the list is documented-only, with collision protection. A malformed/unreadable settings file or wrong-typed value is skipped, i.e. the skill stays listed. For the dangling report (`226`), an unreadable file (EPERM, not missing or unparseable) makes a plugin id that would read as \"not enabled\" or \"not installed\" **unconfirmed**: it goes to `unconfirmed` plus `unconfirmedNote`, not `dangling`, and `whyUnavailable` returns `null` for it. The app's dangling-skill view reads only `dangling` and `suggestions`, so such a skill shows no mark there today: a known gap, not a verdict. A disabled skill still referenced in `maestro.json` is flagged (the report reads the config, not the list) and shows as a flagged checkbox in the referencing instance's own list. Settings edits show on the next navigation (the list loader re-runs); the report needs \"Recheck skills\".\n- **IPC:** `IPC.skillRefReport` = `data:skill-refs`, `window.maestro.data.skillRefs()`, wrapped by `getSkillRefReport()` in `utils/maestro.ts`.\n- **Provider:** `SkillRefProvider` (`utils/skill-ref-context.tsx`, in `__root.tsx` **above** `InstallProvider`, inside `ConfigWatchProvider`) exposes `{ report, find(id), refresh(), checking, recheck() }` via `useSkillRefs()`. Refresh triggers: project switch (clears marks first), every `config:changed`, a debounced (300ms) window `focus`/`visibilitychange` (enable a plugin elsewhere, return to the app), and `refresh()` (the always-visible `SkillRefRecheck` \"Recheck skills\" control on `/workflows` and `/maestro`, plus the notice's button; `workflows.tsx` and `maestro.tsx` call it after their own save rather than wait for the ~1s poll). A late answer for a project since left is dropped.\n- **Marks:** `components/skill-ref-mark.tsx` `SkillRefMark id` (amber reason label, matched **by id**, so one entry marks every occurrence) and `SkillRefNotice` (one dismissible notice with the project-level suggestions plus Recheck; render it `key={projectRoot}`). Marks sit on: instance chips in `workflow-canvas.tsx` (loaded and referenced), the skill-node label there, `instance-skill-picker.tsx` rows, the shared skills list and instance rows in `workflows.tsx`, the start/end skill pickers in `maestro.tsx`, and `agents/agent-card.tsx`. The notice renders in `workflows.tsx` and `maestro.tsx`. `checking`/`recheck()` (a refresh with `checking` held true until it settles) live in the provider, so every Recheck button reads them from `useSkillRefs()` and disables together; never keep local checking state. `SkillRefRecheck` is always visible because the notice disappears when the report is clean, which made a notice-only Recheck unreachable.\n- **Collapsed groups:** `CollapsibleGroup` (`source-group.tsx`) takes an optional `closedIndicator`, shown in the header only while closed. `workflows.tsx` passes `GroupDanglingIndicator` (`skill-ref-mark.tsx`), which uses `summarizeGroupDangling(ids, find)` (`utils/group-dangling.ts`: distinct dangling count plus the shared reason, undefined if reasons differ) and renders `data-testid=\"skill-group-dangling\"`.\n\n## Things that bite\n\n- **The skill-ref report reflects the saved file, not the canvas.** Unsaved edits are not in it; a mark clears only after a save (or an outside fix) and the next refresh.\n- **Renderer component tests are `.ts`, not `.tsx`.** vitest only includes `test/**/*.test.ts`, so `test/renderer/skill-ref-mark.test.ts` builds elements with `createElement`.\n- **The running-window check for `091` is verified:** a CDP probe against the launched app passed 11/11 checks. It needs the Electron sandbox set up (an AppArmor profile or the `chrome-sandbox` setuid bit; see `test-maestro`'s electron-sandbox-setup reference).\n- **`main-session` lives in edges but not nodes.** Code that consumes `workflows[].edges` must treat `\"main-session\"` as a valid `from` that has no matching entry in `nodes[]`. Filtering edges by \"node exists\" will silently drop the entry edge.\n- **Skills live on the instance, not the node.** A node only stores `instance` (+ id + position); the agent and skills come from the `workflow_instances` entry. Editing an instance updates every node that references it across all workflows.\n- **`success_path` is derived — never write it to `maestro.json`.** Persisting it would duplicate state that can drift from the edges.\n- **Save only touches the workflow slice.** Don't widen `submitMaestroConfig`'s workflow branch to write `rules` — that's the `/rules` route's slice, and a stray write will clobber it.\n- **This route is no longer the only writer of the workflow slice.** `/agents` also saves it, to change one instance's `loaded_skills` / `referenced_skills` — it re-reads via `data:workflows` immediately before calling `config:save`, precisely because the merge replaces the whole block. If you change the shape of `workflow_instances`, `routes/agents.tsx` (`saveSkills`) has to move with it. Its chips default a newly ticked skill to **referenced**, matching `instance-skill-picker.tsx`, and it refuses to save skills at all while the config is `seeded` — writing would materialize a starter `maestro.json` as a side effect of visiting `/agents`.\n- **An instance can only hold skills that are checked in the left pane.** The `InstanceSkillPicker` lists `availableSkills` (= `skills_available` ids). Unchecking a skill in the left pane after attaching it leaves a dangling id on the instance.\n- **Reconcile only runs while `/workflows` is mounted.** The seed effect is the only caller, so on any other\n  route the store goes stale; the next visit reconciles against fresh loader data, which is why the banner\n  can appear on arrival rather than at the moment of the edit.\n- **The watcher also fires for this window's own saves.** Never raise `externalChange` from the event\n  itself — only from `reconcileWorkflowSlice`, which recognises the echo (disk == canvas). Any new workflow\n  write path must call `markSaved`, or its own save looks like an outside edit once the canvas diverges.\n- **Slice comparison is structural (`deepEqual`, key-order and `undefined` insensitive).** Disk-parsed and\n  canvas-built objects differ in key order; a `JSON.stringify` compare would raise false banners.\n- The React Flow traps (module-level type maps, edge-type registration, handle placement, mid-drag pushes, the base CSS import) live with the mechanism they belong to, in `sub-concepts/canvas-nodes-and-edges.md`.\n",
-    "contentHash": "sha256:a21851db939182bf799d2da1e8d99e0e2ccefbd7ca28b6bed3382e69ec301b11"
+    "body": "---\nname: workflow-view\ndescription: \"Explains how the /workflows view in the Maestro desktop app is built end-to-end: the React Flow canvas (workflow-canvas.tsx), the left agents/skills pane and top workflow selector, and how the diagram maps to the MaestroConfigV3 model written to .claude/maestro.json. Use when the user is working inside apps/maestro and asks how the workflow view/canvas works, how nodes and edges map to maestro.json, how the success vs condition paths are built, how workflow instances and per-instance skills work, why a duplicate-agent-type banner is showing and what the instance picker's fork-an-agent affordance does about it (`041`), or why a workflow change isn't reaching the config.\"\nmetadata:\n  type: concept-skill\n  version: \"2.3\"\n  last-update: d177e2217e8334b71f87b43ceea1cae896540c62\n---\n\n# Workflow View\n\nThe `/workflows` route (`src/renderer/src/routes/workflows.tsx`) is a visual editor for a project's agent workflows. The user picks which bundled subagents and project skills to make available (left pane), then wires reusable **workflow instances** (agent + skills) into an editable graph (center canvas). On save it persists the workflow slice of `.claude/maestro.json` (v3).\n\nIt is the workflow half of the desktop app's config editor — the `/rules` route owns the other half, and the two share one `maestro.json`. Saving is a single IPC call with **no Claude session in the loop**: `config:save` → `saveConfig()` in `src/core` merges the slice, writes the file, re-renders the orchestrator's handoff table, and applies rule placements. See the `maestro-architecture` skill for what then reads that config at runtime.\n\n## Layout\n\n```\n┌──────────────────────────── TopNav (top-nav.tsx) ───────────────────────────┐\n│ Workflows | Rules        ◀ workflow selector (name + ✎ + ＋ + ✕) ▶         ☀│\n├───────────────┬─────────────────────────────────────────────────────────────┤\n│ Left pane     │ Center — WorkflowCanvas                                     │\n│ (workflows    │ (workflow-canvas.tsx, @xyflow/react)                        │\n│  .tsx)        │   ● Claude Main Session  (synthetic)                        │\n│  Agents ☑     │        │ success (bottom→top)                              │\n│   backend     │   ▭ agent node  + skill chips + ⋮                          │\n│   test …      │        ◇ human step (Review)                                │\n│  ＋ Agent     │        ⋯ condition edges (orange dashed)                    │\n│  Skills ☑     │                                                             │\n│  ＋ Skill     │   [ ＋ Add Agent | ＋ Add condition ] panel                 │\n│  [Save]       │                                                             │\n└───────────────┴─────────────────────────────────────────────────────────────┘\n   280px                          1fr\n```\n\nThe grid is a fixed `280px 1fr` (left pane + center; `workflows.tsx`, `gridTemplateColumns`).\n\n## Data flow\n\n```\nRoute loader: getMaestroConfig()             (src/renderer/src/utils/maestro.ts)\n  → window.maestro.data.workflows()  = IPC `data:workflows`, handled in src/main/ipc.ts\n      main reads <projectRoot>/.claude/maestro.json → MaestroConfigV3\n      no file yet: detectImplAgents() → defaultV3Config(chain, skillMap, seedSkills), seeded:true + RepoDetection\n      corrupt / wrong version: blankConfig()   (also what no open project returns)\n      on-disk config: configIssues = duplicateAgentTypes(config)   (see 041 below)\n  • returns { config, projectRoot, seeded, detection, agents, skills, configIssues } in one round trip\n        │\n        ▼\nWorkflowsPage seeds the workflow store, KEYED ON projectRoot (see Things that bite)\n        │   passes slices down as props (incl. workflow_instances)\n        ▼\nWorkflowCanvas mirrors the active workflow into React Flow state (rfNodes/rfEdges)\n  • workflowToRfNodes / workflowToRfEdges  on the way in\n  • rfNodesToMaestroNodes / rfEdgesToMaestroEdges  on the way out → onChange(workflow)\n        │   every edit calls onChange → updateWorkflow → store\n        │   instance edits go via onInstancesChange\n        ▼ (Save workflows)\nsubmitMaestroConfig({ data: { sliceType: \"workflows\", slice } })\n  → window.maestro.config.save(...)  = IPC `config:save` → saveConfig() in src/core\n      1. merge the workflow slice into maestro.json (preserves `rules`) and write it\n         (2-space indent, NO trailing newline — preserved so existing repos show no diff)\n      2. re-render the orchestrator's Maestro:HANDOFFS table from it\n      3. apply the rule assignments\n  ← SaveResult { success paths, rule summary } → the toast reports what changed on disk\n        │\n        ▼ router.invalidate()   (a save is neither a navigation nor a project switch)\n```\n\n**Outside changes to `maestro.json`** (a hand edit, `/maestro-update`) take a second path in:\n\n```\nmain: watchConfigFile(projectRoot)  (src/core/config-watch.ts, ~1s poll of the raw text)\n  → broadcasts `config:changed` to every window     (preload: config.onChanged(cb))\n  → ConfigWatchProvider (utils/config-watch-context.tsx, mounted in __root.tsx) → router.invalidate()\n  → /workflows loader re-runs → the seed effect calls seedWorkflowStore(config, projectRoot)\n  → same project: reconcileWorkflowSlice(state, diskSlice)   (store/workflow-store.ts)\n```\n\nThe store keeps `baseline` (the workflow slice as last known to be on disk), `externalChange` and the\nflagged `externalSlice`. Only the workflow slice is compared, so a `rules` or `runtimeVersion` change\nalone never touches the canvas. Reconcile, in order: disk == baseline → no-op; disk == canvas (our own\nsave echoing back) → adopt as baseline, clear the flag; canvas clean → take the disk slice; canvas dirty\n→ keep the edits and set `externalChange`. A successful Save calls `markSaved(slice, projectRoot)` so its\nown echo is recognised. `external-change-banner.tsx` (keyed by `projectRoot`, dismissible) then offers\n**Reload from disk** (`reloadFromDisk`, discards edits) or **Keep mine** (`keepMine`, adopts the flagged\nslice as baseline; Save then overwrites only the workflow slice). `/agents` refetches because its\n`refresh()` effect depends on the loader result; `/rules` adopts new rules only while its editor is clean.\n\nSteps 2 and 3 are pure node, no model: there is no result file, no `aiToolsAction`, and no session between the canvas and the disk.\n\n**First install seeds rather than opening empty** — `defaultV3Config(detectImplAgents())`, two seed profiles, the `DetectedChain` correction chips and the exclusive `infra` category: see `sub-concepts/first-install-seed.md`.\n\n## File-by-file map\n\nPaths are relative to `apps/maestro/`.\n\n| Concern                                                                | File                                                                                                          |\n| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |\n| Route, left pane, save, workflow CRUD                                  | `src/renderer/src/routes/workflows.tsx`                                                                       |\n| Canvas state kept across re-renders, keyed by project                  | `src/renderer/src/store/workflow-store.ts`                                                                    |\n| The canvas (React Flow nodes/edges, all interactions)                  | `src/renderer/src/components/workflow-canvas.tsx`                                                             |\n| Reuse/create instance picker + skill pickers (shared by canvas modals) | `src/renderer/src/components/instance-picker.tsx`, `.../instance-skill-picker.tsx` (loaded/referenced toggle) |\n| Detected-chain banner + correction chips                               | `src/renderer/src/components/detected-chain.tsx`, `.../seeded-banner.tsx`                                     |\n| Dangling skill-ref marks + notice (`091`)                              | `src/core/skill-ref-report.ts`, `.../components/skill-ref-mark.tsx`, `.../utils/skill-ref-context.tsx`, `.../utils/group-dangling.ts` |\n| Duplicate-agent-type banner (`041`)                                    | `src/renderer/src/components/config-issue-banner.tsx`, validator in `src/core/config-validate.ts`             |\n| Top bar — hamburger menu, direct links, workflow selector              | `src/renderer/src/components/top-nav.tsx`, `.../hamburger-menu.tsx`                                            |\n| Renderer-side loader + save wrappers over the IPC bridge               | `src/renderer/src/utils/maestro.ts`                                                                           |\n| The typed channel contract                                             | `src/shared/ipc.ts` (`data:workflows`, `data:reseed`, `config:save`)                                          |\n| Main-process handlers (the only side that touches `fs`)                | `src/main/ipc.ts`                                                                                             |\n| Read/merge/write, render, apply — all of it                            | `saveConfig()`, `seed.ts`, `render.ts`, `rules.ts` in `apps/maestro/src/core/`                                |\n| Where a seeded condition label sits                                    | `src/core/label-layout.ts`: `placeConditionLabels` gives an edge a `label_offset` only when its default spot would cover a node. Its sizes are measured from the rendered canvas: re-measure after restyling a node or label. Dragging a label overwrites the offset. |\n| Agents list sources (`discoverAgents`)                                 | project `.claude/agents`, `~/.claude/agents`, bundled `plugins/maestro/agents/*.md`, every installed plugin's agents |\n| Skills list sources (`discoverSkills`)                                 | every `.claude/skills` in the project tree, `~/.claude/skills`, every installed plugin's skills (non-maestro ids are `plugin:skill`) |\n\n## The data model (MaestroConfigV3)\n\nThe whole view edits one object. The **schema itself is owned by the `maestro-config-model` skill** — go there for field-by-field meaning and the slice-merge discipline. The types are re-exported by `src/renderer/src/utils/maestro.ts` from `src/core/contracts.ts` — that **module**, never the `src/core/index.ts` barrel, which re-exports `fs` and `child_process`.\n\nThe three shapes the canvas maps onto directly:\n\n```ts\nMaestroInstanceV3 { name, agent, loaded_skills: string[], referenced_skills: string[] }  // referenced by name from agent nodes\nMaestroWorkflowV3 { name, nodes: MaestroNodeV3[], edges: MaestroEdgeV3[] }               // one per entry in the top selector; success_path is DERIVED, never stored\nMaestroNodeV3     { id, type: \"agent\"|\"human_review\"|\"manager_review\"|\"skill\", instance?, skill?, position? }\nMaestroEdgeV3     { from, to, kind: \"success\"|\"condition\", label?, sourceHandle?, targetHandle? }\n```\n\n`agents_available` / `skills_available` are the left pane's checkbox lists; `rules` is in the same\nfile but **not edited here** — it is `/rules`' slice.\n\nWhat the canvas adds on top of that schema:\n\n- **Instances carry the agent + skills, nodes just reference them.** An agent node's `instance` field (and its `id`, which equals the instance name) points at a `workflow_instances` entry. Skills are stored once per instance, not per node — the same instance reused across workflows shares one skill list, and editing an instance updates every placement. Each instance keeps two skill lists: `loaded_skills` (auto-loaded by the `SubagentStart` hook before the agent works) and `referenced_skills` (surfaced as available; the agent loads one only if the task needs it). The canvas chips render loaded skills solid and referenced skills dashed/muted.\n- **`main-session` is synthetic.** `workflowToRfNodes` always prepends a non-deletable `main-session` node, and `rfNodesToMaestroNodes` filters it back out — so it never appears in `nodes[]`. But `rfEdgesToMaestroEdges` does **not** filter edges, so edges _from_ it persist with `from: \"main-session\"`. It is the implicit entry point every workflow starts from; the success path that reaches the terminal node marks the task complete.\n- **`success_path` is derived, never stored.** It is computed by the plugin renderer (`successPath` in `maestro-render-orchestrator.cjs`) from the success edges and rendered into the orchestrator's `Maestro:HANDOFFS` table, but it is absent from `maestro.json`.\n\n## Left pane (workflows.tsx)\n\n- **Agents** checkboxes come from `bundledAgents` (a legacy loader-field name: the list is everything `discoverAgents()` in `src/core` finds in the main process — project, user, the bundled Maestro agents and every installed plugin's, each with a `source`). Toggling edits `config.agents_available`. `＋ Agent` `window.prompt`s for a manual id (for agents not discovered).\n- **Skills** checkboxes come from `projectSkills` (likewise a legacy name) — `discoverSkills()` in main: project skills from EVERY `.claude/skills` in the tree (`discoverProjectSkillsTree`/`skillSearchDirs` in `src/core`), not just the root's, plus user and installed-plugin skills (maestro's own stay bare, other plugins' are `plugin:skill`). Toggling edits `config.skills_available` (a plain `string[]` of skill ids). `＋ Skill` prompts for a manual id.\n- `skills_available` is the menu of skills the canvas can attach to instances — only a skill checked here can be attached.\n- **Save workflows** → `handleSubmit` → `submitMaestroConfig` → `router.invalidate()`. On success the page fires a `toast` (`@repo/ui/toast`) naming what changed on disk and **stays on the canvas** — the window is long-lived and the user saves repeatedly, so there is no terminal success view.\n\n## Center canvas (workflow-canvas.tsx)\n\nBuilt on `@xyflow/react`. The node and edge types, dagre layout, `FitViewEffect` and the\n`pushChange` state-sync rules are in `sub-concepts/canvas-nodes-and-edges.md`; adding steps and\nconditions, editing labels and instances, the mid-chain relink and the `041` fork affordance are in\n`sub-concepts/canvas-interactions.md`.\n\n## Top selector (top-nav.tsx)\n\nThe centered control drives `config.workflows` through a custom dropdown (hand-rolled with an outside-click handler, not a native `<select>`):\n\n- The trigger shows the active workflow name; clicking opens the menu.\n- Each menu row switches the active workflow (`onSelect` → `activeWorkflowIdx`) and carries a trailing 🗑 button. Delete does **not** fire immediately — it opens a confirmation modal; only its **Delete** button calls `onRemove(i)` (dismissable via Cancel, backdrop, or Escape).\n- **+ Add workflow** is pinned at the bottom of the menu (`onAdd` → `confirmCreateWorkflow` pushes a blank `{ name, nodes: [], edges: [] }`).\n- The `✎` pencil beside the trigger renames the active workflow (`renameWorkflow`).\n\n`WorkflowSelectorProps` is unchanged — `onRemove(i)` deletes the clicked row (not necessarily the active one). One workflow is edited at a time.\n\n## Persistence (submitMaestroConfig)\n\nSaving sends only the **workflow slice** (`agents_available`, `skills_available`, `workflow_instances`, `workflows`) with `sliceType: \"workflows\"`, over `config:save` — so `/rules`' `rules` survive the merge.\n\nThe route then calls `router.invalidate()` on the success path, after the `!res.ok` bail-out. A save is neither a navigation nor a project switch, so without it the loader data stays pinned at its load-time value and the `seeded` banner keeps telling the user their config is unsaved while it sits on disk. This is safe only because `seedWorkflowStore` bails on an unchanged `projectRoot` — re-running the loader cannot discard in-flight edits.\n\nAt runtime the `SubagentStart` hook (`maestro-inject-agent-context.js`) reads that same `.claude/maestro.json` (v3) at each subagent start to inject the instance's skills + condition-edge handoff rules. It reads the file directly, so a save is visible to the next dispatched subagent with nothing in between.\n\n## Duplicate-agent-type banner (`041`)\n\nOn load, `workflows.tsx` renders a dismissible `config-issue-banner.tsx` (own component, not an extension of `seeded-banner.tsx` — that banner has no dismiss affordance and covers an unrelated, independently-occurring condition) when `loaderData.configIssues` is non-empty — a hand-edited config with two placed instances on one bare agent, computed in main by `config-validate.ts`'s `duplicateAgentTypes` (see `maestro-config-model`). `key={projectRoot}` so a project switch remounts it with fresh dismissal state. It never blocks editing.\n\n## Dangling skill references (`091`)\n\nA config can name a skill that no longer resolves (plugin not installed / not enabled / skill not in plugin / not found). The report is advisory: it never blocks a save and never removes a reference.\n\n- **Core:** `src/core/skill-ref-report.ts` `skillRefReport(projectRoot)` reads the on-disk `maestro.json` and calls `findStaleSkillRefs` (`skill-availability.ts`, shared with `maestro-stale-refs.cjs`). Never throws: no project or a missing/corrupt config is an empty report. Not in the plugin-entries graph. `UnavailableReason` / `DanglingSkillRef` / `SkillRefReport` live in `core/contracts.ts` (re-exported by `skill-availability.ts` and `shared/ipc.ts`).\n- **Disabled skills (`142`):** one decision, `skill-availability.ts` `skillDisabledReason` / `isSkillListed` / `readDisableRules` (fs/os/path only; exported from `core/index.ts`). `discoverSkills(projectRoot, homeDir?)` and `claude-preview.ts` `projectSkillsForTagging` filter every list through `isSkillListed`, and `whyUnavailable` asks the same `skillDisabledReason`, so a list and the dangling report cannot disagree. Settings merge per key, **user < project `settings.json` < project `settings.local.json`** (`readSkillSettings`); a later file wins. Rules: `skillOverrides[<plugin:name> then <name>] === \"off\"` (first key present decides, so an explicit \"on\" beats \"off\" on the other spelling), `enabledPlugins[plugin] === false` (absent is not disabled), `disableBundledSkills`. New reasons: `skill-disabled`, `bundled-skills-disabled` (labels in `SKILL_REF_REASON_LABEL`). The app lists **no built-ins**, so `disableBundledSkills` only affects the dangling report (a reference to a name in `CLAUDE_CODE_BUNDLED_SKILLS`; a real project/user/plugin skill of that name wins); the list is documented-only, with collision protection. A malformed/unreadable settings file or wrong-typed value is skipped, i.e. the skill stays listed. For the dangling report (`226`), an unreadable file (EPERM, not missing or unparseable) makes a plugin id that would read as \"not enabled\" or \"not installed\" **unconfirmed**: it goes to `unconfirmed` plus `unconfirmedNote`, not `dangling`, and `whyUnavailable` returns `null` for it. The app's dangling-skill view reads only `dangling` and `suggestions`, so such a skill shows no mark there today: a known gap, not a verdict. A disabled skill still referenced in `maestro.json` is flagged (the report reads the config, not the list) and shows as a flagged checkbox in the referencing instance's own list. Settings edits show on the next navigation (the list loader re-runs); the report needs \"Recheck skills\".\n- **IPC:** `IPC.skillRefReport` = `data:skill-refs`, `window.maestro.data.skillRefs()`, wrapped by `getSkillRefReport()` in `utils/maestro.ts`.\n- **Provider:** `SkillRefProvider` (`utils/skill-ref-context.tsx`, in `__root.tsx` **above** `InstallProvider`, inside `ConfigWatchProvider`) exposes `{ report, find(id), refresh(), checking, recheck() }` via `useSkillRefs()`. Refresh triggers: project switch (clears marks first), every `config:changed`, a debounced (300ms) window `focus`/`visibilitychange` (enable a plugin elsewhere, return to the app), and `refresh()` (the always-visible `SkillRefRecheck` \"Recheck skills\" control on `/workflows` and `/maestro`, plus the notice's button; `workflows.tsx` and `maestro.tsx` call it after their own save rather than wait for the ~1s poll). A late answer for a project since left is dropped.\n- **Marks:** `components/skill-ref-mark.tsx` `SkillRefMark id` (amber reason label, matched **by id**, so one entry marks every occurrence) and `SkillRefNotice` (one dismissible notice with the project-level suggestions plus Recheck; render it `key={projectRoot}`). Marks sit on: instance chips in `workflow-canvas.tsx` (loaded and referenced), the skill-node label there, `instance-skill-picker.tsx` rows, the shared skills list and instance rows in `workflows.tsx`, the start/end skill pickers in `maestro.tsx`, and `agents/agent-card.tsx`. The notice renders in `workflows.tsx` and `maestro.tsx`. `checking`/`recheck()` (a refresh with `checking` held true until it settles) live in the provider, so every Recheck button reads them from `useSkillRefs()` and disables together; never keep local checking state. `SkillRefRecheck` is always visible because the notice disappears when the report is clean, which made a notice-only Recheck unreachable.\n- **Collapsed groups:** `CollapsibleGroup` (`source-group.tsx`) takes an optional `closedIndicator`, shown in the header only while closed. `workflows.tsx` passes `GroupDanglingIndicator` (`skill-ref-mark.tsx`), which uses `summarizeGroupDangling(ids, find)` (`utils/group-dangling.ts`: distinct dangling count plus the shared reason, undefined if reasons differ) and renders `data-testid=\"skill-group-dangling\"`.\n\n## Things that bite\n\n- **The skill-ref report reflects the saved file, not the canvas.** Unsaved edits are not in it; a mark clears only after a save (or an outside fix) and the next refresh.\n- **Renderer component tests are `.ts`, not `.tsx`.** vitest only includes `test/**/*.test.ts`, so `test/renderer/skill-ref-mark.test.ts` builds elements with `createElement`.\n- **The running-window check for `091` is verified:** a CDP probe against the launched app passed 11/11 checks. It needs the Electron sandbox set up (an AppArmor profile or the `chrome-sandbox` setuid bit; see `test-maestro`'s electron-sandbox-setup reference).\n- **`main-session` lives in edges but not nodes.** Code that consumes `workflows[].edges` must treat `\"main-session\"` as a valid `from` that has no matching entry in `nodes[]`. Filtering edges by \"node exists\" will silently drop the entry edge.\n- **Skills live on the instance, not the node.** A node only stores `instance` (+ id + position); the agent and skills come from the `workflow_instances` entry. Editing an instance updates every node that references it across all workflows.\n- **`success_path` is derived — never write it to `maestro.json`.** Persisting it would duplicate state that can drift from the edges.\n- **Save only touches the workflow slice.** Don't widen `submitMaestroConfig`'s workflow branch to write `rules` — that's the `/rules` route's slice, and a stray write will clobber it.\n- **This route is no longer the only writer of the workflow slice.** `/agents` also saves it, to change one instance's `loaded_skills` / `referenced_skills` — it re-reads via `data:workflows` immediately before calling `config:save`, precisely because the merge replaces the whole block. If you change the shape of `workflow_instances`, `routes/agents.tsx` (`saveSkills`) has to move with it. Its chips default a newly ticked skill to **referenced**, matching `instance-skill-picker.tsx`, and it refuses to save skills at all while the config is `seeded` — writing would materialize a starter `maestro.json` as a side effect of visiting `/agents`.\n- **An instance can only hold skills that are checked in the left pane.** The `InstanceSkillPicker` lists `availableSkills` (= `skills_available` ids). Unchecking a skill in the left pane after attaching it leaves a dangling id on the instance.\n- **Reconcile only runs while `/workflows` is mounted.** The seed effect is the only caller, so on any other\n  route the store goes stale; the next visit reconciles against fresh loader data, which is why the banner\n  can appear on arrival rather than at the moment of the edit.\n- **The watcher also fires for this window's own saves.** Never raise `externalChange` from the event\n  itself — only from `reconcileWorkflowSlice`, which recognises the echo (disk == canvas). Any new workflow\n  write path must call `markSaved`, or its own save looks like an outside edit once the canvas diverges.\n- **Slice comparison is structural (`deepEqual`, key-order and `undefined` insensitive).** Disk-parsed and\n  canvas-built objects differ in key order; a `JSON.stringify` compare would raise false banners.\n- The React Flow traps (module-level type maps, edge-type registration, handle placement, mid-drag pushes, the base CSS import) live with the mechanism they belong to, in `sub-concepts/canvas-nodes-and-edges.md`.\n",
+    "contentHash": "sha256:e3752a8e373a6cc7f2c5bfd28e77014e0d18a62302627ddf85cca9cde53c4e24"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.61",
-    "extracted_at": "2026-12-04T01:48:20.409Z",
+    "extractor_version": "code-graph@0.3.68",
+    "extracted_at": "2026-12-13T01:17:04.903Z",
     "files": {
       "apps/maestro/src/core/canvas-layout.ts": "sha256:9512e546812cf1b7abf6ceba14af3a5195621af1181b1dc754281ccf078f9025",
+      "apps/maestro/src/core/label-layout.ts": "sha256:334fd03134d04350e7fbeb267b520cb9fe23ffc1ca6438474a1a579e1532f187",
       "apps/maestro/src/core/workflow-spec.ts": "sha256:02c624c15780620bdd3039df76290452f21910369fb1eeee9ed0962b9b4e3745",
       "apps/maestro/src/renderer/src/components/instance-picker.tsx": "sha256:532be605c795308e9d8da42a0ba10a8e2c0999480707d67b732c8163b53bfa3c",
       "apps/maestro/src/renderer/src/components/instance-skill-picker.tsx": "sha256:8ab03f7affd9d4e6710611cf8a1ece0a850a0bab7c896906e6db2dbbe0a621f9",

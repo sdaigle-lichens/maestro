@@ -615,26 +615,6 @@
       "hash_seen": "b41a237c1ef8d7eafd3c15a79a1c2bf4913f652487c4b320e22afb13c78cccc9"
     },
     {
-      "_key": "6413288fd0e543ee7cc68830f489637b",
-      "purpose": "The single private decision whether an implementation chain is exactly the infra agent, selecting the three-workflow infra seed profile.",
-      "inputs": [
-        "impl: implementation agent chain"
-      ],
-      "outputs": [
-        "boolean"
-      ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
-      "document_ref": null,
-      "tags": [
-        "maestro-seed-bundle",
-        "seed-profile"
-      ],
-      "sig_seen": "function isInfraOnlyChain(impl: string[]): boolean",
-      "hash_seen": "244b97b516492dd137060f4c3be8864261ccaa86420b08e80cff3cc0d387dad5"
-    },
-    {
       "_key": "641a48dab89f0110c76407ef4180c2c6",
       "purpose": "Describes the current run as resumed or not and whether it wrote files, so the stop hook can excuse a resumed re-verify-only run from writing a payload.",
       "inputs": [

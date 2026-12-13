@@ -47,6 +47,14 @@ into `lib/maestro-session.cjs`, so a change to `skill-resolve.ts` needs
 `skills_available` itself is unchanged by `061` — still bare ids. Only what a runtime caller *does*
 when the Skill tool can't act on one changed.
 
+## The shared walk
+
+The app's discovery code walks folders through `apps/maestro/src/core/fs-scan.ts` (`walkDirs`,
+`skillSearchDirs`, `ruleSearchDirs`): depth-first, skipping `IGNORE_DIRS` (`node_modules`, `.git`, build
+folders), down to `MAX_DEPTH` (4, where the root's direct children are depth 0). A skill below that is
+not found. Rules use the same walk, so the picker and the code that applies rules see the same folders.
+Change the depth or the ignore list there, never in a caller.
+
 Files: `apps/maestro/src/core/skill-resolve.ts`, `apps/maestro/src/core/discovery.ts`
 (`discoverSkills`, `discoverProjectSkillsTree`; `install.ts` imports them), `plugins/maestro/scripts/maestro-install.js`
 (`discoverProjectSkillIds`), `plugins/maestro/scripts/maestro-resolve-skill-path.cjs`,

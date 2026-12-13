@@ -1,0 +1,556 @@
+{
+  "concept": "agent-fork-sync",
+  "vertices": [
+    {
+      "_key": "002803e706bc1a8654582f67eafea008",
+      "purpose": "Returns the project's .claude/agents folder path for a project root.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "path to the project's agents folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-fork"
+      ],
+      "sig_seen": "function projectAgentsDir(projectRoot: string): string",
+      "hash_seen": "5bb593daf431ea0b7d785c0eca6fef321332312922ede1e4ed8fba8f579a1a15"
+    },
+    {
+      "_key": "1eb68970e872a662792e56aff596b776",
+      "purpose": "Forks a global-tier agent into the project's .claude/agents folder, under the same name or a kebab-case new name. It rejects a missing agent, an agent that is already project-tier, an invalid name, or a rename that collides with an existing file. It copies the template bytes, renames the file if needed, copies the attribute rows, and records the provenance.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "bundledDir: the bundled agents folder or null",
+        "bundledPluginVersion: the bundled plugin version",
+        "agentName: the agent to fork",
+        "newName: optional new name",
+        "storeDbPaths: optional store path overrides for tests"
+      ],
+      "outputs": [
+        "the new agent's name and the path of the file it wrote"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-fork",
+        "frontmatter",
+        "provenance"
+      ],
+      "sig_seen": "function forkAgent(projectRoot: string, bundledDir: string | null, bundledPluginVersion: string | null, agentName: string, newName?: string, storeDbPaths?: { avatar?: string; agentTypes?: string; agentProjectTags?: string }): Promise<AgentForkResult>",
+      "hash_seen": "007b7f48311bd7cd639921482b07ac5b5b4834a5dcd666b0cfa97f1b0c70b361"
+    },
+    {
+      "_key": "37ce458d0a98d165e18fa63896949301",
+      "purpose": "Builds the result of taking a template's new body while keeping the fork's own name and description. The fork's name and description lines are carried over verbatim, so the user's quoting survives. A template with no frontmatter is returned unchanged.",
+      "inputs": [
+        "templateContents: the current template file text",
+        "forkContents: the fork's file text"
+      ],
+      "outputs": [
+        "the merged file text: template body with the fork's name and description"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "template-sync",
+        "frontmatter"
+      ],
+      "sig_seen": "function mergeForkBody(templateContents: string, forkContents: string): string",
+      "hash_seen": "40f66e2c5a21af2cfddae44f54ab598fca2f8758f426f80bd4be065e2f2f85fa"
+    },
+    {
+      "_key": "3d8d27fd4c5ef6c8a1bc704b52db6e28",
+      "purpose": "Chooses the sync action for one project copy by checking, in order, whether the user owns it, whether a template exists, whether the file is missing, whether an untracked file matches a known version, whether the file was edited since its last sync, and whether the template advanced.",
+      "inputs": [
+        "tracking: the SyncTracking state",
+        "localHash: hash of the project file or null",
+        "hasTemplate: whether a global template exists",
+        "templateAdvanced: whether the global version is newer",
+        "matchesKnownVersion: whether the local bytes match a known version"
+      ],
+      "outputs": [
+        "one SyncVerdict: detached, no-template, materialize, adopt, unchanged, stale-customized or refresh"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "template-sync",
+        "provenance"
+      ],
+      "sig_seen": "function decideSync({\n  tracking,\n  localHash,\n  hasTemplate,\n  templateAdvanced,\n  matchesKnownVersion,\n}: SyncDecisionInput): SyncVerdict",
+      "hash_seen": "2dbc8d45971be606d1aff6a0ace1cc8d9f45b1d18d10cf68b2a0c6333cc94454"
+    },
+    {
+      "_key": "459229df587eaddc1681dd0f4b22bcef",
+      "purpose": "Adds or replaces the provenance record for one forked agent. It re-reads the whole sidecar and writes it back, so the single writer for the sidecar is this function and it is also used by the agent-sync update and keep actions.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "record: the AgentForkRecord to store under its agentName"
+      ],
+      "outputs": [
+        "none; the sidecar file is rewritten"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-fork",
+        "provenance"
+      ],
+      "sig_seen": "function writeAgentForkRecord(projectRoot: string, record: AgentForkRecord): void",
+      "hash_seen": "61452829db9545bca7bc83a575c070d6223272bdde3242a9149144f9027ec3b3"
+    },
+    {
+      "_key": "53c79848057a2de94d9904dfe604e70b",
+      "purpose": "Rewrites only the name line of an agent file's frontmatter to the given name, leaving the description and everything else byte-identical. Used for a renamed fork. It throws when the file has no frontmatter or no name line.",
+      "inputs": [
+        "contents: the agent file text",
+        "name: the new agent name"
+      ],
+      "outputs": [
+        "the file text with the name line replaced"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "frontmatter",
+        "agent-fork"
+      ],
+      "sig_seen": "function renameAgentInFrontmatter(contents: string, name: string): string",
+      "hash_seen": "f6b938bb969187e6e04c9f43c657f8e12cddea554c663cb583d67e097cee15e2"
+    },
+    {
+      "_key": "5490cdbc11ca566a6d3b33562e77d45a",
+      "purpose": "Produces a SHA-256 fingerprint of an agent file's body, computed over the text returned by bodyForHashing so that the fork's own name and description do not change the hash.",
+      "inputs": [
+        "contents: the full text of an agent file"
+      ],
+      "outputs": [
+        "hex SHA-256 digest string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "template-sync",
+        "provenance"
+      ],
+      "sig_seen": "function hashAgentBody(contents: string): string",
+      "hash_seen": "5387eb50c8a56ee22a68620f158b0aa45c1064dc285ed69dfabe65daa1f85939"
+    },
+    {
+      "_key": "7580424d53b346363a42aa32bbd6d6dc",
+      "purpose": "Splits an agent file into its frontmatter lines and the untouched body after the closing delimiter. Returns null when the file has no frontmatter block.",
+      "inputs": [
+        "contents: the full text of an agent file"
+      ],
+      "outputs": [
+        "the frontmatter lines and body, or null when there is no frontmatter"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "frontmatter"
+      ],
+      "sig_seen": "function splitFrontmatter(contents: string): { lines: string[]; body: string; } | null",
+      "hash_seen": "e7cc6ae53a389759f2d082bbd458ad0bebe8a5f89e3264fd4b90a1e6a69542b9"
+    },
+    {
+      "_key": "7712785f27095cc288f426bf045b4cba",
+      "purpose": "Reports, for every forked agent in the project, whether it is still in step with its template. It is read-only: it writes no files and does not change the sidecar. Agents with no provenance record are left out because the user owns them.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "options: optional sync options"
+      ],
+      "outputs": [
+        "summary lists of materialized, refreshed, staleCustomized, unchanged and diverged agents, plus per-agent entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "template-sync",
+        "agent-fork"
+      ],
+      "sig_seen": "function computeAgentSync(projectRoot: string, options: AgentSyncOptions = {}): Promise<AgentSyncSummary>",
+      "hash_seen": "f76d88c9156ca3661afeb0c27c10d0a5e3c29754657aa4499aae75ff41602f8c"
+    },
+    {
+      "_key": "a2b65b7031ef64d729ee033063b98d07",
+      "purpose": "Syncs each handoff protocol file in the project with its global template. It materializes missing files, refreshes files that are tracking an older version, and adopts files whose bytes match a known version. It leaves user-owned files alone, and clears the tracking of a route whose global template was deleted. It writes the project config only when something changed.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "dbPath: the global handoff defaults database path"
+      ],
+      "outputs": [
+        "summary lists of materialized, refreshed, adopted, staleCustomized and unchanged handoff ids"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoffs",
+        "template-sync"
+      ],
+      "sig_seen": "function syncProjectHandoffs(projectRoot: string, dbPath: string = DEFAULT_HANDOFF_DEFAULTS_DB_PATH): HandoffSyncSummary",
+      "hash_seen": "0a24f8247c60bbcbe68a4a45bae6c76600fcd278a8a97516a2bc5210c71b7273"
+    },
+    {
+      "_key": "b18825cf13315ef87a3dfee33dc78825",
+      "purpose": "Loads the project's agent-fork sidecar as a map keyed by agent name. A missing or unparseable file returns an empty map, and each malformed record is dropped so that agent counts as not a tracked fork.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "map of agent name to AgentForkRecord, empty when the file is missing or unreadable"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-fork",
+        "provenance",
+        "sidecar-json"
+      ],
+      "sig_seen": "function readAgentForks(projectRoot: string): Record<string, AgentForkRecord>",
+      "hash_seen": "130bad12e9cf4d10bc2570cfa49cfd02ac3cf98cf026e0690ea6a549ea6d2619"
+    },
+    {
+      "_key": "d145fd28bb17c44af2cce6723d04a21c",
+      "purpose": "Applies one review action to one forked agent, and is the only writing function in the agent-sync module. Detach drops the record and keeps the file. Keep records the declined template state so the same diff is not raised again. Update merges the new template body with the fork's name and description, then re-stamps the record.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "agentName: the forked agent",
+        "action: update, keep or detach",
+        "options: optional sync options"
+      ],
+      "outputs": [
+        "the agent name, action, path of the file written or null, and the updated record or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "template-sync",
+        "provenance",
+        "agent-fork"
+      ],
+      "sig_seen": "function applyAgentSync(projectRoot: string, agentName: string, action: AgentSyncAction, options: AgentSyncOptions = {}): Promise<AgentSyncApplyResult>",
+      "hash_seen": "aa9e552b8778d6bdedf4e33f812c1f362513de80971adce1ceacc902e615b3cd"
+    },
+    {
+      "_key": "d94f81c08b550da2899a9c307664f6db",
+      "purpose": "Finds the span of one frontmatter key, covering its own line plus any indented continuation lines, so a description wrapped over several lines is moved or replaced as a whole.",
+      "inputs": [
+        "lines: the frontmatter lines",
+        "key: the frontmatter key to find, such as name or description"
+      ],
+      "outputs": [
+        "start and end line indexes of the key, or null when the key is absent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "frontmatter"
+      ],
+      "sig_seen": "function fieldSpan(lines: string[], key: string): { start: number; end: number; } | null",
+      "hash_seen": "d62fdc59184c5d0e4f04ed0c766a289faa62ee0d0d5e22cc39f1c5344bdc5e79"
+    },
+    {
+      "_key": "db3308eee82848ecab5b97068dbaee65",
+      "purpose": "Describes what a project copy says about its own provenance. Tracked means it is a copy of a template at a known hash. Detached means the user took ownership and it is never compared. Untracked means there is no record at all, so a file in that place belongs to someone else.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "template-sync",
+        "provenance"
+      ],
+      "sig_seen": "export type SyncTracking = { kind: \"tracked\"; hash: string } | { kind: \"detached\" } | { kind: \"untracked\" };",
+      "hash_seen": "d3577501b9368d3e5144d54677f4d650a7bdffb767fb98cf383eb8bd8fa0d94e"
+    },
+    {
+      "_key": "ec11150436bcd98fdfe3045bb8e47355",
+      "purpose": "Looks up one named agent in a folder, using the two layouts the directory reader supports. Returns its file path and description, or null when the folder is missing or has no agent with that name.",
+      "inputs": [
+        "dir: the agents folder or null",
+        "name: the agent name"
+      ],
+      "outputs": [
+        "file path and description of the agent, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-file",
+        "template-sync"
+      ],
+      "sig_seen": "function readAgentFrom(dir: string | null, name: string): Promise<{ file: string; description: string; } | null>",
+      "hash_seen": "609b0540a03cc0ebfd7b728198e7f265a8366013937a7b2c81cf32db6f14ae34"
+    },
+    {
+      "_key": "f6acc4e986105e0a25f7fdc70a0e40b1",
+      "purpose": "Reassembles an agent file from frontmatter lines and a body, wrapping the lines in the --- delimiters. It is the inverse of splitFrontmatter.",
+      "inputs": [
+        "lines: the frontmatter lines",
+        "body: the text after the frontmatter"
+      ],
+      "outputs": [
+        "the full file text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "frontmatter"
+      ],
+      "sig_seen": "function joinFrontmatter(lines: string[], body: string): string",
+      "hash_seen": "38efde7847f83a49aef8232c13067588c103b8b20cb5532fae1f346fe72da6d6"
+    },
+    {
+      "_key": "f78776a12dff2253241e704586e76809",
+      "purpose": "Copies a template's stored avatar, agent type and project tag to a renamed fork. Each value is read from the global store under the template's name and written under the new name on the fork's own project. Unset values are skipped, so the fork gets the usual defaults for them.",
+      "inputs": [
+        "fromName: the template agent name",
+        "toName: the fork's new name",
+        "projectRoot: the fork's project folder",
+        "dbPaths: optional overrides for the three store database paths"
+      ],
+      "outputs": [
+        "none; rows are written to the three stores"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-fork",
+        "avatar-store",
+        "tier-resolution"
+      ],
+      "sig_seen": "function copyAgentAttributeRows(fromName: string, toName: string, projectRoot: string, dbPaths: { avatar?: string; agentTypes?: string; agentProjectTags?: string } = {}): void",
+      "hash_seen": "2fea13a7158c19c73ea6a696e4a2b539bea04c115433d07c4e4a826e8dac47f2"
+    }
+  ],
+  "edges": [
+    {
+      "_key": "00bad9f52d5309af638ecdc05d2ffe03",
+      "reason": "copyAgentAttributeRows calls setAgentType to write the template's agent type under the fork's name."
+    },
+    {
+      "_key": "0407bac96b7d75eafc846453645fe04b",
+      "reason": "applyAgentSync uses AgentSyncOptions as the type of its options argument."
+    },
+    {
+      "_key": "049fe8b76259a055fadbb1550582b568",
+      "reason": "syncProjectHandoffs calls testHintRoutes so that test-hint routes also get a project handoff file."
+    },
+    {
+      "_key": "052ad00dd9e8c0e2447f4c8ea5467512",
+      "reason": "syncProjectHandoffs calls readConfig to read the project's maestro.json."
+    },
+    {
+      "_key": "0975466641473aff34a060a2b0ab64ab",
+      "reason": "readAgentFrom calls readAgentEntriesFromDir to list the agents in the folder, then picks the one with the requested name."
+    },
+    {
+      "_key": "0ca781deedbb3ef75d9977566b1dc336",
+      "reason": "computeAgentSync calls buildEntry to build the sync entry and verdict for each provenance record."
+    },
+    {
+      "_key": "1c879935dc5b7d243fe5c691e730859f",
+      "reason": "copyAgentAttributeRows calls setAgentProjectTag to write the template's project tag under the fork's name on the fork's project."
+    },
+    {
+      "_key": "1e3d4fad94421d8bc7a76f5b6c0d4236",
+      "reason": "mergeForkBody calls fieldSpan to find the fork's description or name lines to carry over."
+    },
+    {
+      "_key": "211d6540081331c3df83c277e4750d39",
+      "reason": "mergeForkBody calls splitFrontmatter to split the template into frontmatter and body."
+    },
+    {
+      "_key": "23bbfeab568cd3b43e25d0ae770db22b",
+      "reason": "applyAgentSync calls readAgentForks to find the record for the agent it is asked to change."
+    },
+    {
+      "_key": "24ab012290665546cd07b212314adaf2",
+      "reason": "applyAgentSync calls removeAgentFork for the detach action, which drops the record only."
+    },
+    {
+      "_key": "27aa754b879022312e8da6e6375150c0",
+      "reason": "mergeForkBody calls joinFrontmatter to reassemble the merged file from the template's body."
+    },
+    {
+      "_key": "32d66f5382b58569510dbf192a4aa3ea",
+      "reason": "applyAgentSync calls readAgentFrom to read the fork's own file, so its description can be carried over."
+    },
+    {
+      "_key": "36c3c10bfb451a158c0d60fbd2a59083",
+      "reason": "readAgentForks calls isUsableRecord to keep only the well-formed records from the parsed sidecar."
+    },
+    {
+      "_key": "3e2405e1c761c8a1c1780ed272de4837",
+      "reason": "forkAgent calls writeAgentForkRecord to store the provenance record for the new fork."
+    },
+    {
+      "_key": "3ec340fc2dffa46d61d5e057599fa46a",
+      "reason": "copyAgentAttributeRows calls getAvatar to read the template's saved avatar from the global store."
+    },
+    {
+      "_key": "401c91def16b3fd990e9565c736c7903",
+      "reason": "syncProjectHandoffs calls decideSync to choose the action for each handoff id."
+    },
+    {
+      "_key": "477ad44f9ece6c213c004ed8ecb40c3e",
+      "reason": "writeAgentForkRecord calls writeAllForks to write the whole updated map back to the sidecar."
+    },
+    {
+      "_key": "4b1842bbb6796fdd737b0150c9025377",
+      "reason": "forkAgent calls findAgentFile to locate the agent's definition file, which it must not already find in the project tier."
+    },
+    {
+      "_key": "4d68def5b5df5683cafb22ccdcd3871c",
+      "reason": "applyAgentSync calls hashAgentBody to fingerprint the template body for the keep action."
+    },
+    {
+      "_key": "522cae13ba9f003025577b18d216de59",
+      "reason": "copyAgentAttributeRows calls setAvatar to write that avatar under the fork's name on the fork's project."
+    },
+    {
+      "_key": "59614cf44b43f1ed45aa924b32a7fae1",
+      "reason": "forkAgent calls pluginVersionFor to record the plugin version the template came from."
+    },
+    {
+      "_key": "5a1d752d84ede03fa582820b41fddd11",
+      "reason": "applyAgentSync calls projectAgentsDir to find the fork's folder when it reads the fork's file."
+    },
+    {
+      "_key": "5d935f6359a9542f35191f504d575c97",
+      "reason": "mergeForkBody calls fieldSpan to find the description line in the template, so it can be replaced."
+    },
+    {
+      "_key": "627fd54bbaa57fdf6fe730d0e11cabe7",
+      "reason": "mergeForkBody calls fieldSpan to find the name line in the template, so it can be replaced."
+    },
+    {
+      "_key": "80b3403845d0124ad5804641900b34d2",
+      "reason": "copyAgentAttributeRows calls readAllAgentProjectTags to read the template's project tag from the global store."
+    },
+    {
+      "_key": "85d99f2f57548eba7b8917527ce9ddea",
+      "reason": "syncProjectHandoffs calls sha256 to hash the project file and the global body for comparison."
+    },
+    {
+      "_key": "8d1b5b1d18d4bbd8988fb479a0b89e98",
+      "reason": "syncProjectHandoffs calls handoffFilePath to find the project file for each handoff id."
+    },
+    {
+      "_key": "9398d1be7848f8e0c5aba76d5e56db85",
+      "reason": "writeAgentForkRecord calls readAgentForks to load the existing records before it adds or replaces one."
+    },
+    {
+      "_key": "952b31310e54f1d0d013398587f5e1db",
+      "reason": "applyAgentSync calls mergeForkBody to build the updated file for the update action."
+    },
+    {
+      "_key": "9a02710e81d47aa4df4bf49758545fe6",
+      "reason": "syncProjectHandoffs calls readHandoffDefault to read the current global template for each handoff id."
+    },
+    {
+      "_key": "9aa3b323aa8a77d91af0e400b0328eaa",
+      "reason": "syncProjectHandoffs calls writeConfig to save the updated handoff tracking when something changed."
+    },
+    {
+      "_key": "9b94b56790d8a19bcaa60c431b02630d",
+      "reason": "mergeForkBody calls splitFrontmatter to split the fork's file, so its name and description can be read."
+    },
+    {
+      "_key": "a12997602482ddf2bcd879a2150db9c7",
+      "reason": "computeAgentSync uses AgentSyncOptions as the type of its options argument."
+    },
+    {
+      "_key": "a83aa998034c056fbf0334382438d1a2",
+      "reason": "renameAgentInFrontmatter calls fieldSpan to find the name line it rewrites."
+    },
+    {
+      "_key": "bdda1072cac901a20186d368450c7200",
+      "reason": "forkAgent calls renameAgentInFrontmatter to rewrite the name line when the fork is renamed."
+    },
+    {
+      "_key": "bfdbaeb1681492b869ab5a1778cd45da",
+      "reason": "decideSync uses SyncDecisionInput as the type of its input."
+    },
+    {
+      "_key": "c3b34a3daefd56ec105c6dce80d046f3",
+      "reason": "hashAgentBody calls bodyForHashing to get the text to hash, with the fork's own name and description left out."
+    },
+    {
+      "_key": "c7e34c0c2841829f9ecc1d89fbb6d724",
+      "reason": "syncProjectHandoffs calls handoffRoutes to get the wired handoff routes from the graph."
+    },
+    {
+      "_key": "c8f7c1bdb83e472fbb2623da60ec7bb4",
+      "reason": "readAgentForks calls agentForksPath to find the sidecar file it reads."
+    },
+    {
+      "_key": "c905af4b6372d2407e29f2d26f167afb",
+      "reason": "syncProjectHandoffs calls sha256 to hash the global body when it records what was synced."
+    },
+    {
+      "_key": "ca1cd9b627e5eec7cd36199f8d0905b0",
+      "reason": "forkAgent calls hashAgentBody to fingerprint the template body that the fork was taken from."
+    },
+    {
+      "_key": "cc2a83b0d4c52beb3d287feecabe82b1",
+      "reason": "applyAgentSync calls writeAgentForkRecord to store the record after the keep action."
+    },
+    {
+      "_key": "ccc554837172fd581d517b2e5e1ce3e4",
+      "reason": "applyAgentSync calls hashAgentBody to fingerprint the new template body after the update action."
+    },
+    {
+      "_key": "dc20b8bfb83a4bd99a49cbc96905bb8e",
+      "reason": "applyAgentSync calls resolveTemplate to find the template the fork was taken from, and fails if it is gone."
+    },
+    {
+      "_key": "dd25396804e5ab2fe48384820b39dc5b",
+      "reason": "applyAgentSync calls renameAgentInFrontmatter to keep the fork's name after the merge."
+    },
+    {
+      "_key": "e22fef93b18868d8e8c3b9428587aea6",
+      "reason": "renameAgentInFrontmatter calls joinFrontmatter to reassemble the file after the name is replaced."
+    },
+    {
+      "_key": "e28ae4f429bc8b79a11349279318c107",
+      "reason": "syncProjectHandoffs calls handoffPairs to turn the wired routes into unique handoff ids."
+    },
+    {
+      "_key": "e4a19211be61c6b47ecb22b52138d226",
+      "reason": "decideSync uses SyncVerdict as the type of its result."
+    },
+    {
+      "_key": "e55b45fefe1a5ad9d0ffb36a432e956d",
+      "reason": "applyAgentSync calls writeAgentForkRecord to store the re-stamped record after the update action."
+    },
+    {
+      "_key": "e64bbbaafa53093263ef142e632b503a",
+      "reason": "computeAgentSync calls readAgentForks to get the project's provenance records."
+    },
+    {
+      "_key": "eb9012a61f3223ab15428b715a258844",
+      "reason": "forkAgent calls copyAgentAttributeRows to copy avatar, type and tag to the new name when the fork is renamed."
+    },
+    {
+      "_key": "f019a99f362bed1258ae19f7866b3883",
+      "reason": "copyAgentAttributeRows calls readAllAgentTypes to read the template's agent type from the global store."
+    },
+    {
+      "_key": "f0f5da553c4fc781b1d82543387b5f9e",
+      "reason": "applyAgentSync calls projectAgentsDir to choose the path for the fork's file when it writes it."
+    },
+    {
+      "_key": "f6b0da9796d3fba04728074cf7dbfff2",
+      "reason": "renameAgentInFrontmatter calls splitFrontmatter to split the file before its name line is edited."
+    },
+    {
+      "_key": "f93d7040547020830d512f03f2d7b0c0",
+      "reason": "syncProjectHandoffs uses SyncTracking to describe each handoff entry's provenance."
+    }
+  ]
+}

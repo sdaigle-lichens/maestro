@@ -1,0 +1,660 @@
+{
+  "concept": "guard-design",
+  "vertices": [
+    {
+      "_key": "01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "purpose": "Classifies a shell command line by checking each command in it. A recorder hit returns at once. Otherwise the first other hit is returned. Recursion stops past depth 4, so a deeply nested line is not judged further.",
+      "inputs": [
+        "text: the shell command line",
+        "whole: the full text used for the maestro check",
+        "depth: the current nesting depth"
+      ],
+      "outputs": [
+        "'recorder', 'command' or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "approval-record"
+      ],
+      "sig_seen": "function judgeShell(text: string, whole: string, depth = 0): ShellHit",
+      "hash_seen": "8e14ee8bc7b29240704d1bed0457c75ed54bfdae371d1c7dc7ce24ab3cbf0b4d"
+    },
+    {
+      "_key": "0263f47123ebd43d4a6d20e9c14d95fd",
+      "purpose": "Merges adjacent quoted literals joined by + (for example 'git ' + 'commit' becomes git commit, keeping the spaces inside the literals) and then removes any remaining quote characters, so a split command name is seen whole.",
+      "inputs": [
+        "code: the program or command text"
+      ],
+      "outputs": [
+        "the text with joined literals merged and quotes removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "repl-judge",
+        "pure-helper"
+      ],
+      "sig_seen": "function joinLiterals(code: string): string",
+      "hash_seen": "f2642ac904eeb5eb762f01dc5953f6f15ae3c18ee540f3fda987953f37a57482"
+    },
+    {
+      "_key": "16d73c255ba1a166697fa6c0531531b2",
+      "purpose": "Classifies what a program text does. It returns 'recorder' when the text names the human-review hook or a record writer that targets maestro, 'command' when it calls a manager-only subcommand, and null otherwise. Comments are not part of this check; the caller strips them first.",
+      "inputs": [
+        "code: the program text without its certain comments",
+        "whole: the full text used for the maestro check",
+        "args: the arguments passed to the program"
+      ],
+      "outputs": [
+        "'recorder', 'command' or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "repl-judge",
+        "approval-record"
+      ],
+      "sig_seen": "function judgeProgram(code: string, whole: string, args = \"\"): ShellHit",
+      "hash_seen": "6e74ffa3d2c8caef068bee8d6e8685f7c39919369aa58be6d4514fd7565a9b0e"
+    },
+    {
+      "_key": "1826975d6a6bac17cafa618007d6b4a7",
+      "purpose": "Turns a path into its real absolute form: expands a leading ~ to the home folder, resolves it against the working folder, and follows symlinks for the part that exists, re-appending any missing tail. This lets the guard compare the file a run actually reaches.",
+      "inputs": [
+        "file: the path, possibly starting with ~",
+        "cwd: the working folder",
+        "home: the home folder"
+      ],
+      "outputs": [
+        "the absolute path with existing parts resolved through symlinks"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-judging",
+        "pure-helper"
+      ],
+      "sig_seen": "function realTarget(file: string, cwd: string, home: string): string",
+      "hash_seen": "f266edccfea9a81a40b9d5fccfb5c4edd1e8de5622d60c76586f5bc7b9ff86d1"
+    },
+    {
+      "_key": "1e7f9cca5625a0d6205f86b4d62f486a",
+      "purpose": "Produces the folded view of a snippet without running it: the home folder written as os.homedir(), homedir(), or process.env.HOME / USERPROFILE becomes home, process.env keys built from literals are resolved, quotes and + between pieces are dropped, and path.join style commas become one path. Decoded base64 or hex literals are appended as extra lines, so the judge sees every spelling in one text.",
+      "inputs": [
+        "code: the snippet text",
+        "home: the home folder path"
+      ],
+      "outputs": [
+        "the original snippet, the folded text and the decoded literals, one per line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "repl-judge",
+        "fail-closed"
+      ],
+      "sig_seen": "function foldRepl(code: string, home: string): string",
+      "hash_seen": "950347935def98038c532ff6a911152dbce9aeec4cf8f777b7b89ca3d4897bcc"
+    },
+    {
+      "_key": "1fd50c252494683b62ea52015676516a",
+      "purpose": "Finds the git landing commands in a text, both in the command text and in its argument form, and adds each one to the set unless an exemption applies. The exemption check looks at the text that follows the match.",
+      "inputs": [
+        "text: the text to scan",
+        "into: the set that collects the landing stops found"
+      ],
+      "outputs": [
+        "none returned; the found landing stops are added to the into set"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing-gate",
+        "shell-parsing"
+      ],
+      "sig_seen": "function landingInText(text: string, into: Set<LandingStop>): void",
+      "hash_seen": "691085bdd1441506110af01ffcb6cc3bdc38aaa08c3a5a1811d4594b41fba9b4"
+    },
+    {
+      "_key": "21c8b23c2070c84d002f4da01e441d80",
+      "purpose": "Checks a program invocation against the table of allowed tools. A tool is named by its bare name or by its node_modules/.bin path, and a program with any other path is refused. The tool's template is then applied to the arguments.",
+      "inputs": [
+        "program: the program as written, possibly undefined",
+        "args: the arguments"
+      ],
+      "outputs": [
+        "true when the program is a known bare tool and its arguments fit its template"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "repl-judge",
+        "fail-closed"
+      ],
+      "sig_seen": "function toolFits(program: string | undefined, args: string[]): boolean",
+      "hash_seen": "c36d2ea7db6daa7b51e848b5967fce148d4e3295878ad1eadbceaf04d6923eb7"
+    },
+    {
+      "_key": "24d1d64688bd66471da3e5d09d8cd29a",
+      "purpose": "Lists the only places where the real shipped script with the given name may sit: this guard's own folder, its parent and its lib sibling, the installed plugin's scripts folder, and, when the guard runs from the app's source tree, that checkout's plugin scripts folder. An ancestor further up or the caller's folder is never included, because a session can write there.",
+      "inputs": [
+        "name: the shipped script file name"
+      ],
+      "outputs": [
+        "the candidate paths for that script, including the lib/ copy for the epic CLI"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "trusted-script",
+        "fail-closed"
+      ],
+      "sig_seen": "function realScriptPlaces(name: string): string[]",
+      "hash_seen": "145453a48543706a144953d07eea70d5e258d3477784febf3aca2b4aa7ea6606"
+    },
+    {
+      "_key": "2cda0a77c5d5f810a6b360b8b2a47f57",
+      "purpose": "Tests whether one character can be part of a JavaScript identifier: an ASCII letter, digit, underscore or dollar sign, or any non-ASCII character.",
+      "inputs": [
+        "c: a single character"
+      ],
+      "outputs": [
+        "true when the character can continue an identifier"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "isIdPart(c: string): boolean",
+      "hash_seen": "fac64cafb926ec2a577b747a04272268b3f4391cc9d241cbd274243b246b7aa4"
+    },
+    {
+      "_key": "31ba1c914224845adcc17f5b40845f20",
+      "purpose": "Checks whether a list of command arguments fits a tool's template. Known flags and value options are accepted with their value, a -- separator is accepted only if the template allows it, and operands are checked against the template's operand rule. It also enforces the template's operand maximum, its required flags, and its list-only rule. A dash-led argument the template does not know is refused unless the operand rule is 'any'.",
+      "inputs": [
+        "tpl: the tool template",
+        "args: the command arguments"
+      ],
+      "outputs": [
+        "true when the arguments fit the template, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "repl-judge",
+        "fail-closed"
+      ],
+      "sig_seen": "function fits(tpl: Tpl, args: string[]): boolean",
+      "hash_seen": "7094fcb56cbecc30b2eecda487eace5c796ef3a1b32c2baf4a98b011e63f4189"
+    },
+    {
+      "_key": "3b54bd6324fc272eb3098f92e3b1a035",
+      "purpose": "Judges a script file by its language. Shell text is judged as a command line. Any other script is judged as a program, after its comments are stripped where that is certainly safe. A shipped script that is not the real copy is flagged as untrusted, and the innermost refused script is recorded as the reason for the refusal. Recursion stops past depth 4.",
+      "inputs": [
+        "file: the script path",
+        "shell: whether the file is shell text",
+        "depth: the current nesting depth",
+        "args: the arguments passed to the script"
+      ],
+      "outputs": [
+        "the hit kind ('recorder', 'command' or null) for the script, null when it is unreadable or real and trusted"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "trusted-script",
+        "fail-closed"
+      ],
+      "sig_seen": "function judgeScriptFile(file: string, shell: boolean, depth: number, args = \"\"): ShellHit",
+      "hash_seen": "d81781d899faea9d4f96aa11f36c0acd6df9b1463e3774ceaaab19637a926a12"
+    },
+    {
+      "_key": "61665127ac4be8cbdc17983fe8675c3c",
+      "purpose": "Decides whether a path is safe to pass to a tool: it allows only a restricted set of characters, rejects a leading dash (which a tool would read as an option), rejects a .. segment, and rejects any path inside a lane.",
+      "inputs": [
+        "p: the path text"
+      ],
+      "outputs": [
+        "true when the path passes every check, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-judging",
+        "fail-closed"
+      ],
+      "sig_seen": "function pathOk(p: string): boolean",
+      "hash_seen": "ef6191343522762b52ec15bd4d002467f624c6b9555633b09fa8a929f0b83a74"
+    },
+    {
+      "_key": "76cbec4c3b258cfff9511f4ae78214ce",
+      "purpose": "Checks whether a shell command names a folder, either as an absolute path or as a path under ~, $HOME or ${HOME} (with the quoted forms). A match must not be followed by a word character, dot or dash, so a longer folder name does not count.",
+      "inputs": [
+        "command: the shell command text",
+        "dir: the folder to look for",
+        "home: the home folder"
+      ],
+      "outputs": [
+        "true when the command names the folder in one of those spellings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "path-judging"
+      ],
+      "sig_seen": "function names(command: string, dir: string, home: string): boolean",
+      "hash_seen": "f8b366095d73bf551f7d0c5af4888c0bc1a733640b9102c30b518a5c78a847d1"
+    },
+    {
+      "_key": "797df91be76ec4a3b507052ec213fa81",
+      "purpose": "Finds the bracket that closes the one at a given position by counting nested openers and closers among the punctuation tokens. It returns -1 when the bracket is never closed, so a truncated expression is not matched to something later.",
+      "inputs": [
+        "toks: the token list",
+        "open: the index of the opening bracket"
+      ],
+      "outputs": [
+        "the index of the matching closing token, or -1 when none matches"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "pure-helper"
+      ],
+      "sig_seen": "function closeOf(toks: Tok[], open: number): number",
+      "hash_seen": "812d1057a47011772b81cea01cad043fa1e46f84778d76380a092f2e781aaa93"
+    },
+    {
+      "_key": "82f6aad5b3284b57fa18caa62609e657",
+      "purpose": "Parses shell text from a start index into simple commands. It handles quoting, escapes, $() and backtick substitution, here-documents whose bodies follow the line, pipes, redirections, and file-descriptor numbers, and it stops at an unmatched closer such as a closing parenthesis or backtick. Each parsed command is pushed to the out list, and the function returns the index after what it read.",
+      "inputs": [
+        "text: the shell text",
+        "start: the index to begin at",
+        "closer: the closing character that ends this level, or empty for the top level",
+        "out: the list that receives each parsed command"
+      ],
+      "outputs": [
+        "the index just after the text read"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "fail-closed"
+      ],
+      "sig_seen": "function read(text: string, start: number, closer: \"\" | \")\" | \"`\", out: ShellCommand[]): number",
+      "hash_seen": "49860fe41c8773c5106af72747b4b391d03336d7231199324db5db6bdc1b4468"
+    },
+    {
+      "_key": "89e9181e94f03b185240b850b651c39f",
+      "purpose": "Builds the refusal for a channel write outside this session's handoff channel lanes. The lane is named from the scope when the scope is valid, and otherwise by a placeholder. The reason tells the agent to report findings in its final message and to delegate edits instead.",
+      "inputs": [
+        "target: the path the agent tried to write",
+        "scope: this session's channel scope, possibly missing"
+      ],
+      "outputs": [
+        "a ChannelWriteVerdict with allow set to false and a reason naming the allowed channel folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-guard",
+        "fail-closed"
+      ],
+      "sig_seen": "function deny(target: string, scope: string | null | undefined): ChannelWriteVerdict",
+      "hash_seen": "9298dd7a00929285687f08a25e76677fabea144bea0c3a19fbae1a0e4cceea87"
+    },
+    {
+      "_key": "901c01c3d7a6fca0169bc29d2b32b536",
+      "purpose": "Returns the last path segment of a path or word, so a script's file name can be compared with the shipped names regardless of its folder.",
+      "inputs": [
+        "word: a path or a bare word"
+      ],
+      "outputs": [
+        "the text after the last slash, or the whole word when it has no slash"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "baseName(word: string): string",
+      "hash_seen": "f0971f70c45fa54ade11570c69d3d7855159be8ec6b7de235c1061e03f307293"
+    },
+    {
+      "_key": "920557493ac28b9113ac2bf315c1fec0",
+      "purpose": "Reads a key from a record only when the record itself owns that key, so an inherited property (such as a prototype name) is never mistaken for a configured value.",
+      "inputs": [
+        "o: the record, possibly undefined",
+        "k: the key to read"
+      ],
+      "outputs": [
+        "the value stored under the key, or undefined when the record is missing or does not own the key"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-closed",
+        "pure-helper"
+      ],
+      "sig_seen": "own(o: Record<string, T> | undefined, k: string): T | undefined",
+      "hash_seen": "d37e0e2ef95e4f10f9e7476de54796a15c8b0b6648e3152eef5c6f611ea5692e"
+    },
+    {
+      "_key": "b7b06a054ea4744755f4dd962b6c9c0a",
+      "purpose": "Strips only the comments that are certainly comments from a program text, by its language: block comments that open a line and lines that are only // (js, cjs, mjs, ts) or only # (py). Any other language, or a text with template literals, triple quotes, heredocs, line continuations or carriage returns and Unicode line separators, is returned whole, so a string that spans lines cannot hide a run.",
+      "inputs": [
+        "text: the program text to clean",
+        "file: the file path, whose extension picks the comment syntax"
+      ],
+      "outputs": [
+        "the text with certain comment lines removed, or the original text when stripping is not safe"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-closed",
+        "pure-helper"
+      ],
+      "sig_seen": "function withoutComments(text: string, file: string): string",
+      "hash_seen": "dbb6ef0e658567f27072223664196fa70c0ce5915badfbc24dac4d65a801ccd5"
+    },
+    {
+      "_key": "bb25637461195d4271eca4ca041673db",
+      "purpose": "Decides whether a text is the real shipped script with the given name. It passes when the text is byte-identical to a copy in a trusted place (and, when a path is given, the file run must itself be in such a place), or when the source-folder trust check accepts it. A file that only has the same name is judged by its text like any other script.",
+      "inputs": [
+        "name: the shipped script file name",
+        "text: the script text to check",
+        "at: optional path of the file being run"
+      ],
+      "outputs": [
+        "true when the text is trusted as the real shipped script, false otherwise"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "trusted-script",
+        "fail-closed"
+      ],
+      "sig_seen": "function isRealShippedScript(name: string, text: string, at?: string): boolean",
+      "hash_seen": "fd07af8e3b221575d3bedc0868b8fb6b2568ec5d2cc448099b9dc94ae6cf14b8"
+    },
+    {
+      "_key": "d3d38b0a66f0c0e2e3f137d8bacfb200",
+      "purpose": "Builds the refusal for a write during a Maestro team meeting, when the target is outside the meeting folder. It tells the agent to put proposed changes in its round file and never apply them.",
+      "inputs": [
+        "target: the path the agent tried to write",
+        "meetingDir: the meeting folder the write must stay in"
+      ],
+      "outputs": [
+        "a ChannelWriteVerdict with allow set to false and a reason naming the meeting folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-guard",
+        "fail-closed"
+      ],
+      "sig_seen": "function denyMeeting(target: string, meetingDir: string): ChannelWriteVerdict",
+      "hash_seen": "f764d7cbab03b1d5acc71ff0188e39873262691b1d78e7b9a3ea451091400e6b"
+    },
+    {
+      "_key": "d8a39033781012dbea4a6f403e70eddf",
+      "purpose": "Resolves a path through symlinks even when its tail does not exist yet. It resolves the deepest existing ancestor and re-appends the rest. A dangling symlink on the path returns null, because its real target cannot be known, so the write cannot be proven to stay inside the lane.",
+      "inputs": [
+        "p: the path to resolve"
+      ],
+      "outputs": [
+        "the resolved absolute path, or null when a dangling symlink or an unreadable part is on the path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-guard",
+        "path-judging",
+        "fail-closed"
+      ],
+      "sig_seen": "function realResolve(p: string): string | null",
+      "hash_seen": "20d770b562e43000d41d9a01dd2a448083c98d92fb84615bc0c4e52ce9545fb5"
+    },
+    {
+      "_key": "efdd82e79df7687ae55dc03dc1d8b559",
+      "purpose": "Collects the program text that another language or runner receives: the arguments that are text, its here-documents, and the same from every piped or substituted command. Both judges that read a runner's program use this one text.",
+      "inputs": [
+        "command: the parsed shell command",
+        "args: the command's arguments"
+      ],
+      "outputs": [
+        "the collected program text, one piece per line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "repl-judge"
+      ],
+      "sig_seen": "function inlineProgramText(command: ShellCommand, args: string[]): string",
+      "hash_seen": "cee1b298d1c751a633b23b46a0a5ca797c6d365ae75c2ff071d1065c4a928516"
+    },
+    {
+      "_key": "f91919ee3d202a5983c8657b0bbfaf77",
+      "purpose": "Builds the refusal text shown when a snippet is blocked, by filling the refusal template with the quoted description of what was refused.",
+      "inputs": [
+        "what: the description of the refused action"
+      ],
+      "outputs": [
+        "the refusal message text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "repl-judge"
+      ],
+      "sig_seen": "function refuse(what: string): string",
+      "hash_seen": "4d12c9bb60135335b533631181128d3ea1837edfe8fe0678a7ab536714791811"
+    },
+    {
+      "_key": "fda3556dd00d0cef3a7bdc5c23457d02",
+      "purpose": "Lists the folder pairs that may trust a shipped script by its text: for each installed maestro plugin whose marketplace is a local directory, it pairs the plugin's scripts folder inside that source folder with the installed cache folder. The pairing lets a source copy be trusted only when it matches the installed cache byte for byte.",
+      "inputs": [],
+      "outputs": [
+        "a list of { source, cache } folder pairs, empty when no local-directory marketplace has the plugin installed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "trusted-script",
+        "fail-closed"
+      ],
+      "sig_seen": "function sourceScriptFolders(): { source: string; cache: string; }[]",
+      "hash_seen": "1e2c781a5af5563fc86274e1f9df5a99578241224838da10db4bc5bc6c8b361d"
+    }
+  ],
+  "edges": [
+    {
+      "_key": "0fcf157b9d8a4311063f84414c60a8d9",
+      "reason": "landingInText adds each match as a LandingStop, the type of a git landing stop."
+    },
+    {
+      "_key": "16b937725c51367404132c67dc6d7dc0",
+      "reason": "judgeScriptFile declares its hit variable as ShellHit because the hit is the classification it returns."
+    },
+    {
+      "_key": "1b69a0d4149e63c322aab58b2ab3f5ff",
+      "reason": "isRealShippedScript calls sourceFolderTrust as the last check, so a source-tree copy can pass when it matches the installed cache."
+    },
+    {
+      "_key": "1d077dcccb09cc0f9471a829283f0346",
+      "reason": "fits calls own to see whether a dash-led argument is a value option with a known kind."
+    },
+    {
+      "_key": "1f098629d0387480e207feedc9dccabd",
+      "reason": "judgeShell is declared to return ShellHit, the kind of hit a shell line gives."
+    },
+    {
+      "_key": "1fd949202dbc004cb0db1a4f4886b7dd",
+      "reason": "sourceScriptFolders calls installedMaestro to get each installed maestro plugin whose folders it must pair with its marketplace source."
+    },
+    {
+      "_key": "2aa0d87cc3b5faf1133c37b9d839c388",
+      "reason": "sourceScriptFolders calls readJson to load the known marketplaces file that says which marketplaces are local directories."
+    },
+    {
+      "_key": "305eebbc459073eff6595e57a3fcbbd2",
+      "reason": "deny calls isChannelScope to decide whether the scope is valid enough to name its lane in the refusal."
+    },
+    {
+      "_key": "31c7d6af9c115675f2b74dad1a9eb0bb",
+      "reason": "read is typed with ShellCommand for the waiting here-document entries, each of which keeps the command it belongs to."
+    },
+    {
+      "_key": "33e9f0e26231c30b1741c4079d380cc0",
+      "reason": "fits is typed with Tpl because the template holds the flags, values, operand rule and limits it checks."
+    },
+    {
+      "_key": "36e71984bcd4f1c55c1199ea2a966d41",
+      "reason": "realScriptPlaces calls installedPluginScripts to add the installed plugin's scripts folder to the trusted places."
+    },
+    {
+      "_key": "3fa6e8e30084a35a7fd5e5661224388b",
+      "reason": "read is typed with ShellCommand for the out list that receives each parsed command."
+    },
+    {
+      "_key": "4021e23f098f5aa87151aa4e514f497c",
+      "reason": "judgeScriptFile calls baseName to get the file name that decides whether the script is a shipped one."
+    },
+    {
+      "_key": "47e929bac467cc52d563502f0ba73994",
+      "reason": "toolFits calls own to look up the bare tool name in the table of allowed tools."
+    },
+    {
+      "_key": "48d2b74b94c2a3c81026d4e872393e3d",
+      "reason": "pathOk calls noLane to refuse a path that points into a lane."
+    },
+    {
+      "_key": "4e1b8b2c3ae021fab38cd4489a09bcf7",
+      "reason": "names calls escapeRe so that the folder path is matched literally inside the regular expression."
+    },
+    {
+      "_key": "4f7ebce688a1063563edc973148e825c",
+      "reason": "closeOf is typed with Tok because it scans the token list for bracket tokens."
+    },
+    {
+      "_key": "539b500c86ce3aabce3a7e622814e435",
+      "reason": "isRealShippedScript calls realTarget to compare the resolved path of the run file with each trusted place."
+    },
+    {
+      "_key": "56af35652fa26de43c454a443f4e0ef7",
+      "reason": "judgeProgram is declared to return ShellHit, the kind of hit a program's text gives."
+    },
+    {
+      "_key": "5b72d9affe4455506888a569bc3daf9d",
+      "reason": "denyMeeting is declared to return ChannelWriteVerdict, the refusal shape it builds."
+    },
+    {
+      "_key": "6832107567c22c4357fa5f120a95ba17",
+      "reason": "judgeScriptFile calls untrustedBecause to record why a shipped-named script that is not the real copy is untrusted."
+    },
+    {
+      "_key": "6cede1dd3bd1d80725547b464a654707",
+      "reason": "toolFits calls fits to check the arguments against the found tool's template."
+    },
+    {
+      "_key": "6dc8f95edeffe368b6430fd64519910b",
+      "reason": "judgeScriptFile calls isRealShippedScript so a real, trusted shipped script is not judged further."
+    },
+    {
+      "_key": "6fadbe09c73c72a1daec4e381a7e7939",
+      "reason": "judgeScriptFile is declared to return ShellHit, the kind of hit a script's judgment gives."
+    },
+    {
+      "_key": "897ecac9e0691593246f5ba41f3224e9",
+      "reason": "judgeScriptFile calls judgeShell to judge a shell script's text as a command line."
+    },
+    {
+      "_key": "89dfd899a8aed59a01c99ef2caae0edb",
+      "reason": "inlineProgramText is typed with ShellCommand because it reads the piped, substituted and here-document fields of a parsed command."
+    },
+    {
+      "_key": "8fa225f1589b3f21787836c3a629e32c",
+      "reason": "judgeShell keeps a found ShellHit so the first non-recorder hit is kept while a recorder hit can still win."
+    },
+    {
+      "_key": "95c9d3267c915881d44b1362d2fd7c1a",
+      "reason": "judgeProgram calls managerSubcommandUsed to check for a manager-only subcommand after the other checks."
+    },
+    {
+      "_key": "998ac94d9b3f319b16e2516b4ef19d15",
+      "reason": "isRealShippedScript calls realScriptPlaces to get the trusted places where the real copy of the script may sit."
+    },
+    {
+      "_key": "9b105e40ff1e2bfb8188b528fa787ef6",
+      "reason": "judgeScriptFile calls withoutComments so that a program's usage notes are not judged as runs."
+    },
+    {
+      "_key": "9f1e6f5d645b4c256fe7a6e0157e6cea",
+      "reason": "foldRepl calls decodeLiterals so the decoded base64 or hex literals of the original code are appended to the folded view."
+    },
+    {
+      "_key": "a100642e7e4e378387ee1d645f2288cf",
+      "reason": "landingInText calls exempt to skip a match that an exemption allows."
+    },
+    {
+      "_key": "a2e2ab6d8a28aa7ed11c65f0eda80f9b",
+      "reason": "foldRepl calls joinLiterals to resolve a process.env key written as joined literals before it looks for the home spellings."
+    },
+    {
+      "_key": "aaa0adb3d0f4e257eb7c7963860b6739",
+      "reason": "fits calls own to find the kind of value an option expects."
+    },
+    {
+      "_key": "b660fa554583ce0d1f1c9c600baca9ae",
+      "reason": "isRealShippedScript calls realTarget to resolve the run file's path before comparing it with the trusted places."
+    },
+    {
+      "_key": "bb6bf2db836981a2136d50e7a27cdb66",
+      "reason": "judgeShell calls judgeCommand to classify each command in the shell line."
+    },
+    {
+      "_key": "c935c94df7626e40ddabcf9d782a3f81",
+      "reason": "closeOf reads each Tok to test whether it is an opener or a closer."
+    },
+    {
+      "_key": "d6e87e6a311659ac61551edbe05a94e1",
+      "reason": "judgeShell calls shellCommands to split the shell line into its commands."
+    },
+    {
+      "_key": "da497535c778b942a9a74eea1183717f",
+      "reason": "deny is declared to return ChannelWriteVerdict, the refusal shape it builds."
+    },
+    {
+      "_key": "e2a12c9792f39e79393c1be3b7d770d4",
+      "reason": "judgeScriptFile calls judgeProgram to judge the cleaned text of a non-shell script."
+    },
+    {
+      "_key": "e359a717469d491d515ab6207e040b97",
+      "reason": "judgeScriptFile calls readScript to load the script's text before judging it."
+    },
+    {
+      "_key": "e823887dfc938a872ad997261472b119",
+      "reason": "landingInText is declared to take a set of LandingStop values, the type it collects."
+    },
+    {
+      "_key": "ec220f35426373bad24ecf3dc493cfd1",
+      "reason": "read is typed with ShellCommand for the fresh command object it creates for each simple command."
+    },
+    {
+      "_key": "f06143d291682eb6988fd115c22787df",
+      "reason": "fits calls operandOk so each operand is checked against the template's operand rule."
+    },
+    {
+      "_key": "f490775d6a949b6de10a37578209d066",
+      "reason": "foldRepl calls joinLiterals to merge the literal pieces of the text after the home folder has been substituted."
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 ---
 name: guard-design
 description: "Rules and bypass catalogue for changing a Maestro guard: approval-guard.ts, repl-code.ts and the channel-write guard. Fail closed from the first design, judge by effect and target path, trust nothing by name or location. Use when editing approval-guard.ts, repl-code.ts, core/channel-write-guard.ts, or any PreToolUse guard that judges shell, REPL or file text, or when a guard allows or refuses something it should not."
+metadata:
+  type: concept-skill
+  version: "1.0"
+  last-update: d177e2217e8334b71f87b43ceea1cae896540c62
 ---
 
 # Guard design
@@ -8,6 +12,10 @@ description: "Rules and bypass catalogue for changing a Maestro guard: approval-
 Read this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),
 its merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,
 with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
+
+The approval guard reads Bash text through `apps/maestro/src/core/shell-commands.ts`, which splits it into the simple commands
+it would run, with quoting removed. It is not a shell: variables, globs and aliases stay as written. Its `inlineProgramText`
+(the program passed to `node -e` and the like) feeds every judge that reads program text. Keep it free of imports.
 
 ## Three rules, from the first design
 

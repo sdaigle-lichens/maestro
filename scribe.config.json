@@ -7,20 +7,49 @@
         "apps/maestro/src/core/tasks.ts",
         "apps/maestro/src/core/claims.ts",
         "apps/maestro/src/core/epics.ts",
+        "apps/maestro/src/core/epic-overview.ts",
         "apps/maestro/src/core/success-path.ts",
         "apps/maestro/src/core/worktree-footprint.ts",
+        "apps/maestro/src/core/shared-stamp.ts",
         "apps/maestro/src/renderer/src/routes/maestro-tasks.tsx",
-        "apps/maestro/src/renderer/src/utils/maestro-tasks.ts"
+        "apps/maestro/src/renderer/src/components/maestro-tasks/*.tsx",
+        "apps/maestro/src/renderer/src/components/epic-badge.tsx",
+        "apps/maestro/src/renderer/src/utils/maestro-tasks.ts",
+        "apps/maestro/src/renderer/src/utils/epics.ts"
       ],
       "skill": ".claude/skills/task-queue/SKILL.md"
+    },
+    "workers-and-landing": {
+      "globs": [
+        "apps/maestro/src/core/worker-*.ts",
+        "apps/maestro/src/core/landing*.ts",
+        "apps/maestro/src/core/merge-*.ts",
+        "apps/maestro/src/core/rebase-guard.ts",
+        "apps/maestro/src/core/manager-*.ts",
+        "apps/maestro/src/core/epic-boundary.ts",
+        "apps/maestro/src/core/verify-command.ts"
+      ],
+      "skill": ".claude/skills/workers-and-landing/SKILL.md"
+    },
+    "guard-design": {
+      "globs": [
+        "apps/maestro/src/core/approval-guard.ts",
+        "apps/maestro/src/core/repl-code.ts",
+        "apps/maestro/src/core/shell-commands.ts",
+        "apps/maestro/src/core/channel-write-guard.ts"
+      ],
+      "skill": ".claude/skills/guard-design/SKILL.md"
     },
     "installing-maestro": {
       "globs": [
         "apps/maestro/src/core/install.ts",
         "apps/maestro/src/core/uninstall.ts",
+        "apps/maestro/src/core/hook-registrations.ts",
         "apps/maestro/src/core/runtime-version.ts",
         "apps/maestro/src/core/hook-arbitration.ts",
         "apps/maestro/src/core/detect.ts",
+        "apps/maestro/src/core/discovery.ts",
+        "apps/maestro/src/core/fs-scan.ts",
         "apps/maestro/src/renderer/src/routes/maestro.tsx",
         "apps/maestro/src/renderer/src/utils/maestro.ts",
         "apps/maestro/src/renderer/src/utils/install-context.tsx",
@@ -49,6 +78,13 @@
         "apps/maestro/src/core/skill-resolve.ts",
         "apps/maestro/src/core/workflow-spec.ts",
         "apps/maestro/src/core/render.ts",
+        "apps/maestro/src/core/team-meeting.ts",
+        "apps/maestro/src/core/meeting-mode.ts",
+        "apps/maestro/src/core/resume-delivery.ts",
+        "apps/maestro/src/core/interim-stop.ts",
+        "apps/maestro/src/core/human-review-gate.ts",
+        "apps/maestro/src/core/gate-project.ts",
+        "apps/maestro/src/core/channel-write-log.ts",
         "apps/maestro/src/core/plugin-entries/*.ts"
       ],
       "skill": ".claude/skills/maestro-architecture/SKILL.md"
@@ -99,6 +135,8 @@
       "globs": [
         "apps/maestro/src/core/scaffold.ts",
         "apps/maestro/src/core/claude-preview.ts",
+        "apps/maestro/src/core/marketplaces.ts",
+        "apps/maestro/src/core/git.ts",
         "packages/claude-fs/src/**/*.ts",
         "apps/maestro/src/renderer/src/routes/create-*.tsx",
         "apps/maestro/src/renderer/src/components/create-*.tsx",
@@ -211,21 +249,30 @@
         "apps/maestro/src/renderer/src/store/workflow-store.ts",
         "apps/maestro/src/renderer/src/utils/maestro-tree.ts",
         "apps/maestro/src/core/canvas-layout.ts",
+        "apps/maestro/src/core/label-layout.ts",
         "apps/maestro/src/core/workflow-spec.ts"
       ],
       "skill": "apps/maestro/.claude/skills/workflow-view/SKILL.md"
+    },
+    "tools-view": {
+      "globs": [
+        "apps/maestro/src/renderer/src/routes/tools.tsx",
+        "apps/maestro/src/renderer/src/routes/skills.tsx",
+        "apps/maestro/src/renderer/src/routes/templates.tsx",
+        "apps/maestro/src/renderer/src/components/tabs/*.tsx",
+        "apps/maestro/src/renderer/src/components/project-select.tsx",
+        "apps/maestro/src/renderer/src/utils/tools.ts",
+        "apps/maestro/src/renderer/src/utils/stats.ts",
+        "apps/maestro/src/core/ccusage.ts",
+        "apps/maestro/src/core/curated.ts",
+        "apps/maestro/src/core/commands.ts"
+      ],
+      "skill": "apps/maestro/.claude/skills/tools-view/SKILL.md"
     }
   },
   "skills": {
-    "version": "1.82",
-    "last_update": "6e998d09a1eb061eb14781b3736cc6ba2137d5eb",
-    "agents": [
-      "backend",
-      "frontend",
-      "refactor",
-      "reviewer",
-      "scribe",
-      "test"
-    ]
+    "version": "1.84",
+    "last_update": "d177e2217e8334b71f87b43ceea1cae896540c62",
+    "agents": ["backend", "frontend", "refactor", "reviewer", "scribe", "test"]
   }
 }

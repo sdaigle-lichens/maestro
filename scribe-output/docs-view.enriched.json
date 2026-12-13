@@ -1,0 +1,447 @@
+{
+  "concept": "docs-view",
+  "vertices": [
+    {
+      "_key": "00aed5a762bb6c8ed82b0bcd36baa6f1",
+      "purpose": "Reads one doc's body and title from a folder. It throws for an invalid slug, a missing file or an unreadable one.",
+      "inputs": [
+        "dir: the docs folder",
+        "slug: the doc name"
+      ],
+      "outputs": [
+        "DocContent with slug, title and content"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-reader"
+      ],
+      "sig_seen": "function readDocIn(dir: string, slug: string): DocContent",
+      "hash_seen": "ffab7f6946fbe3a235d5fece48b8121536193e34683d6c3a51f2371f6cdb728b"
+    },
+    {
+      "_key": "051247f1cbc5ae38ecf40e08cf493cdd",
+      "purpose": "Takes a doc's title from its first level-one heading, falling back to the given slug when there is none.",
+      "inputs": [
+        "content: the doc text",
+        "fallback: the slug"
+      ],
+      "outputs": [
+        "the title string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-reader"
+      ],
+      "sig_seen": "function extractTitle(content: string, fallback: string): string",
+      "hash_seen": "4e9873a214c87fb2474d442aff7e900d1b520872c8aaa9c4573333c010db6da9"
+    },
+    {
+      "_key": "05c49c0793337efbdd5f120198bf069e",
+      "purpose": "Checks that a slug names exactly one file directly in the docs folder: it refuses empty values and any slash, backslash or dot, so a route parameter cannot steer a read elsewhere.",
+      "inputs": [
+        "slug: the value from the route, of unknown type"
+      ],
+      "outputs": [
+        "true when the value is a usable slug"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "slug-validation"
+      ],
+      "sig_seen": "function isValidDocSlug(slug: unknown): boolean",
+      "hash_seen": "2eb0fd020cd1557caf32df42ac8472cb7141c4860df0e990b4b7ca0160ca1b4f"
+    },
+    {
+      "_key": "252af8acc8cc0c58338b2512373ab34d",
+      "purpose": "Returns the sections whose heading, body or doc title contains the query, case-insensitively, capped at the search result limit; body matching is what lets a reader find a phrase inside a paragraph, and the hit is reported at its heading so it can be scrolled to.",
+      "inputs": [
+        "sections: the doc sections to search",
+        "query: the search text, trimmed and lowercased"
+      ],
+      "outputs": [
+        "the matching sections, or an empty list for a blank query"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "search-highlight",
+        "heading-anchor"
+      ],
+      "sig_seen": "function filterSections(sections: DocSection[], query: string): DocSection[]",
+      "hash_seen": "2a0d2396a26eff4cac3809d6801632ba24612f329c6cc200fdce79c1a0f9e908"
+    },
+    {
+      "_key": "359f8b6d06a254ec16da130f3b96756a",
+      "purpose": "Turns a heading's text into its anchor id (lowercase, punctuation removed, spaces to hyphens). It is the one slugifier shared by the search index and the reader, so a deep link matches the heading it points to.",
+      "inputs": [
+        "text: the heading text"
+      ],
+      "outputs": [
+        "the slug used as the heading id"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "heading-anchors"
+      ],
+      "sig_seen": "function slugifyHeading(text: string): string",
+      "hash_seen": "7e561662018af0c1704d6707bf6b99af39b43837571dd30f64d76fe66038ac73"
+    },
+    {
+      "_key": "3ff929bc638888d20a103ea1081938ec",
+      "purpose": "Reads one doc from the global corpus, from the first app directory that holds it. It throws when no app docs are available or the slug is invalid.",
+      "inputs": [
+        "group: the doc group, always app",
+        "slug: the doc name",
+        "dirs: the global docs directories"
+      ],
+      "outputs": [
+        "DocContent for the doc"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-reader"
+      ],
+      "sig_seen": "function readGlobalDoc(group: DocGroup, slug: string, dirs: GlobalDocsDirs): DocContent",
+      "hash_seen": "67d3e32d88c427f15adda48bdba3e2fe5513f2dceecb826c81dcc74dddce9020"
+    },
+    {
+      "_key": "4213ebc88fec4c7b047dfb6748245262",
+      "purpose": "Builds a short excerpt around the first case-insensitive hit of the query, with ellipses where it was cut, so a result row shows why it matched; with no hit it returns the start of the text.",
+      "inputs": [
+        "text: the text to excerpt",
+        "query: the search text",
+        "radius: characters of context on each side, default 60"
+      ],
+      "outputs": [
+        "the excerpt string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "search-highlight"
+      ],
+      "sig_seen": "function excerptAround(text: string, query: string, radius = 60): string",
+      "hash_seen": "68337f728c069359bc6b7eb93f01d0b3fd3e818ee439bc7d10e6eef6db574e36"
+    },
+    {
+      "_key": "5b55ad7bd312eccfe941bd9defa9fde6",
+      "purpose": "Splits every doc in a folder at its headings into searchable sections, so a search hit can deep-link to the heading it matched. Sections with no body text are dropped.",
+      "inputs": [
+        "dir: the docs folder"
+      ],
+      "outputs": [
+        "DocSection list with slug, docTitle, headingId, headingText and bodyText"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-search"
+      ],
+      "sig_seen": "function docSectionsIn(dir: string): DocSection[]",
+      "hash_seen": "0fda84385f46ce1d845ce6d56726856450983064d6425fab5cfc2f00827246df"
+    },
+    {
+      "_key": "678e982e345c00662c23c06208fc3d8c",
+      "purpose": "A search box over doc sections: it filters the sections by the query, shows matching headings with highlighted terms and excerpts, and navigates to the chosen section, to the global reader or the project reader depending on whether the section has a group.",
+      "inputs": [
+        "sections: the searchable sections",
+        "autoFocus",
+        "onNavigate: called after a result is chosen",
+        "placeholder"
+      ],
+      "outputs": [
+        "the search UI element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-search"
+      ],
+      "sig_seen": "function DocsSearch({\n  sections,\n  autoFocus = false,\n  onNavigate,\n  placeholder = \"Search the docs…\",\n}: {\n  sections: DocSection[];\n  autoFocus?: boolean;\n  /** Called after a result is chosen — the slide panel uses it to close itself. */\n  onNavigate?: () => void;\n  placeholder?: string;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "7bda635ea69e8392745680fa98d383e1390b6a62512e7b34354cbc4b940c70ba"
+    },
+    {
+      "_key": "712bd2fa67cc4f9760f96df3e83c0027",
+      "purpose": "Builds one global case-insensitive regex alternating all non-blank search terms, with a capturing group so split keeps the matches; returns null when no term is searched.",
+      "inputs": [
+        "terms: the search terms"
+      ],
+      "outputs": [
+        "a global RegExp, or null when there are no non-blank terms"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "search-highlight"
+      ],
+      "sig_seen": "function termPattern(terms: string[]): RegExp | null",
+      "hash_seen": "2970147b0bf1ae64bba325d164ed1fc950ae4e376510c07a3c801c355a248477"
+    },
+    {
+      "_key": "90a9873b474ed9868aae97e3e8b86ebd",
+      "purpose": "Fetches one shipped app doc by group and slug; it rejects on a bad group or slug or an unreadable file, so callers must go through callMain.",
+      "inputs": [
+        "group: the doc group, currently only app",
+        "slug: the doc's URL slug"
+      ],
+      "outputs": [
+        "Promise of the DocContent for the app doc"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docs-reader",
+        "global-docs"
+      ],
+      "sig_seen": "function getGlobalDoc(group: \"app\", slug: string): Promise<DocContent>",
+      "hash_seen": "7bae8c3e6d7f561d6e6af4160e14962daddd99fc34d27d1f4a7e580d6ba5c9bb"
+    },
+    {
+      "_key": "a0a5cb17e22cd53d7f8a06e6b9bc3966",
+      "purpose": "Lists every Markdown file directly in a folder as a doc with its slug and title, sorted by title. A file that cannot be read is still listed, under its filename. An empty list is returned when the folder is missing.",
+      "inputs": [
+        "dir: the docs folder"
+      ],
+      "outputs": [
+        "DocMeta list of { slug, title }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-reader"
+      ],
+      "sig_seen": "function listDocsIn(dir: string): DocMeta[]",
+      "hash_seen": "7bd0cff14e462d31583a05c55cdc2d293e13e2d65574ce844b141dca62c3451a"
+    },
+    {
+      "_key": "a17f305575f69931c03c8e7794f4b11a",
+      "purpose": "Gives the project's docs folder, the docs directory under the project root.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "the absolute path of the docs folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docs-corpus"
+      ],
+      "sig_seen": "function docsDir(projectRoot: string): string",
+      "hash_seen": "8b9addb95ca559a0d092f28292c08348a9ec6cc5e2778bf8f26a01a5aa1121b4"
+    },
+    {
+      "_key": "b0af2ff0db937bf43959f8941f70215e",
+      "purpose": "Turns a heading's text into its anchor id on the global reader route, matching the search index's slugifier so the anchor and the link agree.",
+      "inputs": [
+        "text: the heading text"
+      ],
+      "outputs": [
+        "the heading id slug"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "heading-anchors"
+      ],
+      "sig_seen": "function slugifyHeading(text: string): string",
+      "hash_seen": "a1d59351df8c7d7370691056e0e8c79b538b93bc40a087cd1ee65ba65332602b"
+    },
+    {
+      "_key": "ce0cc6dd9c7e903146b032ce265d5749",
+      "purpose": "Loads the landing data for the global Docs page; it is not gated on an open project, so it works with no project open.",
+      "inputs": [],
+      "outputs": [
+        "Promise of GlobalDocsData for the global Docs page"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docs-reader",
+        "global-docs"
+      ],
+      "sig_seen": "function getGlobalDocsData(): Promise<GlobalDocsData>",
+      "hash_seen": "09ef6e7de9c2e6c27025255bf021fbf22060471170aa66457aabd30849d79e4e"
+    },
+    {
+      "_key": "d2a3c8c7f61b26623a33afa955ebd165",
+      "purpose": "Turns a heading's text into its anchor id on the project reader route, matching the search index's slugifier so the anchor and the link agree.",
+      "inputs": [
+        "text: the heading text"
+      ],
+      "outputs": [
+        "the heading id slug"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "heading-anchors"
+      ],
+      "sig_seen": "function slugifyHeading(text: string): string",
+      "hash_seen": "a1d59351df8c7d7370691056e0e8c79b538b93bc40a087cd1ee65ba65332602b"
+    },
+    {
+      "_key": "e96179b6af024a6784c7a93d86747b99",
+      "purpose": "Fetches the docs data for the renderer through the preload bridge.",
+      "inputs": [],
+      "outputs": [
+        "Promise of DocsData"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-reader"
+      ],
+      "sig_seen": "function getDocsData(): Promise<DocsData>",
+      "hash_seen": "50b2a61691f3933f6c9821fa132ab41ec5e628de0ca227050dcdb4ab44697298"
+    },
+    {
+      "_key": "ec2f0c634159495bc01d54ddc947979b",
+      "purpose": "A rehype plugin that wraps every occurrence of the search terms in a mark element by walking the hast tree, so matches are highlighted inside any element (paragraph, list item, table cell, link) rather than only in specific ones; it resets the global pattern's lastIndex between text nodes so no match is skipped.",
+      "inputs": [
+        "terms: the search terms to highlight"
+      ],
+      "outputs": [
+        "a transformer that returns the mutated hast tree, unchanged when there are no terms"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "search-highlight",
+        "docs-reader"
+      ],
+      "sig_seen": "function rehypeHighlightTerms(terms: string[]): () => (tree: HastNode) => HastNode",
+      "hash_seen": "99c0c551d57238e4982ef2034f45340211ef68826cb1d046d4838aaf8482b897"
+    },
+    {
+      "_key": "ec84dfbccbbc1e55da18bea62733d03c",
+      "purpose": "Builds the global Docs page data: the app doc list and the search sections, each tagged with group app. It never throws, and contributes empty results when no app docs folder was resolved.",
+      "inputs": [
+        "dirs: the global docs directories, with app folders"
+      ],
+      "outputs": [
+        "GlobalDocsData with app and sections"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "doc-search"
+      ],
+      "sig_seen": "function globalDocsData(dirs: GlobalDocsDirs): GlobalDocsData",
+      "hash_seen": "d5b0d940ecf1fbb28705418a8093be075a1559fea6b67b47e852e78f661cbe36"
+    },
+    {
+      "_key": "f0f34aa9b445471a17bfb7f894807102",
+      "purpose": "Fetches one project doc by slug through the preload bridge; it rejects on a bad slug or an unreadable file, so callers must go through callMain to show the error.",
+      "inputs": [
+        "slug: the doc's URL slug"
+      ],
+      "outputs": [
+        "Promise of the DocContent for the project doc"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docs-reader",
+        "doc-slug"
+      ],
+      "sig_seen": "function getDoc(slug: string): Promise<DocContent>",
+      "hash_seen": "da8eefd9116b195e03d6ef1ee6584fbf507f773b9aa0c766964cc3fb337952f5"
+    }
+  ],
+  "edges": [
+    {
+      "_key": "0931ea6664cd00e51a007608d745e10d",
+      "reason": "rehypeHighlightTerms types its hast nodes with HastNode."
+    },
+    {
+      "_key": "151da1336712c41290d2a57afbc5b4e3",
+      "reason": "docSectionsIn calls markdownFilesIn at line 102 to get the Markdown files whose headings it splits."
+    },
+    {
+      "_key": "1e82abb29be4120e17a9d85bc5b43b93",
+      "reason": "DocsSearch mounts HighlightText at line 97 to highlight the query in each heading."
+    },
+    {
+      "_key": "223898b122e6c02f25df112da12cfbc9",
+      "reason": "listDocsIn calls markdownFilesIn at line 65 to get the Markdown files in the folder to list."
+    },
+    {
+      "_key": "2d33b9bcadc9a37073083f939706b84f",
+      "reason": "DocsSearch calls excerptAround at line 109 to build the short body excerpt shown under each hit."
+    },
+    {
+      "_key": "357a3908b05bc00e02cfdf8f49305e34",
+      "reason": "DocsSearch calls filterSections at line 28 to filter the sections by the query."
+    },
+    {
+      "_key": "4c510fb58ce91b3e3df473fc3ff7bd72",
+      "reason": "globalDocsData takes GlobalDocsDirs, the app folders to read from."
+    },
+    {
+      "_key": "66eab31d360c5964ce0a7f02ea27ebed",
+      "reason": "rehypeHighlightTerms calls termPattern to build the one pattern it matches every term with."
+    },
+    {
+      "_key": "6c326932c438f76359ea33d517a5b1a7",
+      "reason": "rehypeHighlightTerms types its hast nodes with HastNode."
+    },
+    {
+      "_key": "73ce3f4c5a1ab29c1f6056cb5c1097aa",
+      "reason": "readGlobalDoc takes a DocGroup, which is accepted for call-site symmetry and only the app group exists."
+    },
+    {
+      "_key": "7fc48cac2afcf07c5768e4b521371435",
+      "reason": "readGlobalDoc calls readDocIn at line 59 to read the doc from the chosen directory."
+    },
+    {
+      "_key": "84452ca2824bbb76d6fcfbccb6c8deba",
+      "reason": "readDocIn calls isValidDocSlug at line 81 to refuse an invalid slug before any file is read."
+    },
+    {
+      "_key": "8db181ea88db8ab1c617b1ccd645e033",
+      "reason": "readGlobalDoc takes GlobalDocsDirs to find which app folder holds the doc."
+    },
+    {
+      "_key": "92772f7a19a98edb88c93ab0654c8aa2",
+      "reason": "listDocsIn calls extractTitle at line 74 to title each doc from its heading."
+    },
+    {
+      "_key": "98768dbfc0f040d882d775e06e906dd7",
+      "reason": "globalDocsData calls docSectionsIn at line 41 to build the search sections from the app docs."
+    },
+    {
+      "_key": "a34a2dacc99322193ae44567d2d3577a",
+      "reason": "docSectionsIn calls extractTitle at line 110 to give each section its doc's title."
+    },
+    {
+      "_key": "a3b93fa5a2999d5575e2ccb22ad664f7",
+      "reason": "readGlobalDoc calls isValidDocSlug at line 57 to validate the slug before probing any path."
+    },
+    {
+      "_key": "a6de581711b3a2e4d654813ebeca9328",
+      "reason": "readDocIn calls extractTitle at line 89 to give the returned doc its title."
+    },
+    {
+      "_key": "bc4199a4ffc21661a51414acd0a0599c",
+      "reason": "rehypeHighlightTerms types its hast nodes with HastNode."
+    },
+    {
+      "_key": "ec90fa271a9aa1fb274ed96c75e7b302",
+      "reason": "docSectionsIn calls slugifyHeading at line 133 so each section's heading id matches the anchor the reader uses."
+    },
+    {
+      "_key": "f12275af9447545920393ebcb6c8d362",
+      "reason": "DocsSearch mounts HighlightText at line 109 to highlight the query in each excerpt."
+    },
+    {
+      "_key": "f3601bfc992da0db109518b651d338f5",
+      "reason": "globalDocsData calls listDocsIn at line 36 to build the app doc list."
+    }
+  ]
+}

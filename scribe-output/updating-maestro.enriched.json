@@ -85,6 +85,24 @@
       "hash_seen": "9c0b0b8c15b6ff1d22c4053389fec2e0939c6a4b934b97a4cecfc3944735a5ae"
     },
     {
+      "_key": "1082c7bec4b3dc1ff266fd2554f436e0",
+      "purpose": "The uninstall counterpart of addApprovalDenyRules: removes the approval deny rules from permissions.deny and reports whether any were removed.",
+      "inputs": [
+        "settings: the parsed settings object, mutated in place"
+      ],
+      "outputs": [
+        "true if any approval deny rule was removed, else false"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "sandbox-grant"
+      ],
+      "sig_seen": "function removeApprovalDenyRules(settings: Settings): boolean",
+      "hash_seen": "fb0e08342470c5c916fe46e14200d1a3b55fe56e6c5a72e2f96823a2bd432e91"
+    },
+    {
       "_key": "2265c53e78ff698fc668a519c51eb4a4",
       "purpose": "Computes the hex SHA-256 digest of a string or buffer; used to compare file content (never mtime) between the shipped and installed copies.",
       "inputs": [
@@ -176,24 +194,23 @@
       "hash_seen": "559dfd99c71bc105635fa1f990a617e2458c9005b2e6f980786387e893673e63"
     },
     {
-      "_key": "41059f5575984d5fa84344a94f8cd6d0",
-      "purpose": "Removes exactly the given sandbox allowed-write entries, pruning only the objects this removal emptied.",
+      "_key": "3f04719db955b27e1109f8347468b76a",
+      "purpose": "Removes, in place, every hook whose command scriptIn identifies as a Maestro script, and returns the removed ids as event:script. It prunes an entry or event list only when its own removal emptied it, and deletes settings.hooks only if it removed something and nothing remains, so the user's other settings are left as they were.",
       "inputs": [
-        "settings",
-        "entries"
+        "settings: the parsed settings object, mutated in place",
+        "scriptIn: returns the script name for a hook command, or null"
       ],
       "outputs": [
-        "whether anything was removed"
+        "ids of removed hooks, as event:script strings"
       ],
-      "cross_concept_refs": [
-        "installing-maestro"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "sandbox-allow-write"
+        "hook-arbitration",
+        "hook-manifest"
       ],
-      "sig_seen": "function removeSandboxAllowWrite(settings: Settings, entries: string[]): boolean",
-      "hash_seen": "b705e5c2f40f13903c45dca6bb976125e9b3a5df28dc2d0a5784b550c1fa4051"
+      "sig_seen": "function removeHooksWhere(settings: Settings, scriptIn: (command: unknown) => string | null): string[]",
+      "hash_seen": "c624cdb700b22358cee1c6d262762e24ca6d19ff491d23751f7899ee3c17172a"
     },
     {
       "_key": "51d3002b41c70e8f5bd2782b7ca65782",
@@ -270,6 +287,24 @@
       "hash_seen": "7877ae8af5641efe75d727006a7af2c8240979bff59f0176648b3bc328121d56"
     },
     {
+      "_key": "6da98fd551364e96f651276e522f3d6b",
+      "purpose": "Adds the approval deny rules that are missing from permissions.deny, keeping any rules the user already has. Does nothing when the existing deny list is not a valid shape. Returns only the rules it actually added, so re-running it is a no-op.",
+      "inputs": [
+        "settings: the parsed settings object, mutated in place"
+      ],
+      "outputs": [
+        "the rules added, or an empty array when all are present or the shape is invalid"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant",
+        "idempotent-merge"
+      ],
+      "sig_seen": "function addApprovalDenyRules(settings: Settings): string[]",
+      "hash_seen": "7f866354c9229c5acdea14b5317e015adf340347eb5ecee19de7ef294d5e39e2"
+    },
+    {
       "_key": "75e6a7398e6688016450a9deffab4ce2",
       "purpose": "Reads the plugin.json version the app ships; this is the value a fresh install or refresh stamps into a project's maestro.json as runtimeVersion.",
       "inputs": [
@@ -287,21 +322,6 @@
       ],
       "sig_seen": "function shippedRuntimeVersion(pluginRoot?: string): string",
       "hash_seen": "216886202d5caefa613b07fb18772c2ba420015d7ff80ce8080447480a3ed6cc"
-    },
-    {
-      "_key": "78ee71e315944a08ab4c40bc00d076fb",
-      "purpose": "Names the eight Claude Code hook events the install can register.",
-      "inputs": [],
-      "outputs": [
-        "string union of hook event names"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "hook-manifest"
-      ],
-      "sig_seen": "export type HookEvent =",
-      "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
     },
     {
       "_key": "7924a3a3e9d59d62037630d26aa6a0f5",
@@ -339,6 +359,24 @@
       ],
       "sig_seen": "function readSettings(settingsPath: string): Settings",
       "hash_seen": "a0bab745829004c8ade1593c8c510be7ac9a503a38ad9677c658a182c6dfa0ed"
+    },
+    {
+      "_key": "8e6a660fd4e9e1d5846b408f402e58fd",
+      "purpose": "Removes the hooks of retired Maestro scripts from settings. It uses the shared removeHooksWhere helper and matches only commands that point into .claude/scripts/ and name a retired script, so uninstall and install share one rule.",
+      "inputs": [
+        "settings: the parsed settings object, mutated in place"
+      ],
+      "outputs": [
+        "ids of the removed retired-script hooks, as event:script strings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "hook-manifest"
+      ],
+      "sig_seen": "function removeRetiredHooks(settings: Settings): string[]",
+      "hash_seen": "dde408d93889a1f1c9a53f4641ca1a23022b4f06c16c80f9c5d4626fde041bf1"
     },
     {
       "_key": "8ec9f6ee5104c6b6b7116a4487d1ac4e",
@@ -434,6 +472,19 @@
       "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
     },
     {
+      "_key": "9817261c18043f93f05cb186a84eb718",
+      "purpose": "The two permission list keys, allow and deny, that Maestro writes rules into in a settings file.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant"
+      ],
+      "sig_seen": "type PermissionKey = \"allow\" | \"deny\";",
+      "hash_seen": "2f90b9c6169a0303c8a45ea41476387dd53a604bfbecb3c27ef5e285200e5a75"
+    },
+    {
       "_key": "9b2ddad1826f696784b9857e3fbe1fa9",
       "purpose": "Returns the machine-specific absolute channel allow rule for projectRoot's main checkout, the one written to the gitignored settings.local.json.",
       "inputs": [
@@ -468,6 +519,25 @@
       "hash_seen": "db31de156a427534ccb60f7844c92568425e7c791268a14087f800f9cf64f042"
     },
     {
+      "_key": "a07c9e7e6fd9a4eb4cefbdd1c7875a54",
+      "purpose": "Returns the permissions object and the current rule list for one key, creating an empty permissions object when none exists. Returns null, leaving the settings alone, when permissions or the list is not the expected shape, because that content belongs to the user and is not repaired.",
+      "inputs": [
+        "settings: the parsed settings object",
+        "key: allow or deny"
+      ],
+      "outputs": [
+        "{ perms, rules } for the key, or null when the shape is invalid"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-grant",
+        "idempotent-merge"
+      ],
+      "sig_seen": "function permissionList(settings: Settings, key: PermissionKey): { perms: Partial<Record<PermissionKey, unknown>>; rules: unknown[]; } | null",
+      "hash_seen": "ee01c5409d0bc82394f96885467dbd3990fbc9482b4935fb7a1dc7eb342597ee"
+    },
+    {
       "_key": "a1c3c1a119388ef3cd416382dfa7baa3",
       "purpose": "Returns the realpath of a path, or its path.resolve form when the path does not exist; shared with install.ts.",
       "inputs": [
@@ -486,6 +556,44 @@
       ],
       "sig_seen": "function realPathOrResolved(p: string): string",
       "hash_seen": "fa7cb998043fc69fde1bfbaf9213de2cc1b20b4b59810e1a020a8fc6eacf6a80"
+    },
+    {
+      "_key": "a35846aab3124657d29db469aaa37c15",
+      "purpose": "Moves each Maestro hook registered under an outdated matcher to its current matcher. An entry holding only the Maestro hook has its matcher rewritten; a shared entry has the Maestro hook removed so it can be re-added. Needed because addMissingHooks skips a script that is already registered, whatever its matcher, so a re-install would otherwise keep the old matcher.",
+      "inputs": [
+        "settings: the parsed settings object, mutated in place",
+        "regs: hook registrations, defaulting to HOOK_REGISTRATIONS"
+      ],
+      "outputs": [
+        "ids of the registrations whose matcher was moved"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-manifest",
+        "idempotent-merge"
+      ],
+      "sig_seen": "function updateHookMatchers(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
+      "hash_seen": "ce335b377fe9269f3672057d22b02f7a023fe67ac1e3a6a3fcb7e98a6639fce6"
+    },
+    {
+      "_key": "a7a00e08eb7cb0295d10c37986bb5fc6",
+      "purpose": "Returns the first name in `names` that a hook command refers to by script path, comparing the whole basename so a user's look-alike script (such as a -wrapper variant) is not claimed. Returns null for a non-string command or when nothing matches.",
+      "inputs": [
+        "command: the hook command string, of unknown type",
+        "names: set of Maestro script basenames to look for"
+      ],
+      "outputs": [
+        "the matched script basename, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "hook-manifest"
+      ],
+      "sig_seen": "function scriptNameIn(command: unknown, names: ReadonlySet<string>): string | null",
+      "hash_seen": "4f7a1b6bf41f463292519f48d99d64a4bb21b116cc0206b32121cbfa85bb8fe8"
     },
     {
       "_key": "aea14e08272c9b088c55c436a89ab096",
@@ -575,6 +683,26 @@
       "hash_seen": "58c65b687df79eb51be4265836567e947b765d50cbc6357ec3bdf7379718c141"
     },
     {
+      "_key": "dfccfb520f6c761f3d2ef729660fb877",
+      "purpose": "Removes the given rules from settings.permissions[key] in place. It drops the list, and the permissions object, only when removing the rules emptied them. Returns whether any rule was removed.",
+      "inputs": [
+        "settings: the parsed settings object, mutated in place",
+        "key: allow or deny",
+        "ours: the rule strings Maestro added"
+      ],
+      "outputs": [
+        "true when at least one rule was removed, else false"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "sandbox-grant"
+      ],
+      "sig_seen": "function removePermissionRules(settings: Settings, key: PermissionKey, ours: readonly string[]): boolean",
+      "hash_seen": "28c206002d9fff7113bcd2d6cee9586075cdf04b05cbb024271108773433e215"
+    },
+    {
       "_key": "e70a5c80079b260b34dcc42760bc13f5",
       "purpose": "Decides whether a plugin-side copy of a hook script should stand down because the project registers the same hook in its own .claude settings files; the project's own copy never yields.",
       "inputs": [
@@ -614,6 +742,25 @@
       ],
       "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir: string; projectDirEnv?: string }, event?: string): boolean",
       "hash_seen": "c4c087e8a073d7bf597f544034bdd64b4e81dc5991308d86b2a78908bd81644d"
+    },
+    {
+      "_key": "f8a0c92c1671af750b9338ab94af4e10",
+      "purpose": "Rewrites Maestro hooks still carrying the legacy $CLAUDE_PROJECT_DIR command to the current command, replacing only that exact legacy string. Needed because addMissingHooks skips an already-registered script, so a re-install would otherwise leave the subfolder-breaking command in place.",
+      "inputs": [
+        "settings: the parsed settings object, mutated in place",
+        "regs: hook registrations, defaulting to HOOK_REGISTRATIONS"
+      ],
+      "outputs": [
+        "ids of the hooks whose command was rewritten"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-manifest",
+        "project-local-hook"
+      ],
+      "sig_seen": "function updateHookCommands(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
+      "hash_seen": "cfaef4f715fac367dd9d475ec0ffe92f1e25b4087b912fab6a60d28215399331"
     },
     {
       "_key": "fb52d14932d20c8b89e3bd4e99157367",
@@ -659,6 +806,10 @@
       "reason": "Rewrites the commands of already-registered hooks to their current form."
     },
     {
+      "_key": "0d5f0a0299d3dc31d8c131a315ae3fc2",
+      "reason": "removeApprovalDenyRules delegates to the generic removal with the deny key and the approval rules."
+    },
+    {
       "_key": "0e77383fe762b5305af2d3d32def7eac",
       "reason": "installStatus calls projectPath at line 712 to map each runtime asset's destination into the project."
     },
@@ -683,6 +834,10 @@
       "reason": "projectOwnsHook calls settingsRegisterScript at line 145 to test whether a project settings event registers the twin script."
     },
     {
+      "_key": "1fea5b72aa776366059ebfc95d32e0ee",
+      "reason": "permissionList types its key parameter and return shape with PermissionKey."
+    },
+    {
       "_key": "20607e14c51d59d5bc338bc74f91672f",
       "reason": "projectOwnsHook calls projectTwinName at line 132 to derive the project-side script name it looks for."
     },
@@ -695,6 +850,10 @@
       "reason": "installRuntime calls projectPath at line 837 to map each asset's destination into the project."
     },
     {
+      "_key": "2c27734152e08f702a58f26027703d2d",
+      "reason": "permissionList takes its settings argument typed as Settings."
+    },
+    {
       "_key": "2ca87ac23acfc8096b54d3b0b2604e62",
       "reason": "installRuntime calls syncProjectHandoffs at line 939 to sync handoff defaults into the project's config."
     },
@@ -705,6 +864,10 @@
     {
       "_key": "2d6a7f0371d9cf4d16fb15ca62b5e8fb",
       "reason": "Brings the matchers of already-registered hooks up to date."
+    },
+    {
+      "_key": "2d838c443e15849a5469f92b13ca09db",
+      "reason": "removeRetiredHooks supplies scriptNameIn with the retired script names to decide which hook commands are Maestro's."
     },
     {
       "_key": "323efa9bcb0852ca6fc60d49abb55c6e",
@@ -721,6 +884,18 @@
     {
       "_key": "3368d7b977e84307a5eafb05763d0380",
       "reason": "Fills missing skill lists and migrates the landing skill on a re-install."
+    },
+    {
+      "_key": "359a2e1a10af9b08d1030cbe6b3a1a15",
+      "reason": "removeRetiredHooks takes its settings argument typed as Settings."
+    },
+    {
+      "_key": "379aa63e408f7bbe26adab1959d3a4b4",
+      "reason": "removeRetiredHooks hands the removal to the shared removeHooksWhere helper so the install and uninstall rules match."
+    },
+    {
+      "_key": "3a507b1a387f6ab8653b6d0c7252a0dd",
+      "reason": "permissionList types the perms object it returns with PermissionKey."
     },
     {
       "_key": "3d966f83605beb6ca050fa83883b8e20",
@@ -755,6 +930,10 @@
       "reason": "installRuntime calls readAllSkillTags at line 888 to load the skill tag store for the skill map."
     },
     {
+      "_key": "55f746a27fbb63e3d0355dc3d93ea518",
+      "reason": "removePermissionRules types its key parameter as PermissionKey."
+    },
+    {
       "_key": "5a1b4b78f026ad27f8bea72e4efbe139",
       "reason": "installRuntime calls detectImplAgents at line 878 to detect the implementation agents the repo needs on first install."
     },
@@ -773,6 +952,10 @@
     {
       "_key": "732159b312836f6ab78e3822d1a79f0c",
       "reason": "installRuntime calls a helper at line 930 (writeRuntimeVersion) to stamp runtimeVersion into maestro.json."
+    },
+    {
+      "_key": "74ef9eb9d3099558ebea44625d950440",
+      "reason": "updateHookCommands takes its settings argument typed as Settings."
     },
     {
       "_key": "74f38f1d9bdf27587902eefec5891eb0",
@@ -807,12 +990,28 @@
       "reason": "installRuntime calls projectPath at line 859 to locate each retired script to delete."
     },
     {
+      "_key": "801d9f3e3e61da81c87b9aa7c77ff6c3",
+      "reason": "removeApprovalDenyRules takes its settings argument typed as Settings."
+    },
+    {
+      "_key": "804ab27cc4c9cb4ba6f1d0f682e4003e",
+      "reason": "removePermissionRules edits its settings argument in place, so it is typed as Settings."
+    },
+    {
       "_key": "81bc10a3216b35e9a0f9b643b1e38968",
       "reason": "installRuntime calls sha256 at line 839 to skip scripts whose installed copy already matches."
     },
     {
       "_key": "847b0155edf86de1e57aa4f032e2d519",
       "reason": "installRuntime calls skillMapFromTags at line 887 to build the skill-to-agent map for the seed."
+    },
+    {
+      "_key": "86135ab5c884080c026f872d2d9b7464",
+      "reason": "removeHooksWhere takes its settings argument typed as Settings."
+    },
+    {
+      "_key": "88225e197cd294f2c8c1cc1fba3ce773",
+      "reason": "updateHookMatchers takes its settings argument typed as Settings."
     },
     {
       "_key": "88f179bdd0511bb7a5ba5a3d67fcc087",
@@ -923,6 +1122,10 @@
       "reason": "samePath resolves each side through realPathOrResolved so a missing path still compares as resolved instead of throwing."
     },
     {
+      "_key": "cbd3fb6fbf4474ad5aa4c0e2c4687608",
+      "reason": "addApprovalDenyRules mutates its settings argument, typed as Settings."
+    },
+    {
       "_key": "d64ea12057a444d8e2df1ab8412becbd",
       "reason": "installRuntime calls addChannelAllowRule at line 851 to add the channel Write allow rule to settings."
     },
@@ -937,6 +1140,18 @@
     {
       "_key": "e44a42c2a5ecc7bec56107a3facc2cab",
       "reason": "installStatus calls runtimeAssets at line 707 to get the list of files a project install must hold."
+    },
+    {
+      "_key": "efb730a871f86e190cddaf665e8ee52e",
+      "reason": "addApprovalDenyRules gets the deny list and object from permissionList, which returns null for an invalid shape."
+    },
+    {
+      "_key": "fb7168e5633cbbb63ef4a98e960b5ef4",
+      "reason": "permissionList types its key parameter as PermissionKey."
+    },
+    {
+      "_key": "ff81e9379e574fac87e487fd3f5ce80d",
+      "reason": "removePermissionRules casts permissions with PermissionKey to read and write the chosen list."
     },
     {
       "_key": "ff95c52f45700f207098e61b6b1fc897",

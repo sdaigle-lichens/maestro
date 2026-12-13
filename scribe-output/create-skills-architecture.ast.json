@@ -56,6 +56,24 @@
       }
     },
     {
+      "_key": "09eb2dd6e88365382e7e3d0f06d080c9",
+      "displayKey": "create-skills-architecture::function::homeDir",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "homeDir",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 49,
+      "end_line": 51,
+      "signature": "function homeDir(opts: MarketplaceOptions): string",
+      "contentHash": "4ef2e696a735aeeb0de6e33c60f0f6819b8287c479d7dff62b984be97872a39a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "0cc749a27d2ab775b79b965c48ee15c0",
       "displayKey": "create-skills-architecture::type-def::CachedPlugin",
       "concept": "create-skills-architecture",
@@ -66,6 +84,24 @@
       "end_line": 89,
       "signature": "export interface CachedPlugin {",
       "contentHash": "738f1afd835aef60090c65acfdaa22c9f81060cd8e7948a8ede7926c84285f04",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "1550801c764beb78302230c30886f5d7",
+      "displayKey": "create-skills-architecture::function::gitNames",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "gitNames",
+      "filepath": "apps/maestro/src/core/git.ts",
+      "start_line": 23,
+      "end_line": 25,
+      "signature": "function gitNames(platform: NodeJS.Platform): string[]",
+      "contentHash": "706663bd5400da358d0e28d20d4687bbb4e44c2ca838d8257b435a7fc0c88634",
       "status": "live",
       "ast": {},
       "agent": {
@@ -146,6 +182,24 @@
       }
     },
     {
+      "_key": "1b5ae7d249424c958f33b44a587d79d0",
+      "displayKey": "create-skills-architecture::function::listMarketplaces",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "listMarketplaces",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 81,
+      "end_line": 96,
+      "signature": "function listMarketplaces(opts: MarketplaceOptions = {}): MarketplaceEntry[]",
+      "contentHash": "90eee17e6942fd66eea15d506e88fff94d59a4a09ef3e99e04ee4eb4165d7686",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "1c022fce3bbcc4f9cdeed0f4db4f07be",
       "displayKey": "create-skills-architecture::function::readAgentEntriesFromDir",
       "concept": "create-skills-architecture",
@@ -192,6 +246,24 @@
       "end_line": 163,
       "signature": "function getInstalledPluginAgents(): Promise<PluginDefinitionInfo[]>",
       "contentHash": "a7f0f0330a7bab85df8ded5868069c48d4de2599400c9c70e5a6cf6712f90816",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "2040fce0d6475cc39f6d8c3ceb08a4fc",
+      "displayKey": "create-skills-architecture::function::marketplaceOwner",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "marketplaceOwner",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 110,
+      "end_line": 116,
+      "signature": "function marketplaceOwner(marketplacePath: string): { name: string; email: string; } | null",
+      "contentHash": "d9f54baed60d15da6213416cb0358dd32c6d8debbb5fafcdb671c3cb70c0b77b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -812,6 +884,24 @@
       }
     },
     {
+      "_key": "8553be2f64d01f03ba24e0e49c7ec15c",
+      "displayKey": "create-skills-architecture::function::nodeGit",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "nodeGit",
+      "filepath": "apps/maestro/src/core/git.ts",
+      "start_line": 28,
+      "end_line": 97,
+      "signature": "function nodeGit(opts: ResolveOptions = {}): GitPort",
+      "contentHash": "3575bd5bfa55be54a7c391ad67fcbf319f49fa7f2653bb78e594477709f7b2e2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "8651a43ccbafbb06df7f40783906bbcc",
       "displayKey": "create-skills-architecture::function::resolveCreateTarget",
       "concept": "create-skills-architecture",
@@ -840,6 +930,24 @@
       "end_line": 550,
       "signature": "function previewClaudeRun(projectRoot: string, request: ClaudeRequest, opts: PreviewOptions = {}): Promise<ClaudePreview>",
       "contentHash": "a44ee2811721ecbd7f272a90625d26707a8961c102765cddaf4ee0dd9a534331",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "87c0e25381ab11fa20470b4f7f266a22",
+      "displayKey": "create-skills-architecture::function::marketplacePlugins",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "marketplacePlugins",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 62,
+      "end_line": 67,
+      "signature": "function marketplacePlugins(marketplacePath: string): string[]",
+      "contentHash": "e934d23f6dfad292416ffc4de21ac7707105fac0b835a8b20a332d599310be3b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -930,6 +1038,24 @@
       "end_line": 422,
       "signature": "function build(projectRoot: string, request: ClaudeRequest, opts: ResolveOptions): Promise<BuiltRequest>",
       "contentHash": "ba11255243a3f1ddb72e6f36026beeeb0f43a86b713732a4fae4257473c3a696",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "a550f07902d5b39c17bf5dc2ae41a5bf",
+      "displayKey": "create-skills-architecture::function::readJson",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "readJson",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 53,
+      "end_line": 59,
+      "signature": "function readJson(file: string): T | null",
+      "contentHash": "6cd998ac50d97d1c4b5ef7ecd09780ebd8cd4f261954f6253996c568128774a8",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1074,6 +1200,24 @@
       "end_line": 638,
       "signature": "function scaffoldCreate(projectRoot: string, request: CreateRequest, opts: ScaffoldOptions = {}): ScaffoldResult",
       "contentHash": "5cd9b672e6b4816d08c2009bd61977816cd0098494270c31a02c5d77534bb665",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "bbde2386a477b7edf0bb12977cf6c1fe",
+      "displayKey": "create-skills-architecture::function::marketplacePath",
+      "concept": "create-skills-architecture",
+      "type": "function",
+      "name": "marketplacePath",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 105,
+      "end_line": 107,
+      "signature": "function marketplacePath(name: string, opts: MarketplaceOptions = {}): string | null",
+      "contentHash": "0c3e164cbb25f9dbdf2ff2b2117ba7fc62b399fba20c6490c61ce9692fe0cc5c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1298,6 +1442,42 @@
       }
     },
     {
+      "_key": "e7630239852367d7e782a37385644fa7",
+      "displayKey": "create-skills-architecture::type-def::MarketplaceOptions",
+      "concept": "create-skills-architecture",
+      "type": "type-def",
+      "name": "MarketplaceOptions",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 28,
+      "end_line": 41,
+      "signature": "export interface MarketplaceOptions {",
+      "contentHash": "1a9f19ecb9fc4f167b8c7dd5a7facd0ea81a8c4b1d8a8219af8e87e4448483e9",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "e844550bc73ad6db8489d3e9bd34c5fc",
+      "displayKey": "create-skills-architecture::type-def::KnownMarketplace",
+      "concept": "create-skills-architecture",
+      "type": "type-def",
+      "name": "KnownMarketplace",
+      "filepath": "apps/maestro/src/core/marketplaces.ts",
+      "start_line": 44,
+      "end_line": 47,
+      "signature": "interface KnownMarketplace {",
+      "contentHash": "15b20882d3f653a7d8d5d444386580747f4381f47d9163314a5f9030f4711d38",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "ede699e3897be368e7e13ed773099afa",
       "displayKey": "create-skills-architecture::type-def::KnownMarketplace",
       "concept": "create-skills-architecture",
@@ -1447,6 +1627,19 @@
       }
     },
     {
+      "_key": "03628ca0975ed6e3ca5d79cd4404a28c",
+      "_from": "vertices/2040fce0d6475cc39f6d8c3ceb08a4fc",
+      "_to": "vertices/a550f07902d5b39c17bf5dc2ae41a5bf",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 111,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "04965d77e937a3da44f34f0420209d07",
       "_from": "vertices/4aedca979b13b7ec9e8d7707b2e37a46",
       "_to": "vertices/8da62c1c090db0d797863556885c0763",
@@ -1467,6 +1660,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 98,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "06d1109a9acb2f4582b57762fbdda643",
+      "_from": "vertices/59aca55a94da530637fd003921f1a722",
+      "_to": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 143,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1506,6 +1712,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 80,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "11f0b28ae487ba0ef6b75dc87797270d",
+      "_from": "vertices/8651a43ccbafbb06df7f40783906bbcc",
+      "_to": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 184,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1655,6 +1874,19 @@
       }
     },
     {
+      "_key": "2d4f35cdf78cc40beac3e00bed9e0d14",
+      "_from": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "_to": "vertices/e7630239852367d7e782a37385644fa7",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 105,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2fcee8bcd298167d21edcde552e987e0",
       "_from": "vertices/309cdd41bc5087908a5e56e8eca97fe7",
       "_to": "vertices/163d493ce6ff100694c10739b4d5dbe4",
@@ -1733,6 +1965,19 @@
       }
     },
     {
+      "_key": "3b4c634c82a6f59f74c10b1759c95f65",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/e844550bc73ad6db8489d3e9bd34c5fc",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4112e90acac96a343daaeb34c258083f",
       "_from": "vertices/25d7549944c079b621b5d2e992f3dddd",
       "_to": "vertices/f1780510e3d0f7bf0e10e00a76ac2604",
@@ -1740,6 +1985,32 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 149,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4bea34d8aeaa41fe35a02ce2b1b39d65",
+      "_from": "vertices/8553be2f64d01f03ba24e0e49c7ec15c",
+      "_to": "vertices/1550801c764beb78302230c30886f5d7",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 30,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4c88987379a40e1a60d3cc1753574232",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/09eb2dd6e88365382e7e3d0f06d080c9",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 84,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2032,6 +2303,19 @@
       }
     },
     {
+      "_key": "6b856d47d266c077963b35b7d6647244",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/87c0e25381ab11fa20470b4f7f266a22",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 92,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6c97c5ab7509e462e3c7d322d701f6d6",
       "_from": "vertices/874395bcf53c7b766b2811b70760fb44",
       "_to": "vertices/ba0f8f34eb9f842a92e1a2c105aabf7b",
@@ -2084,6 +2368,19 @@
       }
     },
     {
+      "_key": "6ead08b4b5e86cb82829e1b56a5b666a",
+      "_from": "vertices/8651a43ccbafbb06df7f40783906bbcc",
+      "_to": "vertices/e7630239852367d7e782a37385644fa7",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 176,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6eb98cfe100580f6a7f8fb28f1873935",
       "_from": "vertices/1fc5231d2ac83a31b4879f887f211506",
       "_to": "vertices/d38082a439b1f5d65f36d070c4bbec3c",
@@ -2091,6 +2388,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 159,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6f77c973fcecfefea93679f7e507344b",
+      "_from": "vertices/87c0e25381ab11fa20470b4f7f266a22",
+      "_to": "vertices/a550f07902d5b39c17bf5dc2ae41a5bf",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 63,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2227,6 +2537,19 @@
       }
     },
     {
+      "_key": "7a158236b8c5ee7a77badbfd955e486f",
+      "_from": "vertices/8553be2f64d01f03ba24e0e49c7ec15c",
+      "_to": "vertices/a3f607de046d12f125f892d4e48b132f",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": true,
+      "line": 30,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7e1dbb7c98d37986817e9a0fedde8e1b",
       "_from": "vertices/8651a43ccbafbb06df7f40783906bbcc",
       "_to": "vertices/59aca55a94da530637fd003921f1a722",
@@ -2273,6 +2596,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 90,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8165b1fadfb080e2b0271d5c5f046120",
+      "_from": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "_to": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 106,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2396,6 +2732,19 @@
       }
     },
     {
+      "_key": "93f46e260a88cb348d465cb05e7e5e61",
+      "_from": "vertices/8651a43ccbafbb06df7f40783906bbcc",
+      "_to": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 212,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "94f7c2d85a59fe619a7be25dd3974ab1",
       "_from": "vertices/f31c4f3a69ea71d89f728cc30eadb011",
       "_to": "vertices/387f1b6219dc2584a4fc972775d66831",
@@ -2403,6 +2752,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 82,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9796143b4058f064cbddf25d66f99b75",
+      "_from": "vertices/8651a43ccbafbb06df7f40783906bbcc",
+      "_to": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 194,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2455,6 +2817,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 65,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9968dcae611c78470260d0b471e83878",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/2040fce0d6475cc39f6d8c3ceb08a4fc",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 93,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2585,6 +2960,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 588,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a7c10de905b0a7ae03a93d79f85ca2b0",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/e7630239852367d7e782a37385644fa7",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 81,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2760,6 +3148,19 @@
       }
     },
     {
+      "_key": "c15f0b540c73bd7d08766c7d91be44c9",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/a550f07902d5b39c17bf5dc2ae41a5bf",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c340d7ff92d3baf9fe755a7918fda18e",
       "_from": "vertices/6712415a2782b499c65a69ed7bed8ec7",
       "_to": "vertices/47950fb9c9e72c76dd72f28f818edfc1",
@@ -2780,6 +3181,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 88,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c587a412fc5fe171d599bcd1899767dd",
+      "_from": "vertices/59aca55a94da530637fd003921f1a722",
+      "_to": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 111,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2819,6 +3233,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 33,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c88a63c5a1a9b566ee52b53780fbd308",
+      "_from": "vertices/59aca55a94da530637fd003921f1a722",
+      "_to": "vertices/e7630239852367d7e782a37385644fa7",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 93,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2890,6 +3317,19 @@
       }
     },
     {
+      "_key": "d3117c539680b6414fd73fd3e5ccb851",
+      "_from": "vertices/09eb2dd6e88365382e7e3d0f06d080c9",
+      "_to": "vertices/e7630239852367d7e782a37385644fa7",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 49,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d32f6e9f7c5ccc1f3df50587f47b2eca",
       "_from": "vertices/f4af348f8ba8feae667dc7af20f85a83",
       "_to": "vertices/5baf09e90a5261a1a631d513dcb8d4ee",
@@ -2923,6 +3363,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 61,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d90370e8cf5bd2d0f68b400597540494",
+      "_from": "vertices/59aca55a94da530637fd003921f1a722",
+      "_to": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 105,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3189,6 +3642,19 @@
       }
     },
     {
+      "_key": "fade952e87fb5c051bd38acb5c28da42",
+      "_from": "vertices/6654c2265353b4ac36e5252969d7b4fd",
+      "_to": "vertices/2040fce0d6475cc39f6d8c3ceb08a4fc",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 490,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "fc58b33013fb03eed7aa5e681633b681",
       "_from": "vertices/adcb01833dd10884aedc4f47610412c3",
       "_to": "vertices/7e65596ae48a834d1911bfaf60398426",
@@ -3234,10 +3700,12 @@
     "contentHash": "sha256:45ac1a49d8893d740166d06538c14e89969cbdc3b22f5576ae57acdc656cf50d"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.31",
-    "extracted_at": "2026-10-31T13:09:28.564Z",
+    "extractor_version": "code-graph@0.3.68",
+    "extracted_at": "2026-12-13T01:17:06.150Z",
     "files": {
       "apps/maestro/src/core/claude-preview.ts": "sha256:7563e9ebc87f00bfb4a297a1ceb0736d7c6ee5b14dbf1b21e9af7905e0268031",
+      "apps/maestro/src/core/git.ts": "sha256:9864542585d52f433eddcf1cec83059cf29e1afd5c3b0b20fdbd92b52fd4ad36",
+      "apps/maestro/src/core/marketplaces.ts": "sha256:d52f42b9111afe049808245e1efc779cc029e0f2656736adeb97c0ca67a219ad",
       "apps/maestro/src/core/scaffold.ts": "sha256:ddf76a1c01daa063f5a61afd6dd15828e3174b3aabf0d658d4461401abdb40ee",
       "apps/maestro/src/renderer/src/components/create-result.tsx": "sha256:00e94ddad7f87c6ba0eacb925084a1052c4bd335eb2c703499d128295e95fd3a",
       "apps/maestro/src/renderer/src/components/create-shell.tsx": "sha256:af789b474726e8903aa4c4eb3d9741ba58c984234b0f8b309884e1a17effcbbd",
