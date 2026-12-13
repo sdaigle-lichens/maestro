@@ -20,12 +20,12 @@
     {
       "name": "agent-hand-offs-225",
       "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
-      "pane": "w9:p45",
       "added_at": "2026-12-13T01:56:03.137Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-13T13:57:48.402Z"
     },
     {
       "name": "agent-hand-offs-275",
@@ -255,6 +255,21 @@
       "id": "r007",
       "file": "inbox/r007-225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
       "at": "2026-12-13T13:52:32.979Z",
+      "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "file": "inbox/r008-275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "at": "2026-12-13T13:56:00.716Z",
+      "from": "agent-hand-offs-275"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-275-a-workflow-subagent-that-hands-back-a-label-its-step-cannot-route-is-told-the-valid-labels-and-corrects-it-before-its-hand-back-is-accepted.md",
+      "at": "2026-12-13T13:57:22.943Z",
       "by": "maestro-mgr-3c123c0f"
     }
   ],
