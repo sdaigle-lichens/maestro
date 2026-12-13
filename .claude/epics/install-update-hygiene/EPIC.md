@@ -70,6 +70,15 @@ only open task: base `main` (origin/HEAD), no version bump expected, no shared s
 resolved with `pnpm refresh:runtime` and the parity test, never by hand.
 
 **Hold (user, 2026-12-12), lifted:** 301 and 302 waited for 253, which merged as `111266d0`.
+Both landed on 2026-12-13: 301 as `959090b0`, 302 as `75b54e03`.
+
+### Merge plan, fifth batch (305; added 2026-12-13 from 302's report r018, user-picked, combined)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| 1 | 305 auto-lint hook skips scribe-output, lint scope cannot drift | `main` (origin/HEAD), after 302 | none (no plugin file) | `.claude/hooks/auto-lint-format.*`, `.prettierignore`, `.claude/rules/auto-lint-format.md`; root `justfile` only if a recipe changes (with containerized-workers 299, different recipe, later merger rebases) |
+
+The user suggests the "Backend - Simple" workflow for 305.
 
 ## Follow-ups (remind the user)
 
