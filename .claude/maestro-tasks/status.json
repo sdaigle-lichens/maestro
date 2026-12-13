@@ -1578,7 +1578,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "111266d0fbf09da2ceb952f33aebb6515be878f4",
+      "at": "2026-12-13T03:16:39.839Z"
+    }
   },
   "254-the-scribe-uses-the-scribe-to-test-route-only-when-every-remaining-edit-is-a-test-edit-and-ends-partial-when-a-source-change-is-needed-too.md": {
     "status": "done",
