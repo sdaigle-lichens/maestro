@@ -12,3 +12,4 @@
 /.refresh-skills.renames
 /.update-skills.held
 /.update-skills.login
+/.refresh-skills.deferred.json
