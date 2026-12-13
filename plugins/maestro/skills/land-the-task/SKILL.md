@@ -30,6 +30,11 @@ absolute paths. Resolve them once:
 
 Use `git -C <WT> ...` for every git command. Never `cd`.
 
+**Is the task in an epic.** `<EPIC> of "<TASK>"` answers with a slug (in that epic) or with nothing
+and exit 0 (in none). A non-zero exit is neither: its one stderr line says the task tracker could not
+be read or does not list the task. Retry it once; if it fails again, stop and tell the user that line,
+and never go on as if the task had no epic. Every "`of` prints a slug" below means this rule.
+
 **A sandbox-blocked step.** If a git or script command fails with `Operation not permitted`,
 `Read-only file system`, `could not lock`, `unable to unlink`, or prints `SANDBOX-BLOCKED`, do not
 retry it and do not work around it. Run `git -C <WT> status` to see what state it left, then

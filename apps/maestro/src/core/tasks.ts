@@ -380,7 +380,39 @@ export interface TrackerEntry {
 
 /** The tracker as the epic module needs it (status, epic and blockers per task filename), read fresh. */
 export function readTaskTracker(projectRoot: string): Record<string, TrackerEntry> {
-  const map = readStatusMap(tasksDirFor(projectRoot));
+  return trackerEntries(readStatusMap(tasksDirFor(projectRoot)));
+}
+
+/** `303`: a tracker read that says why it failed instead of answering with an empty tracker. */
+export type StrictTrackerRead =
+  { ok: true; file: string; tracker: Record<string, TrackerEntry> } | { ok: false; file: string; reason: string };
+
+/**
+ * `303`: `readTaskTracker`, except that a missing or unparseable status.json is reported, not read as
+ * an empty tracker. Only `maestro-epic.cjs of` uses it, so an unreadable tracker is not mistaken for
+ * "no epic"; every other reader keeps the lenient read.
+ */
+export function readTaskTrackerStrict(projectRoot: string): StrictTrackerRead {
+  const file = path.join(tasksDirFor(projectRoot), STATUS_FILE);
+  let text: string;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    return { ok: false, file, reason: code === "ENOENT" ? "does not exist" : `could not be read (${code ?? "error"})` };
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, file, reason: "could not be parsed as JSON" };
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data))
+    return { ok: false, file, reason: "could not be parsed: it is not a JSON object" };
+  return { ok: true, file, tracker: trackerEntries(data as StatusMap) };
+}
+
+function trackerEntries(map: StatusMap): Record<string, TrackerEntry> {
   const out: Record<string, TrackerEntry> = {};
   for (const [name, entry] of Object.entries(map))
     out[name] = {
