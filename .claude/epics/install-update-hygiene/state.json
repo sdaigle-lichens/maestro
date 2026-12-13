@@ -72,12 +72,12 @@
     {
       "name": "install-update-hygiene-305",
       "task": "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
-      "pane": "w9:p4G",
       "added_at": "2026-12-13T22:39:26.303Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-13T23:58:37.504Z"
     }
   ],
   "log": [
