@@ -53,3 +53,26 @@ None blocks this ticket. Follow-ups found, not fixed here (details in `notes/225
 2. `handoff-issues` could print the payload shape to send to a resumed agent.
 3. The manager skill covers a `blocked` verdict only when it arrives as a question, not as a report, which
    is how part (3) now sends it for host workers. Should that line be added in this ticket or a new one?
+
+## Proposed commit (landing, after the rebase onto main 5c8fa13e)
+
+On task-225, on top of eafc2d5e (the work commit, rebased cleanly):
+
+    chore(maestro): bump plugin to 0.16.66 after rebase onto 222 (225)
+
+Files: `plugins/maestro/.claude-plugin/plugin.json` (0.16.65 to 0.16.66) and `.claude/maestro.json`
+(`runtimeVersion` 0.16.66 only, stamped by the user's `refresh:runtime`; main's workflows from ef5fa9e5 kept as they are).
+Parity, orchestrator-template-commands and refresh-runtime-script: 82 passed on the working tree.
+Full verification left to the landing (a `tested` run on the new commit follows the commit).
+
+## Proposed merge
+
+Merge task-225 (0bbd306c) into main (f3209b7a; the branch is 2 bookkeeping-only commits behind, merges clean).
+Full verification green on 0bbd306c (base 5c8fa13e), report r006.
+
+    MERGE-PLAN READY, BEHIND 2 main merges=clean
+    STEP 1 merge (sandbox-blocked, the user runs it):
+    CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge 225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md
+
+No local change is set aside; the merge commits the listed bookkeeping paths (epic inboxes and state, review files, status.json) itself.
+The branch changes host-run files (.claude/agents/test.md, .claude/skills/**, .claude/maestro.json).

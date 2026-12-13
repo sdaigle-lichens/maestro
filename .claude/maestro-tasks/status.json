@@ -1992,6 +1992,13 @@
     "blockedBy": [],
     "epic": "install-update-hygiene"
   },
+  "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
+    ],
+    "epic": "agent-hand-offs"
+  },
   "304-the-manager-answers-a-blocked-verdict-that-a-worker-sends-as-a-report.md": {
     "status": "ready",
     "blockedBy": [
