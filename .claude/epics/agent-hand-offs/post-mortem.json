@@ -1,0 +1,102 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "worker",
+        "task": "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+        "session": "agent-hand-offs-239"
+      },
+      "at": "2026-12-13T03:06:47.099Z",
+      "description": "The test agent ended HANDOFF: success but wrote its payload to the backend lane (backend/test.1.md, the loop-back receiver) instead of reviewer/test.1.md; its first final message carried no payload JSON either, so the orchestrator had to resume it and write the reviewer file by hand. The stray backend/test.1.md is left in the channel.",
+      "evidence": "handoff-issues: test: NO PAYLOAD written for HANDOFF: success ... reviewer/test.1.md; test report: 'The handoff payload was written to .../channels/task-239/backend/test.1.md'",
+      "topic": "test payload lane",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+        "session": "agent-hand-offs-239"
+      },
+      "at": "2026-12-13T03:06:47.189Z",
+      "description": "worktree-broken-registration-281.test.ts creates folders directly under /tmp, which the host-worker sandbox refuses (Read-only file system), so it is red in every sandboxed agent's affected-test run and needs the user to run it by hand; it passes outside the sandbox.",
+      "evidence": "backend report: 'worktree-broken-registration-281.test.ts ... runs mkdir directly under /tmp, which the sandbox refuses'; user run outside sandbox: 4 passed",
+      "topic": "sandbox-hostile test",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+        "session": "agent-hand-offs-225"
+      },
+      "at": "2026-12-13T03:12:13.604Z",
+      "description": "Git became unusable inside the sandbox mid-task. A leftover empty read-only config.lock in the main checkout made the worktree check refuse until the user removed it; after refresh:runtime the main repo config read as an empty device file inside the sandbox, so every git command failed for the orchestrator, the reviewer (verified 'nothing else changed' by file times) and the scribe (skill stamp failed with EROFS, metadata applied by hand).",
+      "evidence": "worktree: config.lock is a leftover empty, read-only file; later git status: unable to access maestro/.git/config: Permission denied; scribe stamp: EROFS exit 9",
+      "topic": "sandbox git config",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+        "session": "agent-hand-offs-225"
+      },
+      "at": "2026-12-13T03:12:13.740Z",
+      "description": "The test agent's first hand-back ended 'HANDOFF: success (payload file not written; see above)' and wrote no payload, saying it could not read the injected route context to find the receiver channel file. handoff-issues flagged it as an unrouted label; the orchestrator resumed it with the channel path and the handoff shape file.",
+      "evidence": "handoff-issues: test: NO ROUTE for HANDOFF: success (payload file not written; see above)",
+      "topic": "handoff payload path",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+        "session": "agent-hand-offs-225"
+      },
+      "at": "2026-12-13T03:12:13.824Z",
+      "description": "The test agent pinned the new template guidance with whole-sentence regexes, an agent-name check banning the plain words test/reviewer and an over-broad payload-timing check, though its brief said to pin meaning, not paragraphs. The reviewer failed it and one extra test plus reviewer round was needed.",
+      "evidence": "reviewer aa432326 HANDOFF: FAIL: a test; round 2 reviewer success after 15 template mutants were added",
+      "topic": "rot-prone test pins",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+        "session": "agent-hand-offs-225"
+      },
+      "at": "2026-12-13T03:12:13.957Z",
+      "description": "The orchestrator recorded mark-task-done as a plan step, so the first done call refused on its own node until it was marked done by hand.",
+      "evidence": "done REFUSED - the recorded plan still has 1 unfinished step(s) (mark-task-done)",
+      "topic": "plan includes mark-task-done",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md",
+        "session": "agent-hand-offs-225"
+      },
+      "at": "2026-12-13T03:12:14.046Z",
+      "description": "Ticket part (4) said the guard sentence had already been reworded after 228; the template still had the old clause, so the backend reworded it (manager accepted).",
+      "evidence": "template diff: 'such as a script file the session wrote' replaced; manager verdict m002 note",
+      "topic": "stale ticket premise",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}

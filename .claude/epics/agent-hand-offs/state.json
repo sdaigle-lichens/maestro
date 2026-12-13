@@ -89,9 +89,32 @@
       "verdict": "on-track",
       "effective": "on-track",
       "at": "2026-12-13T02:45:02.638Z"
+    },
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-90c5f993",
+      "subject": "300 and 275 share the SubagentStop path; 300 likely explains 225",
+      "file": "inbox/n001-from-host-workers.md",
+      "at": "2026-12-13T03:15:47.439Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-host-workers.md",
+      "at": "2026-12-13T03:16:19.680Z"
     }
   ],
   "boundaries": {
     "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac"
+  },
+  "tested": {
+    "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md": {
+      "commit": "a40e2940b8766f6a4ad293d97cbdd7708a4cd150",
+      "base": "657535d44fbaf7ba335cb48f53c563b58dd39f98",
+      "result": "green",
+      "at": "2026-12-13T03:15:49.354Z"
+    }
   }
 }

@@ -59,6 +59,18 @@ work. 254 is folded into containerized-workers 239, 255 into containerized-worke
 11), so the order proposed in note n008 (241, 257, then 255) no longer concerns this epic. 253 is the
 only open task: base `main` (origin/HEAD), no version bump expected, no shared surface with a sibling.
 
+### Merge plan, fourth batch (301, 302; added 2026-12-12 from 253's report r012, user-picked)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| any | 301 recovery test honours TMPDIR | `main` (origin/HEAD) | Worker bumps patch; later merger takes the next patch | `apps/maestro/src/core/worktree.ts`, generated libs `maestro-session.cjs`, `maestro-epic.cjs` + mirrors, `plugin.json` (with every open plugin task in other epics) |
+| any | 302 `just lint-file` uses the package config | `main` (origin/HEAD) | none (no plugin file) | root `justfile` (with containerized-workers 299, different recipe) |
+
+301 and 302 share nothing and start in parallel. Whoever merges later rebases; a lib conflict is
+resolved with `pnpm refresh:runtime` and the parity test, never by hand.
+
+**Hold (user, 2026-12-12):** do not spawn 301 or 302 until 253 is merged, even with `auto_spawn_workers` on.
+
 ## Follow-ups (remind the user)
 
 - [x] (PR #25 merged; report run and shown to the user, applying is theirs) **After the 161+162 PR merges:** remind the user to run

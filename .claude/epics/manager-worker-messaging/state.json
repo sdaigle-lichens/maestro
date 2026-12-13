@@ -847,6 +847,21 @@
       "effective": "on-track",
       "at": "2026-12-13T02:19:25.216Z",
       "by": "maestro-mgr-f76ef424"
+    },
+    {
+      "kind": "report",
+      "id": "r036",
+      "task": "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "file": "inbox/r036-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T03:07:05.430Z",
+      "from": "manager-worker-messaging-280"
+    },
+    {
+      "kind": "ack",
+      "id": "r036",
+      "file": "inbox/r036-280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md",
+      "at": "2026-12-13T03:07:58.928Z",
+      "by": "maestro-mgr-f76ef424"
     }
   ],
   "boundaries": {

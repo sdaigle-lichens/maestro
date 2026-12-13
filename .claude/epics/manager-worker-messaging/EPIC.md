@@ -65,7 +65,7 @@ On the user's personal computer, Claude Code 2.1.346, no `watch` running. Both r
 
 - Neither debug log has a `Connection error`. r032 is not evidence: it was written before the fresh session called `watch_epic`.
 - Not covered: a report written by a Docker worker (same inbox file, not exercised), and check 1's plugin ran from the checkout, not from the installed cache.
-- 2026-12-12, live check asked for in r035 (`maestro-mgr-f76ef424`, flag ON): test event `t-10ab067f` from `watch_epic` reached the manager, so no `watch` was armed. It arrived while the turn was still running, so this run shows delivery, not that a test event starts an idle manager's turn; the 30-second timer was not needed.
+- 2026-12-12, live check asked for in r035 (`maestro-mgr-f76ef424`, flag ON): test event `t-10ab067f` from `watch_epic` reached the manager, so no `watch` was armed. It arrived while the turn was still running, so this run shows delivery, not that a test event starts an idle manager's turn; the 30-second timer was not needed. Later the same session, with no `watch` running, task 280's report r036 (written 2026-12-13T03:07:05Z) arrived as a `kind="report"` event that started the idle manager's turn; the manager read it at 03:07:10Z. So a real report wakes an idle manager on plugin 0.16.61 (a host worker; a Docker worker's report is still unseen).
 - Not tested: a session blocked by an organization, which this computer cannot reproduce. Claude Code's notice says its messages are "silently dropped". 247 does not rely on it: only a received test event counts as a working doorbell.
 
 ## Checks for 249 (2026-12-06)

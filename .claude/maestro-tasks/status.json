@@ -1299,11 +1299,12 @@
     }
   },
   "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md"
     ],
-    "epic": "host-workers"
+    "epic": "host-workers",
+    "unmerged": true
   },
   "223-a-docker-worker-s-subagents-can-write-their-channel-payloads-or-the-orchestrator-s-fallback-hands-them-over-without-a-stop.md": {
     "status": "done",
@@ -1326,9 +1327,10 @@
     }
   },
   "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "agent-hand-offs"
+    "epic": "agent-hand-offs",
+    "unmerged": true
   },
   "226-the-stale-reference-check-says-it-cannot-confirm-a-plugin-when-the-user-settings-file-is-unreadable-instead-of-reporting-it-as-not-enabled.md": {
     "status": "done",
@@ -1442,9 +1444,10 @@
     }
   },
   "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "agent-hand-offs"
+    "epic": "agent-hand-offs",
+    "unmerged": true
   },
   "240-a-docker-worker-can-write-a-commit-message-pr-text-or-epic-report-that-names-a-secret-file-while-a-command-that-could-read-one-is-still-refused.md": {
     "status": "done",
@@ -1955,5 +1958,20 @@
       "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md"
     ],
     "epic": "containerized-workers"
+  },
+  "300-a-subagent-always-sees-its-hand-off-and-handoff-routes-whatever-the-size-of-its-starting-context.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "host-workers"
+  },
+  "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
+  },
+  "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
   }
 }

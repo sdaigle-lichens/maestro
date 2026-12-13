@@ -53,6 +53,34 @@
       "topic": "fixed tmp path in a test blocks sandboxed full suite",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+        "session": "host-workers-222"
+      },
+      "at": "2026-12-13T03:16:28.348Z",
+      "description": "The project test agent ended a passing run with an invented label instead of HANDOFF: success, and wrote its payload to the scribe channel instead of the reviewer's; it said the injected channel instructions were unreadable (saved context file not found). Needed a user decision and a resume.",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: scribe (test.1.md written)",
+      "topic": "test agent handoff label",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+        "session": "host-workers-222"
+      },
+      "at": "2026-12-13T03:16:28.793Z",
+      "description": "The worktree step stopped on a leftover empty read-only .git/config.lock (a sandbox placeholder) in the main checkout; the user had to remove it by hand before the run could continue.",
+      "evidence": "worktree stopped before any git step: .git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox placeholder config.lock",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
