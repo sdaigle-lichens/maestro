@@ -4072,7 +4072,14 @@ function provisionExcludedDirs(git, mainRoot, wtPath) {
     if (import_node_fs18.default.existsSync(dest)) continue;
     try {
       import_node_fs18.default.mkdirSync(import_node_path15.default.dirname(dest), { recursive: true });
-      import_node_fs18.default.cpSync(src, dest, { recursive: true, force: false, errorOnExist: false, dereference: false });
+      import_node_fs18.default.cpSync(src, dest, {
+        recursive: true,
+        force: false,
+        errorOnExist: false,
+        dereference: false,
+        verbatimSymlinks: true
+      });
+      repointLinksUnder(dest, mainRoot, wtPath);
       done.push(clean);
       copied.push(clean);
     } catch {
@@ -4125,13 +4132,65 @@ function pathPresent(p) {
     return false;
   }
 }
+function isWithin(p, base) {
+  return p === base || p.startsWith(base.endsWith(import_node_path15.default.sep) ? base : `${base}${import_node_path15.default.sep}`);
+}
+function worktreeLinkText(text2, linkPath, mainRoot, wtPath) {
+  const resolved = import_node_path15.default.resolve(import_node_path15.default.dirname(linkPath), text2);
+  if (isWithin(resolved, wtPath)) return text2;
+  let real = mainRoot;
+  try {
+    real = import_node_fs18.default.realpathSync(mainRoot);
+  } catch {
+  }
+  for (const base of /* @__PURE__ */ new Set([import_node_path15.default.resolve(mainRoot), real])) {
+    if (!isWithin(resolved, base)) continue;
+    const target = import_node_path15.default.join(wtPath, import_node_path15.default.relative(base, resolved));
+    return import_node_path15.default.isAbsolute(text2) ? target : import_node_path15.default.relative(import_node_path15.default.dirname(linkPath), target) || ".";
+  }
+  return text2;
+}
+function repointLink(linkPath, mainRoot, wtPath) {
+  try {
+    if (!import_node_fs18.default.lstatSync(linkPath).isSymbolicLink()) return false;
+    const text2 = import_node_fs18.default.readlinkSync(linkPath);
+    const next = worktreeLinkText(text2, linkPath, mainRoot, wtPath);
+    if (next === text2) return false;
+    import_node_fs18.default.rmSync(linkPath, { force: true });
+    import_node_fs18.default.symlinkSync(next, linkPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function repointLinksUnder(dir, mainRoot, wtPath) {
+  let entries;
+  try {
+    if (import_node_fs18.default.lstatSync(dir).isSymbolicLink()) {
+      repointLink(dir, mainRoot, wtPath);
+      return;
+    }
+    entries = import_node_fs18.default.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const e of entries) {
+    const p = import_node_path15.default.join(dir, e.name);
+    if (e.isSymbolicLink()) repointLink(p, mainRoot, wtPath);
+    else if (e.isDirectory()) repointLinksUnder(p, mainRoot, wtPath);
+  }
+}
 function copyIgnored(git, mainRoot, wtPath, rel) {
   const dest = import_node_path15.default.join(wtPath, rel);
-  if (pathPresent(dest)) return "present";
+  if (pathPresent(dest)) {
+    repointLink(dest, mainRoot, wtPath);
+    return "present";
+  }
   try {
     import_node_fs18.default.mkdirSync(import_node_path15.default.dirname(dest), { recursive: true });
     const src = import_node_path15.default.join(mainRoot, rel);
-    if (import_node_fs18.default.lstatSync(src).isSymbolicLink()) import_node_fs18.default.symlinkSync(import_node_fs18.default.readlinkSync(src), dest);
+    if (import_node_fs18.default.lstatSync(src).isSymbolicLink())
+      import_node_fs18.default.symlinkSync(worktreeLinkText(import_node_fs18.default.readlinkSync(src), dest, mainRoot, wtPath), dest);
     else import_node_fs18.default.cpSync(src, dest);
     if (git(wtPath, ["check-ignore", "-q", "--", rel]).ok) return "copied";
   } catch {
@@ -4155,15 +4214,17 @@ function provisionIgnoredTask(git, mainRoot, wtPath, taskRel) {
   const listed = git(mainRoot, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", ...specs]);
   if (!listed.ok) return { task, runtime, warned, unlisted: true };
   const copied = [];
+  const kept = [];
   for (const rel of listed.out.split("\0").filter((p) => p !== "")) {
     const parts = rel.split("/");
     if (parts.some((p) => NEVER_COPIED_DIRS.includes(p)) || isSecretEnvFile(parts[parts.length - 1])) continue;
     const result = copyIgnored(git, mainRoot, wtPath, rel);
     if (result === "copied") copied.push(rel);
-    else if (result === "failed") warned.push(rel);
+    else if (result === "present") kept.push(rel);
+    else warned.push(rel);
   }
   runtime = copied.length;
-  for (const rel of copied) {
+  for (const rel of [...copied, ...kept]) {
     if (!import_node_fs18.default.existsSync(import_node_path15.default.join(wtPath, rel)) && import_node_fs18.default.existsSync(import_node_path15.default.join(mainRoot, rel))) warned.push(rel);
   }
   return { task, runtime, warned };

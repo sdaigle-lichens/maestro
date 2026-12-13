@@ -2441,7 +2441,10 @@ export interface SpawnableTask {
 
 export interface EpicReadyView {
   slug: string;
-  /** The main checkout: where every worker is launched. */
+  /**
+   * The main checkout: where the manager runs each host task's prepare step and launches a Docker worker.
+   * A host worker is launched from its own task worktree (`launchFrom`), never from here.
+   */
   cwd: string;
   cap: number;
   /** Unfinished epic tasks a live session has claimed. */
@@ -2592,6 +2595,13 @@ export function readyTasks(
   return view;
 }
 
+/**
+ * `222`: an ignored-mode host task has exactly one launch path. A worker started from the main checkout
+ * gets no task worktree holding its task file and no commit grant, so the line says so.
+ */
+export const IGNORED_LAUNCH_NOTE =
+  " (the only launch path in this ignored-mode project: from this worktree, after step 1 printed `is ready` with no `NOT ready` or `NOT copied`; never from the main checkout, where the worker has no task worktree with its task file and no commit grant)";
+
 /** Plain-text rendering of `readyTasks`: what to spawn now, what waits for a free slot. */
 export function formatReady(view: EpicReadyView): string {
   const lines = [
@@ -2605,7 +2615,7 @@ export function formatReady(view: EpicReadyView): string {
     if (t.prepare)
       lines.push(
         `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching${t.copiesIgnoredTask ? "; git ignores this task file, so this step copies it into the worktree" : ""}): ${t.prepare}`,
-        `    2. launch from ${t.launchFrom}: ${t.command}`
+        `    2. launch from ${t.launchFrom}${t.copiesIgnoredTask ? IGNORED_LAUNCH_NOTE : ""}: ${t.command}`
       );
     else lines.push(`    launch from ${t.launchFrom}: ${t.command}`);
   });
