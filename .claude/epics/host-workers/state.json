@@ -167,6 +167,21 @@
       "file": "inbox/r006-291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md",
       "at": "2026-12-13T03:01:48.496Z",
       "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "file": "inbox/r007-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T03:16:44.934Z",
+      "from": "host-workers-222"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
+      "at": "2026-12-13T03:19:36.084Z",
+      "by": "maestro-mgr-90c5f993"
     }
   ],
   "boundaries": {

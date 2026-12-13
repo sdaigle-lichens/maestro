@@ -97,6 +97,18 @@
       "topic": "stale ticket premise",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "manager"
+      },
+      "at": "2026-12-13T03:19:02.371Z",
+      "description": "Host worker agent-hand-offs-239 was recorded with approvals_in_manager true, but its merge-stop approval-check printed NOT-APPLICABLE, so the merge stop was asked in the worker's own session instead of the manager session.",
+      "evidence": "state.json worker record (approvals_in_manager: true, runtime host); worker 239's message after report r001, 2026-12-13",
+      "topic": "approvals_in_manager not applied",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }

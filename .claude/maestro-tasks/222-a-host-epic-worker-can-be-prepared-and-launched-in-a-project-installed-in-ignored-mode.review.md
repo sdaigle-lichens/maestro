@@ -43,6 +43,28 @@ Docker path checked. Tracked mode is unchanged.
 Version and libs overlap every open plugin task (whoever merges second rebases and rebuilds). The
 task-queue skill's 244 notes on links and re-runs are now out of date (scribe step).
 
+## Proposed commit (task-222, on 58bc5d0a; rebase onto main and bump to 0.16.63 follow as a second commit)
+
+Files (16): .claude/maestro.json, .claude/scripts/lib/maestro-{epic,session}.cjs,
+.claude/skills/task-queue/sub-concepts/{epics,task-claims}.md, .claude/skills/workers-and-landing/SKILL.md,
+apps/maestro/src/core/{epics,worktree-footprint}.ts, apps/maestro/test/core/worker-worktree-{222,244}.test.ts,
+plugins/maestro/.claude-plugin/plugin.json, plugins/maestro/scripts/lib/maestro-{epic,session}.cjs,
+plugins/maestro/skills/maestro-manager/SKILL.md, scribe-output/{task-queue,workers-and-landing}.ast.json
+
+Message:
+
+    fix(worker): ignored-mode worker worktree re-points links into main and repeats the NOT copied warning (222)
+
+    A .claude link that points into the main checkout is re-pointed at the worktree, a dangling one
+    is reported on every prepare run, agent-forks.json and concept-skills.json stay uncopied (no
+    worker reads them), and ready plus the maestro-manager skill name worker-worktree as the only
+    ignored-mode launch path. Adds the 1 MiB ls-files test. Live session left as host steps.
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+Checked on the uncommitted tree: typecheck, lint, worker-worktree 222/244 tests (39/39), parity 44/44
+after refresh:runtime. Full verification left to the landing.
+
 ## Questions
 
 - Is leaving item 4 as host steps for the user (not a recorded live run) acceptable for this ticket?

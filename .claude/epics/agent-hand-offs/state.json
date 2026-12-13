@@ -104,6 +104,20 @@
       "id": "n001",
       "file": "inbox/n001-from-host-workers.md",
       "at": "2026-12-13T03:16:19.680Z"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+      "file": "inbox/r001-239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+      "at": "2026-12-13T03:17:33.586Z",
+      "from": "agent-hand-offs-239"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md",
+      "at": "2026-12-13T03:18:28.465Z"
     }
   ],
   "boundaries": {
