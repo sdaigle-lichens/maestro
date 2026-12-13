@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowsClockwiseIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, InfoIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
 import { useSkillRefs } from "../utils/skill-ref-context";
 import { summarizeGroupDangling } from "../utils/group-dangling";
 import type { UnavailableReason } from "../utils/maestro";
@@ -84,11 +84,51 @@ export function SkillRefRecheck() {
 }
 
 /**
- * One dismissible, non-blocking notice listing the project-level suggestions, with a Recheck
- * button. Render it KEYED BY PROJECT ROOT (`key={projectRoot}`) so a project switch remounts it
- * with fresh dismissal state, like `config-issue-banner.tsx`.
+ * The dangling-skill notice, followed by the muted cannot-confirm line when the report carries one;
+ * either shows without the other. Render it KEYED BY PROJECT ROOT (`key={projectRoot}`) so a project
+ * switch remounts it with fresh dismissal state, like `config-issue-banner.tsx`.
  */
 export function SkillRefNotice() {
+  return (
+    <>
+      <SkillRefSuggestions />
+      <SkillRefUnconfirmedNote />
+    </>
+  );
+}
+
+/**
+ * The report's own line about plugin skills it could not check because a settings file is
+ * unreadable. Nothing is known to be wrong, so it is muted rather than amber, and it is dismissed
+ * on its own: closing the dangling-skill notice must not hide it, nor the reverse.
+ */
+function SkillRefUnconfirmedNote() {
+  const { report } = useSkillRefs();
+  const [dismissed, setDismissed] = useState(false);
+  if (!report.unconfirmedNote || dismissed) return null;
+
+  return (
+    <div
+      role="status"
+      data-testid="skill-ref-unconfirmed"
+      className="flex items-start gap-2 px-4 py-2 border-b border-maestro text-[12px] text-maestro-muted"
+    >
+      <InfoIcon size={14} className="shrink-0 mt-px" />
+      <span className="flex-1 min-w-0 break-words">{report.unconfirmedNote}</span>
+      <button
+        type="button"
+        onClick={() => setDismissed(true)}
+        aria-label="Dismiss"
+        className="shrink-0 text-maestro-muted hover:text-maestro cursor-pointer focus:outline-none"
+      >
+        <XIcon size={14} />
+      </button>
+    </div>
+  );
+}
+
+/** One dismissible, non-blocking notice listing the project-level suggestions, with a Recheck button. */
+function SkillRefSuggestions() {
   const { report, checking, recheck } = useSkillRefs();
   const [dismissed, setDismissed] = useState(false);
   if (report.suggestions.length === 0 || dismissed) return null;
