@@ -350,209 +350,6 @@
       ]
     },
     {
-      "name": "tdd",
-      "nodes": [
-        {
-          "id": "test",
-          "type": "agent",
-          "instance": "test",
-          "position": {
-            "x": 0,
-            "y": 140
-          }
-        },
-        {
-          "id": "manager_review-1",
-          "type": "manager_review",
-          "position": {
-            "x": 0,
-            "y": 310
-          }
-        },
-        {
-          "id": "backend",
-          "type": "agent",
-          "instance": "backend",
-          "position": {
-            "x": 0,
-            "y": 450
-          }
-        },
-        {
-          "id": "frontend",
-          "type": "agent",
-          "instance": "frontend",
-          "position": {
-            "x": 0,
-            "y": 920
-          }
-        },
-        {
-          "id": "reviewer",
-          "type": "agent",
-          "instance": "reviewer",
-          "position": {
-            "x": 0,
-            "y": 1210
-          }
-        },
-        {
-          "id": "scribe",
-          "type": "agent",
-          "instance": "scribe",
-          "position": {
-            "x": 0,
-            "y": 1350
-          }
-        },
-        {
-          "id": "refactor",
-          "type": "agent",
-          "instance": "refactor",
-          "position": {
-            "x": 360,
-            "y": 1210
-          }
-        }
-      ],
-      "edges": [
-        {
-          "from": "main-session",
-          "to": "test",
-          "kind": "success",
-          "sourceHandle": "bottom",
-          "targetHandle": "top"
-        },
-        {
-          "from": "test",
-          "to": "manager_review-1",
-          "kind": "success",
-          "sourceHandle": "bottom",
-          "targetHandle": "top"
-        },
-        {
-          "from": "manager_review-1",
-          "to": "backend",
-          "kind": "success",
-          "sourceHandle": "bottom",
-          "targetHandle": "top"
-        },
-        {
-          "from": "backend",
-          "to": "frontend",
-          "kind": "success",
-          "sourceHandle": "bottom",
-          "targetHandle": "top"
-        },
-        {
-          "from": "frontend",
-          "to": "reviewer",
-          "kind": "success",
-          "sourceHandle": "bottom",
-          "targetHandle": "top"
-        },
-        {
-          "from": "reviewer",
-          "to": "scribe",
-          "kind": "success",
-          "sourceHandle": "bottom",
-          "targetHandle": "top"
-        },
-        {
-          "from": "reviewer",
-          "to": "refactor",
-          "kind": "condition",
-          "label": "FAIL: code pattern violation or code redundancy",
-          "sourceHandle": "right",
-          "targetHandle": "top",
-          "label_offset": {
-            "x": -90,
-            "y": 0
-          }
-        },
-        {
-          "from": "reviewer",
-          "to": "test",
-          "kind": "condition",
-          "label": "FAIL: a test",
-          "sourceHandle": "right",
-          "targetHandle": "top",
-          "label_offset": {
-            "x": 110,
-            "y": 0
-          }
-        },
-        {
-          "from": "reviewer",
-          "to": "test",
-          "kind": "condition",
-          "label": "FAIL: style, data layer, error handling, security, or persistence",
-          "sourceHandle": "left",
-          "targetHandle": "top",
-          "label_offset": {
-            "x": -110,
-            "y": 0
-          }
-        },
-        {
-          "from": "refactor",
-          "to": "scribe",
-          "kind": "condition",
-          "label": "finding is a recurring pattern an agent should know going forward",
-          "sourceHandle": "left",
-          "targetHandle": "top",
-          "label_offset": {
-            "x": 100,
-            "y": 0
-          }
-        },
-        {
-          "from": "refactor",
-          "to": "test",
-          "kind": "condition",
-          "label": "finding requires code changes",
-          "sourceHandle": "left",
-          "targetHandle": "top",
-          "label_offset": {
-            "x": 100,
-            "y": 40
-          }
-        },
-        {
-          "from": "refactor",
-          "to": "reviewer",
-          "kind": "condition",
-          "label": "triggered by reviewer on a systemic FAIL; notify when delegation is complete so it can re-review",
-          "sourceHandle": "left",
-          "targetHandle": "top",
-          "label_offset": {
-            "x": 100,
-            "y": -40
-          }
-        },
-        {
-          "from": "manager_review-1",
-          "to": "test",
-          "kind": "condition",
-          "label": "manager requested direction change",
-          "sourceHandle": "left",
-          "targetHandle": "top",
-          "label_offset": {
-            "x": -110,
-            "y": 0
-          }
-        },
-        {
-          "from": "scribe",
-          "to": "test",
-          "kind": "condition",
-          "label": "test change needed that scribe cannot make",
-          "sourceHandle": "right",
-          "targetHandle": "top"
-        }
-      ]
-    },
-    {
       "name": "Refactor",
       "nodes": [
         {
@@ -1267,6 +1064,266 @@
           "targetHandle": "top"
         }
       ]
+    },
+    {
+      "name": "Backend - Simple",
+      "nodes": [
+        {
+          "id": "backend",
+          "type": "agent",
+          "instance": "backend",
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "manager_review-1",
+          "type": "manager_review",
+          "position": {
+            "x": 0,
+            "y": 610
+          }
+        },
+        {
+          "id": "test",
+          "type": "agent",
+          "instance": "test",
+          "position": {
+            "x": 0,
+            "y": 750
+          }
+        },
+        {
+          "id": "scribe",
+          "type": "agent",
+          "instance": "scribe",
+          "position": {
+            "x": 0,
+            "y": 950
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "main-session",
+          "to": "backend",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "backend",
+          "to": "manager_review-1",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "manager_review-1",
+          "to": "test",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "test",
+          "to": "scribe",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "manager_review-1",
+          "to": "backend",
+          "kind": "condition",
+          "label": "manager requested direction change",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "test",
+          "to": "backend",
+          "kind": "condition",
+          "label": "FAIL: backend code (a test exposes a defect)",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "backend",
+          "to": "test",
+          "kind": "condition",
+          "label": "PARTIAL: a test file or test run the backend could not write or make",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "scribe",
+          "to": "test",
+          "kind": "condition",
+          "label": "test change needed that scribe cannot make",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "scribe",
+          "to": "backend",
+          "kind": "condition",
+          "label": "PARTIAL: a code change or published plugin doc the scribe may not make",
+          "sourceHandle": "right",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": 110,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Frontend - Simple",
+      "nodes": [
+        {
+          "id": "frontend",
+          "type": "agent",
+          "instance": "frontend",
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "manager_review-1",
+          "type": "manager_review",
+          "position": {
+            "x": 0,
+            "y": 430
+          }
+        },
+        {
+          "id": "test",
+          "type": "agent",
+          "instance": "test",
+          "position": {
+            "x": 0,
+            "y": 570
+          }
+        },
+        {
+          "id": "scribe",
+          "type": "agent",
+          "instance": "scribe",
+          "position": {
+            "x": 0,
+            "y": 770
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "main-session",
+          "to": "frontend",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "frontend",
+          "to": "manager_review-1",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "manager_review-1",
+          "to": "test",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "test",
+          "to": "scribe",
+          "kind": "success",
+          "sourceHandle": "bottom",
+          "targetHandle": "top"
+        },
+        {
+          "from": "manager_review-1",
+          "to": "frontend",
+          "kind": "condition",
+          "label": "manager requested direction change",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "test",
+          "to": "frontend",
+          "kind": "condition",
+          "label": "FAIL: frontend code (a test exposes a defect)",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "frontend",
+          "to": "test",
+          "kind": "condition",
+          "label": "PARTIAL: a test file or test run the frontend could not write or make",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 40
+          }
+        },
+        {
+          "from": "scribe",
+          "to": "test",
+          "kind": "condition",
+          "label": "test change needed that scribe cannot make",
+          "sourceHandle": "left",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": -110,
+            "y": 0
+          }
+        },
+        {
+          "from": "scribe",
+          "to": "frontend",
+          "kind": "condition",
+          "label": "PARTIAL: a code change or published plugin doc the scribe may not make",
+          "sourceHandle": "right",
+          "targetHandle": "top",
+          "label_offset": {
+            "x": 110,
+            "y": 0
+          }
+        }
+      ]
     }
   ],
   "rules": [],
@@ -1482,7 +1539,7 @@
   "use_maestro_tasks": true,
   "worker_model": "opus",
   "approvals_in_manager": true,
-  "max_parallel_workers": 6,
+  "max_parallel_workers": 2,
   "manager_channels": true,
   "auto_spawn_workers": true
 }
