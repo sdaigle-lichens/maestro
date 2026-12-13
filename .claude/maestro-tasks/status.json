@@ -2010,11 +2010,12 @@
     }
   },
   "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
     ],
-    "epic": "agent-hand-offs"
+    "epic": "agent-hand-offs",
+    "unmerged": true
   },
   "304-the-manager-answers-a-blocked-verdict-that-a-worker-sends-as-a-report.md": {
     "status": "ready",
@@ -2034,5 +2035,10 @@
       "sha": "c976c82b1d04fcad2a5d64053d916ab373281e2d",
       "at": "2026-12-13T23:38:08.186Z"
     }
+  },
+  "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
   }
 }

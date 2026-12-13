@@ -78,7 +78,15 @@ Both landed on 2026-12-13: 301 as `959090b0`, 302 as `75b54e03`.
 | ----- | ---- | ---- | ------------ | ----------------------------- |
 | 1 | 305 auto-lint hook skips scribe-output, lint scope cannot drift | `main` (origin/HEAD), after 302 | none (no plugin file) | `.claude/hooks/auto-lint-format.*`, `.prettierignore`, `.claude/rules/auto-lint-format.md`; root `justfile` only if a recipe changes (with containerized-workers 299, different recipe, later merger rebases) |
 
-The user suggests the "Backend - Simple" workflow for 305.
+The user suggests the "Backend - Simple" workflow for 305. 305 landed on 2026-12-13 as `c976c82b`.
+
+### Merge plan, sixth batch (306; added 2026-12-13 from the user's bug report)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| 1 | 306 stale-reference check: sandboxed ENOENT on user settings is unconfirmed, not dangling | `main` (origin/HEAD), after 305 | 306 bumps the maestro plugin patch | `plugins/maestro/.claude-plugin/plugin.json` (with every open plugin task in other epics: whoever merges later rebases), `skill-availability.ts` and its generated lib, `maestro-stale-refs.cjs`, `maestro-update/SKILL.md` |
+
+The user said not to re-run the epic end boundary after 305.
 
 ## Follow-ups (remind the user)
 
