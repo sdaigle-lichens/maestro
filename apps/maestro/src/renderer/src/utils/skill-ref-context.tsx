@@ -14,7 +14,8 @@ interface SkillRefContextValue {
   recheck(): void;
 }
 
-const SkillRefContext = createContext<SkillRefContextValue>({
+/** Exported so a test can render a consumer against a given report; the app uses `SkillRefProvider`. */
+export const SkillRefContext = createContext<SkillRefContextValue>({
   report: EMPTY_SKILL_REF_REPORT,
   find: () => undefined,
   refresh: async () => {},

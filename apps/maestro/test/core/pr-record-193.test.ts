@@ -319,6 +319,70 @@ describe("pr-plan: the pr_skill setting and the base, in a real project", () => 
   });
 });
 
+// `226` through the real `pr-plan`: the default PR skill, `git:create-pr`, is a plugin skill, so the
+// user settings file decides it. An unreadable file (EACCES/EPERM) is "cannot confirm", not "not
+// enabled", so landing is not blocked. A readable file that does not enable the plugin still stops it.
+// status() pins HOME to `tmp`, so the user settings file is `<tmp>/.claude/settings.json`.
+describe("pr-plan: a settings file that cannot be read does not block the PR skill", () => {
+  const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
+  const itUnlessRoot = isRoot ? it.skip : it;
+  const userSettings = () => path.join(tmp, ".claude", "settings.json");
+
+  /** The git plugin installed (listed in installed_plugins.json) and shipping create-pr. */
+  function installGitPlugin(): void {
+    const installPath = path.join(tmp, ".claude", "plugins", "cache", "git");
+    write(installPath, "skills/create-pr/SKILL.md", "---\nname: create-pr\ndescription: x\n---\n");
+    write(
+      tmp,
+      ".claude/plugins/installed_plugins.json",
+      JSON.stringify({ version: 2, plugins: { "git@maestro": [{ installPath }] } })
+    );
+  }
+
+  itUnlessRoot(
+    "the PR skill counts as available and landing is not blocked when the user settings file cannot be read",
+    async () => {
+      const { root } = await project();
+      installGitPlugin();
+      write(tmp, ".claude/settings.json", JSON.stringify({ enabledPlugins: { "git@maestro": true } }));
+      fs.chmodSync(userSettings(), 0o000);
+      const r = status(root, "pr-plan");
+      expect(r.code, r.out).toBe(0);
+      expect(r.out).toContain("PR-READY skill=git:create-pr base=main");
+      expect(r.out).not.toContain("PR-STOPPED");
+    }
+  );
+
+  it("negative control: a readable settings file that does not enable the plugin still stops landing", async () => {
+    const { root } = await project();
+    installGitPlugin();
+    write(tmp, ".claude/settings.json", JSON.stringify({ enabledPlugins: { "other@maestro": true } }));
+    const r = status(root, "pr-plan");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("PR-STOPPED (missing-skill)");
+    expect(r.out).toContain("`git:create-pr`");
+    expect(r.out).not.toContain("PR-READY");
+  });
+
+  it("a missing settings file, with the plugin installed, still stops landing", async () => {
+    const { root } = await project();
+    installGitPlugin();
+    expect(fs.existsSync(userSettings())).toBe(false);
+    const r = status(root, "pr-plan");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("PR-STOPPED (missing-skill)");
+  });
+
+  it("an unparseable settings file, with the plugin installed, still stops landing", async () => {
+    const { root } = await project();
+    installGitPlugin();
+    write(tmp, ".claude/settings.json", "{ not json");
+    const r = status(root, "pr-plan");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("PR-STOPPED (missing-skill)");
+  });
+});
+
 describe("land-result pr-opened: refusals record nothing", () => {
   it("a non-URL, a malformed head, an unknown head and a task that is not done are each refused, and nothing changes", async () => {
     const { root, wt } = await project();
