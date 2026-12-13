@@ -86,6 +86,8 @@ The user suggests the "Backend - Simple" workflow for 305. 305 landed on 2026-12
 | ----- | ---- | ---- | ------------ | ----------------------------- |
 | 1 | 306 stale-reference check: sandboxed ENOENT on user settings is unconfirmed, not dangling | `main` (origin/HEAD), after 305 | 306 bumps the maestro plugin patch | `plugins/maestro/.claude-plugin/plugin.json` (with every open plugin task in other epics: whoever merges later rebases), `skill-availability.ts` and its generated lib, `maestro-stale-refs.cjs`, `maestro-update/SKILL.md` |
 
+306 was amended before any worker started, adding points from a second report of the same bug: the user-scope `settings.local.json`, the `installed_plugins.json` side check, a temp-HOME test, and a criterion that a plugin really turned off is still dangling.
+
 The user said not to re-run the epic end boundary after 305.
 
 ## Follow-ups (remind the user)

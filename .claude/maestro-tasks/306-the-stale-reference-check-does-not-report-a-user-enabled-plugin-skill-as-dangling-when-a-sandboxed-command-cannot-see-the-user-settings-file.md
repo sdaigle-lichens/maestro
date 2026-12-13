@@ -26,6 +26,13 @@ Also check whether other maestro scripts read `~/.claude/settings.json` and trea
 
 Alternative the user rejected: adding the script to the sandbox `excludedCommands` written by `maestro-sandbox-allow.cjs`. It widens the sandbox escape list and every project would have to re-apply it.
 
+### Added from a second report of the same bug (2026-12-13)
+
+The same failure was seen again: both plugins are installed at user scope and turned on, as `/plugin` shows and their skills are loaded. The second report adds these points:
+- **Which files.** The sandbox's read rules deny the home folder and re-allow only some paths under `~/.claude`, such as `plugins` and `skills`. Every user-scope settings file the reader checks is hidden the same way, so the user-scope `settings.local.json` gets the same treatment if the reader checks it.
+- **A second way to detect the sandbox, besides an environment variable.** `~/.claude/plugins/installed_plugins.json` is readable and lists the plugin as installed at user scope, but the user settings file seems missing. A user-scope install with no user settings file can't happen in practice, so treat that combination as "cannot confirm". Use the environment variable, this side check, or both, and give the reason in the done report.
+- **A test that fakes the hidden file.** Point HOME at a temp folder that has `.claude/plugins/installed_plugins.json` listing the plugin but no `settings.json`. Also set the sandbox signal if the chosen detection needs it.
+
 ## Acceptance criteria
 
 - [ ] Sandboxed, user settings file missing (ENOENT), plugin not enabled in project settings: the skill is listed in `unconfirmed` with `unconfirmedNote`, and is not in `dangling` or `suggestions`.
@@ -37,6 +44,9 @@ Alternative the user rejected: adding the script to the sandbox `excludedCommand
 - [ ] Unit tests cover each case above.
 - [ ] A real sandboxed run of the check in a project like code-graph no longer lists `maestro:land-the-task` or `git:create-pr` as dangling. If the worker can't run that, the done report gives the user the `!`-free command to run in a sandboxed session as a host check.
 - [ ] The script header and step 5 of the maestro-update skill describe the new behaviour.
+- [ ] Test with a temp HOME whose `.claude/plugins/installed_plugins.json` lists the plugin at user scope but has no `settings.json` (with the sandbox signal set if the detection needs it): that plugin's skill reference goes to `unconfirmed`, not `dangling`.
+- [ ] A plugin that really is turned off is still reported `dangling` with `plugin-not-enabled`. That means either a readable settings file disables it, or it has no install record.
+- [ ] If the reader checks the user-scope `settings.local.json`, that file gets the same hidden-file treatment.
 - [ ] The done report lists other maestro scripts that read the user settings file and treat ENOENT as not configured.
 - [ ] Plugin libs are regenerated, mirrors are refreshed and the parity test passes, the maestro plugin's patch version is bumped, and full verification is green at the landing.
 
