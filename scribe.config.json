@@ -271,8 +271,15 @@
     }
   },
   "skills": {
-    "version": "1.84",
-    "last_update": "d177e2217e8334b71f87b43ceea1cae896540c62",
-    "agents": ["backend", "frontend", "refactor", "reviewer", "scribe", "test"]
+    "version": "1.85",
+    "last_update": "39ccc4d8437560d3667192b260953ed8e1fe63fc",
+    "agents": [
+      "backend",
+      "frontend",
+      "refactor",
+      "reviewer",
+      "scribe",
+      "test"
+    ]
   }
 }

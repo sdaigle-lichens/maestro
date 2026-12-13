@@ -186,23 +186,24 @@
     },
     {
       "_key": "1894248b48ca212645cab5f26c51fa22",
-      "purpose": "Builds the ordered shell commands that rebuild a broken task worktree: save the uncommitted work as a patch from a temporary index, add the branch in a new folder, apply the patch, swap folders and run git worktree repair.",
+      "purpose": "Builds the ordered shell commands that rebuild a broken task worktree: save uncommitted work as a patch from a temporary index, add the branch in a new folder, apply the patch, swap folders and run git worktree repair; recoverDir (301) lets a sandboxed caller put the patch and index in its own TMPDIR instead of /tmp/maestro-recover-<branch>.",
       "inputs": [
-        "mainRoot: the main checkout root",
-        "b: the broken registration"
+        "mainRoot",
+        "b: BrokenRegistration",
+        "recoverDir: folder for the patch and temporary index"
       ],
       "outputs": [
-        "string[] of host shell commands, in order"
+        "string[] of shell commands"
       ],
       "cross_concept_refs": [
         "task-queue"
       ],
       "document_ref": null,
       "tags": [
-        "worktree-path-helper"
+        "worktree"
       ],
-      "sig_seen": "function recoveryCommands(mainRoot: string, b: BrokenRegistration): string[]",
-      "hash_seen": "6d55dcccb8ed4232ebdbc155a25e34550dfe061cb5b2a7a79a107e87cb6d1aad"
+      "sig_seen": "function recoveryCommands(mainRoot: string, b: BrokenRegistration, recoverDir = `/tmp/maestro-recover-${b.branch}`): string[]",
+      "hash_seen": "80aac8fcd8f5aec57ae5057c71e8d029cf6b4a490a143f113ae6cde687b64777"
     },
     {
       "_key": "1aac0203bb9822731c11dadd05a1f7d1",
@@ -274,6 +275,29 @@
       ],
       "sig_seen": "export interface WorktreeIncludeProvision {",
       "hash_seen": "38b8dacbe66c072f68bfe0792455a0dc5c947230fe9799193a2be74d8b16c90c"
+    },
+    {
+      "_key": "23949dc144af458b702ebdb8ffe3c70b",
+      "purpose": "Computes the link text a symlink copied into the worktree should get (222): a link resolving into the main checkout (by its given or real path) is re-pointed at the same place in the worktree, keeping absolute or relative form; any other link text is kept.",
+      "inputs": [
+        "text: link text copied from main",
+        "linkPath: where the link sits in the worktree",
+        "mainRoot",
+        "wtPath"
+      ],
+      "outputs": [
+        "the link text to write"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "ignored-mode"
+      ],
+      "sig_seen": "function worktreeLinkText(text: string, linkPath: string, mainRoot: string, wtPath: string): string",
+      "hash_seen": "4dcf4d635abbd5daea6597c58dd28f557374b3d34bf8228c43d89b5d17bd2a8a"
     },
     {
       "_key": "25ec3d2c5b3eb1fb67dffab6d29398ad",
@@ -969,23 +993,25 @@
     },
     {
       "_key": "85037930858cb4c6a37a2f4966c9fc7c",
-      "purpose": "Copies git-ignored nested .claude entries from the main checkout into the worktree at the same paths, never overwriting existing content. Each copy is checked with git status in the worktree; a copy git reports as untracked is removed again and listed as warned, so nothing is left to clean by hand.",
+      "purpose": "Copies git-ignored nested .claude entries from the main checkout into the worktree at the same paths, never overwriting existing content; links keep their text (verbatimSymlinks) and any link pointing into the main checkout is re-pointed at the worktree (222). A copy git reports as untracked is removed again and listed as warned.",
       "inputs": [
-        "git: the injected git runner",
-        "mainRoot: the main checkout root",
-        "wtPath: the worktree path"
+        "git: GitRunner",
+        "mainRoot: main checkout path",
+        "wtPath: task worktree path"
       ],
       "outputs": [
-        "{ copied, warned } path lists"
+        "{ copied, warned }: relative paths copied and paths removed or failed"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
         "worktree-footprint",
-        "injected-git-runner"
+        "ignored-mode"
       ],
       "sig_seen": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): { copied: string[]; warned: string[]; }",
-      "hash_seen": "806f452dc13f7c2d7801cdb8ef014c5f6c35b8dcc163013f8f4f73d1302eae0b"
+      "hash_seen": "02afe83c3158b3f89e6c1c56fd187d7c749b456feb07c6a3bf1ead6d970586da"
     },
     {
       "_key": "865c948b67a5e061b8ee9dbc2ac18e7f",
@@ -1076,6 +1102,24 @@
       ],
       "sig_seen": "function nestedClaudeEntry(rel: string): boolean",
       "hash_seen": "ecdf8ce932a2314936b41f6d3b85093d5ae1a4434fdf64baad4bd660c3ea86ae"
+    },
+    {
+      "_key": "975b5460f1675c977513db9cb4845aa0",
+      "purpose": "Tells whether a path is the base folder itself or inside it, by path-separator-aware prefix comparison.",
+      "inputs": [
+        "p: path to test",
+        "base: folder"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint"
+      ],
+      "sig_seen": "function isWithin(p: string, base: string): boolean",
+      "hash_seen": "286b947b7b5002a78e04e6ed3a525d5250b558016e456353b515cbb1afa95e13"
     },
     {
       "_key": "978abd0758627c069fd8010da1666411",
@@ -1421,6 +1465,24 @@
       "hash_seen": "73637f5ec547a0c92d3fffd680284582f91ba38a5cca83bd58099ef6739c407a"
     },
     {
+      "_key": "d882a419c883b76693501b6cd8c92c81",
+      "purpose": "Walks a copied folder without following links and re-points every symlink below it that points into the main checkout (222); a folder that is itself a link is re-pointed directly.",
+      "inputs": [
+        "dir",
+        "mainRoot",
+        "wtPath"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "ignored-mode"
+      ],
+      "sig_seen": "function repointLinksUnder(dir: string, mainRoot: string, wtPath: string): void",
+      "hash_seen": "3464b9ac0d78e32ed8500a24a6d30b186fe5e6865fa268fdef0b7cc34b2a403d"
+    },
+    {
       "_key": "d9ed967f051994be9708a3c52370bb9b",
       "purpose": "Lists untracked files in a checkout via the injected git runner's ls-files --others with extra options, excluding dependency folders (node_modules, .venv); null when git fails.",
       "inputs": [
@@ -1548,23 +1610,24 @@
     },
     {
       "_key": "e60dff1c9e97d5a8f2f527718cf463a8",
-      "purpose": "Copies one file or symlink from the main checkout into a worktree without overwriting, removing the copy if git would not ignore it.",
+      "purpose": "Copies one ignored file or symlink from the main checkout into a worktree without overwriting; a link is written with re-pointed text, an already-present link from an earlier prepare is re-pointed (222), and a copy git would not ignore is removed again.",
       "inputs": [
-        "git",
+        "git: GitRunner",
         "mainRoot",
         "wtPath",
-        "rel"
+        "rel: path relative to the repo root"
       ],
       "outputs": [
-        "copied, present or failed"
+        "\"copied\" | \"present\" | \"failed\""
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree"
+        "worktree-footprint",
+        "ignored-mode"
       ],
       "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): \"copied\" | \"present\" | \"failed\"",
-      "hash_seen": "6676a28d768f7fb1e71445d6936c14b972478d1e393762ade136d8877db10915"
+      "hash_seen": "bbff5cd25dca74916479b5425d36fa88c832905e2c2d7fc6b8af6c578e98f7bd"
     },
     {
       "_key": "ec3110f9e43b38629220d249827115d0",
@@ -1643,25 +1706,46 @@
     },
     {
       "_key": "f11272b8beadaf0bb19848b6d709e572",
-      "purpose": "When git ignores the task file, copies it and the ignored .claude runtime files a worker session needs into the new worktree.",
+      "purpose": "When git ignores the task file, copies it and the ignored .claude runtime files a worker session needs into the new worktree, skipping never-copied dirs and secret env files; links into main are re-pointed and dangling links, including ones an earlier run left, are warned on every run (222).",
       "inputs": [
-        "git",
+        "git: GitRunner",
         "mainRoot",
         "wtPath",
-        "taskRel"
+        "taskRel: task file path relative to the repo root"
       ],
       "outputs": [
-        "IgnoredTaskProvision"
+        "IgnoredTaskProvision: { task, runtime, warned, unlisted? }"
       ],
       "cross_concept_refs": [
         "task-queue"
       ],
       "document_ref": null,
       "tags": [
-        "worktree"
+        "worktree-footprint",
+        "ignored-mode"
       ],
       "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
-      "hash_seen": "5940c43e02015c20da065974e51e4282094b11191069fcfd23e070a8b86817d1"
+      "hash_seen": "515c6379e0c551590df633fd2a1d17e1b96f634df6451e61ef683504c73760a5"
+    },
+    {
+      "_key": "f667865929422ec8f0341a8b113516ee",
+      "purpose": "Re-points one symlink in the worktree that points into the main checkout, replacing it with the text worktreeLinkText computes; returns whether it rewrote it, leaving non-links and other links alone and swallowing errors.",
+      "inputs": [
+        "linkPath",
+        "mainRoot",
+        "wtPath"
+      ],
+      "outputs": [
+        "boolean: rewritten"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "ignored-mode"
+      ],
+      "sig_seen": "function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolean",
+      "hash_seen": "478a7d7593d35e43110cc88a926e502c5caa07eba1cf572612cb072753347a0d"
     },
     {
       "_key": "f70291db4918d16f0614ee36c8b02718",
@@ -1764,6 +1848,10 @@
       "reason": "Copies each listed runtime file."
     },
     {
+      "_key": "0b48f089340b9f3a6a1283f331694cef",
+      "reason": "Takes the injected git runner used to list ignored paths and check status."
+    },
+    {
       "_key": "0d85540b61c669e54eb0b77a77c29af4",
       "reason": "Gets each tab's title from the session and its stored title."
     },
@@ -1810,6 +1898,10 @@
     {
       "_key": "17c64902dabf0ad70999b44b6b2d4037",
       "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
+      "_key": "19504f28f8860fd7592107389bbe62f5",
+      "reason": "Lists the git-excluded paths of the main checkout to choose what to copy."
     },
     {
       "_key": "1a051267b38a0aa00eb69fe913d6b420",
@@ -1860,6 +1952,10 @@
       "reason": "parseWorktreeList creates each block's record as a WorktreeInfo before filling in its fields."
     },
     {
+      "_key": "28347c5ee3ccd24b2b48199d57bed9d2",
+      "reason": "Re-points a link an earlier prepare copied as is into the main checkout, the one exception to never overwriting."
+    },
+    {
       "_key": "2878934703664bce929f934b023543c1",
       "reason": "Finds the selected session."
     },
@@ -1872,8 +1968,16 @@
       "reason": "Skips Maestro's own session, channel and config bookkeeping so it is never reported as work a commit would lose."
     },
     {
+      "_key": "29a9213096789f48c13dc2f8ea312b0c",
+      "reason": "Re-points the folder itself when the given path is a link."
+    },
+    {
       "_key": "2bc9ead4a5af9f1a5621ee8b1f909266",
       "reason": "Returns its findings typed as BrokenRegistration."
+    },
+    {
+      "_key": "2bdfacf3d4e7694f8f62f53dd6353712",
+      "reason": "Never copies a secret env file into the worktree."
     },
     {
       "_key": "2be48ab4ad279bfa32581b50f2029fa5",
@@ -1908,6 +2012,10 @@
       "reason": "adoptionVerdict takes WorktreeHolder[] as its holders input and checks the live flag on each one."
     },
     {
+      "_key": "30ade3d70c144df10f2ea83322752634",
+      "reason": "Skips the copy when the destination already exists (dangling links included)."
+    },
+    {
       "_key": "31520ad861ed8ee74e32d8bbf7ca12f3",
       "reason": "Finds the instances sharing the agent to avoid an ambiguous resume."
     },
@@ -1940,6 +2048,10 @@
       "reason": "Types the callbacks the tail emits."
     },
     {
+      "_key": "3a463dab28b24b1213cc0d720cdfe624",
+      "reason": "Filters the ignored paths to entries inside a nested .claude directory."
+    },
+    {
       "_key": "3b76f843bbf3fd4c935ae60314b6968c",
       "reason": "Lists the session ids under a project."
     },
@@ -1950,6 +2062,14 @@
     {
       "_key": "3d1c7880c11fd1177280abdc457abee9",
       "reason": "Appends the recovery commands under the report line."
+    },
+    {
+      "_key": "3fef70660bccdf1ae04babc23974caaa",
+      "reason": "Takes the injected git runner to check the copy is ignored in the worktree."
+    },
+    {
+      "_key": "402f6c837b22b539a7e30b35ee1a9ba1",
+      "reason": "Computes the re-pointed link text before replacing the link."
     },
     {
       "_key": "404945d7e9973a1c796fcd8d49242862",
@@ -1966,6 +2086,10 @@
     {
       "_key": "42a665d18ba8f0c7fa5c020ab82ad476",
       "reason": "Turns each interim_settled entry into a structured row."
+    },
+    {
+      "_key": "44f3902d8c9bb4a039f3f58ea8b90081",
+      "reason": "Writes a copied symlink with its text re-pointed at the worktree when it pointed into main."
     },
     {
       "_key": "467408bfae65168db8eab2ce51a639fb",
@@ -2044,6 +2168,10 @@
       "reason": "Renders the right detail panel."
     },
     {
+      "_key": "60e732cfcbcf8d0fe937dd08afe643b5",
+      "reason": "Acts only when git ignores the task file."
+    },
+    {
       "_key": "62c8305175aee7b3e50122ac82648b1d",
       "reason": "Shortens a file path in a tool-call line to be relative to the project."
     },
@@ -2086,6 +2214,14 @@
     {
       "_key": "6f8adbaa6bf9afb6e1d6dc8c6ada3f04",
       "reason": "worktreeHasLog calls the session-id lookup for the worktree's .claude folder before checking each session's log."
+    },
+    {
+      "_key": "717827233c68096b97a1c8c914d392c2",
+      "reason": "Returns the provision summary of task, runtime count and warnings."
+    },
+    {
+      "_key": "71848109ed3521af99cf0d1528f46b3e",
+      "reason": "Shell-quotes a path in a recovery command."
     },
     {
       "_key": "71adf66c69b2a0e0b94176bf6474d03f",
@@ -2148,12 +2284,20 @@
       "reason": "tailSessionLog parses the file again with parseLogLines on each poll to find the entries appended since the last one."
     },
     {
+      "_key": "807ff5d303899e02f65f12c3d9ac1556",
+      "reason": "Shell-quotes a path in a recovery command."
+    },
+    {
       "_key": "80d6016c29b4b4392430c103e8b033b9",
       "reason": "Builds the key used when a session is dismissed."
     },
     {
       "_key": "811bff80d0d6d5d00d5dd7f9574d1bcf",
       "reason": "Checks whether a tab's worktree was removed."
+    },
+    {
+      "_key": "81a17e5d7a997b25305666b9c5f61188",
+      "reason": "Copies the ignored task file itself into the worktree."
     },
     {
       "_key": "81dc223e713adf364e1f08d35a6bdcbb",
@@ -2260,8 +2404,16 @@
       "reason": "Evicts the oldest ended sessions over the cap."
     },
     {
+      "_key": "97e3439f776bbe18898ca2d98d285467",
+      "reason": "Shell-quotes a path in a recovery command."
+    },
+    {
       "_key": "99759b757416372e94af9e116eb63985",
       "reason": "provisionExcludedDirs calls ignoredPaths to get the git-ignored candidates from the main checkout."
+    },
+    {
+      "_key": "9c72203735a6ccff7f0e0ae982771301",
+      "reason": "Re-points links inside each copied folder that point into the main checkout (222)."
     },
     {
       "_key": "9e08201d6c98869e514dcc21e1d247e4",
@@ -2332,8 +2484,16 @@
       "reason": "Keys a new session on init."
     },
     {
+      "_key": "a98a935d308f5884e899841e770035f5",
+      "reason": "Copies each listed ignored runtime file into the worktree."
+    },
+    {
       "_key": "aa692b128d0ee982973aa0fe810fca52",
       "reason": "Takes a SessionRecord's project root and session id as its input type."
+    },
+    {
+      "_key": "abd44c7525ebc7f210fa6123e5588903",
+      "reason": "Shell-quotes a path in a recovery command."
     },
     {
       "_key": "ae93f2fc9ec92f07b7bcc167dfc076bb",
@@ -2440,12 +2600,24 @@
       "reason": "Hands the end event to the reducer, which marks the session as ended."
     },
     {
+      "_key": "d4e19f6f52bd4814c5ce583ab20acea1",
+      "reason": "Takes the injected git runner used for the ignored-file listing."
+    },
+    {
+      "_key": "d7da9960582b5982743c3318a4a60a3e",
+      "reason": "Checks whether the resolved target lies under the main checkout (given or real path)."
+    },
+    {
       "_key": "d7e72707e623de6b12176c392e5c0db1",
       "reason": "Reads an Instance's offered skills and parsed triage to find the dropped ones."
     },
     {
       "_key": "d7ffd08470057357667b015c3b80933a",
       "reason": "Renders the main checkout's panes."
+    },
+    {
+      "_key": "dc18384ae7f3a72d1e877712d216947b",
+      "reason": "Keeps the link text unchanged when it already resolves inside the worktree."
     },
     {
       "_key": "de58692d7521154f190383b937aa169c",
@@ -2492,6 +2664,10 @@
       "reason": "provisionWorktreeInclude returns a WorktreeIncludeProvision."
     },
     {
+      "_key": "e85fb3a167b4df8ee20980717f6abd83",
+      "reason": "Re-points each symlink found while walking the folder."
+    },
+    {
       "_key": "e8ec76e5ac9897d71e41a1056a82ece6",
       "reason": "Shows the pending or no-log notice as the empty state."
     },
@@ -2524,6 +2700,10 @@
       "reason": "Compares sessions by latest activity."
     },
     {
+      "_key": "f2aa473e737fb6d91cf57f5891594c9b",
+      "reason": "Shell-quotes a path in a recovery command."
+    },
+    {
       "_key": "f53d1aff99184a215899eea90cf2cef9",
       "reason": "ignoredPaths takes a GitRunner as its git argument so it can run git ls-files through the injected runner."
     },
@@ -2540,8 +2720,16 @@
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
+      "_key": "f86419f2ccf5606b3dd53e96876a55ca",
+      "reason": "Reads the broken registration's folder and branch to build the commands."
+    },
+    {
       "_key": "fa9ed7e34d712572a717321ffa304b5f",
       "reason": "Props: instances, selection, refs, connection state and cwd."
+    },
+    {
+      "_key": "fb0a59682ec70147da2868f7b866ff3d",
+      "reason": "Shell-quotes a path in a recovery command."
     },
     {
       "_key": "fdcbc8ffba36ba17f70c2c4ef31720ec",

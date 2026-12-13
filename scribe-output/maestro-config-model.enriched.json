@@ -632,6 +632,21 @@
       "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
     },
     {
+      "_key": "992cfc5bf62d99282e37e1a875150f04",
+      "purpose": "One refused hand-back recorded by the hand-back gate (275): agent, agent_id, run_since (the run's start, keeping the gate to one refusal per run), the refused call's tool_use_id, the label written and the refusal kind (missing, contradiction or unrouted).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "export interface HandbackRefusal {",
+      "hash_seen": "47a5305e1ed3ced0d85b5f94f2abd0706a2184937eca69bd9c95a3a4ddcd8a77"
+    },
+    {
       "_key": "9ecb07016b496af7ebee60ff23c14093",
       "purpose": "Save payload of the open-closed-managers slice: the ask, auto or never mode for opening a closed epic manager, and the epic slugs listed in open_closed_managers_always; ask and an empty list remove their key.",
       "inputs": [],
@@ -726,7 +741,7 @@
     },
     {
       "_key": "b0b1a8cf1c309ff83de6eed7691b2dbe",
-      "purpose": "Shape of a session's session.json: active workflow and generated instances, run_id, active_task (names the channel scope, 144), meeting and owner-run state, unread handoff_issues, pending_interim stops (160), resume_deliveries, the fallback plan and the session's name fields (113).",
+      "purpose": "Shape of a session's session.json: active workflow and generated instances, run_id, active_task (names the channel scope, 144), meeting and owner-run state, unread handoff_issues, pending_interim stops (160), handback_refusals the hand-back gate recorded per agent_id (275), resume_deliveries, the fallback plan and the session's name fields (113).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -734,12 +749,10 @@
       ],
       "document_ref": null,
       "tags": [
-        "types",
-        "session",
-        "state"
+        "session-state"
       ],
       "sig_seen": "export interface MaestroSession {",
-      "hash_seen": "46e1aae136d1aaeb4213f9dab5e8f96a835d5acd07585e4d8bfe608e5835deac"
+      "hash_seen": "0413edbae20d21497ff465113761356801aaa03debe1e8394cd10102cd91f581"
     },
     {
       "_key": "b273ecdf3506f191f7b1d4d7a756d1be",

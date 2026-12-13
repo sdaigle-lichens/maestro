@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a change to Maestro's runtime actually reaches a project — there are now two delivery paths with different failure modes. Hooks registered project-locally (by the desktop app's /maestro route or /maestro-install) run from copies in <project>/.claude/scripts/ and are stale until someone re-installs. Hooks registered by the maestro plugin run from a per-VERSION marketplace cache that autoUpdate only re-pulls when plugin.json `version` changes, so any edit to hooks/ or scripts/ shipped without a version bump is invisible. Use when a hook or script change isn't taking effect in another project, a SubagentStart/PreToolUse hook 'isn't firing', both copies seem to be firing at once, or before shipping any plugin change. Also carries which component of the version to bump (major/minor/patch, and why nothing reads its magnitude), why both copies firing at once is now arbitrated rather than warned about and which path wins, and why a change to the orchestrator template's FRONTMATTER reaches an existing project only through a purge-and-reinstall."
 metadata:
   type: concept-skill
-  version: "2.19"
-  last-update: 291a61bea5994b1b4ae3840e62c05ac77c3e423e
+  version: "2.20"
+  last-update: 39ccc4d8437560d3667192b260953ed8e1fe63fc
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -24,9 +24,10 @@ project-local (wins per hook)                 plugin-global (fallback / no-insta
 
 **Both being live is no longer a bug — it is a precedence rule.** The plugin's copy of a hook
 stands down when the project registers that same hook itself, arbitrated at runtime in
-`apps/maestro/src/core/hook-arbitration.ts`. Twelve of the fifteen plugin hook scripts that have a
-project twin (`HOOK_SCRIPTS`) stand down: eleven call `projectOwnsHook` (including
-`maestro-worker-question-gate.js`, `250`, and `maestro-manager-question-gate.js`, `266`, which fail open by design), and
+`apps/maestro/src/core/hook-arbitration.ts`. Thirteen of the sixteen plugin hook scripts that have a
+project twin (`HOOK_SCRIPTS`) stand down: twelve call `projectOwnsHook` (including
+`maestro-worker-question-gate.js`, `250`, `maestro-manager-question-gate.js`, `266`, and
+`maestro-handback-gate.js`, `275`, which fail open by design), and
 `maestro-session-name.js` calls `pluginCopyStandsDown` (`185`), which also requires the project
 copy's file to exist, because its session record can sit outside the payload's `cwd` checkout. The
 other three, `maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and

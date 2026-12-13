@@ -219,6 +219,26 @@
       "hash_seen": "6457328fe524196c5f48b60c255bfb8e6eb15bb264442a1f3b2d8e363b1c2459"
     },
     {
+      "_key": "08e02faa0c84a97935f81152932d0ad6",
+      "purpose": "Re-points one symlink in the worktree that points into the main checkout and returns whether it was rewritten; non-links and links pointing elsewhere are left alone.",
+      "inputs": [
+        "linkPath",
+        "mainRoot",
+        "wtPath"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "ignored-mode"
+      ],
+      "sig_seen": "function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolean",
+      "hash_seen": "478a7d7593d35e43110cc88a926e502c5caa07eba1cf572612cb072753347a0d"
+    },
+    {
       "_key": "0c030394bf7b0d306056206f01085c16",
       "purpose": "Returns the epic a task belongs to from the tracker's epic field, or null; 221: reads the tracker without a freshness check, since a task's epic never changes while its worker runs.",
       "inputs": [
@@ -557,6 +577,24 @@
       ],
       "sig_seen": "export type EpicLogEntry =",
       "hash_seen": "cd83fdd4d0add31cd96351858ae2ebd7c904d28fae492b71a51b639ec00afb56"
+    },
+    {
+      "_key": "1c6fd7e95e21f1bc0942dc9926272241",
+      "purpose": "Tells whether a path is the base folder itself or inside it, by path-separator-aware prefix comparison.",
+      "inputs": [
+        "p",
+        "base"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint"
+      ],
+      "sig_seen": "function isWithin(p: string, base: string): boolean",
+      "hash_seen": "286b947b7b5002a78e04e6ed3a525d5250b558016e456353b515cbb1afa95e13"
     },
     {
       "_key": "1d511d81d19d4ae1fa1a5f931e2d4446",
@@ -1027,21 +1065,21 @@
     },
     {
       "_key": "39e16b1f603661de2b3e7159deec0315",
-      "purpose": "Renders an epic's ready view as plain text: each ready task is tagged spawn or waits for a slot and gets its prepare and launch steps, then the running, pending, broken worktree, waiting-on-merge and landing lines are listed.",
+      "purpose": "Renders an epic's ready view as plain text: each ready task is tagged spawn or waits for a slot and gets its prepare and launch steps, an ignored-mode host task's launch line carrying IGNORED_LAUNCH_NOTE (222), then the running, pending, broken worktree, waiting-on-merge and landing lines.",
       "inputs": [
-        "view: the epic ready view"
+        "view: EpicReadyView"
       ],
       "outputs": [
-        "the multi-line text summary"
+        "plain-text spawn list"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "spawn-list",
-        "epic"
+        "epics",
+        "ignored-mode"
       ],
       "sig_seen": "function formatReady(view: EpicReadyView): string",
-      "hash_seen": "2d32d2e4bc161d33dd1d2f6c9b487283c2944f9e187b44340ac9b9969ca756c3"
+      "hash_seen": "a4af1dbb2f92bada8a202f87665134914742ddb3d297257719a88ed22242221b"
     },
     {
       "_key": "39eaccc58f06270d5cc88ab682f9e539",
@@ -1263,17 +1301,16 @@
     },
     {
       "_key": "456a6a173e259f146e1f8263b0c8123a",
-      "purpose": "Snapshot of an epic's spawn state: ready tasks that may be spawned, running and pending claims, tasks waiting on merge, landing results, broken task worktrees, and the number of free slots (cap minus running and pending, never below zero).",
+      "purpose": "The manager's spawn view of an epic: slug, the main checkout (where host tasks are prepared and Docker workers launched; host workers launch from their own task worktree), the cap, claimed tasks and the ready, waiting and landing lists formatReady prints.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "spawn-list",
-        "epic"
+        "epics"
       ],
       "sig_seen": "export interface EpicReadyView {",
-      "hash_seen": "1c9640c48d3a5b93eb73a075f413edf6daa8299bf9a3bc10e74b71d1008b8e8b"
+      "hash_seen": "f8ef35048b307189fe87fea4ad40e73980a01b7e7b905876f9b4dc3f5ff5b6b3"
     },
     {
       "_key": "462f5272515d01b15f59279e15cb7fbb",
@@ -1316,22 +1353,23 @@
     },
     {
       "_key": "475e4775e3182171219a42acef70389c",
-      "purpose": "Copies the git-ignored nested .claude directories of the main checkout into the same places in a new worktree, as copies rather than symlinks; any copy that git status would show as untracked is removed again and reported as warned, and an existing file in the worktree is never overwritten.",
+      "purpose": "Copies the git-ignored nested .claude directories of the main checkout into the same places in a new worktree as copies, keeping link text and re-pointing links into the main checkout at the worktree (222); a copy git status shows as untracked is removed and warned, and existing content is never overwritten.",
       "inputs": [
-        "git: the injected git runner",
-        "mainRoot: the main checkout folder",
-        "wtPath: the worktree folder"
+        "git: GitRunner",
+        "mainRoot",
+        "wtPath"
       ],
       "outputs": [
-        "copied paths and warned paths"
+        "{ copied, warned }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "ignored-mode"
       ],
       "sig_seen": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): { copied: string[]; warned: string[]; }",
-      "hash_seen": "806f452dc13f7c2d7801cdb8ef014c5f6c35b8dcc163013f8f4f73d1302eae0b"
+      "hash_seen": "02afe83c3158b3f89e6c1c56fd187d7c749b456feb07c6a3bf1ead6d970586da"
     },
     {
       "_key": "47b6bf7c84a8dd84de6e90716bb60ca0",
@@ -2921,6 +2959,24 @@
       "hash_seen": "99fc79136dd42f50b20c01688dd15f24fb01446cacb33b550dfc8e33293a3079"
     },
     {
+      "_key": "8f824681b8bcfe0a392f8f0e66818911",
+      "purpose": "Walks a copied folder without following links and re-points every symlink below it that points into the main checkout (222).",
+      "inputs": [
+        "dir",
+        "mainRoot",
+        "wtPath"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "ignored-mode"
+      ],
+      "sig_seen": "function repointLinksUnder(dir: string, mainRoot: string, wtPath: string): void",
+      "hash_seen": "3464b9ac0d78e32ed8500a24a6d30b186fe5e6865fa268fdef0b7cc34b2a403d"
+    },
+    {
       "_key": "8fbace59085da927b2d0f94f3a03b9a5",
       "purpose": "Stamps every task body as it currently is. Task files are edited by hand, so no writer can be relied on to stamp them; the host calls this when it writes the tracker, after a git command finishes and when a container launches. It is a host-only call, and a container never stamps.",
       "inputs": [
@@ -3616,23 +3672,24 @@
     },
     {
       "_key": "b369d9f0cb330a7601abfb56288c3ca1",
-      "purpose": "When git ignores the task file, copies it and the ignored .claude session runtime into a new worktree, skipping secret env files and dependency folders.",
+      "purpose": "When git ignores the task file, copies it and the ignored .claude session runtime into a new worktree, skipping secret env files and dependency folders; dangling links, including ones kept from an earlier run, are warned on every run (222).",
       "inputs": [
-        "git",
+        "git: GitRunner",
         "mainRoot",
         "wtPath",
         "taskRel"
       ],
       "outputs": [
-        "what was copied and what to warn about"
+        "IgnoredTaskProvision"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "ignored-mode"
       ],
       "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
-      "hash_seen": "5940c43e02015c20da065974e51e4282094b11191069fcfd23e070a8b86817d1"
+      "hash_seen": "515c6379e0c551590df633fd2a1d17e1b96f634df6451e61ef683504c73760a5"
     },
     {
       "_key": "b5de4656340848aa51dd95e7d26b7816",
@@ -3947,17 +4004,18 @@
     },
     {
       "_key": "c887148af8f3b5ebec8ef4c2f8d4b7c1",
-      "purpose": "One worker session recorded on an epic: its session name, the task it works on, its herdr pane when known, when it was added, when it finished, and the settings it launched with (runtime, manager approval, approvals in manager, code mode). The launch settings are fixed at first record.",
+      "purpose": "An epic's record of one worker: name, task, herdr pane id and when it was added; finished_at is set once the user confirmed its session stopped (180) or the manager closed a Docker worker's pane itself (280), and the pane id is then dropped.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "epics",
-        "worker-launch"
+        "epics"
       ],
       "sig_seen": "export interface EpicWorker {",
-      "hash_seen": "17cfb6d529c4aab77e2154d75c9ada9ade39fd85f50218b5292a985cbaab0f64"
+      "hash_seen": "99e53581414c98d58d0ee01cb83dc8e98ec7dfe33e1531a3446e3ca42a21898b"
     },
     {
       "_key": "c8dc3b9ff99b6dc053f794f3e116761a",
@@ -4015,23 +4073,24 @@
     },
     {
       "_key": "cc9da98319213443d10556f2890393d0",
-      "purpose": "Copies one ignored path from the main checkout into the worktree, never overwriting what is there; a symbolic link keeps its own text so it still resolves in the worktree, and a copy that git would not ignore is removed again and reported as failed.",
+      "purpose": "Copies one ignored path from the main checkout into the worktree without overwriting; a link is written with re-pointed text, a link an earlier prepare left pointing into main is re-pointed (222), and a copy git would not ignore is removed and reported as failed.",
       "inputs": [
-        "git: the injected git runner",
-        "mainRoot: the main checkout folder",
-        "wtPath: the worktree folder",
-        "rel: the path to copy"
+        "git: GitRunner",
+        "mainRoot",
+        "wtPath",
+        "rel"
       ],
       "outputs": [
-        "copied, present or failed"
+        "\"copied\" | \"present\" | \"failed\""
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "ignored-mode"
       ],
       "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): \"copied\" | \"present\" | \"failed\"",
-      "hash_seen": "6676a28d768f7fb1e71445d6936c14b972478d1e393762ade136d8877db10915"
+      "hash_seen": "bbff5cd25dca74916479b5425d36fa88c832905e2c2d7fc6b8af6c578e98f7bd"
     },
     {
       "_key": "ce565b27de9282acf56950c8e2361d29",
@@ -4324,6 +4383,27 @@
       ],
       "sig_seen": "function watchEndLine(slug: string, waiting: number, seconds: number): string",
       "hash_seen": "927a3b0296cf393202bece5f3121585ec44b87876f03ff98f90a39162c879ffe"
+    },
+    {
+      "_key": "e08388d4a2b2c17ab1bbf2d70b5e2ea5",
+      "purpose": "Computes the text a link copied into the worktree gets (222): one resolving into the main checkout (given or real path) is re-pointed at the same place in the worktree, keeping absolute or relative form, so a worker's edit through it never reaches main; any other text is kept.",
+      "inputs": [
+        "text",
+        "linkPath",
+        "mainRoot",
+        "wtPath"
+      ],
+      "outputs": [
+        "link text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "ignored-mode"
+      ],
+      "sig_seen": "function worktreeLinkText(text: string, linkPath: string, mainRoot: string, wtPath: string): string",
+      "hash_seen": "4dcf4d635abbd5daea6597c58dd28f557374b3d34bf8228c43d89b5d17bd2a8a"
     },
     {
       "_key": "e0c9d8bebb72839f0883e4a773e76464",
@@ -5046,6 +5126,10 @@
       "reason": "matchInboxEntries returns a list of EpicInboxEntry values."
     },
     {
+      "_key": "11c0e20308483627b82f032ca3685963",
+      "reason": "Takes the injected git runner for the ignored-file listing."
+    },
+    {
       "_key": "130fb6a079f72edd743a717a92cb00da",
       "reason": "rebuildAndList passes the task folder's claims to tasksFromFiles, so it reads them through readClaims."
     },
@@ -5060,6 +5144,10 @@
     {
       "_key": "13e669c6b1e9022ea9e0e0563a61e33f",
       "reason": "TaskRow declares TaskRowProps as its props type."
+    },
+    {
+      "_key": "146f38d904d16edc0394fd2618d2ea7e",
+      "reason": "Skips the copy when the destination already exists."
     },
     {
       "_key": "14b58c3d3093f6679d920c92a0f4551c",
@@ -5144,6 +5232,10 @@
     {
       "_key": "1d798f9b2f694e104d1278a814b58d18",
       "reason": "Each returned task's title is read from its file content."
+    },
+    {
+      "_key": "1f1c8437c5af1ecbe1e146999d03c369",
+      "reason": "Re-points each symlink found while walking."
     },
     {
       "_key": "1f2e66ecb0ddba384fc23dd2c660f420",
@@ -5240,6 +5332,10 @@
     {
       "_key": "26cadb2d5d1927ff213e0a65071d7377",
       "reason": "deleteTask reads the existing status.json entries before deleting."
+    },
+    {
+      "_key": "26ed2177dae9c1da3af4a9fda770636b",
+      "reason": "Computes the re-pointed text before replacing the link."
     },
     {
       "_key": "2796fac9dc8c0649a65256b2fb56b47d",
@@ -5370,6 +5466,10 @@
       "reason": "Exposes the module's private loose read."
     },
     {
+      "_key": "35166d95a114b7e742708484667441da",
+      "reason": "Never copies a secret env file."
+    },
+    {
       "_key": "370721ed33b84653caaa211d628e4bd6",
       "reason": "answeredQuestionIds takes the ids of every answer from allAnswers, logged or filed."
     },
@@ -5400,6 +5500,10 @@
     {
       "_key": "3a962f3e7344965ff09d457c58fff8a5",
       "reason": "readyTasks names the worker for each ready task via workerNameFor."
+    },
+    {
+      "_key": "3aa24d8bf3fd19c758c1940d11c43224",
+      "reason": "Keeps only ignored entries inside a nested .claude directory."
     },
     {
       "_key": "3ac3277a9ce30e717335bf980c972a7c",
@@ -5436,6 +5540,10 @@
     {
       "_key": "3ef397e2ca5ca70d5f596ac8d16825ba",
       "reason": "claimTask calls readClaimFile to check for an existing claim before deciding whether to replace it."
+    },
+    {
+      "_key": "3f2bdc69e32cf9a5e2971b558968dc38",
+      "reason": "Takes the injected git runner for listing and status checks."
     },
     {
       "_key": "3f7655ab6f9a90c2a8ec2722dc37b50a",
@@ -5554,6 +5662,10 @@
       "reason": "recordPostMortemItem takes a PostMortemInput as its input."
     },
     {
+      "_key": "4c86eddd626462c6622c1c4e508c6218",
+      "reason": "Returns the provision summary."
+    },
+    {
       "_key": "4cf6fd690ab8736f4d89402ab5f83556",
       "reason": "MaestroTasksPage calls closeMaestroTask so the main process closes the chosen task."
     },
@@ -5620,6 +5732,10 @@
     {
       "_key": "521e761068c485c6a1fba665a1b7f114",
       "reason": "currentLaunchSettings calls mainCheckoutRoot to find the main checkout whose config it reads."
+    },
+    {
+      "_key": "524b9afe4e961c84f75971f0c9a6cc9c",
+      "reason": "Takes the injected git runner to confirm the copy is ignored."
     },
     {
       "_key": "52acf85c3a1aa7c6ae5bffb614fae15a",
@@ -6138,8 +6254,16 @@
       "reason": "writeQuestion calls withLock to write a stale view under a lock on the epic folder."
     },
     {
+      "_key": "881eb49dc5bc61fcff059585fd6f4ce3",
+      "reason": "Checks whether the resolved target lies under the main checkout."
+    },
+    {
       "_key": "88d02fa773397e549d1a54bfc5f38182",
       "reason": "taskQuestions gets its question entries from the inbox log."
+    },
+    {
+      "_key": "89c4b5140e406eb16a1f5828423f3c8c",
+      "reason": "Re-points the folder itself when it is a link."
     },
     {
       "_key": "8a137907aec80de33c513e815e47ff4d",
@@ -6172,6 +6296,10 @@
     {
       "_key": "8dd29d399f02d7c7e6f3220e43b23011",
       "reason": "approvalsInManagerForTask reads the worker's recorded launch value first, so it calls recordedWorker to get that record."
+    },
+    {
+      "_key": "8ec2bb262d1bc1cc247058d3fc384399",
+      "reason": "Lists the main checkout's git-excluded paths."
     },
     {
       "_key": "8ee669e8a667bb36a3f0b9d32b3316dd",
@@ -6232,6 +6360,10 @@
     {
       "_key": "9278602a658ad228aaef4418bbb4ec36",
       "reason": "A live claim makes a task running, not ready."
+    },
+    {
+      "_key": "93cbed349856bce877a5ec2814d520a3",
+      "reason": "Acts only when git ignores the task file."
     },
     {
       "_key": "948c5602a26c6a534d4a2e2d43d0e4a9",
@@ -6330,6 +6462,10 @@
       "reason": "The approval is scoped to the task's epic."
     },
     {
+      "_key": "9f3d92576c705b6f264c98cbc43cf5f2",
+      "reason": "Words the landing line for a task whose pull request is still open."
+    },
+    {
       "_key": "9f41305197c1131355687265cbd74e7d",
       "reason": "parseEpicState returns an EpicState."
     },
@@ -6344,6 +6480,10 @@
     {
       "_key": "9ffa755bf1f89cae07ff451d7316212a",
       "reason": "Locates the tasks directory whose claims are read."
+    },
+    {
+      "_key": "a011eafcfa21b4f722c4b9e3756f8a6a",
+      "reason": "Copies each listed ignored runtime file."
     },
     {
       "_key": "a01a475a2b59f5ff08b6875ee02363a1",
@@ -6606,6 +6746,10 @@
       "reason": "closeTask persists the updated status map to status.json."
     },
     {
+      "_key": "bfef135b2e57cc2c5a1a824f05fc028b",
+      "reason": "Re-points a present link an earlier prepare copied as is (222)."
+    },
+    {
       "_key": "c000286d6d2d50e25a584428402aba5e",
       "reason": "inboxLog adds the orphaned inbox files through orphanInboxEntries when an epic folder is given."
     },
@@ -6776,6 +6920,10 @@
     {
       "_key": "d4239863816c40ecf3c6c57aa4a21996",
       "reason": "The return type of readTaskTracker is a Record of TrackerEntry."
+    },
+    {
+      "_key": "d46535e4d7000af36deabf32c0cb0056",
+      "reason": "Keeps the text when it already resolves inside the worktree."
     },
     {
       "_key": "d46e61a67c888b66dec9e4a191ed2c6e",
@@ -7078,6 +7226,10 @@
       "reason": "deleteTask rebuilds the status map for the remaining files after the delete."
     },
     {
+      "_key": "f60f6ccd5aa173c47d35b9a4c75e26d3",
+      "reason": "Copies the ignored task file itself."
+    },
+    {
       "_key": "f6b4cd06cc310c2e9399476e7d956a6e",
       "reason": "matchInboxEntries filters the log down to EpicInboxEntry values."
     },
@@ -7112,6 +7264,14 @@
     {
       "_key": "fa93c36c1157653352e847d713d71c9d",
       "reason": "EpicCounts calls countByStatus to get the done, ready and blocked numbers it displays."
+    },
+    {
+      "_key": "fb7319c007c23385cbf353db5c580868",
+      "reason": "Renders the ready view built by readyTasks."
+    },
+    {
+      "_key": "fbcfb4f250d0ebd175cccb126bd2c1e6",
+      "reason": "Writes a copied symlink with re-pointed text."
     },
     {
       "_key": "fc09735d5adcd0657df686984523f9d9",
@@ -7164,6 +7324,10 @@
     {
       "_key": "ffaceeb86cf5f3da559c20547fc29d5d",
       "reason": "decidePostMortem uses postMortemDir to find the epic's post-mortem folder."
+    },
+    {
+      "_key": "ffcc2800d3909804b84c3b79f76e922c",
+      "reason": "Re-points links inside each copied folder that point into the main checkout (222)."
     }
   ]
 }
