@@ -158,3 +158,343 @@ describe("orchestrator template `human review` step kind (126)", () => {
     );
   });
 });
+
+// Step 3 guidance: interim stops, blocked stops, empty or refused epic lookups, documentation
+// timing, the payload fallback and the absence of a payload-timing rule. Each rule is key terms in
+// order on the one Step 3 line that carries it, so a same-meaning reword still passes. The same
+// rules run on mutated copies of the template (below) to show each pin can fail.
+
+// An agent is named only as `@name`, a `subagent_type`, a `maestro:<name>` agent, or a backticked
+// agent name. Plain English words such as "test" or "review" are not agent references.
+const AGENT_REF = /@[a-z][\w-]*|subagent_type|maestro:[a-z]|`(?:backend|frontend|reviewer|scribe|test)`/i;
+
+const step3Of = (text: string): string => {
+  const s = text.indexOf("### Step 3");
+  const e = text.indexOf("### Step 4");
+  return s >= 0 && e > s ? text.slice(s, e) : "";
+};
+
+// True when each pattern matches, each one after the previous match.
+const inOrder = (text: string, pats: RegExp[]): boolean => {
+  let at = 0;
+  for (const p of pats) {
+    const m = p.exec(text.slice(at));
+    if (!m) return false;
+    at += m.index + m[0].length;
+  }
+  return true;
+};
+
+// The one line of `region` matching every pattern, or null when there is not exactly one.
+const oneLine = (region: string, pats: RegExp[]): string | null => {
+  const hits = region.split("\n").filter((l) => pats.every((p) => p.test(l)));
+  return hits.length === 1 ? hits[0] : null;
+};
+
+// The `blocked` bullet and its indented sub-bullets, up to the next top-level paragraph.
+const blockedBlock = (region: string): string[] => {
+  const lines = region.split("\n");
+  const i = lines.findIndex((l) => l.startsWith("- ") && l.includes("`blocked`"));
+  if (i < 0) return [];
+  const out = [lines[i]];
+  for (let j = i + 1; j < lines.length && (lines[j] === "" || lines[j].startsWith("  ")); j++) {
+    out.push(lines[j]);
+  }
+  return out;
+};
+
+const subLines = (region: string): string[] => blockedBlock(region).filter((l) => l.startsWith("  - "));
+const managerLine = (region: string): string | undefined =>
+  subLines(region).find((l) => /maestro-epic\.cjs report/.test(l));
+const noManagerLine = (region: string): string | undefined =>
+  subLines(region).find((l) => /an epic with no manager/.test(l));
+const missingHandoffLine = (region: string) => oneLine(region, [/missing `HANDOFF:` line/]);
+
+const GUIDANCE_RULES: Array<[string, (r: string) => boolean]> = [
+  [
+    "every 'prints nothing' says exit 0",
+    (r) => {
+      const idx: number[] = [];
+      for (let i = r.indexOf("prints nothing"); i >= 0; i = r.indexOf("prints nothing", i + 1)) idx.push(i);
+      return idx.length >= 2 && idx.every((i) => /exits? 0/.test(r.slice(i, i + 60)));
+    },
+  ],
+  [
+    "mark-task-done line: exit 0, no epic, refused or failed stops and tells the user",
+    (r) => {
+      const line = oneLine(r, [/prints an epic slug/]);
+      return line !== null && inOrder(line, [/exits? 0/, /means no epic/, /refused|failed/, /tell the user/]);
+    },
+  ],
+  [
+    "manager-review line: exit 0, refused or failed stops and tells the user",
+    (r) => {
+      const line = oneLine(r, [/maestro-epic\.cjs of/, /Fallback:/]);
+      return line !== null && inOrder(line, [/exits? 0/, /refused|failed/, /tell the user/]);
+    },
+  ],
+  [
+    "blocked: manager gets the report first, the user is asked only after",
+    (r) => {
+      const mgr = managerLine(r);
+      return mgr !== undefined && inOrder(mgr, [/maestro-epic\.cjs report/, /wait for the manager/, /ask the user/]);
+    },
+  ],
+  [
+    "blocked: manager fixes only environment problems, otherwise relays; never the user's approval",
+    (r) => {
+      const mgr = managerLine(r);
+      return (
+        mgr !== undefined &&
+        inOrder(mgr, [
+          /environment problem/,
+          /without doing task work/,
+          /relays it to the user/,
+          /never does the task's own work/,
+          /never the user's approval/,
+        ])
+      );
+    },
+  ],
+  [
+    "blocked: no manager keeps asking the user and sends no report",
+    (r) => {
+      const l = noManagerLine(r);
+      return l !== undefined && inOrder(l, [/tell the user/, /resume that same agent/]) && !/report/.test(l);
+    },
+  ],
+  ["blocked: never routed to a fix loop", (r) => /never[^.]*fix loop/.test(blockedBlock(r).join("\n"))],
+  [
+    "interim stop: resume the same agent with the remaining work, never treat the step as done",
+    (r) => {
+      const line = missingHandoffLine(r);
+      return (
+        line !== null &&
+        inOrder(line, [
+          /part-way|work remains/,
+          /same agent/,
+          /SendMessage/,
+          /remaining work/,
+          /treat the step as done/,
+          /start the next one/,
+        ])
+      );
+    },
+  ],
+  ["interim stop: the sentence appears once in Step 3", (r) => (r.match(/part-way/g) ?? []).length === 1],
+  [
+    "interim stop: names no agent",
+    (r) => {
+      const line = missingHandoffLine(r);
+      return line !== null && !AGENT_REF.test(line);
+    },
+  ],
+  [
+    "documentation: starts on final code, re-review before documentation and landing",
+    (r) => {
+      const line = oneLine(r, [/Document final code only/]);
+      return (
+        line !== null &&
+        inOrder(line, [
+          /are final/,
+          /fix loop/,
+          /in parallel with a code fix/,
+          /review step/,
+          /re-review/,
+          /documentation and landing/,
+        ])
+      );
+    },
+  ],
+  [
+    "documentation: names no agent and needs no edge",
+    (r) => {
+      const line = oneLine(r, [/Document final code only/]);
+      return line !== null && !AGENT_REF.test(line) && /needs no edge/.test(line);
+    },
+  ],
+  [
+    "payload fallback: no payload in the final message means resume for the payload JSON",
+    (r) => {
+      const line = oneLine(r, [/missing payload/]);
+      return (
+        line !== null && inOrder(line, [/holds no payload/, /resume the agent/, /payload JSON/, /not for a file write/])
+      );
+    },
+  ],
+  [
+    "payload fallback: the write branch needs a payload, and a payload is never made up",
+    (r) => {
+      const line = oneLine(r, [/missing payload/]);
+      return (
+        line !== null &&
+        inOrder(line, [
+          /write the channel file yourself/,
+          /from the payload/,
+          /final message/,
+          /holds no payload/,
+          /never make one up/,
+        ])
+      );
+    },
+  ],
+];
+
+// A sentence that ties a payload to the HANDOFF line or to returning or ending. Neutral "before"
+// text about a payload (checking it before dispatching the receiver) does not match.
+const PAYLOAD_TIMING =
+  /\bbefore\b[^.\n]*\bHANDOFF(:| line)|\bbefore (?:you|the agent|it|they) (?:return|end|finish|stop)|\bbefore (?:returning|ending|stopping)\b/i;
+const payloadTiming = (text: string): string[] =>
+  text.split(/(?<=[.!?])\s+|\n/).filter((s) => /payload/i.test(s) && PAYLOAD_TIMING.test(s));
+
+// Names of the guidance rules the text breaks; empty means it carries all of them.
+const guidanceFailures = (text: string): string[] => {
+  const region = step3Of(text);
+  const failed = GUIDANCE_RULES.filter(([, rule]) => !rule(region)).map(([name]) => name);
+  if (payloadTiming(text).length > 0) failed.push("no payload-timing rule anywhere");
+  return failed;
+};
+
+// Each mutant rewrites one sentence of the real template into a broken meaning; the named rule
+// must then fail. `from` must exist in the template (guarded below), so no mutant is vacuous.
+const MUTANTS: Array<{ name: string; from: string; to: string; rule: string }> = [
+  {
+    name: "prints nothing without exit 0 in the manager review fallback",
+    from: "prints nothing and exits 0 (a refused",
+    to: "prints nothing (a refused",
+    rule: "every 'prints nothing' says exit 0",
+  },
+  {
+    name: "mark-task-done stops telling the user about a refused lookup",
+    from: "stop and tell the user what was refused or failed",
+    to: "carry on with what was refused or failed",
+    rule: "mark-task-done line: exit 0, no epic, refused or failed stops and tells the user",
+  },
+  {
+    name: "manager review fallback carries on after a failed lookup",
+    from: "retry it once, then stop and tell the user)",
+    to: "retry it once, then carry on)",
+    rule: "manager-review line: exit 0, refused or failed stops and tells the user",
+  },
+  {
+    name: "blocked report is sent to the question command instead",
+    from: "run `node .claude/scripts/maestro-epic.cjs report --task",
+    to: "run `node .claude/scripts/maestro-epic.cjs question --task",
+    rule: "blocked: manager gets the report first, the user is asked only after",
+  },
+  {
+    name: "manager is allowed to do the task's own fix",
+    from: "The manager resolves an environment problem it can fix without doing task work, or relays it to the user; it never does the task's own work",
+    to: "The manager fixes whatever it is sent itself; it never does the task's own work",
+    rule: "blocked: manager fixes only environment problems, otherwise relays; never the user's approval",
+  },
+  {
+    name: "no-manager branch sends a report",
+    from: "**No epic, or an epic with no manager:** tell the user exactly",
+    to: "**No epic, or an epic with no manager:** report to the manager, then tell the user exactly",
+    rule: "blocked: no manager keeps asking the user and sends no report",
+  },
+  {
+    name: "blocked routed to a fix loop",
+    from: "and never route it to a fix loop:",
+    to: "and route it to a fix loop:",
+    rule: "blocked: never routed to a fix loop",
+  },
+  {
+    name: "interim stop lets the step count as done",
+    from: "never treat the step as done or start the next one",
+    to: "carry on",
+    rule: "interim stop: resume the same agent with the remaining work, never treat the step as done",
+  },
+  {
+    name: "interim stop sentence repeated in a second Step 3 paragraph",
+    from: "### Step 4",
+    to: "When the agent stopped part-way, wait.\n\n### Step 4",
+    rule: "interim stop: the sentence appears once in Step 3",
+  },
+  {
+    name: "interim stop names the test agent",
+    from: "Never default to `success`:",
+    to: "Never default to `success` (the @test agent):",
+    rule: "interim stop: names no agent",
+  },
+  {
+    name: "documentation starts before the review is re-run",
+    from: "go back to the review step for a re-review before the documentation and landing steps.",
+    to: "go back to the review step, documentation and landing steps first, then a re-review.",
+    rule: "documentation: starts on final code, re-review before documentation and landing",
+  },
+  {
+    name: "documentation names an agent",
+    from: "This needs no edge in the workflow.",
+    to: "This needs no edge in the workflow; @backend keeps it.",
+    rule: "documentation: names no agent and needs no edge",
+  },
+  {
+    name: "payload fallback writes a payload itself instead of resuming",
+    from: "If that message holds no payload, resume the agent and ask for the payload JSON",
+    to: "If that message holds no payload, write one yourself from memory",
+    rule: "payload fallback: no payload in the final message means resume for the payload JSON",
+  },
+  {
+    name: "payload fallback allows a made-up payload",
+    from: "never make one up yourself",
+    to: "fill one in yourself",
+    rule: "payload fallback: the write branch needs a payload, and a payload is never made up",
+  },
+  {
+    name: "payload timing rule added to Step 3",
+    from: "\n### Step 4",
+    to: "\nWrite the payload before your HANDOFF line.\n### Step 4",
+    rule: "no payload-timing rule anywhere",
+  },
+];
+
+describe("orchestrator template Step 3 guidance (key terms, order, real agent references)", () => {
+  it("Step 3 and Step 4 are both present, so the region checks mean something", () => {
+    expect(step3Of(TEMPLATE).length).toBeGreaterThan(1000);
+  });
+
+  it("the template passes every Step 3 guidance rule and carries no payload-timing rule", () => {
+    expect(guidanceFailures(TEMPLATE)).toEqual([]);
+  });
+
+  describe("the payload-timing pin is narrow", () => {
+    it("fires on a sentence that ties a payload to the HANDOFF line or to returning", () => {
+      expect(payloadTiming("Write the payload before your HANDOFF line.")).toHaveLength(1);
+      expect(payloadTiming("Write the payload before you return.")).toHaveLength(1);
+      expect(payloadTiming("Send the payload before ending the turn.")).toHaveLength(1);
+    });
+
+    it("does not fire on neutral 'before' text about a payload", () => {
+      expect(payloadTiming("Check the payload before dispatching the receiver.")).toEqual([]);
+      expect(payloadTiming("Read the payload before you decide the route.")).toEqual([]);
+    });
+
+    it("does not fire on the real template, nor on the template with a neutral sentence added", () => {
+      expect(payloadTiming(TEMPLATE)).toEqual([]);
+      expect(guidanceFailures(TEMPLATE + "\nCheck the payload before dispatching the receiver.\n")).toEqual([]);
+    });
+
+    it("fires on the template when a timing sentence is added", () => {
+      expect(guidanceFailures(TEMPLATE + "\nWrite the payload before you return.\n")).toContain(
+        "no payload-timing rule anywhere"
+      );
+    });
+  });
+
+  describe("each rule fails on a mutated template", () => {
+    it.each(MUTANTS)("$name -> $rule", ({ from, to, rule }) => {
+      expect(TEMPLATE, `mutant source text missing from the template: ${from}`).toContain(from);
+      expect(guidanceFailures(TEMPLATE.replace(from, to))).toContain(rule);
+    });
+  });
+});
+
+describe("orchestrator template `handoff` checks are unchanged (control)", () => {
+  it("the unmutated template fails no guidance rule", () => {
+    for (const [name, rule] of GUIDANCE_RULES) {
+      expect(rule(step3Of(TEMPLATE)), name).toBe(true);
+    }
+  });
+});

@@ -140,8 +140,10 @@ Before that, a test failure printed `NO ROUTE for HANDOFF: fail` and stopped. A 
 user can fix (a port in use, a service that won't start, missing credentials) ends
 `HANDOFF: blocked` (`BLOCKED_LABEL`, `handoff-check.ts`), which every agent learns from the routing
 block. With no `blocked` edge in the workflow, `checkRoute` returns kind `blocked` instead of
-`unrouted`. `handoff-issues` prints `BLOCKED on the user`, and the orchestrator template tells the
-user what to do, then resumes the same agent. A workflow that wires a `blocked` edge routes it
+`unrouted`. `handoff-issues` prints `BLOCKED on the user`. In an epic with a manager the orchestrator sends
+the manager a `report` first (the manager relays it to the user or fixes it); with no manager
+recorded, or a host manager not live, it tells the user what to do. Either way it then resumes the
+same agent. A workflow that wires a `blocked` edge routes it
 normally. The seeded FAIL edges only reach a new seed; an existing project adds them with
 `/update-workflow`. The same holds for the scribe's `test change needed that scribe cannot make` edge
 (`SCRIBE_TEST_FOLLOWUP_LABEL`, `scribe-test-label.ts`): the scribe ends with it when a documentation
@@ -273,6 +275,8 @@ owner run), the transcript is readable, and no real hand-back call is in the cur
 `interim stop (no hand-back yet)`, and `status`/`label` stay `unknown`/null. An unreadable or absent
 transcript means "cannot tell": that stop is judged at once, as before, and carries no marker.
 
+**Orchestrator response.** An interim stop is not a route: the orchestrator resumes the same agent with the remaining work and never starts the next step, and says so in one line.
+
 **Deferred judgement: `pending_interim` in `session.json`.** An interim stop writes
 `pending_interim[agent_id] = {ts, agent, agent_id, transcript_path, run_since, cwd, scope}`
 (`interim-stop.ts`; the last four are the transcript, the run's dispatch time, and the hook's project dir
@@ -375,7 +379,10 @@ FIRST `kind:"dispatch"` log entry (`agentRunStartedAt`, `160`: a payload written
 `checkHandoff` and `checkRoute` both found nothing, never for an interim stop, and never for a resumed
 run that wrote no file (`153`); it travels the same way as the other two, plus
 `files[]` on the log entry and `session.json`. The orchestrator **resumes** the sender to write the
-named file, never skips it and never dispatches the receiver without it. Prevention side: the
+named file, never skips it and never dispatches the receiver without it. When the write is denied in a
+worktree run, the orchestrator writes the file itself from the payload in the sender's final message
+(a resume is not retried for it); when that message holds no payload, it resumes the sender for the
+payload JSON in its final message, never inventing one. Prevention side: the
 injected block (`payloadRequirement`) states the write as REQUIRED before the `HANDOFF:` line on
 every pass — but a resume never sees it, since Claude Code drops a resume's `additionalContext`
 (`088`, see `agent-resume.md`). Receiving side (`088`): `maestro-resume-target.cjs` records a
