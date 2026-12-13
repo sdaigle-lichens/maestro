@@ -2029,6 +2029,10 @@
       "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md"
     ],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c976c82b1d04fcad2a5d64053d916ab373281e2d",
+      "at": "2026-12-13T23:38:08.186Z"
+    }
   }
 }
