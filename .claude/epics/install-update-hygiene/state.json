@@ -42,8 +42,28 @@
     {
       "name": "install-update-hygiene-253",
       "task": "253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md",
-      "pane": "w9:p42",
       "added_at": "2026-12-13T01:52:59.976Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false,
+      "finished_at": "2026-12-13T03:37:37.876Z"
+    },
+    {
+      "name": "install-update-hygiene-301",
+      "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "pane": "w9:p4A",
+      "added_at": "2026-12-13T03:26:14.887Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "install-update-hygiene-302",
+      "task": "302-just-lint-file-lints-a-file-under-apps-or-packages-with-that-package-s-own-eslint-config.md",
+      "pane": "w9:p4B",
+      "added_at": "2026-12-13T03:26:15.133Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
@@ -441,6 +461,23 @@
       "id": "r012",
       "file": "inbox/r012-253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md",
       "at": "2026-12-13T03:12:31.460Z"
+    },
+    {
+      "kind": "review",
+      "id": "m006",
+      "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.review.md",
+      "at": "2026-12-13T03:37:11.011Z",
+      "from": "install-update-hygiene-301"
+    },
+    {
+      "kind": "verdict",
+      "id": "m006",
+      "task": "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-13T03:37:22.003Z"
     }
   ],
   "boundaries": {
