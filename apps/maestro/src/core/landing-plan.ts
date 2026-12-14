@@ -109,7 +109,7 @@ function gitDirWritable(git: GitRunner, top: string): boolean {
 function behindReport(input: PlanInput, base: string | null): BehindReport | null {
   if (!base) return null;
   const { git, top, branch } = input;
-  const count = git(top, ["rev-list", "--count", `${branch}..${base}`]);
+  const count = git(top, ["rev-list", "--count", `${branch}..${base}`, "--"]);
   if (!count.ok) return null;
   const behind = Number.parseInt(count.out.trim(), 10) || 0;
   if (behind === 0) return { base, behind, merges: "clean", conflicts: [] };

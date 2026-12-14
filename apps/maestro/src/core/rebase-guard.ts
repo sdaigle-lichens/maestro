@@ -141,7 +141,7 @@ export function restoreAfterFailedRebase(
       const nowRef = git(top, ["symbolic-ref", "-q", "HEAD"]);
       if (!nowRef.ok || nowRef.out.trim() !== before.headRef) git(top, ["switch", "--force", branch]);
     }
-    git(top, ["reset", "--hard", "--quiet", before.head]);
+    git(top, ["reset", "--hard", "--quiet", before.head, "--"]);
     const extra = untrackedIn(git, top).filter((rel) => !before.untracked.includes(rel));
     if (extra.length) git(top, ["clean", "-f", "-q", "--", ...literal(extra)]);
     remaining = differences(git, top, before, stillRebasing());

@@ -5037,7 +5037,7 @@ function projectPrefixFor(git, root) {
 }
 var REPO_DIFF_NAMES = ["-c", "diff.relative=false", "diff", "--name-only", "--no-renames", "-z"];
 function dirtyTrackedPaths(git, root) {
-  const r = git(root, [...REPO_DIFF_NAMES, "HEAD"]);
+  const r = git(root, [...REPO_DIFF_NAMES, "HEAD", "--"]);
   if (!r.ok) return null;
   const prefix = projectPrefixFor(git, root);
   return [
@@ -5063,7 +5063,7 @@ function isBookkeepingPath(rel, projectPrefix, trackerRel) {
   return BOOKKEEPING_DIRS.some((d) => p.startsWith(`${scoped}${d}`));
 }
 function bookkeepingChanges(git, top, projectPrefix, trackerRel) {
-  const dirty = git(top, [...REPO_DIFF_NAMES, "HEAD"]);
+  const dirty = git(top, [...REPO_DIFF_NAMES, "HEAD", "--"]);
   const fresh2 = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z"]);
   const names = [dirty, fresh2].flatMap((r) => r.ok ? r.out.split("\0") : []);
   return [...new Set(names.map((rel) => rel.trim()).filter((rel) => rel !== ""))].filter((rel) => isBookkeepingPath(rel, projectPrefix, trackerRel)).sort();
@@ -5125,7 +5125,7 @@ function unwritablePaths(top, rels) {
   return out;
 }
 function pathsChangedBetween(git, root, from, to) {
-  const r = git(root, [...REPO_DIFF_NAMES, from, to]);
+  const r = git(root, [...REPO_DIFF_NAMES, from, to, "--"]);
   if (!r.ok) return null;
   return r.out.split("\0").filter((rel) => rel !== "");
 }
@@ -5150,7 +5150,7 @@ function trackerRelPath(top, projectRoot) {
   return import_node_path17.default.relative(real(top), import_node_path17.default.join(real(projectRoot), ".claude", "maestro-tasks", "status.json")).split(import_node_path17.default.sep).join("/");
 }
 function locallyModifiedPaths(git, top) {
-  const r = git(top, [...REPO_DIFF_NAMES, "HEAD"]);
+  const r = git(top, [...REPO_DIFF_NAMES, "HEAD", "--"]);
   if (!r.ok) return null;
   return [...new Set(r.out.split("\0").filter((rel) => rel !== ""))];
 }
@@ -5178,7 +5178,7 @@ function compareWithBranch(git, top, branch, rels) {
 }
 function overwrittenByMerge(git, top, branch, except = []) {
   const local = locallyModifiedPaths(git, top);
-  const theirs = git(top, [...REPO_DIFF_NAMES, `HEAD...${branch}`]);
+  const theirs = git(top, [...REPO_DIFF_NAMES, `HEAD...${branch}`, "--"]);
   if (local === null || !theirs.ok) return null;
   const onBranch = new Set(theirs.out.split("\0").filter((rel) => rel !== ""));
   const hits = local.filter((rel) => onBranch.has(rel) && !except.includes(rel)).sort();
@@ -5307,7 +5307,7 @@ function restoreAfterFailedRebase(git, top, before, rebasing) {
       const nowRef = git(top, ["symbolic-ref", "-q", "HEAD"]);
       if (!nowRef.ok || nowRef.out.trim() !== before.headRef) git(top, ["switch", "--force", branch]);
     }
-    git(top, ["reset", "--hard", "--quiet", before.head]);
+    git(top, ["reset", "--hard", "--quiet", before.head, "--"]);
     const extra = untrackedIn(git, top).filter((rel) => !before.untracked.includes(rel));
     if (extra.length) git(top, ["clean", "-f", "-q", "--", ...literal(extra)]);
     remaining = differences(git, top, before, stillRebasing());
@@ -5700,7 +5700,7 @@ function landingRecordLine(result) {
 }
 function undoAutoCommit(git, top, commit) {
   if (git(top, ["rev-parse", "HEAD"]).out.trim() !== commit.sha) return false;
-  if (!git(top, ["reset", "--quiet", "--soft", commit.before]).ok) return false;
+  if (!git(top, ["reset", "--quiet", "--soft", commit.before, "--"]).ok) return false;
   const entries = /* @__PURE__ */ new Map();
   for (const line of commit.index) {
     const m = /^(\d+) ([0-9a-f]+) 0\t([\s\S]+)$/.exec(line);
@@ -5890,7 +5890,7 @@ ${JSON.stringify(workingCopy(import_node_path20.default.join(top, rel)))}`;
       return entry;
     }
   };
-  const changed = diffNames(git, top, ["HEAD"]).filter((rel) => !isMaestroStatePath(rel, prefix));
+  const changed = diffNames(git, top, ["HEAD", "--"]).filter((rel) => !isMaestroStatePath(rel, prefix));
   return {
     head: git(top, ["rev-parse", "HEAD"]).out.trim(),
     midMerge: git(top, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok,
@@ -5957,7 +5957,7 @@ function gitDirWritable(git, top) {
 function behindReport(input, base) {
   if (!base) return null;
   const { git, top, branch } = input;
-  const count = git(top, ["rev-list", "--count", `${branch}..${base}`]);
+  const count = git(top, ["rev-list", "--count", `${branch}..${base}`, "--"]);
   if (!count.ok) return null;
   const behind = Number.parseInt(count.out.trim(), 10) || 0;
   if (behind === 0) return { base, behind, merges: "clean", conflicts: [] };
