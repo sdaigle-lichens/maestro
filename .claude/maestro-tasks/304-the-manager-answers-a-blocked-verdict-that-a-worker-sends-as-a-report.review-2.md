@@ -44,3 +44,11 @@ manager-blocked-report-304.test.ts.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Merge plan
+
+- Committed as ba438d59 (approved, r019), then rebased onto main 5fd6c656 as 8171fa9f.
+- Full verification: `pnpm verify` on 8171fa9f, recorded GREEN (`tested --base 5fd6c656`). Full verification green on it.
+- Plan: `merge-plan` READY, branch task-304 into main, BEHIND 4 main merges=clean. Bookkeeping only (status.json, epic state, post-mortem.json, inbox r020), committed by the merge itself.
+- One step: `maestro-task-status.cjs merge 304-...md`. It is SANDBOX-BLOCKED from this session, so the user runs it with `!`. It merges with `--no-ff`, removes the worktree and branch, and runs verify unless the merged code is identical to 8171fa9f.
+- Main has since moved to d8d2895f (task 286 landed). merge-plan still reports merges=clean, but the merged code differs from 8171fa9f, so `merge` runs the full verification again on the merged result.

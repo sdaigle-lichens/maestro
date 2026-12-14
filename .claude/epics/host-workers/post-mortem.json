@@ -205,6 +205,48 @@
       "topic": "310 exclusion not applied",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "300-a-subagent-always-sees-its-hand-off-and-handoff-routes-whatever-the-size-of-its-starting-context.md",
+        "session": "host-workers-300"
+      },
+      "at": "2026-12-14T18:01:46.461Z",
+      "description": "@test wrote its payload to the scope root (channels/task-300/test.1.md, with a hand-made run_id stamp) instead of reviewer/test.1.md, saying the route name was not in its injected context; the orchestrator had to write the reviewer lane file itself",
+      "evidence": "handoff-issues: test: NO PAYLOAD written for HANDOFF: success ... .claude/channels/task-300/reviewer/test.1.md",
+      "topic": "payload lane",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "worker",
+        "task": "300-a-subagent-always-sees-its-hand-off-and-handoff-routes-whatever-the-size-of-its-starting-context.md",
+        "session": "host-workers-300"
+      },
+      "at": "2026-12-14T18:01:46.712Z",
+      "description": "The scribe could not stamp the maestro-architecture skill: the worktree's .claude/skills is write-denied in the host-worker sandbox, so the stamp is left to the user",
+      "evidence": "skills stamp maestro-architecture --bump minor exited 9 (EROFS on SKILL.md)",
+      "topic": "worktree sandbox",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "300-a-subagent-always-sees-its-hand-off-and-handoff-routes-whatever-the-size-of-its-starting-context.md",
+        "session": "host-workers-300"
+      },
+      "at": "2026-12-14T18:01:46.919Z",
+      "description": "maestro-task-status worktree stopped on a leftover read-only .git/config.lock sandbox placeholder in the main checkout; the user had to remove it",
+      "evidence": "worktree stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file",
+      "topic": "git placeholder",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
