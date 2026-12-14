@@ -2044,7 +2044,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "80cab90d31c0d51ece81540cfe65051385515b1e",
+      "at": "2026-12-14T02:00:13.254Z"
+    }
   },
   "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md": {
     "status": "done",
