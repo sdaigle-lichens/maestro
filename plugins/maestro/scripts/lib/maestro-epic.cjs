@@ -1824,7 +1824,7 @@ function ownCommitsOf(git2, root, exclude, branch) {
   return r.ok ? r.out.split("\n").map((l) => l.trim()).filter(Boolean) : [];
 }
 function namesTask(git2, root, sha, branch, file) {
-  const r = git2(root, ["log", "-1", "--format=%B", sha]);
+  const r = git2(root, ["log", "-1", "--format=%B", sha, "--"]);
   if (!r.ok) return false;
   if (r.out.includes(file)) return true;
   return branch !== null && new RegExp(`(?<![0-9A-Za-z_-])${branch}(?![0-9A-Za-z_])`).test(r.out);

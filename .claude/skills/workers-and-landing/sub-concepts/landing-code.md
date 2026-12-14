@@ -21,6 +21,10 @@ They look alike and are not interchangeable. Pick by the question being asked.
   only onto `gitTopLevel`. Convert with `projectPrefixFor` and `trackerRelPath`.
 - Diffs pass `-c diff.relative=false`, `--no-renames` and `-z`. Without them a nested project or a rename
   hides a path from a check.
+- **End a revision with `--` when the call can also take paths** (`diff`, `log`, `rev-list`, `reset`).
+  A default branch named like a tracked folder (`dev` beside `dev/`), or a tracked file named `HEAD`,
+  otherwise makes git refuse as ambiguous (`314`). `switch`, `merge`, `rebase`, `merge-base` and
+  `rev-parse --verify <x>^{commit}` take no path, so they need none.
 - An injected git runner may trim its output. Use NUL-separated lists and blob ids, never
   `status --porcelain`, whose first column is a space.
 - `defaultBranch` reads only `origin/HEAD` and never guesses. When it is unset, refuse with

@@ -238,7 +238,8 @@ describe("the claude bridge across the process boundary", () => {
     // cannot aim a run at a directory the window is not showing. The third argument is capabilities
     // main supplies, never anything off the request; the next test pins what has to be in it.
     expect(main).toMatch(/previewClaudeRun\(root,\s*request(,|\))/);
-    expect(main).toMatch(/const root = currentRoot\(\);/);
+    // `313`: the root comes from `requireProjectRoot()` with no argument, i.e. `currentRoot()`.
+    expect(main).toMatch(/const root = requireProjectRoot\(\);\s*return previewClaudeRun\(root,/);
   });
 
   it("hands the preview a settings port, or the read disclosure quietly stops being effective", () => {

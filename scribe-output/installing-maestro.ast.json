@@ -62,10 +62,10 @@
       "type": "component",
       "name": "SkillListsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 682,
-      "end_line": 776,
+      "start_line": 665,
+      "end_line": 755,
       "signature": "function SkillListsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "74090c234b541c36e49b13ac4337d16fdb1beb286c0094013188f7b804263437",
+      "contentHash": "cb3ef5af1f789098f1aecd46359b2626e02540cf14aa8836252056342dd95b7c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -84,24 +84,6 @@
       "end_line": 231,
       "signature": "function discoverProjectRules(projectRoot: string): ProjectRule[]",
       "contentHash": "4eeff4ebd4a19f908c0ca9897ab1bb80f73393abb4f9f71d58c6e84c8df59019",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "0c53b286fc1a672b5d6a897c70b3440e",
-      "displayKey": "installing-maestro::effect::effect-1216",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1216",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1216,
-      "end_line": 1225,
-      "signature": "useEffect(() => {",
-      "contentHash": "52712dd273ffa3bf5123b7d0b00ea10dfefe69c82d314bc60ca815a5a1afed9c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -170,8 +152,8 @@
       "type": "component",
       "name": "Row",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 76,
-      "end_line": 90,
+      "start_line": 78,
+      "end_line": 92,
       "signature": "function Row({ ok, label, detail }: { ok: boolean; label: string; detail: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "b643d1dd99f0455794306ace60da60ffec8591c4a42b9e571321fd007a369ad1",
       "status": "live",
@@ -260,8 +242,8 @@
       "type": "component",
       "name": "PurgeDialog",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 176,
-      "end_line": 283,
+      "start_line": 179,
+      "end_line": 286,
       "signature": "function PurgeDialog({\n  plan,\n  busy,\n  onCancel,\n  onConfirm,\n}: {\n  plan: UninstallPlan;\n  busy: boolean;\n  onCancel: () => void;\n  onConfirm: (opts: { deleteMaestroTasks: boolean }) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "25fdb3bf991d2ebbde4d5c525dadd901028b49978570688760168199d6ccf33e",
       "status": "live",
@@ -314,10 +296,10 @@
       "type": "component",
       "name": "TaskRoutingCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 787,
-      "end_line": 847,
+      "start_line": 766,
+      "end_line": 810,
       "signature": "function TaskRoutingCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "e247f44a6e959ede2961d6494115474a6c60a3672c09c911de6a3acb59df145f",
+      "contentHash": "ae3e846f7fb4f6a84f11e5a481f17a0721460f3b93fa640d375f59bfbd611252",
       "status": "live",
       "ast": {},
       "agent": {
@@ -380,16 +362,34 @@
       }
     },
     {
+      "_key": "24207079c013b40e47eed73f2892a0de",
+      "displayKey": "installing-maestro::effect::effect-1170",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-1170",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 1170,
+      "end_line": 1172,
+      "signature": "useEffect(() => {",
+      "contentHash": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "267a66d9ba09eaed54c665b20c57867f",
       "displayKey": "installing-maestro::component::ManagerChannelsCard",
       "concept": "installing-maestro",
       "type": "component",
       "name": "ManagerChannelsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1133,
-      "end_line": 1205,
+      "start_line": 1026,
+      "end_line": 1079,
       "signature": "function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "28edfeb8af86c8f4bf206540aafbf43b8da97d1820a440937e2b2af682f0b66e",
+      "contentHash": "d251504d03e6f87c74f57773aa7edd92085c31ee913dbed57ea3fc0fd63d4d2c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -408,24 +408,6 @@
       "end_line": 755,
       "signature": "function ensureDir(dir: string): void",
       "contentHash": "db31de156a427534ccb60f7844c92568425e7c791268a14087f800f9cf64f042",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "27f3fe4faf881b98e07cec3e081deee3",
-      "displayKey": "installing-maestro::effect::effect-942",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-942",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 942,
-      "end_line": 952,
-      "signature": "useEffect(() => {",
-      "contentHash": "7aa31db5d040ff972510924bc021af6e330280461d1059d45cad4cc4be61bc49",
       "status": "live",
       "ast": {},
       "agent": {
@@ -566,10 +548,10 @@
       "type": "component",
       "name": "ChannelsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1932,
-      "end_line": 1948,
+      "start_line": 1689,
+      "end_line": 1706,
       "signature": "function ChannelsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "a7d0c655331e3304bee1d6c6c78feff417907a70b19a217d8e3117e57201d12f",
+      "contentHash": "67bf662b041fb5a156d786c9f1184d61bf64b2a33c63f19ac7635c33216b6a07",
       "status": "live",
       "ast": {},
       "agent": {
@@ -584,28 +566,10 @@
       "type": "component",
       "name": "WorkerRuntimeCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1274,
-      "end_line": 1569,
+      "start_line": 1129,
+      "end_line": 1396,
       "signature": "function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "98d5cc6c5f84dd0b19a5b7e0552001e5da4dc11ff3e675fb67b002bc1aead220",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "38a596b87428c976345a91dd95e597e9",
-      "displayKey": "installing-maestro::effect::effect-294",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-294",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 294,
-      "end_line": 302,
-      "signature": "useEffect(() => {",
-      "contentHash": "2c57ef50f1cd1b98aca02a75e48f07762349d75aa4f659bcd0cc6b4fe6c25361",
+      "contentHash": "b6c5c8a1f015b6ccfa1fb0bed1fba11c6ebec1aa12e043a3981aac89a8796f77",
       "status": "live",
       "ast": {},
       "agent": {
@@ -656,8 +620,8 @@
       "type": "function",
       "name": "withList",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 541,
-      "end_line": 554,
+      "start_line": 524,
+      "end_line": 537,
       "signature": "function withList(lists: MaestroSkillListsSlice, key: ListKey, ids: string[]): MaestroSkillListsSlice",
       "contentHash": "291b99e684bb5763d69eee0f57b23ff148e689bd33ff65fbe2350c3ea93eaf11",
       "status": "live",
@@ -692,10 +656,10 @@
       "type": "component",
       "name": "ManagerSpawnCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1043,
-      "end_line": 1127,
+      "start_line": 956,
+      "end_line": 1020,
       "signature": "function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "ffc3ab69249bc4152121a19cd929bbb65f20fc7bb836170d28975e60ce8fc82b",
+      "contentHash": "ca037137f90d6e4e249aa6c5f9cd6903663ad0c7fcd0ddc920db92077c231ad6",
       "status": "live",
       "ast": {},
       "agent": {
@@ -902,32 +866,14 @@
       }
     },
     {
-      "_key": "4bd421e93ed6d74db23f469f2a1f7cd9",
-      "displayKey": "installing-maestro::effect::effect-1935",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1935",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1935,
-      "end_line": 1943,
-      "signature": "useEffect(() => {",
-      "contentHash": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "4be463fc0e197ea941f59f91a05541b1",
       "displayKey": "installing-maestro::function::credentialsEnvText",
       "concept": "installing-maestro",
       "type": "function",
       "name": "credentialsEnvText",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1700,
-      "end_line": 1704,
+      "start_line": 1508,
+      "end_line": 1512,
       "signature": "function credentialsEnvText(env: Record<string, string>): string",
       "contentHash": "704b2ca7f5279abce94c2fcd5a404fbe7a1ac23fefa89498da42eaed95915147",
       "status": "live",
@@ -962,10 +908,10 @@
       "type": "component",
       "name": "WorkerModelCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 856,
-      "end_line": 924,
+      "start_line": 819,
+      "end_line": 862,
       "signature": "function WorkerModelCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "0ae5d96085973287b3ba0fed5c5de439d9084a33712b89f4d3e0861f27debce0",
+      "contentHash": "3aa960d5267343fd7c10ae3548a8bfc8a6c2899070a17a0ce93583ac791cb219",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1136,24 +1082,6 @@
       }
     },
     {
-      "_key": "5c99168dfe2654201a84eb77e7ef658b",
-      "displayKey": "installing-maestro::effect::effect-2093",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-2093",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 2093,
-      "end_line": 2097,
-      "signature": "useEffect(() => {",
-      "contentHash": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "5f5d0b6febecf6feb67ce68ac87232a4",
       "displayKey": "installing-maestro::function::describeRuntimeRefresh",
       "concept": "installing-maestro",
@@ -1182,6 +1110,24 @@
       "end_line": 477,
       "signature": "type SandboxList = \"allowWrite\" | \"allowRead\";",
       "contentHash": "dde325867fe94dd71fe077a296e1ca04ad53fb9edeb6446e06a98d0deaecec61",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "6127f25c4c39e384444dca20740b43dc",
+      "displayKey": "installing-maestro::effect::effect-1693",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-1693",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 1693,
+      "end_line": 1701,
+      "signature": "useEffect(() => {",
+      "contentHash": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1232,8 +1178,8 @@
       "type": "type-def",
       "name": "Phase",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 73,
+      "end_line": 73,
       "signature": "type Phase = \"idle\" | \"installing\" | \"uninstalling\" | \"purging\";",
       "contentHash": "a07374b39aa06e12e75ca634c339fb277a6da6e47bdefbc9965c9db2235077aa",
       "status": "live",
@@ -1268,10 +1214,10 @@
       "type": "component",
       "name": "ForkedAgentsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1960,
-      "end_line": 1990,
+      "start_line": 1718,
+      "end_line": 1749,
       "signature": "function ForkedAgentsCard({ summary }: { summary: AgentSyncSummary }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "d00d9f05e7fcc25e67cc390f21b9df2d88213bf7fa46d3a99a267f8fe0539485",
+      "contentHash": "080f17513de5ea447f01382885018c3da391c272df8fb0151fa6de0da6e491ee",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1286,10 +1232,10 @@
       "type": "component",
       "name": "UncatalogedTagsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 382,
-      "end_line": 474,
+      "start_line": 367,
+      "end_line": 457,
       "signature": "function UncatalogedTagsCard({ tags, onDone }: { tags: string[]; onDone: (accepted: string[]) => void }): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "9c5fe9f43d54b605f0a7bc0ec5be26d84c2cbb9f2e104eebbcd06920757f0216",
+      "contentHash": "217170b39c97683eb6ebdd7628fcb72945ae287232ff8f860ff582d1f4332a40",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1340,10 +1286,10 @@
       "type": "component",
       "name": "WorkerSecretsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1712,
-      "end_line": 1830,
+      "start_line": 1520,
+      "end_line": 1612,
       "signature": "function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "07b56eca36c5bad795f47a7bf182e044b181ed42036d453e9888f12281935452",
+      "contentHash": "ff37f279e264ad494a6ab77f1d100100b2f72e3c849349ba56a99442df521e94",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1496,24 +1442,6 @@
       }
     },
     {
-      "_key": "75a75ae9dc08c00809d215ee059cf25c",
-      "displayKey": "installing-maestro::effect::effect-688",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-688",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 688,
-      "end_line": 699,
-      "signature": "useEffect(() => {",
-      "contentHash": "d46a7cbcce8748fc7b9661d45cd53fcb8d1bf653df0f9cd16e41bed3a3a58228",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "772f2d034b3b9e0b2a8e91280678a548",
       "displayKey": "installing-maestro::function::readDirNames",
       "concept": "installing-maestro",
@@ -1550,34 +1478,16 @@
       }
     },
     {
-      "_key": "7bef985c9faf09f48274afcc25480b80",
-      "displayKey": "installing-maestro::effect::effect-1291",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1291",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1291,
-      "end_line": 1301,
-      "signature": "useEffect(() => {",
-      "contentHash": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "7c735528dac8fa9fdbe4fcb32dcc1ce5",
       "displayKey": "installing-maestro::component::ProjectTagsCard",
       "concept": "installing-maestro",
       "type": "component",
       "name": "ProjectTagsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 290,
-      "end_line": 366,
+      "start_line": 293,
+      "end_line": 351,
       "signature": "function ProjectTagsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "f8871540def75281cc56ac3aa633b66f4ea7ef5b3cab83b9e1b6bccf7470d4b9",
+      "contentHash": "84a4bff501b7afcee78778bf6e7ab8dfa2808cbc73881a94147d9c0c80d92b65",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1658,24 +1568,6 @@
       }
     },
     {
-      "_key": "7e175b722e17e014b77b1145e1da4704",
-      "displayKey": "installing-maestro::effect::effect-1726",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1726",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1726,
-      "end_line": 1734,
-      "signature": "useEffect(() => {",
-      "contentHash": "cf9fb377d12b7071368ec35f4d6ba7a553e5d1afe04c669bcc858146168bc9ff",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "7e78a015a3b2fd35d56e9805ad05f4ca",
       "displayKey": "installing-maestro::function::suppressedEvidence",
       "concept": "installing-maestro",
@@ -1736,10 +1628,10 @@
       "type": "component",
       "name": "WorkerImageCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1576,
-      "end_line": 1686,
+      "start_line": 1403,
+      "end_line": 1489,
       "signature": "function WorkerImageCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "50dbd16f8a9ed4243c5a406d421d83d9b15c0b754104aacb606de3b9dc5e7ecd",
+      "contentHash": "7e83414206a9f33724a36a9427d2c711a8da2043a78d2675df149c941203278f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1784,24 +1676,6 @@
       }
     },
     {
-      "_key": "88c81eed84900b3cac3242caed170c6f",
-      "displayKey": "installing-maestro::effect::effect-1321",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1321",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1321,
-      "end_line": 1323,
-      "signature": "useEffect(() => {",
-      "contentHash": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "891c138e6dc050404dbc6b5e1a63df5e",
       "displayKey": "installing-maestro::function::localSettingsPathFor",
       "concept": "installing-maestro",
@@ -1830,24 +1704,6 @@
       "end_line": 517,
       "signature": "function addSandboxReadWrite(settings: Settings, entries: string[]): string[]",
       "contentHash": "acc1225b99e87f81a8609600e4b8c789c4b9f9e09ad8df987add026dd943df39",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "8a5e0d4d3be208d90ae4c61997577832",
-      "displayKey": "installing-maestro::effect::effect-1049",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1049",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1049,
-      "end_line": 1060,
-      "signature": "useEffect(() => {",
-      "contentHash": "9237a9d5f11a99829e2f6e8c64d8d492423b2b27f9d2eca336e58b89d310bff2",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1946,6 +1802,24 @@
       }
     },
     {
+      "_key": "929cf5d7ee546cde4d5dff13809f6801",
+      "displayKey": "installing-maestro::effect::effect-196",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-196",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 196,
+      "end_line": 200,
+      "signature": "useEffect(() => {",
+      "contentHash": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "936777ef272dc838fcb690a73822ac45",
       "displayKey": "installing-maestro::function::projectOwnsHook",
       "concept": "installing-maestro",
@@ -2018,24 +1892,6 @@
       }
     },
     {
-      "_key": "984d80d20aa2df95c9aa080ebd0a1b68",
-      "displayKey": "installing-maestro::effect::effect-193",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-193",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 193,
-      "end_line": 197,
-      "signature": "useEffect(() => {",
-      "contentHash": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "98c4d3125cff63024fb8c57219269524",
       "displayKey": "installing-maestro::function::scriptNameIn",
       "concept": "installing-maestro",
@@ -2072,24 +1928,6 @@
       }
     },
     {
-      "_key": "9e6fad7fdc6d15399f3f96c8609e37b5",
-      "displayKey": "installing-maestro::effect::effect-1137",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1137",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1137,
-      "end_line": 1146,
-      "signature": "useEffect(() => {",
-      "contentHash": "fa3c266b4b5d90f1f0169c2936c7d174e0584a04b8dea0fa15092b8f7504250f",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "9ed0c941c1e16ae3d405a11a6cce9840",
       "displayKey": "installing-maestro::function::toEvidence",
       "concept": "installing-maestro",
@@ -2114,8 +1952,8 @@
       "type": "type-def",
       "name": "ListKey",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 476,
-      "end_line": 476,
+      "start_line": 459,
+      "end_line": 459,
       "signature": "type ListKey = \"maestroStart\" | \"toMaestroTasksStart\" | \"maestroEnd\" | \"managerStart\" | \"managerEnd\";",
       "contentHash": "e759178b18081ec51da8d8759f67c740abedb1666269e63891e6899244727e76",
       "status": "live",
@@ -2136,24 +1974,6 @@
       "end_line": 387,
       "signature": "function addMissingHooks(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
       "contentHash": "deb0f2289c1adff65d4bbd94681e794d6f1e3dd8741449911eab4c43acd8fa47",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "aa6d7036279a0225953fd60dcbfc6e5a",
-      "displayKey": "installing-maestro::effect::effect-861",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-861",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 861,
-      "end_line": 871,
-      "signature": "useEffect(() => {",
-      "contentHash": "95d073fbdce254ea49c640efd1d7511388c8072dea78dce8b31a8843d76d532a",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2222,8 +2042,8 @@
       "type": "component",
       "name": "SkillListPicker",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 557,
-      "end_line": 668,
+      "start_line": 540,
+      "end_line": 651,
       "signature": "function SkillListPicker({\n  testId,\n  label,\n  blurb,\n  ids,\n  available,\n  known,\n  busy,\n  onChange,\n}: {\n  testId: string;\n  label: string;\n  blurb: React.ReactNode;\n  ids: string[];\n  available: string[];\n  known: Set<string>;\n  busy: boolean;\n  onChange: (next: string[]) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "d01dac518735b5cf939acc5cd372ffa057ef64b346e5d764945ecbc6a0ef8cfb",
       "status": "live",
@@ -2258,10 +2078,10 @@
       "type": "component",
       "name": "ManagerPlainQuestionsCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1212,
-      "end_line": 1265,
+      "start_line": 1086,
+      "end_line": 1120,
       "signature": "function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "075f88db403fb1559f1a4748a0c54bba9361efaae8279f502f0c817e9d16febc",
+      "contentHash": "247e7ac50ae2616777df92ad21d4d911a054d25c93f2190938da2cf6263ba1ed",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2324,6 +2144,24 @@
       }
     },
     {
+      "_key": "b821d002c4accdd4c2b81c9c74c2c35e",
+      "displayKey": "installing-maestro::function::wordList",
+      "concept": "installing-maestro",
+      "type": "function",
+      "name": "wordList",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 1492,
+      "end_line": 1494,
+      "signature": "function wordList(text: string): string[]",
+      "contentHash": "0eb0c53c0048d09f0dcbf38b0b8c4290a6f5547111adc0594d9b993bf6207ef2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "b83b53122d3f808fcb65ae526f0adcc6",
       "displayKey": "installing-maestro::function::manifestHits",
       "concept": "installing-maestro",
@@ -2352,24 +2190,6 @@
       "end_line": 682,
       "signature": "function updateHookMatchers(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
       "contentHash": "ce335b377fe9269f3672057d22b02f7a023fe67ac1e3a6a3fcb7e98a6639fce6",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "bb6e84b8e4a75829c7dda37751eab644",
-      "displayKey": "installing-maestro::effect::effect-791",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-791",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 791,
-      "end_line": 799,
-      "signature": "useEffect(() => {",
-      "contentHash": "19b33f9e0cb762bf15550f7e4e4af2a904f7f4d2a064af988fea7e71a1bcb89e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2510,8 +2330,8 @@
       "type": "function",
       "name": "listsOf",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 531,
-      "end_line": 539,
+      "start_line": 514,
+      "end_line": 522,
       "signature": "function listsOf(lists: MaestroSkillListsSlice): Record<ListKey, string[]>",
       "contentHash": "704952d2935a75c205c5d99d5dbe6963b62fdcee170a1a0aa98a8c9b062a17f3",
       "status": "live",
@@ -2630,24 +2450,6 @@
       }
     },
     {
-      "_key": "d2f310a66f2f8b88657b819cc98d23cf",
-      "displayKey": "installing-maestro::effect::effect-1848",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1848",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1848,
-      "end_line": 1856,
-      "signature": "useEffect(() => {",
-      "contentHash": "31299a5c76e332af9dc8430ac6b040296fdd7efff6a22560d7599f4368262df8",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "d388997d856b6224edd9fed9ac188f42",
       "displayKey": "installing-maestro::type-def::HookCommand",
       "concept": "installing-maestro",
@@ -2720,24 +2522,6 @@
       }
     },
     {
-      "_key": "d574a6d7be96143abaf61b8016a33839",
-      "displayKey": "installing-maestro::effect::effect-1582",
-      "concept": "installing-maestro",
-      "type": "effect",
-      "name": "effect-1582",
-      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1582,
-      "end_line": 1593,
-      "signature": "useEffect(() => {",
-      "contentHash": "72e0689aafa43baed579120bf9530e3123028db19b3ff6554b9258e13b03f962",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "d5c01552774f840d8c84065c790e0913",
       "displayKey": "installing-maestro::type-def::HookEntry",
       "concept": "installing-maestro",
@@ -2798,8 +2582,8 @@
       "type": "component",
       "name": "StatusCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1992,
-      "end_line": 2044,
+      "start_line": 1751,
+      "end_line": 1803,
       "signature": "function StatusCard({ status }: { status: InstallStatus }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "ade2a2508136fc31ed60a2558505a6af82ff254f93e8a7e84252327d7d5aac86",
       "status": "live",
@@ -2816,8 +2600,8 @@
       "type": "component",
       "name": "Note",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 92,
-      "end_line": 100,
+      "start_line": 94,
+      "end_line": 102,
       "signature": "function Note({ variant, children }: { variant: \"warn\" | \"error\"; children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "ca0236cadfdc888302f554489cafbe48339bb9d58f7f57c80bda63810d9a57c4",
       "status": "live",
@@ -2834,10 +2618,10 @@
       "type": "component",
       "name": "RemovalCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 103,
-      "end_line": 167,
+      "start_line": 105,
+      "end_line": 170,
       "signature": "function RemovalCard({ report }: { report: UninstallReport }): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "7c092a73c937cce6759895cee04b656319da5d84f073129d1df8355fad46274b",
+      "contentHash": "e4331562aa50b444193e58ce02fc7787732f3e95a088359975e112f6840254f7",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2924,10 +2708,10 @@
       "type": "component",
       "name": "OpenClosedManagersCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 937,
-      "end_line": 1037,
+      "start_line": 875,
+      "end_line": 950,
       "signature": "function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "28bf2f67b02d13479c6ec9782ac436016e5ba517f32570c976b36bded9a390ef",
+      "contentHash": "08fc0381501c6f7353f80ac58a43d14957c30d7b827b5678f0d3bb1e44b81c1e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3086,8 +2870,8 @@
       "type": "component",
       "name": "InstallPage",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 2058,
-      "end_line": 2353,
+      "start_line": 1817,
+      "end_line": 2112,
       "signature": "function InstallPage(): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "5637f8945fc285ce054a93963e2f4ca2b6a0d98a49ac4233446fed583f19ec4d",
       "status": "live",
@@ -3104,8 +2888,8 @@
       "type": "function",
       "name": "parseCredentialsEnv",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1689,
-      "end_line": 1698,
+      "start_line": 1497,
+      "end_line": 1506,
       "signature": "function parseCredentialsEnv(text: string): Record<string, string>",
       "contentHash": "c0e6c23b38e874afaae945a39e86a5b5d5291b927f7401b4495e26ac10b005fd",
       "status": "live",
@@ -3188,6 +2972,24 @@
       }
     },
     {
+      "_key": "f65d3210a5742ddaeeac021ef291d09c",
+      "displayKey": "installing-maestro::effect::effect-681",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-681",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 681,
+      "end_line": 689,
+      "signature": "useEffect(() => {",
+      "contentHash": "a8a3d96303751a1a40402e0e4bea61ef8a0a1be107f95688d5a24f97a2a4a6b6",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "f8a21b8b887890f6ea4e96066cc81f52",
       "displayKey": "installing-maestro::function::findUpPluginRoot",
       "concept": "installing-maestro",
@@ -3230,8 +3032,8 @@
       "type": "type-def",
       "name": "Outcome",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 74,
-      "end_line": 74,
+      "start_line": 76,
+      "end_line": 76,
       "signature": "type Outcome = { kind: \"install\"; report: InstallReport } | { kind: \"uninstall\"; report: UninstallReport };",
       "contentHash": "32492571a5f5c61d218716e2cf6eada1d0818f225fedaf011ca817eeed22ee9b",
       "status": "live",
@@ -3252,6 +3054,24 @@
       "end_line": 263,
       "signature": "function pruneEmptyDirs(projectRoot: string, removed: string[]): string[]",
       "contentHash": "36a1da5c4cb4428743af6ed74531576afbd4686cefd915dcfa059b59d3d2f316",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "fd3854258326b8fa2325c31e7a84f9b7",
+      "displayKey": "installing-maestro::effect::effect-1852",
+      "concept": "installing-maestro",
+      "type": "effect",
+      "name": "effect-1852",
+      "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
+      "start_line": 1852,
+      "end_line": 1856,
+      "signature": "useEffect(() => {",
+      "contentHash": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3284,10 +3104,10 @@
       "type": "component",
       "name": "WorkerServicesCard",
       "filepath": "apps/maestro/src/renderer/src/routes/maestro.tsx",
-      "start_line": 1838,
-      "end_line": 1919,
+      "start_line": 1620,
+      "end_line": 1676,
       "signature": "function WorkerServicesCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "2d9c322571817f3784a5513630425b1d702612dafcdfaaf574107052f29ed1d0",
+      "contentHash": "ff9b81f15feaaab46c29143f447d761e5ba1df8fa1382496c27f157fc6d3dfe4",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3376,19 +3196,6 @@
       }
     },
     {
-      "_key": "012f77d1f3de673399c068e97415f453",
-      "_from": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 806,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "015c73f30880b655f61cb2917667f85c",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/72ea91b586fb967caa96e3fbe1fb1d5f",
@@ -3402,13 +3209,13 @@
       }
     },
     {
-      "_key": "01e7eeb3344106708a3813fab8570294",
+      "_key": "0240a4643489a92d7188881c38b0da3d",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
-      "type": "mounts",
+      "_to": "vertices/621798e07c65c3eb3257ef7abd1843f0",
+      "type": "has-type",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 2217,
+      "line": 1823,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3441,19 +3248,6 @@
       }
     },
     {
-      "_key": "0409487065b6ecd561431a53b8d78905",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/dd3ddb62c2db1ae4804a7bf2796a5062",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2259,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "04bf78126287ee0848412085af77425f",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/c17e1a3700c06b96c3e99c0b4587b20f",
@@ -3467,26 +3261,13 @@
       }
     },
     {
-      "_key": "055ab9b29c1d55f329d88f7efc2ecf16",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/1cd60fa87a75e84e28fd39839cccf308",
-      "type": "mounts",
+      "_key": "055e791defbf8b9d1d396d5bbd3280e0",
+      "_from": "vertices/cdc3ab5957d405146750aaff27c78bab",
+      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
+      "type": "has-type",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 2344,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "05f2c031d5110d6cb674996a2a29a7a9",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/0693d061ac966131db86706c8400a7aa",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2251,
+      "line": 514,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3526,32 +3307,6 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 190,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "094072296731b6f59973bd9989668ca6",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/fdbefce101d4b30af1d1f31e4287aeb5",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2258,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0989f399c6a4c70c36ddffa22c802414",
-      "_from": "vertices/dd3ddb62c2db1ae4804a7bf2796a5062",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 944,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3610,65 +3365,13 @@
       }
     },
     {
-      "_key": "0ba59c4a0e6cec45ea80b0aaa7bf1748",
+      "_key": "0c1255b1c59b62453d05d9e3cb579ab1",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/267a66d9ba09eaed54c665b20c57867f",
+      "_to": "vertices/fdbefce101d4b30af1d1f31e4287aeb5",
       "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 2261,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0be75464d023cbaa3daeb62a8bf24849",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2205,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0c632102e9cb1a4091a02c8e68d5106d",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/3f207a802b6dc346f7a9911fe7f15c1b",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2260,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0d64b521ca4f72499afe2f4be28be008",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/b179dd27c1a9bedf7c2cd5f26fbeca6e",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2262,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0d653acc3e9599c8a699df0039f6cd47",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 2169,
+      "line": 2017,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3695,6 +3398,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1024,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0f5735a67dce3a4b4c2a0162c857d4a2",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/aea411d0de8bd04343f03656932a5cd8",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 723,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3857,6 +3573,19 @@
       }
     },
     {
+      "_key": "13eb6c3f9c9dda80017eacda424849ae",
+      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1789,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1595b37fd0d00a56c21ba3e61f2da738",
       "_from": "vertices/99f065c7ed9d05c8716b090f249c73d8",
       "_to": "vertices/d3ac0bd7d8a5194de6f830ff7215eaa3",
@@ -3870,13 +3599,13 @@
       }
     },
     {
-      "_key": "15d5627251fd5e4e1a4a436cf8f95949",
+      "_key": "167f4da0462dab5ea37a79f0263bd16b",
       "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
       "_to": "vertices/ed8834c6a9964fe6ade7bc85c850e0f6",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1738,
+      "line": 1540,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3916,19 +3645,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 366,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "18953df20b2bee184c47af7f252eb9d8",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 709,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3987,19 +3703,6 @@
       }
     },
     {
-      "_key": "1d7a340871dd4608ccacb0dfb513c540",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d89e069a8d786a18633c1a176c57657c",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2289,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "1eabc9474b21a16087f87b115ca20425",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/d4a2da2c00dcff26b6aa1eace361af48",
@@ -4007,19 +3710,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1012,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1f8886c48fe23cc369935b9eac446cb1",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/36cd03eb962de0b1e17af44499927b19",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2229,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4039,19 +3729,6 @@
       }
     },
     {
-      "_key": "215bcc569e69a4c48f02afcba0d32044",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1487,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "219a80f4a8087548c51d16b717fcd1a2",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/0c3b74f7adbccfa69b6100b81cb85e43",
@@ -4059,6 +3736,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 1145,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "21ddcedc57fd2ef5a877e950a5c796e0",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1865,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4143,19 +3833,6 @@
       }
     },
     {
-      "_key": "23e7604d735ebe150bb23533505606c7",
-      "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1728,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "24a20282ea269ac766d9e63caa7d46cb",
       "_from": "vertices/9ed0c941c1e16ae3d405a11a6cce9840",
       "_to": "vertices/d1beaba394e0b3480cf9a18f831a0c6d",
@@ -4234,26 +3911,39 @@
       }
     },
     {
-      "_key": "290bd4f651b353c3260cd86c03039d6c",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "_key": "29a66b1c24d8e7e567c8fc5a9be6532e",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/36cd03eb962de0b1e17af44499927b19",
       "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 1486,
+      "line": 1988,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "2b5f5ecf92be9ec79ff5843b2e134cc9",
+      "_key": "2ba71eaef21c0b5b77b8279437d3fe32",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "type": "mounts",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2255,
+      "crosses_concept": true,
+      "line": 1897,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2c4de0635ef7766ddd3ba6c9b3d7ef3f",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/17a92b5df8b99305e2c40a8082de50e6",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 683,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4338,6 +4028,32 @@
       }
     },
     {
+      "_key": "318d4e14a4bcdddfd953dbf55e7d6f47",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/0693d061ac966131db86706c8400a7aa",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2010,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "31e8385b56eb21ebca4616c4767700d5",
+      "_from": "vertices/80e179e6134e761d7f5abd42f7639b1d",
+      "_to": "vertices/b821d002c4accdd4c2b81c9c74c2c35e",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1408,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "324ec249dab413bdef90abf8c0ddc5e6",
       "_from": "vertices/dcd8623025cb10692fdc3e701e6e28f5",
       "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
@@ -4364,6 +4080,19 @@
       }
     },
     {
+      "_key": "32e4fc873ec0460b7e6fa57917ee1d7e",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1156,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "33024eed8554ba2aadaaeaa7c6cb3182",
       "_from": "vertices/360fb848db8a635aef31060278d7567d",
       "_to": "vertices/25d7549944c079b621b5d2e992f3dddd",
@@ -4384,6 +4113,32 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 419,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3686eb5d2c5187ddd9add96dcaf010c4",
+      "_from": "vertices/80e179e6134e761d7f5abd42f7639b1d",
+      "_to": "vertices/b821d002c4accdd4c2b81c9c74c2c35e",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1413,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "36e6495d8e35ce21217d4fae0a72377a",
+      "_from": "vertices/fdbefce101d4b30af1d1f31e4287aeb5",
+      "_to": "vertices/b821d002c4accdd4c2b81c9c74c2c35e",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1629,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4481,13 +4236,13 @@
       }
     },
     {
-      "_key": "3c721e9580257fea6fcf6a6d1e6a1e5d",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
-      "type": "mounts",
+      "_key": "3c4241d7afcde75bec7f91883b6233fc",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2232,
+      "crosses_concept": true,
+      "line": 1204,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4546,19 +4301,6 @@
       }
     },
     {
-      "_key": "42de6dc6247c3e5db03cb189a793e9c1",
-      "_from": "vertices/cdc3ab5957d405146750aaff27c78bab",
-      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 531,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "43017ef133edf244499bc0bcc64576e3",
       "_from": "vertices/35e27725e81cdd4bbc249d74ca1fe8ad",
       "_to": "vertices/470122f628bb9c07cf5ff98889445238",
@@ -4611,13 +4353,13 @@
       }
     },
     {
-      "_key": "497c5988cdac459330115c450e499456",
+      "_key": "49898968324f09fb166e4a22a711a619",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
-      "type": "mounts",
+      "_to": "vertices/ab07abe523402a31ad6fe3040d651477",
+      "type": "uses-hook",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 2210,
+      "line": 1819,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4644,19 +4386,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 376,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4a53666400d3ea550fdc98f57bd2dfc5",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/aea411d0de8bd04343f03656932a5cd8",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 744,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4741,19 +4470,6 @@
       }
     },
     {
-      "_key": "4dee1d245ffd4dd86f6391b0c553f209",
-      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2030,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4e5efad9f71f1852a92c81eb815c5968",
       "_from": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
       "_to": "vertices/95f5157ee56369a53815586174995970",
@@ -4774,19 +4490,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 420,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4f56de329fda6bf8a4e3b20bf9c0a626",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/ab07abe523402a31ad6fe3040d651477",
-      "type": "uses-hook",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2060,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4819,13 +4522,13 @@
       }
     },
     {
-      "_key": "51936743a258edb9f267c9920c4b569d",
-      "_from": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_key": "50548e4f69733b7a0aca81859e355781",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/80e179e6134e761d7f5abd42f7639b1d",
+      "type": "mounts",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 406,
+      "crosses_concept": false,
+      "line": 2015,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4858,19 +4561,6 @@
       }
     },
     {
-      "_key": "51c592a5cd61fd65f606740f36e5552f",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1337,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "51cc1b020f6059745e730d66fdf1642c",
       "_from": "vertices/360fb848db8a635aef31060278d7567d",
       "_to": "vertices/907a1b1ac17ddc3b77e12064b760a7b7",
@@ -4897,6 +4587,19 @@
       }
     },
     {
+      "_key": "5245ad1137225c1db98ddeb03ae10cce",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/4991c0fab1affa10327cb8bc502fdeca",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2047,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "52effc3091f20d753a6d5d8637d11e82",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/2d95c11ad17881f49fe2e3885991724e",
@@ -4904,6 +4607,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1069,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "53e0386a59af3140382358653489f883",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 683,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4930,6 +4646,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 146,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "55ce5160b4345e285acb27f8c4aebf05",
+      "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
+      "_to": "vertices/4be463fc0e197ea941f59f91a05541b1",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1540,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5027,19 +4756,6 @@
       }
     },
     {
-      "_key": "600232ed4d331804a6e989760bda7331",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/621798e07c65c3eb3257ef7abd1843f0",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2064,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6161b95781bd75269f5ebed92bc7054b",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/7d50339cdfa93068d8ffb9169e871944",
@@ -5047,19 +4763,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 391,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "627e43c66665cf233e62031a17b6252d",
-      "_from": "vertices/3f207a802b6dc346f7a9911fe7f15c1b",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1072,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5079,13 +4782,39 @@
       }
     },
     {
-      "_key": "630ffe99d06f6ccc3cccc42721359f87",
+      "_key": "6320f77e8145688f9f82749de5b0414b",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/669ce903be776d4c4fed641e20e8aa4c",
+      "_to": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
       "type": "mounts",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 2227,
+      "line": 2012,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "63283a4f599719f93a3d212d1ea0eabd",
+      "_from": "vertices/36cd03eb962de0b1e17af44499927b19",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1695,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "644c8b9a2cb0536c8706fed500c1267a",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/3f207a802b6dc346f7a9911fe7f15c1b",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2019,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5099,19 +4828,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 380,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6778c347a9be9eaa9d71b4cc789708ff",
-      "_from": "vertices/36cd03eb962de0b1e17af44499927b19",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1937,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5170,6 +4886,19 @@
       }
     },
     {
+      "_key": "69f1f23dc887dd922075a6869d96fc1a",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1313,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6cf8eb73594016a05657429b9820cfa6",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/e61d3d2a7b991830d6b5367cedeae8f7",
@@ -5222,6 +4951,19 @@
       }
     },
     {
+      "_key": "6e91b97842beb9b58a855c3d374cb184",
+      "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
+      "_to": "vertices/ed8834c6a9964fe6ade7bc85c850e0f6",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1525,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6f3af21f9090320b8f1f0a4b23d7e20b",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/e61d3d2a7b991830d6b5367cedeae8f7",
@@ -5229,32 +4971,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 337,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6f6a6c0d2bc59ddf51bd23acff765b53",
-      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2007,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6fe8364446bfd5f8a796c652b0abdf92",
-      "_from": "vertices/3f207a802b6dc346f7a9911fe7f15c1b",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1051,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5274,19 +4990,6 @@
       }
     },
     {
-      "_key": "70162775841e9167a3d9ada4b5454d5f",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2253,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "71a92d20687d208d1a704eb7f4e29fd7",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/5483c02a8519f9f61938faac157011ed",
@@ -5294,19 +4997,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1051,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "71edc023c3e15cd57eee6350f715bff2",
-      "_from": "vertices/80e179e6134e761d7f5abd42f7639b1d",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1584,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5430,19 +5120,6 @@
       }
     },
     {
-      "_key": "799a5826114b7e4d86c486d3b9e3ea19",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 693,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "7a0410377fe1e8ce4c04928d4a9aa4ac",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/003dc6fc45745e55e31be371e6399970",
@@ -5456,13 +5133,26 @@
       }
     },
     {
-      "_key": "7a2254a7b0abfc0c313c36fc87ba7cae",
-      "_from": "vertices/fdbefce101d4b30af1d1f31e4287aeb5",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "_key": "7ac40a93154b6c0c7c51793c84df959c",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/f9cc90b8d0f368aa4fac9f1fda668f70",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1824,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7ace2e1115e4e1d809983935feec44d7",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/cdc3ab5957d405146750aaff27c78bab",
       "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1850,
+      "crosses_concept": false,
+      "line": 699,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5495,6 +5185,19 @@
       }
     },
     {
+      "_key": "7df72d956e7e65488c0ff9f2fb7224c0",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2001,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7e078a9ae126e62f1cf1804304a450d2",
       "_from": "vertices/ba86c53e751e29f5136c5af1866904bc",
       "_to": "vertices/8f8f9a2a961740c3653110db5f2e82ff",
@@ -5515,6 +5218,45 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 420,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7e0b33714dd6a9dab5b95985acd99427",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2016,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7ea73956cde29b6ddbbdd203e77f863c",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1966,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7ee21b8224994ef72875240f26af1459",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1969,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5560,6 +5302,19 @@
       }
     },
     {
+      "_key": "821dbedcb8ee45d3dd6901be3e44803f",
+      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1766,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "828ec4a6baeee71b64feb6f4260ef436",
       "_from": "vertices/aadb7bb0cc7782d74bbfe0091ffd574b",
       "_to": "vertices/cf779d07dc9db28ddafa805efb93fe89",
@@ -5599,19 +5354,6 @@
       }
     },
     {
-      "_key": "8682f59d0b5e8c92f3ed18e111b5b845",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/80e179e6134e761d7f5abd42f7639b1d",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2256,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "86c60805ea009cceb829b12f3a29c440",
       "_from": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
       "_to": "vertices/e49cfbc1704290615372c127d8937c14",
@@ -5632,6 +5374,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 501,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "87f29f2e44b06785446c9c2e73a6d028",
+      "_from": "vertices/fdbefce101d4b30af1d1f31e4287aeb5",
+      "_to": "vertices/b821d002c4accdd4c2b81c9c74c2c35e",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1625,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5684,6 +5439,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 1083,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8ac0b1d87b3cd4a06795cd90240006b7",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
+      "type": "uses-hook",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1818,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5768,13 +5536,13 @@
       }
     },
     {
-      "_key": "8e50da5c244ee136c51f122dd1d5ddb8",
-      "_from": "vertices/267a66d9ba09eaed54c665b20c57867f",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_key": "90114c6fe582c5c2186993e588e7d2ac",
+      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1139,
+      "crosses_concept": false,
+      "line": 1780,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5788,19 +5556,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 97,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "90faec9944ba93cb4dc8abb0b1f383a6",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/f9cc90b8d0f368aa4fac9f1fda668f70",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2065,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5846,19 +5601,6 @@
       }
     },
     {
-      "_key": "912e963019e27bdb166f916423266fa1",
-      "_from": "vertices/80e179e6134e761d7f5abd42f7639b1d",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1604,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "92cc90c88e898c47644f79757b399809",
       "_from": "vertices/360fb848db8a635aef31060278d7567d",
       "_to": "vertices/96b471fcf6e7c87f9209810b7f2ef07e",
@@ -5866,6 +5608,32 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 182,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "93e8e3ddee02c079a71d223c80d54014",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/b179dd27c1a9bedf7c2cd5f26fbeca6e",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2021,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "93eba450b22d79d617956ecc25249418",
+      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1755,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5924,19 +5692,6 @@
       }
     },
     {
-      "_key": "97a5784c15cbc85160c0a1b6f3b422a6",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1293,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "97da01181c10fa1079b3156aac10b90d",
       "_from": "vertices/6b39af5581b3ae69b78adde55509b56e",
       "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
@@ -5944,6 +5699,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 295,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "97f0c4462a77e7098df08d2553f12c73",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1964,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6015,19 +5783,6 @@
       }
     },
     {
-      "_key": "9afa20c9bb3707ff2bcdb29e45693528",
-      "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
-      "_to": "vertices/4be463fc0e197ea941f59f91a05541b1",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1723,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9b46adb2f009a68fae32c9e006a58f6a",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
@@ -6054,19 +5809,6 @@
       }
     },
     {
-      "_key": "9cfe36019b0b804c1b8cb22653a455ff",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2257,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9d4e5a42f3859b6ec665d0181ee1471e",
       "_from": "vertices/be60ee889f8679a145181402ce406103",
       "_to": "vertices/3e08dccfdfc3adb78daf4a41bc0f029a",
@@ -6080,13 +5822,13 @@
       }
     },
     {
-      "_key": "9e527f07ec247b834aba9e2eb291aba9",
-      "_from": "vertices/219b1f97ebd3c59ff9e9bc82535f9481",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_key": "9e583ca9a9bd61193822b4e6cab870b8",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d89e069a8d786a18633c1a176c57657c",
+      "type": "mounts",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 793,
+      "crosses_concept": false,
+      "line": 2048,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6100,19 +5842,6 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 1111,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a1c1622a9c60625b434b59d75367c930",
-      "_from": "vertices/b179dd27c1a9bedf7c2cd5f26fbeca6e",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1218,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6139,6 +5868,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 220,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a48906a639836058337f5e6955c89997",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1991,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6197,19 +5939,6 @@
       }
     },
     {
-      "_key": "a623566edd750a041994ad5234fd199e",
-      "_from": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 311,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a6342b0c197d29353ca718d2311551de",
       "_from": "vertices/74720b85e39fdcfc4de6b4672bacad19",
       "_to": "vertices/b7f897b8fb7f58e6a0e658154ed4290c",
@@ -6217,19 +5946,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 84,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a63c02fc5f9311d4f368d6c6c0c536a8",
-      "_from": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 863,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6288,32 +6004,6 @@
       }
     },
     {
-      "_key": "aa3bd1c67cf5b44d844a446780b4365b",
-      "_from": "vertices/dd3ddb62c2db1ae4804a7bf2796a5062",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 962,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "aa6232ef33a3eed1aae0af72ce997035",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/17a92b5df8b99305e2c40a8082de50e6",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 693,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "aa6e7367eadee3a83124dbd55ee426ad",
       "_from": "vertices/c45939cbd770fe885a1d1c33139d0552",
       "_to": "vertices/8f8f9a2a961740c3653110db5f2e82ff",
@@ -6327,6 +6017,19 @@
       }
     },
     {
+      "_key": "ab67b22a94209d14465f99d51ebe723e",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/dd3ddb62c2db1ae4804a7bf2796a5062",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2018,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ab7f8970bd06c5654933dde6ee887a55",
       "_from": "vertices/7ca23f3843ed122bb2e3388fb5a9d2b6",
       "_to": "vertices/5a5be9da0e6dcc28bd0c546dc7330fb3",
@@ -6334,32 +6037,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 714,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "abc18b61e712bafa65d28cc5e5c428e4",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2242,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ac90621895abcd4d390fa4090c108871",
-      "_from": "vertices/267a66d9ba09eaed54c665b20c57867f",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1154,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6457,13 +6134,13 @@
       }
     },
     {
-      "_key": "afe45cecd64c88dcbd9d59e3f419c5c0",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
-      "type": "calls",
+      "_key": "b0547d1e8e0f5590dde21ad067b6daf6",
+      "_from": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
+      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
+      "type": "has-type",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 752,
+      "line": 524,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6535,6 +6212,45 @@
       }
     },
     {
+      "_key": "b3eaedcd0d5204c544c17fe696aee259",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/669ce903be776d4c4fed641e20e8aa4c",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1986,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b40121125cbe7b4f62e2200b949445b7",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2013,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b4069ab4783037022c7867d931c1deed",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1928,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "b408319d9d56df2e56880dd6ccdcb18c",
       "_from": "vertices/74720b85e39fdcfc4de6b4672bacad19",
       "_to": "vertices/d38082a439b1f5d65f36d070c4bbec3c",
@@ -6600,13 +6316,13 @@
       }
     },
     {
-      "_key": "b63761a51bc9bd5d5d4e6451b6f848f1",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
-      "type": "mounts",
+      "_key": "b7fed0b258f53c4010f41da55beeb77d",
+      "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
+      "_to": "vertices/4be463fc0e197ea941f59f91a05541b1",
+      "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": false,
-      "line": 2254,
+      "line": 1535,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6665,19 +6381,6 @@
       }
     },
     {
-      "_key": "ba4b9ae579ac1f167c1f4df7d4abd9d5",
-      "_from": "vertices/b179dd27c1a9bedf7c2cd5f26fbeca6e",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1233,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "bae5f4ae99958c4273e656f5faf019fe",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/63589c555522ee22ce89232e6625ab13",
@@ -6698,32 +6401,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1000,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bc608a0d5de4f9387b665da569fad7f3",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 2083,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bcae07862c5028fa5500de208b1730cd",
-      "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1748,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6756,6 +6433,19 @@
       }
     },
     {
+      "_key": "bcde67038c05040bdc74c787233209fe",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1314,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "bd135733da7ac7dc0e78d2cc90c3cf8d",
       "_from": "vertices/c45939cbd770fe885a1d1c33139d0552",
       "_to": "vertices/c4946c8e553940d2d2bda588eb3d293f",
@@ -6769,19 +6459,6 @@
       }
     },
     {
-      "_key": "bd6f5ee49523a42017be90a38cd54184",
-      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1996,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "bde36d3ef630da31e922d0668270bb9a",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/e2befa86c08ef3320e7f7862a595e0c7",
@@ -6789,19 +6466,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1063,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bea66a1cb428f10b148ef417a176a8c1",
-      "_from": "vertices/fdbefce101d4b30af1d1f31e4287aeb5",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1867,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6847,32 +6511,6 @@
       }
     },
     {
-      "_key": "c19b324cfae8f772eef1c45aa0e16176",
-      "_from": "vertices/7c735528dac8fa9fdbe4fcb32dcc1ce5",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 296,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c247d54509b4a138d332a877a45f18a7",
-      "_from": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
-      "_to": "vertices/a8445a87a8e7d8760c554d9a575c652d",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 541,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c24e9e7e6af3cd2b55ba40acae370f45",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/443311fb3734a1cf6bd8a417e8313d7e",
@@ -6893,6 +6531,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1221,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c4c6d77346efebe3d7f2957c80ca442d",
+      "_from": "vertices/66e17d93ab9a7c8f3aa8c56ce0f5e86f",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 391,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7003,19 +6654,6 @@
       }
     },
     {
-      "_key": "c7d50c38378959ddf0c48f746189fa4b",
-      "_from": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "_to": "vertices/134bf25fa146a430476df16faf3c48eb",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2021,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c91ae194302c874f24c3d962995f5b87",
       "_from": "vertices/4b169b1254313e69eb29bc3b61e0c83e",
       "_to": "vertices/8f8f9a2a961740c3653110db5f2e82ff",
@@ -7075,6 +6713,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 597,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cb9969d66bf6e95ae252566ab7e13c52",
+      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
+      "_to": "vertices/3cdf2b1504147b383ddce7e8b42b214f",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 731,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7159,19 +6810,6 @@
       }
     },
     {
-      "_key": "d059367b59d5769819c9a013f8b3b5a5",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/cdc3ab5957d405146750aaff27c78bab",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 722,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d148e33733ef2c32b31451cb755e19e0",
       "_from": "vertices/2d95c11ad17881f49fe2e3885991724e",
       "_to": "vertices/6e6a7a5c3c8cac55881ab423306f9122",
@@ -7205,32 +6843,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 223,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d1c18e55397a1f4cea5cd0167c1f446a",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/423ad03fe1f95fedafa682a6d9666e01",
-      "type": "uses-hook",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 2059,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d1cc70d7e4113714034c2155f5703092",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 2138,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7374,6 +6986,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 473,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d978e0cc1e3227ad2c31d4107acd2914",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1976,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7575,19 +7200,6 @@
       }
     },
     {
-      "_key": "e2fec89b5e3ae1551ff9eea400b0dbf7",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 2106,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e2fefd561fc2627384003cdf9f5d0ac1",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/26991b6c7c98226564ccfc8d3aa1c1ad",
@@ -7621,19 +7233,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 151,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e42c53aca90520590532da2bcb715789",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d7133c551402b4ca348bc9e2481547ae",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2225,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7744,6 +7343,19 @@
       }
     },
     {
+      "_key": "e83c6e5fbf3f53afebdedd9b3fa58a69",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/d7133c551402b4ca348bc9e2481547ae",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 1984,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e84bad7ca8a599bc2c20d9914662c9ed",
       "_from": "vertices/936777ef272dc838fcb690a73822ac45",
       "_to": "vertices/35e27725e81cdd4bbc249d74ca1fe8ad",
@@ -7770,6 +7382,19 @@
       }
     },
     {
+      "_key": "e8a08a7d3d344e4f5f65bb1214653f9c",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2014,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e8a56eaf8f63a70390b959e5bd9da462",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/204e1008b61e8e771b9d30b16bf2543b",
@@ -7783,19 +7408,6 @@
       }
     },
     {
-      "_key": "e8c21c358ad55722b9e4ad8742a359d0",
-      "_from": "vertices/0693d061ac966131db86706c8400a7aa",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 690,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e915566886cd1a0d30552ffe54e21f96",
       "_from": "vertices/74720b85e39fdcfc4de6b4672bacad19",
       "_to": "vertices/7d7210b958ac7003a5b92aea0b437bb0",
@@ -7803,19 +7415,6 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 80,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e931f5df316870c556f0b77635b4c329",
-      "_from": "vertices/4cd3bcb52d09ae4211161350dc193bd1",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 881,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7848,6 +7447,19 @@
       }
     },
     {
+      "_key": "eb48ebb6b2261dab7a0639ef814c2133",
+      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": true,
+      "line": 1185,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ebb5fe48d8ff2342e6648cfd74cf960c",
       "_from": "vertices/d4a2da2c00dcff26b6aa1eace361af48",
       "_to": "vertices/36c1a50f4ce20117b3a45ca1d412d565",
@@ -7874,19 +7486,6 @@
       }
     },
     {
-      "_key": "ecf0b4752f3e0b759f4eba7a394e4079",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1307,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "eea9806fe047c5b587237daa400ca59d",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/7163e0beb5748cf515fe0b29b527582a",
@@ -7907,6 +7506,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 173,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f01de8fe863cd543db6d9cfc16695940",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/1cd60fa87a75e84e28fd39839cccf308",
+      "type": "mounts",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 2103,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7952,13 +7564,13 @@
       }
     },
     {
-      "_key": "f69b5bacf799aee95d1d3ea0f07991f2",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
+      "_key": "f4724128621ecc9de72accf98e7040f8",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
+      "_to": "vertices/267a66d9ba09eaed54c665b20c57867f",
+      "type": "mounts",
       "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 1355,
+      "crosses_concept": false,
+      "line": 2020,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7991,13 +7603,13 @@
       }
     },
     {
-      "_key": "f7b74076fa46bcd65e73392c3f5cef5d",
-      "_from": "vertices/373d4b0a9fcf5e577c7521608cda9383",
+      "_key": "f7d2643d5e2a7cf4efd5fc006e6075f3",
+      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 1374,
+      "line": 1842,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8056,19 +7668,6 @@
       }
     },
     {
-      "_key": "fbd312791b52bafc59e761bfa77fd9ab",
-      "_from": "vertices/6ccaef0c7afbb5a27ae0d83ba7300145",
-      "_to": "vertices/4be463fc0e197ea941f59f91a05541b1",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 1742,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "fc911328d775dc0ad447d3eda862c13c",
       "_from": "vertices/4b169b1254313e69eb29bc3b61e0c83e",
       "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
@@ -8089,19 +7688,6 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 417,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fdb625ed756bd7fd23a1488e44a6a64c",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/d86ff7d43084a36fa7e050a5be3b6bce",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2207,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8132,29 +7718,16 @@
       "agent": {
         "authored_by": null
       }
-    },
-    {
-      "_key": "ff1ac013a25df65f9a1f2729f429cfa4",
-      "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
-      "_to": "vertices/4991c0fab1affa10327cb8bc502fdeca",
-      "type": "mounts",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 2288,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
     }
   ],
   "skill": {
     "path": ".claude/skills/installing-maestro/SKILL.md",
-    "body": "---\nname: installing-maestro\ndescription: \"Explains how Maestro's runtime gets into and out of a project: the two implementations that must agree (the app's installRuntime() and the plugin's maestro-install.js), the asset + hook manifest they both write, why the install is project-local rather than global, how staleness is decided, which copy of a hook runs when the plugin and a project-local install are both live, and the two-level uninstall that separates 'stop the hooks' from 'delete my workflow graph'. Use when changing what an install writes, adding a runtime script or a hook, wondering why the plugin's copy of a hook did or didn't fire, wondering why a re-install changed nothing or reported the project stale, why a project's settings.json carries hooks and the channel Edit allow rules (one anchored in settings.json, one absolute in the gitignored settings.local.json), or what --purge actually deletes.\"\nmetadata:\n  type: concept-skill\n  version: \"3.28\"\n  last-update: 81caa384b9d04169bde1ca00436e2f027ddddc7f\n---\n\n# Installing Maestro\n\nGetting Maestro's runtime half into a project is a **deterministic node operation with no Claude\nsession involved** — which is what separates it from `maestro-architecture`, the runtime that only\nexists _inside_ a session. The two meet at the files this pipeline writes.\n\n**Two implementations produce the same result, and a differential test holds them to it.** Neither\nis the fallback for the other:\n\n|             | The app                                                  | The terminal                                 |\n| ----------- | -------------------------------------------------------- | -------------------------------------------- |\n| Entry point | `installRuntime()` in `apps/maestro/src/core/install.ts` | `plugins/maestro/scripts/maestro-install.js` |\n| Reached by  | the `/maestro` route                                     | the `/maestro-install` skill                 |\n| For         | a machine with the desktop app                           | a machine without it                         |\n\nThe manifests are mirrored by hand in both files — **if the two lists diverge, that is a bug in one\nof them**. A third rendering, `maestro-install/SKILL.md`'s step 2 (step 1 is now the committed-or-ignored question), restates `detect.ts`'s\nclassification rules in prose and has **no test at all** (`053`). See the two-implementations\nsub-concept for what each test pins and what nothing pins.\n\n## Why the install is project-local\n\nThe plugin's `hooks.json` registers the session hooks from `${CLAUDE_PLUGIN_ROOT}`, which resolves\ninto the **marketplace cache — a copy keyed by `plugin.json`'s version**. Any edit to `hooks/` or\n`scripts/` shipped without a version bump is invisible to every installed project. Registering the\nsame hooks in the _project's_ own `.claude/settings.json`, pointing at\n`$CLAUDE_PROJECT_DIR/.claude/scripts/`, makes \"update this project's runtime\" a file copy the app\ncan do and the user can see. That is the whole reason the copies exist. `updating-maestro` covers\nthe consequences when a change doesn't land.\n\n**The flip side used to be double registration**, and it is now arbitrated at runtime rather than\nwarned about — the plugin's copy of a hook stands down when the project registers that same hook\nitself. `InstallStatus.pluginHooksActive` and the warnings it drove are gone; the app still never\nwrites `~/.claude`, it just no longer needs to ask the user to. See the hook-arbitration sub-concept.\n\n## Three rules the code exists to enforce\n\n1. **Project-local, never global.** Every path written is under `projectRoot`. An installer that\n   registered hooks globally would silently change every other repo on the machine.\n2. **Merge, never clobber.** `settings.json` is a file users hand-edit. Unknown keys, unrelated\n   hooks and other matchers survive. An unparseable file **aborts the install** rather than being\n   replaced with `{}` — which is what the legacy script did, losing the user's content.\n3. **Idempotent.** A second run adds no hook entry and rewrites no identical file. The presence\n   test keys on the script's **basename inside the command string**, not an exact match, so a user\n   who re-quoted a path by hand doesn't get a duplicate that fires twice. `hasHook()` delegates to\n   `settingsRegisterScript` in `hook-arbitration.ts` so this test and the runtime guard can never\n   disagree about what \"registered\" means.\n\n**Re-install repairs an old config once (`092`).** `seedMissingSkillLists` (`seed.ts`) parses\n`maestro.json` raw (not `readConfig`), fills a missing `start_skills`/`end_skills` with the\nfresh-install defaults, removes a leftover `gates` key, and rewrites the file only if something\nchanged. A list already present, even empty, is left alone. `InstallReport.skillListsSeeded`\n(`{start_skills, end_skills, gatesRemoved}` or `null`) and the `maestro-install.js` JSON summary\ncarry it so the skill can tell the user what was seeded. `maestro-seed` is in `STATIC_ASSETS` since\n`162` (it backs `maestro-workflow-drift.cjs`), so it needs its `.claude/scripts/lib` mirror.\n\n**Landing skill migration (`192`).** The same repair moves a `maestro:land-the-task` listed in\n`end_skills.maestro` into `landing_skill` (`seedMissingSkillLists`, `seed.ts`), so the landing skill runs\nonce, last. It is reported as `landingSkillMigrated` on the same `skillListsSeeded` report. When\n`landing_skill` is already set, the listed copy is only dropped. A config that never listed it gets no\nlanding skill from this repair. `193` adds a second built-in landing skill, `maestro:land-the-task-with-pr`,\nand a `pr_skill` setting (default `git:create-pr`) the `/maestro` route's skill-lists card edits; neither is\nseeded or migrated by an install, and the `maestro-skill-availability` lib backing the PR plan is a\n`STATIC_ASSET` (below).\n\n**Terminal-only: `--ignore-mode committed|ignored`.** `ignored` writes `.claude/` into the\nclone-local `git rev-parse --git-path info/exclude` (first write of the run) instead of the\ncommitted `.gitignore` `# Maestro` block. The app's `installRuntime()` has no ignore mode and always\nwrites the block. The exclude line is preceded by a `# Maestro (added by maestro-install)` marker;\n`maestro-uninstall.js --purge` (only purge, since a plain uninstall keeps the `maestro.json` and\norchestrator skill the line hides) removes that marker+line pair, never a user's own `.claude/`\nline. Uninstall never removes the `.gitignore` block. The block also holds `**/.claude/maestro-tasks/claims/`\n(`066`) and `**/.claude/maestro-tasks/views/` (`172`), and `**/.claude/settings.local.json` (`197`); a re-install appends a missing line to an existing\nblock. See the manifest, two-implementations and uninstall-and-purge sub-concepts.\n\n**Terminal-only: formatter ignore files.** `maestro-install.js` appends the managed `.claude/` paths to each `.prettierignore`, `.eslintignore` or `.biomeignore` that already exists, and never creates one, so a formatter does not rewrite managed files into a hash no seed matches. `installRuntime()` has no equivalent, and `test/core/install-formatter-ignore.test.ts` covers only the script. The paths, the JSON fields and the decisions are in `plugins/maestro/skills/maestro-install/references/formatter-ignore.md`.\n\n**Terminal-only: `--checkout-seeds` (`171`).** Syncs `.claude/handoffs/` and `.claude/reports/` from\nthis plugin checkout's own bundled seeds and never opens the machine-wide `~/.claude/*.sqlite` stores\n(the first-install tag and catalog reads are skipped too). `pnpm refresh:runtime` passes it. The stores\nare shared by every checkout on the machine, and opening one moves its rows to that build's seed, so a\nstore-reading refresh could copy another branch's body into a checkout. The app's `installRuntime()`\nhas no equivalent flag.\n\nOrdering enforces a fourth: **everything that can refuse is checked before the first byte is\nwritten**, so a rejected install leaves the project exactly as it was. Past that point every step\nis a copy or an append that re-running completes.\n\n**An unusable `maestro.json` is refused, never blanked or stamped over (`096`).** An existing file\nthat is not parseable JSON, or not `version: 3`, is the user's authored graph. Both paths call\n`maestroConfigRefusal(raw)` from `apps/maestro/src/core/config-usable.ts` (pure, text in, verdict\nout; reaches the plugin through the `maestro-seed` bundle) — the single definition of \"unusable\" and\nof the wording. It returns `{kind: \"unparseable\" | \"unsupported-version\", file, problem, message}`\nor `null`; a missing file is not its business.\n\n| | App | Terminal |\n| --- | --- | --- |\n| Refusal | `installRuntime()` returns a report with `configRefusal` set (`InstallReport.configRefusal`, `null` otherwise); every other field is the empty/unchanged value | JSON `{ok:false, refused:\"config\", kind, file, problem, reason}`, exit 1 (a non-`ENOENT` read error gives `refused:\"config\"` with just `reason`) |\n| Shown by | `install-report-card.tsx` renders an alert instead of \"What changed on disk\"; `maestro.tsx` and `install-context.tsx` skip the tags offer and the auto-refresh follow-ups when it is set | the `maestro-install` skill relays `reason` |\n\n**Known edge:** an *unreadable* `maestro.json` (e.g. a directory at that path) makes the app's\n`installRuntime()` **throw** from `readFileSync` rather than return a refusal, while the plugin\nrefuses cleanly. Both write nothing; only the shape differs.\n\n## Files\n\n| File                                                         | Lines | What it owns                                                                                  |\n| ------------------------------------------------------------ | ----- | --------------------------------------------------------------------------------------------- |\n| `apps/maestro/src/core/install.ts`                           | —     | The manifest (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `RETIRED_HOOK_SCRIPTS`), `installStatus`, `installRuntime`, `refreshStaleRuntime`. It **re-exports** `HOOK_REGISTRATIONS`, the matcher constants and the `HookEvent`/`HookRegistration` types from `hook-registrations.ts`, so importers are unchanged. Permission-rule edits share `permissionList` / `removePermissionRules` (allow and deny); retired-hook removal is `removeHooksWhere`. |\n| `apps/maestro/src/core/hook-registrations.ts`                | 112   | The `HOOK_REGISTRATIONS` list itself (and `SESSION_NAME_EXPANSION_MATCHER`, `CHANNEL_GUARD_MATCHER`, `APPROVAL_GUARD_MATCHER`). **Pure on purpose: no imports**, so the renderer's dev-stub install report reads the same ids a real install writes; `test/isolation.test.ts` holds the no-imports rule. Edit the list here, not in `install.ts`. |\n| `apps/maestro/src/core/uninstall.ts`                         | —     | The mirror — `uninstallPlan`, `purgeTargets`, `uninstallRuntime`. Hook removal is `removeHooksWhere` over `scriptNameIn(command, HOOK_SCRIPT_NAMES)`; the tasks folder is named by `TASKS_SUBDIR` from `tasks.ts`. |\n| `apps/maestro/src/core/hook-arbitration.ts`                  | —     | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook` and (`185`) the session-name hook's `pluginCopyStandsDown`. Also the helpers install and uninstall share: `scriptNameIn` (is this command one of our scripts: `.claude/scripts/` path **and** whole-basename match), `removeHooksWhere` (strip matching hooks, pruning only entries and events WE emptied) and `realPathOrResolved`. |\n| `apps/maestro/src/core/approval-guard.ts`                    | —     | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`) behind `maestro-approval-guard.js`. Not a manifest file. |\n| `apps/maestro/src/core/shell-commands.ts`                    | —     | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. Not a manifest file. |\n| `apps/maestro/src/core/skill-resolve.ts`                     | 91    | `walkProjectSkillIds`/`resolveProjectSkillPath`/`isRootSkillPath` (`061`) — see the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-install.js`                 | 1255  | The terminal implementation of the same manifest, including `syncProjectHandoffs()` and `syncProjectReports()` (`059`). Its `HOOK_REGISTRATIONS`/`STATIC_ASSETS`/`runtimeAssets` are `module.exports`ed with **no side effect** (`060`) — everything that touches a project sits behind `require.main === module` — so the uninstaller can `require` them instead of keeping a second manifest. |\n| `plugins/maestro/scripts/maestro-uninstall.js`               | 351   | The terminal implementation of the same removal — `require`s its hook-script and asset lists from `maestro-install.js` (`060`). |\n| `plugins/maestro/scripts/maestro-step0.js`                   | 174   | The orchestrator's Step 0 as a hook (`UserPromptExpansion` on `maestro`, `PreToolUse` on `Skill`). Runs the readiness check and the agent-fork check (the two rows below) and answers in the shape each event accepts; `install` exits 2 and blocks the invocation. `190`: the project checked is resolved from any folder inside it (`projectDirFor`), not assumed to be `cwd`. |\n| `plugins/maestro/scripts/maestro-enable-task-routing.js`     | 102   | `047`'s addition, dual-registered the same way (`UserPromptExpansion` on `to-maestro-tasks`, `PreToolUse` on `Skill`, sharing that matcher's block with `maestro-step0.js`). Injects nothing — its only effect is flipping `maestro.json`'s `use_maestro_tasks` to `true` on the first `/to-maestro-tasks`. |\n| `plugins/maestro/scripts/maestro-check-runtime.cjs`          | 281   | The readiness check itself — `checkRuntime(projectDir)`, which the hook `require`s. Its `require.main` CLI prints the same JSON, for a **person** debugging by hand; nothing in the orchestrator runs it. |\n| `plugins/maestro/scripts/maestro-step1-gates.cjs`            | 109   | `032`'s addition, and the first asset invoked by the *harness* rather than by a hook or the model: Step 1 injects it with `!`-prefixed command injection. Prints one line naming the start skills to run (from `start_skills`; `--for to_maestro_tasks` selects the other list); **exits 0 and writes no stderr under every input**, because a non-zero exit aborts the invocation. |\n| `plugins/maestro/scripts/maestro-end-skills.cjs`              | 50    | `089`'s addition — same harness-invoked, exit-0 contract, for Step 7: prints the `end_skills.maestro` list as one line. Requires `lib/maestro-skill-lists.cjs`, also a `STATIC_ASSET`. |\n| `plugins/maestro/scripts/maestro-step4-gate.cjs`              | 80    | `046`'s addition — same harness-invoked, exit-0-unconditional contract, for Step 4: resolves `use_maestro_tasks` and prints a line naming `/to-maestro-tasks` when on, a neutral line when off. |\n| `plugins/maestro/scripts/maestro-agent-forks.cjs`            | 127   | Step 0's *second* check (`031`) — `list`/`diff`/`update`/`keep`/`detach` over forked agents. `list` and `diff` write nothing. The hook calls `computeAgentSync` directly; this CLI is the user-facing half. |\n| `plugins/maestro/scripts/maestro-resolve-skill-path.cjs`     | 40    | `061`'s addition — a `STATIC_ASSET`, not a hook. See the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js`, `maestro-session-name.js` | 130, 89 | The other two dual-registered `HOOK_SCRIPTS` (post-mortem context, see `task-queue`; `113`'s deterministic session names, see `maestro-architecture`). Both are in `HOOK_REGISTRATIONS` and renamed `.cjs` on copy. The session-name plugin copy stands down through `pluginCopyStandsDown` (`185`), not `projectOwnsHook`. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | 244 | `130`'s `PreToolUse` hook, matcher `AskUserQuestion|SendMessage` since `132` (see `task-queue`, `maestro-architecture`); an install moves an entry still on the old `AskUserQuestion` matcher (`updateHookMatchers`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`; like the other dual-registered hooks the plugin copy stands down (`projectOwnsHook`) when the project registers it. `177` adds a second registration of the same script on `PostToolUse` (`AskUserQuestion`), in `HOOK_REGISTRATIONS` and the plugin's `hooks.json`; `addMissingHooks` keys on event and script, so an install adds the PostToolUse entry beside the PreToolUse one. `190`: it resolves the project from any folder in a checkout or task worktree, and asks the user when it cannot tell whether a review stop applies. |\n| `plugins/maestro/scripts/maestro-manager-question-gate.js` | — | `266`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`). Logic is `core/manager-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-worker-question-gate.js` | — | `250`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`), not the guards' exemption. Logic is `core/worker-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-handback-gate.js` | 109 | `275`'s `PreToolUse` hook, matcher `SubagentHandback\\|SendMessage`: refuses a workflow subagent's unroutable hand-back once per run (see `maestro-architecture`'s hooks sub-concept). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`); it fails open. Logic is `core/handback-gate.ts`, reached through the `maestro-session` lib. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | — | `194`'s `PreToolUse` hook, matcher `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`APPROVAL_GUARD_MATCHER`, `REPL` since `187`). Denies a session any touch of the approval records and signing key, except the manager's own calls. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry. Like the channel write guard it is EXEMPT from the plugin-copy stand-down (`122`), so both copies run. Its decision logic is `core/approval-guard.ts`. The sandbox allow-list also excludes the manager's `approve`, `approval-escalate` and `approval-check` commands (`maestro-sandbox-allow.cjs`). |\n| `plugins/maestro/scripts/maestro-secret-guard.js` | — | `233`'s `PreToolUse` hook, matcher `Read\\|Edit\\|MultiEdit\\|Write\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`SECRET_GUARD_MATCHER`). Acts only when `MAESTRO_WORKER_RUNTIME=docker`; on the host it exits at once. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Unlike the channel write guard it is not exempt from the plugin-copy stand-down (`122`), so the plugin copy stands down when the project registers it. |\n| `plugins/maestro/scripts/maestro-session-heartbeat.js` | 156 | `141`'s `SessionStart` hook: spawns a detached watcher that keeps the session's `heartbeat` fresh for claim liveness (see `task-queue`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry beside `maestro-session-name` on `SessionStart`; the plugin copy stands down (`projectOwnsHook`). Re-spawns itself as `process.execPath __filename`, so the `.cjs` copy works unchanged. |\n| `plugins/maestro/scripts/maestro-epic.cjs`, `maestro-workflow-spec.cjs`, `maestro-resume-target.cjs` | — | Orchestrator- or skill-invoked `STATIC_ASSETS` (`084`, `063`, `039`), not hooks. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | — | **Plugin path only** (`209`): not in `STATIC_ASSETS`, so no `.claude/scripts` copy and parity does not cover it. `to-maestro-tasks` runs it as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. Its `./lib/maestro-tasks.cjs` is a copied asset. |\n| `plugins/maestro/scripts/maestro-sandbox-allow.cjs` | 314 | Not part of the install: the sandbox allow-list the `maestro-install`/`maestro-update` skills dry-run (install step 5; update step 1, run before the installer since its versioned `excludedCommands` entry goes stale on a plugin update) and `maestro-uninstall` `--remove`s. Writes only `.claude/settings.local.json`, and only when the **user** runs the printed `applyCommand` — never the session. `--herdr` (`127`) is an explicit opt-in adding herdr's socket (`allowWrite`; `allowUnixSockets` unless `allowAllUnixSockets` is effectively `true`) and a herdr binary under `$HOME` (`allowRead`). The JSON's `herdr.present` is true when every herdr entry is already in settings (a hand-written `~/...` and the absolute `$HOME/...` count as one entry); `maestro-update` decides the opt-in question from `herdr.ask` (which folds `herdr.present` and the decline record in); `maestro-install` decides from `herdr.present` alone and does not read the decline record, so an install still asks after a No. Neither uses `upToDate`, which a plugin update makes false. `herdr.inUse` is true when any of `socketExists` (the socket is visible to the sandboxed script), `herdrEnv` (`HERDR_ENV=1`) or `settingsEntries` (`[{file,kind,value}]`, herdr entries already in settings) holds; the skills read it instead of `command -v herdr`, which fails under the sandbox because the binary is hidden unless `allowRead` lists it, so a failed `command -v` is never \"not installed\" — they print that herdr is running but the sandbox can't see it, with the `--herdr` apply command. `herdr.unparseableSettings` (`[{file,error}]`) lists settings files that exist but do not parse; `allowAllUnixSockets` reads as unset from them. Plain `--apply` leaves earlier herdr entries alone; plain `--remove` takes them too; `--remove --herdr` takes only them. A No is remembered in `.claude/maestro-sandbox/herdr-decline.json` (`--decline-herdr`; the directory's own `*` `.gitignore`, never a settings file), keyed by a fingerprint of the entries the opt-in would add: while it matches, the dry run's `herdr.ask` is `false` and `herdr.declined` is `true`; a record for a different set shows as `herdr.declineStale`; `--ask-herdr` ignores it for one run; `--apply --herdr` clears it. The installer and a purge-and-reinstall never touch that directory; deleting it is the reset. `--user-settings` (`309`) is a second, read-only opt-in: it adds `allowRead` entries for `settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`, so a sandboxed command can see them (an env block in them then becomes readable to every sandboxed command in the project, host workers included; the offer text says so). It follows the herdr pattern: plain `--apply` never adds it, plain `--remove` takes it out, `--remove --user-settings` takes only it, and a No is recorded in `.claude/maestro-sandbox/user-settings-decline.json` (`--decline-user-settings`, `--ask-user-settings` to ask again; `--apply --user-settings` clears it). The JSON gains `hiddenUserSettings` (files the sandbox hides; empty outside it; `null` when the rule could not run) and a `userSettings` block (`optIn`, `files`, `hidden`, `ask`, `declined`, `offer`). While a hidden file could decide a setting, `sandboxEnabled`, `herdr.allowAllUnixSockets` and `herdr.ask` read `null` (unknown), never `false`. Per-file state comes from `maestro-task-status.cjs user-settings` (see `task-queue`). |\n| `plugins/maestro/hooks/hooks.json` | — | **One-for-one with `HOOK_REGISTRATIONS`.** `maestro-channel-write-guard.js` (`PreToolUse`, `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|REPL`, `REPL` since `187`) was plugin-only until `121`; it is now a `HOOK_SCRIPTS` entry and registered by the install too (`CHANNEL_GUARD_MATCHER`). Unlike the other dual-registered hooks its plugin copy does **not** stand down (`122`; fail-closed confinement hook). |\n| `plugins/maestro/.mcp.json`, `plugins/maestro/scripts/maestro-epic-channel.cjs` | — | `246`: the epic doorbell. `.mcp.json` registers the `epic` MCP server; it exposes one tool, `watch_epic`, and declares `claude/channel` (never permission-relay). Plugin-only: not in `HOOK_REGISTRATIONS` or `STATIC_ASSETS`, so no project copy and no stand-down. It reads the inbox through the plugin's `lib/maestro-epic.cjs` (`waitingInboxViews`, `newInboxViews`) and reads the channel flag from its parent `claude` command line. |\n| `plugins/maestro/skills/maestro-{install,update,uninstall}/` | 369   | The published skills that drive the terminal path (184 + 100 + 85).                           |\n\nSupporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by\n`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync), `render.ts` (the\nHANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`\n(`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of\n`decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,\n`test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,\n`test/core/install-unusable-config.test.ts` (both paths), `test/renderer/install-report-card.test.ts`,\n`test/renderer/dev-stub-install-hooks.test.ts` (the stub's hook ids equal `HOOK_REGISTRATIONS`).\n\n## Things that bite\n\n- **The hook scripts are renamed `.js` → `.cjs` on copy**, and it is load-bearing: inside a project\n  under `\"type\": \"module\"` node parses their `require()` as ESM and **fails the hook on every tool\n  call**. Adding a script to `HOOK_SCRIPTS` gets the rename; adding one to `STATIC_ASSETS` does not.\n  See the manifest sub-concept.\n- **A registration decides which copy of the hook runs**, not just whether the project is installed.\n  The plugin's copy stands down for exactly the hooks the project registers (the session-name hook\n  also needs the project copy's file on disk, `185`), so removing a\n  registration hands that hook back to the plugin rather than turning it off. Read the\n  hook-arbitration sub-concept before changing `HOOK_REGISTRATIONS` (in `hook-registrations.ts`) or how `hasHook()` matches. A\n  hook the plugin registers that is not in `HOOK_REGISTRATIONS` would have no project copy to\n  arbitrate and always run from the plugin; none exists today — `maestro-channel-write-guard.js` was\n  the last, closed by `121`. (It is also registered by the install, but deliberately never stands\n  down — `122`.) Keep `hooks.json` and `HOOK_REGISTRATIONS` identical.\n- **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install\n  report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks\n  the renderer bundle; `test/isolation.test.ts` fails first.\n- **The install writes HOOKS into `settings.json`, the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its\n  grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel\n  pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`\n  in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`\n  `Write(...)` rule never matched and is removed from both files. Installers also add `**/.claude/settings.local.json`\n  to the `.gitignore` `# Maestro` block. The grant exists because a skill's `allowed-tools` cannot cover a subagent's\n  writes. Do not add another allow rule without the same argument. `194` adds `APPROVAL_DENY_RULES` (`core/install.ts`)\n  to `permissions.deny`: `Read` and `Edit` on `~/.config/maestro/keys/**`, and `Edit` on\n  `~/.config/maestro/approvals/**`. Both installers merge them and both uninstallers remove them. See the manifest sub-concept. The rule stays unscoped\n  even though lanes are per-scope since `144`: confining reviewer/refactor to their OWN\n  `.claude/channels/<scope>/` is the channel write guard's job (it denies other scopes and the\n  legacy root), not the allow rule's.\n- **The skills must run `maestro-install.js` unquoted, on one line:**\n  `node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js . …` (`127`). The allow-list's\n  `excludedCommands` entry (`node <plugin>/scripts/maestro-install.js *`) matches the literal command\n  text, so the old quoted `\"${CLAUDE_SKILL_DIR}/../../scripts/…\"` form, or a `\\` line break, runs\n  sandboxed and fails with `EPERM` on `.claude/settings.json` / `.claude/skills/`.\n- **A script dropped from the manifest must be listed in `RETIRED_HOOK_SCRIPTS`.** Removing it from\n  `HOOK_REGISTRATIONS`/`runtimeAssets` only stops new installs getting it; an already-installed\n  project keeps the `settings.json` entry and the file, firing at a script nothing refreshes. Install\n  removes both (`hooksRemoved`, `retiredScriptsRemoved`) and uninstall still recognises the name.\n  `bash-validation.sh` (the old secrets-file read guard) is the first entry. The matching is now\n  uniform: install and uninstall both go through `scriptNameIn` + `removeHooksWhere`, so a retired\n  script is matched by whole basename under `.claude/scripts/`, exactly like a live one.\n- **Handoff templates are no longer copied assets at all (`033`).** `handoffAssets()` is gone;\n  `.claude/templates/handoffs/` is dead. What an install produces is\n  `.claude/handoffs/<sender>/<receiver>.md` via `syncProjectHandoffs()` — a sync, not a blind copy,\n  so a hand-edit is detected and preserved. Uninstall still sweeps the old directory purely to clear\n  pre-`0.4.2` orphans. See the manifest sub-concept.\n- **Rendering is a separate step from scaffolding**, always. The renderer _consumes_ `maestro.json`\n  and writes into `maestro/SKILL.md`, so both must already exist — hence\n  `maestro-render-orchestrator.cjs` runs afterwards, and `/maestro-update` is just those two steps\n  standalone.\n- **The seed is guarded on absence.** An existing `maestro.json` is the user's authored graph and is\n  never overwritten — by install, re-install, or refresh. An existing but corrupt or non-v3 one is\n  *refused* (`096`), not treated as absent: do not \"fix\" that by falling back to the seed.\n- **A lib a copied script `require`s must be in `STATIC_ASSETS`, and forgetting one fails silently\n  (`035`).** Every sqlite `require` sits inside a try/catch, so a missing lib is swallowed and the\n  tier it backed stops existing — for projects on their own copy only, while the plugin's copy keeps\n  answering from the marketplace cache. `install.test.ts` now scans for this. See the manifest\n  sub-concept.\n- **Changing the asset list makes every installed project stale exactly once.** `031` added two,\n  `032` one, `033` **removed ~23**, `035` two, `046` one, and more since (`063`, `084`, `089`, `113`;\n  the manifest was 37 files at `175`, 14 scripts + 11 libs + the cleanup + 11 hook scripts; `121` added the channel guard, `130` the review gate, `141` the heartbeat, `162` the drift script and seed lib, `175` the worker launcher script and lib, `193` the `maestro-skill-availability` lib that backs `maestro-task-status.cjs pr-plan`, `275` the hand-back gate; count from `STATIC_ASSETS`) — `shippedRuntimeId` moved each time and\n  every project reported stale on its next check and re-copied. Expected, and the only way a runtime\n  file ever arrives or leaves, but worth saying out loud because \"everything went stale after my\n  change\" reads like a bug. The digest is over the **manifest**, so this fires whether or not any\n  *existing* file changed.\n- **A plugin MCP server is delivered like a plugin hook (`246`).** `plugins/maestro/.mcp.json` starts `maestro-epic-channel.cjs` from `${CLAUDE_PLUGIN_ROOT}`, so an edit reaches a project only through a plugin version bump (`updating-maestro`). No install step writes it, and it has no `HOOK_REGISTRATIONS` entry, so there is no project copy to arbitrate with.\n- **`refreshStaleRuntime` never installs fresh**, because it fires on project _selection_ —\n  auto-installing would put Maestro into every repo the user happens to open. See the staleness\n  sub-concept for that and the other two answers to \"is this project current\".\n- **A `--purge` used to freeze `.claude/reports/` and `.claude/handoffs/` forever, silently\n  (`059`).** Purge deletes `maestro.json` and with it every tracking entry, but never those two\n  directories, so their files looked `untracked` to `decideSync` and stayed `unchanged` on every\n  reinstall after that. Fixed with a sixth verdict, `adopt`. See the uninstall-and-purge sub-concept.\n- **A skill id an install discovers is not necessarily one the Skill tool can invoke (`061`)**, and\n  before `056` a monorepo could be seeded with no skills at all and never know it. See the\n  skill-discovery sub-concept.\n\n## Relationships\n\n- `[[agent-fork-sync]]` (in `apps/maestro/.claude/skills`) — what the two runtime assets\n  `031` added to the manifest actually do, and why they are copied into the project rather\n  than run from `${CLAUDE_PLUGIN_ROOT}`.\n- `maestro-architecture` — what the installed files then _do_ inside a session. It links here for\n  the pipeline rather than describing it.\n- `updating-maestro` — the debugging companion: why a change to a script or hook isn't reaching a\n  project. This skill is what an install writes; that one is why a copy is stale.\n- `task-queue` — `.claude/maestro-tasks/` is user-authored content that a purge reports on and\n  **never deletes** without its own second opt-in.\n- [`maestro-config-model`](../../../apps/maestro/.claude/skills/maestro-config-model/SKILL.md) —\n  `defaultV3Config` is what a first install seeds, and `runtimeVersion` is the field it stamps.\n\n## Sub-concepts\n\n- [The manifest](sub-concepts/manifest.md) — every file and hook an install writes, and why each is\n  where it is.\n- [Two implementations](sub-concepts/two-implementations.md) — what the app and the terminal path\n  each do that the other doesn't, and what the differential and parity tests pin.\n- [Staleness and refresh](sub-concepts/staleness.md) — three different answers to \"is this project\n  current\", and which one runs where.\n- [Uninstall and purge](sub-concepts/uninstall-and-purge.md) — the two levels, and why the\n  asymmetry with install is deliberate.\n- [Hook arbitration](sub-concepts/hook-arbitration.md) — which copy of a hook runs when both\n  delivery paths are live, and the three decisions behind the rule.\n- [Skill discovery and resolution](sub-concepts/skill-discovery.md) — which skill ids a fresh seed\n  finds, and why a discovered id can still get \"Unknown skill\" from the Skill tool.\n",
-    "contentHash": "sha256:e557484a9ea642f2a0a2dd633e111f2654add468727a061a12714eb6f6e4d621"
+    "body": "---\nname: installing-maestro\ndescription: \"Explains how Maestro's runtime gets into and out of a project: the two implementations that must agree (the app's installRuntime() and the plugin's maestro-install.js), the asset + hook manifest they both write, why the install is project-local rather than global, how staleness is decided, which copy of a hook runs when the plugin and a project-local install are both live, and the two-level uninstall that separates 'stop the hooks' from 'delete my workflow graph'. Use when changing what an install writes, adding a runtime script or a hook, wondering why the plugin's copy of a hook did or didn't fire, wondering why a re-install changed nothing or reported the project stale, why a project's settings.json carries hooks and the channel Edit allow rules (one anchored in settings.json, one absolute in the gitignored settings.local.json), or what --purge actually deletes.\"\nmetadata:\n  type: concept-skill\n  version: \"3.29\"\n  last-update: 2e7807308dbdffe151fc236f9e706a07ac093b9a\n---\n\n# Installing Maestro\n\nGetting Maestro's runtime half into a project is a **deterministic node operation with no Claude\nsession involved** — which is what separates it from `maestro-architecture`, the runtime that only\nexists _inside_ a session. The two meet at the files this pipeline writes.\n\n**Two implementations produce the same result, and a differential test holds them to it.** Neither\nis the fallback for the other:\n\n|             | The app                                                  | The terminal                                 |\n| ----------- | -------------------------------------------------------- | -------------------------------------------- |\n| Entry point | `installRuntime()` in `apps/maestro/src/core/install.ts` | `plugins/maestro/scripts/maestro-install.js` |\n| Reached by  | the `/maestro` route                                     | the `/maestro-install` skill                 |\n| For         | a machine with the desktop app                           | a machine without it                         |\n\nThe manifests are mirrored by hand in both files — **if the two lists diverge, that is a bug in one\nof them**. A third rendering, `maestro-install/SKILL.md`'s step 2 (step 1 is now the committed-or-ignored question), restates `detect.ts`'s\nclassification rules in prose and has **no test at all** (`053`). See the two-implementations\nsub-concept for what each test pins and what nothing pins.\n\n## Why the install is project-local\n\nThe plugin's `hooks.json` registers the session hooks from `${CLAUDE_PLUGIN_ROOT}`, which resolves\ninto the **marketplace cache — a copy keyed by `plugin.json`'s version**. Any edit to `hooks/` or\n`scripts/` shipped without a version bump is invisible to every installed project. Registering the\nsame hooks in the _project's_ own `.claude/settings.json`, pointing at\n`$CLAUDE_PROJECT_DIR/.claude/scripts/`, makes \"update this project's runtime\" a file copy the app\ncan do and the user can see. That is the whole reason the copies exist. `updating-maestro` covers\nthe consequences when a change doesn't land.\n\n**The flip side used to be double registration**, and it is now arbitrated at runtime rather than\nwarned about — the plugin's copy of a hook stands down when the project registers that same hook\nitself. `InstallStatus.pluginHooksActive` and the warnings it drove are gone; the app still never\nwrites `~/.claude`, it just no longer needs to ask the user to. See the hook-arbitration sub-concept.\n\n## Three rules the code exists to enforce\n\n1. **Project-local, never global.** Every path written is under `projectRoot`. An installer that\n   registered hooks globally would silently change every other repo on the machine.\n2. **Merge, never clobber.** `settings.json` is a file users hand-edit. Unknown keys, unrelated\n   hooks and other matchers survive. An unparseable file **aborts the install** rather than being\n   replaced with `{}` — which is what the legacy script did, losing the user's content.\n3. **Idempotent.** A second run adds no hook entry and rewrites no identical file. The presence\n   test keys on the script's **basename inside the command string**, not an exact match, so a user\n   who re-quoted a path by hand doesn't get a duplicate that fires twice. `hasHook()` delegates to\n   `settingsRegisterScript` in `hook-arbitration.ts` so this test and the runtime guard can never\n   disagree about what \"registered\" means.\n\n**Re-install repairs an old config once (`092`).** `seedMissingSkillLists` (`seed.ts`) parses\n`maestro.json` raw (not `readConfig`), fills a missing `start_skills`/`end_skills` with the\nfresh-install defaults, removes a leftover `gates` key, and rewrites the file only if something\nchanged. A list already present, even empty, is left alone. `InstallReport.skillListsSeeded`\n(`{start_skills, end_skills, gatesRemoved}` or `null`) and the `maestro-install.js` JSON summary\ncarry it so the skill can tell the user what was seeded. `maestro-seed` is in `STATIC_ASSETS` since\n`162` (it backs `maestro-workflow-drift.cjs`), so it needs its `.claude/scripts/lib` mirror.\n\n**Landing skill migration (`192`).** The same repair moves a `maestro:land-the-task` listed in\n`end_skills.maestro` into `landing_skill` (`seedMissingSkillLists`, `seed.ts`), so the landing skill runs\nonce, last. It is reported as `landingSkillMigrated` on the same `skillListsSeeded` report. When\n`landing_skill` is already set, the listed copy is only dropped. A config that never listed it gets no\nlanding skill from this repair. `193` adds a second built-in landing skill, `maestro:land-the-task-with-pr`,\nand a `pr_skill` setting (default `git:create-pr`) the `/maestro` route's skill-lists card edits; neither is\nseeded or migrated by an install, and the `maestro-skill-availability` lib backing the PR plan is a\n`STATIC_ASSET` (below).\n\n**Terminal-only: `--ignore-mode committed|ignored`.** `ignored` writes `.claude/` into the\nclone-local `git rev-parse --git-path info/exclude` (first write of the run) instead of the\ncommitted `.gitignore` `# Maestro` block. The app's `installRuntime()` has no ignore mode and always\nwrites the block. The exclude line is preceded by a `# Maestro (added by maestro-install)` marker;\n`maestro-uninstall.js --purge` (only purge, since a plain uninstall keeps the `maestro.json` and\norchestrator skill the line hides) removes that marker+line pair, never a user's own `.claude/`\nline. Uninstall never removes the `.gitignore` block. The block also holds `**/.claude/maestro-tasks/claims/`\n(`066`) and `**/.claude/maestro-tasks/views/` (`172`), and `**/.claude/settings.local.json` (`197`); a re-install appends a missing line to an existing\nblock. See the manifest, two-implementations and uninstall-and-purge sub-concepts.\n\n**Terminal-only: formatter ignore files.** `maestro-install.js` appends the managed `.claude/` paths to each `.prettierignore`, `.eslintignore` or `.biomeignore` that already exists, and never creates one, so a formatter does not rewrite managed files into a hash no seed matches. `installRuntime()` has no equivalent, and `test/core/install-formatter-ignore.test.ts` covers only the script. The paths, the JSON fields and the decisions are in `plugins/maestro/skills/maestro-install/references/formatter-ignore.md`.\n\n**Terminal-only: `--checkout-seeds` (`171`).** Syncs `.claude/handoffs/` and `.claude/reports/` from\nthis plugin checkout's own bundled seeds and never opens the machine-wide `~/.claude/*.sqlite` stores\n(the first-install tag and catalog reads are skipped too). `pnpm refresh:runtime` passes it. The stores\nare shared by every checkout on the machine, and opening one moves its rows to that build's seed, so a\nstore-reading refresh could copy another branch's body into a checkout. The app's `installRuntime()`\nhas no equivalent flag.\n\nOrdering enforces a fourth: **everything that can refuse is checked before the first byte is\nwritten**, so a rejected install leaves the project exactly as it was. Past that point every step\nis a copy or an append that re-running completes.\n\n**An unusable `maestro.json` is refused, never blanked or stamped over (`096`).** An existing file\nthat is not parseable JSON, or not `version: 3`, is the user's authored graph. Both paths call\n`maestroConfigRefusal(raw)` from `apps/maestro/src/core/config-usable.ts` (pure, text in, verdict\nout; reaches the plugin through the `maestro-seed` bundle) — the single definition of \"unusable\" and\nof the wording. It returns `{kind: \"unparseable\" | \"unsupported-version\", file, problem, message}`\nor `null`; a missing file is not its business.\n\n| | App | Terminal |\n| --- | --- | --- |\n| Refusal | `installRuntime()` returns a report with `configRefusal` set (`InstallReport.configRefusal`, `null` otherwise); every other field is the empty/unchanged value | JSON `{ok:false, refused:\"config\", kind, file, problem, reason}`, exit 1 (a non-`ENOENT` read error gives `refused:\"config\"` with just `reason`) |\n| Shown by | `install-report-card.tsx` renders an alert instead of \"What changed on disk\"; `maestro.tsx` and `install-context.tsx` skip the tags offer and the auto-refresh follow-ups when it is set | the `maestro-install` skill relays `reason` |\n\n**Known edge:** an *unreadable* `maestro.json` (e.g. a directory at that path) makes the app's\n`installRuntime()` **throw** from `readFileSync` rather than return a refusal, while the plugin\nrefuses cleanly. Both write nothing; only the shape differs.\n\n## Files\n\n| File                                                         | Lines | What it owns                                                                                  |\n| ------------------------------------------------------------ | ----- | --------------------------------------------------------------------------------------------- |\n| `apps/maestro/src/core/install.ts`                           | —     | The manifest (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `RETIRED_HOOK_SCRIPTS`), `installStatus`, `installRuntime`, `refreshStaleRuntime`. It **re-exports** `HOOK_REGISTRATIONS`, the matcher constants and the `HookEvent`/`HookRegistration` types from `hook-registrations.ts`, so importers are unchanged. Permission-rule edits share `permissionList` / `removePermissionRules` (allow and deny); retired-hook removal is `removeHooksWhere`. |\n| `apps/maestro/src/core/hook-registrations.ts`                | 112   | The `HOOK_REGISTRATIONS` list itself (and `SESSION_NAME_EXPANSION_MATCHER`, `CHANNEL_GUARD_MATCHER`, `APPROVAL_GUARD_MATCHER`). **Pure on purpose: no imports**, so the renderer's dev-stub install report reads the same ids a real install writes; `test/isolation.test.ts` holds the no-imports rule. Edit the list here, not in `install.ts`. |\n| `apps/maestro/src/core/uninstall.ts`                         | —     | The mirror — `uninstallPlan`, `purgeTargets`, `uninstallRuntime`. Hook removal is `removeHooksWhere` over `scriptNameIn(command, HOOK_SCRIPT_NAMES)`; the tasks folder is named by `TASKS_SUBDIR` from `tasks.ts`. |\n| `apps/maestro/src/core/hook-arbitration.ts`                  | —     | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook` and (`185`) the session-name hook's `pluginCopyStandsDown`. Also the helpers install and uninstall share: `scriptNameIn` (is this command one of our scripts: `.claude/scripts/` path **and** whole-basename match), `removeHooksWhere` (strip matching hooks, pruning only entries and events WE emptied) and `realPathOrResolved`. |\n| `apps/maestro/src/core/approval-guard.ts`                    | —     | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`) behind `maestro-approval-guard.js`. Not a manifest file. |\n| `apps/maestro/src/core/shell-commands.ts`                    | —     | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. Not a manifest file. |\n| `apps/maestro/src/core/skill-resolve.ts`                     | 91    | `walkProjectSkillIds`/`resolveProjectSkillPath`/`isRootSkillPath` (`061`) — see the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-install.js`                 | 1255  | The terminal implementation of the same manifest, including `syncProjectHandoffs()` and `syncProjectReports()` (`059`). Its `HOOK_REGISTRATIONS`/`STATIC_ASSETS`/`runtimeAssets` are `module.exports`ed with **no side effect** (`060`) — everything that touches a project sits behind `require.main === module` — so the uninstaller can `require` them instead of keeping a second manifest. |\n| `plugins/maestro/scripts/maestro-uninstall.js`               | 351   | The terminal implementation of the same removal — `require`s its hook-script and asset lists from `maestro-install.js` (`060`). |\n| `plugins/maestro/scripts/maestro-step0.js`                   | 174   | The orchestrator's Step 0 as a hook (`UserPromptExpansion` on `maestro`, `PreToolUse` on `Skill`). Runs the readiness check and the agent-fork check (the two rows below) and answers in the shape each event accepts; `install` exits 2 and blocks the invocation. `190`: the project checked is resolved from any folder inside it (`projectDirFor`), not assumed to be `cwd`. |\n| `plugins/maestro/scripts/maestro-enable-task-routing.js`     | 102   | `047`'s addition, dual-registered the same way (`UserPromptExpansion` on `to-maestro-tasks`, `PreToolUse` on `Skill`, sharing that matcher's block with `maestro-step0.js`). Injects nothing — its only effect is flipping `maestro.json`'s `use_maestro_tasks` to `true` on the first `/to-maestro-tasks`. |\n| `plugins/maestro/scripts/maestro-check-runtime.cjs`          | 281   | The readiness check itself — `checkRuntime(projectDir)`, which the hook `require`s. Its `require.main` CLI prints the same JSON, for a **person** debugging by hand; nothing in the orchestrator runs it. |\n| `plugins/maestro/scripts/maestro-step1-gates.cjs`            | 109   | `032`'s addition, and the first asset invoked by the *harness* rather than by a hook or the model: Step 1 injects it with `!`-prefixed command injection. Prints one line naming the start skills to run (from `start_skills`; `--for to_maestro_tasks` selects the other list); **exits 0 and writes no stderr under every input**, because a non-zero exit aborts the invocation. |\n| `plugins/maestro/scripts/maestro-end-skills.cjs`              | 50    | `089`'s addition — same harness-invoked, exit-0 contract, for Step 7: prints the `end_skills.maestro` list as one line. Requires `lib/maestro-skill-lists.cjs`, also a `STATIC_ASSET`. |\n| `plugins/maestro/scripts/maestro-step4-gate.cjs`              | 80    | `046`'s addition — same harness-invoked, exit-0-unconditional contract, for Step 4: resolves `use_maestro_tasks` and prints a line naming `/to-maestro-tasks` when on, a neutral line when off. |\n| `plugins/maestro/scripts/maestro-agent-forks.cjs`            | 127   | Step 0's *second* check (`031`) — `list`/`diff`/`update`/`keep`/`detach` over forked agents. `list` and `diff` write nothing. The hook calls `computeAgentSync` directly; this CLI is the user-facing half. |\n| `plugins/maestro/scripts/maestro-resolve-skill-path.cjs`     | 40    | `061`'s addition — a `STATIC_ASSET`, not a hook. See the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js`, `maestro-session-name.js` | 130, 89 | The other two dual-registered `HOOK_SCRIPTS` (post-mortem context, see `task-queue`; `113`'s deterministic session names, see `maestro-architecture`). Both are in `HOOK_REGISTRATIONS` and renamed `.cjs` on copy. The session-name plugin copy stands down through `pluginCopyStandsDown` (`185`), not `projectOwnsHook`. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | 244 | `130`'s `PreToolUse` hook, matcher `AskUserQuestion|SendMessage` since `132` (see `task-queue`, `maestro-architecture`); an install moves an entry still on the old `AskUserQuestion` matcher (`updateHookMatchers`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`; like the other dual-registered hooks the plugin copy stands down (`projectOwnsHook`) when the project registers it. `177` adds a second registration of the same script on `PostToolUse` (`AskUserQuestion`), in `HOOK_REGISTRATIONS` and the plugin's `hooks.json`; `addMissingHooks` keys on event and script, so an install adds the PostToolUse entry beside the PreToolUse one. `190`: it resolves the project from any folder in a checkout or task worktree, and asks the user when it cannot tell whether a review stop applies. |\n| `plugins/maestro/scripts/maestro-manager-question-gate.js` | — | `266`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`). Logic is `core/manager-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-worker-question-gate.js` | — | `250`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`), not the guards' exemption. Logic is `core/worker-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-handback-gate.js` | 109 | `275`'s `PreToolUse` hook, matcher `SubagentHandback\\|SendMessage`: refuses a workflow subagent's unroutable hand-back once per run (see `maestro-architecture`'s hooks sub-concept). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`); it fails open. Logic is `core/handback-gate.ts`, reached through the `maestro-session` lib. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | — | `194`'s `PreToolUse` hook, matcher `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`APPROVAL_GUARD_MATCHER`, `REPL` since `187`). Denies a session any touch of the approval records and signing key, except the manager's own calls. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry. Like the channel write guard it is EXEMPT from the plugin-copy stand-down (`122`), so both copies run. Its decision logic is `core/approval-guard.ts`. The sandbox allow-list also excludes the manager's `approve`, `approval-escalate` and `approval-check` commands (`maestro-sandbox-allow.cjs`). |\n| `plugins/maestro/scripts/maestro-secret-guard.js` | — | `233`'s `PreToolUse` hook, matcher `Read\\|Edit\\|MultiEdit\\|Write\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`SECRET_GUARD_MATCHER`). Acts only when `MAESTRO_WORKER_RUNTIME=docker`; on the host it exits at once. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Unlike the channel write guard it is not exempt from the plugin-copy stand-down (`122`), so the plugin copy stands down when the project registers it. |\n| `plugins/maestro/scripts/maestro-session-heartbeat.js` | 156 | `141`'s `SessionStart` hook: spawns a detached watcher that keeps the session's `heartbeat` fresh for claim liveness (see `task-queue`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry beside `maestro-session-name` on `SessionStart`; the plugin copy stands down (`projectOwnsHook`). Re-spawns itself as `process.execPath __filename`, so the `.cjs` copy works unchanged. |\n| `plugins/maestro/scripts/maestro-epic.cjs`, `maestro-workflow-spec.cjs`, `maestro-resume-target.cjs` | — | Orchestrator- or skill-invoked `STATIC_ASSETS` (`084`, `063`, `039`), not hooks. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | — | **Plugin path only** (`209`): not in `STATIC_ASSETS`, so no `.claude/scripts` copy and parity does not cover it. `to-maestro-tasks` runs it as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. Its `./lib/maestro-tasks.cjs` is a copied asset. |\n| `plugins/maestro/scripts/maestro-sandbox-allow.cjs` | 314 | Not part of the install: the sandbox allow-list the `maestro-install`/`maestro-update` skills dry-run (install step 5; update step 1, run before the installer since its versioned `excludedCommands` entry goes stale on a plugin update) and `maestro-uninstall` `--remove`s. Writes only `.claude/settings.local.json`, and only when the **user** runs the printed `applyCommand` — never the session. `--herdr` (`127`) is an explicit opt-in adding herdr's socket (`allowWrite`; `allowUnixSockets` unless `allowAllUnixSockets` is effectively `true`) and a herdr binary under `$HOME` (`allowRead`). The JSON's `herdr.present` is true when every herdr entry is already in settings (a hand-written `~/...` and the absolute `$HOME/...` count as one entry); `maestro-update` decides the opt-in question from `herdr.ask` (which folds `herdr.present` and the decline record in); `maestro-install` decides from `herdr.present` alone and does not read the decline record, so an install still asks after a No. Neither uses `upToDate`, which a plugin update makes false. `herdr.inUse` is true when any of `socketExists` (the socket is visible to the sandboxed script), `herdrEnv` (`HERDR_ENV=1`) or `settingsEntries` (`[{file,kind,value}]`, herdr entries already in settings) holds; the skills read it instead of `command -v herdr`, which fails under the sandbox because the binary is hidden unless `allowRead` lists it, so a failed `command -v` is never \"not installed\" — they print that herdr is running but the sandbox can't see it, with the `--herdr` apply command. `herdr.unparseableSettings` (`[{file,error}]`) lists settings files that exist but do not parse; `allowAllUnixSockets` reads as unset from them. Plain `--apply` leaves earlier herdr entries alone; plain `--remove` takes them too; `--remove --herdr` takes only them. A No is remembered in `.claude/maestro-sandbox/herdr-decline.json` (`--decline-herdr`; the directory's own `*` `.gitignore`, never a settings file), keyed by a fingerprint of the entries the opt-in would add: while it matches, the dry run's `herdr.ask` is `false` and `herdr.declined` is `true`; a record for a different set shows as `herdr.declineStale`; `--ask-herdr` ignores it for one run; `--apply --herdr` clears it. The installer and a purge-and-reinstall never touch that directory; deleting it is the reset. `--user-settings` (`309`) is a second, read-only opt-in: it adds `allowRead` entries for `settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`, so a sandboxed command can see them (an env block in them then becomes readable to every sandboxed command in the project, host workers included; the offer text says so). It follows the herdr pattern: plain `--apply` never adds it, plain `--remove` takes it out, `--remove --user-settings` takes only it, and a No is recorded in `.claude/maestro-sandbox/user-settings-decline.json` (`--decline-user-settings`, `--ask-user-settings` to ask again; `--apply --user-settings` clears it). The JSON gains `hiddenUserSettings` (files the sandbox hides; empty outside it; `null` when the rule could not run) and a `userSettings` block (`optIn`, `files`, `hidden`, `ask`, `declined`, `offer`). While a hidden file could decide a setting, `sandboxEnabled`, `herdr.allowAllUnixSockets` and `herdr.ask` read `null` (unknown), never `false`. Per-file state comes from `maestro-task-status.cjs user-settings` (see `task-queue`). |\n| `plugins/maestro/hooks/hooks.json` | — | **One-for-one with `HOOK_REGISTRATIONS`.** `maestro-channel-write-guard.js` (`PreToolUse`, `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|REPL`, `REPL` since `187`) was plugin-only until `121`; it is now a `HOOK_SCRIPTS` entry and registered by the install too (`CHANNEL_GUARD_MATCHER`). Unlike the other dual-registered hooks its plugin copy does **not** stand down (`122`; fail-closed confinement hook). |\n| `plugins/maestro/.mcp.json`, `plugins/maestro/scripts/maestro-epic-channel.cjs` | — | `246`: the epic doorbell. `.mcp.json` registers the `epic` MCP server; it exposes one tool, `watch_epic`, and declares `claude/channel` (never permission-relay). Plugin-only: not in `HOOK_REGISTRATIONS` or `STATIC_ASSETS`, so no project copy and no stand-down. It reads the inbox through the plugin's `lib/maestro-epic.cjs` (`waitingInboxViews`, `newInboxViews`) and reads the channel flag from its parent `claude` command line. |\n| `plugins/maestro/skills/maestro-{install,update,uninstall}/` | 369   | The published skills that drive the terminal path (184 + 100 + 85).                           |\n\nSupporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by\n`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync), `render.ts` (the\nHANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`\n(`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of\n`decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,\n`test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,\n`test/core/install-unusable-config.test.ts` (both paths), `test/renderer/install-report-card.test.ts`,\n`test/renderer/dev-stub-install-hooks.test.ts` (the stub's hook ids equal `HOOK_REGISTRATIONS`).\n\n## Things that bite\n\n- **The hook scripts are renamed `.js` → `.cjs` on copy**, and it is load-bearing: inside a project\n  under `\"type\": \"module\"` node parses their `require()` as ESM and **fails the hook on every tool\n  call**. Adding a script to `HOOK_SCRIPTS` gets the rename; adding one to `STATIC_ASSETS` does not.\n  See the manifest sub-concept.\n- **A registration decides which copy of the hook runs**, not just whether the project is installed.\n  The plugin's copy stands down for exactly the hooks the project registers (the session-name hook\n  also needs the project copy's file on disk, `185`), so removing a\n  registration hands that hook back to the plugin rather than turning it off. Read the\n  hook-arbitration sub-concept before changing `HOOK_REGISTRATIONS` (in `hook-registrations.ts`) or how `hasHook()` matches. A\n  hook the plugin registers that is not in `HOOK_REGISTRATIONS` would have no project copy to\n  arbitrate and always run from the plugin; none exists today — `maestro-channel-write-guard.js` was\n  the last, closed by `121`. (It is also registered by the install, but deliberately never stands\n  down — `122`.) Keep `hooks.json` and `HOOK_REGISTRATIONS` identical.\n- **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install\n  report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks\n  the renderer bundle; `test/isolation.test.ts` fails first.\n- **The install writes HOOKS into `settings.json`, the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its\n  grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel\n  pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`\n  in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`\n  `Write(...)` rule never matched and is removed from both files. Installers also add `**/.claude/settings.local.json`\n  to the `.gitignore` `# Maestro` block. The grant exists because a skill's `allowed-tools` cannot cover a subagent's\n  writes. Do not add another allow rule without the same argument. `194` adds `APPROVAL_DENY_RULES` (`core/install.ts`)\n  to `permissions.deny`: `Read` and `Edit` on `~/.config/maestro/keys/**`, and `Edit` on\n  `~/.config/maestro/approvals/**`. Both installers merge them and both uninstallers remove them. See the manifest sub-concept. The rule stays unscoped\n  even though lanes are per-scope since `144`: confining reviewer/refactor to their OWN\n  `.claude/channels/<scope>/` is the channel write guard's job (it denies other scopes and the\n  legacy root), not the allow rule's.\n- **The skills must run `maestro-install.js` unquoted, on one line:**\n  `node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js . …` (`127`). The allow-list's\n  `excludedCommands` entry (`node <plugin>/scripts/maestro-install.js *`) matches the literal command\n  text, so the old quoted `\"${CLAUDE_SKILL_DIR}/../../scripts/…\"` form, or a `\\` line break, runs\n  sandboxed and fails with `EPERM` on `.claude/settings.json` / `.claude/skills/`.\n- **A script dropped from the manifest must be listed in `RETIRED_HOOK_SCRIPTS`.** Removing it from\n  `HOOK_REGISTRATIONS`/`runtimeAssets` only stops new installs getting it; an already-installed\n  project keeps the `settings.json` entry and the file, firing at a script nothing refreshes. Install\n  removes both (`hooksRemoved`, `retiredScriptsRemoved`) and uninstall still recognises the name.\n  `bash-validation.sh` (the old secrets-file read guard) is the first entry. The matching is now\n  uniform: install and uninstall both go through `scriptNameIn` + `removeHooksWhere`, so a retired\n  script is matched by whole basename under `.claude/scripts/`, exactly like a live one.\n- **Handoff templates are no longer copied assets at all (`033`).** `handoffAssets()` is gone;\n  `.claude/templates/handoffs/` is dead. What an install produces is\n  `.claude/handoffs/<sender>/<receiver>.md` via `syncProjectHandoffs()` — a sync, not a blind copy,\n  so a hand-edit is detected and preserved. Uninstall still sweeps the old directory purely to clear\n  pre-`0.4.2` orphans. See the manifest sub-concept.\n- **Rendering is a separate step from scaffolding**, always. The renderer _consumes_ `maestro.json`\n  and writes into `maestro/SKILL.md`, so both must already exist — hence\n  `maestro-render-orchestrator.cjs` runs afterwards, and `/maestro-update` is just those two steps\n  standalone.\n- **The seed is guarded on absence.** An existing `maestro.json` is the user's authored graph and is\n  never overwritten — by install, re-install, or refresh. An existing but corrupt or non-v3 one is\n  *refused* (`096`), not treated as absent: do not \"fix\" that by falling back to the seed.\n- **A lib a copied script `require`s must be in `STATIC_ASSETS`, and forgetting one fails silently\n  (`035`).** Every sqlite `require` sits inside a try/catch, so a missing lib is swallowed and the\n  tier it backed stops existing — for projects on their own copy only, while the plugin's copy keeps\n  answering from the marketplace cache. `install.test.ts` now scans for this. See the manifest\n  sub-concept.\n- **Changing the asset list makes every installed project stale exactly once.** `031` added two,\n  `032` one, `033` **removed ~23**, `035` two, `046` one, and more since (`063`, `084`, `089`, `113`;\n  the manifest was 37 files at `175`, 14 scripts + 11 libs + the cleanup + 11 hook scripts; `121` added the channel guard, `130` the review gate, `141` the heartbeat, `162` the drift script and seed lib, `175` the worker launcher script and lib, `193` the `maestro-skill-availability` lib that backs `maestro-task-status.cjs pr-plan`, `275` the hand-back gate; count from `STATIC_ASSETS`) — `shippedRuntimeId` moved each time and\n  every project reported stale on its next check and re-copied. Expected, and the only way a runtime\n  file ever arrives or leaves, but worth saying out loud because \"everything went stale after my\n  change\" reads like a bug. The digest is over the **manifest**, so this fires whether or not any\n  *existing* file changed.\n- **A plugin MCP server is delivered like a plugin hook (`246`).** `plugins/maestro/.mcp.json` starts `maestro-epic-channel.cjs` from `${CLAUDE_PLUGIN_ROOT}`, so an edit reaches a project only through a plugin version bump (`updating-maestro`). No install step writes it, and it has no `HOOK_REGISTRATIONS` entry, so there is no project copy to arbitrate with.\n- **`refreshStaleRuntime` never installs fresh**, because it fires on project _selection_ —\n  auto-installing would put Maestro into every repo the user happens to open. See the staleness\n  sub-concept for that and the other two answers to \"is this project current\".\n- **A `--purge` used to freeze `.claude/reports/` and `.claude/handoffs/` forever, silently\n  (`059`).** Purge deletes `maestro.json` and with it every tracking entry, but never those two\n  directories, so their files looked `untracked` to `decideSync` and stayed `unchanged` on every\n  reinstall after that. Fixed with a sixth verdict, `adopt`. See the uninstall-and-purge sub-concept.\n- **A skill id an install discovers is not necessarily one the Skill tool can invoke (`061`)**, and\n  before `056` a monorepo could be seeded with no skills at all and never know it. See the\n  skill-discovery sub-concept.\n\n## Relationships\n\n- `[[agent-fork-sync]]` (in `apps/maestro/.claude/skills`) — what the two runtime assets\n  `031` added to the manifest actually do, and why they are copied into the project rather\n  than run from `${CLAUDE_PLUGIN_ROOT}`.\n- `maestro-architecture` — what the installed files then _do_ inside a session. It links here for\n  the pipeline rather than describing it.\n- `updating-maestro` — the debugging companion: why a change to a script or hook isn't reaching a\n  project. This skill is what an install writes; that one is why a copy is stale.\n- `task-queue` — `.claude/maestro-tasks/` is user-authored content that a purge reports on and\n  **never deletes** without its own second opt-in.\n- [`maestro-config-model`](../../../apps/maestro/.claude/skills/maestro-config-model/SKILL.md) —\n  `defaultV3Config` is what a first install seeds, and `runtimeVersion` is the field it stamps.\n\n## Sub-concepts\n\n- [The manifest](sub-concepts/manifest.md) — every file and hook an install writes, and why each is\n  where it is.\n- [Two implementations](sub-concepts/two-implementations.md) — what the app and the terminal path\n  each do that the other doesn't, and what the differential and parity tests pin.\n- [Staleness and refresh](sub-concepts/staleness.md) — three different answers to \"is this project\n  current\", and which one runs where.\n- [Uninstall and purge](sub-concepts/uninstall-and-purge.md) — the two levels, and why the\n  asymmetry with install is deliberate.\n- [Hook arbitration](sub-concepts/hook-arbitration.md) — which copy of a hook runs when both\n  delivery paths are live, and the three decisions behind the rule.\n- [Skill discovery and resolution](sub-concepts/skill-discovery.md) — which skill ids a fresh seed\n  finds, and why a discovered id can still get \"Unknown skill\" from the Skill tool.\n",
+    "contentHash": "sha256:5df162e9b6b04e81da9caf297a2d187ddcbe3608ef6188b6ff0993e9afa29e13"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.72",
-    "extracted_at": "2026-12-14T19:31:02.669Z",
+    "extracted_at": "2026-12-14T21:16:54.159Z",
     "files": {
       "apps/maestro/src/core/detect.ts": "sha256:05047829307f85a0bd19f8bb1a05c94de8366cccb10440a738c869c7a71aae7e",
       "apps/maestro/src/core/discovery.ts": "sha256:5c020d6ca76f4dc73534b517323e40f415d37b4216f0a4a3d3417c0400c42e67",
@@ -8165,7 +7738,7 @@
       "apps/maestro/src/core/runtime-version.ts": "sha256:0a3795f6d0642f0657bde9a14d69a984a1bb3c9c70337c802770261d7a007a6c",
       "apps/maestro/src/core/uninstall.ts": "sha256:256a9f7be816c7c23b25436dcf9328a0583b233ace3f3076b0e6f1bffa43f317",
       "apps/maestro/src/renderer/src/components/install-report-card.tsx": "sha256:5d553b5c3b486a1c033daec92c88ba4ff346bcef4909d69c467972882ce2f893",
-      "apps/maestro/src/renderer/src/routes/maestro.tsx": "sha256:e031e75886b0a8c1c69d92dd06fc9ed98c0ab3f6cdd36d60ec5f5608e19ac57b",
+      "apps/maestro/src/renderer/src/routes/maestro.tsx": "sha256:c5398dbc18616ef65c0c8ec6735e675738fbc366f84c3ea89ce2ef5265e1b1ad",
       "apps/maestro/src/renderer/src/utils/install-context.tsx": "sha256:20b2a4603378c43a82207611534b2d88ebb8c1acfe7ccd8fa6438da2fd2e1122",
       "apps/maestro/src/renderer/src/utils/maestro.ts": "sha256:132eb5ffb509ff1e4928912cffe969aa61fd468cfbfc8af3319eb48773c57b8d"
     }

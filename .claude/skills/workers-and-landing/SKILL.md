@@ -1,10 +1,10 @@
 ---
 name: workers-and-landing
-description: "Core modules behind epic workers and landing: the worker container (image, mounts, secrets, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when a worker's env file or credentials folder is refused, when a worker_image Dockerfile fragment is refused, when an approval is not accepted, or when a merge is refused."
+description: "Core modules behind epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when a worker's env file or credentials folder is refused, when a worker_image Dockerfile fragment or a worker_services entry is refused, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "3.8"
-  last-update: 038b254aaa312364ee9985deeb67380b7cf95601
+  version: "3.9"
+  last-update: 451b6e78ada83dc8d5a36cc0fd7cc7111fbe0b28
 ---
 
 # Workers and landing
@@ -31,7 +31,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 | File | What it holds |
 | --- | --- |
-| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. `286`: `worker_image`, `parseWorkerImage` (apt, rust, node and the `dockerfile` fragment path), `checkDockerfileFragment` (the one fragment checker), `readDockerfileFragment` (reads it from the main checkout; `gatherImageSpec` calls it), and the app's read and save, `workerImageView`/`workerImageSave` (the save keeps `node` and `dockerfile` as the file holds them). |
+| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. `286`: `worker_image`, `parseWorkerImage` (apt, rust, node and the `dockerfile` fragment path), `checkDockerfileFragment` (the one fragment checker), `readDockerfileFragment` (reads it from the main checkout; `gatherImageSpec` calls it), and the app's read and save, `workerImageView`/`workerImageSave` (the save keeps `node` and `dockerfile` as the file holds them). `287`: the pure half of `worker_services`: `parseWorkerServices` (shape), `checkWorkerServices` (against `docker compose config --format json`: unknown name, `container_name` on any started service, `network_mode` on a listed one), `servicesOverrideYaml` (drops published ports, un-fixes named networks and volumes with `!reset`, adds the maestro-owned network), `servicesProjectName`/`servicesProjectPrefix`, `composeFilesIn` (always the main checkout), the `compose*Args` builders, `composeVersionProblem` (2.24+), and `workerRunArgs`' `services` input (network, label, `MAESTRO_WORKER_SERVICES`). `313`: `workerRuntimeView`, the `/maestro` page's resolved worker-runtime slice (never throws; `null` config reads the defaults). |
 | `worker-prune.ts` | `runPrune`, the docker side of `prune`, and `parsePruneReport` for the app. |
 | `worker-lock.ts` | `acquireWorkerLock`: one lock per project for an image build and a real prune. |
 | `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
@@ -135,6 +135,10 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   into maestro's next line. A change to how lines are joined, trimmed or split must keep that agreement; the
   heredoc rule over-refuses on purpose. With no fragment set, the Dockerfile and the image tag are unchanged
   (`imageTagInputs` adds `dockerfile` only when set).
+- **A worker's services run the main checkout's compose file (`287`).** A branch that edits its service
+  setup is tested against main's version until it lands; `servicesOriginNote` prints that at every start.
+  The services project name must stay the same at start, stop, resume, finish and prune, or `prune` loses
+  track of a running worker's services.
 - **Ignored-mode Docker launch (`222`).** The launcher's prepare step (`worker-worktree` with
   `MAESTRO_WORKER_RUNTIME=docker`) copies the ignored task file and `.claude` runtime into the worktree; the
   worker's claude starts in the main checkout, where that `.claude` exists. Checked by a test only, not by

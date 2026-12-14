@@ -14,7 +14,9 @@ describe("the manager plain questions card on /maestro (266)", () => {
   it("reads and saves through the plain-questions IPC and re-renders from the returned view", () => {
     expect(ROUTE).toContain("window.maestro.data.managerPlainQuestions()");
     expect(ROUTE).toContain("window.maestro.project.managerPlainQuestions.set({ enabled })");
-    expect(ROUTE).toContain("setView(res.value)");
+    // `313`: loaded and saved through the shared settings-slice hook, which re-renders from main's returned view.
+    expect(ROUTE).toContain("useSettingsSlice<ManagerPlainQuestionsData, { enabled: boolean }>(");
+    expect(ROUTE).toContain("const { saved: view, busy } = slice;");
   });
 
   it("labels the toggle exactly", () => {

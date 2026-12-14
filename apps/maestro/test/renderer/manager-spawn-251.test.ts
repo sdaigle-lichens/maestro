@@ -15,7 +15,11 @@ describe("the worker spawning card on /maestro (251)", () => {
   it("reads and saves through the manager-spawn IPC and re-renders from the returned value", () => {
     expect(ROUTE).toContain("window.maestro.data.managerSpawn()");
     expect(ROUTE).toContain("window.maestro.project.managerSpawn.set(value)");
-    expect(ROUTE).toContain("setMaxText(String(res.value.maxParallelWorkers))");
+    // `313`: loaded and saved through the shared settings-slice hook; the draft is rebuilt from main's returned value.
+    expect(ROUTE).toContain("useSettingsSlice<ManagerSpawnData, { auto: boolean; maxText: string }>(");
+    expect(ROUTE).toContain(
+      "toDraft: (value) => ({ auto: value.autoSpawnWorkers, maxText: String(value.maxParallelWorkers) }),"
+    );
   });
 
   it("offers the toggle and the number input with a minimum of 1", () => {

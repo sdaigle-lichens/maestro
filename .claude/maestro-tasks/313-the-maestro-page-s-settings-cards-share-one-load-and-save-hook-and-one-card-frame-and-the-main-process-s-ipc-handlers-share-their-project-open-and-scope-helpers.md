@@ -36,3 +36,7 @@ Related, not in scope: task 213 unifies the duplicated core runtime helpers (isP
 ## Blocked by
 
 None — can start immediately
+
+## Manager direction
+
+- 2026-12-14 (user, at manager review m004): the six cards left frame-only (manager spawn, manager channels, manager plain questions, worker image, worker secrets, worker services) also move onto the shared settings-slice hook. Their six renderer tests may be rewritten beyond imports so they check the cards through the shared hook instead of pinning each card's own load and save source lines. Behaviour stays unchanged. Everything else in the round-1 brief stands.

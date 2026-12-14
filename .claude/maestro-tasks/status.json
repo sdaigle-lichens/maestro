@@ -2145,14 +2145,20 @@
     }
   },
   "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "worker-services"
+    "epic": "worker-services",
+    "landing": {
+      "result": "merged",
+      "sha": "4cd04be0e53bece34420cd5776d56a28493ebbb4",
+      "at": "2026-12-14T21:11:40.577Z"
+    }
   },
   "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "host-workers"
+    "epic": "host-workers",
+    "unmerged": true
   },
   "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md": {
     "status": "ready",

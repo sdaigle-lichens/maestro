@@ -11,7 +11,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { APPROVALS_DIR_ENV, APPROVALS_REL } from "./manager-approval.js";
+import {
+  APPROVALS_DIR_ENV,
+  APPROVALS_REL,
+  resolveApprovalsInManager,
+  resolveManagerApproval,
+} from "./manager-approval.js";
 import type { MaestroConfigV3 } from "./types.js";
 import { worktreeBranchFor, worktreePathFor } from "./worktree.js";
 import {
@@ -366,6 +371,27 @@ export function resolveWorkerCodeMode(cfg: MaestroConfigV3 | null): boolean {
   if (!cfg || cfg.version !== 3) return false;
   const v: unknown = cfg.worker_code_mode;
   return v === true && resolveWorkerRuntime(cfg) === "docker";
+}
+
+/** `313`: the /maestro page's read of the worker-runtime slice (IPC `data:worker-runtime` and its `set` reply). */
+export interface WorkerRuntimeView {
+  workerRuntime: WorkerRuntime;
+  managerApproval: boolean;
+  approvalsInManager: boolean;
+  workerCodeMode: boolean;
+}
+
+/**
+ * `313`: the resolved worker-runtime slice, each field through its one reader. Never throws: a `null`
+ * config (no project open, or no file) reads back the defaults (host, everything off).
+ */
+export function workerRuntimeView(cfg: MaestroConfigV3 | null): WorkerRuntimeView {
+  return {
+    workerRuntime: resolveWorkerRuntime(cfg),
+    managerApproval: resolveManagerApproval(cfg),
+    approvalsInManager: resolveApprovalsInManager(cfg),
+    workerCodeMode: resolveWorkerCodeMode(cfg),
+  };
 }
 
 /** The full model ids Code Mode accepts, by the alias that names their family. */

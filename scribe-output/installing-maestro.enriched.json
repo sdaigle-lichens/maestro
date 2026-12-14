@@ -57,22 +57,22 @@
     },
     {
       "_key": "0693d061ac966131db86706c8400a7aa",
-      "purpose": "The start and end skills section of the install page. It shows one ordered picker per list over the discovered skills, plus the landing-skill and PR-skill pickers after the Maestro end list. Each change saves the whole slice to maestro.json at once. The saved lists are read by the next /maestro run, not by anything on screen. Renders nothing until the saved lists have loaded.",
+      "purpose": "The start and end skills card: loads the skill-lists slice through useSettingsSlice and saves the whole slice on every pick (isDirty always true), refreshing skill-reference marks after a save. It shows one ordered picker per list plus the landing-skill and PR-skill pickers after the Maestro end list; the offered skills are loaded separately as read-only context. Changes take effect at the next run.",
       "inputs": [
-        "viewedRoot: the project root whose lists and skills are loaded"
+        "viewedRoot"
       ],
       "outputs": [
-        "the skill lists card element; a failed save shows an error toast"
+        "JSX card or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "config-slice",
-        "maestro-page",
-        "install-page-card"
+        "settings-slice"
       ],
       "sig_seen": "function SkillListsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "74090c234b541c36e49b13ac4337d16fdb1beb286c0094013188f7b804263437"
+      "hash_seen": "cb3ef5af1f789098f1aecd46359b2626e02540cf14aa8836252056342dd95b7c"
     },
     {
       "_key": "08bb8e1c0ab7689d0e71aef0c947664a",
@@ -234,6 +234,25 @@
       "hash_seen": "00ba5ed8dff0929071d882e610b3c2db536360c6221a52c327276791b91aefef"
     },
     {
+      "_key": "219b1f97ebd3c59ff9e9bc82535f9481",
+      "purpose": "Task routing card: a single checkbox for use_maestro_tasks, loaded and saved at once on every click through useSettingsSlice. The value is read by maestro-step4-gate.cjs at the next orchestration, not by the app.",
+      "inputs": [
+        "viewedRoot"
+      ],
+      "outputs": [
+        "JSX card or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "settings-slice"
+      ],
+      "sig_seen": "function TaskRoutingCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "ae3e846f7fb4f6a84f11e5a481f17a0721460f3b93fa640d375f59bfbd611252"
+    },
+    {
       "_key": "21bc17fd1d0af38101af2e3d9f0d0af6",
       "purpose": "The app's install of Maestro's runtime into a project. It refuses before any write on an unparseable settings file or an unusable maestro.json, then copies only the runtime assets that differ, rewrites hooks and permissions in settings, removes retired hooks and scripts, updates the gitignore and the local settings rule, seeds maestro.json on a first install, stamps the runtime version last, and syncs reports and handoffs. A second run changes nothing, and the report says whether anything changed.",
       "inputs": [
@@ -272,24 +291,40 @@
       "hash_seen": "3d73dda7832c459c58761b7d469b4db10b6fd858784bef8c631b5fdafe53ad55"
     },
     {
-      "_key": "267a66d9ba09eaed54c665b20c57867f",
-      "purpose": "The /maestro page's Manager channels card: toggles manager_channels through the manager-channels slice and shows the main-derived notices, marketplace and blocked-channels warnings and the manual start command.",
+      "_key": "24207079c013b40e47eed73f2892a0de",
+      "purpose": "Runs refreshReadiness only when the docker flag is set, and again when the project root or that function changes.",
       "inputs": [
-        "viewedRoot: the project the page is showing"
+        "docker: whether Docker is available",
+        "viewedRoot: the project root",
+        "refreshReadiness: the readiness refresh function"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948"
+    },
+    {
+      "_key": "267a66d9ba09eaed54c665b20c57867f",
+      "purpose": "Manager channels card: toggles manager_channels through useSettingsSlice, saving at once, and renders only main's returned view (notices, marketplace and blocked-channel warnings, manual start command), never the draft.",
+      "inputs": [
+        "viewedRoot"
       ],
       "outputs": [
-        "the card UI; a project:manager-channels:set call on toggle"
+        "JSX card or null"
       ],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "electron-shell-invariants"
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "install-page-card"
+        "settings-slice"
       ],
       "sig_seen": "function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "28edfeb8af86c8f4bf206540aafbf43b8da97d1820a440937e2b2af682f0b66e"
+      "hash_seen": "d251504d03e6f87c74f57773aa7edd92085c31ee913dbed57ea3fc0fd63d4d2c"
     },
     {
       "_key": "26991b6c7c98226564ccfc8d3aa1c1ad",
@@ -412,40 +447,43 @@
     },
     {
       "_key": "36cd03eb962de0b1e17af44499927b19",
-      "purpose": "Read-only card that lists each channel lane still holding a pending file, including pre-scope lanes shown as legacy. It only names what is waiting and delivers or sweeps nothing. Renders nothing when there are no pending lanes.",
+      "purpose": "Read-only list of channel lanes still holding a pending file (legacy unscoped lanes included), loaded with its own effect rather than the settings hook and drawn by ChannelLanes. Delivers or sweeps nothing, and renders nothing when no lane is pending.",
       "inputs": [
-        "viewedRoot: the project root whose pending lanes are loaded"
+        "viewedRoot"
       ],
       "outputs": [
-        "a ChannelLanes element, or null"
+        "ChannelLanes or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
       "document_ref": null,
       "tags": [
-        "install-page-card"
+        "read-only"
       ],
       "sig_seen": "function ChannelsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "a7d0c655331e3304bee1d6c6c78feff417907a70b19a217d8e3117e57201d12f"
+      "hash_seen": "67bf662b041fb5a156d786c9f1184d61bf64b2a33c63f19ac7635c33216b6a07"
     },
     {
       "_key": "373d4b0a9fcf5e577c7521608cda9383",
-      "purpose": "The /maestro page card for the worker runtime: edits host/docker, manager approval, approvals-in-manager and Code Mode, checks Docker readiness, and runs the worker image rebuild, prune dry run and the confirmed real prune, showing its report.",
+      "purpose": "Worker runtime card: the runtime, manager approval, approvals-in-manager and Code Mode fields are a useSettingsSlice draft saved by Save; Docker readiness, the image rebuild, the prune dry run and the confirmed real prune are the card's own calls outside the slice, with their output shown on the card.",
       "inputs": [
-        "viewedRoot: the project root the page shows"
+        "viewedRoot"
       ],
       "outputs": [
-        "the card element, or null"
+        "JSX card or null"
       ],
       "cross_concept_refs": [
-        "electron-shell-invariants"
+        "workers-and-landing",
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "maestro-page",
+        "settings-slice",
         "worker-runtime"
       ],
       "sig_seen": "function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "98d5cc6c5f84dd0b19a5b7e0552001e5da4dc11ff3e675fb67b002bc1aead220"
+      "hash_seen": "b6c5c8a1f015b6ccfa1fb0bed1fba11c6ebec1aa12e043a3981aac89a8796f77"
     },
     {
       "_key": "38a596b87428c976345a91dd95e597e9",
@@ -515,23 +553,22 @@
     },
     {
       "_key": "3f207a802b6dc346f7a9911fe7f15c1b",
-      "purpose": "The /maestro page's Worker spawning card: edits auto_spawn_workers and max_parallel_workers together and saves them through the manager-spawn slice, re-rendering from the value main returns.",
+      "purpose": "Worker spawning card: edits auto_spawn_workers and max_parallel_workers as one useSettingsSlice draft and saves them together; an invalid number is never dirty, so it is never sent, and the card re-renders from the value main returns.",
       "inputs": [
-        "viewedRoot: the project the page is showing"
+        "viewedRoot"
       ],
       "outputs": [
-        "the card UI; a project:manager-spawn:set call on Save"
+        "JSX card or null"
       ],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "electron-shell-invariants"
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "install-page-card"
+        "settings-slice"
       ],
       "sig_seen": "function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "ffc3ab69249bc4152121a19cd929bbb65f20fc7bb836170d28975e60ce8fc82b"
+      "hash_seen": "ca037137f90d6e4e249aa6c5f9cd6903663ad0c7fcd0ddc920db92077c231ad6"
     },
     {
       "_key": "3f5f641aca07d173e1bd9728cb218c2c",
@@ -689,21 +726,6 @@
       "hash_seen": "758d8a52b7402ba6262db6f9aad6626551819d7bfa551d53c16cda10c1a759d0"
     },
     {
-      "_key": "4bd421e93ed6d74db23f469f2a1f7cd9",
-      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
-    },
-    {
       "_key": "4be463fc0e197ea941f59f91a05541b1",
       "purpose": "Renders a stored worker_credentials env map back into the NAME=file lines the Worker secrets card's textarea edits; the inverse of parseCredentialsEnv.",
       "inputs": [
@@ -741,22 +763,22 @@
     },
     {
       "_key": "4cd3bcb52d09ae4211161350dc193bd1",
-      "purpose": "The worker-model section: a free-text field for the optional worker_model in maestro.json, which epic tooling passes as --model on each worker launch command. It saves only from the Save button or Enter. A blank value clears the setting, restoring the user's default model.",
+      "purpose": "Worker model card: a free-text draft of worker_model held by useSettingsSlice, saved only by the Save button or Enter (dirty when the trimmed draft differs). A blank value clears the setting, restoring the user's default model.",
       "inputs": [
-        "viewedRoot: the project root whose worker model is loaded"
+        "viewedRoot"
       ],
       "outputs": [
-        "the worker model card element; save writes the value through project.workerModel.set and shows an error toast on failure"
+        "JSX card or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "worker-runtime",
-        "config-slice",
-        "install-page-card"
+        "settings-slice"
       ],
       "sig_seen": "function WorkerModelCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "0ae5d96085973287b3ba0fed5c5de439d9084a33712b89f4d3e0861f27debce0"
+      "hash_seen": "3aa960d5267343fd7c10ae3548a8bfc8a6c2899070a17a0ce93583ac791cb219"
     },
     {
       "_key": "4d8e6d2009e7d195fcbf7a20a9c22b2b",
@@ -853,21 +875,6 @@
       "hash_seen": "c624cdb700b22358cee1c6d262762e24ca6d19ff491d23751f7899ee3c17172a"
     },
     {
-      "_key": "5c99168dfe2654201a84eb77e7ef658b",
-      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
-      "inputs": [
-        "refreshStatus: reloads the install status for viewedRoot"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "install-page-card"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
-    },
-    {
       "_key": "5f62b9ee8ae8113f57dbe8515db2be8d",
       "purpose": "Names the two sandbox filesystem lists a sandbox entry can be added to.",
       "inputs": [],
@@ -879,6 +886,21 @@
       ],
       "sig_seen": "type SandboxList = \"allowWrite\" | \"allowRead\";",
       "hash_seen": "dde325867fe94dd71fe077a296e1ca04ad53fb9edeb6446e06a98d0deaecec61"
+    },
+    {
+      "_key": "6127f25c4c39e384444dca20740b43dc",
+      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
     },
     {
       "_key": "61b8f02e935c69fff8645ea5db103892",
@@ -899,6 +921,43 @@
       ],
       "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir: string; projectDirEnv?: string }, event?: string): boolean",
       "hash_seen": "c4c087e8a073d7bf597f544034bdd64b4e81dc5991308d86b2a78908bd81644d"
+    },
+    {
+      "_key": "669ce903be776d4c4fed641e20e8aa4c",
+      "purpose": "Read-only notice counting forked agents whose body differs from their template, with a link to /agents for the review; it rewrites nothing and renders nothing when no fork has diverged. Uses its own frame, not SettingsCard.",
+      "inputs": [
+        "summary: AgentSyncSummary"
+      ],
+      "outputs": [
+        "JSX notice or null"
+      ],
+      "cross_concept_refs": [
+        "agent-fork-sync"
+      ],
+      "document_ref": null,
+      "tags": [
+        "read-only"
+      ],
+      "sig_seen": "function ForkedAgentsCard({ summary }: { summary: AgentSyncSummary }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "080f17513de5ea447f01382885018c3da391c272df8fb0151fa6de0da6e491ee"
+    },
+    {
+      "_key": "66e17d93ab9a7c8f3aa8c56ce0f5e86f",
+      "purpose": "One-time consent card after a first install that found categories missing from the Project Tags catalog: all are pre-checked, and Accept calls acceptUncatalogedProjectTag for each checked tag one after another (never in parallel, to avoid lost updates). Dismissing leaves project_tags as the install seeded it. Uses the SettingsCard frame only, not the settings-slice hook.",
+      "inputs": [
+        "tags: string[]",
+        "onDone(accepted)"
+      ],
+      "outputs": [
+        "JSX card"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-followup"
+      ],
+      "sig_seen": "function UncatalogedTagsCard({ tags, onDone }: { tags: string[]; onDone: (accepted: string[]) => void }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "217170b39c97683eb6ebdd7628fcb72945ae287232ff8f860ff582d1f4332a40"
     },
     {
       "_key": "6b39af5581b3ae69b78adde55509b56e",
@@ -937,27 +996,24 @@
     },
     {
       "_key": "6ccaef0c7afbb5a27ae0d83ba7300145",
-      "purpose": "The /maestro page card (285) that edits worker_env_file and worker_credentials for a Docker worker: loads them through data:worker-secrets, saves through project:worker-secrets:set (main re-validates with parseWorkerSecrets and rejects with its message), and shows only paths and variable names, never a secret value.",
+      "purpose": "Worker secrets card (285): edits worker_env_file, the credentials folder and its NAME=file lines as a useSettingsSlice draft saved by Save; main re-validates with parseWorkerSecrets and rejects with its message. Only paths and variable names are shown, never a secret value.",
       "inputs": [
-        "viewedRoot: the project root the page shows, used as the reload key"
+        "viewedRoot"
       ],
       "outputs": [
-        "the Worker secrets card, or nothing until the first load returns"
+        "JSX card or null"
       ],
       "cross_concept_refs": [
-        "electron-shell-invariants",
-        "maestro-config-model",
-        "workers-and-landing"
+        "workers-and-landing",
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "maestro-page",
-        "worker-secrets",
-        "settings-card",
-        "callMain"
+        "settings-slice",
+        "worker-secrets"
       ],
       "sig_seen": "function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "07b56eca36c5bad795f47a7bf182e044b181ed42036d453e9888f12281935452"
+      "hash_seen": "ff37f279e264ad494a6ab77f1d100100b2f72e3c849349ba56a99442df521e94"
     },
     {
       "_key": "6e376a3f144e897dcf3acd01c372d441",
@@ -1064,6 +1120,25 @@
       "hash_seen": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0"
     },
     {
+      "_key": "7c735528dac8fa9fdbe4fcb32dcc1ce5",
+      "purpose": "Post-install Project tags card: loads the project's selected tags and the catalog through useSettingsSlice and saves the whole selected list at once on every checkbox toggle. Renders nothing until the slice has loaded.",
+      "inputs": [
+        "viewedRoot"
+      ],
+      "outputs": [
+        "JSX card or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "settings-slice"
+      ],
+      "sig_seen": "function ProjectTagsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "84a4bff501b7afcee78778bf6e7ab8dfa2808cbc73881a94147d9c0c80d92b65"
+    },
+    {
       "_key": "7ca23f3843ed122bb2e3388fb5a9d2b6",
       "purpose": "Removes the hooks of retired scripts from the settings in place, counting a command as Maestro's only when it points into the scripts folder and names a retired script.",
       "inputs": [
@@ -1145,20 +1220,24 @@
     },
     {
       "_key": "80e179e6134e761d7f5abd42f7639b1d",
-      "purpose": "The /maestro page card that edits the project's worker_image apt packages and Rust version, shows the Dockerfile fragment path read-only, keeps node and dockerfile as the file holds them, and shows the stored value's refusal when it is invalid.",
+      "purpose": "Worker image tools card: edits worker_image apt packages and the Rust version as a useSettingsSlice draft saved by Save or Enter, shows the Dockerfile fragment path read-only, and shows the stored value's refusal when it is invalid; main re-validates with parseWorkerImage.",
       "inputs": [
-        "viewedRoot: the project shown"
+        "viewedRoot"
       ],
       "outputs": [
-        "React element"
+        "JSX card or null"
       ],
       "cross_concept_refs": [
-        "workers-and-landing"
+        "workers-and-landing",
+        "maestro-config-model"
       ],
       "document_ref": null,
-      "tags": [],
+      "tags": [
+        "settings-slice",
+        "worker-image"
+      ],
       "sig_seen": "function WorkerImageCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "50dbd16f8a9ed4243c5a406d421d83d9b15c0b754104aacb606de3b9dc5e7ecd"
+      "hash_seen": "7e83414206a9f33724a36a9427d2c711a8da2043a78d2675df149c941203278f"
     },
     {
       "_key": "841af118914da1a73622e77a4cf367e0",
@@ -1176,23 +1255,6 @@
       ],
       "sig_seen": "function shippedRuntimeVersion(pluginRoot?: string): string",
       "hash_seen": "216886202d5caefa613b07fb18772c2ba420015d7ff80ce8080447480a3ed6cc"
-    },
-    {
-      "_key": "88c81eed84900b3cac3242caed170c6f",
-      "purpose": "Runs refreshReadiness only when the docker flag is set, and again when the project root or that function changes.",
-      "inputs": [
-        "docker: whether Docker is available",
-        "viewedRoot: the project root",
-        "refreshReadiness: the readiness refresh function"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-runtime"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948"
     },
     {
       "_key": "891c138e6dc050404dbc6b5e1a63df5e",
@@ -1317,6 +1379,22 @@
       "hash_seen": "95689eef5b4a06143d60ebb3bd69f8c06996b3aff53416fbb68487d56e66d091"
     },
     {
+      "_key": "929cf5d7ee546cde4d5dff13809f6801",
+      "purpose": "Adds a window keydown listener that calls onCancel when Escape is pressed, but only while busy is false. The listener is removed on cleanup.",
+      "inputs": [
+        "busy: suppresses the Escape handler while true",
+        "onCancel: called when Escape is pressed"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b"
+    },
+    {
       "_key": "936777ef272dc838fcb690a73822ac45",
       "purpose": "Decides whether a running hook copy should stand down because the project's own settings.json or settings.local.json registers its project-local twin on the event, never true for the project's own copy.",
       "inputs": [
@@ -1335,22 +1413,6 @@
       ],
       "sig_seen": "function projectOwnsHook(scriptPath: string, cwd: string, event?: string): boolean",
       "hash_seen": "e1a3d4764117b253c4d452ecef66439cda2f36175c228aaf88fbecb6cdc2fb56"
-    },
-    {
-      "_key": "984d80d20aa2df95c9aa080ebd0a1b68",
-      "purpose": "Adds a window keydown listener that calls onCancel when Escape is pressed, but only while busy is false. The listener is removed on cleanup.",
-      "inputs": [
-        "busy: suppresses the Escape handler while true",
-        "onCancel: called when Escape is pressed"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "install-page-card"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b"
     },
     {
       "_key": "98c4d3125cff63024fb8c57219269524",
@@ -1507,23 +1569,22 @@
     },
     {
       "_key": "b179dd27c1a9bedf7c2cd5f26fbeca6e",
-      "purpose": "Install-page card for the manager_plain_questions setting (266): loads its view, and a checkbox saves only that key through its own slice so epic managers ask questions as plain marked text.",
+      "purpose": "Manager plain questions card (266): a checkbox for manager_plain_questions, saved at once through useSettingsSlice and rendered from main's returned view.",
       "inputs": [
-        "viewedRoot: the project root shown on the page"
+        "viewedRoot"
       ],
       "outputs": [
-        "the card, or null until loaded"
+        "JSX card or null"
       ],
       "cross_concept_refs": [
         "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "install-page-card",
-        "config-slice"
+        "settings-slice"
       ],
       "sig_seen": "function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "075f88db403fb1559f1a4748a0c54bba9361efaae8279f502f0c817e9d16febc"
+      "hash_seen": "247e7ac50ae2616777df92ad21d4d911a054d25c93f2190938da2cf6263ba1ed"
     },
     {
       "_key": "b6e955612307d95985c781e7d1d8ff5d",
@@ -1560,6 +1621,21 @@
       ],
       "sig_seen": "function dedupeById(items: T[]): T[]",
       "hash_seen": "bd64d79afa7944befff0367e0b7602cb0924dc783c595b1c66fd6d32cb4f4266"
+    },
+    {
+      "_key": "b821d002c4accdd4c2b81c9c74c2c35e",
+      "purpose": "Splits one text field into names separated by spaces or commas, dropping empties; shared by the apt-packages and compose-services fields.",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "string[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function wordList(text: string): string[]",
+      "hash_seen": "0eb0c53c0048d09f0dcbf38b0b8c4290a6f5547111adc0594d9b993bf6207ef2"
     },
     {
       "_key": "ba86c53e751e29f5136c5af1866904bc",
@@ -1867,6 +1943,24 @@
       "hash_seen": "ca0236cadfdc888302f554489cafbe48339bb9d58f7f57c80bda63810d9a57c4"
     },
     {
+      "_key": "d89e069a8d786a18633c1a176c57657c",
+      "purpose": "Shows the result of an uninstall or purge on the /maestro page: what was removed or deleted (hooks, session files, the legacy agent setting, purged files, the task queue when opted in) and what was kept, so the two uninstall levels are visible. Uses its own frame rather than SettingsCard because it is a one-off report with no settings slice.",
+      "inputs": [
+        "report: UninstallReport"
+      ],
+      "outputs": [
+        "JSX card"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "purge"
+      ],
+      "sig_seen": "function RemovalCard({ report }: { report: UninstallReport }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "e4331562aa50b444193e58ce02fc7787732f3e95a088359975e112f6840254f7"
+    },
+    {
       "_key": "d8ab7141f0cb9530987e546bb44eaab3",
       "purpose": "Adds the approval deny rules missing from the deny list in place, leaving existing rules alone; does nothing when the deny list is absent.",
       "inputs": [
@@ -1919,21 +2013,22 @@
     },
     {
       "_key": "dd3ddb62c2db1ae4804a7bf2796a5062",
-      "purpose": "Settings card for what happens when a note needing a reply reaches an epic whose manager is closed. It has a mode select and an 'Always open' list of epic slugs that may be opened without asking. Edits stay local until Save, and the card renders nothing until the saved data loads.",
+      "purpose": "Closed managers card: edits open_closed_managers (ask, auto, never) and the always-open epic list as a useSettingsSlice draft; removing an epic or changing the mode takes effect only on Save.",
       "inputs": [
-        "viewedRoot: the project root whose settings are loaded"
+        "viewedRoot"
       ],
       "outputs": [
-        "the closed managers card element; save writes the mode and always-open list through project.openClosedManagers.set"
+        "JSX card or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "config-slice",
-        "install-page-card"
+        "settings-slice"
       ],
       "sig_seen": "function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "28bf2f67b02d13479c6ec9782ac436016e5ba517f32570c976b36bded9a390ef"
+      "hash_seen": "08fc0381501c6f7353f80ac58a43d14957c30d7b827b5678f0d3bb1e44b81c1e"
     },
     {
       "_key": "dea8e2d56fae751b8eb06375b24e8bba",
@@ -2089,6 +2184,21 @@
       "hash_seen": "48bc02d7823133a0c70af6857fe22dc4fc2be984c40634231074d7c463a0b2dd"
     },
     {
+      "_key": "f65d3210a5742ddaeeac021ef291d09c",
+      "purpose": "SkillListsCard's effect that loads the discovered skills for the viewed project (getToolsData through callMain) as the pickers' offered choices, ignoring a result that arrives after the project changed.",
+      "inputs": [
+        "viewedRoot"
+      ],
+      "outputs": [
+        "skills state"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "a8a3d96303751a1a40402e0e4bea61ef8a0a1be107f95688d5a24f97a2a4a6b6"
+    },
+    {
       "_key": "f8b053f81c1499189588512acdda63d4",
       "purpose": "Returns the (possibly new) permissions object and the current allow or deny list to add rules to, or null when permissions or the list has an unexpected shape the installer must not repair.",
       "inputs": [
@@ -2105,6 +2215,21 @@
       ],
       "sig_seen": "function permissionList(settings: Settings, key: PermissionKey): { perms: Partial<Record<PermissionKey, unknown>>; rules: unknown[]; } | null",
       "hash_seen": "ee01c5409d0bc82394f96885467dbd3990fbc9482b4935fb7a1dc7eb342597ee"
+    },
+    {
+      "_key": "fd3854258326b8fa2325c31e7a84f9b7",
+      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
+      "inputs": [
+        "refreshStatus: reloads the install status for viewedRoot"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
     },
     {
       "_key": "fd5d6a2d0916d4e8f1e7123d1004fc23",
@@ -2128,27 +2253,24 @@
     },
     {
       "_key": "fdbefce101d4b30af1d1f31e4287aeb5",
-      "purpose": "The /maestro page card (287) that edits worker_services, the main checkout's compose services maestro starts as per-worker sidecars for a Docker worker: names are split on spaces or commas, saved through project:worker-services:set (main checks the shape with parseWorkerServices and rejects with its message), and an invalid stored value is reported, not shown; whether each name exists is the launcher's check at launch.",
+      "purpose": "Worker services card (287): edits worker_services as a space- or comma-separated useSettingsSlice draft saved by Save or Enter; main checks the shape with parseWorkerServices, an invalid stored value is reported rather than shown, and whether each name exists in the main checkout's compose file is the launcher's check at launch.",
       "inputs": [
-        "viewedRoot: the project root the page shows, used as the reload key"
+        "viewedRoot"
       ],
       "outputs": [
-        "the Worker services card, or nothing until the first load returns"
+        "JSX card or null"
       ],
       "cross_concept_refs": [
-        "electron-shell-invariants",
-        "maestro-config-model",
-        "workers-and-landing"
+        "workers-and-landing",
+        "maestro-config-model"
       ],
       "document_ref": null,
       "tags": [
-        "maestro-page",
-        "worker-services",
-        "settings-card",
-        "callMain"
+        "settings-slice",
+        "worker-services"
       ],
       "sig_seen": "function WorkerServicesCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "2d9c322571817f3784a5513630425b1d702612dafcdfaaf574107052f29ed1d0"
+      "hash_seen": "ff9b81f15feaaab46c29143f447d761e5ba1df8fa1382496c27f157fc6d3dfe4"
     }
   ],
   "edges": [
@@ -2225,6 +2347,10 @@
       "reason": "findMaterializedFiles calls filesUnder at line 116 to enumerate the files under the directory."
     },
     {
+      "_key": "0f5735a67dce3a4b4c2a0162c857d4a2",
+      "reason": "Renders one ordered picker per skill list row."
+    },
+    {
       "_key": "0f64001c77916dd83abdc2ddfcda6aa5",
       "reason": "It builds the maestro.json path near the end (line 429) so the report can say whether the config file was kept."
     },
@@ -2263,6 +2389,10 @@
     {
       "_key": "15fde11d7b3991a043e2d4b787aea694",
       "reason": "installRuntime returns a refusal report, writing nothing, when maestro.json is unusable."
+    },
+    {
+      "_key": "167f4da0462dab5ea37a79f0263bd16b",
+      "reason": "Parses the variables text so the dirty check compares normalised lines."
     },
     {
       "_key": "1766443f62e2b5be475980fe1564d646",
@@ -2337,6 +2467,10 @@
       "reason": "addSandboxReadWrite takes the settings object it changes as a Settings type."
     },
     {
+      "_key": "2c4de0635ef7766ddd3ba6c9b3d7ef3f",
+      "reason": "Loads the discovered skills that the pickers offer."
+    },
+    {
       "_key": "2d67073a22afe8ebe602a82199700461",
       "reason": "installRuntime adds the channel-write allow rule to the settings it writes."
     },
@@ -2357,6 +2491,14 @@
       "reason": "It builds the absolute path of each session file before checking and removing it."
     },
     {
+      "_key": "31e8385b56eb21ebca4616c4767700d5",
+      "reason": "Splits the apt field into package names before saving."
+    },
+    {
+      "_key": "32e4fc873ec0460b7e6fa57917ee1d7e",
+      "reason": "Reads Docker readiness through callMain so a failure shows as an error line."
+    },
+    {
       "_key": "33024eed8554ba2aadaaeaa7c6cb3182",
       "reason": "discoverSkills collects the skills of every installed plugin."
     },
@@ -2375,6 +2517,14 @@
     {
       "_key": "35ffbdbd8a579ab8f9731d7a28ca6c28",
       "reason": "uninstallRuntime calls removeMaestroHooks at line 379 to strip Maestro's hook registrations from settings."
+    },
+    {
+      "_key": "3686eb5d2c5187ddd9add96dcaf010c4",
+      "reason": "Normalises the apt field so the dirty check ignores separators."
+    },
+    {
+      "_key": "36e6495d8e35ce21217d4fae0a72377a",
+      "reason": "Normalises the services field so the dirty check ignores separators."
     },
     {
       "_key": "37435377da364026861b0ff1f2fec474",
@@ -2411,6 +2561,10 @@
     {
       "_key": "3c01e7315e55b17ef4dc1c9af41e9e8d",
       "reason": "installRuntime writes back the config with filled-in skill lists on a re-install of an older config."
+    },
+    {
+      "_key": "3c4241d7afcde75bec7f91883b6233fc",
+      "reason": "Runs the image rebuild or prune dry run through callMain and toasts a failure."
     },
     {
       "_key": "3c59930da85572ed84d4c8ce2e624530",
@@ -2513,6 +2667,10 @@
       "reason": "discoverSkills takes its project skills and their id collisions from the whole-tree discovery."
     },
     {
+      "_key": "53e0386a59af3140382358653489f883",
+      "reason": "Wraps the skills load so an IPC failure is a result, not a throw."
+    },
+    {
       "_key": "5476caabeb0fda5f4b424c17771a23f4",
       "reason": "installRuntime calls updateHookMatchers to rewrite hook matchers that predate the current ones."
     },
@@ -2523,6 +2681,10 @@
     {
       "_key": "551971d1b9d2b58361e26d20f64c2a19",
       "reason": "installStatus checks whether maestro.json exists for the configFile flag."
+    },
+    {
+      "_key": "55ce5160b4345e285acb27f8c4aebf05",
+      "reason": "Renders both sides of the dirty check in the same normalised text form."
     },
     {
       "_key": "5673a4c0f7f8f93786f602e9686344a0",
@@ -2601,6 +2763,10 @@
       "reason": "discoverVibeRules turns the CLI's list output into rule ids."
     },
     {
+      "_key": "63283a4f599719f93a3d212d1ea0eabd",
+      "reason": "Loads the pending lanes through callMain, keeping the card hidden on failure."
+    },
+    {
       "_key": "63fd08c63851ede215818aac27222dda",
       "reason": "installRuntime locates the orchestrator skill path it installs into."
     },
@@ -2625,6 +2791,10 @@
       "reason": "installRuntime removes hook registrations for retired scripts from settings."
     },
     {
+      "_key": "69f1f23dc887dd922075a6869d96fc1a",
+      "reason": "Shows one readiness line (daemon reachable)."
+    },
+    {
       "_key": "6b12f64024753a1fc9efa2a98d288b82",
       "reason": "It renders one ordered picker per list row in the card."
     },
@@ -2647,6 +2817,10 @@
     {
       "_key": "6dee19acc76b607ada41dcedf8e6aae6",
       "reason": "The plugin copy yields only when a candidate checkout registers the hook itself."
+    },
+    {
+      "_key": "6e91b97842beb9b58a855c3d374cb184",
+      "reason": "Turns the variables text into the map the save IPC takes."
     },
     {
       "_key": "6f3af21f9090320b8f1f0a4b23d7e20b",
@@ -2741,6 +2915,10 @@
       "reason": "Reads saved agent types, to give each seeded agent its type (developer by default)."
     },
     {
+      "_key": "7ace2e1115e4e1d809983935feec44d7",
+      "reason": "Turns the saved slice into the per-row id lists the pickers show."
+    },
+    {
       "_key": "7ae16f46b2f387441b431ea2d8702caa",
       "reason": "installStatus declares its settings local as the shared Settings type."
     },
@@ -2795,6 +2973,10 @@
     {
       "_key": "8698336c3f185970755bbac6c774ee1f",
       "reason": "It reads the current project from the project context, which is the source of viewedRoot."
+    },
+    {
+      "_key": "87f29f2e44b06785446c9c2e73a6d028",
+      "reason": "Splits the services field into names before saving."
     },
     {
       "_key": "88615b1e0bd4e9471a3e4f0e7f587dad",
@@ -3061,6 +3243,10 @@
       "reason": "uninstallRuntime calls pruneEmptyDirs at line 434 to remove directories emptied by the removal."
     },
     {
+      "_key": "b7fed0b258f53c4010f41da55beeb77d",
+      "reason": "Renders the saved credentials map as the editable NAME=file text."
+    },
+    {
       "_key": "b8386da90e6a5024334d8d17d97bb75d",
       "reason": "removeChannelAllowRule takes the settings object it changes as a Settings type."
     },
@@ -3083,6 +3269,10 @@
     {
       "_key": "bcd40dad24ffd6174721582443a8fa89",
       "reason": "discoverProjectRules lists the .md rule files in each directory's .claude/rules folder."
+    },
+    {
+      "_key": "bcde67038c05040bdc74c787233209fe",
+      "reason": "Shows the other readiness line (token file present)."
     },
     {
       "_key": "bd135733da7ac7dc0e78d2cc90c3cf8d",
@@ -3129,6 +3319,10 @@
       "reason": "installRuntime calls localSettingsPathFor to find the settings.local.json path."
     },
     {
+      "_key": "c4c6d77346efebe3d7f2957c80ca442d",
+      "reason": "Each checked tag is added through callMain so a failed IPC call becomes an error toast instead of a throw."
+    },
+    {
       "_key": "c4d115d5c1c1cc22729057be922cce5a",
       "reason": "readSettings casts the parsed object to the shared Settings type after validation."
     },
@@ -3171,6 +3365,10 @@
     {
       "_key": "cb4ec7dc448b06981a2b306745c234f8",
       "reason": "uninstallRuntime calls findMaterializedFiles at line 458 to report handoff files left behind in the result."
+    },
+    {
+      "_key": "cb9969d66bf6e95ae252566ab7e13c52",
+      "reason": "Builds the next slice with one list replaced, which is then saved whole."
     },
     {
       "_key": "cc3ba4d738f66a9bf4f5eacdb7c0865a",
@@ -3323,6 +3521,10 @@
     {
       "_key": "ea6a7f33eae41105cb0ecb1630272f4e",
       "reason": "projectOwnsHook calls settingsRegisterScript to check whether the project registers the twin on an event."
+    },
+    {
+      "_key": "eb48ebb6b2261dab7a0639ef814c2133",
+      "reason": "Runs the confirmed real prune through callMain and toasts a failure."
     },
     {
       "_key": "eb8c3348e75cb8e60f8e34cbfd00b32b",

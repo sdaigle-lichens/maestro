@@ -313,6 +313,73 @@
       "topic": "live-probe setup",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T20:22:13.515Z",
+      "description": "worker-worktree SANDBOX-BLOCKED again for 314 and 315; user ran git worktree add by hand",
+      "evidence": "worker-worktree output for 314/315; settings.local.json lacks the 310 exclusion",
+      "topic": "310 exclusion not applied",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T21:13:17.490Z",
+      "description": "A commit or merge approval is keyed only by task, stop and commit, with no purpose, expiry or single use. Approvals the user gave at 038b254a for task 315's throwaway live check would silently approve the real implementation commit made later from the same commit, and approveStop refuses a second answer there, so the user had to remove the records by hand.",
+      "evidence": "r030, r031, r032, r033; manager-approval.ts findApproval/checkApproval/stopCommitFor",
+      "topic": "approval record not single-use",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p026",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T21:13:17.635Z",
+      "description": "The 218 advance-branch helper only fast-forwards, and the sandbox refuses update-ref, so a host worker cannot move its branch back after a throwaway commit; the user had to run the reset.",
+      "evidence": "r033",
+      "topic": "sandbox cannot undo a helper advance",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p027",
+      "source": {
+        "kind": "worker",
+        "task": "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md",
+        "session": "host-workers-314"
+      },
+      "at": "2026-12-14T21:23:36.275Z",
+      "description": "Backend's first audit missed snapshotCheckout's git diff HEAD in landing.ts (same pattern it fixed elsewhere); reviewer caught it, costing a fix loop and a second refresh:runtime.",
+      "evidence": "reviewer HANDOFF: FAIL: backend code — landing.ts:655 diffNames(git, top, [HEAD]) without --",
+      "topic": "incomplete audit",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p028",
+      "source": {
+        "kind": "worker",
+        "task": "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md",
+        "session": "host-workers-314"
+      },
+      "at": "2026-12-14T21:23:36.689Z",
+      "description": "worktree setup stopped on a leftover empty read-only .git/config.lock (sandbox placeholder) in the main checkout; the user had to remove it by hand.",
+      "evidence": "maestro-task-status: worktree stopped before any git step: .git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox placeholder lock",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
