@@ -90,6 +90,14 @@ The user suggests the "Backend - Simple" workflow for 305. 305 landed on 2026-12
 
 The user said not to re-run the epic end boundary after 305.
 
+### Merge plan, seventh batch (309; added 2026-12-13 from 306's m009 follow-ups, user-picked, merged into one task)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| 2 | 309 sandboxed user-settings readers + read-access opt-in | `main` (origin/HEAD), after 306 merges (`blockedBy` 306) | 309 bumps the maestro plugin patch | `plugin.json` (whoever merges later rebases), `maestro-update/SKILL.md`, `maestro-manager/SKILL.md` (with 306), `maestro-sandbox-allow.cjs`, `maestro-task-status.cjs`, `.claude/scripts` mirrors |
+
+Decisions for 309 (user, 2026-12-13): the three follow-ups are one task; the opt-in is offered read access to the user settings files rather than a `!` step per launch; host workers can read the file too (Test B: a worktree session inherits the main checkout's local settings), accepted since the user keeps no secrets there. The user's `.claude/settings.local.json` now holds `"~/.claude/settings.json"` in `sandbox.filesystem.allowRead`, added by hand for the tests.
+
 ### Handover (2026-12-13, manager maestro-mgr-26b3a118 closing)
 
 - No workers are running and no reports are waiting. 301, 302 and 305 are merged and their workers are finished and cleaned up.

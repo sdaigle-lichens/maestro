@@ -71,3 +71,22 @@ Proposed message:
     settings file as hidden when SANDBOX_RUNTIME=1 and the plugin has a user-scope install record:
     those skills go to unconfirmed with a `!` re-check command. Outside the sandbox, missing keeps
     today's behaviour. Bumps the maestro plugin to 0.16.69.
+
+## Merge request (task-306 at f237c732 into main)
+
+Committed after approval r023, then rebased onto main 95587cf9 with these user-approved conflict
+resolutions: plugin.json and maestro.json `runtimeVersion` set to 0.16.71 (main was at 0.16.70);
+`scribe-output/maestro-architecture.ast.json` regenerated with `code-graph extract --all`. The commit
+message still says 0.16.69, which is now out of date.
+
+Verified: `tested --base 95587cf9` ran `pnpm verify` on f237c732 and recorded it GREEN. Full
+verification green on it.
+
+Merge plan (`merge-plan`, READY):
+- main is 6 commits ahead of the branch; the merge is clean (no conflicts).
+- Bookkeeping files the merge commits on its own: the epic's EPIC.md, inbox r024 and state.json,
+  and .claude/maestro-tasks/status.json.
+- Step 1, the merge itself (SANDBOX-BLOCKED, so the user runs it with `!`):
+  `CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge 306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md`
+- It merges with --no-ff, removes the worktree and the branch, and runs the verification again,
+  because main moved since the recorded run.

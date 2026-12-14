@@ -2065,5 +2065,12 @@
       "sha": "6f2e8dedcdf86ed69d5d618adffd8b4a7001c29b",
       "at": "2026-12-14T01:43:49.420Z"
     }
+  },
+  "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md": {
+    "status": "ready",
+    "blockedBy": [
+      "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md"
+    ],
+    "epic": "install-update-hygiene"
   }
 }

@@ -749,6 +749,36 @@
       "file": "inbox/r023-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
       "at": "2026-12-14T01:35:08.987Z",
       "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r024",
+      "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "file": "inbox/r024-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "at": "2026-12-14T01:57:01.768Z",
+      "from": "install-update-hygiene-306"
+    },
+    {
+      "kind": "ack",
+      "id": "r024",
+      "file": "inbox/r024-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "at": "2026-12-14T01:57:14.037Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "file": "inbox/r025-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "at": "2026-12-14T01:57:29.039Z",
+      "from": "install-update-hygiene-306"
+    },
+    {
+      "kind": "ack",
+      "id": "r025",
+      "file": "inbox/r025-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "at": "2026-12-14T01:58:48.161Z",
+      "by": "maestro-mgr-8958b133"
     }
   ],
   "boundaries": {
@@ -781,6 +811,12 @@
       "base": "4c7500a2f2ce7cb8515c99940c8ce65c3a93ac29",
       "result": "green",
       "at": "2026-12-13T23:36:21.456Z"
+    },
+    "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md": {
+      "commit": "f237c732485d09768a70b00df714b1cf72b2bbbd",
+      "base": "95587cf906efd262707cc2e98f7994b0f60a007e",
+      "result": "green",
+      "at": "2026-12-14T01:56:45.073Z"
     }
   }
 }
