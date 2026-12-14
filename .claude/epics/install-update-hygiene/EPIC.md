@@ -98,9 +98,17 @@ The user said not to re-run the epic end boundary after 305.
 
 Decisions for 309 (user, 2026-12-13): the three follow-ups are one task; the opt-in is offered read access to the user settings files rather than a `!` step per launch; host workers can read the file too (Test B: a worktree session inherits the main checkout's local settings), accepted since the user keeps no secrets there. The user's `.claude/settings.local.json` now holds `"~/.claude/settings.json"` in `sandbox.filesystem.allowRead`, added by hand for the tests.
 
-309 done (r027, 2026-12-14): commit 80019455, verify green. Its `user-settings` command contract is in the task-queue skill, "User settings visibility (309)". Possible follow-up, not yet a ticket: `userSettingsFiles()` is duplicated in `maestro-sandbox-allow.cjs` and `maestro-task-status.cjs`, while the task-queue doc says callers must not keep a copy.
+309 done (r027, 2026-12-14): commit 80019455, verify green. Its `user-settings` command contract is in the task-queue skill, "User settings visibility (309)". Merged at 795b4733; worker finished. The `userSettingsFiles()` duplication became ticket 312 (below).
 
-Cross-epic (n011, 2026-12-14): host-workers task 310 is blocked by 309 (same files: `maestro-sandbox-allow.cjs`, `maestro-task-status.cjs` grant code, `sandbox.md`, maestro-manager step 4.0, `plugin.json`). When 309 merges, send host-workers' manager a note.
+Cross-epic (n011, 2026-12-14): host-workers task 310 is blocked by 309 (same files: `maestro-sandbox-allow.cjs`, `maestro-task-status.cjs` grant code, `sandbox.md`, maestro-manager step 4.0, `plugin.json`). Note n003 sent when 309 merged; 310 started.
+
+### Merge plan, eighth batch (312; added 2026-12-14, user-requested follow-up of 309)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| 1 | 312 one definition of the user settings file list | `main` (origin/HEAD) | 312 bumps the maestro plugin patch | `plugin.json` and `.claude/scripts` mirrors (shared with host-workers 310, running: whichever lands later rebases), `maestro-task-status.cjs` and `maestro-sandbox-allow.cjs` (310 edits other functions), task-queue SKILL.md |
+
+Decision (user, 2026-12-14): 312 runs with the "Backend - Simple" workflow.
 
 ### Handover (2026-12-13, manager maestro-mgr-26b3a118 closing)
 
