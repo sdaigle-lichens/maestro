@@ -2103,6 +2103,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "357748754dfb0224879a45d0ba2450ccaf97e4e8",
+      "at": "2026-12-14T14:05:54.487Z"
+    }
   }
 }
