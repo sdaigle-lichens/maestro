@@ -135,23 +135,23 @@
     },
     {
       "_key": "22361e4fdd4574f3ef23a3caa44033bb",
-      "purpose": "Merges one slice into a config through twelve explicit sliceType arms and no trailing else, so one view's save never clobbers another's fields and a forgotten slice is a no-op; worker and manager settings are normalised and their defaults stored as absence.",
+      "purpose": "Copies only the fields of one ConfigSlice onto the current config and re-stamps version 3: fourteen explicit sliceType arms with no else, so a forgotten slice is a no-op rather than a write to another slice's fields (287 adds worker-services: trimmed names kept, an empty list deletes the key).",
       "inputs": [
-        "current: the config as just read",
-        "input: the slice type and its fields"
+        "current: the config read from disk",
+        "input: one ConfigSlice"
       ],
       "outputs": [
-        "a new MaestroConfigV3 with only that slice's fields changed"
+        "the merged MaestroConfigV3"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "slice-merge",
-        "no-else-branch",
-        "default-as-absence"
+        "config-write",
+        "invariant"
       ],
       "sig_seen": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
-      "hash_seen": "84b21fc456d2ab07c1c0271852472cfee053c4f9a3f8252b664e01e2d63a6f64"
+      "hash_seen": "249675a98f2c65cc5e5796d62549df727f41759ffe967c83934115e592282f82"
     },
     {
       "_key": "2a9693f18900ba716aed47a74ba019fe",
@@ -227,6 +227,20 @@
       "hash_seen": "d98134f2f814d9bdb2df39ae01a76af0d9c3e4562c35c50da6bcf69254a1d065"
     },
     {
+      "_key": "3ddbd36740984006cb58c7780f94399f",
+      "purpose": "The worker-secrets slice (285): writes only worker_env_file and worker_credentials, validated by the caller with parseWorkerSecrets first.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "slice",
+        "worker-secrets"
+      ],
+      "sig_seen": "export interface MaestroWorkerSecretsSlice {",
+      "hash_seen": "3e8f1c000f463f390093cbe2ca6e1af58671df0b50eab274e2c7d244ed676b07"
+    },
+    {
       "_key": "3e9804086bc7997ac27fc04df703814c",
       "purpose": "The config slice that writes only the manager_plain_questions boolean; turning it off removes the key.",
       "inputs": [],
@@ -294,16 +308,19 @@
     },
     {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
-      "purpose": "The version-3 schema of .claude/maestro.json: available agents and skills, workflow instances, workflows, rules, and the optional report, handoff, skill-list, landing, worker, manager and verification settings.",
+      "purpose": "The schema of .claude/maestro.json: workflows, rules, skill lists and every project setting, including the Docker worker keys worker_image (with the 286 dockerfile fragment path), worker_env_file, worker_credentials and worker_services (287).",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "config-schema"
+        "schema",
+        "maestro-json"
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
-      "hash_seen": "b4db4046937aaab556288db4c23d3ed6fc27ae500f31f8cc172e8e2a6f4be569"
+      "hash_seen": "84b50f897226da7f01836302d650589b07f51c7322b7a47551c9a337a907bbc6"
     },
     {
       "_key": "4fb10ab20b00101756439720563f711e",
@@ -741,7 +758,7 @@
     },
     {
       "_key": "b0b1a8cf1c309ff83de6eed7691b2dbe",
-      "purpose": "Shape of a session's session.json: active workflow and generated instances, run_id, active_task (names the channel scope, 144), meeting and owner-run state, unread handoff_issues, pending_interim stops (160), handback_refusals the hand-back gate recorded per agent_id (275), resume_deliveries, the fallback plan and the session's name fields (113).",
+      "purpose": "The per-session session.json record (workflow, generated instances, run_id, plan, resume deliveries and, since 300, path_deliveries: channel files a cold start named by path, retired by that agent's SubagentStop); session state, deliberately not in maestro.json.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -749,10 +766,11 @@
       ],
       "document_ref": null,
       "tags": [
-        "session-state"
+        "session-state",
+        "schema"
       ],
       "sig_seen": "export interface MaestroSession {",
-      "hash_seen": "0413edbae20d21497ff465113761356801aaa03debe1e8394cd10102cd91f581"
+      "hash_seen": "07a7c900bbc8e3c5f86eb7816b3a276954a45c8741cc936e8477dc62d8ecf4d6"
     },
     {
       "_key": "b273ecdf3506f191f7b1d4d7a756d1be",
@@ -870,17 +888,17 @@
     },
     {
       "_key": "d2bd30d5eacd667ae42cdbc7a09af248",
-      "purpose": "Save payload of the worker-image slice, which writes only worker_image (apt packages, rust, node); the caller validates it with parseWorkerImage first, and an empty apt and a missing rust remove the key.",
+      "purpose": "The worker-image slice: writes only worker_image; node and dockerfile (286) are carried as given so a writer that edits only apt and rust passes them through unchanged.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "config-slice",
-        "worker_image"
+        "slice",
+        "worker-image"
       ],
       "sig_seen": "export interface MaestroWorkerImageSlice {",
-      "hash_seen": "ece47994ae4819b512147c0e3e2da96869256eba559446df97164f1ce060fa92"
+      "hash_seen": "71dcdc9a235540f65e158dbd488f965487aea156dd22f34ec1accf8ea544e145"
     },
     {
       "_key": "da1963b60ab7d5d4e3c1a17e37aa013d",
@@ -963,16 +981,18 @@
     },
     {
       "_key": "eb989359b956bcd0861ef264e58bdf29",
-      "purpose": "The union of the twelve slice saves, defined once so the config merge and the renderer's save over IPC accept the same slices.",
+      "purpose": "The union of the fourteen slice shapes a config:save may write, each tagged by sliceType; reports and handoffs deliberately have no member.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "slice-merge"
+        "slice-merge",
+        "schema",
+        "invariant"
       ],
       "sig_seen": "export type ConfigSlice =",
-      "hash_seen": "ad5cdb671362772a30ca9a448c2dbffa4b095b6a1cefa1523b06b51851172def"
+      "hash_seen": "6e065456addae4022a364068b2455946a800cf8bb52d5370840881256c09544e"
     },
     {
       "_key": "ed5ef882f73bfa4c601423309c3e3ce1",
@@ -1024,6 +1044,20 @@
       ],
       "sig_seen": "function duplicateAgentTypes(cfg: MaestroConfigV3 | null): ConfigIssue[]",
       "hash_seen": "5ac206f14373e63df7a3557dade5a2b7f17a624148282e11d41f0d8080795982"
+    },
+    {
+      "_key": "ff404ab3337081bf66a1fc4585da6e77",
+      "purpose": "The worker-services slice (287): writes only worker_services, validated by the caller with parseWorkerServices first; an empty list removes the key.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "slice",
+        "worker-services"
+      ],
+      "sig_seen": "export interface MaestroWorkerServicesSlice {",
+      "hash_seen": "1d21d8be7af6dde11adba007b751430fe31941cd8d3b290559357019921f0db2"
     }
   ],
   "edges": [

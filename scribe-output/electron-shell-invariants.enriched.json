@@ -86,6 +86,22 @@
       "hash_seen": "62df1b24cacdf934c63a7963fe17c9df160f67d744f7b2b6d5a4f88eeaf43683"
     },
     {
+      "_key": "1d534a307c709e87de95ebe227b2c1d4",
+      "purpose": "The IPC shape (287) of a project's worker_services: the compose service names in order, with invalid carrying the parseWorkerServices message when the stored value is malformed (reads never reject).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "worker-services"
+      ],
+      "sig_seen": "export interface WorkerServicesData {",
+      "hash_seen": "dbd2e029900e313d6ca10641ee217f64cd7ff58fc4e93d2efb674a319958e346"
+    },
+    {
       "_key": "359962e5b6d472a6f9be197a96f4d449",
       "purpose": "Runs after a project switch in main: broadcasts project:changed, retargets log and task tails, restarts the config watch, clears outstanding run previews and ends live pane sessions rather than re-pointing them.",
       "inputs": [
@@ -139,17 +155,18 @@
     },
     {
       "_key": "504798e63994fa669878f05bc6918ffb",
-      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one namespace grouping typed methods and event subscriptions by area (config, tasks, epics, claude and more), with no generic invoke escape hatch.",
+      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one method per IPC channel grouped by area (project setters such as workerServices.set, data readers such as data.workerServices), with no generic invoke escape hatch.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "ipc-boundary",
-        "process-isolation"
+        "ipc-contract",
+        "preload",
+        "process-boundary"
       ],
       "sig_seen": "export interface MaestroApi {",
-      "hash_seen": "d8f5372a40cdb2676bb529d42d7a8dae4c7f0da5632a5b01393b89276517cc58"
+      "hash_seen": "cf2c7ef0e66bcd55df08d35289058636756eb77d758e0918adb0647a49c6786a"
     },
     {
       "_key": "53e8de802fe1e44c53828c10cb6c4854",
@@ -166,6 +183,22 @@
       ],
       "sig_seen": "export interface WorkerDockerReadiness {",
       "hash_seen": "1add908fc16a1548e0ac837fc833cda9cfb2d6f7e8c5f37ce728749649fcac2d"
+    },
+    {
+      "_key": "56ba4fa8b88c622d26dbb580e7431f6e",
+      "purpose": "The IPC shape (285) of a project's worker secrets as the /maestro page edits them: env file path, credentials directory and the NAME-to-file map, with invalid carrying the message when the stored value fails parseWorkerSecrets.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "worker-secrets"
+      ],
+      "sig_seen": "export interface WorkerSecretsData {",
+      "hash_seen": "53e798f41115142adaeecc80935e20e47f45936ad293c956d8f8e37cf96a7a62"
     },
     {
       "_key": "56f9a8975d3414e8b53ba6c740cd9943",
@@ -349,21 +382,24 @@
     },
     {
       "_key": "c670afd5e2ad92c273898f575e8ce77b",
-      "purpose": "Registers every ipcMain handler as a thin adapter over src/core: project state, config saves by slice, installs, sessions, the task tail, the epic list and other data views; handlers may throw, so renderer callers go through callMain.",
+      "purpose": "Registers every ipcMain handler: thin adapters that read the current project root and call into src/core, including the per-setting data:/project:...:set pairs (287 adds worker-services, which re-validates with parseWorkerServices and saves only the worker-services slice).",
       "inputs": [],
-      "outputs": [],
+      "outputs": [
+        "side effect: ipcMain handlers for every IPC channel"
+      ],
       "cross_concept_refs": [
-        "installing-maestro",
         "maestro-config-model",
-        "task-queue"
+        "workers-and-landing",
+        "installing-maestro"
       ],
       "document_ref": null,
       "tags": [
-        "ipc-adapter",
-        "handlers-throw"
+        "main-process",
+        "ipc",
+        "adapter"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "f97a79a8d1ec45f1b52698585e196f04e404f107a7f71cca9b60329d4e0f3e5e"
+      "hash_seen": "7c65d0ff32d94e2a98498062033a42a4b271e5cefccc7fbe5098d9173b2d6d00"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",

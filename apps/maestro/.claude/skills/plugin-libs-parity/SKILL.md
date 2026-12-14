@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist."
 metadata:
   type: concept-skill
-  version: "3.59"
-  last-update: ed101dc76bbb0280e89047ab73c7a0edda908d2a
+  version: "3.60"
+  last-update: 81caa384b9d04169bde1ca00436e2f027ddddc7f
 ---
 
 # Core ↔ plugin parity
@@ -220,6 +220,16 @@ only and every hook already requires this bundle" argument:
   `settleInterimStops`), read by the SubagentStart/Stop hooks and `maestro-task-status.cjs handoff-issues`.
   It imports only `handoff-check.ts` and types; `isInterimStop`, `landedHandback` and `runProfile` come
   from `handoff-label.ts`, `agentRunStartedAt` from `handoff-payload.ts`. `fs`-free; the grep is still `0`.
+- `300` — all of the new `context-budget.ts` (`fitContext`, `contextBudget`, `spillPointer`,
+  `HOOK_OUTPUT_CAP`, `CONTEXT_BUDGET`, `CONTEXT_BUDGET_MARGIN`, `CONTEXT_BUDGET_ENV`, `CONTEXT_SEPARATOR`
+  and the `ContextPart`/`ContextTier`/`FitResult`/`SpilledPart` types: SubagentStart keeps its
+  `additionalContext` under Claude Code's 10,000-character hook-output cap by moving parts to files under
+  `<scope>/.context/<agent_id>/`), plus `contextDir` and `channelAbsPath` (`handoff-channels.ts`) and
+  `recordPathDeliveries`/`dropPathDeliveries` and the `DeliveryRecord` type (`resume-delivery.ts`: the
+  session's `path_deliveries`, channel files a cold start named by path). `maestro-inject-agent-context.js`
+  destructures all of them with no guard, and `maestro-subagent-log.js` (SubagentStop) requires
+  `dropPathDeliveries`, so a stale bundle leaves the SubagentStart hook calling `undefined`. The new module
+  imports only `fs` and `path`; the grep stays `0`.
 
 The argument is sound every time, and it is also how a bundle acquires a sqlite import by accident.
 Re-run `grep -c "node:sqlite" plugins/maestro/scripts/lib/maestro-session.cjs` → `0` after any
@@ -531,6 +541,16 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `maestro-epic` and `maestro-rule-move` regenerate too (`worker-runtime.ts` and the `config.ts` change). The
   app-only `workerImageView`/`workerImageSave` are not exported from the entry. No new imports; the grep
   stays `0`.
+- `287`: the new `worker-services.ts` (a Docker worker's compose services; it imports only
+  `worker-runtime.ts` and a type from `worker-prune.ts`, and the docker runner is injected) rides two
+  bundles. `maestro-worker-runtime` adds `parseWorkerServices` and `servicesProjectName` (`worker-runtime.ts`)
+  and `startWorkerServices`, `stopWorkerServices`, `pruneWorkerServices` and `runStepsHoldingServices`; the
+  launcher calls all of them as `rt.<name>` (start on launch and resume, stop on a normal exit, prune), so the
+  `216` test covers them. `maestro-epic` adds `parseWorkerServices`, `servicesProjectName`,
+  `removeWorkerServices` and `formatServicesRemoval`: `maestro-epic.cjs finish-worker` calls them for a
+  recorded Docker worker with no guard, so a stale epic bundle fails `finish-worker` with a `TypeError`.
+  `maestro-rule-move` regenerates too (the `worker-services` arm of `mergeSlice` in `config.ts`). No new
+  built-ins; the grep stays `0`.
 
 ## Why the build is so specific
 
