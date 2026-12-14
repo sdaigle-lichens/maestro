@@ -36,7 +36,10 @@ __export(maestro_worker_runtime_exports, {
   CODE_MODE_ENV: () => CODE_MODE_ENV,
   CODE_MODE_FILE: () => CODE_MODE_FILE,
   CONTAINER_APPROVALS_DIR: () => CONTAINER_APPROVALS_DIR,
+  CONTAINER_CREDENTIALS_DIR: () => CONTAINER_CREDENTIALS_DIR,
   CONTAINER_PNPM_STORE: () => CONTAINER_PNPM_STORE,
+  CREDENTIALS_DIR_ENV: () => CREDENTIALS_DIR_ENV,
+  CREDENTIALS_DIR_PATTERNS: () => CREDENTIALS_DIR_PATTERNS,
   EMPTY_TOOLCHAIN: () => EMPTY_TOOLCHAIN,
   GIT_REQUIRED_DIRS: () => GIT_REQUIRED_DIRS,
   GIT_WRITABLE_PATHS: () => GIT_WRITABLE_PATHS,
@@ -66,6 +69,8 @@ __export(maestro_worker_runtime_exports, {
   WORKER_WORKTREE_ENV: () => WORKER_WORKTREE_ENV,
   acquireWorkerLock: () => acquireWorkerLock,
   approvalsDir: () => approvalsDir,
+  checkEnvFileText: () => checkEnvFileText,
+  checkWorkerSecrets: () => checkWorkerSecrets,
   claudeJsonFor: () => claudeJsonFor,
   containerNameFor: () => containerNameFor,
   containerSettingsOverride: () => containerSettingsOverride,
@@ -99,6 +104,7 @@ __export(maestro_worker_runtime_exports, {
   isProcessAlive: () => isProcessAlive,
   knownMarketplacesJsonFor: () => knownMarketplacesJsonFor,
   latestTranscriptSession: () => latestTranscriptSession,
+  launcherEnvNames: () => launcherEnvNames,
   liftReadBlock: () => liftReadBlock,
   managedSettingsJson: () => managedSettingsJson,
   missingImageMessage: () => missingImageMessage,
@@ -111,10 +117,12 @@ __export(maestro_worker_runtime_exports, {
   parsePackageSpecs: () => parsePackageSpecs,
   parseProbeOutput: () => parseProbeOutput,
   parseTagInputsLabel: () => parseTagInputsLabel,
+  parseWorkerSecrets: () => parseWorkerSecrets,
   pinPlugins: () => pinPlugins,
   planPrune: () => planPrune,
   pnpmStoreVolumeName: () => pnpmStoreVolumeName,
   projectLabelFor: () => projectLabelFor,
+  protectedPathReason: () => protectedPathReason,
   readConversationCodeMode: () => readConversationCodeMode,
   readLockOwner: () => readLockOwner,
   readStateFile: () => readStateFile,
@@ -124,6 +132,7 @@ __export(maestro_worker_runtime_exports, {
   refreshRuntimeWords: () => refreshRuntimeWords,
   removeWorkerModules: () => removeWorkerModules,
   removeWorkerTranscripts: () => removeWorkerTranscripts,
+  reservedEnvReason: () => reservedEnvReason,
   resolveApprovalsInManager: () => resolveApprovalsInManager,
   resolveCodeModeModel: () => resolveCodeModeModel,
   resolveManagerApproval: () => resolveManagerApproval,
@@ -697,6 +706,8 @@ function workerMounts(input) {
     for (const m of moduleMounts(input.worktreePath, input.modules.hostDir, input.modules.dirs)) mounts.push(m);
   if (input.pnpmStoreVolume)
     mounts.push({ source: input.pnpmStoreVolume, target: CONTAINER_PNPM_STORE, readonly: false });
+  if (input.credentialsDir)
+    mounts.push({ source: input.credentialsDir, target: CONTAINER_CREDENTIALS_DIR, readonly: true });
   return mounts;
 }
 function moduleFolderName(rel) {
@@ -862,6 +873,12 @@ function workerRunArgs(o) {
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
+  if (o.mounts.some((m) => m.target === CONTAINER_CREDENTIALS_DIR)) {
+    args.push("-e", `${CREDENTIALS_DIR_ENV}=${CONTAINER_CREDENTIALS_DIR}`);
+    for (const [name, file] of o.credentialsEnv ?? [])
+      args.push("-e", `${name}=${import_node_path5.default.posix.join(CONTAINER_CREDENTIALS_DIR, file)}`);
+  }
+  if (o.envFile) args.push("--env-file", o.envFile);
   for (const m of o.mounts) args.push("-v", mountArg(m));
   const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, import_node_path5.default.basename(o.taskRel)));
   args.push("-w", o.repoRoot, o.tag, "claude");
@@ -873,6 +890,246 @@ function workerRunArgs(o) {
 }
 function worktreeMountPath(repoRoot, filename) {
   return worktreePathFor(repoRoot, filename);
+}
+var CONTAINER_CREDENTIALS_DIR = "/run/maestro-credentials";
+var CREDENTIALS_DIR_ENV = "MAESTRO_CREDENTIALS_DIR";
+var WORKER_ENV_FILE_KEY = "worker_env_file";
+var WORKER_CREDENTIALS_KEY = "worker_credentials";
+var RESERVED_ENV_NAMES = ["HOME", "PATH", "NODE_PATH"];
+var RESERVED_ENV_PREFIXES = ["ANTHROPIC_", "CLAUDE_"];
+var ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+var CREDENTIAL_FILE = /^[\w.@+-]+(?:\/[\w.@+-]+)*$/;
+var ENV_FILE_MAX_BYTES = 1024 * 1024;
+function envNamesOf(args, tag) {
+  const out = [];
+  const end = args.indexOf(tag);
+  for (let i = 0; i < (end < 0 ? args.length : end); i += 1)
+    if (args[i] === "-e" && i + 1 < args.length) out.push(args[i + 1].split("=")[0]);
+  return out;
+}
+function launcherEnvNames() {
+  const tag = "maestro-reserved-probe:tag";
+  const repoRoot = "/probe/repo";
+  const worktreePath = "/probe/repo-task-1";
+  const mounts = [
+    CONTAINER_APPROVALS_DIR,
+    containerTranscriptDir(repoRoot),
+    CONTAINER_PNPM_STORE,
+    CONTAINER_CREDENTIALS_DIR
+  ].map((target) => ({ source: "/probe/source", target, readonly: true }));
+  const names = [
+    ...envNamesOf(
+      workerRunArgs({
+        tag,
+        name: "probe",
+        taskRel: ".claude/maestro-tasks/1-probe.md",
+        repoRoot,
+        mounts,
+        gitIdentity: { name: "probe", email: "probe" },
+        baseCommit: "probe",
+        codeMode: true
+      }),
+      tag
+    ),
+    ...envNamesOf(
+      workerPrepareArgs({ tag, name: "probe", filename: "1-probe.md", repoRoot, mounts, baseCommit: "probe" }),
+      tag
+    ),
+    ...envNamesOf(workerInstallArgs({ tag, name: "probe", worktreePath, mounts, command: ["true"] }), tag)
+  ];
+  return [...new Set(names)].sort();
+}
+function reservedEnvReason(name, launcherNames = launcherEnvNames()) {
+  if (RESERVED_ENV_NAMES.includes(name) || RESERVED_ENV_PREFIXES.some((p) => name.startsWith(p)))
+    return `${name} is reserved (ANTHROPIC_*, CLAUDE_*, HOME, PATH and NODE_PATH never come from a project setting)`;
+  if (launcherNames.includes(name)) return `${name} is set by the worker launcher itself`;
+  for (const own of launcherNames) {
+    const cut = own.indexOf("_");
+    if (cut > 0 && name.startsWith(own.slice(0, cut + 1)))
+      return `${name} is in the ${own.slice(0, cut + 1)}* names the worker launcher sets (such as ${own})`;
+  }
+  return null;
+}
+function expandSettingPath(value, home) {
+  return import_node_path5.default.normalize(value.startsWith("~/") ? import_node_path5.default.join(home, value.slice(2)) : value);
+}
+function isSettingPath(value) {
+  return import_node_path5.default.isAbsolute(value) || value.startsWith("~/");
+}
+function realOr(p) {
+  try {
+    return import_node_fs5.default.realpathSync(p);
+  } catch {
+    return import_node_path5.default.resolve(p);
+  }
+}
+function protectedPathReason(p, repoRoot, worktrees = []) {
+  const real = realOr(p);
+  const inside = (root) => real === root || real.startsWith(root.endsWith(import_node_path5.default.sep) ? root : root + import_node_path5.default.sep);
+  const repo = realOr(repoRoot);
+  if (inside(repo)) return `is inside the repository ${repo}`;
+  for (const wt of worktrees) {
+    const r = realOr(wt);
+    if (inside(r)) return `is inside the task worktree ${r}`;
+  }
+  const first = import_node_path5.default.relative(import_node_path5.default.dirname(repo), real).split(import_node_path5.default.sep)[0] ?? "";
+  const sibling = `${import_node_path5.default.basename(repo)}-task-`;
+  if (first.startsWith(sibling) && /^\d+$/.test(first.slice(sibling.length)))
+    return `is inside the task worktree ${import_node_path5.default.join(import_node_path5.default.dirname(repo), first)}`;
+  return null;
+}
+function parseWorkerSecrets(raw, ctx) {
+  const launcherNames = launcherEnvNames();
+  const where = (key, value) => {
+    if (!isSettingPath(value)) return `${key} must be an absolute path or start with ~/ (got "${value}")`;
+    if (!ctx) return null;
+    const why = protectedPathReason(expandSettingPath(value, ctx.home), ctx.repoRoot, ctx.worktrees);
+    return why ? `${key} (${value}) ${why}: keep secrets outside the repository and every task worktree` : null;
+  };
+  let envFile = null;
+  const e = raw?.worker_env_file;
+  if (e !== void 0 && e !== null && !(typeof e === "string" && e.trim() === "")) {
+    if (typeof e !== "string") return { ok: false, message: `${WORKER_ENV_FILE_KEY} must be a path string` };
+    const refused = where(WORKER_ENV_FILE_KEY, e.trim());
+    if (refused) return { ok: false, message: refused };
+    envFile = e.trim();
+  }
+  let credentials = null;
+  const c = raw?.worker_credentials;
+  if (c !== void 0 && c !== null) {
+    if (!isJsonObject(c))
+      return {
+        ok: false,
+        message: `${WORKER_CREDENTIALS_KEY} must be an object: { "dir": "<folder>", "env": { "NAME": "<file>" } }`
+      };
+    const dir = typeof c.dir === "string" ? c.dir.trim() : "";
+    const envRaw = c.env ?? {};
+    if (!isJsonObject(envRaw))
+      return {
+        ok: false,
+        message: `${WORKER_CREDENTIALS_KEY}.env must map variable names to file names in the folder`
+      };
+    if (!dir && Object.keys(envRaw).length)
+      return {
+        ok: false,
+        message: `${WORKER_CREDENTIALS_KEY}.env needs ${WORKER_CREDENTIALS_KEY}.dir, the folder its files are in`
+      };
+    if (dir) {
+      const refused = where(`${WORKER_CREDENTIALS_KEY}.dir`, dir);
+      if (refused) return { ok: false, message: refused };
+      const env = {};
+      for (const [name, file] of Object.entries(envRaw)) {
+        if (!ENV_NAME.test(name))
+          return {
+            ok: false,
+            message: `${WORKER_CREDENTIALS_KEY}.env: "${name}" is not a variable name (letters, digits and _, not starting with a digit)`
+          };
+        const reserved = reservedEnvReason(name, launcherNames);
+        if (reserved) return { ok: false, message: `${WORKER_CREDENTIALS_KEY}.env: ${reserved}` };
+        if (typeof file !== "string" || !CREDENTIAL_FILE.test(file) || file.split("/").some((s) => s === "." || s === ".."))
+          return {
+            ok: false,
+            message: `${WORKER_CREDENTIALS_KEY}.env.${name} must be a file name inside the folder (letters, digits, _ . @ + - and /, no ..)`
+          };
+        env[name] = file;
+      }
+      credentials = { dir, env };
+    }
+  }
+  return { ok: true, setting: { envFile, credentials } };
+}
+function checkEnvFileText(text, launcherNames = launcherEnvNames()) {
+  const names = [];
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i].replace(/^[ \t]+/, "");
+    if (!line || line.startsWith("#")) continue;
+    const n = i + 1;
+    if (/^export[ \t]/.test(line))
+      return {
+        ok: false,
+        line: n,
+        reason: 'starts with "export ", which docker --env-file keeps as part of the name: write NAME=value'
+      };
+    const eq = line.indexOf("=");
+    if (eq < 0)
+      return {
+        ok: false,
+        line: n,
+        reason: "has no =: docker would copy that variable from the launcher's own environment: write NAME=value"
+      };
+    const name = line.slice(0, eq);
+    if (!ENV_NAME.test(name))
+      return {
+        ok: false,
+        line: n,
+        reason: "does not start with a variable name (letters, digits and _, not starting with a digit) followed by ="
+      };
+    const first = line.charAt(eq + 1);
+    if (first === '"' || first === "'")
+      return {
+        ok: false,
+        line: n,
+        reason: `quotes the value of ${name}: docker --env-file keeps the quotes as part of the value; remove them`
+      };
+    const reserved = reservedEnvReason(name, launcherNames);
+    if (reserved) return { ok: false, line: n, reason: reserved };
+    names.push(name);
+  }
+  return { ok: true, names: [...new Set(names)] };
+}
+function checkWorkerSecrets(cfg, ctx) {
+  const stop = (message) => ({
+    ok: false,
+    message: `${message}; the worker was not started`
+  });
+  const parsed = parseWorkerSecrets(cfg, ctx);
+  if (!parsed.ok) return stop(parsed.message);
+  const launcherNames = launcherEnvNames();
+  const { setting } = parsed;
+  const statOf = (p) => {
+    try {
+      return import_node_fs5.default.statSync(p);
+    } catch {
+      return null;
+    }
+  };
+  let envFile = null;
+  let envNames = [];
+  if (setting.envFile) {
+    const p = expandSettingPath(setting.envFile, ctx.home);
+    const label = `${WORKER_ENV_FILE_KEY} (${p})`;
+    const st = statOf(p);
+    if (!st) return stop(`${label} does not exist`);
+    if (!st.isFile()) return stop(`${label} is not a regular file`);
+    if (st.size > ENV_FILE_MAX_BYTES) return stop(`${label} is larger than 1 MiB`);
+    let text;
+    try {
+      text = import_node_fs5.default.readFileSync(p, "utf8");
+    } catch {
+      return stop(`${label} cannot be read`);
+    }
+    const checked = checkEnvFileText(text, launcherNames);
+    if (!checked.ok) return stop(`${label} line ${checked.line} ${checked.reason}`);
+    envFile = p;
+    envNames = checked.names;
+  }
+  let credentials = null;
+  if (setting.credentials) {
+    const dir = expandSettingPath(setting.credentials.dir, ctx.home);
+    const label = `${WORKER_CREDENTIALS_KEY}.dir (${dir})`;
+    const st = statOf(dir);
+    if (!st) return stop(`${label} does not exist`);
+    if (!st.isDirectory()) return stop(`${label} is not a directory`);
+    const env = Object.entries(setting.credentials.env).sort(([a], [b]) => a.localeCompare(b));
+    const both = env.map(([name]) => name).filter((name) => envNames.includes(name));
+    if (both.length)
+      return stop(
+        `${both.join(", ")} set by both ${WORKER_ENV_FILE_KEY} and ${WORKER_CREDENTIALS_KEY}.env: keep each name in one of them`
+      );
+    credentials = { dir, env };
+  }
+  return { ok: true, envFile, credentials };
 }
 function tokenSetupMessage(tokenPath) {
   return [
@@ -1252,8 +1509,14 @@ var SECRET_FILE_PATTERNS = [
   "**/id_rsa*",
   "**/.npmrc"
 ];
+var CREDENTIALS_DIR_PATTERNS = [
+  `/${CONTAINER_CREDENTIALS_DIR}`,
+  `/${CONTAINER_CREDENTIALS_DIR}/**`
+];
 function secretFileDenyRules() {
-  return ["Read", "Edit"].flatMap((tool) => SECRET_FILE_PATTERNS.map((p) => `${tool}(${p})`));
+  return ["Read", "Edit"].flatMap(
+    (tool) => [...SECRET_FILE_PATTERNS, ...CREDENTIALS_DIR_PATTERNS].map((p) => `${tool}(${p})`)
+  );
 }
 var GUARDRAILS_RULE_EXCLUDE = "**/.claude/rules/guardrails.md";
 function managedSettingsJson() {
@@ -2014,7 +2277,10 @@ function queryAvailable(docker) {
   CODE_MODE_ENV,
   CODE_MODE_FILE,
   CONTAINER_APPROVALS_DIR,
+  CONTAINER_CREDENTIALS_DIR,
   CONTAINER_PNPM_STORE,
+  CREDENTIALS_DIR_ENV,
+  CREDENTIALS_DIR_PATTERNS,
   EMPTY_TOOLCHAIN,
   GIT_REQUIRED_DIRS,
   GIT_WRITABLE_PATHS,
@@ -2044,6 +2310,8 @@ function queryAvailable(docker) {
   WORKER_WORKTREE_ENV,
   acquireWorkerLock,
   approvalsDir,
+  checkEnvFileText,
+  checkWorkerSecrets,
   claudeJsonFor,
   containerNameFor,
   containerSettingsOverride,
@@ -2077,6 +2345,7 @@ function queryAvailable(docker) {
   isProcessAlive,
   knownMarketplacesJsonFor,
   latestTranscriptSession,
+  launcherEnvNames,
   liftReadBlock,
   managedSettingsJson,
   missingImageMessage,
@@ -2089,10 +2358,12 @@ function queryAvailable(docker) {
   parsePackageSpecs,
   parseProbeOutput,
   parseTagInputsLabel,
+  parseWorkerSecrets,
   pinPlugins,
   planPrune,
   pnpmStoreVolumeName,
   projectLabelFor,
+  protectedPathReason,
   readConversationCodeMode,
   readLockOwner,
   readStateFile,
@@ -2102,6 +2373,7 @@ function queryAvailable(docker) {
   refreshRuntimeWords,
   removeWorkerModules,
   removeWorkerTranscripts,
+  reservedEnvReason,
   resolveApprovalsInManager,
   resolveCodeModeModel,
   resolveManagerApproval,

@@ -54,6 +54,7 @@ import type {
   WorkerReadinessData,
   WorkerRuntimeData,
   WorkerImageData,
+  WorkerSecretsData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -1670,6 +1671,150 @@ function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
   );
 }
 
+/** `285`: `NAME=file` lines to the map the IPC takes; blank lines are skipped, a line with no `=` maps to "". */
+function parseCredentialsEnv(text: string): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) continue;
+    const eq = t.indexOf("=");
+    env[(eq < 0 ? t : t.slice(0, eq)).trim()] = eq < 0 ? "" : t.slice(eq + 1).trim();
+  }
+  return env;
+}
+
+function credentialsEnvText(env: Record<string, string>): string {
+  return Object.entries(env)
+    .map(([name, file]) => `${name}=${file}`)
+    .join("\n");
+}
+
+/**
+ * Worker secrets (`285`): `worker_env_file` and `worker_credentials` in `maestro.json`, temporary credentials
+ * for a Docker worker. Main re-validates with `parseWorkerSecrets` (shape, reserved names, a path inside the
+ * repository or a task worktree), rejects with its message, and the card re-renders from the returned value.
+ * Only paths and variable names are shown: no value from either file reaches the app.
+ */
+function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
+  const [saved, setSaved] = useState<WorkerSecretsData | null>(null);
+  const [envFile, setEnvFile] = useState("");
+  const [dir, setDir] = useState("");
+  const [envText, setEnvText] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const show = (value: WorkerSecretsData) => {
+    setSaved(value);
+    setEnvFile(value.envFile);
+    setDir(value.credentialsDir);
+    setEnvText(credentialsEnvText(value.credentialsEnv));
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.data.workerSecrets()).then((res) => {
+      if (!cancelled && res.ok) show(res.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedRoot]);
+
+  if (saved === null) return null;
+
+  const credentialsEnv = parseCredentialsEnv(envText);
+  const dirty =
+    envFile.trim() !== saved.envFile ||
+    dir.trim() !== saved.credentialsDir ||
+    credentialsEnvText(credentialsEnv) !== credentialsEnvText(saved.credentialsEnv);
+
+  const save = async () => {
+    if (!dirty || busy) return;
+    setBusy(true);
+    try {
+      const res = await callMain(() =>
+        window.maestro.project.workerSecrets.set({
+          envFile: envFile.trim(),
+          credentialsDir: dir.trim(),
+          credentialsEnv,
+        })
+      );
+      if (!res.ok) {
+        toast(<>Could not save worker secrets: {res.error}</>, { variant: "error" });
+        return;
+      }
+      show(res.value);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
+      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
+        <ShieldCheckIcon size={12} /> Worker secrets
+      </div>
+      <p className="text-[12px] text-maestro-muted m-0">
+        Temporary, least-privilege credentials for a Docker worker, saved as{" "}
+        <span className="font-mono">worker_env_file</span> and <span className="font-mono">worker_credentials</span> in{" "}
+        <span className="font-mono">.claude/maestro.json</span>. Both paths are absolute or start with{" "}
+        <span className="font-mono">~/</span> and must be outside the repository and every task worktree. The env file
+        holds <span className="font-mono">NAME=value</span> lines (no <span className="font-mono">export</span>, no
+        quotes) and is passed with <span className="font-mono">--env-file</span>. The folder is mounted read-only at{" "}
+        <span className="font-mono">/run/maestro-credentials</span>; each <span className="font-mono">NAME=file</span>{" "}
+        line sets that variable to the file&apos;s path there, so a file refreshed on the host reaches a running worker.
+        Both are read at every launch and resume, with no image rebuild. Every subagent in the container can read these
+        variables, and they may appear in kept transcripts.
+      </p>
+      {saved.invalid && (
+        <div role="alert" className="text-[12px] text-maestro-danger">
+          The stored value is invalid and is not shown: {saved.invalid}
+        </div>
+      )}
+      <label className="flex items-center gap-2 text-[12px]">
+        Env file
+        <input
+          type="text"
+          aria-label="Worker env file"
+          placeholder="~/.config/maestro/aws-worker.env"
+          value={envFile}
+          disabled={busy}
+          onChange={(e) => setEnvFile(e.target.value)}
+          className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
+        />
+      </label>
+      <label className="flex items-center gap-2 text-[12px]">
+        Credentials folder
+        <input
+          type="text"
+          aria-label="Worker credentials folder"
+          placeholder="~/.config/maestro/worker-credentials"
+          value={dir}
+          disabled={busy}
+          onChange={(e) => setDir(e.target.value)}
+          className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
+        />
+      </label>
+      <label className="flex items-start gap-2 text-[12px]">
+        Variables
+        <textarea
+          aria-label="Worker credentials variables"
+          placeholder="AWS_SHARED_CREDENTIALS_FILE=credentials"
+          rows={3}
+          value={envText}
+          disabled={busy}
+          onChange={(e) => setEnvText(e.target.value)}
+          className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
+        />
+      </label>
+      <div>
+        <Button variant="primary" loading={busy} disabled={busy || !dirty} onClick={() => void save()}>
+          Save
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * `037`'s entry point — every `.claude/channels/<scope>/<receiver>/` lane (`144`) still holding a
  * file, right now, plus any pre-`144` unscoped `.claude/channels/<receiver>/` lane, shown as
@@ -2006,6 +2151,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <WorkerModelCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerRuntimeCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerImageCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <WorkerSecretsCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerChannelsCard key={viewedRoot} viewedRoot={viewedRoot} />}

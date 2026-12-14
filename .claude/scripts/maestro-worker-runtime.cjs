@@ -28,6 +28,10 @@
 //       `run --resume ...` starts `claude --resume <newest session id in that folder>` instead of a fresh
 //       /maestro prompt, so the session keeps its id (its worktree pointer and claim match again); with no
 //       kept conversation it stops and says so before starting anything. `finish-worker` removes the folder.
+//       `285`: maestro.json's `worker_env_file` (passed as --env-file) and `worker_credentials` (a host folder
+//       mounted read-only at /run/maestro-credentials, its `env` map pointing variables into it) are re-read
+//       and checked at every launch and resume (`checkWorkerSecrets`); a refusal stops before docker is touched.
+//       No value from either is ever printed, logged or put in argv, and neither is an image input.
 //   node maestro-worker-runtime.cjs prune [--dry-run] [--build-cache] [--json]
 //       `180`: removes this project's worker images except the current tag, and stopped worker
 //       containers. Only an image labelled for this project is removed; an unlabelled one (built before
@@ -187,6 +191,25 @@ function workerImageOf(root) {
   } catch {
     return undefined;
   }
+}
+
+// The project's maestro.json, or null when it is missing or not JSON.
+function readMaestroJson(root) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+// `285`: every worktree git has registered for the repository, so a secrets path inside one is refused.
+function registeredWorktrees(root) {
+  const out = capture("git", ["-C", root, "worktree", "list", "--porcelain"]);
+  if (!out) return [];
+  return out
+    .split("\n")
+    .filter((l) => l.startsWith("worktree "))
+    .map((l) => l.slice("worktree ".length));
 }
 
 // `309`: whether the sandbox hides the user settings file whose `enabledPlugins` feed the image tag
@@ -582,6 +605,15 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
         }
         const taskRel = path.posix.join(".claude", "maestro-tasks", path.basename(taskArg));
         if (!fs.existsSync(path.join(root, taskRel))) fail(`no such task file: ${taskRel}`);
+        // `285`: the project's env file and credentials folder, re-read at every launch and every resume and
+        // checked before docker is touched. A refusal names the setting and the reason (a line number, never a
+        // value); nothing here prints or logs a value.
+        const secrets = rt.checkWorkerSecrets(readMaestroJson(root), {
+          repoRoot: root,
+          home,
+          worktrees: registeredWorktrees(root),
+        });
+        if (!secrets.ok) fail(secrets.message);
         // `187`: Code Mode, from the project's `worker_code_mode`. A resumed worker keeps the value it was
         // launched with (a Code Mode session cannot be resumed with it off). Code Mode needs a full model
         // id, so an alias is resolved or the launch is refused here, before docker is touched.
@@ -757,10 +789,12 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
                 `could not create the task worktree ${worktreePath} (exit ${made.status}); the worker was not started, because its container must not get a writable .git/worktrees`
               );
           }
+          // `285`: only the agent's container gets the credentials folder and the env file.
           const mounts = rt.workerMounts({
             ...mountInput,
             ...deps,
             worktreeAdmin: rt.worktreeAdminDir(root, worktreePath),
+            credentialsDir: secrets.credentials ? secrets.credentials.dir : null,
           });
           const args = rt.workerRunArgs({
             tag,
@@ -772,6 +806,8 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
             mounts,
             resumeSessionId,
             baseCommit,
+            envFile: secrets.envFile,
+            credentialsEnv: secrets.credentials ? secrets.credentials.env : [],
             gitIdentity: {
               name: capture("git", ["-C", root, "config", "user.name"]) || undefined,
               email: capture("git", ["-C", root, "config", "user.email"]) || undefined,

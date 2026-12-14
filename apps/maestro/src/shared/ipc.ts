@@ -31,6 +31,7 @@ import type {
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
   MaestroWorkerImageSlice,
+  MaestroWorkerSecretsSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -173,6 +174,7 @@ export type {
   MaestroWorkerModelSlice,
   MaestroWorkerRuntimeSlice,
   MaestroWorkerImageSlice,
+  MaestroWorkerSecretsSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -486,6 +488,21 @@ export interface WorkerImageData {
   invalid?: string;
 }
 
+/**
+ * `285`: the project's `worker_env_file` and `worker_credentials` as the /maestro page edits them: paths as
+ * written ("" for unset) and the variable -> file map. Reads never reject: a stored value that fails
+ * `parseWorkerSecrets` reads back empty with its message in `invalid`. `set` re-validates in main with the
+ * same `parseWorkerSecrets` (shape, reserved names, a path inside the repository or a task worktree) and
+ * rejects with its message. Whether the paths exist is checked by the launcher at every launch and resume.
+ * No value from either file ever travels here.
+ */
+export interface WorkerSecretsData {
+  envFile: string;
+  credentialsDir: string;
+  credentialsEnv: Record<string, string>;
+  invalid?: string;
+}
+
 /** `181`: the Docker daemon line of the readiness check. */
 export interface WorkerDockerReadiness {
   reachable: boolean;
@@ -594,6 +611,10 @@ export const IPC = {
   // `data:worker-image` reads it; `project:worker-image:set` validates, writes the `worker-image` slice.
   workerImageData: "data:worker-image",
   workerImageSet: "project:worker-image:set",
+  // `285`: a Docker worker's secrets (`worker_env_file`, `worker_credentials`). `data:worker-secrets` reads
+  // them; `project:worker-secrets:set` validates and writes the `worker-secrets` slice.
+  workerSecretsData: "data:worker-secrets",
+  workerSecretsSet: "project:worker-secrets:set",
   // `245`: opening a closed epic manager. `data:open-closed-managers` reads the resolved mode and
   // always-list; `project:open-closed-managers:set` writes the `open-closed-managers` slice (only
   // `open_closed_managers` and `open_closed_managers_always`) and returns what is now stored.
@@ -971,6 +992,15 @@ export interface MaestroApi {
        */
       set(value: { apt: string[]; rust: string }): Promise<WorkerImageData>;
     };
+    workerSecrets: {
+      /**
+       * `285`: set the OPEN project's `worker_env_file` and `worker_credentials` together. Validated in main
+       * with `parseWorkerSecrets`; an invalid value rejects with its message and writes nothing. A blank path
+       * removes its key. Saves the `worker-secrets` slice and nothing else; returns what is now stored. Takes
+       * effect at the next launch or resume, with no image rebuild.
+       */
+      set(value: Omit<WorkerSecretsData, "invalid">): Promise<WorkerSecretsData>;
+    };
     openClosedManagers: {
       /**
        * `245`: set the OPEN project's `open_closed_managers` mode and `open_closed_managers_always`
@@ -1112,6 +1142,8 @@ export interface MaestroApi {
     workerRuntime(): Promise<WorkerRuntimeData>;
     /** `262`: the open project's `worker_image`. Never rejects; an invalid stored value reads empty with `invalid`. */
     workerImage(): Promise<WorkerImageData>;
+    /** `285`: the open project's `worker_env_file` and `worker_credentials`. Never rejects; an invalid stored value reads empty with `invalid`. */
+    workerSecrets(): Promise<WorkerSecretsData>;
     /**
      * `245`: the open project's RESOLVED `open_closed_managers` and `open_closed_managers_always`.
      * Never rejects: no project open, or absent values, read back `{ mode: "ask", always: [] }`.
