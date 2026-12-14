@@ -92,12 +92,12 @@
     {
       "name": "install-update-hygiene-309",
       "task": "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
-      "pane": "w9:p4P",
       "added_at": "2026-12-14T02:06:49.814Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T03:07:26.619Z"
     }
   ],
   "log": [
