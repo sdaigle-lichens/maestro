@@ -15,6 +15,24 @@
       "hash_seen": "6c8f8e0903c12d11605ffa04bb5c18311f71b442d350fefc71946318ce795534"
     },
     {
+      "_key": "003bb8352a6e6cdf5d67a388c7adebd8",
+      "purpose": "Reads ~/.claude/plugins/installed_plugins.json for the skill ids each installed plugin ships (from every install path's skills folder) and the plugins with a user-scope install record, which decide whether a hidden user settings file can leave a plugin skill unconfirmed.",
+      "inputs": [
+        "homeDir"
+      ],
+      "outputs": [
+        "{ skills: plugin name to skill ids, userScope: plugin names }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-availability",
+        "sandbox"
+      ],
+      "sig_seen": "function readInstalledPlugins(homeDir: string): { skills: Record<string, string[]>; userScope: string[]; }",
+      "hash_seen": "c22e6e539b98417f52016618b346dd8af00335dba683147cf86d5cefedd1ca60"
+    },
+    {
       "_key": "02c86c2ca296f5444a6c190af1e41c94",
       "purpose": "The two step labels that count as a review stop: the human review label and the manager review label.",
       "inputs": [],
@@ -252,21 +270,23 @@
     },
     {
       "_key": "0bf32df14568cb445b88144f786a1de2",
-      "purpose": "Like readJson, but tells an unreadable file apart: a missing file (ENOENT or ENOTDIR) or unparseable JSON gives null silently, while any other read error such as EPERM is also returned with its layer.",
+      "purpose": "Reads a settings JSON file and tells unreadable apart from absent: a missing or unparseable file gives null silently, any other read error (EPERM and the like) is also returned as an UnreadableFile with its layer, and with hiddenWhenMissing a missing file is reported as hidden instead.",
       "inputs": [
-        "file: path to read",
-        "layer: merge-order position of this file"
+        "file: the settings file",
+        "layer: its merge position",
+        "hiddenWhenMissing: treat ENOENT as hidden (user file inside the sandbox)"
       ],
       "outputs": [
-        "parsed JSON or null, and an UnreadableFile record or null"
+        "{ json, unreadable }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "skill-availability"
+        "skill-availability",
+        "sandbox"
       ],
-      "sig_seen": "function readJsonChecked(file: string, layer: number): { json: unknown; unreadable: UnreadableFile | null; }",
-      "hash_seen": "11675d42e596607ee8767d21d09177da285830986bf8b8d837c2f93cb1b93152"
+      "sig_seen": "function readJsonChecked(file: string, layer: number, hiddenWhenMissing = false): { json: unknown; unreadable: UnreadableFile | null; }",
+      "hash_seen": "fed720c3c1650b507e224ace7c36c3198cbcb5aee81d5bb54275db198c608857"
     },
     {
       "_key": "0c3b74f7adbccfa69b6100b81cb85e43",
@@ -346,22 +366,25 @@
     },
     {
       "_key": "109f622e3504a4cb1a6d2d8c0b3a7047",
-      "purpose": "Reports the skill references in a config that do not resolve. A bare id is flagged only when nothing installed ships it, and a reference whose settings are unreadable is listed as unconfirmed instead. Each dangling reference gets a fix suggestion for its reason. It is advisory only and never changes the config.",
+      "purpose": "The stale-reference check behind /maestro-update step 5: reports the skill ids a config references that do not resolve, lists an id whose verdict an unreadable or sandbox-hidden settings file could change as unconfirmed with an unconfirmedNote instead of dangling, and adds a fix suggestion per dangling reason plus missing-list and plugin suggestions. Advisory only; never changes the config.",
       "inputs": [
-        "projectRoot: the project folder",
-        "cfg: the parsed config",
-        "homeDir: optional home folder used to read user settings"
+        "projectRoot",
+        "cfg: the parsed maestro.json",
+        "homeDir",
+        "options: StaleRefsOptions"
       ],
       "outputs": [
-        "StaleRefsReport: dangling refs, unconfirmed refs, suggestions, and an unconfirmed note when relevant"
+        "StaleRefsReport: dangling, suggestions, and unconfirmed/unconfirmedNote when any"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "skill-availability"
+        "stale-refs",
+        "skill-availability",
+        "sandbox"
       ],
-      "sig_seen": "function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string): SkillRefReport",
-      "hash_seen": "d1596e106d7f597b82ddf53bde3ffc13d5de7176e2d32672709b295cb6413390"
+      "sig_seen": "function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string, options: StaleRefsOptions = {}): SkillRefReport",
+      "hash_seen": "eac7dd28be47482d45f037403c0a429421f9c75de2bdcd7dcf69031e5d9110e7"
     },
     {
       "_key": "11d332628924fdbd3e76b575b76eb18a",
@@ -607,10 +630,11 @@
     },
     {
       "_key": "1ad1a4967eaa75535c5b201ca8a595de",
-      "purpose": "Reads every skill-availability source for a project: walks its skill folders, reads the user skill folder, the merged settings and the installed plugins' skills. homeDir is a parameter so a test can point it at a scratch folder.",
+      "purpose": "Reads every skill-availability source for a project into one SkillSources: the project's skill ids from every .claude/skills in the tree, the user skill folder, the merged settings and installed_plugins.json. homeDir and sandboxed are parameters so a test can control both.",
       "inputs": [
-        "projectRoot: project folder",
-        "homeDir: home folder, defaults to the OS home"
+        "projectRoot",
+        "homeDir",
+        "sandboxed: defaults to isSandboxed()"
       ],
       "outputs": [
         "SkillSources"
@@ -620,8 +644,8 @@
       "tags": [
         "skill-availability"
       ],
-      "sig_seen": "function readSkillSources(projectRoot: string, homeDir: string = os.homedir()): SkillSources",
-      "hash_seen": "9d6a6c6a9a830552fb6e17bcad0fb1c4a87a1e7d15891f2c3c8a9a5415a2cfd4"
+      "sig_seen": "function readSkillSources(projectRoot: string, homeDir: string = os.homedir(), sandboxed: boolean = isSandboxed()): SkillSources",
+      "hash_seen": "b21877ebf1be8778231775851b179889098ddfa45011d599d36fbf2faac2a3eb"
     },
     {
       "_key": "1d20173ed26fdc073ff293c02b331bea",
@@ -1511,6 +1535,20 @@
       "hash_seen": "e34ee64ccbf5dc59eb378f4dc58a8c466d08e349d6422c5a2f1038429f573a5e"
     },
     {
+      "_key": "57acf41aa3c59da1ea423fb00c7a58b2",
+      "purpose": "Options for findStaleSkillRefs: whether a missing user settings file is hidden by a sandbox (default isSandboxed()), and the command unconfirmedNote names after `!` to re-run the check outside the sandbox (maestro-stale-refs.cjs passes its own).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stale-refs",
+        "sandbox"
+      ],
+      "sig_seen": "export interface StaleRefsOptions {",
+      "hash_seen": "a5677752fc59d3a4bf5976d55cd5680dbf10d339014e3e28d0d734b4584fb58a"
+    },
+    {
       "_key": "57fd4a749f5684171240d8e773703bbd",
       "purpose": "Makes one pass over a subagent transcript, resetting at each run boundary, and returns the current run's hand-back text, whether a hand-back call happened, whether it is a resume, and whether it wrote files.",
       "inputs": [
@@ -2099,22 +2137,23 @@
     },
     {
       "_key": "7b570cae8f0b265ae11ee9b32d3d123c",
-      "purpose": "Tells whether a plugin-not-enabled or plugin-not-installed reason for a plugin:skill id rests on settings that could not be fully read: an unreadable file sits above the layer that set the plugin, or none set it. A readable project file that names the plugin outranks an unreadable user file.",
+      "purpose": "True when a plugin-not-enabled or plugin-not-installed verdict for a plugin:skill id rests on settings that could not be fully read, that is when doubtingFiles finds any unreadable file that could still change the answer.",
       "inputs": [
-        "sources: SkillSources",
-        "id: skill id",
-        "reason: reason from the readable files"
+        "sources",
+        "id",
+        "reason"
       ],
       "outputs": [
-        "boolean, true when the reason is unconfirmed"
+        "boolean"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "skill-availability"
+        "skill-availability",
+        "stale-refs"
       ],
       "sig_seen": "function isUnconfirmed(sources: SkillSources, id: string, reason: UnavailableReason | null): boolean",
-      "hash_seen": "da24cf382d1be80713662b171b2ac1e566139674bd356be454751be73d7a21b2"
+      "hash_seen": "9238cea3b11d1701a7b441c665d918eec4f73e99aa8a17822118292b059f33cd"
     },
     {
       "_key": "7c2c267736d711a3e776d416acb288aa",
@@ -2504,21 +2543,24 @@
     },
     {
       "_key": "93930fe3e90fa1bfa3f63c65842ada1b",
-      "purpose": "Merges the user, project and project-local settings.json files in that order, a later file overriding an earlier one key by key, so a project can switch off what the user switched on and the reverse. Malformed files and wrong-typed values are skipped, and unreadable files are recorded.",
+      "purpose": "Merges the user settings.json, the project's settings.json and its settings.local.json in that order, a later file overriding an earlier one key by key, collecting enabledPlugins with the layer that set each, skillOverrides and disableBundledSkills; wrong-typed values are skipped, unreadable files recorded, and inside the sandbox a missing user file is recorded as hidden.",
       "inputs": [
-        "projectRoot: project folder",
-        "homeDir: home folder, defaults to the OS home"
+        "projectRoot",
+        "homeDir: defaults to the real home, a test passes a scratch folder",
+        "sandboxed: defaults to isSandboxed()"
       ],
       "outputs": [
-        "merged SkillSettings"
+        "SkillSettings"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "skill-availability"
+        "skill-availability",
+        "skill-disabled",
+        "sandbox"
       ],
-      "sig_seen": "function readSkillSettings(projectRoot: string, homeDir: string = os.homedir()): SkillSettings",
-      "hash_seen": "8fd49d7081fb32d62e9b16455fe853e41db123ee1e263e6c17975d0ec5faa492"
+      "sig_seen": "function readSkillSettings(projectRoot: string, homeDir: string = os.homedir(), sandboxed: boolean = isSandboxed()): SkillSettings",
+      "hash_seen": "c40a70d7b290a9b8223200f62883c3f04b9a4061d619b79e8673fe600478d995"
     },
     {
       "_key": "95fd63eca1f159091b2db5e3dc842685",
@@ -2648,21 +2690,23 @@
     },
     {
       "_key": "9b89568d5bd146449bd172742731d251",
-      "purpose": "Builds the single printed line that names the settings files which could not be read and lists the skill ids that therefore cannot be confirmed, so they are not reported as dangling.",
+      "purpose": "Builds the one printed line naming the unreadable settings files and the plugin skill ids that therefore cannot be confirmed instead of being reported as dangling; when one file is hidden by the sandbox it adds an outside-the-sandbox `!` re-check command.",
       "inputs": [
-        "files: the unreadable settings files, each with its path and reason",
-        "ids: the skill ids that could not be confirmed"
+        "files: the doubting unreadable files",
+        "ids: the unconfirmed skill ids",
+        "recheckCommand: optional, defaults to a cat of the hidden file"
       ],
       "outputs": [
-        "one sentence naming the unreadable files and the unconfirmed ids"
+        "the unconfirmedNote string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "skill-availability"
+        "stale-refs",
+        "sandbox"
       ],
-      "sig_seen": "function unconfirmedNote(files: UnreadableFile[], ids: string[]): string",
-      "hash_seen": "be34cc5b6818925edd0b55abde3413c4d414005ca121f8bb6118a63b3bbb4fc9"
+      "sig_seen": "function unconfirmedNote(files: UnreadableFile[], ids: string[], recheckCommand?: string): string",
+      "hash_seen": "a690e50c3b9a3df56dcfec7fe6cbc05b00c060ac99e52e72d04128cdb886fba0"
     },
     {
       "_key": "9c3cf5de1d97d2e6a5a791e3d3f0eac7",
@@ -2928,16 +2972,18 @@
     },
     {
       "_key": "ab9b16decd7b41d964fed62a82d20749",
-      "purpose": "Record of a settings file that exists but could not be read (for example EPERM), with the error code and its merge layer (0 user, 1 project, 2 project local).",
+      "purpose": "A settings file that exists but could not be read, with the read error and its merge layer (0 user, 1 project, 2 project local); `hidden` (306) marks a user file that looked missing inside the Bash sandbox and so may still exist and enable plugins.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "skill-availability"
+        "skill-availability",
+        "stale-refs",
+        "sandbox"
       ],
       "sig_seen": "export interface UnreadableFile {",
-      "hash_seen": "2cb8c71a25f02e97586d57445104a06ed88352976636f810db3c3a451c6fc21f"
+      "hash_seen": "b3eb1a06b33a7cffc0d4fe6875ee78962a3c5e22f894fbfeed2b4c89e3321aa3"
     },
     {
       "_key": "acb6f9bc97205b30f089b372072d2380",
@@ -3369,6 +3415,26 @@
       "hash_seen": "c0644f9e7256ff18e28577032749865cc239ecbb564a40af493e6e6fb366856c"
     },
     {
+      "_key": "be5303821db74aeb8be62f64caa7c60e",
+      "purpose": "Tells whether this process runs inside Claude Code's Bash sandbox by reading SANDBOX_RUNTIME=1 from the environment, not the project's sandbox.enabled setting. Default for every sandbox-aware read in this module, and since 309 re-exported through the skill-availability bundle for maestro-task-status.cjs, maestro-sandbox-allow.cjs and maestro-worker-runtime.cjs.",
+      "inputs": [
+        "env: the environment to read, process.env by default"
+      ],
+      "outputs": [
+        "true only when SANDBOX_RUNTIME is \"1\""
+      ],
+      "cross_concept_refs": [
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "sandbox",
+        "skill-availability"
+      ],
+      "sig_seen": "function isSandboxed(env: NodeJS.ProcessEnv = process.env): boolean",
+      "hash_seen": "07a72296eaebd0d41461eb89d13c87956b1f82b99b3d7bccb36c58c90d0cc63f"
+    },
+    {
       "_key": "be60826cb8284685a6e3976a035b7d70",
       "purpose": "Adds an issue to the list unless an issue with the same kind, agent id and files is already pending, so repeated warnings for the same payload do not stack.",
       "inputs": [
@@ -3660,16 +3726,18 @@
     },
     {
       "_key": "d20349825e51843fb983de9531bad906",
-      "purpose": "Snapshot of everything skill availability is decided from: project and user skill ids, enabled and disabled plugins, skills each installed plugin ships, overrides, the bundled-skills switch, unreadable settings files and the layer that set each plugin. Built once per question by readSkillSources.",
+      "purpose": "Snapshot of everything skill availability is decided from: project and user skill ids, enabled and disabled plugins, the skills each installed plugin ships, skill overrides, the bundled-skills switch, unreadable settings files, the highest settings layer that names each plugin, and (306) the plugins installed_plugins.json records at user scope. Built once per question by readSkillSources.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "skill-availability"
+        "skill-availability",
+        "stale-refs",
+        "sandbox"
       ],
       "sig_seen": "export interface SkillSources {",
-      "hash_seen": "36c23794091bd0df87cd095231ce9240b7c1c6caa040a865d766cbebb9bb794f"
+      "hash_seen": "a7ef0bc08512c739502e01c108c123cf7a2409b7a7b9186d24812520ce8740bc"
     },
     {
       "_key": "d2f4dfe01cc9ede4a2788e9fe6de9e61",
@@ -3845,6 +3913,27 @@
       ],
       "sig_seen": "function renderDecision(rows: TallyRow[], meta: { id: string; mode: string }): string",
       "hash_seen": "219bb76c8162a969214348b19f9edb43a8c1f6cacaa48e65c0ed3a9c317a4d70"
+    },
+    {
+      "_key": "de686e8d9c69c70a82d4631e880be90f",
+      "purpose": "Lists the unreadable settings files that leave a plugin verdict for an id open: those above the highest readable layer that names the plugin; a hidden user file counts only for a plugin installed_plugins.json records at user scope, so a plugin with no such record stays definitively dangling.",
+      "inputs": [
+        "sources",
+        "id: a plugin:skill id",
+        "reason: the raw unavailable reason"
+      ],
+      "outputs": [
+        "the doubting UnreadableFile entries, empty for any other reason or a bare id"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-availability",
+        "stale-refs",
+        "sandbox"
+      ],
+      "sig_seen": "function doubtingFiles(sources: SkillSources, id: string, reason: UnavailableReason | null): UnreadableFile[]",
+      "hash_seen": "dc1c48d0afe6e2ab601f27afb1e076f9ace49577e057614b4f22330187371f06"
     },
     {
       "_key": "de7f0fd2d2eb221b22efe0abaa3861d2",
@@ -4448,6 +4537,10 @@
       "reason": "It returns allow early unless the state belongs to a maestro run."
     },
     {
+      "_key": "0752f273eefd785eae9af88623fa1ba2",
+      "reason": "Returns empty results when installed_plugins.json or its plugins field is not an object."
+    },
+    {
       "_key": "0779d46b84530da56ac0701ec174269c",
       "reason": "It needs the review stop the session is at to decide whether this call is gated."
     },
@@ -4596,8 +4689,16 @@
       "reason": "whyUnavailable takes the full SkillSources snapshot, because the reason depends on every source it holds."
     },
     {
+      "_key": "1c77a57a89c4a9d63507dd68be829f38",
+      "reason": "A verdict is unconfirmed exactly when some unreadable file still doubts it."
+    },
+    {
       "_key": "1cb66e195a315383d445f7b1255724e4",
       "reason": "Gets the sessions, in the main checkout and the worktree, that could still own the scope."
+    },
+    {
+      "_key": "1d3af98da260248a3b2b9c8fa7e5df53",
+      "reason": "Adds suggestions for skill lists the config lacks."
     },
     {
       "_key": "1ebd203bee3cdafaf428293062337ea7",
@@ -4664,6 +4765,10 @@
       "reason": "It removes the meeting key by calling withoutMeeting, so every other key is kept."
     },
     {
+      "_key": "26fd860797d6474a820f5eb9d9181210",
+      "reason": "readSkillSettings builds and returns the merged SkillSettings."
+    },
+    {
       "_key": "2718751ee780c2630a906550a4853c8e",
       "reason": "The route names the scope, sender and receiver to check."
     },
@@ -4672,12 +4777,20 @@
       "reason": "sweep calls sweepFiles to age out files in each scope's lane folder."
     },
     {
+      "_key": "286e30e65ab8a449caeca38b206c3909",
+      "reason": "Adds plugin suggestions such as enabling code-graph when scribe.config.json exists."
+    },
+    {
       "_key": "28dcbc5d4841f871e781ddf146e52527",
       "reason": "It writes the closed state back through writeRawState, and only when a meeting was actually ended."
     },
     {
       "_key": "2908ced1896a5bd1bf8b60c3175c08dd",
       "reason": "instancesOf calls bareAgentName to match each instance's agent against the requested agent name."
+    },
+    {
+      "_key": "291c8a6c9340304a4314b26f02f7823f",
+      "reason": "The report built at the end is a StaleRefsReport."
     },
     {
       "_key": "2921063a4256e7ca8f97d37d9e42fdfd",
@@ -4744,6 +4857,10 @@
       "reason": "Its input is one InterimSettlement, the record it writes out as a log line."
     },
     {
+      "_key": "33aea2b5b7b79fcc01b8174d467e2473",
+      "reason": "findStaleSkillRefs returns a StaleRefsReport."
+    },
+    {
       "_key": "33c96ea5c6d21d834e58896bc6819579",
       "reason": "It gets the meeting directory from meetingDirFor, so the directory is created where the meeting is recorded."
     },
@@ -4770,6 +4887,10 @@
     {
       "_key": "35b292c986a9dcb59465532084b0abde",
       "reason": "pendingLanes calls isChannelScope to tell scope folders from the legacy unscoped lanes."
+    },
+    {
+      "_key": "360394bc6163c3d4372a1cba6f0dc91d",
+      "reason": "unconfirmedNote names each doubting UnreadableFile and offers a re-check for a hidden one."
     },
     {
       "_key": "373ef7a52b60a35f37c4cd3b1e846981",
@@ -4988,6 +5109,10 @@
       "reason": "acknowledgeGaps calls readLane to find the scribe-lane entries in the scope that the scribe may acknowledge."
     },
     {
+      "_key": "5201d2695a7dd3638711db172ae61e6c",
+      "reason": "Checks that enabledPlugins is an object before reading plugin switches from it."
+    },
+    {
       "_key": "523c547661f5c71dcb7d316330aeff95",
       "reason": "Gets the node id of each condition endpoint, so one not on the success path is placed in the side column."
     },
@@ -5096,6 +5221,10 @@
       "reason": "It reads the consumed files so a payload already moved out of the lane still counts as delivered."
     },
     {
+      "_key": "5c87e84fcd476b0393e38426a57f7074",
+      "reason": "Skips an install record that is not an object."
+    },
+    {
       "_key": "5cae513e4193edf7cb1d44f35229035c",
       "reason": "backendLikeV5 builds its gap note with the unscoped helper, because it is the pre-144 version that predates scoped channel lanes."
     },
@@ -5130,6 +5259,10 @@
     {
       "_key": "5e2f0c989ff9233da6d0dc5a8db9dd6a",
       "reason": "It is the handoff whose agent and label the issue records."
+    },
+    {
+      "_key": "5ea8592dee9d7a43a793231f5b820534",
+      "reason": "Skips a settings file whose parsed JSON is not an object."
     },
     {
       "_key": "5eb44b931b13b61e88fa6bfc06a66c04",
@@ -5212,6 +5345,10 @@
       "reason": "checkPayload calls routedEdgeLabel so the payload check is judged against the resolved edge's label."
     },
     {
+      "_key": "681c125b79f71506adfdff9b8e3a1ff5",
+      "reason": "Gets each referenced id's raw verdict before the unreadable-settings caveat is applied."
+    },
+    {
       "_key": "6831dd0859fe98674fbe7e632246aa34",
       "reason": "It strips the listing ref from the SendMessage recipient before comparing it with the manager name."
     },
@@ -5234,6 +5371,10 @@
     {
       "_key": "69d73e0c872da2b86c63d46b015998b0",
       "reason": "unstampedFilesOf calls listFiles to get the file names inside each receiver's lane folder."
+    },
+    {
+      "_key": "6a1924649252a75bf401766e88987aff",
+      "reason": "Takes StaleRefsOptions for the sandbox flag and the re-check command."
     },
     {
       "_key": "6a210fecaad6e8f7a6b0d3966391e5cd",
@@ -5280,6 +5421,10 @@
       "reason": "findConflicts calls sameChange to see whether all proposals on a target ask for the same change, which makes it agreement rather than conflict."
     },
     {
+      "_key": "6f51d25252cc5b3eb94f7cd788259287",
+      "reason": "Lists the user's own skill ids from ~/.claude/skills."
+    },
+    {
       "_key": "70160f5f1b198e6c834bc7ae312872ad",
       "reason": "blockReason normalises the agent name from the target so it can look up the agent's tier."
     },
@@ -5316,6 +5461,14 @@
       "reason": "It declares the returned list as payload routes."
     },
     {
+      "_key": "7591c351dfaa67fda46ee19b0ed2ac7a",
+      "reason": "Lists the skills an installed plugin ships from its install path's skills folder."
+    },
+    {
+      "_key": "75ea7c77a491051488bbb5a9d833ebe3",
+      "reason": "Builds the unconfirmedNote line when any reference is unconfirmed."
+    },
+    {
       "_key": "7610230f17e11150f8a59b18cd172c18",
       "reason": "startsRun inspects a parsed transcript Entry's type, content, promptId, isMeta and origin."
     },
@@ -5334,6 +5487,10 @@
     {
       "_key": "77bbf0c792d558a349cf317aba20505e",
       "reason": "readJsonChecked returns an UnreadableFile record when a read fails with a code other than missing or not-a-directory."
+    },
+    {
+      "_key": "78544cbc445d627c05d24318ee77dfa8",
+      "reason": "Splits each unavailable reference into unconfirmed or dangling by whether any file doubts its verdict."
     },
     {
       "_key": "788249c9e3ecb28bd25d63bc8678b399",
@@ -5472,8 +5629,16 @@
       "reason": "acknowledgeGaps calls isGapReport so that only real gap reports are retired, never an ordinary payload with the same name."
     },
     {
+      "_key": "82e159c57c8365adbfee18dad535050f",
+      "reason": "Derives the explicitly disabled plugins from the merged switches."
+    },
+    {
       "_key": "83879e029966b9ab64a9e1104b6a3c10",
       "reason": "findStaleSkillRefs calls whyUnavailableRaw to test each reference."
+    },
+    {
+      "_key": "8457616d22c8a3ea66022a5b3e20bb2b",
+      "reason": "readSkillSettings declares its result as SkillSettings."
     },
     {
       "_key": "84f8d06314f3d29ba8545e22c91d1eca",
@@ -5500,6 +5665,10 @@
       "reason": "It reduces the owner-run agent names through bareAgentName, the same way the meeting participants are reduced."
     },
     {
+      "_key": "8785868747b66cffbbfff0dec3e01d78",
+      "reason": "Derives the enabled plugins from the merged switches."
+    },
+    {
       "_key": "87946292e2ce51ee25da737f6f568d88",
       "reason": "It clears the agent's record on the session once its files are retired."
     },
@@ -5514,6 +5683,18 @@
     {
       "_key": "884e13620724e2c63d2a18755a9142c8",
       "reason": "pendingLanes calls listDirs to list the receiver folders under a scope."
+    },
+    {
+      "_key": "887ebcb58bcb28b58975483637b7b80e",
+      "reason": "isSandboxed is the default for the sandboxed argument passed down to readSkillSettings."
+    },
+    {
+      "_key": "88da32ea7cf886b2350a037f70a3d94c",
+      "reason": "doubtingFiles returns the UnreadableFile entries that leave the verdict open."
+    },
+    {
+      "_key": "8995b29732ba670ddb15f67bc9144063",
+      "reason": "Keys installed plugins by name without the @marketplace suffix."
     },
     {
       "_key": "89bbbff173fe6286981adab797f19005",
@@ -5656,6 +5837,10 @@
       "reason": "unretire calls channelDir to get the receiver's lane folder, the destination for the restored file."
     },
     {
+      "_key": "9e90be0669cd461cb9fb9247945d0a47",
+      "reason": "isUnconfirmed judges against a SkillSources snapshot."
+    },
+    {
       "_key": "a03808291c788d4e7568ef69bbe8d11c",
       "reason": "isHandbackCall calls carriesMalformedHandoff to accept a malformed HANDOFF line as a hand-back."
     },
@@ -5780,6 +5965,10 @@
       "reason": "scanHandbacks calls scanRun, which does the transcript scan and returns the text and call flag it passes on."
     },
     {
+      "_key": "b1bae5b4a4532c0f16ab652616b907f7",
+      "reason": "Checks that skillOverrides is an object before merging it."
+    },
+    {
       "_key": "b1ff7c1b8b0cb37cf3579e2abec5a24d",
       "reason": "It resolves a label that fits exactly one edge to that edge's label before matching."
     },
@@ -5846,6 +6035,10 @@
     {
       "_key": "b6c4e61ef638d419271aad52598b000f",
       "reason": "Gets every session whose run could own a lane file."
+    },
+    {
+      "_key": "b98e3bf15c1d7ce0edfd861197d5f5a4",
+      "reason": "Reads each settings layer with readJsonChecked so unreadable and sandbox-hidden files are recorded, not silently skipped."
     },
     {
       "_key": "ba419f2e5bbf1d59e78036772e459b99",
@@ -5932,12 +6125,20 @@
       "reason": "buildAgentBrief calls instancesOf to list the agent's own workflow instances."
     },
     {
+      "_key": "bf1732c4bef37a2f33350e9415941a77",
+      "reason": "Records the layer that set each plugin under its name without the @marketplace suffix."
+    },
+    {
       "_key": "bf551650c54b9591884882c97d790b49",
       "reason": "tally takes a TallyContext for the tier map and config rule ids."
     },
     {
       "_key": "bf98c39a7d288c96e56066316ad08e0d",
       "reason": "It finds the newest matching handoff entry time."
+    },
+    {
+      "_key": "c017a9fa869ab85d9de3c9e3a791aa65",
+      "reason": "Gets the merged settings, unreadable files and plugin layers for the snapshot."
     },
     {
       "_key": "c0cb5680fd6e3fb7519d68abda9a6fc0",
@@ -6040,6 +6241,10 @@
       "reason": "Resolves each receiver's lane directory."
     },
     {
+      "_key": "ce30de65bf6f7f3b8a99954d2763cf15",
+      "reason": "isSandboxed is the default for whether a missing user settings file counts as hidden."
+    },
+    {
       "_key": "cf1a8e4d16b9d1a102f81919fed35ed9",
       "reason": "firstAvailableSkill takes a SkillSources value as its input."
     },
@@ -6054,6 +6259,10 @@
     {
       "_key": "cfa5955496376e54541fcbdfd9468e5f",
       "reason": "handoffRoutes calls bareAgentName again to name the sender of each edge's agent node."
+    },
+    {
+      "_key": "d052cb3af991ed1aa38eccefdb9bd2a6",
+      "reason": "Gets each installed plugin's skills and the user-scope install records for the snapshot."
     },
     {
       "_key": "d1461f64c78db3cd03ba60fe7c495daa",
@@ -6090,6 +6299,10 @@
     {
       "_key": "d87b0de1849576254e1bda1892d0aa57",
       "reason": "Reads the session.json state to find the active task."
+    },
+    {
+      "_key": "d8c46507f098a1d4d1913cdc3f2427bb",
+      "reason": "doubtingFiles reads the plugin layers, unreadable files and user-scope installs from a SkillSources snapshot."
     },
     {
       "_key": "d98fef3e201d1eed519a029590916406",
@@ -6160,6 +6373,10 @@
       "reason": "readLane calls channelDir to get the lane folder for the receiver in the scope."
     },
     {
+      "_key": "ddb08ff3a594a994b039e8a05ede5b15",
+      "reason": "readSkillSources returns a SkillSources snapshot."
+    },
+    {
       "_key": "de49a7295fcdef974c8c4b6f6d60cf84",
       "reason": "It reads the live lane so a payload still waiting there counts as delivered."
     },
@@ -6216,12 +6433,24 @@
       "reason": "Its return type is ChannelFileMark[], the list of well-formed file marks it returns."
     },
     {
+      "_key": "e561b0087ee6427e7ce49dd7fb307aff",
+      "reason": "Stores each enabledPlugins switch under the plugin name without the @marketplace suffix."
+    },
+    {
       "_key": "e5b3601dfd6bda601a987193ecf040e8",
       "reason": "The sender's write-slot path in the receiver's lane."
     },
     {
+      "_key": "e5f670a8ec398a039d64ec39789e7a20",
+      "reason": "readJsonChecked returns an UnreadableFile record for a file it could not read."
+    },
+    {
       "_key": "e86e78dfe2df041aeedb584bae3c46cd",
       "reason": "Its plan parameter is typed as PlanLike, which allows a missing plan."
+    },
+    {
+      "_key": "e88289615916d4a0a77661c480ae868d",
+      "reason": "Reads installed_plugins.json leniently: an unreadable or missing file just means no installed plugins."
     },
     {
       "_key": "e8d2146fa7c58a7c600f7ad455381423",
@@ -6232,12 +6461,20 @@
       "reason": "collectSkillRefs calls isObject to check each workflow instance."
     },
     {
+      "_key": "ea6f703e67003b688e3b4ec77d601e5d",
+      "reason": "Reads every availability source once for the whole check."
+    },
+    {
       "_key": "ead3f2cd8e6f698a289aeebcccc47595",
       "reason": "backendReportV7 appends the scoped skill-gap note so the backend report tells the agent where to write gaps."
     },
     {
       "_key": "ead403a3cecfd835f10c18c26af6f206",
       "reason": "planOwnerRuns reads the saved DecisionRecord to find the rows and conflicted targets."
+    },
+    {
+      "_key": "ead5eadfc7a4f2745cf20c3c7fef227a",
+      "reason": "Collects the doubting UnreadableFile entries to name in the note."
     },
     {
       "_key": "eb0b6c61d9c603ceaf921fa7c5893c9b",
@@ -6336,6 +6573,14 @@
       "reason": "When the manager is unknown and the review file is absent, the message may be the review request, so it returns cannot-tell."
     },
     {
+      "_key": "fabc3b44a1120eeaaa6f8c1bf256d73c",
+      "reason": "Falls back to isSandboxed when the options do not say whether the run is sandboxed."
+    },
+    {
+      "_key": "fb1d2e0b05f526131063bd7119177733",
+      "reason": "Collects the project's skill ids from every .claude/skills in its tree."
+    },
+    {
       "_key": "fb2bed37f9c5e99abafbef30150b60bd",
       "reason": "checkRoute returns a HandoffIssue, or null when the label is handled."
     },
@@ -6346,6 +6591,10 @@
     {
       "_key": "fc36fa9a99ced52e40a24048f2453ff1",
       "reason": "ownerOf calls bareAgentName to take the sender out of a handoff target, so the sender is the owner."
+    },
+    {
+      "_key": "fc6c5017c2cbbdd1491b8111f5a5dfc6",
+      "reason": "Gathers every skill id the config references, with where each is used."
     },
     {
       "_key": "fc88dba239bb8b932738a09283c99e94",
