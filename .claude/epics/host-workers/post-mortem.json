@@ -192,6 +192,19 @@
       "topic": "channel payloads and ledger",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T16:21:38.132Z",
+      "description": "Host worker prepare (300, 304) was SANDBOX-BLOCKED on .git/worktrees right after 310 merged: this project's settings.local.json still lacks the 'node .claude/scripts/maestro-task-status.cjs worker-worktree *' exclusion that 310 adds via /maestro-update, so the user had to run git worktree add by hand",
+      "evidence": "worker-worktree output 'could not create directory of .git/worktrees/maestro-task-300: Read-only file system'; excludedCommands has 'worktree *' but no 'worker-worktree *'",
+      "topic": "310 exclusion not applied",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

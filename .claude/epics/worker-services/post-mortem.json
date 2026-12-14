@@ -96,6 +96,19 @@
       "topic": "refresh:runtime churn",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7cb17fd4"
+      },
+      "at": "2026-12-14T16:21:45.590Z",
+      "description": "Host worker worktree creation for 287 was sandbox-blocked again after 310 (manager prepares worktree itself) merged; the manager session still runs the pre-310 sandbox settings",
+      "evidence": "maestro-task-status.cjs worker-worktree 287: SANDBOX-BLOCKED .git/worktrees read-only",
+      "topic": "worktree-add sandbox-blocked",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

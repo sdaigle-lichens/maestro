@@ -58,3 +58,33 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
 Corrections since the manager review: 7 checker fix rounds (continuation joining modelled on buildkit, one whitespace set, conservative heredoc rule, COPY flags plain only, exactly one lowercase non-empty --from). Final @test pass (215 tests in the three 286 files), @reviewer SUCCESS, `just typecheck` green, parity 44/44 after refresh:runtime. Full verification left to the landing.
+
+## Landing: rebased commit (commit stop, after 285 landed)
+
+The approved commit `d68d42c0` is rebased onto main `7b72028a` (285's landing plus its guard-design re-extract). The rebase is in progress; continuing it creates the commit, with the same message as above. Conflicts and how each was resolved:
+
+| File | Resolution |
+| --- | --- |
+| `apps/maestro/src/core/index.ts` | keep 285's `parseWorkerSecrets`, `CONTAINER_CREDENTIALS_DIR` and 286's `workerImageView`, `workerImageSave` exports |
+| `apps/maestro/src/main/ipc.ts` | keep both import sets; `parseWorkerImage` dropped (unused after both changes; lint) |
+| `plugins/maestro/.claude-plugin/plugin.json` | 0.16.77 (main is 0.16.76) |
+| `.claude/maestro.json` | runtimeVersion 0.16.77, from refresh:runtime |
+| `.claude/skills/guard-design/SKILL.md` | 310's row 8 kept, 286's COPY-flag row renumbered 9, Lesson (286) kept; version 2.4 (main 2.3) |
+| `.claude/skills/workers-and-landing/sub-concepts/container.md` | 285's credentials line kept plus 286's worker_image line |
+| `apps/maestro/.claude/skills/maestro-config-model/SKILL.md` | 286's worker_image row plus 285's worker_env_file and worker_credentials rows |
+| generated libs and `.claude/scripts/lib` mirrors | rebuilt (`just plugin-libs`, then the user's `pnpm refresh:runtime`), never hand-merged |
+| `scribe-output/guard-design.ast.json` | re-extracted |
+
+Run on the resolved tree: `just typecheck` green; 15 worker-image, worker-runtime and 285 secrets test files, 390 tests passed; parity 44/44. The no-fragment check is property-based (same tag and Dockerfile with the key absent), so it holds against 285's managed-settings tag; 285's pinned suites pass. Full verification left to the landing (the `tested` run after this commit).
+
+Note: main moved again to `5fd6c656` (bookkeeping docs) during the rebase; merge-plan will say whether it needs taking in.
+
+## Landing: merge plan (merge stop)
+
+Commit `cc5aa813` on `task-286` (rebased onto `7b72028a`, commit stop r007). `tested --base 7b72028a`: `pnpm verify` exited 0, recorded GREEN — full verification green on it. Epic report r008.
+
+`merge-plan` output: MERGE-PLAN READY, branch task-286 into main, `BEHIND 2 main merges=clean` (ccdb48d9, 5fd6c656: bookkeeping and docs). Bookkeeping the merge commits itself: the host-workers and worker-services epic files, inbox r007 and r008, this review file. One step:
+
+1. `merge` (SANDBOX-BLOCKED from this session, so the user runs it with `!`): `CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge 286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md`
+
+It merges with `--no-ff`, removes the worktree, deletes the branch, records the landing, and runs the verification on the merged result (main moved, so the merged code differs from `cc5aa813`). No local changes are set aside.

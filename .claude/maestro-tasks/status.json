@@ -2028,11 +2028,12 @@
     }
   },
   "304-the-manager-answers-a-blocked-verdict-that-a-worker-sends-as-a-report.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
     ],
-    "epic": "host-workers"
+    "epic": "host-workers",
+    "unmerged": true
   },
   "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md": {
     "status": "done",

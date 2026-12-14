@@ -26,6 +26,16 @@
       "manager_approval": false,
       "approvals_in_manager": true,
       "code_mode": false
+    },
+    {
+      "name": "worker-services-287",
+      "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "pane": "w9:p4X",
+      "added_at": "2026-12-14T16:27:47.616Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -186,6 +196,69 @@
       "file": "inbox/r006-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
       "at": "2026-12-14T16:21:32.803Z",
       "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "file": "inbox/r007-286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "at": "2026-12-14T16:41:58.740Z",
+      "from": "worker-services-286"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "at": "2026-12-14T16:42:26.432Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "file": "inbox/r008-286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "at": "2026-12-14T16:52:18.558Z",
+      "from": "worker-services-286"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "at": "2026-12-14T16:52:26.059Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "file": "inbox/r009-286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "at": "2026-12-14T16:52:31.233Z",
+      "from": "worker-services-286"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "at": "2026-12-14T16:59:55.064Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.review.md",
+      "at": "2026-12-14T17:31:47.843Z",
+      "from": "worker-services-287"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T17:32:11.617Z",
+      "by": "maestro-mgr-7cb17fd4"
     }
   ],
   "boundaries": {
@@ -197,6 +270,12 @@
       "base": "e23cdddc2a3c60fe2ad7737028119ef49c86af37",
       "result": "green",
       "at": "2026-12-14T16:20:15.665Z"
+    },
+    "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md": {
+      "commit": "cc5aa813d7086c090f96704b00a68ae9e65c1092",
+      "base": "7b72028aaecefc44e33e6f4eabf63eef874519d8",
+      "result": "green",
+      "at": "2026-12-14T16:52:03.673Z"
     }
   }
 }
