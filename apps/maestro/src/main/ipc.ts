@@ -18,13 +18,12 @@ import {
   resolveUseMaestroTasks,
   resolveWorkerModel,
   resolveWorkerRuntime,
-  resolveWorkerCodeMode,
+  workerRuntimeView,
   parseWorkerSecrets,
   workerImageView,
   workerImageSave,
   parseWorkerServices,
   resolveManagerApproval,
-  resolveApprovalsInManager,
   resolveOpenClosedManagers,
   resolveAutoSpawnWorkers,
   resolveManagerChannels,
@@ -432,6 +431,26 @@ function resolveProjectRoot(projectRoot?: string): string {
 }
 
 /**
+ * `313`: the open project's root, or the one "No project is open." rejection every handler that
+ * needs a project throws. A `viewingRoot` goes through `resolveProjectRoot` first, so it never
+ * widens what that function accepts.
+ */
+function requireProjectRoot(viewingRoot?: string): string {
+  const root = resolveProjectRoot(viewingRoot);
+  if (!root) throw new Error("No project is open.");
+  return root;
+}
+
+/**
+ * `313`: the `projectScoped` flag of the agent-type, agent-project-tag and avatar handlers, resolved
+ * against main's own open project: the open root when set and a project is open, else `undefined`
+ * (the machine-wide store). The renderer only states intent; it never names a path.
+ */
+function scopedRoot(projectScoped?: boolean): string | undefined {
+  return projectScoped ? (currentRoot() ?? undefined) : undefined;
+}
+
+/**
  * Every seeded agent name's own two classifications — agent-types.ts's type and
  * agent-project-tags.ts's project tag — for exactly the agents `implAgents`'s seed will have
  * instances for. What a skill's `projectTags`/`agentTypes` get matched against; see
@@ -696,15 +715,7 @@ export function registerIpc(): void {
   // back the defaults (host, off).
   ipcMain.handle(IPC.workerRuntimeData, (): WorkerRuntimeData => {
     const projectRoot = currentRoot();
-    if (!projectRoot)
-      return { workerRuntime: "host", managerApproval: false, approvalsInManager: false, workerCodeMode: false };
-    const cfg = readConfig(projectRoot);
-    return {
-      workerRuntime: resolveWorkerRuntime(cfg),
-      managerApproval: resolveManagerApproval(cfg),
-      approvalsInManager: resolveApprovalsInManager(cfg),
-      workerCodeMode: resolveWorkerCodeMode(cfg),
-    };
+    return workerRuntimeView(projectRoot ? readConfig(projectRoot) : null);
   });
 
   // `262`: the project's `worker_image`. Never rejects: an invalid stored value reads empty with the
@@ -831,8 +842,7 @@ export function registerIpc(): void {
   // refuses any slug carrying a separator or a dot, so the only file this can open is one directly
   // inside the open project's `docs/`.
   ipcMain.handle(IPC.docContent, (_e, slug: string): DocContent => {
-    const root = currentRoot();
-    if (!root) throw new Error("No project is open.");
+    const root = requireProjectRoot();
     return readDoc(root, slug);
   });
 
@@ -854,8 +864,7 @@ export function registerIpc(): void {
   // The milestone in one handler: write maestro.json, re-render the orchestrator, apply the rule
   // placements. No Claude session, no result file, no container.
   ipcMain.handle(IPC.configSave, async (_e, input: SaveInput) => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     return saveConfig(projectRoot, input);
   });
 
@@ -868,8 +877,7 @@ export function registerIpc(): void {
   // agents or skills, so there is no cross-slice follow-up here of the kind `project:tags:set`
   // below has to make.
   ipcMain.handle(IPC.skillListsSet, async (_e, lists: MaestroSkillListsSlice): Promise<MaestroSkillListsSlice> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     // Resolved, not trusted: the renderer's payload is cleaned by the same resolver the runtime
     // scripts use, so a bad payload can only ever write lists of non-empty, unique string ids.
     // `192`: this save also migrates a landing skill still listed in `end_skills.maestro`.
@@ -887,8 +895,7 @@ export function registerIpc(): void {
   // `/maestro`'s Step 4 task-routing checkbox. One slice write and nothing else — same reasoning
   // as `project:skill-lists:set` above.
   ipcMain.handle(IPC.taskRoutingSet, async (_e, value: boolean): Promise<boolean> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     // Resolved, not trusted: mirrors the skill-lists handler's discipline of re-checking the renderer's
     // payload the same way the runtime script checks the file's.
     const resolved = resolveUseMaestroTasks({ version: 3, use_maestro_tasks: value } as MaestroConfigV3);
@@ -899,8 +906,7 @@ export function registerIpc(): void {
   // The worker-model setting. One slice write and nothing else. `mergeSlice` trims the value and
   // deletes the key when blank; the resolved value is what the file now holds.
   ipcMain.handle(IPC.workerModelSet, async (_e, value: string): Promise<string> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     const resolved = resolveWorkerModel({ version: 3, worker_model: value } as MaestroConfigV3);
     await saveConfig(projectRoot, { sliceType: "worker-model", slice: { worker_model: resolved } });
     return resolved ?? "";
@@ -909,8 +915,7 @@ export function registerIpc(): void {
   // `262`: worker_image. Re-validated here with the same `parseWorkerImage` the launcher uses; an invalid
   // value rejects with its message and nothing is written.
   ipcMain.handle(IPC.workerImageSet, async (_e, value: { apt?: unknown; rust?: unknown }): Promise<WorkerImageData> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     // `273`, `286`: the page does not edit `node` or `dockerfile`; `workerImageSave` keeps what the file holds.
     const saved = workerImageSave(value, (readConfig(projectRoot) as { worker_image?: unknown } | null)?.worker_image);
     if (!saved.ok) throw new Error(saved.message);
@@ -927,8 +932,7 @@ export function registerIpc(): void {
       _e,
       value: { envFile?: unknown; credentialsDir?: unknown; credentialsEnv?: unknown }
     ): Promise<WorkerSecretsData> => {
-      const projectRoot = currentRoot();
-      if (!projectRoot) throw new Error("No project is open.");
+      const projectRoot = requireProjectRoot();
       const dir = typeof value?.credentialsDir === "string" ? value.credentialsDir.trim() : "";
       const env = value?.credentialsEnv ?? {};
       const hasEnv = typeof env === "object" && env !== null && Object.keys(env).length > 0;
@@ -956,8 +960,7 @@ export function registerIpc(): void {
   // a list of compose service names); an invalid value rejects with its message and nothing is written. Whether
   // each name is a service of the main checkout's compose file is the launcher's check, at every launch.
   ipcMain.handle(IPC.workerServicesSet, async (_e, value: { services?: unknown }): Promise<WorkerServicesData> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     const raw = Array.isArray(value?.services)
       ? value.services.map((s: unknown) => (typeof s === "string" ? s.trim() : s)).filter((s: unknown) => s !== "")
       : value?.services;
@@ -971,8 +974,7 @@ export function registerIpc(): void {
   // same `mergeSlice` path as `worker_model`; the resolved pair now stored is returned. The payload is
   // re-resolved here, not trusted, so a malformed renderer value is stored as host / off.
   ipcMain.handle(IPC.workerRuntimeSet, async (_e, value: WorkerRuntimeData): Promise<WorkerRuntimeData> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     const asked = { version: 3, worker_runtime: value?.workerRuntime, manager_approval: value?.managerApproval };
     const runtime = resolveWorkerRuntime(asked as unknown as MaestroConfigV3);
     const approval = runtime === "docker" && resolveManagerApproval(asked as unknown as MaestroConfigV3);
@@ -989,13 +991,9 @@ export function registerIpc(): void {
         ...(codeMode === undefined ? {} : { worker_code_mode: codeMode === true }),
       },
     });
-    const saved = readConfig(projectRoot);
-    return {
-      workerRuntime: runtime,
-      managerApproval: approval,
-      approvalsInManager: resolveApprovalsInManager(saved),
-      workerCodeMode: resolveWorkerCodeMode(saved),
-    };
+    // `313`: read back through the same view as `data:worker-runtime`; `mergeSlice` stores exactly the
+    // `runtime` and `approval` resolved above, so the reply carries them unchanged.
+    return workerRuntimeView(readConfig(projectRoot));
   });
 
   // `245`: one slice write (only open_closed_managers and open_closed_managers_always). The payload is
@@ -1003,8 +1001,7 @@ export function registerIpc(): void {
   ipcMain.handle(
     IPC.openClosedManagersSet,
     async (_e, value: OpenClosedManagersData): Promise<OpenClosedManagersData> => {
-      const projectRoot = currentRoot();
-      if (!projectRoot) throw new Error("No project is open.");
+      const projectRoot = requireProjectRoot();
       const asked = {
         version: 3,
         open_closed_managers: value?.mode,
@@ -1024,8 +1021,7 @@ export function registerIpc(): void {
 
   // `251`: one slice write (only auto_spawn_workers and max_parallel_workers), re-resolved, not trusted.
   ipcMain.handle(IPC.managerSpawnSet, async (_e, value: ManagerSpawnData): Promise<ManagerSpawnData> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     const asked = {
       version: 3,
       auto_spawn_workers: value?.autoSpawnWorkers,
@@ -1044,8 +1040,7 @@ export function registerIpc(): void {
 
   // `249`: one slice write (only manager_channels), re-resolved, not trusted.
   ipcMain.handle(IPC.managerChannelsSet, async (_e, value: { enabled: boolean }): Promise<ManagerChannelsData> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     const asked = { version: 3, manager_channels: value?.enabled } as unknown as MaestroConfigV3;
     await saveConfig(projectRoot, {
       sliceType: "manager-channels",
@@ -1058,8 +1053,7 @@ export function registerIpc(): void {
   ipcMain.handle(
     IPC.managerPlainQuestionsSet,
     async (_e, value: ManagerPlainQuestionsData): Promise<ManagerPlainQuestionsData> => {
-      const projectRoot = currentRoot();
-      if (!projectRoot) throw new Error("No project is open.");
+      const projectRoot = requireProjectRoot();
       const asked = { version: 3, manager_plain_questions: value?.enabled } as unknown as MaestroConfigV3;
       await saveConfig(projectRoot, {
         sliceType: "manager-plain-questions",
@@ -1070,8 +1064,7 @@ export function registerIpc(): void {
   );
 
   ipcMain.handle(IPC.projectTagsSet, async (_e, tags: string[]): Promise<string[]> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     return applyProjectTagsSet(projectRoot, tags);
   });
 
@@ -1089,8 +1082,7 @@ export function registerIpc(): void {
   // Never reads the catalog to decide what the repo IS — that direction stays detection-only; this
   // only decides what a category the user already confirmed gets written to.
   ipcMain.handle(IPC.installAcceptUncatalogedProjectTag, async (_e, tag: string): Promise<ProjectTagsData> => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     const clean = tag.trim().toLowerCase();
     if (!clean) throw new Error("A project tag can't be empty.");
     const catalog = addProjectTag(clean);
@@ -1110,8 +1102,7 @@ export function registerIpc(): void {
   // Plain file write — no Claude session, no claude:preview/run, no token. Always writes a
   // PROJECT override keyed by the agent's own name (see saveProjectReportOverride's header).
   ipcMain.handle(IPC.reportSave, (_e, agentName: string, content: string): ResolvedReport => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     return saveProjectReportOverride(projectRoot, agentName, content);
   });
 
@@ -1126,8 +1117,7 @@ export function registerIpc(): void {
   // Plain file write. Always a PROJECT override for the open project, and it drops `syncedFrom` —
   // see saveProjectHandoffOverride's header.
   ipcMain.handle(IPC.handoffSave, (_e, handoffId: string, content: string): ResolvedHandoff => {
-    const projectRoot = currentRoot();
-    if (!projectRoot) throw new Error("No project is open.");
+    const projectRoot = requireProjectRoot();
     return saveProjectHandoffOverride(projectRoot, handoffId, content);
   });
 
@@ -1172,24 +1162,24 @@ export function registerIpc(): void {
     return root ? readAgentsAvailable(root) : [];
   });
   ipcMain.handle(IPC.templateAgentTypesList, (_e, projectScoped?: boolean): Record<string, AgentType> => {
-    return readAllAgentTypes(undefined, projectScoped ? (currentRoot() ?? undefined) : undefined);
+    return readAllAgentTypes(undefined, scopedRoot(projectScoped));
   });
   ipcMain.handle(
     IPC.templateAgentTypeSave,
     (_e, agentName: string, tag: AgentType, projectScoped?: boolean): AgentType => {
-      return setAgentType(agentName, tag, undefined, projectScoped ? (currentRoot() ?? undefined) : undefined);
+      return setAgentType(agentName, tag, undefined, scopedRoot(projectScoped));
     }
   );
   ipcMain.handle(IPC.templateProjectTagsList, (): string[] => readAllProjectTags());
   ipcMain.handle(IPC.templateProjectTagAdd, (_e, tag: string): string[] => addProjectTag(tag));
   ipcMain.handle(IPC.templateProjectTagRemove, (_e, tag: string): string[] => removeProjectTag(tag));
   ipcMain.handle(IPC.templateAgentProjectTagsList, (_e, projectScoped?: boolean): Record<string, string> => {
-    return readAllAgentProjectTags(undefined, projectScoped ? (currentRoot() ?? undefined) : undefined);
+    return readAllAgentProjectTags(undefined, scopedRoot(projectScoped));
   });
   ipcMain.handle(
     IPC.templateAgentProjectTagSave,
     (_e, agentName: string, tag: string, projectScoped?: boolean): string => {
-      return setAgentProjectTag(agentName, tag, undefined, projectScoped ? (currentRoot() ?? undefined) : undefined);
+      return setAgentProjectTag(agentName, tag, undefined, scopedRoot(projectScoped));
     }
   );
 
@@ -1211,16 +1201,16 @@ export function registerIpc(): void {
   // "project"` field pass it for a project-tier agent; everything else (including `/templates`,
   // were it ever to grow an avatar tab) omits it and stays global.
   ipcMain.handle(IPC.avatarGet, (_e, agentName: string, projectScoped?: boolean): AvatarLayers | null => {
-    return getAvatar(agentName, undefined, projectScoped ? (currentRoot() ?? undefined) : undefined);
+    return getAvatar(agentName, undefined, scopedRoot(projectScoped));
   });
   ipcMain.handle(
     IPC.avatarSet,
     (_e, agentName: string, layers: AvatarLayers, projectScoped?: boolean): AvatarLayers => {
-      return setAvatar(agentName, layers, undefined, projectScoped ? (currentRoot() ?? undefined) : undefined);
+      return setAvatar(agentName, layers, undefined, scopedRoot(projectScoped));
     }
   );
   ipcMain.handle(IPC.avatarList, (_e, projectScoped?: boolean): Record<string, AvatarLayers> => {
-    return readAllAvatars(undefined, projectScoped ? (currentRoot() ?? undefined) : undefined);
+    return readAllAvatars(undefined, scopedRoot(projectScoped));
   });
 
   // ── agent descriptions ──────────────────────────────────────────────
@@ -1340,14 +1330,12 @@ export function registerIpc(): void {
   // hook scripts, and the hook registrations in the project's OWN .claude/settings.json — is
   // installed and updated from here rather than by /maestro-install in a Claude session.
   ipcMain.handle(IPC.installStatus, async (_e, viewingRoot?: string): Promise<InstallStatus> => {
-    const root = resolveProjectRoot(viewingRoot);
-    if (!root) throw new Error("No project is open.");
+    const root = requireProjectRoot(viewingRoot);
     return installStatus(root);
   });
 
   ipcMain.handle(IPC.installRun, async (_e, viewingRoot?: string): Promise<InstallReport> => {
-    const root = resolveProjectRoot(viewingRoot);
-    if (!root) throw new Error("No project is open.");
+    const root = requireProjectRoot(viewingRoot);
     return installRuntime(root);
   });
 
@@ -1361,8 +1349,7 @@ export function registerIpc(): void {
   });
 
   ipcMain.handle(IPC.installUninstallPlan, (_e, viewingRoot?: string): UninstallPlan => {
-    const root = resolveProjectRoot(viewingRoot);
-    if (!root) throw new Error("No project is open.");
+    const root = requireProjectRoot(viewingRoot);
     return uninstallPlan(root);
   });
 
@@ -1376,8 +1363,7 @@ export function registerIpc(): void {
       opts?: { purge?: boolean; deleteMaestroTasks?: boolean },
       viewingRoot?: string
     ): Promise<UninstallReport> => {
-      const root = resolveProjectRoot(viewingRoot);
-      if (!root) throw new Error("No project is open.");
+      const root = requireProjectRoot(viewingRoot);
       return uninstallRuntime(root, {
         purge: opts?.purge === true,
         deleteMaestroTasks: opts?.deleteMaestroTasks === true,
@@ -1402,8 +1388,7 @@ export function registerIpc(): void {
   // were not consulted, which is a quieter regression than a missing repository, so
   // `test/isolation.test.ts` pins this line too.
   ipcMain.handle(IPC.claudePreview, async (_e, request: ClaudeRequest): Promise<ClaudePreview> => {
-    const root = currentRoot();
-    if (!root) throw new Error("No project is open.");
+    const root = requireProjectRoot();
     return previewClaudeRun(root, request, { settings: nodeSettings() });
   });
 

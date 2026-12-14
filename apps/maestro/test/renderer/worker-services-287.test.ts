@@ -12,6 +12,8 @@ const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
 const MAIN = read("../../src/main/ipc.ts");
 const PRELOAD = read("../../src/preload/index.ts");
 const SHARED = read("../../src/shared/ipc.ts");
+/** `313`: the load, dirty guard, busy flag and error toast every settings card shares live in this hook. */
+const SLICE = read("../../src/renderer/src/utils/settings-slice.tsx");
 
 /** The WorkerServicesCard body, so each assertion reads only the card. */
 const START = ROUTE.indexOf("function WorkerServicesCard(");
@@ -24,8 +26,9 @@ describe("the worker services card on /maestro (287)", () => {
 
   it("reads the current list through the data IPC and shows it, space-separated", () => {
     expect(CARD).toContain("window.maestro.data.workerServices()");
-    expect(CARD).toContain("if (!cancelled && res.ok) show(res.value);");
-    expect(CARD).toContain('setServicesText(value.services.join(" "));');
+    expect(CARD).toContain("useSettingsSlice<WorkerServicesData, string>(");
+    expect(SLICE).toContain("if (!cancelled && res.ok) show(res.value);");
+    expect(CARD).toContain('toDraft: (value) => value.services.join(" "),');
   });
 
   it("has one input for the service names", () => {
@@ -33,20 +36,25 @@ describe("the worker services card on /maestro (287)", () => {
   });
 
   it("saves through project.workerServices.set with the names split on spaces or commas", () => {
-    expect(CARD).toContain("const services = servicesText.split(/[\\s,]+/).filter(Boolean);");
+    expect(ROUTE).toContain("return text.split(/[\\s,]+/).filter(Boolean);");
+    expect(CARD).toContain("const services = wordList(servicesText);");
     expect(CARD).toContain("window.maestro.project.workerServices.set({ services })");
   });
 
   it("does nothing when nothing changed, and does not save twice at once", () => {
-    expect(CARD).toContain('const dirty = services.join(" ") !== saved.services.join(" ");');
-    expect(CARD).toContain("if (!dirty || busy) return;");
-    expect(CARD).toContain("setBusy(true);");
-    expect(CARD).toContain("setBusy(false);");
+    expect(CARD).toContain(
+      'isDirty: (servicesText, saved) => wordList(servicesText).join(" ") !== saved.services.join(" "),'
+    );
+    expect(SLICE).toContain("if (!dirty || busy) return;");
+    expect(SLICE).toContain("setBusy(true);");
+    expect(SLICE).toContain("setBusy(false);");
   });
 
   it("re-renders from the value main returns, and shows main's message when it refuses", () => {
-    expect(CARD).toContain("show(res.value);");
-    expect(CARD).toContain('toast(<>Could not save worker services: {res.error}</>, { variant: "error" });');
+    expect(SLICE).toContain("show(res.value);");
+    expect(SLICE).toContain("Could not save {what}: {res.error}");
+    expect(SLICE).toContain('{ variant: "error" }');
+    expect(CARD).toContain('what: "worker services",');
   });
 
   it("shows a stored value that fails validation the way the sibling cards do", () => {

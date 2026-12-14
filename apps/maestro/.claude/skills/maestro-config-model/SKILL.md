@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "Explains MaestroConfigV3 — the schema at .claude/maestro.json that the desktop app writes and the runtime reads, the slice-merge discipline that keeps /workflows saves from clobbering /rules assignments, the read-before-write rule when one slice has two writers, why mergeSlice has no else branch and why the reports and handoffs slices deliberately have no arm in it, which fields are machine-owned, and which state deliberately lives outside this file (sessions, code-graph's concept-skill state). Use when working inside apps/maestro or plugins/maestro and adding a config field, wondering why a saved change vanished, which file is authoritative for a given piece of state, or how instances/nodes/edges/rules map onto the canvas."
 metadata:
   type: concept-skill
-  version: "2.28"
-  last-update: 81caa384b9d04169bde1ca00436e2f027ddddc7f
+  version: "2.29"
+  last-update: 4bd6c5826d21226d6cee37d2a011db390bfb6bc0
 ---
 
 # Maestro config model (v3)
@@ -89,6 +89,29 @@ A hand-edited config can still hold shapes the canvas refuses to create — chie
 instances in one workflow pointing at the same bare agent. `config-validate.ts` reports those and
 never repairs them; see [config-validation](sub-concepts/config-validation.md).
 
+## A new setting's card on `/maestro`
+
+A card for a setting with its own slice is written with the shared hook and frame, never with its own load, dirty and save code (`313`):
+
+- `useSettingsSlice` (`src/renderer/src/utils/settings-slice.tsx`) loads the slice on a project change (a stale reply is dropped), keeps `saved` and `draft`, reports `dirty`, and saves through the card's own set IPC. A refusal toasts `Could not save <what>: <main's message>`.
+- `SettingsCard` (`src/renderer/src/components/settings-card.tsx`) draws the bordered frame and uppercase title.
+- A card that does not fit (several fields, a read-only part, extra buttons) uses only `SettingsCard`, or keeps its own code with a one-line comment saying why (`ChannelsCard`, `ForkedAgentsCard`, `RemovalCard`).
+
+```tsx
+const slice = useSettingsSlice<string, string>({
+  viewedRoot,
+  load: async () => (await window.maestro.data.workerModel()).workerModel,
+  save: (draft) => window.maestro.project.workerModel.set(draft),
+  toDraft: (value) => value,
+  isDirty: (draft, saved) => draft.trim() !== saved,
+  what: "worker model",
+});
+if (!slice) return null;
+return <SettingsCard icon={<SparkleIcon size={12} />} title="Worker model">…</SettingsCard>;
+```
+
+The card keeps its own channels; the hook adds no contract.
+
 ## What is machine-owned, and what lives elsewhere
 
 - `runtimeVersion` is **the one machine-owned field**. `installRuntime()` and `maestro-install.js`
@@ -130,6 +153,8 @@ never repairs them; see [config-validation](sub-concepts/config-validation.md).
 | `src/core/render.ts`          | Renders the orchestrator's handoff table from the config.                                                                                                                                                      |
 | `src/core/success-path.ts`    | Derives the agent→skill success path a workflow describes.                                                                                                                                                     |
 | `src/core/skill-ref-report.ts` | `skillRefReport` — the IPC-facing dangling-skill report over `findStaleSkillRefs`; advisory, never repairs (see `workflow-view`).                                                                              |
+| `src/renderer/src/utils/settings-slice.tsx` | `useSettingsSlice` (`313`) — the load, draft, dirty and save sequence every `/maestro` settings card shares. |
+| `src/renderer/src/components/settings-card.tsx` | `SettingsCard` (`313`) — the bordered frame and uppercase title of a `/maestro` settings card. |
 
 ## Relationships
 

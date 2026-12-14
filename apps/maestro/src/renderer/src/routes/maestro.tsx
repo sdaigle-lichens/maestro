@@ -29,6 +29,8 @@ import ChannelLanes from "../components/channel-lanes";
 import SkillRefMark, { SkillRefNotice, SkillRefRecheck } from "../components/skill-ref-mark";
 import LandingSkillPicker from "../components/landing-skill-picker";
 import PrSkillPicker from "../components/pr-skill-picker";
+import SettingsCard from "../components/settings-card";
+import { useSettingsSlice } from "../utils/settings-slice";
 import { PruneConfirmDialog, PruneReportCard } from "../components/worker-prune-card";
 import { getToolsData } from "../utils/tools";
 import { parseMaxParallelWorkers } from "../utils/manager-spawn";
@@ -101,6 +103,7 @@ function Note({ variant, children }: { variant: "warn" | "error"; children: Reac
 
 /** What the uninstall took — and, just as importantly, what it left. */
 function RemovalCard({ report }: { report: UninstallReport }) {
+  // Own frame, not SettingsCard: a one-off report with no slice, laid out tighter (gap-2, no icon).
   return (
     <div className="flex flex-col gap-2 p-4 rounded-lg border border-maestro bg-maestro-elevated">
       <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide">
@@ -288,42 +291,24 @@ function PurgeDialog({
  * before). Mirrors `InstallReportCard`/`RemovalCard`'s styling.
  */
 function ProjectTagsCard({ viewedRoot }: { viewedRoot: string }) {
-  const [data, setData] = useState<ProjectTagsData | null>(null);
-  const [busy, setBusy] = useState(false);
+  // Every toggle saves at once: the draft is only the list being sent.
+  const slice = useSettingsSlice<ProjectTagsData, string[]>({
+    viewedRoot,
+    load: () => window.maestro.data.projectTags(),
+    save: async (selected, saved) => ({ ...saved, selected: await window.maestro.project.tags.set(selected) }),
+    toDraft: (value) => value.selected,
+    isDirty: (selected, saved) => selected.join("\n") !== saved.selected.join("\n"),
+    what: "project tags",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.projectTags()).then((res) => {
-      if (!cancelled && res.ok) setData(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (!data) return null;
-
-  const toggle = async (tag: string) => {
-    if (!data) return;
-    const next = data.selected.includes(tag) ? data.selected.filter((t) => t !== tag) : [...data.selected, tag];
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.tags.set(next));
-      if (!res.ok) {
-        toast(<>Could not save project tags: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setData({ ...data, selected: res.value });
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved: data, busy } = slice;
+  const toggle = (tag: string) =>
+    slice.save(data.selected.includes(tag) ? data.selected.filter((t) => t !== tag) : [...data.selected, tag]);
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <TagIcon size={12} /> Project tags
-      </div>
+    <SettingsCard icon={<TagIcon size={12} />} title="Project tags">
       <p className="text-[12px] text-maestro-muted m-0">
         Which of the catalog&rsquo;s categories this project belongs to. Tags matched from repo detection at install
         time are pre-checked; adding one may add a matching bundled agent (backend/frontend/mobile) to{" "}
@@ -361,7 +346,7 @@ function ProjectTagsCard({ viewedRoot }: { viewedRoot: string }) {
           })}
         </div>
       )}
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -427,11 +412,9 @@ function UncatalogedTagsCard({ tags, onDone }: { tags: string[]; onDone: (accept
     }
   };
 
+  // Frame only: a one-time consent over install results, not a stored slice to load and save.
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <SparkleIcon size={12} /> New categories detected
-      </div>
+    <SettingsCard icon={<SparkleIcon size={12} />} title="New categories detected">
       <p className="text-[12px] text-maestro-muted m-0">
         Detection found {tags.length === 1 ? "a category" : "categories"} this project&rsquo;s Project Tags catalog has
         never held, so {tags.length === 1 ? "it wasn&rsquo;t" : "they weren&rsquo;t"} recorded. A project can carry more
@@ -469,7 +452,7 @@ function UncatalogedTagsCard({ tags, onDone }: { tags: string[]; onDone: (accept
           Dismiss
         </Button>
       </div>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -680,16 +663,23 @@ function SkillListPicker({
  * in anything on screen.
  */
 function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
-  const [lists, setLists] = useState<MaestroSkillListsSlice | null>(null);
   const [skills, setSkills] = useState<DiscoveredDefinition[]>([]);
-  const [busy, setBusy] = useState(false);
   const { refresh: refreshSkillRefs } = useSkillRefs();
+  // Every pick saves at once, as before: the draft is only the slice being sent.
+  const slice = useSettingsSlice<MaestroSkillListsSlice, MaestroSkillListsSlice>({
+    viewedRoot,
+    load: async () => (await window.maestro.data.skillLists()).skillLists,
+    save: (next) => window.maestro.project.skillLists.set(next),
+    toDraft: (value) => value,
+    isDirty: () => true,
+    what: "the skill settings",
+    // The report reads the file just written; don't wait for the watcher's poll to clear marks.
+    onSaved: () => void refreshSkillRefs(),
+  });
 
+  // The skills on offer are read-only context for the pickers, not part of the slice.
   useEffect(() => {
     let cancelled = false;
-    void callMain(() => window.maestro.data.skillLists()).then((res) => {
-      if (!cancelled && res.ok) setLists(res.value.skillLists);
-    });
     void callMain(() => getToolsData(viewedRoot)).then((res) => {
       if (!cancelled && res.ok) setSkills(res.value.skills);
     });
@@ -698,42 +688,31 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
     };
   }, [viewedRoot]);
 
-  if (!lists) return null;
+  if (!slice) return null;
 
   const available = offeredSkillIds(skills);
   const known = knownSkillIds(skills);
 
-  const save = async (next: MaestroSkillListsSlice) => {
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.skillLists.set(next));
-      if (!res.ok) {
-        toast(<>Could not save the skill settings: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setLists(res.value);
-      // The report reads the file just written; don't wait for the watcher's poll to clear marks.
-      void refreshSkillRefs();
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved: lists, busy } = slice;
+  const save = (next: MaestroSkillListsSlice) => slice.save(next);
 
   const current = listsOf(lists);
   const landingSkill = lists.landing_skill ?? null;
   const prSkill = lists.pr_skill ?? DEFAULT_PR_SKILL;
   return (
-    <div
+    <SettingsCard
       data-testid="maestro-skill-lists"
       data-skills={skills.length}
-      className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated"
+      icon={<ShieldCheckIcon size={12} />}
+      title={
+        <>
+          Start and end skills
+          <span className="ml-auto">
+            <SkillRefRecheck />
+          </span>
+        </>
+      }
     >
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <ShieldCheckIcon size={12} /> Start and end skills
-        <span className="ml-auto">
-          <SkillRefRecheck />
-        </span>
-      </div>
       <p className="text-[12px] text-maestro-muted m-0">
         Which skills run at the start and end of an orchestration or an epic, in the order listed. Any project, user or
         plugin skill works; plugin skills are saved as <span className="font-mono">plugin:skill</span>. Saved to{" "}
@@ -771,7 +750,7 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
           )}
         </Fragment>
       ))}
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -785,40 +764,24 @@ function SkillListsCard({ viewedRoot }: { viewedRoot: string }) {
  * change here shows up in the NEXT orchestration, not in anything on screen.
  */
 function TaskRoutingCard({ viewedRoot }: { viewedRoot: string }) {
-  const [data, setData] = useState<TaskRoutingData | null>(null);
-  const [busy, setBusy] = useState(false);
+  const slice = useSettingsSlice<TaskRoutingData, boolean>({
+    viewedRoot,
+    load: () => window.maestro.data.taskRouting(),
+    save: async (useMaestroTasks) => ({
+      useMaestroTasks: await window.maestro.project.taskRouting.set(useMaestroTasks),
+    }),
+    toDraft: (value) => value.useMaestroTasks,
+    isDirty: (useMaestroTasks, saved) => useMaestroTasks !== saved.useMaestroTasks,
+    what: "task routing",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.taskRouting()).then((res) => {
-      if (!cancelled && res.ok) setData(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (!data) return null;
-
-  const toggle = async () => {
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.taskRouting.set(!data.useMaestroTasks));
-      if (!res.ok) {
-        toast(<>Could not save task routing: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setData({ useMaestroTasks: res.value });
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved: data, busy } = slice;
+  const toggle = () => slice.save(!data.useMaestroTasks);
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <ListChecksIcon size={12} /> Task routing
-      </div>
+    <SettingsCard icon={<ListChecksIcon size={12} />} title="Task routing">
       <p className="text-[12px] text-maestro-muted m-0">
         Whether the <span className="font-mono">/maestro</span> orchestrator's Step 4 suggests running{" "}
         <span className="font-mono">/to-maestro-tasks</span> to queue up follow-up work after a rough session. Off by
@@ -842,7 +805,7 @@ function TaskRoutingCard({ viewedRoot }: { viewedRoot: string }) {
           <span className="block text-maestro-muted">Nudge toward queuing follow-up work with /to-maestro-tasks.</span>
         </span>
       </label>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -854,47 +817,22 @@ function TaskRoutingCard({ viewedRoot }: { viewedRoot: string }) {
  * A blank value clears the setting, which restores the user's default model.
  */
 function WorkerModelCard({ viewedRoot }: { viewedRoot: string }) {
-  const [saved, setSaved] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
+  const slice = useSettingsSlice<string, string>({
+    viewedRoot,
+    load: async () => (await window.maestro.data.workerModel()).workerModel,
+    save: (draft) => window.maestro.project.workerModel.set(draft),
+    toDraft: (value) => value,
+    isDirty: (draft, saved) => draft.trim() !== saved,
+    what: "worker model",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.workerModel()).then((res) => {
-      if (cancelled || !res.ok) return;
-      setSaved(res.value.workerModel);
-      setDraft(res.value.workerModel);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (saved === null) return null;
-
-  const dirty = draft.trim() !== saved;
-
-  const save = async () => {
-    if (!dirty || busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.workerModel.set(draft));
-      if (!res.ok) {
-        toast(<>Could not save worker model: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setSaved(res.value);
-      setDraft(res.value);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { draft, setDraft, dirty, busy } = slice;
+  const save = () => slice.save();
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <SparkleIcon size={12} /> Worker model
-      </div>
+    <SettingsCard icon={<SparkleIcon size={12} />} title="Worker model">
       <p className="text-[12px] text-maestro-muted m-0">
         The model epic worker sessions launch with, added as <span className="font-mono">--model</span> to every worker
         command <span className="font-mono">maestro-manager</span> prints. An alias such as{" "}
@@ -919,7 +857,7 @@ function WorkerModelCard({ viewedRoot }: { viewedRoot: string }) {
           Save
         </Button>
       </div>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -935,47 +873,22 @@ const CLOSED_MANAGER_MODES: { value: OpenClosedManagersData["mode"]; label: stri
 ];
 
 function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }) {
-  const [saved, setSaved] = useState<OpenClosedManagersData | null>(null);
-  const [draft, setDraft] = useState<OpenClosedManagersData>({ mode: "ask", always: [] });
-  const [busy, setBusy] = useState(false);
+  const slice = useSettingsSlice<OpenClosedManagersData, OpenClosedManagersData>({
+    viewedRoot,
+    load: () => window.maestro.data.openClosedManagers(),
+    save: (draft) => window.maestro.project.openClosedManagers.set(draft),
+    toDraft: (value) => value,
+    isDirty: (draft, saved) => draft.mode !== saved.mode || draft.always.join("\n") !== saved.always.join("\n"),
+    what: "closed managers",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.openClosedManagers()).then((res) => {
-      if (cancelled || !res.ok) return;
-      setSaved(res.value);
-      setDraft(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (saved === null) return null;
-
-  const dirty = draft.mode !== saved.mode || draft.always.join("\n") !== saved.always.join("\n");
-
-  const save = async () => {
-    if (!dirty || busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.openClosedManagers.set(draft));
-      if (!res.ok) {
-        toast(<>Could not save closed managers: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setSaved(res.value);
-      setDraft(res.value);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { draft, setDraft, dirty, busy } = slice;
+  const save = () => slice.save();
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <PowerIcon size={12} /> Closed managers
-      </div>
+    <SettingsCard icon={<PowerIcon size={12} />} title="Closed managers">
       <p className="text-[12px] text-maestro-muted m-0">
         When a manager sends another epic a note that needs a reply and that epic&apos;s manager is not open, this
         decides whether to open it. A plain note never opens a manager. Saved to{" "}
@@ -1032,7 +945,7 @@ function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }) {
           takes effect when you save.
         </div>
       </div>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -1041,52 +954,32 @@ function OpenClosedManagersCard({ viewedRoot }: { viewedRoot: string }) {
  * through the `manager-spawn` slice; main re-validates, so the card re-renders from the returned value.
  */
 function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }) {
-  const [saved, setSaved] = useState<ManagerSpawnData | null>(null);
-  const [auto, setAuto] = useState(false);
-  const [maxText, setMaxText] = useState("5");
-  const [busy, setBusy] = useState(false);
+  const slice = useSettingsSlice<ManagerSpawnData, { auto: boolean; maxText: string }>({
+    viewedRoot,
+    load: () => window.maestro.data.managerSpawn(),
+    save: ({ auto, maxText }) => {
+      // Only reached with a valid number (see isDirty), where this equals parseMaxParallelWorkers' value.
+      const value: ManagerSpawnData = { autoSpawnWorkers: auto, maxParallelWorkers: Number(maxText.trim()) };
+      return window.maestro.project.managerSpawn.set(value);
+    },
+    toDraft: (value) => ({ auto: value.autoSpawnWorkers, maxText: String(value.maxParallelWorkers) }),
+    // An invalid number is never dirty, so neither Save nor the hook sends it.
+    isDirty: ({ auto, maxText }, saved) => {
+      const parsed = parseMaxParallelWorkers(maxText);
+      return parsed.ok && (auto !== saved.autoSpawnWorkers || parsed.value !== saved.maxParallelWorkers);
+    },
+    what: "worker spawning",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.managerSpawn()).then((res) => {
-      if (cancelled || !res.ok) return;
-      setSaved(res.value);
-      setAuto(res.value.autoSpawnWorkers);
-      setMaxText(String(res.value.maxParallelWorkers));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (saved === null) return null;
-
+  const { draft, setDraft, dirty, busy } = slice;
+  const { auto, maxText } = draft;
   const parsed = parseMaxParallelWorkers(maxText);
-  const dirty = auto !== saved.autoSpawnWorkers || (parsed.ok && parsed.value !== saved.maxParallelWorkers);
-
-  const save = async () => {
-    if (!parsed.ok || !dirty || busy) return;
-    const value: ManagerSpawnData = { autoSpawnWorkers: auto, maxParallelWorkers: parsed.value };
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.managerSpawn.set(value));
-      if (!res.ok) {
-        toast(<>Could not save worker spawning: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setSaved(res.value);
-      setAuto(res.value.autoSpawnWorkers);
-      setMaxText(String(res.value.maxParallelWorkers));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const save = () => slice.save();
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <PowerIcon size={12} /> Worker spawning
-      </div>
+    <SettingsCard icon={<PowerIcon size={12} />} title="Worker spawning">
       <p className="text-[12px] text-maestro-muted m-0">
         When on, the manager starts ready tasks on its own, up to the number of parallel workers below, without asking
         each time. Saved to <span className="font-mono">.claude/maestro.json</span>.
@@ -1097,7 +990,7 @@ function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }) {
           aria-label="Start ready tasks automatically"
           checked={auto}
           disabled={busy}
-          onChange={(e) => setAuto(e.target.checked)}
+          onChange={(e) => setDraft({ ...draft, auto: e.target.checked })}
         />
         Start ready tasks automatically
       </label>
@@ -1112,7 +1005,7 @@ function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }) {
             aria-invalid={!parsed.ok}
             value={maxText}
             disabled={busy}
-            onChange={(e) => setMaxText(e.target.value)}
+            onChange={(e) => setDraft({ ...draft, maxText: e.target.value })}
             className="w-16 px-2 py-1 rounded border border-maestro bg-maestro text-[12px]"
           />
         </label>
@@ -1122,7 +1015,7 @@ function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }) {
       </div>
       {!parsed.ok && <div className="text-[12px] text-maestro-danger">{parsed.error}</div>}
       <div className="text-[12px] text-maestro-muted">Default is off and 5 workers.</div>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -1131,44 +1024,25 @@ function ManagerSpawnCard({ viewedRoot }: { viewedRoot: string }) {
  * warnings, notices) is derived in main and only shown here; saving re-renders from the returned view.
  */
 function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }) {
-  const [view, setView] = useState<ManagerChannelsData | null>(null);
-  const [busy, setBusy] = useState(false);
+  // The toggle saves at once; the card renders main's returned view, never the draft.
+  const slice = useSettingsSlice<ManagerChannelsData, { enabled: boolean }>({
+    viewedRoot,
+    load: () => window.maestro.data.managerChannels(),
+    save: ({ enabled }) => window.maestro.project.managerChannels.set({ enabled }),
+    toDraft: (value) => ({ enabled: value.enabled }),
+    isDirty: (draft, saved) => draft.enabled !== saved.enabled,
+    what: "manager channels",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.managerChannels()).then((res) => {
-      if (cancelled || !res.ok) return;
-      setView(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (view === null) return null;
-
-  const toggle = async (enabled: boolean) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.managerChannels.set({ enabled }));
-      if (!res.ok) {
-        toast(<>Could not save manager channels: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setView(res.value);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved: view, busy } = slice;
+  const toggle = (enabled: boolean) => slice.save({ enabled });
 
   const manualCommand = view.manualCommand;
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <PowerIcon size={12} /> Manager channels
-      </div>
+    <SettingsCard icon={<PowerIcon size={12} />} title="Manager channels">
       <label className="flex items-center gap-2 text-[12px]">
         <input
           type="checkbox"
@@ -1200,7 +1074,7 @@ function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }) {
           <code className="font-mono text-[12px] select-all break-all">{manualCommand}</code>
         </div>
       )}
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -1210,42 +1084,23 @@ function ManagerChannelsCard({ viewedRoot }: { viewedRoot: string }) {
  * that key through its own slice and re-renders from the returned view.
  */
 function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }) {
-  const [view, setView] = useState<ManagerPlainQuestionsData | null>(null);
-  const [busy, setBusy] = useState(false);
+  // The toggle saves at once; the card renders main's returned view, never the draft.
+  const slice = useSettingsSlice<ManagerPlainQuestionsData, { enabled: boolean }>({
+    viewedRoot,
+    load: () => window.maestro.data.managerPlainQuestions(),
+    save: ({ enabled }) => window.maestro.project.managerPlainQuestions.set({ enabled }),
+    toDraft: (value) => ({ enabled: value.enabled }),
+    isDirty: (draft, saved) => draft.enabled !== saved.enabled,
+    what: "manager plain questions",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.managerPlainQuestions()).then((res) => {
-      if (cancelled || !res.ok) return;
-      setView(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (view === null) return null;
-
-  const toggle = async (enabled: boolean) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.managerPlainQuestions.set({ enabled }));
-      if (!res.ok) {
-        toast(<>Could not save manager plain questions: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setView(res.value);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved: view, busy } = slice;
+  const toggle = (enabled: boolean) => slice.save({ enabled });
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <PowerIcon size={12} /> Manager plain questions
-      </div>
+    <SettingsCard icon={<PowerIcon size={12} />} title="Manager plain questions">
       <label className="flex items-center gap-2 text-[12px]">
         <input
           type="checkbox"
@@ -1260,7 +1115,7 @@ function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }) {
         When on, the epic manager asks as a marked line with numbered options and a hook refuses its question menu;
         approval questions stay menus. Saved to <span className="font-mono">.claude/maestro.json</span>; default is off.
       </p>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -1272,14 +1127,20 @@ function ManagerPlainQuestionsCard({ viewedRoot }: { viewedRoot: string }) {
  * read. The image rebuild and the prune dry-run run the project's launcher in main and show its output.
  */
 function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
-  const [saved, setSaved] = useState<WorkerRuntimeData | null>(null);
-  const [draft, setDraft] = useState<WorkerRuntimeData>({
-    workerRuntime: "host",
-    managerApproval: false,
-    approvalsInManager: false,
-    workerCodeMode: false,
+  // The slice part (runtime and its switches) is on the shared hook; readiness and the image buttons are
+  // this card's own calls, outside the slice.
+  const slice = useSettingsSlice<WorkerRuntimeData, WorkerRuntimeData>({
+    viewedRoot,
+    load: () => window.maestro.data.workerRuntime(),
+    save: (draft) => window.maestro.project.workerRuntime.set(draft),
+    toDraft: (value) => value,
+    isDirty: (draft, saved) =>
+      draft.workerRuntime !== saved.workerRuntime ||
+      draft.managerApproval !== saved.managerApproval ||
+      draft.approvalsInManager !== saved.approvalsInManager ||
+      (draft.workerRuntime === "docker" && (draft.workerCodeMode ?? false) !== (saved.workerCodeMode ?? false)),
+    what: "worker runtime",
   });
-  const [busy, setBusy] = useState(false);
   const [readiness, setReadiness] = useState<WorkerReadinessData | null>(null);
   const [checking, setChecking] = useState(false);
   const [readinessError, setReadinessError] = useState<string | null>(null);
@@ -1287,18 +1148,6 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
   const [confirmPrune, setConfirmPrune] = useState(false);
   const [pruneResult, setPruneResult] = useState<WorkerPruneResult | null>(null);
   const [imageResult, setImageResult] = useState<{ label: string; result: WorkerLauncherResult } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.workerRuntime()).then((res) => {
-      if (cancelled || !res.ok) return;
-      setSaved(res.value);
-      setDraft(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
 
   const refreshReadiness = useCallback(async () => {
     setChecking(true);
@@ -1317,34 +1166,15 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
     }
   }, []);
 
-  const docker = draft.workerRuntime === "docker";
+  const docker = slice?.draft.workerRuntime === "docker";
   useEffect(() => {
     if (docker) void refreshReadiness();
   }, [docker, viewedRoot, refreshReadiness]);
 
-  if (saved === null) return null;
+  if (!slice) return null;
 
-  const dirty =
-    draft.workerRuntime !== saved.workerRuntime ||
-    draft.managerApproval !== saved.managerApproval ||
-    draft.approvalsInManager !== saved.approvalsInManager ||
-    (docker && (draft.workerCodeMode ?? false) !== (saved.workerCodeMode ?? false));
-
-  const save = async () => {
-    if (!dirty || busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.workerRuntime.set(draft));
-      if (!res.ok) {
-        toast(<>Could not save worker runtime: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setSaved(res.value);
-      setDraft(res.value);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { draft, setDraft, dirty, busy } = slice;
+  const save = () => slice.save();
 
   const runRealPrune = async () => {
     if (imageBusy) return;
@@ -1392,10 +1222,7 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <ShieldCheckIcon size={12} /> Worker runtime
-      </div>
+    <SettingsCard icon={<ShieldCheckIcon size={12} />} title="Worker runtime">
       <p className="text-[12px] text-maestro-muted m-0">
         Where epic workers run: on the host (default) or in a Docker container. Saved to{" "}
         <span className="font-mono">.claude/maestro.json</span>. Changing it affects only workers started afterwards.
@@ -1564,7 +1391,7 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
           )}
         </>
       )}
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -1574,51 +1401,27 @@ function WorkerRuntimeCard({ viewedRoot }: { viewedRoot: string }) {
  * check the launcher uses), rejects with its message, and the card re-renders from the returned value.
  */
 function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
-  const [saved, setSaved] = useState<WorkerImageData | null>(null);
-  const [aptText, setAptText] = useState("");
-  const [rust, setRust] = useState("");
-  const [busy, setBusy] = useState(false);
+  const slice = useSettingsSlice<WorkerImageData, { aptText: string; rust: string }>({
+    viewedRoot,
+    load: () => window.maestro.data.workerImage(),
+    save: ({ aptText, rust }) => {
+      const apt = wordList(aptText);
+      return window.maestro.project.workerImageSetting.set({ apt, rust });
+    },
+    toDraft: (value) => ({ aptText: value.apt.join(" "), rust: value.rust }),
+    isDirty: ({ aptText, rust }, saved) =>
+      wordList(aptText).join(" ") !== saved.apt.join(" ") || rust.trim() !== saved.rust,
+    what: "worker image tools",
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.workerImage()).then((res) => {
-      if (cancelled || !res.ok) return;
-      setSaved(res.value);
-      setAptText(res.value.apt.join(" "));
-      setRust(res.value.rust);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
+  if (!slice) return null;
 
-  if (saved === null) return null;
-
-  const apt = aptText.split(/[\s,]+/).filter(Boolean);
-  const dirty = apt.join(" ") !== saved.apt.join(" ") || rust.trim() !== saved.rust;
-
-  const save = async () => {
-    if (!dirty || busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.workerImageSetting.set({ apt, rust }));
-      if (!res.ok) {
-        toast(<>Could not save worker image tools: {res.error}</>, { variant: "error" });
-        return;
-      }
-      setSaved(res.value);
-      setAptText(res.value.apt.join(" "));
-      setRust(res.value.rust);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved, draft, setDraft, dirty, busy } = slice;
+  const { aptText, rust } = draft;
+  const save = () => slice.save();
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <ShieldCheckIcon size={12} /> Worker image tools
-      </div>
+    <SettingsCard icon={<ShieldCheckIcon size={12} />} title="Worker image tools">
       <p className="text-[12px] text-maestro-muted m-0">
         Extra tools this project&apos;s Docker worker image needs, saved as{" "}
         <span className="font-mono">worker_image</span> in <span className="font-mono">.claude/maestro.json</span>. Apt
@@ -1655,7 +1458,7 @@ function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
             placeholder="jq g++"
             value={aptText}
             disabled={busy}
-            onChange={(e) => setAptText(e.target.value)}
+            onChange={(e) => setDraft({ ...draft, aptText: e.target.value })}
             onKeyDown={(e) => {
               if (e.key === "Enter") void save();
             }}
@@ -1670,7 +1473,7 @@ function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
             placeholder="1.80.0"
             value={rust}
             disabled={busy}
-            onChange={(e) => setRust(e.target.value)}
+            onChange={(e) => setDraft({ ...draft, rust: e.target.value })}
             onKeyDown={(e) => {
               if (e.key === "Enter") void save();
             }}
@@ -1681,8 +1484,13 @@ function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
           Save
         </Button>
       </div>
-    </div>
+    </SettingsCard>
   );
+}
+
+/** Names typed into one field, separated by spaces or commas (apt packages, compose services). */
+function wordList(text: string): string[] {
+  return text.split(/[\s,]+/).filter(Boolean);
 }
 
 /** `285`: `NAME=file` lines to the map the IPC takes; blank lines are skipped, a line with no `=` maps to "". */
@@ -1710,63 +1518,37 @@ function credentialsEnvText(env: Record<string, string>): string {
  * Only paths and variable names are shown: no value from either file reaches the app.
  */
 function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
-  const [saved, setSaved] = useState<WorkerSecretsData | null>(null);
-  const [envFile, setEnvFile] = useState("");
-  const [dir, setDir] = useState("");
-  const [envText, setEnvText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const slice = useSettingsSlice<WorkerSecretsData, { envFile: string; dir: string; envText: string }>({
+    viewedRoot,
+    load: () => window.maestro.data.workerSecrets(),
+    save: ({ envFile, dir, envText }) => {
+      const credentialsEnv = parseCredentialsEnv(envText);
+      return window.maestro.project.workerSecrets.set({
+        envFile: envFile.trim(),
+        credentialsDir: dir.trim(),
+        credentialsEnv,
+      });
+    },
+    toDraft: (value) => ({
+      envFile: value.envFile,
+      dir: value.credentialsDir,
+      envText: credentialsEnvText(value.credentialsEnv),
+    }),
+    isDirty: ({ envFile, dir, envText }, saved) =>
+      envFile.trim() !== saved.envFile ||
+      dir.trim() !== saved.credentialsDir ||
+      credentialsEnvText(parseCredentialsEnv(envText)) !== credentialsEnvText(saved.credentialsEnv),
+    what: "worker secrets",
+  });
 
-  const show = (value: WorkerSecretsData) => {
-    setSaved(value);
-    setEnvFile(value.envFile);
-    setDir(value.credentialsDir);
-    setEnvText(credentialsEnvText(value.credentialsEnv));
-  };
+  if (!slice) return null;
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.workerSecrets()).then((res) => {
-      if (!cancelled && res.ok) show(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
-
-  if (saved === null) return null;
-
-  const credentialsEnv = parseCredentialsEnv(envText);
-  const dirty =
-    envFile.trim() !== saved.envFile ||
-    dir.trim() !== saved.credentialsDir ||
-    credentialsEnvText(credentialsEnv) !== credentialsEnvText(saved.credentialsEnv);
-
-  const save = async () => {
-    if (!dirty || busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() =>
-        window.maestro.project.workerSecrets.set({
-          envFile: envFile.trim(),
-          credentialsDir: dir.trim(),
-          credentialsEnv,
-        })
-      );
-      if (!res.ok) {
-        toast(<>Could not save worker secrets: {res.error}</>, { variant: "error" });
-        return;
-      }
-      show(res.value);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved, draft, setDraft, dirty, busy } = slice;
+  const { envFile, dir, envText } = draft;
+  const save = () => slice.save();
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <ShieldCheckIcon size={12} /> Worker secrets
-      </div>
+    <SettingsCard icon={<ShieldCheckIcon size={12} />} title="Worker secrets">
       <p className="text-[12px] text-maestro-muted m-0">
         Temporary, least-privilege credentials for a Docker worker, saved as{" "}
         <span className="font-mono">worker_env_file</span> and <span className="font-mono">worker_credentials</span> in{" "}
@@ -1792,7 +1574,7 @@ function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
           placeholder="~/.config/maestro/aws-worker.env"
           value={envFile}
           disabled={busy}
-          onChange={(e) => setEnvFile(e.target.value)}
+          onChange={(e) => setDraft({ ...draft, envFile: e.target.value })}
           className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
         />
       </label>
@@ -1804,7 +1586,7 @@ function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
           placeholder="~/.config/maestro/worker-credentials"
           value={dir}
           disabled={busy}
-          onChange={(e) => setDir(e.target.value)}
+          onChange={(e) => setDraft({ ...draft, dir: e.target.value })}
           className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
         />
       </label>
@@ -1816,7 +1598,7 @@ function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
           rows={3}
           value={envText}
           disabled={busy}
-          onChange={(e) => setEnvText(e.target.value)}
+          onChange={(e) => setDraft({ ...draft, envText: e.target.value })}
           className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
         />
       </label>
@@ -1825,7 +1607,7 @@ function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
           Save
         </Button>
       </div>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -1836,50 +1618,25 @@ function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
  * launcher's check, at every launch. The card re-renders from the returned value.
  */
 function WorkerServicesCard({ viewedRoot }: { viewedRoot: string }) {
-  const [saved, setSaved] = useState<WorkerServicesData | null>(null);
-  const [servicesText, setServicesText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const slice = useSettingsSlice<WorkerServicesData, string>({
+    viewedRoot,
+    load: () => window.maestro.data.workerServices(),
+    save: (servicesText) => {
+      const services = wordList(servicesText);
+      return window.maestro.project.workerServices.set({ services });
+    },
+    toDraft: (value) => value.services.join(" "),
+    isDirty: (servicesText, saved) => wordList(servicesText).join(" ") !== saved.services.join(" "),
+    what: "worker services",
+  });
 
-  const show = (value: WorkerServicesData) => {
-    setSaved(value);
-    setServicesText(value.services.join(" "));
-  };
+  if (!slice) return null;
 
-  useEffect(() => {
-    let cancelled = false;
-    void callMain(() => window.maestro.data.workerServices()).then((res) => {
-      if (!cancelled && res.ok) show(res.value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [viewedRoot]);
-
-  if (saved === null) return null;
-
-  const services = servicesText.split(/[\s,]+/).filter(Boolean);
-  const dirty = services.join(" ") !== saved.services.join(" ");
-
-  const save = async () => {
-    if (!dirty || busy) return;
-    setBusy(true);
-    try {
-      const res = await callMain(() => window.maestro.project.workerServices.set({ services }));
-      if (!res.ok) {
-        toast(<>Could not save worker services: {res.error}</>, { variant: "error" });
-        return;
-      }
-      show(res.value);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { saved, draft: servicesText, setDraft: setServicesText, dirty, busy } = slice;
+  const save = () => slice.save();
 
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
-      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
-        <ShieldCheckIcon size={12} /> Worker services
-      </div>
+    <SettingsCard icon={<ShieldCheckIcon size={12} />} title="Worker services">
       <p className="text-[12px] text-maestro-muted m-0">
         Compose services a Docker worker needs (a database, a cache), saved as{" "}
         <span className="font-mono">worker_services</span> in <span className="font-mono">.claude/maestro.json</span>.
@@ -1914,7 +1671,7 @@ function WorkerServicesCard({ viewedRoot }: { viewedRoot: string }) {
           Save
         </Button>
       </div>
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -1930,6 +1687,7 @@ function WorkerServicesCard({ viewedRoot }: { viewedRoot: string }) {
  * than as "stranded".
  */
 function ChannelsCard({ viewedRoot }: { viewedRoot: string }) {
+  // Own code, not the settings hook: a read-only list with nothing to save, drawn by ChannelLanes.
   const [lanes, setLanes] = useState<PendingLane[] | null>(null);
 
   useEffect(() => {
@@ -1960,6 +1718,7 @@ function ChannelsCard({ viewedRoot }: { viewedRoot: string }) {
 function ForkedAgentsCard({ summary }: { summary: AgentSyncSummary }) {
   const count = summary.diverged.length;
   if (count === 0) return null;
+  // Own frame, not SettingsCard: a read-only notice with no slice, laid out tighter (gap-2).
   return (
     <div
       data-testid="maestro-diverged-forks"

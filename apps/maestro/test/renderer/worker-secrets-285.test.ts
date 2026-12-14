@@ -12,6 +12,8 @@ const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
 const MAIN = read("../../src/main/ipc.ts");
 const PRELOAD = read("../../src/preload/index.ts");
 const SHARED = read("../../src/shared/ipc.ts");
+/** `313`: the load, dirty guard, busy flag and error toast every settings card shares live in this hook. */
+const SLICE = read("../../src/renderer/src/utils/settings-slice.tsx");
 
 /** The WorkerSecretsCard body, so each assertion reads only the card. */
 const CARD = ROUTE.slice(
@@ -22,10 +24,11 @@ const CARD = ROUTE.slice(
 describe("the worker secrets card on /maestro (285)", () => {
   it("reads the current values through the data IPC and shows them", () => {
     expect(CARD).toContain("window.maestro.data.workerSecrets()");
-    expect(CARD).toContain("if (!cancelled && res.ok) show(res.value);");
-    expect(CARD).toContain("setEnvFile(value.envFile);");
-    expect(CARD).toContain("setDir(value.credentialsDir);");
-    expect(CARD).toContain("setEnvText(credentialsEnvText(value.credentialsEnv));");
+    expect(CARD).toContain("useSettingsSlice<WorkerSecretsData,");
+    expect(SLICE).toContain("if (!cancelled && res.ok) show(res.value);");
+    expect(CARD).toContain("envFile: value.envFile,");
+    expect(CARD).toContain("dir: value.credentialsDir,");
+    expect(CARD).toContain("envText: credentialsEnvText(value.credentialsEnv),");
   });
 
   it("has an input for the env file, the folder, and the variables", () => {
@@ -54,15 +57,17 @@ describe("the worker secrets card on /maestro (285)", () => {
   });
 
   it("does nothing when nothing changed, and does not save twice at once", () => {
-    expect(CARD).toContain("if (!dirty || busy) return;");
-    expect(CARD).toContain("setBusy(true);");
-    expect(CARD).toContain("setBusy(false);");
+    expect(SLICE).toContain("if (!dirty || busy) return;");
+    expect(SLICE).toContain("setBusy(true);");
+    expect(SLICE).toContain("setBusy(false);");
   });
 
   it("re-renders from the value main returns, and shows main's message when it refuses", () => {
-    expect(CARD).toContain("show(res.value);");
-    expect(CARD).toContain("if (!res.ok) {");
-    expect(CARD).toContain('toast(<>Could not save worker secrets: {res.error}</>, { variant: "error" });');
+    expect(SLICE).toContain("show(res.value);");
+    expect(SLICE).toContain("if (!res.ok) {");
+    expect(SLICE).toContain("Could not save {what}: {res.error}");
+    expect(SLICE).toContain('{ variant: "error" }');
+    expect(CARD).toContain('what: "worker secrets",');
   });
 
   it("shows a stored value that fails validation instead of hiding it", () => {
