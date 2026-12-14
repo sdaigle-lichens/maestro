@@ -50,12 +50,12 @@
     {
       "name": "agent-hand-offs-307",
       "task": "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
-      "pane": "w9:p4J",
       "added_at": "2026-12-14T00:31:55.470Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T01:04:16.037Z"
     }
   ],
   "log": [
