@@ -163,6 +163,34 @@
       "topic": "handoff label drift",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "worker",
+        "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+        "session": "install-update-hygiene-306"
+      },
+      "at": "2026-12-14T01:34:02.199Z",
+      "description": "Subagents in a worktree run ended HANDOFF: success without a payload in their final message; @test also first wrote its payload to the wrong receiver (scribe instead of reviewer) and needed two resumes",
+      "evidence": "handoff-issues: NO PAYLOAD written for HANDOFF: success ... .claude/channels/task-306/reviewer/test.1.md",
+      "topic": "worktree handoff payload missing",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "worker",
+        "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+        "session": "install-update-hygiene-306"
+      },
+      "at": "2026-12-14T01:34:03.438Z",
+      "description": "/maestro-update at session start was refused by the approval guard because the local marketplace's plugin lib differs from the installed plugin's, so the readiness check's update could not run",
+      "evidence": "Maestro approval guard: the script .../maestro-sandbox-allow.cjs was refused: ... a file in its lib folder differs from the installed plugin's lib",
+      "topic": "approval guard blocks maestro-update",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

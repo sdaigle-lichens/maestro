@@ -56,6 +56,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-14T01:04:16.037Z"
+    },
+    {
+      "name": "agent-hand-offs-308",
+      "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "pane": "w9:p4K",
+      "added_at": "2026-12-14T01:06:55.023Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -462,6 +472,84 @@
       "file": "inbox/r017-307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
       "at": "2026-12-14T01:00:39.862Z",
       "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "review",
+      "id": "m006",
+      "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/308-agent-fork-body-hashing-uses-the-shared-sha256-helper.review.md",
+      "at": "2026-12-14T01:11:16.322Z",
+      "from": "agent-hand-offs-308"
+    },
+    {
+      "kind": "verdict",
+      "id": "m006",
+      "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T01:11:27.358Z",
+      "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "file": "inbox/r018-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:22:09.675Z",
+      "from": "agent-hand-offs-308"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:22:57.666Z",
+      "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "report",
+      "id": "r019",
+      "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "file": "inbox/r019-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:26:51.260Z",
+      "from": "agent-hand-offs-308"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:27:46.884Z",
+      "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "report",
+      "id": "r020",
+      "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "file": "inbox/r020-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:36:20.998Z",
+      "from": "agent-hand-offs-308"
+    },
+    {
+      "kind": "ack",
+      "id": "r020",
+      "file": "inbox/r020-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:36:33.560Z",
+      "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "report",
+      "id": "r021",
+      "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "file": "inbox/r021-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:36:44.751Z",
+      "from": "agent-hand-offs-308"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+      "at": "2026-12-14T01:42:28.945Z",
+      "by": "maestro-mgr-3c6a0108"
     }
   ],
   "boundaries": {
@@ -500,6 +588,12 @@
       "base": "f15364aa95e5b7defa4b03294358ec38bda18caa",
       "result": "green",
       "at": "2026-12-14T00:59:38.489Z"
+    },
+    "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md": {
+      "commit": "fc3aa581667914884cd38272a9a94a4b8e6f9718",
+      "base": "95587cf906efd262707cc2e98f7994b0f60a007e",
+      "result": "green",
+      "at": "2026-12-14T01:36:07.365Z"
     }
   }
 }

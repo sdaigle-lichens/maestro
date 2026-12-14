@@ -231,6 +231,61 @@
       "topic": "test agent missing channel path",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3c6a0108"
+      },
+      "at": "2026-12-14T01:05:28.381Z",
+      "description": "Host worker prepare could not create the task worktree (.git/worktrees read-only in the manager sandbox) for 307 and 308; handed to the user with !. Also task-307's worktree folder was gone after finish-worker but git still lists it as prunable and branch task-307 remains.",
+      "evidence": "maestro-task-status.cjs worker-worktree 307 and 308: SANDBOX-BLOCKED; git worktree list shows maestro-task-307 prunable",
+      "topic": "host worktree add sandbox-blocked",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+        "session": "agent-hand-offs-308"
+      },
+      "at": "2026-12-14T01:21:49.197Z",
+      "description": "@backend ended HANDOFF: test (not success) both rounds, and the first time wrote no backend->test payload; routed by near_miss to the PARTIAL test edge and needed an extra resume for the payload JSON",
+      "evidence": "handoff-issues: NO PAYLOAD written for HANDOFF: test; routed test -> PARTIAL: a test file or test run the backend could not write or make",
+      "topic": "handoff label drift",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "worker",
+        "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+        "session": "agent-hand-offs-308"
+      },
+      "at": "2026-12-14T01:21:50.070Z",
+      "description": "@backend's referenced skills agent-fork-sync and plugin-libs-parity (under apps/maestro/.claude/skills) were unknown to the Skill tool, so neither loaded; backend worked from source",
+      "evidence": "backend report: Skill tool said both were unknown, so neither was loaded",
+      "topic": "nested skill resolution",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "worker",
+        "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
+        "session": "agent-hand-offs-308"
+      },
+      "at": "2026-12-14T01:21:50.917Z",
+      "description": "@scribe routed a comment-only edit (shared-stamp.ts header naming the 308 caller) back to @backend, costing a full backend -> test -> scribe loop for one comment line",
+      "evidence": "scribe HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make (shared-stamp.ts lines 12-14, comment only)",
+      "topic": "scribe comment boundary",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

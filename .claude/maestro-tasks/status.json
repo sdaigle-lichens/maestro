@@ -2041,9 +2041,10 @@
     }
   },
   "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "install-update-hygiene"
+    "epic": "install-update-hygiene",
+    "unmerged": true
   },
   "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md": {
     "status": "done",
@@ -2056,8 +2057,9 @@
     }
   },
   "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "agent-hand-offs"
+    "epic": "agent-hand-offs",
+    "unmerged": true
   }
 }

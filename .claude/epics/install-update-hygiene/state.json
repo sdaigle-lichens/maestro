@@ -2,9 +2,9 @@
   "slug": "install-update-hygiene",
   "created_at": "2026-11-07T16:43:15.728Z",
   "manager": {
-    "name": "maestro-mgr-26b3a118",
-    "set_at": "2026-12-13T01:50:46.799Z",
-    "session_id": "26b3a118-9ea6-4fda-a21a-ea492eac2dce"
+    "name": "maestro-mgr-8958b133",
+    "set_at": "2026-12-14T01:08:19.739Z",
+    "session_id": "8958b133-fd11-4233-99a2-55faea7f9f2b"
   },
   "workers": [
     {
@@ -78,6 +78,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-13T23:58:37.504Z"
+    },
+    {
+      "name": "install-update-hygiene-306",
+      "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "pane": "w9:p4M",
+      "added_at": "2026-12-14T01:09:34.429Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -706,6 +716,39 @@
       "file": "inbox/r022-305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md",
       "at": "2026-12-13T23:37:09.744Z",
       "by": "maestro-mgr-26b3a118"
+    },
+    {
+      "kind": "review",
+      "id": "m009",
+      "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.review.md",
+      "at": "2026-12-14T01:23:28.600Z",
+      "from": "install-update-hygiene-306"
+    },
+    {
+      "kind": "verdict",
+      "id": "m009",
+      "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T01:23:41.519Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r023",
+      "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "file": "inbox/r023-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "at": "2026-12-14T01:34:29.642Z",
+      "from": "install-update-hygiene-306"
+    },
+    {
+      "kind": "ack",
+      "id": "r023",
+      "file": "inbox/r023-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
+      "at": "2026-12-14T01:35:08.987Z",
+      "by": "maestro-mgr-8958b133"
     }
   ],
   "boundaries": {
