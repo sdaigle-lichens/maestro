@@ -161,16 +161,10 @@ function readJson(file) {
 }
 
 // The user settings files the `--user-settings` opt-in lists: settings.json and settings.local.json
-// under ~/.claude and CLAUDE_CONFIG_DIR. The same list as `userSettingsFiles` in
-// maestro-task-status.cjs, whose `user-settings` command reports `files` in this order.
+// under ~/.claude and CLAUDE_CONFIG_DIR. `312`: the one definition lives in the skill-availability lib
+// (src/core/user-settings-files.ts), which maestro-task-status.cjs's `user-settings` command uses too.
 function userSettingsFiles() {
-  const home = os.homedir();
-  const configDir = process.env.CLAUDE_CONFIG_DIR
-    ? path.resolve(process.env.CLAUDE_CONFIG_DIR.replace(/^~(?=$|\/)/, home))
-    : path.join(home, ".claude");
-  return [...new Set([path.join(home, ".claude"), configDir])].flatMap((d) =>
-    ["settings.json", "settings.local.json"].map((f) => path.join(d, f))
-  );
+  return require("./lib/maestro-skill-availability.cjs").userSettingsFiles();
 }
 
 // `309`: which user settings files the sandbox hides, from `maestro-task-status.cjs user-settings` (the

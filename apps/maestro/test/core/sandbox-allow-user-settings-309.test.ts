@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { runScript } from "../helpers/run-script.js";
+import { CONFIG_CASES, expectedFiles, pinnedWithConfig, type ConfigCase } from "../helpers/user-settings-cases.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -55,6 +56,20 @@ function run(root: string, sandboxed: boolean, ...flags: string[]) {
     env: pinnedEnv(home, {
       PATH: `${bin}:${process.env.PATH ?? ""}`,
       ...(sandboxed ? { SANDBOX_RUNTIME: "1" } : {}),
+    }),
+  });
+  expect(res.stderr, res.stderr).toBe("");
+  return { code: res.status ?? -1, out: JSON.parse(res.stdout) as Record<string, any> };
+}
+
+// `312`: the same runner with CLAUDE_CONFIG_DIR set or unset per case (never inherited from the caller).
+function runCfg(root: string, configDir: string | undefined, sandboxed: boolean, ...flags: string[]) {
+  const res = runScript([ALLOW, root, ...flags], {
+    encoding: "utf8",
+    env: pinnedWithConfig(home, {
+      PATH: `${bin}:${process.env.PATH ?? ""}`,
+      ...(sandboxed ? { SANDBOX_RUNTIME: "1" } : {}),
+      ...(configDir === undefined ? {} : { CLAUDE_CONFIG_DIR: configDir }),
     }),
   });
   expect(res.stderr, res.stderr).toBe("");
@@ -179,4 +194,42 @@ describe("maestro-sandbox-allow.cjs: the decline is recorded, not asked again, a
     run(root, true, "--dry-run", "--decline-user-settings");
     expect(fs.existsSync(settingsPath)).toBe(false);
   });
+});
+
+// `312`: the opt-in's entries and the sandboxed hiddenUserSettings for each CLAUDE_CONFIG_DIR case, read from
+// the one definition (the lib) through the real script.
+describe("maestro-sandbox-allow.cjs --user-settings: CLAUDE_CONFIG_DIR cases and the one definition (312)", () => {
+  it.each(CONFIG_CASES)(
+    "CLAUDE_CONFIG_DIR $name: the opt-in writes exactly the case's files, in order",
+    (c: ConfigCase) => {
+      const { root, settingsPath } = project();
+      const configDir = c.value(home, tmp);
+      const res = runCfg(root, configDir, false, "--apply", "--user-settings");
+      expect(res.code).toBe(0);
+      expect(allowReadOf(settingsPath)).toEqual(expectedFiles(c, home, tmp));
+    }
+  );
+
+  it.each(CONFIG_CASES)(
+    "CLAUDE_CONFIG_DIR $name: a sandboxed dry run lists the case's files as hidden",
+    (c: ConfigCase) => {
+      const { root } = project();
+      const configDir = c.value(home, tmp);
+      const { out } = runCfg(root, configDir, true, "--dry-run");
+      expect(out.userSettings.sandboxed).toBe(true);
+      expect(out.hiddenUserSettings).toEqual(expectedFiles(c, home, tmp));
+      expect(out.userSettings.hidden).toEqual(expectedFiles(c, home, tmp));
+    }
+  );
+
+  it.each(CONFIG_CASES)(
+    "CLAUDE_CONFIG_DIR $name: the opt-in is re-run without duplicating entries",
+    (c: ConfigCase) => {
+      const { root, settingsPath } = project();
+      const configDir = c.value(home, tmp);
+      runCfg(root, configDir, false, "--apply", "--user-settings");
+      runCfg(root, configDir, false, "--apply", "--user-settings");
+      expect(allowReadOf(settingsPath)).toEqual(expectedFiles(c, home, tmp));
+    }
+  );
 });

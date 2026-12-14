@@ -3,8 +3,8 @@ name: task-queue
 description: "Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task."
 metadata:
   type: concept-skill
-  version: "5.6"
-  last-update: 1aa1c2d764e0be2b1b7be645fb5ebd2511abae55
+  version: "5.7"
+  last-update: 516945890d208f2b626de60ee832b024e5f1f37c
 ---
 
 # Task queue
@@ -131,8 +131,26 @@ files": a stale `state.json` no longer refuses a worker's `report`, `review-requ
 ## User settings visibility (`309`)
 
 `node <scripts>/maestro-task-status.cjs user-settings` is the one copy of the per-file rule for the user
-Claude Code settings files. It is read-only and always exits 0. The sandbox-allow script and the
-worker-runtime `image`/`run`/`prune` path call it; they must not keep their own copy.
+Claude Code settings files. It is read-only and always exits 0. The sandbox-allow script and
+`maestro-worker-runtime.cjs` call it; they must not keep their own copy.
+
+**The one list of files** is `apps/maestro/src/core/user-settings-files.ts` (`userConfigDirs(env)` →
+`{home, configDir, userDirs}`; `userSettingsFiles(env)`), re-exported by `plugin-entries/maestro-skill-availability.ts`
+into the generated `lib/maestro-skill-availability.cjs`. Callers:
+
+- `maestro-sandbox-allow.cjs`: `--user-settings` allowRead entries (`userSettingsFiles()`), `effectiveBool`
+  (the `settings.json` entries), and `userSettingsVisibility` (spawns `user-settings`).
+- `maestro-task-status.cjs`: the `user-settings` command, and `advanceHelperFor` (reads `userConfigDirs().configDir`).
+- `maestro-worker-runtime.cjs`: `image`, `--print-tag` and `run` refuse while a file is hidden; `prune` keeps every image.
+
+Both scripts load the lib lazily at call time. There is no fallback copy: a missing lib throws (only
+`sandboxedNow` and the sandbox-allow fallback catch it).
+
+`CLAUDE_CONFIG_DIR` grammar: a leading `~` or `~/` expands to HOME; `~user` and a `~` mid-path are literal.
+The value is resolved, so a trailing slash or `.`/`..` segments are normalised.
+
+Tests: `apps/maestro/test/core/user-settings-hidden-309.test.ts` and `sandbox-allow-user-settings-309.test.ts`;
+the shared `CLAUDE_CONFIG_DIR` cases are in `apps/maestro/test/helpers/user-settings-cases.ts`.
 
 Output contract (one JSON line on stdout; keys and the three `state` values are fixed, task 310 builds on them):
 
@@ -150,8 +168,8 @@ Output contract (one JSON line on stdout; keys and the three `state` values are 
 Per-file rule: outside the sandbox a missing or unparseable file is `absent` and nothing is `hidden`. Inside
 it, a missing file (ENOENT or ENOTDIR) is `absent` only when the MAIN checkout's `.claude/settings.local.json`
 lists the file, or a folder holding it, in `sandbox.filesystem.allowRead`; otherwise it is `hidden`. Any other
-read error is `hidden`. An unparseable file is `absent` either way. A caller whose spawn of this command fails
-counts every file as hidden (`maestro-sandbox-allow.cjs` reports `hidden: null` instead, which means unknown).
+read error is `hidden`. An unparseable file is `absent` either way. When the spawn of this command fails,
+`maestro-sandbox-allow.cjs` reports `hidden: null` (unknown), and inside the sandbox every user file then counts as hidden.
 
 ## Relationships
 

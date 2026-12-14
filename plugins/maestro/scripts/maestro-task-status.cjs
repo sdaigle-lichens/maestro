@@ -1136,17 +1136,14 @@ const shellWord = (s) => (/^[A-Za-z0-9_./-]+$/.test(s) ? s : shellQuote(s));
 // `309`: Claude Code's config folder (CLAUDE_CONFIG_DIR when set, else ~/.claude) and the user settings
 // files read from it AND from ~/.claude (a worker launched without the variable reads those), in that
 // folder order, settings.json before settings.local.json. These are also exactly the files
-// maestro-sandbox-allow.cjs's `--user-settings` opt-in lists in sandbox.filesystem.allowRead.
+// maestro-sandbox-allow.cjs's `--user-settings` opt-in lists in sandbox.filesystem.allowRead. `312`: both
+// come from the one definition in the skill-availability lib (src/core/user-settings-files.ts).
 function userConfigDirs() {
-  const home = process.env.HOME || require("os").homedir();
-  const configDir = process.env.CLAUDE_CONFIG_DIR
-    ? path.resolve(process.env.CLAUDE_CONFIG_DIR.replace(/^~(?=$|\/)/, home))
-    : path.join(home, ".claude");
-  return { home, configDir, userDirs: [...new Set([path.join(home, ".claude"), configDir])] };
+  return require("./lib/maestro-skill-availability.cjs").userConfigDirs();
 }
 
 function userSettingsFiles() {
-  return userConfigDirs().userDirs.flatMap((d) => ["settings.json", "settings.local.json"].map((f) => path.join(d, f)));
+  return require("./lib/maestro-skill-availability.cjs").userSettingsFiles();
 }
 
 // Whether the MAIN checkout's .claude/settings.local.json lists `file` (or a folder holding it) in
