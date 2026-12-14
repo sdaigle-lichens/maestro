@@ -66,6 +66,18 @@ version, and a marketplace's content (only its `source` counts).
 - **Secret files are excluded in three places that must agree**: `SECRET_FILE_PATTERNS` (deny rules),
   `isExcludedName` (the copy filter) and `dockerignoreText`.
 
+## Compose services (`287`)
+
+`worker-services.ts` runs a worker's `worker_services` as their own compose project, one per worker
+(`servicesProjectName`: `maestro-svc-` + project segment + worker name + a 6-hex hash of the raw name, so
+`W.1` and `w-1` differ). The compose file is read from the main checkout. Refused before anything starts:
+a name that is not a service, `container_name` on a started service (dependencies included), `network_mode`
+on a listed service, Compose older than 2.24 (the `!reset` tag), or no compose file. The generated override
+(`servicesOverrideYaml`) resets published ports, gives fixed-name networks and volumes a per-project name,
+joins the listed services to `maestro_worker_net` with service-name aliases, and labels every started container.
+Stop and remove use plain `docker` filtered on the compose project label, so they need neither the compose
+file nor the override.
+
 ## One name per project
 
 `workerProjectSegment` is the folder's name plus 8 characters of a hash of its path. Transcripts, module

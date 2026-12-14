@@ -119,11 +119,13 @@ __export(maestro_worker_runtime_exports, {
   parseProbeOutput: () => parseProbeOutput,
   parseTagInputsLabel: () => parseTagInputsLabel,
   parseWorkerSecrets: () => parseWorkerSecrets,
+  parseWorkerServices: () => parseWorkerServices,
   pinPlugins: () => pinPlugins,
   planPrune: () => planPrune,
   pnpmStoreVolumeName: () => pnpmStoreVolumeName,
   projectLabelFor: () => projectLabelFor,
   protectedPathReason: () => protectedPathReason,
+  pruneWorkerServices: () => pruneWorkerServices,
   readConversationCodeMode: () => readConversationCodeMode,
   readDockerfileFragment: () => readDockerfileFragment,
   readLockOwner: () => readLockOwner,
@@ -143,10 +145,14 @@ __export(maestro_worker_runtime_exports, {
   resolveWorkerRuntime: () => resolveWorkerRuntime,
   resumableSession: () => resumableSession,
   runPrune: () => runPrune,
+  runStepsHoldingServices: () => runStepsHoldingServices,
   saveConversationCodeMode: () => saveConversationCodeMode,
   secretFileDenyRules: () => secretFileDenyRules,
+  servicesProjectName: () => servicesProjectName,
   stampSharedFiles: () => stampSharedFiles,
   startHerdrRelay: () => startHerdrRelay,
+  startWorkerServices: () => startWorkerServices,
+  stopWorkerServices: () => stopWorkerServices,
   tagInputsLabelValue: () => tagInputsLabelValue,
   tokenSetupMessage: () => tokenSetupMessage,
   transcriptProjectKey: () => transcriptProjectKey,
@@ -881,6 +887,10 @@ function workerRunArgs(o) {
       args.push("-e", `${name}=${import_node_path5.default.posix.join(CONTAINER_CREDENTIALS_DIR, file)}`);
   }
   if (o.envFile) args.push("--env-file", o.envFile);
+  if (o.services && o.services.names.length) {
+    args.push("--network", o.services.network, "--label", `${SERVICES_PROJECT_LABEL}=${o.services.project}`);
+    args.push("-e", `${WORKER_SERVICES_ENV}=${o.services.names.join(",")}`);
+  }
   for (const m of o.mounts) args.push("-v", mountArg(m));
   const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, import_node_path5.default.basename(o.taskRel)));
   args.push("-w", o.repoRoot, o.tag, "claude");
@@ -929,7 +939,8 @@ function launcherEnvNames() {
         mounts,
         gitIdentity: { name: "probe", email: "probe" },
         baseCommit: "probe",
-        codeMode: true
+        codeMode: true,
+        services: { project: "probe", network: "probe", names: ["probe"] }
       }),
       tag
     ),
@@ -1132,6 +1143,197 @@ function checkWorkerSecrets(cfg, ctx) {
     credentials = { dir, env };
   }
   return { ok: true, envFile, credentials };
+}
+var WORKER_SERVICES_KEY = "worker_services";
+var WORKER_SERVICES_ENV = "MAESTRO_WORKER_SERVICES";
+var SERVICES_PROJECT_LABEL = "maestro.worker.compose-project";
+var SERVICES_WORKER_LABEL = "maestro.worker.name";
+var COMPOSE_PROJECT_LABEL = "com.docker.compose.project";
+var SERVICES_NETWORK_KEY = "maestro_worker_net";
+var SERVICES_WAIT_SECONDS = 180;
+var COMPOSE_MIN_VERSION = [2, 24];
+var COMPOSE_FILE_NAMES = ["compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"];
+var COMPOSE_OVERRIDE_NAMES = [
+  "compose.override.yaml",
+  "compose.override.yml",
+  "docker-compose.override.yaml",
+  "docker-compose.override.yml"
+];
+var SERVICE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+function parseWorkerServices(value) {
+  if (value === void 0 || value === null) return { ok: true, services: [] };
+  const fix = `Fix ${WORKER_SERVICES_KEY} in .claude/maestro.json, for example ["postgres"].`;
+  if (!Array.isArray(value))
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY} must be a list of service names from the compose file. ${fix}`
+    };
+  const out = [];
+  for (const n of value) {
+    if (typeof n !== "string" || !SERVICE_NAME.test(n))
+      return {
+        ok: false,
+        message: `${WORKER_SERVICES_KEY} entry ${JSON.stringify(n)} is not a compose service name (letters, digits and _ . -, starting with a letter or digit). ${fix}`
+      };
+    if (!out.includes(n)) out.push(n);
+  }
+  return { ok: true, services: out };
+}
+function composeSafe(value) {
+  return value.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+}
+function servicesProjectPrefix(projectRoot) {
+  return `maestro-svc-${composeSafe(workerProjectSegment(projectRoot))}-`;
+}
+function servicesProjectName(projectRoot, workerName) {
+  const hash = import_node_crypto.default.createHash("sha256").update(workerName).digest("hex").slice(0, 6);
+  return `${servicesProjectPrefix(projectRoot)}${composeSafe(workerName).slice(0, 40)}-${hash}`;
+}
+function servicesNetworkName(project) {
+  return `${project}-net`;
+}
+function composeFilesIn(mainRoot, exists = import_node_fs5.default.existsSync) {
+  const base = COMPOSE_FILE_NAMES.map((n) => import_node_path5.default.join(mainRoot, n)).find(exists);
+  if (!base) return [];
+  const over = COMPOSE_OVERRIDE_NAMES.map((n) => import_node_path5.default.join(mainRoot, n)).find(exists);
+  return over ? [base, over] : [base];
+}
+function composeBaseArgs(mainRoot, project, files) {
+  const args = ["compose", "--project-directory", mainRoot, "-p", project];
+  for (const f of files) args.push("-f", f);
+  return args;
+}
+function composeConfigArgs(mainRoot, project, files) {
+  return [...composeBaseArgs(mainRoot, project, files), "config", "--format", "json"];
+}
+function composeUpArgs(mainRoot, project, files, overrideFile, services, waitSeconds = SERVICES_WAIT_SECONDS) {
+  return [
+    ...composeBaseArgs(mainRoot, project, [...files, overrideFile]),
+    "up",
+    "--detach",
+    "--wait",
+    "--wait-timeout",
+    String(waitSeconds),
+    ...services
+  ];
+}
+function composeVersionProblem(status, stdout) {
+  const text = String(stdout).trim();
+  if (status !== 0 || !text)
+    return "docker compose v2 is missing (`docker compose version` did not answer): install the Docker Compose plugin";
+  const m = /^v?(\d+)\.(\d+)/.exec(text);
+  if (!m)
+    return `docker compose answered "${text.split("\n")[0]}", not a version: install the Docker Compose v2 plugin`;
+  const [major, minor] = [Number(m[1]), Number(m[2])];
+  const [needMajor, needMinor] = COMPOSE_MIN_VERSION;
+  if (major < needMajor || major === needMajor && minor < needMinor)
+    return `docker compose ${text} is too old: ${WORKER_SERVICES_KEY} needs ${needMajor}.${needMinor} or later (the override removes published ports with !reset)`;
+  return null;
+}
+function checkWorkerServices(services, configJson, project, composeFile) {
+  let config;
+  try {
+    config = JSON.parse(configJson);
+  } catch {
+    return { ok: false, message: `${WORKER_SERVICES_KEY}: docker compose config of ${composeFile} is not JSON` };
+  }
+  const svcRaw = isJsonObject(config) && isJsonObject(config.services) ? config.services : {};
+  const all = Object.keys(svcRaw);
+  const unknown = services.filter((s) => !all.includes(s));
+  if (unknown.length)
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY}: ${unknown.map((s) => `"${s}"`).join(", ")} ${unknown.length > 1 ? "are not services" : "is not a service"} of ${composeFile} (its services: ${all.join(", ") || "none"})`
+    };
+  const svc = (name) => {
+    const s = svcRaw[name];
+    return isJsonObject(s) ? s : {};
+  };
+  const depsOf = (name) => {
+    const d = svc(name).depends_on;
+    if (Array.isArray(d)) return d.filter((x) => typeof x === "string");
+    return isJsonObject(d) ? Object.keys(d) : [];
+  };
+  const started = [];
+  const neededBy = /* @__PURE__ */ new Map();
+  const visit = (name, by) => {
+    if (started.includes(name)) return;
+    started.push(name);
+    if (by) neededBy.set(name, by);
+    for (const dep of depsOf(name)) visit(dep, by ?? name);
+  };
+  for (const s of services) visit(s, null);
+  for (const s of started) {
+    if (typeof svc(s).container_name === "string") {
+      const by = neededBy.get(s);
+      return {
+        ok: false,
+        message: `${WORKER_SERVICES_KEY}: service "${s}"${by ? ` (started because "${by}" depends on it)` : ""} sets container_name "${String(svc(s).container_name)}" in ${composeFile}, so it cannot run once per worker: remove container_name from it`
+      };
+    }
+  }
+  for (const s of services) {
+    if (typeof svc(s).network_mode === "string")
+      return {
+        ok: false,
+        message: `${WORKER_SERVICES_KEY}: service "${s}" sets network_mode "${String(svc(s).network_mode)}" in ${composeFile}, so the worker's network cannot reach it`
+      };
+  }
+  const serviceNetworks = {};
+  for (const s of services) {
+    const n = svc(s).networks;
+    serviceNetworks[s] = Array.isArray(n) ? n.filter((x) => typeof x === "string") : isJsonObject(n) ? Object.keys(n) : ["default"];
+  }
+  const fixedOf = (key) => {
+    const top = isJsonObject(config) && isJsonObject(config[key]) ? config[key] : {};
+    return Object.entries(top).filter(([k, v]) => {
+      if (!isJsonObject(v) || v.external === true) return false;
+      return typeof v.name === "string" && v.name !== `${project}_${k}`;
+    }).map(([k]) => k).filter((k) => k !== SERVICES_NETWORK_KEY);
+  };
+  return {
+    ok: true,
+    plan: {
+      services: [...services],
+      started,
+      serviceNetworks,
+      allServices: all,
+      fixedNetworks: fixedOf("networks"),
+      fixedVolumes: fixedOf("volumes")
+    }
+  };
+}
+var yq = (s) => JSON.stringify(s);
+function servicesOverrideYaml(plan, o) {
+  const lines = [
+    "# Generated by maestro (`287`) for one worker's services; never edited by hand.",
+    "services:"
+  ];
+  for (const s of plan.allServices) {
+    lines.push(`  ${yq(s)}:`, "    ports: !reset []");
+    if (plan.services.includes(s)) {
+      lines.push("    networks:");
+      for (const n of plan.serviceNetworks[s] ?? []) lines.push(`      ${yq(n)}: {}`);
+      lines.push(`      ${yq(SERVICES_NETWORK_KEY)}:`, `        aliases: [${yq(s)}]`);
+    }
+    if (plan.started.includes(s)) {
+      lines.push("    labels:");
+      lines.push(`      ${yq(PROJECT_LABEL)}: ${yq(o.projectLabel)}`);
+      lines.push(`      ${yq(SERVICES_WORKER_LABEL)}: ${yq(o.workerName)}`);
+    }
+  }
+  lines.push("networks:");
+  for (const n of plan.fixedNetworks) lines.push(`  ${yq(n)}:`, "    name: !reset null");
+  lines.push(`  ${yq(SERVICES_NETWORK_KEY)}:`, `    name: ${yq(servicesNetworkName(o.project))}`);
+  if (plan.fixedVolumes.length) {
+    lines.push("volumes:");
+    for (const v of plan.fixedVolumes) lines.push(`  ${yq(v)}:`, "    name: !reset null");
+  }
+  return `${lines.join("\n")}
+`;
+}
+function servicesOriginNote(services, files) {
+  return `maestro worker: services ${services.join(", ")} use the main checkout's compose file (${files.join(", ")}) and the files it mounts, so a branch that changes service setup is tested against the main checkout's version until it lands (or test it on the host)`;
 }
 function tokenSetupMessage(tokenPath) {
   return [
@@ -2509,6 +2711,208 @@ function queryAvailable(docker) {
   const r = docker(["--version"]);
   return !r.error && r.status === 0;
 }
+
+// src/core/worker-services.ts
+function firstLine(r) {
+  return String(r.error || r.stderr || `exit ${r.status}`).trim().split("\n").map((l) => l.trim()).filter(Boolean).pop() ?? `exit ${r.status}`;
+}
+function linesOf(stdout) {
+  return String(stdout).split("\n").map((l) => l.trim()).filter(Boolean);
+}
+function unhealthyServices(docker, project) {
+  const r = docker([
+    "ps",
+    "-a",
+    "--filter",
+    `label=${COMPOSE_PROJECT_LABEL}=${project}`,
+    "--format",
+    '{{.Label "com.docker.compose.service"}}|{{.State}}|{{.Status}}'
+  ]);
+  if (r.error || r.status !== 0) return [];
+  return linesOf(r.stdout).map((l) => l.split("|")).filter(([, state, status]) => state !== "running" || /unhealthy|starting/.test(status ?? "")).map(([svc, , status]) => `${svc} (${status})`);
+}
+function startWorkerServices(docker, req) {
+  const project = servicesProjectName(req.mainRoot, req.workerName);
+  const network = servicesNetworkName(project);
+  const version = docker(["compose", "version", "--short"]);
+  const versionProblem = composeVersionProblem(version.error ? null : version.status, version.stdout);
+  if (versionProblem)
+    return { ok: false, message: `${WORKER_SERVICES_KEY} is set but ${versionProblem}`, stopped: false };
+  const files = composeFilesIn(req.mainRoot, req.exists);
+  if (!files.length)
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY} is set but the main checkout ${req.mainRoot} has no compose file (compose.yaml, compose.yml, docker-compose.yaml or docker-compose.yml)`,
+      stopped: false
+    };
+  const config = docker(composeConfigArgs(req.mainRoot, project, files));
+  if (config.error || config.status !== 0)
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY}: docker compose could not read ${files[0]}: ${firstLine(config)}`,
+      stopped: false
+    };
+  const check = checkWorkerServices(req.services, config.stdout, project, files[0]);
+  if (!check.ok) return { ok: false, message: check.message, stopped: false };
+  const overrideFile = req.writeOverride(
+    servicesOverrideYaml(check.plan, { project, projectLabel: req.projectLabel, workerName: req.workerName })
+  );
+  const waitSeconds = req.waitSeconds ?? SERVICES_WAIT_SECONDS;
+  const up = docker(composeUpArgs(req.mainRoot, project, files, overrideFile, check.plan.services, waitSeconds));
+  if (up.error || up.status !== 0) {
+    const bad = unhealthyServices(docker, project);
+    const stop = stopWorkerServices(docker, project);
+    const what = bad.length ? `${bad.length > 1 ? "services" : "service"} ${bad.join(", ")} never became healthy within ${waitSeconds}s` : `the services ${check.plan.services.join(", ")} did not start: ${firstLine(up)}`;
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY}: ${what}; ${stop.ok ? "stopped what was started (their data is kept)" : `could not stop them: ${stop.reason}`}`,
+      stopped: stop.ok
+    };
+  }
+  return {
+    ok: true,
+    project,
+    network,
+    services: check.plan.services,
+    files,
+    overrideFile,
+    note: servicesOriginNote(check.plan.services, files)
+  };
+}
+function runStepsHoldingServices(docker, project, steps) {
+  for (const [label, run] of steps) {
+    try {
+      run();
+    } catch (err) {
+      if (project === null) throw err;
+      const why = String(err?.message ?? err).split("\n")[0];
+      const stop = stopWorkerServices(docker, project);
+      return {
+        ok: false,
+        message: `the worker was not started: ${label} failed (${why}); ` + (stop.ok ? `stopped the services of ${project} (their data is kept)` : `could not stop the services of ${project}: ${stop.reason}`)
+      };
+    }
+  }
+  return { ok: true };
+}
+function projectContainers(docker, project, all) {
+  const r = docker(["ps", ...all ? ["-a"] : [], "-q", "--filter", `label=${COMPOSE_PROJECT_LABEL}=${project}`]);
+  if (r.error || r.status !== 0) return { ids: null, reason: firstLine(r) };
+  return { ids: linesOf(r.stdout) };
+}
+function stopWorkerServices(docker, project) {
+  const running = projectContainers(docker, project, false);
+  if (running.ids === null) return { ok: false, reason: running.reason };
+  if (!running.ids.length) return { ok: true, stopped: 0 };
+  const r = docker(["stop", ...running.ids]);
+  if (r.error || r.status !== 0) return { ok: false, reason: firstLine(r) };
+  return { ok: true, stopped: running.ids.length };
+}
+function removeWorkerServices(docker, project) {
+  const out = { ok: true, containers: 0, volumes: 0, networks: 0 };
+  const filter = ["--filter", `label=${COMPOSE_PROJECT_LABEL}=${project}`];
+  const fail = (reason) => {
+    out.ok = false;
+    out.reason ??= reason;
+  };
+  const containers = projectContainers(docker, project, true);
+  if (containers.ids === null) {
+    fail(containers.reason);
+    return out;
+  }
+  if (containers.ids.length) {
+    const r = docker(["rm", "-f", "-v", ...containers.ids]);
+    if (r.error || r.status !== 0) fail(firstLine(r));
+    else out.containers = containers.ids.length;
+  }
+  for (const kind of ["volume", "network"]) {
+    const ls = docker([kind, "ls", "-q", ...filter]);
+    if (ls.error || ls.status !== 0) {
+      fail(firstLine(ls));
+      continue;
+    }
+    const ids = linesOf(ls.stdout);
+    if (!ids.length) continue;
+    const rm = docker([kind, "rm", ...ids]);
+    if (rm.error || rm.status !== 0) fail(firstLine(rm));
+    else if (kind === "volume") out.volumes = ids.length;
+    else out.networks = ids.length;
+  }
+  return out;
+}
+function formatServicesRemoval(project, r) {
+  const parts = [
+    r.containers ? `${r.containers} container${r.containers > 1 ? "s" : ""}` : "",
+    r.volumes ? `${r.volumes} volume${r.volumes > 1 ? "s" : ""}` : "",
+    r.networks ? `${r.networks} network${r.networks > 1 ? "s" : ""}` : ""
+  ].filter(Boolean);
+  const done = parts.length ? `removed the services of ${project} (${parts.join(", ")})` : "";
+  if (r.ok) return done ? `${done}
+` : "";
+  return `${done ? `${done}; ` : ""}could not remove the services of ${project}: ${r.reason}
+`;
+}
+function serviceProjects(docker, prefix) {
+  const names = /* @__PURE__ */ new Set();
+  const queries = [
+    ["ps", "-a", "--filter", `label=${COMPOSE_PROJECT_LABEL}`, "--format", `{{.Label "${COMPOSE_PROJECT_LABEL}"}}`],
+    ["volume", "ls", "--filter", `label=${COMPOSE_PROJECT_LABEL}`, "--format", `{{.Label "${COMPOSE_PROJECT_LABEL}"}}`],
+    [
+      "network",
+      "ls",
+      "--filter",
+      `label=${COMPOSE_PROJECT_LABEL}`,
+      "--format",
+      `{{.Label "${COMPOSE_PROJECT_LABEL}"}}`
+    ]
+  ];
+  for (const q of queries) {
+    const r = docker(q);
+    if (r.error || r.status !== 0) return { names: null, reason: firstLine(r) };
+    for (const n of linesOf(r.stdout)) if (n.startsWith(prefix)) names.add(n);
+  }
+  return { names: [...names].sort() };
+}
+function pruneWorkerServices(docker, req) {
+  const prefix = servicesProjectPrefix(req.mainRoot);
+  const found = serviceProjects(docker, prefix);
+  if (found.names === null)
+    return req.reportUnreadable ? { stdout: `could not list worker service projects: ${found.reason}
+`, exitCode: 1 } : { stdout: "", exitCode: 0 };
+  if (!found.names.length) return { stdout: "", exitCode: 0 };
+  const kept = new Set(req.recordedWorkers.map((w) => servicesProjectName(req.mainRoot, w)));
+  let stdout = "";
+  let exitCode = 0;
+  for (const project of found.names) {
+    if (kept.has(project)) {
+      stdout += `kept the services of ${project} (its worker is recorded)
+`;
+      continue;
+    }
+    const worker = docker(["ps", "-q", "--filter", `label=${SERVICES_PROJECT_LABEL}=${project}`]);
+    if (worker.error || worker.status !== 0) {
+      stdout += `kept the services of ${project}: could not tell whether its worker runs (${firstLine(worker)})
+`;
+      exitCode = 1;
+      continue;
+    }
+    if (linesOf(worker.stdout).length) {
+      stdout += `kept the services of ${project} (its worker container still runs)
+`;
+      continue;
+    }
+    if (req.dryRun) {
+      stdout += `would remove the services of ${project} (no recorded worker)
+`;
+      continue;
+    }
+    const r = removeWorkerServices(docker, project);
+    stdout += formatServicesRemoval(project, r) || `removed the services of ${project}
+`;
+    if (!r.ok) exitCode = 1;
+  }
+  return { stdout, exitCode };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CODE_MODE_ENV,
@@ -2597,11 +3001,13 @@ function queryAvailable(docker) {
   parseProbeOutput,
   parseTagInputsLabel,
   parseWorkerSecrets,
+  parseWorkerServices,
   pinPlugins,
   planPrune,
   pnpmStoreVolumeName,
   projectLabelFor,
   protectedPathReason,
+  pruneWorkerServices,
   readConversationCodeMode,
   readDockerfileFragment,
   readLockOwner,
@@ -2621,10 +3027,14 @@ function queryAvailable(docker) {
   resolveWorkerRuntime,
   resumableSession,
   runPrune,
+  runStepsHoldingServices,
   saveConversationCodeMode,
   secretFileDenyRules,
+  servicesProjectName,
   stampSharedFiles,
   startHerdrRelay,
+  startWorkerServices,
+  stopWorkerServices,
   tagInputsLabelValue,
   tokenSetupMessage,
   transcriptProjectKey,

@@ -22,6 +22,7 @@ import {
   parseWorkerSecrets,
   workerImageView,
   workerImageSave,
+  parseWorkerServices,
   resolveManagerApproval,
   resolveApprovalsInManager,
   resolveOpenClosedManagers,
@@ -177,6 +178,7 @@ import type {
   WorkerRuntimeData,
   WorkerImageData,
   WorkerSecretsData,
+  WorkerServicesData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -725,6 +727,18 @@ export function registerIpc(): void {
     return { envFile: envFile ?? "", credentialsDir: credentials?.dir ?? "", credentialsEnv: credentials?.env ?? {} };
   });
 
+  // `287`: the project's `worker_services`, as written. Never rejects: an invalid stored value reads empty with
+  // the `parseWorkerServices` message. The compose file is not read here: unknown names are the launcher's check.
+  ipcMain.handle(IPC.workerServicesData, (): WorkerServicesData => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) return { services: [] };
+    const parsed = parseWorkerServices(
+      (readConfig(projectRoot) as { worker_services?: unknown } | null)?.worker_services
+    );
+    if (!parsed.ok) return { services: [], invalid: parsed.message };
+    return { services: parsed.services };
+  });
+
   // `245`: the resolved closed-manager mode and always-list. Never rejects: no project reads the defaults.
   ipcMain.handle(IPC.openClosedManagersData, (): OpenClosedManagersData => {
     const projectRoot = currentRoot();
@@ -937,6 +951,21 @@ export function registerIpc(): void {
       return { envFile: envFile ?? "", credentialsDir: credentials?.dir ?? "", credentialsEnv: credentials?.env ?? {} };
     }
   );
+
+  // `287`: worker_services. Re-validated here with the same `parseWorkerServices` the launcher runs (the shape:
+  // a list of compose service names); an invalid value rejects with its message and nothing is written. Whether
+  // each name is a service of the main checkout's compose file is the launcher's check, at every launch.
+  ipcMain.handle(IPC.workerServicesSet, async (_e, value: { services?: unknown }): Promise<WorkerServicesData> => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) throw new Error("No project is open.");
+    const raw = Array.isArray(value?.services)
+      ? value.services.map((s: unknown) => (typeof s === "string" ? s.trim() : s)).filter((s: unknown) => s !== "")
+      : value?.services;
+    const parsed = parseWorkerServices(raw);
+    if (!parsed.ok) throw new Error(parsed.message);
+    await saveConfig(projectRoot, { sliceType: "worker-services", slice: { worker_services: parsed.services } });
+    return { services: parsed.services };
+  });
 
   // `181`: worker runtime + manager approval. One slice write (only those two fields) through the
   // same `mergeSlice` path as `worker_model`; the resolved pair now stored is returned. The payload is

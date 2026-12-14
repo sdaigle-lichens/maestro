@@ -55,6 +55,7 @@ import type {
   WorkerRuntimeData,
   WorkerImageData,
   WorkerSecretsData,
+  WorkerServicesData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -1829,6 +1830,95 @@ function WorkerSecretsCard({ viewedRoot }: { viewedRoot: string }) {
 }
 
 /**
+ * Worker services (`287`): `worker_services` in `maestro.json`, the compose services of the main checkout's
+ * compose file that maestro starts as per-worker sidecars for a Docker worker. Main re-validates the shape with
+ * `parseWorkerServices` and rejects with its message; whether each name is a service of that compose file is the
+ * launcher's check, at every launch. The card re-renders from the returned value.
+ */
+function WorkerServicesCard({ viewedRoot }: { viewedRoot: string }) {
+  const [saved, setSaved] = useState<WorkerServicesData | null>(null);
+  const [servicesText, setServicesText] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const show = (value: WorkerServicesData) => {
+    setSaved(value);
+    setServicesText(value.services.join(" "));
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.data.workerServices()).then((res) => {
+      if (!cancelled && res.ok) show(res.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedRoot]);
+
+  if (saved === null) return null;
+
+  const services = servicesText.split(/[\s,]+/).filter(Boolean);
+  const dirty = services.join(" ") !== saved.services.join(" ");
+
+  const save = async () => {
+    if (!dirty || busy) return;
+    setBusy(true);
+    try {
+      const res = await callMain(() => window.maestro.project.workerServices.set({ services }));
+      if (!res.ok) {
+        toast(<>Could not save worker services: {res.error}</>, { variant: "error" });
+        return;
+      }
+      show(res.value);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 p-4 rounded-lg border border-maestro bg-maestro-elevated">
+      <div className="text-[11px] font-semibold text-maestro-muted uppercase tracking-wide flex items-center gap-1.5">
+        <ShieldCheckIcon size={12} /> Worker services
+      </div>
+      <p className="text-[12px] text-maestro-muted m-0">
+        Compose services a Docker worker needs (a database, a cache), saved as{" "}
+        <span className="font-mono">worker_services</span> in <span className="font-mono">.claude/maestro.json</span>.
+        Service names are separated by spaces or commas. The services come from the main checkout&apos;s compose file,
+        never the task worktree, so a branch that changes service setup is tested against main&apos;s version until it
+        lands. Maestro starts them for each worker before it runs, without published ports, and the worker reaches each
+        one by its service name; <span className="font-mono">MAESTRO_WORKER_SERVICES</span> lists them. Takes effect at
+        the next launch or resume, with no image rebuild.
+      </p>
+      {saved.invalid && (
+        <div role="alert" className="text-[12px] text-maestro-danger">
+          The stored value is invalid and is not shown: {saved.invalid}
+        </div>
+      )}
+      <div className="flex items-center gap-2">
+        <label className="flex items-center gap-2 text-[12px]">
+          Services
+          <input
+            type="text"
+            aria-label="Worker compose services"
+            placeholder="postgres redis"
+            value={servicesText}
+            disabled={busy}
+            onChange={(e) => setServicesText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void save();
+            }}
+            className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
+          />
+        </label>
+        <Button variant="primary" loading={busy} disabled={busy || !dirty} onClick={() => void save()}>
+          Save
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * `037`'s entry point — every `.claude/channels/<scope>/<receiver>/` lane (`144`) still holding a
  * file, right now, plus any pre-`144` unscoped `.claude/channels/<receiver>/` lane, shown as
  * `legacy` (never delivered, aged out by the sweep).
@@ -2165,6 +2255,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <WorkerRuntimeCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerImageCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerSecretsCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <WorkerServicesCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerChannelsCard key={viewedRoot} viewedRoot={viewedRoot} />}

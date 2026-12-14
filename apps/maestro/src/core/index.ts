@@ -671,6 +671,7 @@ export {
   resolveWorkerCodeMode,
   parseWorkerImage,
   parseWorkerSecrets,
+  parseWorkerServices,
   CONTAINER_CREDENTIALS_DIR,
   workerImageView,
   workerImageSave,

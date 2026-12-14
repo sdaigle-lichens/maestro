@@ -287,6 +287,13 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     const env = creds?.env ?? {};
     if (dir) next.worker_credentials = { dir, ...(Object.keys(env).length ? { env: { ...env } } : {}) };
     else delete next.worker_credentials;
+  } else if (input.sliceType === "worker-services") {
+    // `287`: only `worker_services`. Already validated by the caller (`parseWorkerServices`); trimmed,
+    // blanks dropped, de-duplicated in order; an empty list is stored as absence.
+    const names = Array.isArray(input.slice.worker_services) ? input.slice.worker_services : [];
+    const kept = [...new Set(names.map((n) => (typeof n === "string" ? n.trim() : "")).filter(Boolean))];
+    if (kept.length) next.worker_services = kept;
+    else delete next.worker_services;
   } else if (input.sliceType === "worker-runtime") {
     // `194`: approvals_in_manager applies to host and docker workers alike, so the runtime never
     // drops it. Absent from the slice keeps the stored value; only boolean `true` is written.

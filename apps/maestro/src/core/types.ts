@@ -229,6 +229,14 @@ export interface MaestroConfigV3 {
    */
   worker_credentials?: { dir: string; env?: Record<string, string> };
   /**
+   * `287`: service names from the compose file of the MAIN checkout that a Docker worker needs (`["postgres"]`).
+   * Before the worker's `docker run` the launcher starts them as a compose project of the worker's own, with
+   * no published ports, on a maestro-owned network the worker joins, and waits until they are healthy; the
+   * worker gets `MAESTRO_WORKER_SERVICES`. Read at every launch and resume. `parseWorkerServices` (shape) and
+   * `checkWorkerServices` (against `docker compose config`) in `worker-runtime.ts` are the one reader.
+   */
+  worker_services?: string[];
+  /**
    * `245`: what a manager does after sending a `--needs-reply` note to an epic whose manager is not
    * live: "ask" the user (default; absent or any unknown value reads as "ask"), "auto" open it, or
    * "never" (the note waits). Written by the `open-closed-managers` slice;
@@ -331,6 +339,14 @@ export interface MaestroWorkerSecretsSlice {
 }
 
 /**
+ * The `worker-services` slice (`287`): writes only `worker_services`. The caller validates with
+ * `parseWorkerServices` first; an empty list removes the key.
+ */
+export interface MaestroWorkerServicesSlice {
+  worker_services?: string[];
+}
+
+/**
  * The `worker-runtime` slice (`181`): writes only `worker_runtime` and `manager_approval`. "host"
  * removes `worker_runtime` (host is the default, so a host project's file stays as it was); `false`
  * removes `manager_approval`. Anything else is read as "host" / `false`, the same strictness as the
@@ -397,6 +413,7 @@ export type ConfigSlice =
   | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice }
   | { sliceType: "worker-image"; slice: MaestroWorkerImageSlice }
   | { sliceType: "worker-secrets"; slice: MaestroWorkerSecretsSlice }
+  | { sliceType: "worker-services"; slice: MaestroWorkerServicesSlice }
   | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice }
   | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice }
   | { sliceType: "manager-channels"; slice: MaestroManagerChannelsSlice }

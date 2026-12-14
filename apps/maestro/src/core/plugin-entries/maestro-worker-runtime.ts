@@ -78,6 +78,9 @@ export {
   checkWorkerSecrets,
   parseWorkerSecrets,
   checkEnvFileText,
+  // `287`: the worker's compose services (the setting's reader and the project name; the docker side is below).
+  parseWorkerServices,
+  servicesProjectName,
   launcherEnvNames,
   reservedEnvReason,
   protectedPathReason,
@@ -147,6 +150,13 @@ export { stampSharedFiles } from "../shared-stamp.js";
 // `180`: the prune's docker side, with the runner injected (the launcher passes spawnSync; tests pass a fake).
 export { runPrune, PRUNE_INSPECT_FORMAT, PRUNE_REPORT_MARKER, dockerDataDirCandidates } from "../worker-prune.js";
 export type { DockerRun, DockerResult, PruneRequest, PruneOutcome, PruneReport, HostFree } from "../worker-prune.js";
+// `287`: start (launch and resume), stop (normal exit) and prune a worker's compose services, runner injected.
+export {
+  startWorkerServices,
+  stopWorkerServices,
+  pruneWorkerServices,
+  runStepsHoldingServices,
+} from "../worker-services.js";
 
 // `177`, `194`: the launcher mounts the approvals directory only when `manager_approval` or
 // `approvals_in_manager` is on.

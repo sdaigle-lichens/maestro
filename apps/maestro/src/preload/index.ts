@@ -50,6 +50,9 @@ const api: MaestroApi = {
     workerSecrets: {
       set: (value) => ipcRenderer.invoke(IPC.workerSecretsSet, value),
     },
+    workerServices: {
+      set: (value) => ipcRenderer.invoke(IPC.workerServicesSet, value),
+    },
     managerSpawn: {
       set: (value) => ipcRenderer.invoke(IPC.managerSpawnSet, value),
     },
@@ -92,6 +95,7 @@ const api: MaestroApi = {
     workerRuntime: () => ipcRenderer.invoke(IPC.workerRuntimeData),
     workerImage: () => ipcRenderer.invoke(IPC.workerImageData),
     workerSecrets: () => ipcRenderer.invoke(IPC.workerSecretsData),
+    workerServices: () => ipcRenderer.invoke(IPC.workerServicesData),
     openClosedManagers: () => ipcRenderer.invoke(IPC.openClosedManagersData),
     managerSpawn: () => ipcRenderer.invoke(IPC.managerSpawnData),
     managerChannels: () => ipcRenderer.invoke(IPC.managerChannelsData),
