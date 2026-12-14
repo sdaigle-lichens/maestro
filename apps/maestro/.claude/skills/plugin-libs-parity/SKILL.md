@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist."
 metadata:
   type: concept-skill
-  version: "3.52"
-  last-update: c18f627b4cef5ee963ea9a106aad61ee52b649c1
+  version: "3.53"
+  last-update: 2a185c8cbc0194511863609e2d86f0fcc6bc49d5
 ---
 
 # Core ↔ plugin parity
@@ -503,6 +503,11 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 - `280`: `maestro-epic` adds `closeWorkerPane` and `closeReport` (`worker-delivery.ts`), called by
   `maestro-epic.cjs close-worker` to close a merged Docker worker's recorded herdr pane. No new imports;
   the grep stays `0`.
+- `303`: `maestro-epic` adds `epicOfTaskStrict` (`epics.ts`, over `readTaskTrackerStrict` in `tasks.ts`: a
+  missing or unparseable tracker, or a task it does not list, is an error instead of "no epic").
+  `maestro-epic.cjs of` calls it as `epics.epicOfTaskStrict` with no guard, so a stale bundle fails `of`
+  with a `TypeError`. The lenient `epicOfTask` stays exported and unchanged for every other caller. No new
+  imports; the grep stays `0`.
 
 ## Why the build is so specific
 
