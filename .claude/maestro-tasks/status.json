@@ -2093,7 +2093,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "39b553e18de3926882cb8d79101d5ae59272b6c6",
+      "at": "2026-12-14T14:05:41.595Z"
+    }
   },
   "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md": {
     "status": "done",
