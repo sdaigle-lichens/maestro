@@ -30,12 +30,12 @@
     {
       "name": "worker-services-287",
       "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
-      "pane": "w9:p4X",
       "added_at": "2026-12-14T16:27:47.616Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T18:58:04.140Z"
     }
   ],
   "log": [
@@ -322,7 +322,10 @@
     }
   ],
   "boundaries": {
-    "base": "8218f051ffa0e6c59eb00257234fc093a6c10f20"
+    "base": "8218f051ffa0e6c59eb00257234fc093a6c10f20",
+    "end": {
+      "at": "2026-12-14T18:52:56.546Z"
+    }
   },
   "tested": {
     "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md": {
