@@ -40,12 +40,12 @@
     {
       "name": "agent-hand-offs-303",
       "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
-      "pane": "w9:p4H",
       "added_at": "2026-12-13T22:49:16.933Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T00:14:19.086Z"
     }
   ],
   "log": [
@@ -375,10 +375,27 @@
       "file": "inbox/r014-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
       "at": "2026-12-14T00:05:10.240Z",
       "from": "agent-hand-offs-303"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-14T00:07:07.814Z",
+      "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-14T00:07:09.664Z",
+      "by": "maestro-mgr-3c123c0f"
     }
   ],
   "boundaries": {
-    "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac"
+    "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac",
+    "end": {
+      "at": "2026-12-14T00:07:37.996Z"
+    }
   },
   "tested": {
     "239-the-shipped-default-and-tdd-workflows-route-a-builder-s-or-scribe-s-partial-hand-off-and-a-fix-made-after-the-review-back-to-the-right-step.md": {
