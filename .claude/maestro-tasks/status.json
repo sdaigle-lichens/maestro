@@ -1871,7 +1871,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "worker-services",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "d84877b11ec8c5f4400c2dec3c6945a4102eb46a",
+      "at": "2026-12-14T17:56:29.985Z"
+    }
   },
   "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md": {
     "status": "ready",
