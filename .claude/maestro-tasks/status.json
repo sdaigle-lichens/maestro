@@ -2060,6 +2060,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "agent-hand-offs",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "6f2e8dedcdf86ed69d5d618adffd8b4a7001c29b",
+      "at": "2026-12-14T01:43:49.420Z"
+    }
   }
 }
