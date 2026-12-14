@@ -299,6 +299,20 @@
       "topic": "310 exclusion not applied",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+        "session": "host-workers-234"
+      },
+      "at": "2026-12-14T19:59:19.133Z",
+      "description": "Live-check probe took three runs: run 1 in the main checkout was blocked by hooks (guardrails, approval guard) before the sandbox or deny rules were reached; run 2 was started with the bang prefix, so it ran nested inside the worker's own sandbox and auto mode, and its sandbox could not start. Probe instructions should use stand-in paths no hook watches and a separate terminal in default permission mode from the start.",
+      "evidence": "apply-seccomp: nested userns is capability-restricted; caller must provide CAP_SYS_ADMIN",
+      "topic": "live-probe setup",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

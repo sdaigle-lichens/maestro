@@ -66,6 +66,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-14T18:35:01.716Z"
+    },
+    {
+      "name": "host-workers-234",
+      "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "pane": "w9:p51",
+      "added_at": "2026-12-14T19:00:15.300Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -598,6 +608,81 @@
       "file": "inbox/r024-300-a-subagent-always-sees-its-hand-off-and-handoff-routes-whatever-the-size-of-its-starting-context.md",
       "at": "2026-12-14T18:40:18.647Z",
       "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "file": "inbox/r025-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T19:01:35.642Z",
+      "from": "host-workers-234"
+    },
+    {
+      "kind": "ack",
+      "id": "r025",
+      "file": "inbox/r025-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T19:02:05.664Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "file": "inbox/r026-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T19:54:16.766Z",
+      "from": "host-workers-234"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T19:57:51.305Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "report",
+      "id": "r027",
+      "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "file": "inbox/r027-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T19:59:36.258Z",
+      "from": "host-workers-234"
+    },
+    {
+      "kind": "ack",
+      "id": "r027",
+      "file": "inbox/r027-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T20:00:49.115Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "report",
+      "id": "r028",
+      "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "file": "inbox/r028-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T20:06:47.898Z",
+      "from": "host-workers-234"
+    },
+    {
+      "kind": "ack",
+      "id": "r028",
+      "file": "inbox/r028-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T20:06:56.825Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "report",
+      "id": "r029",
+      "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "file": "inbox/r029-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T20:07:02.795Z",
+      "from": "host-workers-234"
+    },
+    {
+      "kind": "ack",
+      "id": "r029",
+      "file": "inbox/r029-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
+      "at": "2026-12-14T20:08:20.407Z",
+      "by": "maestro-mgr-852f0cee"
     }
   ],
   "boundaries": {
@@ -645,6 +730,12 @@
       "base": "3682927cfc8d3bada0d668170ee5d62bf48e873a",
       "result": "green",
       "at": "2026-12-14T18:39:27.633Z"
+    },
+    "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md": {
+      "commit": "f3bd7d9f2f2f8ed6a9f540bc34a9ce394a0c36d7",
+      "base": "4bd6c5826d21226d6cee37d2a011db390bfb6bc0",
+      "result": "green",
+      "at": "2026-12-14T20:06:38.413Z"
     }
   }
 }

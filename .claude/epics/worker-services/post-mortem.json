@@ -151,6 +151,19 @@
       "topic": "guard vs a task that changes maestro-epic.cjs",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7cb17fd4"
+      },
+      "at": "2026-12-14T19:44:53.706Z",
+      "description": "Worktree add for task 313 was sandbox-blocked again; handed to the user with !",
+      "evidence": "maestro-task-status.cjs worker-worktree 313: SANDBOX-BLOCKED, .git/worktrees read-only",
+      "topic": "worktree-add sandbox-blocked",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

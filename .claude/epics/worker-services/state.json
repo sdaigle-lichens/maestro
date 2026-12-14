@@ -36,6 +36,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-14T18:58:04.140Z"
+    },
+    {
+      "name": "worker-services-313",
+      "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "pane": "w9:p53",
+      "added_at": "2026-12-14T19:48:32.495Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -319,6 +329,15 @@
       "file": "inbox/r013-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
       "at": "2026-12-14T18:52:12.326Z",
       "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.review.md",
+      "at": "2026-12-14T20:08:05.437Z",
+      "from": "worker-services-313"
     }
   ],
   "boundaries": {
