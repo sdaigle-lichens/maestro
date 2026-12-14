@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "Explains how a project-local copy of a global template is kept in step with it: the one shared fs-free decision function (sync-decision.ts) that its three callers — the report sync, the forked-agent sync and (since 033) the handoff sync — all call so they can never drift, why a plugin-tier fork is checked by VERSION STRING while a user-tier one is checked by content hash, what the agent-forks.json provenance record holds and what detaching removes, why computing the summary writes nothing, and the two surfaces (the /agents review card, and the terminal side — the maestro-step0 hook plus /maestro-update's CLI) that must always reach the same verdict. Use when changing report-sync.ts, agent-sync.ts or handoff-sync.ts, adding a fourth caller of decideSync, wondering why a forked agent is or isn't reported as behind its template, why a plugin edit reports 'no update available', why a fork's description never counts as a change, or why the terminal and the app disagree (they shouldn't — that's a bug in one of them)."
 metadata:
   type: concept-skill
-  version: "2.2"
-  last-update: fa9f2259bdc5918bf08b5ffbdd081bbab952caaf
+  version: "2.3"
+  last-update: 43b1dd73b43d63335b01dec5caad6acc42a8cc8f
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -166,7 +166,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 | `apps/maestro/src/core/report-sync.ts` | Caller 1: reports, on install/update. Writes. |
 | `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes. |
 | `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |
-| `apps/maestro/src/core/agent-fork-record.ts` | The `agent-forks.json` sidecar, `hashAgentBody`, `mergeForkBody`, `renameAgentInFrontmatter`. No sqlite. |
+| `apps/maestro/src/core/agent-fork-record.ts` | The `agent-forks.json` sidecar, `hashAgentBody` (full hex SHA-256 from `shared-stamp.ts`'s `sha256`, `308`), `mergeForkBody`, `renameAgentInFrontmatter`. No sqlite. |
 | `apps/maestro/src/core/agent-fork.ts` | `forkAgent` + `copyAgentAttributeRows`; re-exports the above. |
 | `apps/maestro/src/renderer/src/components/agents/agent-fork-review.tsx` | The `/agents` review card (diff, Update / Keep as fork / Detach). |
 | `apps/maestro/src/core/diff.ts` | The line diff both surfaces render. Pure. |
