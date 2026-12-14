@@ -60,12 +60,12 @@
     {
       "name": "agent-hand-offs-308",
       "task": "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md",
-      "pane": "w9:p4K",
       "added_at": "2026-12-14T01:06:55.023Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T01:45:35.981Z"
     }
   ],
   "log": [
