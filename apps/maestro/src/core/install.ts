@@ -33,6 +33,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { sha256 } from "./shared-stamp.js";
 import { syncManagedRegions } from "./skill-regions.js";
 import { orchestratorSkillPath } from "./render.js";
 import { maestroJsonPath, readConfig, readJsonSafe, writeConfig, writeRuntimeVersion } from "./config.js";
@@ -755,10 +756,6 @@ function ensureDir(dir: string): void {
 
 export function projectPath(projectRoot: string, dest: string): string {
   return path.join(projectRoot, ...dest.split("/"));
-}
-
-function sha256(data: string | Buffer): string {
-  return createHash("sha256").update(data).digest("hex");
 }
 
 /**

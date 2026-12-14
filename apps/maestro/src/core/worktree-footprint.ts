@@ -49,15 +49,30 @@ export function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: 
   return out;
 }
 
+/**
+ * The first `limit` of `items`, then how many were left out. `inline` joins them with ", " and ends
+ * ", and K more"; `lines` puts each on its own "  "-indented line and ends "  ... and K more".
+ * Nothing is appended when the list fits.
+ */
+function shortenList(items: string[], limit: number, style: "inline" | "lines"): string {
+  const rest = items.length - limit;
+  if (style === "inline") {
+    const shown = items.slice(0, limit).join(", ");
+    return rest > 0 ? `${shown}, and ${rest} more` : shown;
+  }
+  const shown = items.slice(0, limit).map((p) => `  ${p}`);
+  if (rest > 0) shown.push(`  ... and ${rest} more`);
+  return shown.join("\n");
+}
+
 /** The notice for a non-empty `list`: what is at risk and the three ways out. Empty for none. */
 export function formatIgnoredNotice(list: string[], wtPath: string): string {
   if (list.length === 0) return "";
-  const shown = list.slice(0, 20).map((p) => `  ${p}`);
-  if (list.length > shown.length) shown.push(`  ... and ${list.length - shown.length} more`);
+  const shown = shortenList(list, 20, "lines");
   return (
     `Maestro tasks: ${list.length} ignored path(s) exist ONLY in the worktree ${wtPath}. Git ignores them, so the ` +
     `commit does not carry them: whatever depended on them passed here but will not on the merged branch, and they ` +
-    `are deleted with the worktree.\n${shown.join("\n")}\n` +
+    `are deleted with the worktree.\n${shown}\n` +
     "Pick one for each:\n" +
     "  1. commit them: `git add -f <path>` in the worktree, then commit (the user approves the commit);\n" +
     "  2. delete them if nothing needs them;\n" +
@@ -350,10 +365,8 @@ export function formatIgnoredTaskProvision(r: IgnoredTaskProvision, taskRel: str
     );
   }
   if (r.warned.length) {
-    const shown = r.warned.slice(0, 20).join(", ");
-    const more = r.warned.length > 20 ? `, and ${r.warned.length - 20} more` : "";
     lines.push(
-      `Maestro tasks: NOT copied (could not be written, git would not ignore the copy, or a link's target is not in the worktree): ${shown}${more}. ` +
+      `Maestro tasks: NOT copied (could not be written, git would not ignore the copy, or a link's target is not in the worktree): ${shortenList(r.warned, 20, "inline")}. ` +
         "The worker runs without them; tell the user before launching."
     );
   }
@@ -561,16 +574,13 @@ export function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPat
 export function formatWorktreeInclude(r: WorktreeIncludeProvision): string {
   const lines: string[] = [];
   if (r.copied.length) {
-    const shown = r.copied.slice(0, 40).join(", ");
-    const more = r.copied.length > 40 ? `, and ${r.copied.length - 40} more` : "";
     lines.push(
-      `Maestro tasks: copied ${r.copied.length} git-ignored path(s) listed in ${WORKTREE_INCLUDE_FILE} into the worktree: ${shown}${more}.`
+      `Maestro tasks: copied ${r.copied.length} git-ignored path(s) listed in ${WORKTREE_INCLUDE_FILE} into the worktree: ${shortenList(r.copied, 40, "inline")}.`
     );
   }
   if (r.skipped.length) {
-    const shown = r.skipped.slice(0, 40).map((s) => `${s.path} (${s.reason})`);
-    const more = r.skipped.length > 40 ? `, and ${r.skipped.length - 40} more` : "";
-    lines.push(`Maestro tasks: ${WORKTREE_INCLUDE_FILE} paths NOT copied: ${shown.join(", ")}${more}.`);
+    const skipped = r.skipped.map((s) => `${s.path} (${s.reason})`);
+    lines.push(`Maestro tasks: ${WORKTREE_INCLUDE_FILE} paths NOT copied: ${shortenList(skipped, 40, "inline")}.`);
   }
   return lines.length ? `${lines.join("\n")}\n` : "";
 }
