@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Core modules behind epic workers and landing: the worker container (image, mounts, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "3.2"
-  last-update: 1aa1c2d764e0be2b1b7be645fb5ebd2511abae55
+  version: "3.3"
+  last-update: 516945890d208f2b626de60ee832b024e5f1f37c
 ---
 
 # Workers and landing
@@ -116,6 +116,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   `MAESTRO_WORKER_RUNTIME=docker`) copies the ignored task file and `.claude` runtime into the worktree; the
   worker's claude starts in the main checkout, where that `.claude` exists. Checked by a test only, not by
   a real container run. Prepare details: `task-queue`'s `sub-concepts/task-claims.md`.
+- **Host prepare runs unsandboxed (`310`).** `worker-worktree` is a sandbox exclusion, so its writes into an existing worktree are fd-pinned and refuse links (`guard-design`, row 8 and its section). `git worktree add` still runs the main checkout's hooks, which is out of scope.
 - **Hidden user settings (`309`).** Inside the Bash sandbox, `~/.claude/settings.json` can be hidden (ENOENT with no `--user-settings` opt-in covering it). Then:
   - **Prepare** (`worker-worktree`) writes no advance-branch entry and prints `advance-branch NOT granted` with both remedies: apply the opt-in (`maestro-sandbox-allow.cjs --apply --user-settings`), or run prepare on the host with `!`. Outside the sandbox the output is unchanged.
   - **`image`, `run` and `--print-tag`** refuse with the exact `! node …` host command, because the image tag is computed from that file's enabled plugins.

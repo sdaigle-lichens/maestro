@@ -200,6 +200,7 @@ unreadable or dangling pointer falls back to the given `claudeDir`.
 - **Footprint (`163`, `worktree-footprint.ts`).** Creating the worktree copies in the git-excluded nested
   `.claude` directories (`provisionExcludedDirs`). `merge` refuses while ignored files exist only in the
   worktree (`ignoredOnlyInWorktree`) unless `--accept-ignored` is passed; `done` only prints that list.
+- **Prepare (`310`).** `worker-worktree` reads the main checkout's local settings and never writes them; each write it makes lands in the worktree through no-follow acts. Sandbox-excluded, and no install. Detail: `task-queue`'s `sub-concepts/task-claims.md`, "Prepare under the sandbox".
 - Trap: a session that "lost" its log may have a worktree pointer — look in the worktree's
   `.claude/maestro_sessions/`, not just the main checkout's. After a `merge` the log is back in
   the main checkout.

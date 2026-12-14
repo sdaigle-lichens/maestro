@@ -97,6 +97,10 @@ const EXCLUDED = [
     why: "creates a task's worktree beside the project (<repo>-task-N), outside the sandbox's writable area",
   },
   {
+    value: "node .claude/scripts/maestro-task-status.cjs worker-worktree *",
+    why: "the epic manager prepares a host worker's task worktree (git worktree add writes .git/worktrees, which the sandbox keeps read-only); it refuses to write through a symlink in the worktree and runs no install",
+  },
+  {
     value: "node .claude/scripts/maestro-task-status.cjs freeform-check *",
     why: "same, for a freeform run while another session is live (freeform-<id>)",
   },

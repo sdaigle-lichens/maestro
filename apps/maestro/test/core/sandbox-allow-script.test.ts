@@ -81,6 +81,7 @@ describe("maestro-sandbox-allow.cjs", () => {
       "node .claude/scripts/maestro-render-orchestrator.cjs",
       "node .claude/scripts/maestro-render-orchestrator.cjs .",
       "node .claude/scripts/maestro-task-status.cjs worktree *",
+      "node .claude/scripts/maestro-task-status.cjs worker-worktree *",
       "node .claude/scripts/maestro-task-status.cjs freeform-check *",
       "node .claude/scripts/maestro-task-status.cjs merge *",
       "node .claude/scripts/maestro-agent-forks.cjs update *",
@@ -118,7 +119,7 @@ describe("maestro-sandbox-allow.cjs", () => {
     run(root, "--apply");
 
     const preview = run(root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(12);
+    expect(preview.out.removed).toHaveLength(13);
     expect(readSettings(settingsPath).permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
 
     expect(run(root, "--remove").code).toBe(0);
@@ -404,7 +405,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     runEnv(hh.env, root, "--apply", "--herdr");
 
     const preview = runEnv(hh.env, root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(15); // 12 base + allowWrite, allowRead, allowUnixSockets
+    expect(preview.out.removed).toHaveLength(16); // 13 base + allowWrite, allowRead, allowUnixSockets
 
     expect(runEnv(hh.env, root, "--remove").code).toBe(0);
     expect(readSettings(settingsPath)).toEqual(original);
@@ -933,5 +934,71 @@ describe("maestro-sandbox-allow.cjs herdr decline record, gaps", () => {
 
     expect(rawRun(env, root, "--decline-herdr").status).not.toBe(0);
     expect(fs.readFileSync(settingsPath, "utf8")).toBe(before);
+  });
+});
+
+// `310`: a sandboxed manager runs the host worker's prepare step itself, through exactly one new entry.
+describe("maestro-sandbox-allow.cjs worker-worktree exclusion (310)", () => {
+  const ENTRY = "node .claude/scripts/maestro-task-status.cjs worker-worktree *";
+  /** The documented rule: no `*` is that exact text; a trailing ` *` is that text followed by any arguments. */
+  const matches = (entry: string, command: string): boolean =>
+    entry.endsWith(" *") ? command.startsWith(entry.slice(0, -1)) : command === entry;
+
+  it("--apply adds exactly the worker-worktree entry, with a why, and --remove takes it out", () => {
+    const { root, settingsPath } = project({ sandbox: { excludedCommands: ["gh *"] } });
+    const preview = run(root);
+    const added = preview.out.added.filter((a: { value: string }) => a.value.includes("worker-worktree"));
+    expect(added).toHaveLength(1);
+    expect(added[0].value).toBe(ENTRY);
+    const listed = preview.out.entries.filter((e: { value: string }) => e.value === ENTRY);
+    expect(listed).toHaveLength(1);
+    expect(listed[0].why).toContain("host worker");
+    run(root, "--apply");
+    const entries: string[] = readSettings(settingsPath).sandbox.excludedCommands;
+    expect(entries.filter((e) => e.includes("worker-worktree"))).toEqual([ENTRY]);
+    // Never `git worktree add`, never a broader pattern.
+    expect(entries.some((e) => e.startsWith("git ") || e === "node .claude/scripts/maestro-task-status.cjs *")).toBe(
+      false
+    );
+    run(root, "--remove");
+    expect(readSettings(settingsPath)).toEqual({ sandbox: { excludedCommands: ["gh *"] } });
+  });
+
+  it("is not duplicated when the user already added it by hand", () => {
+    const { root, settingsPath } = project({ sandbox: { excludedCommands: [ENTRY] } });
+    expect(run(root).out.added.map((a: { value: string }) => a.value)).not.toContain(ENTRY);
+    run(root, "--apply");
+    const entries: string[] = readSettings(settingsPath).sandbox.excludedCommands;
+    expect(entries.filter((e) => e === ENTRY)).toHaveLength(1);
+  });
+
+  it("the prepare command ready prints for a host worker matches it; an absolute or prefixed form does not", async () => {
+    const { prepareCommandFor } = await import("../../src/core/epics.js");
+    const printed = prepareCommandFor("310-a-task's name.md");
+    expect(printed.startsWith("node .claude/scripts/maestro-task-status.cjs worker-worktree '")).toBe(true);
+    expect(matches(ENTRY, printed)).toBe(true);
+    expect(matches(ENTRY, `CLAUDE_PROJECT_DIR='/p' ${printed}`)).toBe(false);
+    expect(matches(ENTRY, "node '/p/.claude/scripts/maestro-task-status.cjs' worker-worktree '310-a.md'")).toBe(false);
+    expect(matches(ENTRY, "node .claude/scripts/maestro-task-status.cjs worktree '310-a.md'")).toBe(false);
+  });
+
+  it("a chained, redirected, piped, substituted or cd-prefixed call stays sandboxed, and no git worktree add entry is added", () => {
+    const printed = "node .claude/scripts/maestro-task-status.cjs worker-worktree '310-a.md'";
+    // Per the documented rule (maestro-install references/sandbox.md): every chained command must match on its
+    // own, and a call with cd, a redirect or $(...) stays sandboxed as a whole.
+    const stays = (cmd: string): boolean => /&&|\|\||[;|<>`]|\$\(|(^|\s)cd(\s|$)/.test(cmd) || !matches(ENTRY, cmd);
+    expect(stays(printed)).toBe(false);
+    for (const cmd of [
+      `${printed} && echo ok`,
+      `cd /p && ${printed}`,
+      `${printed}; echo ok`,
+      `${printed} | tee out.txt`,
+      `${printed} > out.txt`,
+      `${printed} $(id)`,
+    ]) {
+      expect(stays(cmd), cmd).toBe(true);
+    }
+    expect(matches(ENTRY, "git worktree add ../310-a -b task-310")).toBe(false);
+    expect(matches(ENTRY, "node .claude/scripts/maestro-task-status.cjs *")).toBe(false);
   });
 });
