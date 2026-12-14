@@ -14,8 +14,13 @@
 //   { "checked": false, "dangling": [], "suggestions": [] }
 // Optional, `226`: "unconfirmed": [{ "id", "where": [...] }] and "unconfirmedNote": "..." are added to a
 // "checked": true object only when a settings file exists but cannot be read (EPERM and the like). Those
-// plugin skills are not in "dangling", because that file may enable the plugin. A missing or unparseable
-// file adds nothing.
+// plugin skills are not in "dangling", because that file may enable the plugin. An unparseable file adds
+// nothing, and so does a missing one, with one exception (`306`): inside Claude Code's Bash sandbox
+// (SANDBOX_RUNTIME=1) the sandbox hides ~/.claude/settings.json, so it looks missing even when it exists.
+// There a missing user settings file counts as unreadable for each plugin installed_plugins.json records
+// at user scope: those plugins' skills go to "unconfirmed", and "unconfirmedNote" gives the `!` command
+// that re-runs this check outside the sandbox. A plugin with no install record, or one a readable
+// project settings file switches off, is still reported in "dangling".
 //
 // The logic is lib/maestro-skill-availability.cjs, generated from
 // apps/maestro/src/core/skill-availability.ts — the same function the installers use to decide
@@ -39,7 +44,10 @@ function main() {
     process.stdout.write(JSON.stringify({ checked: false, dangling: [], suggestions }) + "\n");
     return;
   }
-  const report = findStaleSkillRefs(projectDir, cfg);
+  // Re-running this same check outside the sandbox settles it for certain (see the header).
+  const report = findStaleSkillRefs(projectDir, cfg, undefined, {
+    recheckCommand: `node "${__filename}" "${projectDir}"`,
+  });
   process.stdout.write(JSON.stringify({ checked: true, ...report }) + "\n");
 }
 

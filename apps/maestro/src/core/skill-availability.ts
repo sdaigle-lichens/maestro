@@ -44,6 +44,8 @@ export interface SkillSources {
   unreadableSettings: UnreadableFile[];
   /** For each plugin a readable settings file mentions, the highest layer that did (see `UnreadableFile.layer`). */
   pluginSettingLayer: Record<string, number>;
+  /** Plugin names `installed_plugins.json` records at user scope (`"scope": "user"`). */
+  userScopePlugins: string[];
 }
 
 /** A file that exists but could not be read, and the error code the read failed with (e.g. EPERM). */
@@ -52,6 +54,21 @@ export interface UnreadableFile {
   reason: string;
   /** Position in the merge order (0 user, 1 project, 2 project local): a higher one overrides a lower. */
   layer: number;
+  /**
+   * `306`: the user-scope file looked missing (ENOENT) inside a sandbox, which hides the home folder.
+   * It may exist and enable plugins, but it only casts doubt on a plugin installed at user scope:
+   * a user-scope install with no user settings file does not happen outside a sandbox.
+   */
+  hidden?: boolean;
+}
+
+/**
+ * True when this process runs inside Claude Code's Bash sandbox (sandbox-runtime sets
+ * `SANDBOX_RUNTIME=1` in every sandboxed command). Not the project's `sandbox.enabled` setting,
+ * which is just as true for a command the user runs outside the sandbox with `!`.
+ */
+export function isSandboxed(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.SANDBOX_RUNTIME === "1";
 }
 
 /** What decides whether a skill is switched off. A subset of `SkillSources`. */
@@ -68,13 +85,22 @@ function readJson(file: string): unknown {
 /**
  * Like `readJson`, but tells "unreadable" apart: a missing file (ENOENT/ENOTDIR) and an unparseable
  * one are `json: null` as before; any other read error (EPERM, EACCES, ...) is also reported.
+ * `hiddenWhenMissing` (the user-scope file, read inside a sandbox) reports ENOENT as `hidden`
+ * instead, because the sandbox makes that file look missing whether it exists or not.
  */
-function readJsonChecked(file: string, layer: number): { json: unknown; unreadable: UnreadableFile | null } {
+function readJsonChecked(
+  file: string,
+  layer: number,
+  hiddenWhenMissing = false
+): { json: unknown; unreadable: UnreadableFile | null } {
   let text: string;
   try {
     text = fs.readFileSync(file, "utf8");
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === "ENOENT" && hiddenWhenMissing) {
+      return { json: null, unreadable: { file, reason: "ENOENT inside the sandbox", layer, hidden: true } };
+    }
     if (code === "ENOENT" || code === "ENOTDIR") return { json: null, unreadable: null };
     return { json: null, unreadable: { file, reason: code ?? "read error", layer } };
   }
@@ -119,8 +145,14 @@ export interface SkillSettings {
  * The user's `settings.json`, then the project's `settings.json`, then its `settings.local.json`: a
  * later file overrides an earlier one key by key, so a project can switch off what the user switched
  * on and the reverse. An unreadable or malformed file, or a value of the wrong type, is skipped.
+ * `sandboxed` (default: `isSandboxed()`): a missing user file is listed as `hidden`, not as absent.
+ * Only the user file: the project's files are readable inside the sandbox.
  */
-export function readSkillSettings(projectRoot: string, homeDir: string = os.homedir()): SkillSettings {
+export function readSkillSettings(
+  projectRoot: string,
+  homeDir: string = os.homedir(),
+  sandboxed: boolean = isSandboxed()
+): SkillSettings {
   const out: SkillSettings = {
     plugins: new Map(),
     skillOverrides: {},
@@ -134,7 +166,7 @@ export function readSkillSettings(projectRoot: string, homeDir: string = os.home
     path.join(projectRoot, ".claude", "settings.local.json"),
   ];
   for (const [layer, file] of files.entries()) {
-    const { json, unreadable } = readJsonChecked(file, layer);
+    const { json, unreadable } = readJsonChecked(file, layer, sandboxed && layer === 0);
     if (unreadable) out.unreadable.push(unreadable);
     if (!isObject(json)) continue;
     if (isObject(json.enabledPlugins)) {
@@ -164,34 +196,49 @@ function namesWhere(plugins: Map<string, boolean>, on: boolean): string[] {
   return Array.from(plugins, ([name, v]) => (v === on ? name : "")).filter(Boolean);
 }
 
-function readInstalledPluginSkills(homeDir: string): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
+/** `installed_plugins.json`: the skills each installed plugin ships, and which have a user-scope install. */
+function readInstalledPlugins(homeDir: string): { skills: Record<string, string[]>; userScope: string[] } {
+  const skills: Record<string, string[]> = {};
+  const userScope = new Set<string>();
   const json = readJson(path.join(homeDir, ".claude", "plugins", "installed_plugins.json"));
-  if (!isObject(json) || !isObject(json.plugins)) return out;
+  if (!isObject(json) || !isObject(json.plugins)) return { skills, userScope: [] };
   for (const [key, installs] of Object.entries(json.plugins)) {
     if (!Array.isArray(installs)) continue;
     const name = pluginName(key);
     for (const install of installs) {
-      if (!isObject(install) || typeof install.installPath !== "string") continue;
-      out[name] = Array.from(new Set([...(out[name] ?? []), ...skillDirIds(path.join(install.installPath, "skills"))]));
+      if (!isObject(install)) continue;
+      if (install.scope === "user") userScope.add(name);
+      if (typeof install.installPath !== "string") continue;
+      skills[name] = Array.from(
+        new Set([...(skills[name] ?? []), ...skillDirIds(path.join(install.installPath, "skills"))])
+      );
     }
   }
-  return out;
+  return { skills, userScope: Array.from(userScope) };
 }
 
-/** Read every source. `homeDir` is a parameter so a test can point it at a scratch directory. */
-export function readSkillSources(projectRoot: string, homeDir: string = os.homedir()): SkillSources {
-  const settings = readSkillSettings(projectRoot, homeDir);
+/**
+ * Read every source. `homeDir` is a parameter so a test can point it at a scratch directory, and
+ * `sandboxed` so a test can decide whether a missing user settings file counts as hidden.
+ */
+export function readSkillSources(
+  projectRoot: string,
+  homeDir: string = os.homedir(),
+  sandboxed: boolean = isSandboxed()
+): SkillSources {
+  const settings = readSkillSettings(projectRoot, homeDir, sandboxed);
+  const installed = readInstalledPlugins(homeDir);
   return {
     projectSkillIds: walkProjectSkillIds(projectRoot).map((e) => e.id),
     userSkillIds: skillDirIds(path.join(homeDir, ".claude", "skills")),
     enabledPlugins: namesWhere(settings.plugins, true),
-    installedPluginSkills: readInstalledPluginSkills(homeDir),
+    installedPluginSkills: installed.skills,
     disabledPlugins: namesWhere(settings.plugins, false),
     skillOverrides: settings.skillOverrides,
     disableBundledSkills: settings.disableBundledSkills,
     unreadableSettings: settings.unreadable,
     pluginSettingLayer: settings.pluginLayer,
+    userScopePlugins: installed.userScope,
   };
 }
 
@@ -282,11 +329,23 @@ export function whyUnavailable(sources: SkillSources, id: string): UnavailableRe
  * names the plugin outranks an unreadable user file, so that answer is definitive.
  */
 function isUnconfirmed(sources: SkillSources, id: string, reason: UnavailableReason | null): boolean {
-  if (reason !== "plugin-not-enabled" && reason !== "plugin-not-installed") return false;
+  return doubtingFiles(sources, id, reason).length > 0;
+}
+
+/**
+ * The unreadable files that leave `reason` for `id` open (see `isUnconfirmed`). A `hidden` user file
+ * (missing inside a sandbox) counts only for a plugin `installed_plugins.json` records at user scope:
+ * a plugin with no such install record is not enabled by the user file, so it stays definitive.
+ */
+function doubtingFiles(sources: SkillSources, id: string, reason: UnavailableReason | null): UnreadableFile[] {
+  if (reason !== "plugin-not-enabled" && reason !== "plugin-not-installed") return [];
   const colon = id.indexOf(":");
-  if (colon <= 0) return false;
-  const setAt = sources.pluginSettingLayer[id.slice(0, colon)] ?? -1;
-  return sources.unreadableSettings.some((u) => u.layer > setAt);
+  if (colon <= 0) return [];
+  const plugin = id.slice(0, colon);
+  const setAt = sources.pluginSettingLayer[plugin] ?? -1;
+  return sources.unreadableSettings.filter(
+    (u) => u.layer > setAt && (!u.hidden || sources.userScopePlugins.includes(plugin))
+  );
 }
 
 /** `whyUnavailable` before the unreadable-settings caveat: what the files we could read say. */
@@ -354,10 +413,25 @@ export function seedSkillsFor(projectRoot: string, homeDir?: string): SeedSkills
 export type { DanglingSkillRef };
 export type StaleRefsReport = SkillRefReport;
 
+/** Options for `findStaleSkillRefs`. */
+export interface StaleRefsOptions {
+  /** Whether a missing user settings file is hidden by a sandbox. Default `isSandboxed()`. */
+  sandboxed?: boolean;
+  /**
+   * The command that re-runs this check outside the sandbox, named in `unconfirmedNote` after `!`
+   * when the user settings file is hidden. Default: a `cat` of that file.
+   */
+  recheckCommand?: string;
+}
+
 /** The one printed line for ids that cannot be confirmed because a settings file is unreadable. */
-function unconfirmedNote(files: UnreadableFile[], ids: string[]): string {
+function unconfirmedNote(files: UnreadableFile[], ids: string[], recheckCommand?: string): string {
   const named = files.map((u) => `${u.file} (${u.reason})`).join(", ");
-  return `Cannot confirm, settings unreadable: ${named}. These plugin skills may be enabled there, so they are not reported as dangling: ${ids.join(", ")}.`;
+  const note = `Cannot confirm, settings unreadable: ${named}. These plugin skills may be enabled there, so they are not reported as dangling: ${ids.join(", ")}.`;
+  const hidden = files.find((u) => u.hidden);
+  if (!hidden) return note;
+  const command = recheckCommand ?? `cat "${hidden.file}"`;
+  return `${note} The sandbox hides ${hidden.file}. To check for certain, run outside the sandbox: ! ${command}`;
 }
 
 function strings(v: unknown): string[] {
@@ -452,15 +526,24 @@ function missingListsSuggestions(cfg: unknown): string[] {
  * is flagged only when NOTHING installed ships it, so a skill from a plugin that is installed but
  * not switched on is not called dangling.
  */
-export function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string): StaleRefsReport {
-  const sources = readSkillSources(projectRoot, homeDir);
+export function findStaleSkillRefs(
+  projectRoot: string,
+  cfg: unknown,
+  homeDir?: string,
+  options: StaleRefsOptions = {}
+): StaleRefsReport {
+  const sources = readSkillSources(projectRoot, homeDir, options.sandboxed ?? isSandboxed());
   const dangling: DanglingSkillRef[] = [];
   const unconfirmed: UnconfirmedSkillRef[] = [];
+  const doubting = new Set<UnreadableFile>();
   for (const [id, where] of collectSkillRefs(cfg)) {
     const reason = whyUnavailableRaw(sources, id);
     if (!reason) continue;
-    if (isUnconfirmed(sources, id, reason)) unconfirmed.push({ id, where });
-    else dangling.push({ id, reason, where });
+    const files = doubtingFiles(sources, id, reason);
+    if (files.length > 0) {
+      unconfirmed.push({ id, where });
+      for (const f of files) doubting.add(f);
+    } else dangling.push({ id, reason, where });
   }
   const suggestions = dangling.map((d) => {
     const used = d.where.join(", ");
@@ -486,8 +569,9 @@ export function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: 
   if (unconfirmed.length > 0) {
     report.unconfirmed = unconfirmed;
     report.unconfirmedNote = unconfirmedNote(
-      sources.unreadableSettings,
-      unconfirmed.map((u) => u.id)
+      sources.unreadableSettings.filter((u) => doubting.has(u)),
+      unconfirmed.map((u) => u.id),
+      options.recheckCommand
     );
   }
   return report;

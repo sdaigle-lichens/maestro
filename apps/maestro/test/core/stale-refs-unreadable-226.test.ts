@@ -269,9 +269,10 @@ describe("whyUnavailable: unreadable user settings", () => {
   });
 
   it("readSkillSources records nothing for missing or unparseable files", () => {
-    expect(readSkillSources(project, home).unreadableSettings).toEqual([]);
+    // Outside the sandbox: inside it a missing user file is listed as hidden (306).
+    expect(readSkillSources(project, home, false).unreadableSettings).toEqual([]);
     writeJson(userSettings, "{ not json");
-    expect(readSkillSources(project, home).unreadableSettings).toEqual([]);
+    expect(readSkillSources(project, home, false).unreadableSettings).toEqual([]);
   });
 });
 
