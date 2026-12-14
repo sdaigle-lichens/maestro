@@ -60,6 +60,24 @@
       "hash_seen": "0bbcea81fbfc3fb41abf9358656dc8db424e6182d8bbaa1c838070dc6050bb5d"
     },
     {
+      "_key": "0c7072b0aa6e6f41fe0c63caa9c26491",
+      "purpose": "Reads `~/.claude/plugins/installed_plugins.json` into the skills each installed plugin ships and the plugin names that have a user-scope install.",
+      "inputs": [
+        "homeDir"
+      ],
+      "outputs": [
+        "{ skills, userScope }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability",
+        "306"
+      ],
+      "sig_seen": "function readInstalledPlugins(homeDir: string): { skills: Record<string, string[]>; userScope: string[]; }",
+      "hash_seen": "c22e6e539b98417f52016618b346dd8af00335dba683147cf86d5cefedd1ca60"
+    },
+    {
       "_key": "0e7e31fa975292e0628486b7a4a209e3",
       "purpose": "Type guard for a plain non-array, non-null object, so the skill-list reader tolerates any JSON.parse output.",
       "inputs": [
@@ -116,16 +134,18 @@
     },
     {
       "_key": "18a45ea6daf7c9343deb4298b5ca07bb",
-      "purpose": "A settings file that exists but could not be read: its path, the error code (e.g. EPERM) and its layer in the merge order (0 user, 1 project, 2 project local).",
+      "purpose": "A settings file that could not be read: its path, the error code, its layer in the merge order (0 user, 1 project, 2 project local), and since 306 a `hidden` flag for a user file that only looked missing because the sandbox hides the home folder.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-skill-availability"
+        "maestro-skill-availability",
+        "226",
+        "306"
       ],
       "sig_seen": "export interface UnreadableFile {",
-      "hash_seen": "2cb8c71a25f02e97586d57445104a06ed88352976636f810db3c3a451c6fc21f"
+      "hash_seen": "b3eb1a06b33a7cffc0d4fe6875ee78962a3c5e22f894fbfeed2b4c89e3321aa3"
     },
     {
       "_key": "19e08475a4db4eb61a450fe88c37bd37",
@@ -236,10 +256,11 @@
     },
     {
       "_key": "248805cf723f3c523246656816b78a81",
-      "purpose": "Reads and parses a JSON file, treating a missing or unparseable file as null but reporting any other read error (EPERM, EACCES, ...) as an UnreadableFile at the given layer.",
+      "purpose": "Reads and parses a JSON settings file, treating a missing or unparseable file as null but reporting any other read error as an UnreadableFile; with `hiddenWhenMissing` (the user file inside a sandbox) a missing file is reported as hidden instead of absent.",
       "inputs": [
         "file: path to read",
-        "layer: merge-order position recorded on an unreadable result"
+        "layer: merge-order position",
+        "hiddenWhenMissing: report ENOENT as hidden"
       ],
       "outputs": [
         "{ json, unreadable }"
@@ -248,10 +269,11 @@
       "document_ref": null,
       "tags": [
         "maestro-skill-availability",
-        "fs-only"
+        "226",
+        "306"
       ],
-      "sig_seen": "function readJsonChecked(file: string, layer: number): { json: unknown; unreadable: UnreadableFile | null; }",
-      "hash_seen": "11675d42e596607ee8767d21d09177da285830986bf8b8d837c2f93cb1b93152"
+      "sig_seen": "function readJsonChecked(file: string, layer: number, hiddenWhenMissing = false): { json: unknown; unreadable: UnreadableFile | null; }",
+      "hash_seen": "fed720c3c1650b507e224ace7c36c3198cbcb5aee81d5bb54275db198c608857"
     },
     {
       "_key": "24a8e5718c40051b1912918494c66571",
@@ -422,16 +444,17 @@
     },
     {
       "_key": "3ba86c797cfa744bd5e923ae2b2ffd4a",
-      "purpose": "Everything skill availability is decided from: project, user and installed-plugin skill ids, enabled and disabled plugins, merged skillOverrides and disableBundledSkills, plus the settings files that could not be read and the highest settings layer that mentions each plugin.",
+      "purpose": "Everything skill availability is decided from: project, user and installed-plugin skill ids, enabled and disabled plugins, merged skillOverrides and disableBundledSkills, the settings files that could not be read (or are hidden by the sandbox), the highest settings layer that mentions each plugin, and the plugins installed at user scope.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-skill-availability"
+        "maestro-skill-availability",
+        "306"
       ],
       "sig_seen": "export interface SkillSources {",
-      "hash_seen": "36c23794091bd0df87cd095231ce9240b7c1c6caa040a865d766cbebb9bb794f"
+      "hash_seen": "a7ef0bc08512c739502e01c108c123cf7a2409b7a7b9186d24812520ce8740bc"
     },
     {
       "_key": "3c553ee9fc2db49b23161c8ddd70f321",
@@ -476,22 +499,39 @@
       "hash_seen": "a90e27e709eefa2f8aa9712a073c173eb5e5518ae2cfc331071e23fd48a70814"
     },
     {
+      "_key": "40b9db175dc08e5b411c54396df96906",
+      "purpose": "Options for findStaleSkillRefs: whether a missing user settings file is hidden by a sandbox, and the command named after `!` to re-run the check outside the sandbox.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability",
+        "306"
+      ],
+      "sig_seen": "export interface StaleRefsOptions {",
+      "hash_seen": "a5677752fc59d3a4bf5976d55cd5680dbf10d339014e3e28d0d734b4584fb58a"
+    },
+    {
       "_key": "436f698809219176cf14ec403aa5c5b7",
-      "purpose": "Builds the single printed line naming the unreadable settings files and the plugin skill ids that could not be confirmed, so they are not reported as dangling.",
+      "purpose": "Builds the one printed line naming the unreadable settings files and the plugin skill ids that could not be confirmed; when a file is sandbox-hidden it adds a `! <command>` re-check to run outside the sandbox.",
       "inputs": [
-        "files: UnreadableFile[]",
-        "ids: unconfirmed skill ids"
+        "files",
+        "ids",
+        "recheckCommand: default a cat of the hidden file"
       ],
       "outputs": [
-        "note string"
+        "string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-skill-availability"
+        "maestro-skill-availability",
+        "226",
+        "306"
       ],
-      "sig_seen": "function unconfirmedNote(files: UnreadableFile[], ids: string[]): string",
-      "hash_seen": "be34cc5b6818925edd0b55abde3413c4d414005ca121f8bb6118a63b3bbb4fc9"
+      "sig_seen": "function unconfirmedNote(files: UnreadableFile[], ids: string[], recheckCommand?: string): string",
+      "hash_seen": "a690e50c3b9a3df56dcfec7fe6cbc05b00c060ac99e52e72d04128cdb886fba0"
     },
     {
       "_key": "439f15ea035f0f59c8685b85deb6a1de",
@@ -527,6 +567,24 @@
       ],
       "sig_seen": "function readEnabledPlugins(projectRoot: string, homeDir: string = os.homedir()): string[]",
       "hash_seen": "efc762e28c6848db306fb7de82700e4f782bab5b60442db4ac878b4dc1213395"
+    },
+    {
+      "_key": "4afc927964eb096d124f7da553a3bd21",
+      "purpose": "True when the process runs inside Claude Code's Bash sandbox, read from `SANDBOX_RUNTIME=1` in the environment at call time (not the project's `sandbox.enabled` setting).",
+      "inputs": [
+        "env: the environment to check, default process.env"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability",
+        "306"
+      ],
+      "sig_seen": "function isSandboxed(env: NodeJS.ProcessEnv = process.env): boolean",
+      "hash_seen": "07a72296eaebd0d41461eb89d13c87956b1f82b99b3d7bccb36c58c90d0cc63f"
     },
     {
       "_key": "4e3a598c4f5e3231e2aba704a41a8385",
@@ -707,11 +765,32 @@
       "hash_seen": "52ab37ac89a8b7755f6e608c17f17a837b25d4f45d6cf0f009b2707ed945da9c"
     },
     {
+      "_key": "67c694b912dc3d65eef6b5cdae5db415",
+      "purpose": "Lists the unreadable settings files above the highest readable layer that mentions a plugin, which leave its not-enabled/not-installed verdict open; a sandbox-hidden user file counts only for a plugin installed at user scope.",
+      "inputs": [
+        "sources",
+        "id: plugin:skill id",
+        "reason"
+      ],
+      "outputs": [
+        "UnreadableFile[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-skill-availability",
+        "306"
+      ],
+      "sig_seen": "function doubtingFiles(sources: SkillSources, id: string, reason: UnavailableReason | null): UnreadableFile[]",
+      "hash_seen": "dc1c48d0afe6e2ab601f27afb1e076f9ace49577e057614b4f22330187371f06"
+    },
+    {
       "_key": "68ccd6dc0cc6135029f3ab9dbf95452d",
-      "purpose": "Merges enabledPlugins, skillOverrides and disableBundledSkills from user settings, project settings and project local settings, later files winning key by key, and records unreadable files and the layer that last mentioned each plugin.",
+      "purpose": "Merges enabledPlugins, skillOverrides and disableBundledSkills from user, project and project-local settings, later files winning key by key, and records unreadable files (a missing user file counts as hidden when sandboxed) and the layer that last mentioned each plugin.",
       "inputs": [
         "projectRoot",
-        "homeDir: defaults to os.homedir(), overridable in tests"
+        "homeDir: default os.homedir()",
+        "sandboxed: default isSandboxed()"
       ],
       "outputs": [
         "SkillSettings"
@@ -720,10 +799,10 @@
       "document_ref": null,
       "tags": [
         "maestro-skill-availability",
-        "fs-only"
+        "306"
       ],
-      "sig_seen": "function readSkillSettings(projectRoot: string, homeDir: string = os.homedir()): SkillSettings",
-      "hash_seen": "8fd49d7081fb32d62e9b16455fe853e41db123ee1e263e6c17975d0ec5faa492"
+      "sig_seen": "function readSkillSettings(projectRoot: string, homeDir: string = os.homedir(), sandboxed: boolean = isSandboxed()): SkillSettings",
+      "hash_seen": "c40a70d7b290a9b8223200f62883c3f04b9a4061d619b79e8673fe600478d995"
     },
     {
       "_key": "6934f1a0f79be4dd3be65d3a8e4c3acc",
@@ -746,10 +825,11 @@
     },
     {
       "_key": "6969cd415548e8aabab79f3756b3a35a",
-      "purpose": "Reads every skill source once (project skill walk, ~/.claude/skills, installed_plugins.json, merged settings including unreadable files and plugin layers) into a SkillSources record.",
+      "purpose": "Reads every skill source once (project skill walk, ~/.claude/skills, installed_plugins.json with its user-scope plugins, merged settings including unreadable or sandbox-hidden files and plugin layers) into a SkillSources record.",
       "inputs": [
         "projectRoot",
-        "homeDir: defaults to os.homedir()"
+        "homeDir: default os.homedir()",
+        "sandboxed: default isSandboxed()"
       ],
       "outputs": [
         "SkillSources"
@@ -758,10 +838,10 @@
       "document_ref": null,
       "tags": [
         "maestro-skill-availability",
-        "fs-only"
+        "306"
       ],
-      "sig_seen": "function readSkillSources(projectRoot: string, homeDir: string = os.homedir()): SkillSources",
-      "hash_seen": "9d6a6c6a9a830552fb6e17bcad0fb1c4a87a1e7d15891f2c3c8a9a5415a2cfd4"
+      "sig_seen": "function readSkillSources(projectRoot: string, homeDir: string = os.homedir(), sandboxed: boolean = isSandboxed()): SkillSources",
+      "hash_seen": "b21877ebf1be8778231775851b179889098ddfa45011d599d36fbf2faac2a3eb"
     },
     {
       "_key": "6e41be76b83764e6854f356523ec8706",
@@ -1081,11 +1161,11 @@
     },
     {
       "_key": "b0c80f805a160d40425883f3808b4644",
-      "purpose": "True when a plugin-not-enabled or plugin-not-installed verdict for a plugin:skill id rests on settings that could not be read, i.e. some unreadable file sits above every readable file that mentions the plugin.",
+      "purpose": "True when a plugin-not-enabled or plugin-not-installed verdict for a plugin:skill id is left open by at least one unreadable settings file (see doubtingFiles).",
       "inputs": [
         "sources",
         "id",
-        "reason: the raw verdict"
+        "reason"
       ],
       "outputs": [
         "boolean"
@@ -1093,10 +1173,11 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-skill-availability"
+        "maestro-skill-availability",
+        "226"
       ],
       "sig_seen": "function isUnconfirmed(sources: SkillSources, id: string, reason: UnavailableReason | null): boolean",
-      "hash_seen": "da24cf382d1be80713662b171b2ac1e566139674bd356be454751be73d7a21b2"
+      "hash_seen": "9238cea3b11d1701a7b441c665d918eec4f73e99aa8a17822118292b059f33cd"
     },
     {
       "_key": "b77df4d82549bbcfc76f6200f8300467",
@@ -1288,22 +1369,24 @@
     },
     {
       "_key": "de95a0cbb17442bd745111ab13a67cb6",
-      "purpose": "Reports the config's skill references that do not resolve, each with a fix-it suggestion, plus missing start_skills and plugin suggestions; references an unreadable settings file could enable go to unconfirmed with one unconfirmedNote instead of dangling. Advisory only.",
+      "purpose": "Reports the config's skill references that do not resolve, each with a fix-it suggestion, plus missing start_skills and plugin suggestions; references an unreadable or sandbox-hidden settings file could enable go to unconfirmed, with one note naming only the files that cast doubt. Advisory only.",
       "inputs": [
         "projectRoot",
-        "cfg: parsed maestro.json",
-        "homeDir: optional"
+        "cfg",
+        "homeDir",
+        "options: StaleRefsOptions"
       ],
       "outputs": [
-        "SkillRefReport { dangling, suggestions, unconfirmed?, unconfirmedNote? }"
+        "StaleRefsReport"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-skill-availability"
+        "maestro-skill-availability",
+        "306"
       ],
-      "sig_seen": "function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string): SkillRefReport",
-      "hash_seen": "d1596e106d7f597b82ddf53bde3ffc13d5de7176e2d32672709b295cb6413390"
+      "sig_seen": "function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string, options: StaleRefsOptions = {}): SkillRefReport",
+      "hash_seen": "eac7dd28be47482d45f037403c0a429421f9c75de2bdcd7dcf69031e5d9110e7"
     },
     {
       "_key": "e40495a205b64a6ab5442973869876fa",
@@ -1436,8 +1519,16 @@
   ],
   "edges": [
     {
+      "_key": "0033d2e8eba48ec6a395186413d15d52",
+      "reason": "Maps the project skill walk to skill ids."
+    },
+    {
       "_key": "00acea8c1118c2e2c8c5dc9ccceab657",
       "reason": "whyUnavailable drops a verdict that unreadable settings could overturn."
+    },
+    {
+      "_key": "00ec1f0bf1df22eeb3aee9024f708e05",
+      "reason": "Collects every skill reference in the config."
     },
     {
       "_key": "01bd8f20e798147365546c1080645c2f",
@@ -1448,12 +1539,20 @@
       "reason": "resolveSkillLists returns ResolvedSkillLists."
     },
     {
+      "_key": "0351b5e191084105e72fce10f7d6a67c",
+      "reason": "Normalises an enabledPlugins key to its plugin name."
+    },
+    {
       "_key": "05023c6d33e1c8a58b3743bb4cd4512f",
       "reason": "handoffPairs reads sender and receiver from HandoffRoute records."
     },
     {
       "_key": "05a031eb221b97d1862e65180bf85724",
       "reason": "handoffRoutes accumulates its result as HandoffRoute records."
+    },
+    {
+      "_key": "06704cf0ea57e1735b9f19dfd351ad7c",
+      "reason": "Takes the sandboxed flag and re-check command as options."
     },
     {
       "_key": "0842286c29afc2dad1bb9c982132bbd7",
@@ -1500,6 +1599,10 @@
       "reason": "defaultV3Config seeds the infra-only default workflow."
     },
     {
+      "_key": "124d6e00108a9052c07636d823119026",
+      "reason": "Gets the verdict from the readable files before the unreadable caveat."
+    },
+    {
       "_key": "13c00e6fb6223b92654df642a15dcf9a",
       "reason": "buildInfraWorkflow chains main-session through the column with success edges."
     },
@@ -1510,6 +1613,10 @@
     {
       "_key": "18c1238c625f2cff8203f08fb3c399af",
       "reason": "refusedCallIds types each parsed transcript line as an Entry."
+    },
+    {
+      "_key": "1ad81d3d0e075e07e4d7058c3ac35c7e",
+      "reason": "A verdict is unconfirmed exactly when some file doubts it."
     },
     {
       "_key": "1c78ef7c9c1c73359288a327b43d53eb",
@@ -1534,6 +1641,10 @@
     {
       "_key": "1e2c6768c815531873109921781440c6",
       "reason": "defaultV3Config sets agents_available from seededAgentNames so the list matches the instances."
+    },
+    {
+      "_key": "1e66b4e02aab538bcf828caefe3cd770",
+      "reason": "Returns the merged SkillSettings record."
     },
     {
       "_key": "206aa710332694fd9d06bbf9ad976a57",
@@ -1566,6 +1677,10 @@
     {
       "_key": "284413c23f8f33a9e0514c49db2a7082",
       "reason": "routesFrom takes and returns HandoffRoute[]."
+    },
+    {
+      "_key": "292ead314f3d08af5ff36638e441ce28",
+      "reason": "Checks that a settings value is an object before reading it."
     },
     {
       "_key": "2a7e1785f718e4595df8de675442a398",
@@ -1608,6 +1723,10 @@
       "reason": "laterSuccessSteps normalizes the queried agent to its bare name."
     },
     {
+      "_key": "3735949aa050ee2bbe0d993faa6b4483",
+      "reason": "Skips an install record that is not an object."
+    },
+    {
       "_key": "37b0c0f5483dc7ade93a3c13be0bcddd",
       "reason": "readSkillSettings records the layer under the bare plugin name."
     },
@@ -1646,6 +1765,10 @@
     {
       "_key": "40d38facedf4c7d0d78804383e22abfa",
       "reason": "The stored-shape view is built from the resolved lists."
+    },
+    {
+      "_key": "41abf86d9f13b0230ec7c286650d085c",
+      "reason": "Reads every skill source, passing the sandboxed flag."
     },
     {
       "_key": "4339ca1e6f96f4e40a93290e5263b4d5",
@@ -1704,6 +1827,10 @@
       "reason": "handbackHandoff returns the text of scanHandbacks' current-run scan."
     },
     {
+      "_key": "514b54740c0f0efff23c65a6b2a4b47f",
+      "reason": "Names each unreadable file and checks for a hidden one."
+    },
+    {
       "_key": "52724fac7882ae914b3d0aa1a252dcb1",
       "reason": "buildWorkflow uses testFailLabel to label the per-impl test FAIL route in the multi-agent case."
     },
@@ -1720,6 +1847,10 @@
       "reason": "seededAgentNames shares the infra-only profile decision with defaultV3Config through isInfraOnlyChain."
     },
     {
+      "_key": "595bf7491989ae4cf25aee80a2139825",
+      "reason": "Builds the StaleRefsReport it returns."
+    },
+    {
       "_key": "59f27dc5425f2939c4814642f489ab4f",
       "reason": "whyUnavailable decides from a SkillSources record."
     },
@@ -1732,8 +1863,20 @@
       "reason": "scanRun resets its per-run state whenever startsRun detects a run boundary."
     },
     {
+      "_key": "5c4152ab02cf28b2203b0cae6c47cc9d",
+      "reason": "Reads unreadable files, plugin layers and user-scope plugins from SkillSources."
+    },
+    {
       "_key": "5f81901b0a5d4f317fbedc1843fee1d0",
       "reason": "Resolves which skill, if any, lands a finished task."
+    },
+    {
+      "_key": "618d3cd1f83714101295a4ee0deb2bd8",
+      "reason": "Lists the plugins the settings disable."
+    },
+    {
+      "_key": "6218ffb374f0910b9d638dab66ddd359",
+      "reason": "Lists the user's own skill directories."
     },
     {
       "_key": "62644f3c296364f4f64b236921d03163",
@@ -1748,12 +1891,20 @@
       "reason": "whyUnavailableRaw checks whether a plugin:skill id is switched off before checking the plugin."
     },
     {
+      "_key": "661d0bb82b08aef1be03d166f49f6027",
+      "reason": "Returns the SkillSources record."
+    },
+    {
       "_key": "6989e057d8acde670a91160c31e1f44f",
       "reason": "readSkillSettings only merges enabledPlugins when it is an object."
     },
     {
       "_key": "6a1038ec211fc9052d87673101a076df",
       "reason": "findStaleSkillRefs prints one note for the references it could not confirm."
+    },
+    {
+      "_key": "6a6b1d2885bce674fb2727cc17a83ef9",
+      "reason": "Lists the plugins the settings enable."
     },
     {
       "_key": "6bebdeaf6c632c8979f981de710d77bb",
@@ -1796,12 +1947,28 @@
       "reason": "checkWorktreeWrite applies the channel-scope rule only when isChannelScope accepts the session's scope."
     },
     {
+      "_key": "79ae755fc2c510ee79735d4ddea365fb",
+      "reason": "Builds the unconfirmed note from only the doubting files."
+    },
+    {
+      "_key": "7a866de9409a5e38c9949ebebc908d10",
+      "reason": "Checks the file and its plugins map are objects."
+    },
+    {
       "_key": "7dfc5ae308f2699a77408331562317ff",
       "reason": "defaultV3Config takes the optional skills the project can invoke as SeedSkills."
     },
     {
       "_key": "7e18ba9d35a4f4d32579065b4e4a087a",
       "reason": "buildInfraWorkflow adds the reviewer and human-review fix routes as condition edges."
+    },
+    {
+      "_key": "7e4c1d5ea33785ffd44ec663b8bf2de0",
+      "reason": "Checks that a settings value is an object before reading it."
+    },
+    {
+      "_key": "802ab4326c2b3880ae7aeb3142fa993e",
+      "reason": "Returns the UnreadableFile entries that leave the verdict open."
     },
     {
       "_key": "818708d806351aa12175fbbfc40ce3eb",
@@ -1814,6 +1981,10 @@
     {
       "_key": "84d2ee2b41206269b392acb229b654f0",
       "reason": "whyUnavailableRaw decides from a SkillSources record."
+    },
+    {
+      "_key": "84d7ea343badbd831d4b491bc503a570",
+      "reason": "Normalises an enabledPlugins key to its plugin name."
     },
     {
       "_key": "85766c96aa2695a3be99bc2098b2f515",
@@ -1836,6 +2007,10 @@
       "reason": "testHintRoutes returns HandoffRoute[]."
     },
     {
+      "_key": "8d6ee0e94e85d2d3eb77e5fc5692e10e",
+      "reason": "Collects the files that cast doubt into a set."
+    },
+    {
       "_key": "8e9f1bbcc0020175736e61866c0a6592",
       "reason": "defaultV3Config spreads in the default start and end skill lists."
     },
@@ -1844,8 +2019,16 @@
       "reason": "isSkillListed is the boolean form of skillDisabledReason, so lists and the stale check cannot disagree."
     },
     {
+      "_key": "90a05f420954997dbce2f86c6a853197",
+      "reason": "Defaults the sandboxed flag from the process environment."
+    },
+    {
       "_key": "915c247f1f3bf7a9efcd8f7e3b967e4d",
       "reason": "findStaleSkillRefs returns a StaleRefsReport."
+    },
+    {
+      "_key": "922e34801f328fd88823924cf4fbcc9d",
+      "reason": "Reads installed plugin skills and user-scope installs."
     },
     {
       "_key": "92bbd935661363176d5b229068216961",
@@ -1868,6 +2051,10 @@
       "reason": "runProfile takes its resumed and wroteFiles flags from scanRun."
     },
     {
+      "_key": "9dea9652d4a957f8e8dbfbf5b8fbb8b5",
+      "reason": "Adds plugin install suggestions to the report."
+    },
+    {
       "_key": "9f34292fb80061823a5b7638b83b533b",
       "reason": "checkWorktreeWrite allows a channel write inside the session's own scope."
     },
@@ -1878,6 +2065,14 @@
     {
       "_key": "a3e52835b22a68699d7b0ad70d443b9a",
       "reason": "unconfirmedNote names each UnreadableFile with its error code."
+    },
+    {
+      "_key": "a4a4ebccf59106cccf44947b4ea9385b",
+      "reason": "Defaults the sandboxed option from the process environment."
+    },
+    {
+      "_key": "a6280212f4d1f9f33ccd26bc44812610",
+      "reason": "Checks that enabledPlugins is an object before merging it."
     },
     {
       "_key": "a7ccadd21b630704cd7f3e041ff14118",
@@ -1898,6 +2093,10 @@
     {
       "_key": "b0eb13bce042f635a2e0e20a110a7953",
       "reason": "readSkillSettings skips a settings file whose JSON is not an object."
+    },
+    {
+      "_key": "b25346d32a99996281f9c42069ec9aba",
+      "reason": "Defaults the sandboxed flag from the process environment."
     },
     {
       "_key": "b277ed6479f35fa7099d0c332421548b",
@@ -1928,6 +2127,10 @@
       "reason": "checkWorktreeWrite allows targets inside the worktree."
     },
     {
+      "_key": "bbd7a63a645e35aab18ffb44300e2868",
+      "reason": "Lists the skill directories each install ships."
+    },
+    {
       "_key": "bc7fb7db25d58df251f6d1d9211e0e30",
       "reason": "scanHandbacks narrows the scanRun result to its text and sawCall fields."
     },
@@ -1942,6 +2145,14 @@
     {
       "_key": "c06edf5fc3cce14f040f53030ec42822",
       "reason": "scanHandbacks is a narrowing wrapper over scanRun's single transcript pass."
+    },
+    {
+      "_key": "c0f12e92645dfb8b3750f5cc3f2df59d",
+      "reason": "Reads installed_plugins.json."
+    },
+    {
+      "_key": "c115cd68adf8e6200c8f5805d575b7c0",
+      "reason": "Builds the SkillSettings record it returns."
     },
     {
       "_key": "c1bec833b1195dab3bbc55d205b86568",
@@ -1984,6 +2195,10 @@
       "reason": "readSkillSettings checks enabledPlugins is an object before merging it."
     },
     {
+      "_key": "cee1eb29390cefe01a63ec26b2828049",
+      "reason": "Normalises an installed plugin key to its plugin name."
+    },
+    {
       "_key": "cf5a70c6f5444fa5500f1c57daa612b8",
       "reason": "defaultV3Config picks the seed profile through the shared isInfraOnlyChain decision."
     },
@@ -2002,6 +2217,10 @@
     {
       "_key": "d2c308690ae5545416bd0713e7456db0",
       "reason": "readDisableRules reuses the merged settings from readSkillSettings."
+    },
+    {
+      "_key": "d2ddb7dac38d3a7f33a76ec757db2a8a",
+      "reason": "Adds suggestions for missing start/end skill lists."
     },
     {
       "_key": "d5e47f82c2ff7a32564cbfebcfbd6e0f",
@@ -2024,6 +2243,10 @@
       "reason": "readSkillSettings returns SkillSettings."
     },
     {
+      "_key": "d83c8cfdc04898c2b08ae2d6fb493a64",
+      "reason": "Returns an UnreadableFile for a read error or a sandbox-hidden user file."
+    },
+    {
       "_key": "d84c2aca083292795621c76040b77345",
       "reason": "resolveSkillLists treats a non-object end_skills as empty."
     },
@@ -2038,6 +2261,10 @@
     {
       "_key": "dc86b1a81a73e8869b7f2fba6a408255",
       "reason": "resolveSkillLists sanitizes start_skills.to_maestro_tasks with ids."
+    },
+    {
+      "_key": "dca3024d65efdc300fceca972dca6641",
+      "reason": "Takes the SkillSources the verdict was computed from."
     },
     {
       "_key": "e13458dbc160433576e53fded1480d81",
@@ -2060,12 +2287,28 @@
       "reason": "hasHandbackCall takes its sawCall flag from scanHandbacks."
     },
     {
+      "_key": "ecd2e3896f95e546a0ec5e7762f24698",
+      "reason": "Reads the merged settings, passing the sandboxed flag through."
+    },
+    {
+      "_key": "ee69800924df6d5c0358593d90a42b20",
+      "reason": "Declares the StaleRefsReport return type."
+    },
+    {
+      "_key": "efce27698480fd7db7de1b0f4d1b090d",
+      "reason": "Reads each settings layer, flagging a missing user file as hidden when sandboxed."
+    },
+    {
       "_key": "f0c6471ce7ee95df78d6946eb34ec96b",
       "reason": "readJsonChecked returns an UnreadableFile for a read error other than a missing file."
     },
     {
       "_key": "f361240b26c7508a02a0839357a34b67",
       "reason": "scanRun types each parsed transcript line as an Entry."
+    },
+    {
+      "_key": "f98f161f59724a94286e52c238c66c47",
+      "reason": "Decides per reference whether it is unconfirmed or dangling, and which files doubt it."
     },
     {
       "_key": "fa344b645655972a9c5cd0f00fd48036",
