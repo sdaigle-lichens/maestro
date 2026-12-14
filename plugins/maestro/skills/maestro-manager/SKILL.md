@@ -220,7 +220,16 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       entry `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <worktree>`
       (absolute). That helper runs from the installed plugin, never from a folder the worker can write
       or rename, and the entry is written only when no such folder holds it; otherwise the output says
-      `advance-branch NOT granted` and why. Only settings files are read: a worker started by hand
+      `advance-branch NOT granted` and why. Those folders include what your user settings files
+      (`~/.claude/settings*.json`, and under `CLAUDE_CONFIG_DIR`) allow, which the sandbox hides: run
+      sandboxed, the prepare step treats a user settings file it cannot see as unknown, never as
+      absent, unless the main checkout's `.claude/settings.local.json` lets the sandbox read it
+      (`maestro-sandbox-allow.cjs --user-settings`). While one is hidden it grants no helper and says
+      `advance-branch NOT granted`, naming the files and both remedies: hand the user the printed
+      `! ... --apply --user-settings` command (it makes any `env` block in those files readable to every
+      sandboxed command, host workers included), or the printed `!` prepare command to run on the
+      host. Never run either yourself; after either, run the prepare command again (the first remedy)
+      or continue from the user's run (the second). Only settings files are read: a worker started by hand
       with `--add-dir`, or given `/add-dir` mid-session, is not detected. A worker whose commit fails because
       its branch ref cannot be updated (Linux bubblewrap, for example `couldn't set 'refs/heads/task-NNN'`,
       or `Read-only file system` on `refs/heads/task-NNN.lock`) commits on a detached HEAD, then runs that

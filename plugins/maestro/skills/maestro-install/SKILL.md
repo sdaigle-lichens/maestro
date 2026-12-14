@@ -144,7 +144,28 @@ $ARGUMENTS
    (`herdr.socketExists`), or a herdr entry is already in the project's sandbox settings
    (`herdr.settingsEntries`)) and `herdr.binary` instead of re-deriving them.
 
+   The sandbox also hides your user settings files (`~/.claude/settings.json`, `settings.local.json`,
+   and the same under `CLAUDE_CONFIG_DIR`). `hiddenUserSettings` lists the ones this run cannot see
+   (empty outside the sandbox, `null` when that could not be checked); while one is hidden, a value
+   only it could set reads `null`, meaning **unknown**, never false: `sandboxEnabled` and
+   `herdr.allowAllUnixSockets` can be `null` for that reason. The `userSettings` object holds the
+   opt-in that makes them readable.
+
    - **`sandboxEnabled` is `false`:** skip this step silently, the herdr opt-in included.
+   - **`sandboxEnabled` is `null` and `hiddenUserSettings` is non-empty:** the sandbox is on (this
+     run is inside it) but its settings are unknown; carry on with this step.
+   - **User-settings opt-in: ask only when `userSettings.ask` is `true`** and the session is
+     interactive (this run is sandboxed, a user settings file is hidden, the entries are not all in
+     place, and there is no earlier No for this same file set). Ask **one `AskUserQuestion`**:
+     *"Let sandboxed commands read your Claude Code user settings files (`<userSettings.files>`)?
+     <userSettings.offer>"* — keep the offer's sentence that any `env` block in them becomes
+     readable to every sandboxed command in this project, host workers included. Options:
+     `No (Recommended)`, `Yes, let the sandbox read them`. No answer or a non-interactive install
+     means No, without recording anything. On **No**, run `userSettings.declineCommand` (it writes
+     only `.claude/maestro-sandbox/user-settings-decline.json`, no setting). On **Yes**, run the dry
+     run again with `--user-settings` appended (and `--herdr` if chosen below) and use its output
+     below. Without it, `/maestro-manager`'s host-worker prepare step grants no advance-branch
+     helper while a file is hidden, and says why.
    - **herdr opt-in, whenever `herdr.inUse` is `true` or `herdr.binary` is non-null** and the
      session is interactive. Read
      `herdr.present` from the dry run: when it is `true` every herdr entry is already in place (a
@@ -166,7 +187,7 @@ $ARGUMENTS
      outside the sandbox is the user's choice. Continue with step 6 whether or not they run it.
    - **`herdr.unparseableSettings` is non-empty:** tell the user which settings files do not parse
      and that `allowAllUnixSockets` was read as unset from them.
-   - **`upToDate` and no herdr opt-in chosen:** say nothing about it.
+   - **`upToDate` and no herdr or user-settings opt-in chosen:** say nothing about it.
 
 6. **Scaffold and seed.** Run the installer in exactly this form, on one line, unquoted: the
    allow-list's `excludedCommands` entry matches this literal command text.

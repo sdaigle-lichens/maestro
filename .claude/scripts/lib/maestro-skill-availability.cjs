@@ -34,6 +34,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var maestro_skill_availability_exports = {};
 __export(maestro_skill_availability_exports, {
   findStaleSkillRefs: () => findStaleSkillRefs,
+  isSandboxed: () => isSandboxed,
   planPrLanding: () => planPrLanding,
   readSkillSources: () => readSkillSources,
   seedSkillsFor: () => seedSkillsFor,
@@ -486,6 +487,7 @@ function planPrLanding(input) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   findStaleSkillRefs,
+  isSandboxed,
   planPrLanding,
   readSkillSources,
   seedSkillsFor,

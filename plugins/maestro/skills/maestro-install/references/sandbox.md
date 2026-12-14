@@ -115,6 +115,29 @@ added. `/maestro-install` and `/maestro-update` offer the opt-in when herdr is i
 defaulting to No. `--remove --herdr` takes out only the herdr entries; a plain `--remove` takes out
 everything, herdr included, and a plain `--apply` leaves herdr entries alone.
 
+## Reading your user settings (`--user-settings`)
+
+The Linux sandbox hides your home folder, so a sandboxed command cannot read
+`~/.claude/settings.json`, `~/.claude/settings.local.json` or the same files under
+`CLAUDE_CONFIG_DIR`: each one looks missing, whether it exists or not. Two things depend on them:
+
+- `/maestro-manager`'s host-worker prepare step grants the advance-branch helper only when no
+  folder the worker can write holds it, and those folders include what your user settings allow.
+  While one of them is hidden it grants nothing, and prints why with both remedies: this opt-in,
+  or re-running the prepare command on the host with `!`.
+- The dry run's `sandboxEnabled`, `herdr.allowAllUnixSockets` and `herdr.ask` read `null`
+  (unknown) instead of `false` when the deciding file is hidden. `hiddenUserSettings` lists the
+  hidden files.
+
+`--user-settings` adds each of those files, read-only and by its absolute path, to
+`sandbox.filesystem.allowRead`. **Any `env` block in them (API keys, tokens) then becomes readable
+to every sandboxed command in this project, host workers included.** Only add it if you accept
+that. It is never part of a plain `--apply`. `/maestro-install` and `/maestro-update` offer it,
+defaulting to No, when a sandboxed run finds a file hidden; a No is recorded in
+`.claude/maestro-sandbox/user-settings-decline.json` and not asked again for the same file set
+(`--ask-user-settings` asks again). `--remove --user-settings` takes out only these entries; a plain
+`--remove`, and `/maestro-uninstall`, take them out with the rest.
+
 ## The workers cache entry (added by the installer)
 
 Separately from this script, `/maestro-install` and `/maestro-update` add two folders to `.claude/settings.local.json`, each to BOTH `sandbox.filesystem.allowRead` and `allowWrite` (the home folder is read-denied, and a recursive delete must read the tree): `~/.cache/maestro/workers/<project>-<hash8>` (the project folder's name plus a short hash of its path), the folder holding a project's kept worker conversations, and `~/.cache/maestro/worker-modules/<project>-<hash8>`, the workers' container-only `node_modules`. They let the manager session close a finished worker (`finish-worker` deletes under both) and run a real `prune` without a sandbox error. The per-project worker-image lock lives in `~/.cache/maestro/workers/<project>-<hash8>/.locks/`, inside the first folder, so the same entry covers it; nothing is written under `~/.config/maestro`. A lock an older running plugin left in `~/.config/maestro/locks` no longer serialises against the new one during an upgrade: accepted. Uninstall removes exactly these entries from both lists and nothing you added. A project not re-installed or updated since lacks the read entries, and the manager then gives you one `!` command to run instead.
@@ -131,6 +154,7 @@ node <plugin root>/scripts/maestro-sandbox-allow.cjs .                      # pr
 ! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --apply     # add or refresh
 ! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --remove    # take them all out
 ! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --apply --herdr   # also the herdr opt-in
+! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --apply --user-settings   # also read access to your user settings
 ```
 
 The preview prints one JSON object. `added` and `removed` are what `--apply` would change,

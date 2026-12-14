@@ -7,6 +7,7 @@
 //   node maestro-sandbox-allow.cjs [projectDir] --remove             # take them back out
 //   node maestro-sandbox-allow.cjs [projectDir] --remove --dry-run   # what --remove would take out
 //   add --herdr to any of these for the herdr opt-in (below); `--remove --herdr` takes out only that
+//   add --user-settings for the user-settings read opt-in (below); `--remove --user-settings` likewise
 //
 // Run by /maestro-install and /maestro-update (dry run) and /maestro-uninstall (--remove). --apply
 // and --remove write .claude/settings.local.json, which a sandboxed command can never write, so the
@@ -40,16 +41,32 @@
 //   The dry run's herdr.ask is the verdict: sandbox known to be on, herdr in evidence, entries not
 //   already present, no matching decline. herdr.declined / declineStale / fingerprint say why.
 //
+// --user-settings (`309`, an explicit opt-in, never part of the default list) lets sandboxed commands
+// read the user's Claude Code settings files: sandbox.filesystem.allowRead gets settings.json and
+// settings.local.json under ~/.claude and, when set, CLAUDE_CONFIG_DIR. The Linux sandbox hides the
+// home folder, so without it a sandboxed read of those files gets ENOENT whether they exist or not.
+// Any env block in them then becomes readable to every sandboxed command in the project, host workers
+// included (a worker session reads the main checkout's local settings, so it cannot be kept out).
+// Which files are hidden is decided by `maestro-task-status.cjs user-settings` (the one copy of the
+// per-file rule): inside the sandbox a missing file counts as absent only once this entry covers it.
+//   --decline-user-settings / --ask-user-settings work like the herdr pair; the record is
+//   user-settings-decline.json beside herdr's. `--apply --user-settings` removes it.
+//
 // Entries are recognised as ours by their exact text (plus any older plugin path for the installer,
 // which changes with every plugin version), so --apply replaces stale ones and --remove never
-// touches an entry the user wrote. A plain --apply leaves earlier herdr entries alone; a plain
-// --remove takes them out along with the rest.
+// touches an entry the user wrote. A plain --apply leaves earlier herdr and user-settings entries
+// alone; a plain --remove takes them out along with the rest.
 //
 // Prints one JSON object:
 //   { ok, mode, dryRun, settingsPath, sandboxEnabled, upToDate, added, removed, entries, broadEntries,
+//     hiddenUserSettings,
 //     herdr: { optIn, present, binary, socket, socketExists, herdrEnv, settingsEntries, inUse,
 //              allowAllUnixSockets, unparseableSettings },
+//     userSettings: { optIn, files, present, sandboxed, hidden, ask, declined, ... , offer },
 //     applyCommand, removeCommand }
+//   hiddenUserSettings: the user settings files the sandbox hides (empty outside it; null when the
+//   rule could not be run). While a file that could decide a setting is hidden, sandboxEnabled,
+//   herdr.allowAllUnixSockets and herdr.ask read null (unknown), never false.
 //   herdr.present: every herdr entry is already in settings.local.json, `~/...` or absolute alike.
 //   herdr.socketExists / herdrEnv (HERDR_ENV=1) / settingsEntries (herdr entries already in the
 //   project's settings files) are the evidence this sandboxed process can see; inUse is true when
@@ -60,6 +77,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { spawnSync } = require("child_process");
 
 const PLUGIN_ROOT = path.resolve(__dirname, "..");
 const SELF = path.join(PLUGIN_ROOT, "scripts", "maestro-sandbox-allow.cjs");
@@ -127,6 +145,9 @@ function parseArgs(argv) {
     herdr: flags.has("--herdr"),
     declineHerdr: flags.has("--decline-herdr"),
     askHerdr: flags.has("--ask-herdr"),
+    userSettings: flags.has("--user-settings"),
+    declineUserSettings: flags.has("--decline-user-settings"),
+    askUserSettings: flags.has("--ask-user-settings"),
   };
 }
 
@@ -139,16 +160,68 @@ function readJson(file) {
   }
 }
 
-// The boolean at `keys` in the highest-precedence settings file that sets one, or null when none we
-// could read does (local, then project, then user; managed settings are not consulted).
+// The user settings files the `--user-settings` opt-in lists: settings.json and settings.local.json
+// under ~/.claude and CLAUDE_CONFIG_DIR. The same list as `userSettingsFiles` in
+// maestro-task-status.cjs, whose `user-settings` command reports `files` in this order.
+function userSettingsFiles() {
+  const home = os.homedir();
+  const configDir = process.env.CLAUDE_CONFIG_DIR
+    ? path.resolve(process.env.CLAUDE_CONFIG_DIR.replace(/^~(?=$|\/)/, home))
+    : path.join(home, ".claude");
+  return [...new Set([path.join(home, ".claude"), configDir])].flatMap((d) =>
+    ["settings.json", "settings.local.json"].map((f) => path.join(d, f))
+  );
+}
+
+// `309`: which user settings files the sandbox hides, from `maestro-task-status.cjs user-settings` (the
+// one copy of the per-file rule; it also needs the main checkout, which it finds itself). Returns
+// `{ sandboxed, hidden }`; when the command could not be run or did not answer, `hidden` is null,
+// `sandboxed` comes from the skill-availability lib's `isSandboxed`, and `error` says why.
+function userSettingsVisibility(projectDir) {
+  const r = spawnSync(process.execPath, [path.join(__dirname, "maestro-task-status.cjs"), "user-settings"], {
+    cwd: projectDir,
+    env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
+    encoding: "utf8",
+    timeout: 15000,
+  });
+  try {
+    const out = JSON.parse(String(r.stdout || "").trim());
+    if (out && typeof out.sandboxed === "boolean" && Array.isArray(out.hidden)) {
+      return { sandboxed: out.sandboxed, hidden: out.hidden };
+    }
+  } catch {
+    // fall through
+  }
+  const why = String(r.stderr || "").trim() || (r.error && r.error.message) || `exit ${r.status}`;
+  let sandboxed = false;
+  try {
+    sandboxed = require("./lib/maestro-skill-availability.cjs").isSandboxed();
+  } catch {
+    // no lib either: judged as outside the sandbox, the pre-`309` reading
+  }
+  // `hidden: null`: not known which files are hidden, so inside the sandbox every one counts as hidden.
+  return { sandboxed, hidden: null, error: `maestro-task-status.cjs user-settings failed: ${why}` };
+}
+
+// The boolean at `keys` in the highest-precedence settings file that sets one (local, then project,
+// then the user settings.json files; managed settings are not consulted), as `{ value, unknown }`.
+// `value` is null when none we could read sets it. `unknown` (`309`) is true when a user file the
+// sandbox hides could have decided it (`hidden` lists them; null means hiddenness is not known, so
+// inside the sandbox every user file counts as hidden): `value` is then null, never a guess.
 // A file that exists but does not parse is skipped (never guessed at) and pushed onto `problems`.
-function effectiveBool(projectDir, keys, problems) {
+function effectiveBool(projectDir, keys, problems, user) {
+  const userFiles = userSettingsFiles().filter((f) => path.basename(f) === "settings.json");
   const files = [
     path.join(projectDir, ".claude", "settings.local.json"),
     path.join(projectDir, ".claude", "settings.json"),
-    path.join(os.homedir(), ".claude", "settings.json"),
+    ...userFiles,
   ];
+  let hiddenSeen = false;
   for (const file of files) {
+    if (userFiles.includes(file) && user && (user.hidden ? user.hidden.includes(file) : user.sandboxed)) {
+      hiddenSeen = true;
+      continue;
+    }
     let r;
     try {
       r = readJson(file);
@@ -158,9 +231,9 @@ function effectiveBool(projectDir, keys, problems) {
     if (!r.ok && problems) problems.push({ file, error: r.error });
     let v = r.ok ? r.value : null;
     for (const k of keys) v = v && typeof v === "object" ? v[k] : undefined;
-    if (typeof v === "boolean") return v;
+    if (typeof v === "boolean") return hiddenSeen ? { value: null, unknown: true } : { value: v, unknown: false };
   }
-  return null;
+  return { value: null, unknown: hiddenSeen };
 }
 
 // The first executable `herdr` on PATH, like `command -v herdr`, or null.
@@ -210,10 +283,10 @@ function herdrSettingsEntries(projectDir, socket) {
   return found;
 }
 
-function herdrInfo(projectDir) {
+function herdrInfo(projectDir, user) {
   const binary = findOnPath("herdr");
   const unparseableSettings = [];
-  const allowAll = effectiveBool(projectDir, ["sandbox", "network", "allowAllUnixSockets"], unparseableSettings);
+  const allowAll = effectiveBool(projectDir, ["sandbox", "network", "allowAllUnixSockets"], unparseableSettings, user);
   const socket = path.join(os.homedir(), ".config", "herdr", "herdr.sock");
   let socketExists = false;
   try {
@@ -229,7 +302,9 @@ function herdrInfo(projectDir) {
     settingsEntries: herdrSettingsEntries(projectDir, socket),
     binary,
     readBinary: binary && underHome(binary) ? binary : null,
-    allowAllUnixSockets: allowAll === true,
+    // `309`: null (unknown) when a hidden user settings file could set it. The opt-in then still
+    // writes the allowUnixSockets entry (harmless when it turns out to be unneeded).
+    allowAllUnixSockets: allowAll.unknown ? null : allowAll.value === true,
   };
 }
 
@@ -245,32 +320,76 @@ function herdrInfo(projectDir) {
 //     directory, so a decline survives them; deleting the directory is the manual reset.
 // The record holds a fingerprint of the entries the opt-in would add, so a changed set (a herdr
 // binary that moved, another socket path) no longer matches and the question is asked again.
+// `309`: the user-settings opt-in keeps its own record, user-settings-decline.json, the same way.
 const DECLINE_DIR = (projectDir) => path.join(projectDir, ".claude", "maestro-sandbox");
-const DECLINE_FILE = (projectDir) => path.join(DECLINE_DIR(projectDir), "herdr-decline.json");
+const DECLINE_FILE = (projectDir, name = "herdr") => path.join(DECLINE_DIR(projectDir), `${name}-decline.json`);
 
-function herdrFingerprint(h) {
-  const entries = Object.entries(herdrEntries(h, false))
+function fingerprintOf(entries) {
+  const lines = Object.entries(entries)
     .flatMap(([kind, ws]) => ws.map((w) => `${kind}\t${w.value}`))
     .sort();
-  return crypto.createHash("sha256").update(entries.join("\n")).digest("hex").slice(0, 16);
+  return crypto.createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 16);
 }
 
-function readDecline(projectDir) {
+function readDecline(projectDir, name) {
   try {
-    const r = readJson(DECLINE_FILE(projectDir));
+    const r = readJson(DECLINE_FILE(projectDir, name));
     return r.ok && r.value && typeof r.value.fingerprint === "string" ? r.value : null;
   } catch {
     return null;
   }
 }
 
-function writeDecline(projectDir, fingerprint) {
+function writeDecline(projectDir, fingerprint, name) {
   fs.mkdirSync(DECLINE_DIR(projectDir), { recursive: true });
   fs.writeFileSync(path.join(DECLINE_DIR(projectDir), ".gitignore"), "*\n");
   fs.writeFileSync(
-    DECLINE_FILE(projectDir),
+    DECLINE_FILE(projectDir, name),
     JSON.stringify({ fingerprint, declinedAt: new Date().toISOString() }, null, 2) + "\n"
   );
+}
+
+// `309`: the decline bookkeeping both opt-ins share. `decline`: record a No for `fingerprint` now.
+// `optedIn`: this run applies the opt-in, so a recorded No no longer stands. `askAgain`: ignore the
+// record for this run.
+function declineState(projectDir, name, fingerprint, { decline, optedIn, askAgain }) {
+  const record = readDecline(projectDir, name);
+  let recorded = false;
+  if (decline) {
+    writeDecline(projectDir, fingerprint, name);
+    recorded = true;
+  } else if (optedIn) {
+    fs.rmSync(DECLINE_FILE(projectDir, name), { force: true });
+  }
+  return {
+    declined: recorded || (!optedIn && record !== null && record.fingerprint === fingerprint && !askAgain),
+    declineStale: record !== null && record.fingerprint !== fingerprint,
+    declineRecorded: recorded,
+  };
+}
+
+const USER_SETTINGS_OFFER =
+  "Let sandboxed commands read your Claude Code user settings files (read only). The Linux sandbox hides your " +
+  "home folder, so without this Maestro cannot tell a missing user settings file from a hidden one and treats " +
+  "the settings in it as unknown. Any env block in those files (API keys, tokens) then becomes readable to every " +
+  "sandboxed command in this project, host workers included: a worker session reads the main checkout's local " +
+  "settings, so it cannot be kept out.";
+
+// `309`: the user-settings opt-in's entries: every user settings file, read only.
+function userSettingsEntries() {
+  return {
+    allowRead: userSettingsFiles().map((value) => ({
+      value,
+      why: "a user Claude Code settings file, which the Linux sandbox hides under your home directory; any env block in it becomes readable to every sandboxed command here, host workers included",
+    })),
+  };
+}
+
+// Entry sets by kind, concatenated (two opt-ins can both add allowRead entries).
+function mergeEntries(...sets) {
+  const out = {};
+  for (const set of sets) for (const [kind, ws] of Object.entries(set)) out[kind] = [...(out[kind] || []), ...ws];
+  return out;
 }
 
 const ESCAPE = "a sandbox escape: any sandboxed command can then run anything unsandboxed through `herdr pane run`";
@@ -307,14 +426,20 @@ function baseEntries(projectDir) {
 
 // `want`: the entries this run should leave present (empty for --remove). `known`: the entries this
 // run recognises as its own, so it may take them out.
-function decide(projectDir, mode, herdr, h) {
+function decide(projectDir, mode, { herdr, userSettings }, h) {
   const base = baseEntries(projectDir);
   const empty = (o) => Object.fromEntries(Object.keys(o).map((k) => [k, []]));
   if (mode === "remove") {
-    const known = herdr ? herdrEntries(h, true) : { ...base, ...herdrEntries(h, true) };
+    // An opt-in flag narrows --remove to that opt-in; none takes everything this script writes.
+    const only = herdr || userSettings;
+    const known = mergeEntries(
+      only ? {} : base,
+      !only || herdr ? herdrEntries(h, true) : {},
+      !only || userSettings ? userSettingsEntries() : {}
+    );
     return { want: empty(known), known };
   }
-  const want = herdr ? { ...base, ...herdrEntries(h, false) } : base;
+  const want = mergeEntries(base, herdr ? herdrEntries(h, false) : {}, userSettings ? userSettingsEntries() : {});
   return { want, known: want };
 }
 
@@ -398,7 +523,17 @@ function applyPlan(settings, { added, removed }) {
 }
 
 function main() {
-  const { mode, dryRun, projectDir, herdr, declineHerdr, askHerdr } = parseArgs(process.argv.slice(2));
+  const {
+    mode,
+    dryRun,
+    projectDir,
+    herdr,
+    declineHerdr,
+    askHerdr,
+    userSettings,
+    declineUserSettings,
+    askUserSettings,
+  } = parseArgs(process.argv.slice(2));
   const settingsPath = path.join(projectDir, ".claude", "settings.local.json");
   const read = readJson(settingsPath);
   if (!read.ok) {
@@ -408,15 +543,20 @@ function main() {
     process.exit(1);
   }
   const settings = read.value && typeof read.value === "object" ? read.value : {};
-  const h = herdrInfo(projectDir);
-  const { want, known } = decide(projectDir, mode, herdr, h);
+  // `309`: which user settings files the sandbox hides, judged before this run writes anything.
+  const user = userSettingsVisibility(projectDir);
+  const h = herdrInfo(projectDir, user);
+  const { want, known } = decide(projectDir, mode, { herdr, userSettings }, h);
   const changes = plan(settings, { want, known });
   const upToDate = changes.added.length === 0 && changes.removed.length === 0;
   // Whether the herdr entries alone are all in place (in either `~` or absolute form), judged before
   // this run writes anything. The skills decide the opt-in question from this, not from upToDate,
   // which a plugin update makes false through the versioned installer entry.
   const herdrWant = herdrEntries(h, false);
-  const herdrPresent = plan(settings, { want: herdrWant, known: herdrWant }).added.length === 0;
+  const herdrMissing = plan(settings, { want: herdrWant, known: herdrWant }).added;
+  const herdrPresent = herdrMissing.length === 0;
+  const userWant = userSettingsEntries();
+  const userPresent = plan(settings, { want: userWant, known: userWant }).added.length === 0;
 
   if (!dryRun && !upToDate) {
     applyPlan(settings, changes);
@@ -424,24 +564,43 @@ function main() {
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
   }
 
-  // The decline record, judged against the entries the opt-in would add now.
-  const fingerprint = herdrFingerprint(h);
-  const record = readDecline(projectDir);
-  let declineRecorded = false;
-  if (declineHerdr) {
-    writeDecline(projectDir, fingerprint);
-    declineRecorded = true;
-  } else if (!dryRun && mode === "apply" && herdr) {
-    // The user opted in: the decline no longer stands.
-    fs.rmSync(DECLINE_FILE(projectDir), { force: true });
-  }
-  const declined = declineRecorded || (record !== null && record.fingerprint === fingerprint && !askHerdr);
-  const sandboxEnabled = effectiveBool(projectDir, ["sandbox", "enabled"]);
+  // The decline records, judged against the entries each opt-in would add now.
+  const optingIn = !dryRun && mode === "apply";
+  const fingerprint = fingerprintOf(herdrWant);
+  const herdrDecline = declineState(projectDir, "herdr", fingerprint, {
+    decline: declineHerdr,
+    optedIn: optingIn && herdr,
+    askAgain: askHerdr,
+  });
+  const userFingerprint = fingerprintOf(userWant);
+  const userDecline = declineState(projectDir, "user-settings", userFingerprint, {
+    decline: declineUserSettings,
+    optedIn: optingIn && userSettings,
+    askAgain: askUserSettings,
+  });
+
+  const sandbox = effectiveBool(projectDir, ["sandbox", "enabled"], null, user);
   const inUse = h.herdrEnv || h.socketExists || h.settingsEntries.length > 0;
   // `ask`: whether /maestro-update should put the opt-in question now. The sandbox must be known to
   // be on (an unset `sandbox.enabled` is Claude Code's default, off, so null is not a reason to ask).
-  const ask = sandboxEnabled === true && (inUse || h.binary !== null) && !herdrPresent && !declined;
+  // `309`: null (unknown) instead of false when a hidden user settings file could decide it: either
+  // sandbox.enabled, or allowAllUnixSockets when the allowUnixSockets entry is the only one missing.
+  const socketOnlyMissing =
+    h.allowAllUnixSockets === null &&
+    herdrMissing.length > 0 &&
+    herdrMissing.every((a) => a.kind === "allowUnixSockets");
+  let ask;
+  if (!(inUse || h.binary !== null) || herdrPresent || herdrDecline.declined) ask = false;
+  else if (sandbox.unknown) ask = null;
+  else if (sandbox.value !== true) ask = false;
+  else ask = socketOnlyMissing ? null : true;
 
+  const hidden = user.hidden;
+  // The user-settings opt-in is asked about when this sandboxed run sees a hidden file (or cannot tell)
+  // and the entries are not all in place yet, unless the user declined exactly this set.
+  const userAsk = user.sandboxed && (hidden === null || hidden.length > 0) && !userPresent && !userDecline.declined;
+
+  const flags = `${herdr ? " --herdr" : ""}${userSettings ? " --user-settings" : ""}`;
   const exclusions = (slot(settings, "excludedCommands", false) || {}).excludedCommands || [];
   process.stdout.write(
     JSON.stringify({
@@ -449,7 +608,8 @@ function main() {
       mode,
       dryRun,
       settingsPath,
-      sandboxEnabled,
+      // null when unset, or (`309`) when a hidden user settings file could set it.
+      sandboxEnabled: sandbox.value,
       upToDate,
       added: changes.added,
       removed: changes.removed,
@@ -457,6 +617,9 @@ function main() {
         ws.map((w) => ({ kind, ...w }))
       ),
       broadEntries: exclusions.filter((v) => BROAD.test(v)),
+      // `309`: the user settings files this sandboxed process cannot see (empty outside the sandbox,
+      // null when the rule could not be run). Settings they could hold read as unknown (null).
+      hiddenUserSettings: hidden,
       herdr: {
         optIn: herdr,
         present: herdrPresent,
@@ -470,19 +633,33 @@ function main() {
         inUse,
         // The opt-in's decline record: `declined` is true when the user said No to exactly this
         // entry set (`--ask-herdr` makes it false for one run); `stale` when a record exists for a
-        // different set (so the question is asked again); `ask` is the verdict the skill follows.
+        // different set (so the question is asked again); `ask` is the verdict the skill follows
+        // (true, false, or null: unknown because a hidden user settings file could decide it).
         ask,
-        declined,
-        declineStale: record !== null && record.fingerprint !== fingerprint,
-        declineRecorded,
+        ...herdrDecline,
         fingerprint,
         declineCommand: `node ${SELF} ${projectDir} --dry-run --decline-herdr`,
+        // true, false, or null (`309`: unknown, a hidden user settings file could set it).
         allowAllUnixSockets: h.allowAllUnixSockets,
         // Settings files that exist but do not parse; allowAllUnixSockets is read as unset from them.
         unparseableSettings: h.unparseableSettings,
       },
-      applyCommand: `node ${SELF} ${projectDir} --apply${herdr ? " --herdr" : ""}`,
-      removeCommand: `node ${SELF} ${projectDir} --remove${herdr ? " --herdr" : ""}`,
+      userSettings: {
+        optIn: userSettings,
+        files: userWant.allowRead.map((w) => w.value),
+        present: userPresent,
+        sandboxed: user.sandboxed,
+        hidden,
+        ask: userAsk,
+        ...userDecline,
+        fingerprint: userFingerprint,
+        declineCommand: `node ${SELF} ${projectDir} --dry-run --decline-user-settings`,
+        applyCommand: `node ${SELF} ${projectDir} --apply --user-settings`,
+        offer: USER_SETTINGS_OFFER,
+        ...(user.error ? { error: user.error } : {}),
+      },
+      applyCommand: `node ${SELF} ${projectDir} --apply${flags}`,
+      removeCommand: `node ${SELF} ${projectDir} --remove${flags}`,
     }) + "\n"
   );
 }
