@@ -2148,5 +2148,15 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "worker-services"
+  },
+  "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "host-workers"
+  },
+  "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "host-workers"
   }
 }
