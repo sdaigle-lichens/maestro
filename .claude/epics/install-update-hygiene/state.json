@@ -82,12 +82,12 @@
     {
       "name": "install-update-hygiene-306",
       "task": "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
-      "pane": "w9:p4M",
       "added_at": "2026-12-14T01:09:34.429Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T02:05:59.721Z"
     }
   ],
   "log": [
