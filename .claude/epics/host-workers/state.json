@@ -36,6 +36,16 @@
       "manager_approval": false,
       "approvals_in_manager": true,
       "code_mode": false
+    },
+    {
+      "name": "host-workers-310",
+      "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "pane": "w9:p4S",
+      "added_at": "2026-12-14T13:11:40.507Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -254,6 +264,118 @@
       "file": "inbox/n002-from-agent-hand-offs.md",
       "at": "2026-12-13T13:28:03.170Z",
       "by": "maestro-mgr-90c5f993"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "install-update-hygiene",
+      "from": "maestro-mgr-8958b133",
+      "subject": "309 merged; 310 is unblocked",
+      "file": "inbox/n003-from-install-update-hygiene.md",
+      "at": "2026-12-14T03:06:29.199Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-install-update-hygiene.md",
+      "at": "2026-12-14T03:06:39.501Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.review.md",
+      "at": "2026-12-14T03:07:13.257Z",
+      "from": "host-workers-311"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T03:07:24.943Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "file": "inbox/r011-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:07:03.495Z",
+      "from": "host-workers-311"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:07:50.199Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "file": "inbox/r012-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:11:14.052Z",
+      "from": "host-workers-311"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:12:04.784Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "file": "inbox/r013-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:23:11.680Z",
+      "from": "host-workers-311"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "file": "inbox/r014-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:23:27.145Z",
+      "from": "host-workers-311"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:23:28.817Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.review.md",
+      "at": "2026-12-14T13:29:54.934Z",
+      "from": "host-workers-310"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+      "at": "2026-12-14T13:30:23.370Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T13:30:28.868Z",
+      "by": "maestro-mgr-ed95af5b"
     }
   ],
   "boundaries": {
@@ -277,6 +399,12 @@
       "base": "78358b0f18105fdcbb880d028e62605cf11b39a2",
       "result": "green",
       "at": "2026-12-13T13:16:03.305Z"
+    },
+    "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md": {
+      "commit": "544929250ffd4be9378f530ff21f6029cd6e1870",
+      "base": "516945890d208f2b626de60ee832b024e5f1f37c",
+      "result": "green",
+      "at": "2026-12-14T13:17:35.311Z"
     }
   }
 }

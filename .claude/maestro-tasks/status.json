@@ -2090,8 +2090,15 @@
     "epic": "host-workers"
   },
   "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "host-workers"
+    "epic": "host-workers",
+    "unmerged": true
+  },
+  "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "install-update-hygiene",
+    "unmerged": true
   }
 }

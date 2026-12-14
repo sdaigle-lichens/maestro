@@ -98,6 +98,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-14T03:07:26.619Z"
+    },
+    {
+      "name": "install-update-hygiene-312",
+      "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "pane": "w9:p4R",
+      "added_at": "2026-12-14T13:10:39.900Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -868,6 +878,55 @@
       "file": "inbox/r028-309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
       "at": "2026-12-14T03:05:44.457Z",
       "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "review",
+      "id": "m011",
+      "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.review.md",
+      "at": "2026-12-14T13:16:17.117Z",
+      "from": "install-update-hygiene-312"
+    },
+    {
+      "kind": "verdict",
+      "id": "m011",
+      "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T13:16:27.568Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r029",
+      "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "file": "inbox/r029-312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "at": "2026-12-14T13:25:22.978Z",
+      "from": "install-update-hygiene-312"
+    },
+    {
+      "kind": "ack",
+      "id": "r029",
+      "file": "inbox/r029-312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "at": "2026-12-14T13:27:45.537Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r030",
+      "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "file": "inbox/r030-312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "at": "2026-12-14T13:35:00.207Z",
+      "from": "install-update-hygiene-312"
+    },
+    {
+      "kind": "report",
+      "id": "r031",
+      "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "file": "inbox/r031-312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "at": "2026-12-14T13:35:20.212Z",
+      "from": "install-update-hygiene-312"
     }
   ],
   "boundaries": {
@@ -912,6 +971,12 @@
       "base": "ddfcfd28b90d88442af6299d9f1394836eee8246",
       "result": "green",
       "at": "2026-12-14T03:04:26.583Z"
+    },
+    "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md": {
+      "commit": "460f712c7868d99da3f623db06366a837edf8c39",
+      "base": "516945890d208f2b626de60ee832b024e5f1f37c",
+      "result": "green",
+      "at": "2026-12-14T13:34:49.335Z"
     }
   }
 }

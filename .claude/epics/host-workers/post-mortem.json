@@ -81,6 +81,61 @@
       "topic": "sandbox placeholder config.lock",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+        "session": "host-workers-311"
+      },
+      "at": "2026-12-14T03:19:13.950Z",
+      "description": "Two agents in a worktree run (maestro:backend to test, test to reviewer) ended HANDOFF: success without writing their channel payload and without a JSON payload in the final message, so each needed a resume round-trip before the next step could be dispatched",
+      "evidence": "handoff-issues: NO PAYLOAD written for HANDOFF: success (backend to test/backend.1.md, then test to reviewer/test.1.md)",
+      "topic": "missing payload in worktree runs",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+        "session": "host-workers-311"
+      },
+      "at": "2026-12-14T03:19:14.863Z",
+      "description": "Without TaskCreate, the orchestrator listed mark-task-done as a plan step (the template says to make it a node); done then refused because that same step was unfinished, so it had to be marked done before the command it stands for ran",
+      "evidence": "done REFUSED: the recorded plan still has 1 unfinished step(s) (mark-task-done)",
+      "topic": "plan includes mark-task-done",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
+        "session": "host-workers-311"
+      },
+      "at": "2026-12-14T03:19:15.661Z",
+      "description": "The test agent was surfaced the skill fast-test-suite, which the Skill tool does not know, so it tested with no conventions skill loaded",
+      "evidence": "test report: Skill tool answers Unknown skill: fast-test-suite",
+      "topic": "unresolvable injected skill",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-ed95af5b"
+      },
+      "at": "2026-12-14T13:23:33.221Z",
+      "description": "Sandboxed Bash calls in the manager intermittently fail before running: bwrap cannot find the launch.json placeholder source under TMPDIR .claude; a plain retry succeeds",
+      "evidence": "4 occurrences this session (prepare 310 twice, cat r013, ack r013)",
+      "topic": "bwrap launch.json placeholder flake",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

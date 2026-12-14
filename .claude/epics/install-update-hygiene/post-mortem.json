@@ -191,6 +191,33 @@
       "topic": "approval guard blocks maestro-update",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-8958b133"
+      },
+      "at": "2026-12-14T13:08:24.532Z",
+      "description": "worker-worktree prepare for 312 refused the advance-branch grant (user settings.local.json hidden) and printed the opt-in command from the installed plugin cache 0.16.69, whose maestro-sandbox-allow.cjs has no --user-settings flag (added in 0.16.72 by 309). The printed remedy would fail while the installed plugin is older than the project's .claude/scripts mirror.",
+      "evidence": "prepare output for 312; grep -c user-settings in cache 0.16.69 sandbox-allow = 0, in plugins/maestro/scripts = 21",
+      "topic": "remedy names older installed plugin",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+        "session": "install-update-hygiene-312"
+      },
+      "at": "2026-12-14T13:25:04.930Z",
+      "description": "@backend ended HANDOFF: success with no payload for @test (neither a channel file nor JSON in its final message); it had to be resumed for the payload, and @test's channel write was denied in the worktree, so the orchestrator wrote both channel files",
+      "evidence": "handoff-issues: maestro:backend: NO PAYLOAD written for HANDOFF: success ... .claude/channels/task-312/test/backend.1.md",
+      "topic": "missing handoff payload",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
