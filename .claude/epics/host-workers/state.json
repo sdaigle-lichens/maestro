@@ -40,12 +40,12 @@
     {
       "name": "host-workers-310",
       "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
-      "pane": "w9:p4S",
       "added_at": "2026-12-14T13:11:40.507Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T15:57:54.924Z"
     }
   ],
   "log": [
