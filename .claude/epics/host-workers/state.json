@@ -76,6 +76,26 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-14T20:15:19.068Z"
+    },
+    {
+      "name": "host-workers-314",
+      "task": "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md",
+      "pane": "w9:p54",
+      "added_at": "2026-12-14T20:28:39.213Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "host-workers-315",
+      "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "pane": "w9:p55",
+      "added_at": "2026-12-14T20:28:42.698Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -698,6 +718,69 @@
       "id": "n005",
       "file": "inbox/n005-from-autonomous-workers.md",
       "at": "2026-12-14T20:12:28.368Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.review.md",
+      "at": "2026-12-14T21:00:27.393Z",
+      "from": "host-workers-314"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T21:00:34.204Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "report",
+      "id": "r030",
+      "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "file": "inbox/r030-315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "at": "2026-12-14T21:04:30.834Z",
+      "from": "host-workers-315"
+    },
+    {
+      "kind": "ack",
+      "id": "r030",
+      "file": "inbox/r030-315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "at": "2026-12-14T21:04:44.542Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "report",
+      "id": "r031",
+      "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "file": "inbox/r031-315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "at": "2026-12-14T21:10:14.920Z",
+      "from": "host-workers-315"
+    },
+    {
+      "kind": "report",
+      "id": "r032",
+      "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "file": "inbox/r032-315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "at": "2026-12-14T21:10:15.371Z",
+      "from": "host-workers-315"
+    },
+    {
+      "kind": "ack",
+      "id": "r031",
+      "file": "inbox/r031-315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "at": "2026-12-14T21:11:15.760Z",
+      "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "ack",
+      "id": "r032",
+      "file": "inbox/r032-315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
+      "at": "2026-12-14T21:11:15.997Z",
       "by": "maestro-mgr-852f0cee"
     }
   ],

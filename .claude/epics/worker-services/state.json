@@ -338,6 +338,60 @@
       "file": ".claude/maestro-tasks/313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.review.md",
       "at": "2026-12-14T20:08:05.437Z",
       "from": "worker-services-313"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T20:14:28.925Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "file": "inbox/r014-313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "at": "2026-12-14T20:51:46.686Z",
+      "from": "worker-services-313"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "at": "2026-12-14T20:53:05.907Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "file": "inbox/r015-313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "at": "2026-12-14T21:07:36.209Z",
+      "from": "worker-services-313"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "at": "2026-12-14T21:07:44.348Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "file": "inbox/r016-313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "at": "2026-12-14T21:07:55.550Z",
+      "from": "worker-services-313"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+      "at": "2026-12-14T21:11:05.240Z",
+      "by": "maestro-mgr-7cb17fd4"
     }
   ],
   "boundaries": {
@@ -364,6 +418,12 @@
       "base": "e4e9a8a5229fcb3b5edeb17adc2c104ba2eb2886",
       "result": "green",
       "at": "2026-12-14T18:50:59.822Z"
+    },
+    "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md": {
+      "commit": "23adbbec2e37ec66c3e7ebbc54b9b3f0c334a9a3",
+      "base": "038b254aaa312364ee9985deeb67380b7cf95601",
+      "result": "green",
+      "at": "2026-12-14T21:07:25.047Z"
     }
   }
 }

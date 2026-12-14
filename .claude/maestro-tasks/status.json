@@ -2145,9 +2145,10 @@
     }
   },
   "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "worker-services"
+    "epic": "worker-services",
+    "unmerged": true
   },
   "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md": {
     "status": "ready",

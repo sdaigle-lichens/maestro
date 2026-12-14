@@ -164,6 +164,48 @@
       "topic": "worktree-add sandbox-blocked",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "worker",
+        "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+        "session": "worker-services-313"
+      },
+      "at": "2026-12-14T20:51:25.573Z",
+      "description": "In a worktree run, the auto-mode classifier denied the channel-file Write into the main checkout for three of five agents (backend, test, reviewer); the orchestrator wrote each payload from the agent's final message.",
+      "evidence": "handoff-issues: NO PAYLOAD written for HANDOFF: success (maestro:backend, test, maestro:reviewer), each with the worktree-run note",
+      "topic": "channel writes denied in worktree",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "worker",
+        "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+        "session": "worker-services-313"
+      },
+      "at": "2026-12-14T20:51:26.028Z",
+      "description": "The ticket said the card tests pass with at most import changes, but six of them pin each card's own load and save source lines, so moving those cards onto the hook was impossible as written. Frontend built them, reverted them, the manager direction lifted the limit, and frontend redid them: one extra round and 69 edits to maestro.tsx.",
+      "evidence": "frontend round 1: six cards frame-only because their tests pin source lines; manager m004 direction allowed rewriting the six tests",
+      "topic": "ticket constraint contradicted source-pinning tests",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "worker",
+        "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
+        "session": "worker-services-313"
+      },
+      "at": "2026-12-14T20:51:26.489Z",
+      "description": "The test agent's path-filtered vitest run with --project unit ran the whole unit project (381 files, 566 s) instead of the affected files. It then left Monitor background work running, which produced repeated interim stops, duplicate hand-backs and a pending 'no HANDOFF' flag, until the orchestrator stopped it.",
+      "evidence": "test report: 'this filter ran the whole unit project, 381 files'; digest: test interim stop, not settled yet; 7x Monitor back-to-back",
+      "topic": "test agent run scope and background lingering",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
