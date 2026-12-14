@@ -215,6 +215,14 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       (which finds the worktree and writes the grant). Never run the `!` command yourself or launch
       before it. A worker started before the grant exists, or in the main checkout, runs without it:
       prepare the worktree, then start the worker there.
+      **A prepared worktree with no installed dependencies** gets a `STOP:` notice from the prepare
+      command; install before you launch. Usually the notice names a `!` command: relay it to the user.
+      When the project opts in with `GUARDRAILS_PNPM_STORE`, it names one sandboxed pnpm command
+      instead: run it yourself, exactly as printed, once, alone in the call, but only when your own
+      sandbox can write the task worktree (the sibling folder `<repo>-task-NNN`); otherwise relay the
+      `!` command the notice names, as above. A non-zero exit means not installed, even if the `STOP:`
+      is gone: do not retry, relay the `!` command. Then run the prepare command again to confirm no
+      `STOP:` remains. Never install in any way the notice does not name.
       The grant also adds, on every platform, `denyWrite` on the worktree's `.git` file and
       `.claude/scripts`, `permissions.deny` `Edit(/.claude/scripts/**)`, and the `sandbox.excludedCommands`
       entry `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <worktree>`
