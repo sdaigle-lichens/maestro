@@ -98,6 +98,10 @@ The user said not to re-run the epic end boundary after 305.
 
 Decisions for 309 (user, 2026-12-13): the three follow-ups are one task; the opt-in is offered read access to the user settings files rather than a `!` step per launch; host workers can read the file too (Test B: a worktree session inherits the main checkout's local settings), accepted since the user keeps no secrets there. The user's `.claude/settings.local.json` now holds `"~/.claude/settings.json"` in `sandbox.filesystem.allowRead`, added by hand for the tests.
 
+309 done (r027, 2026-12-14): commit 80019455, verify green. Its `user-settings` command contract is in the task-queue skill, "User settings visibility (309)". Possible follow-up, not yet a ticket: `userSettingsFiles()` is duplicated in `maestro-sandbox-allow.cjs` and `maestro-task-status.cjs`, while the task-queue doc says callers must not keep a copy.
+
+Cross-epic (n011, 2026-12-14): host-workers task 310 is blocked by 309 (same files: `maestro-sandbox-allow.cjs`, `maestro-task-status.cjs` grant code, `sandbox.md`, maestro-manager step 4.0, `plugin.json`). When 309 merges, send host-workers' manager a note.
+
 ### Handover (2026-12-13, manager maestro-mgr-26b3a118 closing)
 
 - No workers are running and no reports are waiting. 301, 302 and 305 are merged and their workers are finished and cleaned up.

@@ -88,6 +88,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-14T02:05:59.721Z"
+    },
+    {
+      "name": "install-update-hygiene-309",
+      "task": "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "pane": "w9:p4P",
+      "added_at": "2026-12-14T02:06:49.814Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -779,6 +789,85 @@
       "file": "inbox/r025-306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md",
       "at": "2026-12-14T01:58:48.161Z",
       "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "note",
+      "id": "n011",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-ed95af5b",
+      "subject": "New task 310 is blocked by your running 309 (same files)",
+      "file": "inbox/n011-from-host-workers.md",
+      "at": "2026-12-14T02:14:53.947Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n011",
+      "file": "inbox/n011-from-host-workers.md",
+      "at": "2026-12-14T02:15:01.724Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "review",
+      "id": "m010",
+      "task": "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.review.md",
+      "at": "2026-12-14T02:26:45.255Z",
+      "from": "install-update-hygiene-309"
+    },
+    {
+      "kind": "verdict",
+      "id": "m010",
+      "task": "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T02:26:58.593Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "file": "inbox/r026-309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "at": "2026-12-14T02:38:38.094Z",
+      "from": "install-update-hygiene-309"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "at": "2026-12-14T03:00:06.506Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r027",
+      "task": "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "file": "inbox/r027-309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "at": "2026-12-14T03:04:50.153Z",
+      "from": "install-update-hygiene-309"
+    },
+    {
+      "kind": "ack",
+      "id": "r027",
+      "file": "inbox/r027-309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "at": "2026-12-14T03:05:01.897Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "report",
+      "id": "r028",
+      "task": "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "file": "inbox/r028-309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "at": "2026-12-14T03:05:05.119Z",
+      "from": "install-update-hygiene-309"
+    },
+    {
+      "kind": "ack",
+      "id": "r028",
+      "file": "inbox/r028-309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md",
+      "at": "2026-12-14T03:05:44.457Z",
+      "by": "maestro-mgr-8958b133"
     }
   ],
   "boundaries": {
@@ -817,6 +906,12 @@
       "base": "95587cf906efd262707cc2e98f7994b0f60a007e",
       "result": "green",
       "at": "2026-12-14T01:56:45.073Z"
+    },
+    "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md": {
+      "commit": "80019455c313fbc61974a201118747c7559efcf1",
+      "base": "ddfcfd28b90d88442af6299d9f1394836eee8246",
+      "result": "green",
+      "at": "2026-12-14T03:04:26.583Z"
     }
   }
 }
