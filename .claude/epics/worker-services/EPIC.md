@@ -20,6 +20,7 @@ Base branch for every task: `main` (origin/HEAD). Workers never bump `plugins/ma
 | 1 | 285 credentials (env file + ro folder) | main | 279, 283, 256 (merged) from containerized-workers | worker-runtime.ts, launcher .cjs, config.ts/types.ts/ipc, maestro.tsx, herdr.md, maestro-config-model skill, plugin.json, libs + mirrors |
 | 2 | 286 Dockerfile fragment | main | 285; 279, 283 | same as 285 (image spec/tag inputs part) |
 | 3 | 287 compose sidecars | main | 285, 286; 256 (merged), 284; 280 (done) parallel | same as 285, plus maestro-epic.cjs finish-worker, task-queue skill |
+| 4 | 313 settings-card hook + ipc.ts helpers (epic-end scout follow-up) | main | none in this epic; 263 and 213 parallel OK, the second rebases | maestro.tsx (every card), ipc.ts, core index.ts, maestro-config-model skill; no plugin files, no version bump |
 
 All three may run in parallel; only merges follow the order.
 
