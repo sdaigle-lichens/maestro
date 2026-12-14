@@ -2,9 +2,30 @@
 // `maestro-session` bundle.
 //
 // A fresh `git worktree add` checkout has no `node_modules`, so a test or review step run there can
-// only read code. The agent usually cannot install (the Bash sandbox blocks package installs), so the
-// design is "detect and stop": name the package manager from the lockfile, and when dependencies are
-// missing print the exact command the USER must run. Nothing is installed, linked or left behind.
+// only read code. The design is "detect and stop": name the package manager from the lockfile, and when
+// dependencies are missing print a STOP notice with the exact install command. Maestro's scripts never
+// run an install themselves, and no install is added to `excludedCommands` or `permissions.allow`:
+// several Maestro scripts run unsandboxed, so a postinstall script would escape the sandbox.
+//
+// `311`: who runs the command. By default the agent cannot install (the Bash sandbox blocks package
+// installs), so the notice names the `!` command the USER runs. One exception: the guardrails opt-in
+// (`GUARDRAILS_PNPM_STORE` in the settings env, set by claude-tools' setup-claude-guardrails) lets the
+// agent run one exact pnpm command, sandboxed, in a linked worktree with a `pnpm-lock.yaml` and no
+// `node_modules`. When that variable is set and non-empty, the worktree is a linked one whose only
+// lockfile is pnpm's, and this is not a Docker worker (`MAESTRO_WORKER_RUNTIME=docker`), the notice tells
+// the agent to run that command itself, once, and on failure to hand the user the plain `!` command.
+// Every other case (variable unset or empty; npm, yarn, bun; unknown or ambiguous lockfiles; a Docker
+// worker; a host manager preparing a Docker worker, which returns before the notice through
+// MAESTRO_WORKER_INSTALL_FOLLOWS in maestro-task-status.cjs) keeps the user's-step text.
+//
+// `311` partial-install investigation (path: a real install in throwaway linked worktrees of fixture
+// repos under /tmp/claude-1000/, with a throwaway HOME and store; pnpm 12.10.1, Linux; the guard allowed
+// it). Results: a fetch failure (bad lockfile integrity) and an install killed mid-fetch left
+// `node_modules` holding only `.pnpm`, which `hasInstalledModules` already counts as missing. A failing
+// root `postinstall` exited 1 AFTER linking, with `.modules.yaml` and the top-level links written, so
+// `.modules.yaml` marks "linked", not "succeeded", and no file pnpm leaves tells a failed run from a good
+// one. Outcome: the fallback, no marker change; the notice says a non-zero exit means not installed,
+// even when the STOP is gone.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -84,10 +105,51 @@ export function dependencyStatus(dir: string): DependencyStatus {
 }
 
 /**
+ * `311`: the one install the guardrails opt-in lets the agent run in the sandbox, printed with
+ * `$TMPDIR` and `$GUARDRAILS_PNPM_STORE` literal so the agent's own shell expands them. Every flag is
+ * kept: the guard matches the command exactly. `--config.side-effects-cache-readonly=true` because,
+ * without it, pnpm writes the side-effects cache into the shared store and caches Electron without its
+ * binary (ELECTRON_SKIP_BINARY_DOWNLOAD skips the download), which a later install elsewhere then reuses
+ * as if complete (measured on Linux with pnpm 12.10.1).
+ */
+export function sandboxedPnpmInstallCommand(dir: string): string {
+  return (
+    `XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir ${JSON.stringify(dir)} install ` +
+    '--frozen-lockfile --store-dir "$GUARDRAILS_PNPM_STORE" --config.side-effects-cache-readonly=true'
+  );
+}
+
+/** A linked git worktree has a `.git` FILE (the main checkout has a directory). */
+function isLinkedWorktree(dir: string): boolean {
+  try {
+    return fs.statSync(path.join(dir, ".git")).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** `311`: whether the guardrails opt-in lets the agent install `dir`'s pnpm dependencies itself. */
+function sandboxedInstallApplies(dir: string, detection: PackageManagerDetection): boolean {
+  return (
+    !!process.env.GUARDRAILS_PNPM_STORE &&
+    process.env.MAESTRO_WORKER_RUNTIME !== "docker" &&
+    detection.kind === "detected" &&
+    detection.manager === "pnpm" &&
+    isLinkedWorktree(dir)
+  );
+}
+
+/**
+ * Who reads the notice. `worker-worktree` is the epic manager preparing a host worker's worktree: the
+ * worktree is a sibling folder (`<repo>-task-NNN`), which the manager's own sandbox may not write.
+ */
+export type NoticeReader = "session" | "worker-worktree";
+
+/**
  * The stop message for a worktree with missing dependencies, or null when nothing is missing. It
  * never guesses a command: an unknown or ambiguous lockfile setup gets guidance instead.
  */
-export function missingDependenciesNotice(dir: string): string | null {
+export function missingDependenciesNotice(dir: string, reader: NoticeReader = "session"): string | null {
   const status = dependencyStatus(dir);
   if (status.state !== "missing") return null;
   const head =
@@ -96,6 +158,23 @@ export function missingDependenciesNotice(dir: string): string | null {
   const tail =
     " Installing is the user's step (package installs cannot run in the agent sandbox). Then re-run this same command to confirm.\n";
   const { detection, command } = status;
+  if (command && detection.kind === "detected" && sandboxedInstallApplies(dir, detection)) {
+    const who =
+      reader === "worker-worktree"
+        ? `You are preparing a host worker: run it yourself only if your own sandbox can write ${dir} (the sibling task worktree <repo>-task-NNN); ` +
+          "if it cannot, do not run it, and ask the user to run the `!` command below instead. "
+        : "";
+    return (
+      `${head}This project opts in with GUARDRAILS_PNPM_STORE (pnpm, from ${detection.lockfile}). ${who}` +
+      "Run this command yourself, once, alone in the call (nothing chained before or after it), with a 10-minute timeout (600000 ms), " +
+      "and install in no other way:\n" +
+      `  ${sandboxedPnpmInstallCommand(dir)}\n` +
+      " On exit 0, re-run this same Maestro command to confirm no STOP: remains. " +
+      "A non-zero exit means NOT installed, even if the STOP: is gone: do not retry, and ask the user to run this:\n" +
+      `  ! ${command}\n` +
+      " Then re-run this same Maestro command to confirm.\n"
+    );
+  }
   if (command && detection.kind === "detected") {
     return `${head}Ask the user to run this (${detection.manager}, from ${detection.lockfile}):\n  ! ${command}\n${tail}`;
   }

@@ -29,6 +29,9 @@ export function pinnedEnv(home: string, extra: NodeJS.ProcessEnv = {}): NodeJS.P
   // 179: a containerized worker runs with MAESTRO_WORKER_RUNTIME=docker, plus _BASE, _BRANCH and the
   // rest of the family; a test must not inherit any of them.
   for (const key of Object.keys(env)) if (key.startsWith("MAESTRO_WORKER_") && !(key in extra)) delete env[key];
+  // 311: the session's GUARDRAILS_PNPM_STORE switches on the sandboxed-install notice; a test that wants
+  // the notice passes it in extra, every other spawned script gets today's text.
+  if (!("GUARDRAILS_PNPM_STORE" in extra)) delete env.GUARDRAILS_PNPM_STORE;
   for (const [key, value] of Object.entries(TEST_GIT_IDENTITY)) if (!(key in extra)) env[key] = value;
   return env;
 }

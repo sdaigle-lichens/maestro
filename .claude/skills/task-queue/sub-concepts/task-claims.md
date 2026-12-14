@@ -129,9 +129,25 @@ session, below), the orchestrator runs
   manager comes from the lockfile (`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`,
   `bun.lock`/`bun.lockb`); with none, or lockfiles of several managers, the notice gives guidance
   and **no guessed command**. No `package.json` means no notice.
+- **Sandboxed pnpm install (`311`).** The user's step is the default. The notice changes only when all
+  four hold: `GUARDRAILS_PNPM_STORE` is set and non-empty, `pnpm-lock.yaml` is the only lockfile, the
+  folder is a linked worktree (`.git` is a file), and `MAESTRO_WORKER_RUNTIME` is not `docker`. Then the
+  notice names one sandboxed `pnpm --dir "<wt>" install --frozen-lockfile --store-dir "$GUARDRAILS_PNPM_STORE" …`
+  command for the agent to run once, alone, with a 10-minute timeout. On exit 0 the agent re-runs the
+  Maestro command. A non-zero exit means **not installed**, even if the `STOP:` is gone: no retry, and
+  the `! pnpm --dir "<wt>" install` fallback goes to the user. Every other case keeps the text above.
+  - **`worker-worktree` reader.** The epic manager preparing a host worker's worktree gets the same
+    branch, plus a precondition: it runs the command only if its own sandbox can write the sibling
+    `<repo>-task-NNN` worktree; otherwise it relays the `!` command.
+  - **No install is granted.** Maestro adds no install to `sandbox.excludedCommands` or `permissions.allow`,
+    and the Maestro scripts never install. Several run unsandboxed.
+  - **Partial install.** A failed root `postinstall` still writes `.modules.yaml`, so that file marks
+    "linked", not "succeeded". A fetch failure or a kill leaves only `.pnpm`, which reads as missing.
+    An install that took the fallback leaves no completion marker.
 - **`done` refuses** (exit 1, nothing marked) while the session's worktree still lacks dependencies,
-  printing the same notice; re-run `done` after the user installs. Logic: `worktree-deps.ts`
-  (`detectPackageManager`, `dependencyStatus`, `missingDependenciesNotice`), bundled into
+  printing the same notice; re-run `done` after the install (by the user, or by the agent under the
+  opt-in). Logic: `worktree-deps.ts`
+  (`detectPackageManager`, `dependencyStatus`, `missingDependenciesNotice`, `sandboxedInstallApplies`), bundled into
   `maestro-session.cjs`; plugin `maestro` 0.13.3.
 
 ### Freeform session presence (`098`)
@@ -301,7 +317,7 @@ the commit), delete them, or waive with `--accept-ignored`. `231`: a dependency 
 orchestrator never passes `--accept-ignored`, never runs `git add -f`, and never deletes these itself.
 
 - **Why compare with the main checkout, not verify a clean checkout.** A clean-checkout check would need
-  a second checkout with installed dependencies, which an agent sandbox cannot install. That work is
+  a second checkout with installed dependencies, which an agent sandbox cannot install by default (the `311` opt-in covers only the worktree). That work is
   task 135's scope (the user runs installs). Comparing needs no build knowledge. The price: a path
   present in both checkouts counts as environment, and its content is not checked.
 - **Over-detection, by design.** Generated output that exists only in the worktree (a build directory,

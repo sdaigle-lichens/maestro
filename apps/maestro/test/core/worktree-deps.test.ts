@@ -27,12 +27,39 @@ const SESSION_B = "sess-bbb-222";
 
 let tmp: string;
 
+// `311`: the session env sets GUARDRAILS_PNPM_STORE (and a Docker worker MAESTRO_WORKER_RUNTIME); both
+// change the notice, so every test starts with neither and sets the one it means to.
+const NOTICE_ENV = ["GUARDRAILS_PNPM_STORE", "MAESTRO_WORKER_RUNTIME"] as const;
+const savedEnv: Partial<Record<(typeof NOTICE_ENV)[number], string>> = {};
+
 beforeEach(() => {
   tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "maestro-135-")));
+  for (const key of NOTICE_ENV) {
+    savedEnv[key] = process.env[key];
+    delete process.env[key];
+  }
 });
 afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
+  for (const key of NOTICE_ENV) {
+    if (savedEnv[key] === undefined) delete process.env[key];
+    else process.env[key] = savedEnv[key];
+  }
 });
+
+/** Every file under `root` whose path ends with `suffix` (the session's log lives wherever its claude dir is). */
+function findFiles(root: string, suffix: string): string[] {
+  const hits: string[] = [];
+  const walk = (d: string) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (p.endsWith(path.sep + suffix)) hits.push(p);
+    }
+  };
+  walk(root);
+  return hits;
+}
 
 function touch(dir: string, ...files: string[]) {
   fs.mkdirSync(dir, { recursive: true });
@@ -117,7 +144,162 @@ describe("dependencyStatus / missingDependenciesNotice", () => {
   });
 });
 
+// `311`: the partial-install investigation (real pnpm 12.10.1 installs in throwaway linked worktrees)
+// found a fetch failure and a killed install leave only `.pnpm`, while a failing root postinstall exits 1
+// after writing `.modules.yaml` and the top-level links. No marker was adopted; these pin both layouts.
+describe("partly installed pnpm node_modules", () => {
+  it("a failed or killed fetch (only .pnpm) is missing", () => {
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    fs.mkdirSync(path.join(tmp, "node_modules", ".pnpm", "ms@2.1.3", "node_modules", "ms"), { recursive: true });
+    touch(path.join(tmp, "node_modules", ".pnpm"), "lock.yaml");
+    expect(dependencyStatus(tmp).state).toBe("missing");
+    expect(missingDependenciesNotice(tmp)).toContain("STOP");
+  });
+
+  it("a failed postinstall after linking still counts as installed, which is why a non-zero exit is the signal", () => {
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    const nm = path.join(tmp, "node_modules");
+    fs.mkdirSync(path.join(nm, ".pnpm", "ms@2.1.3", "node_modules", "ms"), { recursive: true });
+    touch(nm, ".modules.yaml", ".package-map.json");
+    fs.symlinkSync(".pnpm/ms@2.1.3/node_modules/ms", path.join(nm, "ms"));
+    expect(dependencyStatus(tmp).state).toBe("installed");
+  });
+});
+
+describe("GUARDRAILS_PNPM_STORE sandboxed install (311)", () => {
+  const STORE = "/home/u/.local/share/pnpm/store";
+
+  /** A linked worktree has a `.git` file, which is what the guardrails' exception requires. */
+  function linkedWorktree(...lockfiles: string[]): string {
+    touch(tmp, "package.json", ...lockfiles);
+    fs.writeFileSync(path.join(tmp, ".git"), "gitdir: /repo/.git/worktrees/repo-task-311\n");
+    return tmp;
+  }
+  function noticeWith(env: Record<string, string | undefined>, reader?: "session" | "worker-worktree") {
+    for (const [k, v] of Object.entries(env)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    return missingDependenciesNotice(tmp, reader);
+  }
+
+  it("set with a pnpm lockfile: STOP, the full sandboxed command, and the ! fallback", () => {
+    linkedWorktree("pnpm-lock.yaml");
+    const notice = noticeWith({ GUARDRAILS_PNPM_STORE: STORE })!;
+    expect(notice.startsWith(`STOP: the worktree ${tmp} has no installed dependencies`)).toBe(true);
+    expect(notice).toContain("Do NOT dispatch @test or @reviewer");
+    expect(notice).toContain(
+      `\n  XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir "${tmp}" install --frozen-lockfile ` +
+        '--store-dir "$GUARDRAILS_PNPM_STORE" --config.side-effects-cache-readonly=true\n'
+    );
+    expect(notice).not.toContain(STORE); // printed literally, expanded by the agent's shell
+    expect(notice).toContain("once, alone in the call");
+    expect(notice).toContain("10-minute timeout");
+    expect(notice).toContain("On exit 0, re-run this same Maestro command");
+    expect(notice).toContain("A non-zero exit means NOT installed, even if the STOP: is gone: do not retry");
+    expect(notice).toContain(`\n  ! pnpm --dir "${tmp}" install\n`);
+    expect(notice).not.toContain("Installing is the user's step");
+    expect(notice).not.toContain("your own sandbox can write"); // the precondition is the manager's
+  });
+
+  it("the worker-worktree notice states the manager's write-scope precondition", () => {
+    linkedWorktree("pnpm-lock.yaml");
+    const notice = noticeWith({ GUARDRAILS_PNPM_STORE: STORE }, "worker-worktree")!;
+    expect(notice).toContain(`run it yourself only if your own sandbox can write ${tmp}`);
+    expect(notice).toContain("<repo>-task-NNN");
+    expect(notice).toContain("ask the user to run the `!` command below instead");
+    expect(notice).toContain("--config.side-effects-cache-readonly=true");
+    // Without the opt-in the manager gets today's text, unchanged.
+    expect(noticeWith({ GUARDRAILS_PNPM_STORE: undefined }, "worker-worktree")).toBe(
+      noticeWith({ GUARDRAILS_PNPM_STORE: undefined })
+    );
+  });
+
+  it("unset or empty gives today's text, byte for byte", () => {
+    linkedWorktree("pnpm-lock.yaml");
+    const today =
+      `STOP: the worktree ${tmp} has no installed dependencies (no node_modules), so tests, lint and builds cannot run there. ` +
+      "Do NOT dispatch @test or @reviewer, and do NOT report the task as tested, until it is installed. " +
+      `Ask the user to run this (pnpm, from pnpm-lock.yaml):\n  ! pnpm --dir "${tmp}" install\n` +
+      " Installing is the user's step (package installs cannot run in the agent sandbox). Then re-run this same command to confirm.\n";
+    expect(noticeWith({ GUARDRAILS_PNPM_STORE: undefined })).toBe(today);
+    expect(noticeWith({ GUARDRAILS_PNPM_STORE: "" })).toBe(today);
+  });
+
+  it.each([
+    ["npm", ["package-lock.json"]],
+    ["yarn", ["yarn.lock"]],
+    ["bun", ["bun.lock"]],
+    ["unknown", []],
+    ["ambiguous", ["pnpm-lock.yaml", "package-lock.json"]],
+  ])("set with a %s lockfile setup gives today's text", (_name, lockfiles) => {
+    linkedWorktree(...lockfiles);
+    const today = noticeWith({ GUARDRAILS_PNPM_STORE: undefined });
+    expect(today).toContain("STOP");
+    expect(noticeWith({ GUARDRAILS_PNPM_STORE: STORE })).toBe(today);
+  });
+
+  it("set with MAESTRO_WORKER_RUNTIME=docker gives today's text", () => {
+    linkedWorktree("pnpm-lock.yaml");
+    const today = noticeWith({ GUARDRAILS_PNPM_STORE: undefined, MAESTRO_WORKER_RUNTIME: undefined });
+    expect(noticeWith({ GUARDRAILS_PNPM_STORE: STORE, MAESTRO_WORKER_RUNTIME: "docker" })).toBe(today);
+  });
+
+  it("set, but not a linked worktree (no .git file): today's text, since the guard allows only a linked worktree", () => {
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    const today = noticeWith({ GUARDRAILS_PNPM_STORE: undefined });
+    expect(noticeWith({ GUARDRAILS_PNPM_STORE: STORE })).toBe(today);
+  });
+});
+
+describe("311 edge sweep: the guard's shape and the partial-install layouts", () => {
+  const STORE = "/home/u/store with spaces/pnpm";
+
+  it("a store path with spaces is never printed, and a dir with spaces or quotes is quoted", () => {
+    const dir = path.join(tmp, 'my "task" worktree');
+    touch(dir, "package.json", "pnpm-lock.yaml");
+    fs.writeFileSync(path.join(dir, ".git"), "gitdir: /repo/.git/worktrees/x\n");
+    process.env.GUARDRAILS_PNPM_STORE = STORE;
+    const notice = missingDependenciesNotice(dir)!;
+    expect(notice).not.toContain(STORE);
+    expect(notice).toContain(`pnpm --dir ${JSON.stringify(dir)} install --frozen-lockfile`);
+    expect(notice).toContain(`\n  ! pnpm --dir ${JSON.stringify(dir)} install\n`);
+  });
+
+  it("the main checkout (.git is a directory) gets today's text even with the opt-in", () => {
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    fs.mkdirSync(path.join(tmp, ".git"));
+    delete process.env.GUARDRAILS_PNPM_STORE;
+    const today = missingDependenciesNotice(tmp);
+    process.env.GUARDRAILS_PNPM_STORE = STORE;
+    expect(missingDependenciesNotice(tmp)).toBe(today);
+  });
+
+  it("a .git that is a dangling symlink (unreadable) gets today's text, not a throw", () => {
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    fs.symlinkSync(path.join(tmp, "nowhere"), path.join(tmp, ".git"));
+    delete process.env.GUARDRAILS_PNPM_STORE;
+    const today = missingDependenciesNotice(tmp);
+    process.env.GUARDRAILS_PNPM_STORE = STORE;
+    expect(missingDependenciesNotice(tmp)).toBe(today);
+  });
+
+  it("a node_modules with only the dot file .pnpm-workspace-state-v1.json is missing", () => {
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    touch(path.join(tmp, "node_modules"), ".pnpm-workspace-state-v1.json");
+    expect(dependencyStatus(tmp).state).toBe("missing");
+  });
+
+  it("a node_modules with only .pnpm and a lock.yaml inside is missing", () => {
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    touch(path.join(tmp, "node_modules", ".pnpm"), "lock.yaml");
+    expect(dependencyStatus(tmp).state).toBe("missing");
+  });
+});
+
 describe("worktree CLI with missing dependencies", () => {
+  // `311`: the opt-in passed explicitly, so no test reads the ambient value.
+  const OPT_IN = { GUARDRAILS_PNPM_STORE: "/home/u/.local/share/pnpm/store" };
   function git(cwd: string, ...args: string[]) {
     return execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], {
       cwd,
@@ -125,11 +307,14 @@ describe("worktree CLI with missing dependencies", () => {
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();
   }
-  function cli(dir: string, args: string[], sessionId: string) {
+  function cli(dir: string, args: string[], sessionId: string, extra: Record<string, string> = {}) {
+    // `179`/`183`: pin the env so an ambient MAESTRO_WORKER_RUNTIME (set in containerized workers) cannot leak in.
+    const env = pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: dir, CLAUDE_CODE_SESSION_ID: sessionId, ...extra });
+    // `311`: nor the session's GUARDRAILS_PNPM_STORE, unless the test sets it.
+    if (!("GUARDRAILS_PNPM_STORE" in extra)) delete env.GUARDRAILS_PNPM_STORE;
     const res = runScript([path.join(dir, ".claude", "scripts", "maestro-task-status.cjs"), ...args], {
       encoding: "utf8",
-      // `179`/`183`: pin the env so an ambient MAESTRO_WORKER_RUNTIME (set in containerized workers) cannot leak in.
-      env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: dir, CLAUDE_CODE_SESSION_ID: sessionId }),
+      env,
     });
     return { code: res.status ?? -1, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
   }
@@ -189,6 +374,29 @@ describe("worktree CLI with missing dependencies", () => {
     fs.rmSync(wt, { recursive: true, force: true });
   });
 
+  it("311: with GUARDRAILS_PNPM_STORE set, worktree, its re-run and done name the sandboxed command and the ! fallback", async () => {
+    const root = await repoWithPackage();
+    const wt = path.join(path.dirname(root), `${path.basename(root)}-task-002`);
+    const OPT_IN = { GUARDRAILS_PNPM_STORE: path.join(tmp, "store") };
+    const sandboxed = `XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir "${wt}" install --frozen-lockfile`;
+    const made = cli(root, ["worktree", "002-b.md"], SESSION_B, OPT_IN);
+    expect(made.stdout).toContain("STOP");
+    expect(made.stdout).toContain(sandboxed);
+    expect(made.stdout).toContain(`! pnpm --dir "${wt}" install`);
+    expect(made.stdout).not.toContain("Installing is the user's step");
+    expect(fs.existsSync(path.join(wt, "node_modules"))).toBe(false); // the script itself installs nothing
+
+    const again = cli(root, ["worktree", "002-b.md"], SESSION_B, OPT_IN);
+    expect(again.stdout).toContain("already works in worktree");
+    expect(again.stdout).toContain(sandboxed);
+
+    const refused = cli(wt, ["done", "002-b.md"], SESSION_B, OPT_IN);
+    expect(refused.code).toBe(1);
+    expect(refused.stdout).toContain("done REFUSED — nothing was marked done. STOP:");
+    expect(refused.stdout).toContain(sandboxed);
+    fs.rmSync(wt, { recursive: true, force: true });
+  });
+
   it("freeform-check: no other live session means no worktree and no STOP", async () => {
     const root = await repoWithPackage();
     // Release session A's claim so nobody else is live.
@@ -197,6 +405,38 @@ describe("worktree CLI with missing dependencies", () => {
     expect(out.code).toBe(0);
     expect(out.stdout).toContain("no worktree needed");
     expect(out.stdout).not.toContain("STOP");
+  });
+
+  it("311: freeform-check with the opt-in names the sandboxed command, and creates no node_modules", async () => {
+    const root = await repoWithPackage(); // session A holds a live claim on 001
+    const made = cli(root, ["freeform-check"], SESSION_B, OPT_IN);
+    expect(made.code).toBe(0);
+    const wt = made.stdout.match(/worktree: (\S+)/)![1];
+    expect(made.stdout).toContain("STOP");
+    expect(made.stdout).toContain(`XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir "${wt}" install`);
+    expect(made.stdout).toContain(`! pnpm --dir "${wt}" install`);
+    expect(made.stdout).not.toContain("your own sandbox can write"); // only worker-worktree carries it
+    expect(made.stdout).not.toContain(OPT_IN.GUARDRAILS_PNPM_STORE);
+    expect(fs.existsSync(path.join(wt, "node_modules"))).toBe(false);
+    expect(fs.existsSync(path.join(root, "node_modules"))).toBe(false);
+    fs.rmSync(wt, { recursive: true, force: true });
+  });
+
+  it("311: an adopted stale worktree with the opt-in gets the sandboxed command, and no node_modules is created", async () => {
+    const root = await repoWithPackage();
+    const wt = path.join(path.dirname(root), `${path.basename(root)}-task-002`);
+    // SESSION_B creates the worktree, then goes stale: its log is aged past the idle cap, so a third session adopts it.
+    expect(cli(root, ["worktree", "002-b.md"], SESSION_B, OPT_IN).stdout).toContain("STOP");
+    const aged = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    for (const log of findFiles(tmp, path.join(SESSION_B, "log.jsonl"))) fs.utimesSync(log, aged, aged);
+    const adopted = cli(root, ["worktree", "002-b.md"], "sess-ccc-333", OPT_IN);
+    expect(adopted.stdout).toContain("ADOPTED");
+    expect(adopted.stdout).toContain(
+      `XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir "${wt}" install`
+    );
+    expect(adopted.stdout).toContain(`! pnpm --dir "${wt}" install`);
+    expect(fs.existsSync(path.join(wt, "node_modules"))).toBe(false);
+    fs.rmSync(wt, { recursive: true, force: true });
   });
 
   it("freeform-check: a new freeform worktree stops with the install command, re-run confirms", async () => {

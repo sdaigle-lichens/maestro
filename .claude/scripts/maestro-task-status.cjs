@@ -73,9 +73,13 @@
 //
 //       `135`: both `worktree` and `freeform-check` then check the worktree for installed dependencies
 //       (a package.json with no node_modules). When missing they print a STOP notice with the exact
-//       install command for the user (package manager from the lockfile; unknown/ambiguous gets
-//       guidance, never a guessed command). Re-run the same command to confirm. `done` refuses while
-//       the session's worktree still lacks them. Nothing is installed or linked.
+//       install command (package manager from the lockfile; unknown/ambiguous gets guidance, never a
+//       guessed command). It is the user's `!` command, except (`311`) with GUARDRAILS_PNPM_STORE set,
+//       a pnpm-only lockfile and no Docker worker: then the agent runs the one sandboxed pnpm command
+//       the notice prints, once, and on a non-zero exit relays the `!` command instead. Re-run the same
+//       command to confirm. `done` refuses while the session's worktree still lacks them, and
+//       `worker-worktree` prints the same notice for the manager, naming its write-scope precondition.
+//       This script never installs or links anything itself.
 //   node maestro-task-status.cjs worker-worktree <filename>   (`204`)
 //       The epic manager's step BEFORE starting a host worker: create (or confirm) the task's worktree and
 //       branch task-NNN exactly as `worktree` would, binding no session, and write the worktree's commit
@@ -992,7 +996,8 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   );
   if (excludedNotice) process.stdout.write(excludedNotice);
   if (includeNotice) process.stdout.write(includeNotice);
-  // `135`: a fresh checkout has no installed dependencies; stop with the user's install command.
+  // `135`: a fresh checkout has no installed dependencies; stop with the install command (`311`: the
+  // user's `!` command, or the sandboxed pnpm command under the guardrails opt-in).
   const notice = missingDependenciesNotice(wtPath);
   if (notice) process.stdout.write(notice);
 }
@@ -1408,7 +1413,8 @@ function finishPrepare({ branch, wtPath, subject, created, claudeDir, startedFro
     );
     return;
   }
-  const notice = missingDependenciesNotice(wtPath);
+  // `311`: read by the manager, so a sandboxed-install notice names its write-scope precondition.
+  const notice = missingDependenciesNotice(wtPath, "worker-worktree");
   if (notice) process.stdout.write(notice);
 }
 
@@ -1542,7 +1548,7 @@ function bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freefor
 }
 
 // `135`: the reminder printed when a worktree is (re)confirmed, so re-running `worktree` after the
-// user's install is how the orchestrator verifies it. Empty when the dependencies are in place.
+// install (the user's, or `311`'s sandboxed one) is how the orchestrator verifies it. Empty when the dependencies are in place.
 function existingWorktreeNotice(wtPath) {
   return missingDependenciesNotice(wtPath) || "";
 }
