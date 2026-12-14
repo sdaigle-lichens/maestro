@@ -927,6 +927,20 @@
       "file": "inbox/r031-312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
       "at": "2026-12-14T13:35:20.212Z",
       "from": "install-update-hygiene-312"
+    },
+    {
+      "kind": "ack",
+      "id": "r030",
+      "file": "inbox/r030-312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "at": "2026-12-14T14:05:57.270Z",
+      "by": "maestro-mgr-8958b133"
+    },
+    {
+      "kind": "ack",
+      "id": "r031",
+      "file": "inbox/r031-312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
+      "at": "2026-12-14T14:06:13.442Z",
+      "by": "maestro-mgr-8958b133"
     }
   ],
   "boundaries": {
