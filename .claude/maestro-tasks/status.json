@@ -2148,7 +2148,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "worker-services",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "4cd04be0e53bece34420cd5776d56a28493ebbb4",
+      "at": "2026-12-14T21:11:40.577Z"
+    }
   },
   "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md": {
     "status": "ready",
