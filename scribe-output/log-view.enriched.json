@@ -742,6 +742,26 @@
       "hash_seen": "99f15001ac68654e4d52be0bf6dca6b794d627563708965a355a80e77cf964fb"
     },
     {
+      "_key": "4c5adabb380f2d7800925c03de3c9a22",
+      "purpose": "Shortens a path list for a worktree notice: the first `limit` items, then how many were left out, either inline (', and K more') or one indented line each ('  ... and K more'); nothing is appended when the list fits.",
+      "inputs": [
+        "items: the paths to show",
+        "limit: how many to show",
+        "style: \"inline\" or \"lines\""
+      ],
+      "outputs": [
+        "the shortened list text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "worktree"
+      ],
+      "sig_seen": "function shortenList(items: string[], limit: number, style: \"inline\" | \"lines\"): string",
+      "hash_seen": "826b8722ad2bbaf65dbaca059f9c398f87df39d68d1c17469824cd179a7e3a43"
+    },
+    {
       "_key": "4d46133ba50014f803ae270538af7fe1",
       "purpose": "Builds the composite key projectRoot::sessionId that identifies a session for its whole life. Tab selection and dismissal use this key.",
       "inputs": [
@@ -1123,7 +1143,7 @@
     },
     {
       "_key": "978abd0758627c069fd8010da1666411",
-      "purpose": "Formats a WorktreeIncludeProvision as the CLI's notice lines (copied paths and paths NOT copied with reasons, each capped at 40 with an 'and N more' tail); empty string when nothing was listed.",
+      "purpose": "Formats a WorktreeIncludeProvision as the CLI's notice lines (copied paths and paths NOT copied with reasons, each capped at 40 inline via shortenList); empty string when nothing was listed.",
       "inputs": [
         "r: WorktreeIncludeProvision"
       ],
@@ -1138,7 +1158,7 @@
         "worktreeinclude"
       ],
       "sig_seen": "function formatWorktreeInclude(r: WorktreeIncludeProvision): string",
-      "hash_seen": "ee5dc007af005fd757a2391405e8b7c656269ddeca6c3898658a3d6fcf4e2e37"
+      "hash_seen": "918e55b68fc52a5b84ec044d545c7ae5f42c4bfbae82a376fe67e1444fc0b8d0"
     },
     {
       "_key": "97af785cf9ccbd697aa41b19cc6ae995",
@@ -1573,7 +1593,7 @@
     },
     {
       "_key": "e1c8637c8117a808ddd563df9c4facad",
-      "purpose": "Builds the warning for a worktree holding git-ignored paths that exist only there: it lists up to 20 and gives the three ways out (force-add and commit, delete, or waive with the accept-ignored flag). Returns an empty string for an empty list.",
+      "purpose": "Builds the warning for a worktree holding git-ignored paths that exist only there: it lists up to 20, one per line via shortenList, and gives the three ways out (force-add and commit, delete, or waive with the accept-ignored flag). Returns an empty string for an empty list.",
       "inputs": [
         "list: the ignored paths",
         "wtPath: the worktree path"
@@ -1588,7 +1608,7 @@
         "worktree"
       ],
       "sig_seen": "function formatIgnoredNotice(list: string[], wtPath: string): string",
-      "hash_seen": "50c74036441d0c96702a9447f294bf0b692d05754dad0902b91cf49815c22bfb"
+      "hash_seen": "562cb37c4f7f370674f3001718a15c9581ea2071ff0d1b1d51ce0782aea304e6"
     },
     {
       "_key": "e1cb7d11f23c1341386a1b920111ce29",
@@ -1749,13 +1769,13 @@
     },
     {
       "_key": "f70291db4918d16f0614ee36c8b02718",
-      "purpose": "Formats the provisioning result as the lines the CLI prints, empty when there is nothing to report.",
+      "purpose": "Formats the ignored-path provisioning result as the lines the CLI prints, listing the paths not copied inline (capped at 20 via shortenList); empty when there is nothing to report.",
       "inputs": [
-        "r",
-        "taskRel"
+        "r: the IgnoredTaskProvision result",
+        "taskRel: the task file path"
       ],
       "outputs": [
-        "string"
+        "notice text, or \"\""
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -1763,7 +1783,7 @@
         "worktree"
       ],
       "sig_seen": "function formatIgnoredTaskProvision(r: IgnoredTaskProvision, taskRel: string): string",
-      "hash_seen": "c8cee67f9245ccb132c44df61458cd64023542d59b01af3668d054bd87e9d664"
+      "hash_seen": "f2092c144ceacb19f49c3f319e94037d03944af01996aad36039b8bf5e904969"
     },
     {
       "_key": "fa0cb2a2c437ffd5ef2c610eae6b8bd5",
@@ -2304,6 +2324,10 @@
       "reason": "missingDependenciesNotice calls dependencyStatus to decide whether anything is missing before it writes the message."
     },
     {
+      "_key": "83b8ae3a6956e137cf37a8b7dabcaae3",
+      "reason": "Lists the paths that were not copied inline, capped at 20, through the shared shortener."
+    },
+    {
       "_key": "83d512b387f01bd7fae7afb6d00e4975",
       "reason": "Collects the agent ids that had a side run."
     },
@@ -2378,6 +2402,10 @@
     {
       "_key": "9351b2060a9f7409c960dbc62740d773",
       "reason": "mergeSettingsLocal fills the worktree's settings.local.json with the main checkout's missing keys through mergeMissing."
+    },
+    {
+      "_key": "936d279d47ca1c15e693137d8c8ef4ba",
+      "reason": "Takes the provisioning result it formats."
     },
     {
       "_key": "93c8c3a25617967e86062368d6986b39",
@@ -2472,6 +2500,10 @@
       "reason": "Takes git as an injected GitRunner because a core module on the app's preview path may not spawn processes."
     },
     {
+      "_key": "a79d2ca626cf4fc95225b49c93009200",
+      "reason": "Takes the .worktreeinclude provisioning result it formats."
+    },
+    {
       "_key": "a7e0be29ed9f699ffc3234f0b1875020",
       "reason": "Builds the key used to select a tab and to check whether it can be deleted."
     },
@@ -2490,6 +2522,10 @@
     {
       "_key": "aa692b128d0ee982973aa0fe810fca52",
       "reason": "Takes a SessionRecord's project root and session id as its input type."
+    },
+    {
+      "_key": "aaa4b3bae03a8f7299c28cfaf868a6b2",
+      "reason": "Lists the copied paths inline, capped at 40, through the shared shortener."
     },
     {
       "_key": "abd44c7525ebc7f210fa6123e5588903",
@@ -2564,6 +2600,10 @@
       "reason": "Derives step instances from the selected session's entries."
     },
     {
+      "_key": "c4d2d6695aecf2bbd60ecd7108e4ca74",
+      "reason": "Lists the skipped paths with their reasons inline, capped at 40, through the shared shortener."
+    },
+    {
       "_key": "c50867df784845e4f6c36382ceb152de",
       "reason": "Lists InterimSettledRow as one of the row types it can return."
     },
@@ -2614,6 +2654,10 @@
     {
       "_key": "d7ffd08470057357667b015c3b80933a",
       "reason": "Renders the main checkout's panes."
+    },
+    {
+      "_key": "dba43576593d788e2d05c62bdafbc7dc",
+      "reason": "Lists the ignored paths one per line, capped at 20, through the shared shortener."
     },
     {
       "_key": "dc18384ae7f3a72d1e877712d216947b",
