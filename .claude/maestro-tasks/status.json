@@ -2015,7 +2015,11 @@
       "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
     ],
     "epic": "agent-hand-offs",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "d0be1632a20eeb35c4cc62527e9f9755127e1c54",
+      "at": "2026-12-14T00:06:28.444Z"
+    }
   },
   "304-the-manager-answers-a-blocked-verdict-that-a-worker-sends-as-a-report.md": {
     "status": "ready",
