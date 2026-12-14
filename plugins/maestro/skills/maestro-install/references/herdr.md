@@ -281,6 +281,78 @@ the names the launcher sets itself (`MAESTRO_*`, `GIT_*`, `npm_*`, `CI`).
 - They may appear in kept conversation transcripts.
 - So use only temporary credentials with the least privilege the worker needs.
 
+### Compose services for a worker
+
+A Docker worker can reach the services your project runs with Docker Compose, such as a database or a
+mail catcher. List their names in `.claude/maestro.json`, or on the `/maestro` page (the Worker services
+card):
+
+```json
+"worker_services": ["postgres", "mailpit"]
+```
+
+Each name must be a service in the project's compose file. At each launch and each resume, Maestro starts
+those services and the ones they depend on as a compose project of their own for that worker, so each
+worker has its own data. The worker reaches them by service name.
+
+You need:
+
+- Docker Compose 2.24 or later (`docker compose version`).
+- A compose file (`compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml`) in the
+  main checkout.
+
+**The main checkout rule.** The compose file and `worker_services` are always read from the main
+checkout, never from a worker's branch. So a branch that changes the service setup is tested against
+main's version until it lands. To test such a change before it lands, test it on the host.
+
+Maestro refuses the launch, and names the setting, when:
+
+- a name is not a service of the compose file;
+- a service sets `container_name`, or a service a listed one depends on does, since it would run once per worker;
+- a listed service sets `network_mode`, since the worker's network cannot reach it;
+- there is no compose file, or Compose is older than 2.24;
+- a service does not become healthy within 180 seconds.
+
+If a failure happens after the services have started, Maestro stops them again and keeps their data.
+
+**Running the services from a justfile.** Maestro sets `MAESTRO_WORKER_SERVICES` in the worker to the
+listed names, separated by commas. A recipe can check that variable: when it is set, skip the recipe's own
+`docker compose up` and reach the service by its name. When it is unset, the recipe starts its services
+as before. Changing a project's recipes is up to that project.
+
+For example, a project whose tests need PostgreSQL could use this `test` recipe. It is illustrative: adapt
+the service name, the credentials and the test command to your project.
+
+```just
+# Illustrative: a project whose tests need PostgreSQL (the acces-portail-email pattern).
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -z "${MAESTRO_WORKER_SERVICES:-}" ]; then
+        docker compose up -d --wait postgres
+        export DATABASE_URL="postgres://app:app@localhost:5432/app"
+    else
+        # Maestro already started the service for this worker; reach it by its service name.
+        export DATABASE_URL="postgres://app:app@postgres:5432/app"
+    fi
+    pnpm test
+```
+
+**When the services run:**
+
+| Moment | What happens to the services |
+| --- | --- |
+| Worker launch or resume | Started, or started again with their earlier data. |
+| Worker exits normally | Stopped. Containers and volumes are kept, so a resume finds its data. |
+| `finish-worker` | Containers, volumes and networks removed, even when the task's worktree is kept. |
+| `prune` | Removes the services of a worker that is no longer recorded, stopping them first if they run. A recorded worker, or one whose container still runs, is kept. |
+
+A closed herdr pane or a killed launcher skips the normal stop. So `finish-worker` and `prune` are the
+clean-ups that always happen: until one of them runs, the services can keep running.
+
+After a merge, the manager closes the worker's herdr tab with `close-worker`, then runs `finish-worker`,
+which removes the services. `close-worker` must come first, because `finish-worker` forgets the tab.
+
 ## If herdr is missing, unreachable or not around the manager
 
 Nothing fails. This covers herdr not being installed, the server not running, the sandbox blocking

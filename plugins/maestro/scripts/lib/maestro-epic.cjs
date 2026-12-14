@@ -110,6 +110,7 @@ __export(maestro_epic_exports, {
   formatOpenManagerPlan: () => formatOpenManagerPlan,
   formatPostMortemReview: () => formatPostMortemReview,
   formatReady: () => formatReady,
+  formatServicesRemoval: () => formatServicesRemoval,
   gateManagerApproval: () => gateManagerApproval,
   handedMergeCommand: () => handedMergeCommand,
   herdrPaneRunner: () => herdrPaneRunner,
@@ -161,6 +162,7 @@ __export(maestro_epic_exports, {
   parseEscalationAnswer: () => parseEscalationAnswer,
   parseEscalationAnswers: () => parseEscalationAnswers,
   parseTestRecord: () => parseTestRecord,
+  parseWorkerServices: () => parseWorkerServices,
   planHostVerify: () => planHostVerify,
   planTrust: () => planTrust,
   prefilledMarkedAnswer: () => prefilledMarkedAnswer,
@@ -190,6 +192,7 @@ __export(maestro_epic_exports, {
   releaseMergeTurn: () => releaseMergeTurn,
   removeLandedTaskModules: () => removeLandedTaskModules,
   removeWorker: () => removeWorker,
+  removeWorkerServices: () => removeWorkerServices,
   renamedManagerHint: () => renamedManagerHint,
   reportCommandFor: () => reportCommandFor,
   resolveApprovalsInManager: () => resolveApprovalsInManager,
@@ -201,6 +204,7 @@ __export(maestro_epic_exports, {
   reviewPostMortem: () => reviewPostMortem,
   runEpicBoundary: () => runEpicBoundary,
   sameCommit: () => sameCommit,
+  servicesProjectName: () => servicesProjectName,
   setManager: () => setManager,
   shaCandidates: () => shaCandidates,
   showEpic: () => showEpic,
@@ -1302,6 +1306,38 @@ function removeTaskWorkerModules(home, projectRoot, task) {
 }
 var CONTAINER_CREDENTIALS_DIR = "/run/maestro-credentials";
 var ENV_FILE_MAX_BYTES = 1024 * 1024;
+var WORKER_SERVICES_KEY = "worker_services";
+var COMPOSE_PROJECT_LABEL = "com.docker.compose.project";
+var SERVICE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+function parseWorkerServices(value) {
+  if (value === void 0 || value === null) return { ok: true, services: [] };
+  const fix = `Fix ${WORKER_SERVICES_KEY} in .claude/maestro.json, for example ["postgres"].`;
+  if (!Array.isArray(value))
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY} must be a list of service names from the compose file. ${fix}`
+    };
+  const out = [];
+  for (const n of value) {
+    if (typeof n !== "string" || !SERVICE_NAME.test(n))
+      return {
+        ok: false,
+        message: `${WORKER_SERVICES_KEY} entry ${JSON.stringify(n)} is not a compose service name (letters, digits and _ . -, starting with a letter or digit). ${fix}`
+      };
+    if (!out.includes(n)) out.push(n);
+  }
+  return { ok: true, services: out };
+}
+function composeSafe(value) {
+  return value.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+}
+function servicesProjectPrefix(projectRoot) {
+  return `maestro-svc-${composeSafe(workerProjectSegment(projectRoot))}-`;
+}
+function servicesProjectName(projectRoot, workerName) {
+  const hash = import_node_crypto3.default.createHash("sha256").update(workerName).digest("hex").slice(0, 6);
+  return `${servicesProjectPrefix(projectRoot)}${composeSafe(workerName).slice(0, 40)}-${hash}`;
+}
 var DOCKER_SPACE = "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 var ODD_SPACE = new RegExp(`(?![ \\t])[${DOCKER_SPACE}\\s]`);
 var LEADING_SPACE = new RegExp(`^[${DOCKER_SPACE}]+`);
@@ -2061,6 +2097,11 @@ function mergeSlice(current, input) {
     const env = creds?.env ?? {};
     if (dir) next.worker_credentials = { dir, ...Object.keys(env).length ? { env: { ...env } } : {} };
     else delete next.worker_credentials;
+  } else if (input.sliceType === "worker-services") {
+    const names2 = Array.isArray(input.slice.worker_services) ? input.slice.worker_services : [];
+    const kept = [...new Set(names2.map((n) => typeof n === "string" ? n.trim() : "").filter(Boolean))];
+    if (kept.length) next.worker_services = kept;
+    else delete next.worker_services;
   } else if (input.sliceType === "worker-runtime") {
     const inManager = input.slice.approvals_in_manager;
     if (inManager === true) next.approvals_in_manager = true;
@@ -3851,6 +3892,63 @@ function checkManagerQuestion(input) {
   return { allow: false, reason: managerQuestionRefusal() };
 }
 
+// src/core/worker-services.ts
+function firstLine(r) {
+  return String(r.error || r.stderr || `exit ${r.status}`).trim().split("\n").map((l) => l.trim()).filter(Boolean).pop() ?? `exit ${r.status}`;
+}
+function linesOf(stdout) {
+  return String(stdout).split("\n").map((l) => l.trim()).filter(Boolean);
+}
+function projectContainers(docker, project, all) {
+  const r = docker(["ps", ...all ? ["-a"] : [], "-q", "--filter", `label=${COMPOSE_PROJECT_LABEL}=${project}`]);
+  if (r.error || r.status !== 0) return { ids: null, reason: firstLine(r) };
+  return { ids: linesOf(r.stdout) };
+}
+function removeWorkerServices(docker, project) {
+  const out = { ok: true, containers: 0, volumes: 0, networks: 0 };
+  const filter = ["--filter", `label=${COMPOSE_PROJECT_LABEL}=${project}`];
+  const fail = (reason) => {
+    out.ok = false;
+    out.reason ??= reason;
+  };
+  const containers = projectContainers(docker, project, true);
+  if (containers.ids === null) {
+    fail(containers.reason);
+    return out;
+  }
+  if (containers.ids.length) {
+    const r = docker(["rm", "-f", "-v", ...containers.ids]);
+    if (r.error || r.status !== 0) fail(firstLine(r));
+    else out.containers = containers.ids.length;
+  }
+  for (const kind of ["volume", "network"]) {
+    const ls = docker([kind, "ls", "-q", ...filter]);
+    if (ls.error || ls.status !== 0) {
+      fail(firstLine(ls));
+      continue;
+    }
+    const ids2 = linesOf(ls.stdout);
+    if (!ids2.length) continue;
+    const rm = docker([kind, "rm", ...ids2]);
+    if (rm.error || rm.status !== 0) fail(firstLine(rm));
+    else if (kind === "volume") out.volumes = ids2.length;
+    else out.networks = ids2.length;
+  }
+  return out;
+}
+function formatServicesRemoval(project, r) {
+  const parts = [
+    r.containers ? `${r.containers} container${r.containers > 1 ? "s" : ""}` : "",
+    r.volumes ? `${r.volumes} volume${r.volumes > 1 ? "s" : ""}` : "",
+    r.networks ? `${r.networks} network${r.networks > 1 ? "s" : ""}` : ""
+  ].filter(Boolean);
+  const done = parts.length ? `removed the services of ${project} (${parts.join(", ")})` : "";
+  if (r.ok) return done ? `${done}
+` : "";
+  return `${done ? `${done}; ` : ""}could not remove the services of ${project}: ${r.reason}
+`;
+}
+
 // src/core/epic-boundary.ts
 var import_node_child_process = require("node:child_process");
 var import_node_fs21 = __toESM(require("node:fs"), 1);
@@ -4086,25 +4184,25 @@ var COPY_LIMITS = {
 // src/core/landing.ts
 var AUTO_COMMIT_SUBJECT = "chore: commit generated files left in the main checkout before a task merge";
 var literal = (paths) => paths.map((p) => `:(top,literal)${p}`);
-var firstLine = (r) => (r.err || r.out || "git refused").trim().split("\n")[0];
+var firstLine2 = (r) => (r.err || r.out || "git refused").trim().split("\n")[0];
 function commitAutoPaths(git2, top, paths, subject = AUTO_COMMIT_SUBJECT) {
   const before = git2(top, ["rev-parse", "HEAD"]);
-  if (!before.ok) return { ok: false, reason: firstLine(before) };
+  if (!before.ok) return { ok: false, reason: firstLine2(before) };
   const index = git2(top, ["ls-files", "-s", "-z", "--full-name", "--", ...literal(paths)]);
-  if (!index.ok) return { ok: false, reason: firstLine(index) };
+  if (!index.ok) return { ok: false, reason: firstLine2(index) };
   const tracked = new Set(
     index.out.split("\0").filter(Boolean).map((line) => /\t([\s\S]+)$/.exec(line)?.[1])
   );
   const fresh = paths.filter((p) => !tracked.has(p) && import_node_fs23.default.existsSync(import_node_path21.default.join(top, p)));
   if (fresh.length) {
     const added = git2(top, ["add", "--", ...literal(fresh)]);
-    if (!added.ok) return { ok: false, reason: firstLine(added) };
+    if (!added.ok) return { ok: false, reason: firstLine2(added) };
   }
   const body = paths.map((p) => `- ${p}`).join("\n");
   const made = git2(top, ["commit", "-m", subject, "-m", body, "--", ...literal(paths)]);
   if (!made.ok) {
     if (fresh.length) git2(top, ["rm", "--cached", "-q", "--", ...literal(fresh)]);
-    return { ok: false, reason: firstLine(made) };
+    return { ok: false, reason: firstLine2(made) };
   }
   const sha = git2(top, ["rev-parse", "HEAD"]).out.trim();
   const entries = index.out.split("\0").filter(Boolean);
@@ -5482,6 +5580,7 @@ function judgeHandedMerge(input) {
   formatOpenManagerPlan,
   formatPostMortemReview,
   formatReady,
+  formatServicesRemoval,
   gateManagerApproval,
   handedMergeCommand,
   herdrPaneRunner,
@@ -5533,6 +5632,7 @@ function judgeHandedMerge(input) {
   parseEscalationAnswer,
   parseEscalationAnswers,
   parseTestRecord,
+  parseWorkerServices,
   planHostVerify,
   planTrust,
   prefilledMarkedAnswer,
@@ -5562,6 +5662,7 @@ function judgeHandedMerge(input) {
   releaseMergeTurn,
   removeLandedTaskModules,
   removeWorker,
+  removeWorkerServices,
   renamedManagerHint,
   reportCommandFor,
   resolveApprovalsInManager,
@@ -5573,6 +5674,7 @@ function judgeHandedMerge(input) {
   reviewPostMortem,
   runEpicBoundary,
   sameCommit,
+  servicesProjectName,
   setManager,
   shaCandidates,
   showEpic,

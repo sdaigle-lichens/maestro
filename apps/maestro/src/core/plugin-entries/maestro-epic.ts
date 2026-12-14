@@ -131,6 +131,10 @@ export { resolveManagerPlainQuestions } from "../config.js";
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).
 export { isContainerWorker, refreshRuntimeWords, WORKER_BASE_ENV } from "../worker-runtime.js";
 
+// `287`: `finish-worker` removes a Docker worker's compose services with their volumes (runner injected).
+export { parseWorkerServices, servicesProjectName } from "../worker-runtime.js";
+export { removeWorkerServices, formatServicesRemoval } from "../worker-services.js";
+
 export { runEpicBoundary, formatBoundary, recordEpicBase } from "../epic-boundary.js";
 
 // `170`: `report` refuses a done report that names no commit on the task's branch. The git runner

@@ -252,6 +252,7 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
   the shared `isValidPaneId` is unchanged. Whether the post-mortem was recorded is enforced by the skill text
   only, not the code. What a running container does when its pane closes is not confirmed yet; it is watched
   on the first real use.
+- **Compose services (`287`).** `finish-worker` removes the worker's compose project (containers, volumes, networks) before its worktree step, even when the worktree is kept. `prune` removes the services of a worker no longer recorded (stopping them if they run) and keeps a recorded or running one. A normal exit stops them and keeps data. `close-worker` must run before `finish-worker`, which drops the pane id. Mechanism: `workers-and-landing`'s container sub-concept.
 - **`finish-worker <slug> <name>`** (`maestro-epic.cjs`, `finishWorker`) records a worker whose session the
   user confirmed stopped, or whose pane `close-worker` closed. It sets `EpicWorker.finished_at` and drops `pane`. `showEpic` moves it to
   `finishedWorkers`, so `show` no longer lists it as active; `readyTasks` stops counting its task as recorded.

@@ -177,6 +177,11 @@ function mergeSlice(current, input) {
     const env = creds?.env ?? {};
     if (dir) next.worker_credentials = { dir, ...Object.keys(env).length ? { env: { ...env } } : {} };
     else delete next.worker_credentials;
+  } else if (input.sliceType === "worker-services") {
+    const names = Array.isArray(input.slice.worker_services) ? input.slice.worker_services : [];
+    const kept = [...new Set(names.map((n) => typeof n === "string" ? n.trim() : "").filter(Boolean))];
+    if (kept.length) next.worker_services = kept;
+    else delete next.worker_services;
   } else if (input.sliceType === "worker-runtime") {
     const inManager = input.slice.approvals_in_manager;
     if (inManager === true) next.approvals_in_manager = true;

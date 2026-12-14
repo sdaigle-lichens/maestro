@@ -57,6 +57,8 @@
 //       `238`: it also removes the worker's task worktree and branch task-NNN, which `merge` keeps while the worker
 //       is recorded (its session log is there until the post-mortem). Only a clean worktree and a branch merged into
 //       the main checkout's HEAD go; anything else stays, named with the command to remove it yourself.
+//       `287`: for a Docker worker it also removes the worker's compose services (`worker_services`) with their
+//       volumes, even when its worktree is kept. Nothing is printed when it had none.
 //   node maestro-epic.cjs of <NNN-task.md>
 //       Prints the slug of the epic the task belongs to, or nothing (exit 0) when it belongs to none.
 //       `303`: exits 1 with one stderr line naming the tracker when status.json is missing or cannot be
@@ -381,6 +383,34 @@ function readProjectConfig() {
   return null;
 }
 
+// `287`: removes a finished Docker worker's compose service project (containers, volumes, networks). Prints
+// nothing when it has none, and a docker failure only when `worker_services` is set, so a project without
+// services finishes a worker exactly as before.
+function removeWorkerServicesOf(name) {
+  const project = epics.servicesProjectName(mainCheckoutRoot(projectDir), name);
+  const result = epics.removeWorkerServices((args) => {
+    try {
+      const stdout = execFileSync("docker", args, {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: 60000,
+      });
+      return { status: 0, stdout: String(stdout || ""), stderr: "" };
+    } catch (err) {
+      return {
+        status: typeof err.status === "number" ? err.status : null,
+        stdout: String(err.stdout || ""),
+        stderr: String(err.stderr || ""),
+        error: typeof err.status === "number" ? undefined : String(err.message),
+      };
+    }
+  }, project);
+  const configured = (readProjectConfig() || {}).worker_services !== undefined;
+  if (!result.ok && !configured && !result.containers && !result.volumes && !result.networks) return "";
+  const line = epics.formatServicesRemoval(project, result);
+  return line ? `Maestro epic: ${line}` : "";
+}
+
 const { positional, flags } = parse(argv.slice(1));
 
 try {
@@ -506,14 +536,16 @@ try {
       // no longer active.
       const slug = need(positional[0], "finish-worker <slug> <name>");
       const name = need(positional[1], "finish-worker <slug> <name>");
-      const task = (
-        (epics.readEpicState(projectDir, slug) || { workers: [] }).workers.find((w) => w.name === name) || {}
-      ).task;
+      const recorded =
+        (epics.readEpicState(projectDir, slug) || { workers: [] }).workers.find((w) => w.name === name) || {};
+      const task = recorded.task;
       const finished = epics.finishWorker(projectDir, slug, name);
       process.stdout.write(
         `Maestro epic: worker "${name}" on "${slug}" is finished; its pane is no longer active` +
           `${finished && finished.removedTranscripts ? "; its kept conversation was removed" : ""}\n`
       );
+      // `287`: a Docker worker's compose services go with their volumes, whatever becomes of its worktree.
+      if (recorded.runtime === "docker") process.stdout.write(removeWorkerServicesOf(name));
       if (task) process.stdout.write(removeTaskCheckout(task));
       process.stdout.write(commitEpicState(slug, name));
       break;

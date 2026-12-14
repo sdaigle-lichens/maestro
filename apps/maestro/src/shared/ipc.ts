@@ -32,6 +32,7 @@ import type {
   MaestroWorkerRuntimeSlice,
   MaestroWorkerImageSlice,
   MaestroWorkerSecretsSlice,
+  MaestroWorkerServicesSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -175,6 +176,7 @@ export type {
   MaestroWorkerRuntimeSlice,
   MaestroWorkerImageSlice,
   MaestroWorkerSecretsSlice,
+  MaestroWorkerServicesSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -506,6 +508,16 @@ export interface WorkerSecretsData {
   invalid?: string;
 }
 
+/**
+ * `287`: the project's `worker_services` as the /maestro page edits it: compose service names of the main
+ * checkout's compose file, in order. Reads never reject: a stored value that fails `parseWorkerServices` reads
+ * back empty with its message in `invalid`. `set` re-validates the shape in main and rejects with its message.
+ */
+export interface WorkerServicesData {
+  services: string[];
+  invalid?: string;
+}
+
 /** `181`: the Docker daemon line of the readiness check. */
 export interface WorkerDockerReadiness {
   reachable: boolean;
@@ -618,6 +630,10 @@ export const IPC = {
   // them; `project:worker-secrets:set` validates and writes the `worker-secrets` slice.
   workerSecretsData: "data:worker-secrets",
   workerSecretsSet: "project:worker-secrets:set",
+  // `287`: a Docker worker's compose services (`worker_services`). `data:worker-services` reads them;
+  // `project:worker-services:set` validates the shape and writes the `worker-services` slice.
+  workerServicesData: "data:worker-services",
+  workerServicesSet: "project:worker-services:set",
   // `245`: opening a closed epic manager. `data:open-closed-managers` reads the resolved mode and
   // always-list; `project:open-closed-managers:set` writes the `open-closed-managers` slice (only
   // `open_closed_managers` and `open_closed_managers_always`) and returns what is now stored.
@@ -1004,6 +1020,16 @@ export interface MaestroApi {
        */
       set(value: Omit<WorkerSecretsData, "invalid">): Promise<WorkerSecretsData>;
     };
+    workerServices: {
+      /**
+       * `287`: set the OPEN project's `worker_services` (compose service names). Validated in main with
+       * `parseWorkerServices` (the shape only; whether each is a service of the main checkout's compose file is
+       * checked by the launcher at every launch); an invalid value rejects with its message and writes nothing.
+       * An empty list removes the key. Saves the `worker-services` slice and nothing else; returns what is now
+       * stored. Takes effect at the next launch or resume, with no image rebuild.
+       */
+      set(value: Omit<WorkerServicesData, "invalid">): Promise<WorkerServicesData>;
+    };
     openClosedManagers: {
       /**
        * `245`: set the OPEN project's `open_closed_managers` mode and `open_closed_managers_always`
@@ -1147,6 +1173,8 @@ export interface MaestroApi {
     workerImage(): Promise<WorkerImageData>;
     /** `285`: the open project's `worker_env_file` and `worker_credentials`. Never rejects; an invalid stored value reads empty with `invalid`. */
     workerSecrets(): Promise<WorkerSecretsData>;
+    /** `287`: the open project's `worker_services`. Never rejects; an invalid stored value reads empty with `invalid`. */
+    workerServices(): Promise<WorkerServicesData>;
     /**
      * `245`: the open project's RESOLVED `open_closed_managers` and `open_closed_managers_always`.
      * Never rejects: no project open, or absent values, read back `{ mode: "ask", always: [] }`.
