@@ -8,6 +8,10 @@
 // Twin: the stamp helpers in plugins/maestro/scripts/lib/maestro-tasks.cjs (hand-written, as that
 // file is). The stamp name must stay identical; test/core/shared-stamp-191.test.ts compares them.
 // `fs`/`path`/`crypto` only.
+//
+// `307`: also the one home of `sha256`, the full hex digest the install, the handoff-template sync and
+// the report-template sync compare files and recorded hashes with. It lives here because this module
+// imports node built-ins only (never `node:sqlite`), so any bundle can carry it.
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -15,9 +19,14 @@ import path from "node:path";
 
 export const STAMP_DIR = ".stamps";
 
+/** The hex SHA-256 of `data`. Recorded hashes and seeds are compared against it: never change it. */
+export function sha256(data: string | Buffer): string {
+  return crypto.createHash("sha256").update(data).digest("hex");
+}
+
 /** `<file name>.<first 20 hex of sha256 of the text>`. */
 export function stampName(file: string, text: string): string {
-  return `${path.basename(file)}.${crypto.createHash("sha256").update(text).digest("hex").slice(0, 20)}`;
+  return `${path.basename(file)}.${sha256(text).slice(0, 20)}`;
 }
 
 function stampsOf(file: string): string[] {

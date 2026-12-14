@@ -28,8 +28,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { createHash } from "node:crypto";
 import { readConfig, writeConfig } from "./config.js";
+import { sha256 } from "./shared-stamp.js";
 import { readAgentReportDefault, priorReportSeeds, DEFAULT_REPORT_DEFAULTS_DB_PATH } from "./report-defaults.js";
 import { isValidReportId } from "./report-resolution.js";
 import { decideSync, type SyncTracking } from "./sync-decision.js";
@@ -48,10 +48,6 @@ function reportFilePath(projectRoot: string, reportId: string): string {
   // `isValidReportId`. Callers filter their candidate list rather than relying on the throw.
   if (!isValidReportId(reportId)) throw new Error(`Invalid report id: ${String(reportId)}`);
   return path.join(reportsDir(projectRoot), `${reportId}.md`);
-}
-
-function sha256(s: string): string {
-  return createHash("sha256").update(s).digest("hex");
 }
 
 function writeReportFile(projectRoot: string, reportId: string, content: string): void {

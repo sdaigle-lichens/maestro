@@ -23,8 +23,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { createHash } from "node:crypto";
 import { readConfig, writeConfig } from "./config.js";
+import { sha256 } from "./shared-stamp.js";
 import { readHandoffDefault, DEFAULT_HANDOFF_DEFAULTS_DB_PATH } from "./handoff-defaults.js";
 import { handoffRoutes, handoffPairs, testHintRoutes } from "./handoff-routes.js";
 import { isValidHandoffId, PRIOR_SEEDS } from "./handoff-seeds.js";
@@ -39,10 +39,6 @@ export function handoffFilePath(projectRoot: string, handoffId: string): string 
   if (!isValidHandoffId(handoffId)) throw new Error(`Invalid handoff id: ${String(handoffId)}`);
   const [sender, receiver] = handoffId.split("/");
   return path.join(projectRoot, ".claude", "handoffs", sender, `${receiver}.md`);
-}
-
-function sha256(s: string): string {
-  return createHash("sha256").update(s).digest("hex");
 }
 
 /** No-op (returns all-empty) when the project has no `maestro.json` yet. */
