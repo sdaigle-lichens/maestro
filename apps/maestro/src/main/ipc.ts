@@ -20,6 +20,7 @@ import {
   resolveWorkerRuntime,
   resolveWorkerCodeMode,
   parseWorkerImage,
+  parseWorkerSecrets,
   resolveManagerApproval,
   resolveApprovalsInManager,
   resolveOpenClosedManagers,
@@ -174,6 +175,7 @@ import type {
   WorkerModelData,
   WorkerRuntimeData,
   WorkerImageData,
+  WorkerSecretsData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -712,6 +714,18 @@ export function registerIpc(): void {
     return { apt: parsed.setting.apt, rust: parsed.setting.rust ?? "" };
   });
 
+  // `285`: the project's `worker_env_file` and `worker_credentials`, as written. Never rejects: an invalid
+  // stored value reads empty with the `parseWorkerSecrets` message. Neither file is opened here.
+  ipcMain.handle(IPC.workerSecretsData, (): WorkerSecretsData => {
+    const empty: WorkerSecretsData = { envFile: "", credentialsDir: "", credentialsEnv: {} };
+    const projectRoot = currentRoot();
+    if (!projectRoot) return empty;
+    const parsed = parseWorkerSecrets(readConfig(projectRoot));
+    if (!parsed.ok) return { ...empty, invalid: parsed.message };
+    const { envFile, credentials } = parsed.setting;
+    return { envFile: envFile ?? "", credentialsDir: credentials?.dir ?? "", credentialsEnv: credentials?.env ?? {} };
+  });
+
   // `245`: the resolved closed-manager mode and always-list. Never rejects: no project reads the defaults.
   ipcMain.handle(IPC.openClosedManagersData, (): OpenClosedManagersData => {
     const projectRoot = currentRoot();
@@ -906,6 +920,40 @@ export function registerIpc(): void {
     });
     return { apt, rust: version ?? "" };
   });
+
+  // `285`: worker_env_file and worker_credentials. Re-validated here with the same `parseWorkerSecrets` the
+  // launcher runs (shape, reserved names, a path inside the repository or a task worktree); an invalid value
+  // rejects with its message and nothing is written. Existence is the launcher's check, at every launch.
+  ipcMain.handle(
+    IPC.workerSecretsSet,
+    async (
+      _e,
+      value: { envFile?: unknown; credentialsDir?: unknown; credentialsEnv?: unknown }
+    ): Promise<WorkerSecretsData> => {
+      const projectRoot = currentRoot();
+      if (!projectRoot) throw new Error("No project is open.");
+      const dir = typeof value?.credentialsDir === "string" ? value.credentialsDir.trim() : "";
+      const env = value?.credentialsEnv ?? {};
+      const hasEnv = typeof env === "object" && env !== null && Object.keys(env).length > 0;
+      const parsed = parseWorkerSecrets(
+        {
+          worker_env_file: value?.envFile,
+          worker_credentials: dir || hasEnv ? { dir, env } : undefined,
+        },
+        { repoRoot: mainCheckoutRoot(projectRoot), home: os.homedir() }
+      );
+      if (!parsed.ok) throw new Error(parsed.message);
+      const { envFile, credentials } = parsed.setting;
+      await saveConfig(projectRoot, {
+        sliceType: "worker-secrets",
+        slice: {
+          ...(envFile ? { worker_env_file: envFile } : {}),
+          ...(credentials ? { worker_credentials: { dir: credentials.dir, env: credentials.env } } : {}),
+        },
+      });
+      return { envFile: envFile ?? "", credentialsDir: credentials?.dir ?? "", credentialsEnv: credentials?.env ?? {} };
+    }
+  );
 
   // `181`: worker runtime + manager approval. One slice write (only those two fields) through the
   // same `mergeSlice` path as `worker_model`; the resolved pair now stored is returned. The payload is

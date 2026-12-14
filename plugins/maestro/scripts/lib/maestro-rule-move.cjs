@@ -165,6 +165,15 @@ function mergeSlice(current, input) {
         ...rust !== void 0 ? { rust } : {},
         ...node.length ? { node } : {}
       };
+  } else if (input.sliceType === "worker-secrets") {
+    const envFile = input.slice.worker_env_file?.trim();
+    if (envFile) next.worker_env_file = envFile;
+    else delete next.worker_env_file;
+    const creds = input.slice.worker_credentials;
+    const dir = creds?.dir?.trim();
+    const env = creds?.env ?? {};
+    if (dir) next.worker_credentials = { dir, ...Object.keys(env).length ? { env: { ...env } } : {} };
+    else delete next.worker_credentials;
   } else if (input.sliceType === "worker-runtime") {
     const inManager = input.slice.approvals_in_manager;
     if (inManager === true) next.approvals_in_manager = true;

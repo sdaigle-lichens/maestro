@@ -213,6 +213,19 @@ export interface MaestroConfigV3 {
    */
   worker_image?: { apt?: string[]; rust?: string; node?: string[] };
   /**
+   * `285`: an absolute or `~/` path to a file of `KEY=VALUE` lines, outside the repository and every task
+   * worktree, passed to a Docker worker's `docker run` with `--env-file` (no value in argv). Read at every
+   * launch and resume, never an image input. `checkWorkerSecrets` in `worker-runtime.ts` is the one reader.
+   */
+  worker_env_file?: string;
+  /**
+   * `285`: a host credentials folder (absolute or `~/`, outside the repository and every task worktree)
+   * mounted read-only at `/run/maestro-credentials` in a Docker worker, and `env`, variable names set to
+   * the container path of a file in it (`{ "AWS_SHARED_CREDENTIALS_FILE": "credentials" }`). Read at every
+   * launch and resume, never an image input. `checkWorkerSecrets` is the one reader.
+   */
+  worker_credentials?: { dir: string; env?: Record<string, string> };
+  /**
    * `245`: what a manager does after sending a `--needs-reply` note to an epic whose manager is not
    * live: "ask" the user (default; absent or any unknown value reads as "ask"), "auto" open it, or
    * "never" (the note waits). Written by the `open-closed-managers` slice;
@@ -305,6 +318,15 @@ export interface MaestroWorkerImageSlice {
 }
 
 /**
+ * The `worker-secrets` slice (`285`): writes only `worker_env_file` and `worker_credentials`. The caller
+ * validates with `parseWorkerSecrets` first; a blank path, or a blank credentials folder, removes its key.
+ */
+export interface MaestroWorkerSecretsSlice {
+  worker_env_file?: string;
+  worker_credentials?: { dir: string; env?: Record<string, string> };
+}
+
+/**
  * The `worker-runtime` slice (`181`): writes only `worker_runtime` and `manager_approval`. "host"
  * removes `worker_runtime` (host is the default, so a host project's file stays as it was); `false`
  * removes `manager_approval`. Anything else is read as "host" / `false`, the same strictness as the
@@ -370,6 +392,7 @@ export type ConfigSlice =
   | { sliceType: "worker-model"; slice: MaestroWorkerModelSlice }
   | { sliceType: "worker-runtime"; slice: MaestroWorkerRuntimeSlice }
   | { sliceType: "worker-image"; slice: MaestroWorkerImageSlice }
+  | { sliceType: "worker-secrets"; slice: MaestroWorkerSecretsSlice }
   | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice }
   | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice }
   | { sliceType: "manager-channels"; slice: MaestroManagerChannelsSlice }

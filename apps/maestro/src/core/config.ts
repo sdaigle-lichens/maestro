@@ -272,6 +272,17 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
         ...(rust !== undefined ? { rust } : {}),
         ...(node.length ? { node } : {}),
       };
+  } else if (input.sliceType === "worker-secrets") {
+    // `285`: only `worker_env_file` and `worker_credentials`. Already validated by the caller; a blank path
+    // or a blank folder is stored as absence, an empty `env` map is left out.
+    const envFile = input.slice.worker_env_file?.trim();
+    if (envFile) next.worker_env_file = envFile;
+    else delete next.worker_env_file;
+    const creds = input.slice.worker_credentials;
+    const dir = creds?.dir?.trim();
+    const env = creds?.env ?? {};
+    if (dir) next.worker_credentials = { dir, ...(Object.keys(env).length ? { env: { ...env } } : {}) };
+    else delete next.worker_credentials;
   } else if (input.sliceType === "worker-runtime") {
     // `194`: approvals_in_manager applies to host and docker workers alike, so the runtime never
     // drops it. Absent from the slice keeps the stored value; only boolean `true` is written.

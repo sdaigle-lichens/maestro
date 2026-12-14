@@ -1300,6 +1300,8 @@ function removeTaskWorkerModules(home, projectRoot, task) {
   }
   return removed;
 }
+var CONTAINER_CREDENTIALS_DIR = "/run/maestro-credentials";
+var ENV_FILE_MAX_BYTES = 1024 * 1024;
 var SCAN_MAX_BYTES = 8 * 1024 * 1024;
 var SECRET_FILE_PATTERNS = [
   "**/.env",
@@ -1310,6 +1312,10 @@ var SECRET_FILE_PATTERNS = [
   "**/*.pem",
   "**/id_rsa*",
   "**/.npmrc"
+];
+var CREDENTIALS_DIR_PATTERNS = [
+  `/${CONTAINER_CREDENTIALS_DIR}`,
+  `/${CONTAINER_CREDENTIALS_DIR}/**`
 ];
 function projectLabelFor(projectRoot) {
   return import_node_crypto3.default.createHash("sha256").update(projectRoot).digest("hex").slice(0, 12);
@@ -2040,6 +2046,15 @@ function mergeSlice(current, input) {
         ...rust !== void 0 ? { rust } : {},
         ...node.length ? { node } : {}
       };
+  } else if (input.sliceType === "worker-secrets") {
+    const envFile = input.slice.worker_env_file?.trim();
+    if (envFile) next.worker_env_file = envFile;
+    else delete next.worker_env_file;
+    const creds = input.slice.worker_credentials;
+    const dir = creds?.dir?.trim();
+    const env = creds?.env ?? {};
+    if (dir) next.worker_credentials = { dir, ...Object.keys(env).length ? { env: { ...env } } : {} };
+    else delete next.worker_credentials;
   } else if (input.sliceType === "worker-runtime") {
     const inManager = input.slice.approvals_in_manager;
     if (inManager === true) next.approvals_in_manager = true;

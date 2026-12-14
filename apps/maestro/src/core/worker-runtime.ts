@@ -622,6 +622,11 @@ export interface MountInput {
   agentFree?: boolean;
   /** `216`: the named docker volume holding the pnpm store, mounted at `CONTAINER_PNPM_STORE`. */
   pnpmStoreVolume?: string | null;
+  /**
+   * `285`: the host credentials folder (`worker_credentials.dir`, already checked by `checkWorkerSecrets`),
+   * mounted read-only as a whole directory at `CONTAINER_CREDENTIALS_DIR`. Only the agent's container gets it.
+   */
+  credentialsDir?: string | null;
 }
 
 /**
@@ -681,6 +686,9 @@ export function workerMounts(input: MountInput): Mount[] {
     for (const m of moduleMounts(input.worktreePath, input.modules.hostDir, input.modules.dirs)) mounts.push(m);
   if (input.pnpmStoreVolume)
     mounts.push({ source: input.pnpmStoreVolume, target: CONTAINER_PNPM_STORE, readonly: false });
+  // `285`: a whole folder, never single files, so a credential the host replaces by rename stays visible.
+  if (input.credentialsDir)
+    mounts.push({ source: input.credentialsDir, target: CONTAINER_CREDENTIALS_DIR, readonly: true });
   return mounts;
 }
 
@@ -934,6 +942,13 @@ export interface RunArgsInput {
   resumeSessionId?: string;
   /** `187`: start the worker with Code Mode on (`CODE_MODE_ENV=1`); absent or false changes nothing. `model` must already be a full id. */
   codeMode?: boolean;
+  /** `285`: the checked host path of `worker_env_file`, passed as `--env-file` (no value in argv). */
+  envFile?: string | null;
+  /**
+   * `285`: the `worker_credentials.env` map as `[name, file]` pairs; each name is set to the file's path
+   * under `CONTAINER_CREDENTIALS_DIR`. Used only when `mounts` carries the credentials folder.
+   */
+  credentialsEnv?: ReadonlyArray<readonly [string, string]>;
 }
 
 /**
@@ -991,6 +1006,13 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
+  // `285`: the credentials folder and the variables pointing into it; the env file by path, never by value.
+  if (o.mounts.some((m) => m.target === CONTAINER_CREDENTIALS_DIR)) {
+    args.push("-e", `${CREDENTIALS_DIR_ENV}=${CONTAINER_CREDENTIALS_DIR}`);
+    for (const [name, file] of o.credentialsEnv ?? [])
+      args.push("-e", `${name}=${path.posix.join(CONTAINER_CREDENTIALS_DIR, file)}`);
+  }
+  if (o.envFile) args.push("--env-file", o.envFile);
   for (const m of o.mounts) args.push("-v", mountArg(m));
   // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
   // settings override).
@@ -1008,6 +1030,340 @@ export function workerRunArgs(o: RunArgsInput): string[] {
 /** The worktree path for a task file name (`<repo>-task-NNN`), or null for a name with no number. */
 export function worktreeMountPath(repoRoot: string, filename: string): string | null {
   return worktreePathFor(repoRoot, filename);
+}
+
+// ------------------------------------------------------------------- worker secrets (`285`)
+
+/** `285`: the fixed container path of the credentials folder, outside the worker's `~/.claude`. */
+export const CONTAINER_CREDENTIALS_DIR = "/run/maestro-credentials";
+/** `285`: names `CONTAINER_CREDENTIALS_DIR` inside the container when the folder is mounted. */
+export const CREDENTIALS_DIR_ENV = "MAESTRO_CREDENTIALS_DIR";
+/** `285`: the two `maestro.json` keys, as every refusal names them. */
+export const WORKER_ENV_FILE_KEY = "worker_env_file";
+export const WORKER_CREDENTIALS_KEY = "worker_credentials";
+
+/** `285`: names a project setting may never set, whatever the launcher does. */
+export const RESERVED_ENV_NAMES: readonly string[] = ["HOME", "PATH", "NODE_PATH"];
+export const RESERVED_ENV_PREFIXES: readonly string[] = ["ANTHROPIC_", "CLAUDE_"];
+
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+/** A file inside the credentials folder: plain segments, no `..`, never absolute. */
+const CREDENTIAL_FILE = /^[\w.@+-]+(?:\/[\w.@+-]+)*$/;
+const ENV_FILE_MAX_BYTES = 1024 * 1024;
+
+/** `285`: the names given with `-e` before the image in a `docker run` argument list. */
+function envNamesOf(args: string[], tag: string): string[] {
+  const out: string[] = [];
+  const end = args.indexOf(tag);
+  for (let i = 0; i < (end < 0 ? args.length : end); i += 1)
+    if (args[i] === "-e" && i + 1 < args.length) out.push(args[i + 1]!.split("=")[0]!);
+  return out;
+}
+
+/**
+ * `285`: every variable name the launcher's own `docker run` argument lists set (the agent, prepare and
+ * install steps), read off the real builders with every optional part switched on. A variable added to
+ * a builder is reserved without a hand-kept list. Sorted, de-duplicated.
+ */
+export function launcherEnvNames(): string[] {
+  const tag = "maestro-reserved-probe:tag";
+  const repoRoot = "/probe/repo";
+  const worktreePath = "/probe/repo-task-1";
+  const mounts: Mount[] = [
+    CONTAINER_APPROVALS_DIR,
+    containerTranscriptDir(repoRoot),
+    CONTAINER_PNPM_STORE,
+    CONTAINER_CREDENTIALS_DIR,
+  ].map((target) => ({ source: "/probe/source", target, readonly: true }));
+  const names = [
+    ...envNamesOf(
+      workerRunArgs({
+        tag,
+        name: "probe",
+        taskRel: ".claude/maestro-tasks/1-probe.md",
+        repoRoot,
+        mounts,
+        gitIdentity: { name: "probe", email: "probe" },
+        baseCommit: "probe",
+        codeMode: true,
+      }),
+      tag
+    ),
+    ...envNamesOf(
+      workerPrepareArgs({ tag, name: "probe", filename: "1-probe.md", repoRoot, mounts, baseCommit: "probe" }),
+      tag
+    ),
+    ...envNamesOf(workerInstallArgs({ tag, name: "probe", worktreePath, mounts, command: ["true"] }), tag),
+  ];
+  return [...new Set(names)].sort();
+}
+
+/**
+ * `285`: why `name` may not come from `worker_env_file` or `worker_credentials.env`, or null when it may.
+ * Reserved: ANTHROPIC_*, CLAUDE_*, HOME, PATH, NODE_PATH, every name the launcher sets
+ * (`launcherEnvNames`) and the family of each (its first word through the first `_`: MAESTRO_*, GIT_*,
+ * npm_*); a launcher name with no `_` (CI) is reserved alone.
+ */
+export function reservedEnvReason(name: string, launcherNames: readonly string[] = launcherEnvNames()): string | null {
+  if (RESERVED_ENV_NAMES.includes(name) || RESERVED_ENV_PREFIXES.some((p) => name.startsWith(p)))
+    return `${name} is reserved (ANTHROPIC_*, CLAUDE_*, HOME, PATH and NODE_PATH never come from a project setting)`;
+  if (launcherNames.includes(name)) return `${name} is set by the worker launcher itself`;
+  for (const own of launcherNames) {
+    const cut = own.indexOf("_");
+    if (cut > 0 && name.startsWith(own.slice(0, cut + 1)))
+      return `${name} is in the ${own.slice(0, cut + 1)}* names the worker launcher sets (such as ${own})`;
+  }
+  return null;
+}
+
+export interface WorkerSecretsSetting {
+  /** `worker_env_file` as written (absolute or `~/`), or null. */
+  envFile: string | null;
+  /** `worker_credentials`: `dir` as written and the variable -> file map, or null. */
+  credentials: { dir: string; env: Record<string, string> } | null;
+}
+
+export type WorkerSecretsParse = { ok: true; setting: WorkerSecretsSetting } | { ok: false; message: string };
+
+/** `285`: `~/x` under `home`, an absolute path as it is (normalized). */
+export function expandSettingPath(value: string, home: string): string {
+  return path.normalize(value.startsWith("~/") ? path.join(home, value.slice(2)) : value);
+}
+
+function isSettingPath(value: string): boolean {
+  return path.isAbsolute(value) || value.startsWith("~/");
+}
+
+function realOr(p: string): string {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+
+/**
+ * `285`: the reason `p` may not hold secrets, or null: it is the repository or inside it, inside one of
+ * `worktrees`, or inside any `<repo>-task-<n>` sibling (a task worktree, registered or not). Symlinks are
+ * resolved where the path exists.
+ */
+export function protectedPathReason(p: string, repoRoot: string, worktrees: readonly string[] = []): string | null {
+  const real = realOr(p);
+  const inside = (root: string) => real === root || real.startsWith(root.endsWith(path.sep) ? root : root + path.sep);
+  const repo = realOr(repoRoot);
+  if (inside(repo)) return `is inside the repository ${repo}`;
+  for (const wt of worktrees) {
+    const r = realOr(wt);
+    if (inside(r)) return `is inside the task worktree ${r}`;
+  }
+  const first = path.relative(path.dirname(repo), real).split(path.sep)[0] ?? "";
+  const sibling = `${path.basename(repo)}-task-`;
+  if (first.startsWith(sibling) && /^\d+$/.test(first.slice(sibling.length)))
+    return `is inside the task worktree ${path.join(path.dirname(repo), first)}`;
+  return null;
+}
+
+/**
+ * `285`: the shape of `worker_env_file` and `worker_credentials` (no file is opened). With `ctx`, a path
+ * inside the repository or a task worktree is refused too (by name; nothing need exist). Blank or absent
+ * values read as not set. Every message names the setting; none holds a value from any file.
+ */
+export function parseWorkerSecrets(
+  raw: { worker_env_file?: unknown; worker_credentials?: unknown } | null | undefined,
+  ctx?: { repoRoot: string; home: string; worktrees?: readonly string[] }
+): WorkerSecretsParse {
+  const launcherNames = launcherEnvNames();
+  const where = (key: string, value: string) => {
+    if (!isSettingPath(value)) return `${key} must be an absolute path or start with ~/ (got "${value}")`;
+    if (!ctx) return null;
+    const why = protectedPathReason(expandSettingPath(value, ctx.home), ctx.repoRoot, ctx.worktrees);
+    return why ? `${key} (${value}) ${why}: keep secrets outside the repository and every task worktree` : null;
+  };
+  let envFile: string | null = null;
+  const e = raw?.worker_env_file;
+  if (e !== undefined && e !== null && !(typeof e === "string" && e.trim() === "")) {
+    if (typeof e !== "string") return { ok: false, message: `${WORKER_ENV_FILE_KEY} must be a path string` };
+    const refused = where(WORKER_ENV_FILE_KEY, e.trim());
+    if (refused) return { ok: false, message: refused };
+    envFile = e.trim();
+  }
+  let credentials: WorkerSecretsSetting["credentials"] = null;
+  const c = raw?.worker_credentials;
+  if (c !== undefined && c !== null) {
+    if (!isJsonObject(c))
+      return {
+        ok: false,
+        message: `${WORKER_CREDENTIALS_KEY} must be an object: { "dir": "<folder>", "env": { "NAME": "<file>" } }`,
+      };
+    const dir = typeof c.dir === "string" ? c.dir.trim() : "";
+    const envRaw = c.env ?? {};
+    if (!isJsonObject(envRaw))
+      return {
+        ok: false,
+        message: `${WORKER_CREDENTIALS_KEY}.env must map variable names to file names in the folder`,
+      };
+    if (!dir && Object.keys(envRaw).length)
+      return {
+        ok: false,
+        message: `${WORKER_CREDENTIALS_KEY}.env needs ${WORKER_CREDENTIALS_KEY}.dir, the folder its files are in`,
+      };
+    if (dir) {
+      const refused = where(`${WORKER_CREDENTIALS_KEY}.dir`, dir);
+      if (refused) return { ok: false, message: refused };
+      const env: Record<string, string> = {};
+      for (const [name, file] of Object.entries(envRaw)) {
+        if (!ENV_NAME.test(name))
+          return {
+            ok: false,
+            message: `${WORKER_CREDENTIALS_KEY}.env: "${name}" is not a variable name (letters, digits and _, not starting with a digit)`,
+          };
+        const reserved = reservedEnvReason(name, launcherNames);
+        if (reserved) return { ok: false, message: `${WORKER_CREDENTIALS_KEY}.env: ${reserved}` };
+        if (
+          typeof file !== "string" ||
+          !CREDENTIAL_FILE.test(file) ||
+          file.split("/").some((s) => s === "." || s === "..")
+        )
+          return {
+            ok: false,
+            message: `${WORKER_CREDENTIALS_KEY}.env.${name} must be a file name inside the folder (letters, digits, _ . @ + - and /, no ..)`,
+          };
+        env[name] = file;
+      }
+      credentials = { dir, env };
+    }
+  }
+  return { ok: true, setting: { envFile, credentials } };
+}
+
+export type EnvFileCheck = { ok: true; names: string[] } | { ok: false; line: number; reason: string };
+
+/**
+ * `285`: check the text of an env file against what `docker run --env-file` does with it, returning the
+ * variable names only. Blank lines and `#` comments are skipped (as docker does). Refused, by line number:
+ * an `export ` prefix, a line with no `=` (docker would copy that variable from the launcher's own
+ * environment), a malformed name, a quoted value (docker keeps the quotes), a reserved name. No reason
+ * ever quotes a value.
+ */
+export function checkEnvFileText(text: string, launcherNames: readonly string[] = launcherEnvNames()): EnvFileCheck {
+  const names: string[] = [];
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i]!.replace(/^[ \t]+/, "");
+    if (!line || line.startsWith("#")) continue;
+    const n = i + 1;
+    if (/^export[ \t]/.test(line))
+      return {
+        ok: false,
+        line: n,
+        reason: 'starts with "export ", which docker --env-file keeps as part of the name: write NAME=value',
+      };
+    const eq = line.indexOf("=");
+    if (eq < 0)
+      return {
+        ok: false,
+        line: n,
+        reason: "has no =: docker would copy that variable from the launcher's own environment: write NAME=value",
+      };
+    const name = line.slice(0, eq);
+    if (!ENV_NAME.test(name))
+      return {
+        ok: false,
+        line: n,
+        reason: "does not start with a variable name (letters, digits and _, not starting with a digit) followed by =",
+      };
+    const first = line.charAt(eq + 1);
+    if (first === '"' || first === "'")
+      return {
+        ok: false,
+        line: n,
+        reason: `quotes the value of ${name}: docker --env-file keeps the quotes as part of the value; remove them`,
+      };
+    const reserved = reservedEnvReason(name, launcherNames);
+    if (reserved) return { ok: false, line: n, reason: reserved };
+    names.push(name);
+  }
+  return { ok: true, names: [...new Set(names)] };
+}
+
+export interface WorkerSecretsContext {
+  repoRoot: string;
+  home: string;
+  /** Every registered worktree of the repository (`git worktree list`), main checkout included or not. */
+  worktrees?: readonly string[];
+}
+
+export type WorkerSecretsCheck =
+  | {
+      ok: true;
+      /** The host path to pass as `--env-file`, or null. */
+      envFile: string | null;
+      /** The host folder to mount and the `[name, file]` pairs pointing into it, or null. */
+      credentials: { dir: string; env: Array<[string, string]> } | null;
+    }
+  | { ok: false; message: string };
+
+/**
+ * `285`: the one reader of `worker_env_file` and `worker_credentials`, run by the launcher at every launch
+ * and every resume, before docker is touched. On a refusal the message names the setting and the reason,
+ * ends with "the worker was not started", and never holds a value read from the env file. With neither
+ * setting it returns `{ ok: true, envFile: null, credentials: null }` and the run arguments are unchanged.
+ */
+export function checkWorkerSecrets(
+  cfg: { worker_env_file?: unknown; worker_credentials?: unknown } | null | undefined,
+  ctx: WorkerSecretsContext
+): WorkerSecretsCheck {
+  const stop = (message: string): WorkerSecretsCheck => ({
+    ok: false,
+    message: `${message}; the worker was not started`,
+  });
+  const parsed = parseWorkerSecrets(cfg, ctx);
+  if (!parsed.ok) return stop(parsed.message);
+  const launcherNames = launcherEnvNames();
+  const { setting } = parsed;
+  const statOf = (p: string): fs.Stats | null => {
+    try {
+      return fs.statSync(p);
+    } catch {
+      return null;
+    }
+  };
+  let envFile: string | null = null;
+  let envNames: string[] = [];
+  if (setting.envFile) {
+    const p = expandSettingPath(setting.envFile, ctx.home);
+    const label = `${WORKER_ENV_FILE_KEY} (${p})`;
+    const st = statOf(p);
+    if (!st) return stop(`${label} does not exist`);
+    if (!st.isFile()) return stop(`${label} is not a regular file`);
+    if (st.size > ENV_FILE_MAX_BYTES) return stop(`${label} is larger than 1 MiB`);
+    let text: string;
+    try {
+      text = fs.readFileSync(p, "utf8");
+    } catch {
+      return stop(`${label} cannot be read`);
+    }
+    const checked = checkEnvFileText(text, launcherNames);
+    if (!checked.ok) return stop(`${label} line ${checked.line} ${checked.reason}`);
+    envFile = p;
+    envNames = checked.names;
+  }
+  let credentials: { dir: string; env: Array<[string, string]> } | null = null;
+  if (setting.credentials) {
+    const dir = expandSettingPath(setting.credentials.dir, ctx.home);
+    const label = `${WORKER_CREDENTIALS_KEY}.dir (${dir})`;
+    const st = statOf(dir);
+    if (!st) return stop(`${label} does not exist`);
+    if (!st.isDirectory()) return stop(`${label} is not a directory`);
+    const env = Object.entries(setting.credentials.env).sort(([a], [b]) => a.localeCompare(b));
+    const both = env.map(([name]) => name).filter((name) => envNames.includes(name));
+    if (both.length)
+      return stop(
+        `${both.join(", ")} set by both ${WORKER_ENV_FILE_KEY} and ${WORKER_CREDENTIALS_KEY}.env: keep each name in one of them`
+      );
+    credentials = { dir, env };
+  }
+  return { ok: true, envFile, credentials };
 }
 
 // ------------------------------------------------------------------------------- the token
@@ -1597,9 +1953,21 @@ export const SECRET_FILE_PATTERNS: readonly string[] = [
   "**/.npmrc",
 ];
 
-/** `233`: the Read and Edit deny rules for {@link SECRET_FILE_PATTERNS}. */
+/**
+ * `285`: the credentials folder's container path as permission-rule patterns (`//` marks an absolute
+ * path). Always baked in, whether or not a project sets `worker_credentials`, so the setting never changes
+ * the image tag; adding them changed it once.
+ */
+export const CREDENTIALS_DIR_PATTERNS: readonly string[] = [
+  `/${CONTAINER_CREDENTIALS_DIR}`,
+  `/${CONTAINER_CREDENTIALS_DIR}/**`,
+];
+
+/** `233`: the Read and Edit deny rules for {@link SECRET_FILE_PATTERNS}, and `285`'s {@link CREDENTIALS_DIR_PATTERNS}. */
 export function secretFileDenyRules(): string[] {
-  return ["Read", "Edit"].flatMap((tool) => SECRET_FILE_PATTERNS.map((p) => `${tool}(${p})`));
+  return ["Read", "Edit"].flatMap((tool) =>
+    [...SECRET_FILE_PATTERNS, ...CREDENTIALS_DIR_PATTERNS].map((p) => `${tool}(${p})`)
+  );
 }
 
 /**

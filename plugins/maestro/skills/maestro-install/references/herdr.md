@@ -206,6 +206,52 @@ The rules live in the image. The image tag changes with the plugin version and w
 after you update the plugin, run step 1 again to build the new image. If your launcher still reuses an old
 image, force a rebuild: `docker image rm <tag>`, then run step 1 again.
 
+### Temporary credentials from the host (opt-in)
+
+A worker gets nothing from your host unless you set one of these two keys in `.claude/maestro.json`.
+Both are read at every launch and every resume, so a change takes effect at the next resume with no
+image rebuild.
+
+| Key | Shape | What the worker gets |
+| --- | --- | --- |
+| `worker_env_file` | a path, absolute or `~/` | each `KEY=VALUE` line of that file as an environment variable (passed as `docker run --env-file`, so no value appears in a command line) |
+| `worker_credentials` | `{ "dir": "<folder>", "env": { "NAME": "<file>" } }` | the whole folder, read-only, at `/run/maestro-credentials`; each `NAME` is set to `/run/maestro-credentials/<file>` |
+
+`env` is optional. The folder and the env file must each sit outside the repository and every task
+worktree, and a name must not be set by both keys.
+
+**Env file for AWS.** Write the short-lived credentials on the host, then point the key at the file:
+
+```bash
+aws configure export-credentials --format env-no-export > <file>
+```
+
+**Folder for files that must be refreshed.** Short-lived credentials can expire during a long
+ticket. Put the file in the folder, and refresh it by writing the new version beside the old one and
+then renaming it over the old name. The mount is of the whole folder, so the running worker sees the
+new file without a restart:
+
+```json
+"worker_credentials": { "dir": "~/.config/maestro/creds", "env": { "AWS_SHARED_CREDENTIALS_FILE": "credentials" } }
+```
+
+Inside the worker, use the variable and let the tool read the file. The secret guard refuses any
+command that names the folder path or `MAESTRO_CREDENTIALS_DIR`, so do not `cat` or copy the file
+by its path. Then run `aws sts get-caller-identity` as usual.
+
+A refused key stops the launch and says which setting failed and why (a missing path, a path inside
+the repository, a reserved variable name, or an env-file line in an unsupported form such as
+`export ` or a quoted value, reported by line number). The message never shows a value.
+
+Reserved names, which a key may not set: `ANTHROPIC_*`, `CLAUDE_*`, `HOME`, `PATH`, `NODE_PATH`, and
+the names the launcher sets itself (`MAESTRO_*`, `GIT_*`, `npm_*`, `CI`).
+
+**Limits:**
+
+- Every subagent in the container sees these variables, and a command such as `env` prints them.
+- They may appear in kept conversation transcripts.
+- So use only temporary credentials with the least privilege the worker needs.
+
 ## If herdr is missing, unreachable or not around the manager
 
 Nothing fails. This covers herdr not being installed, the server not running, the sandbox blocking
