@@ -2076,10 +2076,14 @@
       "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md"
     ],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "795b4733a6cfc0e37872fc08f1b3d51fc6de87d9",
+      "at": "2026-12-14T03:06:09.584Z"
+    }
   },
   "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md"
     ],
