@@ -1512,21 +1512,21 @@
     },
     {
       "_key": "a617755ad1740f95e5f9ad64dca61beb",
-      "purpose": "Builds the ordered bind-mount list for a worker container: the repo read-only, then the shared writable folders, read-only overrides (with filtered settings copies), the git writable directories, the worktrees registration folder with the worker's own entry writable over it, read-only ref-guard files, the task worktree, the approvals folder, the kept-conversation folder, node_modules overlays and the pnpm store. If the worker's own worktree entry is missing, it throws unless the step is agent-free, in which case the worktrees folder is mounted writable instead of read-only. The herdr socket is never mounted.",
+      "purpose": "Builds the ordered bind-mount list for a worker container: the repo read-only, the shared writable folders, read-only overrides (filtered settings copies), the git writable paths, the worktrees folder read-only with the worker's own entry writable over it, read-only ref-guard files, the task worktree, the approvals folder, the kept-conversation folder, node_modules overlays, the pnpm store and (285) the credentials folder read-only as a whole folder. A missing own worktree entry throws unless the step is agent-free. Order matters: a later mount wins.",
       "inputs": [
-        "input: MountInput with the repo root, an existence check, filtered settings copies, worktree and approvals paths, transcript and module folders, the pnpm store volume, and the default branch"
+        "input: MountInput"
       ],
       "outputs": [
-        "Mount[] in order, where a later mount wins over an earlier one on the same target"
+        "Mount[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "mounts",
-        "worker-container"
+        "container-mounts",
+        "read-only-repo"
       ],
       "sig_seen": "function workerMounts(input: MountInput): Mount[]",
-      "hash_seen": "20be0069f21a02cc5df2c1b44f6d5c9c11d5f5b2df6671847698dae0f929734b"
+      "hash_seen": "7f0d1874c11647e72fd1f2ddd507a007e7de75a1ee4936057140de8a1d0bc718"
     },
     {
       "_key": "a6bd14a5ecb3d46808b3afee2d860281",
@@ -2252,21 +2252,22 @@
     },
     {
       "_key": "f89c7996d84a22f3781b65dbfc254a15",
-      "purpose": "Assembles the docker run argument list that starts a worker container. The token goes in as a bare -e name so its value stays out of argv and logs. The list adds sandbox-off and guardrails-off settings, git config overrides, Code Mode, approvals, base commit, state-file and pnpm store env vars, the branch and worktree env vars for the reference guard, git identity, the volume mounts, then the claude command. A new run gets the /maestro task prompt, and a resumed run gets --resume with no prompt, so the prompt is not sent twice.",
+      "purpose": "Assembles the docker run arguments for a worker container: the token as a bare -e name, guardrails off, git config overrides, Code Mode, approvals, base commit, state-file and pnpm-store env, the branch and worktree env for the reference guard, git identity, the credentials variables and --env-file by path (285), and (287) the services network, compose-project label and MAESTRO_WORKER_SERVICES, then the mounts and the claude command. A resumed run gets --resume and no task prompt.",
       "inputs": [
-        "o: RunArgsInput with the worker name, repo root, task path, image tag, mounts, Code Mode flag, model, resume session id, base commit and git identity"
+        "o: RunArgsInput"
       ],
       "outputs": [
-        "the string[] of docker run arguments, without the leading docker"
+        "string[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worker-container",
-        "launch"
+        "docker-run",
+        "no-secret-in-argv",
+        "worker-services"
       ],
       "sig_seen": "function workerRunArgs(o: RunArgsInput): string[]",
-      "hash_seen": "1571cd3e5f78e1e0df7586b69d3d9eb3827d0f08b6904eef9120a6b661a40918"
+      "hash_seen": "b061cbf5830091f6fb15cca33a9ef056bfd6dbb6e7465e8eea55519daa0ff5e3"
     },
     {
       "_key": "fa407bb375b255ebbf5f81ad53e083bf",
@@ -2319,6 +2320,10 @@
       "reason": "runEpicBoundary calls endBlocker on the end phase so that the end boundary is judged due or not-due against the epic's end conditions, instead of the start check."
     },
     {
+      "_key": "0137aab36ba015f11ea0a4211ceb235b",
+      "reason": "Names the worker's own worktree for the env var that redirects refused writes."
+    },
+    {
       "_key": "01d65511ad88f28ed3b8be0e9a5906dd",
       "reason": "workerMounts calls moduleMounts so the worker's node_modules folders are mounted after the worktree, and land over the host's own node_modules."
     },
@@ -2345,6 +2350,10 @@
     {
       "_key": "06d51c485e6bcc03a98f5a7e27953230",
       "reason": "planPrune uses sameImage to find images that a running container uses, so those images are recorded as kept."
+    },
+    {
+      "_key": "072e54b625bd1721e89081a35e208289",
+      "reason": "Returns the list of Mount records."
     },
     {
       "_key": "0781616a03d974215b3e20ae30ef3a00",
@@ -2459,6 +2468,10 @@
       "reason": "Runs the launcher's prune subcommand with build-cache and JSON flags, and waits for its result before the output is split."
     },
     {
+      "_key": "192977043c86876405f083f50bd40616",
+      "reason": "Names the container from the worker name."
+    },
+    {
       "_key": "1ae2f71729692dac0fcf2ae1eac9f9c5",
       "reason": "mergeTaskTrackers uses TrackerMap as the type of its base parameter, so the three inputs are typed as the same tracker shape."
     },
@@ -2567,6 +2580,10 @@
       "reason": "Defines the held predicate that tells whether a path is a never-commit file, which resetHeld and the later filters use."
     },
     {
+      "_key": "2de6629a3f42de2f956e8c769102fa92",
+      "reason": "Takes every launch input from one RunArgsInput."
+    },
+    {
       "_key": "2e27148fb5a8bab15852f0b05b4dcff2",
       "reason": "checkTargetCheckout calls dirtyTrackedPaths to list the tracked changes that decide whether the checkout is dirty."
     },
@@ -2607,6 +2624,10 @@
       "reason": "Return type reporting whether the checkout was restored, whether anything changed, and what differences remain."
     },
     {
+      "_key": "335b0be3e180cfaacda160d2892124ff",
+      "reason": "Adds the git config overrides that stop age-based worktree pruning."
+    },
+    {
       "_key": "342ebbd2381c0fbe81a9d027d799e191",
       "reason": "workerProjectSegment passes the project basename through safeSegment so that the folder part of the name is safe to use as a directory."
     },
@@ -2629,6 +2650,10 @@
     {
       "_key": "360351346b39ce6148df736164058228",
       "reason": "Finds the files the merge would overwrite, the tracker path included, so they are planned first as the overlap set."
+    },
+    {
+      "_key": "3674f0e1384df4dff8642450b61d1fd2",
+      "reason": "Turns each mount into its -v argument."
     },
     {
       "_key": "36b4226bec7bab366e45394f37849f20",
@@ -2819,6 +2844,10 @@
       "reason": "Resolves the worktree's top-level directory to a real path so it can be compared with the expected worktree."
     },
     {
+      "_key": "598bccd23f11926c2f434b97b06d5d1b",
+      "reason": "Points the herdr state-file env at the kept-conversation folder when it is mounted."
+    },
+    {
       "_key": "59cd1aaccd38fad61b2ea1b237059adc",
       "reason": "Types each entry as a FileCopy with a repo path and an index entry, so the saved copies carry what the restore needs."
     },
@@ -2901,6 +2930,10 @@
     {
       "_key": "631d314859ae8df02143e6cd24b7e5df",
       "reason": "Drops Maestro's own state files from the set of changes the commands are judged to have made."
+    },
+    {
+      "_key": "635b97089c11dbedc23fd8b40fc73b3a",
+      "reason": "Builds the command-line settings that turn the sandbox off and make the worktree readable."
     },
     {
       "_key": "637fc725d457e98dee7b734bc7ca6877",
@@ -2991,12 +3024,20 @@
       "reason": "workerRunArgs calls containerSettingsOverride to produce the --settings value for the in-container claude, which turns the sandbox off for that claude only."
     },
     {
+      "_key": "6f233e38520852056fcb6ecbe6f5f91a",
+      "reason": "Gives the settings override the worktree path to allow."
+    },
+    {
       "_key": "740ae9ea797759c144990126b46f401b",
       "reason": "Validates the stop name before any state is read or written, so a bad stop cannot create a pending escalation."
     },
     {
       "_key": "76e244f5f4d250df07fd510d7a020a01",
       "reason": "mergeTaskTrackers calls newestLanding when both sides changed a task, so the landing record kept is the later one by time."
+    },
+    {
+      "_key": "77ad468a3ddea9e8bb4187a456bd3789",
+      "reason": "The list starts with the read-only repository Mount."
     },
     {
       "_key": "77be8ba5e5380468ecf9af2fc1ad9012",
@@ -3103,6 +3144,10 @@
       "reason": "workerRunArgs spreads the result of containerGitConfigArgs into the run list, which adds the git config that stops age-based worktree pruning from removing a sibling worker's registration."
     },
     {
+      "_key": "847abae4a48dbad10cba9a98d648b727",
+      "reason": "Mounts the kept-conversation folder at its container path."
+    },
+    {
       "_key": "85770a0b152a767ebec5287d909ed18f",
       "reason": "Drops bookkeeping paths from the dirty-file entries unless they overlap the merge, so the manager's own state files are not reported as user changes."
     },
@@ -3169,6 +3214,10 @@
     {
       "_key": "963341a5669e406f929dba1dbcac223a",
       "reason": "The parameter type shows that sameImage compares a reference against one image record from the Docker listing."
+    },
+    {
+      "_key": "9641624c25025a8055737f6b290095b9",
+      "reason": "Adds the node_modules overlays after the worktree mount so they land over it."
     },
     {
       "_key": "966cc9a2113d43a9503c1edc2e2b7dcf",
@@ -3245,6 +3294,10 @@
     {
       "_key": "a3aaa534202e5af0805fc7bfe81f57d5",
       "reason": "Finds the base branch the pull request targets; a null result sends the function to the missing-base refusal."
+    },
+    {
+      "_key": "a45bdf23c0cc2b16c7f9c4b28c94119e",
+      "reason": "Takes every mount source and flag from one MountInput."
     },
     {
       "_key": "a5490c697b5e845a0e1b86ae1df6e2d4",
@@ -3437,6 +3490,10 @@
     {
       "_key": "c6349c46c54a54024494302c71ceb803",
       "reason": "gatherImageSpec uses hookPackagesFor to derive the npm packages needed by the pinned plugins' and the project's hook and script folders."
+    },
+    {
+      "_key": "c63a907fd0de6a416a4ce1eae8a96113",
+      "reason": "Names the one branch the reference guard lets this worker move."
     },
     {
       "_key": "c674a574af8366b469c6b0a76a7b2e53",
