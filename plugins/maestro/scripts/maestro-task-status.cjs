@@ -2892,7 +2892,8 @@ function showGit(top, ref, rel) {
 // included in it), or null when git cannot tell.
 function codeMovedBetween(top, from, to, prefix) {
   const lib = epicLibFor288();
-  const diff = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", from, to]);
+  // `314`: the closing `--` keeps a revision that is also a tracked path (`dev` beside `dev/`) unambiguous.
+  const diff = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", from, to, "--"]);
   if (!diff.ok) return null;
   return lib.movedOutsideBookkeeping(
     diff.out.split("\0").filter(Boolean),
@@ -2910,14 +2911,14 @@ function trustPlanFor({ filename, branch, top, prefix, runtime }) {
   const lib = epicLibFor288();
   const record = lib.readTestRecord(projectDir, filename);
   const slug = lib.epicSlugForTask(projectDir, filename);
-  const branchTip = gitTry(top, ["rev-parse", branch]).out;
+  const branchTip = gitTry(top, ["rev-parse", "--verify", "--quiet", `${branch}^{commit}`]).out;
   const pre = prefix ? `${prefix.replace(/\/+$/, "")}/` : "";
   let movedOutside = null;
   if (record && gitTry(top, ["merge-base", "--is-ancestor", record.base, "HEAD"]).ok)
     movedOutside = codeMovedBetween(top, record.base, "HEAD", prefix);
   // What the branch changes against the default branch, read from git and never from the report.
   const mergeBase = gitTry(top, ["merge-base", "HEAD", branch]).out;
-  const changed = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", mergeBase, branch])
+  const changed = gitTry(top, ["diff", "--no-renames", "--name-only", "-z", mergeBase, branch, "--"])
     .out.split("\0")
     .filter(Boolean);
   const settingsTexts = [];

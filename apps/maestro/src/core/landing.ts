@@ -335,7 +335,7 @@ export function landingRecordLine(result: LandingRecordCommit): string {
  */
 export function undoAutoCommit(git: GitRunner, top: string, commit: AutoCommit): boolean {
   if (git(top, ["rev-parse", "HEAD"]).out.trim() !== commit.sha) return false;
-  if (!git(top, ["reset", "--quiet", "--soft", commit.before]).ok) return false;
+  if (!git(top, ["reset", "--quiet", "--soft", commit.before, "--"]).ok) return false;
   const entries = new Map<string, string>();
   for (const line of commit.index) {
     const m = /^(\d+) ([0-9a-f]+) 0\t([\s\S]+)$/.exec(line);
@@ -652,7 +652,8 @@ export function snapshotCheckout(
       return entry;
     }
   };
-  const changed = diffNames(git, top, ["HEAD"]).filter((rel) => !isMaestroStatePath(rel, prefix));
+  // `314`: the closing `--` keeps a tracked file named HEAD from making the revision ambiguous.
+  const changed = diffNames(git, top, ["HEAD", "--"]).filter((rel) => !isMaestroStatePath(rel, prefix));
   return {
     head: git(top, ["rev-parse", "HEAD"]).out.trim(),
     midMerge: git(top, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok,

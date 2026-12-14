@@ -124,7 +124,7 @@ const REPO_DIFF_NAMES: readonly string[] = ["-c", "diff.relative=false", "diff",
  * NUL-separated name list survives it.
  */
 export function dirtyTrackedPaths(git: GitRunner, root: string): string[] | null {
-  const r = git(root, [...REPO_DIFF_NAMES, "HEAD"]);
+  const r = git(root, [...REPO_DIFF_NAMES, "HEAD", "--"]);
   if (!r.ok) return null;
   const prefix = projectPrefixFor(git, root);
   return [
@@ -177,7 +177,7 @@ export function isBookkeepingPath(rel: string, projectPrefix: string, trackerRel
  * not ignored), repo paths sorted. Read at the top level so a project below it sees the whole list.
  */
 export function bookkeepingChanges(git: GitRunner, top: string, projectPrefix: string, trackerRel: string): string[] {
-  const dirty = git(top, [...REPO_DIFF_NAMES, "HEAD"]);
+  const dirty = git(top, [...REPO_DIFF_NAMES, "HEAD", "--"]);
   const fresh = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z"]);
   const names = [dirty, fresh].flatMap((r) => (r.ok ? r.out.split("\0") : []));
   return [...new Set(names.map((rel) => rel.trim()).filter((rel) => rel !== ""))]
@@ -287,10 +287,12 @@ export function unwritablePaths(top: string, rels: string[]): string[] {
 
 /**
  * The repo paths (relative to the git top level, whatever `root` is) a checkout from `from` to `to`
- * rewrites (`git diff --name-only -z from to`), or `null`.
+ * rewrites (`git diff --name-only -z from to --`), or `null`. `314`: the closing `--` keeps a revision
+ * that is also a tracked path (a default branch `dev` beside a `dev/` folder) from being refused as
+ * ambiguous.
  */
 export function pathsChangedBetween(git: GitRunner, root: string, from: string, to: string): string[] | null {
-  const r = git(root, [...REPO_DIFF_NAMES, from, to]);
+  const r = git(root, [...REPO_DIFF_NAMES, from, to, "--"]);
   if (!r.ok) return null;
   return r.out.split("\0").filter((rel) => rel !== "");
 }
@@ -338,7 +340,7 @@ export function trackerRelPath(top: string, projectRoot: string): string {
 
 /** Tracked paths with staged or unstaged changes against HEAD in `top`, Maestro's state included. */
 export function locallyModifiedPaths(git: GitRunner, top: string): string[] | null {
-  const r = git(top, [...REPO_DIFF_NAMES, "HEAD"]);
+  const r = git(top, [...REPO_DIFF_NAMES, "HEAD", "--"]);
   if (!r.ok) return null;
   return [...new Set(r.out.split("\0").filter((rel) => rel !== ""))];
 }
@@ -399,7 +401,7 @@ export function overwrittenByMerge(
   except: readonly string[] = []
 ): OverwrittenPath[] | null {
   const local = locallyModifiedPaths(git, top);
-  const theirs = git(top, [...REPO_DIFF_NAMES, `HEAD...${branch}`]);
+  const theirs = git(top, [...REPO_DIFF_NAMES, `HEAD...${branch}`, "--"]);
   if (local === null || !theirs.ok) return null;
   const onBranch = new Set(theirs.out.split("\0").filter((rel) => rel !== ""));
   const hits = local.filter((rel) => onBranch.has(rel) && !except.includes(rel)).sort();
@@ -640,7 +642,7 @@ function ownCommitsOf(git: GitRunner, root: string, exclude: string[], branch: s
 
 /** True iff commit `sha`'s message names the task: `branch` (task-NNN) as a whole word, or `file`. */
 function namesTask(git: GitRunner, root: string, sha: string, branch: string | null, file: string): boolean {
-  const r = git(root, ["log", "-1", "--format=%B", sha]);
+  const r = git(root, ["log", "-1", "--format=%B", sha, "--"]);
   if (!r.ok) return false;
   if (r.out.includes(file)) return true;
   return branch !== null && new RegExp(`(?<![0-9A-Za-z_-])${branch}(?![0-9A-Za-z_])`).test(r.out);
