@@ -80,6 +80,320 @@ export function formatIgnoredNotice(list: string[], wtPath: string): string {
   );
 }
 
+// `310`: `worker-worktree` runs outside the sandbox (a plugin exclusion), on a worktree a worker may
+// already have changed. Every write, removal or re-pointing it makes inside the worktree goes through
+// these helpers, which refuse a symlink at the path or at any folder between the worktree and it, so
+// nothing is written through a link to a place outside the worktree, also a link swapped in after the
+// check (the race note above `procFd` says how, and where that is narrowed, not closed). A refusal names the link; the
+// caller reports the worktree NOT ready. A link at the path that is only REPLACED (re-pointed, never
+// written through) is not refused: removing a link changes nothing at its target.
+
+/** A write the prepare step refused because a symlink sits at `link` (the path or a folder above it). */
+export class WorktreeLinkRefusal extends Error {
+  readonly link: string;
+  constructor(link: string, what = "a symlink") {
+    super(`${link} is ${what}, so nothing was written through it`);
+    this.name = "WorktreeLinkRefusal";
+    this.link = link;
+  }
+}
+
+/** Is `err` a `WorktreeLinkRefusal`? By name, so it holds across bundle copies. */
+export function isLinkRefusal(err: unknown): err is WorktreeLinkRefusal {
+  return !!err && typeof err === "object" && (err as Error).name === "WorktreeLinkRefusal";
+}
+
+/**
+ * The first symlink at or above `target`, strictly below `root` (the worktree), or null when there is
+ * none. A `target` outside `root` is returned as is: nothing outside the worktree is written. The walk
+ * stops at the first missing component (everything below it does not exist yet).
+ */
+export function linkOnTheWay(root: string, target: string): string | null {
+  const rel = path.relative(root, target);
+  if (rel === "") return null;
+  if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return target;
+  let cur = root;
+  for (const part of rel.split(path.sep)) {
+    cur = path.join(cur, part);
+    let st: fs.Stats;
+    try {
+      st = fs.lstatSync(cur);
+    } catch {
+      return null;
+    }
+    if (st.isSymbolicLink()) return cur;
+  }
+  return null;
+}
+
+function refuseLinkOnTheWay(root: string, target: string): void {
+  const link = linkOnTheWay(root, target);
+  if (link) throw new WorktreeLinkRefusal(link);
+}
+
+// The parent-folder race. A check of each folder, then an act by path, leaves a window: a live worker can
+// rename `<wt>/.claude` and put a link there between the two, and O_NOFOLLOW guards only the last
+// component. So every act below runs inside `inFolder`: the folder is opened (no-follow) as a file
+// descriptor, the descriptor is confirmed to be that folder inside the worktree, and the act then names
+// its entry through `/proc/self/fd/<fd>/<name>`, which the kernel resolves through the open folder, never
+// through the path again. A file is opened the same way, confirmed (`confirmFd`, a single link, a regular
+// file), and only then truncated, written or read. A folder copy (`copyTreeNoFollow`) and a removal
+// (`removeNoFollow`) go one entry at a time through the same confirmed folders, never by a recursive
+// call that walks by path. The worktree folder itself is never resolved (`rootReal`), so a swap of it is
+// caught too; only the folders ABOVE the worktree are trusted. Without `/proc/self/fd` (macOS) the confirmation
+// compares the descriptor with a fresh no-follow walk, but the act still goes by path: there the race is
+// narrowed, not closed (an accepted limit, recorded in guard-design).
+
+/** `/proc/self/fd` resolves through an open descriptor (Linux); computed once. */
+let procFdCache: boolean | undefined;
+function procFd(): boolean {
+  if (procFdCache === undefined) {
+    try {
+      procFdCache = process.platform === "linux" && fs.statSync("/proc/self/fd").isDirectory();
+    } catch {
+      procFdCache = false;
+    }
+  }
+  return procFdCache;
+}
+
+/**
+ * The worktree's expected real path: its parent's real path plus its own name. The worktree folder itself
+ * is never resolved, so a worktree folder swapped for a link fails the descriptor check instead of
+ * becoming the expected path.
+ */
+function rootReal(root: string): string {
+  return path.join(fs.realpathSync(path.dirname(root)), path.basename(root));
+}
+
+/** Test seam: called inside `inFolder` after the folder is confirmed and before the act. */
+let afterFolderCheck: ((dir: string) => void) | null = null;
+export function setAfterFolderCheckForTests(hook: ((dir: string) => void) | null): void {
+  afterFolderCheck = hook;
+}
+
+const errCode = (err: unknown): string | undefined => (err as NodeJS.ErrnoException)?.code;
+
+/** Refuse unless `fd` is open on `p` itself, inside the worktree `root`, reached through no link. */
+function confirmFd(root: string, p: string, fd: number): void {
+  if (procFd()) {
+    let actual: string | null = null;
+    try {
+      actual = fs.readlinkSync(`/proc/self/fd/${fd}`);
+    } catch {
+      // unreadable: refused below
+    }
+    if (actual !== path.join(rootReal(root), path.relative(root, p))) throw new WorktreeLinkRefusal(p);
+    return;
+  }
+  refuseLinkOnTheWay(root, p);
+  const open = fs.fstatSync(fd);
+  const now = fs.lstatSync(p);
+  if (open.dev !== now.dev || open.ino !== now.ino) throw new WorktreeLinkRefusal(p);
+}
+
+/**
+ * Run `act` with the folder `dir` (the worktree or a folder below it) open and confirmed; `at(name)` is
+ * the path of its entry `name` through the open folder. A link at `dir` or above it is refused.
+ */
+function inFolder<T>(root: string, dir: string, act: (at: (name: string) => string) => T): T {
+  refuseLinkOnTheWay(root, dir);
+  let fd: number;
+  try {
+    fd = fs.openSync(dir, fs.constants.O_RDONLY | (fs.constants.O_DIRECTORY ?? 0) | (fs.constants.O_NOFOLLOW ?? 0));
+  } catch (err) {
+    // O_DIRECTORY on a link fails ENOTDIR; the worktree folder itself is not part of `linkOnTheWay`.
+    const isLink = () =>
+      linkOnTheWay(root, dir) !== null || fs.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink();
+    if (errCode(err) === "ELOOP" || (errCode(err) === "ENOTDIR" && isLink())) throw new WorktreeLinkRefusal(dir);
+    throw err;
+  }
+  try {
+    confirmFd(root, dir, fd);
+    if (afterFolderCheck) afterFolderCheck(dir);
+    const pinned = fd;
+    return act(procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => path.join(dir, name));
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** Open `file` (below `root`) through its confirmed folder: a regular file with one link, or a refusal. */
+function openConfirmed(root: string, file: string, flags: number): number {
+  return inFolder(root, path.dirname(file), (at) => {
+    let fd: number;
+    try {
+      fd = fs.openSync(at(path.basename(file)), flags | (fs.constants.O_NOFOLLOW ?? 0), 0o644);
+    } catch (err) {
+      if (errCode(err) === "ELOOP") throw new WorktreeLinkRefusal(file);
+      throw err;
+    }
+    try {
+      const st = fs.fstatSync(fd);
+      // A hard link would let the write (or read) reach a file outside the worktree just as a symlink does.
+      if (!st.isFile()) throw new WorktreeLinkRefusal(file, "not a regular file");
+      if (st.nlink > 1) throw new WorktreeLinkRefusal(file, "a hard link");
+      confirmFd(root, file, fd);
+      return fd;
+    } catch (err) {
+      fs.closeSync(fd);
+      throw err;
+    }
+  });
+}
+
+/** `mkdir -p` of `dir` below `root`, one folder at a time inside its confirmed parent, refusing a symlink. */
+export function mkdirNoFollow(root: string, dir: string): void {
+  refuseLinkOnTheWay(root, dir);
+  const rel = path.relative(root, dir);
+  if (rel === "") return;
+  let cur = root;
+  for (const part of rel.split(path.sep)) {
+    inFolder(root, cur, (at) => {
+      try {
+        fs.mkdirSync(at(part));
+      } catch (err) {
+        if (errCode(err) !== "EEXIST") throw err;
+      }
+    });
+    cur = path.join(cur, part);
+    const st = fs.lstatSync(cur);
+    if (st.isSymbolicLink()) throw new WorktreeLinkRefusal(cur);
+    if (!st.isDirectory()) throw new Error(`${cur} is not a folder`);
+  }
+}
+
+/**
+ * Write `data` to `file` below `root`, creating its folders; refuses a symlink (or a hard link) at the file
+ * or a symlink at any folder above it, also one swapped in after the check (see the race note above).
+ * Opened without truncating, confirmed, and only then truncated and written. `mode`, when given, is set
+ * on the file (a copy keeps its source's mode).
+ */
+export function writeFileNoFollow(root: string, file: string, data: string | Buffer, mode?: number): void {
+  writeConfirmed(root, file, data, mode, false);
+}
+
+/** Write through a confirmed descriptor; `onlyNew` creates the file or throws EEXIST, never overwriting. */
+function writeConfirmed(root: string, file: string, data: string | Buffer, mode: number | undefined, onlyNew: boolean) {
+  mkdirNoFollow(root, path.dirname(file));
+  const fd = openConfirmed(
+    root,
+    file,
+    fs.constants.O_WRONLY | fs.constants.O_CREAT | (onlyNew ? fs.constants.O_EXCL : 0)
+  );
+  try {
+    fs.ftruncateSync(fd, 0);
+    fs.writeFileSync(fd, data);
+    if (mode !== undefined) fs.fchmodSync(fd, mode);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/**
+ * Read `file` below `root` through the same confirmed descriptor; null when it (or its folder) does not
+ * exist. A symlink at the file or above it, or a hard link, is refused, so nothing outside is read.
+ */
+export function readFileNoFollow(root: string, file: string): string | null {
+  let fd: number;
+  try {
+    fd = openConfirmed(root, file, fs.constants.O_RDONLY);
+  } catch (err) {
+    if (errCode(err) === "ENOENT") return null;
+    throw err;
+  }
+  try {
+    return fs.readFileSync(fd, "utf8");
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** Copy the regular file `src` (outside the worktree) to `dest` below `root`, keeping its mode. */
+export function copyFileNoFollow(root: string, src: string, dest: string): void {
+  const data = fs.readFileSync(src);
+  writeFileNoFollow(root, dest, data, fs.statSync(src).mode & 0o7777);
+}
+
+/** Create the link `dest` (text `text`) below `root`, inside its confirmed folder. */
+function symlinkNoFollow(root: string, text: string, dest: string): void {
+  mkdirNoFollow(root, path.dirname(dest));
+  inFolder(root, path.dirname(dest), (at) => fs.symlinkSync(text, at(path.basename(dest))));
+}
+
+/**
+ * Remove `p` below `root`, a folder with its contents, one entry at a time inside its confirmed folder: a
+ * link is unlinked, never followed, and each folder is listed and emptied only through a descriptor
+ * opened (no-follow) and confirmed on it, so a folder swapped for a link mid-removal is refused, and
+ * nothing in the link's target is deleted. Absent is not an error.
+ */
+export function removeNoFollow(root: string, p: string): void {
+  try {
+    removeEntry(root, p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
+
+function removeEntry(root: string, p: string): void {
+  const name = path.basename(p);
+  inFolder(root, path.dirname(p), (at) => {
+    let st: fs.Stats;
+    try {
+      st = fs.lstatSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOENT") return;
+      throw err;
+    }
+    if (!st.isDirectory()) {
+      fs.rmSync(at(name), { force: true });
+      return;
+    }
+    removeContents(root, p);
+    // rmdir never follows a link: a link swapped in here fails ENOTDIR, then is unlinked as a link.
+    try {
+      fs.rmdirSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOTDIR") fs.unlinkSync(at(name));
+      else if (errCode(err) !== "ENOENT") throw err;
+    }
+  });
+}
+
+/** Empty the folder `dir` below `root` through a confirmed descriptor on it (see `removeNoFollow`). */
+function removeContents(root: string, dir: string): void {
+  inFolder(root, dir, (at) => {
+    for (const child of fs.readdirSync(at("."))) removeNoFollow(root, path.join(dir, child));
+  });
+}
+
+/**
+ * Copy `src` (main's file, folder or link) to `dest` below `root` without following a link in the worktree:
+ * folders through `mkdirNoFollow`, files through a confirmed descriptor, links with their text as is.
+ * Every entry is created inside a folder opened and confirmed at that moment, so a folder swapped for a
+ * link mid-copy is refused rather than written into. What already exists is left as is (never
+ * overwritten). Sockets, fifos and devices are skipped.
+ */
+export function copyTreeNoFollow(root: string, src: string, dest: string): void {
+  const st = fs.lstatSync(src);
+  if (st.isSymbolicLink()) {
+    try {
+      symlinkNoFollow(root, fs.readlinkSync(src), dest);
+    } catch (err) {
+      if (errCode(err) !== "EEXIST") throw err;
+    }
+  } else if (st.isDirectory()) {
+    mkdirNoFollow(root, dest);
+    for (const child of fs.readdirSync(src)) copyTreeNoFollow(root, path.join(src, child), path.join(dest, child));
+  } else if (st.isFile()) {
+    try {
+      writeConfirmed(root, dest, fs.readFileSync(src), st.mode & 0o7777, true);
+    } catch (err) {
+      if (errCode(err) !== "EEXIST") throw err;
+    }
+  }
+}
+
 /** Is `rel` inside (or is) a `.claude` directory nested BELOW the repo root, not the root's own? */
 function nestedClaudeEntry(rel: string): boolean {
   const parts = rel.replace(/\/$/, "").split("/");
@@ -94,13 +408,11 @@ function nestedClaudeEntry(rel: string): boolean {
  * `git status` in the worktree must not list any copy as untracked; one that does (no ignore rule
  * covers it there) is removed again and goes into `warned`, so nothing is left to clean by hand.
  */
-export function provisionExcludedDirs(
-  git: GitRunner,
-  mainRoot: string,
-  wtPath: string
-): { copied: string[]; warned: string[] } {
+export function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): ExcludedProvision {
   const copied: string[] = [];
   const warned: string[] = [];
+  const refused: string[] = [];
+  const result = (): ExcludedProvision => (refused.length ? { copied, warned, refused } : { copied, warned });
   const candidates = ignoredPaths(git, mainRoot).filter((rel) => nestedClaudeEntry(rel));
   const done: string[] = [];
   for (const rel of candidates) {
@@ -108,31 +420,38 @@ export function provisionExcludedDirs(
     const src = path.join(mainRoot, clean);
     const dest = path.join(wtPath, clean);
     if (done.some((d) => clean === d || clean.startsWith(`${d}/`))) continue;
-    if (fs.existsSync(dest)) continue; // tracked content already there: never overwritten
+    // Tracked content already there (or any link, even a dangling one): never overwritten.
+    if (pathPresent(dest)) {
+      // `310`: a link main does not have there, at the folder or inside it, is refused, never kept.
+      for (const link of plantedLinksUnder(dest, src, mainRoot, wtPath))
+        if (!refused.includes(link)) refused.push(link);
+      done.push(clean);
+      continue;
+    }
     try {
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      // `222`: links keep their text (without `verbatimSymlinks`, `cpSync` turns a relative link into an
-      // absolute one into the MAIN checkout), then any that points into the main checkout is re-pointed.
-      fs.cpSync(src, dest, {
-        recursive: true,
-        force: false,
-        errorOnExist: false,
-        dereference: false,
-        verbatimSymlinks: true,
-      });
+      // `310`: the folders above the copy are made without following a link.
+      mkdirNoFollow(wtPath, path.dirname(dest));
+      // `222`: links keep their text, then any that points into the main checkout is re-pointed.
+      // `310`: every entry is created inside a confirmed folder (`copyTreeNoFollow`), never by a path a
+      // live worker could have swapped for a link; what exists is never overwritten.
+      copyTreeNoFollow(wtPath, src, dest);
       repointLinksUnder(dest, mainRoot, wtPath);
       done.push(clean);
       copied.push(clean);
-    } catch {
+    } catch (err) {
+      if (isLinkRefusal(err)) {
+        refused.push(err.link);
+        continue;
+      }
       warned.push(clean);
       try {
-        fs.rmSync(dest, { recursive: true, force: true });
+        removeNoFollow(wtPath, dest);
       } catch {
         // nothing more to do
       }
     }
   }
-  if (copied.length === 0) return { copied, warned };
+  if (copied.length === 0) return result();
 
   const status = git(wtPath, ["status", "--porcelain", "--untracked-files=all", "-z"]);
   const untracked = status.ok
@@ -143,15 +462,26 @@ export function provisionExcludedDirs(
     : [];
   for (const entry of [...copied]) {
     if (!untracked.some((u) => u === entry || u.startsWith(`${entry}/`))) continue;
+    copied.splice(copied.indexOf(entry), 1);
     try {
-      fs.rmSync(path.join(wtPath, entry), { recursive: true, force: true });
-    } catch {
+      removeNoFollow(wtPath, path.join(wtPath, entry));
+    } catch (err) {
+      if (isLinkRefusal(err)) {
+        refused.push(err.link);
+        continue;
+      }
       // reported below anyway
     }
-    copied.splice(copied.indexOf(entry), 1);
     warned.push(entry);
   }
-  return { copied, warned };
+  return result();
+}
+
+/** What `provisionExcludedDirs` did. `refused` (only when non-empty): links it would not write through (`310`). */
+export interface ExcludedProvision {
+  copied: string[];
+  warned: string[];
+  refused?: string[];
 }
 
 /** Is `rel` (below `root`) a file that exists, is untracked and that git ignores (`244`)? */
@@ -187,6 +517,8 @@ export interface IgnoredTaskProvision {
   warned: string[];
   /** Git could not list the runtime files, so none were copied: the worktree must not be used. */
   unlisted?: true;
+  /** `310`: symlinks in the worktree a copy would have been written through (only when non-empty). */
+  refused?: string[];
 }
 
 /** Installed dependencies inside a copied folder (a skill's own tooling): never listed, never copied. */
@@ -246,12 +578,62 @@ function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolea
     const text = fs.readlinkSync(linkPath);
     const next = worktreeLinkText(text, linkPath, mainRoot, wtPath);
     if (next === text) return false;
-    fs.rmSync(linkPath, { force: true });
-    fs.symlinkSync(next, linkPath);
+    // `310`: the link itself is replaced inside its confirmed folder, never followed; a link at a folder
+    // above it (also one swapped in after the check) is refused.
+    const name = path.basename(linkPath);
+    inFolder(wtPath, path.dirname(linkPath), (at) => {
+      fs.rmSync(at(name), { force: true });
+      fs.symlinkSync(next, at(name));
+    });
     return true;
   } catch {
     return false;
   }
+}
+
+/**
+ * `310`: is the link at `dest` (in the worktree) one a prepare run placed for the main checkout's `src`?
+ * Only when `src` is itself a link and `dest` holds its text as copied (before `222`) or as re-pointed.
+ * Anything else at a copy path that is a link was planted, so prepare refuses it. Not a link: false.
+ */
+export function plantedLinkAt(dest: string, src: string, mainRoot: string, wtPath: string): boolean {
+  let destText: string;
+  try {
+    if (!fs.lstatSync(dest).isSymbolicLink()) return false;
+    destText = fs.readlinkSync(dest);
+  } catch {
+    return false;
+  }
+  try {
+    if (!fs.lstatSync(src).isSymbolicLink()) return true;
+    const srcText = fs.readlinkSync(src);
+    return destText !== srcText && destText !== worktreeLinkText(srcText, dest, mainRoot, wtPath);
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * `310`: every planted link (`plantedLinkAt`) at `dest` or anywhere below it, walking without following
+ * a link; `src` is the main checkout's path `dest` was copied from. The one check every copy path that is
+ * already present goes through, so a link a worker planted inside a copied folder is found on a re-run.
+ */
+export function plantedLinksUnder(dest: string, src: string, mainRoot: string, wtPath: string): string[] {
+  let st: fs.Stats;
+  try {
+    st = fs.lstatSync(dest);
+  } catch {
+    return [];
+  }
+  if (st.isSymbolicLink()) return plantedLinkAt(dest, src, mainRoot, wtPath) ? [dest] : [];
+  if (!st.isDirectory()) return [];
+  let names: string[];
+  try {
+    names = fs.readdirSync(dest);
+  } catch {
+    return [];
+  }
+  return names.flatMap((n) => plantedLinksUnder(path.join(dest, n), path.join(src, n), mainRoot, wtPath));
 }
 
 /** `222`: re-point every link below `dir` (not following links) that points into the main checkout. */
@@ -273,29 +655,54 @@ function repointLinksUnder(dir: string, mainRoot: string, wtPath: string): void 
   }
 }
 
-/** Copy `rel` from `mainRoot` to `wtPath` unless it is there. A copy git would not ignore is removed. */
-function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): "copied" | "present" | "failed" {
+/**
+ * Copy `rel` from `mainRoot` to `wtPath` unless it is there. A copy git would not ignore is removed.
+ * `310`: a symlink at a folder above the copy is refused (pushed to `refused`, nothing written or removed).
+ * A link AT the path that an earlier prepare left is accepted: it is only re-pointed, never written through;
+ * any other link at the path is refused (`plantedLinkAt`).
+ */
+function copyIgnored(
+  git: GitRunner,
+  mainRoot: string,
+  wtPath: string,
+  rel: string,
+  refused: string[]
+): "copied" | "present" | "failed" | "refused" {
   const dest = path.join(wtPath, rel);
+  const link = linkOnTheWay(wtPath, path.dirname(dest));
+  if (link) {
+    if (!refused.includes(link)) refused.push(link);
+    return "refused";
+  }
   if (pathPresent(dest)) {
+    // `310`: a link prepare did not place (other text than main's link, or main has no link there) is refused.
+    const planted = plantedLinksUnder(dest, path.join(mainRoot, rel), mainRoot, wtPath);
+    if (planted.length) {
+      for (const link of planted) if (!refused.includes(link)) refused.push(link);
+      return "refused";
+    }
     // Never overwritten, except a link an earlier prepare copied as is into the main checkout (`222`).
     repointLink(dest, mainRoot, wtPath);
     return "present";
   }
   try {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
     const src = path.join(mainRoot, rel);
     // A link keeps its own text: `cpSync` rewrites a relative one into a path into the MAIN checkout,
     // and refuses one that points at a folder. `222`: one that points into the main checkout is
     // re-pointed at the same place in the worktree instead.
     if (fs.lstatSync(src).isSymbolicLink())
-      fs.symlinkSync(worktreeLinkText(fs.readlinkSync(src), dest, mainRoot, wtPath), dest);
-    else fs.cpSync(src, dest);
+      symlinkNoFollow(wtPath, worktreeLinkText(fs.readlinkSync(src), dest, mainRoot, wtPath), dest);
+    else copyFileNoFollow(wtPath, src, dest);
     if (git(wtPath, ["check-ignore", "-q", "--", rel]).ok) return "copied";
-  } catch {
+  } catch (err) {
+    if (isLinkRefusal(err)) {
+      if (!refused.includes(err.link)) refused.push(err.link);
+      return "refused";
+    }
     // removed below
   }
   try {
-    fs.rmSync(dest, { force: true });
+    removeNoFollow(wtPath, dest);
   } catch {
     // reported as failed anyway
   }
@@ -322,25 +729,28 @@ export function provisionIgnoredTask(
   taskRel: string
 ): IgnoredTaskProvision {
   if (!isIgnoredFile(git, mainRoot, taskRel)) return { task: "not-ignored", runtime: 0, warned: [] };
-  const task = copyIgnored(git, mainRoot, wtPath, taskRel);
+  const refused: string[] = [];
+  const taskCopy = copyIgnored(git, mainRoot, wtPath, taskRel, refused);
+  const task = taskCopy === "refused" ? "failed" : taskCopy;
   let runtime = 0;
   const warned: string[] = [];
+  const withRefused = (r: IgnoredTaskProvision): IgnoredTaskProvision => (refused.length ? { ...r, refused } : r);
   const specs = [
     ...SESSION_RUNTIME_ENTRIES.map((e) => `.claude/${e}`),
     // Excluded in git itself, so a skill's dependencies cannot overflow the runner's output buffer.
     ...NEVER_COPIED_DIRS.map((d) => `:(exclude,glob)**/${d}/**`),
   ];
   const listed = git(mainRoot, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", ...specs]);
-  if (!listed.ok) return { task, runtime, warned, unlisted: true };
+  if (!listed.ok) return withRefused({ task, runtime, warned, unlisted: true });
   const copied: string[] = [];
   const kept: string[] = [];
   for (const rel of listed.out.split("\0").filter((p) => p !== "")) {
     const parts = rel.split("/");
     if (parts.some((p) => NEVER_COPIED_DIRS.includes(p)) || isSecretEnvFile(parts[parts.length - 1])) continue;
-    const result = copyIgnored(git, mainRoot, wtPath, rel);
+    const result = copyIgnored(git, mainRoot, wtPath, rel, refused);
     if (result === "copied") copied.push(rel);
     else if (result === "present") kept.push(rel);
-    else warned.push(rel);
+    else if (result === "failed") warned.push(rel);
   }
   runtime = copied.length;
   // A link whose target is not part of the checkout or the copy leads nowhere here. `222`: checked for
@@ -348,7 +758,7 @@ export function provisionIgnoredTask(
   for (const rel of [...copied, ...kept]) {
     if (!fs.existsSync(path.join(wtPath, rel)) && fs.existsSync(path.join(mainRoot, rel))) warned.push(rel);
   }
-  return { task, runtime, warned };
+  return withRefused({ task, runtime, warned });
 }
 
 /** What `provisionIgnoredTask` did, for the CLI to print; empty when it copied nothing. */
@@ -411,6 +821,8 @@ export interface WorktreeIncludeProvision {
   copied: string[];
   /** Listed paths that were not copied, each with the reason. */
   skipped: { path: string; reason: string }[];
+  /** `310`: symlinks in the worktree a copy or the settings merge would have been written through (only when non-empty). */
+  refused?: string[];
 }
 
 /** Add to `dst` every key of `src` it lacks; objects merge, lists gain missing entries. True when `dst` changed. */
@@ -436,9 +848,14 @@ function mergeMissing(dst: Record<string, unknown>, src: Record<string, unknown>
   return changed;
 }
 
-/** Merge the main checkout's settings.local.json into the worktree's. Returns a skip reason, or null on success. */
-function mergeSettingsLocal(mainRoot: string, wtPath: string): "merged" | "copied" | string {
+/**
+ * Merge the main checkout's settings.local.json into the worktree's. Returns how, or a skip reason.
+ * `310`: a symlink at the worktree's file or at its `.claude` folder is refused before it is read or written.
+ */
+function mergeSettingsLocal(mainRoot: string, wtPath: string): "merged" | "copied" | { refused: string } | string {
   const dest = path.join(wtPath, SETTINGS_LOCAL_REL);
+  const link = linkOnTheWay(wtPath, dest);
+  if (link) return { refused: link };
   let main: unknown;
   try {
     main = JSON.parse(fs.readFileSync(path.join(mainRoot, SETTINGS_LOCAL_REL), "utf8"));
@@ -447,27 +864,35 @@ function mergeSettingsLocal(mainRoot: string, wtPath: string): "merged" | "copie
   }
   if (!main || typeof main !== "object" || Array.isArray(main))
     return "not a JSON object in the main checkout, left alone";
+  let text: string | null;
+  try {
+    // `310`: read through the same confirmed descriptor a write uses, so a swapped `.claude` is not read.
+    text = readFileNoFollow(wtPath, dest);
+  } catch (e) {
+    return isLinkRefusal(e) ? { refused: e.link } : "the worktree's copy is not readable JSON, left alone";
+  }
+  if (text === null) {
+    try {
+      writeFileNoFollow(wtPath, dest, `${JSON.stringify(main, null, 2)}\n`);
+      return "copied";
+    } catch (e) {
+      return isLinkRefusal(e) ? { refused: e.link } : "could not be written";
+    }
+  }
   let current: unknown;
   try {
-    current = JSON.parse(fs.readFileSync(dest, "utf8"));
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== "ENOENT") return "the worktree's copy is not readable JSON, left alone";
-    try {
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, `${JSON.stringify(main, null, 2)}\n`);
-      return "copied";
-    } catch {
-      return "could not be written";
-    }
+    current = JSON.parse(text);
+  } catch {
+    return "the worktree's copy is not readable JSON, left alone";
   }
   if (!current || typeof current !== "object" || Array.isArray(current))
     return "the worktree's copy is not a JSON object, left alone";
   try {
     if (mergeMissing(current as Record<string, unknown>, main as Record<string, unknown>))
-      fs.writeFileSync(dest, `${JSON.stringify(current, null, 2)}\n`);
+      writeFileNoFollow(wtPath, dest, `${JSON.stringify(current, null, 2)}\n`);
     return "merged";
-  } catch {
-    return "could not be written";
+  } catch (e) {
+    return isLinkRefusal(e) ? { refused: e.link } : "could not be written";
   }
 }
 
@@ -517,6 +942,7 @@ function linkLeavesRepo(root: string, rel: string): boolean {
  */
 export function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPath: string): WorktreeIncludeProvision {
   const result: WorktreeIncludeProvision = { copied: [], skipped: [] };
+  const refused: string[] = [];
   const listFile = path.join(mainRoot, WORKTREE_INCLUDE_FILE);
   let text: string;
   try {
@@ -559,14 +985,19 @@ export function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPat
     if (rel === SETTINGS_LOCAL_REL) {
       const how = mergeSettingsLocal(mainRoot, wtPath);
       if (how === "merged" || how === "copied") result.copied.push(`${rel} (${how})`);
-      else skip(rel, how);
+      else if (typeof how === "object") {
+        if (!refused.includes(how.refused)) refused.push(how.refused);
+        skip(rel, `${how.refused} is a symlink, not written through`);
+      } else skip(rel, how);
       continue;
     }
-    const how = copyIgnored(git, mainRoot, wtPath, rel);
+    const how = copyIgnored(git, mainRoot, wtPath, rel, refused);
     if (how === "copied") result.copied.push(rel);
     else if (how === "present") skip(rel, "already in the worktree, not overwritten");
+    else if (how === "refused") skip(rel, "a symlink in the worktree is on its path, not written through");
     else skip(rel, "could not be written, or the worktree's git would not ignore the copy");
   }
+  if (refused.length) result.refused = refused;
   return result;
 }
 

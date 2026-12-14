@@ -202,15 +202,15 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       launch from the worktree it names are the only way to start a host worker: never launch one from
       the main checkout, where it gets no task worktree with its task file and no commit grant. A link in
       the copied `.claude` files that points into the main checkout is re-pointed at the worktree, so a
-      worker's edits stay in its worktree. Then run that command exactly as printed. It creates the
+      worker's edits stay in its worktree. Then run that command exactly as printed, alone in the call (no `cd`, pipe, redirect, `$(...)`, environment prefix or second command), or it stays sandboxed and prints SANDBOX-BLOCKED. It creates the
       task's worktree and branch `task-NNN` (the same worktree the worker's orchestrator would have
       made), and writes the worktree's commit grant into that worktree's own gitignored
       `.claude/settings.local.json` (`sandbox.filesystem.allowWrite`: the worktree's git directory, the
       shared objects folder, the branch ref and its lock, the branch's reflog; `denyWrite`: the
       worktree's `config.worktree`, `gitdir` and `commondir`), after first seeding that file from the
       main checkout's local settings (keys it lacks, such as the channel Edit rule, are copied). It only
-      reads the main checkout's settings, never writes them, and prints the names it wrote. When the sandbox can't create the worktree
-      it prints the exact `! git ... worktree add ...` command: hand it to the user, record nothing for
+      reads the main checkout's settings, never writes them, and prints the names it wrote. The exclusion is a relative `node .claude/scripts/...` entry, so it runs whatever file is at that path in the caller's folder until 289 (containerized-workers) closes that gap; prepare never installs anything, and a link in the worktree that it did not place itself makes it print NOT ready and name the path (a `.git` re-pointed elsewhere is refused, with the `git worktree repair` hint). When the sandbox can't create the worktree
+      it prints the exact `! git ... worktree add ...` command (a project without the `worker-worktree` exclusion; `/maestro-update` adds it and is the lasting fix): hand it to the user, record nothing for
       that task, and launch only after the user says it ran and you have run the prepare command again
       (which finds the worktree and writes the grant). Never run the `!` command yourself or launch
       before it. A worker started before the grant exists, or in the main checkout, runs without it:

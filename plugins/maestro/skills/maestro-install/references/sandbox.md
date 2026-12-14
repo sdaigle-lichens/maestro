@@ -17,6 +17,7 @@ have to write there, or outside the project, so under the sandbox they fail with
 | --- | --- |
 | `node .claude/scripts/maestro-render-orchestrator.cjs` (and `… .`) | rewrites the handoff table in `.claude/skills/maestro/SKILL.md` |
 | `node .claude/scripts/maestro-task-status.cjs worktree *` | creates a task worktree beside the project (`<repo>-task-N`) |
+| `node .claude/scripts/maestro-task-status.cjs worker-worktree *` | prepares a host worker's task worktree, so the manager need not hand `git worktree add` to you (`.git/worktrees` is read-only under the sandbox) |
 | `node .claude/scripts/maestro-task-status.cjs freeform-check *` | same, for a freeform run while another session is live |
 | `node .claude/scripts/maestro-task-status.cjs merge *` | merges a finished worktree back, which can touch protected paths |
 | `node .claude/scripts/maestro-agent-forks.cjs update *` | `/maestro-update`: rewrites a forked agent's body in `.claude/agents` once you chose `update` |
@@ -28,6 +29,17 @@ An entry with no `*` matches only that exact text. A trailing ` *` allows any ar
 one subcommand, and nothing else. Every command in a chained call (`&&`, `;`) has to match an
 entry on its own, and a call with `cd`, a redirect or `$(...)` stays sandboxed as a whole. Excluded
 commands still go through the normal permission prompts.
+
+**Relative entries and what `worker-worktree *` covers (`310`).** A relative `node .claude/scripts/...`
+entry runs whatever file is at that path in the caller's folder, as `worktree *` and `merge *` already do;
+`289` (containerized-workers) closes that gap for every Maestro exclusion. For `worker-worktree *`:
+
+- `git worktree add` still runs the main checkout's own hooks. That is out of scope.
+- Prepare never runs a dependency install. Installs stay a separate, sandboxed step.
+- A link in the worktree that prepare did not place itself is reported NOT ready and named.
+- The git folders come from the main checkout, never from the worktree's `.git`. A `.git` re-pointed elsewhere
+  is refused, with the `git worktree repair` hint.
+- Every git call made inside the worktree runs with hooks and fsmonitor off.
 
 It also adds two guards, because an excluded command is only as safe as the file it runs:
 

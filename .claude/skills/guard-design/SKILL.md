@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for changing a Maestro guard: approval-guard.ts, repl-code.ts and the channel-write guard. Fail closed from the first design, judge by effect and target path, trust nothing by name or location. Use when editing approval-guard.ts, repl-code.ts, core/channel-write-guard.ts, or any PreToolUse guard that judges shell, REPL or file text, or when a guard allows or refuses something it should not."
 metadata:
   type: concept-skill
-  version: "2.2"
-  last-update: 1aa1c2d764e0be2b1b7be645fb5ebd2511abae55
+  version: "2.3"
+  last-update: 516945890d208f2b626de60ee832b024e5f1f37c
 ---
 
 # Guard design
@@ -41,8 +41,21 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 5 | Blanking stored text (a commit message, PR body) hides a name the shell would still read as an end-of-options `--`, or a message flag spelled differently from its meaning (`-Fm` is a file flag) | Blank only behind an allowlist of plain words; any word the shell could read as `--` (quoted, escaped, `$'..'`, braces, variable) stops the blanking. Blank only the stored text, never the command around it. A flag cluster counts as a message flag by meaning, not by spelling. | `maestro-secret-guard.js` stored-text blanking, `PLAIN_WORD` (`240`) |
 | 6 | A worktree's `.git` file repointed at another worktree's admin folder, so a sandbox-excluded helper acts on the wrong branch | Find the admin folder by its `gitdir` back-pointer and commondir, never by the `.git` file's path alone. Run every git call with explicit `--git-dir`/`--work-tree`. The helper's identity comes only from the exact command text (task number, worktree real path), never from cwd, env or extra argv. | `advance-branch` (task 218) |
 | 7 | A worker renames an ancestor folder of the excluded helper (`<wt>/.claude`, or any writable parent), plants its own script at the excluded path and has it run outside the sandbox | A sandbox-excluded command must name a file where no worker can write or rename at ANY level: the installed plugin, never the worktree. A read-only bind does not stop a rename of the parent. Prepare grants the exclusion only when no worker-writable root holds the file (the working folder, temp folders, `allowWrite` and `additionalDirectories` from every settings source, the worktrees' parent). The shared `.git` and main's merged local settings are also writable to the worker (probe record below), so this check reads only what prepare can read. | `advanceHelperFor` (task 218); found by a host probe under bwrap |
+| 8 | A worker-writable folder swapped for a link after a per-component check, so a write, copy or removal by path lands outside the worktree (prepare, `310`) | Each act goes through a folder opened no-follow and confirmed by its descriptor, then acts through that descriptor, never by path. A file opens without truncation and must be regular with one link; copies use `O_EXCL`. See the section below. | `worktree-footprint.ts` no-follow primitives (`310`) |
 
 **Hidden user settings withhold the helper (`309`).** `advanceHelperFor` reads the user settings files (`settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`) through `maestro-task-status.cjs user-settings`, one file at a time. A file the sandbox hides makes prepare write no helper entry and print `advanceWhy`, never an empty read. The per-file rule: a sandboxed ENOENT is `absent` only when the MAIN checkout's `.claude/settings.local.json` lists that file in `sandbox.filesystem.allowRead` (a worktree's copy does not count); otherwise it is `hidden`. Outside the sandbox nothing changes. If the `user-settings` spawn fails, every file counts as hidden.
+
+## A sandbox-excluded command that writes into a worker-writable tree (`310`)
+
+Prepare (`worker-worktree`) runs unsandboxed and writes, copies and removes inside an existing worktree a worker may have changed. A per-component check followed by an act by path is a time-of-check/time-of-use race: a worker swaps a parent folder for a link between the two. The rule:
+
+- **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree.
+- **Refuse hard links.** A file must have one link (`nlink === 1`), or a worker can write through a second name.
+- **Copies are exclusive.** `O_EXCL` on every copy, so an existing target is never followed or overwritten.
+- **Refuse, never follow.** A link at any level, or a `.git` naming another admin folder, ends the run NOT ready with the path named. Nothing is written after the first refusal.
+- **Git paths come from outside the worktree.** The admin folder is found from the main checkout by its `gitdir` back-pointer (`worktreeAdminFor`). `maestro-advance-branch.cjs` keeps its own copy of that resolution on purpose: the excluded helper must be self-contained, so it names no other script (row 7).
+
+**Why this is not a text check.** The guard does not read the content a worker wrote into the worktree; it checks where the act lands at the moment it lands. That is why the fd-pinned act, not the earlier check, carries the safety.
 
 ## The one merge judged as a commit stop (`297`)
 
@@ -80,6 +93,10 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 | Writable folders are read from settings at prepare time only; `--add-dir` or `/add-dir` at launch or mid-session is not seen. Claude Code also merges main's `settings.local.json` into a worktree session at start (observed), so a grant added there after prepare is open to the worker (inferred, not tested) | Settings are the only grant source readable before launch. Prepare fails closed on what it can read. Neither is a boundary: see the probe record below. |
 | The excluded helper's path names the plugin version, so a plugin update stops it until prepare runs again | Fail closed: nothing runs from a stale path. |
 | A symlink swapped in after the helper's checks can take one fixed reflog line (macOS) | Git appends through a symlink, but the line is fixed text with a fixed identity, so nothing the worker wrote is logged. |
+| macOS has no `/proc`, so each prepare act goes by path. A device/inode comparison narrows the race but does not close it (`310`) | Use a Docker worker where it matters. |
+| The folders ABOVE the worktree are trusted: the expected path is `realpath(dirname(wt))+basename(wt)`, so a worker that can rename the worktrees' parent is not defended against (`310`) | The same assumption as row 7. |
+| Sources in main are read by path, so a host worker can stage only content it can already read (`310`) | Host workers are not isolated (probe record). |
+| Filter drivers set in a worktree's `config.worktree` (when `extensions.worktreeConfig` is on) are not neutralised by the `-c` flags (`310`) | Follow-up, not fixed. |
 
 ## Host worker isolation: probe record (2026-12-11)
 

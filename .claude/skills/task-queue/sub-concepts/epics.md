@@ -546,6 +546,7 @@ claims; one line per outcome; and that the command, manager skill and core modul
   `worker-worktree` again afterwards (that run finds the worktree and writes the grant); the manager
   launches only after that. A failed add also deletes the branch it had just created (unless a worktree
   holds it), so the printed `!` command can still run.
+- **Host-worker prepare (`310`).** The manager runs the printed `worker-worktree` command alone, sandbox-excluded, so it needs no user `git worktree add`; it refuses links out of the worktree and runs no install. Detail and limits: `task-claims.md`, "Prepare under the sandbox"; the exclusion's caveats: `maestro-install`'s `sandbox.md`.
 - **Ignored task file (`244`).** In an ignored-mode install `.claude/` is git-excluded, so the task file
   can never be committed and a new worktree has no `.claude/scripts` or skills either. When the file is
   not on the start point but `isIgnoredFile` (exists and `git check-ignore`), `worker-worktree` goes on,

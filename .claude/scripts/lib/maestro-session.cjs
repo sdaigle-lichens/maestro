@@ -118,6 +118,7 @@ __export(maestro_session_exports, {
   compareWithBranch: () => compareWithBranch,
   conflictedPaths: () => conflictedPaths,
   consumedDir: () => consumedDir,
+  copyFileNoFollow: () => copyFileNoFollow,
   currentBranch: () => currentBranch,
   currentReviewRound: () => currentReviewRound,
   currentReviewStop: () => currentReviewStop,
@@ -178,6 +179,7 @@ __export(maestro_session_exports, {
   isIgnoredFile: () => isIgnoredFile,
   isInMaestroRun: () => isInMaestroRun,
   isInterimStop: () => isInterimStop,
+  isLinkRefusal: () => isLinkRefusal,
   isLinkedWorktree: () => isLinkedWorktree,
   isMaestroStatePath: () => isMaestroStatePath,
   isNeverCommitPath: () => isNeverCommitPath,
@@ -199,6 +201,7 @@ __export(maestro_session_exports, {
   lastResumableEndAt: () => lastResumableEndAt,
   laterSuccessSteps: () => laterSuccessSteps,
   latestWorkflowHandoff: () => latestWorkflowHandoff,
+  linkOnTheWay: () => linkOnTheWay,
   listSessionIds: () => listSessionIds,
   locallyModifiedPaths: () => locallyModifiedPaths,
   locateSessions: () => locateSessions,
@@ -240,6 +243,7 @@ __export(maestro_session_exports, {
   pendingLanes: () => pendingLanes,
   pendingResumeDeliveries: () => pendingResumeDeliveries,
   planMerge: () => planMerge,
+  plantedLinkAt: () => plantedLinkAt,
   pluginCopyStandsDown: () => pluginCopyStandsDown,
   processInfo: () => processInfo,
   projectOwnsHook: () => projectOwnsHook,
@@ -251,6 +255,7 @@ __export(maestro_session_exports, {
   provisionWorktreeInclude: () => provisionWorktreeInclude,
   reachableFromDefault: () => reachableFromDefault,
   readConsumed: () => readConsumed,
+  readFileNoFollow: () => readFileNoFollow,
   readGlobalHandoff: () => readGlobalHandoff,
   readJson: () => readJson,
   readLandingSettings: () => readLandingSettings,
@@ -345,6 +350,7 @@ __export(maestro_session_exports, {
   worktreeBranchFor: () => worktreeBranchFor,
   worktreeHolders: () => worktreeHolders,
   worktreePathFor: () => worktreePathFor,
+  writeFileNoFollow: () => writeFileNoFollow,
   writeHeartbeatPid: () => writeHeartbeatPid,
   writeSession: () => writeSession,
   writeStamp: () => writeStamp
@@ -4213,6 +4219,222 @@ Pick one for each:
   3. waive the check with \`merge <task> --accept-ignored\` if losing them is intended.
 `;
 }
+var WorktreeLinkRefusal = class extends Error {
+  link;
+  constructor(link, what = "a symlink") {
+    super(`${link} is ${what}, so nothing was written through it`);
+    this.name = "WorktreeLinkRefusal";
+    this.link = link;
+  }
+};
+function isLinkRefusal(err) {
+  return !!err && typeof err === "object" && err.name === "WorktreeLinkRefusal";
+}
+function linkOnTheWay(root, target) {
+  const rel = import_node_path15.default.relative(root, target);
+  if (rel === "") return null;
+  if (rel === ".." || rel.startsWith(`..${import_node_path15.default.sep}`) || import_node_path15.default.isAbsolute(rel)) return target;
+  let cur = root;
+  for (const part of rel.split(import_node_path15.default.sep)) {
+    cur = import_node_path15.default.join(cur, part);
+    let st;
+    try {
+      st = import_node_fs18.default.lstatSync(cur);
+    } catch {
+      return null;
+    }
+    if (st.isSymbolicLink()) return cur;
+  }
+  return null;
+}
+function refuseLinkOnTheWay(root, target) {
+  const link = linkOnTheWay(root, target);
+  if (link) throw new WorktreeLinkRefusal(link);
+}
+var procFdCache;
+function procFd() {
+  if (procFdCache === void 0) {
+    try {
+      procFdCache = process.platform === "linux" && import_node_fs18.default.statSync("/proc/self/fd").isDirectory();
+    } catch {
+      procFdCache = false;
+    }
+  }
+  return procFdCache;
+}
+function rootReal(root) {
+  return import_node_path15.default.join(import_node_fs18.default.realpathSync(import_node_path15.default.dirname(root)), import_node_path15.default.basename(root));
+}
+var afterFolderCheck = null;
+var errCode = (err) => err?.code;
+function confirmFd(root, p, fd) {
+  if (procFd()) {
+    let actual = null;
+    try {
+      actual = import_node_fs18.default.readlinkSync(`/proc/self/fd/${fd}`);
+    } catch {
+    }
+    if (actual !== import_node_path15.default.join(rootReal(root), import_node_path15.default.relative(root, p))) throw new WorktreeLinkRefusal(p);
+    return;
+  }
+  refuseLinkOnTheWay(root, p);
+  const open = import_node_fs18.default.fstatSync(fd);
+  const now = import_node_fs18.default.lstatSync(p);
+  if (open.dev !== now.dev || open.ino !== now.ino) throw new WorktreeLinkRefusal(p);
+}
+function inFolder(root, dir, act) {
+  refuseLinkOnTheWay(root, dir);
+  let fd;
+  try {
+    fd = import_node_fs18.default.openSync(dir, import_node_fs18.default.constants.O_RDONLY | (import_node_fs18.default.constants.O_DIRECTORY ?? 0) | (import_node_fs18.default.constants.O_NOFOLLOW ?? 0));
+  } catch (err) {
+    const isLink = () => linkOnTheWay(root, dir) !== null || import_node_fs18.default.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink();
+    if (errCode(err) === "ELOOP" || errCode(err) === "ENOTDIR" && isLink()) throw new WorktreeLinkRefusal(dir);
+    throw err;
+  }
+  try {
+    confirmFd(root, dir, fd);
+    if (afterFolderCheck) afterFolderCheck(dir);
+    const pinned = fd;
+    return act(procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => import_node_path15.default.join(dir, name));
+  } finally {
+    import_node_fs18.default.closeSync(fd);
+  }
+}
+function openConfirmed(root, file, flags) {
+  return inFolder(root, import_node_path15.default.dirname(file), (at) => {
+    let fd;
+    try {
+      fd = import_node_fs18.default.openSync(at(import_node_path15.default.basename(file)), flags | (import_node_fs18.default.constants.O_NOFOLLOW ?? 0), 420);
+    } catch (err) {
+      if (errCode(err) === "ELOOP") throw new WorktreeLinkRefusal(file);
+      throw err;
+    }
+    try {
+      const st = import_node_fs18.default.fstatSync(fd);
+      if (!st.isFile()) throw new WorktreeLinkRefusal(file, "not a regular file");
+      if (st.nlink > 1) throw new WorktreeLinkRefusal(file, "a hard link");
+      confirmFd(root, file, fd);
+      return fd;
+    } catch (err) {
+      import_node_fs18.default.closeSync(fd);
+      throw err;
+    }
+  });
+}
+function mkdirNoFollow(root, dir) {
+  refuseLinkOnTheWay(root, dir);
+  const rel = import_node_path15.default.relative(root, dir);
+  if (rel === "") return;
+  let cur = root;
+  for (const part of rel.split(import_node_path15.default.sep)) {
+    inFolder(root, cur, (at) => {
+      try {
+        import_node_fs18.default.mkdirSync(at(part));
+      } catch (err) {
+        if (errCode(err) !== "EEXIST") throw err;
+      }
+    });
+    cur = import_node_path15.default.join(cur, part);
+    const st = import_node_fs18.default.lstatSync(cur);
+    if (st.isSymbolicLink()) throw new WorktreeLinkRefusal(cur);
+    if (!st.isDirectory()) throw new Error(`${cur} is not a folder`);
+  }
+}
+function writeFileNoFollow(root, file, data, mode) {
+  writeConfirmed(root, file, data, mode, false);
+}
+function writeConfirmed(root, file, data, mode, onlyNew) {
+  mkdirNoFollow(root, import_node_path15.default.dirname(file));
+  const fd = openConfirmed(
+    root,
+    file,
+    import_node_fs18.default.constants.O_WRONLY | import_node_fs18.default.constants.O_CREAT | (onlyNew ? import_node_fs18.default.constants.O_EXCL : 0)
+  );
+  try {
+    import_node_fs18.default.ftruncateSync(fd, 0);
+    import_node_fs18.default.writeFileSync(fd, data);
+    if (mode !== void 0) import_node_fs18.default.fchmodSync(fd, mode);
+  } finally {
+    import_node_fs18.default.closeSync(fd);
+  }
+}
+function readFileNoFollow(root, file) {
+  let fd;
+  try {
+    fd = openConfirmed(root, file, import_node_fs18.default.constants.O_RDONLY);
+  } catch (err) {
+    if (errCode(err) === "ENOENT") return null;
+    throw err;
+  }
+  try {
+    return import_node_fs18.default.readFileSync(fd, "utf8");
+  } finally {
+    import_node_fs18.default.closeSync(fd);
+  }
+}
+function copyFileNoFollow(root, src, dest) {
+  const data = import_node_fs18.default.readFileSync(src);
+  writeFileNoFollow(root, dest, data, import_node_fs18.default.statSync(src).mode & 4095);
+}
+function symlinkNoFollow(root, text2, dest) {
+  mkdirNoFollow(root, import_node_path15.default.dirname(dest));
+  inFolder(root, import_node_path15.default.dirname(dest), (at) => import_node_fs18.default.symlinkSync(text2, at(import_node_path15.default.basename(dest))));
+}
+function removeNoFollow(root, p) {
+  try {
+    removeEntry(root, p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
+function removeEntry(root, p) {
+  const name = import_node_path15.default.basename(p);
+  inFolder(root, import_node_path15.default.dirname(p), (at) => {
+    let st;
+    try {
+      st = import_node_fs18.default.lstatSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOENT") return;
+      throw err;
+    }
+    if (!st.isDirectory()) {
+      import_node_fs18.default.rmSync(at(name), { force: true });
+      return;
+    }
+    removeContents(root, p);
+    try {
+      import_node_fs18.default.rmdirSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOTDIR") import_node_fs18.default.unlinkSync(at(name));
+      else if (errCode(err) !== "ENOENT") throw err;
+    }
+  });
+}
+function removeContents(root, dir) {
+  inFolder(root, dir, (at) => {
+    for (const child of import_node_fs18.default.readdirSync(at("."))) removeNoFollow(root, import_node_path15.default.join(dir, child));
+  });
+}
+function copyTreeNoFollow(root, src, dest) {
+  const st = import_node_fs18.default.lstatSync(src);
+  if (st.isSymbolicLink()) {
+    try {
+      symlinkNoFollow(root, import_node_fs18.default.readlinkSync(src), dest);
+    } catch (err) {
+      if (errCode(err) !== "EEXIST") throw err;
+    }
+  } else if (st.isDirectory()) {
+    mkdirNoFollow(root, dest);
+    for (const child of import_node_fs18.default.readdirSync(src)) copyTreeNoFollow(root, import_node_path15.default.join(src, child), import_node_path15.default.join(dest, child));
+  } else if (st.isFile()) {
+    try {
+      writeConfirmed(root, dest, import_node_fs18.default.readFileSync(src), st.mode & 4095, true);
+    } catch (err) {
+      if (errCode(err) !== "EEXIST") throw err;
+    }
+  }
+}
 function nestedClaudeEntry(rel) {
   const parts = rel.replace(/\/$/, "").split("/");
   return parts.length > 1 && parts.slice(1).includes(".claude");
@@ -4220,6 +4442,8 @@ function nestedClaudeEntry(rel) {
 function provisionExcludedDirs(git, mainRoot, wtPath) {
   const copied = [];
   const warned = [];
+  const refused = [];
+  const result = () => refused.length ? { copied, warned, refused } : { copied, warned };
   const candidates = ignoredPaths(git, mainRoot).filter((rel) => nestedClaudeEntry(rel));
   const done = [];
   for (const rel of candidates) {
@@ -4227,40 +4451,47 @@ function provisionExcludedDirs(git, mainRoot, wtPath) {
     const src = import_node_path15.default.join(mainRoot, clean);
     const dest = import_node_path15.default.join(wtPath, clean);
     if (done.some((d) => clean === d || clean.startsWith(`${d}/`))) continue;
-    if (import_node_fs18.default.existsSync(dest)) continue;
+    if (pathPresent(dest)) {
+      for (const link of plantedLinksUnder(dest, src, mainRoot, wtPath))
+        if (!refused.includes(link)) refused.push(link);
+      done.push(clean);
+      continue;
+    }
     try {
-      import_node_fs18.default.mkdirSync(import_node_path15.default.dirname(dest), { recursive: true });
-      import_node_fs18.default.cpSync(src, dest, {
-        recursive: true,
-        force: false,
-        errorOnExist: false,
-        dereference: false,
-        verbatimSymlinks: true
-      });
+      mkdirNoFollow(wtPath, import_node_path15.default.dirname(dest));
+      copyTreeNoFollow(wtPath, src, dest);
       repointLinksUnder(dest, mainRoot, wtPath);
       done.push(clean);
       copied.push(clean);
-    } catch {
+    } catch (err) {
+      if (isLinkRefusal(err)) {
+        refused.push(err.link);
+        continue;
+      }
       warned.push(clean);
       try {
-        import_node_fs18.default.rmSync(dest, { recursive: true, force: true });
+        removeNoFollow(wtPath, dest);
       } catch {
       }
     }
   }
-  if (copied.length === 0) return { copied, warned };
+  if (copied.length === 0) return result();
   const status = git(wtPath, ["status", "--porcelain", "--untracked-files=all", "-z"]);
   const untracked = status.ok ? status.out.split("\0").filter((l) => l.startsWith("?? ")).map((l) => l.slice(3)) : [];
   for (const entry of [...copied]) {
     if (!untracked.some((u) => u === entry || u.startsWith(`${entry}/`))) continue;
-    try {
-      import_node_fs18.default.rmSync(import_node_path15.default.join(wtPath, entry), { recursive: true, force: true });
-    } catch {
-    }
     copied.splice(copied.indexOf(entry), 1);
+    try {
+      removeNoFollow(wtPath, import_node_path15.default.join(wtPath, entry));
+    } catch (err) {
+      if (isLinkRefusal(err)) {
+        refused.push(err.link);
+        continue;
+      }
+    }
     warned.push(entry);
   }
-  return { copied, warned };
+  return result();
 }
 function isIgnoredFile(git, root, rel) {
   return import_node_fs18.default.existsSync(import_node_path15.default.join(root, rel)) && git(root, ["check-ignore", "-q", "--", rel]).ok;
@@ -4314,12 +4545,48 @@ function repointLink(linkPath, mainRoot, wtPath) {
     const text2 = import_node_fs18.default.readlinkSync(linkPath);
     const next = worktreeLinkText(text2, linkPath, mainRoot, wtPath);
     if (next === text2) return false;
-    import_node_fs18.default.rmSync(linkPath, { force: true });
-    import_node_fs18.default.symlinkSync(next, linkPath);
+    const name = import_node_path15.default.basename(linkPath);
+    inFolder(wtPath, import_node_path15.default.dirname(linkPath), (at) => {
+      import_node_fs18.default.rmSync(at(name), { force: true });
+      import_node_fs18.default.symlinkSync(next, at(name));
+    });
     return true;
   } catch {
     return false;
   }
+}
+function plantedLinkAt(dest, src, mainRoot, wtPath) {
+  let destText;
+  try {
+    if (!import_node_fs18.default.lstatSync(dest).isSymbolicLink()) return false;
+    destText = import_node_fs18.default.readlinkSync(dest);
+  } catch {
+    return false;
+  }
+  try {
+    if (!import_node_fs18.default.lstatSync(src).isSymbolicLink()) return true;
+    const srcText = import_node_fs18.default.readlinkSync(src);
+    return destText !== srcText && destText !== worktreeLinkText(srcText, dest, mainRoot, wtPath);
+  } catch {
+    return true;
+  }
+}
+function plantedLinksUnder(dest, src, mainRoot, wtPath) {
+  let st;
+  try {
+    st = import_node_fs18.default.lstatSync(dest);
+  } catch {
+    return [];
+  }
+  if (st.isSymbolicLink()) return plantedLinkAt(dest, src, mainRoot, wtPath) ? [dest] : [];
+  if (!st.isDirectory()) return [];
+  let names;
+  try {
+    names = import_node_fs18.default.readdirSync(dest);
+  } catch {
+    return [];
+  }
+  return names.flatMap((n) => plantedLinksUnder(import_node_path15.default.join(dest, n), import_node_path15.default.join(src, n), mainRoot, wtPath));
 }
 function repointLinksUnder(dir, mainRoot, wtPath) {
   let entries;
@@ -4338,54 +4605,70 @@ function repointLinksUnder(dir, mainRoot, wtPath) {
     else if (e.isDirectory()) repointLinksUnder(p, mainRoot, wtPath);
   }
 }
-function copyIgnored(git, mainRoot, wtPath, rel) {
+function copyIgnored(git, mainRoot, wtPath, rel, refused) {
   const dest = import_node_path15.default.join(wtPath, rel);
+  const link = linkOnTheWay(wtPath, import_node_path15.default.dirname(dest));
+  if (link) {
+    if (!refused.includes(link)) refused.push(link);
+    return "refused";
+  }
   if (pathPresent(dest)) {
+    const planted = plantedLinksUnder(dest, import_node_path15.default.join(mainRoot, rel), mainRoot, wtPath);
+    if (planted.length) {
+      for (const link2 of planted) if (!refused.includes(link2)) refused.push(link2);
+      return "refused";
+    }
     repointLink(dest, mainRoot, wtPath);
     return "present";
   }
   try {
-    import_node_fs18.default.mkdirSync(import_node_path15.default.dirname(dest), { recursive: true });
     const src = import_node_path15.default.join(mainRoot, rel);
     if (import_node_fs18.default.lstatSync(src).isSymbolicLink())
-      import_node_fs18.default.symlinkSync(worktreeLinkText(import_node_fs18.default.readlinkSync(src), dest, mainRoot, wtPath), dest);
-    else import_node_fs18.default.cpSync(src, dest);
+      symlinkNoFollow(wtPath, worktreeLinkText(import_node_fs18.default.readlinkSync(src), dest, mainRoot, wtPath), dest);
+    else copyFileNoFollow(wtPath, src, dest);
     if (git(wtPath, ["check-ignore", "-q", "--", rel]).ok) return "copied";
-  } catch {
+  } catch (err) {
+    if (isLinkRefusal(err)) {
+      if (!refused.includes(err.link)) refused.push(err.link);
+      return "refused";
+    }
   }
   try {
-    import_node_fs18.default.rmSync(dest, { force: true });
+    removeNoFollow(wtPath, dest);
   } catch {
   }
   return "failed";
 }
 function provisionIgnoredTask(git, mainRoot, wtPath, taskRel) {
   if (!isIgnoredFile(git, mainRoot, taskRel)) return { task: "not-ignored", runtime: 0, warned: [] };
-  const task = copyIgnored(git, mainRoot, wtPath, taskRel);
+  const refused = [];
+  const taskCopy = copyIgnored(git, mainRoot, wtPath, taskRel, refused);
+  const task = taskCopy === "refused" ? "failed" : taskCopy;
   let runtime = 0;
   const warned = [];
+  const withRefused = (r) => refused.length ? { ...r, refused } : r;
   const specs = [
     ...SESSION_RUNTIME_ENTRIES.map((e) => `.claude/${e}`),
     // Excluded in git itself, so a skill's dependencies cannot overflow the runner's output buffer.
     ...NEVER_COPIED_DIRS.map((d) => `:(exclude,glob)**/${d}/**`)
   ];
   const listed = git(mainRoot, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", ...specs]);
-  if (!listed.ok) return { task, runtime, warned, unlisted: true };
+  if (!listed.ok) return withRefused({ task, runtime, warned, unlisted: true });
   const copied = [];
   const kept = [];
   for (const rel of listed.out.split("\0").filter((p) => p !== "")) {
     const parts = rel.split("/");
     if (parts.some((p) => NEVER_COPIED_DIRS.includes(p)) || isSecretEnvFile(parts[parts.length - 1])) continue;
-    const result = copyIgnored(git, mainRoot, wtPath, rel);
+    const result = copyIgnored(git, mainRoot, wtPath, rel, refused);
     if (result === "copied") copied.push(rel);
     else if (result === "present") kept.push(rel);
-    else warned.push(rel);
+    else if (result === "failed") warned.push(rel);
   }
   runtime = copied.length;
   for (const rel of [...copied, ...kept]) {
     if (!import_node_fs18.default.existsSync(import_node_path15.default.join(wtPath, rel)) && import_node_fs18.default.existsSync(import_node_path15.default.join(mainRoot, rel))) warned.push(rel);
   }
-  return { task, runtime, warned };
+  return withRefused({ task, runtime, warned });
 }
 function formatIgnoredTaskProvision(r, taskRel) {
   const lines = [];
@@ -4447,6 +4730,8 @@ function mergeMissing(dst, src) {
 }
 function mergeSettingsLocal(mainRoot, wtPath) {
   const dest = import_node_path15.default.join(wtPath, SETTINGS_LOCAL_REL);
+  const link = linkOnTheWay(wtPath, dest);
+  if (link) return { refused: link };
   let main;
   try {
     main = JSON.parse(import_node_fs18.default.readFileSync(import_node_path15.default.join(mainRoot, SETTINGS_LOCAL_REL), "utf8"));
@@ -4455,29 +4740,36 @@ function mergeSettingsLocal(mainRoot, wtPath) {
   }
   if (!main || typeof main !== "object" || Array.isArray(main))
     return "not a JSON object in the main checkout, left alone";
-  let current;
+  let text2;
   try {
-    current = JSON.parse(import_node_fs18.default.readFileSync(dest, "utf8"));
-  } catch (err) {
-    if (err.code !== "ENOENT") return "the worktree's copy is not readable JSON, left alone";
+    text2 = readFileNoFollow(wtPath, dest);
+  } catch (e) {
+    return isLinkRefusal(e) ? { refused: e.link } : "the worktree's copy is not readable JSON, left alone";
+  }
+  if (text2 === null) {
     try {
-      import_node_fs18.default.mkdirSync(import_node_path15.default.dirname(dest), { recursive: true });
-      import_node_fs18.default.writeFileSync(dest, `${JSON.stringify(main, null, 2)}
+      writeFileNoFollow(wtPath, dest, `${JSON.stringify(main, null, 2)}
 `);
       return "copied";
-    } catch {
-      return "could not be written";
+    } catch (e) {
+      return isLinkRefusal(e) ? { refused: e.link } : "could not be written";
     }
+  }
+  let current;
+  try {
+    current = JSON.parse(text2);
+  } catch {
+    return "the worktree's copy is not readable JSON, left alone";
   }
   if (!current || typeof current !== "object" || Array.isArray(current))
     return "the worktree's copy is not a JSON object, left alone";
   try {
     if (mergeMissing(current, main))
-      import_node_fs18.default.writeFileSync(dest, `${JSON.stringify(current, null, 2)}
+      writeFileNoFollow(wtPath, dest, `${JSON.stringify(current, null, 2)}
 `);
     return "merged";
-  } catch {
-    return "could not be written";
+  } catch (e) {
+    return isLinkRefusal(e) ? { refused: e.link } : "could not be written";
   }
 }
 function listUntracked(git, root, extra) {
@@ -4516,6 +4808,7 @@ function linkLeavesRepo(root, rel) {
 }
 function provisionWorktreeInclude(git, mainRoot, wtPath) {
   const result = { copied: [], skipped: [] };
+  const refused = [];
   const listFile = import_node_path15.default.join(mainRoot, WORKTREE_INCLUDE_FILE);
   let text2;
   try {
@@ -4553,14 +4846,19 @@ function provisionWorktreeInclude(git, mainRoot, wtPath) {
     if (rel === SETTINGS_LOCAL_REL) {
       const how2 = mergeSettingsLocal(mainRoot, wtPath);
       if (how2 === "merged" || how2 === "copied") result.copied.push(`${rel} (${how2})`);
-      else skip(rel, how2);
+      else if (typeof how2 === "object") {
+        if (!refused.includes(how2.refused)) refused.push(how2.refused);
+        skip(rel, `${how2.refused} is a symlink, not written through`);
+      } else skip(rel, how2);
       continue;
     }
-    const how = copyIgnored(git, mainRoot, wtPath, rel);
+    const how = copyIgnored(git, mainRoot, wtPath, rel, refused);
     if (how === "copied") result.copied.push(rel);
     else if (how === "present") skip(rel, "already in the worktree, not overwritten");
+    else if (how === "refused") skip(rel, "a symlink in the worktree is on its path, not written through");
     else skip(rel, "could not be written, or the worktree's git would not ignore the copy");
   }
+  if (refused.length) result.refused = refused;
   return result;
 }
 function formatWorktreeInclude(r) {
@@ -6570,6 +6868,7 @@ function meetingNotice(meeting, agentType) {
   compareWithBranch,
   conflictedPaths,
   consumedDir,
+  copyFileNoFollow,
   currentBranch,
   currentReviewRound,
   currentReviewStop,
@@ -6630,6 +6929,7 @@ function meetingNotice(meeting, agentType) {
   isIgnoredFile,
   isInMaestroRun,
   isInterimStop,
+  isLinkRefusal,
   isLinkedWorktree,
   isMaestroStatePath,
   isNeverCommitPath,
@@ -6651,6 +6951,7 @@ function meetingNotice(meeting, agentType) {
   lastResumableEndAt,
   laterSuccessSteps,
   latestWorkflowHandoff,
+  linkOnTheWay,
   listSessionIds,
   locallyModifiedPaths,
   locateSessions,
@@ -6692,6 +6993,7 @@ function meetingNotice(meeting, agentType) {
   pendingLanes,
   pendingResumeDeliveries,
   planMerge,
+  plantedLinkAt,
   pluginCopyStandsDown,
   processInfo,
   projectOwnsHook,
@@ -6703,6 +7005,7 @@ function meetingNotice(meeting, agentType) {
   provisionWorktreeInclude,
   reachableFromDefault,
   readConsumed,
+  readFileNoFollow,
   readGlobalHandoff,
   readJson,
   readLandingSettings,
@@ -6797,6 +7100,7 @@ function meetingNotice(meeting, agentType) {
   worktreeBranchFor,
   worktreeHolders,
   worktreePathFor,
+  writeFileNoFollow,
   writeHeartbeatPid,
   writeSession,
   writeStamp
