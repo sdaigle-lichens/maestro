@@ -50,12 +50,12 @@
     {
       "name": "host-workers-300",
       "task": "300-a-subagent-always-sees-its-hand-off-and-handoff-routes-whatever-the-size-of-its-starting-context.md",
-      "pane": "w9:p4Y",
       "added_at": "2026-12-14T16:28:27.514Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T18:43:39.443Z"
     },
     {
       "name": "host-workers-304",
