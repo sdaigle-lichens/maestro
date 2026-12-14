@@ -18,3 +18,7 @@ export {
 export type { SeedSkills, StaleRefsReport } from "../skill-availability.js";
 
 export { planPrLanding, type PrLandingPlan } from "../landing-pr.js";
+
+// `312`: the one list of user settings files, for `maestro-sandbox-allow.cjs --user-settings` and
+// `maestro-task-status.cjs user-settings` (both already load this lib).
+export { userConfigDirs, userSettingsFiles, type UserConfigDirs } from "../user-settings-files.js";

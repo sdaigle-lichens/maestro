@@ -19,7 +19,8 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
-import { pinnedEnv } from "../helpers/env.js";
+import { CONFIG_CASES, expectedFiles, pinnedWithConfig, type ConfigCase } from "../helpers/user-settings-cases.js";
+import { userConfigDirs, userSettingsFiles } from "../../src/core/user-settings-files.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -86,7 +87,7 @@ async function fixture(dirName: string): Promise<string> {
 
 /** The environment a script sees: sandboxed (SANDBOX_RUNTIME=1) or not, HOME pinned to the temp home. */
 function env(root: string, sandboxed = false, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
-  return pinnedEnv(home, {
+  return pinnedWithConfig(home, {
     CLAUDE_PROJECT_DIR: root,
     CLAUDE_CODE_SESSION_ID: SESSION,
     // The 218 rule refuses a helper the worker can write; the sandbox's own TMPDIR (/tmp/claude-<uid>)
@@ -276,5 +277,177 @@ describe("maestro-worker-runtime.cjs refuses or keeps images while ~/.claude/set
     const calls = fs.existsSync(log) ? fs.readFileSync(log, "utf8") : "";
     expect(calls).not.toMatch(/\brmi\b/);
     expect(calls).not.toMatch(/image rm\b/);
+  });
+});
+
+// `312`: one definition for both scripts, and CLAUDE_CONFIG_DIR unset / another folder / ~/.claude / a leading ~.
+describe("user settings list: one definition, CLAUDE_CONFIG_DIR cases, user-settings output (312)", () => {
+  const cfgExtra = (c: ConfigCase, base: string): NodeJS.ProcessEnv => {
+    const v = c.value(home, base);
+    return v === undefined ? {} : { CLAUDE_CONFIG_DIR: v };
+  };
+  const libEnv = (c: ConfigCase, base: string): NodeJS.ProcessEnv => {
+    const v = c.value(home, base);
+    return v === undefined ? { HOME: home } : { HOME: home, CLAUDE_CONFIG_DIR: v };
+  };
+
+  it.each(CONFIG_CASES)(
+    "CLAUDE_CONFIG_DIR $name: the opt-in, the output and the source agree on the same files",
+    async (c) => {
+      const root = await fixture(`one-${c.slug}`);
+      const expected = expectedFiles(c, home, tmp);
+      // The project's own copy of the sandbox-allow script finds the lib beside it (the one a worker runs).
+      expect(fs.existsSync(path.join(root, ".claude", "scripts", "lib", "maestro-skill-availability.cjs"))).toBe(true);
+      const copy = path.join(root, ".claude", "scripts", "maestro-sandbox-allow.cjs");
+      fs.copyFileSync(ALLOW, copy);
+      const opt = runScript([copy, root, "--apply", "--user-settings"], {
+        cwd: root,
+        encoding: "utf8",
+        env: env(root, false, cfgExtra(c, tmp)),
+      });
+      expect(opt.status, opt.stderr).toBe(0);
+      // The base apply also grants the worker cache folders; the user settings entries are the ones named settings*.json.
+      const allow = (JSON.parse(fs.readFileSync(path.join(root, ".claude", "settings.local.json"), "utf8")).sandbox
+        ?.filesystem?.allowRead ?? []) as string[];
+      const granted = allow.filter((p) => /settings(\.local)?\.json$/.test(p));
+      const shown = userSettingsState(root, false, cfgExtra(c, tmp)).files.map((f) => f.file);
+      expect(granted).toEqual(expected);
+      expect(shown).toEqual(expected);
+      expect(userSettingsFiles(libEnv(c, tmp))).toEqual(expected);
+    }
+  );
+
+  it.each(CONFIG_CASES)(
+    "CLAUDE_CONFIG_DIR $name: sandboxed states, JSON keys, and a readable file is read whatever the opt-in",
+    async (c) => {
+      const root = await fixture(`state-${c.slug}`);
+      const expected = expectedFiles(c, home, tmp);
+      // The last folder's settings.json is readable; everything else is missing.
+      const readable = expected[expected.length - 2];
+      fs.mkdirSync(path.dirname(readable), { recursive: true });
+      fs.writeFileSync(readable, JSON.stringify({}));
+      const before = userSettingsState(root, true, cfgExtra(c, tmp));
+      expect(Object.keys(before).sort()).toEqual(["files", "hidden", "sandboxed"]);
+      expect(before.sandboxed).toBe(true);
+      expect(before.files.map((f) => f.file)).toEqual(expected);
+      expect(before.files.every((f) => Object.keys(f).sort().join() === "file,state")).toBe(true);
+      const stateOf = (i: number) => (i === expected.length - 2 ? "read" : "hidden");
+      expect(before.files.map((f) => f.state)).toEqual(expected.map((_, i) => stateOf(i)));
+      expect(before.hidden).toEqual(expected.filter((_, i) => i !== expected.length - 2));
+
+      // The opt-in in the main checkout turns the missing files into absent; the readable one stays read.
+      const opt = runScript([ALLOW, root, "--apply", "--user-settings"], {
+        cwd: root,
+        encoding: "utf8",
+        env: env(root, false, cfgExtra(c, tmp)),
+      });
+      expect(opt.status, opt.stderr).toBe(0);
+      const after = userSettingsState(root, true, cfgExtra(c, tmp));
+      expect(after.files.map((f) => f.state)).toEqual(
+        expected.map((_, i) => (i === expected.length - 2 ? "read" : "absent"))
+      );
+      expect(after.hidden).toEqual([]);
+    }
+  );
+
+  it.each(CONFIG_CASES)(
+    "CLAUDE_CONFIG_DIR $name: outside the sandbox every missing file is absent, with the same order",
+    async (c) => {
+      const root = await fixture(`outside-${c.slug}`);
+      const out = userSettingsState(root, false, cfgExtra(c, tmp));
+      expect(out.sandboxed).toBe(false);
+      expect(out.files.map((f) => f.file)).toEqual(expectedFiles(c, home, tmp));
+      expect(out.files.every((f) => f.state === "absent")).toBe(true);
+      expect(out.hidden).toEqual([]);
+    }
+  );
+
+  it("the default (unset) output keeps its three keys and the states of the 309 contract", async () => {
+    const root = await fixture("contract-unset");
+    const out = userSettingsState(root, true);
+    expect(Object.keys(out).sort()).toEqual(["files", "hidden", "sandboxed"]);
+    expect(out.files.map((f) => f.state)).toEqual(["hidden", "hidden"]);
+  });
+
+  it("the user-settings output does not depend on the pinned home folder's name", async () => {
+    // A HOME with a different name still lists its own ~/.claude pair, never the real home.
+    const root = await fixture("other-home-name");
+    const otherHome = path.join(tmp, "home-two-312");
+    fs.mkdirSync(path.join(otherHome, ".claude"), { recursive: true });
+    const res = runScript([scriptIn(root), "user-settings"], {
+      cwd: root,
+      encoding: "utf8",
+      env: env(root, false, { HOME: otherHome }),
+    });
+    expect(res.status, res.stderr).toBe(0);
+    const files = (JSON.parse(res.stdout) as { files: { file: string }[] }).files.map((f) => f.file);
+    expect(files).toEqual([
+      path.join(otherHome, ".claude", "settings.json"),
+      path.join(otherHome, ".claude", "settings.local.json"),
+    ]);
+  });
+});
+
+describe("advanceHelperFor reads installed_plugins.json from CLAUDE_CONFIG_DIR when set (312)", () => {
+  function prepareWith(root: string, sandboxed: boolean, extra: NodeJS.ProcessEnv) {
+    const res = runScript([scriptIn(root), "worker-worktree", "001-a.md"], {
+      cwd: root,
+      encoding: "utf8",
+      env: env(root, sandboxed, extra),
+    });
+    return { code: res.status ?? -1, out: res.stdout ?? "", err: res.stderr ?? "" };
+  }
+
+  it("the install is only in CLAUDE_CONFIG_DIR: the helper is granted from there", async () => {
+    const root = await fixture("advance-alt-hit");
+    const alt = path.join(tmp, "alt-config-312");
+    fs.mkdirSync(path.join(alt, "plugins"), { recursive: true });
+    fs.copyFileSync(
+      path.join(pluginCache(), "installed_plugins.json"),
+      path.join(alt, "plugins", "installed_plugins.json")
+    );
+    fs.rmSync(path.join(pluginCache(), "installed_plugins.json"));
+    const res = prepareWith(root, false, { CLAUDE_CONFIG_DIR: alt });
+    expect(res.err).toBe("");
+    expect(res.out).toContain("is ready");
+    expect(excludedOf(wtOf(root)).some((c) => c.includes(HELPER))).toBe(true);
+  });
+
+  it("the install is only under ~/.claude, CLAUDE_CONFIG_DIR names another folder: that folder is the one read, so no helper", async () => {
+    const root = await fixture("advance-alt-miss");
+    const alt = path.join(tmp, "alt-config-312");
+    fs.mkdirSync(path.join(alt, "plugins"), { recursive: true });
+    const res = prepareWith(root, false, { CLAUDE_CONFIG_DIR: alt });
+    expect(res.out).toContain("is ready");
+    expect(res.out).toContain("not installed");
+    expect(excludedOf(wtOf(root)).some((c) => c.includes(HELPER))).toBe(false);
+  });
+});
+
+// `312`: the grammar of userConfigDirs, pure: the regex and the resolve, no spawn and no file.
+describe("userConfigDirs grammar: CLAUDE_CONFIG_DIR accepted and rejected forms (312)", () => {
+  const H = "/h";
+  it.each([
+    ["unset", undefined, [`${H}/.claude`]],
+    ["empty", "", [`${H}/.claude`]],
+    ["bare tilde", "~", [`${H}/.claude`, H]],
+    ["tilde slash", "~/", [`${H}/.claude`, H]],
+    ["tilde to a folder", "~/alt", [`${H}/.claude`, `${H}/alt`]],
+    ["tilde to ~/.claude/", "~/.claude/", [`${H}/.claude`]],
+    ["absolute ~/.claude with a slash", `${H}/.claude/`, [`${H}/.claude`]],
+    ["absolute folder with a trailing slash", "/abs/x/", ["/h/.claude", "/abs/x"]],
+    ["a dot segment", "/abs/./x/../y", ["/h/.claude", "/abs/y"]],
+  ])("%s", (_name, raw, folders) => {
+    const env: NodeJS.ProcessEnv = raw === undefined ? { HOME: H } : { HOME: H, CLAUDE_CONFIG_DIR: raw };
+    expect(userSettingsFiles(env)).toEqual(folders.flatMap((f) => [`${f}/settings.json`, `${f}/settings.local.json`]));
+  });
+
+  it.each([
+    ["~user is not expanded", "~other/.claude"],
+    ["a tilde not at the start is literal", "x/~/y"],
+  ])("rejected: %s", (_name, raw) => {
+    const { configDir } = userConfigDirs({ HOME: H, CLAUDE_CONFIG_DIR: raw });
+    expect(configDir).toBe(path.resolve(raw));
+    expect(configDir).not.toContain(H + "/other");
   });
 });
