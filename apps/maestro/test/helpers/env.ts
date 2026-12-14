@@ -19,7 +19,9 @@ export const TEST_GIT_IDENTITY: Record<string, string> = {
 };
 
 /** Variables a caller's session exports that no spawned script may inherit by accident. */
-const SCRUBBED = ["CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_PROJECT_DIR"];
+// 306: SANDBOX_RUNTIME=1 (set in every sandboxed Bash command) makes a missing ~/.claude/settings.json
+// count as hidden, so a test run inside the sandbox must not differ from one run outside it.
+const SCRUBBED = ["CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_PROJECT_DIR", "SANDBOX_RUNTIME"];
 
 export function pinnedEnv(home: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, ...extra };

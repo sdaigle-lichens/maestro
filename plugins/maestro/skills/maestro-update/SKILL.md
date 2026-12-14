@@ -145,10 +145,15 @@ place the refresh procedure is written down.
 
    It prints `{"checked", "dangling": [{"id","reason","where"}], "suggestions": [...]}`, plus
    `"unconfirmed"` and `"unconfirmedNote"` when a settings file exists but could not be read (a
-   permission error, as in a sandbox that blocks `~/.claude/settings.json`; a missing or unparseable
-   file does not count). Then plugin skills are not reported as dangling, because that file may enable
-   the plugin; relay `unconfirmedNote` as its own line ("cannot confirm, settings unreadable"), apart
-   from the dangling references, and do not count it as a problem. When
+   permission error; an unparseable file does not count). A missing file does not count either,
+   except inside the Bash sandbox (`SANDBOX_RUNTIME=1`), which hides `~/.claude/settings.json` so it
+   looks missing: there a missing user settings file counts as unreadable for every plugin that
+   `~/.claude/plugins/installed_plugins.json` records at user scope. Then those plugin skills are not
+   reported as dangling, because that file may enable the plugin; relay `unconfirmedNote` as its own
+   line ("cannot confirm, settings unreadable"), apart from the dangling references, and do not count
+   it as a problem. When the note ends with a `! node …` command, give the user that command to run:
+   it re-runs this check outside the sandbox and settles it. A plugin with no install record, or one
+   a readable project settings file switches off, is still reported as dangling. When
    `dangling` or `suggestions` is non-empty, show each suggestion to the user as it is written. Do
    not edit `maestro.json` to remove a reference yourself: the references are the user's graph, and
    removing one is a decision for the Maestro app's workflow view. A suggestion saying `maestro.json`
