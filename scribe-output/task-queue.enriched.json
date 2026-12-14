@@ -127,6 +127,30 @@
       "hash_seen": "255827de71e0974ab0bb08bfdd9fe40db1d4d229b70c08cacf4aab2f595abd38"
     },
     {
+      "_key": "05cb9aa94275b78acb53361bbfb3a036",
+      "purpose": "Opens a folder under root after checking no link is on the way, confirms the opened descriptor is still inside root, then runs the action with names resolved through /proc/self/fd so a link swapped in after the check cannot redirect it (310).",
+      "inputs": [
+        "root",
+        "dir: folder under root",
+        "act: callback given a name-to-pinned-path function"
+      ],
+      "outputs": [
+        "the callback's result; throws WorktreeLinkRefusal when the folder escapes"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "fd-pinned",
+        "310"
+      ],
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string) => T): T",
+      "hash_seen": "216f5b518a725acf4cf11c3b8e8d8ece41ee74ad39665ded4be63f35fb0198b8"
+    },
+    {
       "_key": "068c9c841bb64b924fd6e49f4f0e6e46",
       "purpose": "238: the herdr pane a launcher records for the worker it starts: the --pane flag, else HERDR_PANE_ID from the environment, whichever is a valid pane id first; read the same way for a first launch and a resume, so a worker relaunched in a new tab records its new pane.",
       "inputs": [
@@ -220,23 +244,25 @@
     },
     {
       "_key": "08e02faa0c84a97935f81152932d0ad6",
-      "purpose": "Re-points one symlink in the worktree that points into the main checkout and returns whether it was rewritten; non-links and links pointing elsewhere are left alone.",
+      "purpose": "Re-points one symlink in the worktree that points into the main checkout and returns whether it was rewritten; non-links and links pointing elsewhere are left alone, and the rewrite runs inside inFolder so it cannot escape the worktree (310).",
       "inputs": [
         "linkPath",
         "mainRoot",
         "wtPath"
       ],
       "outputs": [
-        "boolean"
+        "true when the link was rewritten"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "worktree-footprint",
-        "ignored-mode"
+        "symlink",
+        "222",
+        "310"
       ],
       "sig_seen": "function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolean",
-      "hash_seen": "478a7d7593d35e43110cc88a926e502c5caa07eba1cf572612cb072753347a0d"
+      "hash_seen": "f6a86d8377a1cd5ecbd2e73550f3dc1919a840866e98625e42de4c1634dc5978"
     },
     {
       "_key": "0c030394bf7b0d306056206f01085c16",
@@ -690,22 +716,24 @@
     },
     {
       "_key": "1ff2d5d92c08f48214736ba6bcb52263",
-      "purpose": "Builds the merge refusal notice for a non-empty list of worktree-only ignored paths: it names up to 20 of them and offers three ways out (commit them with git add -f, delete them, or waive the check with the accept-ignored flag); returns an empty string for an empty list.",
+      "purpose": "Builds the merge refusal notice for worktree-only ignored paths: names up to 20 of them and offers three ways out (commit with git add -f, delete them, or waive the check with the accept-ignored flag); empty string for an empty list.",
       "inputs": [
-        "list: the worktree-only ignored paths",
-        "wtPath: the worktree folder"
+        "list: ignored paths found only in the worktree",
+        "wtPath: the worktree"
       ],
       "outputs": [
-        "the notice text, or an empty string"
+        "notice text, or ''"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree-provision",
-        "merge"
+        "worktree-footprint",
+        "merge-refusal"
       ],
       "sig_seen": "function formatIgnoredNotice(list: string[], wtPath: string): string",
-      "hash_seen": "50c74036441d0c96702a9447f294bf0b692d05754dad0902b91cf49815c22bfb"
+      "hash_seen": "562cb37c4f7f370674f3001718a15c9581ea2071ff0d1b1d51ce0782aea304e6"
     },
     {
       "_key": "20016b2126d0203af22a716ecc9fb9e0",
@@ -828,6 +856,29 @@
       ],
       "sig_seen": "function countByStatus(tasks: MaestroTask[]): Record<import(\"../../../core\").TaskStatus, number>",
       "hash_seen": "49bbb11c6b3ab1e96b698f86e05aa4350ebcedf801a30412ab528422f65435d8"
+    },
+    {
+      "_key": "2808dd630b65cf1611202271ce32c577",
+      "purpose": "Throws a WorktreeLinkRefusal when linkOnTheWay finds a symlinked component between root and target; the guard every no-follow helper calls before touching the file system (310).",
+      "inputs": [
+        "root",
+        "target"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal on a link"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "link-refusal",
+        "310"
+      ],
+      "sig_seen": "function refuseLinkOnTheWay(root: string, target: string): void",
+      "hash_seen": "aa86d64ba07e25ec97cc22c0e5bf8514e1a7528db2b0edf5763dd656292b6738"
     },
     {
       "_key": "2849b389dfbcaefec96e43ed789900ed",
@@ -1187,6 +1238,28 @@
       "hash_seen": "5cc79285811209e17896851e3042fd5e8ca8861f316d3dff0dcaf849e321eec2"
     },
     {
+      "_key": "404d4a3f6ef7bae31ad8dc97ede9a448",
+      "purpose": "Tells whether a caught error is the WorktreeLinkRefusal the no-follow helpers throw when a symlink sits on the way to a target (310), so a provisioner can record the path as refused instead of failing the whole step.",
+      "inputs": [
+        "err: any caught value"
+      ],
+      "outputs": [
+        "true when err is a WorktreeLinkRefusal"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "link-refusal",
+        "310"
+      ],
+      "sig_seen": "function isLinkRefusal(err: unknown): boolean",
+      "hash_seen": "55322e9d51fc98547a85de78f304e2724bf745cc83042540284e2e5f0e8be808"
+    },
+    {
       "_key": "4193aa7fc48c6db25342608e750e4138",
       "purpose": "Describes the state of a task's latest question for the worker's answer check: the epic, question id, task, question text, and the answer text, or null while the manager has not answered.",
       "inputs": [],
@@ -1353,23 +1426,29 @@
     },
     {
       "_key": "475e4775e3182171219a42acef70389c",
-      "purpose": "Copies the git-ignored nested .claude directories of the main checkout into the same places in a new worktree as copies, keeping link text and re-pointing links into the main checkout at the worktree (222); a copy git status shows as untracked is removed and warned, and existing content is never overwritten.",
+      "purpose": "Copies the git-ignored nested .claude directories of the main checkout into the same places in a new worktree, keeping link text and re-pointing links into main at the worktree (222); a copy git shows as untracked is removed and warned, existing content is never overwritten, and since 310 every write goes through the no-follow helpers with link-refused paths collected in refused[].",
       "inputs": [
         "git: GitRunner",
         "mainRoot",
         "wtPath"
       ],
       "outputs": [
-        "{ copied, warned }"
+        "ExcludedProvision (copied, warnings, optional refused[])"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design",
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "worktree-footprint",
-        "ignored-mode"
+        "provisioning",
+        "no-follow",
+        "222",
+        "310"
       ],
-      "sig_seen": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): { copied: string[]; warned: string[]; }",
-      "hash_seen": "02afe83c3158b3f89e6c1c56fd187d7c749b456feb07c6a3bf1ead6d970586da"
+      "sig_seen": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): ExcludedProvision",
+      "hash_seen": "ce79bcfff49521ed6198ce4d1484a73a1366a8d0236100773393cf8d565982d1"
     },
     {
       "_key": "47b6bf7c84a8dd84de6e90716bb60ca0",
@@ -1531,22 +1610,26 @@
     },
     {
       "_key": "49d377c92b71306b16c7d0dfcc01b825",
-      "purpose": "Copies the git-ignored files listed in the main checkout's .worktreeinclude into a new worktree, merging settings.local.json and reporting every skipped path.",
+      "purpose": "Copies the git-ignored files listed in main's .worktreeinclude into a new worktree, merging settings.local.json, skipping tracked files and links that leave the repo, and reporting every skipped and link-refused path.",
       "inputs": [
         "git",
         "mainRoot",
         "wtPath"
       ],
       "outputs": [
-        "copied and skipped paths"
+        "WorktreeIncludeProvision"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "worktreeinclude",
+        "310"
       ],
       "sig_seen": "function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPath: string): WorktreeIncludeProvision",
-      "hash_seen": "9947d4563d3c41aaee93bf6966679b94bfeaec3ddb6cd8693f6571b08d0c6e53"
+      "hash_seen": "11d2e32b002ebd6e7a219327809dc10712841e5360bd06a353279a13d07218a1"
     },
     {
       "_key": "4a2cd161c4e2b13fe35a6bff6ecc5f19",
@@ -1641,22 +1724,22 @@
     },
     {
       "_key": "4bf63c3f2d22a4579058847008503377",
-      "purpose": "Builds the stamp file name for a shared file: the file's base name, a dot, then the first 20 hex characters of the SHA-256 of the text, so a stamp matches one exact content of that file.",
+      "purpose": "Builds the stamp file name for a shared file: its base name, a dot, then the first 20 hex characters of the SHA-256 of the text, so one stamp matches one exact content of that file.",
       "inputs": [
         "file: path of the shared file",
-        "text: the content the stamp is for"
+        "text: its exact content"
       ],
       "outputs": [
-        "the stamp file name, for example status.json.<20 hex chars>"
+        "`<basename>.<20-hex-sha256>`"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "stamp",
-        "status-json"
+        "shared-stamp",
+        "content-hash"
       ],
       "sig_seen": "function stampName(file: string, text: string): string",
-      "hash_seen": "436b7f57800691316ceece39502e93a4186946f97b3e98db5a9844d154530e98"
+      "hash_seen": "45fb3af9ee8762f0b872155bd1b37afc2463ad37d76ef9d85079ecdb220a0e34"
     },
     {
       "_key": "4c3034b4aa9a1b9edac17f3277453aa8",
@@ -1782,6 +1865,29 @@
       ],
       "sig_seen": "export interface EpicBoundaries {",
       "hash_seen": "f80e8e42eb8fc390aad72765a0e3b0e0e27b16cc0e237100d877340e9d7c2b94"
+    },
+    {
+      "_key": "51cfaa0212ae60839cc2d5aa6d7c95f6",
+      "purpose": "Walks each path component between a root and a target and returns the first one that is a symlink (or null), so a write into a worktree never follows a link planted on the way out of the worktree (310).",
+      "inputs": [
+        "root: the folder the target must stay inside",
+        "target: path below root"
+      ],
+      "outputs": [
+        "the first symlinked component, or null when the way is clear"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "link-refusal",
+        "310"
+      ],
+      "sig_seen": "function linkOnTheWay(root: string, target: string): string | null",
+      "hash_seen": "095bf1ef0aa5f3adfccc573ff5f3fe131ccf5be4be6655a8a8326193c3575c73"
     },
     {
       "_key": "52a2417d50612a27c30c0f3d6019a99d",
@@ -2387,21 +2493,24 @@
     },
     {
       "_key": "77cb22333b4b2f151862b2cc65bc70ed",
-      "purpose": "Projects status.json into a per-file tracker record (status, epic, unmerged, blockedBy, parsed landing record) for the epic module; does no freshness check itself.",
+      "purpose": "Projects the tasks folder's status.json into a per-file tracker record (status, epic, unmerged, blockedBy, parsed landing record) for the epic module; it does no freshness or strictness check itself (readTaskTrackerStrict is the checked variant).",
       "inputs": [
-        "projectRoot"
+        "projectRoot: the project whose .claude/maestro-tasks/status.json is read"
       ],
       "outputs": [
-        "Record<string, TrackerEntry>"
+        "Record<taskFile, TrackerEntry>"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "status-json",
-        "epic-membership"
+        "tracker",
+        "epic"
       ],
       "sig_seen": "function readTaskTracker(projectRoot: string): Record<string, TrackerEntry>",
-      "hash_seen": "c4d376e46a745cae7ede588e109f404eda394f881b0d23c6ce0a08cd97aa4969"
+      "hash_seen": "b0d0aa37f8129543dd49f6e484c3fcdfd26bd36e4abdd7115d5b91460ddd38d7"
     },
     {
       "_key": "78818641549f243ea012eaf869cb08eb",
@@ -2506,16 +2615,18 @@
     },
     {
       "_key": "7a78e917435892e41ca3158c32f7871e",
-      "purpose": "The outcome of provisioning an ignored task file and its ignored .claude runtime files into a worker's worktree: the task file status (copied, present, not-ignored or failed), the count of runtime files copied, the paths that could not be copied, and an unlisted flag when git could not list them.",
+      "purpose": "Outcome of provisioning an ignored task file and its ignored .claude runtime files into a worker's worktree: the task file status (copied, present, not-ignored or failed), the runtime count copied, the paths not copied, an unlisted flag when git could not list them, and since 310 an optional refused[] of paths a link was on the way to.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "provisioning",
+        "310"
       ],
       "sig_seen": "export interface IgnoredTaskProvision {",
-      "hash_seen": "d8d76b4fe1281601c09ca4de5381f2d21c5b5ac3ddcdbc96da2dd9c6cc19dafd"
+      "hash_seen": "8f87a1c01183a8510c60f44d9c50feb171ef291db9bb63b8828f768efe97d847"
     },
     {
       "_key": "7b89998df720ea1b8c00cf9b24dcf070",
@@ -2662,6 +2773,28 @@
       ],
       "sig_seen": "function isSecretEnvFile(name: string): boolean",
       "hash_seen": "ec390d940a6e2c2b25fd26eab9001dfe695347ac28c5f81e6af3452372261cd2"
+    },
+    {
+      "_key": "831f285c8307fda6629d3131913d8beb",
+      "purpose": "Creates a folder and its missing parents under root one component at a time through inFolder, refusing when a component is a symlink; an existing real folder is fine (310).",
+      "inputs": [
+        "root",
+        "dir: folder to create under root"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal on a link"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "310"
+      ],
+      "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
+      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
     },
     {
       "_key": "8424f44df8ea4aabff32006fefef7f1d",
@@ -3175,6 +3308,30 @@
       "hash_seen": "9a229d2b2c0a782da6e1b11af2155d21df6b3ffe19be46be0e16648877a00bb1"
     },
     {
+      "_key": "9dceb383928f95be38ffb2a9d5c211ce",
+      "purpose": "Writes a file under root without following a symlink at the file or on the way to it, through the fd-pinned writeConfirmed (310).",
+      "inputs": [
+        "root",
+        "file",
+        "data",
+        "mode?"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal on a link"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "310"
+      ],
+      "sig_seen": "function writeFileNoFollow(root: string, file: string, data: string | Buffer, mode?: number): void",
+      "hash_seen": "eace8216047cb52705f490ba23525793439d9cd75ae892edea26d248646c1f7c"
+    },
+    {
       "_key": "9e6e4b1ea529e46c261224d3e26259f6",
       "purpose": "One ticket's manager review history in an epic: its requests, its verdicts, the count of redirect verdicts that the redirect cap counts, and the latest request when no verdict is recorded for it yet.",
       "inputs": [],
@@ -3459,6 +3616,28 @@
       "hash_seen": "aba1fe13bb3af8a370a0150aa6ea63360792fdeacd39510eb00d9358cd74b9c0"
     },
     {
+      "_key": "adb2b32f981203e6e2630e97ad8a74ae",
+      "purpose": "Removes a path under root without following links (a link itself is unlinked, never its target); a missing path is not an error (310).",
+      "inputs": [
+        "root",
+        "p: path to remove"
+      ],
+      "outputs": [
+        "nothing"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "310"
+      ],
+      "sig_seen": "function removeNoFollow(root: string, p: string): void",
+      "hash_seen": "ddc4b8934b7a8c8d737b4faf9c25d84bd2783c04749f6e608f81dbbb5f6012fb"
+    },
+    {
       "_key": "ade5b61a38a3561c4db92da4c2f0e516",
       "purpose": "221: builds the epic as a stale container can know it: the loose state plus orphan review pointers and .verdicts/ files; used only for writes to new files and never written back.",
       "inputs": [
@@ -3561,20 +3740,21 @@
     },
     {
       "_key": "b1f8bd101f8685ea929dc3617e89e5d3",
-      "purpose": "Builds the message the CLI prints after the worktree include step: the git-ignored paths copied, and the paths listed but not copied with their reasons. Each list shows at most 40 entries and then a count of the rest. Returns an empty string when the project lists nothing.",
+      "purpose": "Builds the message the CLI prints after the worktree include step: the git-ignored paths copied and the paths listed but not copied with their reasons, each list capped at 40 entries then a count of the rest; empty when the project lists nothing.",
       "inputs": [
-        "r: the WorktreeIncludeProvision result with copied and skipped lists"
+        "r: WorktreeIncludeProvision"
       ],
       "outputs": [
-        "newline-terminated message text, or an empty string when nothing was copied or skipped"
+        "message text, or ''"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "cli-output"
       ],
       "sig_seen": "function formatWorktreeInclude(r: WorktreeIncludeProvision): string",
-      "hash_seen": "ee5dc007af005fd757a2391405e8b7c656269ddeca6c3898658a3d6fcf4e2e37"
+      "hash_seen": "918e55b68fc52a5b84ec044d545c7ae5f42c4bfbae82a376fe67e1444fc0b8d0"
     },
     {
       "_key": "b218b7ba9b15079902c47ef7956313e7",
@@ -3672,9 +3852,9 @@
     },
     {
       "_key": "b369d9f0cb330a7601abfb56288c3ca1",
-      "purpose": "When git ignores the task file, copies it and the ignored .claude session runtime into a new worktree, skipping secret env files and dependency folders; dangling links, including ones kept from an earlier run, are warned on every run (222).",
+      "purpose": "When git ignores the task file, copies it and the ignored .claude session runtime into a new worktree, skipping secret env files and dependency folders; dangling links are warned on every run (222) and link-refused paths are reported (310).",
       "inputs": [
-        "git: GitRunner",
+        "git",
         "mainRoot",
         "wtPath",
         "taskRel"
@@ -3682,14 +3862,17 @@
       "outputs": [
         "IgnoredTaskProvision"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "worktree-footprint",
-        "ignored-mode"
+        "provisioning",
+        "310"
       ],
       "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
-      "hash_seen": "515c6379e0c551590df633fd2a1d17e1b96f634df6451e61ef683504c73760a5"
+      "hash_seen": "7d4cd19af6d5b435d81d7e2748145f624c4d751ebc0065b16f2543d4750e17f5"
     },
     {
       "_key": "b5de4656340848aa51dd95e7d26b7816",
@@ -4073,24 +4256,29 @@
     },
     {
       "_key": "cc9da98319213443d10556f2890393d0",
-      "purpose": "Copies one ignored path from the main checkout into the worktree without overwriting; a link is written with re-pointed text, a link an earlier prepare left pointing into main is re-pointed (222), and a copy git would not ignore is removed and reported as failed.",
+      "purpose": "Copies one ignored path from main into the worktree without overwriting: a link is written with re-pointed text, a link an earlier prepare left pointing into main is re-pointed (222), a copy git would not ignore is removed and reported failed, and a link on the way to the target makes it 'refused' and is pushed onto refused (310).",
       "inputs": [
-        "git: GitRunner",
+        "git",
         "mainRoot",
         "wtPath",
-        "rel"
+        "rel",
+        "refused: list the refusal is appended to"
       ],
       "outputs": [
-        "\"copied\" | \"present\" | \"failed\""
+        "'copied' | 'present' | 'failed' | 'refused'"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
       "document_ref": null,
       "tags": [
         "worktree-footprint",
-        "ignored-mode"
+        "provisioning",
+        "no-follow",
+        "310"
       ],
-      "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): \"copied\" | \"present\" | \"failed\"",
-      "hash_seen": "bbff5cd25dca74916479b5425d36fa88c832905e2c2d7fc6b8af6c578e98f7bd"
+      "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string, refused: string[]): \"copied\" | \"present\" | \"failed\" | \"refused\"",
+      "hash_seen": "575795e0cf6044a52e3564976520e372ff45f40ebac8adbff1926b11e1409e56"
     },
     {
       "_key": "ce565b27de9282acf56950c8e2361d29",
@@ -4559,22 +4747,26 @@
     },
     {
       "_key": "ea08ee09e122c99ff2057f8e5ac94475",
-      "purpose": "Merges the main checkout's settings.local.json into the worktree's copy, creating it when absent and adding only the keys the worktree lacks; it leaves alone any file that is not a JSON object, and returns a reason string when it skips, or 'merged' or 'copied' on success.",
+      "purpose": "Merges main's settings.local.json into the worktree's copy, creating it when absent and adding only keys the worktree lacks; leaves alone a file that is not a JSON object and returns a skip reason, 'merged' or 'copied', or {refused} when a link is on the way to either file (310).",
       "inputs": [
-        "mainRoot: the main checkout folder",
-        "wtPath: the worktree folder"
+        "mainRoot",
+        "wtPath"
       ],
       "outputs": [
-        "'merged', 'copied', or a skip reason"
+        "'merged' | 'copied' | skip reason | { refused }"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree-provision",
-        "config"
+        "worktree-footprint",
+        "settings-local",
+        "no-follow",
+        "310"
       ],
-      "sig_seen": "function mergeSettingsLocal(mainRoot: string, wtPath: string): string",
-      "hash_seen": "d4ff871f0aa3a02731fbc0c7b4f44f43d3491fb0f73e40019d149bec3c4fc226"
+      "sig_seen": "function mergeSettingsLocal(mainRoot: string, wtPath: string): string | { refused: string; }",
+      "hash_seen": "9121ec96c1a81fcd6ffb8469508cdb64381b76994d61777d66bce0375fb2a3c7"
     },
     {
       "_key": "eb058d8961884113ad6cc8a4b44cbc32",
@@ -4785,19 +4977,20 @@
       "_key": "f0914bd3de71e39fcd5c57f967f72cac",
       "purpose": "Formats the outcome of ignored task provisioning for the command line: a line for the copied task file, a line for the runtime files copied, and a warning naming up to 20 files that could not be copied, telling the user the worker runs without them; empty when nothing was copied.",
       "inputs": [
-        "r: the provisioning outcome",
-        "taskRel: the task file's repo-relative path"
+        "r: IgnoredTaskProvision",
+        "taskRel"
       ],
       "outputs": [
-        "the message text, or an empty string"
+        "message text, or ''"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "cli-output"
       ],
       "sig_seen": "function formatIgnoredTaskProvision(r: IgnoredTaskProvision, taskRel: string): string",
-      "hash_seen": "c8cee67f9245ccb132c44df61458cd64023542d59b01af3668d054bd87e9d664"
+      "hash_seen": "f2092c144ceacb19f49c3f319e94037d03944af01996aad36039b8bf5e904969"
     },
     {
       "_key": "f0e6e0ce829f9ba2613e24eabddf6855",
@@ -4921,16 +5114,18 @@
     },
     {
       "_key": "fe327c31cefcb90bec095ade905bf157",
-      "purpose": "The result of provisioning the worktree include list: the files copied into the worktree, including settings.local.json when it was merged, and each skipped path with its reason.",
+      "purpose": "Result of provisioning the .worktreeinclude list: the files copied (including settings.local.json when merged), each skipped path with its reason, and since 310 an optional refused[] of paths a link was on the way to.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "worktree-footprint",
+        "worktreeinclude",
+        "310"
       ],
       "sig_seen": "export interface WorktreeIncludeProvision {",
-      "hash_seen": "38b8dacbe66c072f68bfe0792455a0dc5c947230fe9799193a2be74d8b16c90c"
+      "hash_seen": "c1e79e25254c146956357a9230636cb0ede243dd42bb26d72d2b85c4c84e6e1b"
     },
     {
       "_key": "fffea336729d22aaea4123735f5c9d0a",
@@ -5046,6 +5241,10 @@
       "reason": "recordAnswer calls appendManagerAnswer so the answer is also in the task file where a resumed worker reads it."
     },
     {
+      "_key": "07a49e8d2815a3a65a158fd3f76258da",
+      "reason": "Creates each component through a pinned parent descriptor."
+    },
+    {
       "_key": "07d19c9437b6654603c77c712cfb0bcf",
       "reason": "recordedManagerApproval calls recordedWorker to find the worker record for the task."
     },
@@ -5128,6 +5327,10 @@
     {
       "_key": "11c0e20308483627b82f032ca3685963",
       "reason": "Takes the injected git runner for the ignored-file listing."
+    },
+    {
+      "_key": "124a6dfae74d181a00740c7991d1cebf",
+      "reason": "Turns a link refusal into the 'refused' result."
     },
     {
       "_key": "130fb6a079f72edd743a717a92cb00da",
@@ -5218,6 +5421,10 @@
       "reason": "closeTask rebuilds the status map with the closed file added to the done set."
     },
     {
+      "_key": "1c3c7fe9f51375bd6472d0425e3ee8af",
+      "reason": "Skips a listed link whose target leaves the repository."
+    },
+    {
       "_key": "1c463f52eebc4520123a768caa20140a",
       "reason": "isSessionLive asks the heartbeat verdict first, so a live heartbeat decides liveness before the log mtime fallback."
     },
@@ -5292,6 +5499,10 @@
     {
       "_key": "244673b11edf2743fa801827c3872c71",
       "reason": "Increments the count and stores the route under the epic lock."
+    },
+    {
+      "_key": "2468f7567abf3b35257ec68d26046fa2",
+      "reason": "Copies each listed ignored path."
     },
     {
       "_key": "2473a8c240269567901a9f69bd62b5fd",
@@ -5686,6 +5897,10 @@
       "reason": "Claims are read from the tasks directory."
     },
     {
+      "_key": "4dcaada01a242a4c3d4e3619030ca432",
+      "reason": "Removes the entry without following a link."
+    },
+    {
       "_key": "4e0731feb576b2e319b4cd3bc60f0bc6",
       "reason": "readyTasks loads the epic state to get its workers and to reject unknown slugs."
     },
@@ -5766,6 +5981,10 @@
       "reason": "MaestroTasksPage mounts TaskDetail to show the active task."
     },
     {
+      "_key": "54bcc57296e7ff4cf28c172f1ae20635",
+      "reason": "Confirms the opened descriptor still resolves inside root, closing the check-then-open race."
+    },
+    {
       "_key": "54d4547d1f300438bbcadd43f49be9f1",
       "reason": "Wraps the close request, so a failure reaches the user as a toast."
     },
@@ -5832,6 +6051,10 @@
     {
       "_key": "5b04da91b5c0017cdec1faed36f86031",
       "reason": "listEpicOverviews calls mainCheckoutRoot to find the main checkout whose settings and install it uses."
+    },
+    {
+      "_key": "5b1ef0b7c196785cc316db66f0ef700d",
+      "reason": "Hashes the content so the stamp name changes whenever the file's text does."
     },
     {
       "_key": "5b669db811e636587962d437d4d05c40",
@@ -5934,6 +6157,10 @@
       "reason": "rebuildAndList builds and returns a StatusMap, the tracker it persists."
     },
     {
+      "_key": "698fc53f6c5ce18b58c8330380a16c27",
+      "reason": "settings.local.json is merged rather than copied over."
+    },
+    {
       "_key": "699264362898e374c008f725c8d8bd85",
       "reason": "closeTask loads claims for the refreshed queue it returns."
     },
@@ -6024,6 +6251,10 @@
     {
       "_key": "73ef62e0b20fb469392d11f637022f55",
       "reason": "Excludes reports and notes already acknowledged."
+    },
+    {
+      "_key": "7406d933951dbee4f77019e15059af56",
+      "reason": "Copies the ignored task file itself."
     },
     {
       "_key": "74cf3fea0d9f09fb82d9b2a8c982450a",
@@ -6254,6 +6485,14 @@
       "reason": "writeQuestion calls withLock to write a stale view under a lock on the epic folder."
     },
     {
+      "_key": "87ecc50de92bd07a997581f1efe85eb6",
+      "reason": "Refuses up front when a link is on the way to the folder."
+    },
+    {
+      "_key": "88184e8a29c2015aff652e434d491cd4",
+      "reason": "Does the fd-pinned, no-follow write."
+    },
+    {
       "_key": "881eb49dc5bc61fcff059585fd6f4ce3",
       "reason": "Checks whether the resolved target lies under the main checkout."
     },
@@ -6320,6 +6559,10 @@
     {
       "_key": "90700f03ebd62a4e14e5b7a18639399b",
       "reason": "writeEpicState serialises an EpicState."
+    },
+    {
+      "_key": "90bad2eec05fe0bb1a41f4d17c86dc13",
+      "reason": "Copies the ignored .claude directory without following links."
     },
     {
       "_key": "90ca51a7efa4bc2448765e1a0423bdea",
@@ -6412,6 +6655,10 @@
     {
       "_key": "98707619495c1ca891b65c77cef0b118",
       "reason": "Rejects a missing or malformed session id before scanning any epic."
+    },
+    {
+      "_key": "9898c57a4df599095749239cdec0fbaa",
+      "reason": "Turns the raw status map into per-file tracker entries."
     },
     {
       "_key": "993a59230a366afdfd6dafde8f087ef8",
@@ -6546,6 +6793,10 @@
       "reason": "writeQuestion calls epicDirFor to find the epic folder for that slug."
     },
     {
+      "_key": "a4afa6529d31432ecf13eaa48a9ab506",
+      "reason": "Reads status.json, the source of the tracker."
+    },
+    {
       "_key": "a4effb358b74c931d3af185fb998e4a3",
       "reason": "answeredQuestionIds reads the state to find which questions have answers."
     },
@@ -6618,6 +6869,10 @@
       "reason": "The return type of allAnswers is a list of EpicAnswerEntry."
     },
     {
+      "_key": "accfbd787f30604a9512071b7f91c627",
+      "reason": "Finds the symlinked component that triggers the refusal."
+    },
+    {
       "_key": "acff31b125fdbe58fa96ea579828935e",
       "reason": "Reads the task's landing result from the tracker."
     },
@@ -6684,6 +6939,10 @@
     {
       "_key": "b4e46d86a061257551af56cf73439f8c",
       "reason": "provisionExcludedDirs takes a GitRunner so it can list the ignored paths and check git status through it."
+    },
+    {
+      "_key": "b5869f8db6416a7af2182aecf0ae2f12",
+      "reason": "Records a link-refused path in refused[] instead of failing provisioning."
     },
     {
       "_key": "b58d32f45610416070acf4d7526aabb6",
@@ -7022,6 +7281,10 @@
       "reason": "openRun asks the main process for the run preview, which spawns nothing."
     },
     {
+      "_key": "df4a25d73f4f51b8c3584c7328d3ecd6",
+      "reason": "Skips secret env files so they never reach a worker's worktree."
+    },
+    {
       "_key": "dfa9b31e6e3da2655425861f6b13b7b2",
       "reason": "updateState calls writeEpicState to persist the mutated state after fn returns."
     },
@@ -7198,12 +7461,20 @@
       "reason": "Returns a MergeTurn."
     },
     {
+      "_key": "f0fc5a73ad9bc13c70d34dd9fce63985",
+      "reason": "Refuses the merge when a link is on the way to settings.local.json."
+    },
+    {
       "_key": "f1c7fba9029d889f3aa6daa95297b46d",
       "reason": "decidePostMortem calls now to stamp each decided item with the same decided_at time."
     },
     {
       "_key": "f22183f59eff4c58901197bac284e042",
       "reason": "MaestroTasksPage declares Tab as the type of its active tab state."
+    },
+    {
+      "_key": "f32c4e41a7b371cc242514a953dd52f3",
+      "reason": "Re-points a link an earlier prepare left pointing into main (222)."
     },
     {
       "_key": "f32e79a1be9682de441ad84c985f7c10",
@@ -7304,6 +7575,10 @@
     {
       "_key": "fddc2b77a6971e6a240fa09052a36439",
       "reason": "releaseTask declares ReleaseResult as its return type at line 229."
+    },
+    {
+      "_key": "fe143ba269720885af9e78e59cafb1e7",
+      "reason": "Records a link-refused path in refused[] instead of failing provisioning."
     },
     {
       "_key": "fe1e7bb8a24e1acf7db8b827326524ca",

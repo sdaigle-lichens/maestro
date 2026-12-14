@@ -38,21 +38,6 @@
       "hash_seen": "559dfd99c71bc105635fa1f990a617e2458c9005b2e6f980786387e893673e63"
     },
     {
-      "_key": "024bbb9c1d339cb8db69570a16bd1d14",
-      "purpose": "Loads the manager plain-questions view for the viewed project. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "52712dd273ffa3bf5123b7d0b00ea10dfefe69c82d314bc60ca815a5a1afed9c"
-    },
-    {
       "_key": "02f2c777c417965559143dd7f8986fe8",
       "purpose": "Builds the absolute allow rule covering the main checkout's channels directory, so writes to it are permitted from any checkout.",
       "inputs": [
@@ -69,21 +54,6 @@
       ],
       "sig_seen": "function channelWriteAbsoluteRule(mainRoot: string): string",
       "hash_seen": "37892c753a550c2e8db5af2ac90533098b36ef0376cd530e82e0e7abf89929ea"
-    },
-    {
-      "_key": "05514ae04c1372766e2331ceb7952c1a",
-      "purpose": "Loads the closed-manager settings for the viewed project into the card's state. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "7aa31db5d040ff972510924bc021af6e330280461d1059d45cad4cc4be61bc49"
     },
     {
       "_key": "0693d061ac966131db86706c8400a7aa",
@@ -122,6 +92,21 @@
       "hash_seen": "4eeff4ebd4a19f908c0ca9897ab1bb80f73393abb4f9f71d58c6e84c8df59019"
     },
     {
+      "_key": "0eea54c04db5eb09e390adce32a2f013",
+      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
+      "inputs": [
+        "refreshStatus: reloads the install status for viewedRoot"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
+    },
+    {
       "_key": "0fc3d836018820e80a37d6a1f4a5fe22",
       "purpose": "Builds the install report for an install refused on an unusable maestro.json; it reports that nothing was written and carries the refusal reason.",
       "inputs": [
@@ -142,6 +127,21 @@
       "hash_seen": "c932683014f6f183d8152665e0f82b47f8b6034f3690d7a83a9a99dcfc95de5a"
     },
     {
+      "_key": "0fda29a6a05c79bab1a678d087accb68",
+      "purpose": "Loads the project's tags whenever the viewed project root changes. It stores the result only if this effect run has not been cleaned up by a newer one, so a late response cannot overwrite a newer project's data.",
+      "inputs": [
+        "viewedRoot: the project root whose tags are loaded"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "2c57ef50f1cd1b98aca02a75e48f07762349d75aa4f659bcd0cc6b4fe6c25361"
+    },
+    {
       "_key": "1077dfc89dfa425f1a690bd2d8e080a3",
       "purpose": "Type shape of a Claude Code settings file as far as hook arbitration needs it: a hooks map from event name to HookEntry lists.",
       "inputs": [],
@@ -153,6 +153,21 @@
       ],
       "sig_seen": "export interface Settings {",
       "hash_seen": "cdd65cff4418f5d3893940bcb4cd656582b858a34327da5d7039bf29f71235fb"
+    },
+    {
+      "_key": "12e178bb729a5e99965ce9d766dfd75c",
+      "purpose": "Loads the saved skill lists and the discovered skills for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "d46a7cbcce8748fc7b9661d45cd53fcb8d1bf653df0f9cd16e41bed3a3a58228"
     },
     {
       "_key": "134bf25fa146a430476df16faf3c48eb",
@@ -227,23 +242,6 @@
       ],
       "sig_seen": "function addSandboxAllowRead(settings: Settings, entries: string[]): string[]",
       "hash_seen": "0a6f5bf5ca726f4e138f87201bff36b085b2a46d2fda5a603573d9d545cde289"
-    },
-    {
-      "_key": "1b8c793d288499a03e912d2099dd9740",
-      "purpose": "Runs refreshReadiness only when the docker flag is set, and again when the project root or that function changes.",
-      "inputs": [
-        "docker: whether Docker is available",
-        "viewedRoot: the project root",
-        "refreshReadiness: the readiness refresh function"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-runtime"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948"
     },
     {
       "_key": "204e1008b61e8e771b9d30b16bf2543b",
@@ -339,6 +337,21 @@
       "hash_seen": "db31de156a427534ccb60f7844c92568425e7c791268a14087f800f9cf64f042"
     },
     {
+      "_key": "294e08096f593d2020664a222308fa38",
+      "purpose": "Loads the saved worker model for the viewed project into the card's saved and draft state. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "95d073fbdce254ea49c640efd1d7511388c8072dea78dce8b31a8843d76d532a"
+    },
+    {
       "_key": "2c90427c9243fc93988a0ab3ba884751",
       "purpose": "Returns the real root of the main checkout for a project: the parent of the git common dir, so an install run from a linked worktree still names the main checkout; otherwise the project root itself. Symlinks are resolved.",
       "inputs": [
@@ -392,34 +405,19 @@
       "hash_seen": "696e4473406196f995f8b091afedc1a8e2fb3e914d44eb580a0dfab11d6be8a5"
     },
     {
-      "_key": "307790acf6d99c35671010d4fd0115a6",
-      "purpose": "Loads the project's tags whenever the viewed project root changes. It stores the result only if this effect run has not been cleaned up by a newer one, so a late response cannot overwrite a newer project's data.",
+      "_key": "331957ba9d00a7da60a0e6514113ad25",
+      "purpose": "Loads the worker image settings for the viewed project: the apt package list, joined with spaces into the text field, and the Rust flag. A result that arrives after the root changes is ignored.",
       "inputs": [
-        "viewedRoot: the project root whose tags are loaded"
+        "viewedRoot: the project root"
       ],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-page"
+        "worker-runtime"
       ],
       "sig_seen": "useEffect(() => {",
-      "hash_seen": "2c57ef50f1cd1b98aca02a75e48f07762349d75aa4f659bcd0cc6b4fe6c25361"
-    },
-    {
-      "_key": "356f16a5f3f8707d1044ce1215929685",
-      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
-      "inputs": [
-        "refreshStatus: reloads the install status for viewedRoot"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "install-page-card"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
+      "hash_seen": "72e0689aafa43baed579120bf9530e3123028db19b3ff6554b9258e13b03f962"
     },
     {
       "_key": "35e27725e81cdd4bbc249d74ca1fe8ad",
@@ -597,6 +595,21 @@
       "hash_seen": "9697df86de8c3dc8ba3c5dfe7f09896dba6d99fa21e936a0f26e543114ee995d"
     },
     {
+      "_key": "42356b24374389134c6c90ada42cc2b4",
+      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
+    },
+    {
       "_key": "443311fb3734a1cf6bd8a417e8313d7e",
       "purpose": "Reads a project's settings.json as an object, returning an empty object when the file is absent and throwing (writing nothing) when it exists but is not a valid JSON object.",
       "inputs": [
@@ -771,21 +784,6 @@
       ],
       "sig_seen": "function discoverVibeRules(): Promise<string[]>",
       "hash_seen": "ab437027728c99e9cfc5ff7b752ebb7be3e3bd42185c7236fd80cc6cf4e2e390"
-    },
-    {
-      "_key": "514abb9627baee4d190a0cfd2336f83e",
-      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
     },
     {
       "_key": "5483c02a8519f9f61938faac157011ed",
@@ -972,21 +970,6 @@
       "hash_seen": "7877ae8af5641efe75d727006a7af2c8240979bff59f0176648b3bc328121d56"
     },
     {
-      "_key": "700d12dfb4942814b8b52205985a14aa",
-      "purpose": "Loads the saved skill lists and the discovered skills for the viewed project. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "d46a7cbcce8748fc7b9661d45cd53fcb8d1bf653df0f9cd16e41bed3a3a58228"
-    },
-    {
       "_key": "713a2cb5a1339a5457d01b59c2166ff8",
       "purpose": "Reads the flat rules/*.md library at the project root (the files vibe-rules installs and the /tools dashboard lists), deliberately not the .claude/rules set that discoverProjectRules reads.",
       "inputs": [
@@ -1003,6 +986,21 @@
       ],
       "sig_seen": "function discoverRuleLibrary(projectRoot: string): RuleLibraryEntry[]",
       "hash_seen": "e912131567f7419656e76b9985a3ce2aef8150e4f05de6d7e8ef95658a311c5d"
+    },
+    {
+      "_key": "71f80ac62cf377cfad827bb66fbab2fb",
+      "purpose": "Loads the manager channels view for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "fa3c266b4b5d90f1f0169c2936c7d174e0584a04b8dea0fa15092b8f7504250f"
     },
     {
       "_key": "74720b85e39fdcfc4de6b4672bacad19",
@@ -1060,8 +1058,8 @@
       "hash_seen": "8b30392325aee3a0382ec8bf4a5e088cb1c1e3015630650a7dcc4a1898e1f5f8"
     },
     {
-      "_key": "7e27494a13235d95230849c2075fff6c",
-      "purpose": "Loads the task-routing data for the viewed project into the card's state. A result that arrives after the root changes is dropped.",
+      "_key": "7f00e5f00954f6438bd46773d5bbfd77",
+      "purpose": "Loads the closed-manager settings for the viewed project into the card's state. A result that arrives after the root changes is ignored.",
       "inputs": [
         "viewedRoot: the project root"
       ],
@@ -1072,7 +1070,7 @@
         "maestro-page"
       ],
       "sig_seen": "useEffect(() => {",
-      "hash_seen": "19b33f9e0cb762bf15550f7e4e4af2a904f7f4d2a064af988fea7e71a1bcb89e"
+      "hash_seen": "7aa31db5d040ff972510924bc021af6e330280461d1059d45cad4cc4be61bc49"
     },
     {
       "_key": "80dcc20be00cb8ab5565cfd996a13d3a",
@@ -1278,36 +1276,6 @@
       "hash_seen": "4f7a1b6bf41f463292519f48d99d64a4bb21b116cc0206b32121cbfa85bb8fe8"
     },
     {
-      "_key": "98ea729163d4b546d1a7a51d7e53b33b",
-      "purpose": "Loads the saved worker model for the viewed project into the card's saved and draft state. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-runtime"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "95d073fbdce254ea49c640efd1d7511388c8072dea78dce8b31a8843d76d532a"
-    },
-    {
-      "_key": "9910cb1a7506b73ea4b22a457ee60fc2",
-      "purpose": "Loads the manager channels view for the viewed project. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "fa3c266b4b5d90f1f0169c2936c7d174e0584a04b8dea0fa15092b8f7504250f"
-    },
-    {
       "_key": "99f065c7ed9d05c8716b090f249c73d8",
       "purpose": "Returns the plugin root directory, falling back to the default location, and throws an error telling the user to set MAESTRO_PLUGIN_ROOT when none can be found.",
       "inputs": [
@@ -1323,8 +1291,8 @@
       "hash_seen": "d4e272ccc8d60472ca1c435b1e5d42f945f8ceab8decc01af99de8247576db57"
     },
     {
-      "_key": "9be805e63ca9188505879fb488f4b7e2",
-      "purpose": "Loads the saved worker runtime settings for the viewed project into the card's saved and draft state. A result that arrives after the root changes is ignored.",
+      "_key": "9a616b9713f92ac1ae4bbb69fbbe1159",
+      "purpose": "Loads the manager plain-questions view for the viewed project. A result that arrives after the root changes is ignored.",
       "inputs": [
         "viewedRoot: the project root"
       ],
@@ -1332,16 +1300,33 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worker-runtime"
+        "maestro-page"
       ],
       "sig_seen": "useEffect(() => {",
-      "hash_seen": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0"
+      "hash_seen": "52712dd273ffa3bf5123b7d0b00ea10dfefe69c82d314bc60ca815a5a1afed9c"
     },
     {
-      "_key": "a3679036b89b8408f7386c89cdfdf116",
-      "purpose": "Loads the worker image settings for the viewed project: the apt package list, joined with spaces into the text field, and the Rust flag. A result that arrives after the root changes is ignored.",
+      "_key": "9ebfb7661f25ec201dd079a46343a781",
+      "purpose": "Loads the task-routing data for the viewed project into the card's state. A result that arrives after the root changes is dropped.",
       "inputs": [
         "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "19b33f9e0cb762bf15550f7e4e4af2a904f7f4d2a064af988fea7e71a1bcb89e"
+    },
+    {
+      "_key": "a0c5735b9acd52c5a614d6bd38376065",
+      "purpose": "Runs refreshReadiness only when the docker flag is set, and again when the project root or that function changes.",
+      "inputs": [
+        "docker: whether Docker is available",
+        "viewedRoot: the project root",
+        "refreshReadiness: the readiness refresh function"
       ],
       "outputs": [],
       "cross_concept_refs": [],
@@ -1350,7 +1335,7 @@
         "worker-runtime"
       ],
       "sig_seen": "useEffect(() => {",
-      "hash_seen": "72e0689aafa43baed579120bf9530e3123028db19b3ff6554b9258e13b03f962"
+      "hash_seen": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948"
     },
     {
       "_key": "a8445a87a8e7d8760c554d9a575c652d",
@@ -1425,8 +1410,8 @@
       "hash_seen": "8bbd92a05dd2130542f380d3d37282f3966e1223cd478d8a4dec963e4774f3fd"
     },
     {
-      "_key": "aec8d34a28346e58d031264d9692107c",
-      "purpose": "Loads the manager spawn settings for the viewed project: the auto-spawn-workers flag and the max parallel workers count. A result that arrives after the root changes is ignored.",
+      "_key": "aff35cdb7405a5655aa1482a10b2dcdc",
+      "purpose": "Loads the saved worker runtime settings for the viewed project into the card's saved and draft state. A result that arrives after the root changes is ignored.",
       "inputs": [
         "viewedRoot: the project root"
       ],
@@ -1434,11 +1419,10 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worker-runtime",
-        "maestro-page"
+        "worker-runtime"
       ],
       "sig_seen": "useEffect(() => {",
-      "hash_seen": "9237a9d5f11a99829e2f6e8c64d8d492423b2b27f9d2eca336e58b89d310bff2"
+      "hash_seen": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0"
     },
     {
       "_key": "b0deece9c2a483335c5a55bc4fa921c1",
@@ -1581,7 +1565,7 @@
       "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
     },
     {
-      "_key": "cc6b453ca27d8b828a808fada8b58912",
+      "_key": "cb5c8df04b7cd4abc81b6988fa1a5a9c",
       "purpose": "Adds a window keydown listener that calls onCancel when Escape is pressed, but only while busy is false. The listener is removed on cleanup.",
       "inputs": [
         "busy: suppresses the Escape handler while true",
@@ -1631,6 +1615,22 @@
       ],
       "sig_seen": "function listsOf(lists: MaestroSkillListsSlice): Record<ListKey, string[]>",
       "hash_seen": "704952d2935a75c205c5d99d5dbe6963b62fdcee170a1a0aa98a8c9b062a17f3"
+    },
+    {
+      "_key": "cde0c4dd55fad4385dd63dab5486a32f",
+      "purpose": "Loads the manager spawn settings for the viewed project: the auto-spawn-workers flag and the max parallel workers count. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime",
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "9237a9d5f11a99829e2f6e8c64d8d492423b2b27f9d2eca336e58b89d310bff2"
     },
     {
       "_key": "cf779d07dc9db28ddafa805efb93fe89",

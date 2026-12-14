@@ -1,10 +1,10 @@
 ---
 name: workers-and-landing
-description: "Core modules behind epic workers and landing: the worker container (image, mounts, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when an approval is not accepted, or when a merge is refused."
+description: "Core modules behind epic workers and landing: the worker container (image, mounts, secrets, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when a worker's env file or credentials folder is refused, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "3.4"
-  last-update: e23cdddc2a3c60fe2ad7737028119ef49c86af37
+  version: "3.5"
+  last-update: ccdb48d90fd38972504c2d669395762ee774e46b
 ---
 
 # Workers and landing
@@ -31,7 +31,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 | File | What it holds |
 | --- | --- |
-| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. |
+| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. |
 | `worker-prune.ts` | `runPrune`, the docker side of `prune`, and `parsePruneReport` for the app. |
 | `worker-lock.ts` | `acquireWorkerLock`: one lock per project for an image build and a real prune. |
 | `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
@@ -81,6 +81,16 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   records and refuses anything on the escalation list.
 - **The token's value never reaches a log, an argument list or the app.** Only `readWorkerToken` returns
   it; `docker run` gets it through the environment. `worker-readiness.ts` only checks that the file exists.
+- **A worker secret's value never reaches an argument list, a message or the app (`285`).** The env file
+  goes to `docker run` as `--env-file <path>`; the credentials folder is mounted read-only, as a whole
+  folder (so a file the host replaces by rename stays visible), at `/run/maestro-credentials`, and each
+  `worker_credentials.env` name is set to a path inside it. Both paths must be outside the repository and
+  every task worktree (`<repo>-task-<n>` siblings too, registered or not). A refusal names the setting and
+  a line number, never a value. Reserved names (ANTHROPIC_*, CLAUDE_*, HOME, PATH, NODE_PATH, every name the
+  launcher sets and its prefix family) are read off the real `docker run` builders by `launcherEnvNames`, so a
+  variable added to a builder is reserved with no list to keep. The credentials folder's deny rules
+  (`CREDENTIALS_DIR_PATTERNS`) are baked into every image whether a project sets it or not, so the setting
+  never changes the image tag; `maestro-secret-guard.js` spells the same path by hand.
 - **Most of these modules start no process.** Git, docker and pane runners are injected. The spawns are
   in `worker-launcher.ts` (docker and the launcher script), `worker-delivery.ts` (the default pane
   runner and `herdrPaneCloser`, `280`) and `epic-boundary.ts` (read-only git); `test/isolation.test.ts` holds the allow-list. The
@@ -117,6 +127,11 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   worker's claude starts in the main checkout, where that `.claude` exists. Checked by a test only, not by
   a real container run. Prepare details: `task-queue`'s `sub-concepts/task-claims.md`.
 - **Host prepare runs unsandboxed (`310`).** `worker-worktree` is a sandbox exclusion, so its writes into an existing worktree are fd-pinned and refuse links (`guard-design`, row 8 and its section). `git worktree add` still runs the main checkout's hooks, which is out of scope.
+- **Worker secrets are checked only by the launcher (`285`).** The `/maestro` page's save runs
+  `parseWorkerSecrets` (shape, reserved names, a path inside the repository) but never opens either file;
+  whether the paths exist and what the env file holds is `checkWorkerSecrets`' job at each launch and resume.
+  The same name in both settings is refused there. Every subagent in the container can read the variables,
+  and they may appear in kept transcripts.
 - **Hidden user settings (`309`).** Inside the Bash sandbox, `~/.claude/settings.json` can be hidden (ENOENT with no `--user-settings` opt-in covering it). Then:
   - **Prepare** (`worker-worktree`) writes no advance-branch entry and prints `advance-branch NOT granted` with both remedies: apply the opt-in (`maestro-sandbox-allow.cjs --apply --user-settings`), or run prepare on the host with `!`. Outside the sandbox the output is unchanged.
   - **`image`, `run` and `--print-tag`** refuse with the exact `! node …` host command, because the image tag is computed from that file's enabled plugins.

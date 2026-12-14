@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist."
 metadata:
   type: concept-skill
-  version: "3.57"
-  last-update: e300940e844a544c8a5ac33443b9fe23efe54911
+  version: "3.58"
+  last-update: ccdb48d90fd38972504c2d669395762ee774e46b
 ---
 
 # Core ↔ plugin parity
@@ -508,6 +508,20 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `maestro-epic.cjs of` calls it as `epics.epicOfTaskStrict` with no guard, so a stale bundle fails `of`
   with a `TypeError`. The lenient `epicOfTask` stays exported and unchanged for every other caller. No new
   imports; the grep stays `0`.
+- `310`: `maestro-session` adds `linkOnTheWay`, `plantedLinkAt`, `isLinkRefusal`, `writeFileNoFollow`,
+  `copyFileNoFollow` and `readFileNoFollow` (`worktree-footprint.ts`: the no-follow writes, pinned to a folder
+  descriptor, that the unsandboxed host prepare uses inside a worker-writable worktree; see `guard-design`).
+  `maestro-task-status.cjs` destructures them with no guard, so a stale bundle gives `undefined` and fails
+  with a `TypeError` at the first call. The provisioners' results gain an optional `refused` list (a
+  stale bundle simply never reports one). Only `fs`/`path`; the grep stays `0`.
+- `285`: `maestro-worker-runtime` adds `CONTAINER_CREDENTIALS_DIR`, `CREDENTIALS_DIR_ENV`,
+  `CREDENTIALS_DIR_PATTERNS`, `checkWorkerSecrets`, `parseWorkerSecrets`, `checkEnvFileText`,
+  `launcherEnvNames`, `reservedEnvReason` and `protectedPathReason` (`worker-runtime.ts`: a Docker worker's
+  env file and read-only credentials folder, see `workers-and-landing`). The launcher calls
+  `rt.checkWorkerSecrets` before docker is touched, so the `216` test covers it. `secretFileDenyRules` now
+  also carries the `CREDENTIALS_DIR_PATTERNS`. `maestro-epic` regenerates too, since it carries
+  `worker-runtime.ts`. `maestro-secret-guard.js` requires no bundle and spells the credentials path by hand,
+  so it must be kept in step with `CONTAINER_CREDENTIALS_DIR`. No new imports; the grep stays `0`.
 
 ## Why the build is so specific
 
