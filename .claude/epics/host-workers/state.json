@@ -392,6 +392,66 @@
       "file": "inbox/n004-from-install-update-hygiene.md",
       "at": "2026-12-14T14:10:28.223Z",
       "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "file": "inbox/r015-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:32:04.945Z",
+      "from": "host-workers-310"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:32:16.277Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "file": "inbox/r016-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:32:33.776Z",
+      "from": "host-workers-310"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:33:02.877Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "file": "inbox/r017-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:46:05.803Z",
+      "from": "host-workers-310"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:47:33.791Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "file": "inbox/r018-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:52:23.320Z",
+      "from": "host-workers-310"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+      "at": "2026-12-14T15:56:21.512Z",
+      "by": "maestro-mgr-ed95af5b"
     }
   ],
   "boundaries": {
@@ -421,6 +481,12 @@
       "base": "516945890d208f2b626de60ee832b024e5f1f37c",
       "result": "green",
       "at": "2026-12-14T13:17:35.311Z"
+    },
+    "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md": {
+      "commit": "fbab748de184da98bf0e52e1e9ba338cd8057285",
+      "base": "8218f051ffa0e6c59eb00257234fc093a6c10f20",
+      "result": "green",
+      "at": "2026-12-14T15:52:08.810Z"
     }
   }
 }

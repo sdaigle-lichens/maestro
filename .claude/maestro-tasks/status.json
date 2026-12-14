@@ -1858,9 +1858,10 @@
     "epic": "containerized-workers"
   },
   "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "worker-services"
+    "epic": "worker-services",
+    "unmerged": true
   },
   "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md": {
     "status": "ready",
@@ -2083,11 +2084,12 @@
     }
   },
   "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md"
     ],
-    "epic": "host-workers"
+    "epic": "host-workers",
+    "unmerged": true
   },
   "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md": {
     "status": "done",

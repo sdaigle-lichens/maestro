@@ -1,0 +1,38 @@
+# Task 286: manager review brief (round 1)
+
+## Goal
+Add an optional `worker_image.dockerfile` setting: a repo-relative path to a committed file of Dockerfile instructions. It is read from the main checkout at build time, checked line by line, placed after the test-browser layer and before user creation, and its bytes are an image tag input.
+
+## Deviations
+- **Wider refusals than the ticket:**
+  - ADD is refused in any form, including `ADD --from`. The ticket listed only "ADD without --from".
+  - A trailing backslash at the end of the file is refused, because it would swallow maestro's next line.
+  - ENV names built from a variable (`${X}=1`) are refused.
+  - The path itself is refused if it is absolute, starts with `~`, contains `..`, or is a secret or `.git` path.
+- **Rewritten placement:** the fragment goes in as a `# worker_image.dockerfile: <path>` marker followed by the checked instructions. Comments are dropped and continued lines are joined, so the image builds exactly the text that was checked, not the raw file.
+- **Save behaviour change:** saving apt or rust now refuses when the stored `dockerfile` or `node` is invalid. Before, an invalid stored `node` was dropped silently.
+- **The `.cjs` launcher (`maestro-worker-runtime.cjs`):** only a comment changed. Its `specFor` already reads from the main checkout, so it needed no logic change.
+
+## Decisions
+- **Tag input:** `dockerfile: "<path> sha256:<16 hex>"`, present only when a fragment is set. The image layout counter stays 11.
+- **Shared helpers:** `workerImageView` and `workerImageSave` now back both IPC paths (`data:worker-image` and `project:worker-image:set`).
+- **The /maestro page:** the fragment path is shown read-only.
+- **No-fragment pin:** a test pins the no-fragment tag and Dockerfile hash to fixed values. Whichever of 279, 283 or 286 merges later updates them. A second test checks the same property without fixed values, so it survives those rebases.
+- **Version:** maestro plugin bumped 0.16.74 → 0.16.75.
+
+## Touches
+- **Core:**
+  - `apps/maestro/src/core/worker-runtime.ts`: `parseWorkerImage`, `checkDockerfileFragment`, `readDockerfileFragment`, `gatherImageSpec`, `dockerfileFor`, `imageTagInputs`, the APT_NAME comment.
+  - `plugin-entries/maestro-worker-runtime.ts`, `config.ts`, `types.ts`, `index.ts`.
+- **IPC and page:** `main/ipc.ts`, `shared/ipc.ts`, `renderer/src/routes/maestro.tsx` (WorkerImageCard).
+- **Plugin:** `plugins/maestro/scripts/maestro-worker-runtime.cjs` (comment only). The regenerated libs are `maestro-worker-runtime`, plus `maestro-epic` and `maestro-rule-move`, which bundle `mergeSlice`. `plugin.json` version.
+- **Tests:** new `test/core/worker-image-dockerfile-286.test.ts`; updated the 262 and 273 worker-image tests and the renderer 262 test.
+- **Docs (next, @scribe):** `herdr.md`, the maestro-architecture hooks sub-concept, the maestro-config-model skill, and the workers-and-landing `container.md` (its statement that `worker_image` can't add a Dockerfile instruction).
+
+## Sibling impact
+- Tasks 279 and 283 touch `gatherImageSpec`, the tag inputs, `dockerfileFor` and the config model and page. Whichever merges later rebases, updates the pinned no-fragment values, runs `refresh:runtime` and takes the next patch version.
+- The credentials task in this epic also touches the config model, the page and `worker-runtime.ts`. The ticket orders 286 after it.
+
+## Questions
+- Is it acceptable to keep fixed no-fragment values that the later-merging task must update, or should only the value-free check stay?
+- The save now refuses when the stored `node` is invalid, where it used to drop it. Is that change OK?

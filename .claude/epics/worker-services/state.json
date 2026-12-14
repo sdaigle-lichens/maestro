@@ -1,8 +1,33 @@
 {
   "slug": "worker-services",
   "created_at": "2026-12-11T15:39:09.148Z",
-  "manager": null,
-  "workers": [],
+  "manager": {
+    "name": "maestro-mgr-7cb17fd4",
+    "set_at": "2026-12-14T14:42:49.087Z",
+    "session_id": "7cb17fd4-6dd9-412c-b29f-4f6ba76d3524"
+  },
+  "workers": [
+    {
+      "name": "worker-services-285",
+      "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "pane": "w9:p4V",
+      "added_at": "2026-12-14T14:46:53.637Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "worker-services-286",
+      "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "pane": "w9:p4W",
+      "added_at": "2026-12-14T14:46:53.851Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    }
+  ],
   "log": [
     {
       "kind": "note",
@@ -21,6 +46,112 @@
       "subject": "New workflow: Frontend - Simple",
       "file": "inbox/n002-from-host-workers.md",
       "at": "2026-12-13T13:00:11.389Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-host-workers.md",
+      "at": "2026-12-14T14:42:58.166Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-host-workers.md",
+      "at": "2026-12-14T14:42:58.306Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.review.md",
+      "at": "2026-12-14T14:59:49.126Z",
+      "from": "worker-services-285"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T15:00:08.081Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.review.md",
+      "at": "2026-12-14T15:01:07.975Z",
+      "from": "worker-services-286"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T15:01:23.394Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "file": "inbox/r001-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "at": "2026-12-14T15:18:25.864Z",
+      "from": "worker-services-285"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "at": "2026-12-14T15:23:32.673Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "file": "inbox/r002-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "at": "2026-12-14T15:29:59.706Z",
+      "from": "worker-services-285"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "at": "2026-12-14T15:30:10.075Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "file": "inbox/r003-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "at": "2026-12-14T15:30:16.966Z",
+      "from": "worker-services-285"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "at": "2026-12-14T15:30:51.201Z",
+      "by": "maestro-mgr-7cb17fd4"
     }
-  ]
+  ],
+  "boundaries": {
+    "base": "8218f051ffa0e6c59eb00257234fc093a6c10f20"
+  },
+  "tested": {
+    "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md": {
+      "commit": "989fa66aa9e3f0f63240b85adc170f7e2bba4e26",
+      "base": "8218f051ffa0e6c59eb00257234fc093a6c10f20",
+      "result": "green",
+      "at": "2026-12-14T15:29:45.100Z"
+    }
+  }
 }

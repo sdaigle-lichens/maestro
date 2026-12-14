@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7cb17fd4"
+      },
+      "at": "2026-12-14T14:43:30.922Z",
+      "description": "Host worker worktree creation for 285 and 286 was sandbox-blocked (.git/worktrees read-only); handed to the user as a ! command",
+      "evidence": "maestro-task-status.cjs worker-worktree output: SANDBOX-BLOCKED",
+      "topic": "worktree-add sandbox-blocked",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+        "session": "worker-services-285"
+      },
+      "at": "2026-12-14T15:18:02.647Z",
+      "description": "Test agent was injected the skill fast-test-suite, which does not exist (Unknown skill); it worked from sibling test files instead",
+      "evidence": "test agent skillsTriage: Loading it failed with Unknown skill: fast-test-suite",
+      "topic": "dangling injected skill",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+        "session": "worker-services-285"
+      },
+      "at": "2026-12-14T15:18:02.781Z",
+      "description": "Backend wrote no tests although the ticket required them, citing its role boundary; the test step first skipped the /maestro page criterion as Electron-only although test/renderer/worker-image-262.test.ts is a direct template, so it needed a second round",
+      "evidence": "backend: My role boundary says adding tests belongs to @test; test: main/ipc.ts and the renderer route need Electron and are NOT tested here",
+      "topic": "test coverage handoff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+        "session": "worker-services-285"
+      },
+      "at": "2026-12-14T15:18:02.916Z",
+      "description": "worktree step stopped on a leftover empty read-only .git/config.lock in the main checkout (sandbox placeholder); the user had to remove it by hand",
+      "evidence": "maestro-task-status: worktree stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox placeholder lock",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}

@@ -136,6 +136,62 @@
       "topic": "bwrap launch.json placeholder flake",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "worker",
+        "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+        "session": "host-workers-310"
+      },
+      "at": "2026-12-14T15:31:43.652Z",
+      "description": "@backend fixed the reported instance of the planted-link defect, not the class, so @test failed twice (round 1 maestro.json link, round 2 nested copied folder and maestro.json with no source in main).",
+      "evidence": "Digest: test a9f57f2c FAIL and test a441bc15 FAIL on defect class present link at a copy path reported ready; round 3 PASS only after plantedLinksUnder and re-run provisioning.",
+      "topic": "defect class fixed by instance",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "worker",
+        "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+        "session": "host-workers-310"
+      },
+      "at": "2026-12-14T15:31:44.463Z",
+      "description": "The no-follow write model was hardened in two review rounds: round 1 found a parent-folder race, round 2 found path-based cpSync and rmSync and the worktree-root check. guard-design had no rule for a sandbox-excluded command writing into a worker-writable tree, so @backend had no model to follow up front.",
+      "evidence": "Reviewer rounds 1 and 2 FAIL; worktree-footprint.ts edited 30 times by backend; scribe added guard-design row 8 and a fd-pinned section to close the skill gap.",
+      "topic": "TOCTOU hardening piecemeal",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "worker",
+        "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+        "session": "host-workers-310"
+      },
+      "at": "2026-12-14T15:31:46.523Z",
+      "description": "The test instance's injected skill fast-test-suite does not exist; the Skill tool answers Unknown skill on every @test dispatch.",
+      "evidence": "Digest: test a9f57f2c and afbcb538 skillsTriage report fast-test-suite Unknown skill, no matching file.",
+      "topic": "missing injected skill",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "worker",
+        "task": "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md",
+        "session": "host-workers-310"
+      },
+      "at": "2026-12-14T15:31:50.295Z",
+      "description": "Subagents in a worktree run could not write channel payloads or the defect-classes ledger in the main checkout (auto-mode denial), and @backend and @test repeatedly omitted the payload JSON or got its shape wrong, costing resume round-trips. The round-2 defect-class ledger line was never written.",
+      "evidence": "Digest: test a441bc15 says channel write denied, payload is in this message; orchestrator wrote test, backend and reviewer channel files by hand; defect-classes.md write denied for test.",
+      "topic": "channel payloads and ledger",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

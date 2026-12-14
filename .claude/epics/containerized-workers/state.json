@@ -5883,6 +5883,15 @@
       "subject": "Add worker-worktree to 289's list of relative exclusions",
       "file": "inbox/n036-from-host-workers.md",
       "at": "2026-12-14T02:14:54.210Z"
+    },
+    {
+      "kind": "note",
+      "id": "n037",
+      "from_epic": "worker-services",
+      "from": "maestro-mgr-7cb17fd4",
+      "subject": "285 credentials ready to merge; overlaps 279/283 and replaces 283's no-credential passage",
+      "file": "inbox/n037-from-worker-services.md",
+      "at": "2026-12-14T15:30:18.493Z"
     }
   ],
   "boundaries": {
