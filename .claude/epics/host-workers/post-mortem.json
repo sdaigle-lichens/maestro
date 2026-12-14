@@ -286,6 +286,19 @@
       "topic": "SubagentStart without agent_id",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T18:43:51.261Z",
+      "description": "Prepare for 234 was SANDBOX-BLOCKED on .git/worktrees again (second time today, after 300 and 304); the worker-worktree exclusion is still missing from settings.local.json because /maestro-update has not been run since 310",
+      "evidence": "worker-worktree output 'could not create directory of .git/worktrees/maestro-task-234: Read-only file system'",
+      "topic": "310 exclusion not applied",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

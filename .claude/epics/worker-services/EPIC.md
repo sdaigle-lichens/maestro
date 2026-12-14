@@ -29,4 +29,5 @@ All three may run in parallel; only merges follow the order.
 - 2026-12-11 (user, F4): credential expiry is handled by a read-only mounted credentials folder in addition to the env file, so a host refresh reaches a running worker.
 - 2026-12-11 (user, F8): project services run as maestro-owned per-worker sidecars, not through a host setup command plus host.docker.internal. User's words: "i know it results in more overhead, but I prefer option B because it makes maestro more autonomous and self aware and self contained of the whole project's setup".
 - 2026-12-14 (user): 285 merges ahead of containerized-workers 279/283 (no worker on them); they rebase onto it. Whichever of 283/285 lands second replaces 283's "no credential is carried" passage with the opt-in rule (note n037 to containerized-workers).
+- 2026-12-14 (user): 287 merges ahead of containerized-workers 284 (not started, blocked by 288); 284 rebases onto it, and its finish-worker teardown must keep 287's service removal before the worktree step (note to containerized-workers).
 - Plan review (2026-12-11): findings F1–F14 all agreed or withdrawn; their resolutions are folded into the three tasks.

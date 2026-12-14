@@ -274,6 +274,51 @@
       "file": "inbox/r010-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
       "at": "2026-12-14T18:32:44.724Z",
       "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "file": "inbox/r011-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:45:54.667Z",
+      "from": "worker-services-287"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:46:35.589Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "file": "inbox/r012-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:51:13.143Z",
+      "from": "worker-services-287"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:51:18.939Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "file": "inbox/r013-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:51:22.939Z",
+      "from": "worker-services-287"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:52:12.326Z",
+      "by": "maestro-mgr-7cb17fd4"
     }
   ],
   "boundaries": {
@@ -291,6 +336,12 @@
       "base": "7b72028aaecefc44e33e6f4eabf63eef874519d8",
       "result": "green",
       "at": "2026-12-14T16:52:03.673Z"
+    },
+    "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md": {
+      "commit": "55a18892d66d4197ba1dc44ea024bd2e166abbf8",
+      "base": "e4e9a8a5229fcb3b5edeb17adc2c104ba2eb2886",
+      "result": "green",
+      "at": "2026-12-14T18:50:59.822Z"
     }
   }
 }

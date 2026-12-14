@@ -94,3 +94,45 @@ Task: 287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-s
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Commit stop after the rebase (HEAD 64cea0d0, on main e4e9a8a5)
+
+- The first commit (approved r010, f1b6b577) was rebased twice: onto 286 (d84877b1), then onto 300 (e4e9a8a5). It is now 64cea0d0.
+- Conflicts, resolved with the user's approval:
+  - ipc.ts imports: kept 286's `workerImageView` and `workerImageSave` with 287's `parseWorkerServices`.
+  - Three SKILL.md stamps: main's `last-update`, with the version one step past main's (maestro-architecture 2.9, task-queue 5.9, workers-and-landing 3.7).
+  - maestro-epic.cjs bundle and mirror: rebuilt by the user's `pnpm refresh:runtime`.
+  - scribe-output: main's copy, then re-extracted.
+- 300 took plugin 0.16.78, so 287 takes 0.16.79.
+- Verified on the rebased tree:
+  - `just typecheck`: pass
+  - parity, the four task-287 files and the three task-300 files: 331/331
+- Full verification left to the landing.
+
+### Proposed follow-up commit (5 files, staged by path)
+
+Files:
+- plugins/maestro/.claude-plugin/plugin.json
+- .claude/maestro.json
+- scribe-output/maestro-architecture.ast.json
+- scribe-output/maestro-config-model.ast.json
+- scribe-output/workers-and-landing.ast.json
+
+```
+chore(maestro): plugin 0.16.79 and re-extracted skills after rebasing 287 onto main
+
+Task: 287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+## Merge stop (task-287 at 55a18892 into main at e4e9a8a5)
+
+- Commits: 64cea0d0 (the feature) and 55a18892 (plugin 0.16.79, runtimeVersion, re-extracted scribe-output). The follow-up was approved as r011.
+- Full verification green on it: `tested --base e4e9a8a5` ran `pnpm verify` on 55a18892 and recorded GREEN. The merge skips its own run when the code is identical.
+- Epic report: r012.
+- Merge plan: MERGE-PLAN READY, BEHIND 0, merges clean.
+  - One step: `maestro-task-status.cjs merge` (SANDBOX-BLOCKED, so the user runs it).
+  - Bookkeeping only: epic state, inbox r011 and r012, this review file.
+- The branch changes host-run files: `.claude/scripts/**`, `.claude/skills/**`, `.claude/maestro.json`.
+- Open: merge order relative to 284 (containerized-workers), for the user to decide.

@@ -5892,6 +5892,15 @@
       "subject": "285 credentials ready to merge; overlaps 279/283 and replaces 283's no-credential passage",
       "file": "inbox/n037-from-worker-services.md",
       "at": "2026-12-14T15:30:18.493Z"
+    },
+    {
+      "kind": "note",
+      "id": "n038",
+      "from_epic": "worker-services",
+      "from": "maestro-mgr-7cb17fd4",
+      "subject": "287 (compose sidecars) lands ahead of 284; 284 rebases onto its finish-worker change",
+      "file": "inbox/n038-from-worker-services.md",
+      "at": "2026-12-14T18:51:41.225Z"
     }
   ],
   "boundaries": {
