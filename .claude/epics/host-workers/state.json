@@ -70,12 +70,12 @@
     {
       "name": "host-workers-234",
       "task": "234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
-      "pane": "w9:p51",
       "added_at": "2026-12-14T19:00:15.300Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T20:15:19.068Z"
     }
   ],
   "log": [
@@ -683,10 +683,29 @@
       "file": "inbox/r029-234-host-workers-can-use-code-mode-when-a-live-check-shows-the-host-s-sandbox-and-deny-rules-still-apply-inside-a-repl-snippet.md",
       "at": "2026-12-14T20:08:20.407Z",
       "by": "maestro-mgr-852f0cee"
+    },
+    {
+      "kind": "note",
+      "id": "n005",
+      "from_epic": "autonomous-workers",
+      "from": "maestro-mgr-e46409a5",
+      "subject": "Two tickets: host-worker merge turn instead of host rebase; landing fails when branch name is also a folder",
+      "file": "inbox/n005-from-autonomous-workers.md",
+      "at": "2026-12-14T20:12:05.755Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-autonomous-workers.md",
+      "at": "2026-12-14T20:12:28.368Z",
+      "by": "maestro-mgr-852f0cee"
     }
   ],
   "boundaries": {
-    "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac"
+    "base": "58bc5d0a869207ee3d4159fe3b574951dd4e3aac",
+    "end": {
+      "at": "2026-12-14T20:11:56.507Z"
+    }
   },
   "tested": {
     "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
