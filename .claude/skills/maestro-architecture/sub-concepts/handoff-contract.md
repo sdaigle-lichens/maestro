@@ -141,9 +141,10 @@ user can fix (a port in use, a service that won't start, missing credentials) en
 `HANDOFF: blocked` (`BLOCKED_LABEL`, `handoff-check.ts`), which every agent learns from the routing
 block. With no `blocked` edge in the workflow, `checkRoute` returns kind `blocked` instead of
 `unrouted`. `handoff-issues` prints `BLOCKED on the user`. In an epic with a manager the orchestrator sends
-the manager a `report` first (the manager relays it to the user or fixes it); with no manager
-recorded, or a host manager not live, it tells the user what to do. Either way it then resumes the
-same agent. A workflow that wires a `blocked` edge routes it
+the manager a `report` first. The manager answers it (a rerun, a step it can run, or the exact step for
+the user) and acknowledges it only after answering (`304`); the worker resumes the same agent once a host
+step is confirmed. With no manager recorded, or a host manager not live, it tells the user what to do and
+resumes the same agent. A workflow that wires a `blocked` edge routes it
 normally. The seeded FAIL edges only reach a new seed; an existing project adds them with
 `/update-workflow`. The same holds for the scribe's `test change needed that scribe cannot make` edge
 (`SCRIBE_TEST_FOLLOWUP_LABEL`, `scribe-test-label.ts`): the scribe ends with it when a documentation
