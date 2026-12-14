@@ -90,6 +90,12 @@ The user suggests the "Backend - Simple" workflow for 305. 305 landed on 2026-12
 
 The user said not to re-run the epic end boundary after 305.
 
+### Handover (2026-12-13, manager maestro-mgr-26b3a118 closing)
+
+- No workers are running and no reports are waiting. 301, 302 and 305 are merged and their workers are finished and cleaned up.
+- 306 is ready but not started. The user already created its worktree (`/home/superadmin/gits/maestro-task-306`, branch `task-306`). Its commit grant is not written yet: run `ready`, then its prepare command (it finds the worktree and writes the grant), then launch.
+- Post-mortem items p001–p012 wait until the user asks to review them.
+
 ## Follow-ups (remind the user)
 
 - [x] (PR #25 merged; report run and shown to the user, applying is theirs) **After the 161+162 PR merges:** remind the user to run
