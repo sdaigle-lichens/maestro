@@ -46,6 +46,18 @@ It includes code in the app's core and its plugin entries, hook and task-status 
 - plugins/maestro/.claude-plugin/plugin.json (version, patch)
 - parallel OK with 293, merge order 293 then this one, which rebases, rebuilds libs and re-bumps. Shares maestro-task-status.cjs with 222 and 288, and the hook scripts with 275 and 290: whoever merges later rebases. Blocks 292
 
+## Live host check (2026-12-12, on task 291, plugin 0.16.61)
+
+Session `389d0212-27dd-4315-b04d-8dcb7dc0fd50`, host worker `host-workers-291`, hand-off backend to test.
+
+1. Host worker on a trusted task: pass.
+2. `worktree` block in the worktree's `session.json`, only `worktree.json` in main's session folder: pass.
+3. Backend's files written in main's `.claude/channels/task-291/`: pass.
+4. Moved to main's `.consumed/test/`: pass. **Content in the second agent's starting context: FAIL.** The session log records all 3008 characters as delivered, but by the agent's own account (relayed by the worker) it saw only a 2KB preview of the SubagentStart hook's output and a path to a saved file, which its sandboxed shell could not find. It read the hand-off from `.consumed/test/backend.1.md` instead, and it also missed its HANDOFF route labels.
+5. No `.claude/channels` in the worktree: pass.
+
+What this task changed works. The failure is in how a long starting context reaches the agent, a separate cause (epic post-mortem item p001). Whether Docker workers and main-checkout sessions have it too was not checked.
+
 ## Blocked by
 
 None — can start immediately
