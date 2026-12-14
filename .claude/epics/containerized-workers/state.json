@@ -5856,6 +5856,15 @@
       "subject": "Refactor scan items for task 213 (duplicated runtime helpers), incl. an isProcessAlive pid-1 difference",
       "file": "inbox/n033-from-manager-worker-messaging.md",
       "at": "2026-12-13T13:12:53.881Z"
+    },
+    {
+      "kind": "note",
+      "id": "n034",
+      "from_epic": "agent-hand-offs",
+      "from": "maestro-mgr-3c123c0f",
+      "subject": "Please add two duplicates in worktree.ts to 213 (user agreed); 307 overlaps 213",
+      "file": "inbox/n034-from-agent-hand-offs.md",
+      "at": "2026-12-14T00:21:20.895Z"
     }
   ],
   "boundaries": {
