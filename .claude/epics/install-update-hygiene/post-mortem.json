@@ -218,6 +218,19 @@
       "topic": "missing handoff payload",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-8958b133"
+      },
+      "at": "2026-12-14T14:34:35.942Z",
+      "description": "312 merged after host-workers 311 had already set plugin.json to 0.16.73; 312's own 0.16.72->0.16.73 bump collapsed into 311's, so 312's plugin changes shipped with no version bump. Neither the rebase nor merge-plan noticed a version equal to the one already on main.",
+      "evidence": "plugin.json 0.16.73 at 54492925 (311) and unchanged by 35774875 (312 merge); note n012 from host-workers",
+      "topic": "parallel plugin version bump collision",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
