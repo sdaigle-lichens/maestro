@@ -1,10 +1,10 @@
 ---
 name: workers-and-landing
-description: "Core modules behind epic workers and landing: the worker container (image, mounts, secrets, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when a worker's env file or credentials folder is refused, when an approval is not accepted, or when a merge is refused."
+description: "Core modules behind epic workers and landing: the worker container (image, mounts, secrets, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when a worker's env file or credentials folder is refused, when a worker_image Dockerfile fragment is refused, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "3.5"
-  last-update: ccdb48d90fd38972504c2d669395762ee774e46b
+  version: "3.6"
+  last-update: ed101dc76bbb0280e89047ab73c7a0edda908d2a
 ---
 
 # Workers and landing
@@ -31,7 +31,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 | File | What it holds |
 | --- | --- |
-| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. |
+| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. `286`: `worker_image`, `parseWorkerImage` (apt, rust, node and the `dockerfile` fragment path), `checkDockerfileFragment` (the one fragment checker), `readDockerfileFragment` (reads it from the main checkout; `gatherImageSpec` calls it), and the app's read and save, `workerImageView`/`workerImageSave` (the save keeps `node` and `dockerfile` as the file holds them). |
 | `worker-prune.ts` | `runPrune`, the docker side of `prune`, and `parsePruneReport` for the app. |
 | `worker-lock.ts` | `acquireWorkerLock`: one lock per project for an image build and a real prune. |
 | `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
@@ -91,6 +91,12 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   variable added to a builder is reserved with no list to keep. The credentials folder's deny rules
   (`CREDENTIALS_DIR_PATTERNS`) are baked into every image whether a project sets it or not, so the setting
   never changes the image tag; `maestro-secret-guard.js` spells the same path by hand.
+- **The only Dockerfile text a project adds is its committed fragment (`286`).** `worker_image.dockerfile`
+  names a repo-relative file of RUN, ENV, ARG and `COPY --from=<image>` lines. `checkDockerfileFragment` is
+  the one checker, run at gather time and again in `dockerfileFor`, and what it checks is exactly what is
+  emitted. The fragment goes after maestro's root toolchain layers and before the user creation, so
+  everything that protects the session still follows it. Every other `worker_image` key stays a plain value.
+  Rules: [Container](sub-concepts/container.md) and `maestro-architecture`'s `sub-concepts/hooks.md`.
 - **Most of these modules start no process.** Git, docker and pane runners are injected. The spawns are
   in `worker-launcher.ts` (docker and the launcher script), `worker-delivery.ts` (the default pane
   runner and `herdrPaneCloser`, `280`) and `epic-boundary.ts` (read-only git); `test/isolation.test.ts` holds the allow-list. The
@@ -122,6 +128,11 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a
   close after it finds no pane and refuses. Only the close gate requires `w<n>:p<n>`; `isValidPaneId` is unchanged.
 - **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.
+- **The fragment checker mirrors buildkit's parser (`286`).** `buildkitLines` and `BUILDKIT_CONTINUATION`
+  copy buildkit's line-continuation and comment rules, and a final re-read refuses anything Docker would join
+  into maestro's next line. A change to how lines are joined, trimmed or split must keep that agreement; the
+  heredoc rule over-refuses on purpose. With no fragment set, the Dockerfile and the image tag are unchanged
+  (`imageTagInputs` adds `dockerfile` only when set).
 - **Ignored-mode Docker launch (`222`).** The launcher's prepare step (`worker-worktree` with
   `MAESTRO_WORKER_RUNTIME=docker`) copies the ignored task file and `.claude` runtime into the worktree; the
   worker's claude starts in the main checkout, where that `.claude` exists. Checked by a test only, not by

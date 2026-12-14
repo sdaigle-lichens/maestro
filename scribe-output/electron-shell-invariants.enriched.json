@@ -109,18 +109,18 @@
     },
     {
       "_key": "40226138e5c42e60d9fb2c0d51f320a7",
-      "purpose": "Payload of the 262 worker image editor: apt package names and a rust version, with an invalid message when the stored value fails parseWorkerImage.",
+      "purpose": "The IPC shape of the project's worker_image as the /maestro page edits it: apt names, a Rust version or \"\", the read-only dockerfile fragment path or \"\", and an invalid message when the stored value fails parseWorkerImage.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "maestro-config-model"
+        "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [
-        "ipc-boundary"
+        "ipc-contract"
       ],
       "sig_seen": "export interface WorkerImageData {",
-      "hash_seen": "c2558a190c6a135039530c1e0b0a09c20486899e319021335e1e08c4397d136d"
+      "hash_seen": "e2f1b0a78230cbb571f3b20c0086e624f97286d0467c66d721aa949aea07bd38"
     },
     {
       "_key": "412f3e8761f0f425fb960642da19c666",

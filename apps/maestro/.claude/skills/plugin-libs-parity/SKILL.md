@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist."
 metadata:
   type: concept-skill
-  version: "3.58"
-  last-update: ccdb48d90fd38972504c2d669395762ee774e46b
+  version: "3.59"
+  last-update: ed101dc76bbb0280e89047ab73c7a0edda908d2a
 ---
 
 # Core ↔ plugin parity
@@ -522,6 +522,15 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   also carries the `CREDENTIALS_DIR_PATTERNS`. `maestro-epic` regenerates too, since it carries
   `worker-runtime.ts`. `maestro-secret-guard.js` requires no bundle and spells the credentials path by hand,
   so it must be kept in step with `CONTAINER_CREDENTIALS_DIR`. No new imports; the grep stays `0`.
+- `286`: `maestro-worker-runtime` adds `checkDockerfileFragment` and `readDockerfileFragment`
+  (`worker-runtime.ts`: the `worker_image.dockerfile` fragment's checker and its reader from the main
+  checkout). The launcher does not call either as `rt.<name>`: it reaches them through `gatherImageSpec`
+  (which reads the fragment) and `dockerfileFor` (which re-checks it), so the `216` test does not cover
+  them. `parseWorkerImage` gained the `dockerfile` key with the same name and arity: a stale bundle refuses
+  a project that sets it as an unknown `worker_image` key, so only a rebuild carries it.
+  `maestro-epic` and `maestro-rule-move` regenerate too (`worker-runtime.ts` and the `config.ts` change). The
+  app-only `workerImageView`/`workerImageSave` are not exported from the entry. No new imports; the grep
+  stays `0`.
 
 ## Why the build is so specific
 

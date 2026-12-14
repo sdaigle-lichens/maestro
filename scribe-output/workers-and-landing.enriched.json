@@ -21,6 +21,25 @@
       "hash_seen": "e5720e0cf6ed86ca00200ba75a12c9e9d9ae77775dea7f849cfbece38eeb5e5d"
     },
     {
+      "_key": "0484cf01b90081ac3c347bdde71e0224",
+      "purpose": "The one checker for a worker_image.dockerfile fragment: joins lines the way buildkit does, accepts only RUN, ENV, ARG and COPY --from=<image>, refuses heredocs, reserved ENV names, a PATH that does more than prepend, odd whitespace and an open continuation, and re-reads the emitted instructions to prove Docker reads them the same way.",
+      "inputs": [
+        "text: fragment contents",
+        "rel: repo-relative path for messages"
+      ],
+      "outputs": [
+        "FragmentCheck: the instructions to emit, or a message naming the setting, file and line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": "moby/buildkit frontend/dockerfile/parser/parser.go",
+      "tags": [
+        "dockerfile-fragment",
+        "worker-image"
+      ],
+      "sig_seen": "function checkDockerfileFragment(text: string, rel: string): FragmentCheck",
+      "hash_seen": "5fbfbde9fa98cbaa7ff5d2c44023d2108d457415e0de4075d85fe3e7c4870272"
+    },
+    {
       "_key": "06c6533909f1525a9e7777fd38e58d43",
       "purpose": "The gate's decision on whether an approval record covers this task, stop and commit. It returns a coded refusal for a missing, malformed, wrong-task, wrong-stop, unresolvable-commit, wrong-commit or rejected record. It returns ok only for an approved record that matches all three.",
       "inputs": [
@@ -258,6 +277,23 @@
       "hash_seen": "ec3fdac908c2d0a19bdf63467a11d48f20f9c0b5fe466ee8642a6f841c88ea06"
     },
     {
+      "_key": "2829013ad1799c95e84fb441d0f85b35",
+      "purpose": "Tells whether an ENV PATH value, as written and at most double-quoted, only prepends to the existing $PATH (Docker expands $PATH only unquoted or in double quotes; PATH_PREPEND refuses quotes or backslashes inside).",
+      "inputs": [
+        "raw: PATH value as written"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "function isPathPrepend(raw: string): boolean",
+      "hash_seen": "028661ed41ed2cb302c802cef8271c50e67224f742652d306501be92ffe09789"
+    },
+    {
       "_key": "28493562ed01da1327e79959655d5c3a",
       "purpose": "Tells whether a repo path is inside one of Maestro's state directories. It normalises slashes and a leading ./, and it adds the project's prefix when the project sits below the git top level, because git reports paths from the top level.",
       "inputs": [
@@ -274,6 +310,24 @@
       ],
       "sig_seen": "function isMaestroStatePath(rel: string, projectPrefix = \"\"): boolean",
       "hash_seen": "e6728e0e18ed80286aa152fbbec9d115eb218026b04295f12b747d73b1f24d9c"
+    },
+    {
+      "_key": "287eb9f5722e2aa147dc1214a56a6c72",
+      "purpose": "Collects the inputs the worker image tag is hashed from (layout, base, plugins, toolchain, npm packages and, only when set, the dockerfile fragment), so a missing image can name what changed.",
+      "inputs": [
+        "spec: ImageSpec"
+      ],
+      "outputs": [
+        "Record of tag inputs"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "image-tag",
+        "worker-image"
+      ],
+      "sig_seen": "function imageTagInputs(spec: ImageSpec): Record<string, unknown>",
+      "hash_seen": "8ae6b6fc52008fd57ac1188075c1aed0226d6b23b87e55cdf21c32ca1edfe054"
     },
     {
       "_key": "2880fa4ce04ce5fe3287118a9c80a620",
@@ -569,6 +623,25 @@
       "hash_seen": "34f6706d176cfc13685d30ffab23ffb9a84cd1b8cd7ced98a3c973fed2f7c8ca"
     },
     {
+      "_key": "4781b871b6a8b84bcf5df0e1ec0bc40d",
+      "purpose": "Builds the /maestro page's read-only view of worker_image (apt, rust, dockerfile path); never throws, returning empty fields plus the parse message in invalid when the stored value is bad.",
+      "inputs": [
+        "stored: the raw worker_image"
+      ],
+      "outputs": [
+        "WorkerImageView"
+      ],
+      "cross_concept_refs": [
+        "electron-shell-invariants"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-image"
+      ],
+      "sig_seen": "function workerImageView(stored: unknown): WorkerImageView",
+      "hash_seen": "a90fe8e4b10f20582bc324d03a016de0e8423c98f98e6bec9783a94216645728"
+    },
+    {
       "_key": "47a4a39a175bc15c5d8df9d1a0cfc5f4",
       "purpose": "Type guard that accepts only a non-blank string, so a landing record's sha or url is kept only when it has real content.",
       "inputs": [
@@ -585,6 +658,39 @@
       ],
       "sig_seen": "text(v: unknown): boolean",
       "hash_seen": "38014d4b833260ec8d942a020f0d96c19ea5b6a65273b77e21d2f8c7e14d5d15"
+    },
+    {
+      "_key": "47e9a760c8790c45b30e3b78c03684f5",
+      "purpose": "Produces the Dockerfile lines for a fragment at render time: re-validates its path and content and returns a naming comment plus the checked instructions, or nothing when no fragment is set.",
+      "inputs": [
+        "fragment: DockerfileFragment or undefined"
+      ],
+      "outputs": [
+        "string[] of Dockerfile lines"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment",
+        "worker-image"
+      ],
+      "sig_seen": "function fragmentLines(fragment: DockerfileFragment | undefined): string[]",
+      "hash_seen": "56e8777022f32aa93d32873a8201f46043fc49b86bb5ef2e9ea2679a1c366bc5"
+    },
+    {
+      "_key": "49eed35a677dc658f0bbef4dd9f63a4d",
+      "purpose": "The validated worker_image setting: apt package names, an exact Rust version or null, extra node majors, and the dockerfile fragment path or null.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-image"
+      ],
+      "sig_seen": "export interface WorkerImageSetting {",
+      "hash_seen": "5b7a4d78dacb3ab130bc2ff921d8ad60b9ceb2e259ea7a43f4b4974e488fa18d"
     },
     {
       "_key": "4b062372c7ae8ebf32eb74937137cbfc",
@@ -777,6 +883,23 @@
       "hash_seen": "9ff77b3e3f0d2aa45871ac1d9125665310a2d080a689fa415fab7e84e938ddfa"
     },
     {
+      "_key": "67ff0130add8a15e45c50c0dfb0f3bc1",
+      "purpose": "Applies buildkit's trimContinuationCharacter: removes a trailing continuation backslash and reports whether the instruction ends on this line.",
+      "inputs": [
+        "line"
+      ],
+      "outputs": [
+        "{ text, end }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "function trimContinuation(line: string): { text: string; end: boolean; }",
+      "hash_seen": "6f827b4caffd4df43d8961b26655ed697b709ed0b4ded091665e5dbce966dc74"
+    },
+    {
       "_key": "68dd7a9e50e675af9ff00142013d953b",
       "purpose": "Commits only the given paths as one separate commit. Paths that are present but untracked are added first, and that add is undone if the commit fails. Other staged changes are left staged and uncommitted. It returns the new sha and the previous HEAD so the commit can be traced.",
       "inputs": [
@@ -854,6 +977,25 @@
       "hash_seen": "a70cb0a4f591322a3484957b56213af93ec5f6447430081f482703eaceed84ea"
     },
     {
+      "_key": "725230eeae65a78014daeef1b0df9004",
+      "purpose": "Validates a stored worker_image value (apt names, exact Rust version, extra node majors and the dockerfile fragment path) and returns the normalized setting or a refusal message naming the fix.",
+      "inputs": [
+        "value: the raw worker_image from maestro.json"
+      ],
+      "outputs": [
+        "WorkerImageParse: ok with WorkerImageSetting, or ok false with message"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-image"
+      ],
+      "sig_seen": "function parseWorkerImage(value: unknown): WorkerImageParse",
+      "hash_seen": "35d3be04529d5a3cb12d9091187ed2ebdb642d728ecc04d6f639126529b60e43"
+    },
+    {
       "_key": "738d6de0951716bd76c022d8e8e770ef",
       "purpose": "Checks whether one revision is an ancestor of another, using git merge-base --is-ancestor. It returns false when git fails, so an unknown revision never counts as an ancestor.",
       "inputs": [
@@ -911,28 +1053,22 @@
     },
     {
       "_key": "7573439847c1e8dfe82b77813ab817c4",
-      "purpose": "Builds the image spec for one project from the host's Claude setup. It collects enabled plugins from the project's settings.json and settings.local.json and the user's own settings, pins them to the host's installed versions, and drops any install whose files are gone. It adds a marketplace pin for each used marketplace that has a known entry (its folder is set to null when the install location is missing), plus the toolchain and hook npm packages. Enabled plugins with no usable host install are returned in missing so the caller can refuse to build; an invalid worker image setting throws.",
+      "purpose": "Gathers the ImageSpec for a project's worker image (plugins, toolchain, packages, worker_image settings) and, since 286, reads and checks the worker_image.dockerfile fragment from the main checkout, throwing before docker is touched when the setting or fragment is invalid.",
       "inputs": [
-        "projectRoot: the project folder",
-        "g.home: the host user's home folder, used to find the Claude settings and plugin registry",
-        "g.workerImage: the worker image setting, validated first and throws if invalid",
-        "g.uid and g.gid: the host user's ids for the container user",
-        "g.claudeVersion: the Claude Code version to install in the image",
-        "g.verifyCommand: the project's verify command, used to detect the toolchain",
-        "g.extraPackages: optional extra package specs for the hooks"
+        "projectRoot: the host's main checkout",
+        "g: GatherInput"
       ],
       "outputs": [
-        "spec: the ImageSpec for the project",
-        "missing: sorted ids of enabled plugins with no host install or with installed files that are gone"
+        "{ spec: ImageSpec, missing: string[] }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "image-build",
-        "worker-container"
+        "worker-image",
+        "dockerfile-fragment"
       ],
       "sig_seen": "function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: ImageSpec; missing: string[]; }",
-      "hash_seen": "ca58bdeca0581103a8e1f4ecd1602300a201acb54901283fa61457a66eaf101f"
+      "hash_seen": "5ff7e80bb04c48f0f3577292cd2adee633e29ac60101f60bce62b071cc1d4e94"
     },
     {
       "_key": "76699aa8d0a623fb923403afeca1b679",
@@ -1096,6 +1232,26 @@
       ],
       "sig_seen": "function planMerge(input: PlanInput): MergePlan",
       "hash_seen": "a156022abfc31def0ffb2adbfe0c95583cfd4681cdf91d7807d413094d977d43"
+    },
+    {
+      "_key": "8543fc9f0baef425416473326056aea5",
+      "purpose": "Validates the page's apt/rust edit and merges it with the node and dockerfile keys the file already holds (each re-validated), returning the slice to save and the resulting view, or a refusal with nothing written.",
+      "inputs": [
+        "value: the page's { apt, rust } edit",
+        "stored: the raw worker_image"
+      ],
+      "outputs": [
+        "ok with slice and view, or ok false with message"
+      ],
+      "cross_concept_refs": [
+        "electron-shell-invariants"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-image"
+      ],
+      "sig_seen": "function workerImageSave(value: { apt?: unknown; rust?: unknown } | null | undefined, stored: unknown): { ok: true; slice: { apt?: string[]; rust?: string; node?: string[]; dockerfile?: string; }; view: WorkerImageView; } | { ok: false; message: string; }",
+      "hash_seen": "3c8df5bb8a29ef44badd7d03e46939e5fa18ec41e70abe95fa50e2bacc883317"
     },
     {
       "_key": "85bcdcb2a72c36f157c1c671df1df376",
@@ -1373,6 +1529,24 @@
       "hash_seen": "20be0069f21a02cc5df2c1b44f6d5c9c11d5f5b2df6671847698dae0f929734b"
     },
     {
+      "_key": "a6bd14a5ecb3d46808b3afee2d860281",
+      "purpose": "Builds the fragment's image-tag input: its path plus the first 16 hex characters of the sha256 of its bytes, so editing the fragment changes the tag.",
+      "inputs": [
+        "fragment: DockerfileFragment"
+      ],
+      "outputs": [
+        "tag input string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment",
+        "image-tag"
+      ],
+      "sig_seen": "function fragmentTagInput(fragment: DockerfileFragment): string",
+      "hash_seen": "3722c2d41c42e5fbd15e0a9132cf6e032b5f5cf9e7a7538458503b4c2e05539c"
+    },
+    {
       "_key": "a98a39b241cd809c194e77f9326491b8",
       "purpose": "Builds the command a user runs to start an epic's manager by hand. The command starts the manager skill for the epic slug and appends the channel flag for the marketplace last, so the doorbell channel is enabled.",
       "inputs": [
@@ -1444,6 +1618,23 @@
       ],
       "sig_seen": "function approveStop(root: string, input: ApproveInput): ApproveResult",
       "hash_seen": "c94113079c1108307daa7adfcfb8df9cf62da5b91610972f4b047a471c2ed444"
+    },
+    {
+      "_key": "b2baabd843fbd08d0b112984cd1c355a",
+      "purpose": "Splits fragment lines into instructions the way buildkit's Parse loop does: skips comments and blank first lines, joins backslash-continued lines (skipping comment and empty continuation lines) and marks an instruction still open at end of input.",
+      "inputs": [
+        "lines: the fragment's lines"
+      ],
+      "outputs": [
+        "BuildkitLine[] with start line, joined text and open flag"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": "moby/buildkit frontend/dockerfile/parser/parser.go",
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "function buildkitLines(lines: readonly string[]): BuildkitLine[]",
+      "hash_seen": "4350ba2df5beb76678150907a3190e8e47972d7eaa8bdb7df1c4d42b9ba39526"
     },
     {
       "_key": "b41bbf9c79c944423124fb753be1f23b",
@@ -1540,6 +1731,24 @@
       "hash_seen": "c7fc496e29a3e82179deef502458263731c0f6c1791f62f587173492a5350095"
     },
     {
+      "_key": "c4882db35625d1d1074ae3f46cb9a29f",
+      "purpose": "Reads the fragment a worker_image.dockerfile setting names from the host's main checkout and checks it, throwing with the setting and path when the file is missing, unreadable or refused.",
+      "inputs": [
+        "projectRoot",
+        "rel"
+      ],
+      "outputs": [
+        "DockerfileFragment { path, text }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "function readDockerfileFragment(projectRoot: string, rel: string): DockerfileFragment",
+      "hash_seen": "a079f0d9e58af122cb3fff681b4a03d6ddfb153cc858dae141201225908da95e"
+    },
+    {
       "_key": "c85f3546e7625e5a0115a10cd4ac046e",
       "purpose": "Formats a byte count for display. Values under 1024 show as bytes. Larger values are scaled by 1024 through KB, MB, GB and TB, with one decimal place.",
       "inputs": [
@@ -1576,21 +1785,51 @@
     },
     {
       "_key": "cbb86cc864d9bf2fa3ff75e236925ab8",
-      "purpose": "Renders the Dockerfile text for a worker image. It installs the base apt packages, the toolchain's extra apt packages, the pinned Claude Code and hook npm packages, the package manager, just, rustup at the pinned version, extra Node majors copied from official images, and Playwright browsers. It then creates a container user with the host's uid and gid and copies the host's plugin and marketplace state into the container home. It re-validates the toolchain values through the worker image parser before writing them, so hand-built input never reaches the file.",
+      "purpose": "Renders the worker image's Dockerfile text from an ImageSpec: base image, apt and toolchain layers, extra node and Rust, test browsers, then the project's checked worker_image.dockerfile fragment, then the user creation, managed settings, herdr and plugin copies and the final USER.",
       "inputs": [
-        "spec: the ImageSpec for the project"
+        "spec: ImageSpec"
       ],
       "outputs": [
-        "the Dockerfile contents as one string"
+        "Dockerfile text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "image-build",
-        "worker-container"
+        "worker-image",
+        "dockerfile-fragment"
       ],
       "sig_seen": "function dockerfileFor(spec: ImageSpec): string",
-      "hash_seen": "e1bef70bff1038cf59d5dbd80e30e7d76f0698bd1586d95f52bc1ba132f38104"
+      "hash_seen": "3141a6a0834262ca76fa894432bec27660c1c2a235b7d3faa9883e3337a56280"
+    },
+    {
+      "_key": "cd3b8f95ac9e771c66df25f31873469f",
+      "purpose": "Parses an ENV instruction's arguments into name/raw-value pairs (both the NAME=value and legacy NAME value forms), keeping the value as written so quoting can be judged.",
+      "inputs": [
+        "args: the ENV arguments"
+      ],
+      "outputs": [
+        "Array of { name, raw }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "function envPairs(args: string): { name: string; raw: string; }[]",
+      "hash_seen": "40d84aef5702c7689b4479ba13c66ba6b337d5d915b216e182fc20bf98487f94"
+    },
+    {
+      "_key": "d19f1487664d5888f231c56df7bca917",
+      "purpose": "A fragment as read from the main checkout: its repo-relative path and its text.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "export interface DockerfileFragment {",
+      "hash_seen": "4357d2ea3fe93d24ce9c98df2f6785c112b1e3965136dc199595e792869766b6"
     },
     {
       "_key": "d746ade6d57db9530893159651751211",
@@ -1675,6 +1914,36 @@
       ],
       "sig_seen": "function snapshotUserFiles(git: GitRunner, top: string, prefix: string, lockFiles: string[]): UserFiles",
       "hash_seen": "f6326bca5125b107914026709c1b5cb3926243e2e801e4315237e97a83774ee4"
+    },
+    {
+      "_key": "d9f7968f307d707692dac0f4a3b05ae2",
+      "purpose": "Explains why a worker_image.dockerfile value is not a usable repo-relative file path (empty, padded, control characters, absolute or ~, a .. segment, no file name, or an isExcludedPath secret/git name), or returns null.",
+      "inputs": [
+        "p: the dockerfile setting value"
+      ],
+      "outputs": [
+        "problem string or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "function fragmentPathProblem(p: unknown): string | null",
+      "hash_seen": "15eb87ae1c3f06dc551e4ae1c1bea99511f16ad4e46585324f001157d6dda4d1"
+    },
+    {
+      "_key": "db34fac790138032934d859321395e25",
+      "purpose": "Result of checkDockerfileFragment: the instructions as they go into the image, or a refusal message.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "dockerfile-fragment"
+      ],
+      "sig_seen": "export type FragmentCheck = { ok: true; instructions: string[] } | { ok: false; message: string };",
+      "hash_seen": "bc820d20535eb94903cfc77922db31e78908bea57b074a3ce9db25c8015ebc97"
     },
     {
       "_key": "df0628e222d012fa6436e4306654e5af",

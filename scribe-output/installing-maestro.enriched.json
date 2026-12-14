@@ -92,21 +92,6 @@
       "hash_seen": "4eeff4ebd4a19f908c0ca9897ab1bb80f73393abb4f9f71d58c6e84c8df59019"
     },
     {
-      "_key": "0eea54c04db5eb09e390adce32a2f013",
-      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
-      "inputs": [
-        "refreshStatus: reloads the install status for viewedRoot"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "install-page-card"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
-    },
-    {
       "_key": "0fc3d836018820e80a37d6a1f4a5fe22",
       "purpose": "Builds the install report for an install refused on an unusable maestro.json; it reports that nothing was written and carries the refusal reason.",
       "inputs": [
@@ -420,6 +405,21 @@
       "hash_seen": "72e0689aafa43baed579120bf9530e3123028db19b3ff6554b9258e13b03f962"
     },
     {
+      "_key": "356f16a5f3f8707d1044ce1215929685",
+      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
+    },
+    {
       "_key": "35e27725e81cdd4bbc249d74ca1fe8ad",
       "purpose": "Compares two paths by their real path (falling back to path.resolve when one does not exist), so hook arbitration can tell whether a registered command points at this project's own .claude/scripts copy.",
       "inputs": [
@@ -593,21 +593,6 @@
       ],
       "sig_seen": "export interface WalkOptions {",
       "hash_seen": "9697df86de8c3dc8ba3c5dfe7f09896dba6d99fa21e936a0f26e543114ee995d"
-    },
-    {
-      "_key": "42356b24374389134c6c90ada42cc2b4",
-      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
     },
     {
       "_key": "443311fb3734a1cf6bd8a417e8313d7e",
@@ -1096,23 +1081,20 @@
     },
     {
       "_key": "80e179e6134e761d7f5abd42f7639b1d",
-      "purpose": "Install-page card for worker_image in maestro.json: edits the apt packages and Rust version for the Docker worker image, and leaves the file's extra node versions untouched (set by hand, installed under /opt/node/<version>).",
+      "purpose": "The /maestro page card that edits the project's worker_image apt packages and Rust version, shows the Dockerfile fragment path read-only, keeps node and dockerfile as the file holds them, and shows the stored value's refusal when it is invalid.",
       "inputs": [
-        "viewedRoot: the project root shown on the page"
+        "viewedRoot: the project shown"
       ],
       "outputs": [
-        "the card, or null until loaded"
+        "React element"
       ],
       "cross_concept_refs": [
-        "maestro-config-model"
+        "workers-and-landing"
       ],
       "document_ref": null,
-      "tags": [
-        "install-page-card",
-        "config-slice"
-      ],
+      "tags": [],
       "sig_seen": "function WorkerImageCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "141f0006cd1daacdbff1f9ffd7d1f258e2162ac3eda171623774e042f51893b1"
+      "hash_seen": "50dbd16f8a9ed4243c5a406d421d83d9b15c0b754104aacb606de3b9dc5e7ecd"
     },
     {
       "_key": "841af118914da1a73622e77a4cf367e0",
@@ -1928,6 +1910,21 @@
       ],
       "sig_seen": "function InstallPage(): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "79cacb1683174089f576594049d2b331d6885867a41c25dce4bc39908fbf30e3"
+    },
+    {
+      "_key": "ee0e062ba20328de49451487b998c096",
+      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
+      "inputs": [
+        "refreshStatus: reloads the install status for viewedRoot"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
     },
     {
       "_key": "ef7214c13040dc344e959c3a379a3bfe",
