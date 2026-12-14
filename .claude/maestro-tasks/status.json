@@ -2039,7 +2039,11 @@
       "225-the-orchestrator-dispatches-the-test-agent-in-narrow-batches-and-treats-a-stop-without-a-handoff-line-as-missing-not-done.md"
     ],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "5a36a32ca8d56813ba3d937edf153b184b12d490",
+      "at": "2026-12-14T18:20:39.373Z"
+    }
   },
   "305-the-auto-lint-hook-never-reformats-generated-scribe-output-files-and-its-lint-scope-cannot-silently-drift-from-each-package-s-eslint-config.md": {
     "status": "done",
