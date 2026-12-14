@@ -91,7 +91,7 @@ The image tag hashes `imageTagInputs()`: the plugin versions, the layout, the to
 
 **Accepted limits (`187`).** These are heuristic permission-level checks on the host. Docker is the isolation for workers.
 
-- `297`: the landing gate judges one `git merge` as a commit stop, a Docker worker's merge of the handed commit in its merge turn (`merge-turn-gate.ts`; rule and limit in `guard-design`). Every other merge is a merge stop.
+- `297`: the landing gate judges one `git merge` as a commit stop, a recorded worker's merge of the handed commit in its merge turn, Docker or host (`315`, host HEAD detached at the branch's tip) (`merge-turn-gate.ts`; rule and limit in `guard-design`). Every other merge is a merge stop.
 - The landing gate does not cover the ask-here route: with no record, nothing is denied.
 - A task with no epic has no record, so nothing is gated.
 - `cherry-pick`, `rebase`, `pull`, `am`, `revert`, `commit-tree` and git aliases are not judged as landing stops.

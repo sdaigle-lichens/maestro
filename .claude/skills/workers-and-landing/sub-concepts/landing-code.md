@@ -51,7 +51,7 @@ only says who handles a red run; it never makes one approvable.
 | Untracked and different | `CHOOSE`: a blocker for the user, never stashed |
 
 `merges=unknown` means git is too old to try the merge. The trial merge writes to a scratch object
-folder. A Docker worker's conflicts get no rebase steps: they go back to the worker.
+folder. A recorded Docker or host worker's conflicts get no rebase steps: they go back to the worker (`315` for a host worker; `isHostTaskWorker` decides it).
 
 ## Around the merge
 

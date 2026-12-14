@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for changing a Maestro guard: approval-guard.ts, repl-code.ts and the channel-write guard. Fail closed from the first design, judge by effect and target path, trust nothing by name or location. Use when editing approval-guard.ts, repl-code.ts, core/channel-write-guard.ts, or any PreToolUse guard that judges shell, REPL or file text, or when a guard allows or refuses something it should not."
 metadata:
   type: concept-skill
-  version: "2.4"
-  last-update: 7b72028aaecefc44e33e6f4eabf63eef874519d8
+  version: "2.5"
+  last-update: 038b254aaa312364ee9985deeb67380b7cf95601
 ---
 
 # Guard design
@@ -62,7 +62,7 @@ Prepare (`worker-worktree`) runs unsandboxed and writes, copies and removes insi
 
 ## The one merge judged as a commit stop (`297`)
 
-The landing gate asks for a merge record for every `git merge`, with one exception: a Docker worker, in its merge
+The landing gate asks for a merge record for every `git merge`, with one exception: a recorded, unfinished worker (Docker, or a host worker since `315`), in its merge
 turn, merging the handed default-branch commit into its own task branch. That step makes a commit on the task branch, so it needs the
 commit record for the branch's current commit. The rule is `apps/maestro/src/core/merge-turn-gate.ts`, in two pure halves:
 
@@ -72,6 +72,7 @@ commit record for the branch's current commit. The rule is `apps/maestro/src/cor
 - `decideHandedMerge` compares facts: container, the turn's task and commit, the folder against the task's own worktree (never the main checkout, by real path and by git directory), the branch HEAD is on,
   that git resolves the id to itself, no `refs/replace/` ref, and no git setting that changes a plain merge (`branch.<task>.mergeOptions`, `pull.twohead`, `merge.default`). A fact that cannot be read is null and never passes.
 - A container can show an old `state.json` (`221`), and the turn changes while a worker runs. With a stale view a missing turn is not taken as final: the merge stays refused, and the refusal says to relaunch with `--resume` instead of asking for an approval.
+- **Host worker (`315`).** The same exception, for a host worker's task (`isHostTaskWorker`: recorded, unfinished, merge runtime host). The Linux sandbox cannot set `refs/heads/task-NNN`, so the worker may be on the branch OR on a HEAD detached exactly at its branch's tip (`headCommit === branchTip`, both read by git in the task's own worktree). The branch then moves by the `218` advance-branch helper, a fast-forward. A host worker's approvals stay the user's: `approvalRoute` is `manager-judges` only for a container.
 
 The hook (`landingVerdict`) only supplies the git runner, the epic's turn and the session's task, and only for a call whose single
 landing stop is a merge. It replaces the stop it looks up, so a commit record is never read for a merge stop. A refused merge in the turn names the one accepted command.

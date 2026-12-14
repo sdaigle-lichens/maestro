@@ -630,6 +630,33 @@ describe("advance-branch (218)", () => {
     expect(git(root, "rev-parse", "task-001")).toBe(next);
     expect(fs.existsSync(marker)).toBe(false);
   });
+
+  it("a host worker's merge commit on a detached HEAD at the tip fast-forwards task-001 to it (315)", async () => {
+    const { root, wt } = await prepared();
+    // The branch has its own commit, so the merge of the moved default branch is a real two-parent merge.
+    fs.writeFileSync(path.join(wt, "work.txt"), "work\n");
+    git(wt, "add", "work.txt");
+    git(wt, "commit", "-q", "-m", "work on the branch");
+    const tip = git(root, "rev-parse", "task-001");
+    // The default branch moves on; the host worker merges it in on a detached HEAD, as its merge turn says.
+    fs.writeFileSync(path.join(root, "main.txt"), "from main\n");
+    git(root, "add", "main.txt");
+    git(root, "commit", "-q", "-m", "main moves on");
+    const handed = git(root, "rev-parse", "main");
+    git(wt, "switch", "-q", "--detach");
+    git(wt, "merge", "-q", "--no-edit", handed);
+    const merge = git(wt, "rev-parse", "HEAD");
+    expect(git(wt, "rev-parse", "HEAD^1")).toBe(tip);
+    expect(git(wt, "rev-parse", "HEAD^2")).toBe(handed);
+
+    const res = sh(excludedOf(wt)[0], wt);
+    expect(res.code, res.stderr).toBe(0);
+    expect(git(root, "rev-parse", "task-001")).toBe(merge);
+    expect(git(wt, "symbolic-ref", "HEAD")).toBe("refs/heads/task-001");
+    expect(git(wt, "status", "--porcelain")).toBe("");
+    expect(git(root, "merge-base", "--is-ancestor", tip, "task-001")).toBe("");
+    expect(git(root, "rev-parse", "main")).toBe(handed);
+  });
 });
 
 // ── live bubblewrap check (skips where bwrap is missing or cannot nest) ─────────────────────────────

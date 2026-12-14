@@ -9,6 +9,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 import { handedMergeCommand, mergeTurnSteps, parseHandedMerge } from "../../src/core/merge-turn-gate.js";
+import { approvalRouteForTask, isHostTaskWorker } from "../../src/core/epics.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { stampExisting } from "../../src/core/shared-stamp.js";
 import { pinnedEnv } from "../helpers/env.js";
@@ -520,5 +521,94 @@ describe("the guard lets a session run the task status CLI (297)", () => {
     const held = ["maestro-epic.cjs", ["app", "rove"].join(""), "--task x"].join(" ");
     fs.appendFileSync(copy, `\nconst run = "node ${held}";\n`);
     expect(bash(`node ${copy} claim ${TASK}`, {})?.decision).toBe("deny");
+  }, 60_000);
+});
+
+// `315`: a host worker takes the same merge turn. Its worktree is the one the sandbox lets it move: a HEAD
+// detached at its branch's tip. The worker is recorded in the epic as a host worker (no launch record, no
+// Docker record). Host sessions run with no MAESTRO_WORKER_RUNTIME, so `{}` is passed to `bash` (not the default).
+describe("a host worker that holds the merge turn (315)", () => {
+  const HOST = {};
+  /** Records the task's worker in the epic, as `add-worker` leaves it in state.json. */
+  function recordWorker(runtime: "host" | "docker" | undefined, extra: Record<string, string> = {}) {
+    const s = JSON.parse(fs.readFileSync(stateFile(), "utf8")) as { workers: unknown[] };
+    s.workers = [{ name: "w-315", task: TASK, added_at: "2026-01-01T00:00:00.000Z", runtime, ...extra }];
+    fs.writeFileSync(stateFile(), JSON.stringify(s));
+  }
+
+  beforeEach(() => {
+    recordWorker("host");
+    giveTurn();
+  });
+
+  it("a HEAD detached at the branch tip is the commit stop; the user's commit approval then allows the merge", () => {
+    git(wt, "switch", "-q", "--detach");
+    expectCommitStop(bash(theMerge(), HOST));
+    userApproves("commit", head(wt));
+    expect(bash(theMerge(), HOST)).toBeNull();
+    const main = head(root);
+    git(wt, "merge", "--no-edit", handed);
+    expect(git(wt, "rev-parse", "HEAD^2")).toBe(handed);
+    expect(head(root)).toBe(main);
+  }, 60_000);
+
+  it("a HEAD detached elsewhere than the branch tip is refused", () => {
+    git(wt, "switch", "-q", "--detach");
+    commitFile(wt, "more.txt", "more\n");
+    const out = bash(theMerge(), HOST);
+    expectMergeStop(out);
+    expect(out?.reason).toContain("neither on task-297 nor detached at its tip");
+  }, 60_000);
+
+  it("no merge turn is refused, even with the worktree detached at its tip", () => {
+    git(wt, "switch", "-q", "--detach");
+    turn(null);
+    expectMergeStop(bash(theMerge(), HOST));
+  }, 60_000);
+
+  it("a host worker's approvals stay the user's: the route never gives them to the manager", () => {
+    const cfg = JSON.parse(fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8"));
+    expect(approvalRouteForTask(root, TASK, cfg, false).route).not.toBe("manager-judges");
+  }, 60_000);
+
+  it("isHostTaskWorker: true for a recorded, unfinished host worker only", () => {
+    expect(isHostTaskWorker(root, TASK, env())).toBe(true);
+    recordWorker("host", { finished_at: "2026-01-02T00:00:00.000Z" });
+    expect(isHostTaskWorker(root, TASK, env())).toBe(false);
+  });
+
+  it("isHostTaskWorker: false for a Docker worker, a worker with no record, and a plain session", () => {
+    recordWorker("docker");
+    expect(isHostTaskWorker(root, TASK, env())).toBe(false);
+    recordWorker(undefined);
+    expect(isHostTaskWorker(root, TASK, env())).toBe(true); // no runtime recorded: no launch record, so host
+    const s = JSON.parse(fs.readFileSync(stateFile(), "utf8")) as { workers: unknown[] };
+    s.workers = [];
+    fs.writeFileSync(stateFile(), JSON.stringify(s));
+    expect(isHostTaskWorker(root, TASK, env())).toBe(false);
+    expect(isHostTaskWorker(root, "298-bar.md", env())).toBe(false);
+  });
+
+  it("merge-turn for a host worker hands over the host steps, and says the approvals stay the user's", () => {
+    const r = cli(["merge-turn", TASK, "--base", "main"]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain(`Your merge turn. ${mergeTurnSteps(TASK, wt, handed, true)}`);
+    expect(r.stdout).toContain("switch --detach");
+    expect(r.stdout).toContain("advance-branch");
+    expect(r.stdout).toContain("--worktree");
+    expect(r.stdout).toContain("SendMessage");
+    expect(r.stdout).not.toContain("herdr pane run");
+    expect(r.stdout).toContain(
+      "Its commit and merge approvals stay the user's: escalate them, never approve them yourself."
+    );
+  }, 60_000);
+
+  it("merge-turn for a Docker worker keeps the container text and no host steps", () => {
+    recordWorker("docker");
+    const r = cli(["merge-turn", TASK, "--base", "main"]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("herdr pane run");
+    expect(r.stdout).not.toContain("switch --detach");
+    expect(r.stdout).not.toContain("stay the user's");
   }, 60_000);
 });

@@ -64,7 +64,7 @@ A merge that git fails partway through a read-only directory can leave the branc
 
 ## Container rebase (`212`, replaced by `288` and `297`)
 
-Probed: a containerized worker's rebase onto a base and its branch ref update both succeed. No skill asks a container to rebase or bump: in its merge turn (below) it merges the handed commit. Against a stale `MAESTRO_WORKER_BASE` a rebase does nothing, and it rewrites the approved commits. The host rebases when `merge-plan` says `merges=conflicts` for a host-run landing: `rebase-start` and `rebase-continue` are two `!` hand-offs at most. Note n014 (`notes/212-container-rebase-check.md`) is superseded by the merge turn.
+Probed: a containerized worker's rebase onto a base and its branch ref update both succeed. No skill asks a container to rebase or bump: in its merge turn (below) it merges the handed commit. Against a stale `MAESTRO_WORKER_BASE` a rebase does nothing, and it rewrites the approved commits. The host rebases when `merge-plan` says `merges=conflicts` for a host-run landing and the task has no recorded worker: `rebase-start` and `rebase-continue` are two `!` hand-offs at most. A recorded, unfinished host worker gets the merge turn instead (see "Host worker's merge turn", `315`), and `merge-plan` prints no rebase step for it. Note n014 (`notes/212-container-rebase-check.md`) is superseded by the merge turn.
 Not yet proven live: a container taking a NEW host commit into its branch (no host commit newer than the launch base existed when `288` was built; `297` fixed the gate that blocked it). Remove this line only after a Docker worker landed, once the default branch had moved in code, with no user step but the approvals.
 
 ## One full verification per task (`298`)
@@ -83,6 +83,24 @@ Before the landing, agents run the type check and the affected tests only. The p
 - **`tested` without a turn.** A host worker needs no merge turn: `--base` is required, must be on the default branch and in the task branch, and the run happens in the checkout holding the task branch. A container without the turn is refused, with or without `--base`.
 - **The host skip.** `hostVerifySkip` (`maestro-task-status.cjs`) asks `planHostVerify` (`merge-trust.ts`) whether the merged commit differs from the recorded one outside bookkeeping (the paths of the `288` check). Green record and no difference: it prints `VERIFY SKIPPED: ...` naming the recorded commit. No record, a red one, no epic, another difference or an unreadable record: `merge` runs the verification. The record never changes the runtime choice, and a false one can only skip a test run, never make the host run anything.
 - **No epic.** `tested` has nowhere to record, so such a host task is verified in step 6 and again by `merge`.
+
+## Host worker's merge turn (`315`)
+
+A recorded, unfinished host worker (`isHostTaskWorker`, `epics.ts`) takes the merge turn the way a Docker worker does, so a conflicting branch goes back to the worker and `merge-plan` prints no rebase step. A task with no recorded worker (a plain session's) keeps the two host rebase steps.
+
+The worker's six steps, printed by `mergeTurnSteps(..., host = true)`:
+
+| # | Step | Note |
+| --- | --- | --- |
+| 1 | Commit approval for the branch's current commit | the user's approval; `approvalRoute` is never `manager-judges` for a host worker |
+| 2 | `git switch --detach` in the worktree | the sandbox cannot set `refs/heads/task-NNN` |
+| 3 | The exact handed merge, `git -C <worktree> merge <sha>`, alone in the call | the gate accepts it on `task-NNN` or on a HEAD detached exactly at the branch's tip; a conflict is finished with `git commit` under the same record |
+| 4 | Advance the branch: the `218` `maestro-advance-branch.cjs` helper, as the sandbox's `excludedCommands` lists it | fast-forward only; it moves `refs/heads/task-NNN` to the merge commit |
+| 5 | `tested <task> --base <sha>` | the full run; records the test record |
+| 6 | Merge approval for the new commit | the user's approval |
+
+- **Live check (`315`).** Under the real Linux sandbox the helper fast-forwarded a branch to a two-parent merge made on a detached HEAD. Its reset back was refused by the sandbox (`293`), so a restore is a user `!` command.
+- **Approvals.** A host worker's approvals stay the user's, asked in its own session. The gate's judgement and limits: `guard-design`, "The one merge judged as a commit stop (`297`)".
 
 ## Docker worker's merge (`288`)
 

@@ -355,6 +355,29 @@ describe("merge-plan on a branch behind the default branch (212)", () => {
       expect(note).toContain("merge-turn");
     });
   });
+
+  it("a host worker's conflict goes back to it through the merge turn: no rebase step, the note says so (315)", async () => {
+    const root = await installed();
+    finished(root, { "app.txt": "ONE\ntwo\nthree\n" });
+    write(root, "app.txt", "uno\ntwo\nthree\n");
+    commitAll(root, "main edits app");
+    // The task's worker is recorded in its epic as a host worker (a recorded worker with no Docker record).
+    expect(epic(root, "create", "e1").code).toBe(0);
+    expect(epic(root, "link", "e1", "001-a.md").code).toBe(0);
+    expect(epic(root, "add-worker", "e1", "w1", "--task", "001-a.md", "--pane", "1-2").code).toBe(0);
+    readOnly(root, () => {
+      const p = planOf(root);
+      expect(p.verdict).toBe("NEEDS");
+      expect(p.lines).toContain("CONFLICT app.txt");
+      expect(p.steps.map((s) => s.kind)).not.toContain("rebase-start");
+      expect(p.steps.map((s) => s.kind)).not.toContain("rebase-continue");
+      expect(p.steps).toEqual([]);
+      const note = p.lines.find((l) => l.startsWith("NOTE") && l.includes("does NOT merge cleanly"));
+      expect(note).toContain("This is a host worker's task: do not rebase it on the host");
+      expect(note).toContain("merge-turn");
+      expect(p.lines.some((l) => l.includes("The host runs the two rebase steps"))).toBe(false);
+    });
+  });
 });
 
 describe("merge keeps its guards and points at merge-plan (212)", () => {

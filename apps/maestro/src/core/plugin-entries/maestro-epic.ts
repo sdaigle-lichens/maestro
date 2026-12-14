@@ -25,6 +25,7 @@ export {
   activeWorkerOfTask,
   launchPane,
   mergeRuntimeOf,
+  isHostTaskWorker,
   epicSlugForTask,
   userApprovedMerge,
   epicStateLoose,
@@ -238,6 +239,6 @@ export {
   landingStops,
   textChecksNote,
 } from "../approval-guard.js";
-// `297`: the one merge judged as a commit stop, a Docker worker's in its merge turn.
+// `297`: the one merge judged as a commit stop, a Docker worker's in its merge turn (`315`: a host worker's too).
 export { handedMergeCommand, judgeHandedMerge, mergeTurnSteps } from "../merge-turn-gate.js";
 export { mainCheckoutRoot, worktreePathFor } from "../worktree.js";

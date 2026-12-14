@@ -88,6 +88,11 @@ export interface PlanInput {
   blockers: string[];
   /** `297`: a Docker worker's task. Its conflicts go back to it in its merge turn; the host never rebases it. */
   docker?: boolean;
+  /**
+   * `315`: the task's recorded host worker in an epic. It takes the merge turn as a Docker worker does: its
+   * conflict goes back to it, and the plan prints no rebase step.
+   */
+  hostWorker?: boolean;
 }
 
 /** The name of the stash a merge's set-aside changes go in, so the skill can find it and report it. */
@@ -229,9 +234,11 @@ export function planMerge(input: PlanInput): MergePlan {
       `${branch} is ${behind.behind} commit(s) behind ${behind.base} and does NOT merge cleanly: ${behind.conflicts.length} conflicting file(s). ` +
         (input.docker
           ? "This is a Docker worker's task: do not rebase it on the host, which would rewrite the approved and tested commits. Give the worker the merge turn (merge-turn) with the default branch's current commit: it merges that commit, resolves the files and runs tested. Run merge-plan again after that."
-          : "The host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase.")
+          : input.hostWorker
+            ? "This is a host worker's task: do not rebase it on the host. Give the worker the merge turn (merge-turn) with the default branch's current commit: it merges that commit in its worktree, resolves the files, moves its branch with its advance-branch command and runs tested. Run merge-plan again after that."
+            : "The host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase.")
     );
-    if (input.docker) {
+    if (input.docker || input.hostWorker) {
       // No step: the worker resolves it in its merge turn.
     } else if (input.worktree) {
       add("rebase-start", input.command(`rebase ${shellQuote(task)}`), [], false, false);
