@@ -54,6 +54,48 @@
       "topic": "sandbox placeholder lock",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+        "session": "worker-services-286"
+      },
+      "at": "2026-12-14T16:16:14.091Z",
+      "description": "The Dockerfile fragment checker took 7 fix rounds after the first build (reviewer round 1, test rounds 2-4, reviewer round 6, test rounds 7-8), each a new mismatch with how buildkit reads a line: continuation whitespace, escaped backslash, heredoc names, quoted COPY flags, repeated and case-variant --from. The first design tried to model buildkit's parser instead of refusing every lexer-dependent spelling from the start; the conservative rules adopted at the end (plain COPY flags only, any word with two '<' refused) would have closed most of these up front.",
+      "evidence": "defect-classes.md: round 2 continuation-whitespace-mismatch, round 3 continuation-detection-mismatch, round 4 heredoc-name-detection-mismatch, round 6 copy-flag-quoting-mismatch, round 7 copy-from-last-value-mismatch, round 8 copy-from-case-count-mismatch",
+      "topic": "checker of text a foreign parser reads",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+        "session": "worker-services-286"
+      },
+      "at": "2026-12-14T16:16:14.205Z",
+      "description": "In this worktree run, nearly every subagent channel-file write into the main checkout's .claude/channels was denied by the auto-mode classifier (and two ledger appends), so the orchestrator wrote each payload from the agent's final message.",
+      "evidence": "backend, test and reviewer reports: 'auto-mode classifier denied ... channel write'; handoff-issues NO PAYLOAD for test agent_id a003b45100377c665",
+      "topic": "channel writes denied in worktree",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
+        "session": "worker-services-286"
+      },
+      "at": "2026-12-14T16:16:14.320Z",
+      "description": "Each fix round regenerated plugin libs, so the user was asked to run refresh:runtime repeatedly (about five times) to keep the .claude/scripts mirrors and the parity test green.",
+      "evidence": "parity.test.ts 2 failed (066 lib mirror, 087 script mirror) until the user's refresh; green 44/44 after",
+      "topic": "refresh:runtime churn",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

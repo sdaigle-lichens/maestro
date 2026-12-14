@@ -1864,9 +1864,10 @@
     "unmerged": true
   },
   "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "worker-services"
+    "epic": "worker-services",
+    "unmerged": true
   },
   "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md": {
     "status": "ready",

@@ -51,4 +51,24 @@ Merge plan (`merge-plan`: READY, BEHIND 0 main, merges=clean):
 - Bookkeeping only (the merge commits it itself): epic worker-services state/inbox/post-mortem/EPIC.md, the 285 and 286 review files, status.json.
 - STEP 1 merge (sandbox-blocked from the worker, so the user runs it on the host):
   `! CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge 285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md`
-  It merges task-285 into main with --no-ff, removes the worktree, deletes the branch and records the landing. Run: just typecheck green; affected suites 310/312 (parity stale mirrors only). Full verification left to the landing.
+  It merges task-285 into main with --no-ff, removes the worktree, deletes the branch and records the landing.
+
+## Rebase after 310 (new commit request)
+
+Task 310 landed first (main e23cdddc, plugin 0.16.75), so task-285 conflicted and was rebased: 989fa66a became 7ee6dddb.
+- Conflicts: only the `last-update` stamp of the maestro-architecture and workers-and-landing SKILL.md files. Both branches had bumped them to the same version, so 285 now takes 2.7 and 3.4, stamped at e23cdddc. All text from both sides is kept, and the two `scribe-output/*.ast.json` files were regenerated with code-graph extract.
+- Plugin version: 310 took 0.16.75, so 285 bumps to 0.16.76 (uncommitted, the only pending change). The rebuilt libs match the committed ones, and parity passes, so no refresh:runtime was needed.
+- Run on the rebased tree: parity plus the 6 affected suites, 156/156 green; typecheck green. Full verification left to the landing (`tested` reruns it on the new commit before the merge approval).
+
+Proposed commit message:
+
+    chore(maestro): bump plugin to 0.16.76 for 285 after rebase onto 310
+
+Then a new merge approval is needed for the resulting commit.
+
+## Merge request (after the rebase)
+
+Committed (approved r004) as 20d88031dbe6 on task-285, which contains main e23cdddc. `tested` ran `pnpm verify` on 20d88031: exit 0 (log .claude/logs/verify-20261214T162015.log). **Full verification green on it**, recorded.
+
+Merge plan: READY, BEHIND 0 main, merges=clean. Bookkeeping only besides the branch: the host-workers and worker-services epic state and inbox, post-mortem.json, the 285 and 286 review files, status.json. STEP 1 merge (sandbox-blocked, the user runs it on the host):
+  `! CLAUDE_PROJECT_DIR='/home/superadmin/gits/maestro' node '/home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs' merge 285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md` Run: just typecheck green; affected suites 310/312 (parity stale mirrors only). Full verification left to the landing.

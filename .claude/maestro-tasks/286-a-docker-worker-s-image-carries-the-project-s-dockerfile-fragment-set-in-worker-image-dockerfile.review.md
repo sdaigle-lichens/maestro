@@ -36,3 +36,25 @@ Add an optional `worker_image.dockerfile` setting: a repo-relative path to a com
 ## Questions
 - Is it acceptable to keep fixed no-fragment values that the later-merging task must update, or should only the value-free check stay?
 - The save now refuses when the stored `node` is invalid, where it used to drop it. Is that change OK?
+
+## Landing: proposed commit (commit stop)
+
+Branch `task-286`, on top of `8218f051`. Stages the 27 modified files and the 3 new test files listed by `git status` (code, tests, regenerated libs and their `.claude/scripts` mirrors, docs, `scribe-output/guard-design.ast.json`, `.claude/maestro.json` runtimeVersion from /maestro-update, plugin.json 0.16.75).
+
+```
+feat(worker-image): worker_image.dockerfile fragment for Docker worker images (286)
+
+A project can name a committed file of Dockerfile instructions in
+worker_image.dockerfile. It is read from the main checkout at build time,
+checked (RUN, ENV, ARG and COPY --from=<image> only; reserved ENV names,
+heredocs, ADD and lexer-dependent spellings refused, each naming setting,
+file and line), placed after the test-browser layer and before user
+creation, and its bytes are an image-tag input. No fragment leaves the
+Dockerfile and tag byte-identical. Config slice, both IPC paths, types and
+the /maestro page carry the key. Docs: herdr.md, hooks sub-concept,
+maestro-config-model, container.md, guard-design.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+Corrections since the manager review: 7 checker fix rounds (continuation joining modelled on buildkit, one whitespace set, conservative heredoc rule, COPY flags plain only, exactly one lowercase non-empty --from). Final @test pass (215 tests in the three 286 files), @reviewer SUCCESS, `just typecheck` green, parity 44/44 after refresh:runtime. Full verification left to the landing.
