@@ -25,6 +25,14 @@ The subagent has no static knowledge of its handoffs — the `SubagentStart` hoo
 The route walk itself is `handoffRoutes()` in `lib/maestro-session.cjs`, shared with the
 install-time sync.
 
+## The starting context is budgeted (`300`)
+
+The four blocks above are tiered parts (`hooks.md`, "Starting-context budget"), so "inlined verbatim" is conditional:
+
+- **Always inline:** the routing lines and the `HANDOFF:` instruction, every route's payload file name, warnings and notices, the channel scope line.
+- **Moved when over budget:** payload shapes, test-hint shapes and the report format go to a file the agent is pointed to; the payload file names stay inline. Skills can move too.
+- **Hand-offs:** inlined only when they fit; otherwise they stay in the lane and are named by path (`channels.md`, "Hand-offs too large to inline").
+
 ## The payload protocol, resolved across three tiers
 
 The protocol is the JSON shape the sender must **write to its channel file**,

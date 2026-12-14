@@ -23,6 +23,10 @@ The **forward** success path is unchanged — always a fresh `Task`, since a cle
 point there, and restricting resume to backward edges is also what bounds context growth over a long
 session.
 
+## Moved parts survive a resume (`300`)
+
+A resume gets no `additionalContext` (below), so the budget changes nothing it sees. What matters is that the parts the budget moved stay on disk: `.claude/channels/<scope>/.context/<agent_id>/` is kept for the workflow run, so a resumed agent's pointer to a moved shape or report still resolves. A resume's payload still goes by path through `deliver:` lines; its record is `resume_deliveries`, not `path_deliveries`, so it is logged `via:"resume"`.
+
 ## Resumed injection is deliberately thinner (`040`)
 
 A resumed run still fires `SubagentStart`, and until `040` that meant re-injecting the same ~600

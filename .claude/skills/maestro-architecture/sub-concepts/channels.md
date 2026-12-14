@@ -9,6 +9,7 @@ directory of per-scope, per-receiver lanes:
     <receiver>/<sender>.1.md      <- the payload the sender wrote
     scribe/<sender>.<n>.md        <- a stamped skill-gap report, kept until acknowledged (`112`)
     .consumed/<receiver>/...      <- retired after delivery (or, for a gap report, acknowledgement)
+    .context/<agent_id>/<id>.md   <- parts of a starting context moved out of the hook output (`300`)
   <receiver>/, .consumed/         <- LEGACY pre-`144` layout: never delivered, aged out only
 ```
 
@@ -59,7 +60,7 @@ in its final message; the orchestrator never sees it (see `handoff-contract.md`)
 the starting agent's BARE type in its session's own `.claude/channels/<scope>/<bareAgentType>/`:
 
 - same-`run_id` entries are inlined verbatim as `additionalContext` and **retired** (moved to
-  `.consumed/`, logged as a `kind:"channel_delivery"` entry);
+  `.consumed/`, logged as a `kind:"channel_delivery"` entry) only when they fit the budget (`300`, below);
 - anything from a different or absent run is only **mentioned** (sender, age, path), never inlined;
 - except a stamped scribe-lane **gap report**, inlined whatever its run and kept (see below).
 
@@ -71,6 +72,23 @@ Claude Code drops a resume's `additionalContext`. Its current-run files are hand
 `maestro-resume-target.cjs` prints them as `deliver:` lines for the orchestrator's `SendMessage` and
 records them in `session.json` `resume_deliveries` — and retired at that run's own `SubagentStop`,
 logged as `channel_delivery` with `via:"resume"` (see `agent-resume.md`).
+
+## Hand-offs too large to inline (`300`)
+
+The starting-context budget (`hooks.md`, "Starting-context budget") applies here too:
+
+| Case | Agent gets | Lane file |
+| --- | --- | --- |
+| Same-run hand-off fits | inline, as before | retired at start, logged `channel_delivery` |
+| Same-run hand-off over budget | its absolute path, with a Read instruction | stays in the lane; recorded in `session.json` `path_deliveries[agent_id]` at start |
+| Gap report over budget | its absolute path | stays in the lane until acknowledged, as always; logged `via:"path"` |
+
+- **Retirement.** The agent's own `SubagentStop` retires a by-path hand-off and logs it `channel_delivery` with `via:"path"`, then clears the record.
+- **Interrupted run.** A restarted agent gets the hand-off once: the cut-off run's record is cleared when the new run takes the file, the file is not lost, and a late stop of the cut-off run cannot retire it.
+- **Record ownership.** `recordPathDeliveries` drops another agent's record of the same file. `dropPathDeliveries` clears a stale record when a later start inlines the hand-off.
+- **Known limits (from review).**
+  - A cold start with no `agent_id` records no `path_deliveries`, so its by-path hand-off is not retired at run end. Its spill files share one `no-agent-id` folder.
+  - A resumed agent whose hand-off is also in `resume_deliveries` is logged `via:"resume"`, not `"path"`.
 
 ## Test hints (`155`)
 

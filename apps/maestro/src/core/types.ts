@@ -512,6 +512,12 @@ export interface MaestroSession {
    * never receives SubagentStart's `additionalContext`, so the file must survive until then.
    */
   resume_deliveries?: Record<string, ResumeDelivery[]>;
+  /**
+   * Same-run channel files a COLD start named by path because they did not fit its starting context
+   * (`300`), keyed by that agent's `agent_id`, same shape as `resume_deliveries`. Written by
+   * SubagentStart, retired and removed by that agent's own SubagentStop (`via: "path"`).
+   */
+  path_deliveries?: Record<string, ResumeDelivery[]>;
   /** The orchestrator's own success-path tracker, the fallback when TaskCreate is unavailable (`083`). */
   plan?: SessionPlan | null;
   /**

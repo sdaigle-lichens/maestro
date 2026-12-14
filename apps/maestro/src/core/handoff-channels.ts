@@ -18,6 +18,9 @@
 //       .consumed/
 //         <receiver>/
 //           <sender>.1.md           ← retired here by SubagentStart once delivered, never deleted
+//       .context/
+//         <agent_id>/<part>.md      ← `300`: starting-context parts moved out of an over-size
+//                                     SubagentStart; removed when the workflow run ends
 //     <receiver>/                   ← LEGACY (pre-`144`): never delivered, resumed or acknowledged;
 //     .consumed/                       reported stranded by `pendingLanes`, aged out by `sweep`
 //
@@ -74,6 +77,8 @@ export const HEARTBEAT_INTERVAL_ENV = "MAESTRO_HEARTBEAT_INTERVAL_MS";
 
 const CHANNELS_DIR_NAME = "channels";
 const CONSUMED_DIR_NAME = ".consumed";
+/** `300`: where SubagentStart writes the context parts it moved out to stay under the cap. */
+const CONTEXT_DIR_NAME = ".context";
 /** The scribe's lane — the only one whose skill-gap reports outlive their delivery (`112`). */
 const SCRIBE_LANE = "scribe";
 
@@ -144,6 +149,17 @@ export function channelDir(projectDir: string, scope: string, receiver: string):
 /** Where a retired (delivered) file for `receiver` lands in `scope` — never deleted, only aged out. */
 export function consumedDir(projectDir: string, scope: string, receiver: string): string {
   return path.join(scopeRoot(projectDir, scope), CONSUMED_DIR_NAME, receiver);
+}
+
+/**
+ * `300`: the ABSOLUTE folder SubagentStart writes `agentId`'s moved context parts to, in `scope`. In
+ * the main checkout even for a worktree or Docker session (`channelsRoot`), where a host worker's
+ * sandbox can read it. Kept until the workflow run ends: a final SessionEnd's `sweep` of the own scope
+ * or `retireScope` on a task switch removes it, so a resumed agent's pointer still resolves.
+ */
+export function contextDir(projectDir: string, scope: string, agentId: string): string {
+  const id = String(agentId || "").replace(/[^A-Za-z0-9_-]/g, "_") || "no-agent-id";
+  return path.resolve(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME, id);
 }
 
 /** Project-relative path of a lane file — the form agents and the orchestrator are shown. */
@@ -231,7 +247,7 @@ function listDirs(dir: string): string[] {
   try {
     return fs
       .readdirSync(dir, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && d.name !== CONSUMED_DIR_NAME)
+      .filter((d) => d.isDirectory() && d.name !== CONSUMED_DIR_NAME && d.name !== CONTEXT_DIR_NAME)
       .map((d) => d.name);
   } catch {
     return [];
@@ -564,6 +580,25 @@ function sweepConsumed(consumedRoot: string, now: number, ageCapMs: number, all:
   pruneEmptyDir(consumedRoot, now);
 }
 
+/** `300`: a scope's `.context/`: every agent's moved parts (all, or aged), then remove emptied dirs. */
+function sweepContext(contextRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void {
+  // With `all` the folders go now (the run is over); otherwise only after the usual grace.
+  const drop = (dir: string) => {
+    if (!all) return pruneEmptyDir(dir, now);
+    try {
+      fs.rmdirSync(dir);
+    } catch {
+      // Not empty after all, gone, or never made: the age-out reaches it later.
+    }
+  };
+  for (const agent of listDirs(contextRoot)) {
+    const dir = path.join(contextRoot, agent);
+    sweepFiles(dir, now, ageCapMs, all, removed);
+    drop(dir);
+  }
+  drop(contextRoot);
+}
+
 /**
  * `SessionEnd`'s replacement for the old flush. With `scope` (the ending session's own, `144`):
  * retire that scope's `.consumed/` outright — never another scope's — unless `reason` is a
@@ -589,6 +624,8 @@ export function sweep(
     const dir = path.join(root, name);
     if (isChannelScope(name)) {
       sweepConsumed(path.join(dir, CONSUMED_DIR_NAME), now, ageCapMs, name === own, removed);
+      // `300`: the run's moved context parts end with the run, like its `.consumed/`.
+      sweepContext(path.join(dir, CONTEXT_DIR_NAME), now, ageCapMs, name === own, removed);
       for (const receiver of listDirs(dir)) {
         const laneDir = path.join(dir, receiver);
         sweepFiles(laneDir, now, ageCapMs, false, removed);
@@ -648,6 +685,8 @@ export function retireScope(projectDir: string, scope: string, ownSessionId: unk
       }
     }
   }
+  // `300`: the moved starting-context parts of the scope's agents end with its run.
+  sweepContext(path.join(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME), Date.now(), 0, true, retired);
   return retired;
 }
 

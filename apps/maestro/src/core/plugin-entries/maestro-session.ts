@@ -97,7 +97,9 @@ export {
   channelScopeFromState,
   channelRelPath,
   channelPathFor,
+  channelAbsPath,
   channelRootRef,
+  contextDir,
   isChannelScope,
   NO_SESSION_SCOPE,
   consumedDir,
@@ -333,6 +335,8 @@ export {
   pendingResumeDeliveries,
   recordResumeDeliveries,
   retireResumeDeliveries,
+  recordPathDeliveries,
+  dropPathDeliveries,
   restoreInterruptedDeliveries,
   lastFinishedRunAt,
   lastResumableEndAt,
@@ -345,7 +349,25 @@ export {
   channelFileMtime,
   appendHandoffIssue,
   type LatestHandoff,
+  type DeliveryRecord,
 } from "../resume-delivery.js";
+
+// `300`: SubagentStart keeps its additionalContext under Claude Code's 10,000-character hook-output
+// cap by moving parts to files under `<scope>/.context/<agent_id>/` (`contextDir`). `fs`/`path` only.
+export {
+  fitContext,
+  contextBudget,
+  spillPointer,
+  HOOK_OUTPUT_CAP,
+  CONTEXT_BUDGET,
+  CONTEXT_BUDGET_MARGIN,
+  CONTEXT_BUDGET_ENV,
+  CONTEXT_SEPARATOR,
+  type ContextPart,
+  type ContextTier,
+  type FitResult,
+  type SpilledPart,
+} from "../context-budget.js";
 
 // Project runtime vs plugin version, semantically (`087`) — the readiness check and
 // `maestro-install.js`'s downgrade refusal both ask it; the app's refreshStaleRuntime too. Pure.

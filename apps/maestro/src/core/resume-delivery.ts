@@ -150,17 +150,61 @@ export function restoreInterruptedDeliveries(
   return restored;
 }
 
+/**
+ * Which record a by-path delivery lives in: `resume_deliveries` (`088`, a resumed agent, recorded by
+ * `maestro-resume-target.cjs`) or `path_deliveries` (`300`, a cold start whose same-run hand-off did
+ * not fit its starting context, recorded by SubagentStart). Both are retired by the agent's own
+ * SubagentStop, logged `via: "resume"` and `via: "path"` respectively.
+ */
+export type DeliveryRecord = "resume_deliveries" | "path_deliveries";
+
 /** `session` with `deliveries` recorded for `agentId` (replacing any earlier record for it). */
 export function recordResumeDeliveries(
   session: MaestroSession,
   agentId: string,
-  deliveries: ResumeDelivery[]
+  deliveries: ResumeDelivery[],
+  field: DeliveryRecord = "resume_deliveries"
 ): MaestroSession {
-  const all = { ...(session.resume_deliveries ?? {}) };
+  const all = { ...(session[field] ?? {}) };
   if (deliveries.length > 0) all[agentId] = deliveries;
   else delete all[agentId];
-  const next: MaestroSession = { ...session, resume_deliveries: all };
-  if (Object.keys(all).length === 0) delete next.resume_deliveries;
+  const next: MaestroSession = { ...session, [field]: all };
+  if (Object.keys(all).length === 0) delete next[field];
+  return next;
+}
+
+/**
+ * `300`: `session` with `deliveries` recorded under `path_deliveries[agentId]`, and every OTHER
+ * agent's `path_deliveries` entry for one of the same files dropped. Such an entry belongs to an
+ * earlier run cut off before its SubagentStop (a restart): this run now owns the file, and a late
+ * stop of the cut-off run must not retire it from under this one.
+ */
+export function recordPathDeliveries(
+  session: MaestroSession,
+  agentId: string,
+  deliveries: ResumeDelivery[]
+): MaestroSession {
+  const others = dropPathDeliveries(
+    session,
+    deliveries.map((d) => d.file)
+  );
+  return recordResumeDeliveries(others, agentId, deliveries, "path_deliveries");
+}
+
+/**
+ * `300`: `session` without any `path_deliveries` entry naming one of `files` (project-relative). A
+ * cold start that inlines or re-records a file calls this, so a cut-off run's record of it is gone.
+ */
+export function dropPathDeliveries(session: MaestroSession, files: readonly string[]): MaestroSession {
+  if (!session.path_deliveries || files.length === 0) return session;
+  const drop = new Set(files);
+  const all: Record<string, ResumeDelivery[]> = {};
+  for (const [id, list] of Object.entries(session.path_deliveries)) {
+    const kept = (list ?? []).filter((d) => !drop.has(d.file));
+    if (kept.length > 0) all[id] = kept;
+  }
+  const next: MaestroSession = { ...session, path_deliveries: all };
+  if (Object.keys(all).length === 0) delete next.path_deliveries;
   return next;
 }
 
@@ -176,9 +220,10 @@ export function retireResumeDeliveries(
   scope: string,
   session: MaestroSession,
   agentId: string,
-  receiver: string
+  receiver: string,
+  field: DeliveryRecord = "resume_deliveries"
 ): { session: MaestroSession; retired: ChannelEntry[] } {
-  const recorded = session.resume_deliveries?.[agentId];
+  const recorded = session[field]?.[agentId];
   if (!agentId || !recorded || recorded.length === 0) return { session, retired: [] };
   const bare = bareAgentName(receiver);
   const want = new Map(recorded.map((d) => [d.file, d.run_id]));
@@ -196,7 +241,7 @@ export function retireResumeDeliveries(
       // Left in the lane: a later cold start still delivers it.
     }
   }
-  return { session: recordResumeDeliveries(session, agentId, []), retired };
+  return { session: recordResumeDeliveries(session, agentId, [], field), retired };
 }
 
 /** The handoff a loop-back answers: the most recent workflow `kind:"handoff"` entry with a label. */
