@@ -1881,7 +1881,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "worker-services",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "7986d717d504c856ac2d8ed3c8b33f283fcb0d68",
+      "at": "2026-12-14T18:52:36.217Z"
+    }
   },
   "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md": {
     "status": "done",
