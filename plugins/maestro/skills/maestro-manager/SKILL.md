@@ -673,7 +673,7 @@ worker is still recorded in the epic, `merge` and `mark-merged` keep the worktre
 
 For each worker message ("report r003 for 087-... is in <file>", or a doorbell event or fallback `watch` line naming it) or unacknowledged report:
 
-1. **Read the report file**, not the message. A worker report must name the **commit**, **what was run on it and the result**, and say either `full verification green on it` or `full verification left to the landing`. Both are complete: acknowledge the second too, which for a Docker worker that merges starts its merge turn. Never ask for a full run before the landing. A report without these, or with a known failing or partly run test, is not acknowledged as done: ask the worker for them.
+1. **Read the report file**, not the message. A worker report must name the **commit**, **what was run on it and the result**, and say either `full verification green on it` or `full verification left to the landing`. Both are complete: acknowledge the second too, which for a Docker worker that merges starts its merge turn. Never ask for a full run before the landing. A done report without these, or with a known failing or partly run test, is not acknowledged as done: ask the worker for them. This does not apply to a blocked report: never ask a blocked worker for a commit or results (**A worker's blocked report**).
 2. **Acknowledge it:** `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" ack <slug> <id>`, then reply one line to the sender.
    Messages have no delivery receipt; the recorded ack is the only proof, and an unacknowledged
    report is listed again on every resume.
@@ -740,6 +740,26 @@ A worker that merged leaves its session open, its pane on the epic, and (for a c
    **A sandbox error is not retried.** A project installed or updated since `271` has this project's workers cache folder (`~/.cache/maestro/workers/<project>-<hash8>`, which also holds the worker-image lock in `.locks/`) and its worker-modules folder (`~/.cache/maestro/worker-modules/<project>-<hash8>`) in both its sandbox allowed reads and allowed writes, so `finish-worker` and a real `prune` run in your session. When either fails with a sandbox error (`EPERM`, `Operation not permitted`, `read-only`), the project has not been re-installed or updated via `/maestro-update` since (an install from `248` has the write entry only): do not run it again and do not try another way round. Hand the user ONE `!` command that covers every finished worker, in one line joined with `&&`: a `finish-worker <slug> "<worker name>"` for each, then the `git -C <project> worktree remove ../maestro-task-NNN` of each worker whose task worktree is still on disk (`finish-worker` prints that exact command when its removal fails, for changes in it or a sandbox block; the sandbox keeps `.git/worktrees` read-only, so removing a worktree is never done from your session), then `node .claude/scripts/maestro-worker-runtime.cjs prune`. Tell the user a re-install or update (`/maestro-update`) lets you run these yourself next time.
 3. **Then prune:** `node .claude/scripts/maestro-worker-runtime.cjs prune`. It removes this project's worker images except the current tag and stopped worker containers, never an image a running container uses, another project's image or a non-worker image, and prints what it removed and the space freed. It only removes an image it can prove is this project's (labelled at build time); an older unlabelled image is listed as `skipped` with the exact `docker rmi <image>`: show that line to the user, who runs it if they want it gone; you never run a `docker rmi` yourself. The prune itself you run in your own session: the manager runs it after the install, and a sandbox error from it is handled by the single `!` command described under step 2, never by a retry. `prune --dry-run` only lists. Its outcomes: no Docker or host workers prints `nothing needed removing` and exits 0; an unreachable Docker daemon prints `nothing was checked or removed (docker could not be reached)` and exits 0; a refused removal or a failed docker query names each one and exits 1, and nothing is retried blindly. On exit 1, show the printed reason lines to the user and do not retry blindly.
 4. **Prune again at the epic's end boundary** (step 7 above), when the last worker is stopped, to catch images built since.
+
+## A worker's blocked report
+
+A worker whose agent stopped `blocked` (a setup or environment problem it cannot fix: a port in use, a
+service that will not start, missing credentials) sends you an ordinary inbox report and waits for your
+answer. Recognise it by its content: it names the blocked agent, what it needs and why, and carries no
+commit or verification line. It has no prefix. Read the report file, never code. A covered containerized
+worker sends its `blocked` verdict as a `question` instead (**A worker's question** below).
+
+1. **Answer it:** say whether the block is resolved by a rerun or a step on the host, or hand the user the
+   exact step. Resolve an environment problem you can fix without doing task work yourself (for example the
+   worktree dependency install the epic's decisions let you run), or relay it to the user. Never do the
+   task's own work: a missing source or test file is not something you supply. The report is never an
+   approval of anything. A step you hand the user with `!` is recorded as **Post-mortem items** says
+   (**Record your own as they happen**).
+2. **Tell the worker by name** what to do next: a host worker by `SendMessage`, a containerized one by its
+   pane, starting the line with `[manager message]` (**Replying to a containerized worker**). Once the user confirms a host step, tell the worker it may
+   resume the agent.
+3. **Acknowledge it** (`ack`, **The loop** step 2) only once you have answered the worker or handed the
+   user the step, never earlier, so the epic does not look clear while the worker waits.
 
 ## A worker's question (`question`, `qNNN`)
 
