@@ -2089,7 +2089,11 @@
       "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md"
     ],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "2b1dd4298227dbfd2d4003d3da658726dc2017f8",
+      "at": "2026-12-14T15:56:35.465Z"
+    }
   },
   "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md": {
     "status": "done",
