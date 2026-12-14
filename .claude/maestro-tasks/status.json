@@ -2054,5 +2054,10 @@
       "sha": "0c0639d0992b1280961f58363ad7327fd7a117da",
       "at": "2026-12-14T01:01:03.383Z"
     }
+  },
+  "308-agent-fork-body-hashing-uses-the-shared-sha256-helper.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "agent-hand-offs"
   }
 }
