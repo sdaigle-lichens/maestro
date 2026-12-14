@@ -2,9 +2,9 @@
   "slug": "agent-hand-offs",
   "created_at": "2026-12-11T23:44:15.341Z",
   "manager": {
-    "name": "maestro-mgr-3c123c0f",
-    "set_at": "2026-12-13T01:49:50.773Z",
-    "session_id": "3c123c0f-2a7e-4b84-b3f0-d9cfd0afa3b7"
+    "name": "maestro-mgr-3c6a0108",
+    "set_at": "2026-12-14T00:29:33.405Z",
+    "session_id": "3c6a0108-985c-4783-a68e-f6954de5bd71"
   },
   "workers": [
     {
@@ -46,6 +46,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-14T00:14:19.086Z"
+    },
+    {
+      "name": "agent-hand-offs-307",
+      "task": "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "pane": "w9:p4J",
+      "added_at": "2026-12-14T00:31:55.470Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -389,6 +399,69 @@
       "file": "inbox/r014-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
       "at": "2026-12-14T00:07:09.664Z",
       "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "review",
+      "id": "m005",
+      "task": "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.review.md",
+      "at": "2026-12-14T00:38:52.549Z",
+      "from": "agent-hand-offs-307"
+    },
+    {
+      "kind": "verdict",
+      "id": "m005",
+      "task": "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-14T00:39:05.281Z",
+      "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "file": "inbox/r015-307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "at": "2026-12-14T00:50:00.556Z",
+      "from": "agent-hand-offs-307"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "at": "2026-12-14T00:50:51.759Z",
+      "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "file": "inbox/r016-307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "at": "2026-12-14T00:59:47.914Z",
+      "from": "agent-hand-offs-307"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "at": "2026-12-14T00:59:56.573Z",
+      "by": "maestro-mgr-3c6a0108"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "file": "inbox/r017-307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "at": "2026-12-14T01:00:03.003Z",
+      "from": "agent-hand-offs-307"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md",
+      "at": "2026-12-14T01:00:39.862Z",
+      "by": "maestro-mgr-3c6a0108"
     }
   ],
   "boundaries": {
@@ -421,6 +494,12 @@
       "base": "f26646e07b86afda881d32e449d6016faab58b4f",
       "result": "green",
       "at": "2026-12-14T00:01:24.914Z"
+    },
+    "307-one-shared-sha256-helper-and-one-shared-list-shortening-helper-for-the-worktree-notices.md": {
+      "commit": "e12e64164a55def5e16219f6f37ed027bbea2354",
+      "base": "f15364aa95e5b7defa4b03294358ec38bda18caa",
+      "result": "green",
+      "at": "2026-12-14T00:59:38.489Z"
     }
   }
 }

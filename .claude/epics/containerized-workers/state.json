@@ -5865,6 +5865,15 @@
       "subject": "Please add two duplicates in worktree.ts to 213 (user agreed); 307 overlaps 213",
       "file": "inbox/n034-from-agent-hand-offs.md",
       "at": "2026-12-14T00:21:20.895Z"
+    },
+    {
+      "kind": "note",
+      "id": "n035",
+      "from_epic": "agent-hand-offs",
+      "from": "maestro-mgr-3c6a0108",
+      "subject": "213: reuse the sha256 helper task 307 exports from shared-stamp.ts",
+      "file": "inbox/n035-from-agent-hand-offs.md",
+      "at": "2026-12-14T00:39:52.515Z"
     }
   ],
   "boundaries": {
