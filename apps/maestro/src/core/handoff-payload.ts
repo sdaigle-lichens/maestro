@@ -105,9 +105,13 @@ function shown(r: PayloadRoute): string {
 /**
  * The required-payload instruction for `routes`, or null when none needs a payload. `withShapes`
  * inlines each route's protocol (a first run, or a cold re-run); a resumed run gets the same
- * requirement and file names without re-sending the shapes already in its history.
+ * requirement and file names without re-sending the shapes already in its history. `tail` replaces
+ * the closing line of that file-names-only form (`300`: a first run whose shapes moved to a file).
  */
-export function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: boolean }): string | null {
+export function payloadRequirement(
+  routes: PayloadRoute[],
+  opts: { withShapes: boolean; tail?: string }
+): string | null {
   if (routes.length === 0) return null;
   const head =
     "REQUIRED before your HANDOFF line: write the payload for the route you take to that route's channel file. " +
@@ -122,7 +126,7 @@ export function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: b
     return `${head}\n\n${blocks.join("\n\n")}`;
   }
   const lines = routes.map((r) => `- \`HANDOFF: ${r.label}\` → write \`${shown(r)}\` (for \`${r.receiver}\`)`);
-  return `${head}\n${lines.join("\n")}\nThe shape for each route is the one from your first run.`;
+  return `${head}\n${lines.join("\n")}\n${opts.tail ?? "The shape for each route is the one from your first run."}`;
 }
 
 /**
@@ -131,7 +135,10 @@ export function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: b
  * route the agent takes: it is written on `HANDOFF: success` whatever that route's receiver is, for
  * an `@test` that runs later. The SubagentStop check holds it to the same rule (missing_payload).
  */
-export function testHintRequirement(routes: PayloadRoute[], opts: { withShapes: boolean }): string | null {
+export function testHintRequirement(
+  routes: PayloadRoute[],
+  opts: { withShapes: boolean; tail?: string }
+): string | null {
   if (routes.length === 0) return null;
   const head =
     "REQUIRED with `HANDOFF: success`, whatever agent that route goes to: `@test` runs later in this workflow, so " +
@@ -152,7 +159,7 @@ export function testHintRequirement(routes: PayloadRoute[], opts: { withShapes: 
   const lines = routes.map(
     (r) => `- with \`HANDOFF: success\` → also write \`${shown(r)}\` (test hints for \`${r.receiver}\`)`
   );
-  return `${head}\n${lines.join("\n")}\nThe shape is the one from your first run.`;
+  return `${head}\n${lines.join("\n")}\n${opts.tail ?? "The shape is the one from your first run."}`;
 }
 
 /**
