@@ -20,12 +20,12 @@
     {
       "name": "worker-services-286",
       "task": "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
-      "pane": "w9:p4W",
       "added_at": "2026-12-14T14:46:53.851Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T18:20:29.498Z"
     },
     {
       "name": "worker-services-287",
