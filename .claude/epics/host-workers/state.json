@@ -30,12 +30,12 @@
     {
       "name": "host-workers-311",
       "task": "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md",
-      "pane": "w9:p4Q",
       "added_at": "2026-12-14T02:23:56.403Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T14:36:07.505Z"
     },
     {
       "name": "host-workers-310",
@@ -375,6 +375,22 @@
       "verdict": "on-track",
       "effective": "on-track",
       "at": "2026-12-14T13:30:28.868Z",
+      "by": "maestro-mgr-ed95af5b"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "install-update-hygiene",
+      "from": "maestro-mgr-8958b133",
+      "subject": "312 merged: same scripts as 310, rebase plugin.json and mirrors",
+      "file": "inbox/n004-from-install-update-hygiene.md",
+      "at": "2026-12-14T14:10:10.545Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-install-update-hygiene.md",
+      "at": "2026-12-14T14:10:28.223Z",
       "by": "maestro-mgr-ed95af5b"
     }
   ],
