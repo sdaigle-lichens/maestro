@@ -17,7 +17,8 @@ order, exactly as written there (fix the paths, be on the task branch, commit on
 `<DEFAULT>`, the version rule, regenerated files, the full verification, the epic report), including
 its **A containerized worker** table for steps 3 to 7 (a pull request has no merge turn, so its step 6
 runs the full verification before anything is pushed). Its names (`<ROOT>`, `<WT>`, `<TASK>`,
-`<BRANCH>`, `<DEFAULT>`, `<STATUS>`, `<EPIC>`) carry over. Stop at the first step that fails.
+`<BRANCH>`, `<DEFAULT>`, `<STATUS>`, `<EPIC>`) carry over, and so does its **Is the task in an epic**
+rule: a non-zero `<EPIC> of` is never "no epic". Stop at the first step that fails.
 
 Do **not** run its step 9 (the merge) or the `Merge` approval, and do not run its step 8 until step 5
 below. Nothing in this skill merges `<BRANCH>`.

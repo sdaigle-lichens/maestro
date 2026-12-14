@@ -84,7 +84,7 @@ scheme.
   (`claimSessionName` in `claims.ts`), else leaves the sender unset. `201`: `senderOrClaim` treats a
   non-string sender (a bare flag parsed as `true`) as not passed, so it never reaches `.trim`.
   `approval-request` with no session name and no claim name refuses, naming `--from`.
-- **`of <NNN-task.md>`** prints the task's epic slug, or nothing when it is in none (`epicOfTask`);
+- **`of <NNN-task.md>`** prints the task's epic slug, or nothing when it is in none (`epicOfTask`); `303`: a missing or unparseable tracker, or a task it does not list, exits 1 with one stderr line naming the tracker path (or the task) (`epicOfTaskStrict` over `readTaskTrackerStrict`, used only by `of`; every other reader keeps the lenient `readTaskTracker`);
   a script's cheap "is this in an epic?" check.
 
 **Alternatives rejected:** a task list inside the epic file (second source of truth); storing session

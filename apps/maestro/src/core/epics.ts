@@ -57,7 +57,14 @@ import {
   type ApprovalRoute,
 } from "./manager-approval.js";
 import type { ChannelsBlockedReport } from "./types.js";
-import { readTaskTracker, setTaskEpic, tasksDirFor, type SetEpicResult, type TrackerEntry } from "./tasks.js";
+import {
+  readTaskTracker,
+  readTaskTrackerStrict,
+  setTaskEpic,
+  tasksDirFor,
+  type SetEpicResult,
+  type TrackerEntry,
+} from "./tasks.js";
 import { claimSessionName, isSessionLive, readClaims } from "./claims.js";
 import { formatLandingRecord, type LandingRecord } from "./landing-record.js";
 import { declaresDone, isMergeRequestReport } from "./landing-guards.js";
@@ -878,6 +885,25 @@ export function epicOfTask(projectRoot: string, filename: string): string | null
   // `221`: only the task's epic is read, and it never changes while the worker runs, so a tracker the
   // host has rewritten since this container started still answers it. Nothing here is written back.
   return readTaskTracker(projectRoot)[path.basename(filename)]?.epic ?? null;
+}
+
+/**
+ * `303`: `epicOfTask` for `maestro-epic.cjs of`, which must tell "no epic" apart from "could not
+ * tell". A missing or unparseable tracker, and a task the tracker does not list, are errors with a
+ * one-line message naming the tracker path (and the task); only a listed task answers.
+ */
+export function epicOfTaskStrict(
+  projectRoot: string,
+  filename: string
+): { ok: true; epic: string | null } | { ok: false; message: string } {
+  const name = path.basename(filename);
+  const read = readTaskTrackerStrict(projectRoot);
+  if (!read.ok)
+    return { ok: false, message: `cannot tell the epic of "${name}": the task tracker ${read.file} ${read.reason}` };
+  const entry = read.tracker[name];
+  if (!entry)
+    return { ok: false, message: `cannot tell the epic of "${name}": the task tracker ${read.file} does not list it` };
+  return { ok: true, epic: entry.epic ?? null };
 }
 
 /** A task's tracker status (`done`, `ready`, `blocked`, ...), or null when it is not in the tracker (`170`). */

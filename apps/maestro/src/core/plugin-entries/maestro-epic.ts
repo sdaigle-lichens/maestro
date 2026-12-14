@@ -49,6 +49,7 @@ export {
   linkTasks,
   unlinkTasks,
   epicOfTask,
+  epicOfTaskStrict,
   taskStatusOf,
   taskClaimName,
   writeReport,

@@ -210,6 +210,9 @@ const noManagerLine = (region: string): string | undefined =>
   subLines(region).find((l) => /an epic with no manager/.test(l));
 const missingHandoffLine = (region: string) => oneLine(region, [/missing `HANDOFF:` line/]);
 
+const MANAGER_REVIEW_FALLBACK_RULE =
+  "manager-review line: exit 0 or a non-zero exit falls back, naming the unreadable tracker; refused stops and tells the user";
+
 const GUIDANCE_RULES: Array<[string, (r: string) => boolean]> = [
   [
     "every 'prints nothing' says exit 0",
@@ -227,10 +230,21 @@ const GUIDANCE_RULES: Array<[string, (r: string) => boolean]> = [
     },
   ],
   [
-    "manager-review line: exit 0, refused or failed stops and tells the user",
+    MANAGER_REVIEW_FALLBACK_RULE,
     (r) => {
       const line = oneLine(r, [/maestro-epic\.cjs of/, /Fallback:/]);
-      return line !== null && inOrder(line, [/exits? 0/, /refused|failed/, /tell the user/]);
+      // `303`: a non-zero `of` (unreadable tracker) is a fallback too, and its section says why.
+      return (
+        line !== null &&
+        inOrder(line, [
+          /exits? 0/,
+          /exits non-zero/,
+          /Fallback to human review/,
+          /could not be read, never "no epic"/,
+          /refused/,
+          /tell the user/,
+        ])
+      );
     },
   ],
   [
@@ -360,8 +374,8 @@ const guidanceFailures = (text: string): string[] => {
 const MUTANTS: Array<{ name: string; from: string; to: string; rule: string }> = [
   {
     name: "prints nothing without exit 0 in the manager review fallback",
-    from: "prints nothing and exits 0 (a refused",
-    to: "prints nothing (a refused",
+    from: "prints nothing and exits 0, the same command exits non-zero",
+    to: "prints nothing, the same command exits non-zero",
     rule: "every 'prints nothing' says exit 0",
   },
   {
@@ -372,9 +386,15 @@ const MUTANTS: Array<{ name: string; from: string; to: string; rule: string }> =
   },
   {
     name: "manager review fallback carries on after a failed lookup",
-    from: "retry it once, then stop and tell the user)",
-    to: "retry it once, then carry on)",
-    rule: "manager-review line: exit 0, refused or failed stops and tells the user",
+    from: "retry it once, then stop and tell the user. A manager verdict",
+    to: "retry it once, then carry on. A manager verdict",
+    rule: MANAGER_REVIEW_FALLBACK_RULE,
+  },
+  {
+    name: "manager review fallback after an unreadable tracker presents it as no epic",
+    from: 'say the task tracker could not be read, never "no epic"',
+    to: "say the task has no epic",
+    rule: MANAGER_REVIEW_FALLBACK_RULE,
   },
   {
     name: "blocked report is sent to the question command instead",
