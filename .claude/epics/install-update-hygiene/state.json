@@ -102,12 +102,12 @@
     {
       "name": "install-update-hygiene-312",
       "task": "312-the-user-settings-file-list-has-one-definition-that-the-sandbox-allow-script-and-the-user-settings-check-both-use.md",
-      "pane": "w9:p4R",
       "added_at": "2026-12-14T13:10:39.900Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T14:33:08.856Z"
     }
   ],
   "log": [
