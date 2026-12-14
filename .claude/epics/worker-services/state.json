@@ -10,12 +10,12 @@
     {
       "name": "worker-services-285",
       "task": "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
-      "pane": "w9:p4V",
       "added_at": "2026-12-14T14:46:53.637Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T16:26:56.816Z"
     },
     {
       "name": "worker-services-286",
@@ -178,6 +178,13 @@
       "id": "r005",
       "file": "inbox/r005-286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md",
       "at": "2026-12-14T16:20:47.499Z",
+      "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md",
+      "at": "2026-12-14T16:21:32.803Z",
       "by": "maestro-mgr-7cb17fd4"
     }
   ],
