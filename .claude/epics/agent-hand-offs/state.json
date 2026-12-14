@@ -329,6 +329,52 @@
       "effective": "on-track",
       "at": "2026-12-13T22:56:12.088Z",
       "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "file": "inbox/r011-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-13T23:50:32.405Z",
+      "from": "agent-hand-offs-303"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-13T23:51:18.622Z",
+      "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "file": "inbox/r012-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-14T00:03:02.250Z",
+      "from": "agent-hand-offs-303"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "file": "inbox/r013-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-14T00:03:53.824Z",
+      "from": "agent-hand-offs-303"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-14T00:04:11.145Z",
+      "by": "maestro-mgr-3c123c0f"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "file": "inbox/r014-303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md",
+      "at": "2026-12-14T00:05:10.240Z",
+      "from": "agent-hand-offs-303"
     }
   ],
   "boundaries": {
@@ -352,6 +398,12 @@
       "base": "616e9b4ed9fc9905760249417287218f044a7286",
       "result": "green",
       "at": "2026-12-13T14:01:32.481Z"
+    },
+    "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md": {
+      "commit": "9cbbe202850738d193f176c1d9dd08810eb566d2",
+      "base": "f26646e07b86afda881d32e449d6016faab58b4f",
+      "result": "green",
+      "at": "2026-12-14T00:01:24.914Z"
     }
   }
 }

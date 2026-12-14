@@ -192,6 +192,45 @@
       "topic": "sandbox git config lock",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "worker",
+        "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md"
+      },
+      "at": "2026-12-14T00:03:02.363Z",
+      "description": "The approval guard refuses every maestro-epic.cjs call from a worktree whose copy of that script was edited by the task, so the worker cannot run approval-check, approval-request, report or post-mortem-add itself",
+      "evidence": "Maestro approval guard: the script .claude/scripts/maestro-epic.cjs was refused: it is not byte-identical to the shipped maestro-epic.cjs",
+      "topic": "approval guard blocks edited epic CLI",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md"
+      },
+      "at": "2026-12-14T00:03:02.467Z",
+      "description": "The test agent was injected a skill fast-test-suite that does not resolve",
+      "evidence": "test agent skillsTriage: fast-test-suite does not resolve (Unknown skill)",
+      "topic": "missing injected skill",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "worker",
+        "task": "303-maestro-epic-of-fails-loudly-when-the-task-tracker-cannot-be-read-instead-of-answering-no-epic.md"
+      },
+      "at": "2026-12-14T00:03:02.596Z",
+      "description": "The test agent ended HANDOFF success without writing its reviewer payload because it could not find the channel path",
+      "evidence": "handoff-issues: NO PAYLOAD written ... channels/task-303/reviewer/test.1.md",
+      "topic": "test agent missing channel path",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
