@@ -1417,7 +1417,11 @@
       "237-a-docker-worker-really-runs-without-the-approval-guard-s-text-checks-proven-live-in-a-container-and-a-guard-refusal-says-why-the-container-s-protections-did-not-count.md"
     ],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f95a372341b9e66203a4e907b374b3f0d75a3222",
+      "at": "2026-12-14T20:11:41.831Z"
+    }
   },
   "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
     "status": "ready",
