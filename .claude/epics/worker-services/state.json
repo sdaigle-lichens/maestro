@@ -40,12 +40,12 @@
     {
       "name": "worker-services-313",
       "task": "313-the-maestro-page-s-settings-cards-share-one-load-and-save-hook-and-one-card-frame-and-the-main-process-s-ipc-handlers-share-their-project-open-and-scope-helpers.md",
-      "pane": "w9:p53",
       "added_at": "2026-12-14T19:48:32.495Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T21:12:54.939Z"
     }
   ],
   "log": [
