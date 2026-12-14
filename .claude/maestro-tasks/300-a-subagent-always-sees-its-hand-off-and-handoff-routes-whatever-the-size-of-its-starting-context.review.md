@@ -46,3 +46,9 @@ On the uncommitted tree over base 7b72028a: tsc clean; 22 affected test files, 7
 feat(maestro): keep every subagent's starting context under Claude Code's hook output cap (300)
 
 SubagentStart now budgets its additionalContext to 8,500 characters (cap 10,000 per hook string, docs read 2026-12-14). HANDOFF labels and required payload names always stay inline; payload shapes, the report and other large parts move to channels/<scope>/.context/<agent_id>/, removed when the workflow run ends. A same-run hand-off too large to inline is named by path, recorded in path_deliveries and retired at that agent's SubagentStop (via path). Plugin 0.16.77.
+
+## Merge stop (proposed)
+
+Commit 40cd8818 on task-300 (rebased onto main 3682927c; conflicts only in the maestro-architecture SKILL.md stamp line, kept main's, and the regenerated AST; plugin now 0.16.78). `pnpm verify` recorded GREEN on it (`tested`); full verification green on it. Done report r023.
+
+Merge plan (`merge-plan`, READY, branch 1 behind main, merges clean): one step, `maestro-task-status.cjs merge` for task 300, a --no-ff merge of task-300 into main that also commits the epic bookkeeping files listed by the plan, removes the worktree and branch, and skips re-verifying when the merged code is identical to 40cd8818. It is SANDBOX-BLOCKED here, so the user runs it with `!` after approving.

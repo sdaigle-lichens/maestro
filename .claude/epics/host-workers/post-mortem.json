@@ -247,6 +247,45 @@
       "topic": "git placeholder",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T18:34:12.530Z",
+      "description": "In host worker 304, @backend twice ended its run without writing the channel payload for @test; the orchestrator wrote it from the agent's message, as the worktree note allows",
+      "evidence": "worker 304 done report r020 (process notes) and its follow-up message to the manager",
+      "topic": "agent skips its channel payload",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T18:34:13.062Z",
+      "description": "In host worker 304, @test's write of the defect-class ledger (recording the defect it found) was denied; the orchestrator wrote it instead",
+      "evidence": "worker 304 done report r020 (process notes) and its follow-up message to the manager",
+      "topic": "defect ledger write denied in host worktree",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-14T18:41:17.124Z",
+      "description": "Task 300 leaves the SubagentStart-without-agent_id case untested: a hand-off sent by path is not recorded in path_deliveries or retired when the agent finishes (the 14-day sweep removes it), and every agent without an id shares one spill folder. No ticket for now (user, 2026-12-14): watch for a repeat. Open question: can such a hand-off that is never cleaned up be delivered again to a later agent in the same session?",
+      "evidence": "300 done report r023 (reviewer findings, suggested follow-up); review file of 300, Deviations and Known limits; maestro-inject-agent-context.js reads payload.agent_id || empty",
+      "topic": "SubagentStart without agent_id",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

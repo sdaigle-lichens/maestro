@@ -259,6 +259,21 @@
       "effective": "on-track",
       "at": "2026-12-14T17:32:11.617Z",
       "by": "maestro-mgr-7cb17fd4"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "file": "inbox/r010-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:22:05.169Z",
+      "from": "worker-services-287"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+      "at": "2026-12-14T18:32:44.724Z",
+      "by": "maestro-mgr-7cb17fd4"
     }
   ],
   "boundaries": {

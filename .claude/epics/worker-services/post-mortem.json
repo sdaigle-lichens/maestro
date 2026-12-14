@@ -109,6 +109,48 @@
       "topic": "worktree-add sandbox-blocked",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+        "session": "worker-services-287"
+      },
+      "at": "2026-12-14T18:21:24.425Z",
+      "description": "The test step's payload lacked test_origin and acceptance_coverage, which the reviewer's contract requires, so the reviewer failed a sound change and looped back to test once (a whole extra test and review round).",
+      "evidence": "reviewer -> FAIL: a test; missing_coverage item 1: payload has no test_origin and no acceptance_coverage",
+      "topic": "test-to-reviewer payload contract",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "worker",
+        "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+        "session": "worker-services-287"
+      },
+      "at": "2026-12-14T18:21:30.915Z",
+      "description": "The first backend round shipped a gap the ticket already ruled out: a failure between the services' start and docker run left them running. The manager caught it at direction review and it took a backend resume to fix.",
+      "evidence": "backend round 1 Known gap section; manager m003 answer 2: gap not accepted, ticket says stops whatever was started",
+      "topic": "builder reads ticket failure rules too loosely",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "worker",
+        "task": "287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md",
+        "session": "worker-services-287"
+      },
+      "at": "2026-12-14T18:21:32.251Z",
+      "description": "Once refresh:runtime copied this task's changed maestro-epic.cjs into the worktree's .claude/scripts, the approval guard refused every maestro-epic.cjs call from the worktree (not byte-identical to the shipped copy), blocking the post-mortem and epic report until the user allowed the main checkout's copy. Also at start, a leftover read-only .git/config.lock stopped the worktree step.",
+      "evidence": "PreToolUse guard: script not byte-identical to the shipped maestro-epic.cjs; worktree: .git/config.lock is a leftover empty, read-only file",
+      "topic": "guard vs a task that changes maestro-epic.cjs",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }

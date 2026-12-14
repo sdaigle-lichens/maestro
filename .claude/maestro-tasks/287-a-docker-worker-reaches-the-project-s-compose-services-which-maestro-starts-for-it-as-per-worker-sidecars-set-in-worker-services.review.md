@@ -55,3 +55,42 @@ A Docker worker reaches the project's compose services, which Maestro starts on 
   - 17 affected core test files: 436 pass, 5 skipped, 2 fail. Both failures are parity checks on the stale `.claude/scripts` mirrors and wait for `pnpm refresh:runtime`.
   - 10 renderer test files: 71/71
 - Full verification left to the landing.
+
+## Commit stop (after the full success path)
+
+### Since the direction review
+- Manager m003 on-track, with one direction: a failure after the services start must stop them. Done by @backend (`runStepsHoldingServices`), tested at unit and launcher level.
+- @test: lifecycle tests through the real scripts, then a second round from the reviewer's FAIL that added finish-worker of a Docker worker without the setting and prune compared byte for byte with base 7b72028a.
+- @reviewer: SUCCESS on the second pass. Non-blocking warnings:
+  - the `MAESTRO_TEST_FAIL_STEP` test hook stays in the launcher;
+  - an invalid stored value cannot be cleared from the page;
+  - prune and finish-worker run silent docker queries without the setting (output unchanged).
+- @scribe: herdr.md (with an illustrative justfile snippet), maestro-architecture, workers-and-landing (and container.md), task-queue epics.md and maestro-config-model.
+- The user ran `pnpm --dir <worktree> refresh:runtime`. Its mirrors and `.claude/maestro.json` runtimeVersion 0.16.77 are included.
+
+### Verified on the uncommitted tree (base 7b72028a)
+- task-287 test files (core, launch, lifecycle, renderer) plus parity: 117/117
+- parity plus worker-docs-291: 46/46
+- `just typecheck`: pass
+- lint and Prettier check: clean (reviewer)
+- Full verification left to the landing.
+
+### Proposed commit (task-287, all 37 changed or new files, staged by path)
+
+```
+feat(maestro): run a Docker worker's compose services as per-worker sidecars (worker_services)
+
+worker_services in .claude/maestro.json lists compose services from the main
+checkout's compose file. Before docker run the launcher starts them as a
+per-worker, normalised compose project with a generated override (published
+ports reset, a maestro-owned network with service-name aliases), waits for
+health, and the worker joins that network with MAESTRO_WORKER_SERVICES set.
+Services stop on a normal exit and on any launch failure after they start;
+finish-worker removes them with their volumes; prune removes the services of
+unrecorded workers. The /maestro page edits the setting. Docs, regenerated
+libs, refreshed mirrors and plugin 0.16.77.
+
+Task: 287-a-docker-worker-reaches-the-project-s-compose-services-which-maestro-starts-for-it-as-per-worker-sidecars-set-in-worker-services.md
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
