@@ -14,7 +14,9 @@ describe("the manager channels card on /maestro (249)", () => {
   it("reads and saves through the manager-channels IPC and re-renders from the returned view", () => {
     expect(ROUTE).toContain("window.maestro.data.managerChannels()");
     expect(ROUTE).toContain("window.maestro.project.managerChannels.set({ enabled })");
-    expect(ROUTE).toContain("setView(res.value)");
+    // `313`: loaded and saved through the shared settings-slice hook, which re-renders from main's returned view.
+    expect(ROUTE).toContain("useSettingsSlice<ManagerChannelsData, { enabled: boolean }>(");
+    expect(ROUTE).toContain("const { saved: view, busy } = slice;");
   });
 
   it("labels the toggle exactly", () => {

@@ -13,7 +13,9 @@ describe("the worker image card on /maestro (262)", () => {
   it("reads and saves through the worker-image IPC and re-renders from the returned value", () => {
     expect(ROUTE).toContain("window.maestro.data.workerImage()");
     expect(ROUTE).toContain("window.maestro.project.workerImageSetting.set({ apt, rust })");
-    expect(ROUTE).toContain('setAptText(res.value.apt.join(" "))');
+    // `313`: loaded and saved through the shared settings-slice hook; the draft is rebuilt from main's returned value.
+    expect(ROUTE).toContain("useSettingsSlice<WorkerImageData, { aptText: string; rust: string }>(");
+    expect(ROUTE).toContain('toDraft: (value) => ({ aptText: value.apt.join(" "), rust: value.rust }),');
   });
 
   it("offers the apt list and the Rust version inputs", () => {

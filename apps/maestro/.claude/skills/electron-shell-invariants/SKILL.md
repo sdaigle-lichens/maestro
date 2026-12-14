@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Explains the invariants of running the Maestro desktop app as an Electron shell over node-side logic, that don't belong to any one view or to the Claude bridge: the router's hash history (and its corollary that no route may use the URL fragment), the renderer's CSP forbidding inline script, the asar/externalizeDepsPlugin packaging trio, the settingSources: [] four-occurrence lockstep rule in agent-sdk.ts, the project-switch invalidation + key={projectRoot} keying pattern shared by every stateful view and tail, the renderer's code-splitting shape and its measurements, and the process-boundary contract test/isolation.test.ts enforces (nodeIntegration/contextIsolation/no src/core barrel outside main). Use when working on apps/maestro's Electron/Vite config, adding state that must survive a project switch, debugging a theme flash or a route that renders blank only in the packaged build, or wondering why an edit silently didn't reach across the renderer/main boundary."
 metadata:
   type: concept-skill
-  version: "2.17"
-  last-update: 81caa384b9d04169bde1ca00436e2f027ddddc7f
+  version: "2.18"
+  last-update: 4bd6c5826d21226d6cee37d2a011db390bfb6bc0
 ---
 
 # Electron shell invariants
@@ -186,6 +186,11 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
   an unhandled rejection: no toast, and any `setPhase("idle")` after the `await` never runs, so the
   button spins forever. Pair a raw IPC call with `try/finally` around the phase reset, or use
   `callMain()`, which already does.
+- **Handlers in `src/main/ipc.ts` use three helpers, not their own checks (`313`).** `requireProjectRoot(viewingRoot?)`
+  is the one `"No project is open."` throw; `scopedRoot(projectScoped)` maps the `projectScoped` flag of the agent-type,
+  agent-project-tag and avatar handlers to the open root or `undefined`; the worker-runtime data and set handlers both
+  build their reply with core's `workerRuntimeView(cfg)`. Add a new project-needing handler with `requireProjectRoot()`,
+  not a fresh check.
 
 ## Files
 

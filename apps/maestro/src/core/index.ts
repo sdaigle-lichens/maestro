@@ -675,6 +675,8 @@ export {
   CONTAINER_CREDENTIALS_DIR,
   workerImageView,
   workerImageSave,
+  workerRuntimeView,
+  type WorkerRuntimeView,
 } from "./worker-runtime.js";
 export { resolveManagerApproval, resolveApprovalsInManager } from "./manager-approval.js";
 export {
