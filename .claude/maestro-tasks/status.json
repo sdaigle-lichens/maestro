@@ -1861,7 +1861,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "worker-services",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "8bbebdcaa9f0a1e99ac3cf15efcb406f60241425",
+      "at": "2026-12-14T16:20:52.773Z"
+    }
   },
   "286-a-docker-worker-s-image-carries-the-project-s-dockerfile-fragment-set-in-worker-image-dockerfile.md": {
     "status": "done",
