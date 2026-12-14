@@ -165,6 +165,24 @@
       "hash_seen": "c1da6657ae9ba6f82f19c60fc2ad73abefada4c67e3bfc92e81b77a2a348bcec"
     },
     {
+      "_key": "16bdef4a2740b55399c1e2046cbd5e10",
+      "purpose": "Builds the one exact sandboxed pnpm install command the GUARDRAILS_PNPM_STORE opt-in lets the agent run in a linked worktree, leaving $TMPDIR and $GUARDRAILS_PNPM_STORE literal for the agent's shell and keeping every flag (frozen lockfile, shared store, read-only side-effects cache, Electron binary download skipped) because the guard matches the command exactly.",
+      "inputs": [
+        "dir: the worktree folder to install in"
+      ],
+      "outputs": [
+        "the install command string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-deps",
+        "guardrails-opt-in"
+      ],
+      "sig_seen": "function sandboxedPnpmInstallCommand(dir: string): string",
+      "hash_seen": "12bf9d4cff3c127d3db0f8cc2b95953d420c7899316d6a00bb9597e8ccc3f8f9"
+    },
+    {
       "_key": "16cb70fc3f804addf99bf5c890385cc0",
       "purpose": "Lists the sibling <repo>-task-NNN folders of the main checkout whose .git file names a .git/worktrees admin directory that no longer exists, so git cannot run there; fs/path only.",
       "inputs": [
@@ -1345,6 +1363,25 @@
       "hash_seen": "86967470873bf263840e608825ed87df21bf2c8344ea67eb3942cbcdfe9f04c1"
     },
     {
+      "_key": "b013e2c2a7c5f7bed978dc8cc118f494",
+      "purpose": "Decides whether the guardrails opt-in lets the agent install the worktree's dependencies itself: GUARDRAILS_PNPM_STORE set and non-empty, not a Docker worker (MAESTRO_WORKER_RUNTIME=docker), pnpm detected as the only lockfile, and the folder a linked worktree.",
+      "inputs": [
+        "dir: the worktree folder",
+        "detection: the package-manager detection from the lockfiles"
+      ],
+      "outputs": [
+        "true when the sandboxed self-install notice applies"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-deps",
+        "guardrails-opt-in"
+      ],
+      "sig_seen": "function sandboxedInstallApplies(dir: string, detection: PackageManagerDetection): boolean",
+      "hash_seen": "3025a27206ebdc9900e50fe50cbc40ae52048d2a8cc852028c9ee75dfe1fc3b5"
+    },
+    {
       "_key": "b130eb16e93fa3bffdf3dfe348e49895",
       "purpose": "Tells whether a repo-relative path is a symlink whose resolved target lies outside the repository root, so it is never copied into a worktree.",
       "inputs": [
@@ -1650,21 +1687,36 @@
       "hash_seen": "bbff5cd25dca74916479b5425d36fa88c832905e2c2d7fc6b8af6c578e98f7bd"
     },
     {
+      "_key": "e971832dd39ad5cec8835b6b18b9785c",
+      "purpose": "Names who reads the missing-dependencies notice: the session in its own worktree, or the epic manager preparing a host worker's sibling task worktree, which its own sandbox may not be able to write.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-deps"
+      ],
+      "sig_seen": "export type NoticeReader = \"session\" | \"worker-worktree\";",
+      "hash_seen": "5ffe2b49e290e27db11e3fe1579f549945c1cb582575fc370400ef5a1a747b8a"
+    },
+    {
       "_key": "ec3110f9e43b38629220d249827115d0",
-      "purpose": "Builds the stop message for a worktree with missing dependencies: it forbids dispatching test or review agents and reporting the task as tested until installed, and asks the user to run the install command, since package installs cannot run in the agent sandbox. With an unknown or ambiguous lockfile setup it asks the user which package manager to use instead of guessing a command. Returns null when nothing is missing.",
+      "purpose": "Builds the STOP message for a worktree with missing dependencies, or null when nothing is missing: under the GUARDRAILS_PNPM_STORE opt-in it tells the agent to run the sandboxed pnpm install itself once (a manager preparing a host worker only if its sandbox can write that worktree) and, on a non-zero exit, to hand the user the plain ! command; otherwise it asks the user to run the detected install command, or with an unknown or ambiguous lockfile setup asks which package manager to use instead of guessing.",
       "inputs": [
-        "dir: the worktree root"
+        "dir: the worktree folder",
+        "reader: who reads the notice (session or worker-worktree), default session"
       ],
       "outputs": [
-        "the stop message string, or null when dependencies are present or not applicable"
+        "the stop notice text, or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree"
+        "worktree-deps",
+        "guardrails-opt-in"
       ],
-      "sig_seen": "function missingDependenciesNotice(dir: string): string | null",
-      "hash_seen": "744925b0c8140a395515b9bd6baefc256b07b037b5372a54dc359d4b1f4060dd"
+      "sig_seen": "function missingDependenciesNotice(dir: string, reader: NoticeReader = \"session\"): string | null",
+      "hash_seen": "9e54ec644aef9bca0fe536f64d40e9f91b40d475c5ab50958a272acd24dcb898"
     },
     {
       "_key": "ec77dcb000cb61e4d20af678bc9219b1",
@@ -1746,6 +1798,23 @@
       ],
       "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
       "hash_seen": "515c6379e0c551590df633fd2a1d17e1b96f634df6451e61ef683504c73760a5"
+    },
+    {
+      "_key": "f4fafbb210fb00701250984628424a1d",
+      "purpose": "Tells a linked git worktree from the main checkout by whether its .git entry is a file rather than a directory; false when .git is missing or unreadable.",
+      "inputs": [
+        "dir: the checkout folder"
+      ],
+      "outputs": [
+        "true for a linked worktree"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-deps"
+      ],
+      "sig_seen": "function isLinkedWorktree(dir: string): boolean",
+      "hash_seen": "075b1e5eec8ff6e33d679c2280e282ad90815855f225d3d3cb416f652b2c048e"
     },
     {
       "_key": "f667865929422ec8f0341a8b113516ee",
@@ -1952,6 +2021,10 @@
       "reason": "Resolves the main checkout root to its real path so the containment checks compare real paths."
     },
     {
+      "_key": "1fee7d9cccdb4f73fa00bbd42bf69ad4",
+      "reason": "Takes the lockfile detection to check that pnpm is the one detected package manager before allowing the sandboxed install."
+    },
+    {
       "_key": "22cf990ee2b58b792262de1f604a3aae",
       "reason": "Detects that git no longer lists the worktree."
     },
@@ -2080,6 +2153,10 @@
       "reason": "Orders sessions of one project by start time."
     },
     {
+      "_key": "3c2d8e7db68719e3c56b763a255876a2",
+      "reason": "The sandboxed self-install applies only in a linked worktree, never the main checkout."
+    },
+    {
       "_key": "3d1c7880c11fd1177280abdc457abee9",
       "reason": "Appends the recovery commands under the report line."
     },
@@ -2122,6 +2199,10 @@
     {
       "_key": "4805e6b73e516deecc8f8ff7037cf640",
       "reason": "Returns an InterimSettledRow built from the entry."
+    },
+    {
+      "_key": "4960334ce8d49a75d8965554984fe85e",
+      "reason": "The reader parameter picks the extra instruction for a manager preparing a host worker's sibling worktree."
     },
     {
       "_key": "49a27aacd809da21b43742512706b8a7",
@@ -2436,6 +2517,10 @@
       "reason": "Shell-quotes a path in a recovery command."
     },
     {
+      "_key": "995077bcda30a7f04d3776e1e4d2d66c",
+      "reason": "Checks whether the guardrails opt-in lets the agent install itself before falling back to the user's-step notice."
+    },
+    {
       "_key": "99759b757416372e94af9e116eb63985",
       "reason": "provisionExcludedDirs calls ignoredPaths to get the git-ignored candidates from the main checkout."
     },
@@ -2530,6 +2615,10 @@
     {
       "_key": "abd44c7525ebc7f210fa6123e5588903",
       "reason": "Shell-quotes a path in a recovery command."
+    },
+    {
+      "_key": "ae7be15e1ed6f620f65953cccd7fc3c1",
+      "reason": "Reads whether dependencies are missing and the detected install command; a non-missing state returns null."
     },
     {
       "_key": "ae93f2fc9ec92f07b7bcc167dfc076bb",
@@ -2662,6 +2751,10 @@
     {
       "_key": "dc18384ae7f3a72d1e877712d216947b",
       "reason": "Keeps the link text unchanged when it already resolves inside the worktree."
+    },
+    {
+      "_key": "dc333f362c97e667534d937042f4df0c",
+      "reason": "Embeds the exact sandboxed pnpm command the agent must run when the opt-in applies."
     },
     {
       "_key": "de58692d7521154f190383b937aa169c",
