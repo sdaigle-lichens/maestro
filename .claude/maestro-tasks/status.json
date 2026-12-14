@@ -1999,7 +1999,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "57d47c32a2ed222066e47308b21da43cf1788aca",
+      "at": "2026-12-14T18:41:36.184Z"
+    }
   },
   "301-the-broken-worktree-recovery-test-runs-in-a-sandboxed-session.md": {
     "status": "done",
