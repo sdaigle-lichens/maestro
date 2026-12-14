@@ -10,9 +10,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { createHash } from "node:crypto";
 import { FRONTMATTER } from "./agent-descriptions.js";
 import type { AgentForkRecord } from "./contracts.js";
+import { sha256 } from "./shared-stamp.js";
 
 export type { AgentForkRecord };
 
@@ -152,7 +152,7 @@ export function bodyForHashing(contents: string): string {
 }
 
 export function hashAgentBody(contents: string): string {
-  return createHash("sha256").update(bodyForHashing(contents)).digest("hex");
+  return sha256(bodyForHashing(contents));
 }
 
 /**

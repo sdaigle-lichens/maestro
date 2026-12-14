@@ -35,6 +35,39 @@ function fullLayers(): AvatarLayers {
 }
 
 describe("bodyForHashing / hashAgentBody", () => {
+  it("pins the full hex sha256 of the normalised body, so stored fork records keep matching (308)", () => {
+    // Computed from the inline createHash implementation before 308 moved it onto shared-stamp's
+    // sha256. A change here invalidates every templateBodyHash already written to disk.
+    expect(hashAgentBody(file("name: scribe\ndescription: Docs.\ntools: Read"))).toBe(
+      "135731e315e5b4ffc9e7e816b26ce84052d7adafbd88b2dfeca6b0cec6d8df93"
+    );
+  });
+
+  // Edge digests below were computed with node:crypto createHash("sha256") over the exact
+  // bodyForHashing output, i.e. the pre-308 inline semantics (utf8 of the string, full hex).
+  it("pins the digest of an empty string (308)", () => {
+    expect(hashAgentBody("")).toBe("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  });
+
+  it("pins the digest of a file with no frontmatter, hashed whole (308)", () => {
+    expect(hashAgentBody("# Just a heading\nNo frontmatter here.\n")).toBe(
+      "b6435123e5c918b56f9150a3277c120f433e767658fef904472575d9f8d2047e"
+    );
+  });
+
+  it("pins the digest of a multibyte body, utf8-encoded before hashing (308)", () => {
+    expect(hashAgentBody("Café — 日本語 🚀\n")).toBe(
+      "91ec53bdc7a936c262a903dab6782ca1e69c17cb52f5f42e36df4a25f608b6d6"
+    );
+  });
+
+  it("pins the digest of a frontmatter block with neither name nor description (308)", () => {
+    // No span to strip, so bodyForHashing returns the contents unchanged and the whole file is hashed.
+    expect(hashAgentBody("---\ntools: Read\n---\n# body\n")).toBe(
+      "1904839f1ad1e1fe20b1b19b7983ef8fe6215bee68834fd3a24f8b6b6378eef1"
+    );
+  });
+
   it("strips the description line so editing it doesn't change the hash", () => {
     const a = file("name: scribe\ndescription: Old text.\ntools: Read");
     const b = file("name: scribe\ndescription: A totally different sentence.\ntools: Read");

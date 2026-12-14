@@ -10,7 +10,8 @@
 // `fs`/`path`/`crypto` only.
 //
 // `307`: also the one home of `sha256`, the full hex digest the install, the handoff-template sync and
-// the report-template sync compare files and recorded hashes with. It lives here because this module
+// the report-template sync compare files and recorded hashes with, and (`308`) the agent-fork body
+// hash, `hashAgentBody` in agent-fork-record.ts. It lives here because this module
 // imports node built-ins only (never `node:sqlite`), so any bundle can carry it.
 
 import crypto from "node:crypto";
