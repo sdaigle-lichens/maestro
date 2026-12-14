@@ -2,9 +2,9 @@
   "slug": "autonomous-workers",
   "created_at": "2026-10-24T13:22:19.133Z",
   "manager": {
-    "name": "maestro-mgr-2ea1efeb",
-    "set_at": "2026-12-12T23:15:01.049Z",
-    "session_id": "2ea1efeb-2942-4052-96d7-601bbad28963"
+    "name": "maestro-mgr-a62637f4",
+    "set_at": "2026-12-14T00:49:12.127Z",
+    "session_id": "a62637f4-34cd-4694-8daa-eb50f7b77857"
   },
   "workers": [
     {
@@ -204,6 +204,20 @@
       "subject": "New workflow: Frontend - Simple",
       "file": "inbox/n008-from-host-workers.md",
       "at": "2026-12-13T13:00:09.948Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-host-workers.md",
+      "at": "2026-12-14T00:49:21.493Z",
+      "by": "maestro-mgr-a62637f4"
+    },
+    {
+      "kind": "ack",
+      "id": "n008",
+      "file": "inbox/n008-from-host-workers.md",
+      "at": "2026-12-14T00:49:21.680Z",
+      "by": "maestro-mgr-a62637f4"
     }
   ],
   "boundaries": {
