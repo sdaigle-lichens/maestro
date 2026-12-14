@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for changing a Maestro guard: approval-guard.ts, repl-code.ts and the channel-write guard. Fail closed from the first design, judge by effect and target path, trust nothing by name or location. Use when editing approval-guard.ts, repl-code.ts, core/channel-write-guard.ts, or any PreToolUse guard that judges shell, REPL or file text, or when a guard allows or refuses something it should not."
 metadata:
   type: concept-skill
-  version: "2.3"
-  last-update: 516945890d208f2b626de60ee832b024e5f1f37c
+  version: "2.4"
+  last-update: 7b72028aaecefc44e33e6f4eabf63eef874519d8
 ---
 
 # Guard design
@@ -42,6 +42,9 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 6 | A worktree's `.git` file repointed at another worktree's admin folder, so a sandbox-excluded helper acts on the wrong branch | Find the admin folder by its `gitdir` back-pointer and commondir, never by the `.git` file's path alone. Run every git call with explicit `--git-dir`/`--work-tree`. The helper's identity comes only from the exact command text (task number, worktree real path), never from cwd, env or extra argv. | `advance-branch` (task 218) |
 | 7 | A worker renames an ancestor folder of the excluded helper (`<wt>/.claude`, or any writable parent), plants its own script at the excluded path and has it run outside the sandbox | A sandbox-excluded command must name a file where no worker can write or rename at ANY level: the installed plugin, never the worktree. A read-only bind does not stop a rename of the parent. Prepare grants the exclusion only when no worker-writable root holds the file (the working folder, temp folders, `allowWrite` and `additionalDirectories` from every settings source, the worktrees' parent). The shared `.git` and main's merged local settings are also writable to the worker (probe record below), so this check reads only what prepare can read. | `advanceHelperFor` (task 218); found by a host probe under bwrap |
 | 8 | A worker-writable folder swapped for a link after a per-component check, so a write, copy or removal by path lands outside the worktree (prepare, `310`) | Each act goes through a folder opened no-follow and confirmed by its descriptor, then acts through that descriptor, never by path. A file opens without truncation and must be regular with one link; copies use `O_EXCL`. See the section below. | `worktree-footprint.ts` no-follow primitives (`310`) |
+| 9 | A COPY flag spelled with quotes or a backslash, so the checker and buildkit read different flags: buildkit's `extractBuilderFlags` lets a backslash escape inside single quotes, `parseWords` does not | Accept only plain flags (`--name` or `--name=value`, no quote, backslash or whitespace) and refuse anything else. Do not port buildkit's lexer. Closed by the plain-flags rule in `checkDockerfileFragment` (`286`). | `checkDockerfileFragment` (`286`) |
+
+**Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 
 **Hidden user settings withhold the helper (`309`).** `advanceHelperFor` reads the user settings files (`settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`) through `maestro-task-status.cjs user-settings`, one file at a time. A file the sandbox hides makes prepare write no helper entry and print `advanceWhy`, never an empty read. The per-file rule: a sandboxed ENOENT is `absent` only when the MAIN checkout's `.claude/settings.local.json` lists that file in `sandbox.filesystem.allowRead` (a worktree's copy does not count); otherwise it is `hidden`. Outside the sandbox nothing changes. If the `user-settings` spawn fails, every file counts as hidden.
 

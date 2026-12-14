@@ -481,10 +481,13 @@ export interface WorkerRuntimeData {
  * `262`: the project's `worker_image` as the /maestro page edits it. `apt` is the package names, `rust` an exact
  * version or "". Reads never reject: a stored value that fails `parseWorkerImage` reads back empty with its
  * message in `invalid`. `set` re-validates in main with the same `parseWorkerImage` and rejects with its message.
+ * `286`: `dockerfile` is the repo-relative path of the project's Dockerfile fragment, or "". The page shows it
+ * read-only; `set` keeps it as the file holds it (`workerImageSave`).
  */
 export interface WorkerImageData {
   apt: string[];
   rust: string;
+  dockerfile: string;
   invalid?: string;
 }
 

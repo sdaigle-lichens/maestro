@@ -672,6 +672,8 @@ export {
   parseWorkerImage,
   parseWorkerSecrets,
   CONTAINER_CREDENTIALS_DIR,
+  workerImageView,
+  workerImageSave,
 } from "./worker-runtime.js";
 export { resolveManagerApproval, resolveApprovalsInManager } from "./manager-approval.js";
 export {

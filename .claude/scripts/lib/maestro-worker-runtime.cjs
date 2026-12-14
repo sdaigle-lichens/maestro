@@ -69,6 +69,7 @@ __export(maestro_worker_runtime_exports, {
   WORKER_WORKTREE_ENV: () => WORKER_WORKTREE_ENV,
   acquireWorkerLock: () => acquireWorkerLock,
   approvalsDir: () => approvalsDir,
+  checkDockerfileFragment: () => checkDockerfileFragment,
   checkEnvFileText: () => checkEnvFileText,
   checkWorkerSecrets: () => checkWorkerSecrets,
   claudeJsonFor: () => claudeJsonFor,
@@ -124,6 +125,7 @@ __export(maestro_worker_runtime_exports, {
   projectLabelFor: () => projectLabelFor,
   protectedPathReason: () => protectedPathReason,
   readConversationCodeMode: () => readConversationCodeMode,
+  readDockerfileFragment: () => readDockerfileFragment,
   readLockOwner: () => readLockOwner,
   readStateFile: () => readStateFile,
   readWorkerToken: () => readWorkerToken,
@@ -1157,12 +1159,15 @@ var APT_NAME = /^[a-z0-9][a-z0-9+.-]+$/;
 var RUST_VERSION = /^\d+\.\d+\.\d+$/;
 var NODE_MAJOR = /^[1-9]\d{1,2}$/;
 function parseWorkerImage(value) {
-  const empty = { ok: true, setting: { apt: [], rust: null, node: [] } };
+  const empty = { ok: true, setting: { apt: [], rust: null, node: [], dockerfile: null } };
   if (value === void 0 || value === null) return empty;
-  const fix = 'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0", "node": ["20"] }.';
+  const fix = 'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0", "node": ["20"], "dockerfile": "docker/worker.Dockerfile" }.';
   if (typeof value !== "object" || Array.isArray(value))
-    return { ok: false, message: `worker_image must be an object with optional "apt", "rust" and "node" keys. ${fix}` };
-  const { apt, rust, node, ...rest } = value;
+    return {
+      ok: false,
+      message: `worker_image must be an object with optional "apt", "rust", "node" and "dockerfile" keys. ${fix}`
+    };
+  const { apt, rust, node, dockerfile, ...rest } = value;
   const unknownKeys = Object.keys(rest);
   if (unknownKeys.length)
     return { ok: false, message: `worker_image has an unknown key: ${unknownKeys.join(", ")}. ${fix}` };
@@ -1206,14 +1211,228 @@ function parseWorkerImage(value) {
       majors.push(n);
     }
   }
+  let fragment = null;
+  if (dockerfile !== void 0 && dockerfile !== null) {
+    const problem = fragmentPathProblem(dockerfile);
+    if (problem)
+      return { ok: false, message: `worker_image.dockerfile ${JSON.stringify(dockerfile)} ${problem}. ${fix}` };
+    fragment = dockerfile;
+  }
   return {
     ok: true,
     setting: {
       apt: [...new Set(names)].sort(),
       rust: rustVersion,
-      node: [...new Set(majors)].sort((a, b) => Number(a) - Number(b))
+      node: [...new Set(majors)].sort((a, b) => Number(a) - Number(b)),
+      dockerfile: fragment
     }
   };
+}
+function fragmentPathProblem(p) {
+  if (typeof p !== "string" || p === "") return "must be a non-empty path relative to the repository root";
+  if (p.trim() !== p) return "has leading or trailing spaces";
+  if (/[\u0000-\u001f\u007f]/.test(p)) return "holds a control character";
+  if (/^([/\\~]|[A-Za-z]:)/.test(p)) return "must be relative to the repository root, not absolute";
+  const segs = p.split(/[\\/]/);
+  if (segs.includes("..")) return "may not leave the repository (a .. segment)";
+  if (segs.every((s) => s === "" || s === ".")) return "must name a file";
+  if (isExcludedPath(p)) return "names a file that never enters a worker image (a secret or git file)";
+  return null;
+}
+var RESERVED_ENV = [
+  { test: (n) => n === "HOME", label: "HOME" },
+  { test: (n) => n === "NODE_PATH", label: "NODE_PATH" },
+  { test: (n) => n.startsWith("CLAUDE_"), label: "CLAUDE_*" },
+  { test: (n) => n.startsWith("ANTHROPIC_"), label: "ANTHROPIC_*" },
+  // npm reads its config variables case-insensitively.
+  { test: (n) => n.toLowerCase().startsWith("npm_config_"), label: "npm_config_*" },
+  { test: (n) => n.startsWith("COREPACK_"), label: "COREPACK_*" }
+];
+var PATH_PREPEND = /^\/[^:$\s"'`\\]*(?::\/[^:$\s"'`\\]*)*:(?:\$PATH|\$\{PATH\})$/;
+function splitWords(text) {
+  const out = [];
+  let cur = "";
+  let raw = "";
+  let quote = null;
+  let started = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === "\\" && quote !== "'" && i + 1 < text.length) {
+      cur += text[i + 1];
+      raw += c + text[i + 1];
+      i += 1;
+      started = true;
+    } else if (quote) {
+      if (c === quote) quote = null;
+      else cur += c;
+      raw += c;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+      raw += c;
+      started = true;
+    } else if (/\s/.test(c)) {
+      if (started) out.push({ text: cur, raw });
+      cur = "";
+      raw = "";
+      started = false;
+    } else {
+      cur += c;
+      raw += c;
+      started = true;
+    }
+  }
+  if (started) out.push({ text: cur, raw });
+  return out;
+}
+function envPairs(args) {
+  const first = /^\s*([^\s=]+)(=?)/.exec(args);
+  if (!first) return [];
+  if (!first[2]) return [{ name: first[1], raw: args.slice(first[0].length).trim() }];
+  return splitWords(args).map((w) => {
+    const eq = w.text.indexOf("=");
+    if (eq < 0) return { name: w.text, raw: "" };
+    const rawEq = w.raw.indexOf("=");
+    return { name: w.text.slice(0, eq), raw: rawEq < 0 ? "" : w.raw.slice(rawEq + 1) };
+  });
+}
+var DOCKER_SPACE = "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+var ODD_SPACE = new RegExp(`(?![ \\t])[${DOCKER_SPACE}\\s]`);
+var LEADING_SPACE = new RegExp(`^[${DOCKER_SPACE}]+`);
+var BUILDKIT_CONTINUATION = /([^\\])\\[ \t]*$|^\\[ \t]*$/;
+function trimContinuation(line) {
+  if (!BUILDKIT_CONTINUATION.test(line)) return { text: line, end: true };
+  return { text: line.replace(BUILDKIT_CONTINUATION, "$1"), end: false };
+}
+var isBuildkitComment = (line) => line.replace(LEADING_SPACE, "").startsWith("#");
+var isBuildkitEmpty = (line) => line.replace(LEADING_SPACE, "") === "";
+function buildkitLines(lines) {
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const first = lines[i];
+    const start = i + 1;
+    i += 1;
+    if (isBuildkitComment(first)) continue;
+    let { text, end } = trimContinuation(first.replace(LEADING_SPACE, ""));
+    if (end && text === "") continue;
+    while (!end && i < lines.length) {
+      const next = lines[i];
+      i += 1;
+      if (isBuildkitComment(next) || isBuildkitEmpty(next)) continue;
+      const part = trimContinuation(next);
+      text += part.text;
+      end = part.end;
+    }
+    out.push({ start, text, open: !end });
+  }
+  return out;
+}
+var NEXT_LINE_SENTINEL = "RUN true";
+function isPathPrepend(raw) {
+  const inner = /^"([^"]*)"$/.exec(raw)?.[1] ?? raw;
+  return PATH_PREPEND.test(inner);
+}
+function checkDockerfileFragment(text, rel) {
+  const where = (line) => `worker_image.dockerfile (${rel}) line ${line}`;
+  const refuse = (line, why) => ({
+    ok: false,
+    message: `${where(line)}: ${why}. Fix ${rel}: a fragment may hold only RUN, ENV, ARG and COPY --from=<image> instructions.`
+  });
+  const lines = text.split("\n").map((l) => l.replace(/\r+$/, ""));
+  const odd = lines.findIndex((l) => ODD_SPACE.test(l));
+  if (odd >= 0) return refuse(odd + 1, "the line holds a whitespace character other than a space or a tab");
+  const instructions = [];
+  const starts = [];
+  for (const { start, text: joined, open } of buildkitLines(lines)) {
+    if (open) return refuse(start, "the instruction ends in a backslash with no line after it in the file");
+    const m = /^\s*([A-Za-z]+)(?:\s+([\s\S]*))?$/.exec(joined);
+    if (!m) return refuse(start, `${JSON.stringify(joined.trim().slice(0, 60))} is not a Dockerfile instruction`);
+    const word = m[1].toUpperCase();
+    const args = (m[2] ?? "").trim();
+    if (args.replace(/<+/g, (run) => run.length === 3 ? "" : run).split(/[ \t]+/).some((w) => (w.match(/</g)?.length ?? 0) >= 2))
+      return refuse(start, "a heredoc (<<WORD) is not accepted; write the commands on one RUN line instead");
+    if (word === "RUN" || word === "ARG") {
+      if (!args) return refuse(start, `${word} needs arguments`);
+    } else if (word === "ENV") {
+      const pairs = envPairs(args);
+      if (!pairs.length) return refuse(start, "ENV needs a NAME=value");
+      for (const { name, raw: value } of pairs) {
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))
+          return refuse(start, `ENV name ${JSON.stringify(name)} is not a plain variable name`);
+        if (name === "PATH") {
+          if (!isPathPrepend(value))
+            return refuse(
+              start,
+              `ENV PATH may only prepend absolute folders to the existing PATH, such as PATH=/opt/tool/bin:\${PATH}, not ${JSON.stringify(value)}`
+            );
+          continue;
+        }
+        const reserved = RESERVED_ENV.find((r) => r.test(name));
+        if (reserved)
+          return refuse(start, `ENV ${name} is reserved (${reserved.label} belongs to the worker session or maestro)`);
+      }
+    } else if (word === "COPY") {
+      const words = args.split(/[ \t]+/).filter((w) => w !== "");
+      const firstArg = words.findIndex((w) => !w.startsWith("--"));
+      const flags = words.slice(0, firstArg < 0 ? words.length : firstArg);
+      if (flags.includes("--"))
+        return refuse(start, "COPY -- is not accepted: write --from=<image> before the sources, with no bare --");
+      const unplain = flags.find((w) => !/^--[A-Za-z][A-Za-z0-9-]*(?:=[^"'\\]*)?$/.test(w));
+      if (unplain)
+        return refuse(
+          start,
+          `COPY flag ${JSON.stringify(unplain)} is not a plain --name or --name=value (no quote or backslash in a COPY flag)`
+        );
+      const froms = flags.filter((w) => /^--from(?:=|$)/i.test(w));
+      if (froms.length > 1)
+        return refuse(start, `COPY holds ${froms.length} --from flags; give exactly one --from=<image>`);
+      const from = froms[0];
+      if (!from?.startsWith("--from=") || from.length === "--from=".length)
+        return refuse(
+          start,
+          "COPY is accepted only as COPY --from=<image> (the build context holds only maestro's own files)"
+        );
+    } else if (word === "ADD") {
+      return refuse(
+        start,
+        "ADD is not accepted (the build context holds only maestro's own files); use RUN or COPY --from=<image>"
+      );
+    } else {
+      return refuse(
+        start,
+        word === "FROM" ? "FROM is not accepted (a new stage would discard maestro's image)" : `${word} is not accepted`
+      );
+    }
+    instructions.push(joined.replace(/^[ \t]+|[ \t]+$/g, ""));
+    starts.push(start);
+  }
+  const reread = buildkitLines([...instructions, NEXT_LINE_SENTINEL]);
+  const expected = [...instructions, NEXT_LINE_SENTINEL];
+  const bad = expected.findIndex((t, k) => reread[k]?.open !== false || reread[k]?.text !== t);
+  if (bad >= 0 || reread.length !== expected.length) {
+    const k = Math.min(bad >= 0 ? bad : instructions.length - 1, instructions.length - 1);
+    return refuse(
+      starts[k] ?? 1,
+      "Docker would not read this instruction as one line on its own (it ends in a backslash that continues it into the next line)"
+    );
+  }
+  return { ok: true, instructions };
+}
+function readDockerfileFragment(projectRoot, rel) {
+  const abs = import_node_path5.default.join(projectRoot, rel);
+  let text;
+  try {
+    if (!import_node_fs5.default.statSync(abs).isFile()) throw new Error("not a file");
+    text = import_node_fs5.default.readFileSync(abs, "utf8");
+  } catch (e) {
+    const why = e.code === "ENOENT" ? "does not exist" : "cannot be read";
+    throw new Error(
+      `worker_image.dockerfile names ${rel}, which ${why} at ${abs}. Commit the fragment there or fix worker_image.dockerfile in .claude/maestro.json.`
+    );
+  }
+  const checked = checkDockerfileFragment(text, rel);
+  if (!checked.ok) throw new Error(checked.message);
+  return { path: rel, text };
 }
 var EMPTY_TOOLCHAIN = {
   packageManager: null,
@@ -1399,8 +1618,14 @@ function imageTagInputs(spec) {
     gid: spec.gid,
     projectRoot: spec.projectRoot,
     plugins: spec.plugins.map((p) => `${p.id}@${p.version}`).sort(),
-    npm: Object.entries(spec.npmPackages).map(([n, v]) => `${n}@${v}`).sort()
+    npm: Object.entries(spec.npmPackages).map(([n, v]) => `${n}@${v}`).sort(),
+    // `286`: the fragment's path and a hash of its bytes, so editing it reports a rebuild like any other
+    // worker_image change. Left out entirely without a fragment, so that tag stays what it was.
+    ...spec.dockerfileFragment ? { dockerfile: fragmentTagInput(spec.dockerfileFragment) } : {}
   };
+}
+function fragmentTagInput(fragment) {
+  return `${fragment.path} sha256:${import_node_crypto.default.createHash("sha256").update(fragment.text).digest("hex").slice(0, 16)}`;
 }
 var TAG_INPUTS_LABEL = "maestro.worker.inputs";
 function tagInputsLabelValue(spec) {
@@ -1552,6 +1777,7 @@ function readJsonFile(p) {
 function gatherImageSpec(projectRoot, g) {
   const image = parseWorkerImage(g.workerImage);
   if (!image.ok) throw new Error(image.message);
+  const fragment = image.setting.dockerfile ? readDockerfileFragment(projectRoot, image.setting.dockerfile) : null;
   const userPlugins = [
     ...new Set(enabledPluginIds(readJsonFile(import_node_path5.default.join(g.home, ".claude", "settings.json"))))
   ].sort();
@@ -1593,10 +1819,19 @@ function gatherImageSpec(projectRoot, g) {
           import_node_path5.default.join(projectRoot, ".claude", "scripts")
         ],
         parsePackageSpecs(g.extraPackages ?? [])
-      )
+      ),
+      ...fragment ? { dockerfileFragment: fragment } : {}
     },
     missing
   };
+}
+function fragmentLines(fragment) {
+  if (!fragment) return [];
+  const where = parseWorkerImage({ dockerfile: fragment.path });
+  if (!where.ok) throw new Error(where.message);
+  const checked = checkDockerfileFragment(fragment.text, fragment.path);
+  if (!checked.ok) throw new Error(checked.message);
+  return [`# worker_image.dockerfile: ${fragment.path}`, ...checked.instructions];
 }
 function dockerfileFor(spec) {
   const pkgs = Object.entries(spec.npmPackages).sort(([a], [b]) => a.localeCompare(b)).map(([n, v]) => ` ${n}@${v}`).join("");
@@ -1625,6 +1860,7 @@ function dockerfileFor(spec) {
     `RUN npm exec --yes playwright@${tc.playwright} -- install --with-deps ${tc.browsers.join(" ")} \\`,
     " && chmod -R a+rX /ms-playwright && rm -rf /var/lib/apt/lists/* && npm cache clean --force"
   ] : [];
+  const fragment = fragmentLines(spec.dockerfileFragment);
   return [
     `FROM ${spec.baseImage ?? BASE_IMAGE}`,
     "RUN apt-get update \\",
@@ -1638,6 +1874,7 @@ function dockerfileFor(spec) {
     ...rust,
     ...extraNode,
     ...browsers,
+    ...fragment,
     "# The container user takes the host user's uid/gid so files written in the repo stay theirs.",
     `RUN (userdel -r node || true) \\`,
     ` && (getent group ${spec.gid} >/dev/null || groupadd -g ${spec.gid} ${CONTAINER_USER}) \\`,
@@ -2310,6 +2547,7 @@ function queryAvailable(docker) {
   WORKER_WORKTREE_ENV,
   acquireWorkerLock,
   approvalsDir,
+  checkDockerfileFragment,
   checkEnvFileText,
   checkWorkerSecrets,
   claudeJsonFor,
@@ -2365,6 +2603,7 @@ function queryAvailable(docker) {
   projectLabelFor,
   protectedPathReason,
   readConversationCodeMode,
+  readDockerfileFragment,
   readLockOwner,
   readStateFile,
   readWorkerToken,

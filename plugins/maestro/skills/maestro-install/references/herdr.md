@@ -176,6 +176,35 @@ default branch's commit on the host at launch. A worker never merges: `merge` an
 container and print the command for the host, which the manager or the user runs. The herdr socket is
 never mounted: pane input stays the only way the manager reaches a worker.
 
+### A project's own tools in the image (`worker_image.dockerfile`)
+
+For tools that are not Debian packages (terraform, the AWS CLI v2, a pinned release binary), point
+`worker_image.dockerfile` at a committed file of Dockerfile instructions in `.claude/maestro.json`:
+
+```json
+"worker_image": { "dockerfile": "docker/worker.Dockerfile" }
+```
+
+- The path is repo-relative and is read from the main checkout at each image build and launch. A missing
+  or unreadable file stops the build and names the path.
+- The fragment runs after the image's test-browser layer and before maestro creates the worker user, so the
+  user, managed settings, plugin copies and final `USER` still come after it.
+- Allowed: `RUN`, `ENV`, `ARG` and `COPY --from=<image>` (for example, copy a pinned binary out of its official
+  image). Refused, each message naming the setting, the file and the line: any other instruction (`FROM`,
+  `USER`, `ENTRYPOINT`, `CMD`, `WORKDIR`, `SHELL`, `ONBUILD`, `ADD`), `COPY` without `--from`, heredocs (`<<EOF`),
+  `ENV` of `HOME`, `NODE_PATH`, `CLAUDE_*`, `ANTHROPIC_*`, `npm_config_*` or `COREPACK_*`, and `PATH` unless the
+  value only prepends (`PATH=/opt/tool/bin:${PATH}`).
+- Lines ending in `\` are joined before they are checked. Some valid-looking lines are refused on purpose:
+  a quoted `$PATH`, whitespace other than space or tab, a lone carriage return, a quoted or backslashed `COPY`
+  flag, and an upper- or mixed-case `--from`.
+- The fragment's bytes are part of the image tag. Editing it reports a rebuild; saving it unchanged does not.
+- **Pin your versions.** A fragment that downloads "latest" does not change the tag, so an existing image keeps
+  the old tool until something else changes.
+- The `/maestro` page shows the path read-only. Saving apt or rust keeps it.
+
+A custom base image is not offered: every layer assumes Debian trixie, apt, node 22 at `/usr/local` and a root
+build user, and a base is identified only by its name, so a republished team image would never rebuild workers.
+
 ### Secrets in a worker
 
 A worker container sees the whole repository, so a project's `.env` is readable from inside it. Keep

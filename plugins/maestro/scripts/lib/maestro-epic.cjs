@@ -1302,6 +1302,9 @@ function removeTaskWorkerModules(home, projectRoot, task) {
 }
 var CONTAINER_CREDENTIALS_DIR = "/run/maestro-credentials";
 var ENV_FILE_MAX_BYTES = 1024 * 1024;
+var DOCKER_SPACE = "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+var ODD_SPACE = new RegExp(`(?![ \\t])[${DOCKER_SPACE}\\s]`);
+var LEADING_SPACE = new RegExp(`^[${DOCKER_SPACE}]+`);
 var SCAN_MAX_BYTES = 8 * 1024 * 1024;
 var SECRET_FILE_PATTERNS = [
   "**/.env",
@@ -2039,12 +2042,15 @@ function mergeSlice(current, input) {
     const apt = Array.isArray(image?.apt) ? image.apt : [];
     const rust = typeof image?.rust === "string" && image.rust !== "" ? image.rust : void 0;
     const node = Array.isArray(image?.node) ? image.node : [];
-    if (apt.length === 0 && rust === void 0 && node.length === 0) delete next.worker_image;
+    const dockerfile = typeof image?.dockerfile === "string" && image.dockerfile !== "" ? image.dockerfile : void 0;
+    if (apt.length === 0 && rust === void 0 && node.length === 0 && dockerfile === void 0)
+      delete next.worker_image;
     else
       next.worker_image = {
         ...apt.length ? { apt } : {},
         ...rust !== void 0 ? { rust } : {},
-        ...node.length ? { node } : {}
+        ...node.length ? { node } : {},
+        ...dockerfile !== void 0 ? { dockerfile } : {}
       };
   } else if (input.sliceType === "worker-secrets") {
     const envFile = input.slice.worker_env_file?.trim();

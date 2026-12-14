@@ -158,12 +158,15 @@ function mergeSlice(current, input) {
     const apt = Array.isArray(image?.apt) ? image.apt : [];
     const rust = typeof image?.rust === "string" && image.rust !== "" ? image.rust : void 0;
     const node = Array.isArray(image?.node) ? image.node : [];
-    if (apt.length === 0 && rust === void 0 && node.length === 0) delete next.worker_image;
+    const dockerfile = typeof image?.dockerfile === "string" && image.dockerfile !== "" ? image.dockerfile : void 0;
+    if (apt.length === 0 && rust === void 0 && node.length === 0 && dockerfile === void 0)
+      delete next.worker_image;
     else
       next.worker_image = {
         ...apt.length ? { apt } : {},
         ...rust !== void 0 ? { rust } : {},
-        ...node.length ? { node } : {}
+        ...node.length ? { node } : {},
+        ...dockerfile !== void 0 ? { dockerfile } : {}
       };
   } else if (input.sliceType === "worker-secrets") {
     const envFile = input.slice.worker_env_file?.trim();

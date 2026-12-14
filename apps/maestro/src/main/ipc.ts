@@ -19,8 +19,9 @@ import {
   resolveWorkerModel,
   resolveWorkerRuntime,
   resolveWorkerCodeMode,
-  parseWorkerImage,
   parseWorkerSecrets,
+  workerImageView,
+  workerImageSave,
   resolveManagerApproval,
   resolveApprovalsInManager,
   resolveOpenClosedManagers,
@@ -705,13 +706,11 @@ export function registerIpc(): void {
   });
 
   // `262`: the project's `worker_image`. Never rejects: an invalid stored value reads empty with the
-  // `parseWorkerImage` message so the page can show it.
+  // `parseWorkerImage` message so the page can show it. `286`: carries the dockerfile fragment path.
   ipcMain.handle(IPC.workerImageData, (): WorkerImageData => {
     const projectRoot = currentRoot();
-    if (!projectRoot) return { apt: [], rust: "" };
-    const parsed = parseWorkerImage((readConfig(projectRoot) as { worker_image?: unknown } | null)?.worker_image);
-    if (!parsed.ok) return { apt: [], rust: "", invalid: parsed.message };
-    return { apt: parsed.setting.apt, rust: parsed.setting.rust ?? "" };
+    if (!projectRoot) return { apt: [], rust: "", dockerfile: "" };
+    return workerImageView((readConfig(projectRoot) as { worker_image?: unknown } | null)?.worker_image);
   });
 
   // `285`: the project's `worker_env_file` and `worker_credentials`, as written. Never rejects: an invalid
@@ -898,27 +897,11 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.workerImageSet, async (_e, value: { apt?: unknown; rust?: unknown }): Promise<WorkerImageData> => {
     const projectRoot = currentRoot();
     if (!projectRoot) throw new Error("No project is open.");
-    const rust = typeof value?.rust === "string" ? value.rust.trim() : value?.rust;
-    const parsed = parseWorkerImage({
-      ...(value?.apt === undefined ? {} : { apt: value.apt }),
-      ...(rust === undefined || rust === "" ? {} : { rust }),
-    });
-    if (!parsed.ok) throw new Error(parsed.message);
-    const { apt, rust: version } = parsed.setting;
-    // `273`: the page does not edit `node`; keep what the file already holds.
-    const stored = parseWorkerImage((readConfig(projectRoot) as { worker_image?: unknown } | null)?.worker_image);
-    const node = stored.ok ? stored.setting.node : [];
-    await saveConfig(projectRoot, {
-      sliceType: "worker-image",
-      slice: {
-        worker_image: {
-          ...(apt.length ? { apt } : {}),
-          ...(version ? { rust: version } : {}),
-          ...(node.length ? { node } : {}),
-        },
-      },
-    });
-    return { apt, rust: version ?? "" };
+    // `273`, `286`: the page does not edit `node` or `dockerfile`; `workerImageSave` keeps what the file holds.
+    const saved = workerImageSave(value, (readConfig(projectRoot) as { worker_image?: unknown } | null)?.worker_image);
+    if (!saved.ok) throw new Error(saved.message);
+    await saveConfig(projectRoot, { sliceType: "worker-image", slice: { worker_image: saved.slice } });
+    return saved.view;
   });
 
   // `285`: worker_env_file and worker_credentials. Re-validated here with the same `parseWorkerSecrets` the

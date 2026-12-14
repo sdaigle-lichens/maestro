@@ -185,6 +185,8 @@ function verifyCommandOf(root) {
 }
 
 // `262`: the project's own `worker_image` setting (extra apt packages, a pinned Rust version), as written.
+// `286`: `root` is the main checkout, so `gatherImageSpec` reads a `worker_image.dockerfile` fragment from
+// there, and a missing or refused fragment makes `specFor` fail before docker is touched.
 function workerImageOf(root) {
   try {
     return JSON.parse(fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8")).worker_image;

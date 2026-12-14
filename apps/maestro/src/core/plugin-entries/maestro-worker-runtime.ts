@@ -118,6 +118,9 @@ export {
   EMPTY_TOOLCHAIN,
   dockerfileFor,
   gatherImageSpec,
+  // `286`: the worker_image.dockerfile fragment check and reader.
+  checkDockerfileFragment,
+  readDockerfileFragment,
   writeBuildContext,
   isMarketplaceExcluded,
   WORKER_IMAGE_PREFIX,
