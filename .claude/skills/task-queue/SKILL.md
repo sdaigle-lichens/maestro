@@ -3,8 +3,8 @@ name: task-queue
 description: "Explains the Maestro task queue: the numbered prompt files under .claude/maestro-tasks/, the blockedBy cascade and status.json that decide which are ready, the PostToolUse hook that checks TaskCreate calls against the selected workflow's success path, the two implementations (tasks.ts and maestro-tasks.cjs) that must agree, and the claims subsystem (claims.ts / maestro-task-status.cjs) that lets two concurrent sessions claim different ready tasks. Use when working on /to-maestro-tasks, the /maestro-tasks route or the validation hook, when a task won't unblock, when a close from the UI and one from the orchestrator disagree, or when two sessions might grab the same task."
 metadata:
   type: concept-skill
-  version: "5.5"
-  last-update: fa9f2259bdc5918bf08b5ffbdd081bbab952caaf
+  version: "5.6"
+  last-update: 1aa1c2d764e0be2b1b7be645fb5ebd2511abae55
 ---
 
 # Task queue
@@ -127,6 +127,31 @@ files": a stale `state.json` no longer refuses a worker's `report`, `review-requ
   `reports <slug>` before replying. `watchEndLine`/`waitingInboxCount` give the line a watcher ends
   with: how many entries still wait, and to re-arm `watch` under Monitor unless the doorbell's test
   event reached the session (`247`: `watch` is only the fallback for a doorbell that does not deliver).
+
+## User settings visibility (`309`)
+
+`node <scripts>/maestro-task-status.cjs user-settings` is the one copy of the per-file rule for the user
+Claude Code settings files. It is read-only and always exits 0. The sandbox-allow script and the
+worker-runtime `image`/`run`/`prune` path call it; they must not keep their own copy.
+
+Output contract (one JSON line on stdout; keys and the three `state` values are fixed, task 310 builds on them):
+
+```json
+{"sandboxed": true, "files": [{"file": "/home/u/.claude/settings.json", "state": "hidden"}], "hidden": ["/home/u/.claude/settings.json"]}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `sandboxed` | The `isSandboxed` signal (`306`, from the generated skill-availability lib). |
+| `files` | `settings.json` then `settings.local.json` under `~/.claude`, then the same pair under `CLAUDE_CONFIG_DIR` when set and different. |
+| `files[].state` | `read` (parsed or readable), `absent`, or `hidden`. |
+| `hidden` | The absolute paths whose state is `hidden`, in `files` order; always an array. |
+
+Per-file rule: outside the sandbox a missing or unparseable file is `absent` and nothing is `hidden`. Inside
+it, a missing file (ENOENT or ENOTDIR) is `absent` only when the MAIN checkout's `.claude/settings.local.json`
+lists the file, or a folder holding it, in `sandbox.filesystem.allowRead`; otherwise it is `hidden`. Any other
+read error is `hidden`. An unparseable file is `absent` either way. A caller whose spawn of this command fails
+counts every file as hidden (`maestro-sandbox-allow.cjs` reports `hidden: null` instead, which means unknown).
 
 ## Relationships
 

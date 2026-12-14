@@ -50,6 +50,9 @@ function git(cwd: string, ...args: string[]): string {
 const childEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, TMPDIR: path.join(tmp, "t"), ...extra };
   delete env.MAESTRO_WORKER_RUNTIME;
+  // `309`: run as outside the sandbox even when the suite itself runs sandboxed, or the fake HOME's
+  // missing user settings files count as hidden and no helper is granted.
+  if (!("SANDBOX_RUNTIME" in extra)) delete env.SANDBOX_RUNTIME;
   return env;
 };
 

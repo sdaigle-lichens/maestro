@@ -22,9 +22,16 @@ place the refresh procedure is written down.
 
    It prints JSON with `sandboxEnabled`, `upToDate`, `entries` (each `kind`, `value`, `why`),
    `broadEntries`, `herdr.present`, `herdr.inUse` (with the evidence behind it: `herdr.herdrEnv`,
-   `herdr.socketExists`, `herdr.settingsEntries`, and `herdr.binary`), `applyCommand` and
-   `removeCommand`. Its installer entry carries the plugin's versioned path, so after every plugin
-   update it is no longer up to date.
+   `herdr.socketExists`, `herdr.settingsEntries`, and `herdr.binary`), `hiddenUserSettings`, a
+   `userSettings` object, `applyCommand` and `removeCommand`. Its installer entry carries the
+   plugin's versioned path, so after every plugin update it is no longer up to date.
+
+   The Bash sandbox also hides your user settings files (`~/.claude/settings.json`,
+   `settings.local.json`, and the same under `CLAUDE_CONFIG_DIR`). `hiddenUserSettings` lists the
+   ones this sandboxed run cannot see (empty outside the sandbox, `null` when that could not be
+   checked). While one is hidden, a value only it could set reads `null`, meaning **unknown**, never
+   false: `sandboxEnabled`, `herdr.allowAllUnixSockets` and `herdr.ask` can all be `null` for that
+   reason.
 
    The Bash sandbox hides the herdr binary unless `allowRead` lists it, so `command -v herdr`
    failing never means herdr is not installed. Read `herdr.inUse` (true when `HERDR_ENV=1`, the
@@ -53,6 +60,27 @@ place the refresh procedure is written down.
      offer it again."* If the user asks to be offered it again, re-run the dry run with
      `--ask-herdr` appended and ask the question above. A changed entry set (`herdr.declineStale`
      is `true`) is asked again as a fresh question.
+   - **`herdr.ask` is `null`:** whether to ask is unknown, because a hidden user settings file could
+     set `sandbox.enabled` or `allowAllUnixSockets`. Don't ask the herdr question this run; add one
+     line to the report: *"Can't tell whether the herdr opt-in applies: the sandbox hides your user
+     settings (`<hiddenUserSettings>`)."* The user-settings opt-in below fixes that.
+   - **User-settings opt-in: ask only when `userSettings.ask` is `true`** and the session is
+     interactive (the script folds in: this run is sandboxed, a user settings file is hidden, the
+     entries are not all in place, no earlier No for this same file set). Ask **one
+     `AskUserQuestion`**: *"Let sandboxed commands read your Claude Code user settings files
+     (`<userSettings.files>`)? <userSettings.offer>"* — keep the offer's sentence that any `env`
+     block in them becomes readable to every sandboxed command in this project, host workers
+     included. Options: `No (Recommended)`, `Yes, let the sandbox read them`. No answer means No,
+     without recording anything. On **No**, run `userSettings.declineCommand` (it writes only
+     `.claude/maestro-sandbox/user-settings-decline.json`, and no setting). On **Yes**, run the dry run
+     again with `--user-settings` appended (and `--herdr` too if the user also chose herdr) and use
+     its output below: its `applyCommand` adds those entries along with the rest. Without the entry a
+     host worker's prepare step grants no advance-branch helper while a file is hidden, and says so.
+   - **`userSettings.declined` is `true` while a file is hidden:** don't ask. Add one line to the
+     report: *"The sandbox read access to your user settings was declined earlier. To opt in, run
+     `! <userSettings.applyCommand>`, or ask me to offer it again."* If asked, re-run the dry run
+     with `--ask-user-settings` appended and ask the question above. `userSettings.declineStale`
+     `true` (a different file set) is asked as a fresh question.
    - **Not `upToDate` (in the run you are using):** show the user each entry of `entries` as
      `value` with its `why`, point to
      [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md), and
@@ -63,7 +91,7 @@ place the refresh procedure is written down.
      or not they run it.
    - **`herdr.unparseableSettings` is non-empty:** tell the user which settings files do not parse
      and that `allowAllUnixSockets` was read as unset from them.
-   - **`upToDate` and no herdr opt-in chosen:** say nothing about it.
+   - **`upToDate` and no herdr or user-settings opt-in chosen:** say nothing about it.
 
 2. **Refresh the runtime scripts and the orchestrator skill body** by re-running the installer
    (idempotent — leaves settings that are already present alone, and appends only the `.gitignore`

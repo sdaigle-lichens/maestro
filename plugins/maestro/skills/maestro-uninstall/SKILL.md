@@ -57,8 +57,11 @@ The ephemeral `.claude/maestro_sessions/` the script always deletes is none of t
    If `removed` is non-empty, tell the user `/maestro-install` or `/maestro-update` added those
    entries to `.claude/settings.local.json` (see
    [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md)), and
-   give them `! <removeCommand>` to take them out. Never run `--remove` yourself: it writes a
-   settings file. If `removed` is empty, say nothing about it.
+   give them `! <removeCommand>` to take them out. A plain `--remove` takes out every entry Maestro
+   added, the herdr opt-in and the user-settings read access (`--user-settings`, the `allowRead`
+   entries for `~/.claude/settings.json` and `settings.local.json`) included; name those two when
+   `removed` lists them. Never run `--remove` yourself: it writes a settings file. If `removed` is
+   empty, say nothing about it.
 
 3. **In `--purge` mode only — ask permission for EACH of the three directories separately, then delete only the ones the user accepts.** The script never deletes any of them on the first pass; deletion is always a separate step, one question per directory, gated on the user's explicit yes. Skip a directory entirely if its `fileCount` (and, for the task queue, `hasStatusJson`) came back empty — an empty or absent directory isn't a question worth asking. Handle the ones that do have something:
 
