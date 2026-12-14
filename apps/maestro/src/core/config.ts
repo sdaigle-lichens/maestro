@@ -265,12 +265,16 @@ export function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): Maestr
     const apt = Array.isArray(image?.apt) ? image.apt : [];
     const rust = typeof image?.rust === "string" && image.rust !== "" ? image.rust : undefined;
     const node = Array.isArray(image?.node) ? image.node : [];
-    if (apt.length === 0 && rust === undefined && node.length === 0) delete next.worker_image;
+    // `286`: the fragment path, kept like `node` so the page's apt/rust save never drops it.
+    const dockerfile = typeof image?.dockerfile === "string" && image.dockerfile !== "" ? image.dockerfile : undefined;
+    if (apt.length === 0 && rust === undefined && node.length === 0 && dockerfile === undefined)
+      delete next.worker_image;
     else
       next.worker_image = {
         ...(apt.length ? { apt } : {}),
         ...(rust !== undefined ? { rust } : {}),
         ...(node.length ? { node } : {}),
+        ...(dockerfile !== undefined ? { dockerfile } : {}),
       };
   } else if (input.sliceType === "worker-secrets") {
     // `285`: only `worker_env_file` and `worker_credentials`. Already validated by the caller; a blank path

@@ -1440,7 +1440,16 @@ export interface Toolchain {
 /**
  * `262`: a Debian package name as the image's `apt-get install` line takes it: lowercase letters, digits and
  * `+ - .`, at least two characters, starting with a letter or digit. Nothing else (no space, quote, `$`,
- * `=`, `/`) so a setting can never add Dockerfile text.
+ * `=`, `/`) so an apt entry can never add Dockerfile text.
+ *
+ * `286` reverses `262`'s wider rule that no setting can ever add Dockerfile text: `worker_image.dockerfile`
+ * names a committed file of Dockerfile instructions that is placed in the image. Justification: the fragment is
+ * a committed, reviewed project file (not a value typed into a form or a prompt), and it runs only inside the
+ * image build, as root before maestro creates the worker user, never in the worker's session. Everything that
+ * protects the session (the user, the managed settings with the secret deny rules, the herdr and plugin
+ * copies, the final USER) is laid down after it, and `checkDockerfileFragment` limits it to RUN, ENV, ARG and
+ * `COPY --from=<image>` with the session's own variables reserved. The apt names, Rust version and node majors
+ * stay plain values, checked here.
  */
 const APT_NAME = /^[a-z0-9][a-z0-9+.-]+$/;
 /** `262`: an exact Rust release (`1.80.0`): rustup installs that toolchain and no other. */
@@ -1454,6 +1463,8 @@ export interface WorkerImageSetting {
   rust: string | null;
   /** `273`: extra node majors installed beside the default node. */
   node: string[];
+  /** `286`: the repo-relative path of the project's Dockerfile fragment, or null. Its content is checked when read. */
+  dockerfile: string | null;
 }
 
 export type WorkerImageParse = { ok: true; setting: WorkerImageSetting } | { ok: false; message: string };
@@ -1464,13 +1475,16 @@ export type WorkerImageParse = { ok: true; setting: WorkerImageSetting } | { ok:
  * fix, so an invalid entry never reaches a Dockerfile.
  */
 export function parseWorkerImage(value: unknown): WorkerImageParse {
-  const empty: WorkerImageParse = { ok: true, setting: { apt: [], rust: null, node: [] } };
+  const empty: WorkerImageParse = { ok: true, setting: { apt: [], rust: null, node: [], dockerfile: null } };
   if (value === undefined || value === null) return empty;
   const fix =
-    'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0", "node": ["20"] }.';
+    'Fix `worker_image` in .claude/maestro.json, for example { "apt": ["jq"], "rust": "1.80.0", "node": ["20"], "dockerfile": "docker/worker.Dockerfile" }.';
   if (typeof value !== "object" || Array.isArray(value))
-    return { ok: false, message: `worker_image must be an object with optional "apt", "rust" and "node" keys. ${fix}` };
-  const { apt, rust, node, ...rest } = value as Record<string, unknown>;
+    return {
+      ok: false,
+      message: `worker_image must be an object with optional "apt", "rust", "node" and "dockerfile" keys. ${fix}`,
+    };
+  const { apt, rust, node, dockerfile, ...rest } = value as Record<string, unknown>;
   const unknownKeys = Object.keys(rest);
   if (unknownKeys.length)
     return { ok: false, message: `worker_image has an unknown key: ${unknownKeys.join(", ")}. ${fix}` };
@@ -1514,14 +1528,416 @@ export function parseWorkerImage(value: unknown): WorkerImageParse {
       majors.push(n);
     }
   }
+  let fragment: string | null = null;
+  if (dockerfile !== undefined && dockerfile !== null) {
+    const problem = fragmentPathProblem(dockerfile);
+    if (problem)
+      return { ok: false, message: `worker_image.dockerfile ${JSON.stringify(dockerfile)} ${problem}. ${fix}` };
+    fragment = dockerfile as string;
+  }
   return {
     ok: true,
     setting: {
       apt: [...new Set(names)].sort(),
       rust: rustVersion,
       node: [...new Set(majors)].sort((a, b) => Number(a) - Number(b)),
+      dockerfile: fragment,
     },
   };
+}
+
+/** `262`, `286`: `worker_image` as the /maestro page shows it. `dockerfile` is "" when unset; the page shows it read-only. */
+export interface WorkerImageView {
+  apt: string[];
+  rust: string;
+  dockerfile: string;
+  invalid?: string;
+}
+
+/**
+ * `262`, `286`: the page's read of a stored `worker_image` (IPC `data:worker-image`). Never throws: an invalid
+ * stored value reads empty with the `parseWorkerImage` message in `invalid`.
+ */
+export function workerImageView(stored: unknown): WorkerImageView {
+  const parsed = parseWorkerImage(stored);
+  if (!parsed.ok) return { apt: [], rust: "", dockerfile: "", invalid: parsed.message };
+  const { apt, rust, dockerfile } = parsed.setting;
+  return { apt, rust: rust ?? "", dockerfile: dockerfile ?? "" };
+}
+
+/**
+ * `262`, `273`, `286`: the page's save (IPC `project:worker-image:set`). `value` holds only what the page
+ * edits (apt, rust), validated with `parseWorkerImage`. The keys the page does not edit, `node` and
+ * `dockerfile`, are kept as the file holds them, each re-validated on its own, so a broken apt entry in the
+ * file does not cost them. An invalid edit, or a stored node or dockerfile that is itself invalid, refuses
+ * with its message and nothing is written.
+ */
+export function workerImageSave(
+  value: { apt?: unknown; rust?: unknown } | null | undefined,
+  stored: unknown
+):
+  | {
+      ok: true;
+      slice: { apt?: string[]; rust?: string; node?: string[]; dockerfile?: string };
+      view: WorkerImageView;
+    }
+  | { ok: false; message: string } {
+  const rust = typeof value?.rust === "string" ? value.rust.trim() : value?.rust;
+  const edited = parseWorkerImage({
+    ...(value?.apt === undefined ? {} : { apt: value.apt }),
+    ...(rust === undefined || rust === "" ? {} : { rust }),
+  });
+  if (!edited.ok) return edited;
+  const held =
+    stored !== null && typeof stored === "object" && !Array.isArray(stored) ? (stored as Record<string, unknown>) : {};
+  const kept = parseWorkerImage({
+    ...(held.node === undefined ? {} : { node: held.node }),
+    ...(held.dockerfile === undefined ? {} : { dockerfile: held.dockerfile }),
+  });
+  if (!kept.ok) return kept;
+  const { apt, rust: version } = edited.setting;
+  const { node, dockerfile } = kept.setting;
+  return {
+    ok: true,
+    slice: {
+      ...(apt.length ? { apt } : {}),
+      ...(version ? { rust: version } : {}),
+      ...(node.length ? { node } : {}),
+      ...(dockerfile ? { dockerfile } : {}),
+    },
+    view: { apt, rust: version ?? "", dockerfile: dockerfile ?? "" },
+  };
+}
+
+/**
+ * `286`: why a `worker_image.dockerfile` value is not a usable repo-relative file path, or null when it is.
+ * The file is read from the main checkout, so the path may not leave it (absolute, `~`, a `..` segment) and
+ * may not name a file the image context never takes (`isExcludedPath`: `.env*`, keys, `.git`).
+ */
+function fragmentPathProblem(p: unknown): string | null {
+  if (typeof p !== "string" || p === "") return "must be a non-empty path relative to the repository root";
+  if (p.trim() !== p) return "has leading or trailing spaces";
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(p)) return "holds a control character";
+  if (/^([/\\~]|[A-Za-z]:)/.test(p)) return "must be relative to the repository root, not absolute";
+  const segs = p.split(/[\\/]/);
+  if (segs.includes("..")) return "may not leave the repository (a .. segment)";
+  if (segs.every((s) => s === "" || s === ".")) return "must name a file";
+  if (isExcludedPath(p)) return "names a file that never enters a worker image (a secret or git file)";
+  return null;
+}
+
+/** `286`: a checked Dockerfile fragment: the instructions as they go into the image, one per line. */
+export type FragmentCheck = { ok: true; instructions: string[] } | { ok: false; message: string };
+
+/** `286`: the ENV names a fragment may not set: the worker session's own environment and the tools maestro pins. */
+const RESERVED_ENV: ReadonlyArray<{ test: (name: string) => boolean; label: string }> = [
+  { test: (n) => n === "HOME", label: "HOME" },
+  { test: (n) => n === "NODE_PATH", label: "NODE_PATH" },
+  { test: (n) => n.startsWith("CLAUDE_"), label: "CLAUDE_*" },
+  { test: (n) => n.startsWith("ANTHROPIC_"), label: "ANTHROPIC_*" },
+  // npm reads its config variables case-insensitively.
+  { test: (n) => n.toLowerCase().startsWith("npm_config_"), label: "npm_config_*" },
+  { test: (n) => n.startsWith("COREPACK_"), label: "COREPACK_*" },
+];
+
+/** `286`: a PATH value that only prepends absolute folders to the existing PATH (`/opt/x/bin:${PATH}`). */
+const PATH_PREPEND = /^\/[^:$\s"'`\\]*(?::\/[^:$\s"'`\\]*)*:(?:\$PATH|\$\{PATH\})$/;
+
+/**
+ * Split an instruction's arguments on unquoted whitespace. `text` is the word with quotes and backslash
+ * escapes removed; `raw` is the word as written, which is what decides whether Docker expands a variable in it.
+ */
+function splitWords(text: string): Array<{ text: string; raw: string }> {
+  const out: Array<{ text: string; raw: string }> = [];
+  let cur = "";
+  let raw = "";
+  let quote: string | null = null;
+  let started = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i]!;
+    if (c === "\\" && quote !== "'" && i + 1 < text.length) {
+      cur += text[i + 1];
+      raw += c + text[i + 1];
+      i += 1;
+      started = true;
+    } else if (quote) {
+      if (c === quote) quote = null;
+      else cur += c;
+      raw += c;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+      raw += c;
+      started = true;
+    } else if (/\s/.test(c)) {
+      if (started) out.push({ text: cur, raw });
+      cur = "";
+      raw = "";
+      started = false;
+    } else {
+      cur += c;
+      raw += c;
+      started = true;
+    }
+  }
+  if (started) out.push({ text: cur, raw });
+  return out;
+}
+
+/**
+ * The pairs an ENV instruction's arguments set (`A=1 B="x y"`, or the legacy `A value`): the name with quotes
+ * removed, and the value as written (`raw`), so a check can tell `$PATH` from `'$PATH'` or `\$PATH`.
+ */
+function envPairs(args: string): Array<{ name: string; raw: string }> {
+  const first = /^\s*([^\s=]+)(=?)/.exec(args);
+  if (!first) return [];
+  if (!first[2]) return [{ name: first[1]!, raw: args.slice(first[0].length).trim() }];
+  return splitWords(args).map((w) => {
+    const eq = w.text.indexOf("=");
+    if (eq < 0) return { name: w.text, raw: "" };
+    const rawEq = w.raw.indexOf("=");
+    return { name: w.text.slice(0, eq), raw: rawEq < 0 ? "" : w.raw.slice(rawEq + 1) };
+  });
+}
+
+/**
+ * `286`: the characters Docker's Dockerfile parser trims as space, which is Go's `unicode.IsSpace`: the ASCII
+ * `\t \n \v \f \r` and space, U+0085, U+00A0, and the Unicode Z-category spaces. The parser trims with this
+ * set where buildkit calls `trimLeadingWhitespace` (comment and blank-line tests, the first line's indent) and
+ * `strings.TrimSpace` (the instruction's text, here a space/tab trim, since nothing else is left). `ODD_SPACE` refuses every character of it other than space and
+ * tab, plus JavaScript's `\s` (U+FEFF), which `splitWords` splits on.
+ */
+const DOCKER_SPACE = "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+const ODD_SPACE = new RegExp(`(?![ \\t])[${DOCKER_SPACE}\\s]`);
+const LEADING_SPACE = new RegExp(`^[${DOCKER_SPACE}]+`);
+
+/**
+ * `286`: buildkit's line-continuation rule, copied exactly (moby/buildkit `frontend/dockerfile/parser/parser.go`,
+ * `lineContinuationRegex` with the default escape token): `([^\\])\\[ \t]*$|^\\[ \t]*$`. A line continues only
+ * when it ends in one backslash, optionally followed by spaces or tabs (not Go's wider space set), that is not
+ * itself preceded by a backslash, or when it is only that backslash. `trimContinuationCharacter` replaces the
+ * match with `$1`: the backslash and what follows it go, the character before it stays. So `echo a \\` (an
+ * escaped backslash) does NOT continue, and neither does `echo a \\\`.
+ */
+const BUILDKIT_CONTINUATION = /([^\\])\\[ \t]*$|^\\[ \t]*$/;
+
+/** buildkit's `trimContinuationCharacter`: the line without its continuation backslash, and whether it ends there. */
+function trimContinuation(line: string): { text: string; end: boolean } {
+  if (!BUILDKIT_CONTINUATION.test(line)) return { text: line, end: true };
+  return { text: line.replace(BUILDKIT_CONTINUATION, "$1"), end: false };
+}
+
+/** buildkit's `isComment` (`^#` after `trimLeadingWhitespace`) and `isEmptyContinuationLine`. */
+const isBuildkitComment = (line: string) => line.replace(LEADING_SPACE, "").startsWith("#");
+const isBuildkitEmpty = (line: string) => line.replace(LEADING_SPACE, "") === "";
+
+/** One instruction as buildkit's parser reads it: its first line (1-based), its joined text, and whether a continuation was left open at the end of the input. */
+interface BuildkitLine {
+  start: number;
+  text: string;
+  open: boolean;
+}
+
+/**
+ * `286`: split `lines` into instructions the way buildkit's `Parse` loop does (parser.go). A comment line is
+ * skipped. A first line loses its leading space (`processLine(..., true)`) and, if it is then empty and does
+ * not continue, is skipped as blank. While the line continues, each next line is read as written (no left
+ * trim): a comment line or an all-space line is skipped (an "empty continuation line"), any other line has its
+ * own continuation backslash removed and is appended with nothing between, so the space before a backslash is
+ * all that separates the parts. Input that ends while a line still continues is marked `open`.
+ */
+function buildkitLines(lines: readonly string[]): BuildkitLine[] {
+  const out: BuildkitLine[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const first = lines[i]!;
+    const start = i + 1;
+    i += 1;
+    if (isBuildkitComment(first)) continue;
+    let { text, end } = trimContinuation(first.replace(LEADING_SPACE, ""));
+    if (end && text === "") continue;
+    while (!end && i < lines.length) {
+      const next = lines[i]!;
+      i += 1;
+      if (isBuildkitComment(next) || isBuildkitEmpty(next)) continue;
+      const part = trimContinuation(next);
+      text += part.text;
+      end = part.end;
+    }
+    out.push({ start, text, open: !end });
+  }
+  return out;
+}
+
+/** Stands for maestro's own line after the fragment in the whole-fragment check of `checkDockerfileFragment`. */
+const NEXT_LINE_SENTINEL = "RUN true";
+
+/**
+ * `286`: whether an ENV PATH value, as written, only prepends. Docker expands `$PATH` unquoted or inside double
+ * quotes, never inside single quotes or after a backslash, so the value may be wrapped in double quotes at most,
+ * and `PATH_PREPEND` already refuses any quote or backslash inside it.
+ */
+function isPathPrepend(raw: string): boolean {
+  const inner = /^"([^"]*)"$/.exec(raw)?.[1] ?? raw;
+  return PATH_PREPEND.test(inner);
+}
+
+/**
+ * `286`: check a `worker_image.dockerfile` fragment (`text`, read from `rel`) and return its instructions as
+ * they go into the image, one per line, with backslash-continued lines joined the way Docker joins them and
+ * comments and blank lines dropped. What is checked is exactly what is built. Accepted: RUN, ENV, ARG and
+ * `COPY --from=<image>`. Refused, naming the setting, the file and the line: every other instruction (FROM
+ * would start a new stage and discard maestro's image; USER, WORKDIR, SHELL, ENTRYPOINT, CMD and ONBUILD
+ * change what maestro lays down after it), COPY without `--from` and ADD (the build context holds only
+ * maestro's own files), a BuildKit heredoc (its body spans lines this per-line check cannot read), an ENV
+ * of a reserved name (`RESERVED_ENV`) and a PATH that does more than prepend, and a continuation left open at
+ * the end of the file (it would swallow maestro's next line).
+ */
+export function checkDockerfileFragment(text: string, rel: string): FragmentCheck {
+  const where = (line: number) => `worker_image.dockerfile (${rel}) line ${line}`;
+  const refuse = (line: number, why: string): FragmentCheck => ({
+    ok: false,
+    message: `${where(line)}: ${why}. Fix ${rel}: a fragment may hold only RUN, ENV, ARG and COPY --from=<image> instructions.`,
+  });
+  // Lines split the way Go's bufio.ScanLines plus buildkit's trimNewline split them: on \n, with any \r
+  // at the end of a line dropped.
+  const lines = text.split("\n").map((l) => l.replace(/\r+$/, ""));
+  // Only space and tab may appear inside a line: every other character Docker trims as space (DOCKER_SPACE)
+  // or JavaScript reads as \s is refused, so no line holds a character the two could read differently.
+  const odd = lines.findIndex((l) => ODD_SPACE.test(l));
+  if (odd >= 0) return refuse(odd + 1, "the line holds a whitespace character other than a space or a tab");
+  const instructions: string[] = [];
+  const starts: number[] = [];
+  for (const { start, text: joined, open } of buildkitLines(lines)) {
+    // Left open, the continuation would swallow maestro's next line.
+    if (open) return refuse(start, "the instruction ends in a backslash with no line after it in the file");
+    const m = /^\s*([A-Za-z]+)(?:\s+([\s\S]*))?$/.exec(joined);
+    if (!m) return refuse(start, `${JSON.stringify(joined.trim().slice(0, 60))} is not a Dockerfile instruction`);
+    const word = m[1]!.toUpperCase();
+    const args = (m[2] ?? "").trim();
+    // buildkit's heredocsFromLine lexes a line into words (with SkipUnsetEnv and an empty environment, so `$X`,
+    // `${X}` and `${X:-<<}` stay as written) and takes any word matching `^(\d*)<<(-?)\s*([^<]*)$` as a heredoc
+    // whose body is the following lines: a name may be digits, `.`, `$X`, `{EOF}`, quoted or escaped, and an fd
+    // may lead (`2<<1`). This rule is a conservative superset, not a model of that lexer: a run of exactly three
+    // `<` (a bash here-string, `<<<`, never a heredoc) is set aside and any word still holding two `<` is
+    // refused. It over-refuses (`"<<EOF"` in quotes, two separate `<` in a word) but cannot miss a heredoc.
+    if (
+      args
+        .replace(/<+/g, (run) => (run.length === 3 ? "" : run))
+        .split(/[ \t]+/)
+        .some((w) => (w.match(/</g)?.length ?? 0) >= 2)
+    )
+      return refuse(start, "a heredoc (<<WORD) is not accepted; write the commands on one RUN line instead");
+    if (word === "RUN" || word === "ARG") {
+      if (!args) return refuse(start, `${word} needs arguments`);
+    } else if (word === "ENV") {
+      const pairs = envPairs(args);
+      if (!pairs.length) return refuse(start, "ENV needs a NAME=value");
+      for (const { name, raw: value } of pairs) {
+        // A name built from a variable (`${X}=1`) could expand to a reserved one, so only plain names pass.
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))
+          return refuse(start, `ENV name ${JSON.stringify(name)} is not a plain variable name`);
+        if (name === "PATH") {
+          if (!isPathPrepend(value))
+            return refuse(
+              start,
+              `ENV PATH may only prepend absolute folders to the existing PATH, such as PATH=/opt/tool/bin:\${PATH}, not ${JSON.stringify(value)}`
+            );
+          continue;
+        }
+        const reserved = RESERVED_ENV.find((r) => r.test(name));
+        if (reserved)
+          return refuse(start, `ENV ${name} is reserved (${reserved.label} belongs to the worker session or maestro)`);
+      }
+    } else if (word === "COPY") {
+      // Docker reads flags only before the first argument that is not one, so `COPY ./x --from=img /dst` is a
+      // COPY from the build context: look for --from among the leading flags only. buildkit reads those flags
+      // with its own lexer (extractBuilderFlags, where a backslash escapes inside both quote kinds), so rather
+      // than model it, every leading flag must be plain: `--name` or `--name=value` with no quote, backslash or
+      // whitespace in it, which every lexer reads the same way. A bare `--` may end the flags, which would turn
+      // a following --from= into a source, so it is refused outright. The sources and destination after a
+      // correct --from come from that image and are not restricted.
+      const words = args.split(/[ \t]+/).filter((w) => w !== "");
+      const firstArg = words.findIndex((w) => !w.startsWith("--"));
+      const flags = words.slice(0, firstArg < 0 ? words.length : firstArg);
+      if (flags.includes("--"))
+        return refuse(start, "COPY -- is not accepted: write --from=<image> before the sources, with no bare --");
+      const unplain = flags.find((w) => !/^--[A-Za-z][A-Za-z0-9-]*(?:=[^"'\\]*)?$/.test(w));
+      if (unplain)
+        return refuse(
+          start,
+          `COPY flag ${JSON.stringify(unplain)} is not a plain --name or --name=value (no quote or backslash in a COPY flag)`
+        );
+      // buildkit takes From from the flag's value and reads the COPY from the build context when it is empty,
+      // so exactly one --from is allowed and it must name something. Every spelling (--From, --FROM) counts
+      // toward the one, and the one must be lowercase, since buildkit's flag names are case-sensitive.
+      const froms = flags.filter((w) => /^--from(?:=|$)/i.test(w));
+      if (froms.length > 1)
+        return refuse(start, `COPY holds ${froms.length} --from flags; give exactly one --from=<image>`);
+      const from = froms[0];
+      if (!from?.startsWith("--from=") || from.length === "--from=".length)
+        return refuse(
+          start,
+          "COPY is accepted only as COPY --from=<image> (the build context holds only maestro's own files)"
+        );
+    } else if (word === "ADD") {
+      return refuse(
+        start,
+        "ADD is not accepted (the build context holds only maestro's own files); use RUN or COPY --from=<image>"
+      );
+    } else {
+      return refuse(
+        start,
+        word === "FROM" ? "FROM is not accepted (a new stage would discard maestro's image)" : `${word} is not accepted`
+      );
+    }
+    // buildkit's splitCommand trims with strings.TrimSpace; ODD_SPACE has already refused every space other
+    // than space and tab, so trimming those two is the same trim.
+    instructions.push(joined.replace(/^[ \t]+|[ \t]+$/g, ""));
+    starts.push(start);
+  }
+  // Whole-fragment check: the emitted instructions, one per line and followed by maestro's next line, must
+  // read back through buildkit's rule as exactly those instructions plus that line. Nothing Docker would
+  // continue into the next line and nothing it would split or drop gets emitted.
+  const reread = buildkitLines([...instructions, NEXT_LINE_SENTINEL]);
+  const expected = [...instructions, NEXT_LINE_SENTINEL];
+  const bad = expected.findIndex((t, k) => reread[k]?.open !== false || reread[k]?.text !== t);
+  if (bad >= 0 || reread.length !== expected.length) {
+    const k = Math.min(bad >= 0 ? bad : instructions.length - 1, instructions.length - 1);
+    return refuse(
+      starts[k] ?? 1,
+      "Docker would not read this instruction as one line on its own (it ends in a backslash that continues it into the next line)"
+    );
+  }
+  return { ok: true, instructions };
+}
+
+/** `286`: a fragment as read from the main checkout: its repo-relative path and its text. */
+export interface DockerfileFragment {
+  path: string;
+  text: string;
+}
+
+/**
+ * `286`: read and check the fragment `rel` names under `projectRoot` (the host's main checkout). Throws,
+ * naming the setting and the path, when the file is missing or unreadable or its content is refused, so the
+ * image build or launch stops before docker is touched.
+ */
+export function readDockerfileFragment(projectRoot: string, rel: string): DockerfileFragment {
+  const abs = path.join(projectRoot, rel);
+  let text: string;
+  try {
+    if (!fs.statSync(abs).isFile()) throw new Error("not a file");
+    text = fs.readFileSync(abs, "utf8");
+  } catch (e) {
+    const why = (e as NodeJS.ErrnoException).code === "ENOENT" ? "does not exist" : "cannot be read";
+    throw new Error(
+      `worker_image.dockerfile names ${rel}, which ${why} at ${abs}. Commit the fragment there or fix worker_image.dockerfile in .claude/maestro.json.`
+    );
+  }
+  const checked = checkDockerfileFragment(text, rel);
+  if (!checked.ok) throw new Error(checked.message);
+  return { path: rel, text };
 }
 
 export const EMPTY_TOOLCHAIN: Toolchain = {
@@ -1651,6 +2067,11 @@ export interface ImageSpec {
   baseImage?: string;
   /** `179`: the project's toolchain (package manager, browsers, extra apt packages). */
   toolchain?: Toolchain;
+  /**
+   * `286`: the project's `worker_image.dockerfile` fragment, read from the main checkout by `gatherImageSpec`.
+   * Absent when the project sets none, which keeps the Dockerfile and the tag as they were before `286`.
+   */
+  dockerfileFragment?: DockerfileFragment;
 }
 
 /** Plugin ids a settings file enables. */
@@ -1775,7 +2196,15 @@ export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
     npm: Object.entries(spec.npmPackages)
       .map(([n, v]) => `${n}@${v}`)
       .sort(),
+    // `286`: the fragment's path and a hash of its bytes, so editing it reports a rebuild like any other
+    // worker_image change. Left out entirely without a fragment, so that tag stays what it was.
+    ...(spec.dockerfileFragment ? { dockerfile: fragmentTagInput(spec.dockerfileFragment) } : {}),
   };
+}
+
+/** `286`: the fragment's tag input: its path and the first 16 hex characters of its bytes' sha256. */
+function fragmentTagInput(fragment: DockerfileFragment): string {
+  return `${fragment.path} sha256:${crypto.createHash("sha256").update(fragment.text).digest("hex").slice(0, 16)}`;
 }
 
 /** `184`: the image label that records the tag inputs at build time (JSON of `imageTagInputs`). */
@@ -2035,6 +2464,8 @@ export interface GatherInput {
 export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: ImageSpec; missing: string[] } {
   const image = parseWorkerImage(g.workerImage);
   if (!image.ok) throw new Error(image.message);
+  // `286`: read and checked here, so a missing file or a refused line stops the build or launch first.
+  const fragment = image.setting.dockerfile ? readDockerfileFragment(projectRoot, image.setting.dockerfile) : null;
   // `176`: the user's own enabled plugins count too. The worker session loads them exactly like the
   // host session does (on this machine `maestro@maestro` supplies the workflow's agents and skills).
   const userPlugins = [
@@ -2080,9 +2511,20 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
         ],
         parsePackageSpecs(g.extraPackages ?? [])
       ),
+      ...(fragment ? { dockerfileFragment: fragment } : {}),
     },
     missing,
   };
+}
+
+/** `286`: the Dockerfile lines for a fragment: a comment naming it, then its checked instructions. None without one. */
+function fragmentLines(fragment: DockerfileFragment | undefined): string[] {
+  if (!fragment) return [];
+  const where = parseWorkerImage({ dockerfile: fragment.path });
+  if (!where.ok) throw new Error(where.message);
+  const checked = checkDockerfileFragment(fragment.text, fragment.path);
+  if (!checked.ok) throw new Error(checked.message);
+  return [`# worker_image.dockerfile: ${fragment.path}`, ...checked.instructions];
 }
 
 export function dockerfileFor(spec: ImageSpec): string {
@@ -2126,6 +2568,10 @@ export function dockerfileFor(spec: ImageSpec): string {
           " && chmod -R a+rX /ms-playwright && rm -rf /var/lib/apt/lists/* && npm cache clean --force",
         ]
       : [];
+  // `286`: the project's fragment, re-checked here like the setting above, as the checked instructions. It
+  // goes after the last root toolchain layer and before the user creation, so everything maestro lays down
+  // after it (the user, the managed settings, the herdr and plugin copies, the final USER) still follows.
+  const fragment = fragmentLines(spec.dockerfileFragment);
   return [
     `FROM ${spec.baseImage ?? BASE_IMAGE}`,
     "RUN apt-get update \\",
@@ -2139,6 +2585,7 @@ export function dockerfileFor(spec: ImageSpec): string {
     ...rust,
     ...extraNode,
     ...browsers,
+    ...fragment,
     "# The container user takes the host user's uid/gid so files written in the repo stay theirs.",
     `RUN (userdel -r node || true) \\`,
     ` && (getent group ${spec.gid} >/dev/null || groupadd -g ${spec.gid} ${CONTAINER_USER}) \\`,

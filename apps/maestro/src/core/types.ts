@@ -209,9 +209,12 @@ export interface MaestroConfigV3 {
    * `262`: extra tools THIS project's Docker worker image carries: `apt` (Debian package names, plain names
    * only) and `rust` (an exact version such as "1.80.0", installed with rustup so cargo exists). Absent
    * means the default image. `node` (`273`) lists extra node majors ("20"), installed at /opt/node/<major>. Part of the image's inputs, so a change makes the launcher report a rebuild.
+   * `dockerfile` (`286`) is a repo-relative path to a committed file of Dockerfile instructions (RUN, ENV, ARG,
+   * COPY --from=<image>), read from the main checkout at build time and placed before the worker user is made;
+   * its bytes are a tag input. `checkDockerfileFragment` checks its content.
    * `parseWorkerImage` in `worker-runtime.ts` is the one reader and validator.
    */
-  worker_image?: { apt?: string[]; rust?: string; node?: string[] };
+  worker_image?: { apt?: string[]; rust?: string; node?: string[]; dockerfile?: string };
   /**
    * `285`: an absolute or `~/` path to a file of `KEY=VALUE` lines, outside the repository and every task
    * worktree, passed to a Docker worker's `docker run` with `--env-file` (no value in argv). Read at every
@@ -311,10 +314,11 @@ export interface MaestroWorkerModelSlice {
 
 /**
  * The `worker-image` slice (`262`): writes only `worker_image`. The caller validates with `parseWorkerImage`
- * first; an empty `apt` and a missing `rust` remove the key.
+ * first; an empty `apt` and a missing `rust` remove the key. `node` and `dockerfile` (`286`) are carried as given,
+ * so a writer that edits only apt and rust passes them through as the file holds them.
  */
 export interface MaestroWorkerImageSlice {
-  worker_image?: { apt?: string[]; rust?: string; node?: string[] };
+  worker_image?: { apt?: string[]; rust?: string; node?: string[]; dockerfile?: string };
 }
 
 /**

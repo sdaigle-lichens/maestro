@@ -60,8 +60,9 @@ version, and a marketplace's content (only its `source` counts).
 - Plugins enabled in the user's settings count too. One that is enabled but missing on the host is
   refused, and `imagePluginProbe` checks the built image.
 - **Credentials are a launch-time mount, never an image input (`285`).** `checkWorkerSecrets` (`worker-runtime.ts`) reads `worker_env_file` and `worker_credentials` before docker. The folder is one whole read-only directory at `/run/maestro-credentials`; a single-file mount would go stale on a host rename. Only the agent run container gets them, not prepare or install. The image's managed settings deny `Read`/`Edit` on that path, so the tag changes once. Same refusal rules as the env file, and a name set by both routes is refused.
-- `worker_image` is checked in `parseWorkerImage` and again in `dockerfileFor`, so its text can't add a
-  Dockerfile instruction. Keep both.
+- `worker_image` text is checked in `parseWorkerImage` and again in `dockerfileFor`. Since `286` the one
+  exception is `worker_image.dockerfile`, a committed fragment of RUN, ENV, ARG and `COPY --from=<image>` lines
+  placed before the user is created (`maestro-architecture`'s hooks sub-concept has the rules). Keep both checks.
 - **Secret files are excluded in three places that must agree**: `SECRET_FILE_PATTERNS` (deny rules),
   `isExcludedName` (the copy filter) and `dockerignoreText`.
 

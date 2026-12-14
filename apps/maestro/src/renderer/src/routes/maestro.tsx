@@ -1625,8 +1625,21 @@ function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
         commas. Rust is an exact version such as <span className="font-mono">1.80.0</span>. A change needs a worker
         image rebuild to take effect. Extra node versions (a <span className="font-mono">node</span> list such as{" "}
         <span className="font-mono">["20"]</span>) are set in the file and installed at{" "}
-        <span className="font-mono">/opt/node/&lt;version&gt;/bin/node</span>; this card keeps them.
+        <span className="font-mono">/opt/node/&lt;version&gt;/bin/node</span>; this card keeps them. A Dockerfile
+        fragment (<span className="font-mono">dockerfile</span>: a committed file of RUN, ENV, ARG and{" "}
+        <span className="font-mono">COPY --from=&lt;image&gt;</span> lines) is also set in the file; this card shows it
+        and keeps it.
       </p>
+      <div className="text-[12px]">
+        Dockerfile fragment:{" "}
+        {saved.dockerfile ? (
+          <span className="font-mono" aria-label="Worker image Dockerfile fragment">
+            {saved.dockerfile}
+          </span>
+        ) : (
+          <span className="text-maestro-muted">none</span>
+        )}
+      </div>
       {saved.invalid && (
         <div role="alert" className="text-[12px] text-maestro-danger">
           The stored value is invalid and is not shown: {saved.invalid}

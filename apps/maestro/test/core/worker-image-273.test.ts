@@ -24,7 +24,7 @@ function spec(extra: Partial<ImageSpec> = {}): ImageSpec {
   };
 }
 
-const withNode = (node: string[]) => withWorkerImage(EMPTY_TOOLCHAIN, { apt: [], rust: null, node });
+const withNode = (node: string[]) => withWorkerImage(EMPTY_TOOLCHAIN, { apt: [], rust: null, node, dockerfile: null });
 
 describe("git 2.42+ and extra node versions in the worker image (273)", () => {
   it("the base image is Debian trixie (bookworm has git 2.39 and backports has no git)", () => {
@@ -85,10 +85,10 @@ describe("git 2.42+ and extra node versions in the worker image (273)", () => {
     expect(diffTagInputs(imageTagInputs(a), imageTagInputs(b)).join("\n")).toContain("toolchain");
   });
 
-  it("an explicit null is the same as absent for apt, rust and node", () => {
-    expect(parseWorkerImage({ apt: null, rust: null, node: null })).toEqual({
+  it("an explicit null is the same as absent for apt, rust, node and dockerfile", () => {
+    expect(parseWorkerImage({ apt: null, rust: null, node: null, dockerfile: null })).toEqual({
       ok: true,
-      setting: { apt: [], rust: null, node: [] },
+      setting: { apt: [], rust: null, node: [], dockerfile: null },
     });
   });
 

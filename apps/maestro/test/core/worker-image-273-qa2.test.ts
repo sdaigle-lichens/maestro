@@ -27,7 +27,7 @@ describe("QA 273 round 2: explicit null parses as absent", () => {
   it("apt, rust and node all null equal the empty setting", () => {
     expect(parseWorkerImage({ apt: null, rust: null, node: null })).toEqual({
       ok: true,
-      setting: { apt: [], rust: null, node: [] },
+      setting: { apt: [], rust: null, node: [], dockerfile: null },
     });
   });
   it("apt null alone and rust null alone", () => {
