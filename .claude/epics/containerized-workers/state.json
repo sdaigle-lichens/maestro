@@ -5874,6 +5874,15 @@
       "subject": "213: reuse the sha256 helper task 307 exports from shared-stamp.ts",
       "file": "inbox/n035-from-agent-hand-offs.md",
       "at": "2026-12-14T00:39:52.515Z"
+    },
+    {
+      "kind": "note",
+      "id": "n036",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-ed95af5b",
+      "subject": "Add worker-worktree to 289's list of relative exclusions",
+      "file": "inbox/n036-from-host-workers.md",
+      "at": "2026-12-14T02:14:54.210Z"
     }
   ],
   "boundaries": {

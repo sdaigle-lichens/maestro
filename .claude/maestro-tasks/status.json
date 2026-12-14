@@ -2076,5 +2076,17 @@
       "306-the-stale-reference-check-does-not-report-a-user-enabled-plugin-skill-as-dangling-when-a-sandboxed-command-cannot-see-the-user-settings-file.md"
     ],
     "epic": "install-update-hygiene"
+  },
+  "310-a-sandboxed-manager-prepares-a-host-worker-s-worktree-itself-without-handing-git-worktree-add-to-the-user.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "309-every-sandboxed-read-of-the-user-settings-files-is-either-checked-or-reported-as-unconfirmed-and-maestro-s-sandbox-setup-offers-read-access-to-them.md"
+    ],
+    "epic": "host-workers"
+  },
+  "311-when-the-project-opts-in-with-guardrails-pnpm-store-the-missing-dependencies-notice-tells-the-agent-to-install-a-worktree-s-pnpm-dependencies-itself-inside-the-sandbox.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "host-workers"
   }
 }

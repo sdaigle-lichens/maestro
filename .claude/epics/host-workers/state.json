@@ -2,9 +2,9 @@
   "slug": "host-workers",
   "created_at": "2026-12-11T23:44:15.226Z",
   "manager": {
-    "name": "maestro-mgr-90c5f993",
-    "set_at": "2026-12-13T01:24:36.473Z",
-    "session_id": "90c5f993-0905-41b2-801f-c371ea0f2606"
+    "name": "maestro-mgr-ed95af5b",
+    "set_at": "2026-12-14T02:06:53.116Z",
+    "session_id": "ed95af5b-0957-491f-b456-38f39bf74003"
   },
   "workers": [
     {
