@@ -105,8 +105,13 @@ describe("fitContext", () => {
   it("moves inline-preferred parts only after every spillable part has moved", () => {
     const spill = part("spill", "S".repeat(400), "spillable", { label: "S" });
     const pref = part("pref", "P".repeat(900), "inline-preferred", { label: "P" });
-    // Budget fits once `spill` is gone, even though `pref` is larger than `spill`.
-    const r = fitContext([spill, pref], { budget: 1_150, spillDir, separator: CONTEXT_SEPARATOR });
+    // Budget fits once `spill` is gone, even though `pref` is larger than `spill`. `317`: the budget is
+    // measured from the pointer `spill` leaves, whose length grows with the temp folder's path (macOS's
+    // /var/folders/... is 33 characters longer than /tmp/...); a fixed 1,150 did not fit there.
+    const budget =
+      pref.text.length + CONTEXT_SEPARATOR.length + spillPointer("S", path.join(spillDir, "spill.md")).length;
+    expect(budget).toBeLessThan(spill.text.length + CONTEXT_SEPARATOR.length + pref.text.length);
+    const r = fitContext([spill, pref], { budget, spillDir, separator: CONTEXT_SEPARATOR });
     expect(r.spilled.map((s) => s.id)).toEqual(["spill"]);
     expect(r.text).toContain("P".repeat(900));
   });

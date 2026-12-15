@@ -4382,6 +4382,13 @@ function rootReal(root) {
 }
 var afterFolderCheck = null;
 var errCode = (err) => err?.code;
+function unlinkEntry(p) {
+  try {
+    import_node_fs20.default.unlinkSync(p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
 function confirmFd(root, p, fd) {
   if (procFd()) {
     let actual = null;
@@ -4514,7 +4521,7 @@ function removeEntry(root, p) {
       throw err;
     }
     if (!st.isDirectory()) {
-      import_node_fs20.default.rmSync(at(name), { force: true });
+      unlinkEntry(at(name));
       return;
     }
     removeContents(root, p);
@@ -4662,7 +4669,7 @@ function repointLink(linkPath, mainRoot, wtPath) {
     if (next === text2) return false;
     const name = import_node_path19.default.basename(linkPath);
     inFolder(wtPath, import_node_path19.default.dirname(linkPath), (at) => {
-      import_node_fs20.default.rmSync(at(name), { force: true });
+      unlinkEntry(at(name));
       import_node_fs20.default.symlinkSync(next, at(name));
     });
     return true;
