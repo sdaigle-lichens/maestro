@@ -6272,12 +6272,70 @@
       "file": "inbox/r213-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
       "at": "2026-12-15T12:40:43.185Z",
       "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r214",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "file": "inbox/r214-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "at": "2026-12-15T12:53:09.627Z",
+      "from": "containerized-workers-213"
+    },
+    {
+      "kind": "ack",
+      "id": "r214",
+      "file": "inbox/r214-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "at": "2026-12-15T12:54:49.987Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r215",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "file": "inbox/r215-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "at": "2026-12-15T12:58:21.371Z",
+      "from": "containerized-workers-213"
+    },
+    {
+      "kind": "ack",
+      "id": "r215",
+      "file": "inbox/r215-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "at": "2026-12-15T12:59:18.970Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r216",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "file": "inbox/r216-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "at": "2026-12-15T12:59:37.668Z",
+      "from": "containerized-workers-213"
+    },
+    {
+      "kind": "ack",
+      "id": "r216",
+      "file": "inbox/r216-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "at": "2026-12-15T13:00:39.997Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r217",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "file": "inbox/r217-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "at": "2026-12-15T13:14:29.183Z",
+      "from": "containerized-workers-213"
     }
   ],
   "boundaries": {
     "base": "e84b315c35aac8d37c90729f84bc4566c951b949"
   },
   "unreachable": {},
+  "merge_turn": {
+    "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+    "base": "72d10d5e2795a109e9ff922d5536820e5e4a949b",
+    "at": "2026-12-15T12:59:19.051Z"
+  },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
       "commit": "f9bad8fdd438a611140581da87bf8e8567ddc568",
@@ -6296,6 +6354,12 @@
       "base": "f78cf3e41db7acfc94c3bff118c661e687137ae5",
       "result": "green",
       "at": "2026-12-15T12:38:50.375Z"
+    },
+    "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md": {
+      "commit": "6a5aee14f353a9057740dca4746320a7bfbf4e62",
+      "base": "72d10d5e2795a109e9ff922d5536820e5e4a949b",
+      "result": "green",
+      "at": "2026-12-15T13:14:02.066Z"
     }
   },
   "suite_attempts": {
