@@ -1,10 +1,10 @@
 ---
 name: plugin-libs-parity
-description: "Explains how src/core reaches the plugin's hook scripts: build-plugin-libs.mjs bundles the eighteen plugin-entries modules into committed CJS under plugins/maestro/scripts/lib, why those bundles are committed rather than built at install time, why the build pins its working directory and tsconfig, why each bundle's export surface must stay a superset of what the hook scripts require(), and why maestro-tasks.cjs is the one hand-maintained exception, and which two bundles must stay free of node:sqlite so their hooks still work on an old node. Use before shipping any change to a src/core module a hook depends on, when an edit to src/core isn't reaching a hook, when git diff shows a spurious bundle diff, when a bundle silently came out non-strict, or before concluding that a plugin script's subcommand or option does not exist."
+description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.60"
-  last-update: 81caa384b9d04169bde1ca00436e2f027ddddc7f
+  version: "3.61"
+  last-update: e1072d2db2b1389d0479e2f482cba022bb751a27
 ---
 
 # Core ↔ plugin parity
@@ -20,6 +20,12 @@ src/core/*.ts  →  src/core/plugin-entries/<name>.ts  →  esbuild  →  plugin
 ```
 
 Regenerate with `pnpm --filter maestro build:plugin-libs`.
+
+What this skill covers, in order: the quiet failure (a stale bundle), the hand-written scripts to
+search before calling a subcommand missing, the export-superset rule, the eighteen entries and which
+are copied into projects, the two bundles (`maestro-session`, `maestro-agent-sync`) that must stay
+free of `node:sqlite`, `maestro-tasks.cjs` as the one hand-maintained lib, the mirror refresh, and
+why the build pins its working directory and tsconfig (a wrong tsconfig silently drops `"use strict"`).
 
 ## This fails quietly — the single most important fact here
 
@@ -495,6 +501,12 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   (`fs`/`path` and `worktree.ts` only), plus `mainCheckoutRoot`, `worktreePathFor` and
   `staleEpicStateMessage` (`epics.ts`). The approval guard hook, `merge-turn` and `tested` call them. The hook keeps the merge stop when
   an older bundle has no `judgeHandedMerge`.
+- `315`: `maestro-epic` adds `isHostTaskWorker` (`epics.ts`: a recorded, unfinished host worker, which now
+  takes the merge turn as a Docker worker does instead of a host rebase). Three hand-written scripts call it
+  behind a `typeof … === "function"` check: `maestro-approval-guard.js`, `maestro-epic.cjs` and
+  `maestro-task-status.cjs`. A stale bundle without the export therefore reads every task as "not a host
+  worker" and silently keeps the pre-`315` host rebase steps; only a rebuild carries the merge turn to host
+  workers. No new imports; the grep stays `0`.
 - `294`: `maestro-session` adds `channelRootRef` (`handoff-channels.ts`, which now imports
   `mainCheckoutRoot` from `worktree.ts`: lanes resolve to the main checkout). Three scripts destructure it,
   and a stale bundle hurts each differently: `maestro-channel-write-guard.js` calls it inside the fail-open
