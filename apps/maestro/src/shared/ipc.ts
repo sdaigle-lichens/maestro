@@ -33,6 +33,7 @@ import type {
   MaestroWorkerImageSlice,
   MaestroWorkerSecretsSlice,
   MaestroWorkerServicesSlice,
+  MaestroWorkerSkipPluginsSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -177,6 +178,7 @@ export type {
   MaestroWorkerImageSlice,
   MaestroWorkerSecretsSlice,
   MaestroWorkerServicesSlice,
+  MaestroWorkerSkipPluginsSlice,
   MaestroOpenClosedManagersSlice,
   MaestroProjectTagsSlice,
   ConfigSlice,
@@ -518,6 +520,16 @@ export interface WorkerServicesData {
   invalid?: string;
 }
 
+/**
+ * `279`: the project's `worker_skip_plugins` as the /maestro page edits it: plugin ids (`name@marketplace`) the
+ * Docker worker image leaves out, in order. Reads never reject: a stored value that fails `parseWorkerSkipPlugins`
+ * reads back empty with its message in `invalid`. `set` re-validates in main and rejects with its message.
+ */
+export interface WorkerSkipPluginsData {
+  plugins: string[];
+  invalid?: string;
+}
+
 /** `181`: the Docker daemon line of the readiness check. */
 export interface WorkerDockerReadiness {
   reachable: boolean;
@@ -634,6 +646,10 @@ export const IPC = {
   // `project:worker-services:set` validates the shape and writes the `worker-services` slice.
   workerServicesData: "data:worker-services",
   workerServicesSet: "project:worker-services:set",
+  // `279`: plugins the Docker worker image leaves out (`worker_skip_plugins`). `data:worker-skip-plugins` reads
+  // them; `project:worker-skip-plugins:set` validates and writes the `worker-skip-plugins` slice.
+  workerSkipPluginsData: "data:worker-skip-plugins",
+  workerSkipPluginsSet: "project:worker-skip-plugins:set",
   // `245`: opening a closed epic manager. `data:open-closed-managers` reads the resolved mode and
   // always-list; `project:open-closed-managers:set` writes the `open-closed-managers` slice (only
   // `open_closed_managers` and `open_closed_managers_always`) and returns what is now stored.
@@ -1030,6 +1046,17 @@ export interface MaestroApi {
        */
       set(value: Omit<WorkerServicesData, "invalid">): Promise<WorkerServicesData>;
     };
+    workerSkipPlugins: {
+      /**
+       * `279`: set the OPEN project's `worker_skip_plugins` (plugin ids the Docker worker image leaves out).
+       * Entries are trimmed and blanks dropped, then validated in main with `parseWorkerSkipPlugins`: a malformed
+       * id or the maestro plugin rejects with its message (naming `worker_skip_plugins`) and writes nothing. An id
+       * no settings file enables is accepted (it has no effect). An empty list removes the key. Saves the
+       * `worker-skip-plugins` slice and nothing else; returns what is now stored. A change to which enabled
+       * plugins are skipped changes the image tag, so the launcher reports a rebuild.
+       */
+      set(value: Omit<WorkerSkipPluginsData, "invalid">): Promise<WorkerSkipPluginsData>;
+    };
     openClosedManagers: {
       /**
        * `245`: set the OPEN project's `open_closed_managers` mode and `open_closed_managers_always`
@@ -1175,6 +1202,8 @@ export interface MaestroApi {
     workerSecrets(): Promise<WorkerSecretsData>;
     /** `287`: the open project's `worker_services`. Never rejects; an invalid stored value reads empty with `invalid`. */
     workerServices(): Promise<WorkerServicesData>;
+    /** `279`: the open project's `worker_skip_plugins`. Never rejects; an invalid stored value reads empty with `invalid`. */
+    workerSkipPlugins(): Promise<WorkerSkipPluginsData>;
     /**
      * `245`: the open project's RESOLVED `open_closed_managers` and `open_closed_managers_always`.
      * Never rejects: no project open, or absent values, read back `{ mode: "ask", always: [] }`.

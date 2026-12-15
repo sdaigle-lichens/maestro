@@ -23,6 +23,7 @@ import {
   workerImageView,
   workerImageSave,
   parseWorkerServices,
+  parseWorkerSkipPlugins,
   resolveManagerApproval,
   resolveOpenClosedManagers,
   resolveAutoSpawnWorkers,
@@ -178,6 +179,7 @@ import type {
   WorkerImageData,
   WorkerSecretsData,
   WorkerServicesData,
+  WorkerSkipPluginsData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -750,6 +752,19 @@ export function registerIpc(): void {
     return { services: parsed.services };
   });
 
+  // `279`: the project's `worker_skip_plugins`, as written. Never rejects: an invalid stored value reads empty
+  // with the `parseWorkerSkipPlugins` message. Whether each id is enabled anywhere is not checked: an id that is
+  // not enabled has no effect on the image.
+  ipcMain.handle(IPC.workerSkipPluginsData, (): WorkerSkipPluginsData => {
+    const projectRoot = currentRoot();
+    if (!projectRoot) return { plugins: [] };
+    const parsed = parseWorkerSkipPlugins(
+      (readConfig(projectRoot) as { worker_skip_plugins?: unknown } | null)?.worker_skip_plugins
+    );
+    if (!parsed.ok) return { plugins: [], invalid: parsed.message };
+    return { plugins: parsed.plugins };
+  });
+
   // `245`: the resolved closed-manager mode and always-list. Never rejects: no project reads the defaults.
   ipcMain.handle(IPC.openClosedManagersData, (): OpenClosedManagersData => {
     const projectRoot = currentRoot();
@@ -968,6 +983,22 @@ export function registerIpc(): void {
     if (!parsed.ok) throw new Error(parsed.message);
     await saveConfig(projectRoot, { sliceType: "worker-services", slice: { worker_services: parsed.services } });
     return { services: parsed.services };
+  });
+
+  // `279`: worker_skip_plugins. Re-validated here with the same `parseWorkerSkipPlugins` the launcher runs; a
+  // malformed id or the maestro plugin rejects with its message and nothing is written.
+  ipcMain.handle(IPC.workerSkipPluginsSet, async (_e, value: { plugins?: unknown }): Promise<WorkerSkipPluginsData> => {
+    const projectRoot = requireProjectRoot();
+    const raw = Array.isArray(value?.plugins)
+      ? value.plugins.map((s: unknown) => (typeof s === "string" ? s.trim() : s)).filter((s: unknown) => s !== "")
+      : value?.plugins;
+    const parsed = parseWorkerSkipPlugins(raw);
+    if (!parsed.ok) throw new Error(parsed.message);
+    await saveConfig(projectRoot, {
+      sliceType: "worker-skip-plugins",
+      slice: { worker_skip_plugins: parsed.plugins },
+    });
+    return { plugins: parsed.plugins };
   });
 
   // `181`: worker runtime + manager approval. One slice write (only those two fields) through the

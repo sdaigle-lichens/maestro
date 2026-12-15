@@ -237,6 +237,14 @@ export interface MaestroConfigV3 {
    */
   worker_services?: string[];
   /**
+   * `279`: plugin ids (`name@marketplace`) the Docker worker image leaves out although a settings file enables
+   * them (UI mods, themes, host-only tools): not pinned, copied, enabled in the image's user settings or reported
+   * missing, so they never refuse a launch and never change the image tag. `@builtin` plugins are always left
+   * out and need no entry. The maestro plugin cannot be listed. `parseWorkerSkipPlugins` in `worker-runtime.ts`
+   * is the one reader and validator.
+   */
+  worker_skip_plugins?: string[];
+  /**
    * `245`: what a manager does after sending a `--needs-reply` note to an epic whose manager is not
    * live: "ask" the user (default; absent or any unknown value reads as "ask"), "auto" open it, or
    * "never" (the note waits). Written by the `open-closed-managers` slice;
@@ -347,6 +355,14 @@ export interface MaestroWorkerServicesSlice {
 }
 
 /**
+ * The `worker-skip-plugins` slice (`279`): writes only `worker_skip_plugins`. The caller validates with
+ * `parseWorkerSkipPlugins` first; an empty list removes the key.
+ */
+export interface MaestroWorkerSkipPluginsSlice {
+  worker_skip_plugins?: string[];
+}
+
+/**
  * The `worker-runtime` slice (`181`): writes only `worker_runtime` and `manager_approval`. "host"
  * removes `worker_runtime` (host is the default, so a host project's file stays as it was); `false`
  * removes `manager_approval`. Anything else is read as "host" / `false`, the same strictness as the
@@ -414,6 +430,7 @@ export type ConfigSlice =
   | { sliceType: "worker-image"; slice: MaestroWorkerImageSlice }
   | { sliceType: "worker-secrets"; slice: MaestroWorkerSecretsSlice }
   | { sliceType: "worker-services"; slice: MaestroWorkerServicesSlice }
+  | { sliceType: "worker-skip-plugins"; slice: MaestroWorkerSkipPluginsSlice }
   | { sliceType: "open-closed-managers"; slice: MaestroOpenClosedManagersSlice }
   | { sliceType: "manager-spawn"; slice: MaestroManagerSpawnSlice }
   | { sliceType: "manager-channels"; slice: MaestroManagerChannelsSlice }

@@ -233,6 +233,12 @@ function workerImageOf(root) {
   }
 }
 
+// `279`: the project's `worker_skip_plugins` (plugin ids the image leaves out), as written. `gatherImageSpec`
+// validates it, so a malformed list, or one naming the maestro plugin, fails before docker is touched.
+function workerSkipPluginsOf(root) {
+  return readMaestroJson(root)?.worker_skip_plugins;
+}
+
 // The project's maestro.json, or null when it is missing or not JSON.
 function readMaestroJson(root) {
   try {
@@ -301,6 +307,7 @@ function specFor(root, extraPackages) {
     gathered = rt.gatherImageSpec(root, {
       verifyCommand: verifyCommandOf(root),
       workerImage: workerImageOf(root),
+      workerSkipPlugins: workerSkipPluginsOf(root),
       home: os.homedir(),
       uid: process.getuid(),
       gid: process.getgid(),
@@ -370,6 +377,7 @@ function currentTagOrNull() {
     const { spec, missing } = rt.gatherImageSpec(root, {
       verifyCommand: verifyCommandOf(root),
       workerImage: workerImageOf(root),
+      workerSkipPlugins: workerSkipPluginsOf(root),
       home: os.homedir(),
       uid: process.getuid(),
       gid: process.getgid(),

@@ -182,6 +182,11 @@ function mergeSlice(current, input) {
     const kept = [...new Set(names.map((n) => typeof n === "string" ? n.trim() : "").filter(Boolean))];
     if (kept.length) next.worker_services = kept;
     else delete next.worker_services;
+  } else if (input.sliceType === "worker-skip-plugins") {
+    const ids = Array.isArray(input.slice.worker_skip_plugins) ? input.slice.worker_skip_plugins : [];
+    const kept = [...new Set(ids.map((n) => typeof n === "string" ? n.trim() : "").filter(Boolean))];
+    if (kept.length) next.worker_skip_plugins = kept;
+    else delete next.worker_skip_plugins;
   } else if (input.sliceType === "worker-runtime") {
     const inManager = input.slice.approvals_in_manager;
     if (inManager === true) next.approvals_in_manager = true;
