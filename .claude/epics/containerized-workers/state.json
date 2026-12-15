@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-54a09c28",
-    "set_at": "2026-12-15T12:12:10.227Z",
-    "session_id": "54a09c28-6809-4483-9d3a-004083afdad2"
+    "name": "maestro-mgr-5b912015",
+    "set_at": "2026-12-15T16:18:13.135Z",
+    "session_id": "5b912015-7652-4457-9947-238e6aa6a147"
   },
   "workers": [
     {
@@ -568,6 +568,26 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-15T14:43:09.865Z"
+    },
+    {
+      "name": "containerized-workers-299",
+      "task": "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "pane": "wR:p2Y",
+      "added_at": "2026-12-15T16:26:37.585Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-289",
+      "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+      "pane": "wR:p2Z",
+      "added_at": "2026-12-15T16:49:08.378Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -6392,6 +6412,87 @@
       "file": "inbox/r221-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
       "at": "2026-12-15T14:41:24.624Z",
       "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "review",
+      "id": "m062",
+      "task": "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.review.md",
+      "at": "2026-12-15T16:47:58.007Z",
+      "from": "containerized-workers-299"
+    },
+    {
+      "kind": "verdict",
+      "id": "m062",
+      "task": "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T16:48:07.693Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r222",
+      "task": "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "file": "inbox/r222-299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "at": "2026-12-15T17:13:13.358Z",
+      "from": "containerized-workers-299"
+    },
+    {
+      "kind": "review",
+      "id": "m063",
+      "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.review.md",
+      "at": "2026-12-15T17:15:05.056Z",
+      "from": "containerized-workers-289"
+    },
+    {
+      "kind": "ack",
+      "id": "r222",
+      "file": "inbox/r222-299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "at": "2026-12-15T17:17:22.764Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "verdict",
+      "id": "m063",
+      "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T17:17:37.717Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r223",
+      "task": "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "file": "inbox/r223-299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "at": "2026-12-15T17:17:44.648Z",
+      "from": "containerized-workers-299"
+    },
+    {
+      "kind": "ack",
+      "id": "r223",
+      "file": "inbox/r223-299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "at": "2026-12-15T17:17:52.951Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r224",
+      "task": "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "file": "inbox/r224-299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "at": "2026-12-15T17:18:06.521Z",
+      "from": "containerized-workers-299"
+    },
+    {
+      "kind": "ack",
+      "id": "r224",
+      "file": "inbox/r224-299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
+      "at": "2026-12-15T17:18:39.552Z",
+      "by": "maestro-mgr-5b912015"
     }
   ],
   "boundaries": {
