@@ -54,3 +54,4 @@ This is code (core landing settings, the hand-written task-status and epic scrip
 ## Manager direction
 
 - 2026-12-11: task 288 makes a Docker worker's host merge run no project command, because a merge may run with no user present. The teardown is a project command run by that merge, so follow the rule 288 records in the landing doc for it, never the branch's own `maestro.json`.
+- 2026-12-14 (worker-services n038): worker-services 287 (per-worker compose sidecars) has merged (7986d717) by the user's decision. It changes `finish-worker` in maestro-epic.cjs: it removes the worker's compose service project (with volumes) BEFORE the worktree step, and prunes service projects of unrecorded workers. Build on it and keep this order in `removeTaskCheckout`: service removal, then this task's teardown, then the worktree removal (or record a different order with a reason in the done report).

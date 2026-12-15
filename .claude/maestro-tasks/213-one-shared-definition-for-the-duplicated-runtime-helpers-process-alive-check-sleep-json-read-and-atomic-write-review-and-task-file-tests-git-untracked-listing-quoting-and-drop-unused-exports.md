@@ -50,3 +50,19 @@ Every shared helper must live in a module that imports only node fs/path/child_p
 ## Blocked by
 
 - `212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md`
+
+## Manager direction
+
+Added 2026-12-14 from other epics' end-of-epic refactor scouts (notes n033, n034, n035, n039; n034 and n039 agreed by the user in those epics). These join the scope above:
+
+12. **worktree.ts always-quote copy (n034, user-agreed).** worktree.ts has a private `shq` byte-identical to worker-runtime.ts's always-quote `shellQuote` (item 6's distinct-name helper). worker-runtime.ts imports worktree.ts, so worktree.ts must NOT import from worker-runtime.ts (cycle): move the always-quote helper into the shared fs-only module this task owns, and have both import it from there.
+13. **gitdir read (n034, user-agreed).** worktree.ts reads a `.git` file with `/^gitdir:\s*(.+?)\s*$/m` twice (`mainCheckoutRoot`, `brokenRegistrations`), and worker-runtime.ts has the same regex (n033). Fold into one small helper as part of item 7.
+14. **taskStem (n033, optional).** merge-trust.ts and manager-approval.ts each define `taskStem`; share one if they are really equivalent.
+15. **sha256 (n035).** Task 307 (agent-hand-offs) has merged: `sha256(text)` is exported from `shared-stamp.ts`. Reuse it; add no second sha256 helper.
+16. **session-title CLAUDE_CONFIG_DIR (n039, user-agreed; a small behaviour fix, not only a dedup).** `session-title.ts` `claudeHome` re-derives the config folder as `CLAUDE_CONFIG_DIR || ~/.claude` without the `~` expansion and `path.resolve` of `userConfigDirs(env).configDir` in `user-settings-files.ts`. Call that instead, with a test using a `~`-prefixed value.
+
+Item 1 note (n033): inside a container the main process is often pid 1; check that the chosen pid rule is right there too.
+
+Extra acceptance criteria: worktree.ts has no private copy of the always-quote helper or of the gitdir read, and a search finds one definition of each; no new sha256 helper; session titles resolve under a `~`-prefixed `CLAUDE_CONFIG_DIR`.
+
+Extra touched surfaces: `merge-trust.ts`, `session-title.ts`, `user-settings-files.ts`. Overlap: 307 already merged (no order needed); the version and libs overlap every open plugin task, whoever merges second brings in main, rebuilds and takes the next patch.

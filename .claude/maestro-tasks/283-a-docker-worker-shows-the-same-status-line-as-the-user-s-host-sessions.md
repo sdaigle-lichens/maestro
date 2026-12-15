@@ -31,3 +31,7 @@ A Docker worker never sees the user's own Claude settings: the image's user sett
 ## Blocked by
 
 None — can start immediately
+
+## Manager direction
+
+**2026-12-14, from worker-services (n037).** worker-services task 285 (opt-in temporary credentials for Docker workers: `worker_env_file`, `worker_credentials`) has merged (8bbebdca), and 287 (compose sidecars) after it. 285 changed the same surfaces (worker-runtime.ts workerRunArgs and managed settings, the image tag, the config model and `/maestro` page, the launcher, plugin.json, libs and mirrors). Bring in main before you build on those. Do NOT write a passage saying a Docker worker carries no credential from the host: 285's opt-in rule ("Secrets in a worker" in `plugins/maestro/skills/maestro-install/references/herdr.md`) is now the truth; keep any status-line wording consistent with it.

@@ -60,6 +60,7 @@ The change spans the launcher's source in the app's core and its plugin entry, t
 - 222 merges before this task; rebase onto it
 - 283 (containerSettingsOverride, workerRunArgs): parallel OK, the second to merge rebases. Its status-line check reads "either project settings file", which become the worktree's after this task: whoever merges second points it at the right files
 - 294 fixes the channel split for sessions in a linked worktree and blocks this one
+- host-workers 300 (merged 57d47c32) changed the same hook, `maestro-inject-agent-context.js` (part 7's worktree and Docker notes): build on it and keep 300's size test green (the injected text stays under Claude Code's hook-output limit, every HANDOFF label present) (n030, user's decision 2026-12-13)
 
 ## Manager direction
 

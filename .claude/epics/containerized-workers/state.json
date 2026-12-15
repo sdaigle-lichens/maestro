@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-cf324b43",
-    "set_at": "2026-12-12T16:06:09.748Z",
-    "session_id": "cf324b43-ae4d-4fc8-be6c-ccf1859b85cc"
+    "name": "maestro-mgr-903d7ee2",
+    "set_at": "2026-12-15T01:45:08.276Z",
+    "session_id": "903d7ee2-10c9-4821-b188-57ce93d70a2a"
   },
   "workers": [
     {
@@ -5928,6 +5928,118 @@
       "subject": "315 landed: 289 bumps above 0.16.81",
       "file": "inbox/n041-from-host-workers.md",
       "at": "2026-12-15T01:07:40.748Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r202",
+      "file": "inbox/r202-297-in-its-merge-turn-a-docker-worker-can-bring-the-handed-default-branch-commit-into-its-own-branch-under-its-commit-approval.md",
+      "at": "2026-12-15T01:47:12.329Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "r203",
+      "file": "inbox/r203-295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md",
+      "at": "2026-12-15T01:47:12.402Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "r204",
+      "file": "inbox/r204-295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md",
+      "at": "2026-12-15T01:47:12.476Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "r205",
+      "file": "inbox/r205-298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md",
+      "at": "2026-12-15T01:47:12.551Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n030",
+      "file": "inbox/n030-from-host-workers.md",
+      "at": "2026-12-15T01:47:12.619Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n031",
+      "file": "inbox/n031-from-host-workers.md",
+      "at": "2026-12-15T01:47:12.698Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n032",
+      "file": "inbox/n032-from-host-workers.md",
+      "at": "2026-12-15T01:47:12.768Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n033",
+      "file": "inbox/n033-from-manager-worker-messaging.md",
+      "at": "2026-12-15T01:47:12.846Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n034",
+      "file": "inbox/n034-from-agent-hand-offs.md",
+      "at": "2026-12-15T01:47:12.920Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n035",
+      "file": "inbox/n035-from-agent-hand-offs.md",
+      "at": "2026-12-15T01:47:12.997Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n036",
+      "file": "inbox/n036-from-host-workers.md",
+      "at": "2026-12-15T01:47:13.067Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n037",
+      "file": "inbox/n037-from-worker-services.md",
+      "at": "2026-12-15T01:47:13.143Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n038",
+      "file": "inbox/n038-from-worker-services.md",
+      "at": "2026-12-15T01:47:13.214Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n039",
+      "file": "inbox/n039-from-host-workers.md",
+      "at": "2026-12-15T01:47:13.288Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n040",
+      "file": "inbox/n040-from-host-workers.md",
+      "at": "2026-12-15T01:47:13.354Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "ack",
+      "id": "n041",
+      "file": "inbox/n041-from-host-workers.md",
+      "at": "2026-12-15T01:47:13.430Z",
+      "by": "maestro-mgr-903d7ee2"
     }
   ],
   "boundaries": {

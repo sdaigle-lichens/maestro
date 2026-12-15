@@ -55,6 +55,10 @@ This is security code: run the guard-design skill, including its adversarial rev
 
 291 is now documentation only and does not change the settings copy, so there is nothing of 291's to rebase onto in the code.
 
+**2026-12-14, from host-workers (n036, n040, n041).**
+- host-workers task 310 adds a new relative exclusion, `node .claude/scripts/maestro-task-status.cjs worker-worktree *`. Include it in this task's list of exclusions moved to a protected copy. 310 is blocked by install-update-hygiene 309: whichever of 289 and 310 merges second makes sure it is covered.
+- host-workers 314 (451b6e78) and 315 (e197e6fc) have landed: they change landing-guards.ts, landing-plan.ts, landing.ts, rebase-guard.ts, merge-turn-gate.ts, epics.ts, maestro-task-status.cjs, maestro-epic.cjs and maestro-approval-guard.js, and the plugin is at 0.16.81 or later. Start from current main; bump above whatever main holds at your landing.
+
 ## Blocked by
 
 - `218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md`
