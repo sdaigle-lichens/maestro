@@ -15,7 +15,30 @@ export interface ShellCommand {
   piped: ShellCommand[];
   /** The commands of the process substitutions, `<(...)`, it is given. */
   substituted: ShellCommand[];
+  /** `316`: targets of `>`, `>>`, `>|` and `&>` redirections. */
+  outputs?: string[];
+  /**
+   * `316`: the command reads a pipe: it stands after a `|` (even when what is piped is a group or subshell, which
+   * `piped` does not hold), or inside a group, subshell or loop that stands after one (`x | (true; bash)`).
+   */
+  pipedIn?: boolean;
+  /** `316`: the words built by a `$(...)`, backtick or process substitution. */
+  substitutedWords?: string[];
+  /** `316`: the words (here-strings included) holding a parameter expansion: `$X`, `${...}`, `$1`, `$@`. */
+  parameterWords?: string[];
+  /**
+   * `316`: the words (here-strings and input names included) the shell decodes before use: a `$'...'` holding a
+   * backslash escape (`$'\x62ash'`), or a `$"..."`. Kept as written, escapes undecoded.
+   */
+  decodedWords?: string[];
 }
+
+/** `316`: what may follow a `$` to make a parameter expansion. */
+const PARAMETER = /[A-Za-z_{0-9@*#?$!-]/;
+
+/** `316`: the words that open and close a compound command, for what a piped-in group feeds. */
+const OPENS = /^(?:\{|while|until|if|for|case|select)$/;
+const CLOSES = /^(?:\}|done|fi|esac)$/;
 
 /** Every simple command in `text`, those inside substitutions and subshells included. */
 /** An argument that is program text rather than one plain word. */
@@ -42,15 +65,37 @@ export function shellCommands(text: string): ShellCommand[] {
 
 /** Read from `start` up to the unmatched `closer` (`)`, a backtick, or none); returns the next index. */
 function read(text: string, start: number, closer: "" | ")" | "`", out: ShellCommand[]): number {
-  const fresh = (piped: ShellCommand[] = []): ShellCommand => ({
+  const fresh = (piped: ShellCommand[] = [], pipedIn = false): ShellCommand => ({
     words: [],
     inputs: [],
     heredocs: [],
     piped,
     substituted: [],
+    outputs: [],
+    pipedIn,
+    substitutedWords: [],
+    parameterWords: [],
+    decodedWords: [],
   });
   let command = fresh();
   let word: string | null = null;
+  let wordSubstituted = false;
+  let wordParameter = false;
+  let wordDecoded = false;
+  /** A `|` ended the last command, and no command has stood since (`x | (`, `x |\n`). */
+  let pendingPipe = false;
+  /** The open groups and loops, and those of them that stand after a `|`: everything inside reads the pipe. */
+  let groups = 0;
+  const fedGroups: number[] = [];
+  const feeding = () => pendingPipe || fedGroups.length > 0;
+  const open = () => {
+    groups += 1;
+    if (command.pipedIn) fedGroups.push(groups);
+  };
+  const close = () => {
+    if (fedGroups.at(-1) === groups) fedGroups.pop();
+    groups = Math.max(0, groups - 1);
+  };
   let redirect: "" | "in" | "out" | "here" | "doc" = "";
   let waiting: { delimiter: string; command: ShellCommand }[] = [];
   let depth = 0;
@@ -61,11 +106,19 @@ function read(text: string, start: number, closer: "" | ")" | "`", out: ShellCom
   };
   const endWord = () => {
     if (word === null) return;
+    if (wordParameter) command.parameterWords?.push(word);
+    if (wordDecoded) command.decodedWords?.push(word);
+    wordParameter = false;
+    wordDecoded = false;
     if (redirect === "in") command.inputs.push(word);
     else if (redirect === "here") command.heredocs.push(word);
     else if (redirect === "doc") waiting.push({ delimiter: word, command });
-    else if (redirect === "") command.words.push(word);
+    else if (redirect === "") {
+      command.words.push(word);
+      if (wordSubstituted) command.substitutedWords?.push(word);
+    } else if (redirect === "out") command.outputs?.push(word);
     word = null;
+    wordSubstituted = false;
     redirect = "";
   };
   const endCommand = (pipe = false) => {
@@ -73,11 +126,19 @@ function read(text: string, start: number, closer: "" | ")" | "`", out: ShellCom
     redirect = "";
     const used = command.words.length || command.inputs.length || command.heredocs.length;
     const waited = waiting.some((w) => w.command === command);
-    if (used || waited) out.push(command);
-    command = fresh(pipe && (used || waited) ? [...command.piped, command] : []);
+    if (used || waited) {
+      out.push(command);
+      const first = command.words[0] ?? "";
+      if (OPENS.test(first)) open();
+      else if (CLOSES.test(first)) close();
+      pendingPipe = pipe;
+    } else pendingPipe ||= pipe;
+    // `316`: what follows a `|` reads it, also after a group or a line break (`(cat f) | bash`, `a |\nb`).
+    command = fresh(pipe && (used || waited) ? [...command.piped, command] : [], feeding());
   };
   const substitution = (from: number, end: ")" | "`") => {
     add("$");
+    wordSubstituted = true;
     return read(text, from, end, out);
   };
   /** The bodies of the pending here-documents, which begin at `from`. */
@@ -121,12 +182,30 @@ function read(text: string, start: number, closer: "" | ")" | "`", out: ShellCom
           i += 2;
         } else if (text[i] === "$" && text[i + 1] === "(") i = substitution(i + 2, ")");
         else if (text[i] === "`") i = substitution(i + 1, "`");
-        else add(text[i++] as string);
+        else {
+          if (text[i] === "$" && PARAMETER.test(text[i + 1] ?? "")) wordParameter = true;
+          add(text[i++] as string);
+        }
       }
       i += 1;
     } else if (c === "$" && next === "(") i = substitution(i + 2, ")");
-    else if (c === "$" && (next === "'" || next === '"')) i += 1;
-    else if (c === "`") i = substitution(i + 1, "`");
+    else if (c === "$" && next === "'") {
+      // `316`: ANSI-C quoting. `\'` does not end it; a backslash escape makes the word one the shell decodes.
+      let end = i + 2;
+      while (end < text.length && text[end] !== "'") end += text[end] === "\\" ? 2 : 1;
+      const body = text.slice(i + 2, Math.min(end, text.length));
+      if (body.includes("\\")) wordDecoded = true;
+      add(body);
+      i = end + 1;
+    } else if (c === "$" && next === '"') {
+      // `316`: a locale-translated string: the shell may replace its text.
+      wordDecoded = true;
+      i += 1;
+    } else if (c === "$" && next !== undefined && PARAMETER.test(next)) {
+      wordParameter = true;
+      add(c);
+      i += 1;
+    } else if (c === "`") i = substitution(i + 1, "`");
     else if (c === "#" && word === null) {
       const newline = text.indexOf("\n", i);
       i = newline === -1 ? text.length : newline;
@@ -150,10 +229,25 @@ function read(text: string, start: number, closer: "" | ")" | "`", out: ShellCom
     } else if (c === "|") {
       endCommand(next !== "|");
       i += next === "|" || next === "&" ? 2 : 1;
+    } else if (c === "(" && word !== null && /[@+?*!]$/.test(word)) {
+      // `316`: an extglob (`@(a|b)`, live under `shopt -s extglob`) or a zsh glob qualifier (`*(.)`) is part of
+      // the word, not a subshell. Kept as written up to its balanced `)`, for the guard to refuse it.
+      let level = 0;
+      do {
+        if (text[i] === "(") level += 1;
+        else if (text[i] === ")") level -= 1;
+        add(text[i] as string);
+        i += 1;
+      } while (i < text.length && level > 0);
     } else if (c === ";" || c === "&" || c === "(" || c === ")") {
       if (c === "(") depth += 1;
       if (c === ")") depth -= 1;
       endCommand();
+      if (c === "(") open();
+      if (c === ")") {
+        close();
+        command.pipedIn = feeding();
+      }
       i += 1;
     } else {
       add(c);

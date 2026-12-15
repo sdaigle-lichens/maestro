@@ -368,6 +368,7 @@ __export(maestro_session_exports, {
   worktreeBranchFor: () => worktreeBranchFor,
   worktreeHolders: () => worktreeHolders,
   worktreePathFor: () => worktreePathFor,
+  writeAtomic: () => writeAtomic,
   writeFileNoFollow: () => writeFileNoFollow,
   writeHeartbeatPid: () => writeHeartbeatPid,
   writeSession: () => writeSession,
@@ -6043,21 +6044,44 @@ function afterFailedRemoval(root, branch, teardown, flag = "-d") {
 var import_node_path25 = __toESM(require("node:path"), 1);
 
 // src/core/shell-commands.ts
+var PARAMETER = /[A-Za-z_{0-9@*#?$!-]/;
+var OPENS = /^(?:\{|while|until|if|for|case|select)$/;
+var CLOSES = /^(?:\}|done|fi|esac)$/;
 function shellCommands(text2) {
   const out = [];
   read(text2, 0, "", out);
   return out;
 }
 function read(text2, start, closer, out) {
-  const fresh2 = (piped = []) => ({
+  const fresh2 = (piped = [], pipedIn = false) => ({
     words: [],
     inputs: [],
     heredocs: [],
     piped,
-    substituted: []
+    substituted: [],
+    outputs: [],
+    pipedIn,
+    substitutedWords: [],
+    parameterWords: [],
+    decodedWords: []
   });
   let command = fresh2();
   let word = null;
+  let wordSubstituted = false;
+  let wordParameter = false;
+  let wordDecoded = false;
+  let pendingPipe = false;
+  let groups = 0;
+  const fedGroups = [];
+  const feeding = () => pendingPipe || fedGroups.length > 0;
+  const open = () => {
+    groups += 1;
+    if (command.pipedIn) fedGroups.push(groups);
+  };
+  const close = () => {
+    if (fedGroups.at(-1) === groups) fedGroups.pop();
+    groups = Math.max(0, groups - 1);
+  };
   let redirect = "";
   let waiting = [];
   let depth = 0;
@@ -6067,11 +6091,19 @@ function read(text2, start, closer, out) {
   };
   const endWord = () => {
     if (word === null) return;
+    if (wordParameter) command.parameterWords?.push(word);
+    if (wordDecoded) command.decodedWords?.push(word);
+    wordParameter = false;
+    wordDecoded = false;
     if (redirect === "in") command.inputs.push(word);
     else if (redirect === "here") command.heredocs.push(word);
     else if (redirect === "doc") waiting.push({ delimiter: word, command });
-    else if (redirect === "") command.words.push(word);
+    else if (redirect === "") {
+      command.words.push(word);
+      if (wordSubstituted) command.substitutedWords?.push(word);
+    } else if (redirect === "out") command.outputs?.push(word);
     word = null;
+    wordSubstituted = false;
     redirect = "";
   };
   const endCommand = (pipe = false) => {
@@ -6079,11 +6111,18 @@ function read(text2, start, closer, out) {
     redirect = "";
     const used = command.words.length || command.inputs.length || command.heredocs.length;
     const waited = waiting.some((w) => w.command === command);
-    if (used || waited) out.push(command);
-    command = fresh2(pipe && (used || waited) ? [...command.piped, command] : []);
+    if (used || waited) {
+      out.push(command);
+      const first = command.words[0] ?? "";
+      if (OPENS.test(first)) open();
+      else if (CLOSES.test(first)) close();
+      pendingPipe = pipe;
+    } else pendingPipe ||= pipe;
+    command = fresh2(pipe && (used || waited) ? [...command.piped, command] : [], feeding());
   };
   const substitution = (from, end) => {
     add2("$");
+    wordSubstituted = true;
     return read(text2, from, end, out);
   };
   const bodies = (from) => {
@@ -6125,12 +6164,28 @@ function read(text2, start, closer, out) {
           i += 2;
         } else if (text2[i] === "$" && text2[i + 1] === "(") i = substitution(i + 2, ")");
         else if (text2[i] === "`") i = substitution(i + 1, "`");
-        else add2(text2[i++]);
+        else {
+          if (text2[i] === "$" && PARAMETER.test(text2[i + 1] ?? "")) wordParameter = true;
+          add2(text2[i++]);
+        }
       }
       i += 1;
     } else if (c === "$" && next === "(") i = substitution(i + 2, ")");
-    else if (c === "$" && (next === "'" || next === '"')) i += 1;
-    else if (c === "`") i = substitution(i + 1, "`");
+    else if (c === "$" && next === "'") {
+      let end = i + 2;
+      while (end < text2.length && text2[end] !== "'") end += text2[end] === "\\" ? 2 : 1;
+      const body = text2.slice(i + 2, Math.min(end, text2.length));
+      if (body.includes("\\")) wordDecoded = true;
+      add2(body);
+      i = end + 1;
+    } else if (c === "$" && next === '"') {
+      wordDecoded = true;
+      i += 1;
+    } else if (c === "$" && next !== void 0 && PARAMETER.test(next)) {
+      wordParameter = true;
+      add2(c);
+      i += 1;
+    } else if (c === "`") i = substitution(i + 1, "`");
     else if (c === "#" && word === null) {
       const newline = text2.indexOf("\n", i);
       i = newline === -1 ? text2.length : newline;
@@ -6153,10 +6208,23 @@ function read(text2, start, closer, out) {
     } else if (c === "|") {
       endCommand(next !== "|");
       i += next === "|" || next === "&" ? 2 : 1;
+    } else if (c === "(" && word !== null && /[@+?*!]$/.test(word)) {
+      let level = 0;
+      do {
+        if (text2[i] === "(") level += 1;
+        else if (text2[i] === ")") level -= 1;
+        add2(text2[i]);
+        i += 1;
+      } while (i < text2.length && level > 0);
     } else if (c === ";" || c === "&" || c === "(" || c === ")") {
       if (c === "(") depth += 1;
       if (c === ")") depth -= 1;
       endCommand();
+      if (c === "(") open();
+      if (c === ")") {
+        close();
+        command.pipedIn = feeding();
+      }
       i += 1;
     } else {
       add2(c);
@@ -7527,6 +7595,7 @@ function meetingNotice(meeting, agentType) {
   worktreeBranchFor,
   worktreeHolders,
   worktreePathFor,
+  writeAtomic,
   writeFileNoFollow,
   writeHeartbeatPid,
   writeSession,
