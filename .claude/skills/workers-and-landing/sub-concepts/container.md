@@ -27,6 +27,9 @@ A later mount wins over an earlier one, so moving a line in `workerMounts` chang
   `GIT_REQUIRED_DIRS` are created first.
 - **`worktreeAdminDir` does not trust the worktree's `.git` file**, which the agent can write. It checks
   the entry's name and its back-pointer. No entry of its own means a throw, unless the container runs no agent.
+  `317`: the folders are compared by realpath, and the answer is spelled under the given root, so a repository
+  reached through a symlink (macOS `/tmp` is `/private/tmp`) launches. Known, unhandled: a host worktree created
+  through a symlinked root and then mounted into a container.
 - **The `reference-transaction` hook** lets a worker move only its own branch, plus the stash, rewritten,
   bisect and worktree refs. It never replaces a user's own hook; in that case other branches are not
   protected. A "Read-only file system" message about `packed-refs.lock` is expected.
