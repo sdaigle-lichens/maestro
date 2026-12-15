@@ -34,7 +34,7 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 
 | # | Bypass | Rule that closed it | Where |
 | --- | --- | --- | --- |
-| 1 | A lookalike of the epic CLI, trusted by its file name | A shipped script counts as the plugin's own only when its bytes equal a trusted copy AND it sits in a trusted place. The name is never enough. | `isRealShippedScript`, `sourceScriptFolders` (task 260) |
+| 1 | A lookalike of the epic CLI, trusted by its file name | A shipped script counts as the plugin's own only when its bytes equal a trusted copy AND it sits in a trusted place. The name is never enough. A local-directory marketplace's source folder has its own rule, below. | `isRealShippedScript`, `sourceScriptFolders` (task 260) |
 | 2 | Comment markers inside string literals fool the comment stripping | Strip only comments that are certainly comments, per language. A text with a template literal, triple-quoted string, heredoc or backslash-continued line is not stripped at all. | `withoutComments` |
 | 3 | A copy of the CLI trusted from an ancestor folder | Trusted places are the guard's own folder, its parent, its `lib` sibling and the installed plugin's scripts folder. Never a folder further up: the project root is writable. | `realScriptPlaces` |
 | 4 | A line comment ended by a lone carriage return, U+2028 or U+2029 | Those end a JS or Python line comment, but the line regexes see only the newline. A text containing any of them is judged whole, never stripped. | `withoutComments` |
@@ -46,7 +46,10 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 
 **Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 
-**A directory-marketplace source folder (row 1, `sourceFolderTrust`).** A script in the source repo's `plugins/maestro/scripts` is trusted only when it AND every file of its `lib` are byte-identical to ONE cache copy, never a mix of two. The cache copies that count: the one `installed_plugins.json` records, and the one built for the source `plugin.json`'s own version (`sourceVersionCache`, a sibling folder under the same cache directory). A directory marketplace's update builds the new version's cache but leaves the record on the old folder, so the record alone would distrust a matching source. The version is session-writable text: it only chooses among cache folders (a plain version name, no `..`), and trust is still byte equality with a copy the session cannot write.
+**Directory-marketplace source (`260`, widened in 0.16.89).** A script run from the marketplace's source folder is trusted only against an installed cache copy (`sourceFolderTrust`). Two cache copies count: the one `installed_plugins.json` records, and the one for the version in the source's own `plugin.json` (`sourceVersionCache`), because a plugin update builds the new cache folder but leaves the record on the old one. Keep both limits:
+
+- The source's version is session-writable text, so it only chooses a folder: a plain version name, beside the recorded install. Byte equality still decides.
+- The script and every file in its `lib` must match the SAME copy, never a mix of two.
 
 **Hidden user settings withhold the helper (`309`).** `advanceHelperFor` reads the user settings files (`settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`) through `maestro-task-status.cjs user-settings`, one file at a time. A file the sandbox hides makes prepare write no helper entry and print `advanceWhy`, never an empty read. The per-file rule: a sandboxed ENOENT is `absent` only when the MAIN checkout's `.claude/settings.local.json` lists that file in `sandbox.filesystem.allowRead` (a worktree's copy does not count); otherwise it is `hidden`. Outside the sandbox nothing changes. If the `user-settings` spawn fails, every file counts as hidden.
 
@@ -103,8 +106,7 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 | Code a test runner executes without naming its file | The guard judges named files only. |
 | A script run directly (`./run.sh`) rather than through an interpreter | The guard reads a file only when an interpreter runs it (node, bash, python and the like); a file executed directly is not read. |
 | A path containing a dollar sign | The guard fails open for it (hooks.md lists it). |
-| A shipped script is writable by the session, so it can change between check and run (task 260) | Only the installed cache copies are the reference (the recorded one, or the one for the source's own version), and the source folder is writable. |
-| A source folder ahead of every cache copy (edited after the install, or bumped without an update) is judged by its text | Trust is byte equality with a cache copy; update the plugin to restore it. |
+| A shipped script is writable by the session, so it can change between check and run (task 260) | Only the installed cache copies are the reference, and the source folder is writable. |
 | Writable folders are read from settings at prepare time only; `--add-dir` or `/add-dir` at launch or mid-session is not seen. Claude Code also merges main's `settings.local.json` into a worktree session at start (observed), so a grant added there after prepare is open to the worker (inferred, not tested) | Settings are the only grant source readable before launch. Prepare fails closed on what it can read. Neither is a boundary: see the probe record below. |
 | The excluded helper's path names the plugin version, so a plugin update stops it until prepare runs again | Fail closed: nothing runs from a stale path. |
 | A symlink swapped in after the helper's checks can take one fixed reflog line (macOS) | Git appends through a symlink, but the line is fixed text with a fixed identity, so nothing the worker wrote is logged. |
@@ -185,13 +187,12 @@ Consequence: task 291 is documentation only: no change to the prepare command, t
    its decision. Existing examples: `approval-guard-228-real-cli.test.ts` and `approval-guard-260-hook.test.ts` under `apps/maestro/test/core/`.
 4. **One test per bypass row.** Each row in the table above gets a regression test that fails without its rule.
 5. **A sandbox-excluded helper is tested like a guard.** It runs outside the sandbox, so its tests must cover a worker-writable `.git` file, a repointed admin back-pointer, a planted script at the excluded path, a renamed ancestor folder holding a planted script, and extra or differing arguments, each refused. Also assert that the grant is withheld when a worker-writable settings root holds the helper.
-6. **A shipped-script change is a plugin change.** Trust is byte equality with an installed cache copy, so editing a shipped
+6. **A shipped-script change is a plugin change.** Trust is byte equality with an installed copy, so editing a shipped
    script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).
 
 ## Do not
 
-- Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3.
-- Do not trust a source folder against a mix of cache copies: the file and its whole `lib` match one copy, or it is judged by its text.
+- Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3 and the directory-marketplace rule (`260`).
 - Do not let a text check be the only layer for a manager-only rule. The epic CLI's session check is the stronger layer.
 - Do not strip a comment from a text the rule for row 2 or row 4 says to judge whole.
 - Do not place a sandbox-excluded command's file in any folder a worker can write or rename at any level, including the worktree's ancestors.
