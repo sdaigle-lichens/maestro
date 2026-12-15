@@ -204,32 +204,31 @@
       "_key": "16cb70fc3f804addf99bf5c890385cc0",
       "purpose": "Lists the sibling <repo>-task-NNN folders of the main checkout whose .git file names a .git/worktrees admin directory that no longer exists, so git cannot run there; fs/path only.",
       "inputs": [
-        "mainRoot: the main checkout root whose parent holds the task folders"
+        "mainRoot: the main checkout root"
       ],
       "outputs": [
-        "BrokenRegistration[] sorted by folder name; empty when the parent cannot be read"
+        "one BrokenRegistration per broken folder, sorted by name; empty when the parent folder cannot be read"
       ],
       "cross_concept_refs": [
-        "task-queue",
-        "plugin-libs-parity"
+        "task-queue"
       ],
       "document_ref": null,
       "tags": [
-        "worktree-path-helper"
+        "worktree"
       ],
       "sig_seen": "function brokenRegistrations(mainRoot: string): BrokenRegistration[]",
-      "hash_seen": "af75a4e1ac3f5f3113f8b6c63e5d3d752de48182f3d5936773d9d12229903dd2"
+      "hash_seen": "363643c1cb96a232e3844a4f1d63029ba2f374ad18d7f06d5c155c105d6edda1"
     },
     {
       "_key": "1894248b48ca212645cab5f26c51fa22",
       "purpose": "Builds the ordered shell commands that rebuild a broken task worktree: save uncommitted work as a patch from a temporary index, add the branch in a new folder, apply the patch, swap folders and run git worktree repair; recoverDir (301) lets a sandboxed caller put the patch and index in its own TMPDIR instead of /tmp/maestro-recover-<branch>.",
       "inputs": [
-        "mainRoot",
-        "b: BrokenRegistration",
-        "recoverDir: folder for the patch and temporary index"
+        "mainRoot: the main checkout root",
+        "b: the broken registration to recover",
+        "recoverDir: folder for the saved patch and temporary index"
       ],
       "outputs": [
-        "string[] of shell commands"
+        "the shell commands, in the order to run them"
       ],
       "cross_concept_refs": [
         "task-queue"
@@ -239,7 +238,7 @@
         "worktree"
       ],
       "sig_seen": "function recoveryCommands(mainRoot: string, b: BrokenRegistration, recoverDir = `/tmp/maestro-recover-${b.branch}`): string[]",
-      "hash_seen": "80aac8fcd8f5aec57ae5057c71e8d029cf6b4a490a143f113ae6cde687b64777"
+      "hash_seen": "666645f3cc25f8c5a1ce31d01751260832d2b85b6addc573cde7ae9df9ca8cf9"
     },
     {
       "_key": "1aac0203bb9822731c11dadd05a1f7d1",
@@ -259,6 +258,28 @@
       ],
       "sig_seen": "function isIgnoredFile(git: GitRunner, root: string, rel: string): boolean",
       "hash_seen": "2042b5a533b4efaaff72033d74dea7093ce72339a26df969a07a34ad1330bafa"
+    },
+    {
+      "_key": "1bebb505ef05edce48e1c3ede0a72d99",
+      "purpose": "Builds the text added to a failed worktree removal's note: whether the teardown already ran or failed, and the command that deletes the branch afterwards.",
+      "inputs": [
+        "root: the main checkout",
+        "branch: the worktree's branch",
+        "teardown: how the teardown ended",
+        "flag: -d or -D for the branch delete"
+      ],
+      "outputs": [
+        "the text to append to the note"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function afterFailedRemoval(root: string, branch: string, teardown: TeardownOutcome, flag: \"-d\" | \"-D\" = \"-d\"): string",
+      "hash_seen": "cc30de72e815bbf598ef8019596a667a3c24fc4c591db76bd5e9993777409bdb"
     },
     {
       "_key": "1d3380fd1fb3c0d2149f15132dc9f410",
@@ -753,6 +774,27 @@
       "hash_seen": "bd6f31f9a0251a2adb0773bd120d93890f9d92fa7f03a24e29ab23169905c32c"
     },
     {
+      "_key": "3d953374d0d87c4fec570c477e5469de",
+      "purpose": "Builds the MAESTRO_WORKTREE_PATH, MAESTRO_TASK_BRANCH and MAESTRO_TASK_FILE variables given to the teardown command; the task file is empty for a freeform worktree.",
+      "inputs": [
+        "worktree: the worktree path",
+        "branch: its branch",
+        "task: the task file name, or null"
+      ],
+      "outputs": [
+        "the environment variables to add"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function teardownEnv(worktree: string, branch: string, task: string | null): Record<string, string>",
+      "hash_seen": "60358c5304518d7aa33311f43c1a807df4241e11fcc02809cb2e40f471033ef4"
+    },
+    {
       "_key": "3de2d60d24c4292da3e0475a331b67b7",
       "purpose": "Decides whether a file-writing tool call from a session running in a git worktree is allowed: it refuses writes that resolve into the main checkout, except its shared .claude folders, and, when a channel scope is given, refuses .claude/channels writes outside that session's own scope. Anything it cannot resolve is allowed (fails open).",
       "inputs": [
@@ -790,6 +832,27 @@
       ],
       "sig_seen": "function startedAt(s: SessionRecord): number",
       "hash_seen": "3102251fd857ed0442f37aa61f7daa05c3da2596cdea0ac20a91f41ffb6206be"
+    },
+    {
+      "_key": "4000e87bdbf8829af0f3cde1d32d5671",
+      "purpose": "Builds the ! git command that deletes a task branch on the host once its worktree is gone.",
+      "inputs": [
+        "root: the main checkout",
+        "branch: the branch to delete",
+        "flag: -d or -D"
+      ],
+      "outputs": [
+        "the ! command to show the user"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function branchDeleteCommand(root: string, branch: string, flag: \"-d\" | \"-D\" = \"-d\"): string",
+      "hash_seen": "f6b8c511ae0b6aa18e52ce29e5b276a22574f63c3ba715f3c548427a64672d5d"
     },
     {
       "_key": "413e474559e09b656ffab162e94e2251",
@@ -887,22 +950,25 @@
       "_key": "471a5711380e20911ecf563d5bcdf53e",
       "purpose": "Lists the other sessions that point at a worktree path through their worktree pointer file, plus the session holding the task's claim file, marking each live or not; the calling session is skipped and a session already listed by pointer is not added twice.",
       "inputs": [
-        "claudeDir: the project .claude folder",
-        "wtPath: the worktree path",
-        "filename: the task file name whose claim is checked",
-        "ownSessionId: the calling session",
-        "isLive: the liveness rule for a session id"
+        "claudeDir: the main checkout's .claude directory",
+        "wtPath: the worktree path to look for",
+        "filename: the task file whose claim is read",
+        "ownSessionId: the calling session, skipped",
+        "isLive: the shared session liveness rule"
       ],
       "outputs": [
-        "WorktreeHolder[] with one entry per other holding session"
+        "one WorktreeHolder per holding session, dead ones included with live: false"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree"
+        "worktree",
+        "adoption"
       ],
       "sig_seen": "function worktreeHolders(claudeDir: string, wtPath: string, filename: string, ownSessionId: string, isLive: (sessionId: string) => boolean): WorktreeHolder[]",
-      "hash_seen": "1b6c9adc5f518f0be07954db365827c4c8bb44728865c6fe15c05a6503972de3"
+      "hash_seen": "d262ad30ce7edb9f8ac9fc3bf9e516d4cbde192fbf2bed6d815eb0e0e543cbc6"
     },
     {
       "_key": "488895323d206af0fdf33f5da14200a3",
@@ -925,19 +991,18 @@
       "_key": "48d916fc7e81c02cd0ec0321dc534b52",
       "purpose": "Finds the main checkout that owns a folder's repository. When the folder is a linked worktree, its .git file points into the main checkout's .git/worktrees folder and the main checkout root is returned. Any other case, including a non-git folder, a main checkout, or an unreadable or unexpected .git entry, returns the folder unchanged.",
       "inputs": [
-        "dir: a folder path"
+        "dir: a checkout root"
       ],
       "outputs": [
-        "the main checkout root path, or dir itself"
+        "the main checkout root, or dir unchanged"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "worktree-path-helper"
+        "worktree"
       ],
       "sig_seen": "function mainCheckoutRoot(dir: string): string",
-      "hash_seen": "4941c08bc4022ccd83b2205f6167733cb0cce9cadd5008d45c963ea22ad7df85"
+      "hash_seen": "5964b093ff21f03ccfa1cf3c2256db3607001f80a512958d3b266e2dbd9db515"
     },
     {
       "_key": "4ac99e86eda7e8ff2f9241df1143853c",
@@ -1085,11 +1150,11 @@
       "_key": "553b82472cc5a8eed588788c08335e9e",
       "purpose": "Says whether two paths name the same directory by comparing their canonical forms, so symlinks and trailing slashes do not matter.",
       "inputs": [
-        "a: a path",
-        "b: a path to compare with a"
+        "a: first path",
+        "b: second path"
       ],
       "outputs": [
-        "boolean"
+        "true when both resolve to the same path"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -1097,7 +1162,7 @@
         "worktree"
       ],
       "sig_seen": "function samePath(a: string, b: string): boolean",
-      "hash_seen": "5db703b084d612f41b6668889b017847dc05eff95d8b902d00c9d74a3409627c"
+      "hash_seen": "795389ad6294cf0797842aff051069d262920ee5343bf95375bf53aeba837aee"
     },
     {
       "_key": "5982c31647ca6370d3f1295b393d2d8c",
@@ -1158,6 +1223,28 @@
       "hash_seen": "ca538e11f877abbe63a18cbde40310c54b7bc0bf14e2b94149b0d28d6bd5bd01"
     },
     {
+      "_key": "5df206de568c9da43b61f48b8d2f0a0b",
+      "purpose": "Runs one of the project's landing commands (regenerate or worktree_teardown) through a shell with a 10-minute limit, and reduces its output to a short failure description.",
+      "inputs": [
+        "spawn: the injected spawnSync",
+        "command: the shell command",
+        "cwd: the directory it runs in",
+        "env: variables added to this process's environment"
+      ],
+      "outputs": [
+        "a ProjectCommandResult"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function runProjectCommand(spawn: SpawnShell, command: string, cwd: string, env?: Record<string, string>): ProjectCommandResult",
+      "hash_seen": "15f5f7c9596f3cf82fe219d016702ceb97f70a756a47f83c8790854c64018e41"
+    },
+    {
       "_key": "5efcef757a55a63c951e342fa5abd54a",
       "purpose": "Resolves a path to its real location through symlinks: it takes the realpath of the deepest existing ancestor and appends the not-yet-existing tail. Returns null when the existing part cannot be resolved.",
       "inputs": [
@@ -1210,6 +1297,21 @@
       "hash_seen": "a7c27609a3e5cb31699152a4ce0296f9cd1fae1196ddd6b6acf057887e3f96de"
     },
     {
+      "_key": "657df7efcf6b86e6cce77588e613a0cc",
+      "purpose": "What tearDownWorktree needs: the injected git and command runners, the main checkout, the trusted command, the worktree with its branch and task, and whether it runs in a container.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export interface TeardownInput {",
+      "hash_seen": "5905d8632076eb090eb0defecff0fcb7b0300947a40cb2d207a1d46f13a86e8d"
+    },
+    {
       "_key": "6c1bc1b84cdce27534191ee11a315046",
       "purpose": "Lists every worktree of a project's repository by running git worktree list --porcelain with a 5 second timeout and parsing it; returns an empty list when the folder is not a repository, git is missing, or the call fails.",
       "inputs": [
@@ -1244,6 +1346,21 @@
       "hash_seen": "d4f00f5e85e429bcb7f355608f0ffb6168f8f8d287cca7138c92dab9e1046e99"
     },
     {
+      "_key": "6d6a51aef8acae7d27ad11a07df368f3",
+      "purpose": "The result of a project landing command: ok, or a failure with how it ended, the first output line, and a detail text with the last output line.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export type ProjectCommandResult =",
+      "hash_seen": "b4ba2946a03d7327f942ebeb278d87e92f7a12c07a7c3bac347bdd54cb52bb5e"
+    },
+    {
       "_key": "6ddf06530164c1b57aa6119d08f3606b",
       "purpose": "Removes a path below root without following links, treating an already-absent path as success.",
       "inputs": [
@@ -1274,6 +1391,21 @@
       ],
       "sig_seen": "export type AdoptionVerdict =",
       "hash_seen": "7a1555040fd1c9ceac7d2167ca8d958c10e47b2c3849b34883951ad11009068e"
+    },
+    {
+      "_key": "70ea10aa6af088308cbf61a2eff11e1e",
+      "purpose": "How a worktree teardown ended: nothing to do, ran (with success and a note), or handed to the host, in which case the worktree must stay.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export type TeardownOutcome =",
+      "hash_seen": "0425156448f567420ddbb174248346f40ec5878d597d0d9cbda8382a54992172"
     },
     {
       "_key": "78ce13c8ffa4ade5d581b37ac64457e7",
@@ -1380,18 +1512,19 @@
       "_key": "865c948b67a5e061b8ee9dbc2ac18e7f",
       "purpose": "Removes project roots that resolve to the same real path, keeping the first spelling, so one session never shows as two tabs.",
       "inputs": [
-        "roots"
+        "roots: project root paths, possibly spelled differently"
       ],
       "outputs": [
-        "unique roots"
+        "the unique roots, in their original order and spelling"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "tailing"
+        "tailing",
+        "allowed-roots"
       ],
       "sig_seen": "function dedupeProjectRoots(roots: string[]): string[]",
-      "hash_seen": "6889f9b6faef64089271311187418e9eca520b45eec7450d47f8f5463a2e7047"
+      "hash_seen": "e892a7941e0fe73f008b1f588155900e374e392308e1ce026243340715939b8d"
     },
     {
       "_key": "8bbe09bdcc11c85b66128523b02c8baa",
@@ -1666,6 +1799,27 @@
       "hash_seen": "11d2e32b002ebd6e7a219327809dc10712841e5360bd06a353279a13d07218a1"
     },
     {
+      "_key": "a1f884469f93d3269e7af20cf0ff467c",
+      "purpose": "Reads the worktree teardown command from the config committed at a trusted ref, so a task branch cannot supply it; the main checkout's own file counts only when the project does not track that config, and any doubt gives null.",
+      "inputs": [
+        "git: the injected git runner",
+        "projectDir: the main checkout's project directory",
+        "ref: the trusted ref, or null"
+      ],
+      "outputs": [
+        "the teardown command, or null"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function trustedTeardownCommand(git: GitRunner, projectDir: string, ref: string | null): string | null",
+      "hash_seen": "3378e352dc1203024177a844012251e0092e79e8d930b8d4186236b802bff9b6"
+    },
+    {
       "_key": "a28f8fc87dbc13999ed46585a949c3ab",
       "purpose": "Renders the workflow's instance cards, with a status icon and underline per instance, and reports which one is selected.",
       "inputs": [
@@ -1702,6 +1856,26 @@
       ],
       "sig_seen": "function mergeMissing(dst: Record<string, unknown>, src: Record<string, unknown>): boolean",
       "hash_seen": "abbb2518e4e17681e7509ad256f7ff0927422116220e2f767dc19d81655608e5"
+    },
+    {
+      "_key": "a738c49bd0418a972af69340b4883160",
+      "purpose": "Replaces every {path} in the teardown command with the worktree's path, quoted for the shell where needed.",
+      "inputs": [
+        "command: the configured teardown command",
+        "worktree: the worktree's absolute path"
+      ],
+      "outputs": [
+        "the command line to run"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function teardownCommandFor(command: string, worktree: string): string",
+      "hash_seen": "511852d235cd9f5a083d8a3bfc8a70f6a721b08edc7a35d0eac4f2b0c55f720d"
     },
     {
       "_key": "a82cae7a2e1bbd40a8e889d3025fbfeb",
@@ -1851,6 +2025,25 @@
       "hash_seen": "095bf1ef0aa5f3adfccc573ff5f3fe131ccf5be4be6655a8a8326193c3575c73"
     },
     {
+      "_key": "c321df49e230912e671f9f8fb8cfaa6c",
+      "purpose": "Runs the project's teardown command from the main checkout before a clean task worktree is removed; in a container it runs nothing and returns the host commands, and a failed command becomes a note with the rerun command instead of blocking the removal.",
+      "inputs": [
+        "input: the runners, the trusted command, and the worktree, branch and task it concerns"
+      ],
+      "outputs": [
+        "a TeardownOutcome: none, ran or handed"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function tearDownWorktree(input: TeardownInput): TeardownOutcome",
+      "hash_seen": "2c28f6575ac338ddc06bf3f81ad993a54a77313ca987a45405c89dd8cc6516d1"
+    },
+    {
       "_key": "c7a42daa0df145cbd8b2b2aeb57f1c6e",
       "purpose": "Single-quotes a string for a POSIX shell, escaping embedded single quotes.",
       "inputs": [
@@ -1941,6 +2134,21 @@
       "hash_seen": "73637f5ec547a0c92d3fffd680284582f91ba38a5cca83bd58099ef6739c407a"
     },
     {
+      "_key": "d7531ec9ba630ed1e59a9da19d58b6eb",
+      "purpose": "The part of child_process.spawnSync that the project command runner uses, injected because a core module may not import child_process.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "export type SpawnShell = (",
+      "hash_seen": "81eb454dfc0a7c89a227c4cb4e572ccd88ca4c2462e6b3c769a37daee05be044"
+    },
+    {
       "_key": "d882a419c883b76693501b6cd8c92c81",
       "purpose": "Walks a copied folder without following links and re-points every symlink below it that points into the main checkout (222); a folder that is itself a link is re-pointed directly.",
       "inputs": [
@@ -1997,6 +2205,26 @@
       ],
       "sig_seen": "function mergeSettingsLocal(mainRoot: string, wtPath: string): string | { refused: string; }",
       "hash_seen": "9121ec96c1a81fcd6ffb8469508cdb64381b76994d61777d66bce0375fb2a3c7"
+    },
+    {
+      "_key": "dc181a78d7f13507a31221144ac46802",
+      "purpose": "Builds the ! command that reruns the teardown by hand, wrapped in sh -c so the variables reach every part of a compound command.",
+      "inputs": [
+        "command: the teardown command line",
+        "env: its environment variables"
+      ],
+      "outputs": [
+        "the ! command to show the user"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function teardownRerun(command: string, env: Record<string, string>): string",
+      "hash_seen": "506f6d74c12abcac9e54e0391533df0e69ec2f0d506d5df6633e7b252f7c3c75"
     },
     {
       "_key": "dc7bd37fa99d4afeb09898f42948bc58",
@@ -2179,6 +2407,26 @@
       ],
       "sig_seen": "function hasInstalledModules(nodeModules: string): boolean",
       "hash_seen": "ea31bd8587dbdab5b234ad16ba2b43769c1bb6fb02e4d721aa67b3a375bc066d"
+    },
+    {
+      "_key": "ef35e40b3bdcb81568c533fe68fae522",
+      "purpose": "Names the ref whose committed config mark-merged and finish-worker trust for the teardown command: the local default branch, else the main checkout's current branch unless that is a task or freeform branch.",
+      "inputs": [
+        "git: the injected git runner",
+        "projectDir: the main checkout's project directory"
+      ],
+      "outputs": [
+        "a refs/heads/ ref, or null when no ref can be trusted"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function teardownConfigRef(git: GitRunner, projectDir: string): string | null",
+      "hash_seen": "5a19ca532bafab184b2c087312fb406d82b36346f6441734902a2dc5c5a4a954"
     },
     {
       "_key": "ef44c07631d9e67df4f3198bf1ad4785",
@@ -2416,6 +2664,10 @@
       "reason": "Resolves the worktree path to its real location so the containment checks compare real paths."
     },
     {
+      "_key": "0a5ec17419536be6989154ddba4df1eb",
+      "reason": "Takes all its inputs as one TeardownInput."
+    },
+    {
       "_key": "0b03fb64f53748f2c752f70d78f267b3",
       "reason": "Copies each listed runtime file."
     },
@@ -2506,6 +2758,10 @@
     {
       "_key": "1b18ad4b27484abeb7ad85097a7ff045",
       "reason": "Matches the requested path against git's spelling."
+    },
+    {
+      "_key": "1b82d019c3ebe34ad3d0511bfbcaef36",
+      "reason": "Adds the branch delete command to the host steps printed in a container."
     },
     {
       "_key": "1d459de39f47a87df1b5db0c283ef979",
@@ -2700,6 +2956,10 @@
       "reason": "Filters the ignored paths to entries inside a nested .claude directory."
     },
     {
+      "_key": "3b60b183b6a35627e4d1f34971728172",
+      "reason": "Fills the worktree path into the configured command."
+    },
+    {
       "_key": "3b76f843bbf3fd4c935ae60314b6968c",
       "reason": "Lists the session ids under a project."
     },
@@ -2796,6 +3056,10 @@
       "reason": "Shortens a file path in a tool-call line to be relative to the project."
     },
     {
+      "_key": "4c0984dd705a5ddb5f5273b5c20eb49e",
+      "reason": "Returns the command's outcome as a ProjectCommandResult."
+    },
+    {
       "_key": "4cb949ead969ace9c83c60e442c23524",
       "reason": "linkedWorktrees calls samePath to drop the entry that is the project's own folder."
     },
@@ -2844,8 +3108,20 @@
       "reason": "removeEntry uses errCode to tolerate ENOENT on lstat."
     },
     {
+      "_key": "5b314602fa1c315365cb5ef735360df0",
+      "reason": "Ends the note with the command that deletes the branch after the worktree is removed."
+    },
+    {
+      "_key": "5c4781854e9d755fbd0d7b64c84a9b23",
+      "reason": "Builds the variables the command runs with."
+    },
+    {
       "_key": "5d1e3ce55b043b4f3c145ba0bddc1728",
       "reason": "Finds the session receiving an entry."
+    },
+    {
+      "_key": "5dcd7f593e23dd3eb11a37a8ba9c17ed",
+      "reason": "Reads the main checkout's own landing settings when the project does not track its config."
     },
     {
       "_key": "5e847deedf23a3f0e53051eb8e7c0228",
@@ -2886,6 +3162,10 @@
     {
       "_key": "66db98903980e0ce12cbcc9a8b71b63c",
       "reason": "copyTreeNoFollow creates destination folders with mkdirNoFollow."
+    },
+    {
+      "_key": "672e55d3c1f090295272b428cd309277",
+      "reason": "Returns the broken folders as BrokenRegistration records."
     },
     {
       "_key": "68201583ca946cd6a7f1a11316a109d6",
@@ -3010,6 +3290,10 @@
     {
       "_key": "7cba37de6b212ac9fc724d791751b8f1",
       "reason": "inFolder first refuses a symlink at or above the folder through refuseLinkOnTheWay."
+    },
+    {
+      "_key": "7d220eb90967ae845fdbee6aef9e4e57",
+      "reason": "Locates the task's claim file through claimPathFor to find the session that claims the task."
     },
     {
       "_key": "7daed36dc36e062b1213aed44422f5ee",
@@ -3352,6 +3636,10 @@
       "reason": "Accumulates AgentRun records."
     },
     {
+      "_key": "b06be3fea5176ddb00964c4def38453d",
+      "reason": "Takes the spawn function as an injected SpawnShell because core may not import child_process."
+    },
+    {
       "_key": "b2a42cf74feac0fcfb37073654ecce0c",
       "reason": "Resolves a session's log path."
     },
@@ -3416,6 +3704,10 @@
       "reason": "Uses InterimSettledRow as a row type in its result."
     },
     {
+      "_key": "c2a07191e28e5b8b5ae752e37065ad5d",
+      "reason": "Takes the git runner as an injected GitRunner."
+    },
+    {
       "_key": "c31b47eb4455ca7b4026ae5a29ff194a",
       "reason": "Each card's process rows."
     },
@@ -3448,12 +3740,20 @@
       "reason": "Finds the record being deleted."
     },
     {
+      "_key": "c62154a02af4b915698e2c574f0afb7b",
+      "reason": "Builds the rerun command shown in a container or after a failure."
+    },
+    {
       "_key": "c69aef164c61485921bd6614a35a091a",
       "reason": "Shows the delivered badge only when non-zero."
     },
     {
       "_key": "c7d3c8d18d063d939771c36358fb5deb",
       "reason": "provisionWorktreeInclude takes a GitRunner parameter to run git listing commands."
+    },
+    {
+      "_key": "c991082a5a0c593fa744022887ae0f74",
+      "reason": "Asks defaultBranch for the repository's default branch before falling back to the current branch."
     },
     {
       "_key": "cb197a75aa5b9831eb1b4420a8a7abc1",
@@ -3488,6 +3788,10 @@
       "reason": "Takes the injected git runner used for the ignored-file listing."
     },
     {
+      "_key": "d6ecd2a626d50fd4f5019da2fee6e9aa",
+      "reason": "Reads the TeardownOutcome to say whether the teardown ran or failed."
+    },
+    {
       "_key": "d7da9960582b5982743c3318a4a60a3e",
       "reason": "Checks whether the resolved target lies under the main checkout (given or real path)."
     },
@@ -3506,6 +3810,10 @@
     {
       "_key": "d93ac357824347292eb9c59a17f91294",
       "reason": "On the non-Linux fallback path, confirmFd refuses any link above the file via refuseLinkOnTheWay."
+    },
+    {
+      "_key": "d9865501da1eb348436b44ad999b95d7",
+      "reason": "Takes the git runner as an injected GitRunner."
     },
     {
       "_key": "daa9efea8babe874624751904d14cb3a",
@@ -3556,6 +3864,10 @@
       "reason": "Returns the chosen session's key."
     },
     {
+      "_key": "e24a9130f483cee142edfba20959f078",
+      "reason": "Returns how the teardown ended as a TeardownOutcome."
+    },
+    {
       "_key": "e2affec97f7ebfef7d3a4279a7963d83",
       "reason": "Active card's border colour by instance status."
     },
@@ -3570,6 +3882,10 @@
     {
       "_key": "e4306bb13cf835e9c83bdd08fa56090e",
       "reason": "Renders the session tab bar."
+    },
+    {
+      "_key": "e45167af6f52abdd607d7d76e6cfeddb",
+      "reason": "Resolves the landing settings from the config text committed at the trusted ref."
     },
     {
       "_key": "e4fd27d6779d92a504971c0992a0ef01",
@@ -3624,8 +3940,16 @@
       "reason": "Never overwrites an existing destination, even a dangling link."
     },
     {
+      "_key": "ef22d5f97bdaf2a8b4ad69ca9effd15f",
+      "reason": "Collects holders in a map of WorktreeHolder keyed by session id."
+    },
+    {
       "_key": "f05ed645d336f017ab31075c04e05c76",
       "reason": "The Input section, with delivered payloads."
+    },
+    {
+      "_key": "f0a27062215b5f23e615392a986408b3",
+      "reason": "Takes the BrokenRegistration whose folder and branch the commands rebuild."
     },
     {
       "_key": "f1974f98fc42a6bc21490c15a3fe9059",
@@ -3646,6 +3970,10 @@
     {
       "_key": "f53d1aff99184a215899eea90cf2cef9",
       "reason": "ignoredPaths takes a GitRunner as its git argument so it can run git ls-files through the injected runner."
+    },
+    {
+      "_key": "f69ca6a071c0874696d21e5bfd08ecfe",
+      "reason": "Accumulates the broken folders in a BrokenRegistration array."
     },
     {
       "_key": "f704cfa8c0cea530ded105754bbe21da",
