@@ -90,12 +90,12 @@
     {
       "name": "host-workers-315",
       "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
-      "pane": "w9:p55",
       "added_at": "2026-12-14T20:28:42.698Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-15T01:08:12.716Z"
     }
   ],
   "log": [
@@ -972,11 +972,6 @@
     "end": {
       "at": "2026-12-14T20:11:56.507Z"
     }
-  },
-  "merge_turn": {
-    "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md",
-    "base": "82f60ce833a38c96176e2040dae8c412c3d3d084",
-    "at": "2026-12-14T23:45:30.507Z"
   },
   "tested": {
     "294-a-host-worker-s-channel-files-and-session-folder-land-in-the-main-checkout-not-its-worktree.md": {
