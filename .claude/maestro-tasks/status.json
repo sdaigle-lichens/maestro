@@ -2168,6 +2168,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "e197e6fc0e9777aa11b7ffde5402a8896d79c400",
+      "at": "2026-12-15T01:04:37.580Z"
+    }
   }
 }
