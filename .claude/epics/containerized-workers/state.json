@@ -588,6 +588,26 @@
       "manager_approval": false,
       "approvals_in_manager": true,
       "code_mode": false
+    },
+    {
+      "name": "containerized-workers-316",
+      "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+      "pane": "wR:p20",
+      "added_at": "2026-12-15T18:09:44.500Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-317",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "pane": "wR:p31",
+      "added_at": "2026-12-15T20:15:32.861Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -6493,6 +6513,117 @@
       "file": "inbox/r224-299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md",
       "at": "2026-12-15T17:18:39.552Z",
       "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "review",
+      "id": "m064",
+      "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.review.md",
+      "at": "2026-12-15T18:31:10.465Z",
+      "from": "containerized-workers-316"
+    },
+    {
+      "kind": "verdict",
+      "id": "m064",
+      "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T18:31:19.341Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r225",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "file": "inbox/r225-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T20:42:23.707Z",
+      "from": "containerized-workers-317"
+    },
+    {
+      "kind": "ack",
+      "id": "r225",
+      "file": "inbox/r225-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T20:42:45.227Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r226",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "file": "inbox/r226-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T20:57:53.290Z",
+      "from": "containerized-workers-317"
+    },
+    {
+      "kind": "ack",
+      "id": "r226",
+      "file": "inbox/r226-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T20:57:59.849Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "review",
+      "id": "m065",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.review.md",
+      "at": "2026-12-15T21:03:17.645Z",
+      "from": "containerized-workers-317"
+    },
+    {
+      "kind": "verdict",
+      "id": "m065",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T21:03:28.568Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r227",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "file": "inbox/r227-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T21:22:59.203Z",
+      "from": "containerized-workers-317"
+    },
+    {
+      "kind": "ack",
+      "id": "r227",
+      "file": "inbox/r227-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T21:23:28.253Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r228",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "file": "inbox/r228-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T21:23:52.015Z",
+      "from": "containerized-workers-317"
+    },
+    {
+      "kind": "ack",
+      "id": "r228",
+      "file": "inbox/r228-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T21:23:59.680Z",
+      "by": "maestro-mgr-5b912015"
+    },
+    {
+      "kind": "report",
+      "id": "r229",
+      "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "file": "inbox/r229-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T21:30:08.374Z",
+      "from": "containerized-workers-317"
+    },
+    {
+      "kind": "ack",
+      "id": "r229",
+      "file": "inbox/r229-317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+      "at": "2026-12-15T21:31:47.045Z",
+      "by": "maestro-mgr-5b912015"
     }
   ],
   "boundaries": {
@@ -6529,6 +6660,12 @@
       "base": "21eb6b6ecc8b9ae420437717001297be60f6f24e",
       "result": "green",
       "at": "2026-12-15T14:39:42.442Z"
+    },
+    "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md": {
+      "commit": "a24a60fab537ed07746db5079325a1e1c8fa0c2f",
+      "base": "2310abaa46295f20a9b206f5c486d2416ff13078",
+      "result": "green",
+      "at": "2026-12-15T21:28:53.569Z"
     }
   },
   "suite_attempts": {

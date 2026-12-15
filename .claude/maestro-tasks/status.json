@@ -2203,5 +2203,11 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "containerized-workers"
+  },
+  "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "containerized-workers",
+    "unmerged": true
   }
 }
