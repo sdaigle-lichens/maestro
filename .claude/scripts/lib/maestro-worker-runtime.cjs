@@ -543,12 +543,14 @@ function worktreeAdminDir(repoRoot, worktreePath) {
   try {
     const dir = gitdirOf(worktreePath);
     if (!dir) return null;
+    const real = (p) => import_node_fs11.default.realpathSync(p);
     const parent = import_node_path12.default.join(repoRoot, WORKTREES_ADMIN_PATH);
-    if (import_node_path12.default.dirname(dir) !== parent || import_node_path12.default.basename(dir) !== import_node_path12.default.basename(worktreePath)) return null;
+    if (import_node_path12.default.basename(dir) !== import_node_path12.default.basename(worktreePath)) return null;
+    if (real(import_node_path12.default.dirname(dir)) !== real(parent)) return null;
     if (!import_node_fs11.default.statSync(dir).isDirectory()) return null;
     const back = import_node_fs11.default.readFileSync(import_node_path12.default.join(dir, "gitdir"), "utf8").trim();
-    const real = (p) => import_node_fs11.default.realpathSync(p);
-    return real(import_node_path12.default.resolve(dir, back)) === real(import_node_path12.default.join(worktreePath, ".git")) ? dir : null;
+    if (real(import_node_path12.default.resolve(dir, back)) !== real(import_node_path12.default.join(worktreePath, ".git"))) return null;
+    return import_node_path12.default.join(parent, import_node_path12.default.basename(dir));
   } catch {
     return null;
   }

@@ -36,6 +36,11 @@ test: (_quiet "test" "MAESTRO_VERIFY_REFUSE_DUPLICATE=1 pnpm test")
 # lint + check + typecheck + test
 verify: (_quiet "verify" "MAESTRO_VERIFY_REFUSE_DUPLICATE=1 pnpm verify")
 
+# Typical and highest duration, peak RAM and cores of the recorded full test runs, by environment and
+# command. Only successful runs that were queued alone and really ran maestro's tests count.
+verify-stats:
+    @node scripts/verify-runs.mjs summary
+
 # Write prettier formatting
 format: (_quiet "format" "pnpm format")
 

@@ -22,7 +22,15 @@ const { execFileSync } = require("child_process");
 
 const FILE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
 const SHELL_TOOLS = ["Bash", "Monitor", "REPL"];
-const INTERPRETER_RUN = /\b(?:node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b/;
+const INTERPRETER_RUN =
+  /\b(?:node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh|source|python[\d.]*|ruby|perl|php|eval|env)\b|(?:^|[;&|(\s])\.\s/;
+// `316`: `eval` runs its words as shell text, and `env -S'<line>'` splits a line glued to its flag.
+// `316`: a program word the shell expands (`/bin/ba?h run.sh`, `{bash,run.sh}`) names no interpreter as written.
+const EXPANDED_PROGRAM = /(?:^|[;&|(]\s*)[^\s;&|()]*[*?[{]/;
+// `316`: a program word held in a variable (`$X run.sh`), and a `$'...'` or `$"..."` word the shell decodes
+// (`$'\x62ash' run.sh`): what they name is not in the text as written.
+const DOLLAR_PROGRAM = /(?:^|[;&|(]\s*)\$/;
+const DECODED_WORD = /\$['"]/;
 
 function readStdin() {
   return new Promise((resolve) => {
@@ -49,7 +57,10 @@ function mayConcern(p) {
     command.includes("maestro") ||
     (!!override && command.includes(override)) ||
     (command.includes("git") && /commit|merge|\$/.test(command)) ||
-    INTERPRETER_RUN.test(command)
+    INTERPRETER_RUN.test(command) ||
+    EXPANDED_PROGRAM.test(command) ||
+    DOLLAR_PROGRAM.test(command) ||
+    DECODED_WORD.test(String(p.tool_input?.command ?? ""))
   );
 }
 

@@ -150,6 +150,156 @@
       "topic": "published docs overstate a check",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-15T17:22:17.878Z",
+      "description": "A host worker's merge ran pnpm verify inside its own sandbox; 31 tests in 6 files that need the user's home, ps or herdr failed with EPERM, so the merge landed as VERIFY FAILED and the user had to re-run just verify on the host",
+      "evidence": "299 merge 32557f82, log .claude/logs/verify-20261215T172128.log",
+      "topic": "verify inside host-worker sandbox",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-15T18:09:40.980Z",
+      "description": "Correction to p012: only epic-doorbell-246-qa and run-script (maestro-sandbox-allow) fail because verify ran inside the sandbox. The other failures (worker-runtime-cli, worker-herdr-relay-217, resume-launcher-pane-238, worker-worktree-310, worker-worktree-222, advance-branch-218, context-budget-300) also fail on the unsandboxed macOS host and are a real macOS problem, now a task of this epic (launcher compares /tmp and /private/tmp paths as plain strings, plus Linux-only test assumptions).",
+      "evidence": "User's direct host vitest run of the 6 files: 32 failed, 118 passed; .claude/logs/verify-20261215T172128.log shows could not create the task worktree (exit 0)",
+      "topic": "verify inside host-worker sandbox",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-15T20:42:40.801Z",
+      "description": "317's lead (c) failures (222, 218, 300) do not reproduce in the host worker's sandbox; the worker needed the user to run the three files unsandboxed and refresh:runtime as ! steps",
+      "evidence": "report r225",
+      "topic": "verify inside host-worker sandbox",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-15T20:58:00.048Z",
+      "description": "317 needed a second unsandboxed host run plus refresh:runtime: EISDIR on rmSync of a symlinked dir happens only on the macOS host, not in the sandbox",
+      "evidence": "report r226",
+      "topic": "verify inside host-worker sandbox",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+        "session": "containerized-workers-317"
+      },
+      "at": "2026-12-15T21:22:38.180Z",
+      "description": "Host-only macOS failures (fs.rmSync EISDIR on a symlink to a directory in 222 and 218; the longer TMPDIR in 300) did not reproduce in the macOS host-worker sandbox, so diagnosing them took two blocked round-trips with the user running vitest unsandboxed.",
+      "evidence": "backend round 1: 222/218/300 pass in sandbox; /tmp/claude-501/host-317-run.log: 4 failures (300:1, 218:1, 222:2); reports r225, r226",
+      "topic": "verify inside host-worker sandbox",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "worker",
+        "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+        "session": "containerized-workers-317"
+      },
+      "at": "2026-12-15T21:22:38.414Z",
+      "description": "@backend appended the host command to its HANDOFF label ('HANDOFF: blocked — run unsandboxed: ...'), so the hook reported NO ROUTE instead of a blocked verdict, and the orchestrator had to treat it as blocked by hand.",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: blocked — run unsandboxed",
+      "topic": "handoff label hygiene",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
+        "session": "containerized-workers-317"
+      },
+      "at": "2026-12-15T21:22:41.163Z",
+      "description": "Without TaskCreate, the orchestrator recorded 'mark-task-done' as a plan step, so the first done call refused on that very step and needed plan-step done first.",
+      "evidence": "done REFUSED: the recorded plan still has 1 unfinished step(s) (mark-task-done)",
+      "topic": "plan without TaskCreate",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:50.565Z",
+      "description": "The guard needed 6 test-backend rounds: each test round found a new spelling of the same gap (expanded script words, then script text reaching a shell unjudged), because the first design modelled shell features and allowed by default. Only after @refactor showed the defects came from the design, and the user chose real-shell expansion plus fail-closed refusal, did rounds converge.",
+      "evidence": "digest: 5x 'fail: backend code (a test exposes a defect)', 1 test->refactor; approval-guard.ts edited 147x by backend",
+      "topic": "guard design: model vs fail closed",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:50.832Z",
+      "description": "Test rounds hunted bypasses but never tested false refusals inside script files; the reviewer found that built -c/eval text in an existing script (eval \"$(ssh-agent -s)\", the repo's check-worker-verify.sh) was refused with a workaround that looped back. Probe lists checked one-line commands only.",
+      "evidence": "reviewer a6c479128257f4239 FAIL: 'text read from a script file is refused, and the given workaround loops back on itself'",
+      "topic": "guard false refusals untested",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:51.120Z",
+      "description": "The ticket forbade editing pre-existing tests, but the chosen design (spawning a shell, closing a known open gap) necessarily broke two of them (isolation spawner list, qa-probes-187 OPEN_GAPS); this was found only in test round 6 and needed a user decision. Also the libs changed every round, so the user ran refresh:runtime 5 times.",
+      "evidence": "test a41602688e65c8d54 FAIL on isolation.test.ts and qa-probes-187-round3.test.ts; user asked whether 317 owned them",
+      "topic": "ticket pins vs design consequences",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:51.368Z",
+      "description": "Backend ended HANDOFF: success after the review fix without a test payload (it wrote only the reviewer one, offered by the backend->reviewer edge); the orchestrator had to ask for the JSON and write the channel file. Backend also wrote tests twice against its role because loop-backs asked it to.",
+      "evidence": "handoff-issues: 'NO PAYLOAD written for HANDOFF: success ... test/backend.1.md'",
+      "topic": "handoff payload after review fix",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

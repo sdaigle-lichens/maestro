@@ -530,7 +530,8 @@ describe("advance-branch (218)", () => {
     const viaLink = advance(wt);
     expect(viaLink.code).toBe(1);
     expect(viaLink.stderr).toContain("REFUSED");
-    fs.rmSync(dotGit);
+    // `317`: unlink the link itself; the macOS host's Node refused `rmSync` on a link to a folder.
+    fs.unlinkSync(dotGit);
     fs.mkdirSync(dotGit);
     const viaDir = advance(wt);
     expect(viaDir.code).toBe(1);

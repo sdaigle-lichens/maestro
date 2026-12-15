@@ -547,6 +547,9 @@ export {
   type StoredSessionName,
 } from "../session-name.js";
 
+// `316`: the shared atomic write (`213`), for the hand-written hook scripts. `fs`/`path` only.
+export { writeAtomic } from "../runtime-helpers.js";
+
 // Team-meeting mode — the `meeting` flag in session.json that the SubagentStart/Stop hooks and the
 // write guard read to treat a meeting participant differently from a workflow agent. `fs`/`path`
 // only — keeps `grep -c "node:sqlite"` on maestro-session.cjs at 0.

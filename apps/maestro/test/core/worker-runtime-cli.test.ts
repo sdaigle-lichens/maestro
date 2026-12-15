@@ -692,3 +692,67 @@ describe("the launcher image command (175)", () => {
     }
   });
 });
+
+describe("the launcher accepts a repository reached through a symlinked path (317)", () => {
+  // The test makes its own link, so git (which records resolved paths) and the launcher (which is given
+  // the link) disagree on every platform, not only where the temp folder is itself a link (macOS).
+  let realBase: string;
+  beforeEach(() => {
+    realBase = path.join(fs.realpathSync(tmp), "real");
+    fs.mkdirSync(realBase);
+    const link = path.join(tmp, "link");
+    fs.symlinkSync(realBase, link);
+    root = path.join(link, "p");
+    fs.mkdirSync(root);
+    execFileSync("git", ["init", "-q"], { cwd: root });
+  });
+
+  const tryLaunch = () => {
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    const r = launcher(["run", "--name", "e1-175", "--model", "sonnet", ".claude/maestro-tasks/175-x.md"], {
+      EXISTING_TAG: tag,
+    });
+    const agent = dockerCalls().find((c) => c[0] === "run" && c.includes("-it"));
+    const mounts = agent ? agent.filter((_, i) => agent[i - 1] === "-v") : [];
+    return { r, agent, mounts };
+  };
+
+  it("launches, with .git/worktrees read-only and only the task's own entry writable, both under the given root", async () => {
+    await installed();
+    writeToken();
+    const { r, agent, mounts } = tryLaunch();
+    expect(r.code, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("could not create the task worktree");
+    expect(agent).toBeDefined();
+    // git recorded the resolved path; the launcher still mounts at the path it was given.
+    const gitFile = fs.readFileSync(path.join(`${root}-task-175`, ".git"), "utf8");
+    expect(gitFile).toContain(path.join(realBase, "p", ".git", "worktrees", "p-task-175"));
+    const worktrees = path.join(root, ".git", "worktrees");
+    const own = path.join(worktrees, "p-task-175");
+    expect(mounts).toContain(`${worktrees}:${worktrees}:ro`);
+    expect(mounts).toContain(`${own}:${own}`);
+    expect(mounts.filter((m) => m.startsWith(`${worktrees}`) && !m.endsWith(":ro"))).toEqual([`${own}:${own}`]);
+  });
+
+  it("still refuses a task worktree whose .git names a sibling worktree's entry, and starts no agent", async () => {
+    await installed();
+    writeToken();
+    const sibling = `${root}-task-999`;
+    execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "i"], {
+      cwd: root,
+    });
+    execFileSync("git", ["worktree", "add", "-q", "-b", "task-999", sibling], { cwd: root });
+    const siblingAdmin = path.join(realBase, "p", ".git", "worktrees", "p-task-999");
+    expect(fs.existsSync(siblingAdmin)).toBe(true);
+    const task = `${root}-task-175`;
+    fs.mkdirSync(task);
+    fs.writeFileSync(path.join(task, ".git"), `gitdir: ${siblingAdmin}\n`);
+    const { r, agent } = tryLaunch();
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("could not create the task worktree");
+    expect(agent).toBeUndefined();
+    expect(fs.readFileSync(path.join(siblingAdmin, "gitdir"), "utf8").trim()).toBe(
+      path.join(realBase, "p-task-999", ".git")
+    );
+  });
+});

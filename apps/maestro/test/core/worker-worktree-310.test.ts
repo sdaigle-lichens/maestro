@@ -379,6 +379,61 @@ describe("no-follow primitives (310)", () => {
   });
 });
 
+// `317`: removeNoFollow unlinks a link itself. The host (macOS) once refused fs.rmSync on a link to a folder
+// ("Path is a directory"), so these assertions check the outcome on disk (lstat), not any rmSync behaviour.
+describe("removeNoFollow on a link to a folder, a link to a file and an absent path (317)", () => {
+  const isGone = (p: string) => {
+    try {
+      fs.lstatSync(p);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+
+  it("removes a link to a folder and leaves the folder and its contents where they were", () => {
+    const { wt, outside } = { wt: path.join(tmp, "wt"), outside: path.join(tmp, "out") };
+    fs.mkdirSync(wt);
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, "keep.txt"), "keep\n");
+    fs.symlinkSync(outside, path.join(wt, "l"), "dir");
+    removeNoFollow(wt, path.join(wt, "l"));
+    expect(isGone(path.join(wt, "l"))).toBe(true);
+    expect(fs.readFileSync(path.join(outside, "keep.txt"), "utf8")).toBe("keep\n");
+  });
+
+  it("removes a folder holding a link to a folder, and deletes nothing in the link's target", () => {
+    const { wt, outside } = { wt: path.join(tmp, "wt"), outside: path.join(tmp, "out") };
+    fs.mkdirSync(path.join(wt, "d"), { recursive: true });
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, "keep.txt"), "keep\n");
+    fs.symlinkSync(outside, path.join(wt, "d", "l"), "dir");
+    fs.writeFileSync(path.join(wt, "d", "f.txt"), "f\n");
+    removeNoFollow(wt, path.join(wt, "d"));
+    expect(isGone(path.join(wt, "d"))).toBe(true);
+    expect(fs.readFileSync(path.join(outside, "keep.txt"), "utf8")).toBe("keep\n");
+  });
+
+  it("removes a link to a file, leaving the file", () => {
+    const { wt, outside } = { wt: path.join(tmp, "wt"), outside: path.join(tmp, "out") };
+    fs.mkdirSync(wt);
+    fs.mkdirSync(outside);
+    const target = path.join(outside, "t.txt");
+    fs.writeFileSync(target, "t\n");
+    fs.symlinkSync(target, path.join(wt, "f.txt"));
+    removeNoFollow(wt, path.join(wt, "f.txt"));
+    expect(isGone(path.join(wt, "f.txt"))).toBe(true);
+    expect(fs.readFileSync(target, "utf8")).toBe("t\n");
+  });
+
+  it("an absent path is no error", () => {
+    const wt = path.join(tmp, "wt");
+    fs.mkdirSync(wt);
+    expect(() => removeNoFollow(wt, path.join(wt, "nothing", "here"))).not.toThrow();
+    expect(() => removeNoFollow(wt, path.join(wt, "gone"))).not.toThrow();
+  });
+});
+
 describe("more re-pointed .git, planted git config and removal refusals (310)", () => {
   it(".git replaced by a symlink: NOT ready, no grant written, the link's target unchanged", async () => {
     const root = await preparedRepo();
@@ -681,19 +736,24 @@ describe("a parent folder swapped for a link after the check (310)", () => {
   };
   afterEach(() => setAfterFolderCheckForTests(null));
 
-  it("writeFileNoFollow writes nothing outside the worktree and reports the refusal", () => {
-    const { wt, outside, file, wasSwapped } = setup();
-    let err: unknown;
-    try {
-      writeFileNoFollow(wt, file, '{"swapped": true}\n');
-    } catch (e) {
-      err = e;
+  // `317`: Linux only. Without /proc/self/fd (macOS) a prepare act goes by path after the check, so a swap
+  // in between can land outside: the race is narrowed, not closed. That is the accepted limit documented in
+  // worktree-footprint.ts and guard-design ("macOS has no /proc, so each prepare act goes by path").
+  it.runIf(process.platform === "linux")(
+    "writeFileNoFollow writes nothing outside the worktree and reports the refusal",
+    () => {
+      const { wt, outside, file, wasSwapped } = setup();
+      let err: unknown;
+      try {
+        writeFileNoFollow(wt, file, '{"swapped": true}\n');
+      } catch (e) {
+        err = e;
+      }
+      expect(wasSwapped()).toBe(true);
+      expect(fs.readdirSync(outside)).toEqual([]);
+      expect(isLinkRefusal(err)).toBe(true);
     }
-    expect(wasSwapped()).toBe(true);
-    expect(fs.readdirSync(outside)).toEqual([]);
-    // Where /proc/self/fd pins the folder (Linux), the swap is caught at the file; elsewhere it is narrowed.
-    if (process.platform === "linux") expect(isLinkRefusal(err)).toBe(true);
-  });
+  );
 
   it("writeFileNoFollow does not truncate a file outside the worktree reached through the swapped folder", () => {
     const { wt, outside, file } = setup();
@@ -731,7 +791,8 @@ describe("a parent folder swapped for a link after the check (310)", () => {
     }
   );
 
-  it("mkdirNoFollow makes no folder outside the worktree", () => {
+  // `317`: Linux only, for the same documented limit as the write above (no /proc/self/fd on macOS).
+  it.runIf(process.platform === "linux")("mkdirNoFollow makes no folder outside the worktree", () => {
     const { wt, outside } = setup();
     try {
       mkdirNoFollow(wt, path.join(wt, ".claude", "a", "b"));

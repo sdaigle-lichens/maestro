@@ -95,6 +95,52 @@ describe("worktreeAdminDir accepts only the worktree's own entry (281, round 3)"
   });
 });
 
+describe("worktreeAdminDir with the repository root given through a symlink (317)", () => {
+  // git records resolved paths in the .git file; the launcher may be given a linked root.
+  let linkRepo: string;
+  beforeEach(() => {
+    const link = path.join(base, "..", `${path.basename(base)}-link`);
+    fs.symlinkSync(base, link);
+    linkRepo = path.join(link, "repo");
+  });
+  afterEach(() => {
+    // `317`: unlink the link itself; the macOS host's fs.rmSync refused a link to a folder ("Path is a directory").
+    fs.unlinkSync(path.join(base, "..", `${path.basename(base)}-link`));
+  });
+
+  it("accepts the own entry and spells it under the given root", () => {
+    const t1Link = path.join(path.dirname(linkRepo), "repo-task-1");
+    expect(worktreeAdminDir(linkRepo, t1Link)).toBe(path.join(linkRepo, ".git", "worktrees", "repo-task-1"));
+    expect(worktreeAdminDir(linkRepo, t1)).toBe(path.join(linkRepo, ".git", "worktrees", "repo-task-1"));
+  });
+
+  it("still refuses a .git pointing at a sibling's entry, and an entry under another repository", () => {
+    fs.writeFileSync(path.join(t1, ".git"), `gitdir: ${admin2}\n`);
+    expect(worktreeAdminDir(linkRepo, t1)).toBeNull();
+    const other = path.join(base, "other", ".git", "worktrees", "repo-task-1");
+    fs.mkdirSync(other, { recursive: true });
+    fs.writeFileSync(path.join(other, "gitdir"), `${path.join(t1, ".git")}\n`);
+    fs.writeFileSync(path.join(t1, ".git"), `gitdir: ${other}\n`);
+    expect(worktreeAdminDir(linkRepo, t1)).toBeNull();
+  });
+
+  it("the accepted entry passes workerMounts' own-entry check under the linked root", () => {
+    const own = worktreeAdminDir(linkRepo, t1);
+    const m = workerMounts({
+      repoRoot: linkRepo,
+      worktreePath: t1,
+      filteredSettingsLocal: null,
+      exists: (p) => fs.existsSync(p),
+      worktreeAdmin: own,
+    });
+    const worktrees = path.join(linkRepo, WORKTREES_ADMIN_PATH);
+    expect(m.filter((x) => x.target.startsWith(worktrees))).toEqual([
+      { source: worktrees, target: worktrees, readonly: true },
+      { source: own, target: own, readonly: false },
+    ]);
+  });
+});
+
 describe("workerMounts refuses a worktree whose entry does not resolve (281, round 3)", () => {
   const worktreesDir = () => path.join(repo, WORKTREES_ADMIN_PATH);
 

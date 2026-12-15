@@ -2,8 +2,9 @@
 // the repository; this judges one tool call that would touch them. It is a permission-level guard on
 // the host (it reads the call, it does not confine the process), not the isolation a container gives.
 //
-// `fs`/`path` only, so the bundle runs under bare node and carries no `node:sqlite`.
+// `fs`/`path`/`child_process` only, so the bundle runs under bare node and carries no `node:sqlite`.
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -30,10 +31,11 @@ const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 const SHELL_TOOLS = new Set(["Bash", "Monitor"]);
 
 const INTERPRETER = /^(?:node|nodejs|bun|deno|tsx|ts-node)(?:\.exe)?$/;
-const SHELL = /^(?:sh|bash|zsh|dash|ksh)$/;
+/** `316`: the other POSIX-style shells read their script the same ways. */
+const SHELL = /^(?:sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh)$/;
 /** Words that may stand before the program that runs. */
 const WRAPPERS = new Set(
-  "env command exec nohup nice time timeout stdbuf setsid sudo busybox xargs find npx bunx pnpm npm yarn if then do else elif while until ! {".split(
+  "env command exec nohup nice time timeout stdbuf setsid sudo busybox xargs parallel find npx bunx pnpm npm yarn if then do else elif while until ! {".split(
     " "
   )
 );
@@ -74,7 +76,165 @@ function epicSubcommandWord(args: readonly string[]): string | undefined {
 // off or in another sentence, is not a use. Built from two pieces so neither is a bare mention.
 const EPIC_CLI_PIECE = "maestro-epic(?:\\.c?js|\\.\\*)?";
 
-type ShellHit = "recorder" | "command" | null;
+/** `316`: `key` and `record` come from a shell text read from a file or fed on a shell's input. */
+type ShellHit = "recorder" | "command" | "key" | "record" | null;
+/** A hit refused for every session, the manager included: judging stops at the first one. */
+const refusedForAll = (hit: ShellHit | undefined): boolean => hit === "recorder" || hit === "key";
+
+/**
+ * `316`: how far from the command line a shell text was found, which decides which unread scripts refuse.
+ * LINE: the call's own text (and its `-c`, `eval` and piped texts): every unread script refuses. FILE: the
+ * text of a script file read from disk: a missing script does not refuse (the file may create it, or `cd`
+ * first). SECONDARY: a shell found by scanning past an unknown wrapper (`judgeLater`): neither a missing script
+ * nor an input with nothing feeding it refuses, since the wrapper may run it elsewhere (`ssh`, `docker exec`).
+ */
+const LINE = 0;
+const FILE = 1;
+const SECONDARY = 2;
+type Reach = typeof LINE | typeof FILE | typeof SECONDARY;
+
+/** `316`: why a script cannot be read, and the one step that lets the agent go on without the user. */
+interface Unread {
+  why: string;
+  fix: string;
+  /**
+   * `missing`: the script does not exist yet; `input`: nothing on the line feeds the shell's input; `built`: a
+   * shell text built at run time (a `-c`, `eval` or here-string text holding a variable or a substitution, or
+   * what a pipeline writes into a shell), the accepted limit "a command built from pieces at run time".
+   */
+  kind: "missing" | "input" | "built" | "other";
+}
+
+/** `316`: the workaround each kind of unread script names in its refusal. */
+const FIX = {
+  missing:
+    "the script does not exist yet; create it in one call and run it in a separate call, naming it by its path from the call's folder (not after a `cd`)",
+  pattern: "run the script by its plain path, with no glob, brace, extglob, parenthesis or variable in the word",
+  program: "name the program by its plain path, with no glob, brace or parenthesis in the word",
+  wrapper:
+    "drop the wrapper: run the shell on each script by its plain path, or give `-c` a text that holds no `{}`, replace string or positional parameter",
+  input: "write the script to a file in one call and run it as `bash <file>` in a separate call",
+  file: "copy the script to a regular file under 1 MB and run that file by its plain path",
+  written:
+    "the line writes the script before running it; write it in one call and run it in a separate call, naming it by its plain path",
+  substituted: "write the script to a file in one call and run it by its plain path (`bash <file>`) in a separate call",
+  chdir: "drop `env -C`: run the script by its path from the call's folder",
+  decoded: "write the word plainly, in single quotes, with no `$'...'` escape or `$\"...\"`",
+  parameter:
+    'put the shell text in single quotes so the shell it starts reads the variable itself, or pass the value as an argument (`bash -c \'... "$1"\' _ "$X"`); for `eval`, run the command directly',
+  argv: "give the argument list as plain string literals, or run the shell or interpreter on the script by its plain path in its own Bash call",
+  envFile: "drop `BASH_ENV`, `ENV` or `ZDOTDIR` from the line, or run that file by its plain path in its own call",
+};
+
+/**
+ * Does an unread script refuse at this reach? A `built` text refuses only on the call's own line (its `-c`,
+ * `eval` and piped texts included, and what a wrapper on it runs), never inside a script file read from disk:
+ * there it is the everyday `eval "$(ssh-agent -s)"` or `sh -c "pnpm $c"`, and "run it as a file" is no way out.
+ */
+const refuses = (kind: Unread["kind"], reach: Reach): boolean => {
+  if (kind === "missing") return reach === LINE && lineRunsFirst;
+  if (kind === "built") return !readingFiles.length;
+  return reach !== SECONDARY || kind === "other";
+};
+/**
+ * `316`: the shell script files being judged, outermost first (`judgeScriptFile`). A refusal for text inside
+ * one names the file that holds it, and the script run from the line.
+ */
+const readingFiles: string[] = [];
+/**
+ * `316`: whether something on the line being judged (or a line that runs it) may run before a script and
+ * create it: a second command that is not only piped into another, or a redirection that writes a file. A
+ * missing script on such a line cannot be read now, so it is refused; alone (`bash missing.sh`), it runs
+ * nothing and is let through. No list of creating commands: any other command counts.
+ */
+let lineRunsFirst = false;
+function runsFirst(text: string): boolean {
+  const commands = shellCommands(text);
+  const own = commands.filter((c) => !commands.some((o) => o.piped.includes(c)));
+  return own.length > 1 || />/.test(quietOf(text.replace(/'[^']*'|"(?:[^"\\]|\\[\s\S])*"/g, " ")));
+}
+
+/**
+ * `316`: whether the input of a shell given no input of its own may come from the line: a pipe it reads, or a
+ * group, loop or `eval` the line feeds (`while read l; do bash; done < f`, `exec < f`). Without that, its input
+ * is the Bash tool's own, which no call can fill, so `bash --version` or a bare `bash -v` runs no script.
+ */
+let lineFed = false;
+function feedsInput(text: string): boolean {
+  return shellCommands(text).some((c) => {
+    if (c.inputs.length || c.heredocs.length) return true;
+    return !!c.pipedIn && baseName(c.words[programAt(c.words)] ?? "") === "eval";
+  });
+}
+/** Whether a command feeds the shell texts it runs: a pipe into it, or an input or here-document of its own. */
+const fedCommand = (command: ShellCommand): boolean =>
+  !!command.pipedIn || command.inputs.length > 0 || command.heredocs.length > 0;
+
+/**
+ * `316`: the files the line being judged writes (a `>` target, or what `cp`, `mv`, `ln`, `install`, `rsync`,
+ * `tee`, `dd of=`, `curl -o`, `wget -O` or an in-place `sed`/`perl` writes), as real paths. A script read now
+ * and rewritten earlier on the same line is not the one that runs, so it cannot be read (`FIX.written`).
+ */
+let lineWrites = new Set<string>();
+/** The path `file` names, with its folder's links resolved (the file itself may not exist yet). */
+function realPathOf(file: string): string {
+  const full = scriptPath(file);
+  try {
+    return fs.realpathSync(full);
+  } catch {
+    try {
+      return path.join(fs.realpathSync(path.dirname(full)), path.basename(full));
+    } catch {
+      return full;
+    }
+  }
+}
+function writeTargets(text: string): string[] {
+  const targets: string[] = [];
+  for (const command of shellCommands(text)) {
+    targets.push(...(command.outputs ?? []).filter((o) => !/^(?:\d+|-)$/.test(o)));
+    const at = programAt(command.words);
+    const name = baseName(command.words[at] ?? "");
+    const args = command.words.slice(at + 1);
+    const operands = args.filter((a) => !a.startsWith("-"));
+    const valueOf = (flag: RegExp) =>
+      args.flatMap((a, k) => (flag.test(a) ? [args[k + 1] ?? ""] : (a.match(/^--[\w-]+=(.*)$/s)?.[1] ?? [])));
+    if (/^(?:cp|mv|ln|install|rsync|scp)$/.test(name)) {
+      const into = valueOf(/^(?:-t|--target-directory)$/)[0];
+      const last = into ?? operands.at(-1);
+      if (last === undefined) continue;
+      const sources = into === undefined ? operands.slice(0, -1) : operands;
+      const folder =
+        into !== undefined || (fs.existsSync(scriptPath(last)) && fs.statSync(scriptPath(last)).isDirectory());
+      targets.push(...(folder ? sources.map((s) => path.join(last, path.basename(s))) : [last]));
+    } else if (name === "tee") targets.push(...operands);
+    else if (name === "dd") targets.push(...args.filter((a) => a.startsWith("of=")).map((a) => a.slice(3)));
+    else if (name === "curl") targets.push(...valueOf(/^(?:-o|--output)$/));
+    else if (name === "wget") targets.push(...valueOf(/^(?:-O|--output-document)$/));
+    else if (/^(?:sed|gsed|perl)$/.test(name) && args.some((a) => /^-[A-Za-z]*i|^--in-place/.test(a)))
+      targets.push(...operands);
+  }
+  return targets.filter(Boolean).map(realPathOf);
+}
+
+/**
+ * `316`: the files a shell started on the line reads before its script because the line names them in its
+ * environment: `BASH_ENV=f` and `ENV=f` (an assignment prefix, `env`, `export`), and the startup files under
+ * `ZDOTDIR=d`. Collected from every word of the line, since an exported value reaches every later shell.
+ */
+let lineEnvFiles: string[] = [];
+const ZSH_STARTUP = [".zshenv", ".zprofile", ".zshrc", ".zlogin"];
+function envFiles(text: string): string[] {
+  const files: string[] = [];
+  for (const command of shellCommands(text))
+    for (const word of command.words) {
+      const env = /^(?:BASH_ENV|ENV)=(.*)$/s.exec(word)?.[1];
+      if (env) files.push(env);
+      const zdot = /^ZDOTDIR=(.*)$/s.exec(word)?.[1];
+      if (zdot) files.push(...ZSH_STARTUP.map((f) => `${zdot}/${f}`));
+    }
+  return files;
+}
 
 // 228: a file run through an interpreter is judged where it runs. The guard reads its text at that
 // moment (a script written earlier and run later is still caught) and applies the same judgement as to
@@ -83,18 +243,31 @@ type ShellHit = "recorder" | "command" | null;
 const OTHER_INTERPRETER = /^(?:python[\d.]*|pypy3?|ruby|perl|php|lua|Rscript)(?:\.exe)?$/;
 const MAX_SCRIPT_BYTES = 1_000_000;
 /** Where relative script names resolve, and the home a ~ stands for: set for the length of one judgement. */
-const scriptBase = { cwd: "", home: "" };
+const scriptBase = { cwd: "", home: "", keys: "", approvals: "" };
 
-/** The text of a script file the call runs, or null when it is not a readable regular file of sane size. */
-function readScript(file: string): string | null {
+/**
+ * `316`: what a shell would run from `file`: its text; null when nothing runs from it (no such file, a
+ * folder) or when the path holds a `$` (an accepted limit: the guard fails open for it); or `unread`, with
+ * why, when the file is there but its text cannot be judged (not a regular file, too large, unreadable).
+ */
+function scriptSource(file: string): { text: string } | { unread: string } | null {
   if (!file || file.includes("$")) return null;
+  const abs = scriptPath(file);
+  let stat: fs.Stats;
   try {
-    const expanded = file === "~" || file.startsWith("~/") ? path.join(scriptBase.home, file.slice(1)) : file;
-    const abs = path.resolve(scriptBase.cwd, expanded);
-    const stat = fs.statSync(abs);
-    return stat.isFile() && stat.size <= MAX_SCRIPT_BYTES ? fs.readFileSync(abs, "utf8") : null;
-  } catch {
-    return null;
+    stat = fs.statSync(abs);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    return code === "ENOENT" || code === "ENOTDIR" ? null : { unread: `it cannot be read (${code ?? "error"})` };
+  }
+  if (stat.isDirectory()) return null;
+  if (!stat.isFile())
+    return { unread: "it is not a regular file, so what it holds when the shell reads it is unknown" };
+  if (stat.size > MAX_SCRIPT_BYTES) return { unread: `it is larger than ${MAX_SCRIPT_BYTES} bytes` };
+  try {
+    return { text: fs.readFileSync(abs, "utf8") };
+  } catch (err) {
+    return { unread: `it cannot be read (${(err as NodeJS.ErrnoException).code ?? "error"})` };
   }
 }
 
@@ -324,17 +497,219 @@ function untrustedBecause(name: string, text: string, at: string | undefined): s
 /** 260: the script a call ran that the guard judged by its text and refused, with the check that failed. */
 export interface ScriptRefusal {
   file: string;
-  hit: "recorder" | "command";
+  hit: Exclude<ShellHit, null>;
   check: string;
+  /** `316`: for a script the guard cannot read, the one step that lets the agent go on without the user. */
+  fix?: string;
 }
 let scriptRefusal: ScriptRefusal | null = null;
 export const lastScriptRefusal = (): ScriptRefusal | null => scriptRefusal;
 
+const REFUSED_TEXT: Record<Exclude<ShellHit, null>, string> = {
+  recorder: "names the recording hook or a record writer",
+  command: "runs the epic CLI's manager-only `approve` or `approval-escalate`",
+  key: "names the approval signing key",
+  record: "writes beside the approval records",
+};
+
+/** The absolute path a script word names, `~` expanded. */
+function scriptPath(file: string): string {
+  const expanded = file === "~" || file.startsWith("~/") ? path.join(scriptBase.home, file.slice(1)) : file;
+  return path.resolve(scriptBase.cwd, expanded);
+}
+
+/**
+ * `316`: a word the shell expands by braces or globs before it runs it. The guard does not model that
+ * expansion: it hands the word to the real shells (`shellExpand`).
+ */
+const EXPANDS = /[*?[\]{}]/;
+/**
+ * `316`: the only characters a pattern handed to a shell may hold. Nothing here substitutes, runs, redirects,
+ * quotes or separates a command, so `eval "set -- <pattern>"` can only expand it.
+ */
+const PATTERN_WORD = /^[\w./~+%@:,=*?[\]{}!^-]+$/;
+/**
+ * `316`: the characters zsh reads as pattern operators under EXTENDED_GLOB, a user option the guard's `zsh -f`
+ * does not set: `^` (negation), `#` (repetition) and `~` past the start (exclusion). Not modelled: refused.
+ */
+const EXTENDED_GLOB = /[\^#]|.~/;
+/** The script each expanding shell runs: for each pattern, its word count, then its words, NUL-separated. */
+const EXPAND_SCRIPT = 'for p in "$@"; do eval "set -- $p" || exit 3; printf "%s\\0" "$#" "$@"; done';
+/**
+ * `316`: the shells that may expand a word on the call's line, with no user rc files (`zsh -f` still reads the
+ * system `/etc/zshenv`): the Bash tool's shell may be either (macOS defaults to zsh). zsh runs with `nullglob`,
+ * so a pattern it would refuse (`no matches found`) names no file, as zsh then runs nothing. Each is run from
+ * `/bin` by its absolute path, so a `bash` earlier on `PATH` is not used; the `PATH` lookup is only the
+ * fallback where `/bin` has none.
+ */
+const EXPANDERS: [string, string[]][] = [
+  ["bash", ["--norc", "--noprofile", "-c", EXPAND_SCRIPT, "expand"]],
+  ["zsh", ["-f", "-c", `setopt nullglob; ${EXPAND_SCRIPT}`, "expand"]],
+];
+/** The expanding shell's absolute path in `/bin`, else its name for a `PATH` lookup. */
+const expanderPath = (shell: string): string => (fs.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell);
+/** At most this many words come out of one expansion; more is unread. */
+const MAX_EXPANSION = 64;
+/** The expansions of one judgement, by folder and word: a text is judged several times (each join). */
+const expansionCache = new Map<string, { lists: string[][]; unread: Unread | null }>();
+
+/**
+ * `316`: the words `words` become on a shell's line, one list per shell that may expand them, each word with
+ * no glob or brace passed through as written. The real shells expand the patterns (`bash --norc --noprofile`
+ * and `zsh -f`, in the call's folder, no shell text built from the call): the guard has no expansion engine of
+ * its own. Fail closed: a pattern that also holds `$`, a backtick or `(` (a substitution, an extglob, a zsh
+ * qualifier) is refused before any shell sees it, as is one holding any character outside `PATTERN_WORD`; so
+ * are a spawn failure, a timeout, and more than `MAX_EXPANSION` words. A word holding `$` and no pattern is
+ * left as written (an accepted limit).
+ */
+function shellExpand(words: string[]): { lists: string[][]; unread: Unread | null } {
+  const unreadOf = (why: string): { lists: string[][]; unread: Unread } => ({
+    lists: [words],
+    unread: { why, fix: FIX.pattern, kind: "other" },
+  });
+  const patterns = [...new Set(words.filter((w) => EXPANDS.test(w) || w.includes("(") || EXTENDED_GLOB.test(w)))];
+  if (!patterns.length) return { lists: [words], unread: null };
+  const extended = patterns.find((p) => EXTENDED_GLOB.test(p));
+  if (extended !== undefined)
+    return unreadOf(
+      `the word \`${extended}\` holds \`^\`, \`#\` or a \`~\` after its start, a pattern under zsh's EXTENDED_GLOB, which the guard does not model`
+    );
+  const key = JSON.stringify([scriptBase.cwd, patterns]);
+  const cached = expansionCache.get(key);
+  if (cached) return cached;
+  const odd = patterns.find((p) => !PATTERN_WORD.test(p));
+  if (odd !== undefined)
+    return unreadOf(
+      /[$`(]/.test(odd)
+        ? `the word \`${odd}\` holds a substitution, an extglob or a glob qualifier, which the guard never hands to a shell`
+        : `the pattern \`${odd}\` holds characters the guard does not hand to a shell to expand`
+    );
+  const lists: string[][] = [];
+  for (const [shell, args] of EXPANDERS) {
+    const run = spawnSync(expanderPath(shell), [...args, ...patterns], {
+      cwd: scriptBase.cwd,
+      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
+      encoding: "utf8",
+      timeout: 2000,
+      maxBuffer: 1_000_000,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") continue;
+    if (run.error || run.status !== 0)
+      return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
+    const out = run.stdout.split("\0");
+    const by = new Map<string, string[]>();
+    let at = 0;
+    for (const pattern of patterns) {
+      const count = Number(out[at]);
+      if (!Number.isInteger(count) || count < 0) return unreadOf(`${shell}'s expansion of \`${pattern}\` was unclear`);
+      if (count > MAX_EXPANSION) return unreadOf(`\`${pattern}\` names more than ${MAX_EXPANSION} files or words`);
+      by.set(pattern, out.slice(at + 1, at + 1 + count));
+      at += 1 + count;
+    }
+    lists.push(words.flatMap((w) => by.get(w) ?? [w]));
+  }
+  if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
+  expansionCache.set(key, { lists, unread: null });
+  return { lists, unread: null };
+}
+
+/**
+ * `316`: the files a script word names, read as a shell reads them: the word as written (the parser drops
+ * quotes, so it may have been quoted) and every file the shells expand it to. `files` are those with text to
+ * judge. `unread` when the expansion cannot be read, a named file cannot be read, or the word is the script
+ * `operand` (not an option's value) and names no file yet (`FIX.missing`). A path holding `$` and no pattern
+ * names nothing (an accepted limit).
+ */
+function scriptFiles(word: string, operand: boolean): { files: string[]; texts: string[]; unread: Unread | null } {
+  const files: string[] = [];
+  const texts: string[] = [];
+  let unread: Unread | null = null;
+  const { lists, unread: unexpanded } = shellExpand([word]);
+  unread = unexpanded;
+  for (const file of new Set([word, ...lists.flat()])) {
+    const source = scriptSource(file);
+    if (source === null) continue;
+    if ("unread" in source) unread ??= { why: `\`${file}\`: ${source.unread}`, fix: FIX.file, kind: "other" };
+    else {
+      files.push(file);
+      texts.push(source.text);
+    }
+  }
+  // The script the shell runs: the word itself, or the first word of each shell's expansion (bash keeps a
+  // pattern that matches nothing as written).
+  const operands = !operand || word.includes("$") ? [] : EXPANDS.test(word) ? lists.map((l) => l[0]) : [word];
+  const missing = operands.find((o) => o !== undefined && !fs.existsSync(scriptPath(o)));
+  if (missing !== undefined) unread ??= { why: `\`${missing}\` does not exist yet`, fix: FIX.missing, kind: "missing" };
+  unread ??= writtenOnLine([word, ...lists.flat()]);
+  return { files, texts, unread };
+}
+
+/** `316`: a script file the line being judged writes before it runs (`lineWrites`), or null. */
+function writtenOnLine(files: string[]): Unread | null {
+  if (!lineWrites.size) return null;
+  const file = files.find((f) => !f.includes("$") && lineWrites.has(realPathOf(f)));
+  return file === undefined
+    ? null
+    : {
+        why: `\`${file}\` is written earlier on the same line, so what runs is not what is on disk now`,
+        fix: FIX.written,
+        kind: "other",
+      };
+}
+
+/**
+ * `316`: fail closed. A shell runs a script the guard cannot read (`what` names it, `unread` says why and how
+ * to go on), so it cannot rule out the recording hook, the key or `approve`: refused for every session, the
+ * manager included.
+ */
+function cannotRead(what: string, unread: Unread): ShellHit {
+  const holder = readingFiles.at(-1);
+  const outermost = readingFiles[0];
+  const where =
+    holder === undefined
+      ? ""
+      : holder === outermost
+        ? ` in the script \`${holder}\``
+        : ` in the script \`${holder}\` (run from \`${outermost}\`)`;
+  scriptRefusal ??= {
+    file: `${what}${where}`,
+    hit: "recorder",
+    check: `the guard cannot read the script a shell runs from it: ${unread.why}`,
+    fix: unread.fix,
+  };
+  return "recorder";
+}
+
+/** `2>&1` and `>/dev/null` change no file of ours. */
+const quietOf = (text: string) => text.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
+
+/** A shell text that names the signing key. */
+const namesKey = (text: string): boolean => !!scriptBase.keys && names(text, scriptBase.keys, scriptBase.home);
+/** A shell text that writes beside the approval records. */
+const writesRecord = (text: string): boolean =>
+  !!scriptBase.approvals && names(text, scriptBase.approvals, scriptBase.home) && WRITES.test(quietOf(text));
+
+/**
+ * `316`: a shell text (the call's command, a script file's text, or text fed on a shell's input), judged in one
+ * way: the signing key named, then every command it runs, then a write beside the records.
+ */
+function judgeShellText(text: string, depth: number, reach: Reach = LINE): ShellHit {
+  if (namesKey(text)) return "key";
+  return judgeShell(text, text.replace(/\\\n|[\\'"]/g, ""), depth, reach) ?? (writesRecord(text) ? "record" : null);
+}
+
 /** Judge a script file as its language: shell text as a command line, any other as a program. */
-function judgeScriptFile(file: string, shell: boolean, depth: number, args = ""): ShellHit {
+function judgeScriptFile(file: string, shell: boolean, depth: number, args = "", reach: Reach = LINE): ShellHit {
   if (depth > 4) return null;
-  const text = readScript(file);
-  if (text === null) return null;
+  const source = scriptSource(file);
+  if (source === null) return null;
+  // 316: a shell given a script it cannot read fails closed; another interpreter's file keeps the old verdict.
+  if ("unread" in source)
+    return shell
+      ? cannotRead(`the script \`${scriptPath(file)}\``, { why: source.unread, fix: FIX.file, kind: "other" })
+      : null;
+  const text = source.text;
   const name = baseName(file);
   const epicNamed = EPIC_CLI.test(name);
   let why: string | null = null;
@@ -343,26 +718,23 @@ function judgeScriptFile(file: string, shell: boolean, depth: number, args = "")
     why = untrustedBecause(epicNamed ? CLI_NAME : name, text, epicNamed ? undefined : file);
   }
   let hit: ShellHit;
-  if (shell) hit = judgeShell(text, text.replace(/\\\n|[\\'"]/g, ""), depth + 1);
-  else {
+  // A script read from disk may create what it runs, or `cd` first: a missing script in it does not refuse.
+  if (shell) {
+    readingFiles.push(scriptPath(file));
+    try {
+      hit = judgeShellText(text, depth + 1, reach === SECONDARY ? SECONDARY : FILE);
+    } finally {
+      readingFiles.pop();
+    }
+  } else {
     // A comment is documentation, never a run: a script's usage notes may show a command line. Only
     // certain comments are stripped (see withoutComments); any doubt leaves the text whole.
     const code = withoutComments(text, file);
     hit = judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
   }
   // 260: the innermost refused script is the one named (a script that runs another is refused for that run).
-  if (hit && scriptRefusal === null) {
-    const expanded = file === "~" || file.startsWith("~/") ? path.join(scriptBase.home, file.slice(1)) : file;
-    const what =
-      hit === "recorder"
-        ? "names the recording hook or a record writer"
-        : "runs the epic CLI's manager-only `approve` or `approval-escalate`";
-    scriptRefusal = {
-      file: path.resolve(scriptBase.cwd, expanded),
-      hit,
-      check: `${why ? why + "; so " : ""}its text ${what}`,
-    };
-  }
+  if (hit && scriptRefusal === null)
+    scriptRefusal = { file: scriptPath(file), hit, check: `${why ? why + "; so " : ""}its text ${REFUSED_TEXT[hit]}` };
   return hit;
 }
 
@@ -401,6 +773,8 @@ function names(command: string, dir: string, home: string): boolean {
 }
 
 const baseName = (word: string) => word.slice(word.lastIndexOf("/") + 1);
+/** `find`'s actions that run a program on what it finds. */
+const FIND_EXEC = /^-(?:exec|execdir|ok|okdir)$/;
 
 /** Where the program of a simple command is: past assignments and wrappers such as `env` or `pnpm exec`. */
 function programAt(words: string[]): number {
@@ -410,7 +784,7 @@ function programAt(words: string[]): number {
     const wrapper = baseName(words[i] ?? "");
     if (!WRAPPERS.has(wrapper)) return i;
     if (wrapper === "find") {
-      const exec = words.findIndex((w, j) => j > i && /^-exec(?:dir)?$/.test(w));
+      const exec = words.findIndex((w, j) => j > i && FIND_EXEC.test(w));
       if (exec === -1) return i;
       i = exec + 1;
       continue;
@@ -420,12 +794,61 @@ function programAt(words: string[]): number {
       const found = words.findIndex((w, j) => j > i && (INTERPRETER.test(baseName(w)) || SHELL.test(baseName(w))));
       if (found !== -1) return found;
     }
+    const takesValue = WRAPPER_VALUE_OPTIONS[wrapper] ?? DEFAULT_VALUE_OPTIONS;
     let next = i + 1;
     while (next < words.length && /^(?:-.*|\w+=.*|\d+[smhd]?|exec|dlx)$/.test(words[next] as string))
-      next += /^-[usgknI]$/.test(words[next] as string) ? 2 : 1;
+      next += takesValue.test(words[next] as string) ? 2 : 1;
     if (next >= words.length) return i;
     i = next;
   }
+}
+
+/**
+ * The options of a wrapper that take the next word as their value, so the program stands after it. A
+ * wrapper not on the list is found by `judgeLater`, which reads past any option grammar.
+ */
+const DEFAULT_VALUE_OPTIONS = /^-[usgknI]$/;
+/** `316`: env's options that take the next word as their value. */
+const ENV_VALUE = /^(?:-[i0v]*[uCPS]|--(?:unset|chdir|split-string))$/;
+const WRAPPER_VALUE_OPTIONS: Record<string, RegExp> = {
+  env: ENV_VALUE,
+  xargs: /^(?:-[adEILnPs]|--(?:arg-file|delimiter|max-lines|max-args|max-procs|max-chars|process-slot-var))$/,
+  parallel:
+    /^(?:-[adjSIELnNPsCX]|--(?:arg-file|jobs|sshlogin|delimiter|colsep|max-args|max-lines|timeout|results|joblog|tagstring|workdir|tmpdir|env|halt|retries|delay|memfree|load|basefile|return|transfer-file))$/,
+};
+
+/**
+ * `316`: the wrappers that hand the program words of their own, from their input, a list file or what they
+ * find (`xargs`, `parallel`, `find -exec`): the guard cannot read those words before they run.
+ */
+function wordSuppliers(prefix: string[]): { suppliers: string[]; placeholders: string[] } {
+  const suppliers: string[] = [];
+  const placeholders = new Set<string>();
+  for (let i = 0; i < prefix.length; i++) {
+    const name = baseName(prefix[i]!);
+    if (name === "xargs" || name === "parallel") suppliers.push(name);
+    else if (name === "find" && prefix.slice(i).some((w) => FIND_EXEC.test(w))) suppliers.push(name);
+  }
+  if (suppliers.length) {
+    placeholders.add("{}");
+    for (let i = 0; i < prefix.length; i++) {
+      const word = prefix[i]!;
+      // xargs's own replace string: `-I X`, `-IX`, `-i[X]`, `--replace[=X]`.
+      if (word === "-I") placeholders.add(prefix[i + 1] ?? "{}");
+      else if (/^-I./.test(word)) placeholders.add(word.slice(2));
+      else if (/^-i./.test(word)) placeholders.add(word.slice(2));
+      else if (word.startsWith("--replace=")) placeholders.add(word.slice("--replace=".length));
+    }
+  }
+  return { suppliers, placeholders: [...placeholders].filter(Boolean) };
+}
+
+/** `316`: what a supplied word reaches in a `-c` text: a placeholder, or a positional parameter it fills. */
+function suppliedInto(text: string, placeholders: string[], parallel: boolean): boolean {
+  if (placeholders.some((p) => text.includes(p))) return true;
+  // parallel's own replacement strings: `{.}`, `{/}`, `{//}`, `{/.}`, `{#}`, `{%}`, `{1}`, `{=perl=}`.
+  if (parallel && /\{(?:[./#%]+|\d+[./]*|=[\s\S]*=)\}/.test(text)) return true;
+  return /\$(?:[0-9@*#]|\{[0-9@*#])/.test(text);
 }
 
 interface NodeCall {
@@ -502,14 +925,14 @@ function managerSubcommandUsed(code: string, args: string): boolean {
  * Any other language or runner: its inline program (an argument that is text rather than one plain
  * word, wherever the flag or position) and the program fed to it. The shell inside it is not parsed.
  */
-function judgeOther(command: ShellCommand, name: string, args: string[], whole: string): ShellHit {
+function judgeOther(command: ShellCommand, name: string, args: string[], whole: string, depth: number): ShellHit {
   const first = command.words.findIndex(isProgramText);
   const before = first === -1 ? command.words : command.words.slice(0, first);
   if (READERS.has(name) || before.some((w) => CHECKERS.test(baseName(w)))) return null;
   const code = inlineProgramText(command, args);
   // `awk` runs another program only through `system()` or a pipe; without them it reads.
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
-  const inline = judgeProgram(code, whole);
+  const inline = judgeProgram(code, whole) ?? judgeProgramShells(code, whole, depth);
   if (inline || !OTHER_INTERPRETER.test(name)) return inline;
   // 231: with an inline-code flag the words after it are arguments to that code, not a script to read.
   if (args.some((a) => inlineFlag(name).test(a))) return null;
@@ -544,6 +967,8 @@ interface ShellWalk {
   shellInput(command: ShellCommand, args: string[]): string[] | null;
   /** Whether the words of the commands piped or substituted into a command named `name` are walked as shell text too. */
   walkSources?(name: string): boolean;
+  /** `316`: hand every shell to the check, `-c` included, so it judges the script the shell runs itself. */
+  judgesShells?: boolean;
 }
 
 /**
@@ -554,7 +979,9 @@ interface ShellWalk {
  */
 function* shellRuns(text: string, walk: ShellWalk, depth = 0): Generator<ShellRun> {
   if (depth > 4) return;
-  for (const command of shellCommands(text)) {
+  for (const parsed of shellCommands(text)) {
+    const words = envSplit(parsed.words);
+    const command = words === parsed.words ? parsed : { ...parsed, words };
     const at = programAt(command.words);
     const program = command.words[at];
     if (program === undefined) continue;
@@ -571,88 +998,463 @@ function* shellRuns(text: string, walk: ShellWalk, depth = 0): Generator<ShellRu
 
 /** The shell texts a command runs in turn (`eval`, a shell), or null when it runs none. */
 function innerShellTexts(command: ShellCommand, name: string, args: string[], walk: ShellWalk): string[] | null {
+  if (walk.judgesShells) return null;
   if (name === "eval") return [args.join(" ")];
   if (!SHELL.test(name)) return null;
-  const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
+  const flag = args.findIndex((a) => INLINE_CLUSTER.test(a));
   return flag !== -1 ? [args[flag + 1] ?? ""] : walk.shellInput(command, args);
 }
 
-/**
- * The texts a shell given no `-c` may read as its script: its here-documents, the names of its input files
- * (a file itself is not opened), and the text words and here-documents piped into it
- * (`echo '<command>' | bash`). Both checks read them.
- *
- * Each source is a text of its own, so one that ends in a backslash or an open quote cannot swallow the
- * start of the next and hide its command. The sources are given joined as well, since zsh reads several as
- * one script: two here-strings, the first ending in a backslash, run a command that neither shows alone.
- * The joined texts only add to what the single ones show, never replace them.
- */
-function shellStdin(command: ShellCommand): string[] {
-  const own = [...command.heredocs, ...command.inputs];
-  const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
-  const all = [...own, ...fed];
-  return [...new Set([...all, own.join("\n"), all.join("\n")])];
+/** `316`: the paths that name a process's own standard input. */
+const STDIN_PATH = /^(?:\/dev\/stdin|\/dev\/fd\/0|\/proc\/(?:self|\d+)\/fd\/0)$/;
+/** `316`: a shell option cluster holding `c` (`-c`, `-ec`, `-ce`): the command text is a word of the line. */
+const INLINE_CLUSTER = /^-[A-Za-z]*c[A-Za-z]*$/;
+
+/** What a shell's words say about the script it runs (`316`). */
+interface ShellArgs {
+  /** Every word that may be the script file: the option values and the first word that is not an option. */
+  scripts: string[];
+  /** The first word that is not an option when it is certainly the script (no `-s`, no `$` among the options). */
+  script: string | null;
+  /** Whether the shell may read its script from its input. */
+  readsInput: boolean;
+  /** Whether `-c` stands among the options: the first word after them is the command text. */
+  inline: boolean;
 }
 
 /**
- * Whether a shell given no `-c` reads its script from its input: no script word follows its options, or
- * `-s` says so and the words after it are arguments. The value of an option (`-o pipefail`, `-eo pipefail`,
- * `+O extglob`, `--rcfile <file>`) is not a script. Only options before the script count: in
- * `bash run.sh -s` the `-s` belongs to the script.
+ * `316`: read a shell's words the way it would, failing closed where the reading is unsure. A word that does
+ * not start with `-` or `+` ends the options and is the script, or with `-s` an argument of the script read
+ * from the input; `-` and `--` end the options too. Each `o` or `O` of a cluster (`-o pipefail`, `-eo
+ * pipefail`, `+O extglob`) and `--rcfile`/`--init-file` take the next word as their value, but a value is
+ * still judged as a file (a miscounted cluster must not hide the script). A word holding `$` among the options
+ * may stand for any of them, so the input is read, and every later word may be the script. Only options
+ * before the script count: in `bash run.sh -s` the `-s` belongs to the script.
  */
-function readsStdinScript(args: string[]): boolean {
-  for (let i = 0; i < args.length; i++) {
+function shellArgs(args: string[]): ShellArgs {
+  const scripts: string[] = [];
+  let dynamic = false;
+  let stdinFlag = false;
+  let inline = false;
+  let i = 0;
+  for (; i < args.length; i++) {
     const arg = args[i]!;
-    if (arg === "-" || arg === "--") return i === args.length - 1;
-    if (!/^[-+]/.test(arg)) return false;
-    if (/^--?(?:rcfile|init-file)$/.test(arg)) i++;
-    else if (/^[-+][A-Za-z]+$/.test(arg)) {
-      if (/^-.*s/.test(arg)) return true;
-      // Each `o` or `O` of a cluster takes the next word as its value.
-      i += arg.replace(/[^oO]/g, "").length;
+    if (arg === "-" || arg === "--") {
+      i++;
+      break;
     }
+    if (arg.includes("$")) {
+      dynamic = true;
+      scripts.push(arg);
+      continue;
+    }
+    if (!/^[-+]/.test(arg)) break;
+    // `316`: the glued spelling reads its file too (`--rcfile=run.sh`).
+    const glued = /^--?(?:rcfile|init-file)=(.*)$/s.exec(arg);
+    if (glued) {
+      scripts.push(glued[1] as string);
+      continue;
+    }
+    let values = 0;
+    if (/^--?(?:rcfile|init-file)$/.test(arg)) values = 1;
+    else if (/^[-+][A-Za-z]+$/.test(arg)) {
+      if (/^-.*s/.test(arg)) stdinFlag = true;
+      if (INLINE_CLUSTER.test(arg)) inline = true;
+      values = arg.replace(/[^oO]/g, "").length;
+    }
+    scripts.push(...args.slice(i + 1, i + 1 + values));
+    i += values;
   }
-  return true;
+  // With `-c` the first word after the options is the command text, not a file: `judgeShellRun` reads it.
+  if (inline) return { scripts, script: null, readsInput: false, inline };
+  const operand = args[i];
+  if (operand !== undefined) scripts.push(operand);
+  if (dynamic) scripts.push(...args.slice(i + 1).filter((a) => !/^[-+]/.test(a)));
+  return {
+    scripts,
+    script: operand !== undefined && !stdinFlag && !dynamic ? operand : null,
+    readsInput: operand === undefined || stdinFlag || dynamic || STDIN_PATH.test(operand),
+    inline,
+  };
+}
+
+/** The texts a pipeline hands on, and why it cannot be read when that is so (`316`). */
+interface Fed {
+  texts: string[];
+  unread: Unread | null;
+}
+
+/** printf's output for a format of plain text, `%s`, `%%` and the `\n`, `\t`, `\\` escapes only; null for any other. */
+function printfOutput(args: string[]): string | null {
+  const [format = "", ...rest] = args[0] === "--" ? args.slice(1) : args;
+  if (format.startsWith("-") || /%(?!%|s)/.test(format.replace(/%%/g, "")) || /\\(?![nt\\])/.test(format)) return null;
+  if (rest.some((a) => a.includes("\\"))) return null;
+  const pieces = format.split(/(%%|%s)/);
+  const specs = pieces.filter((p) => p === "%s").length;
+  const unescape = (s: string) =>
+    s.replace(/\\([nt\\])/g, (_m, c: string) => (c === "n" ? "\n" : c === "t" ? "\t" : "\\"));
+  let out = "";
+  let k = 0;
+  do {
+    for (const piece of pieces) out += piece === "%s" ? (rest[k++] ?? "") : piece === "%%" ? "%" : unescape(piece);
+  } while (specs > 0 && k < rest.length);
+  return out;
 }
 
 /**
- * The approval check reads what a shell without a script reads (`shellStdin`). A shell followed by a word
- * that is not an option goes to `judgeCommand`, which judges that word as a script and, when
- * `readsStdinScript` says so, the input too. `213`: the piped text was added here on purpose, a verdict
- * change that only adds a deny (`echo '<approve>' | bash` was let through while the landing check already
- * caught its commit).
+ * `316`: what the last command of a pipeline writes into the shell after it. Only text the guard can read
+ * counts: `echo` and `printf` of literal words, `cat` of readable files or of its own input, a here-document.
+ * Any other producer (`base64 -d`, `tr`, `curl`, a subshell) is unread, and so is text holding a variable.
+ */
+function producerFed(producer: ShellCommand, depth: number): Fed {
+  // What a pipeline writes into a shell is built at run time: refused on the line, not inside a script file.
+  const unread = (why: string, kind: Unread["kind"] = "built"): Fed => ({
+    texts: [],
+    unread: { why, fix: FIX.input, kind },
+  });
+  if (depth > 8) return unread("the pipeline feeding it is too deep to read", "other");
+  const at = programAt(producer.words);
+  const program = producer.words[at];
+  if (program === undefined) return { texts: [], unread: null };
+  const name = baseName(program);
+  const args = producer.words.slice(at + 1);
+  if (args.some((a) => a.includes("$")) || program.includes("$"))
+    return unread(`the text \`${name}\` writes into it holds a variable or a substitution`);
+  if (name === "echo") {
+    const first = args.findIndex((a) => !/^-[neE]+$/.test(a));
+    const words = first === -1 ? [] : args.slice(first);
+    if (words.some((a) => a.includes("\\"))) return unread("the text `echo` writes into it holds a backslash escape");
+    // The shell expands braces and globs in the words before echo writes them (`echo {node,x} | bash`).
+    const expanded = shellExpand(words);
+    return {
+      texts: [...new Set([words.join(" "), ...expanded.lists.map((l) => l.join(" "))])],
+      unread: expanded.unread,
+    };
+  }
+  if (name === "printf") {
+    const expanded = shellExpand(args);
+    const outs = [args, ...expanded.lists].map(printfOutput);
+    if (outs.some((o) => o === null))
+      return unread("the `printf` format writing into it uses more than `%s` and the `\\n`, `\\t` escapes");
+    return { texts: [...new Set(outs as string[])], unread: expanded.unread };
+  }
+  if (name === "cat") {
+    const files = args.filter((a) => a === "-" || !a.startsWith("-"));
+    const fed: Fed[] = files.filter((f) => f !== "-").map((f) => scriptFiles(f, true));
+    if (!files.length || files.includes("-")) fed.push(shellStdin(producer, depth + 1));
+    return { texts: fed.flatMap((f) => f.texts), unread: fed.find((f) => f.unread)?.unread ?? null };
+  }
+  return unread(`it reads the output of \`${name}\`, which the guard cannot read before it runs`);
+}
+
+/**
+ * `213`, `316`: the one reader of what a shell given no script reads on its input, for both checks: each
+ * here-document, each input file's name, the text words and here-documents of every command piped in, and,
+ * with `contents` (the approval check), each input file's text and what the pipeline before it writes
+ * (`producerFed`). Each source is judged alone and the sources are joined in both orders, since zsh reads a
+ * pipe and a here-string as one script, the pipe first: one ending in a backslash or an open quote cannot
+ * swallow the start of the next and hide its command. With `contents`, a command with no input on the line (a
+ * subshell or a group piped in, or the input it was started with) is unread; the landing check ignores unread.
+ */
+function shellStdin(command: ShellCommand, depth = 0, contents = true, unknown = false): Fed {
+  const own: string[] = [...command.heredocs];
+  const unread: (Unread | null)[] = [];
+  // `316`: a here-string the outer shell builds (`bash <<< "$X"`), or an input named by a decoded word.
+  if (contents) {
+    const decodedInputs = command.inputs.filter((f) => command.decodedWords?.includes(f));
+    unread.push(builtText("", command, [...command.heredocs, ...decodedInputs]));
+  }
+  for (const file of command.inputs) {
+    own.push(file);
+    if (!contents || STDIN_PATH.test(file)) continue;
+    const fed = scriptFiles(file, true);
+    own.push(...fed.texts);
+    unread.push(fed.unread);
+  }
+  const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
+  const producer = command.piped.at(-1);
+  if (!contents) {
+    // The landing check reads the line's own texts only.
+  } else if (producer) {
+    const out = producerFed(producer, depth);
+    fed.push(...out.texts);
+    unread.push(out.unread);
+  } else if (!command.heredocs.length && !command.inputs.length && (command.pipedIn || lineFed || unknown))
+    // With nothing on the line that may feed it, the shell reads the Bash tool's own input, which no call fills;
+    // unless a `$` word (`unknown`) may name the script or the input itself (`bash "$f"`, `bash <(...)`).
+    unread.push({
+      why: "nothing on the command line shows what feeds its input (a subshell, group or loop fed by the line)",
+      fix: FIX.input,
+      kind: "input",
+    });
+  const all = [...own, ...fed];
+  return {
+    texts: [...new Set([...all, own.join("\n"), all.join("\n"), [...fed, ...own].join("\n")])],
+    unread: unread.find((u) => u) ?? null,
+  };
+}
+
+/** `316`: a shell text (`-c`, `eval`) that a command substitution builds: unread on the line (`built`). */
+const substitutedText = (what: string, word: string): { what: string } & Unread => ({
+  what,
+  why: `\`${word}\` comes from a command substitution, which the guard cannot read before it runs`,
+  fix: FIX.substituted,
+  kind: "built",
+});
+
+/**
+ * `316`: why a shell text the outer shell builds before the inner one reads it (`-c`, `eval`, a here-string)
+ * cannot be read, or null: a word built by a command substitution, by a parameter expansion (`eval "$X"`,
+ * `bash -c "echo $X"`: the value is read as commands) or by `$'...'` escapes (`bash -c $'\x62ash run.sh'`).
+ * A text in single quotes (`sh -c 'echo $HOME'`) is read as written, its `$` judged inside it. A substitution
+ * or a variable is `built` (refused on the line only); a decoded word is refused everywhere, since what it
+ * stands for is known and spelling it so only hides it.
+ */
+function builtText(what: string, command: ShellCommand, words: string[]): ({ what: string } & Unread) | null {
+  for (const word of words) {
+    if (command.substitutedWords?.includes(word)) return substitutedText(what, word);
+    if (command.decodedWords?.includes(word)) return { what, ...decodedUnread(word) };
+    if (command.parameterWords?.includes(word))
+      return {
+        what,
+        why: `\`${word}\` holds a variable the outer shell fills in before the text is read as commands`,
+        fix: FIX.parameter,
+        kind: "built",
+      };
+  }
+  return null;
+}
+/** `316`: a word the shell decodes (`$'\x62ash'`, `$"..."`): what it stands for is not read. */
+const decodedUnread = (word: string): Unread => ({
+  why: `\`${word}\` is a \`$'...'\` or \`$"..."\` word the shell decodes before it runs`,
+  fix: FIX.decoded,
+  kind: "other",
+});
+
+/** The first hit refused for every session, else the first hit. */
+const strongest = (hits: ShellHit[]): ShellHit => hits.find(refusedForAll) ?? hits.find((h) => h !== null) ?? null;
+
+/**
+ * `316`: judge a shell (or `source`, `.`) by the script it actually runs, however it is handed over: the
+ * `-c` text, the script file after any option bundle, the input it reads as its script (a pipe, a
+ * here-document, `< file`, `/dev/stdin`, `-s`), a process substitution, or all of them when a `$` word hides
+ * which. A script the guard cannot read fails closed (`cannotRead`).
+ */
+function judgeShellRun(
+  command: ShellCommand,
+  name: string,
+  args: string[],
+  whole: string,
+  depth: number,
+  wrappers: string[],
+  reach: Reach
+): ShellHit {
+  return fedBy(command, () => judgeShellScripts(command, name, args, whole, depth, wrappers, reach));
+}
+
+/** A shell or `eval` the line feeds hands that input on to the shells its texts start (`lineFed`). */
+function fedBy(command: ShellCommand, judge: () => ShellHit): ShellHit {
+  const outer = lineFed;
+  lineFed ||= fedCommand(command);
+  try {
+    return judge();
+  } finally {
+    lineFed = outer;
+  }
+}
+
+function judgeShellScripts(
+  command: ShellCommand,
+  name: string,
+  args: string[],
+  whole: string,
+  depth: number,
+  wrappers: string[],
+  reach: Reach
+): ShellHit {
+  const sourced = name === "source" || name === ".";
+  if (sourced && !args.length && !wordSuppliers(wrappers).suppliers.length) return null;
+  const parsed: ShellArgs = sourced
+    ? { scripts: args.slice(0, 1), script: args[0] ?? null, readsInput: STDIN_PATH.test(args[0] ?? ""), inline: false }
+    : shellArgs(args);
+  const hits: ShellHit[] = [];
+  /** What the shell runs that the guard cannot read: refused only when nothing it can read is refused first. */
+  const unread: ({ what: string } & Unread)[] = [];
+  // The real shells expand braces and globs in a script word (`bash r*.sh`, `bash {run,x}.sh`): each file
+  // named is judged, and the script operand must exist now (`scriptFiles`).
+  const scripts: string[] = [];
+  // `316`: a file the line's environment makes the shell read first (`BASH_ENV=f bash -c ...`).
+  if (!sourced)
+    for (const file of lineEnvFiles) {
+      if (file.includes("$") || /[*?[{]/.test(file))
+        unread.push({
+          what: `the startup file \`${file}\` ${name} reads`,
+          why: "its name holds a variable or a pattern",
+          fix: FIX.envFile,
+          kind: "other",
+        });
+      else parsed.scripts.push(file);
+    }
+  for (const word of parsed.scripts) {
+    if (command.decodedWords?.includes(word)) {
+      unread.push({ what: `the script word \`${word}\``, ...decodedUnread(word) });
+      continue;
+    }
+    if (STDIN_PATH.test(word)) continue;
+    const named = scriptFiles(word, word === parsed.script);
+    if (named.unread) unread.push({ what: `the script word \`${word}\``, ...named.unread });
+    scripts.push(word, ...named.files);
+  }
+  if (scripts.some((s) => RECORDER.test(baseName(s)))) return "recorder";
+  // A wrapper that hands the shell words of its own (`xargs bash`, `parallel bash ::: f`, `find -exec bash
+  // {}`) may hand it its script, and one whose `-c` text holds its placeholder (`xargs -I{} sh -c 'bash {}'`)
+  // or a positional parameter it fills (`sh -c 'bash "$1"' _ {}`) runs a word the guard cannot read.
+  const { suppliers, placeholders } = wordSuppliers(wrappers);
+  // With `-c` only the options and the text count; the words after the text are its parameters.
+  const end = args.findIndex((a) => !/^[-+]/.test(a));
+  const text = end === -1 ? args : args.slice(0, end + 1);
+  if (suppliers.length) {
+    const supplied = parsed.inline
+      ? text.some((a) => suppliedInto(a, placeholders, suppliers.includes("parallel")))
+      : suppliers.some((s) => s !== "find") || args.some((a) => placeholders.some((p) => a.includes(p)));
+    if (supplied)
+      unread.push({
+        what: `the script \`${suppliers[0]}\` hands ${name}`,
+        why: `\`${suppliers[0]}\` supplies words of its own (from its input, a list or what it finds) to the script`,
+        fix: FIX.wrapper,
+        kind: "other",
+      });
+  }
+  // `-c` anywhere: any word may be the command text, so each is judged as one (`bash -c -e '<text>'`).
+  if (!sourced && args.some((a) => INLINE_CLUSTER.test(a))) {
+    hits.push(...args.map((a) => judgeShell(a, whole, depth + 1, reach)));
+    // A command text built by a substitution (`bash -c "$(cat f)"`) is only known once it has run.
+    const built = builtText(`the \`-c\` text of ${name}`, command, text);
+    if (built) unread.push(built);
+  }
+  // A script word is judged as a file in every case, since the script on the input can run it (`bash -s
+  // <file>` fed `bash "$1"`), and an option's value may be the script when a cluster is miscounted.
+  for (const file of new Set(scripts))
+    if (scriptSource(file) !== null && !STDIN_PATH.test(file))
+      hits.push(judgeScriptFile(file, true, depth, args.join(" "), reach));
+  // A process substitution as the script (`bash <(...)`): what it writes is the script.
+  if (scripts.some((s) => s.includes("$")))
+    for (const sub of command.substituted) {
+      const fed = producerFed(sub, depth);
+      if (fed.unread) unread.push({ what: `the process substitution given to ${name}`, ...fed.unread });
+      hits.push(...fed.texts.map((t) => judgeShellText(t, depth + 1, reach)));
+    }
+  if (parsed.readsInput) {
+    // A `$` word may name the script, unless it is the one process substitution, judged above (`bash <(...)`).
+    const dollars = parsed.scripts.filter((s) => s.includes("$"));
+    const processSubstitution = dollars.length === 1 && dollars[0] === "$" && command.substituted.length > 0;
+    const fed = shellStdin(command, 0, true, dollars.length > 0 && !processSubstitution);
+    if (fed.unread) unread.push({ what: `the input ${name} reads as its script`, ...fed.unread });
+    hits.push(...fed.texts.map((t) => judgeShellText(t, depth + 1, reach)));
+  }
+  const hit = strongest(hits);
+  const refused = unread.find((u) => refuses(u.kind, reach));
+  return hit ?? (refused ? cannotRead(refused.what, refused) : null);
+}
+
+/**
+ * The approval check hands every shell (and `source`, `.`) to `judgeCommand`, which judges it by the script
+ * it runs (`judgeShellRun`). `213`: the piped text was added on purpose, a verdict change that only adds a
+ * deny (`echo '<approve>' | bash` was let through while the landing check already caught its commit).
  */
 const JUDGE_WALK: ShellWalk = {
-  shellInput: (command, args) => (args.some((a) => !a.startsWith("-")) ? null : shellStdin(command)),
+  shellInput: () => null,
+  judgesShells: true,
 };
 
 /** Judge one simple command. `whole` is the entire command line, quoting removed. */
-function judgeCommand(run: ShellRun, whole: string): ShellHit {
+function judgeCommand(run: ShellRun, whole: string, reach: Reach = LINE): ShellHit {
   const { command, at, program, name, args, depth } = run;
+  const prefix = command.words.slice(0, at);
+  const { suppliers, placeholders } = wordSuppliers(prefix);
   const subcommand = (word: string | undefined) =>
-    // A subcommand the shell fills in, or one `xargs` appends, cannot be read: refused too.
+    // A subcommand the shell fills in, or one `xargs`, `parallel` or `find` supplies, cannot be read: refused too.
     word === undefined
-      ? command.words.slice(0, at).some((w) => baseName(w) === "xargs")
-      : MANAGER_SUBCOMMAND.test(word) || word.includes("$");
+      ? suppliers.some((s) => s !== "find")
+      : MANAGER_SUBCOMMAND.test(word) || word.includes("$") || placeholders.some((p) => word.includes(p));
 
-  if (SHELL.test(name)) {
-    // `shellRuns` hands over a shell only when a word that does not start with `-` follows it: its script, an
-    // option's value, or with `-s` an argument of the script it reads from its input. The word is judged as a
-    // file in every case, since the script on the input can run it (`bash -s <file>` fed `bash "$1"`).
-    const script = args.find((a) => !a.startsWith("-")) as string;
-    if (RECORDER.test(baseName(script))) return "recorder";
-    const hits = readsStdinScript(args) ? shellStdin(command).map((text) => judgeShell(text, whole, depth + 1)) : [];
-    if (hits.includes("recorder")) return "recorder";
-    return hits.find((hit) => hit !== null) ?? judgeScriptFile(script, true, depth, args.join(" "));
+  // 316: a program word the shell decodes (`$'\x62ash' run.sh`) may name any program.
+  if (command.decodedWords?.includes(program))
+    return cannotRead(`the program word \`${program}\``, { ...decodedUnread(program), fix: FIX.program });
+  // 316: a program word the shell expands (`/bin/ba?h run.sh`, `{bash,run.sh}`) is judged as each shell
+  // expands it, the program and its words then read again.
+  if (!program.includes("$") && /[*?[\]{}(]/.test(program) && !/^[[\]{}()!]+$/.test(program)) {
+    const { lists, unread } = shellExpand([program]);
+    if (unread) return cannotRead(`the program word \`${program}\``, { ...unread, fix: FIX.program });
+    return strongest(
+      lists.map((list) => {
+        const words = [...prefix, ...list, ...args];
+        const next = programAt(words);
+        const word = words[next];
+        if (word === undefined || word === program) return null;
+        const again = { ...command, words };
+        const one = {
+          command: again,
+          at: next,
+          program: word,
+          name: baseName(word),
+          args: words.slice(next + 1),
+          depth,
+        };
+        return judgeCommand(one, whole, reach) ?? judgeLater(one, whole);
+      })
+    );
+  }
+  // 316: `env -C <folder>` runs the shell or interpreter from another folder than the one its script is read in.
+  if (LATER_RUN(name) && envChdir(prefix))
+    return cannotRead(`the script ${name} runs`, {
+      why: "`env -C` starts it in another folder, where its script word may name another file",
+      fix: FIX.chdir,
+      kind: "other",
+    });
+  if (SHELL.test(name) || name === "source" || name === ".")
+    return judgeShellRun(command, name, args, whole, depth, prefix, reach);
+  if (name === "eval") return judgeEval(command, args, whole, depth, reach);
+  // 316: `parallel ::: <command> ...` runs each argument as a command line; `::::` reads them from a file.
+  if (/^::::?\+?$/.test(name) && suppliers.includes("parallel")) {
+    if (name.startsWith("::::"))
+      return cannotRead("the commands `parallel` reads", {
+        why: "they come from a list file",
+        fix: "drop the wrapper: give the commands with `:::` on the line, or run them directly",
+        kind: "other",
+      });
+    return strongest(args.filter((a) => !/^::::?\+?$/.test(a)).map((a) => judgeShell(a, whole, depth + 1, reach)));
   }
   if (RECORDER.test(name)) return "recorder";
   if (EPIC_CLI.test(name)) return subcommand(epicSubcommandWord(args)) ? "command" : null;
   // A program held in a variable (`"$NODE" script`) is read as an interpreter.
-  if (!INTERPRETER.test(name) && !program.includes("$")) return judgeOther(command, name, args, whole);
+  if (!INTERPRETER.test(name) && !program.includes("$")) return judgeOther(command, name, args, whole, depth);
+  // 316: and as a shell (`$X run.sh`, `$X -c "$Y"`), at `SECONDARY` reach: what it would read is judged, but a
+  // missing script or an empty input does not refuse, so `"$EDITOR" notes.md` and `exec "$@"` stay allowed.
+  if (program.includes("$")) {
+    const asShell = judgeShellRun(command, program, args, whole, depth, prefix, SECONDARY);
+    if (asShell) return asShell;
+  }
 
   const call = nodeCall(args, command);
+  // 316: the real shells expand braces and globs in the script word (`node maestro-epi?.cjs`).
+  const expanded = shellExpand(call.runs);
+  call.runs = [...new Set([...call.runs, ...expanded.lists.flat()])];
   if (call.runs.some((r) => RECORDER.test(baseName(r)))) return "recorder";
-  const inline = judgeProgram(call.code, whole, args.join(" "));
+  // 316: a script word the guard cannot expand, or one a wrapper supplies (`find -exec node {}`, `xargs node`).
+  const evals = args.some((a) => /^(?:-e|-p|-pe|--eval|--print)(?:=|$)/.test(a));
+  const supplied =
+    call.runs.some((r) => placeholders.some((p) => r.includes(p))) ||
+    (!call.runs.length && !evals && suppliers.some((s) => s !== "find"));
+  const decodedRun = call.runs.find((r) => command.decodedWords?.includes(r));
+  const unreadScript: Unread | null =
+    (decodedRun === undefined ? null : decodedUnread(decodedRun)) ??
+    expanded.unread ??
+    writtenOnLine(call.runs) ??
+    (supplied
+      ? { why: `\`${suppliers[0]}\` supplies the script ${name} runs`, fix: FIX.wrapper, kind: "other" }
+      : null);
+  const inline = judgeProgram(call.code, whole, args.join(" ")) ?? judgeProgramShells(call.code, whole, depth);
   if (inline === "recorder") return inline;
   if (call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(epicSubcommandWord(call.args))) return "command";
   if (inline) return inline;
@@ -663,18 +1465,245 @@ function judgeCommand(run: ShellRun, whole: string): ShellHit {
     if (hit === "recorder") return hit;
     found ??= hit;
   }
-  return found;
+  return found ?? (unreadScript ? cannotRead(`the script ${name} runs`, unreadScript) : null);
+}
+
+/**
+ * `316`: `eval`'s words, joined, are a shell text and are judged as one. A text a command substitution builds
+ * (`eval "$(cat f)"`) is only known once it has run: unread.
+ */
+function judgeEval(command: ShellCommand, args: string[], whole: string, depth: number, reach: Reach): ShellHit {
+  const hit = fedBy(command, () => judgeShell(args.join(" "), whole, depth + 1, reach));
+  // `316`: a text built by a substitution, a variable or `$'...'` escapes (`eval "${X}"`) is not read.
+  const unread = builtText("the text `eval` runs", command, args);
+  return hit ?? (unread && refuses(unread.kind, reach) ? cannotRead(unread.what, unread) : null);
+}
+
+/** `316`: whether an `env` among `prefix` changes folder (`-C dir`, `-Cdir`, `--chdir=dir`). */
+function envChdir(prefix: string[]): boolean {
+  const at = prefix.findIndex((w) => baseName(w) === "env");
+  return at !== -1 && prefix.slice(at + 1).some((w) => /^-[i0v]*C|^--chdir(?:=|$)/.test(w));
+}
+
+/**
+ * `316`: the words `env -S '<text>'` runs: env splits the text into words of its own (`-S'bash run.sh'`,
+ * `-iS 'bash run.sh'`, `--split-string=...`), read here as a shell reads a line, so the program after it is
+ * found. Other options are kept as written.
+ */
+function envSplit(words: string[]): string[] {
+  const at = words.findIndex((w) => baseName(w) === "env");
+  if (at === -1 || at > programAt(words)) return words;
+  const out = [...words];
+  for (let j = at + 1, rounds = 0; j < out.length && rounds < 32; rounds++) {
+    const word = out[j] as string;
+    const split = /^(-[i0v]*)S(.*)$/s.exec(word) ?? /^()--split-string(?:=(.*))?$/s.exec(word);
+    if (split) {
+      const inline = split[2];
+      const value = inline !== undefined && inline !== "" ? inline : (out[j + 1] ?? "");
+      const parsed = shellCommands(value);
+      const pieces = parsed.length === 1 ? parsed[0]!.words : value.split(/\s+/).filter(Boolean);
+      const flags = split[1] && split[1] !== "-" ? [split[1]] : [];
+      out.splice(j, inline !== undefined && inline !== "" ? 1 : 2, ...flags, ...pieces);
+      continue;
+    }
+    if (ENV_VALUE.test(word)) j += 2;
+    else if (/^-/.test(word) || /^[A-Za-z_]\w*=/.test(word)) j += 1;
+    else break;
+  }
+  return out;
+}
+
+/**
+ * `316`: the shell texts a program text hands a shell (`execSync("bash run.sh")`, `os.system('bash run.sh')`):
+ * each string literal holding a line whose program is a shell, an interpreter or the recorder, judged like the
+ * call's own line, at `SECONDARY` reach since the code may never run it.
+ */
+const STRING_LITERAL = /(["'`])((?:\\[\s\S]|(?!\1)[^\\])*?)\1/g;
+function judgeProgramShells(code: string, whole: string, depth: number): ShellHit {
+  if (depth > 4) return null;
+  const hits: ShellHit[] = [];
+  const texts = new Set<string>();
+  for (const match of code.matchAll(STRING_LITERAL)) {
+    const raw = match[2] as string;
+    // Read as written and with the language's escapes decoded (`"\x62ash run.sh"`).
+    for (const text of [raw, decodeLiteral(raw) ?? raw]) {
+      if (!/\s/.test(text)) continue;
+      const runs = shellCommands(text).some((c) => LATER_RUN(baseName(c.words[programAt(c.words)] ?? "")));
+      if (runs) texts.add(text);
+    }
+  }
+  const lists = argumentLists(code);
+  // A list built at run time refuses on the line only; in a script file the literal texts are still judged.
+  if ("unread" in lists && refuses(lists.unread.kind, LINE)) return cannotRead(lists.what, lists.unread);
+  for (const text of [...texts, ...("unread" in lists ? [] : lists)]) {
+    const hit = judgeShell(text, whole, depth + 1, SECONDARY);
+    if (refusedForAll(hit)) return hit;
+    hits.push(hit);
+  }
+  return strongest(hits);
+}
+
+/** `316`: a JS or Python string literal's text with its escapes decoded; null for one the guard does not decode. */
+function decodeLiteral(text: string): string | null {
+  if (!text.includes("\\")) return text;
+  if (text.includes("\\N{")) return null;
+  const simple: Record<string, string> = { n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", v: "\v" };
+  try {
+    return text.replace(
+      /\\(?:x([0-9a-fA-F]{2})|u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8})|([0-7]{1,3})|\r?\n|([\s\S]))/g,
+      (_m, x?: string, braced?: string, u?: string, wide?: string, octal?: string, other?: string) => {
+        const hex = x ?? braced ?? u ?? wide;
+        if (hex !== undefined) return String.fromCodePoint(parseInt(hex, 16));
+        if (octal !== undefined) return String.fromCodePoint(parseInt(octal, 8));
+        if (other === undefined) return "";
+        return simple[other] ?? other;
+      }
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `316`: the command lines a program text hands over as an argument list: a call whose first argument names a
+ * shell or interpreter and whose second is a list (`execFileSync("bash", ["run.sh"])`, `spawn("/bin/bash",
+ * [...])`), and a list whose first element names one (`subprocess.run(["bash", "run.sh"])`). Each becomes a
+ * line of single-quoted words. A list with an element that is not a plain literal, or a call that hands such a
+ * program a list it does not spell out (`spawn("bash", args)`), cannot be read.
+ */
+function argumentLists(code: string): string[] | { what: string; unread: Unread } {
+  const lines: string[] = [];
+  const unread = (program: string) => ({
+    what: `the argument list handed to \`${program}\``,
+    unread: { why: "it holds a word that is not a plain string literal", fix: FIX.argv, kind: "built" as const },
+  });
+  const quote = (w: string) => `'${w.replace(/'/g, `'\\''`)}'`;
+  for (const match of code.matchAll(STRING_LITERAL)) {
+    const program = decodeLiteral(match[2] as string);
+    if (program === null || !LATER_RUN(baseName(program))) continue;
+    const start = match.index ?? 0;
+    const after = code.slice(start + match[0].length);
+    if (/\[\s*$/.test(code.slice(0, start))) {
+      // The program is a list's first element: read the rest of the list.
+      const rest = listWords(after, true);
+      if (rest === null) return unread(program);
+      lines.push([program, ...rest].map(quote).join(" "));
+    } else if (/\(\s*$/.test(code.slice(0, start)) && /^\s*,/.test(after)) {
+      // The program is a call's first argument: its second must be a list spelled out, or an options object.
+      const second = after.replace(/^\s*,\s*/, "");
+      if (second.startsWith("{") || second.startsWith(")")) continue;
+      const rest = second.startsWith("[") ? listWords(second.slice(1), false) : null;
+      if (rest === null) return unread(program);
+      lines.push([program, ...rest].map(quote).join(" "));
+    }
+  }
+  return lines;
+}
+
+/** The literal words of a list read from just after its `[` (or after its first element, `afterFirst`); null when one is not a plain literal. */
+function listWords(text: string, afterFirst: boolean): string[] | null {
+  const words: string[] = [];
+  let at = 0;
+  const literal = new RegExp(STRING_LITERAL.source, "y");
+  for (let first = !afterFirst; ; first = false) {
+    at += /^\s*/.exec(text.slice(at))![0].length;
+    if (text[at] === "]") return words;
+    if (!first) {
+      if (text[at] !== ",") return null;
+      at += 1;
+      at += /^\s*/.exec(text.slice(at))![0].length;
+      if (text[at] === "]") return words;
+    }
+    literal.lastIndex = at;
+    const match = literal.exec(text);
+    if (!match) return null;
+    const word = decodeLiteral(match[2] as string);
+    // A template literal with a placeholder is built at run time.
+    if (word === null || (match[1] === "`" && word.includes("${"))) return null;
+    words.push(word);
+    at += match[0].length;
+  }
+}
+
+/** `316`: what `judgeLater` never reads past: programs that only read their words, or that `judgeCommand` already read in full. */
+const READ_IN_FULL = (name: string): boolean =>
+  READERS.has(name) ||
+  CHECKERS.test(name) ||
+  SHELL.test(name) ||
+  INTERPRETER.test(name) ||
+  OTHER_INTERPRETER.test(name) ||
+  RECORDER.test(name) ||
+  EPIC_CLI.test(name) ||
+  /^(?:source|\.|eval|::::?\+?|[gmn]?awk)$/.test(name);
+/** `316`: a later word that may start a run of its own behind a wrapper the guard does not know. */
+const LATER_RUN = (name: string): boolean =>
+  SHELL.test(name) ||
+  INTERPRETER.test(name) ||
+  OTHER_INTERPRETER.test(name) ||
+  RECORDER.test(name) ||
+  EPIC_CLI.test(name) ||
+  name === "source" ||
+  name === ".";
+
+/**
+ * `316`: a shell, interpreter, recorder or the epic CLI behind any wrapper (`ionice -c 3 bash run.sh`, `flock
+ * 9 bash run.sh`, `doas bash run.sh`, `firejail bash run.sh`): every later word of a command whose program is
+ * not a reader is judged as the start of a run, and every later word holding whitespace as shell text (`flock
+ * /tmp/x -c 'bash run.sh'`, `--command=bash run.sh`); an option's `--name=` is read past. Judged at
+ * `SECONDARY` reach: the wrapper may run it elsewhere or never, so a missing script and a shell with nothing
+ * on its input do not refuse; a positive hit or a script that cannot be read does.
+ */
+function judgeLater(run: ShellRun, whole: string): ShellHit {
+  const { command, at, name, depth } = run;
+  if (READ_IN_FULL(name)) return null;
+  const hits: ShellHit[] = [];
+  for (let j = at + 1; j < command.words.length; j++) {
+    const word = command.words[j] as string;
+    // A reader or checker behind the wrapper takes the rest as its words (`doas grep bash`, `pnpm exec vitest
+    // -t '<name>'`); `awk` reads its own program, judged by `judgeOther`.
+    const base = baseName(word);
+    if ((READERS.has(base) && base !== "find") || CHECKERS.test(base) || /^[gmn]?awk$/.test(base)) break;
+    const value = /^--[\w-]+=/.test(word) ? word.slice(word.indexOf("=") + 1) : word;
+    let hit: ShellHit = null;
+    if (/\s/.test(value)) hit = judgeShell(value, whole, depth + 1, SECONDARY);
+    else if (LATER_RUN(baseName(value))) {
+      const words = [...command.words.slice(0, j), value, ...command.words.slice(j + 1)];
+      const later = { command: { ...command, words }, at: j, program: value, name: baseName(value), depth };
+      hit = judgeCommand({ ...later, args: words.slice(j + 1) }, whole, SECONDARY);
+    }
+    if (refusedForAll(hit)) return hit;
+    hits.push(hit);
+  }
+  return strongest(hits);
 }
 
 /** Does this command line run the recording hook, a record writer, or a manager-only subcommand? */
-function judgeShell(text: string, whole: string, depth = 0): ShellHit {
-  let found: ShellHit = null;
-  for (const run of shellRuns(text, JUDGE_WALK, depth)) {
-    const hit = judgeCommand(run, whole);
-    if (hit === "recorder") return hit;
-    found ??= hit;
+function judgeShell(text: string, whole: string, depth = 0, reach: Reach = LINE): ShellHit {
+  const outer = lineRunsFirst;
+  const outerFed = lineFed;
+  const outerWrites = lineWrites;
+  const outerEnv = lineEnvFiles;
+  lineRunsFirst ||= runsFirst(text);
+  lineFed ||= feedsInput(text);
+  const writes = writeTargets(text);
+  if (writes.length) lineWrites = new Set([...outerWrites, ...writes]);
+  const env = envFiles(text);
+  if (env.length) lineEnvFiles = [...new Set([...outerEnv, ...env])];
+  try {
+    let found: ShellHit = null;
+    for (const run of shellRuns(text, JUDGE_WALK, depth)) {
+      const own = judgeCommand(run, whole, reach);
+      const hit = refusedForAll(own) ? own : strongest([own, judgeLater(run, whole)]);
+      if (refusedForAll(hit)) return hit;
+      found ??= hit;
+    }
+    return found;
+  } finally {
+    lineRunsFirst = outer;
+    lineFed = outerFed;
+    lineWrites = outerWrites;
+    lineEnvFiles = outerEnv;
   }
-  return found;
 }
 
 /**
@@ -773,9 +1802,7 @@ function pathOnlyHit(toolName: string, input: { code?: unknown; command?: unknow
     return near && REPL_WRITES.test(input.code) ? "record" : null;
   }
   if (typeof input.command !== "string") return null;
-  if (names(input.command, dirs.keys, dirs.home)) return "key";
-  const quiet = input.command.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
-  return names(input.command, dirs.approvals, dirs.home) && WRITES.test(quiet) ? "record" : null;
+  return namesKey(input.command) ? "key" : writesRecord(input.command) ? "record" : null;
 }
 
 /** Judge one tool call; null when it touches neither the records nor the key. */
@@ -794,7 +1821,11 @@ export function approvalGuardHit(
   if (typeof toolName !== "string") return null;
   scriptBase.cwd = cwd;
   scriptBase.home = dirs.home;
+  scriptBase.keys = dirs.keys;
+  scriptBase.approvals = dirs.approvals;
   scriptRefusal = null;
+  readingFiles.length = 0;
+  expansionCache.clear();
   // 237: the shortcut belongs to a Docker worker only. The runtime flag can only keep the text checks ON (a
   // host never gets the shortcut, whatever its folders look like); it never turns them off by itself.
   if (
@@ -817,13 +1848,7 @@ export function approvalGuardHit(
     return within(dirs.approvals) ? "record" : null;
   }
   if (!SHELL_TOOLS.has(toolName) || typeof input.command !== "string") return null;
-  const command = input.command;
-  if (names(command, dirs.keys, dirs.home)) return "key";
-  const run = judgeShell(command, command.replace(/\\\n|[\\'"]/g, ""));
-  if (run) return run;
-  // `2>&1` and `>/dev/null` change no file of ours.
-  const quiet = command.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
-  return names(command, dirs.approvals, dirs.home) && WRITES.test(quiet) ? "record" : null;
+  return judgeShellText(input.command, 0);
 }
 
 export type LandingStop = "commit" | "merge";
@@ -882,7 +1907,7 @@ function gitLanding(args: string[], into: Set<LandingStop>): void {
  * piped or substituted into any command but git are walked as shell text too: `echo $(git commit)`.
  */
 const LANDING_WALK: ShellWalk = {
-  shellInput: shellStdin,
+  shellInput: (command) => shellStdin(command, 0, false).texts,
   walkSources: (name) => name !== "git",
 };
 
@@ -948,5 +1973,9 @@ export function approvalGuardReason(hit: ApprovalGuardHit, note = "", refusal: S
     refusal && refusal.hit === hit
       ? `the script ${refusal.file} was refused: ${refusal.check}. The guard reads a script an interpreter runs and judges its text; \`maestro-epic.cjs approve\` and \`approval-escalate\` stay the epic manager's, and a worker asks with \`approval-request\``
       : GUARD_REASONS[hit];
+  // 316: a script the guard cannot read is no rule against the agent: the refusal names the one step that
+  // lets it go on without the user. Its `file` already says what it is (`the \`-c\` text of sh in the script ...`).
+  if (refusal?.fix && refusal.hit === hit)
+    return `Maestro approval guard: ${refusal.file} was refused: ${refusal.check}. To go on without the user: ${refusal.fix}.${note ? ` ${note}` : ""}`;
   return `Maestro approval guard: ${why}. Do not work around this.${note ? ` ${note}` : ""}`;
 }

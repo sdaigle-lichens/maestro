@@ -1545,22 +1545,19 @@
     },
     {
       "_key": "8c23978ea56a8020b85a3fc2d0028926",
-      "purpose": "Removes one entry: unlinks links and files, recursively empties directories, and rmdirs them, falling back to unlink when a link is swapped in mid-removal.",
+      "purpose": "Removes one entry below the worktree root inside its confirmed folder: a file or link is unlinked via unlinkEntry, a folder is emptied then rmdir'd, and a link swapped in mid-removal is unlinked rather than followed.",
       "inputs": [
-        "root: confinement root",
-        "p: entry path below root"
+        "root: worktree root",
+        "p: entry to remove"
       ],
-      "outputs": [
-        "void"
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
       ],
-      "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
+      "tags": [],
       "sig_seen": "function removeEntry(root: string, p: string): void",
-      "hash_seen": "943507c39f3bac1a5612f32faf6cf0781f391f1c23a9e62703293004d515330d"
+      "hash_seen": "c76c5451dc0ca11429517adb2f667b4ebff83d33a36b2e478dab24aa04158660"
     },
     {
       "_key": "8ddeb9e44e21d6ed01c086dae38806ae",
@@ -2004,6 +2001,21 @@
       ],
       "sig_seen": "function sessionLogFileFor(projectRoot: string, sessionId?: string | null): string",
       "hash_seen": "f8c45a255f8d4fd12fcb922da8f178cba8a6f7c004ba94d8d0e8bd2258c1c56a"
+    },
+    {
+      "_key": "baf8a69b40c24fa876d3ad8cbd9fe44e",
+      "purpose": "Removes the file or symlink at a path itself with unlink, never following a link, treating an absent entry as no error (317: replaces fs.rmSync, which macOS Node refused on a link to a folder).",
+      "inputs": [
+        "p: path of the file or link to remove"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function unlinkEntry(p: string): void",
+      "hash_seen": "635c2f5346d9b309967fecd2578f4b1b3fc8c58ce52a6fcdd0dbe9b447c24342"
     },
     {
       "_key": "bb9cd8e8701c57febe2e6efed93055f5",
@@ -2528,24 +2540,22 @@
     },
     {
       "_key": "f667865929422ec8f0341a8b113516ee",
-      "purpose": "Re-points one symlink in the worktree that points into the main checkout at the worktree's own copy of the target, leaving non-links and other links untouched; errors are swallowed.",
+      "purpose": "Re-points one worktree symlink that resolves into the main checkout at the same place inside the worktree, replacing the link with unlinkEntry plus symlink inside its confirmed folder; returns whether it was rewritten and swallows errors.",
       "inputs": [
-        "linkPath: symlink path inside the worktree",
+        "linkPath: link inside the worktree",
         "mainRoot: main checkout root",
         "wtPath: worktree root"
       ],
       "outputs": [
-        "boolean: true when the link was rewritten, false otherwise"
+        "boolean: true when the link was rewritten"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
-      "tags": [
-        "worktree",
-        "symlink",
-        "security"
-      ],
+      "tags": [],
       "sig_seen": "function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolean",
-      "hash_seen": "f6a86d8377a1cd5ecbd2e73550f3dc1919a840866e98625e42de4c1634dc5978"
+      "hash_seen": "cae094b49a19337dd0c7e886fd9edb8a0c6e98b6ebf4a6e8169fbbba06544272"
     },
     {
       "_key": "f70291db4918d16f0614ee36c8b02718",
@@ -2622,6 +2632,10 @@
     {
       "_key": "030b63497e1ddcbdddaa321dc0767f2b",
       "reason": "Counts the deliveries recorded on an Instance."
+    },
+    {
+      "_key": "037cf2ed021e8e6f7d02346aa5b65e61",
+      "reason": "Runs the removal inside the entry's confirmed parent folder so a link on the way is refused."
     },
     {
       "_key": "0547b1588db9d864b41604a273c6d40a",
@@ -2726,6 +2740,10 @@
     {
       "_key": "148ddbe281273dc5f596670910ab5832",
       "reason": "mergeSettingsLocal calls linkOnTheWay to refuse the merge when a symlink sits on the settings path."
+    },
+    {
+      "_key": "14c698190da410b293105c4ffa2e7595",
+      "reason": "Replaces the link inside its confirmed folder so the rewrite cannot escape the worktree."
     },
     {
       "_key": "155e2ef5ffd07376669b8efff9db07df",
@@ -2892,6 +2910,10 @@
       "reason": "provisionWorktreeInclude calls listTracked to name tracked files the include list matches as skipped."
     },
     {
+      "_key": "2d8643c3dcba5e7b8cdef0d8f3929710",
+      "reason": "Removes the old link itself before the new one is created (317: unlink, not rmSync)."
+    },
+    {
       "_key": "2df536165ea7a90ec2923aa045816c9f",
       "reason": "Reads the session's entries and id to build its title."
     },
@@ -3024,6 +3046,10 @@
       "reason": "refuseLinkOnTheWay delegates the search for a symlink on the path to linkOnTheWay before throwing."
     },
     {
+      "_key": "466d6495e99404eaf74a3d1b65727df4",
+      "reason": "Removes a non-folder entry (file or link) by unlinking it, never following a link."
+    },
+    {
       "_key": "467408bfae65168db8eab2ce51a639fb",
       "reason": "De-duplicates sessions by key."
     },
@@ -3086,6 +3112,10 @@
     {
       "_key": "529e810c624b1603d058b7a7f297b1b3",
       "reason": "Reads the worktree tabs."
+    },
+    {
+      "_key": "544e5f94dff301106001a9804ba89e6c",
+      "reason": "Lets an ENOENT (already absent) pass silently and rethrows any other unlink failure."
     },
     {
       "_key": "5533ae4dc6a423f80930aa5d9f6990f5",
@@ -3294,6 +3324,10 @@
     {
       "_key": "7d220eb90967ae845fdbee6aef9e4e57",
       "reason": "Locates the task's claim file through claimPathFor to find the session that claims the task."
+    },
+    {
+      "_key": "7d4a54a3fccaeec923044fd919546dde",
+      "reason": "Computes the link text re-pointed into the worktree, keeping absolute or relative form."
     },
     {
       "_key": "7daed36dc36e062b1213aed44422f5ee",
@@ -3520,6 +3554,10 @@
       "reason": "Shortens the session id to the suffix used in the freeform branch name."
     },
     {
+      "_key": "9f2c21bb4fa6f70ddfff432078fda40e",
+      "reason": "Detects ENOTDIR from rmdir, meaning a link was swapped in, so it is unlinked instead."
+    },
+    {
       "_key": "9f399fb17eaafbdf47a4e08775b58424",
       "reason": "The input map holds session records."
     },
@@ -3744,6 +3782,10 @@
       "reason": "Builds the rerun command shown in a container or after a failure."
     },
     {
+      "_key": "c626704aa7cc51089d8b2b5fefe8114f",
+      "reason": "Ignores ENOENT from rmdir and rethrows any other error."
+    },
+    {
       "_key": "c69aef164c61485921bd6614a35a091a",
       "reason": "Shows the delivered badge only when non-zero."
     },
@@ -3786,6 +3828,10 @@
     {
       "_key": "d4e19f6f52bd4814c5ce583ab20acea1",
       "reason": "Takes the injected git runner used for the ignored-file listing."
+    },
+    {
+      "_key": "d63a538b08858e2e2140a2408d97cfee",
+      "reason": "Empties a folder's contents before the folder itself is rmdir'd."
     },
     {
       "_key": "d6ecd2a626d50fd4f5019da2fee6e9aa",
