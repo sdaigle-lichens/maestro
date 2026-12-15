@@ -1212,7 +1212,11 @@
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a2649bb467dd2ca0b5048f3e0d0486a81f57900b",
+      "at": "2026-12-15T13:24:40.927Z"
+    }
   },
   "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md": {
     "status": "done",
