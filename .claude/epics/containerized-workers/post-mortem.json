@@ -108,6 +108,48 @@
       "topic": "host merge turn needs a user command",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+        "session": "containerized-workers-284"
+      },
+      "at": "2026-12-15T13:57:55.251Z",
+      "description": "The first host-run check only matched relative paths in the teardown command. It missed files named through {path}, PWD, MAESTRO_WORKTREE_PATH or an absolute path, so a Docker branch could have changed a script the host then runs without the user being asked. The build and test steps both passed it; only the review caught it.",
+      "evidence": "reviewer ae4dc7d5da0faeb70 ended FAIL: backend code (BLOCKER, security); fixed in apps/maestro/src/core/teardown-run-files.ts and re-reviewed SUCCESS",
+      "topic": "security check missed path spellings",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "worker",
+        "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+        "session": "containerized-workers-284"
+      },
+      "at": "2026-12-15T13:57:55.689Z",
+      "description": "After the task's own mirror refresh, the approval guard refused the worktree's maestro-epic.cjs because it no longer matched the installed plugin. A host worker whose task changes maestro-epic.cjs cannot run its epic commands from its worktree, and had to ask the user to allow the main checkout's copy.",
+      "evidence": "review-verdict refused after pnpm refresh:runtime; the user allowed node <main checkout>/.claude/scripts/maestro-epic.cjs for this task",
+      "topic": "approval guard refuses refreshed worktree script",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "worker",
+        "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+        "session": "containerized-workers-284"
+      },
+      "at": "2026-12-15T13:57:56.082Z",
+      "description": "The published land-the-task text claimed more than the teardown check does, twice, and the scribe may not edit published skills. Each correction cost a scribe, backend and review round trip.",
+      "evidence": "two scribe runs ended PARTIAL: a code change or published plugin doc the scribe may not make; reviewer aaf43cd50c03fe50b finding 1",
+      "topic": "published docs overstate a check",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

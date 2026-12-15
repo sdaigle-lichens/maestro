@@ -6332,12 +6332,70 @@
       "file": "inbox/r217-213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
       "at": "2026-12-15T13:26:34.536Z",
       "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r218",
+      "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "file": "inbox/r218-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "at": "2026-12-15T13:58:17.327Z",
+      "from": "containerized-workers-284"
+    },
+    {
+      "kind": "ack",
+      "id": "r218",
+      "file": "inbox/r218-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "at": "2026-12-15T13:59:41.490Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r219",
+      "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "file": "inbox/r219-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "at": "2026-12-15T14:01:40.851Z",
+      "from": "containerized-workers-284"
+    },
+    {
+      "kind": "ack",
+      "id": "r219",
+      "file": "inbox/r219-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "at": "2026-12-15T14:02:00.167Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r220",
+      "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "file": "inbox/r220-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "at": "2026-12-15T14:02:24.152Z",
+      "from": "containerized-workers-284"
+    },
+    {
+      "kind": "ack",
+      "id": "r220",
+      "file": "inbox/r220-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "at": "2026-12-15T14:03:09.484Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r221",
+      "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "file": "inbox/r221-284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "at": "2026-12-15T14:40:00.401Z",
+      "from": "containerized-workers-284"
     }
   ],
   "boundaries": {
     "base": "e84b315c35aac8d37c90729f84bc4566c951b949"
   },
   "unreachable": {},
+  "merge_turn": {
+    "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+    "base": "21eb6b6ecc8b9ae420437717001297be60f6f24e",
+    "at": "2026-12-15T14:02:03.860Z"
+  },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
       "commit": "f9bad8fdd438a611140581da87bf8e8567ddc568",
@@ -6362,6 +6420,12 @@
       "base": "72d10d5e2795a109e9ff922d5536820e5e4a949b",
       "result": "green",
       "at": "2026-12-15T13:14:02.066Z"
+    },
+    "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md": {
+      "commit": "029ea66b3abb9d8029f51a5a4bc467305b5a9cd3",
+      "base": "21eb6b6ecc8b9ae420437717001297be60f6f24e",
+      "result": "green",
+      "at": "2026-12-15T14:39:42.442Z"
     }
   },
   "suite_attempts": {
