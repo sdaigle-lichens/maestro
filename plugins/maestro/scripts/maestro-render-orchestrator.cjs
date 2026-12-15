@@ -34,6 +34,16 @@ function handoffTable(cfg) {
   return ["| Workflow | Success path |", "| --- | --- |", ...rows].join("\n");
 }
 
+// The skill-availability lib's `linkOnPath`; a project copy older than `289` has none, and then only the
+// file itself is checked.
+function linkOnPathOr(root, file) {
+  try {
+    return require("./lib/maestro-skill-availability.cjs").linkOnPath(root, file);
+  } catch {
+    return fs.lstatSync(file).isSymbolicLink() ? file : null;
+  }
+}
+
 function render(projectDir) {
   const cfg = readJson(path.join(projectDir, ".claude", "maestro.json"));
   if (!cfg) return { ok: false, reason: "maestro.json not found" };
@@ -45,6 +55,14 @@ function render(projectDir) {
   // over it would leave the project with a STALE orchestrator, which is worse than a rendered one
   // plus a warning. See config-validate.ts / task 041.
   const issues = duplicateAgentTypes(cfg);
+
+  // `289`: this runs as a sandbox exclusion (`node <installed plugin>/scripts/maestro-render-orchestrator.cjs
+  // <main>`), so its one write must not follow a link a sandboxed session planted on the way to the skill
+  // file (or a second hard link to it). A check by path: a swap after it is the accepted `310` race.
+  const link = linkOnPathOr(projectDir, skillPath);
+  if (link) return { ok: false, reason: `${link} is a link; nothing was written` };
+  if (fs.lstatSync(skillPath).nlink > 1)
+    return { ok: false, reason: `${skillPath} has another hard link; nothing was written` };
 
   let text = fs.readFileSync(skillPath, "utf8");
   text = replaceRegion(text, "HANDOFFS", handoffTable(cfg));

@@ -134,6 +134,15 @@
 //       branch (for `merge`, as it was before the merge), never from the task branch. In a worker container
 //       it is not run: the worktree stays and the host commands are printed.
 //
+//   node maestro-task-status.cjs excluded <id>   (`289`)
+//       Prints the exact command of a sandbox exclusion (render, worktree, worker-worktree, freeform-check,
+//       docker-merge, agent-forks-update, approve, approval-escalate, approval-check, install) or of `merge`
+//       (the host merge, never excluded): the installed plugin's copy of the script, pinned with
+//       `--project <main>`. Append the arguments. A line starting `! ` is for the user to run on the host.
+//   node maestro-task-status.cjs --project <main> <command> ...   (`289`)
+//       The pinned form every exclusion uses: git hooks, fsmonitor, filters and merge drivers off, GIT_* dropped,
+//       and the checkout is main or the session's registered worktree. `docker-merge <task>` is `merge` for a
+//       Docker worker's task only (it refuses a host task and never runs the worktree teardown).
 //   node maestro-task-status.cjs user-settings   (`309`)
 //       Prints `{ sandboxed, files: [{ file, state }], hidden }` for the user settings files (settings.json
 //       and settings.local.json under ~/.claude and CLAUDE_CONFIG_DIR). `state` is `read`, `absent` or
@@ -238,7 +247,10 @@
 
 const fs = require("fs");
 const path = require("path");
-const { execFileSync, spawnSync } = require("child_process");
+const childProcess = require("child_process");
+// `289`: bound at call time, so a pinned run's git folder pinning (`applyExcludedRun`) covers these calls too.
+const execFileSync = (...a) => childProcess.execFileSync(...a);
+const spawnSync = (...a) => childProcess.spawnSync(...a);
 const {
   sync,
   markDone,
@@ -377,9 +389,36 @@ const {
   refusedHandbackIds,
 } = require("./lib/maestro-session.cjs");
 
+// `289`: every sandbox exclusion runs this script from the protected plugin copy as
+// `--project <main> <command> ...`. A pinned run first drops GIT_* and turns git hooks, fsmonitor, filters,
+// merge and diff drivers off for every git it starts, and acts on main (or the registered worktree its session
+// is in), never on a checkout found from the cwd alone. Every git it then starts gets GIT_DIR and GIT_WORK_TREE
+// of the verified checkout it acts from, so git never searches for a `.git` (a planted one in a subfolder is
+// never read). Without `--project` nothing changes.
+const pinnedRun = require("./lib/maestro-skill-availability.cjs").applyExcludedRun(process, childProcess);
+const { SCRATCH_OBJECTS } = require("./lib/maestro-skill-availability.cjs");
+if (pinnedRun.refused !== undefined) {
+  process.stderr.write(`maestro-task-status: refused: ${pinnedRun.refused}\n`);
+  process.exit(1);
+}
+// `289`: `docker-merge` is the excluded form of `merge`, for a Docker worker's task only: it refuses a host
+// worker's task and never runs the project's worktree teardown (it keeps the worktree and prints the host
+// commands). The host merge runs `verify_command` and `landing.regenerate`, so it is never excluded: the user
+// runs it with `!`.
+const dockerMergeForm = process.argv[2] === "docker-merge";
+if (dockerMergeForm) {
+  if (!pinnedRun.pinned) {
+    process.stderr.write("maestro-task-status: refused: docker-merge runs only as the pinned sandbox exclusion\n");
+    process.exit(1);
+  }
+  process.argv[2] = "merge";
+}
+
 // `074`: the QUEUE root is always the main checkout — even if this runs with a worktree as its
 // project dir — so claims and session pointers resolve the same for every session.
-const projectDir = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+const projectDir = pinnedRun.pinned
+  ? pinnedRun.main
+  : mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
 const [command, arg] = process.argv.slice(2);
 
 // `084`: `claim <filename> --name <session name>` records the session's name so a manager can
@@ -612,14 +651,14 @@ function containerWorkerReason() {
   return null;
 }
 
-// `189`: the command that runs `sub` on the HOST. The main checkout's installed copy of this script
-// is at the same path on both sides; any other path of this process may exist only in the container.
+// `189`: how `sub` gets run on the HOST. `289`: never a `!` line on the project's own copy of this script
+// (a writable file the user would run unsandboxed), and a container cannot know the host's plugin path: it
+// names the host-side print, which the host session runs (it only prints) to get the exact `!` line on the
+// installed plugin's copy, pinned to the main checkout.
 function hostCommand(sub, arg) {
-  const installed = path.join(projectDir, ".claude", "scripts", "maestro-task-status.cjs");
-  const script = fs.existsSync(installed) ? installed : "<maestro plugin on the host>/scripts/maestro-task-status.cjs";
-  const quoted = script === installed ? shellQuote(script) : script;
   const waived = sub === "merge" && process.argv.includes("--accept-ignored") ? " --accept-ignored" : "";
-  return `! CLAUDE_PROJECT_DIR=${shellQuote(projectDir)} node ${quoted} ${sub}${arg ? ` ${shellQuote(arg)}` : ""}${waived}`;
+  const args = `${arg ? shellQuote(arg) : ""}${waived}`.trim();
+  return `\`node .claude/scripts/maestro-task-status.cjs excluded ${sub}${args ? ` ${args}` : ""}\` (run in the host's main checkout ${shellQuote(projectDir)}; it prints the exact \`!\` line to run)`;
 }
 
 // `189`: `merge` and `switch-back` read and write the main checkout's git state, which a worker
@@ -1062,10 +1101,29 @@ function copyProjectConfig(claudeDir, wtPath) {
   return null;
 }
 
-// `310`: the command `ready` prints for a host worker's prepare step, in the same relative form, so the
-// re-run matches the plugin's sandbox exclusion `node .claude/scripts/maestro-task-status.cjs worker-worktree *`.
+// `289`: the exact command for a sandbox exclusion (or the host merge), from the protected plugin copy and
+// pinned to the main checkout, with `args` appended. `! `-prefixed when the user must run it on the host (the
+// exclusion is not applied, or it is the host merge). With no protected copy: this project's copy, with `!`.
+function protectedCommand(id, args = "") {
+  const tail = args ? ` ${args}` : "";
+  try {
+    return require("./lib/maestro-skill-availability.cjs").protectedCommandFor(projectDir, id, args);
+  } catch {
+    return `! CLAUDE_PROJECT_DIR=${shellQuote(projectDir)} node ${shellQuote(__filename)} ${id}${tail}`;
+  }
+}
+
+// `289`: the host-only ids (`merge`, `rebase`, `switch-back`), which the user may run with `!`: printed from the
+// protected copy like an exclusion, never from this writable file.
+const HOST_ONLY_SET = new Set(["merge", "rebase", "switch-back"]);
+function hostStep(id, args = "") {
+  return protectedCommand(id, args).replace(/^! /, "");
+}
+
+// `310`: the command `ready` prints for a host worker's prepare step. `289`: the printed exclusion, so the
+// re-run matches it (`! ` when it must run on the host).
 function prepareRerunCommand(taskFile) {
-  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${shellQuote(path.basename(taskFile))}`;
+  return protectedCommand("worker-worktree", shellQuote(path.basename(taskFile)));
 }
 
 // `310`: the worktree's git folder and the shared one, read from the MAIN checkout the way the
@@ -1225,122 +1283,16 @@ function realPathOr(p) {
 const ADVANCE_HELPER = "maestro-advance-branch.cjs";
 const STALE_ADVANCE = /maestro-advance-branch\.cjs|maestro-task-status\.cjs'? advance-branch$/;
 
-// Folders a session started in the worktree can write, from everything that grants writes to a Linux or
-// macOS Claude Code sandbox: the working folder, the temp folders, and every settings file's
-// sandbox.filesystem.allowWrite and permissions.additionalDirectories (`settingsList`). A glob entry
-// counts from the folder before its first wildcard.
-function workerWritableRoots(wtPath, settingsList) {
-  const home = process.env.HOME || require("os").homedir();
-  const roots = [wtPath, process.env.TMPDIR || require("os").tmpdir(), "/tmp/claude", "/private/tmp/claude"];
-  for (const s of settingsList) {
-    if (!s || typeof s !== "object") continue;
-    const fsx = s.sandbox && s.sandbox.filesystem;
-    for (const list of [fsx && fsx.allowWrite, s.permissions && s.permissions.additionalDirectories]) {
-      if (!Array.isArray(list)) continue;
-      for (const raw of list) {
-        if (typeof raw !== "string" || !raw) continue;
-        let e = raw === "~" ? home : raw.startsWith("~/") ? path.join(home, raw.slice(2)) : raw;
-        if (e.startsWith("//")) e = e.slice(1);
-        e = path.resolve(wtPath, e);
-        const glob = e.search(/[*?[{]/);
-        if (glob >= 0) e = path.dirname(`${e.slice(0, glob)}x`);
-        roots.push(e);
-      }
-    }
-  }
-  return roots.map(realPathOr);
-}
-
-function readJsonOr(file) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
-// A managed-settings folder's settings: managed-settings.json and every managed-settings.d/*.json drop-in.
-function managedSettingsIn(dir) {
-  let dropIns = [];
-  try {
-    dropIns = fs
-      .readdirSync(path.join(dir, "managed-settings.d"))
-      .filter((f) => f.endsWith(".json"))
-      .sort()
-      .map((f) => path.join(dir, "managed-settings.d", f));
-  } catch {
-    dropIns = [];
-  }
-  return [path.join(dir, "managed-settings.json"), ...dropIns].map(readJsonOr);
-}
-
 const shellWord = (s) => (/^[A-Za-z0-9_./-]+$/.test(s) ? s : shellQuote(s));
 
-// `309`: Claude Code's config folder (CLAUDE_CONFIG_DIR when set, else ~/.claude) and the user settings
-// files read from it AND from ~/.claude (a worker launched without the variable reads those), in that
-// folder order, settings.json before settings.local.json. These are also exactly the files
-// maestro-sandbox-allow.cjs's `--user-settings` opt-in lists in sandbox.filesystem.allowRead. `312`: both
-// come from the one definition in the skill-availability lib (src/core/user-settings-files.ts).
-function userConfigDirs() {
-  return require("./lib/maestro-skill-availability.cjs").userConfigDirs();
-}
-
-function userSettingsFiles() {
-  return require("./lib/maestro-skill-availability.cjs").userSettingsFiles();
-}
-
-// Whether the MAIN checkout's .claude/settings.local.json lists `file` (or a folder holding it) in
-// sandbox.filesystem.allowRead. Main's file, never a worktree copy: Claude Code merges main's local
-// settings into a worker session, so main's entry is the one that decides what the sandbox shows.
-function mainAllowsRead(file) {
-  const home = process.env.HOME || require("os").homedir();
-  const main = readJsonOr(path.join(projectDir, ".claude", "settings.local.json"));
-  const list = main && main.sandbox && main.sandbox.filesystem && main.sandbox.filesystem.allowRead;
-  if (!Array.isArray(list)) return false;
-  return list.some((raw) => {
-    if (typeof raw !== "string" || !raw) return false;
-    let e = raw === "~" ? home : raw.startsWith("~/") ? path.join(home, raw.slice(2)) : raw;
-    if (e.startsWith("//")) e = e.slice(1);
-    if (!path.isAbsolute(e)) return false;
-    e = path.resolve(e);
-    return file === e || file.startsWith(e.endsWith(path.sep) ? e : `${e}${path.sep}`);
-  });
-}
-
-// `309`: the per-file rule for a user settings file. Outside the sandbox nothing changes: a file that
-// cannot be read or parsed is `absent` (json null), as before. Inside the sandbox (`isSandboxed`, the
-// skill-availability lib's signal) the home folder is hidden, so ENOENT proves nothing by itself:
-//   - ENOENT and the main checkout's local settings allow reading the file: really `absent`;
-//   - ENOENT without that entry, or any other read error: `hidden` (it may exist and grant anything).
-// An unparseable file is `absent` either way (Claude Code does not apply it either). Returns
-// `{ file, state: "read" | "absent" | "hidden", json }`.
-function readUserSettingsFile(file, sandboxed) {
-  let text;
-  try {
-    text = fs.readFileSync(file, "utf8");
-  } catch (err) {
-    if (!sandboxed) return { file, state: "absent", json: null };
-    const missing = err && (err.code === "ENOENT" || err.code === "ENOTDIR");
-    return { file, state: missing && mainAllowsRead(file) ? "absent" : "hidden", json: null };
-  }
-  try {
-    return { file, state: "read", json: JSON.parse(text) };
-  } catch {
-    return { file, state: "absent", json: null };
-  }
-}
-
-function sandboxedNow() {
-  try {
-    return require("./lib/maestro-skill-availability.cjs").isSandboxed();
-  } catch {
-    return false; // the lib is missing: the pre-`309` behaviour
-  }
-}
-
+// `309`: the user settings files (settings.json and settings.local.json under ~/.claude and CLAUDE_CONFIG_DIR)
+// and the per-file rule: outside the sandbox an unreadable file is `absent`; inside it a missing file is
+// `absent` only when the MAIN checkout's local settings list it in sandbox.filesystem.allowRead, else `hidden`.
+// `289`: the rule lives in the skill-availability lib (`readUserSettingsStates`), which the protected-copy
+// resolver (`protectedPluginCopy`, with `workerWritableRoots` and the managed settings) uses too.
 function readUserSettings() {
-  const sandboxed = sandboxedNow();
-  return { sandboxed, files: userSettingsFiles().map((f) => readUserSettingsFile(f, sandboxed)) };
+  const lib = require("./lib/maestro-skill-availability.cjs");
+  return { sandboxed: lib.isSandboxed(), files: lib.readUserSettingsStates(projectDir) };
 }
 
 // `218`: the exclusion for this worktree's `advance-branch`, or why there is none (fail closed). The
@@ -1348,59 +1300,34 @@ function readUserSettings() {
 // project first); its whole identity is in the command text the worker cannot edit: the task number and
 // the worktree's real path. The path names the plugin VERSION: after a plugin update removes it the
 // command fails to start (nothing runs), and running this prepare command again writes the new path.
+//
+// `289`: the copy and its checks are `protectedPluginCopy`'s (the skill-availability lib), the one resolver
+// every sandbox exclusion uses; this only adds the helper file and the command.
 function advanceHelperFor(wtPath, branch, localSettings, taskFile) {
-  // Claude Code's config folder: CLAUDE_CONFIG_DIR when set, else ~/.claude. Its plugins are read from
-  // there; the user settings of BOTH are read below, so a worker launched without the variable is covered.
-  const { configDir } = userConfigDirs();
-  const installed = readJsonOr(path.join(configDir, "plugins", "installed_plugins.json"));
-  let install = null;
-  for (const [key, list] of Object.entries((installed && installed.plugins) || {})) {
-    if ((key.includes("@") ? key.slice(0, key.lastIndexOf("@")) : key) !== "maestro" || !Array.isArray(list)) continue;
-    for (const i of list) {
-      if (!i || typeof i.installPath !== "string") continue;
-      const scoped = i.projectPath && path.resolve(i.projectPath) === path.resolve(projectDir);
-      if (!install || scoped) install = i;
-    }
-  }
-  if (!install)
-    return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
-  const script = path.join(realPathOr(install.installPath), "scripts", ADVANCE_HELPER);
-  let st = null;
-  try {
-    st = fs.lstatSync(script);
-  } catch {
-    st = null;
-  }
-  if (!st || !st.isFile() || realPathOr(script) !== script)
-    return {
-      why: `the installed maestro plugin (${install.version || install.installPath}) has no ${ADVANCE_HELPER}; update the plugin`,
-    };
   const wt = realPathOr(wtPath);
-  // `309`: a user settings file the sandbox hides could grant writes to the plugin cache, so it is never
-  // read as empty: with any file hidden there is no helper (fail closed), and the reason names both remedies.
-  const user = readUserSettings();
-  const hidden = user.files.filter((f) => f.state === "hidden").map((f) => f.file);
-  if (hidden.length > 0) {
-    const optIn = `node ${shellWord(path.join(realPathOr(install.installPath), "scripts", "maestro-sandbox-allow.cjs"))} ${shellWord(projectDir)} --apply --user-settings`;
-    const prepare = taskFile ? selfCommand(`worker-worktree ${shellQuote(taskFile)}`) : null;
+  const copy = require("./lib/maestro-skill-availability.cjs").protectedPluginCopy(projectDir, {
+    worktree: wt,
+    localSettings,
+  });
+  if (copy.hidden) {
+    // `309`: a user settings file the sandbox hides could grant writes to the plugin cache, so it is never
+    // read as empty: with any file hidden there is no helper (fail closed), and the reason names both remedies.
+    const optIn = `node ${shellWord(path.join(copy.installRoot, "scripts", "maestro-sandbox-allow.cjs"))} ${shellWord(projectDir)} --apply --user-settings`;
+    const prepare = taskFile ? prepareRerunCommand(taskFile).replace(/^! /, "") : null;
     return {
-      hidden,
+      hidden: copy.hidden,
       why:
-        `the sandbox hides the user settings file${hidden.length > 1 ? "s" : ""} ${hidden.join(", ")}, so a write grant there ` +
-        `that covers ${script} cannot be ruled out. Either let sandboxed commands read them (any env block in them then ` +
+        `${copy.why}. Either let sandboxed commands read them (any env block in them then ` +
         `becomes readable to every sandboxed command in this project, host workers included): \`! ${optIn}\`, then run this ` +
         `prepare command again; or run this prepare command on the host${prepare ? `: \`! ${prepare}\`` : " with `!`"}`,
     };
   }
-  const settingsList = [
-    ...user.files.map((f) => f.json),
-    readJsonOr(path.join(wt, ".claude", "settings.json")),
-    localSettings,
-    ...["/etc/claude-code", "/Library/Application Support/ClaudeCode"].flatMap(managedSettingsIn),
-  ];
-  const roots = [...workerWritableRoots(wt, settingsList), path.dirname(wt)];
-  const holder = roots.find((r) => script === r || script.startsWith(r.endsWith(path.sep) ? r : `${r}${path.sep}`));
-  if (holder) return { why: `${script} lies inside ${holder}, which the worker can write (or rename into)` };
+  if (!copy.root) return { why: copy.why };
+  const script = copy.script(ADVANCE_HELPER);
+  if (!script)
+    return {
+      why: `the installed maestro plugin (${copy.version || copy.root}) has no ${ADVANCE_HELPER}; update the plugin`,
+    };
   const num = branch.replace(/^task-/, "");
   return { command: `node ${shellWord(script)} --task ${num} --worktree ${shellWord(wt)}` };
 }
@@ -1469,8 +1396,11 @@ function writeWorktreeGrant(wtPath, branch, taskFile, admin) {
     const helper = advanceHelperFor(wtPath, branch, settings, taskFile);
     if (helper.command) grant.excludedCommands = [helper.command];
     else grant.advanceWhy = helper.why;
+    // `289`: the relative entries maestro wrote before (copied in from main's settings) are dropped too, by
+    // exact text; an entry the user wrote stays.
+    const { isRetiredExcluded } = require("./lib/maestro-skill-availability.cjs");
     const excluded = (Array.isArray(sandbox.excludedCommands) ? sandbox.excludedCommands : []).filter(
-      (c) => typeof c !== "string" || !STALE_ADVANCE.test(c)
+      (c) => typeof c !== "string" || (!STALE_ADVANCE.test(c) && !isRetiredExcluded(c))
     );
     sandbox.excludedCommands = [...excluded, ...grant.excludedCommands.filter((c) => !excluded.includes(c))];
     const permissions =
@@ -2250,6 +2180,11 @@ function mergeWorktreeTask(arg) {
   // gets a git-only landing: hooks and fsmonitor off, no project command, its test record checked first.
   const runtimeNow = freeform ? { runtime: "host", why: "a freeform run has no worker" } : mergeRuntimeFor(filename);
   const gitOnly = runtimeNow.runtime === "docker";
+  if (dockerMergeForm && !gitOnly)
+    refuse(
+      `docker-merge is the sandbox-excluded merge for a Docker worker's task only, and this task's merge runs on the host (${runtimeNow.why}): a host merge runs the project's verify command and regenerate steps, which a sandboxed session can edit`,
+      `Next: the user runs the host merge on the host with \`!\`; its exact command: node ${shellQuote(path.join(projectDir, ".claude", "scripts", "maestro-task-status.cjs"))} excluded merge`
+    );
   if (gitOnly) hardenGitForUntrustedMerge();
 
   const top = gitTopLevel(gitTry, projectDir);
@@ -2403,7 +2338,7 @@ function mergeWorktreeTask(arg) {
       process.stdout.write(
         `Maestro tasks: merge SANDBOX-BLOCKED — git could not write into the main checkout (${merged.err.split("\n")[0] || "write denied"}). ` +
           `Do NOT retry it from this session. Check \`git -C ${shellQuote(projectDir)} status\` for a half-applied merge, then ask the user to run:\n` +
-          `  ! CLAUDE_PROJECT_DIR=${shellQuote(projectDir)} node ${shellQuote(__filename)} merge ${shellQuote(filename)}\n${strays}${aside}${left}`
+          `  ${protectedCommand("merge", shellQuote(filename))}\n${strays}${aside}${left}`
       );
       process.exit(1);
     }
@@ -2669,7 +2604,9 @@ function cleanUpTaskCheckout({
       worktree: wtPath,
       branch,
       task,
-      inContainer: containerWorkerReason() !== null,
+      // `289`: the excluded docker-merge never runs the teardown (committed text a host session can move
+      // main's refs to): it keeps the worktree and prints the host commands, as a container does.
+      inContainer: containerWorkerReason() !== null || dockerMergeForm,
       branchFlag,
     });
     if (teardown.kind !== "none") notes.push(teardown.note);
@@ -3206,12 +3143,36 @@ function scratchGitFor(top, scratchDir) {
           GIT_OBJECT_DIRECTORY: scratchDir,
           ...(objects.ok ? { GIT_ALTERNATE_OBJECT_DIRECTORIES: objects.out } : {}),
         },
+        // `289`: a pinned run drops the two variables above (a caller's object folder is never trusted) and
+        // takes the scratch folder from this option instead, the repository's objects as a read-only alternate.
+        [SCRATCH_OBJECTS]: scratchDir,
       });
       return { ok: true, out: out.trim() };
     } catch (err) {
       return { ok: false, out: String(err.stdout || "").trim(), err: String(err.stderr || err.message || "").trim() };
     }
   };
+}
+
+// `212`: the scratch object folder of the merge preview. `289`: in a pinned (sandbox-excluded) run it is made
+// in a parent no sandboxed session can write (`makeScratchObjects`), since git reads and writes in it
+// unsandboxed; with no such parent the preview is not run (`refused`), never pointed at the repository. An
+// unpinned run is no more privileged than the session that starts it, so it keeps the temp folder.
+function scratchObjectsFolder() {
+  const lib = require("./lib/maestro-skill-availability.cjs");
+  // `getconf` by absolute path, only when it is root's (`darwinScratchParents`): nothing an excluded run starts
+  // is found through PATH.
+  const darwin = lib.darwinScratchParents((file, args) => {
+    try {
+      return execFileSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    } catch {
+      return null;
+    }
+  });
+  const checkouts = pinnedRun.pinned ? pinnedRun.checkouts() : lib.verifiedCheckouts(projectDir) || [];
+  const made = lib.makeScratchObjects(checkouts, process.env, darwin);
+  if (made.dir !== undefined || pinnedRun.pinned) return made;
+  return { dir: fs.mkdtempSync(path.join(require("os").tmpdir(), "maestro-plan-")) };
 }
 
 // `212`: `merge-plan <task>`: the read-only report of what landing the task needs. Writes nothing in the
@@ -3276,11 +3237,14 @@ function mergePlanCommand(arg) {
           "; merge refuses unless it is run with --accept-ignored"
       );
   }
-  const scratchDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "maestro-plan-"));
+  const scratchMade = scratchObjectsFolder();
+  const scratchDir = scratchMade.dir ?? null;
+  if (!scratchDir) blockers.push("the merge preview is not run: " + scratchMade.refused);
   try {
     const plan = planMerge({
       git: gitTry,
-      scratch: scratchGitFor(top, scratchDir),
+      // No scratch folder: a runner that fails, so the preview reports "unknown" and adds no object anywhere.
+      scratch: scratchDir ? scratchGitFor(top, scratchDir) : () => ({ ok: false, out: "", err: scratchMade.refused }),
       top,
       branch,
       task: filename,
@@ -3289,7 +3253,12 @@ function mergePlanCommand(arg) {
       handled,
       collisions: branchExists(branch) ? collidingUntracked(top, branch).filter((c) => !never(c.rel)) : [],
       worktree: wtPath,
-      command: selfCommand,
+      // `289`: the merge, rebase-start and switch-back steps (the host-only ids) name the installed plugin's
+      // copy, pinned to this project, never this writable file: the user joins them into one `!` line.
+      command: (sub) => {
+        const [id, ...rest] = sub.split(" ");
+        return HOST_ONLY_SET.has(id) ? hostStep(id, rest.join(" ")) : selfCommand(sub);
+      },
       blockers,
       docker: mergeRuntimeFor(filename).runtime === "docker",
       // `315`: a recorded host worker takes the merge turn too, so its conflict prints no rebase step.
@@ -3297,7 +3266,7 @@ function mergePlanCommand(arg) {
     });
     process.stdout.write(formatMergePlan(plan));
   } finally {
-    fs.rmSync(scratchDir, { recursive: true, force: true });
+    if (scratchDir) fs.rmSync(scratchDir, { recursive: true, force: true });
   }
   return 0;
 }
@@ -3753,7 +3722,7 @@ function targetCheckoutHint(target, planCommand) {
       : "";
     return (
       `${committed}Then switch the main checkout back to ${target.defaultBranch} (origin/HEAD):\n` +
-      `  ${selfCommand("switch-back")}\n` +
+      `  ${hostStep("switch-back")}\n` +
       `It checks first that every path the switch rewrites is writable, and prints the exact \`!\` command for the user when it is not. Then ask for the merge again.`
     );
   }
@@ -4315,7 +4284,7 @@ function configLockProblem() {
   );
 }
 
-if (command !== "worker-worktree" && command !== "user-settings") bindStartedInWorktree(command); // `204`
+if (!["worker-worktree", "user-settings", "excluded"].includes(command)) bindStartedInWorktree(command); // `204`
 
 try {
   if (["merge", "mark-merged", "worktree", "sync"].includes(command)) {
@@ -4391,7 +4360,7 @@ try {
     if (ranInWorktree) {
       // `189`: a containerized worker never merges; the host does.
       const how = inContainer
-        ? `once it is approved, the epic manager or the user merges it on the host: \`${hostCommand("merge", filename)}\``
+        ? `once it is approved, the epic manager or the user merges it on the host: ${hostCommand("merge", filename)}`
         : `ask the user for the merge, or run \`mark-merged ${filename}\` after a hand merge`;
       process.stdout.write(
         `  "${filename}" is done but NOT merged: tasks in an epic that depend on it stay blocked until it is merged (${how}).\n`
@@ -4417,7 +4386,7 @@ try {
         if (def && cur && cur !== def) {
           process.stdout.write(
             `  The main checkout (${projectDir}) is on ${cur}, not the default branch ${def} (origin/HEAD). Commit the task's work on ${cur} (the user approves the commit), then switch back:\n` +
-              `    ${selfCommand("switch-back")}\n`
+              `    ${hostStep("switch-back")}\n`
           );
         }
       } catch {
@@ -4549,6 +4518,24 @@ try {
 
   if (command === "land-result") {
     process.exit(landResult(process.argv.slice(3)));
+  }
+
+  if (command === "excluded") {
+    // `289`: read-only; prints the exact command for a sandbox exclusion (or `merge` or `rebase`, the host merge steps) so skills
+    // never hold a machine path. A tampered project copy can only print a command that then runs sandboxed.
+    const { EXCLUDED_IDS, HOST_ONLY_IDS } = require("./lib/maestro-skill-availability.cjs");
+    const ids = [...EXCLUDED_IDS, ...HOST_ONLY_IDS];
+    if (!ids.includes(arg)) {
+      process.stderr.write(`maestro-task-status: "excluded" needs one of: ${ids.join(", ")}\n`);
+      process.exit(1);
+    }
+    // Arguments after the id are appended, quoted (a task file name, `--accept-ignored`).
+    const extra = process.argv
+      .slice(4)
+      .map((a) => (/^--[a-z-]+$/.test(a) ? a : shellQuote(a)))
+      .join(" ");
+    process.stdout.write(`${protectedCommand(arg, extra)}\n`);
+    process.exit(0);
   }
 
   if (command === "user-settings") {

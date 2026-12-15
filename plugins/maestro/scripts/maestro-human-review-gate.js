@@ -76,8 +76,9 @@ function managerOf(root, state) {
   }
 }
 
+// `289`: the main checkout's config, never a task worktree's (the worker it gates can write that one).
 function projectConfig(root) {
-  return lib.readJson(path.join(root, ".claude", "maestro.json"));
+  return lib.mainCheckoutConfig(root);
 }
 
 function gitRead(cwd, args) {

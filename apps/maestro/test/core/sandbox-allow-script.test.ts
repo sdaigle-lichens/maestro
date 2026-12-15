@@ -3,28 +3,49 @@
 // own entries, so a stale installer path is replaced and a hand-written entry is never touched;
 // --remove takes back exactly what it added.
 
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { pinnedEnv } from "../helpers/env.js";
 import { runScript } from "../helpers/run-script.js";
+import { PLUGIN_ROOT, recordInstalledPlugin } from "../helpers/protected-copy.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const PLUGIN_ROOT = path.resolve(here, "../../../../plugins/maestro");
 const SCRIPT = path.join(PLUGIN_ROOT, "scripts", "maestro-sandbox-allow.cjs");
-const INSTALLER_ENTRY = `node ${path.join(PLUGIN_ROOT, "scripts", "maestro-install.js")} *`;
+const PROTECTED = path.join(PLUGIN_ROOT, "scripts");
+const TASK_STATUS = `node ${path.join(PROTECTED, "maestro-task-status.cjs")}`;
 
 let tmp: string;
 let home: string;
 let n = 0;
 
+// `289`: every entry is absolute, pinned to the project's real path, and names the protected copy.
+// The expected text is written out per id, so a change to the entry shape fails here.
+function ours(root: string): string[] {
+  const m = fs.realpathSync(root);
+  return [
+    `node ${path.join(PROTECTED, "maestro-render-orchestrator.cjs")} ${m}`,
+    `${TASK_STATUS} --project ${m} worktree *`,
+    `${TASK_STATUS} --project ${m} worker-worktree *`,
+    `${TASK_STATUS} --project ${m} freeform-check *`,
+    `${TASK_STATUS} --project ${m} docker-merge *`,
+    `node ${path.join(PROTECTED, "maestro-agent-forks.cjs")} --project ${m} update *`,
+    `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} approve *`,
+    `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} approval-escalate *`,
+    `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} approval-check *`,
+    installerEntry(root),
+  ];
+}
+
+const installerEntry = (root: string) =>
+  `node ${path.join(PROTECTED, "maestro-install.js")} ${fs.realpathSync(root)} *`;
+
 beforeAll(() => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sandbox-allow-script-"));
   home = path.join(tmp, "home");
   fs.mkdirSync(path.join(home, ".claude"), { recursive: true });
+  recordInstalledPlugin(home);
 });
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
@@ -47,6 +68,8 @@ function runEnv(extra: NodeJS.ProcessEnv, root: string, ...flags: string[]) {
     encoding: "utf8",
     env: pinnedEnv(home, extra),
   });
+  // A run that prints no JSON names its stderr, not a parse error.
+  if (!res.stdout.trim()) throw new Error(`no output (status ${res.status}): ${res.stderr}`);
   return { code: res.status ?? -1, out: JSON.parse(res.stdout), stderr: res.stderr };
 }
 
@@ -59,7 +82,7 @@ describe("maestro-sandbox-allow.cjs", () => {
     expect(code).toBe(0);
     expect(out.dryRun).toBe(true);
     expect(out.upToDate).toBe(false);
-    expect(out.added.map((a: { value: string }) => a.value)).toContain(INSTALLER_ENTRY);
+    expect(out.added.map((a: { value: string }) => a.value)).toContain(installerEntry(root));
     expect(out.applyCommand).toBe(`node ${SCRIPT} ${root} --apply`);
     expect(fs.existsSync(settingsPath)).toBe(false);
   });
@@ -76,20 +99,9 @@ describe("maestro-sandbox-allow.cjs", () => {
     expect(s.model).toBe("opus");
     expect(s.sandbox.enabled).toBe(true);
     expect(s.permissions.allow).toEqual(["Bash(ls)"]);
-    expect(s.sandbox.excludedCommands).toEqual([
-      "gh *",
-      "node .claude/scripts/maestro-render-orchestrator.cjs",
-      "node .claude/scripts/maestro-render-orchestrator.cjs .",
-      "node .claude/scripts/maestro-task-status.cjs worktree *",
-      "node .claude/scripts/maestro-task-status.cjs worker-worktree *",
-      "node .claude/scripts/maestro-task-status.cjs freeform-check *",
-      "node .claude/scripts/maestro-task-status.cjs merge *",
-      "node .claude/scripts/maestro-agent-forks.cjs update *",
-      "node .claude/scripts/maestro-epic.cjs approve *",
-      "node .claude/scripts/maestro-epic.cjs approval-escalate *",
-      "node .claude/scripts/maestro-epic.cjs approval-check *",
-      INSTALLER_ENTRY,
-    ]);
+    expect(s.sandbox.excludedCommands).toEqual(["gh *", ...ours(root)]);
+    // the host merge is never an exclusion (`289`)
+    expect(JSON.stringify(s.sandbox.excludedCommands)).not.toMatch(/maestro-task-status\.cjs --project \S+ merge/);
     expect(s.sandbox.filesystem.denyWrite).toEqual([path.join(root, ".claude", "scripts")]);
     expect(s.permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
 
@@ -110,7 +122,7 @@ describe("maestro-sandbox-allow.cjs", () => {
     run(root, "--apply");
     const entries = readSettings(settingsPath).sandbox.excludedCommands;
     expect(entries).toContain(broad);
-    expect(entries).toContain(INSTALLER_ENTRY);
+    expect(entries).toContain(installerEntry(root));
     expect(entries).not.toContain(stale);
   });
 
@@ -119,7 +131,8 @@ describe("maestro-sandbox-allow.cjs", () => {
     run(root, "--apply");
 
     const preview = run(root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(13);
+    // 10 entries (the host merge is not one) + the denyWrite and the Edit deny
+    expect(preview.out.removed).toHaveLength(12);
     expect(readSettings(settingsPath).permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
 
     expect(run(root, "--remove").code).toBe(0);
@@ -147,6 +160,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     const outside = path.join(tmp, `herdr-outside-${h++}`);
     fs.mkdirSync(path.join(hh, ".claude"), { recursive: true });
     fs.mkdirSync(outside, { recursive: true });
+    recordInstalledPlugin(hh); // the protected copy, in this HOME only
     if (opts.userSettings)
       fs.writeFileSync(path.join(hh, ".claude", "settings.json"), JSON.stringify(opts.userSettings));
     const where = opts.bin ?? "home";
@@ -202,7 +216,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
         { kind: "allowWrite", value: hh.socket },
         { kind: "allowRead", value: hh.binary },
         { kind: "allowUnixSockets", value: hh.socket },
-        { kind: "excludedCommands", value: INSTALLER_ENTRY },
+        { kind: "excludedCommands", value: installerEntry(root) },
       ])
     );
     for (const c of out.added as Change[]) expect(c.value.startsWith("~")).toBe(false);
@@ -269,7 +283,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     expect(s.sandbox.filesystem.allowWrite).toEqual([hh.socket]);
     expect(s.sandbox.filesystem.allowRead).toEqual([hh.binary]);
     expect(s.sandbox.network.allowUnixSockets).toEqual([hh.socket]);
-    expect(s.sandbox.excludedCommands).toContain(INSTALLER_ENTRY);
+    expect(s.sandbox.excludedCommands).toContain(installerEntry(root));
     expect(s.sandbox.filesystem.denyWrite).toEqual([path.join(root, ".claude", "scripts")]);
     expect(s.permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
 
@@ -368,7 +382,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     expect(s.sandbox.filesystem.allowWrite).toEqual([userSock, "/data/out"]);
     expect(s.sandbox.filesystem.allowRead).toBeUndefined();
     expect(s.sandbox.network).toBeUndefined(); // emptied, so pruned
-    expect(s.sandbox.excludedCommands).toContain(INSTALLER_ENTRY);
+    expect(s.sandbox.excludedCommands).toContain(installerEntry(root));
     expect(s.sandbox.filesystem.denyWrite).toEqual([path.join(root, ".claude", "scripts")]);
     expect(s.permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
     expect(JSON.stringify(s)).not.toContain(hh.socket);
@@ -405,7 +419,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     runEnv(hh.env, root, "--apply", "--herdr");
 
     const preview = runEnv(hh.env, root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(16); // 13 base + allowWrite, allowRead, allowUnixSockets
+    expect(preview.out.removed).toHaveLength(15); // 12 base + allowWrite, allowRead, allowUnixSockets
 
     expect(runEnv(hh.env, root, "--remove").code).toBe(0);
     expect(readSettings(settingsPath)).toEqual(original);
@@ -541,6 +555,41 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     const { out } = runEnv({ ...hh.env, PATH }, project().root, "--herdr");
     expect(out.herdr.binary).toBe(path.join(real, "herdr"));
     expect(values(out.added, "allowRead")).toEqual([path.join(real, "herdr")]);
+  });
+
+  // `289` regression: a removal that names an opt-in (--herdr, --user-settings) must run the same decision as a
+  // plain --remove. It threw (exit 1, nothing removed) when maestro's exclusions were in the file.
+  describe("removal with an opt-in, after --apply (289)", () => {
+    it.each([
+      ["--remove", "--herdr"],
+      ["--remove", "--herdr", "--dry-run"],
+      ["--remove", "--user-settings"],
+    ])(
+      "%s %s after --apply --herdr exits 0, reports no stale entries, keeps the protected exclusions",
+      (...flags: string[]) => {
+        const hh = herdrHome();
+        const { root, settingsPath } = project({ model: "opus" });
+        expect(runEnv(hh.env, root, "--apply", "--herdr").code).toBe(0);
+        const before = readSettings(settingsPath).sandbox.excludedCommands;
+        const res = runEnv(hh.env, root, ...flags);
+        expect(res.code).toBe(0);
+        expect(res.out.staleEntries).toEqual([]);
+        if (!flags.includes("--dry-run")) {
+          // the opt-in removal takes only its own entries; the protected exclusions stay
+          expect(readSettings(settingsPath).sandbox.excludedCommands).toEqual(before);
+          expect(readSettings(settingsPath).sandbox.excludedCommands).toEqual(ours(root));
+        }
+      }
+    );
+
+    it("a plain --remove after --apply --herdr also reports no stale entries", () => {
+      const hh = herdrHome();
+      const { root } = project({ model: "opus" });
+      expect(runEnv(hh.env, root, "--apply", "--herdr").code).toBe(0);
+      const res = runEnv(hh.env, root, "--remove");
+      expect(res.code).toBe(0);
+      expect(res.out.staleEntries).toEqual([]);
+    });
   });
 });
 
@@ -938,52 +987,74 @@ describe("maestro-sandbox-allow.cjs herdr decline record, gaps", () => {
 });
 
 // `310`: a sandboxed manager runs the host worker's prepare step itself, through exactly one new entry.
+// `289`: the entry names the protected copy and the project's real path, like every other entry.
 describe("maestro-sandbox-allow.cjs worker-worktree exclusion (310)", () => {
-  const ENTRY = "node .claude/scripts/maestro-task-status.cjs worker-worktree *";
   /** The documented rule: no `*` is that exact text; a trailing ` *` is that text followed by any arguments. */
   const matches = (entry: string, command: string): boolean =>
     entry.endsWith(" *") ? command.startsWith(entry.slice(0, -1)) : command === entry;
+  const entryFor = (root: string) => `${TASK_STATUS} --project ${fs.realpathSync(root)} worker-worktree *`;
 
   it("--apply adds exactly the worker-worktree entry, with a why, and --remove takes it out", () => {
     const { root, settingsPath } = project({ sandbox: { excludedCommands: ["gh *"] } });
+    const ENTRY = entryFor(root);
     const preview = run(root);
     const added = preview.out.added.filter((a: { value: string }) => a.value.includes("worker-worktree"));
-    expect(added).toHaveLength(1);
-    expect(added[0].value).toBe(ENTRY);
+    expect(added.map((a: { value: string }) => a.value)).toEqual([ENTRY]);
     const listed = preview.out.entries.filter((e: { value: string }) => e.value === ENTRY);
     expect(listed).toHaveLength(1);
-    expect(listed[0].why).toContain("host worker");
+    expect(listed[0].why).toContain("preparing a worker's worktree");
     run(root, "--apply");
     const entries: string[] = readSettings(settingsPath).sandbox.excludedCommands;
     expect(entries.filter((e) => e.includes("worker-worktree"))).toEqual([ENTRY]);
-    // Never `git worktree add`, never a broader pattern.
-    expect(entries.some((e) => e.startsWith("git ") || e === "node .claude/scripts/maestro-task-status.cjs *")).toBe(
-      false
-    );
+    // Never `git worktree add`, never a broader pattern, never a relative form.
+    expect(entries.some((e) => e.startsWith("git ") || e.includes(" maestro-task-status.cjs *"))).toBe(false);
+    expect(entries.some((e) => e.includes(".claude/scripts"))).toBe(false);
     run(root, "--remove");
     expect(readSettings(settingsPath)).toEqual({ sandbox: { excludedCommands: ["gh *"] } });
   });
 
   it("is not duplicated when the user already added it by hand", () => {
-    const { root, settingsPath } = project({ sandbox: { excludedCommands: [ENTRY] } });
+    const { root, settingsPath } = project();
+    const ENTRY = entryFor(root);
+    fs.writeFileSync(settingsPath, JSON.stringify({ sandbox: { excludedCommands: [ENTRY] } }));
     expect(run(root).out.added.map((a: { value: string }) => a.value)).not.toContain(ENTRY);
     run(root, "--apply");
     const entries: string[] = readSettings(settingsPath).sandbox.excludedCommands;
     expect(entries.filter((e) => e === ENTRY)).toHaveLength(1);
   });
 
-  it("the prepare command ready prints for a host worker matches it; an absolute or prefixed form does not", async () => {
+  it("the prepare command ready prints for a host worker matches the entry; an unpinned or prefixed form does not", async () => {
+    // prepareCommandFor resolves the protected copy from process.env, so HOME and CLAUDE_CONFIG_DIR are this test's own.
     const { prepareCommandFor } = await import("../../src/core/epics.js");
-    const printed = prepareCommandFor("310-a-task's name.md");
-    expect(printed.startsWith("node .claude/scripts/maestro-task-status.cjs worker-worktree '")).toBe(true);
-    expect(matches(ENTRY, printed)).toBe(true);
-    expect(matches(ENTRY, `CLAUDE_PROJECT_DIR='/p' ${printed}`)).toBe(false);
-    expect(matches(ENTRY, "node '/p/.claude/scripts/maestro-task-status.cjs' worker-worktree '310-a.md'")).toBe(false);
-    expect(matches(ENTRY, "node .claude/scripts/maestro-task-status.cjs worktree '310-a.md'")).toBe(false);
+    const { root } = project();
+    const h = path.join(tmp, "prep-home");
+    fs.mkdirSync(h, { recursive: true });
+    recordInstalledPlugin(h);
+    vi.stubEnv("HOME", h);
+    vi.stubEnv("CLAUDE_CONFIG_DIR", path.join(h, ".claude"));
+    // Inside a sandboxed run an absent user settings file reads as hidden (309), which fails closed: not this test's case.
+    vi.stubEnv("SANDBOX_RUNTIME", "0");
+    try {
+      const ENTRY = entryFor(root);
+      const printed = prepareCommandFor("310-a-task's name.md", root);
+      // Not in main's settings.local.json yet, so the printed command is the user's `!` line.
+      expect(printed.startsWith("! ")).toBe(true);
+      const bare = printed.slice(2);
+      expect(bare.startsWith(`${TASK_STATUS} --project ${fs.realpathSync(root)} worker-worktree '`)).toBe(true);
+      expect(matches(ENTRY, bare)).toBe(true);
+      expect(matches(ENTRY, `CLAUDE_PROJECT_DIR='/p' ${bare}`)).toBe(false);
+      expect(matches(ENTRY, `node .claude/scripts/maestro-task-status.cjs worker-worktree '310-a.md'`)).toBe(false);
+      expect(matches(ENTRY, `${TASK_STATUS} --project /elsewhere worker-worktree '310-a.md'`)).toBe(false);
+      expect(matches(ENTRY, `${TASK_STATUS} --project ${fs.realpathSync(root)} worktree '310-a.md'`)).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("a chained, redirected, piped, substituted or cd-prefixed call stays sandboxed, and no git worktree add entry is added", () => {
-    const printed = "node .claude/scripts/maestro-task-status.cjs worker-worktree '310-a.md'";
+    const { root } = project();
+    const ENTRY = entryFor(root);
+    const printed = `${TASK_STATUS} --project ${fs.realpathSync(root)} worker-worktree '310-a.md'`;
     // Per the documented rule (maestro-install references/sandbox.md): every chained command must match on its
     // own, and a call with cd, a redirect or $(...) stays sandboxed as a whole.
     const stays = (cmd: string): boolean => /&&|\|\||[;|<>`]|\$\(|(^|\s)cd(\s|$)/.test(cmd) || !matches(ENTRY, cmd);
@@ -999,6 +1070,7 @@ describe("maestro-sandbox-allow.cjs worker-worktree exclusion (310)", () => {
       expect(stays(cmd), cmd).toBe(true);
     }
     expect(matches(ENTRY, "git worktree add ../310-a -b task-310")).toBe(false);
-    expect(matches(ENTRY, "node .claude/scripts/maestro-task-status.cjs *")).toBe(false);
+    expect(matches(ENTRY, `${TASK_STATUS} --project ${fs.realpathSync(root)} *`)).toBe(false);
   });
+
 });

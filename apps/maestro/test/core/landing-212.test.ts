@@ -3,7 +3,7 @@
 // the steps it prints run as one line, the landing record's own commit, a merge the sandbox blocks leaving
 // no stray files, and a verification run printed short. Nothing is mocked.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -20,6 +20,7 @@ import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 import { runScript } from "../helpers/run-script.js";
+import { darwinScratchParents, makeScratchObjects, verifiedCheckouts } from "../../src/core/protected-plugin.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -168,7 +169,9 @@ describe("merge-plan classifies each local change and writes nothing (212)", () 
       expect(p.verdict).toBe("READY");
       expect(p.steps.map((s) => s.kind)).toEqual(["merge"]);
       expect(p.steps[0]!.blocked).toBe(false);
-      expect(p.steps[0]!.command).toContain("maestro-task-status.cjs' merge 001-a.md");
+      // 289: the merge is named with its project folder (no protected copy is recorded in this HOME, so the
+      // script runs from the checkout's own folder; a host merge is never sandbox-excluded).
+      expect(p.steps[0]!.command).toMatch(/maestro-task-status\.cjs --project \S+ merge 001-a\.md$/);
     });
   });
 
@@ -597,3 +600,142 @@ describe("the merge sequence text (212)", () => {
     expect(readPlugin(LAND)).toMatch(/single `!` line/);
   });
 });
+
+// 289: the merge preview run the way the excluded host form runs it (`--project <main> merge-plan`, the plugin
+// copy, a pinned run that makes its own scratch object folder). It must write no object into the repository and
+// still report the same plan as the unpinned run. Spawned for real: the pinning is what is under test.
+describe("merge-plan run pinned, as the excluded host form (289, 212)", () => {
+  const PLUGIN_TASK_STATUS = path.join(PLUGIN_ROOT, "scripts", "maestro-task-status.cjs");
+  let savedSpawn: string | undefined;
+  beforeAll(() => {
+    savedSpawn = process.env.MAESTRO_TEST_SPAWN;
+    process.env.MAESTRO_TEST_SPAWN = "1";
+  });
+  afterAll(() => {
+    if (savedSpawn === undefined) delete process.env.MAESTRO_TEST_SPAWN;
+    else process.env.MAESTRO_TEST_SPAWN = savedSpawn;
+  });
+  const pinnedPlan = (root: string) => {
+    const res = runScript([PLUGIN_TASK_STATUS, "--project", root, "merge-plan", "001-a.md"], {
+      cwd: root,
+      encoding: "utf8",
+      env: env(root),
+    });
+    return { code: res.status ?? -1, out: `${res.stdout ?? ""}${res.stderr ?? ""}` };
+  };
+  const verdictOf = (out: string) => out.split("\n")[0]!.split(" ")[1];
+  // 289: the pinned preview runs only when a scratch folder can be made where no sandboxed session can write
+  // (macOS's per-user temp folder, XDG_RUNTIME_DIR). Inside the sandbox none qualifies: the preview is not run,
+  // and the plan says so as a blocker. Either way no object reaches main.
+  const safeScratch = (root: string) => {
+    const darwin = darwinScratchParents((file, args) => {
+      try {
+        return execFileSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      } catch {
+        return null;
+      }
+    });
+    const made = makeScratchObjects(verifiedCheckouts(root) ?? [], env(root), darwin);
+    if (made.dir) fs.rmSync(made.dir, { recursive: true, force: true });
+    return made.dir !== undefined;
+  };
+  const NOT_RUN = /^BLOCKER the merge preview is not run: no folder outside the sandbox's writable folders/;
+
+  it("a clean one reports READY and writes no object: count-objects -v on main is unchanged", async () => {
+    const root = await installed();
+    finished(root);
+    write(root, "other.txt", "o\n");
+    commitAll(root, "main moves on");
+    const [h, c] = [head(root), objects(root)];
+    const p = pinnedPlan(root);
+    expect(p.code, p.out).toBe(0);
+    if (safeScratch(root)) {
+      expect(verdictOf(p.out)).toBe("READY");
+      expect(p.out.split("\n")).toContain("BEHIND 1 main merges=clean");
+    } else {
+      expect(verdictOf(p.out)).toBe("NEEDS");
+      expect(
+        p.out.split("\n").some((l) => NOT_RUN.test(l)),
+        p.out
+      ).toBe(true);
+      expect(p.out.split("\n")).toContain("BEHIND 1 main merges=unknown");
+    }
+    expect(objects(root)).toBe(c);
+    expect(head(root)).toBe(h);
+  });
+
+  it("a conflicting one reports NEEDS with the conflicting file and writes no object", async () => {
+    const root = await installed();
+    finished(root, { "app.txt": "ONE\ntwo\nthree\n" });
+    write(root, "app.txt", "uno\ntwo\nthree\n");
+    commitAll(root, "main edits app");
+    const c = objects(root);
+    const p = pinnedPlan(root);
+    expect(p.code, p.out).toBe(0);
+    expect(verdictOf(p.out)).toBe("NEEDS");
+    if (safeScratch(root)) expect(p.out.split("\n")).toContain("CONFLICT app.txt");
+    else
+      expect(
+        p.out.split("\n").some((l) => NOT_RUN.test(l)),
+        p.out
+      ).toBe(true);
+    expect(objects(root)).toBe(c);
+  });
+
+  it("the pinned plan matches the unpinned plan line for line (where a safe scratch folder can be made)", async (ctx) => {
+    const root = await installed();
+    if (!safeScratch(root)) ctx.skip();
+    finished(root, { "app.txt": "ONE\ntwo\nthree\n" });
+    write(root, "app.txt", "uno\ntwo\nthree\n");
+    commitAll(root, "main edits app");
+    const unpinned = planOf(root).lines;
+    expect(pinnedPlan(root).out.split("\n")).toEqual(unpinned);
+  });
+
+  // 289 QA: no safe parent, forced. XDG_RUNTIME_DIR names a 0700 folder under the session's temp (refused), and a
+  // `getconf` planted first on PATH never runs: the excluded run asks /usr/bin/getconf by absolute path. Inside
+  // the sandbox the darwin folders cannot be written and /run/user/<uid> is absent, so the run must exit 0 with
+  // NEEDS, the blocker, merges=unknown, and no object in main; unsandboxed, the darwin folder may qualify and
+  // only the no-object and no-PATH-getconf checks apply.
+  it("no safe parent: exit 0, NEEDS, the blocker, merges=unknown, main's objects and HEAD unchanged (289 QA)", async (ctx) => {
+    if (fs.existsSync(`/run/user/${process.getuid?.()}`)) return ctx.skip();
+    const realTmp = fs.realpathSync(os.tmpdir());
+    const root = await installed();
+    finished(root);
+    write(root, "other.txt", "o\n");
+    commitAll(root, "main moves on");
+    const [h, c] = [head(root), objects(root)];
+    const bin = fs.mkdtempSync(path.join(realTmp, "qa289-bin-"));
+    const xdg = fs.mkdtempSync(path.join(realTmp, "qa289-xdg-"));
+    fs.writeFileSync(path.join(bin, "getconf"), `#!/bin/sh\necho ran > "${path.join(bin, "ran")}"\nexit 1\n`, {
+      mode: 0o755,
+    });
+    try {
+      const res = runScript([PLUGIN_TASK_STATUS, "--project", root, "merge-plan", "001-a.md"], {
+        cwd: root,
+        encoding: "utf8",
+        env: { ...env(root), XDG_RUNTIME_DIR: xdg, PATH: `${bin}:${process.env.PATH ?? ""}` },
+      });
+      const out = `${res.stdout ?? ""}${res.stderr ?? ""}`;
+      expect(res.status, out).toBe(0);
+      expect(fs.existsSync(path.join(bin, "ran"))).toBe(false);
+      const lines = out.split("\n");
+      if (!safeScratch(root)) {
+        expect(lines[0]!.split(" ")[1]).toBe("NEEDS");
+        expect(
+          lines.some((l) => NOT_RUN_289.test(l)),
+          out
+        ).toBe(true);
+        expect(lines).toContain("BEHIND 1 main merges=unknown");
+      }
+      expect(objects(root)).toBe(c);
+      expect(head(root)).toBe(h);
+      expect(fs.readdirSync(xdg)).toEqual([]);
+    } finally {
+      fs.rmSync(bin, { recursive: true, force: true });
+      fs.rmSync(xdg, { recursive: true, force: true });
+    }
+  });
+});
+
+const NOT_RUN_289 = /^BLOCKER the merge preview is not run: no folder outside the sandbox's writable folders/;

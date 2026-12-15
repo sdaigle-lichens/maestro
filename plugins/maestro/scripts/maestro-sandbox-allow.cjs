@@ -15,8 +15,13 @@
 //
 // What it writes, all in the project's .claude/settings.local.json (personal, never committed —
 // the plugin path below is per machine):
-//   - sandbox.excludedCommands: the exact command texts listed in EXCLUDED below. Entries use
+//   - sandbox.excludedCommands (`289`): the skill-availability lib's `excludedCommands`, each one
+//     `node <installed plugin>/scripts/<script> --project <main> <command> *` (render and install take the
+//     project positionally). Absolute paths into the installed plugin, never `.claude/scripts/...`: a relative
+//     entry matches a file a session planted under any cwd. Written only when no folder a sandboxed session
+//     can write holds the plugin; otherwise none, and `needBang` lists the commands to run with `!`.
 //     Bash-rule syntax: no wildcard is an exact match, a trailing ` *` allows any arguments.
+//     The host merge is never excluded (it runs the project's verify command): print it with `--print merge`.
 //   - sandbox.filesystem.denyWrite + permissions.deny Edit: the project's .claude/scripts/. An
 //     excluded command is only as safe as the file it runs; without these a sandboxed agent could
 //     rewrite maestro-render-orchestrator.cjs and then run its own code through the exclusion.
@@ -52,14 +57,18 @@
 //   --decline-user-settings / --ask-user-settings work like the herdr pair; the record is
 //   user-settings-decline.json beside herdr's. `--apply --user-settings` removes it.
 //
-// Entries are recognised as ours by their exact text (plus any older plugin path for the installer,
-// which changes with every plugin version), so --apply replaces stale ones and --remove never
-// touches an entry the user wrote. A plain --apply leaves earlier herdr and user-settings entries
-// alone; a plain --remove takes them out along with the rest.
+// Entries are recognised as ours by their exact text, the retired pre-`289` relative texts, and the shape
+// of an absolute entry any plugin version wrote, so --apply replaces stale ones and --remove takes out
+// both forms and never touches an entry the user wrote. A plain --apply leaves earlier herdr and
+// user-settings entries alone; a plain --remove takes them out along with the rest.
+//
+//   node maestro-sandbox-allow.cjs [projectDir] --print <id>   (`289`) the exact command for an exclusion id
+//   (render, worktree, worker-worktree, freeform-check, docker-merge, agent-forks-update, approve,
+//   approval-escalate, approval-check, install) or `merge`; `! `-prefixed when the user runs it on the host.
 //
 // Prints one JSON object:
 //   { ok, mode, dryRun, settingsPath, sandboxEnabled, upToDate, added, removed, entries, broadEntries,
-//     hiddenUserSettings,
+//     hiddenUserSettings, needBang, excludedWhy, staleEntries, staleWorktrees, writableUserEntries,
 //     herdr: { optIn, present, binary, socket, socketExists, herdrEnv, settingsEntries, inUse,
 //              allowAllUnixSockets, unparseableSettings },
 //     userSettings: { optIn, files, present, sandboxed, hidden, ask, declined, ... , offer },
@@ -82,60 +91,27 @@ const { spawnSync } = require("child_process");
 const PLUGIN_ROOT = path.resolve(__dirname, "..");
 const SELF = path.join(PLUGIN_ROOT, "scripts", "maestro-sandbox-allow.cjs");
 
-// Every command a Maestro skill runs that the sandbox blocks, with the reason shown to the user.
-const EXCLUDED = [
-  {
-    value: "node .claude/scripts/maestro-render-orchestrator.cjs",
-    why: "re-renders the orchestrator's handoff table in .claude/skills/maestro/SKILL.md (sandbox-protected)",
-  },
-  {
-    value: "node .claude/scripts/maestro-render-orchestrator.cjs .",
-    why: "same, as /create-workflow and /update-workflow print it",
-  },
-  {
-    value: "node .claude/scripts/maestro-task-status.cjs worktree *",
-    why: "creates a task's worktree beside the project (<repo>-task-N), outside the sandbox's writable area",
-  },
-  {
-    value: "node .claude/scripts/maestro-task-status.cjs worker-worktree *",
-    why: "the epic manager prepares a host worker's task worktree (git worktree add writes .git/worktrees, which the sandbox keeps read-only); it refuses to write through a symlink in the worktree and runs no install",
-  },
-  {
-    value: "node .claude/scripts/maestro-task-status.cjs freeform-check *",
-    why: "same, for a freeform run while another session is live (freeform-<id>)",
-  },
-  {
-    value: "node .claude/scripts/maestro-task-status.cjs merge *",
-    why: "merges a finished worktree back, which can touch .claude/skills and other protected paths",
-  },
-  {
-    value: "node .claude/scripts/maestro-agent-forks.cjs update *",
-    why: "/maestro-update: rewrites a forked agent's body in .claude/agents (sandbox-protected) after the user chose `update`",
-  },
-  {
-    value: "node .claude/scripts/maestro-epic.cjs approve *",
-    why: "the epic manager records its decision under ~/.config/maestro/approvals, which the Maestro deny rules keep sandboxed commands from writing",
-  },
-  {
-    value: "node .claude/scripts/maestro-epic.cjs approval-escalate *",
-    why: "the epic manager records that a stop needs the user's answer, under the same directory",
-  },
-  {
-    value: "node .claude/scripts/maestro-epic.cjs approval-check *",
-    why: "a worker reads the approval records and the public key under ~/.config/maestro/approvals, which the sandbox may hide",
-  },
-  {
-    value: `node ${path.join(PLUGIN_ROOT, "scripts", "maestro-install.js")} *`,
-    why: "/maestro-install and /maestro-update: writes .claude/settings.json hooks and .claude/skills/maestro/ (rewritten after each plugin update, since the path carries the version)",
-  },
-];
+// `289`: the exclusions, from the skill-availability lib (`excludedCommands`): absolute paths into the
+// installed plugin (the protected copy, which no sandboxed session can write or rename into), pinned to the
+// main checkout. With no protected copy there are none, and `needBang` names the commands the user then runs
+// with `!`. The relative `.claude/scripts/...` entries written before `289` matched a file planted under any
+// cwd; they are retired by exact text (`isRetiredExcluded`) and an older plugin's absolute entries by shape
+// (`isOursAbsoluteExcluded`).
+function sandboxLib() {
+  return require("./lib/maestro-skill-availability.cjs");
+}
 
+// The pre-`289` installer entry (`node <plugin>/scripts/maestro-install.js *`, no pinned project).
 const STALE_INSTALLER = /^node \S+\/scripts\/maestro-install\.js \*$/;
 // A broad entry someone wrote by hand, e.g. the `node *maestro-install.js*` an older
 // /maestro-update suggested. Reported so the user can drop it; never touched.
 const BROAD = /^node \*.*maestro-/;
 
 function parseArgs(argv) {
+  // `--print <id>` takes a value; every other flag is bare.
+  const printAt = argv.indexOf("--print");
+  const print = printAt >= 0 ? argv[printAt + 1] || "" : null;
+  if (printAt >= 0) argv = argv.filter((_, i) => i !== printAt && i !== printAt + 1);
   const flags = new Set(argv.filter((a) => a.startsWith("--")));
   const positional = argv.filter((a) => !a.startsWith("--"));
   const mode = flags.has("--remove") ? "remove" : "apply";
@@ -143,6 +119,7 @@ function parseArgs(argv) {
   const dryRun = flags.has("--dry-run") || !(flags.has("--apply") || flags.has("--remove"));
   const projectDir = path.resolve(positional[0] || process.env.CLAUDE_PROJECT_DIR || process.cwd());
   return {
+    print,
     mode,
     dryRun,
     projectDir,
@@ -408,10 +385,10 @@ function herdrEntries(h, all) {
   return out;
 }
 
-function baseEntries(projectDir) {
+function baseEntries(projectDir, excluded) {
   const scriptsDir = path.join(projectDir, ".claude", "scripts");
   return {
-    excludedCommands: EXCLUDED,
+    excludedCommands: excluded.entries.map((e) => ({ value: e.value, why: e.why })),
     denyWrite: [{ value: scriptsDir, why: "keeps sandboxed commands from rewriting the scripts excluded above" }],
     deny: [
       {
@@ -424,8 +401,8 @@ function baseEntries(projectDir) {
 
 // `want`: the entries this run should leave present (empty for --remove). `known`: the entries this
 // run recognises as its own, so it may take them out.
-function decide(projectDir, mode, { herdr, userSettings }, h) {
-  const base = baseEntries(projectDir);
+function decide(projectDir, mode, { herdr, userSettings }, h, excluded) {
+  const base = baseEntries(projectDir, excluded);
   const empty = (o) => Object.fromEntries(Object.keys(o).map((k) => [k, []]));
   if (mode === "remove") {
     // An opt-in flag narrows --remove to that opt-in; none takes everything this script writes.
@@ -451,9 +428,59 @@ function expandHome(v) {
 
 const list = (obj, key) => (Array.isArray(obj[key]) ? obj[key] : []);
 
+// `289`: an exclusion is ours when it is a current entry, the pre-`289` installer entry, a retired relative
+// entry (exact text) or an absolute entry of this or an older plugin (by shape). --apply replaces the stale
+// ones, --remove takes every form out. An entry the user wrote is none of these and is never touched.
+function isOursExclusion(value) {
+  const lib = sandboxLib();
+  return STALE_INSTALLER.test(value) || lib.isRetiredExcluded(value) || lib.isOursAbsoluteExcluded(value);
+}
+
 function isOurs(kind, value, known) {
   if (known[kind].some((w) => w.value === value)) return true;
-  return kind === "excludedCommands" && STALE_INSTALLER.test(value);
+  return kind === "excludedCommands" && typeof value === "string" && isOursExclusion(value);
+}
+
+// `289`: task worktrees beside the project (`<repo>-task-*`) whose own settings.local.json still holds a
+// retired relative entry. Their sessions keep it until prepare runs again (which drops it) or the user removes
+// it. Read only; a folder that cannot be read is skipped.
+function worktreesWithRetiredEntries(projectDir) {
+  const parent = path.dirname(projectDir);
+  const prefix = `${path.basename(projectDir)}-task-`;
+  let names = [];
+  try {
+    names = fs.readdirSync(parent).filter((n) => n.startsWith(prefix));
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const n of names) {
+    const file = path.join(parent, n, ".claude", "settings.local.json");
+    let r;
+    try {
+      r = readJson(file);
+    } catch {
+      continue;
+    }
+    const s = r.ok && r.value && typeof r.value === "object" ? r.value : null;
+    const entries = (
+      s && s.sandbox && Array.isArray(s.sandbox.excludedCommands) ? s.sandbox.excludedCommands : []
+    ).filter((v) => sandboxLib().isRetiredExcluded(v));
+    if (entries.length > 0) out.push({ settingsPath: file, entries });
+  }
+  return out;
+}
+
+// `289`: exclusions the user wrote (not ours) that run a file a sandboxed session could write, best effort
+// (`node|bash|sh|python <file> ...` only). Reported, never changed.
+function userEntriesRunningWritableFiles(projectDir, exclusions) {
+  const out = [];
+  for (const value of exclusions) {
+    if (typeof value !== "string" || isOursExclusion(value)) continue;
+    const file = sandboxLib().userEntryRunsWritableFile(value, projectDir);
+    if (file) out.push({ value, file });
+  }
+  return out;
 }
 
 const CHAINS = {
@@ -520,7 +547,25 @@ function applyPlan(settings, { added, removed }) {
   }
 }
 
+// `289`: `--print <id>` prints the exact command for a sandbox exclusion (or `merge` or `rebase`, the host merge
+// steps, never excluded) and writes nothing: the protected copy's script pinned to this project, `! `-prefixed when the
+// user must run it on the host. The caller appends the arguments. Skills print commands through this (or the
+// project copy's `maestro-task-status.cjs excluded <id>`), so no tracked file holds a machine path.
+function printCommand(id, projectDir) {
+  const lib = sandboxLib();
+  const ids = [...lib.EXCLUDED_IDS, ...lib.HOST_ONLY_IDS];
+  if (!ids.includes(id)) {
+    process.stderr.write(`maestro-sandbox-allow: --print needs one of: ${ids.join(", ")}\n`);
+    process.exit(1);
+  }
+  const r = lib.excludedCommandText(projectDir, id);
+  process.stdout.write(`${r.text !== null ? r.text : lib.unprotectedCommandText(id, projectDir)}\n`);
+  process.exit(0);
+}
+
 function main() {
+  const parsed = parseArgs(process.argv.slice(2));
+  if (parsed.print !== null) printCommand(parsed.print, parsed.projectDir);
   const {
     mode,
     dryRun,
@@ -531,7 +576,7 @@ function main() {
     userSettings,
     declineUserSettings,
     askUserSettings,
-  } = parseArgs(process.argv.slice(2));
+  } = parsed;
   const settingsPath = path.join(projectDir, ".claude", "settings.local.json");
   const read = readJson(settingsPath);
   if (!read.ok) {
@@ -544,7 +589,18 @@ function main() {
   // `309`: which user settings files the sandbox hides, judged before this run writes anything.
   const user = userSettingsVisibility(projectDir);
   const h = herdrInfo(projectDir, user);
-  const { want, known } = decide(projectDir, mode, { herdr, userSettings }, h);
+  const excluded = sandboxLib().excludedCommands(projectDir);
+  const { want, known } = decide(projectDir, mode, { herdr, userSettings }, h, excluded);
+  // `289`: our exclusions already present that this run replaces (retired relative, an older plugin's
+  // absolute, the pre-`289` installer), judged before anything is written. A removal replaces nothing (it
+  // takes entries out, or with an opt-in flag touches only that opt-in's kinds, so its `want` may not even
+  // name excludedCommands): always [] there.
+  const before = (slot(settings, "excludedCommands", false) || {}).excludedCommands || [];
+  const wantedExclusions = (want.excludedCommands || []).map((w) => w.value);
+  const staleEntries =
+    mode === "remove"
+      ? []
+      : before.filter((v) => typeof v === "string" && isOursExclusion(v) && !wantedExclusions.includes(v));
   const changes = plan(settings, { want, known });
   const upToDate = changes.added.length === 0 && changes.removed.length === 0;
   // Whether the herdr entries alone are all in place (in either `~` or absolute form), judged before
@@ -615,6 +671,17 @@ function main() {
         ws.map((w) => ({ kind, ...w }))
       ),
       broadEntries: exclusions.filter((v) => BROAD.test(v)),
+      // `289`: the exclusions' protected copy. `excludedWhy` says why some or all are missing (no installed
+      // plugin, one inside a folder a session can write, hidden user settings); `needBang` names the commands
+      // the user then runs with `!` (print each with `--print <id>`).
+      needBang: mode === "remove" ? [] : excluded.needBang,
+      excludedWhy: excluded.why,
+      // Our entries in the file before this run that it replaces (apply) or that would be replaced (dry run).
+      staleEntries,
+      // Task worktrees whose own settings.local.json still holds a retired relative entry.
+      staleWorktrees: worktreesWithRetiredEntries(projectDir),
+      // Entries the user wrote that run a file a sandboxed session could write (best effort; never changed).
+      writableUserEntries: userEntriesRunningWritableFiles(projectDir, exclusions),
       // `309`: the user settings files this sandboxed process cannot see (empty outside the sandbox,
       // null when the rule could not be run). Settings they could hold read as unknown (null).
       hiddenUserSettings: hidden,

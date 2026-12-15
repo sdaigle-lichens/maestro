@@ -894,14 +894,20 @@ describe("ready: the manager's spawn list (125)", () => {
     expect(view.cap).toBe(5);
     expect(view.slots).toBe(4);
     expect(fs.realpathSync(view.cwd)).toBe(fs.realpathSync(root));
-    expect(view.ready[0]).toEqual({
+    // 289: prepare is an absolute script path with the project folder, printed with `! ` (not yet in the main
+    // checkout's settings). No protected copy is recorded in this test's HOME, so the script is the checkout's own;
+    // the protected-copy form is covered in sandbox-allow-script.test.ts.
+    const { prepare, ...rest } = view.ready[0] as { prepare: string } & Record<string, unknown>;
+    expect(rest).toEqual({
       filename: "001-free.md",
       launchFrom: path.join(path.dirname(view.cwd), `${path.basename(view.cwd)}-task-001`),
-      prepare: "node .claude/scripts/maestro-task-status.cjs worker-worktree '001-free.md'",
       relativePath: ".claude/maestro-tasks/001-free.md",
       worker: "e1-001",
       command: "claude -n 'e1-001' '/maestro .claude/maestro-tasks/001-free.md'",
     });
+    expect(prepare).toMatch(/^! node \S+maestro-task-status\.cjs --project \S+ worker-worktree '001-free\.md'$/);
+    expect(prepare).toContain(`--project ${view.cwd} `);
+    expect(prepare).not.toContain("node .claude/scripts/");
 
     const text = epic(root, ["ready", "e1"]).stdout;
     expect(text).toContain("2 ready, unclaimed task(s); 1 running");

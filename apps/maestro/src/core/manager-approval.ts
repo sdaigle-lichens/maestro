@@ -29,6 +29,7 @@ import type { MaestroConfigV3 } from "./types.js";
 import { readJsonSafe } from "./config.js";
 import { classifyHostRun } from "./merge-trust.js";
 import { taskStem, writeAtomic } from "./runtime-helpers.js";
+import { excludedCommandHint } from "./protected-plugin.js";
 import { mainCheckoutRoot, worktreeBranchFor, worktreePathFor } from "./worktree.js";
 
 export const APPROVAL_STOPS = ["human review", "commit", "merge"] as const;
@@ -807,7 +808,11 @@ export function approvalGuidance(
   if (check.code === "no-commit")
     return (
       `Cannot check the approval record for the "${stop}" stop: ${check.reason}. Do not ask in this session and do not send a new request. ` +
-      `Run \`node .claude/scripts/maestro-epic.cjs approval-check --task "${base}" --stop "${stop}" --commit <sha>\` with the commit the work is on, ` +
+      // `289`: a container (`manager-judges`) runs the project copy unsandboxed; a host session needs the
+      // sandbox-excluded command, which only the printed form names.
+      (route === "manager-judges"
+        ? `Run \`node .claude/scripts/maestro-epic.cjs approval-check --task "${base}" --stop "${stop}" --commit <sha>\` with the commit the work is on, `
+        : `Run \`${excludedCommandHint("approval-check")}\` for the exact command and run it with \`--task "${base}" --stop "${stop}" --commit <sha>\` appended, using the commit the work is on, `) +
       `and tell the user the cause if you cannot name that commit.`
     );
   if (check.code === "rejected")

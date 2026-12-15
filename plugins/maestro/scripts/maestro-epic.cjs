@@ -203,7 +203,10 @@
 
 const fs = require("fs");
 const path = require("path");
-const { execFileSync, spawnSync } = require("child_process");
+const childProcess = require("child_process");
+// `289`: bound at call time, so a pinned run's git folder pinning (`applyExcludedRun`) covers these calls too.
+const execFileSync = (...a) => childProcess.execFileSync(...a);
+const spawnSync = (...a) => childProcess.spawnSync(...a);
 const epics = require("./lib/maestro-epic.cjs");
 const os = require("os");
 const {
@@ -219,7 +222,23 @@ const {
   afterFailedRemoval,
 } = require("./lib/maestro-session.cjs");
 
-const projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+// `289`: `approve`, `approval-escalate` and `approval-check` are sandbox exclusions, written as
+// `node <installed plugin>/scripts/maestro-epic.cjs --project <main> <command> *`. The pinned form drops the
+// `--project` pair, hardens git and moves into the checkout (main, or the session's registered worktree), so
+// the project is never taken from a cwd a session chose. Not pinned: unchanged.
+const pinnedRun = (() => {
+  try {
+    return require("./lib/maestro-skill-availability.cjs").applyExcludedRun(process, childProcess);
+  } catch (err) {
+    return process.argv[2] === "--project" ? { pinned: true, refused: String(err && err.message) } : { pinned: false };
+  }
+})();
+if (pinnedRun.refused !== undefined) {
+  process.stderr.write(`maestro-epic: refused: ${pinnedRun.refused}\n`);
+  process.exit(1);
+}
+
+const projectDir = pinnedRun.pinned ? pinnedRun.checkout : process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
 // `113`: the name the session-name hook stored for THIS session (`maestro-<id8>`,
 // `maestro-mgr-<id8>`, or the user's custom title), with the role that recorded it, or null. The

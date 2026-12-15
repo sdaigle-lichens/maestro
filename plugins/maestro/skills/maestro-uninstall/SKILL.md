@@ -60,7 +60,10 @@ The ephemeral `.claude/maestro_sessions/` the script always deletes is none of t
    give them `! <removeCommand>` to take them out. A plain `--remove` takes out every entry Maestro
    added, the herdr opt-in and the user-settings read access (`--user-settings`, the `allowRead`
    entries for `~/.claude/settings.json` and `settings.local.json`) included; name those two when
-   `removed` lists them. Never run `--remove` yourself: it writes a settings file. If `removed` is
+   `removed` lists them. It removes both forms of the excluded commands: the older relative
+   `node .claude/scripts/...` ones and the absolute ones naming the installed plugin. If
+   `staleWorktrees` is non-empty, name each task worktree's settings file: its own copies of the old
+   entries go only when the worktree is removed or the user deletes those lines. Never run `--remove` yourself: it writes a settings file. If `removed` is
    empty, say nothing about it.
 
 3. **In `--purge` mode only — ask permission for EACH of the three directories separately, then delete only the ones the user accepts.** The script never deletes any of them on the first pass; deletion is always a separate step, one question per directory, gated on the user's explicit yes. Skip a directory entirely if its `fileCount` (and, for the task queue, `hasStatusJson`) came back empty — an empty or absent directory isn't a question worth asking. Handle the ones that do have something:

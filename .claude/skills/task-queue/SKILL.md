@@ -3,8 +3,8 @@ name: task-queue
 description: "The Maestro task queue: numbered prompt files in .claude/maestro-tasks/, the blockedBy cascade and status.json, the TaskCreate validation hook, and claims. Use when working on /to-maestro-tasks, /maestro-tasks or the hook, a task won't unblock, closes disagree, or two sessions may grab one task."
 metadata:
   type: concept-skill
-  version: "5.12"
-  last-update: 27d2fed7b520f7bd9c5694210a04774c873e6254
+  version: "5.13"
+  last-update: 151336ae9ccfd5939637cccc67c6e46aa2b32361
 ---
 
 # Task queue
@@ -170,6 +170,17 @@ it, a missing file (ENOENT or ENOTDIR) is `absent` only when the MAIN checkout's
 lists the file, or a folder holding it, in `sandbox.filesystem.allowRead`; otherwise it is `hidden`. Any other
 read error is `hidden`. An unparseable file is `absent` either way. When the spawn of this command fails,
 `maestro-sandbox-allow.cjs` reports `hidden: null` (unknown), and inside the sandbox every user file then counts as hidden.
+
+## Protected copy and the pinned run (`289`)
+
+- An excluded command runs the protected installed-plugin copy from `installed_plugins.json`, never a
+  relative `.claude/scripts` path. A relative entry matched a planted file under a writable cwd (A7), and
+  the main checkout's exclusion reached linked worktrees (B1). Both are closed by absolute pinned entries.
+- The main checkout's `maestro.json` is the fallback for the three gates when a worktree has none
+  (`mainCheckoutConfig`, `trustedMainCheckout`). A worktree's own `maestro.json` cannot repoint `verify_command` (A10).
+- A pinned run (`MAESTRO_PINNED_GIT`) allows only verified checkouts, allowlisted `GIT_*` env, the built-in
+  `GIT_COMMANDS` set, and `-c` for `SAFE_CLI_CONFIG` keys. Refusals and the scratch folder for merge previews:
+  `guard-design`.
 
 ## Relationships
 

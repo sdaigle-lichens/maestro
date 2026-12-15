@@ -139,7 +139,10 @@ $ARGUMENTS
    ```
 
    It prints JSON with `sandboxEnabled`, `upToDate`, `entries` (each `kind`, `value`, `why`),
-   `applyCommand`, `removeCommand` and a `herdr` object. The Bash sandbox hides the herdr binary
+   `applyCommand`, `removeCommand` and a `herdr` object. The `excludedCommands` entries name the
+   installed plugin's scripts by absolute path, pinned to this project, and are offered only when no
+   folder a sandboxed session can write holds that plugin. Otherwise there are none: `excludedWhy` says
+   why and `needBang` lists the commands the user then runs with `!` (tell the user both). The Bash sandbox hides the herdr binary
    unless `allowRead` lists it, so a failed `command -v herdr` never means herdr is not installed:
    read `herdr.inUse` (true when `HERDR_ENV=1` (`herdr.herdrEnv`), the herdr socket exists
    (`herdr.socketExists`), or a herdr entry is already in the project's sandbox settings
@@ -190,12 +193,16 @@ $ARGUMENTS
      and that `allowAllUnixSockets` was read as unset from them.
    - **`upToDate` and no herdr or user-settings opt-in chosen:** say nothing about it.
 
-6. **Scaffold and seed.** Run the installer in exactly this form, on one line, unquoted: the
-   allow-list's `excludedCommands` entry matches this literal command text.
+6. **Scaffold and seed.** Get the installer's exact command text, which names the installed plugin and
+   this project by absolute path (the allow-list's `excludedCommands` entry matches only that text):
 
    ```bash
-   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js . --impl-agents "backend,frontend" --project-tags "backend,frontend" --skill-map '{"frontend":["react"],"test":["react-testing-library"]}'
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print install
    ```
+
+   Run the printed text with the flags appended, on one line, unquoted, alone in its call, for example
+   `<printed text> --impl-agents "backend,frontend" --project-tags "backend,frontend" --skill-map '{"frontend":["react"],"test":["react-testing-library"]}'`.
+   A printed line starting `! ` is one the user runs: give it to them with the flags appended.
 
    If it fails with `EPERM` / "Operation not permitted" on `.claude/settings.json` or
    `.claude/skills/`, that is the sandbox: don't retry, give the user the same command prefixed
@@ -222,10 +229,11 @@ $ARGUMENTS
 
    `orchestratorSkill.action` says what happened to `SKILL.md`: `installed` (copied whole), `synced` (managed regions refreshed; `.regions` lists which), `unchanged`, or `migrated` — the installed skill predated the region markers, so it was backed up to `SKILL.md.bak` (path in `.backup`) and replaced. On `migrated`, **tell the user** and offer to re-apply any custom prose from the `.bak` file *outside* the managed regions before deleting it.
 
-7. **Render the orchestrator's handoff table** from the config that now exists:
+7. **Render the orchestrator's handoff table** from the config that now exists. Run the text this
+   prints, alone in its call (a line starting `! ` is the user's to run):
 
    ```bash
-   node .claude/scripts/maestro-render-orchestrator.cjs
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print render
    ```
 
    This rewrites the `Maestro:HANDOFFS` region of `.claude/skills/maestro/SKILL.md` with one row per workflow and its derived success path. Run it **after** step 6 — the renderer reads `maestro.json`, and on a fresh install step 6 is what creates it. Report the workflow → success-path rows it produces.

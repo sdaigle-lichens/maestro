@@ -95,7 +95,10 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { execSync } = require("child_process");
+const childProcess = require("child_process");
+// `289`: every git call is an argv call, bound at call time, so the installer's git folder pinning
+// (`pinInstallerGit`) sees exactly which git runs and from which folder. Never a shell string.
+const execGit = (args, opts) => childProcess.execFileSync("git", args, opts);
 const { syncManagedRegions } = require("./lib/maestro-skill-regions.cjs");
 const {
   defaultV3Config,
@@ -188,7 +191,7 @@ function appendGitignoreEntries(gitignorePath, entries) {
 // Resolve the git toplevel from the project dir, or null if not a git repo.
 function findRepoRoot(startDir) {
   try {
-    return execSync("git rev-parse --show-toplevel", {
+    return execGit(["rev-parse", "--show-toplevel"], {
       cwd: startDir,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -252,7 +255,7 @@ const MAESTRO_ONLY_END = "# Maestro end";
 
 function gitOut(cwd, args) {
   try {
-    return execSync(`git ${args}`, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return execGit(args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {
     return null;
   }
@@ -261,7 +264,7 @@ function gitOut(cwd, args) {
 // Is the project's `.claude/` already ignored by any git ignore source?
 function claudeDirIsIgnored(projectDir) {
   try {
-    execSync("git check-ignore -q -- .claude/", { cwd: projectDir, stdio: "ignore" });
+    execGit(["check-ignore", "-q", "--", ".claude/"], { cwd: projectDir, stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -270,7 +273,7 @@ function claudeDirIsIgnored(projectDir) {
 
 // Absolute path of this checkout's info/exclude, or null outside a git repo.
 function resolveGitExcludePath(projectDir) {
-  const p = gitOut(projectDir, "rev-parse --git-path info/exclude");
+  const p = gitOut(projectDir, ["rev-parse", "--git-path", "info/exclude"]);
   return p ? path.resolve(projectDir, p) : null;
 }
 
@@ -294,7 +297,7 @@ function ensureGitExclude(projectDir, excludePath) {
 // (exclude patterns are relative to the worktree root, so a monorepo package gets its own prefix).
 function maestroOnlyExcludeLines(projectDir) {
   let prefix = "";
-  const top = gitOut(projectDir, "rev-parse --show-toplevel");
+  const top = gitOut(projectDir, ["rev-parse", "--show-toplevel"]);
   if (top) {
     const real = (p) => {
       try {
@@ -756,7 +759,7 @@ function mainCheckoutRoot(projectRoot) {
     }
   };
   try {
-    const common = execSync("git rev-parse --git-common-dir", {
+    const common = execGit(["rev-parse", "--git-common-dir"], {
       cwd: projectRoot,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -1319,6 +1322,13 @@ function main() {
 
   const projectDir = positional[0] || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   const pluginRoot = path.resolve(__dirname, "..");
+
+  // `289`: the install exclusion runs this file unsandboxed as `node <installed plugin>/scripts/maestro-install.js
+  // <main> *`. With an absolute project that has a git folder of its own, every git below gets that verified
+  // git folder (main's `.git`, or a registered worktree's admin folder) and hooks, fsmonitor and the other git
+  // programs off, so a `.git` planted in a subfolder is never searched for. A relative or worktree project
+  // (`pnpm refresh:runtime`, a manual run) is unchanged.
+  if (positional[0]) require("./lib/maestro-skill-availability.cjs").pinInstallerGit(childProcess, projectDir);
 
   // `087`: refuse a DOWNGRADE before the first byte is written. A project whose stamped runtime is
   // newer than this plugin got it from a newer app or plugin checkout; re-copying this plugin's

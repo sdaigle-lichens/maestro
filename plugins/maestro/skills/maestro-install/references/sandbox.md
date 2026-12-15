@@ -13,47 +13,75 @@ have to write there, or outside the project, so under the sandbox they fail with
 
 ## What the script allows
 
-| Command (exact text) | Why it needs to leave the sandbox |
+Every entry runs the **installed plugin's own copy** of a script (under `~/.claude/plugins/`, or
+`$CLAUDE_CONFIG_DIR/plugins/`) by its absolute path, pinned to your main checkout with `--project <main>`
+(the renderer and the installer take the main checkout as their first argument instead). Never a
+`node .claude/scripts/...` path: a relative path runs whatever file sits at it in the caller's folder,
+and a sandboxed session can plant one there.
+
+| Command (`node <installed plugin>/scripts/` + this) | Why it needs to leave the sandbox |
 | --- | --- |
-| `node .claude/scripts/maestro-render-orchestrator.cjs` (and `… .`) | rewrites the handoff table in `.claude/skills/maestro/SKILL.md` |
-| `node .claude/scripts/maestro-task-status.cjs worktree *` | creates a task worktree beside the project (`<repo>-task-N`) |
-| `node .claude/scripts/maestro-task-status.cjs worker-worktree *` | prepares a host worker's task worktree, so the manager need not hand `git worktree add` to you (`.git/worktrees` is read-only under the sandbox) |
-| `node .claude/scripts/maestro-task-status.cjs freeform-check *` | same, for a freeform run while another session is live |
-| `node .claude/scripts/maestro-task-status.cjs merge *` | merges a finished worktree back, which can touch protected paths |
-| `node .claude/scripts/maestro-agent-forks.cjs update *` | `/maestro-update`: rewrites a forked agent's body in `.claude/agents` once you chose `update` |
-| `node .claude/scripts/maestro-epic.cjs approve *` and `… approval-escalate *` | the epic manager writes approval records under `~/.config/maestro/approvals`, which the install's deny rules keep sandboxed commands from writing |
-| `node .claude/scripts/maestro-epic.cjs approval-check *` | a worker reads those records and the public key, which the sandbox may hide |
-| `node <plugin root>/scripts/maestro-install.js *` | `/maestro-install` and `/maestro-update`: writes the hooks into `.claude/settings.json` and the orchestrator skill |
+| `maestro-render-orchestrator.cjs <main>` | rewrites the handoff table in `.claude/skills/maestro/SKILL.md` |
+| `maestro-task-status.cjs --project <main> worktree *` | creates a task worktree beside the project (`<repo>-task-N`) |
+| `maestro-task-status.cjs --project <main> worker-worktree *` | prepares a host worker's task worktree, so the manager need not hand `git worktree add` to you (`.git/worktrees` is read-only under the sandbox) |
+| `maestro-task-status.cjs --project <main> freeform-check *` | same, for a freeform run while another session is live |
+| `maestro-task-status.cjs --project <main> docker-merge *` | a Docker worker's merge (git only) moves the default branch |
+| `maestro-agent-forks.cjs --project <main> update *` | `/maestro-update`: rewrites a forked agent's body in `.claude/agents` once you chose `update` |
+| `maestro-epic.cjs --project <main> approve *` and `… approval-escalate *` | the epic manager writes approval records under `~/.config/maestro/approvals`, which the install's deny rules keep sandboxed commands from writing |
+| `maestro-epic.cjs --project <main> approval-check *` | a worker reads those records and the public key, which the sandbox may hide |
+| `maestro-install.js <main> *` | `/maestro-install` and `/maestro-update`: writes the hooks into `.claude/settings.json` and the orchestrator skill |
+
+**The merge, the rebase and the switch back are never excluded.** They change the main checkout's
+branches, so they run on the host: Maestro hands each one to you as a `!` line naming the installed
+plugin's copy (`! node <installed plugin>/scripts/maestro-task-status.cjs --project <main> merge <task>`,
+and the same for `rebase` and `switch-back`). `node .claude/scripts/maestro-task-status.cjs excluded
+<merge|rebase|switch-back>` prints the exact line. That `!` merge runs pinned, so a `verify_command`,
+`landing.regenerate` or teardown command is refused (the merge reports it and aborts or fails cleanly) when its git
+words hold `$VAR` or a glob, or it uses `-c`, a `GIT_*` setting or a git command that is not built in (an alias,
+`git lfs`, `submodule`, `help`, ...): move that git step into a script the command runs.
+
+**No protected copy, no exclusion.** When the installed plugin cannot be found, or a folder a sandboxed
+session can write holds it or lies inside it, the script adds no exclusion at all and names the `!`
+commands to run instead. A pinned run checks that its `--project` folder is a real main checkout, runs git
+only in that checkout and the worktrees its own git folder registers, and turns git hooks, fsmonitor and
+every configured filter, merge and diff driver off. Git that a project script runs (a verify, regenerate or
+teardown script) gets that pinning only through the environment it inherits: its git words are not checked
+one by one, and the script can unset or change that environment. The pinned `merge-plan` computes its merge
+preview in a scratch folder no sandboxed session can write (macOS's per-user temp or cache folder, or
+`XDG_RUNTIME_DIR`, then `/run/user/<uid>`, on Linux), never in `$TMPDIR`; when there is none, it reports the
+blocker "the merge preview is not run" (and `merges=unknown`) instead.
 
 An entry with no `*` matches only that exact text. A trailing ` *` allows any arguments to that
 one subcommand, and nothing else. Every command in a chained call (`&&`, `;`) has to match an
 entry on its own, and a call with `cd`, a redirect or `$(...)` stays sandboxed as a whole. Excluded
 commands still go through the normal permission prompts.
 
-**Relative entries and what `worker-worktree *` covers (`310`).** A relative `node .claude/scripts/...`
-entry runs whatever file is at that path in the caller's folder, as `worktree *` and `merge *` already do;
-`289` (containerized-workers) closes that gap for every Maestro exclusion. For `worker-worktree *`:
+**Older entries.** `--apply` replaces the relative `node .claude/scripts/...` entries an older Maestro
+wrote (`merge *` included) and an older plugin version's entries with the current ones; `--remove` and
+`/maestro-uninstall` take every form out. Task worktrees whose own `settings.local.json` still holds a
+relative entry are listed (`staleWorktrees`) until their prepare runs again. An entry you wrote yourself
+is never changed.
+
+For `worker-worktree *`:
 
 - `git worktree add` still runs the main checkout's own hooks. That is out of scope.
 - Prepare never runs a dependency install. Installs stay a separate, sandboxed step.
 - A link in the worktree that prepare did not place itself is reported NOT ready and named.
 - The git folders come from the main checkout, never from the worktree's `.git`. A `.git` re-pointed elsewhere
   is refused, with the `git worktree repair` hint.
-- Every git call made inside the worktree runs with hooks and fsmonitor off.
 
-It also adds two guards, because an excluded command is only as safe as the file it runs:
+It also adds two guards on the project's own scripts, which the hooks still run:
 
-- `sandbox.filesystem.denyWrite` on the project's `.claude/scripts/`, so a sandboxed command
-  cannot rewrite `maestro-render-orchestrator.cjs` and then run its own code outside the sandbox.
+- `sandbox.filesystem.denyWrite` on the project's `.claude/scripts/`.
 - `permissions.deny` `Edit(/.claude/scripts/**)`, the same guard for Claude's Edit and Write tools,
   which the sandbox does not cover.
 
 `/maestro-install` and `/maestro-update` still refresh those scripts: they run excluded, outside
 the sandbox. If you copy files into `.claude/scripts/` by hand, run the copy with `!`.
 
-**The installer entry carries the plugin version in its path.** After each maestro plugin update,
-`/maestro-update` notices that it no longer matches and asks you to re-run `--apply`, which
-replaces the old entry.
+**Every entry carries the plugin version in its path.** After each maestro plugin update,
+`/maestro-update` notices that they no longer match and asks you to re-run `--apply`, which
+replaces the old entries.
 
 **Worker branch commit (`218`).** The worker grant written by `worker-worktree` (not by this
 script) adds `node <installed plugin>/scripts/maestro-advance-branch.cjs --task NNN --worktree <worktree>`,
@@ -111,7 +139,8 @@ the parts of `.git` its commits need. Setup, the exact list and its limits:
 
 The default list never includes herdr. `/maestro-manager` talks to herdr over its socket, and
 `herdr pane run` runs any command it is given, so letting the sandbox reach that socket lets **any**
-sandboxed command run anything outside the sandbox. Only add it if you accept that. Without it, the
+sandboxed command run anything outside the sandbox: turning it on is a full sandbox escape, not a narrow
+exception. Only add it if you accept that. Without it, the
 manager prints the `claude -n …` commands for you to run.
 
 `--herdr` adds, with absolute paths:

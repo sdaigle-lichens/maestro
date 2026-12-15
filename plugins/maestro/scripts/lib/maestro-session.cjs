@@ -218,6 +218,7 @@ __export(maestro_session_exports, {
   locateSessions: () => locateSessions,
   lockHolder: () => lockHolder,
   logChannelWriteAttempt: () => logChannelWriteAttempt,
+  mainCheckoutConfig: () => mainCheckoutConfig,
   mainCheckoutRoot: () => mainCheckoutRoot,
   meetingDirFor: () => meetingDirFor,
   meetingFor: () => meetingFor,
@@ -819,6 +820,56 @@ function enclosingProjectRoot(dir) {
     if (import_node_fs4.default.existsSync(import_node_path4.default.join(ancestor, ".git"))) return ancestor;
   }
   return null;
+}
+function mainCheckoutConfig(root) {
+  const main = trustedMainCheckout(root);
+  if (main === null) return null;
+  try {
+    const parsed = JSON.parse(import_node_fs4.default.readFileSync(import_node_path4.default.join(main, ".claude", "maestro.json"), "utf8"));
+    return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+function trustedMainCheckout(root) {
+  const realRoot = realPathOrResolved(root);
+  let st;
+  try {
+    st = import_node_fs4.default.lstatSync(import_node_path4.default.join(realRoot, ".git"));
+  } catch {
+    return null;
+  }
+  const main = layoutMainOf(realRoot);
+  if (st.isDirectory()) {
+    if (import_node_fs4.default.existsSync(import_node_path4.default.join(realRoot, ".git", "commondir"))) return null;
+    return main !== null && isOwnGitFolder(import_node_path4.default.join(main, ".git")) ? null : realRoot;
+  }
+  if (!st.isFile() || main === null) return null;
+  const common = import_node_path4.default.join(main, ".git");
+  if (!isOwnGitFolder(common)) return null;
+  const named = gitdirOf(realRoot);
+  if (named === null) return null;
+  const admin = import_node_path4.default.join(common, "worktrees", import_node_path4.default.basename(named));
+  try {
+    if (!import_node_fs4.default.lstatSync(admin).isDirectory()) return null;
+    if (realPathOrResolved(named) !== realPathOrResolved(admin)) return null;
+    const commondir = import_node_fs4.default.readFileSync(import_node_path4.default.join(admin, "commondir"), "utf8").trim();
+    if (!commondir || realPathOrResolved(import_node_path4.default.resolve(admin, commondir)) !== realPathOrResolved(common)) return null;
+  } catch {
+    return null;
+  }
+  return main;
+}
+function layoutMainOf(realRoot) {
+  const m = /^(.+)-(?:task-\d+|freeform-[a-z0-9]{1,8})$/.exec(import_node_path4.default.basename(realRoot));
+  return m ? import_node_path4.default.join(import_node_path4.default.dirname(realRoot), m[1]) : null;
+}
+function isOwnGitFolder(gitDir) {
+  try {
+    return import_node_fs4.default.lstatSync(gitDir).isDirectory() && !import_node_fs4.default.existsSync(import_node_path4.default.join(gitDir, "commondir"));
+  } catch {
+    return false;
+  }
 }
 function hasMaestroConfig(claudeDir) {
   try {
@@ -7370,6 +7421,7 @@ function meetingNotice(meeting, agentType) {
   locateSessions,
   lockHolder,
   logChannelWriteAttempt,
+  mainCheckoutConfig,
   mainCheckoutRoot,
   meetingDirFor,
   meetingFor,

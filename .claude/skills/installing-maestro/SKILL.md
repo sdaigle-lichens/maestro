@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.32"
-  last-update: 27d2fed7b520f7bd9c5694210a04774c873e6254
+  version: "3.34"
+  last-update: 151336ae9ccfd5939637cccc67c6e46aa2b32361
 ---
 
 # Installing Maestro
@@ -193,6 +193,16 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   even though lanes are per-scope since `144`: confining reviewer/refactor to their OWN
   `.claude/channels/<scope>/` is the channel write guard's job (it denies other scopes and the
   legacy root), not the allow rule's.
+- **`--herdr` is a full sandbox escape, not a narrow exception.** Once herdr's socket is reachable, `herdr pane run` runs any command outside the sandbox, so every sandboxed command can escape. Opt in only if you accept that (`maestro-install/references/sandbox.md`, "The herdr opt-in").
+- **Every sandbox exclusion runs the protected installed-plugin copy (`289`).** `protectedPluginCopy`
+  (`protected-plugin.ts`) reads `~/.claude/plugins/installed_plugins.json`, prefers the install scoped to
+  the project, and refuses a copy that lies in or contains a session-writable root. The printed command is
+  `maestro-sandbox-allow.cjs --print <id>` (or `maestro-task-status.cjs excluded <id>`), with the JSON fields
+  `needBang`, `excludedWhy`, `staleEntries` and `staleWorktrees`. Only the Docker-worker merge stays
+  excluded; the host merge, rebase and switch-back are printed with `!` (`HOST_ONLY_IDS`). The excluded ids are
+  in `EXCLUDED_IDS`. Update and uninstall migrate the retired relative entries (`RETIRED_EXCLUDED`,
+  `OURS_ABSOLUTE`). The three gates fall back to the main checkout's `maestro.json` (`mainCheckoutConfig`,
+  `trustedMainCheckout`) when a worktree has none.
 - **The skills must run `maestro-install.js` unquoted, on one line:**
   `node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js . …` (`127`). The allow-list's
   `excludedCommands` entry (`node <plugin>/scripts/maestro-install.js *`) matches the literal command

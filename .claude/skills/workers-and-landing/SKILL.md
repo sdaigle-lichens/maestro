@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.15"
-  last-update: 27d2fed7b520f7bd9c5694210a04774c873e6254
+  version: "3.16"
+  last-update: 151336ae9ccfd5939637cccc67c6e46aa2b32361
 ---
 
 # Workers and landing
@@ -77,6 +77,10 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   launcher writes under the user's home.
 - **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It
   never means "no record", and a failed docker query never means "no images".
+- **A host merge is a `!` line, not an excluded command (`289`).** Only the Docker-worker merge is a sandbox
+  exclusion. A pinned `!` merge, verify, regenerate or teardown refuses git words with `$` or globs, `-c`,
+  `GIT_*`, and non-built-in git subcommands (help, bundle, archive included). See `guard-design`'s pinned-run
+  refusal contract. On Linux with no runtime folder the merge preview shows the blocker.
 - **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own `landing.worktree_teardown` (`284`; `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)").
 - **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, "Host worker's merge turn". A task with no recorded worker keeps the host rebase.
 - **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts

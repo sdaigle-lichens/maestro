@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.8"
-  last-update: dc9cab2a8d18984fa7e1dcfb680d6bc98deb2274
+  version: "2.10"
+  last-update: 151336ae9ccfd5939637cccc67c6e46aa2b32361
 ---
 
 # Guard design
@@ -43,6 +43,14 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 7 | A worker renames an ancestor folder of the excluded helper (`<wt>/.claude`, or any writable parent), plants its own script at the excluded path and has it run outside the sandbox | A sandbox-excluded command must name a file where no worker can write or rename at ANY level: the installed plugin, never the worktree. A read-only bind does not stop a rename of the parent. Prepare grants the exclusion only when no worker-writable root holds the file (the working folder, temp folders, `allowWrite` and `additionalDirectories` from every settings source, the worktrees' parent). The shared `.git` and main's merged local settings are also writable to the worker (probe record below), so this check reads only what prepare can read. | `advanceHelperFor` (task 218); found by a host probe under bwrap |
 | 8 | A worker-writable folder swapped for a link after a per-component check, so a write, copy or removal by path lands outside the worktree (prepare, `310`) | Each act goes through a folder opened no-follow and confirmed by its descriptor, then acts through that descriptor, never by path. A file opens without truncation and must be regular with one link; copies use `O_EXCL`. See the section below. | `worktree-footprint.ts` no-follow primitives (`310`) |
 | 9 | A COPY flag spelled with quotes or a backslash, so the checker and buildkit read different flags: buildkit's `extractBuilderFlags` lets a backslash escape inside single quotes, `parseWords` does not | Accept only plain flags (`--name` or `--name=value`, no quote, backslash or whitespace) and refuse anything else. Do not port buildkit's lexer. Closed by the plain-flags rule in `checkDockerfileFragment` (`286`). | `checkDockerfileFragment` (`286`) |
+| 10 | A git common dir (`commondir`) in a worktree's admin folder points at another repository, so git reads its config and objects there | Verify the checkout's common dir against main's own admin folder (`verifiedCheckouts`). A `commondir` that points elsewhere refuses the run. | `verifiedCheckouts` (`289`) |
+| 11 | A forged main: a folder that copies main's `.git` shape is taken as main, so the run acts on it | Main is the checkout whose `.git` is a real folder, and each worktree is trusted only by its admin folder's `gitdir` back-pointer. Anything else is refused, not treated as main. | `hardenExcludedRun`, `verifiedCheckouts` (`289`) |
+| 12 | Shell spellings of git (quotes, `$'...'`, backslashes, globs, `$` in a word, an alias or an external subcommand) hide what git is asked to do | The shell tokenizer refuses what it cannot read with certainty (command substitution, process substitution, a parameter, a glob in a git word). `GIT_COMMANDS` is a built-in allowlist: an alias or external command is refused. | `shellGitPlan`, `GIT_COMMANDS` (`289`) |
+| 13 | Command-line config (`git -c key=value`, `GIT_CONFIG_*`) overrides the pinned hardening (hooks, filters, editor, protocols) | `-c` is accepted only for the `SAFE_CLI_CONFIG` keys. Every other use refuses. The hardening is set in the env (`safeGitEnv`), never by `--git-dir`/`--work-tree` on each call, so a later flag cannot undo it. | `gitGlobalOptions`, `safeGitEnv` (`289`) |
+| 14 | A repo config alias, pager or `protocol.<name>.allow`, or a program key (`*.path`, `*.command`), runs a program on the excluded run | `programOverrides` neutralises alias, pager and protocol keys. A program key git reads first-wins that cannot be turned off refuses the run (`FIRST_WINS`, `remote.*.uploadpack`/`receivepack`/`vcs`). `driverOverrides` covers filter, merge and diff drivers. | `programOverrides`, `driverOverrides` (`289`) |
+| 15 | An excluded command's scratch folder for git objects sits in a worker-writable temp, so a race plants `info/alternates` or a linked fan-out folder | The scratch folder is made only outside every session-writable root (TMPDIR always counts), owned by the user, mode 0700, not a link. Main's objects are a read-only alternate. With no qualifying parent the preview blocks (`merges=unknown`). | `makeScratchObjects`, `scratchObjectsRefusal` (`212`, `289`) |
+| 16 | A link on a candidate scratch parent's path is followed before its checks run | Check each component with `untrustedLinkOn` before use: the candidate itself may not be a link; a link above it must be root's, in a root-owned folder. Re-check after `mkdtemp`. | `untrustedLinkOn` (`289`) |
+| 17 | A helper found through `PATH` runs inside an excluded run | An excluded run starts a helper only by absolute path, and only when root owns it and its folder (`rootOwnedProgramRefusal`). `/usr/bin/getconf` is the only such helper. | `rootOwnedProgramRefusal`, `darwinScratchParents` (`289`) |
 
 **Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 
@@ -116,6 +124,37 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 | Filter drivers set in a worktree's `config.worktree` (when `extensions.worktreeConfig` is on) are not neutralised by the `-c` flags (`310`) | Follow-up, not fixed. |
 | `teardownRunFiles` (`284`) misses a file reached only through another file, a runner file not on its list, a path the program builds itself, an interpreter or build given only the folder, a folder search that runs what it finds, a path held whole in a variable set outside the command, or a bare glob | A text check that asks the user before a Docker branch merges, not a boundary. Limits and what to do: `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)". |
 | A Docker worker can hide a changed tracked file from `git status` (assume-unchanged or skip-worktree, through its writable worktree index), so a clean check does not prove the files are the committed ones | Why the teardown never executes a file from its worktree (`284`). Reasoned from the mount code and git's documented behaviour; not reproduced. |
+| `NODE_OPTIONS` preload in an excluded run's env | Follow-up; the env is not sanitised for it (`289`) |
+| `render` follows `maestro.json` (the config is trusted, not verified) | Follow-up; the config is the project's own (`289`) |
+| The installer writes by path, so a link swapped in between its check and its write can redirect the write | Follow-up; a Docker worker is the isolation for this (`289`) |
+| Template `!` skill-load commands are not pinned | Follow-up (`289`) |
+| The list-then-run config race: git lists the config, then a worker edits it before the run | Accepted; the run reads the config it listed in the same run (`289`) |
+| Git under `pnpm` or `make` is hardened by env, not pinned to a checkout | Accepted; hardened, not pinned (`289`) |
+| A mid-string `cd` in a shell string | Not proven; refused where the tokenizer sees it (`289`) |
+| `*.path` config keys | Accepted; a program key git reads first-wins is refused (row 14) (`289`) |
+| Git called from a project script runs pinned by env only | Accepted (`289`) |
+| `HOME`, `CLAUDE_CONFIG_DIR` and `XDG_RUNTIME_DIR` in an excluded run's env choose which user settings and which scratch candidate are read | Accepted; these are the run's own environment (`289`) |
+| `pager`, `config.worktree` alias, `packObjectsHook`, `help.browser` and `diffFilter` are not proven live | Accepted until probed (`289`) |
+
+## Pinned-run refusal contract (`289`)
+
+A refused git call in a pinned run takes the call's own failure path. It never runs, and it never returns a lost outcome.
+
+| Call | What a refusal does |
+| --- | --- |
+| `spawnSync` | Returns status `1`, `error` set, the reason in `stderr`. Never throws. |
+| `spawn`, `exec`, `execFile` | Start a node child that prints the reason and exits `1`; the callback or `exit` event gets the failure. |
+| `execSync`, `execFileSync` | Throw `PinnedRefusal`. |
+| A verify | A refused verify is `verify-failed`, never a silent pass. |
+
+Rule: an excluded run is hardened by its environment (`safeGitEnv`), not by `--git-dir`/`--work-tree` on each call.
+
+## Scratch objects for a merge preview (`212`, `289`)
+
+- `SCRATCH_OBJECTS` marks a spawn whose git object folder is a scratch folder. Main's objects are a read-only alternate.
+- `makeScratchObjects` tries candidates in order: the darwin temp then cache (from root-owned `/usr/bin/getconf` only), then `XDG_RUNTIME_DIR`, then `/run/user/<uid>`.
+- Each candidate must pass `untrustedLinkOn` (row 16), be owned by the user with no group or other write, and lie outside every session-writable root. TMPDIR always counts as one. Then `mkdtemp(maestro-plan-)` and re-check.
+- No qualifying parent refuses. The merge preview shows `BLOCKER the merge preview is not run` with `merges=unknown`. It never falls back to the repository.
 
 ## Host worker isolation: probe record (2026-12-11)
 

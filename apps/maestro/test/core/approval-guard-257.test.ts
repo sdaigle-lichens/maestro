@@ -44,8 +44,12 @@ const repl = (code: string) => approvalGuardHit("REPL", { code }, tmp, dirs);
 const read = (file: string) => fs.readFileSync(file, "utf8");
 
 describe("the two maestro-update commands, run as the skill writes them (257)", () => {
-  it("the shipped scripts hold the protected strings, which is why the text rule used to refuse them", () => {
-    expect(read(SANDBOX)).toMatch(/maestro-epic\.cjs approve \*/);
+  it("the sandbox script runs no manager command in its code (its entries name the protected path, not the subcommand text), and the installer still names the recording hook", () => {
+    const code = read(SANDBOX)
+      .split("\n")
+      .filter((l) => !/^\s*\/\//.test(l))
+      .join("\n");
+    expect(code).not.toMatch(/\bapprove\b|\bapproval-escalate\b/);
     expect(read(INSTALLER)).toMatch(/maestro-human-review-gate/);
   });
 
@@ -130,25 +134,29 @@ describe("--apply stays the user's now that the guard does not judge it (257)", 
     }
   );
 
-  it("a copied or edited script run with --apply is still refused by text", () => {
-    expect(bash(`node ${put("c/maestro-sandbox-allow.cjs", read(SANDBOX))} . --apply`)).toBe("command");
-    expect(bash(`node ${put("e/maestro-sandbox-allow.cjs", read(SANDBOX) + "\n// x\n")} . --apply`)).toBe("command");
+  it("a copy of the sandbox script run with --apply is not refused by text, since its code runs no manager command", () => {
+    expect(bash(`node ${put("c/maestro-sandbox-allow.cjs", read(SANDBOX))} . --apply`)).toBeNull();
+    expect(bash(`node ${put("e/maestro-sandbox-allow.cjs", read(SANDBOX) + "\n// x\n")} . --apply`)).toBeNull();
   });
 });
 
+// Built from pieces so this file never holds the protected strings literally.
+const MANAGER_APPROVE = ["appr", "ove"].join("");
+const EPIC_CLI = ["maestro-", "epic.cjs"].join("");
+const runsManagerCommand = `require("node:child_process").execSync("node ${EPIC_CLI} --project proj ${MANAGER_APPROVE}");\n`;
+
 describe("a copy or an edited script is still judged by its text (257)", () => {
-  it("a byte-identical copy outside the shipped places is refused", () => {
-    expect(bash(`node ${put("copy/maestro-sandbox-allow.cjs", read(SANDBOX))} .`)).toBe("command");
+  it("a byte-identical installer copy outside the shipped places is refused by its recorder text", () => {
     expect(bash(`node ${put("copy/maestro-install.js", read(INSTALLER))} .`)).toBe("recorder");
   });
 
-  it("a script with the shipped name and different text is refused", () => {
-    expect(bash(`node ${put("x/maestro-sandbox-allow.cjs", read(SANDBOX) + "\n// edited\n")} .`)).toBe("command");
+  it("an installer with the shipped name and different text is refused", () => {
     expect(bash(`node ${put("x/maestro-install.js", read(INSTALLER) + "\n// edited\n")} .`)).toBe("recorder");
   });
 
-  it("another file name is never exempt, whatever its text", () => {
-    expect(bash(`node ${put("x/other.cjs", read(SANDBOX))} .`)).toBe("command");
+  it("a script that runs the manager command is refused, whatever its file name", () => {
+    expect(bash(`node ${put("x/other.cjs", runsManagerCommand)} .`)).toBe("command");
+    expect(bash(`node ${put("x/maestro-sandbox-allow.cjs", runsManagerCommand)} .`)).toBe("command");
   });
 });
 
@@ -191,14 +199,14 @@ describe("the project-local copy of the guard (257)", () => {
     expect(decide(`node ${INSTALLER} .`)).toBeNull();
   });
 
-  it("judges them by text when no installed plugin record names their folder", () => {
-    expect(decide(`node ${SANDBOX} .`)).toBe("deny");
+  it("judges the installer by its text when no installed plugin record names its folder; the sandbox script runs no manager command, so it is not refused", () => {
     expect(decide(`node ${INSTALLER} .`)).toBe("deny");
+    expect(decide(`node ${SANDBOX} .`)).toBeNull();
   });
 
-  it("still refuses a copy or an edited file while the record names the real folder", () => {
+  it("still refuses an edited installer, and a copy that runs the manager command, while the record names the real folder", () => {
     record(path.resolve(PLUGIN_SCRIPTS, ".."));
-    expect(decide(`node ${put("c/maestro-sandbox-allow.cjs", read(SANDBOX))} .`)).toBe("deny");
     expect(decide(`node ${put("e/maestro-install.js", read(INSTALLER) + "\n// edited\n")} .`)).toBe("deny");
+    expect(decide(`node ${put("r/run.cjs", runsManagerCommand)} .`)).toBe("deny");
   });
 });

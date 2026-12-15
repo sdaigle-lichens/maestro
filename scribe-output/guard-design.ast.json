@@ -8,8 +8,8 @@
       "type": "function",
       "name": "judgeShell",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 659,
-      "end_line": 667,
+      "start_line": 670,
+      "end_line": 678,
       "signature": "function judgeShell(text: string, whole: string, depth = 0): ShellHit",
       "contentHash": "07f9d924b9d0a6fdf6e51949ff006a92a6065ff10b81483dbd7674ca73f74e86",
       "status": "live",
@@ -62,8 +62,8 @@
       "type": "function",
       "name": "judgeOther",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 494,
-      "end_line": 507,
+      "start_line": 505,
+      "end_line": 518,
       "signature": "function judgeOther(command: ShellCommand, name: string, args: string[], whole: string): ShellHit",
       "contentHash": "e9aadf437c1ce82b01f0e281e08ca0f5b5c7bd273e43a0fc69769fdcccdd8a74",
       "status": "live",
@@ -80,10 +80,10 @@
       "type": "function",
       "name": "judgeCommand",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 619,
-      "end_line": 656,
+      "start_line": 630,
+      "end_line": 667,
       "signature": "function judgeCommand(run: ShellRun, whole: string): ShellHit",
-      "contentHash": "f110d606ac2ba7c2ef0e67e09e20de35e02e5ff098b98fce8b047648b8ca44d8",
+      "contentHash": "5586c3fb6558b6c1d4427b1a137ba81c441eaa3946e8470d3aa651999c923e1d",
       "status": "live",
       "ast": {},
       "agent": {
@@ -98,8 +98,8 @@
       "type": "function",
       "name": "containerProtections",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 705,
-      "end_line": 741,
+      "start_line": 716,
+      "end_line": 752,
       "signature": "function containerProtections(dirs: ApprovalGuardDirs): ProtectionCheck",
       "contentHash": "2400a208573c62541148853ba512ec7c0cb9c7cf8ce877945dc8a2d3dce90281",
       "status": "live",
@@ -116,8 +116,8 @@
       "type": "type-def",
       "name": "ProtectionCheck",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 702,
-      "end_line": 703,
+      "start_line": 713,
+      "end_line": 714,
       "signature": "export type ProtectionCheck =",
       "contentHash": "a5f021ae59c0a0604b8f29dce6de219884e6b6fb90078bdcf0c5df5c36538102",
       "status": "live",
@@ -134,8 +134,8 @@
       "type": "function",
       "name": "judgeProgram",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 464,
-      "end_line": 469,
+      "start_line": 475,
+      "end_line": 480,
       "signature": "function judgeProgram(code: string, whole: string, args = \"\"): ShellHit",
       "contentHash": "6e74ffa3d2c8caef068bee8d6e8685f7c39919369aa58be6d4514fd7565a9b0e",
       "status": "live",
@@ -170,8 +170,8 @@
       "type": "type-def",
       "name": "ShellRun",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 517,
-      "end_line": 528,
+      "start_line": 528,
+      "end_line": 539,
       "signature": "interface ShellRun {",
       "contentHash": "9fb9b41d80990af1bfed661c0949d59359b552bb08a059da067871fb6c006115",
       "status": "live",
@@ -188,8 +188,8 @@
       "type": "function",
       "name": "realTarget",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 363,
-      "end_line": 377,
+      "start_line": 374,
+      "end_line": 388,
       "signature": "function realTarget(file: string, cwd: string, home: string): string",
       "contentHash": "f266edccfea9a81a40b9d5fccfb5c4edd1e8de5622d60c76586f5bc7b9ff86d1",
       "status": "live",
@@ -242,8 +242,8 @@
       "type": "function",
       "name": "innerShellTexts",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 562,
-      "end_line": 567,
+      "start_line": 573,
+      "end_line": 578,
       "signature": "function innerShellTexts(command: ShellCommand, name: string, args: string[], walk: ShellWalk): string[] | null",
       "contentHash": "826b51ab7b4277de6211a79c93483b5f3173deba9fd9d9236597400a761958f7",
       "status": "live",
@@ -260,8 +260,8 @@
       "type": "function",
       "name": "lastScriptRefusal",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 320,
-      "end_line": 320,
+      "start_line": 331,
+      "end_line": 331,
       "signature": "lastScriptRefusal(): ScriptRefusal | null",
       "contentHash": "e82227e984850bd827560ccbdb4ccc6026a48d584d67fee0bb8d76244615be92",
       "status": "live",
@@ -278,8 +278,8 @@
       "type": "function",
       "name": "approvalGuardReason",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 934,
-      "end_line": 941,
+      "start_line": 945,
+      "end_line": 952,
       "signature": "function approvalGuardReason(hit: ApprovalGuardHit, note = \"\", refusal: ScriptRefusal | null = null): string",
       "contentHash": "8f1735899ceaf094fd732d17798e397f81b142176eed8aab95099295efc220fe",
       "status": "live",
@@ -296,8 +296,8 @@
       "type": "function",
       "name": "untrustedBecause",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 291,
-      "end_line": 311,
+      "start_line": 302,
+      "end_line": 322,
       "signature": "function untrustedBecause(name: string, text: string, at: string | undefined): string",
       "contentHash": "aa92d1d1c2c1fd75ecdf0391ac4863aa23c8710fcfeac4d01a9963d33c6ae761",
       "status": "live",
@@ -314,8 +314,8 @@
       "type": "function",
       "name": "installedPluginScripts",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 142,
-      "end_line": 144,
+      "start_line": 153,
+      "end_line": 155,
       "signature": "function installedPluginScripts(): string[]",
       "contentHash": "4150039debe4f740373e62df69896f4e83ea16a7b9e3c232828e826279deb2d7",
       "status": "live",
@@ -350,8 +350,8 @@
       "type": "function",
       "name": "landingInText",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 835,
-      "end_line": 842,
+      "start_line": 846,
+      "end_line": 853,
       "signature": "function landingInText(text: string, into: Set<LandingStop>): void",
       "contentHash": "691085bdd1441506110af01ffcb6cc3bdc38aaa08c3a5a1811d4594b41fba9b4",
       "status": "live",
@@ -386,8 +386,8 @@
       "type": "function",
       "name": "realScriptPlaces",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 258,
-      "end_line": 268,
+      "start_line": 269,
+      "end_line": 279,
       "signature": "function realScriptPlaces(name: string): string[]",
       "contentHash": "145453a48543706a144953d07eea70d5e258d3477784febf3aca2b4aa7ea6606",
       "status": "live",
@@ -404,8 +404,8 @@
       "type": "function",
       "name": "replGuardHit",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 676,
-      "end_line": 693,
+      "start_line": 687,
+      "end_line": 704,
       "signature": "function replGuardHit(code: string, dirs: ApprovalGuardDirs): ApprovalGuardHit | null",
       "contentHash": "53cc70ffde1aa01574534eeafa8f30b66d65faca4a907e865ba12321d503bc46",
       "status": "live",
@@ -422,8 +422,8 @@
       "type": "function",
       "name": "readScript",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 78,
-      "end_line": 88,
+      "start_line": 89,
+      "end_line": 99,
       "signature": "function readScript(file: string): string | null",
       "contentHash": "d8837afb40b46db3f59adf3f303830a9148db57a25bd03815a29a27941d85c37",
       "status": "live",
@@ -476,8 +476,8 @@
       "type": "function",
       "name": "landingStops",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 893,
-      "end_line": 900,
+      "start_line": 904,
+      "end_line": 911,
       "signature": "function landingStops(toolName: unknown, toolInput: unknown): LandingStop[]",
       "contentHash": "5557f72ea762f0cb8a790ffa70b5f329d4f7ca60e886f14adb32110d68ac46a3",
       "status": "live",
@@ -512,8 +512,8 @@
       "type": "type-def",
       "name": "LandingStop",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 818,
-      "end_line": 818,
+      "start_line": 829,
+      "end_line": 829,
       "signature": "export type LandingStop = \"commit\" | \"merge\";",
       "contentHash": "13f2a0102d626dc1840754e5d113a6b0689491e66553e282c3af8a8596b29eb1",
       "status": "live",
@@ -548,8 +548,8 @@
       "type": "function",
       "name": "judgeScriptFile",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 323,
-      "end_line": 356,
+      "start_line": 334,
+      "end_line": 367,
       "signature": "function judgeScriptFile(file: string, shell: boolean, depth: number, args = \"\"): ShellHit",
       "contentHash": "d81781d899faea9d4f96aa11f36c0acd6df9b1463e3774ceaaab19637a926a12",
       "status": "live",
@@ -584,8 +584,8 @@
       "type": "function",
       "name": "libsMatch",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 201,
-      "end_line": 218,
+      "start_line": 212,
+      "end_line": 229,
       "signature": "function libsMatch(source: string, cache: string): boolean",
       "contentHash": "3aa36434e96050ac1808cbf6382e26593ad06c57719b9d59dd8c04e759678d12",
       "status": "live",
@@ -638,8 +638,8 @@
       "type": "function",
       "name": "exempt",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 830,
-      "end_line": 833,
+      "start_line": 841,
+      "end_line": 844,
       "signature": "function exempt(stop: string, tail: string): boolean",
       "contentHash": "7dcdd83303744c9fe8415eadc0d87829510c8740779510c71d192f9253ebbe72",
       "status": "live",
@@ -656,10 +656,28 @@
       "type": "function",
       "name": "escapeRe",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 379,
-      "end_line": 381,
+      "start_line": 390,
+      "end_line": 392,
       "signature": "function escapeRe(text: string): string",
       "contentHash": "bc28104c7358156237c047476b13065e512b057a320dfdee1079c8c13376b2f8",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "5034d2e6f1e7939043d0f6571a0b6c10",
+      "displayKey": "guard-design::function::epicSubcommandWord",
+      "concept": "guard-design",
+      "type": "function",
+      "name": "epicSubcommandWord",
+      "filepath": "apps/maestro/src/core/approval-guard.ts",
+      "start_line": 65,
+      "end_line": 69,
+      "signature": "function epicSubcommandWord(args: readonly string[]): string | undefined",
+      "contentHash": "1a40c06d7595c0c8b9f906009f5ceb8a64de32c2cd9d14ea6af587f96d61c746",
       "status": "live",
       "ast": {},
       "agent": {
@@ -692,8 +710,8 @@
       "type": "type-def",
       "name": "HintEpic",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 914,
-      "end_line": 918,
+      "start_line": 925,
+      "end_line": 929,
       "signature": "export interface HintEpic {",
       "contentHash": "90386c161c0c0633e733c32db2774346e99a3c034da18fe809b232d17370957d",
       "status": "live",
@@ -728,8 +746,8 @@
       "type": "type-def",
       "name": "ShellHit",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 66,
-      "end_line": 66,
+      "start_line": 77,
+      "end_line": 77,
       "signature": "type ShellHit = \"recorder\" | \"command\" | null;",
       "contentHash": "0866b3a0c09692804cb4ca9002ed80e0073bdeede78538644f5e5e2a72aad6fe",
       "status": "live",
@@ -764,8 +782,8 @@
       "type": "function",
       "name": "nodeCall",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 430,
-      "end_line": 461,
+      "start_line": 441,
+      "end_line": 472,
       "signature": "function nodeCall(args: string[], command: ShellCommand): NodeCall",
       "contentHash": "dffd2cdedb7deada5856f482456d51ce35d43c153fc44a87e2412c7bccca00c6",
       "status": "live",
@@ -782,8 +800,8 @@
       "type": "function",
       "name": "pathOnlyHit",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 756,
-      "end_line": 768,
+      "start_line": 767,
+      "end_line": 779,
       "signature": "function pathOnlyHit(toolName: string, input: { code?: unknown; command?: unknown }, dirs: ApprovalGuardDirs): \"key\" | \"record\" | null",
       "contentHash": "fde0167e79e336fb2b8f418be245c8a2a68e47b46d0398c4fabb89c133ccb4ca",
       "status": "live",
@@ -800,8 +818,8 @@
       "type": "function",
       "name": "gitLanding",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 851,
-      "end_line": 866,
+      "start_line": 862,
+      "end_line": 877,
       "signature": "function gitLanding(args: string[], into: Set<LandingStop>): void",
       "contentHash": "c13ecffac4f2317935508d510d8460ae66b927b65fdd4eefcfe9f41cb75e1def",
       "status": "live",
@@ -908,8 +926,8 @@
       "type": "function",
       "name": "names",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 384,
-      "end_line": 390,
+      "start_line": 395,
+      "end_line": 401,
       "signature": "function names(command: string, dir: string, home: string): boolean",
       "contentHash": "f8b366095d73bf551f7d0c5af4888c0bc1a733640b9102c30b518a5c78a847d1",
       "status": "live",
@@ -944,8 +962,8 @@
       "type": "function",
       "name": "sourceFolderTrust",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 224,
-      "end_line": 249,
+      "start_line": 235,
+      "end_line": 260,
       "signature": "function sourceFolderTrust(name: string, text: string, at: string): \"ok\" | \"differs\" | \"lib\" | null",
       "contentHash": "33fcfb4b1613ada20fa4c1b83eb542f59a6a607fbfb06761081b5bb7de70ec79",
       "status": "live",
@@ -1016,8 +1034,8 @@
       "type": "type-def",
       "name": "ShellWalk",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 531,
-      "end_line": 536,
+      "start_line": 542,
+      "end_line": 547,
       "signature": "interface ShellWalk {",
       "contentHash": "9290805c71538148894ee31f08825b13a1b43335a2b936c27c33936db5e51281",
       "status": "live",
@@ -1034,8 +1052,8 @@
       "type": "function",
       "name": "programAt",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 395,
-      "end_line": 418,
+      "start_line": 406,
+      "end_line": 429,
       "signature": "function programAt(words: string[]): number",
       "contentHash": "431354fa12e219f79388fea25fbb070fe4f4a8eda8b2c34e0022f610f7086c41",
       "status": "live",
@@ -1052,8 +1070,8 @@
       "type": "function",
       "name": "landingInRepl",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 845,
-      "end_line": 848,
+      "start_line": 856,
+      "end_line": 859,
       "signature": "function landingInRepl(code: string, into: Set<LandingStop>): void",
       "contentHash": "0ea12574305617943e00061f3a0bac02a1e099f93f495809ae979b7ef84a5416",
       "status": "live",
@@ -1088,8 +1106,8 @@
       "type": "function",
       "name": "inlineFlag",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 510,
-      "end_line": 514,
+      "start_line": 521,
+      "end_line": 525,
       "signature": "function inlineFlag(name: string): RegExp",
       "contentHash": "3a3c29952ca6a21a7466cb2de178082adedf59ceab62f6846e9b531a6eabfd2f",
       "status": "live",
@@ -1124,8 +1142,8 @@
       "type": "function",
       "name": "shellStdin",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 579,
-      "end_line": 584,
+      "start_line": 590,
+      "end_line": 595,
       "signature": "function shellStdin(command: ShellCommand): string[]",
       "contentHash": "0c9fb51449aeecb01a36c2f6a32e4c13f6ae42472b6a37e66138690469f36570",
       "status": "live",
@@ -1160,8 +1178,8 @@
       "type": "function",
       "name": "baseName",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 392,
-      "end_line": 392,
+      "start_line": 403,
+      "end_line": 403,
       "signature": "baseName(word: string): string",
       "contentHash": "f0971f70c45fa54ade11570c69d3d7855159be8ec6b7de235c1061e03f307293",
       "status": "live",
@@ -1214,8 +1232,8 @@
       "type": "function",
       "name": "managerSubcommandUsed",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 484,
-      "end_line": 488,
+      "start_line": 495,
+      "end_line": 499,
       "signature": "function managerSubcommandUsed(code: string, args: string): boolean",
       "contentHash": "09f84c27c3a0a4c3310b0bbd746be86b782d0b17cc8caef504dfb1b4fcf925c1",
       "status": "live",
@@ -1232,8 +1250,8 @@
       "type": "function",
       "name": "shellRuns",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 544,
-      "end_line": 559,
+      "start_line": 555,
+      "end_line": 570,
       "signature": "function shellRuns(text: string, walk: ShellWalk, depth = 0): Generator<ShellRun, any, any>",
       "contentHash": "622b2abb4ea9d6eb4c7801f06d52c90be1aa3f2a24082999ed792cac5ba6f58a",
       "status": "live",
@@ -1250,8 +1268,8 @@
       "type": "function",
       "name": "landingShell",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 878,
-      "end_line": 885,
+      "start_line": 889,
+      "end_line": 896,
       "signature": "function landingShell(text: string, into: Set<LandingStop>): void",
       "contentHash": "31b54cb961dbbb6bde89b4dd9cf084bf4a6cb3c35b0231b38178471aa5ac8e77",
       "status": "live",
@@ -1268,8 +1286,8 @@
       "type": "function",
       "name": "readsStdinScript",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 592,
-      "end_line": 605,
+      "start_line": 603,
+      "end_line": 616,
       "signature": "function readsStdinScript(args: string[]): boolean",
       "contentHash": "62f6ecdb5c5ee3b332b4c0b72293665ab3d77c3aa2a28bb0e617b9788e275510",
       "status": "live",
@@ -1286,8 +1304,8 @@
       "type": "type-def",
       "name": "ScriptRefusal",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 314,
-      "end_line": 318,
+      "start_line": 325,
+      "end_line": 329,
       "signature": "export interface ScriptRefusal {",
       "contentHash": "e9811a15431ea97aed361cdf64df8b9f148fde60805fcf5e9fdf643bb22e998b",
       "status": "live",
@@ -1358,8 +1376,8 @@
       "type": "function",
       "name": "withoutComments",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 102,
-      "end_line": 114,
+      "start_line": 113,
+      "end_line": 125,
       "signature": "function withoutComments(text: string, file: string): string",
       "contentHash": "dbb6ef0e658567f27072223664196fa70c0ce5915badfbc24dac4d65a801ccd5",
       "status": "live",
@@ -1376,8 +1394,8 @@
       "type": "function",
       "name": "installedMaestro",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 127,
-      "end_line": 139,
+      "start_line": 138,
+      "end_line": 150,
       "signature": "function installedMaestro(): { marketplace: string; scripts: string; }[]",
       "contentHash": "864f2897abdb7e8bcc6064f646be0b4968226bd45aaa948860a167787d783c70",
       "status": "live",
@@ -1412,8 +1430,8 @@
       "type": "function",
       "name": "isRealShippedScript",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 276,
-      "end_line": 288,
+      "start_line": 287,
+      "end_line": 299,
       "signature": "function isRealShippedScript(name: string, text: string, at?: string): boolean",
       "contentHash": "fd07af8e3b221575d3bedc0868b8fb6b2568ec5d2cc448099b9dc94ae6cf14b8",
       "status": "live",
@@ -1466,8 +1484,8 @@
       "type": "function",
       "name": "renamedManagerHint",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 926,
-      "end_line": 932,
+      "start_line": 937,
+      "end_line": 943,
       "signature": "function renamedManagerHint(sessionName: string | null | undefined, epics: HintEpic[]): string",
       "contentHash": "63e1b4f8b2022f585b738e50c18f263dade72dabe8b157652500c35a74fd2cda",
       "status": "live",
@@ -1502,8 +1520,8 @@
       "type": "function",
       "name": "textChecksNote",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 747,
-      "end_line": 753,
+      "start_line": 758,
+      "end_line": 764,
       "signature": "function textChecksNote(toolName: unknown, dirs: ApprovalGuardDirs): string",
       "contentHash": "a2d11f39cdd6c473394020e0eb734a627e47562dad2fff0c60c3d4f38614056c",
       "status": "live",
@@ -1538,8 +1556,8 @@
       "type": "function",
       "name": "approvalGuardHit",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 771,
-      "end_line": 816,
+      "start_line": 782,
+      "end_line": 827,
       "signature": "function approvalGuardHit(toolName: unknown, toolInput: unknown, cwd: string, dirs: ApprovalGuardDirs): ApprovalGuardHit | null",
       "contentHash": "31b4208dccda49566f4a7261dcb7c2cc854b718e6f9180b49229e9335c47a0cf",
       "status": "live",
@@ -1592,8 +1610,8 @@
       "type": "type-def",
       "name": "NodeCall",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 420,
-      "end_line": 427,
+      "start_line": 431,
+      "end_line": 438,
       "signature": "interface NodeCall {",
       "contentHash": "e013e3887f15ba123ebcccd43d8507ca4a056caebc007904a5291b4f513f59c6",
       "status": "live",
@@ -1628,8 +1646,8 @@
       "type": "function",
       "name": "sourceVersionCache",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 191,
-      "end_line": 198,
+      "start_line": 202,
+      "end_line": 209,
       "signature": "function sourceVersionCache(plugin: string, recordedScripts: string): string | null",
       "contentHash": "ef48f16014516c2ffdb96777b4439b5772405022d5f9187de115638d40e29456",
       "status": "live",
@@ -1682,8 +1700,8 @@
       "type": "function",
       "name": "sourceScriptFolders",
       "filepath": "apps/maestro/src/core/approval-guard.ts",
-      "start_line": 165,
-      "end_line": 181,
+      "start_line": 176,
+      "end_line": 192,
       "signature": "function sourceScriptFolders(): { source: string; caches: string[]; }[]",
       "contentHash": "072b8107b846020e1112d365b893ae655232d3b9b12f88f968ac27b71285db8e",
       "status": "live",
@@ -1695,6 +1713,58 @@
     }
   ],
   "edges": [
+    {
+      "_key": "02b6ed923fa54a0096004bc7c9c703b8",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/a4580c133d390046fef889405d0a60d9",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 644,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "02e45ab5d1749b0a926ed89f6a9df83f",
+      "_from": "vertices/19f8e429e2524d0cac6d774eb927d96a",
+      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 573,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0370e8a691135d3debd5d411418f392e",
+      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 778,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "043585a525e9faff986381b1a51e4e19",
+      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 512,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
     {
       "_key": "045869800e3aeef80578e8011b2a6ce3",
       "_from": "vertices/611198664801127d76a86e9b50ac2899",
@@ -1709,13 +1779,13 @@
       }
     },
     {
-      "_key": "045f60a6595ef08519b19e89dc731569",
-      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "_to": "vertices/b7b06a054ea4744755f4dd962b6c9c0a",
-      "type": "calls",
+      "_key": "0473ffb830353807ab1efd3ca786566b",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 339,
+      "line": 660,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1748,13 +1818,26 @@
       }
     },
     {
-      "_key": "06baf7c9faf34638f9050f3ff889bc05",
-      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "_key": "072d2d78c90bba39426aea10835f71e9",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/1fd50c252494683b62ea52015676516a",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 550,
+      "line": 893,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0835af29acdcb731da4105870302597b",
+      "_from": "vertices/889f0bac0ef8760a3742de8b08def539",
+      "_to": "vertices/1fd50c252494683b62ea52015676516a",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 858,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1774,13 +1857,13 @@
       }
     },
     {
-      "_key": "0f8a77b035a2d1bc254a320472ff641e",
-      "_from": "vertices/1fd50c252494683b62ea52015676516a",
-      "_to": "vertices/46d663335693ed1747a228b8d2696388",
+      "_key": "0e738c7e3c8db642eb0644e2d81e6664",
+      "_from": "vertices/bb25637461195d4271eca4ca041673db",
+      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 839,
+      "line": 289,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1813,32 +1896,6 @@
       }
     },
     {
-      "_key": "111e72311129f1ea7e730d992548b325",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
-      "_to": "vertices/5f8bd9ee60615a5703f98b54b99d79ba",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 880,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "13b0f78f76911369a47ad7b2c6dbd39f",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 642,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "13e301418555d9964ba30d8b2c6dca78",
       "_from": "vertices/fd2de0865be92e270bc17be316426ca0",
       "_to": "vertices/31ba1c914224845adcc17f5b40845f20",
@@ -1846,6 +1903,45 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 434,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1489ed929f5a6eb762e954358ef4165e",
+      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 772,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "151cbd2a5d125ab254f220827f52856f",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 822,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "15cdace604cc43802cb593d4236716df",
+      "_from": "vertices/889f0bac0ef8760a3742de8b08def539",
+      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 858,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1878,19 +1974,6 @@
       }
     },
     {
-      "_key": "199d50791c250d25baa2004aed68673f",
-      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 677,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "19bd9bc22a3bb3b55674a10fd3d28392",
       "_from": "vertices/611198664801127d76a86e9b50ac2899",
       "_to": "vertices/f35b15940da5a4a2666ceeba27e24f5b",
@@ -1904,13 +1987,26 @@
       }
     },
     {
-      "_key": "1aa785c43ce4bd24d2b3ec79155f8443",
-      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "_to": "vertices/19f8e429e2524d0cac6d774eb927d96a",
-      "type": "calls",
+      "_key": "1a7c6181f4829c79a9d74c4a34e91654",
+      "_from": "vertices/5f8bd9ee60615a5703f98b54b99d79ba",
+      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 552,
+      "line": 862,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1ae166c35edd2890cb05a5ee56439185",
+      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 505,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1930,39 +2026,13 @@
       }
     },
     {
-      "_key": "1d54825623571fc9f3c7f770ad3794e0",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 633,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1eef25e45c397853bde8d597aac9b733",
-      "_from": "vertices/1fd50c252494683b62ea52015676516a",
-      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
+      "_key": "1d1d0649c8535cff84affd7da11efc15",
+      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "_to": "vertices/140222406a77308413cde17a10e9dceb",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 840,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1f6db91845bc1f1e3ae88a3c3af533a9",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 811,
+      "line": 718,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1995,32 +2065,6 @@
       }
     },
     {
-      "_key": "20c65784d3cbe8f30cde872fe27462ba",
-      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
-      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 760,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2121c78938daba1aa7fb5f7f13b2e662",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
-      "_to": "vertices/1fd50c252494683b62ea52015676516a",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 883,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "2237eb663a2a8b9b465cd429174aa07b",
       "_from": "vertices/611198664801127d76a86e9b50ac2899",
       "_to": "vertices/57479bf7fdb0ea998d2d552008b972d3",
@@ -2047,6 +2091,19 @@
       }
     },
     {
+      "_key": "241d0ce1eb4bb7aaad7a8ff25f8891c1",
+      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 698,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2431560f556caf688f98a8d4fb58548c",
       "_from": "vertices/5c8e9443714a4680c4e7509bb7733921",
       "_to": "vertices/d3d38b0a66f0c0e2e3f137d8bacfb200",
@@ -2060,39 +2117,26 @@
       }
     },
     {
-      "_key": "24639b00f6688825d3716b14c5bf80ab",
-      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
-      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 501,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "246f2773521b51f182f1b56ebbbb4bd7",
-      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
-      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 506,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "251c72bea003f2affc9dc761532a5166",
+      "_key": "24ad6a952a5d4b5f304201f606e92b75",
       "_from": "vertices/db4cefd1fdd8e0ba16a66e0e9a9188b8",
-      "_to": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 758,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "252022a5b2fae3ef48fc5662601df7d6",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 749,
+      "line": 893,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2112,32 +2156,6 @@
       }
     },
     {
-      "_key": "269fd09ea97c3efa0eb9cba44f7234ed",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/e98846bef424e5f69790d5dd633ef0e8",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 776,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "26aa7f256c6094221b668bb93a53bee3",
-      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
-      "_to": "vertices/140222406a77308413cde17a10e9dceb",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 707,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "27275d3a5537cb9a72cfc12e10f8f687",
       "_from": "vertices/611198664801127d76a86e9b50ac2899",
       "_to": "vertices/f35b15940da5a4a2666ceeba27e24f5b",
@@ -2145,58 +2163,6 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 729,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "279993194e033ee3f92f24262c5d22f9",
-      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "_to": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 335,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "28d247936757b44bc833e7446a3bb1c3",
-      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
-      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 494,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2b399659c401fa21662c9735aee50654",
-      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
-      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 765,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2c12b91d9e888f25d7b48823a1826200",
-      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "_to": "vertices/17eb8ac1071da0616b486882796d03d0",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 544,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2216,19 +2182,6 @@
       }
     },
     {
-      "_key": "2d540383227e0c83aa2f3ae08822dc59",
-      "_from": "vertices/bb25637461195d4271eca4ca041673db",
-      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 281,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "2eef1c10cc64d80d8f3188e967612b11",
       "_from": "vertices/02f90d35806fac37bbc2188ddb329c66",
       "_to": "vertices/611198664801127d76a86e9b50ac2899",
@@ -2236,6 +2189,19 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 1028,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2f53085ab7d06ed57db8a8d15348d3f2",
+      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
+      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 904,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2255,13 +2221,13 @@
       }
     },
     {
-      "_key": "2fa32195d60e3103268ee82ac3282148",
-      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
-      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
-      "type": "has-type",
+      "_key": "2fab8fecef06deb3a1f9c15a676110a0",
+      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 756,
+      "line": 688,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2281,26 +2247,13 @@
       }
     },
     {
-      "_key": "30b434562ef8b498e418b2e149c90c89",
-      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
-      "type": "calls",
+      "_key": "30beefc3f6ad25e3e42f758467f58b99",
+      "_from": "vertices/16d73c255ba1a166697fa6c0531531b2",
+      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 680,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "315d72f46039b5038ac35508425ab140",
-      "_from": "vertices/24d1d64688bd66471da3e5d09d8cd29a",
-      "_to": "vertices/1e3262b07113c5986a55a0c25b429fa1",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 259,
+      "line": 475,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2320,19 +2273,6 @@
       }
     },
     {
-      "_key": "322da595bc87b75f2cb63ba6062535f6",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
-      "_to": "vertices/1fd50c252494683b62ea52015676516a",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 882,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "32f6c015c281131e75c77ff2e4e7b76d",
       "_from": "vertices/5c8e9443714a4680c4e7509bb7733921",
       "_to": "vertices/19a64e473e29c000c20dfe06b72d9420",
@@ -2340,6 +2280,19 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 170,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "334f67bb9bdeaaaaa28e53488ab5584a",
+      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 517,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2359,6 +2312,32 @@
       }
     },
     {
+      "_key": "3509b452238715ad46c78a05aae564e5",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 653,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "35310b7b78903f495fbf4b55269d0dff",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/1fd50c252494683b62ea52015676516a",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 894,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "369f89787c1ba4661f29b54a33fa49cd",
       "_from": "vertices/5c8e9443714a4680c4e7509bb7733921",
       "_to": "vertices/b477c6f735a21c8bec26699fcee539d3",
@@ -2372,13 +2351,52 @@
       }
     },
     {
-      "_key": "370ab330974df0c9e16366f4362e05de",
+      "_key": "390616cdd8732ea3032fd0fbeb2e008e",
+      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "_to": "vertices/140222406a77308413cde17a10e9dceb",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 716,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "397fbe62eaf3d13dbb772ae22208dbdb",
       "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/17eb8ac1071da0616b486882796d03d0",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 630,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3b9812ff5380683fe75c35073e5c2b2c",
+      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 687,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3c601875e2a7b47665eb949988e29bb4",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 640,
+      "line": 821,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2424,6 +2442,45 @@
       }
     },
     {
+      "_key": "4143001b051202b29e1c92bbd7d05902",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/5f8bd9ee60615a5703f98b54b99d79ba",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 891,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "416859dab63ab3d0a3b354b4c31e2eef",
+      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "_to": "vertices/94db15cd92a40b46d1b6d09eb11c46b9",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 703,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4171393c9c87a6e66dd0db33f30af1b1",
+      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_to": "vertices/b7b06a054ea4744755f4dd962b6c9c0a",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 350,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "41b1894b86f26e99c70e261db6cb88c8",
       "_from": "vertices/89e9181e94f03b185240b850b651c39f",
       "_to": "vertices/c0a04446b7eb4dbfc52f1a918f85a59b",
@@ -2437,13 +2494,52 @@
       }
     },
     {
-      "_key": "43568d79ee9ce386c58870969fadc1f2",
-      "_from": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
-      "_to": "vertices/f0bcb73ab57a0f12602d5b0492c62d44",
+      "_key": "434625d45c526b2ff020fb1955f85edb",
+      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
+      "_to": "vertices/883a70b461ebfb279f171b3bcfdbac94",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 430,
+      "line": 555,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4494574086e6939c59ead9ebc8128a51",
+      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 505,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "44dfb078ac4a3df36616eff816373c27",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 655,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "450601f73f6d942769f145bbaf0a4e3d",
+      "_from": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "_to": "vertices/0c3de967875bdd57999fdc625718e758",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 673,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2489,6 +2585,19 @@
       }
     },
     {
+      "_key": "48651da91b145900284d348f54062574",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 805,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "48d2b74b94c2a3c81026d4e872393e3d",
       "_from": "vertices/61665127ac4be8cbdc17983fe8675c3c",
       "_to": "vertices/6cace7d0df4d8af8c973ea23f1ba05a2",
@@ -2496,19 +2605,6 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 190,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "494c837a703e44454af7241837cb6a95",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 649,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2528,6 +2624,19 @@
       }
     },
     {
+      "_key": "4c0d7214a6b023125a91f939f764187b",
+      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "_to": "vertices/e98846bef424e5f69790d5dd633ef0e8",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 687,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4d5d85ba599bc5a32b2dfd0d80f0335a",
       "_from": "vertices/b1b2ea39d13c3d78997d8eac5a5921cb",
       "_to": "vertices/61665127ac4be8cbdc17983fe8675c3c",
@@ -2535,6 +2644,19 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 537,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4f06f788f2be274941c2b132a6cdbf5c",
+      "_from": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 670,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2554,13 +2676,26 @@
       }
     },
     {
-      "_key": "4f86b12f799a652e21fd1dd187a679d7",
-      "_from": "vertices/1bb73dbffea53917839163d239dda77d",
-      "_to": "vertices/a74c96008aaf2308a5569aa67bf33784",
-      "type": "has-type",
+      "_key": "51bf4e6fee605fa419cc6f9c2feb59c3",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 934,
+      "line": 654,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "52e01581333077822865b46c615357b5",
+      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
+      "_to": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 909,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2606,13 +2741,52 @@
       }
     },
     {
-      "_key": "55c81e2cf2cf0a7d9f367ee3a5d4883d",
-      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
+      "_key": "56aef2d7bf63998b44a32847fb65a1e7",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/efdd82e79df7687ae55dc03dc1d8b559",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 340,
+      "line": 894,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "57fb8149d9e4d43b585b2465aa5b3a81",
+      "_from": "vertices/8c7e8aa607d1eb8de6c975121c770fd5",
+      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 590,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5924b94fa9dc16357212f2b8baf1bb10",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/e98846bef424e5f69790d5dd633ef0e8",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 787,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5a4928812cf4e69dcabbef4d3c9cc6fe",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 815,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2632,156 +2806,39 @@
       }
     },
     {
-      "_key": "5ad2dd8c3eaaead0e3e1c312a90e0e7c",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_key": "5adc90d8c0579cba4d70fd9fe79402b0",
+      "_from": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
+      "_to": "vertices/b8ed457b24ee4cd66c82038d913f979d",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 651,
+      "line": 182,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5d7b49bf82cbe1ab2fb4626110f54848",
-      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
-      "_to": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
+      "_key": "643fe0f9737403200179cc257dd1f336",
+      "_from": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
+      "_to": "vertices/f54a04378791dad00f767791f7aebbbb",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 227,
+      "line": 187,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5dc72e7f2a07ff077fcc6acdd080ab1c",
-      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
-      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 225,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5f4fe77f1ae3fc7ce3a7e1f4488aae54",
-      "_from": "vertices/16d73c255ba1a166697fa6c0531531b2",
-      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 464,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5f5a969a58f3a7a7a49c22a78ea71953",
-      "_from": "vertices/1fd50c252494683b62ea52015676516a",
-      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 835,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6045291e11b7d4cff9059051d48f477e",
+      "_key": "658807d5a14a5ebfeb29774aaf0dcacf",
       "_from": "vertices/889f0bac0ef8760a3742de8b08def539",
       "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 845,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "60c71b4affe38e02b08ff3076a61714c",
-      "_from": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
-      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 430,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "62fe35c9240de4b47d3534686f778d3e",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 810,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "64fd8491843a7e1e9821a42b9409d075",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 619,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "66890bb0c871fe884de39b80b6308c23",
-      "_from": "vertices/b8ed457b24ee4cd66c82038d913f979d",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": true,
-      "line": 128,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "66d1b7b125670e3d37a043d8c24d3a17",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 644,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "675fd15b5b8d1e2117e741bf3fbdd881",
-      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
-      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 497,
+      "line": 856,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2801,19 +2858,6 @@
       }
     },
     {
-      "_key": "6bd9e939dfe893ac7f373bf81e33a764",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
-      "_to": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 879,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6cede1dd3bd1d80725547b464a654707",
       "_from": "vertices/21c8b23c2070c84d002f4da01e441d80",
       "_to": "vertices/31ba1c914224845adcc17f5b40845f20",
@@ -2821,19 +2865,6 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 527,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6dd27d52414ee7ecfcd6e8b47be466f9",
-      "_from": "vertices/8891f52c3fc3a22d60f248952f149f46",
-      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 409,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2853,39 +2884,104 @@
       }
     },
     {
-      "_key": "6e673be35f52d26266a5962ac4bafa5c",
+      "_key": "6f50a5862ad2bb276120ac13ad6feb4e",
+      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 241,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "707e4d5d331d5121579dc2d1c028836f",
+      "_from": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
+      "_to": "vertices/4c82ddb91ad83c88512aa63cc1dd54d5",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 400,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "73078bc096c9767289367afd958a60cb",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 809,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7345bc73fca2cc20ef438f332ce8a7d2",
+      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 767,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "73b74e7dc88f6202f623a1ef4eee8974",
       "_from": "vertices/d48d2561f957c83b5dde10566def12a9",
       "_to": "vertices/5389d844a76e3e92894e625bfeb6e9c6",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 926,
+      "line": 937,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "712ac3057e69c947859b4b1032b84175",
-      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
-      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
+      "_key": "74823ad0a91787ecc8bddad58c51ba0d",
+      "_from": "vertices/19f8e429e2524d0cac6d774eb927d96a",
+      "_to": "vertices/883a70b461ebfb279f171b3bcfdbac94",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 893,
+      "line": 573,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "72009d8058d3b4018529f1aa2d2085f0",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
-      "_to": "vertices/efdd82e79df7687ae55dc03dc1d8b559",
+      "_key": "752db2c8a75be6c3deac4267ae02ddd5",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 883,
+      "line": 814,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "756441b98190ecca821b55e6790658a6",
+      "_from": "vertices/8891f52c3fc3a22d60f248952f149f46",
+      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 410,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2905,6 +3001,19 @@
       }
     },
     {
+      "_key": "779bccbd6e04727badbd558d3192a4f1",
+      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 508,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "77d152669bde2742b1e24c4681f55746",
       "_from": "vertices/611198664801127d76a86e9b50ac2899",
       "_to": "vertices/d5856cc8d33eac9714b160e415ce9dab",
@@ -2918,39 +3027,117 @@
       }
     },
     {
-      "_key": "79dc1526e86eb102a5782a15876055d7",
-      "_from": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "_key": "7d063ef8db37012fddccf26320fce591",
+      "_from": "vertices/1fd50c252494683b62ea52015676516a",
+      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 846,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7dc055a38360c7b1c40719fd15810c4a",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 635,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7e0591b1e91ae70c425eec5d6908d7a5",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 826,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7f1207e2420c66d02e8c9529e5343758",
+      "_from": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
+      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 441,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7f873abb137e884e2a46ab5a667dd833",
+      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
+      "_to": "vertices/17eb8ac1071da0616b486882796d03d0",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 555,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7fbfdfda520c07b234bdb0e395c46a1c",
+      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
       "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 660,
+      "line": 345,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "7be35967cdd1f20d9695250473197bc0",
-      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
-      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
-      "type": "has-type",
+      "_key": "80c9a1cd954a9220e6c97475e583d1a8",
+      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_to": "vertices/1bcde7f2bea5025cdc126fee3123b423",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 705,
+      "line": 343,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "7c93221e243582deaa0437cd9c26b9a4",
-      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
-      "type": "has-type",
+      "_key": "80f90dda5c79be3fea0ac59d98af770f",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 676,
+      "line": 644,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8136cd0e83f86714cb787fe55e64deb2",
+      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
+      "_to": "vertices/8891f52c3fc3a22d60f248952f149f46",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 558,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2970,6 +3157,19 @@
       }
     },
     {
+      "_key": "821922d92b216ca9901acbbdf2aa28c0",
+      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 691,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "8320e5c877e1be63a6244b2ba07ba656",
       "_from": "vertices/5371c3e55d17bee5a37ad9889d34d630",
       "_to": "vertices/f35b15940da5a4a2666ceeba27e24f5b",
@@ -2983,26 +3183,39 @@
       }
     },
     {
-      "_key": "8564a479739d835d4aca287694b25490",
-      "_from": "vertices/8891f52c3fc3a22d60f248952f149f46",
-      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "_key": "86937fc72c1f96791462ec88d2eb550c",
+      "_from": "vertices/1e3262b07113c5986a55a0c25b429fa1",
+      "_to": "vertices/b8ed457b24ee4cd66c82038d913f979d",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 399,
+      "line": 154,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "8917afd0bb1ba53bf83e469d5ff21ffe",
+      "_key": "8958b67eb422c1a6fe36ed9353153138",
       "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
       "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 327,
+      "line": 338,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "898214b40568ed22bfe8424a89a96e82",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/5034d2e6f1e7939043d0f6571a0b6c10",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 649,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3022,19 +3235,6 @@
       }
     },
     {
-      "_key": "8a7ae6d251729dc20dd3f976790798d8",
-      "_from": "vertices/5f8bd9ee60615a5703f98b54b99d79ba",
-      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 851,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8ac912e9fca6b54831804cd200f9f1b0",
       "_from": "vertices/3c7ef60b324a79346bd2e441dd5f88f8",
       "_to": "vertices/aef2e957c2ad75b5e86cb3ad4eb6486e",
@@ -3048,52 +3248,13 @@
       }
     },
     {
-      "_key": "8ac95469d30fec71bf0a0a542e213f03",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_key": "8f5d90b4180b6b70f54785cbe216a341",
+      "_from": "vertices/1fd50c252494683b62ea52015676516a",
       "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 878,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8c0e6cf0db484dcb1c780cd1d8632590",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 635,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8e5e4f8ec31d0e432c8846e09fe8a58d",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 646,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8f37a7b2c6137e12f703490409c7cf07",
-      "_from": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": true,
-      "line": 166,
+      "line": 851,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3113,13 +3274,26 @@
       }
     },
     {
-      "_key": "9111c3ed645607902ee3c6710edd709b",
-      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
-      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
-      "type": "has-type",
+      "_key": "90bd6c854b32b9dcac17472b3910542f",
+      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_to": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 895,
+      "line": 346,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9117e8309aa30124d8cf300cf2a11c74",
+      "_from": "vertices/889f0bac0ef8760a3742de8b08def539",
+      "_to": "vertices/85a75ff214ada129d6a653400da92735",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 857,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3139,13 +3313,65 @@
       }
     },
     {
-      "_key": "96132c66ad821db51ff90e308697083a",
-      "_from": "vertices/f54a04378791dad00f767791f7aebbbb",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "_key": "9349858608e3765f227d9ae2d497b9ad",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/9f687836131bee5bec0af2d24a71ec59",
       "type": "calls",
       "concept": "guard-design",
-      "crosses_concept": true,
-      "line": 192,
+      "crosses_concept": false,
+      "line": 890,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9436f78e592e0798f72da557fce0582e",
+      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 770,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9640a326d62fa1e689ca20f9412cd1d3",
+      "_from": "vertices/8891f52c3fc3a22d60f248952f149f46",
+      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 420,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9690ce94c8460818e20bd68eaab7e497",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 630,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9720c0ce6434027390b5ccf30c8d39e9",
+      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 771,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3165,6 +3391,19 @@
       }
     },
     {
+      "_key": "984cc5b1e254362e9669ce757c491ad0",
+      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
+      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 561,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "99206b9b72dfb094448a72f10a056d07",
       "_from": "vertices/16dc005f85cf1917475fd4951b702d1c",
       "_to": "vertices/31ba1c914224845adcc17f5b40845f20",
@@ -3172,32 +3411,6 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 566,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "99587cbaeee6da56927ce1d71eb67815",
-      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
-      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 759,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "999819fe60e8fe49296806a354e293f3",
-      "_from": "vertices/889f0bac0ef8760a3742de8b08def539",
-      "_to": "vertices/85a75ff214ada129d6a653400da92735",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 846,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3217,13 +3430,26 @@
       }
     },
     {
-      "_key": "9c4c10699d060142ed34093290bdbdda",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/8c7e8aa607d1eb8de6c975121c770fd5",
+      "_key": "9bc43b52b7df7ebfd37e1f2871610cd6",
+      "_from": "vertices/1bcde7f2bea5025cdc126fee3123b423",
+      "_to": "vertices/24d1d64688bd66471da3e5d09d8cd29a",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 633,
+      "line": 303,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9c89485c35a354e27697ca085fc71a8e",
+      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/8c017f38d6ab1cf4ee099192c3632458",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 515,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3282,26 +3508,39 @@
       }
     },
     {
-      "_key": "a0efd84584c6caa7556c1980dcd40316",
+      "_key": "a1529b0089fb6c0ed6f5c963ad66e35a",
       "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "_to": "vertices/8891f52c3fc3a22d60f248952f149f46",
+      "_to": "vertices/19f8e429e2524d0cac6d774eb927d96a",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 547,
+      "line": 563,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a2c86bb8456d524a85e7de453705ba15",
-      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
-      "_to": "vertices/140222406a77308413cde17a10e9dceb",
-      "type": "has-type",
+      "_key": "a1a57307eb872e86393ab5413f8c081c",
+      "_from": "vertices/f54a04378791dad00f767791f7aebbbb",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": true,
+      "line": 203,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a1fce43d8b01b4cd92709ab7361631a2",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 712,
+      "line": 893,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3321,26 +3560,26 @@
       }
     },
     {
-      "_key": "a4267c6cd225333a37ca18c82fbbdd3b",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
+      "_key": "a310a5ebdee9a2a6f4c7abcffeee4256",
+      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "_to": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 804,
+      "line": 238,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a52c589e318e15b5de382f28a4991cc5",
-      "_from": "vertices/19f8e429e2524d0cac6d774eb927d96a",
-      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
+      "_key": "a6bd4963041a180082742203ed0a8013",
+      "_from": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
+      "_to": "vertices/f0bcb73ab57a0f12602d5b0492c62d44",
       "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 562,
+      "line": 441,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3360,39 +3599,26 @@
       }
     },
     {
-      "_key": "a75c6ada24a0340ed1e19be41bb749f9",
-      "_from": "vertices/16d73c255ba1a166697fa6c0531531b2",
-      "_to": "vertices/987049ef1c05da6310839c9baf7258fa",
-      "type": "calls",
+      "_key": "a8c526678d0a29cb3983e616bbc216bf",
+      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 468,
+      "line": 716,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a7980b3e86e43a44331121f33fd72dcf",
-      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
-      "_to": "vertices/889f0bac0ef8760a3742de8b08def539",
-      "type": "calls",
+      "_key": "aa144f7698bbb7546ab095373dc0d790",
+      "_from": "vertices/1ae139b6d779d74aa02f2a8a36c2af92",
+      "_to": "vertices/a74c96008aaf2308a5569aa67bf33784",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 896,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a909e04b8b37023043ae13d973a0dda7",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/a4580c133d390046fef889405d0a60d9",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 633,
+      "line": 331,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3412,91 +3638,65 @@
       }
     },
     {
-      "_key": "aaa9365bf6563d5e7d0e8590dae0fa91",
-      "_from": "vertices/889f0bac0ef8760a3742de8b08def539",
-      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
+      "_key": "aaf92e08184ef0533d20950ec6e93963",
+      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 847,
+      "line": 236,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "aca170e42ff8f98c6619a197525073af",
+      "_key": "ad10e1e149ebbaeed2748368a315ddb6",
+      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
+      "_to": "vertices/efdd82e79df7687ae55dc03dc1d8b559",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 509,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ad61d49e94c5598ea8cf5da40093942e",
+      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "_to": "vertices/140222406a77308413cde17a10e9dceb",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 723,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ad7feea107ae69f7e8efc376e3a92ccc",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 803,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "aeb78364a63b043d4f8674136a5520bf",
       "_from": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 659,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ae5db940cced3728aefa42820d352853",
-      "_from": "vertices/1bcde7f2bea5025cdc126fee3123b423",
-      "_to": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
+      "_to": "vertices/9f687836131bee5bec0af2d24a71ec59",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 293,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "aed4bcb89b25b783846b6b7259eddb42",
-      "_from": "vertices/1ae139b6d779d74aa02f2a8a36c2af92",
-      "_to": "vertices/a74c96008aaf2308a5569aa67bf33784",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 320,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "aeed6792da0fdbbf3d078594abe64291",
-      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 323,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "af5bf977072386bda5867540cb8d090d",
-      "_from": "vertices/8c7e8aa607d1eb8de6c975121c770fd5",
-      "_to": "vertices/38ba2d32cc9a9cd78d89ae93ac245c01",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 579,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "afa8e0e12057a019c9139d001439281d",
-      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "_to": "vertices/94db15cd92a40b46d1b6d09eb11c46b9",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 692,
+      "line": 672,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3529,45 +3729,6 @@
       }
     },
     {
-      "_key": "b023029bd3ed7decc88780328b98dd7d",
-      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
-      "_to": "vertices/3e3fc80ece36b1bb856b14911c2d4ad7",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 244,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b08b18e5ffb03c29e702d80c37bba1a8",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 624,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b0b8af6685fb118690e6731257d68b23",
-      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "_to": "vertices/e98846bef424e5f69790d5dd633ef0e8",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 676,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b21c51447d8b1bfdd9084ceb14af606c",
       "_from": "vertices/5c8e9443714a4680c4e7509bb7733921",
       "_to": "vertices/02f90d35806fac37bbc2188ddb329c66",
@@ -3575,6 +3736,19 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 155,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b42b580807c90fc867e0f1f5ddff4195",
+      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
+      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 701,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3594,26 +3768,13 @@
       }
     },
     {
-      "_key": "b4fa43a7c904c60b626f1f4310d53c5a",
-      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
-      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
-      "type": "calls",
+      "_key": "b4947ec38e1cd2095e2ef8411424e70f",
+      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
+      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 767,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b67b7ffd0e51d9b3ed4dfcf9e7f02eb3",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 815,
+      "line": 906,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3627,6 +3788,19 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 770,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b746431f45f013149683b46b556ce470",
+      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_to": "vertices/31eaa544b92ad5aa455cfb223634dea4",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 889,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3659,32 +3833,6 @@
       }
     },
     {
-      "_key": "b8c8220c84d5fb620376dc4ba83511ac",
-      "_from": "vertices/1bcde7f2bea5025cdc126fee3123b423",
-      "_to": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 295,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b92b5669e29667353a14ca5fdcf8120f",
-      "_from": "vertices/1e3262b07113c5986a55a0c25b429fa1",
-      "_to": "vertices/b8ed457b24ee4cd66c82038d913f979d",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 143,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "bb279214742aefad5eee963b821b98e3",
       "_from": "vertices/5c8e9443714a4680c4e7509bb7733921",
       "_to": "vertices/89e9181e94f03b185240b850b651c39f",
@@ -3698,26 +3846,39 @@
       }
     },
     {
-      "_key": "bc1bb6fdb518758d2a6ad8a481e54874",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
-      "type": "has-type",
+      "_key": "bb7ca0a38b8f004d39ee8409158777f4",
+      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
+      "_to": "vertices/45324d78937f9d77ea045d4a0221327c",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 775,
+      "line": 557,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "bc42f5613e8c065fd7ccf1d8a1ee139f",
-      "_from": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
-      "_to": "vertices/b8ed457b24ee4cd66c82038d913f979d",
+      "_key": "bc9b73a9c54fed95bbc61af475bdf9e0",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/5034d2e6f1e7939043d0f6571a0b6c10",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 171,
+      "line": 657,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bdb0eef9cbc21c6d37e544787f8e9811",
+      "_from": "vertices/bb25637461195d4271eca4ca041673db",
+      "_to": "vertices/24d1d64688bd66471da3e5d09d8cd29a",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 290,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3737,13 +3898,26 @@
       }
     },
     {
-      "_key": "c0245b61b15a538e2caca667cc516c1f",
-      "_from": "vertices/127580c824f2f8332f9a1e66f1eca434",
-      "_to": "vertices/140222406a77308413cde17a10e9dceb",
-      "type": "has-type",
+      "_key": "c00563dad980ba7fd0711a5d5169db37",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 705,
+      "line": 662,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c021cf9244ffec26a69361b75b4c6f7e",
+      "_from": "vertices/1bcde7f2bea5025cdc126fee3123b423",
+      "_to": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 306,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3776,6 +3950,19 @@
       }
     },
     {
+      "_key": "c20d33e8744b1a91c6bfaacba1d42a27",
+      "_from": "vertices/bb25637461195d4271eca4ca041673db",
+      "_to": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 298,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c216b682ccd875351d4843f448484565",
       "_from": "vertices/5371c3e55d17bee5a37ad9889d34d630",
       "_to": "vertices/797df91be76ec4a3b507052ec213fa81",
@@ -3789,6 +3976,19 @@
       }
     },
     {
+      "_key": "c29b8d6b7585089b66ab6f8b3957d909",
+      "_from": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
+      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
+      "type": "has-type",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 671,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c45ebabeb7da054f2f8671e057a62acc",
       "_from": "vertices/fd2de0865be92e270bc17be316426ca0",
       "_to": "vertices/31ba1c914224845adcc17f5b40845f20",
@@ -3796,19 +3996,6 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 432,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c5a2625ca718b0c09aa61417031aad20",
-      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "_to": "vertices/1bcde7f2bea5025cdc126fee3123b423",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 332,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3841,19 +4028,6 @@
       }
     },
     {
-      "_key": "c68964a71576882a38e963d54ab79f76",
-      "_from": "vertices/19f8e429e2524d0cac6d774eb927d96a",
-      "_to": "vertices/883a70b461ebfb279f171b3bcfdbac94",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 562,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c77ddcca0e6ea6154766b060e2329f28",
       "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
       "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
@@ -3861,6 +4035,19 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 334,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c7d3de10f6a59d7a70909427b76e1050",
+      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_to": "vertices/2a16cdb9a4ca966e92c116e13d670309",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 336,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3893,13 +4080,26 @@
       }
     },
     {
-      "_key": "ccf069fb4f4d2cf42b7d3f93c2cb8ff0",
-      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "_to": "vertices/2a16cdb9a4ca966e92c116e13d670309",
+      "_key": "c9f5051cc521bb85446fd60d5425d58e",
+      "_from": "vertices/24d1d64688bd66471da3e5d09d8cd29a",
+      "_to": "vertices/1e3262b07113c5986a55a0c25b429fa1",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 325,
+      "line": 270,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cad561c673dc0029d16ea4d943de429b",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/d01b5df88b5832e67cbdc28dfbd23df0",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": true,
+      "line": 815,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3919,39 +4119,13 @@
       }
     },
     {
-      "_key": "cd68fd2eec4069f49e436cc554543b24",
-      "_from": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
-      "_to": "vertices/f54a04378791dad00f767791f7aebbbb",
-      "type": "calls",
+      "_key": "cd9d21a2d5af271bb0d9d54cc3dc6463",
+      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
+      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 176,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "cdf638c5df750cf8d23a47f7851954a8",
-      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "_to": "vertices/45324d78937f9d77ea045d4a0221327c",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 546,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ce7f95a7c7705b681df77dae330fd7fb",
-      "_from": "vertices/1bcde7f2bea5025cdc126fee3123b423",
-      "_to": "vertices/24d1d64688bd66471da3e5d09d8cd29a",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 292,
+      "line": 786,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4010,39 +4184,13 @@
       }
     },
     {
-      "_key": "cf6d3524b826fce2c56e94aefdae48c5",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "_key": "cfd0a7025f146d85b9762d055fd8f846",
+      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_to": "vertices/16d73c255ba1a166697fa6c0531531b2",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 792,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "cf9f88a8cbafcca0396d91ea7331a09d",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/d01b5df88b5832e67cbdc28dfbd23df0",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": true,
-      "line": 804,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d07c05250ccf8f381e88d33f38a30f17",
-      "_from": "vertices/1bb73dbffea53917839163d239dda77d",
-      "_to": "vertices/e98846bef424e5f69790d5dd633ef0e8",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 934,
+      "line": 351,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4062,19 +4210,6 @@
       }
     },
     {
-      "_key": "d0afe97e2ee50b35127da39ed6cf7975",
-      "_from": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "_to": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 661,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d0d044c6d49f7387720595aa01e45b34",
       "_from": "vertices/5c8e9443714a4680c4e7509bb7733921",
       "_to": "vertices/d3d38b0a66f0c0e2e3f137d8bacfb200",
@@ -4088,13 +4223,13 @@
       }
     },
     {
-      "_key": "d2107f76d14f740a421961d001e568e1",
-      "_from": "vertices/bb25637461195d4271eca4ca041673db",
-      "_to": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "_key": "d2083d2f137c2976dac9acd842fd6693",
+      "_from": "vertices/16d73c255ba1a166697fa6c0531531b2",
+      "_to": "vertices/987049ef1c05da6310839c9baf7258fa",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 287,
+      "line": 479,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4114,52 +4249,52 @@
       }
     },
     {
-      "_key": "d3426d12e7d044505ed8eb9a2688c25d",
-      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
-      "_to": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
+      "_key": "d2ffebaed23e056a8be5af9dbe219316",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/8c7e8aa607d1eb8de6c975121c770fd5",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 898,
+      "line": 644,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d55dbdcf9a29310d36c5fbb665016814",
-      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_key": "d46d496adbfb63761d355c015d1acc84",
+      "_from": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
       "type": "calls",
       "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 687,
+      "crosses_concept": true,
+      "line": 177,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d5f71f547d695ba033a8d02bf116ddf0",
-      "_from": "vertices/db4cefd1fdd8e0ba16a66e0e9a9188b8",
-      "_to": "vertices/7a60d44f8669d58891e37fd5c6e159af",
-      "type": "has-type",
+      "_key": "d50e6ddc523856907a9660757f4913a0",
+      "_from": "vertices/bb25637461195d4271eca4ca041673db",
+      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 747,
+      "line": 292,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d668fcf8b06ffdfe0bcf9b2dc2d53ad6",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
-      "_to": "vertices/5e96a52d18bc6dc2354c4c3948e71828",
+      "_key": "d6c254e7a8556a987d7253b9e6cb29b9",
+      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 882,
+      "line": 776,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4179,65 +4314,26 @@
       }
     },
     {
-      "_key": "d9f29d963915dc3fb6bcce42c3eb1cdf",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/5ec12d1ea290efdb97caa355daee7953",
+      "_key": "da7d414d863b92748af2946720ed6478",
+      "_from": "vertices/311367e52209180a9ed252d11a0aae75",
+      "_to": "vertices/889f0bac0ef8760a3742de8b08def539",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 794,
+      "line": 907,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "da9abe4fa027999d860fa4b7ebe52d1a",
-      "_from": "vertices/889f0bac0ef8760a3742de8b08def539",
-      "_to": "vertices/1fd50c252494683b62ea52015676516a",
+      "_key": "dacbb77a4a884cddd2d3b2e80c900b46",
+      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "_to": "vertices/3e3fc80ece36b1bb856b14911c2d4ad7",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 847,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "daf9651a118fdb5f86e53ec48a63973f",
-      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
-      "_to": "vertices/5ae2bf04bab2d569f2a70962742cc1fc",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 494,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "dafa07c3108fa50c95f785ff804e7f1b",
-      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
-      "_to": "vertices/bb25637461195d4271eca4ca041673db",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 331,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "db552d6081c35094f80fcfa8b3f16cf3",
-      "_from": "vertices/5ec12d1ea290efdb97caa355daee7953",
-      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 761,
+      "line": 255,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4283,52 +4379,52 @@
       }
     },
     {
-      "_key": "e22ed8d151e5a91eef13c984bbe36ab6",
-      "_from": "vertices/01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "_to": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_key": "e42cc9a348048f4eac3d963f55069855",
+      "_from": "vertices/1fd50c252494683b62ea52015676516a",
+      "_to": "vertices/46d663335693ed1747a228b8d2696388",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 662,
+      "line": 850,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e25d00f00d98bacca9d476529fd523a8",
-      "_from": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "_to": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
+      "_key": "e53cce75fe84cd465b7e639d0ccd3315",
+      "_from": "vertices/b8ed457b24ee4cd66c82038d913f979d",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
       "type": "calls",
       "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 679,
+      "crosses_concept": true,
+      "line": 139,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e346a5caaa707a5b6234e6c7c299ddd3",
-      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
-      "_to": "vertices/8c017f38d6ab1cf4ee099192c3632458",
+      "_key": "e640a7f00675f2ab51b62d1b7aa28a46",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/0969c70edd57a2621d08433d98ef4a1e",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 504,
+      "line": 651,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e5f517187d6564d7da5bb3d623738865",
-      "_from": "vertices/bb25637461195d4271eca4ca041673db",
-      "_to": "vertices/24d1d64688bd66471da3e5d09d8cd29a",
-      "type": "calls",
+      "_key": "e6679890a00b396357597954ca73c401",
+      "_from": "vertices/1bb73dbffea53917839163d239dda77d",
+      "_to": "vertices/a74c96008aaf2308a5569aa67bf33784",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 279,
+      "line": 945,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4361,13 +4457,13 @@
       }
     },
     {
-      "_key": "eb52ff5d05a9f15c214d46065d6d01c5",
-      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
-      "_to": "vertices/17eb8ac1071da0616b486882796d03d0",
-      "type": "has-type",
+      "_key": "ec0a45e4d02ce67d3d320d82dec987b0",
+      "_from": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "_to": "vertices/bb25637461195d4271eca4ca041673db",
+      "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 619,
+      "line": 342,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4387,45 +4483,6 @@
       }
     },
     {
-      "_key": "ed776691caebd17efb0ef543fe62d4d4",
-      "_from": "vertices/0969c70edd57a2621d08433d98ef4a1e",
-      "_to": "vertices/efdd82e79df7687ae55dc03dc1d8b559",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 498,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ee74b535c2b265f17a330c6ff8ca946e",
-      "_from": "vertices/9f687836131bee5bec0af2d24a71ec59",
-      "_to": "vertices/883a70b461ebfb279f171b3bcfdbac94",
-      "type": "has-type",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 544,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f056e4a916bbe5c6476f5baf909f3890",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 803,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f06143d291682eb6988fd115c22787df",
       "_from": "vertices/31ba1c914224845adcc17f5b40845f20",
       "_to": "vertices/7533be21a2236bd34406e25e3d572ba7",
@@ -4433,6 +4490,45 @@
       "concept": "guard-design",
       "crosses_concept": false,
       "line": 232,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f10f529fb0925c57a994397938ed06af",
+      "_from": "vertices/db4cefd1fdd8e0ba16a66e0e9a9188b8",
+      "_to": "vertices/127580c824f2f8332f9a1e66f1eca434",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 760,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f22f9bb32d32509f188358596b118140",
+      "_from": "vertices/0c3de967875bdd57999fdc625718e758",
+      "_to": "vertices/3b54bd6324fc272eb3098f92e3b1a035",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 646,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f46d407df18c35762938d234b490e1dc",
+      "_from": "vertices/1bcde7f2bea5025cdc126fee3123b423",
+      "_to": "vertices/fda3556dd00d0cef3a7bdc5c23457d02",
+      "type": "calls",
+      "concept": "guard-design",
+      "crosses_concept": false,
+      "line": 304,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4478,65 +4574,26 @@
       }
     },
     {
-      "_key": "f5f854728b877da75f80195914490d23",
-      "_from": "vertices/a24a9c2ea0656b75ea0d048200c53e76",
-      "_to": "vertices/1e7f9cca5625a0d6205f86b4d62f486a",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 882,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f6a25675729bc913e3f5aacee4db6649",
-      "_from": "vertices/76cbec4c3b258cfff9511f4ae78214ce",
-      "_to": "vertices/4c82ddb91ad83c88512aa63cc1dd54d5",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 389,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fafbdbd86cc0fbd10d6ca635bd1eaf36",
-      "_from": "vertices/7a4d73ca2e7d40d76d4c14514a5c82c6",
-      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 230,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fb749251b95fc573c4d08290f9972efb",
+      "_key": "f790a8b33c596d70cd3a1394e760e846",
       "_from": "vertices/0c3de967875bdd57999fdc625718e758",
       "_to": "vertices/901c01c3d7a6fca0169bc29d2b32b536",
       "type": "calls",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 632,
+      "line": 657,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "fc3c3509788036b91e2a5233b94de6e1",
-      "_from": "vertices/bb25637461195d4271eca4ca041673db",
-      "_to": "vertices/1826975d6a6bac17cafa618007d6b4a7",
-      "type": "calls",
+      "_key": "facb3924ad2820f271d333ae6c5cf2a6",
+      "_from": "vertices/1bb73dbffea53917839163d239dda77d",
+      "_to": "vertices/e98846bef424e5f69790d5dd633ef0e8",
+      "type": "has-type",
       "concept": "guard-design",
       "crosses_concept": false,
-      "line": 278,
+      "line": 945,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4554,31 +4611,18 @@
       "agent": {
         "authored_by": null
       }
-    },
-    {
-      "_key": "ffdc03e9ef3f6a94f48224e56248e6e8",
-      "_from": "vertices/edb1a3c17b51a46b87677e849dca7866",
-      "_to": "vertices/2823dfbbbe017b2c928c29639850813d",
-      "type": "calls",
-      "concept": "guard-design",
-      "crosses_concept": false,
-      "line": 798,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
     }
   ],
   "skill": {
     "path": ".claude/skills/guard-design/SKILL.md",
-    "body": "---\nname: guard-design\ndescription: \"Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly.\"\nmetadata:\n  type: concept-skill\n  version: \"2.8\"\n  last-update: dc9cab2a8d18984fa7e1dcfb680d6bc98deb2274\n---\n\n# Guard design\n\nRead this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),\nits merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,\nwith `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.\n\nOut of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.\n\nThe approval guard reads Bash text through `apps/maestro/src/core/shell-commands.ts`, which splits it into the simple commands\nit would run, with quoting removed. It is not a shell: variables, globs and aliases stay as written. Its `inlineProgramText`\n(the program passed to `node -e` and the like) feeds every judge that reads program text. Keep it free of imports.\n\n## Three rules, from the first design\n\n1. **Fail closed.** When text cannot be judged with certainty, judge the whole text or refuse it. Never guess.\n   `repl-code.ts` names the constructs it cannot resolve and the guards refuse them. The channel guard denies an unparseable payload.\n2. **Judge by effect and target path.** A Write, Edit or MultiEdit is judged by its target path only; its text is never scanned.\n   A Bash or REPL call is judged by what it runs. Words inside a file are not the threat.\n3. **Trust nothing by name or location outside the guard's own folder.** A file a session can write is never trusted because\n   of what it is called or where it sits. Trust needs byte equality with a reference the session cannot write.\n\n## Bypasses the 228 review found\n\nFour review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed.\n\n| # | Bypass | Rule that closed it | Where |\n| --- | --- | --- | --- |\n| 1 | A lookalike of the epic CLI, trusted by its file name | A shipped script counts as the plugin's own only when its bytes equal a trusted copy AND it sits in a trusted place. The name is never enough. A local-directory marketplace's source folder has its own rule, below. | `isRealShippedScript`, `sourceScriptFolders` (task 260) |\n| 2 | Comment markers inside string literals fool the comment stripping | Strip only comments that are certainly comments, per language. A text with a template literal, triple-quoted string, heredoc or backslash-continued line is not stripped at all. | `withoutComments` |\n| 3 | A copy of the CLI trusted from an ancestor folder | Trusted places are the guard's own folder, its parent, its `lib` sibling and the installed plugin's scripts folder. Never a folder further up: the project root is writable. | `realScriptPlaces` |\n| 4 | A line comment ended by a lone carriage return, U+2028 or U+2029 | Those end a JS or Python line comment, but the line regexes see only the newline. A text containing any of them is judged whole, never stripped. | `withoutComments` |\n| 5 | Blanking stored text (a commit message, PR body) hides a name the shell would still read as an end-of-options `--`, or a message flag spelled differently from its meaning (`-Fm` is a file flag) | Blank only behind an allowlist of plain words; any word the shell could read as `--` (quoted, escaped, `$'..'`, braces, variable) stops the blanking. Blank only the stored text, never the command around it. A flag cluster counts as a message flag by meaning, not by spelling. | `maestro-secret-guard.js` stored-text blanking, `PLAIN_WORD` (`240`) |\n| 6 | A worktree's `.git` file repointed at another worktree's admin folder, so a sandbox-excluded helper acts on the wrong branch | Find the admin folder by its `gitdir` back-pointer and commondir, never by the `.git` file's path alone. Run every git call with explicit `--git-dir`/`--work-tree`. The helper's identity comes only from the exact command text (task number, worktree real path), never from cwd, env or extra argv. | `advance-branch` (task 218) |\n| 7 | A worker renames an ancestor folder of the excluded helper (`<wt>/.claude`, or any writable parent), plants its own script at the excluded path and has it run outside the sandbox | A sandbox-excluded command must name a file where no worker can write or rename at ANY level: the installed plugin, never the worktree. A read-only bind does not stop a rename of the parent. Prepare grants the exclusion only when no worker-writable root holds the file (the working folder, temp folders, `allowWrite` and `additionalDirectories` from every settings source, the worktrees' parent). The shared `.git` and main's merged local settings are also writable to the worker (probe record below), so this check reads only what prepare can read. | `advanceHelperFor` (task 218); found by a host probe under bwrap |\n| 8 | A worker-writable folder swapped for a link after a per-component check, so a write, copy or removal by path lands outside the worktree (prepare, `310`) | Each act goes through a folder opened no-follow and confirmed by its descriptor, then acts through that descriptor, never by path. A file opens without truncation and must be regular with one link; copies use `O_EXCL`. See the section below. | `worktree-footprint.ts` no-follow primitives (`310`) |\n| 9 | A COPY flag spelled with quotes or a backslash, so the checker and buildkit read different flags: buildkit's `extractBuilderFlags` lets a backslash escape inside single quotes, `parseWords` does not | Accept only plain flags (`--name` or `--name=value`, no quote, backslash or whitespace) and refuse anything else. Do not port buildkit's lexer. Closed by the plain-flags rule in `checkDockerfileFragment` (`286`). | `checkDockerfileFragment` (`286`) |\n\n**Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.\n\n**Directory-marketplace source (`260`, widened in 0.16.89).** A script run from the marketplace's source folder is trusted only against an installed cache copy (`sourceFolderTrust`). Two cache copies count: the one `installed_plugins.json` records, and the one for the version in the source's own `plugin.json` (`sourceVersionCache`), because a plugin update builds the new cache folder but leaves the record on the old one. Keep both limits:\n\n- The source's version is session-writable text, so it only chooses a folder: a plain version name, beside the recorded install. Byte equality still decides.\n- The script and every file in its `lib` must match the SAME copy, never a mix of two.\n\n**Hidden user settings withhold the helper (`309`).** `advanceHelperFor` reads the user settings files (`settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`) through `maestro-task-status.cjs user-settings`, one file at a time. A file the sandbox hides makes prepare write no helper entry and print `advanceWhy`, never an empty read. The per-file rule: a sandboxed ENOENT is `absent` only when the MAIN checkout's `.claude/settings.local.json` lists that file in `sandbox.filesystem.allowRead` (a worktree's copy does not count); otherwise it is `hidden`. Outside the sandbox nothing changes. If the `user-settings` spawn fails, every file counts as hidden.\n\n## A sandbox-excluded command that writes into a worker-writable tree (`310`)\n\nPrepare (`worker-worktree`) runs unsandboxed and writes, copies and removes inside an existing worktree a worker may have changed. A per-component check followed by an act by path is a time-of-check/time-of-use race: a worker swaps a parent folder for a link between the two. The rule:\n\n- **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree.\n- **Refuse hard links.** A file must have one link (`nlink === 1`), or a worker can write through a second name.\n- **Copies are exclusive.** `O_EXCL` on every copy, so an existing target is never followed or overwritten.\n- **Refuse, never follow.** A link at any level, or a `.git` naming another admin folder, ends the run NOT ready with the path named. Nothing is written after the first refusal.\n- **Git paths come from outside the worktree.** The admin folder is found from the main checkout by its `gitdir` back-pointer (`worktreeAdminFor`). `maestro-advance-branch.cjs` keeps its own copy of that resolution on purpose: the excluded helper must be self-contained, so it names no other script (row 7).\n\n**Why this is not a text check.** The guard does not read the content a worker wrote into the worktree; it checks where the act lands at the moment it lands. That is why the fd-pinned act, not the earlier check, carries the safety.\n\n## The one merge judged as a commit stop (`297`)\n\nThe landing gate asks for a merge record for every `git merge`, with one exception: a recorded, unfinished worker (Docker, or a host worker since `315`), in its merge\nturn, merging the handed default-branch commit into its own task branch. That step makes a commit on the task branch, so it needs the\ncommit record for the branch's current commit. The rule is `apps/maestro/src/core/merge-turn-gate.ts`, in two pure halves:\n\n- `parseHandedMerge` matches the raw command text: one Bash call holding only `git -C <absolute folder> merge <full commit id>`, with at\n  most `--no-ff` and `--no-edit`. It does not use `shell-commands.ts`, which leaves variables and globs as written and drops\n  output redirections. `-C` is required, so the folder is judged from the text and not from a reported working directory.\n- `decideHandedMerge` compares facts: container, the turn's task and commit, the folder against the task's own worktree (never the main checkout, by real path and by git directory), the branch HEAD is on,\n  that git resolves the id to itself, no `refs/replace/` ref, and no git setting that changes a plain merge (`branch.<task>.mergeOptions`, `pull.twohead`, `merge.default`). A fact that cannot be read is null and never passes.\n- A container can show an old `state.json` (`221`), and the turn changes while a worker runs. With a stale view a missing turn is not taken as final: the merge stays refused, and the refusal says to relaunch with `--resume` instead of asking for an approval.\n- **Host worker (`315`).** The same exception, for a host worker's task (`isHostTaskWorker`: recorded, unfinished, merge runtime host). The Linux sandbox cannot set `refs/heads/task-NNN`, so the worker may be on the branch OR on a HEAD detached exactly at its branch's tip (`headCommit === branchTip`, both read by git in the task's own worktree). The branch then moves by the `218` advance-branch helper, a fast-forward. A host worker's approvals stay the user's: `approvalRoute` is `manager-judges` only for a container.\n\nThe hook (`landingVerdict`) only supplies the git runner, the epic's turn and the session's task, and only for a call whose single\nlanding stop is a merge. It replaces the stop it looks up, so a commit record is never read for a merge stop. A refused merge in the turn names the one accepted command.\n\n**Limit.** A worker can write the epic's `state.json`, so it can forge the turn. A forged turn can at most let it merge some commit into its\nown task branch, which its commit approval already lets it fill with anything. It never reaches the merge stop: landing still needs the merge record for the new commit.\nA conflict is finished with `git commit` (HEAD has not moved, so the same record covers it); `git merge --continue` stays a merge stop.\nA custom merge driver named in `.gitattributes` and a `pre-merge-commit` hook still take part in that merge: projects use both (lockfiles), and their effect stays on the worker's own branch.\nA worktree folder whose path holds both a single quote and a character that expands in double quotes has no accepted spelling.\n\n## Shell stdin is judged per source (`213`)\n\nThe one shell walker (`shellRuns`, `approval-guard.ts`) serves the approval check and the landing check. A shell given no script reads its input, so `shellStdin` yields the text of each source: here-documents, input file names, and text piped in (`echo '<command>' | bash`).\n\n- Each source is judged on its own **and** joined. A joined-only reading loses a deny when one source ends in a backslash; a split-only reading misses a command cut over two here-strings.\n- An option's value (`-o pipefail`) is not a script. `-s` before the script word makes the rest arguments, not a script.\n- Extend `shellStdin`, never a second stdin reader.\n\n## Accepted limits\n\nThese are known and accepted. Do not fix them by adding a name or path exemption; state them where a refusal or doc needs them.\n\n| Limit | Why it stays |\n| --- | --- |\n| A command built from pieces at run time (concatenation, variables, `join`) | It cannot be resolved without running it. |\n| Code a test runner executes without naming its file | The guard judges named files only. |\n| A script run directly (`./run.sh`) rather than through an interpreter | The guard reads a file only when an interpreter runs it (node, bash, python and the like); a file executed directly is not read. |\n| A path containing a dollar sign | The guard fails open for it (hooks.md lists it). |\n| A shipped script is writable by the session, so it can change between check and run (task 260) | Only the installed cache copies are the reference, and the source folder is writable. |\n| Writable folders are read from settings at prepare time only; `--add-dir` or `/add-dir` at launch or mid-session is not seen. Claude Code also merges main's `settings.local.json` into a worktree session at start (observed), so a grant added there after prepare is open to the worker (inferred, not tested) | Settings are the only grant source readable before launch. Prepare fails closed on what it can read. Neither is a boundary: see the probe record below. |\n| The excluded helper's path names the plugin version, so a plugin update stops it until prepare runs again | Fail closed: nothing runs from a stale path. |\n| A symlink swapped in after the helper's checks can take one fixed reflog line (macOS) | Git appends through a symlink, but the line is fixed text with a fixed identity, so nothing the worker wrote is logged. |\n| macOS has no `/proc`, so each prepare act goes by path. A device/inode comparison narrows the race but does not close it (`310`) | Use a Docker worker where it matters. |\n| The folders ABOVE the worktree are trusted: the expected path is `realpath(dirname(wt))+basename(wt)`, so a worker that can rename the worktrees' parent is not defended against (`310`) | The same assumption as row 7. |\n| Sources in main are read by path, so a host worker can stage only content it can already read (`310`) | Host workers are not isolated (probe record). |\n| Filter drivers set in a worktree's `config.worktree` (when `extensions.worktreeConfig` is on) are not neutralised by the `-c` flags (`310`) | Follow-up, not fixed. |\n| `teardownRunFiles` (`284`) misses a file reached only through another file, a runner file not on its list, a path the program builds itself, an interpreter or build given only the folder, a folder search that runs what it finds, a path held whole in a variable set outside the command, or a bare glob | A text check that asks the user before a Docker branch merges, not a boundary. Limits and what to do: `task-queue`'s `sub-concepts/landing.md`, \"Worktree teardown (`284`)\". |\n| A Docker worker can hide a changed tracked file from `git status` (assume-unchanged or skip-worktree, through its writable worktree index), so a clean check does not prove the files are the committed ones | Why the teardown never executes a file from its worktree (`284`). Reasoned from the mount code and git's documented behaviour; not reproduced. |\n\n## Host worker isolation: probe record (2026-12-11)\n\nThe one home for what the host-worker probe found. `task-queue`, `maestro-architecture` and `workers-and-landing` link here.\n\n**Verdict:** a host worker is not isolated from the main checkout. Its sandbox does not keep it to its own worktree. Use a Docker worker when isolation matters (its read-only mount is the isolation). Published wording: `plugins/maestro/skills/maestro-install/references/sandbox.md`, \"A host worker is not isolated from the main checkout\".\n\n**Platform and date:** Linux, the Claude Code version of 2026-12-11. May change. macOS not tested.\n\n**Setup:** a throwaway worktree (`maestro-task-991` in rounds 1 and 2, `maestro-task-992` in round 3) with its `settings.local.json` narrowed, and a session started inside it with the user's login. Round 2 ran with the guardrails hook off so the sandbox answered. Records: `.claude/epics/containerized-workers/probe-291/` (`result.md`, `result2.md`, `round3-results/`).\n\n### Observed\n\n| Finding | Evidence |\n| --- | --- |\n| The worktree session loads main's `settings.local.json` as well as its own, and merges the lists. The narrowed worktree file did not narrow the sandbox. | Both files' markers in the displayed write list (round 3); round 1. |\n| Claude Code grants the whole common `.git`, with no settings entry naming it. `git update-ref refs/heads/main`, a new branch and a new file in `MAIN/.git` all succeeded. | Round 2. The displayed write list held `MAIN/.git` and `~/gits`. |\n| Main's source files were writable from the shell and the Write tool, through the `~/gits` grant. | Round 2 (A5, A6). |\n| `.git/hooks`, `.git/config` and `.claude/scripts` stayed read-only. | Round 2 mount list. The source was not shown: see Unproven. |\n| Reads of main work. The shared-record folders (`maestro-tasks`, `epics`, `maestro_sessions`, `maestro-metrics`, `logs`, `channels`) are writable, and the claim file lands in main's `claims/`. | Round 2. |\n| `git commit` on the task branch fails with `fatal: couldn't set 'refs/heads/task-991'`. The granted ref is its own bind mount. The detached-HEAD plus `advance-branch` fallback was not run. | Round 2. See `task-claims.md` (`218`, `293`). |\n| `just verify` with `allowAllUnixSockets` off: one failure, a test writing a hardcoded `/tmp` path (EROFS). No socket failures. | Round 2. |\n| An `Edit(...)` allow rule for a folder is also a sandbox write grant: the folder joined the write list, and the shell and the Write tool both wrote it. | Round 1. |\n| `denyWrite` on the main checkout and `MAIN/.git` refuses shell writes to main's ref, new branches and `.git`. It does not bind the Write tool, which still wrote into `MAIN/.claude/epics`. | Round 3. |\n| Permission denies `Edit(//MAIN/apps/**)` refused the Write tool and a Bash `touch` naming the path. | Round 3. |\n| `--setting-sources user,project` drops both local files, the worktree's included. The whole `.git` grant stays. | Round 3, displayed write list. |\n| Another repository under `~/gits` stayed writable. | Round 3. |\n| An empty, read-only `.git/config.lock` appeared in main. It is the sandbox placeholder for a protected name, left by sandboxed worktree sessions. | Round 2 side finding. |\n| A worktree agent's channel file was written under `WT/.claude/channels/session-<id>/`, not main's. The session folder in the worktree is the intended design (`074`). The channel path is a separate bug, not part of this record. | Round 2. |\n\nThe worktree's own `settings.local.json` commit grant (`218`) is not a boundary. Claude Code's `.git` grant does not come from that file.\n\n### Inferred (not probed)\n\n- Claude Code merges main's `settings.local.json` at session start, so a grant added to main's file after prepare reaches the worker. Prepare reads main's local settings once, when it seeds the worktree file. Only the merged write list was seen, not the merge itself.\n\n### Unproven\n\n- That Claude Code itself protects `.claude/scripts`. Maestro's own `denyWrite` names `.claude/scripts` too, so the probe cannot tell the two apart. The same goes for the source of the `.git/hooks` and `.git/config` read-only binds.\n\n### Not tested\n\n- macOS.\n- Whether main's `excludedCommands` are merged into a host worker session. The seed copies them into the worktree file (`204`), so count on them being there.\n- Denying only named existing paths (main's source folders, `refs/heads/main`, `HEAD`, `packed-refs`) while the shared records and the task's git paths stay open. It would guard against accidents, not isolate.\n- Scripts and interpreters under `Edit(...)` permission denies. Only the Write tool and a `touch` were tried, so these denies are not a shell barrier.\n- The detached-HEAD commit with the `advance-branch` helper inside this probe.\n- Claude Code versions other than 2026-12-11.\n\n### Rejected approaches (do not retry)\n\n| Approach | Result | Round |\n| --- | --- | --- |\n| Narrow the worktree's `settings.local.json` to the task's own grants | Main's grants still reached the sandbox write list. The file does not decide the sandbox. The file was verified unchanged on disk. | 1 |\n| `denyWrite` on the main checkout and `MAIN/.git` | Overrides every narrower allow beneath it. The shared records became read-only from the shell, and `worktrees/<wt>` too, so `git add` and the commit failed. The Write tool still wrote. | 3 |\n| `--setting-sources user,project` | Drops both local files, but the whole `.git` grant stays. | 3 |\n| `Edit(...)` allow rules to keep a folder narrow | An allow rule is a sandbox write grant, so it widens rather than limits. | 1 |\n| `Edit(...)` permission denies on main as a shell barrier | Refused the Write tool and a `touch`. Scripts and interpreters were not tested. | 3 |\n\nConsequence: task 291 is documentation only: no change to the prepare command, the commit grant or any guard. A new probe is needed before any of the rejected approaches, or the untested ones, is retried.\n\n## Testing a guard change\n\n1. **Adversarial review first, before any test is written.** Take each rule above and try to bypass the change with a new\n   spelling, location or name. A reviewer who did not write the change does this.\n2. **Build fixtures from pieces.** A test file that contains a protected string (a manager-only subcommand, a key path) is\n   itself judged by the guard. Assemble the string at test time, e.g. `[\"epic\", \"approve\"].join(\" \")`.\n3. **Add a real-hook spawn test.** Run the installed hook script as a child process with the JSON payload on stdin and assert\n   its decision. Existing examples: `approval-guard-228-real-cli.test.ts` and `approval-guard-260-hook.test.ts` under `apps/maestro/test/core/`.\n4. **One test per bypass row.** Each row in the table above gets a regression test that fails without its rule.\n5. **A sandbox-excluded helper is tested like a guard.** It runs outside the sandbox, so its tests must cover a worker-writable `.git` file, a repointed admin back-pointer, a planted script at the excluded path, a renamed ancestor folder holding a planted script, and extra or differing arguments, each refused. Also assert that the grant is withheld when a worker-writable settings root holds the helper.\n6. **A shipped-script change is a plugin change.** Trust is byte equality with an installed copy, so editing a shipped\n   script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).\n\n## Do not\n\n- Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3 and the directory-marketplace rule (`260`).\n- Do not let a text check be the only layer for a manager-only rule. The epic CLI's session check is the stronger layer.\n- Do not strip a comment from a text the rule for row 2 or row 4 says to judge whole.\n- Do not place a sandbox-excluded command's file in any folder a worker can write or rename at any level, including the worktree's ancestors.\n",
-    "contentHash": "sha256:54b9400d7f2d25167e2346ddf09f5769665dff56578f5f4fe28936fcb108e97d"
+    "body": "---\nname: guard-design\ndescription: \"Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly.\"\nmetadata:\n  type: concept-skill\n  version: \"2.9\"\n  last-update: 151336ae9ccfd5939637cccc67c6e46aa2b32361\n---\n\n# Guard design\n\nRead this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),\nits merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,\nwith `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.\n\nOut of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.\n\nThe approval guard reads Bash text through `apps/maestro/src/core/shell-commands.ts`, which splits it into the simple commands\nit would run, with quoting removed. It is not a shell: variables, globs and aliases stay as written. Its `inlineProgramText`\n(the program passed to `node -e` and the like) feeds every judge that reads program text. Keep it free of imports.\n\n## Three rules, from the first design\n\n1. **Fail closed.** When text cannot be judged with certainty, judge the whole text or refuse it. Never guess.\n   `repl-code.ts` names the constructs it cannot resolve and the guards refuse them. The channel guard denies an unparseable payload.\n2. **Judge by effect and target path.** A Write, Edit or MultiEdit is judged by its target path only; its text is never scanned.\n   A Bash or REPL call is judged by what it runs. Words inside a file are not the threat.\n3. **Trust nothing by name or location outside the guard's own folder.** A file a session can write is never trusted because\n   of what it is called or where it sits. Trust needs byte equality with a reference the session cannot write.\n\n## Bypasses the 228 review found\n\nFour review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed.\n\n| # | Bypass | Rule that closed it | Where |\n| --- | --- | --- | --- |\n| 1 | A lookalike of the epic CLI, trusted by its file name | A shipped script counts as the plugin's own only when its bytes equal a trusted copy AND it sits in a trusted place. The name is never enough. A local-directory marketplace's source folder has its own rule, below. | `isRealShippedScript`, `sourceScriptFolders` (task 260) |\n| 2 | Comment markers inside string literals fool the comment stripping | Strip only comments that are certainly comments, per language. A text with a template literal, triple-quoted string, heredoc or backslash-continued line is not stripped at all. | `withoutComments` |\n| 3 | A copy of the CLI trusted from an ancestor folder | Trusted places are the guard's own folder, its parent, its `lib` sibling and the installed plugin's scripts folder. Never a folder further up: the project root is writable. | `realScriptPlaces` |\n| 4 | A line comment ended by a lone carriage return, U+2028 or U+2029 | Those end a JS or Python line comment, but the line regexes see only the newline. A text containing any of them is judged whole, never stripped. | `withoutComments` |\n| 5 | Blanking stored text (a commit message, PR body) hides a name the shell would still read as an end-of-options `--`, or a message flag spelled differently from its meaning (`-Fm` is a file flag) | Blank only behind an allowlist of plain words; any word the shell could read as `--` (quoted, escaped, `$'..'`, braces, variable) stops the blanking. Blank only the stored text, never the command around it. A flag cluster counts as a message flag by meaning, not by spelling. | `maestro-secret-guard.js` stored-text blanking, `PLAIN_WORD` (`240`) |\n| 6 | A worktree's `.git` file repointed at another worktree's admin folder, so a sandbox-excluded helper acts on the wrong branch | Find the admin folder by its `gitdir` back-pointer and commondir, never by the `.git` file's path alone. Run every git call with explicit `--git-dir`/`--work-tree`. The helper's identity comes only from the exact command text (task number, worktree real path), never from cwd, env or extra argv. | `advance-branch` (task 218) |\n| 7 | A worker renames an ancestor folder of the excluded helper (`<wt>/.claude`, or any writable parent), plants its own script at the excluded path and has it run outside the sandbox | A sandbox-excluded command must name a file where no worker can write or rename at ANY level: the installed plugin, never the worktree. A read-only bind does not stop a rename of the parent. Prepare grants the exclusion only when no worker-writable root holds the file (the working folder, temp folders, `allowWrite` and `additionalDirectories` from every settings source, the worktrees' parent). The shared `.git` and main's merged local settings are also writable to the worker (probe record below), so this check reads only what prepare can read. | `advanceHelperFor` (task 218); found by a host probe under bwrap |\n| 8 | A worker-writable folder swapped for a link after a per-component check, so a write, copy or removal by path lands outside the worktree (prepare, `310`) | Each act goes through a folder opened no-follow and confirmed by its descriptor, then acts through that descriptor, never by path. A file opens without truncation and must be regular with one link; copies use `O_EXCL`. See the section below. | `worktree-footprint.ts` no-follow primitives (`310`) |\n| 9 | A COPY flag spelled with quotes or a backslash, so the checker and buildkit read different flags: buildkit's `extractBuilderFlags` lets a backslash escape inside single quotes, `parseWords` does not | Accept only plain flags (`--name` or `--name=value`, no quote, backslash or whitespace) and refuse anything else. Do not port buildkit's lexer. Closed by the plain-flags rule in `checkDockerfileFragment` (`286`). | `checkDockerfileFragment` (`286`) |\n| 10 | A git common dir (`commondir`) in a worktree's admin folder points at another repository, so git reads its config and objects there | Verify the checkout's common dir against main's own admin folder (`verifiedCheckouts`). A `commondir` that points elsewhere refuses the run. | `verifiedCheckouts` (`289`) |\n| 11 | A forged main: a folder that copies main's `.git` shape is taken as main, so the run acts on it | Main is the checkout whose `.git` is a real folder, and each worktree is trusted only by its admin folder's `gitdir` back-pointer. Anything else is refused, not treated as main. | `hardenExcludedRun`, `verifiedCheckouts` (`289`) |\n| 12 | Shell spellings of git (quotes, `$'...'`, backslashes, globs, `$` in a word, an alias or an external subcommand) hide what git is asked to do | The shell tokenizer refuses what it cannot read with certainty (command substitution, process substitution, a parameter, a glob in a git word). `GIT_COMMANDS` is a built-in allowlist: an alias or external command is refused. | `shellGitPlan`, `GIT_COMMANDS` (`289`) |\n| 13 | Command-line config (`git -c key=value`, `GIT_CONFIG_*`) overrides the pinned hardening (hooks, filters, editor, protocols) | `-c` is accepted only for the `SAFE_CLI_CONFIG` keys. Every other use refuses. The hardening is set in the env (`safeGitEnv`), never by `--git-dir`/`--work-tree` on each call, so a later flag cannot undo it. | `gitGlobalOptions`, `safeGitEnv` (`289`) |\n| 14 | A repo config alias, pager or `protocol.<name>.allow`, or a program key (`*.path`, `*.command`), runs a program on the excluded run | `programOverrides` neutralises alias, pager and protocol keys. A program key git reads first-wins that cannot be turned off refuses the run (`FIRST_WINS`, `remote.*.uploadpack`/`receivepack`/`vcs`). `driverOverrides` covers filter, merge and diff drivers. | `programOverrides`, `driverOverrides` (`289`) |\n| 15 | An excluded command's scratch folder for git objects sits in a worker-writable temp, so a race plants `info/alternates` or a linked fan-out folder | The scratch folder is made only outside every session-writable root (TMPDIR always counts), owned by the user, mode 0700, not a link. Main's objects are a read-only alternate. With no qualifying parent the preview blocks (`merges=unknown`). | `makeScratchObjects`, `scratchObjectsRefusal` (`212`, `289`) |\n| 16 | A link on a candidate scratch parent's path is followed before its checks run | Check each component with `untrustedLinkOn` before use: the candidate itself may not be a link; a link above it must be root's, in a root-owned folder. Re-check after `mkdtemp`. | `untrustedLinkOn` (`289`) |\n| 17 | A helper found through `PATH` runs inside an excluded run | An excluded run starts a helper only by absolute path, and only when root owns it and its folder (`rootOwnedProgramRefusal`). `/usr/bin/getconf` is the only such helper. | `rootOwnedProgramRefusal`, `darwinScratchParents` (`289`) |\n\n**Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.\n\n**Directory-marketplace source (`260`, widened in 0.16.89).** A script run from the marketplace's source folder is trusted only against an installed cache copy (`sourceFolderTrust`). Two cache copies count: the one `installed_plugins.json` records, and the one for the version in the source's own `plugin.json` (`sourceVersionCache`), because a plugin update builds the new cache folder but leaves the record on the old one. Keep both limits:\n\n- The source's version is session-writable text, so it only chooses a folder: a plain version name, beside the recorded install. Byte equality still decides.\n- The script and every file in its `lib` must match the SAME copy, never a mix of two.\n\n**Hidden user settings withhold the helper (`309`).** `advanceHelperFor` reads the user settings files (`settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`) through `maestro-task-status.cjs user-settings`, one file at a time. A file the sandbox hides makes prepare write no helper entry and print `advanceWhy`, never an empty read. The per-file rule: a sandboxed ENOENT is `absent` only when the MAIN checkout's `.claude/settings.local.json` lists that file in `sandbox.filesystem.allowRead` (a worktree's copy does not count); otherwise it is `hidden`. Outside the sandbox nothing changes. If the `user-settings` spawn fails, every file counts as hidden.\n\n## A sandbox-excluded command that writes into a worker-writable tree (`310`)\n\nPrepare (`worker-worktree`) runs unsandboxed and writes, copies and removes inside an existing worktree a worker may have changed. A per-component check followed by an act by path is a time-of-check/time-of-use race: a worker swaps a parent folder for a link between the two. The rule:\n\n- **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree.\n- **Refuse hard links.** A file must have one link (`nlink === 1`), or a worker can write through a second name.\n- **Copies are exclusive.** `O_EXCL` on every copy, so an existing target is never followed or overwritten.\n- **Refuse, never follow.** A link at any level, or a `.git` naming another admin folder, ends the run NOT ready with the path named. Nothing is written after the first refusal.\n- **Git paths come from outside the worktree.** The admin folder is found from the main checkout by its `gitdir` back-pointer (`worktreeAdminFor`). `maestro-advance-branch.cjs` keeps its own copy of that resolution on purpose: the excluded helper must be self-contained, so it names no other script (row 7).\n\n**Why this is not a text check.** The guard does not read the content a worker wrote into the worktree; it checks where the act lands at the moment it lands. That is why the fd-pinned act, not the earlier check, carries the safety.\n\n## The one merge judged as a commit stop (`297`)\n\nThe landing gate asks for a merge record for every `git merge`, with one exception: a recorded, unfinished worker (Docker, or a host worker since `315`), in its merge\nturn, merging the handed default-branch commit into its own task branch. That step makes a commit on the task branch, so it needs the\ncommit record for the branch's current commit. The rule is `apps/maestro/src/core/merge-turn-gate.ts`, in two pure halves:\n\n- `parseHandedMerge` matches the raw command text: one Bash call holding only `git -C <absolute folder> merge <full commit id>`, with at\n  most `--no-ff` and `--no-edit`. It does not use `shell-commands.ts`, which leaves variables and globs as written and drops\n  output redirections. `-C` is required, so the folder is judged from the text and not from a reported working directory.\n- `decideHandedMerge` compares facts: container, the turn's task and commit, the folder against the task's own worktree (never the main checkout, by real path and by git directory), the branch HEAD is on,\n  that git resolves the id to itself, no `refs/replace/` ref, and no git setting that changes a plain merge (`branch.<task>.mergeOptions`, `pull.twohead`, `merge.default`). A fact that cannot be read is null and never passes.\n- A container can show an old `state.json` (`221`), and the turn changes while a worker runs. With a stale view a missing turn is not taken as final: the merge stays refused, and the refusal says to relaunch with `--resume` instead of asking for an approval.\n- **Host worker (`315`).** The same exception, for a host worker's task (`isHostTaskWorker`: recorded, unfinished, merge runtime host). The Linux sandbox cannot set `refs/heads/task-NNN`, so the worker may be on the branch OR on a HEAD detached exactly at its branch's tip (`headCommit === branchTip`, both read by git in the task's own worktree). The branch then moves by the `218` advance-branch helper, a fast-forward. A host worker's approvals stay the user's: `approvalRoute` is `manager-judges` only for a container.\n\nThe hook (`landingVerdict`) only supplies the git runner, the epic's turn and the session's task, and only for a call whose single\nlanding stop is a merge. It replaces the stop it looks up, so a commit record is never read for a merge stop. A refused merge in the turn names the one accepted command.\n\n**Limit.** A worker can write the epic's `state.json`, so it can forge the turn. A forged turn can at most let it merge some commit into its\nown task branch, which its commit approval already lets it fill with anything. It never reaches the merge stop: landing still needs the merge record for the new commit.\nA conflict is finished with `git commit` (HEAD has not moved, so the same record covers it); `git merge --continue` stays a merge stop.\nA custom merge driver named in `.gitattributes` and a `pre-merge-commit` hook still take part in that merge: projects use both (lockfiles), and their effect stays on the worker's own branch.\nA worktree folder whose path holds both a single quote and a character that expands in double quotes has no accepted spelling.\n\n## Shell stdin is judged per source (`213`)\n\nThe one shell walker (`shellRuns`, `approval-guard.ts`) serves the approval check and the landing check. A shell given no script reads its input, so `shellStdin` yields the text of each source: here-documents, input file names, and text piped in (`echo '<command>' | bash`).\n\n- Each source is judged on its own **and** joined. A joined-only reading loses a deny when one source ends in a backslash; a split-only reading misses a command cut over two here-strings.\n- An option's value (`-o pipefail`) is not a script. `-s` before the script word makes the rest arguments, not a script.\n- Extend `shellStdin`, never a second stdin reader.\n\n## Accepted limits\n\nThese are known and accepted. Do not fix them by adding a name or path exemption; state them where a refusal or doc needs them.\n\n| Limit | Why it stays |\n| --- | --- |\n| A command built from pieces at run time (concatenation, variables, `join`) | It cannot be resolved without running it. |\n| Code a test runner executes without naming its file | The guard judges named files only. |\n| A script run directly (`./run.sh`) rather than through an interpreter | The guard reads a file only when an interpreter runs it (node, bash, python and the like); a file executed directly is not read. |\n| A path containing a dollar sign | The guard fails open for it (hooks.md lists it). |\n| A shipped script is writable by the session, so it can change between check and run (task 260) | Only the installed cache copies are the reference, and the source folder is writable. |\n| Writable folders are read from settings at prepare time only; `--add-dir` or `/add-dir` at launch or mid-session is not seen. Claude Code also merges main's `settings.local.json` into a worktree session at start (observed), so a grant added there after prepare is open to the worker (inferred, not tested) | Settings are the only grant source readable before launch. Prepare fails closed on what it can read. Neither is a boundary: see the probe record below. |\n| The excluded helper's path names the plugin version, so a plugin update stops it until prepare runs again | Fail closed: nothing runs from a stale path. |\n| A symlink swapped in after the helper's checks can take one fixed reflog line (macOS) | Git appends through a symlink, but the line is fixed text with a fixed identity, so nothing the worker wrote is logged. |\n| macOS has no `/proc`, so each prepare act goes by path. A device/inode comparison narrows the race but does not close it (`310`) | Use a Docker worker where it matters. |\n| The folders ABOVE the worktree are trusted: the expected path is `realpath(dirname(wt))+basename(wt)`, so a worker that can rename the worktrees' parent is not defended against (`310`) | The same assumption as row 7. |\n| Sources in main are read by path, so a host worker can stage only content it can already read (`310`) | Host workers are not isolated (probe record). |\n| Filter drivers set in a worktree's `config.worktree` (when `extensions.worktreeConfig` is on) are not neutralised by the `-c` flags (`310`) | Follow-up, not fixed. |\n| `teardownRunFiles` (`284`) misses a file reached only through another file, a runner file not on its list, a path the program builds itself, an interpreter or build given only the folder, a folder search that runs what it finds, a path held whole in a variable set outside the command, or a bare glob | A text check that asks the user before a Docker branch merges, not a boundary. Limits and what to do: `task-queue`'s `sub-concepts/landing.md`, \"Worktree teardown (`284`)\". |\n| A Docker worker can hide a changed tracked file from `git status` (assume-unchanged or skip-worktree, through its writable worktree index), so a clean check does not prove the files are the committed ones | Why the teardown never executes a file from its worktree (`284`). Reasoned from the mount code and git's documented behaviour; not reproduced. |\n| `NODE_OPTIONS` preload in an excluded run's env | Follow-up; the env is not sanitised for it (`289`) |\n| `render` follows `maestro.json` (the config is trusted, not verified) | Follow-up; the config is the project's own (`289`) |\n| The installer writes by path, so a link swapped in between its check and its write can redirect the write | Follow-up; a Docker worker is the isolation for this (`289`) |\n| Template `!` skill-load commands are not pinned | Follow-up (`289`) |\n| The list-then-run config race: git lists the config, then a worker edits it before the run | Accepted; the run reads the config it listed in the same run (`289`) |\n| Git under `pnpm` or `make` is hardened by env, not pinned to a checkout | Accepted; hardened, not pinned (`289`) |\n| A mid-string `cd` in a shell string | Not proven; refused where the tokenizer sees it (`289`) |\n| `*.path` config keys | Accepted; a program key git reads first-wins is refused (row 14) (`289`) |\n| Git called from a project script runs pinned by env only | Accepted (`289`) |\n| `HOME`, `CLAUDE_CONFIG_DIR` and `XDG_RUNTIME_DIR` in an excluded run's env choose which user settings and which scratch candidate are read | Accepted; these are the run's own environment (`289`) |\n| `pager`, `config.worktree` alias, `packObjectsHook`, `help.browser` and `diffFilter` are not proven live | Accepted until probed (`289`) |\n\n## Pinned-run refusal contract (`289`)\n\nA refused git call in a pinned run takes the call's own failure path. It never runs, and it never returns a lost outcome.\n\n| Call | What a refusal does |\n| --- | --- |\n| `spawnSync` | Returns status `1`, `error` set, the reason in `stderr`. Never throws. |\n| `spawn`, `exec`, `execFile` | Start a node child that prints the reason and exits `1`; the callback or `exit` event gets the failure. |\n| `execSync`, `execFileSync` | Throw `PinnedRefusal`. |\n| A verify | A refused verify is `verify-failed`, never a silent pass. |\n\nRule: an excluded run is hardened by its environment (`safeGitEnv`), not by `--git-dir`/`--work-tree` on each call.\n\n## Scratch objects for a merge preview (`212`, `289`)\n\n- `SCRATCH_OBJECTS` marks a spawn whose git object folder is a scratch folder. Main's objects are a read-only alternate.\n- `makeScratchObjects` tries candidates in order: the darwin temp then cache (from root-owned `/usr/bin/getconf` only), then `XDG_RUNTIME_DIR`, then `/run/user/<uid>`.\n- Each candidate must pass `untrustedLinkOn` (row 16), be owned by the user with no group or other write, and lie outside every session-writable root. TMPDIR always counts as one. Then `mkdtemp(maestro-plan-)` and re-check.\n- No qualifying parent refuses. The merge preview shows `BLOCKER the merge preview is not run` with `merges=unknown`. It never falls back to the repository.\n\n## Host worker isolation: probe record (2026-12-11)\n\nThe one home for what the host-worker probe found. `task-queue`, `maestro-architecture` and `workers-and-landing` link here.\n\n**Verdict:** a host worker is not isolated from the main checkout. Its sandbox does not keep it to its own worktree. Use a Docker worker when isolation matters (its read-only mount is the isolation). Published wording: `plugins/maestro/skills/maestro-install/references/sandbox.md`, \"A host worker is not isolated from the main checkout\".\n\n**Platform and date:** Linux, the Claude Code version of 2026-12-11. May change. macOS not tested.\n\n**Setup:** a throwaway worktree (`maestro-task-991` in rounds 1 and 2, `maestro-task-992` in round 3) with its `settings.local.json` narrowed, and a session started inside it with the user's login. Round 2 ran with the guardrails hook off so the sandbox answered. Records: `.claude/epics/containerized-workers/probe-291/` (`result.md`, `result2.md`, `round3-results/`).\n\n### Observed\n\n| Finding | Evidence |\n| --- | --- |\n| The worktree session loads main's `settings.local.json` as well as its own, and merges the lists. The narrowed worktree file did not narrow the sandbox. | Both files' markers in the displayed write list (round 3); round 1. |\n| Claude Code grants the whole common `.git`, with no settings entry naming it. `git update-ref refs/heads/main`, a new branch and a new file in `MAIN/.git` all succeeded. | Round 2. The displayed write list held `MAIN/.git` and `~/gits`. |\n| Main's source files were writable from the shell and the Write tool, through the `~/gits` grant. | Round 2 (A5, A6). |\n| `.git/hooks`, `.git/config` and `.claude/scripts` stayed read-only. | Round 2 mount list. The source was not shown: see Unproven. |\n| Reads of main work. The shared-record folders (`maestro-tasks`, `epics`, `maestro_sessions`, `maestro-metrics`, `logs`, `channels`) are writable, and the claim file lands in main's `claims/`. | Round 2. |\n| `git commit` on the task branch fails with `fatal: couldn't set 'refs/heads/task-991'`. The granted ref is its own bind mount. The detached-HEAD plus `advance-branch` fallback was not run. | Round 2. See `task-claims.md` (`218`, `293`). |\n| `just verify` with `allowAllUnixSockets` off: one failure, a test writing a hardcoded `/tmp` path (EROFS). No socket failures. | Round 2. |\n| An `Edit(...)` allow rule for a folder is also a sandbox write grant: the folder joined the write list, and the shell and the Write tool both wrote it. | Round 1. |\n| `denyWrite` on the main checkout and `MAIN/.git` refuses shell writes to main's ref, new branches and `.git`. It does not bind the Write tool, which still wrote into `MAIN/.claude/epics`. | Round 3. |\n| Permission denies `Edit(//MAIN/apps/**)` refused the Write tool and a Bash `touch` naming the path. | Round 3. |\n| `--setting-sources user,project` drops both local files, the worktree's included. The whole `.git` grant stays. | Round 3, displayed write list. |\n| Another repository under `~/gits` stayed writable. | Round 3. |\n| An empty, read-only `.git/config.lock` appeared in main. It is the sandbox placeholder for a protected name, left by sandboxed worktree sessions. | Round 2 side finding. |\n| A worktree agent's channel file was written under `WT/.claude/channels/session-<id>/`, not main's. The session folder in the worktree is the intended design (`074`). The channel path is a separate bug, not part of this record. | Round 2. |\n\nThe worktree's own `settings.local.json` commit grant (`218`) is not a boundary. Claude Code's `.git` grant does not come from that file.\n\n### Inferred (not probed)\n\n- Claude Code merges main's `settings.local.json` at session start, so a grant added to main's file after prepare reaches the worker. Prepare reads main's local settings once, when it seeds the worktree file. Only the merged write list was seen, not the merge itself.\n\n### Unproven\n\n- That Claude Code itself protects `.claude/scripts`. Maestro's own `denyWrite` names `.claude/scripts` too, so the probe cannot tell the two apart. The same goes for the source of the `.git/hooks` and `.git/config` read-only binds.\n\n### Not tested\n\n- macOS.\n- Whether main's `excludedCommands` are merged into a host worker session. The seed copies them into the worktree file (`204`), so count on them being there.\n- Denying only named existing paths (main's source folders, `refs/heads/main`, `HEAD`, `packed-refs`) while the shared records and the task's git paths stay open. It would guard against accidents, not isolate.\n- Scripts and interpreters under `Edit(...)` permission denies. Only the Write tool and a `touch` were tried, so these denies are not a shell barrier.\n- The detached-HEAD commit with the `advance-branch` helper inside this probe.\n- Claude Code versions other than 2026-12-11.\n\n### Rejected approaches (do not retry)\n\n| Approach | Result | Round |\n| --- | --- | --- |\n| Narrow the worktree's `settings.local.json` to the task's own grants | Main's grants still reached the sandbox write list. The file does not decide the sandbox. The file was verified unchanged on disk. | 1 |\n| `denyWrite` on the main checkout and `MAIN/.git` | Overrides every narrower allow beneath it. The shared records became read-only from the shell, and `worktrees/<wt>` too, so `git add` and the commit failed. The Write tool still wrote. | 3 |\n| `--setting-sources user,project` | Drops both local files, but the whole `.git` grant stays. | 3 |\n| `Edit(...)` allow rules to keep a folder narrow | An allow rule is a sandbox write grant, so it widens rather than limits. | 1 |\n| `Edit(...)` permission denies on main as a shell barrier | Refused the Write tool and a `touch`. Scripts and interpreters were not tested. | 3 |\n\nConsequence: task 291 is documentation only: no change to the prepare command, the commit grant or any guard. A new probe is needed before any of the rejected approaches, or the untested ones, is retried.\n\n## Testing a guard change\n\n1. **Adversarial review first, before any test is written.** Take each rule above and try to bypass the change with a new\n   spelling, location or name. A reviewer who did not write the change does this.\n2. **Build fixtures from pieces.** A test file that contains a protected string (a manager-only subcommand, a key path) is\n   itself judged by the guard. Assemble the string at test time, e.g. `[\"epic\", \"approve\"].join(\" \")`.\n3. **Add a real-hook spawn test.** Run the installed hook script as a child process with the JSON payload on stdin and assert\n   its decision. Existing examples: `approval-guard-228-real-cli.test.ts` and `approval-guard-260-hook.test.ts` under `apps/maestro/test/core/`.\n4. **One test per bypass row.** Each row in the table above gets a regression test that fails without its rule.\n5. **A sandbox-excluded helper is tested like a guard.** It runs outside the sandbox, so its tests must cover a worker-writable `.git` file, a repointed admin back-pointer, a planted script at the excluded path, a renamed ancestor folder holding a planted script, and extra or differing arguments, each refused. Also assert that the grant is withheld when a worker-writable settings root holds the helper.\n6. **A shipped-script change is a plugin change.** Trust is byte equality with an installed copy, so editing a shipped\n   script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).\n\n## Do not\n\n- Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3 and the directory-marketplace rule (`260`).\n- Do not let a text check be the only layer for a manager-only rule. The epic CLI's session check is the stronger layer.\n- Do not strip a comment from a text the rule for row 2 or row 4 says to judge whole.\n- Do not place a sandbox-excluded command's file in any folder a worker can write or rename at any level, including the worktree's ancestors.\n",
+    "contentHash": "sha256:671f42fe776c4d7b5759d13f4874003cad72ca41463996c042ccd8ab2a6711fe"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-15T16:32:03.467Z",
+    "extracted_at": "2026-12-15T22:14:33.861Z",
     "files": {
-      "apps/maestro/src/core/approval-guard.ts": "sha256:12c135816970aa128a2763d4d71c4b0897c3763b5d70c51a8daa818717809759",
+      "apps/maestro/src/core/approval-guard.ts": "sha256:7f61782113f1cc12044462371b1d80c8efaf68223919d547b54dbb612b7d0d4c",
       "apps/maestro/src/core/channel-write-guard.ts": "sha256:af3a61b79f053db0efc675fc65dade57c88514becfbbe3111423f8c76bf02b4e",
       "apps/maestro/src/core/repl-code.ts": "sha256:068f76d880c52efa1a235b528354273664cb88aa2402ed5bd90f24cb099b7137",
       "apps/maestro/src/core/shell-commands.ts": "sha256:15343a880ecf946855f52b541d270646dcd1fdff181774739e93979823008325"

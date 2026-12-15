@@ -116,9 +116,9 @@ describe("merge and switch-back in a containerized worker (189)", () => {
     expect(r.code).toBe(1);
     expect(r.out).toContain("merge REFUSED — this is a containerized worker");
     expect(r.out).toContain("Nothing was run or changed.");
-    expect(r.out).toContain(
-      `! CLAUDE_PROJECT_DIR='${root}' node '${path.join(root, ".claude", "scripts", "maestro-task-status.cjs")}' merge '002-b.md'`
-    );
+    // 289: the host command is the `excluded` form, which runs on the host and prints the exact `!` line itself.
+    expect(r.out).toContain(`node .claude/scripts/maestro-task-status.cjs excluded merge '002-b.md'`);
+    expect(r.out).toContain(`(run in the host's main checkout '${root}'`);
     expect(gitState(root)).toEqual(before);
   });
 
@@ -130,7 +130,7 @@ describe("merge and switch-back in a containerized worker (189)", () => {
 
     expect(r.code).toBe(1);
     expect(r.out).toContain("merge REFUSED");
-    expect(r.out).toMatch(/maestro-task-status\.cjs' merge\n/);
+    expect(r.out).toContain("node .claude/scripts/maestro-task-status.cjs excluded merge`");
     expect(gitState(root)).toEqual(before);
   });
 
@@ -156,7 +156,7 @@ describe("merge and switch-back in a containerized worker (189)", () => {
     expect(r.out).toContain("merge '002-b.md' --accept-ignored");
   });
 
-  it("when the installed copy is absent, names the maestro plugin's copy of the script instead", async () => {
+  it("when the installed copy is absent, the plugin's copy refuses the same way and names the same host command", async () => {
     const { root } = await repo();
     fs.rmSync(path.join(root, ".claude", "scripts", "maestro-task-status.cjs"));
     const pluginScript = path.join(PLUGIN_ROOT, "scripts", "maestro-task-status.cjs");
@@ -166,7 +166,7 @@ describe("merge and switch-back in a containerized worker (189)", () => {
 
     expect(res.status).toBe(1);
     expect(res.stdout).toContain("merge REFUSED");
-    expect(res.stdout).toContain(`<maestro plugin on the host>/scripts/maestro-task-status.cjs merge '002-b.md'`);
+    expect(res.stdout).toContain(`node .claude/scripts/maestro-task-status.cjs excluded merge '002-b.md'`);
   });
 
   it("switch-back refuses in a container and prints the host command for switch-back", async () => {
@@ -177,7 +177,7 @@ describe("merge and switch-back in a containerized worker (189)", () => {
 
     expect(r.code).toBe(1);
     expect(r.out).toContain("switch-back REFUSED");
-    expect(r.out).toMatch(/maestro-task-status\.cjs' switch-back\n/);
+    expect(r.out).toContain("node .claude/scripts/maestro-task-status.cjs excluded switch-back");
     expect(gitState(root)).toEqual(before);
   });
 
@@ -272,8 +272,9 @@ describe("done in a containerized worker (189)", () => {
 
     expect(r.code).toBe(0);
     expect(r.out).toContain(`"002-b.md" is done but NOT merged`);
+    // 289: the host runs the `excluded` form, which prints the exact `!` line for the merge itself.
     expect(r.out).toContain(
-      `the epic manager or the user merges it on the host: \`! CLAUDE_PROJECT_DIR='${root}' node '${path.join(root, ".claude", "scripts", "maestro-task-status.cjs")}' merge '002-b.md'\``
+      `the epic manager or the user merges it on the host: \`node .claude/scripts/maestro-task-status.cjs excluded merge '002-b.md'\` (run in the host's main checkout '${root}'`
     );
     expect(r.out).not.toContain("mark-merged");
   });

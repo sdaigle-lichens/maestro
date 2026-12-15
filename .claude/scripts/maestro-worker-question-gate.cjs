@@ -57,7 +57,8 @@ function emitDeny(reason) {
       if (!lib.isInMaestroRun(s.state)) continue;
       const task = typeof s.state.active_task === "string" ? s.state.active_task : "";
       if (!task) continue;
-      const cfg = lib.readJson(path.join(s.root, ".claude", "maestro.json"));
+      // `289`: the main checkout's config, never the worktree's (the worker can write that one).
+      const cfg = lib.mainCheckoutConfig(s.root);
       const covered = epics.questionsGoToManager(s.root, task, cfg, true);
       const verdict = epics.checkWorkerQuestion({
         covered,

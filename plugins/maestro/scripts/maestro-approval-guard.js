@@ -82,7 +82,8 @@ function landingVerdict(p, epics) {
     const task = s.state.active_task;
     const root = s.root;
     const container = epics.isContainerWorker();
-    const cfg = lib.readJson(path.join(root, ".claude", "maestro.json"));
+    // `289`: the main checkout's config, never the worktree's (the worker can write that one).
+    const cfg = lib.mainCheckoutConfig(root);
     const { route, epic } = epics.approvalRouteForTask(root, task, cfg, container);
     if (!epic || route === "ask-here") continue;
     // Only a call whose single landing stop is a merge can be that one merge. With a lib bundle older than

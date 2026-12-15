@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { readWorktreePointer, sessionPathsFor, sessionsRoot, SESSION_WORKTREE_NAME } from "./session-paths.js";
-import { realPathOrResolved } from "./runtime-helpers.js";
+import { gitdirOf, realPathOrResolved } from "./runtime-helpers.js";
 import { mainCheckoutRoot } from "./worktree.js";
 
 function ancestorsOf(dir: string): string[] {
@@ -73,6 +73,86 @@ export function enclosingProjectRoot(dir: string): string | null {
     if (fs.existsSync(path.join(ancestor, ".git"))) return ancestor;
   }
   return null;
+}
+
+/**
+ * `289`: the MAIN checkout's `.claude/maestro.json`, parsed, for a gate whose project `root` may be a task
+ * worktree. A worktree's copy is writable by the worker it gates, so a key with no recorded value is read
+ * from main, never from the worktree. A recorded value still wins: callers consult it first. `null` when
+ * main's file is missing or unparseable (each caller keeps its own default for that).
+ *
+ * The worktree's `.git` file is the worker's to write, so the main checkout it names is trusted only when it
+ * lies outside the worktree and its admin folder's `gitdir` points back at this worktree. A linked worktree
+ * whose main cannot be confirmed gives `null`, never the worktree's own file.
+ */
+export function mainCheckoutConfig(root: string): Record<string, unknown> | null {
+  const main = trustedMainCheckout(root);
+  if (main === null) return null;
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(path.join(main, ".claude", "maestro.json"), "utf8"));
+    return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `289`: `root` when it is a main checkout, its main checkout when it is a Maestro worktree, else null.
+ *
+ * Nothing inside a worktree is trusted to say where main is: the worker writes its `.git` file and can make any
+ * folder it points to. Main comes from Maestro's fixed layout instead: a folder named `<repo>-task-<N>` or
+ * `<repo>-freeform-<id>` has main at `<its parent>/<repo>`. That main counts only when its `.git` is a real
+ * folder of its own (no `commondir`), its `worktrees/<name>` is a real folder (not a link), the worktree's `.git`
+ * file names exactly that admin folder, and the admin folder's `commondir` leads back to main's `.git`.
+ */
+function trustedMainCheckout(root: string): string | null {
+  const realRoot = realPathOrResolved(root);
+  let st: fs.Stats;
+  try {
+    st = fs.lstatSync(path.join(realRoot, ".git"));
+  } catch {
+    // No `.git` at all. A worktree whose worker moved its `.git` file away looks exactly like this, so
+    // nothing proves the folder is a main checkout: fail closed (each caller keeps its own default).
+    return null;
+  }
+  const main = layoutMainOf(realRoot);
+  if (st.isDirectory()) {
+    // A main checkout, unless it is a linked git folder or sits where a worktree of a real main sits.
+    if (fs.existsSync(path.join(realRoot, ".git", "commondir"))) return null;
+    return main !== null && isOwnGitFolder(path.join(main, ".git")) ? null : realRoot;
+  }
+  if (!st.isFile() || main === null) return null;
+  const common = path.join(main, ".git");
+  if (!isOwnGitFolder(common)) return null;
+  const named = gitdirOf(realRoot);
+  if (named === null) return null;
+  const admin = path.join(common, "worktrees", path.basename(named));
+  try {
+    if (!fs.lstatSync(admin).isDirectory()) return null;
+    if (realPathOrResolved(named) !== realPathOrResolved(admin)) return null;
+    const commondir = fs.readFileSync(path.join(admin, "commondir"), "utf8").trim();
+    if (!commondir || realPathOrResolved(path.resolve(admin, commondir)) !== realPathOrResolved(common)) return null;
+  } catch {
+    return null;
+  }
+  return main;
+}
+
+/** `<parent>/<repo>` for a folder named `<repo>-task-<N>` or `<repo>-freeform-<id>` (Maestro's layout), else null. */
+function layoutMainOf(realRoot: string): string | null {
+  const m = /^(.+)-(?:task-\d+|freeform-[a-z0-9]{1,8})$/.exec(path.basename(realRoot));
+  return m ? path.join(path.dirname(realRoot), m[1]!) : null;
+}
+
+/** A real `.git` folder (not a link) that is its own common folder (no `commondir`). */
+function isOwnGitFolder(gitDir: string): boolean {
+  try {
+    return fs.lstatSync(gitDir).isDirectory() && !fs.existsSync(path.join(gitDir, "commondir"));
+  } catch {
+    return false;
+  }
 }
 
 /** Is `<claudeDir>/maestro.json` a file? */
