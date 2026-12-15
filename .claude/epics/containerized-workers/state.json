@@ -592,12 +592,12 @@
     {
       "name": "containerized-workers-316",
       "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
-      "pane": "wR:p20",
       "added_at": "2026-12-15T18:09:44.500Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-15T22:38:46.882Z"
     },
     {
       "name": "containerized-workers-317",
@@ -6705,11 +6705,6 @@
     "base": "e84b315c35aac8d37c90729f84bc4566c951b949"
   },
   "unreachable": {},
-  "merge_turn": {
-    "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
-    "base": "76aeceee5f16c0f94b5929c341acab106548727e",
-    "at": "2026-12-15T21:34:36.701Z"
-  },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
       "commit": "f9bad8fdd438a611140581da87bf8e8567ddc568",
