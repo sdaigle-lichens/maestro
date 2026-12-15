@@ -19,6 +19,7 @@ its one reader. Every path and glob is relative to the project; Maestro's own st
 | `lock_files` | While one exists, `merge` waits, printing what it waits for and, when the lock file records one, its holder (`258`). |
 | `lock_timeout_seconds` | The wait bound; default 90. On timeout `merge` refuses and names the lock. |
 | `regenerate` | `[{ "paths": [...], "command": "..." }]`. A conflict confined to these paths is resolved by running `command` and continuing. A conflict on any other path stops for the user. |
+| `worktree_teardown` | `284`: one shell command run in the project root before a task worktree is removed; `{path}` is the worktree's absolute path, quoted. Absent, empty or non-string: none. See "Worktree teardown (`284`)". |
 
 ## The landing record
 
@@ -113,7 +114,59 @@ Code: `merge-trust.ts` (pure: `planTrust`, `classifyHostRun`, `decideFailure`, `
 - **The test record is the worker's claim.** A false record can put broken code on the default branch. It can never make the host run code. `approve` still refuses any non-green merge.
 - **Renames.** The trust diffs run with `--no-renames`, so a rename is listed as a delete plus an add, and both paths are checked against the host-run and bookkeeping rules.
 - **Failures.** `decideFailure`: worker-broke gets one fix attempt then the user, temporary one rerun then the user, preexisting (with a proposed ticket), weakens, security and push go to the user at once. The count is per task in `state.json` (`suite_attempts`), survives new commits, and only routes: it never makes a red suite approvable.
-- **Rule for task 284 (project teardown).** A project command run by an unattended merge is not allowed. Read it from the default branch as it was before the merge, or hand it to the user.
+- **Project teardown (`284`).** A Docker worker's merge runs no project command, except the default branch's own `worktree_teardown` (see "Worktree teardown (`284`)"). That command is read from the default branch's committed config (or the main checkout's file, for a project that does not track `.claude/maestro.json`), never from the branch.
+
+## Worktree teardown (`284`)
+
+Code: `worktree-teardown.ts` (`tearDownWorktree`, `trustedTeardownCommand`, `teardownConfigRef`, `runProjectCommand`, `afterFailedRemoval`), `teardown-run-files.ts` (`teardownRunFiles`). `tearDownWorktree` is called by `cleanUpTaskCheckout` in `maestro-task-status.cjs` (`merge`, `mark-merged`, freeform) and `removeTaskCheckout` in `maestro-epic.cjs` (`finish-worker`). `teardownRunFiles` is called only by `maestro-task-status.cjs` (`trustPlanFor`, for `merge`).
+
+**Order of a removal.** A task worktree keeps its own resources until the teardown has run:
+
+| Command | Order |
+| --- | --- |
+| `finish-worker` | compose services (`287`) removed first, then the clean check, the teardown, the worktree removal, the branch deletion |
+| `merge`, `mark-merged` | the clean check, the teardown, the git-ignored file deletion (`282`), the worktree removal, the branch deletion |
+
+The clean check is `git status --porcelain` empty. A worktree with changes is not torn down; the removal refuses it (no `--force`), so it is kept and the note names it.
+
+**Which config is read.**
+
+| Command | Config read |
+| --- | --- |
+| `merge` | the default branch as it was before the merge (HEAD at that moment) |
+| `mark-merged`, `finish-worker` | the local default branch's committed file (`teardownConfigRef`; with `origin/HEAD` unset, the branch the main checkout is on, unless it is a `task-`/`freeform-` branch) |
+
+Fallbacks: a project that does not track `.claude/maestro.json` at all uses the main checkout's file. A file that is staged but not committed on that ref gives none. Unparseable JSON or no readable ref gives none. Any doubt is no teardown.
+
+**The command.** Runs on the host in the project root, through a shell, with the `regenerate` runner's 10-minute timeout. `{path}` is replaced by the worktree path, already shell-quoted (no extra quotes). The environment adds `MAESTRO_WORKTREE_PATH`, `MAESTRO_TASK_BRANCH` and `MAESTRO_TASK_FILE` (empty for a freeform worktree). It must be safe to repeat: a removal that is blocked can run it again.
+
+**Safety rule: never execute any file from `{path}`, tracked or ignored.** The command must run the main checkout's copy by a path relative to the project root, and use `{path}` only as an argument or as data (reading a file is fine). Why: a Docker worker can write its worktree's git index (its `.git/worktrees` entry is mounted writable), so it can hide a changed tracked file from `git status` (assume-unchanged or skip-worktree). The clean check then passes over a file that differs from the commit. Reasoned from the mount code and git's documented behaviour; not reproduced.
+
+**Outcomes.**
+
+| Case | What happens |
+| --- | --- |
+| Command exits 0 | Removal goes on. Note: `ran the worktree teardown for <path>: <command>` |
+| Non-zero exit, timeout, or cannot start | Never blocks or rolls back. One note: the command, how it ended, its first output line, that the resources may be left behind, and the exact `!` rerun with the path and variables spelled out. Removal goes on |
+| Removal fails after a teardown | The removal's note adds that the teardown already ran, and the `git branch -d` command for the host |
+| Inside a worker container | Nothing runs. The worktree and branch are kept; the host commands print in order: the teardown rerun, `git worktree remove`, `git branch -d` |
+| A kept worker (`keepFor`, `merge` or `mark-merged` while the worker is recorded) | Not torn down then; `finish-worker` tears it down later |
+| No setting | Output is byte-identical to today; nothing runs |
+| A dirty worktree | Nothing runs; the removal refuses it and keeps it. With host commands printed, the note also adds the `git branch -d` command (`afterFailedRemoval`), so the output is not byte-identical to today |
+
+**Host-run check (`teardown-run-files.ts`).** With a teardown set, a Docker branch that changes a file the command could run needs the user's answer before its merge (the `host-run-change` escalation). The files: a justfile, Makefile, `package.json`, compose file, shell script (`.sh`, `.bash`, `.zsh`), anything under `scripts/` or `bin/`, and every path the command names, also through `{path}/`, `$MAESTRO_WORKTREE_PATH/` or `$PWD/`. A path with a slash that cannot be resolved (`$DIR/down.py`, `{path}/*`) matches every changed file it might be. A bare variable or glob (`bash $SCRIPT`, `python *`) matches nothing, so `echo $MAESTRO_TASK_BRANCH` does not ask.
+
+Limits (a text check that asks the user; not an isolation boundary). It does not see:
+- a file reached only through another file (a `just` recipe or `package.json` script that calls `ops/x.py`);
+- the default file of a runner not on the list (`Rakefile`, `mise.toml`, `tasks.py`, `Dockerfile`);
+- a path the program builds itself;
+- an interpreter or build given only the folder (`python {path}`, `docker build {path}`);
+- a folder search that runs what it finds (`find {path} -name down.py -exec python {} \;`);
+- a path held whole in a variable set outside the command (`bash $SCRIPT`, with `SCRIPT` set by the environment), or a bare glob (`python *`).
+
+Keep every file the teardown executes under `scripts/` or `bin/`, or as a `.sh` file, so the check sees it.
+
+**Branch deletion (tested).** With `.git/config.lock` held, or `.git/config` at 0444, `git branch -d` deletes the ref and exits 0 (git only warns about the config). So no code change was needed for that case. A read-only bind mount was not reproduced. A `branch -d` that fails for another reason keeps its note and the host command.
 
 ## Rebase writes (`209`)
 

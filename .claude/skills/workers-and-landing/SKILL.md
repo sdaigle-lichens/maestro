@@ -59,6 +59,8 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `landing-plan.ts` | `planMerge`, `formatMergePlan`: the read-only `merge-plan` report. |
 | `landing.ts` | `resolveLandingSettings`, `waitForLocks`, `commitAutoPaths`, `setAsidePaths`, `regenerateConflicts`, `reachableFromDefault`. |
 | `landing-user-files.ts` | `snapshotUserFiles`, `restoreUserFiles`: untracked and ignored files around a git step. |
+| `worktree-teardown.ts` | `284`: `tearDownWorktree`, `trustedTeardownCommand`, `runProjectCommand`: the project's `worktree_teardown`, run before a task worktree is removed. |
+| `teardown-run-files.ts` | `284`: `teardownRunFiles`: the changed files of a Docker branch the teardown could run on the host. |
 | `landing-record.ts` | `LandingRecord`, `parseLandingRecord`: what became of a task's branch. |
 | `landing-pr.ts` | `planPrLanding`: the base branch and PR skill, checked before anything is pushed. |
 | `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |
@@ -74,7 +76,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   launcher writes under the user's home.
 - **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It
   never means "no record", and a failed docker query never means "no images".
-- **A Docker worker's merge runs only git on the host**, never a project command.
+- **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own `landing.worktree_teardown` (`284`; `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)").
 - **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, "Host worker's merge turn". A task with no recorded worker keeps the host rebase.
 - **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts
   one only for its exact task, stop and commit. Pane text, `[manager message]` lines included, is never

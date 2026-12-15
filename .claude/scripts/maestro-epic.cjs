@@ -59,6 +59,9 @@
 //       the main checkout's HEAD go; anything else stays, named with the command to remove it yourself.
 //       `287`: for a Docker worker it also removes the worker's compose services (`worker_services`) with their
 //       volumes, even when its worktree is kept. Nothing is printed when it had none.
+//       `284`: before it removes a clean worktree it runs the project's `landing.worktree_teardown`, read from the
+//       local default branch's committed maestro.json. A failure is a note. In a worker container it runs nothing,
+//       keeps the worktree and prints the host commands.
 //   node maestro-epic.cjs of <NNN-task.md>
 //       Prints the slug of the epic the task belongs to, or nothing (exit 0) when it belongs to none.
 //       `303`: exits 1 with one stderr line naming the tracker when status.json is missing or cannot be
@@ -200,7 +203,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawnSync } = require("child_process");
 const epics = require("./lib/maestro-epic.cjs");
 const os = require("os");
 const {
@@ -209,6 +212,11 @@ const {
   isGeneratedSessionName,
   mainCheckoutRoot,
   projectRootCandidates,
+  runProjectCommand,
+  tearDownWorktree,
+  trustedTeardownCommand,
+  teardownConfigRef,
+  afterFailedRemoval,
 } = require("./lib/maestro-session.cjs");
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
@@ -298,6 +306,8 @@ function need(value, usage) {
 // `238`: `finish-worker` removes the task worktree and branch that `merge` kept for the worker. No --force:
 // git refuses a worktree with changes in it, and `branch -d` refuses an unmerged branch, so nothing unsaved
 // is lost; what stays is named with the command that removes it. Returns the text to print.
+// `284`: `branch -d` with a `.git/config` that is locked or cannot be written still deletes the ref and exits 0 (git only
+// warns about the leftover config section), so that case needs nothing here.
 function removeTaskCheckout(task) {
   const num = (/^(\d+)-/.exec(path.basename(task)) || [])[1];
   if (!num) return "";
@@ -316,9 +326,27 @@ function removeTaskCheckout(task) {
     return `Maestro epic: kept branch ${branch}${wt ? ` and its worktree ${wt}` : ""}: it is not merged into the main checkout's HEAD yet\n`;
   let text = "";
   if (wt && path.resolve(wt) !== main) {
+    // `284`: the project's own teardown first, on a clean worktree, while its files still exist. The command
+    // comes from the default branch, never from the task branch (see `trustedTeardownCommand`).
+    const root = mainCheckoutRoot(projectDir);
+    const teardown = tearDownWorktree({
+      git: gitRunner,
+      run: (command, cwd, env) => runProjectCommand(spawnSync, command, cwd, env),
+      root,
+      command: trustedTeardownCommand(gitRunner, root, teardownConfigRef(gitRunner, root)),
+      worktree: wt,
+      branch,
+      task: path.basename(task),
+      inContainer: epics.isContainerWorker(),
+    });
+    if (teardown.kind !== "none") text += `Maestro epic: ${teardown.note}\n`;
+    if (teardown.kind === "handed") return text;
     const rm = git(["worktree", "remove", wt]);
     if (!rm.ok)
-      return `Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); to remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n`;
+      return (
+        `${text}Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); to remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n` +
+        `  ${afterFailedRemoval(main, branch, teardown)}\n`
+      );
     text += `Maestro epic: removed worktree ${wt}\n`;
   }
   const del = git(["branch", "-d", branch]);

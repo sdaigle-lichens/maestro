@@ -127,6 +127,12 @@
 //       result is pr-opened is refused until the PR's head is reachable from the LOCAL default branch;
 //       `--merged-as <sha>` names the commit it landed as instead (a squash or rebase merge), and that
 //       commit must be reachable from the local default branch.
+//       `284`: with `landing.worktree_teardown` set, this command, `merge` and `maestro-epic.cjs
+//       finish-worker` run it in the project root before they remove a clean task worktree (10 minutes at
+//       most; `{path}` is the worktree, with MAESTRO_WORKTREE_PATH, MAESTRO_TASK_BRANCH and MAESTRO_TASK_FILE
+//       set). A failure is a note with the command to rerun; the removal goes on. It is read from the default
+//       branch (for `merge`, as it was before the merge), never from the task branch. In a worker container
+//       it is not run: the worktree stays and the host commands are printed.
 //
 //   node maestro-task-status.cjs user-settings   (`309`)
 //       Prints `{ sandboxed, files: [{ file, state }], hidden }` for the user settings files (settings.json
@@ -331,6 +337,12 @@ const {
   AUTO_COMMIT_SUBJECT,
   conflictedPaths,
   regenerateConflicts,
+  runProjectCommand,
+  tearDownWorktree,
+  trustedTeardownCommand,
+  teardownConfigRef,
+  teardownRunFiles,
+  afterFailedRemoval,
   undoRegeneration,
   snapshotCheckout,
   checkoutDifferences,
@@ -1915,23 +1927,7 @@ function abandonMerge(reason) {
 
 // The project's regenerate command, run in the checkout that holds the conflict. Its output is kept
 // out of the report; a failure carries its last line.
-function runRegenerate(command, cwd) {
-  const run = spawnSync(command, {
-    cwd,
-    shell: true,
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-    maxBuffer: 256 * 1024 * 1024,
-    timeout: 10 * 60 * 1000,
-  });
-  if (!run.error && run.status === 0) return { ok: true };
-  const last = String(run.stderr || run.stdout || "")
-    .trim()
-    .split("\n")
-    .pop();
-  const how = run.error ? run.error.message : `exit ${run.status ?? run.signal}`;
-  return { ok: false, detail: last ? `${how}: ${last}` : how };
-}
+const runRegenerate = (command, cwd) => runProjectCommand(spawnSync, command, cwd);
 
 const say = (line) => process.stdout.write(`Maestro tasks: ${line}\n`);
 
@@ -2268,9 +2264,23 @@ function mergeWorktreeTask(arg) {
       "Next: the user fixes the permissions of ~/.config/maestro/launches (and the file for this task inside it, owned by the user who launched the worker) or removes the unreadable file only if the task did not run in Docker, then asks for the merge again."
     );
   let checked = mergePreconditions(merge);
+  // `284`: read now, from the default branch as it is BEFORE this merge, so a branch that sets or changes the
+  // teardown command never has its own one run.
+  const teardownCommand = trustedTeardownCommand(gitTry, projectDir, "HEAD");
   if (gitOnly) {
-    say(`Docker worker's task (${runtimeNow.why}): only git runs, with hooks and fsmonitor off; no project command`);
-    const plan = trustPlanFor({ filename, branch, top, prefix, runtime: "docker" });
+    say(
+      `Docker worker's task (${runtimeNow.why}): only git runs, with hooks and fsmonitor off; no project command` +
+        (teardownCommand ? " except the default branch's own worktree teardown, when the worktree is removed" : "")
+    );
+    const plan = trustPlanFor({
+      filename,
+      branch,
+      top,
+      prefix,
+      runtime: "docker",
+      teardownCommand,
+      worktree: checked.wtPath,
+    });
     if (plan.kind === "refuse") refuse(plan.reason, `Next: ${plan.next}.`, []);
     if (plan.kind === "needs-user")
       refuse(
@@ -2540,13 +2550,14 @@ function mergeWorktreeTask(arg) {
   // Clean up: the worktree (no --force: git itself refuses if something is left), the
   // branch (-d: only deletes a fully merged branch), and any session pointer aimed at the worktree.
   const keepFor = freeform ? null : workerStillRecorded(filename);
-  const { rm, kept } = cleanUpTaskCheckout({
+  const { rm, kept, tornDown } = cleanUpTaskCheckout({
     wtPath,
     branch,
     notes,
     hostCommands: true,
     keepFor,
     task: freeform ? null : filename,
+    teardownCommand,
   });
   if (target.untracked.length)
     notes.push(
@@ -2582,7 +2593,7 @@ function mergeWorktreeTask(arg) {
   // `288`: a Docker worker's merge runs no project command on the host: the worker's recorded run stands in.
   if (gitOnly) {
     process.stdout.write(
-      "Maestro tasks: no project command was run on the host for this Docker worker's merge. The result rests on the worker's own recorded test run (its claim), which the host checked against git only.\n"
+      `Maestro tasks: ${tornDown ? "apart from the worktree teardown, " : ""}no project command was run on the host for this Docker worker's merge. The result rests on the worker's own recorded test run (its claim), which the host checked against git only.\n`
     );
     return 0;
   }
@@ -2621,7 +2632,11 @@ function hostVerifySkip(filename, top, prefix, mergeSha) {
 // `238`: `keepFor` ({ epic, name } of the worker still recorded for the task) keeps the worktree, and with
 // it the branch git will not delete while it is checked out: the worker's ephemeral session log lives
 // there until the manager has run its post-mortem, and `maestro-epic.cjs finish-worker` removes both.
-// Returns { rm, kept }.
+//
+// `284`: `teardownCommand` (the project's `landing.worktree_teardown`, from `trustedTeardownCommand`) runs on a
+// clean worktree before its ignored files are deleted: a teardown often reads them. A failure is a note, never
+// a stop. In a container it is not run: the worktree is kept, because the teardown needs it, and the host
+// commands are printed. Returns { rm, kept, tornDown }.
 function cleanUpTaskCheckout({
   wtPath,
   branch,
@@ -2630,8 +2645,11 @@ function cleanUpTaskCheckout({
   hostCommands = false,
   keepFor = null,
   task = null,
+  teardownCommand = null,
 }) {
   let rm = { ok: true };
+  const branchFlag = forceBranchHint ? "-D" : "-d";
+  let teardown = { kind: "none" };
   if (wtPath && keepFor) {
     notes.push(
       `kept worktree ${wtPath} and branch ${branch}: worker "${keepFor.name}" is still recorded in epic "${keepFor.epic}", and its session log is there until the post-mortem. \`finish-worker ${keepFor.epic} ${keepFor.name}\` removes them`
@@ -2643,6 +2661,19 @@ function cleanUpTaskCheckout({
     // delete the log before SessionEnd, leaving /maestro-post-mortem nothing to read. Bring it home.
     const restored = restoreSessionsFrom(wtPath);
     if (restored.error) notes.push(`could not copy session state back from the worktree (${restored.error})`);
+    teardown = tearDownWorktree({
+      git: gitTry,
+      run: (command, cwd, env) => runProjectCommand(spawnSync, command, cwd, env),
+      root: projectDir,
+      command: teardownCommand,
+      worktree: wtPath,
+      branch,
+      task,
+      inContainer: containerWorkerReason() !== null,
+      branchFlag,
+    });
+    if (teardown.kind !== "none") notes.push(teardown.note);
+    if (teardown.kind === "handed") return { rm: { ok: false }, kept: true, tornDown: false };
     // `282`: the same check `git worktree remove` makes (no tracked or untracked changes) comes first; only
     // a clean worktree has its git-ignored files (a Rust `target/` is 20-35 GB) deleted before the removal,
     // so a removal that then fails half-way leaves almost nothing on disk. A worktree with changes is left
@@ -2654,7 +2685,7 @@ function cleanUpTaskCheckout({
       notes.push(`could not remove worktree ${wtPath} (${rm.err.split("\n")[0]}) — remove it yourself when sure`);
       if (hostCommands)
         notes.push(
-          `if the sandbox blocked it, run on the host:\n  ! git -C ${shellQuote(projectDir)} worktree remove ${shellQuote(wtPath)}`
+          `if the sandbox blocked it, run on the host:\n  ! git -C ${shellQuote(projectDir)} worktree remove ${shellQuote(wtPath)}\n  ${afterFailedRemoval(projectDir, branch, teardown, branchFlag)}`
         );
     }
   }
@@ -2678,7 +2709,7 @@ function cleanUpTaskCheckout({
       notes.push(`could not remove the worker's container node_modules for ${task} (${err.message})`);
     }
   }
-  return { rm };
+  return { rm, tornDown: teardown.kind === "ran" };
 }
 
 // `282`: delete every git-ignored file of the task worktree `wtPath`, but only after confirming it has no
@@ -2918,7 +2949,9 @@ function codeMovedBetween(top, from, to, prefix) {
 }
 
 // `288`: what a Docker worker's landing may do, computed from git and the host's own records.
-function trustPlanFor({ filename, branch, top, prefix, runtime }) {
+// `284`: the worktree teardown runs in the main checkout after the merge, so the files it may run (a justfile, a
+// script) are the branch's when the branch changed them: those need the user's answer too.
+function trustPlanFor({ filename, branch, top, prefix, runtime, teardownCommand = null, worktree = null }) {
   const lib = epicLibFor288();
   const record = lib.readTestRecord(projectDir, filename);
   const slug = lib.epicSlugForTask(projectDir, filename);
@@ -2941,7 +2974,14 @@ function trustPlanFor({ filename, branch, top, prefix, runtime }) {
   const gitHooksDirs =
     hooksPath.ok && hooksPath.out && !path.isAbsolute(hooksPath.out) ? [path.posix.join(pre, hooksPath.out)] : [];
   const hookFiles = lib.hookFilesFromSettings(settingsTexts).map((f) => pre + f);
-  const hostRunPaths = lib.classifyHostRun(changed, hookFiles, { prefix, gitHooksDirs });
+  const hostRunPaths = [
+    ...new Set([
+      ...lib.classifyHostRun(changed, hookFiles, { prefix, gitHooksDirs }),
+      ...(teardownCommand
+        ? teardownRunFiles(teardownCommand, changed, prefix, { root: projectDir, top, worktree })
+        : []),
+    ]),
+  ];
   return lib.planTrust({
     runtime,
     record,
@@ -3672,6 +3712,8 @@ function markMergedCommand(task) {
       hostCommands: true,
       keepFor: workerStillRecorded(filename),
       task: filename,
+      // `284`: the merge already landed, so this is the default branch's config as it is now, never the task branch's.
+      teardownCommand: trustedTeardownCommand(gitTry, projectDir, teardownConfigRef(gitTry, projectDir)),
     });
     if (rm.ok)
       removed = wtPath

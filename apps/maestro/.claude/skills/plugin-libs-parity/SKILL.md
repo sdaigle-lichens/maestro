@@ -536,6 +536,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `maestro-task-status.cjs` destructures them with no guard, so a stale bundle gives `undefined` and fails
   with a `TypeError` at the first call. The provisioners' results gain an optional `refused` list (a
   stale bundle simply never reports one). Only `fs`/`path`; the grep stays `0`.
+- `284`: `maestro-session` adds `runProjectCommand`, `tearDownWorktree`, `trustedTeardownCommand`, `teardownConfigRef`, `afterFailedRemoval` and the `TeardownOutcome` type (`worktree-teardown.ts`), and `teardownRunFiles` (`teardown-run-files.ts`). `maestro-task-status.cjs` destructures them with no guard, and `maestro-epic.cjs` all but `teardownRunFiles`, so a stale bundle fails at the first teardown call with a `TypeError`. `trustedTeardownCommand` runs on every merge, even with no teardown set, so a stale bundle breaks every merge. `teardown-run-files.ts` brings `shell-commands.ts` into the bundle, a new module import (the first). `landing.ts` gains `worktreeTeardown` on `LandingSettings`. Otherwise no new module imports beyond `landing-guards.ts` and `landing.ts`; the grep stays `0`.
 - `285`: `maestro-worker-runtime` adds `CONTAINER_CREDENTIALS_DIR`, `CREDENTIALS_DIR_ENV`,
   `CREDENTIALS_DIR_PATTERNS`, `checkWorkerSecrets`, `parseWorkerSecrets`, `checkEnvFileText`,
   `launcherEnvNames`, `reservedEnvReason` and `protectedPathReason` (`worker-runtime.ts`: a Docker worker's

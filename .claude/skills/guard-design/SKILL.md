@@ -101,6 +101,8 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 | The folders ABOVE the worktree are trusted: the expected path is `realpath(dirname(wt))+basename(wt)`, so a worker that can rename the worktrees' parent is not defended against (`310`) | The same assumption as row 7. |
 | Sources in main are read by path, so a host worker can stage only content it can already read (`310`) | Host workers are not isolated (probe record). |
 | Filter drivers set in a worktree's `config.worktree` (when `extensions.worktreeConfig` is on) are not neutralised by the `-c` flags (`310`) | Follow-up, not fixed. |
+| `teardownRunFiles` (`284`) misses a file reached only through another file, a runner file not on its list, a path the program builds itself, an interpreter or build given only the folder, a folder search that runs what it finds, a path held whole in a variable set outside the command, or a bare glob | A text check that asks the user before a Docker branch merges, not a boundary. Limits and what to do: `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)". |
+| A Docker worker can hide a changed tracked file from `git status` (assume-unchanged or skip-worktree, through its writable worktree index), so a clean check does not prove the files are the committed ones | Why the teardown never executes a file from its worktree (`284`). Reasoned from the mount code and git's documented behaviour; not reproduced. |
 
 ## Host worker isolation: probe record (2026-12-11)
 

@@ -81,6 +81,7 @@ __export(maestro_session_exports, {
   acceptedLabels: () => acceptedLabels,
   acknowledgeGaps: () => acknowledgeGaps,
   adoptionVerdict: () => adoptionVerdict,
+  afterFailedRemoval: () => afterFailedRemoval,
   agentRunStartedAt: () => agentRunStartedAt,
   agentRunsFromLog: () => agentRunsFromLog,
   appendHandoffIssue: () => appendHandoffIssue,
@@ -315,6 +316,7 @@ __export(maestro_session_exports, {
   routedEdgeLabel: () => routedEdgeLabel,
   routesFrom: () => routesFrom,
   runProfile: () => runProfile,
+  runProjectCommand: () => runProjectCommand,
   runStartedAt: () => runStartedAt,
   runtimeNeedsRefresh: () => runtimeNeedsRefresh,
   saveUserFiles: () => saveUserFiles,
@@ -342,11 +344,15 @@ __export(maestro_session_exports, {
   sweep: () => sweep,
   switchCommandFor: () => switchCommandFor,
   taskNumber: () => taskNumber,
+  tearDownWorktree: () => tearDownWorktree,
+  teardownConfigRef: () => teardownConfigRef,
+  teardownRunFiles: () => teardownRunFiles,
   testHintRequirement: () => testHintRequirement,
   testHintRoutes: () => testHintRoutes,
   titleFor: () => titleFor,
   trackerMarksDone: () => trackerMarksDone,
   trackerRelPath: () => trackerRelPath,
+  trustedTeardownCommand: () => trustedTeardownCommand,
   undoAutoCommit: () => undoAutoCommit,
   undoRegeneration: () => undoRegeneration,
   unretire: () => unretire,
@@ -2333,7 +2339,7 @@ function operandOk(ops, a) {
   return ops === "any";
 }
 function fits(tpl, args) {
-  let pattern = tpl.pattern === true;
+  let pattern2 = tpl.pattern === true;
   let operands = 0;
   let afterDashes = false;
   for (let k = 0; k < args.length; k += 1) {
@@ -2351,7 +2357,7 @@ function fits(tpl, args) {
       if (kind !== void 0) {
         const v = named === a ? args[k += 1] : a.slice(eq + 1);
         if (v === void 0 || !VALUE[kind](v)) return false;
-        if (named === "-e") pattern = false;
+        if (named === "-e") pattern2 = false;
         continue;
       }
       const glued = /^(-[A-Za-z])(\d+)$/.exec(a);
@@ -2361,8 +2367,8 @@ function fits(tpl, args) {
       if (a.startsWith("-") && tpl.ops !== "any") return false;
     }
     operands += 1;
-    if (pattern && !afterDashes) {
-      pattern = false;
+    if (pattern2 && !afterDashes) {
+      pattern2 = false;
       if (a.startsWith("-")) return false;
     } else if (!operandOk(tpl.ops, a)) return false;
   }
@@ -3482,10 +3488,10 @@ function scanRun(transcript, sinceMs, refusedIds = []) {
 }
 var HANDBACK_WAIT_MS = 3e3;
 var HANDBACK_POLL_MS = 100;
-async function awaitHandback(read, sleep, waitMs = HANDBACK_WAIT_MS, pollMs = HANDBACK_POLL_MS, sinceMs = null, refusedIds = []) {
+async function awaitHandback(read2, sleep, waitMs = HANDBACK_WAIT_MS, pollMs = HANDBACK_POLL_MS, sinceMs = null, refusedIds = []) {
   const attempts = Math.max(1, Math.ceil(waitMs / pollMs) + 1);
   for (let i = 0; i < attempts; i++) {
-    const transcript = read();
+    const transcript = read2();
     if (transcript === null) return null;
     const scan = scanHandbacks(transcript, sinceMs, refusedIds);
     if (scan.sawCall) return scan.text;
@@ -5369,7 +5375,7 @@ function snapshotUserFiles(git, top, prefix, lockFiles) {
     return r.ok ? r.out.split("\0").filter(Boolean) : [];
   };
   let bytes = 0;
-  const read = (rel, stat, ignored) => {
+  const read2 = (rel, stat, ignored) => {
     if (!stat.isFile() && !stat.isSymbolicLink()) return;
     const file = import_node_path19.default.join(top, rel);
     const fits2 = stat.isSymbolicLink() || stat.size <= COPY_LIMITS.fileBytes && bytes + stat.size <= COPY_LIMITS.totalBytes;
@@ -5396,7 +5402,7 @@ function snapshotUserFiles(git, top, prefix, lockFiles) {
     if (rel.endsWith("/")) unchecked.push(rel);
     else {
       const stat = lstat(rel);
-      if (stat) read(rel, stat, false);
+      if (stat) read2(rel, stat, false);
     }
   }
   let room = COPY_LIMITS.ignoredFiles;
@@ -5439,7 +5445,7 @@ function snapshotUserFiles(git, top, prefix, lockFiles) {
       continue;
     }
     room -= found.length;
-    for (const [file, s] of found) read(file, s, true);
+    for (const [file, s] of found) read2(file, s, true);
   }
   return { files, unchecked: [...new Set(unchecked)] };
 }
@@ -5551,7 +5557,8 @@ function resolveLandingSettings(cfg) {
       const paths = relativeList(rule.paths);
       const command = typeof rule.command === "string" ? rule.command.trim() : "";
       return paths.length && command ? [{ paths, command }] : [];
-    })
+    }),
+    worktreeTeardown: typeof block.worktree_teardown === "string" ? block.worktree_teardown.trim() || null : null
   };
 }
 function readLandingSettings(projectDir) {
@@ -5938,9 +5945,348 @@ function reachableFromDefault(git, root, rev) {
   return { ok: true, sha, defaultBranch: def };
 }
 
+// src/core/worktree-teardown.ts
+var import_node_path21 = __toESM(require("node:path"), 1);
+var PROJECT_COMMAND_TIMEOUT_MINUTES = 10;
+function runProjectCommand(spawn, command, cwd, env) {
+  const run = spawn(command, {
+    cwd,
+    shell: true,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    maxBuffer: 256 * 1024 * 1024,
+    timeout: PROJECT_COMMAND_TIMEOUT_MINUTES * 60 * 1e3,
+    ...env ? { env: { ...process.env, ...env } } : {}
+  });
+  if (!run.error && run.status === 0) return { ok: true };
+  const lines = String(run.stderr || run.stdout || "").trim().split("\n");
+  const last = lines[lines.length - 1];
+  const ended = run.error ? run.error.message : `exit ${run.status ?? run.signal}`;
+  return {
+    ok: false,
+    detail: last ? `${ended}: ${last}` : ended,
+    how: run.error?.code === "ETIMEDOUT" ? `timed out after ${PROJECT_COMMAND_TIMEOUT_MINUTES} minutes` : ended,
+    firstLine: (lines[0] ?? "").trim()
+  };
+}
+var CONFIG = ".claude/maestro.json";
+function teardownConfigRef(git, projectDir) {
+  const def = defaultBranch(git, projectDir);
+  if (def) return `refs/heads/${def}`;
+  const head = git(projectDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  const name = head.out.trim();
+  if (!head.ok || !name || /^(?:task|freeform)-/.test(name)) return null;
+  return `refs/heads/${name}`;
+}
+function trustedTeardownCommand(git, projectDir, ref) {
+  if (!ref) return null;
+  const tracked = git(projectDir, ["ls-tree", "--name-only", ref, "--", CONFIG]);
+  if (!tracked.ok) return null;
+  if (tracked.out.trim()) {
+    const text2 = git(projectDir, ["show", `${ref}:./${CONFIG}`, "--"]);
+    if (!text2.ok) return null;
+    try {
+      return resolveLandingSettings(JSON.parse(text2.out)).worktreeTeardown;
+    } catch {
+      return null;
+    }
+  }
+  const staged = git(projectDir, ["ls-files", "--", CONFIG]);
+  return staged.ok && !staged.out.trim() ? readLandingSettings(projectDir).worktreeTeardown : null;
+}
+function teardownCommandFor(command, worktree) {
+  return command.split("{path}").join(shellQuote(worktree));
+}
+function teardownEnv(worktree, branch, task) {
+  return { MAESTRO_WORKTREE_PATH: worktree, MAESTRO_TASK_BRANCH: branch, MAESTRO_TASK_FILE: task ?? "" };
+}
+function teardownRerun(command, env) {
+  const vars = Object.entries(env).map(([k, v]) => `${k}=${v ? shellQuote(v) : "''"}`);
+  return `! ${vars.join(" ")} sh -c ${shellQuote(command)}`;
+}
+function branchDeleteCommand(root, branch, flag = "-d") {
+  return `! git -C ${shellQuote(root)} branch ${flag} ${shellQuote(branch)}`;
+}
+function tearDownWorktree(input) {
+  const { git, root, command, worktree, branch } = input;
+  if (!command || import_node_path21.default.resolve(worktree) === import_node_path21.default.resolve(root)) return { kind: "none" };
+  const status = git(worktree, ["status", "--porcelain"]);
+  if (!status.ok || status.out.trim()) return { kind: "none" };
+  const line = teardownCommandFor(command, worktree);
+  const env = teardownEnv(worktree, branch, input.task);
+  const rerun = teardownRerun(line, env);
+  if (input.inContainer)
+    return {
+      kind: "handed",
+      note: `kept worktree ${worktree} and branch ${branch}: the project's worktree teardown runs on the host only, and needs the worktree's files. Run on the host from ${root}, in this order:
+  ${rerun}
+  ! git -C ${shellQuote(root)} worktree remove ${shellQuote(worktree)}
+  ${branchDeleteCommand(root, branch, input.branchFlag)}`
+    };
+  const result = input.run(line, root, env);
+  if (result.ok) return { kind: "ran", ok: true, note: `ran the worktree teardown for ${worktree}: ${line}` };
+  return {
+    kind: "ran",
+    ok: false,
+    note: `the worktree teardown failed (${result.how}${result.firstLine ? `: ${result.firstLine}` : ""}): ${line}
+  The worktree's own resources may be left behind. To run it again on the host, from ${root}:
+  ${rerun}`
+  };
+}
+function afterFailedRemoval(root, branch, teardown, flag = "-d") {
+  const ran = teardown.kind === "ran" ? `the worktree teardown already ran for it${teardown.ok ? "" : " and failed (see above)"}; ` : "";
+  return `${ran}after removing the worktree, delete its branch on the host:
+  ${branchDeleteCommand(root, branch, flag)}`;
+}
+
+// src/core/teardown-run-files.ts
+var import_node_path22 = __toESM(require("node:path"), 1);
+
+// src/core/shell-commands.ts
+function shellCommands(text2) {
+  const out = [];
+  read(text2, 0, "", out);
+  return out;
+}
+function read(text2, start, closer, out) {
+  const fresh2 = (piped = []) => ({
+    words: [],
+    inputs: [],
+    heredocs: [],
+    piped,
+    substituted: []
+  });
+  let command = fresh2();
+  let word = null;
+  let redirect = "";
+  let waiting = [];
+  let depth = 0;
+  let i = start;
+  const add2 = (s) => {
+    word = (word ?? "") + s;
+  };
+  const endWord = () => {
+    if (word === null) return;
+    if (redirect === "in") command.inputs.push(word);
+    else if (redirect === "here") command.heredocs.push(word);
+    else if (redirect === "doc") waiting.push({ delimiter: word, command });
+    else if (redirect === "") command.words.push(word);
+    word = null;
+    redirect = "";
+  };
+  const endCommand = (pipe = false) => {
+    endWord();
+    redirect = "";
+    const used = command.words.length || command.inputs.length || command.heredocs.length;
+    const waited = waiting.some((w) => w.command === command);
+    if (used || waited) out.push(command);
+    command = fresh2(pipe && (used || waited) ? [...command.piped, command] : []);
+  };
+  const substitution = (from, end) => {
+    add2("$");
+    return read(text2, from, end, out);
+  };
+  const bodies = (from) => {
+    let at = from;
+    for (const doc of waiting) {
+      const lines = [];
+      while (at < text2.length) {
+        const newline = text2.indexOf("\n", at);
+        const line = text2.slice(at, newline === -1 ? text2.length : newline);
+        at = newline === -1 ? text2.length : newline + 1;
+        if (line.trim() === doc.delimiter) break;
+        lines.push(line);
+      }
+      doc.command.heredocs.push(lines.join("\n"));
+    }
+    waiting = [];
+    return at;
+  };
+  while (i < text2.length) {
+    const c = text2[i];
+    const next = text2[i + 1];
+    if (c === closer && (c !== ")" || depth === 0)) {
+      endCommand();
+      return i + 1;
+    }
+    if (c === "\\") {
+      if (next !== void 0 && next !== "\n") add2(next);
+      i += 2;
+    } else if (c === "'") {
+      const end = text2.indexOf("'", i + 1);
+      add2(text2.slice(i + 1, end === -1 ? text2.length : end));
+      i = end === -1 ? text2.length : end + 1;
+    } else if (c === '"') {
+      add2("");
+      i += 1;
+      while (i < text2.length && text2[i] !== '"') {
+        if (text2[i] === "\\" && /["\\$`\n]/.test(text2[i + 1] ?? "")) {
+          if (text2[i + 1] !== "\n") add2(text2[i + 1]);
+          i += 2;
+        } else if (text2[i] === "$" && text2[i + 1] === "(") i = substitution(i + 2, ")");
+        else if (text2[i] === "`") i = substitution(i + 1, "`");
+        else add2(text2[i++]);
+      }
+      i += 1;
+    } else if (c === "$" && next === "(") i = substitution(i + 2, ")");
+    else if (c === "$" && (next === "'" || next === '"')) i += 1;
+    else if (c === "`") i = substitution(i + 1, "`");
+    else if (c === "#" && word === null) {
+      const newline = text2.indexOf("\n", i);
+      i = newline === -1 ? text2.length : newline;
+    } else if (c === " " || c === "	" || c === "\r") {
+      endWord();
+      i += 1;
+    } else if ((c === "<" || c === ">") && next === "(") {
+      const from = out.length;
+      i = substitution(i + 2, ")");
+      command.substituted.push(...out.slice(from));
+    } else if (c === "<" || c === ">" || c === "&" && next === ">") {
+      if (word !== null && /^\d+$/.test(word)) word = null;
+      endWord();
+      const op = /^(<<<|<<-?|<&|<>|<|&>>?|>>|>&|>\||>)/.exec(text2.slice(i, i + 3))?.[0] ?? c;
+      redirect = op === "<<<" ? "here" : op.startsWith("<<") ? "doc" : op === "<" || op === "<>" ? "in" : "out";
+      i += op.length;
+    } else if (c === "\n") {
+      endCommand();
+      i = bodies(i + 1);
+    } else if (c === "|") {
+      endCommand(next !== "|");
+      i += next === "|" || next === "&" ? 2 : 1;
+    } else if (c === ";" || c === "&" || c === "(" || c === ")") {
+      if (c === "(") depth += 1;
+      if (c === ")") depth -= 1;
+      endCommand();
+      i += 1;
+    } else {
+      add2(c);
+      i += 1;
+    }
+  }
+  endCommand();
+  return i;
+}
+
+// src/core/teardown-run-files.ts
+var RUNNER_FILES = [
+  /(?:^|\/)\.?justfile$/i,
+  /\.just$/i,
+  /(?:^|\/)(?:GNU)?makefile$/i,
+  /\.mk$/i,
+  /(?:^|\/)taskfile(?:\.dist)?\.ya?ml$/i,
+  /(?:^|\/)package\.json$/,
+  /(?:^|\/)(?:docker-)?compose(?:[._-][^/]*)?\.ya?ml$/i,
+  /\.(?:sh|bash|zsh)$/i,
+  /(?:^|\/)(?:scripts|bin)\//
+];
+var WORKTREE = "\uE001";
+var ROOT = "\uE002";
+var UNKNOWN = "\uE003";
+var SPLIT = /[\s;|&()<>=`{}[\]]+/;
+var SPLIT_QUOTES = /[\s;|&()<>=`{}[\]"'\\]+/;
+var CHANGES_FOLDER = /\b(?:cd|pushd|chdir)\b|(?:^|[\s"'])-C|--(?:cwd|dir|directory|prefix|workdir|working-directory|project-directory)\b/;
+function teardownRunFiles(command, changed, prefix = "", places = {}) {
+  const named = namedPaths(command, prefix.replace(/\/+$/, ""), places);
+  return changed.filter((rel) => RUNNER_FILES.some((re) => re.test(rel)) || named.some((re) => re.test(rel)));
+}
+function namedPaths(command, prefix, places) {
+  const moves = CHANGES_FOLDER.test(command);
+  const folders = [
+    { abs: places.worktree, rel: "" },
+    { abs: places.root, rel: prefix },
+    { abs: places.top, rel: "" }
+  ].filter((f) => Boolean(f.abs) && f.abs !== "/");
+  const from = (base, abs, rest) => {
+    const joined = import_node_path22.default.posix.join(base, rest);
+    return /^\.\.(?:\/|$)/.test(joined) ? absolute(import_node_path22.default.posix.join(abs ?? "/", rest)) : [pattern(joined, false)].filter((re) => re !== null);
+  };
+  const anywhere = (rest) => [pattern(rest, true)].filter((re) => re !== null);
+  const absolute = (word) => {
+    const full = import_node_path22.default.posix.normalize(word);
+    const inside = folders.filter((f) => full === f.abs || full.startsWith(`${f.abs}/`));
+    if (inside.length) return inside.flatMap((f) => from(f.rel, f.abs, full.slice(f.abs.length)));
+    const parts = full.split("/").filter(Boolean);
+    const ends = parts.map((_, i) => parts.slice(i)).filter((end) => (end.length > 1 || /\./.test(end[0] ?? "")) && !end.some(unknownOnly));
+    return [
+      ...anywhere(full),
+      ...ends.flatMap((end) => [...from("", null, end.join("/")), ...from(prefix, null, end.join("/"))])
+    ];
+  };
+  const read2 = (raw) => {
+    let word = raw;
+    if (word.startsWith("--")) return [];
+    if (word.startsWith("-")) {
+      word = word.slice(2);
+      if (!pathLike(word)) return [];
+    }
+    for (const [mark, base, abs] of [
+      [WORKTREE, "", places.worktree],
+      [ROOT, prefix, places.root]
+    ]) {
+      const at = word.lastIndexOf(mark);
+      if (at === -1) continue;
+      const rest = word.slice(at + 1);
+      if (rest.startsWith("/")) return parentAfterUnknown(rest) ?? from(base, abs, rest);
+      return rest.startsWith(UNKNOWN) ? read2(rest) : [];
+    }
+    const climbed = parentAfterUnknown(word);
+    if (climbed) return climbed;
+    if (/^[/~]/.test(word)) return absolute(word.replace(/^~[^/]*/, "/"));
+    if (word.startsWith(UNKNOWN) && word.includes("/")) {
+      const rest = word.slice(word.indexOf("/") + 1);
+      return rest.replace(/[/.]/g, "") ? anywhere(rest) : [];
+    }
+    if (unknownOnly(word)) return [];
+    const found = from(prefix, places.root, word);
+    if (moves) found.push(...from("", places.top, word), ...pathLike(word) ? anywhere(word) : []);
+    if (/^\w+(?:\.\w+)+$/.test(word)) {
+      const module2 = word.split(".").join("/");
+      found.push(...from(prefix, null, module2), ...moves ? anywhere(module2) : []);
+    }
+    return found;
+  };
+  const parentAfterUnknown = (word) => {
+    if (!word.includes(UNKNOWN) || !/(?:^|\/)\.\.(?:\/|$)/.test(word)) return null;
+    return anywhere(word.slice(word.lastIndexOf("..") + 2));
+  };
+  return [...new Set(wordsOf(command, moves))].flatMap(read2);
+}
+var pathLike = (word) => /[/.\uE001-\uE003]/.test(word);
+var unknownOnly = (part) => part.replace(/[\uE003.]/g, "") === "";
+function wordsOf(command, moves) {
+  const joined = command.replace(/\\\r?\n/g, "");
+  const marked = joined.replace(/\{path\}|\$MAESTRO_WORKTREE_PATH(?!\w)|\$\{MAESTRO_WORKTREE_PATH\}/g, WORKTREE).replace(/\$PWD(?!\w)|\$\{PWD\}/g, moves ? UNKNOWN : ROOT).replace(/\$\{[^}]*\}|\$\w+|\$[@*#?!-]/g, UNKNOWN).replace(/\{[^{}\s]*(?:,|\.\.)[^{}\s]*\}|\[[^\][\s/"']*\]|[*?]+/g, UNKNOWN);
+  const defaults = [...joined.matchAll(/\$\{\w+([^}]+)\}/g)].flatMap((m) => (m[1] ?? "").split(/[\s:=?+"'-]+/));
+  const words = [
+    ...shellWords(marked, 3),
+    ...marked.replace(/["'\\]/g, "").split(SPLIT),
+    ...marked.split(SPLIT_QUOTES),
+    ...defaults
+  ];
+  const parts = words.flatMap((w) => w.split(/[:,=]/)).filter(pathLike);
+  return [...words, ...parts].filter(Boolean);
+}
+function shellWords(text2, depth) {
+  return shellCommands(text2).flatMap((c) => [...c.words, ...c.inputs, ...c.heredocs]).flatMap((w) => {
+    const word = w.replace(/\$/g, UNKNOWN);
+    return depth > 0 && /\s/.test(word) ? [word, ...shellWords(word, depth - 1)] : [word];
+  });
+}
+function pattern(rel, atAnyDepth) {
+  const parts = import_node_path22.default.posix.normalize(rel).split("/").filter((p) => p && p !== "." && p !== "..");
+  if (!parts.length) return null;
+  const firstUnknown = parts.findIndex((p) => p.includes(UNKNOWN));
+  const source = parts.reduceRight((below, part, i) => {
+    const text2 = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\uE003+/g, ".*");
+    if (!below) return `${text2}(?:$|[/.])`;
+    return firstUnknown !== -1 && firstUnknown <= i ? `${text2}/${below}` : `${text2}(?:$|/${below})`;
+  }, "");
+  return new RegExp(`${atAnyDepth ? "(?:^|/)" : "^"}${source}`, "i");
+}
+
 // src/core/landing-plan.ts
 var import_node_fs24 = __toESM(require("node:fs"), 1);
-var import_node_path21 = __toESM(require("node:path"), 1);
+var import_node_path23 = __toESM(require("node:path"), 1);
 function mergeStashName(branch) {
   return `maestro-merge-${branch}`;
 }
@@ -6019,8 +6365,8 @@ function planMerge(input) {
       remove.push(c.rel);
       changes.push({ kind: "remove-copy", rel: c.rel, why: `untracked, identical to ${branch}'s copy` });
     } else {
-      const abs = shellQuote(import_node_path21.default.join(top, c.rel));
-      const kept = shellQuote(import_node_path21.default.join(top, `${c.rel}.local`));
+      const abs = shellQuote(import_node_path23.default.join(top, c.rel));
+      const kept = shellQuote(import_node_path23.default.join(top, `${c.rel}.local`));
       changes.push({ kind: "choose", rel: c.rel, why: `untracked, different from ${branch}'s copy; both cannot stay` });
       blockers.push(
         `${c.rel} is untracked here and ${branch} adds a different copy: choose. To keep ${branch}'s copy: mv -n ${abs} ${kept} (then plan again; yours stays beside it). To keep yours: commit it on ${branch} first, then plan again.`
@@ -6037,7 +6383,7 @@ function planMerge(input) {
   if (remove.length)
     add2(
       "remove-copy",
-      `rm -- ${remove.map((r) => shellQuote(import_node_path21.default.join(top, r))).join(" ")}`,
+      `rm -- ${remove.map((r) => shellQuote(import_node_path23.default.join(top, r))).join(" ")}`,
       remove,
       blockedOf(remove)
     );
@@ -6123,11 +6469,11 @@ function formatMergePlan(plan) {
 
 // src/core/verify-command.ts
 var import_node_fs26 = __toESM(require("node:fs"), 1);
-var import_node_path23 = __toESM(require("node:path"), 1);
+var import_node_path25 = __toESM(require("node:path"), 1);
 
 // src/core/config.ts
 var import_node_fs25 = __toESM(require("node:fs"), 1);
-var import_node_path22 = __toESM(require("node:path"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
 function readJsonSafe(p) {
   try {
     return JSON.parse(import_node_fs25.default.readFileSync(p, "utf8"));
@@ -6146,14 +6492,14 @@ function resolveConfiguredVerifyCommand(cfg) {
 var NPM_PLACEHOLDER = /no test specified/i;
 function readScripts(root) {
   try {
-    const pkg = JSON.parse(import_node_fs26.default.readFileSync(import_node_path23.default.join(root, "package.json"), "utf8"));
+    const pkg = JSON.parse(import_node_fs26.default.readFileSync(import_node_path25.default.join(root, "package.json"), "utf8"));
     return pkg && typeof pkg.scripts === "object" && pkg.scripts !== null ? pkg.scripts : {};
   } catch {
     return null;
   }
 }
 function resolveVerifyCommand(root) {
-  const cfg = readJsonSafe(import_node_path23.default.join(root, ".claude", "maestro.json"));
+  const cfg = readJsonSafe(import_node_path25.default.join(root, ".claude", "maestro.json"));
   const configured = resolveConfiguredVerifyCommand(cfg);
   if (configured.kind === "set")
     return { kind: "command", command: configured.command, source: "verify_command in .claude/maestro.json" };
@@ -6202,7 +6548,7 @@ function summarizeVerifyOutput(output, exitCode) {
 
 // src/core/run-metrics.ts
 var import_node_fs27 = __toESM(require("node:fs"), 1);
-var import_node_path24 = __toESM(require("node:path"), 1);
+var import_node_path26 = __toESM(require("node:path"), 1);
 var METRICS_DIR_NAME = "maestro-metrics";
 var METRICS_FILE_NAME = "metrics.json";
 var DEFAULT_RECENT_RUNS = 10;
@@ -6212,10 +6558,10 @@ function emptyMetrics() {
   return { version: 1, runs: [], totals: { by_workflow: {}, by_agent: {} } };
 }
 function metricsDirFor(projectRoot) {
-  return import_node_path24.default.join(mainCheckoutRoot(projectRoot), ".claude", METRICS_DIR_NAME);
+  return import_node_path26.default.join(mainCheckoutRoot(projectRoot), ".claude", METRICS_DIR_NAME);
 }
 function metricsFileFor(projectRoot) {
-  return import_node_path24.default.join(metricsDirFor(projectRoot), METRICS_FILE_NAME);
+  return import_node_path26.default.join(metricsDirFor(projectRoot), METRICS_FILE_NAME);
 }
 function day(ts) {
   return typeof ts === "string" ? ts.slice(0, 10) : "";
@@ -6412,7 +6758,7 @@ function buildRunRecord(entries, session, cfg, sessionId) {
   return {
     id: session?.run_id || sessionId,
     workflow,
-    task: session?.active_task ? import_node_path24.default.basename(session.active_task) : null,
+    task: session?.active_task ? import_node_path26.default.basename(session.active_task) : null,
     started_at,
     ended_at,
     duration_ms,
@@ -6431,7 +6777,7 @@ function sleepSync(ms) {
 }
 function withLock(dir, fn) {
   import_node_fs27.default.mkdirSync(dir, { recursive: true });
-  const lock = import_node_path24.default.join(dir, "lock");
+  const lock = import_node_path26.default.join(dir, "lock");
   const deadline = Date.now() + LOCK_WAIT_MS;
   let held = false;
   for (; ; ) {
@@ -6474,7 +6820,7 @@ function recentRunsLimit(cfg) {
 function recordRun(projectRoot, run, keep = DEFAULT_RECENT_RUNS) {
   const dir = metricsDirFor(projectRoot);
   withLock(dir, () => {
-    const gi = import_node_path24.default.join(dir, ".gitignore");
+    const gi = import_node_path26.default.join(dir, ".gitignore");
     if (!import_node_fs27.default.existsSync(gi)) import_node_fs27.default.writeFileSync(gi, "*\n");
     const file = readMetrics(projectRoot);
     const runs = file.runs.filter((r) => r.id !== run.id);
@@ -6487,7 +6833,7 @@ function recordRun(projectRoot, run, keep = DEFAULT_RECENT_RUNS) {
   });
 }
 function recordSessionRun(projectRoot, sessionId) {
-  const claudeDir = import_node_path24.default.join(projectRoot, ".claude");
+  const claudeDir = import_node_path26.default.join(projectRoot, ".claude");
   const paths = sessionPathsFor(claudeDir, sessionId);
   if (!paths) return false;
   let raw;
@@ -6511,7 +6857,7 @@ function recordSessionRun(projectRoot, sessionId) {
       return null;
     }
   };
-  const cfg = readJson2(import_node_path24.default.join(claudeDir, "maestro.json"));
+  const cfg = readJson2(import_node_path26.default.join(claudeDir, "maestro.json"));
   const run = buildRunRecord(entries, readJson2(paths.state), cfg, paths.id);
   if (!run) return false;
   recordRun(projectRoot, run, recentRunsLimit(cfg));
@@ -6560,14 +6906,14 @@ function renderMetricsDigest(file) {
 
 // src/core/session-name.ts
 var import_node_fs29 = __toESM(require("node:fs"), 1);
-var import_node_path26 = __toESM(require("node:path"), 1);
+var import_node_path28 = __toESM(require("node:path"), 1);
 
 // src/core/claims.ts
 var import_node_fs28 = __toESM(require("node:fs"), 1);
-var import_node_path25 = __toESM(require("node:path"), 1);
+var import_node_path27 = __toESM(require("node:path"), 1);
 var CLAIMS_DIR_NAME = "claims";
 function claimsDirFor(tasksDir) {
-  return import_node_path25.default.join(tasksDir, CLAIMS_DIR_NAME);
+  return import_node_path27.default.join(tasksDir, CLAIMS_DIR_NAME);
 }
 
 // src/core/session-name.ts
@@ -6620,7 +6966,7 @@ function storedName(claudeDir, sessionId) {
 }
 function sessionProjectDir(cwd, sessionId, projectDirEnv) {
   const candidates = maestroProjectDirs(cwd, projectDirEnv);
-  const recorded = candidates.find((dir) => storedName(import_node_path26.default.join(dir, ".claude"), sessionId) !== null);
+  const recorded = candidates.find((dir) => storedName(import_node_path28.default.join(dir, ".claude"), sessionId) !== null);
   return recorded ?? candidates[0] ?? null;
 }
 function noteEntrance(claudeDir, sessionId, role) {
@@ -6651,10 +6997,10 @@ function roleOfName(name) {
 }
 function rederiveSessionName(claudeDir, sessionId) {
   if (!isValidSessionId(sessionId)) return null;
-  const root = mainCheckoutRoot(import_node_path26.default.dirname(claudeDir));
-  const claims = claimsDirFor(import_node_path26.default.join(root, ".claude", "maestro-tasks"));
+  const root = mainCheckoutRoot(import_node_path28.default.dirname(claudeDir));
+  const claims = claimsDirFor(import_node_path28.default.join(root, ".claude", "maestro-tasks"));
   for (const file of listJson(claims)) {
-    const claim = readJson(import_node_path26.default.join(claims, file));
+    const claim = readJson(import_node_path28.default.join(claims, file));
     if (!claim || claim.session_id !== sessionId) continue;
     if (typeof claim.session_name === "string" && claim.session_name.trim()) {
       const name = claim.session_name.trim();
@@ -6663,11 +7009,11 @@ function rederiveSessionName(claudeDir, sessionId) {
   }
   const manager = sessionNameFor(sessionId, "manager");
   const worker = sessionNameFor(sessionId, "worker");
-  const epicsRoot = import_node_path26.default.join(root, ".claude", "epics");
+  const epicsRoot = import_node_path28.default.join(root, ".claude", "epics");
   let asWorker = null;
   for (const slug of listDirs2(epicsRoot)) {
     const state = readJson(
-      import_node_path26.default.join(epicsRoot, slug, "state.json")
+      import_node_path28.default.join(epicsRoot, slug, "state.json")
     );
     if (!state) continue;
     if (manager && state.manager?.name === manager) return { name: manager, role: "manager" };
@@ -6723,12 +7069,12 @@ function titleFor(claudeDir, payload) {
 
 // src/core/meeting-mode.ts
 var import_node_fs30 = __toESM(require("node:fs"), 1);
-var import_node_path27 = __toESM(require("node:path"), 1);
+var import_node_path29 = __toESM(require("node:path"), 1);
 var MEETING_DIR_NAME = "meeting";
 var MEETING_LEFTOVERS_KEY = "meeting_leftovers";
 var MEETING_MODES = ["review", "post-mortem"];
 function meetingDirFor(sessionDir) {
-  return import_node_path27.default.join(sessionDir, MEETING_DIR_NAME);
+  return import_node_path29.default.join(sessionDir, MEETING_DIR_NAME);
 }
 function readMeeting(session) {
   if (!session || typeof session !== "object") return null;
@@ -6767,7 +7113,7 @@ function readRawState(statePath) {
   }
 }
 function writeRawState(statePath, state) {
-  import_node_fs30.default.mkdirSync(import_node_path27.default.dirname(statePath), { recursive: true });
+  import_node_fs30.default.mkdirSync(import_node_path29.default.dirname(statePath), { recursive: true });
   const tmp = statePath + ".tmp";
   import_node_fs30.default.writeFileSync(tmp, JSON.stringify(state, null, 2));
   import_node_fs30.default.renameSync(tmp, statePath);
@@ -6806,10 +7152,10 @@ function closeMeeting(session, projectDir, scope) {
   return { state, ended: true };
 }
 function projectDirOfState(statePath) {
-  return import_node_path27.default.resolve(statePath, "..", "..", "..", "..");
+  return import_node_path29.default.resolve(statePath, "..", "..", "..", "..");
 }
 function scopeOfState(statePath, state) {
-  return channelScopeFromState(state, import_node_path27.default.basename(import_node_path27.default.dirname(statePath)));
+  return channelScopeFromState(state, import_node_path29.default.basename(import_node_path29.default.dirname(statePath)));
 }
 function endMeeting(statePath, projectDir = projectDirOfState(statePath)) {
   if (!import_node_fs30.default.existsSync(statePath)) return false;
@@ -6939,6 +7285,7 @@ function meetingNotice(meeting, agentType) {
   acceptedLabels,
   acknowledgeGaps,
   adoptionVerdict,
+  afterFailedRemoval,
   agentRunStartedAt,
   agentRunsFromLog,
   appendHandoffIssue,
@@ -7173,6 +7520,7 @@ function meetingNotice(meeting, agentType) {
   routedEdgeLabel,
   routesFrom,
   runProfile,
+  runProjectCommand,
   runStartedAt,
   runtimeNeedsRefresh,
   saveUserFiles,
@@ -7200,11 +7548,15 @@ function meetingNotice(meeting, agentType) {
   sweep,
   switchCommandFor,
   taskNumber,
+  tearDownWorktree,
+  teardownConfigRef,
+  teardownRunFiles,
   testHintRequirement,
   testHintRoutes,
   titleFor,
   trackerMarksDone,
   trackerRelPath,
+  trustedTeardownCommand,
   undoAutoCommit,
   undoRegeneration,
   unretire,

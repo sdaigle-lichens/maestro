@@ -91,7 +91,7 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 
 ### The merge turn (a Docker worker's landing `288`, a host worker's `315`)
 
-A Docker worker's merge runs only git on the host: no `verify_command`, no `landing.regenerate`, no other project command, and git hooks and fsmonitor are off. What it trusts instead is the worker's own full verification, recorded for the exact commit. That `tested` run is the task's one full run:
+A Docker worker's merge runs only git on the host: no `verify_command`, no `landing.regenerate`, no other project command (except the default branch's own `landing.worktree_teardown`, when the project sets one), and git hooks and fsmonitor are off. What it trusts instead is the worker's own full verification, recorded for the exact commit. That `tested` run is the task's one full run:
 
 The order is always: commit approval, merge of the handed commit, `tested`, merge approval.
 
@@ -112,7 +112,7 @@ The order is always: commit approval, merge of the handed commit, `tested`, merg
 
 The host's `merge` for a host worker's task is unchanged: it runs the verify command on the merged result unless the green `tested` run covers the same code.
 
-The test record is the worker's claim, nothing more. A false record can put broken code on the default branch. It can never make the host run code, because no project command runs on the host and whether a task is a Docker worker's comes from a host-written launch record, not from anything the container can write. A project teardown (task 284) must follow the same rule: a project command run by an unattended merge is not allowed. Read it from the default branch as it was before the merge, or hand it to the user.
+The test record is the worker's claim, nothing more. A false record can put broken code on the default branch. It can never make the host run code, because no project command but the worktree teardown runs on the host, that one is never read from the task branch, and whether a task is a Docker worker's comes from a host-written launch record, not from anything the container can write. The teardown has its own rules: see **The worktree teardown** below.
 
 ## 1. Be on the task branch
 
@@ -308,7 +308,51 @@ these lines. Relay it, the skip line included:
 | `VERIFY FAILED (exit N)` | the merge is in place and red: fix and verify again before calling it done |
 | `VERIFY NOT CONFIGURED` | nothing was run: the merged result is unverified |
 
-Any doubt (no record, a red one, other code on either side) makes it run. A Docker worker's merge prints instead that no project command was run on the host.
+Any doubt (no record, a red one, other code on either side) makes it run. A Docker worker's merge prints instead that no project command was run on the host (apart from the worktree teardown, when one ran).
+
+**The worktree teardown.** A project whose tasks create resources of their own (a database, a compose
+project, containers) can set one shell command in `<ROOT>/.claude/maestro.json`, which removes them
+before Maestro removes the worktree:
+
+```json
+{ "landing": { "worktree_teardown": "just _worktree-teardown {path}" } }
+```
+
+- It runs on the host in `<ROOT>`, with a 10-minute limit, in `merge`, `mark-merged` and the epic's
+  `finish-worker`: after the check that the worktree has no changes, and before its git-ignored files
+  are deleted. `{path}` becomes the worktree's path, already quoted for the shell: do
+  not put quotes around it. The command also gets
+  `MAESTRO_WORKTREE_PATH`, `MAESTRO_TASK_BRANCH` and `MAESTRO_TASK_FILE` (empty when there is no task).
+- `merge` reads it from the default branch as it was before the merge, so a branch never runs a command
+  it sets itself. `mark-merged` and `finish-worker` read the local default branch's committed file. A
+  change that is not committed there does nothing, unless the project does not track the file at all.
+- A failure never blocks the merge. The note names the command and the exact `!` command to run it again:
+  give it to the user, the resources may be left behind. It can run twice (a blocked removal, tried
+  again), so it must be safe to repeat.
+- Inside a worker container it never runs: the worktree and branch are kept and the host commands are
+  printed, in order.
+- For a Docker worker's task, a branch that changes a file the command could run needs the user's answer
+  before the merge, as a changed settings file does: a justfile, Makefile, `package.json`, compose file or
+  shell script, anything under `scripts/` or `bin/`, or a path the command names, also through `{path}/`,
+  `$MAESTRO_WORKTREE_PATH/` or `$PWD/`. A path with a slash that cannot be resolved (`$DIR/down.py`,
+  `{path}/*`) needs the answer for every changed file it might be. A bare variable or glob (`bash $SCRIPT`,
+  `python *`) matches nothing, so it is not seen (see the list below).
+- That check is made only by `merge`, for a Docker worker's task. It reads the command's text to decide
+  when to ask; it does not isolate anything. It does not see:
+  - a file reached only through another file (a `just` recipe or `package.json` script that calls `ops/x.py`);
+  - the default file of a tool not listed above (`Rakefile`, `mise.toml`, `tasks.py`, `Dockerfile`);
+  - a path the program builds itself;
+  - a program given only the folder (`python {path}`, `docker build {path}`), or a search that runs what it
+    finds (`find {path} -name down.py -exec ...`);
+  - a path held whole in a variable set outside the command (`bash $SCRIPT`), or a bare glob (`python *`).
+
+  So keep every file the teardown executes under `scripts/` or `bin/`, or name it `.sh`.
+- **Never let the command execute any file from `{path}`, tracked or git-ignored.** Run the main checkout's
+  copy, by a path relative to `<ROOT>`, and use `{path}` only as an argument or to read data. A compose
+  file, a task-runner file and a dot-env file sourced by a shell count as executed. A Docker worker can
+  change anything in its worktree: the check of the branch's changes does not see git-ignored files, and git has
+  settings that hide a changed tracked file from `git status`, so a worktree that looks clean may not
+  match its commit (a precaution: this second case has not been tested).
 
 On a `REFUSED` or `SANDBOX-BLOCKED`, follow what it prints. Never pass `--accept-ignored` and never
 push or open a pull request unless the user asks.

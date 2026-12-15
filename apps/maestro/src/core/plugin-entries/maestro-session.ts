@@ -476,6 +476,16 @@ export {
   landingRecordSubject,
   type LandingRecordCommit,
 } from "../landing.js";
+// `284`: the project's `landing.worktree_teardown`, run by both scripts before they remove a task worktree.
+export {
+  runProjectCommand,
+  tearDownWorktree,
+  trustedTeardownCommand,
+  teardownConfigRef,
+  afterFailedRemoval,
+  type TeardownOutcome,
+} from "../worktree-teardown.js";
+export { teardownRunFiles } from "../teardown-run-files.js";
 // `212`: `merge-plan`, the read-only report that owns the merge sequence's steps.
 export { planMerge, formatMergePlan, mergeStashName, type MergePlan, type PlanStep } from "../landing-plan.js";
 export {
