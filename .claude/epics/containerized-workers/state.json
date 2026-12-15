@@ -602,12 +602,12 @@
     {
       "name": "containerized-workers-317",
       "task": "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md",
-      "pane": "wR:p31",
       "added_at": "2026-12-15T20:15:32.861Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-15T21:33:02.936Z"
     }
   ],
   "log": [
