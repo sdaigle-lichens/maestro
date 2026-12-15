@@ -2,9 +2,9 @@
   "slug": "concept-skills-plugin",
   "created_at": "2026-10-12T19:08:13.136Z",
   "manager": {
-    "name": "maestro-mgr-ee3ac6e9",
-    "set_at": "2026-12-12T23:23:36.309Z",
-    "session_id": "ee3ac6e9-7de1-472c-aa44-1c2121f8cf05"
+    "name": "maestro-mgr-39f30bf1",
+    "set_at": "2026-12-15T03:13:44.842Z",
+    "session_id": "39f30bf1-c2bd-4e47-8143-2d2447db3a06"
   },
   "workers": [
     {
@@ -445,6 +445,20 @@
       "subject": "New workflow: Frontend - Simple",
       "file": "inbox/n008-from-host-workers.md",
       "at": "2026-12-13T13:00:10.202Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-host-workers.md",
+      "at": "2026-12-15T03:13:51.295Z",
+      "by": "maestro-mgr-39f30bf1"
+    },
+    {
+      "kind": "ack",
+      "id": "n008",
+      "file": "inbox/n008-from-host-workers.md",
+      "at": "2026-12-15T03:13:51.576Z",
+      "by": "maestro-mgr-39f30bf1"
     }
   ],
   "boundaries": {
