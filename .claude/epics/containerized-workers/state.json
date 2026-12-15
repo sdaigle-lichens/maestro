@@ -552,12 +552,12 @@
     {
       "name": "containerized-workers-283",
       "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
-      "pane": "w9:p58",
       "added_at": "2026-12-15T02:30:08.961Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-15T12:44:28.801Z"
     },
     {
       "name": "containerized-workers-284",
@@ -6278,11 +6278,6 @@
     "base": "e84b315c35aac8d37c90729f84bc4566c951b949"
   },
   "unreachable": {},
-  "merge_turn": {
-    "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
-    "base": "f78cf3e41db7acfc94c3bff118c661e687137ae5",
-    "at": "2026-12-15T12:19:59.011Z"
-  },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
       "commit": "f9bad8fdd438a611140581da87bf8e8567ddc568",
