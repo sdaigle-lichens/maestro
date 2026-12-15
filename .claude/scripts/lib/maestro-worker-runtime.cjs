@@ -98,6 +98,7 @@ __export(maestro_worker_runtime_exports, {
   installCommandFor: () => installCommandFor,
   installRefGuard: () => installRefGuard,
   installedPluginsJsonFor: () => installedPluginsJsonFor,
+  isBuiltinPlugin: () => isBuiltinPlugin,
   isContainerWorker: () => isContainerWorker,
   isExcludedName: () => isExcludedName,
   isExcludedPath: () => isExcludedPath,
@@ -120,6 +121,7 @@ __export(maestro_worker_runtime_exports, {
   parseTagInputsLabel: () => parseTagInputsLabel,
   parseWorkerSecrets: () => parseWorkerSecrets,
   parseWorkerServices: () => parseWorkerServices,
+  parseWorkerSkipPlugins: () => parseWorkerSkipPlugins,
   pinPlugins: () => pinPlugins,
   planPrune: () => planPrune,
   pnpmStoreVolumeName: () => pnpmStoreVolumeName,
@@ -1731,11 +1733,41 @@ function enabledPluginIds(settings) {
   if (!ep || typeof ep !== "object") return [];
   return Object.entries(ep).filter(([, on]) => on === true).map(([id]) => id);
 }
+var WORKER_SKIP_PLUGINS_KEY = "worker_skip_plugins";
+var PLUGIN_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]*@[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+function isBuiltinPlugin(id) {
+  return id.endsWith("@builtin");
+}
+function parseWorkerSkipPlugins(value) {
+  if (value === void 0 || value === null) return { ok: true, plugins: [] };
+  const fix = `Fix ${WORKER_SKIP_PLUGINS_KEY} in .claude/maestro.json, for example ["my-theme@my-marketplace"].`;
+  if (!Array.isArray(value))
+    return { ok: false, message: `${WORKER_SKIP_PLUGINS_KEY} must be a list of plugin ids (name@marketplace). ${fix}` };
+  const out = [];
+  for (const id of value) {
+    if (typeof id !== "string" || !PLUGIN_ID.test(id))
+      return {
+        ok: false,
+        message: `${WORKER_SKIP_PLUGINS_KEY} entry ${JSON.stringify(id)} is not a plugin id written as name@marketplace. ${fix}`
+      };
+    if (pluginParts(id).name === "maestro")
+      return {
+        ok: false,
+        message: `${WORKER_SKIP_PLUGINS_KEY} lists ${id}, the maestro plugin the worker's workflow runs on; it cannot be skipped. ${fix}`
+      };
+    if (!out.includes(id)) out.push(id);
+  }
+  return { ok: true, plugins: out };
+}
+function imageCarries(id, skip) {
+  return !isBuiltinPlugin(id) && !skip.includes(id);
+}
 function pinPlugins(ids, installed) {
   const table = installed?.plugins ?? {};
   const pins = [];
   const missing = [];
   for (const id of [...new Set(ids)].sort()) {
+    if (isBuiltinPlugin(id)) continue;
     const entries = Array.isArray(table[id]) ? table[id] : [];
     const e = entries.find((x) => x.scope === "user") ?? entries[0];
     if (e && typeof e.version === "string" && typeof e.installPath === "string")
@@ -1980,12 +2012,15 @@ function gatherImageSpec(projectRoot, g) {
   const image = parseWorkerImage(g.workerImage);
   if (!image.ok) throw new Error(image.message);
   const fragment = image.setting.dockerfile ? readDockerfileFragment(projectRoot, image.setting.dockerfile) : null;
+  const skip = parseWorkerSkipPlugins(g.workerSkipPlugins);
+  if (!skip.ok) throw new Error(skip.message);
+  const carried = (ids2) => ids2.filter((id) => imageCarries(id, skip.plugins));
   const userPlugins = [
-    ...new Set(enabledPluginIds(readJsonFile(import_node_path5.default.join(g.home, ".claude", "settings.json"))))
+    ...new Set(carried(enabledPluginIds(readJsonFile(import_node_path5.default.join(g.home, ".claude", "settings.json")))))
   ].sort();
   const ids = [
-    ...enabledPluginIds(readJsonFile(import_node_path5.default.join(projectRoot, ".claude", "settings.json"))),
-    ...enabledPluginIds(readJsonFile(import_node_path5.default.join(projectRoot, ".claude", "settings.local.json"))),
+    ...carried(enabledPluginIds(readJsonFile(import_node_path5.default.join(projectRoot, ".claude", "settings.json")))),
+    ...carried(enabledPluginIds(readJsonFile(import_node_path5.default.join(projectRoot, ".claude", "settings.local.json")))),
     ...userPlugins
   ];
   const installed = readJsonFile(import_node_path5.default.join(g.home, ".claude", "plugins", "installed_plugins.json"));
@@ -2980,6 +3015,7 @@ function pruneWorkerServices(docker, req) {
   installCommandFor,
   installRefGuard,
   installedPluginsJsonFor,
+  isBuiltinPlugin,
   isContainerWorker,
   isExcludedName,
   isExcludedPath,
@@ -3002,6 +3038,7 @@ function pruneWorkerServices(docker, req) {
   parseTagInputsLabel,
   parseWorkerSecrets,
   parseWorkerServices,
+  parseWorkerSkipPlugins,
   pinPlugins,
   planPrune,
   pnpmStoreVolumeName,

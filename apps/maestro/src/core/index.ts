@@ -672,6 +672,7 @@ export {
   parseWorkerImage,
   parseWorkerSecrets,
   parseWorkerServices,
+  parseWorkerSkipPlugins,
   CONTAINER_CREDENTIALS_DIR,
   workerImageView,
   workerImageSave,

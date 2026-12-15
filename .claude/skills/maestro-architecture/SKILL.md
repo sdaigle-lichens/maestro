@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.11"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "2.12"
+  last-update: 6b154bdd4a0c040c77c315c2617670f8d7d6738c
 ---
 
 # Maestro Runtime Architecture
@@ -243,6 +243,7 @@ inside a worker session, and only for a task that has an epic:
 - **Managers notify each other through notes (`085`).** A manager writes `maestro-epic.cjs note`
   into another epic's inbox first, then sends one SendMessage line; the receiver acks it like a
   report. Another manager's note is never the user's approval either.
+- **Plugins in the worker image (`279`).** The image leaves out `@builtin` plugins (the container's Claude Code ships them) and the ids in `worker_skip_plugins` (`name@marketplace`, edited on `/maestro`); a malformed value or `maestro@<marketplace>` is refused. A project's own `.claude/settings.json` is mounted as is, so it can still enable a skipped plugin inside the container. Detail: `workers-and-landing`'s `sub-concepts/container.md`.
 - **Secret files in Docker workers (`233`).** A worker image carries managed-settings `Read`/`Edit` deny rules for `.env*`, `.credentials.json`, `*.pem`, `id_rsa*` and `.npmrc`, and a docker-only `maestro-secret-guard.js` PreToolUse hook refuses a file tool or shell command that names one. Rules, limits and the image-tag caveat: `sub-concepts/hooks.md`.
 - **Opt-in worker secrets (`285`).** A Docker worker gets host credentials only when `maestro.json` sets `worker_env_file` (passed as `docker run --env-file`) or `worker_credentials` (a whole folder, read-only, at `/run/maestro-credentials`, with `MAESTRO_CREDENTIALS_DIR` set and optional NAME -> file variables). Both are read by `checkWorkerSecrets` at every launch and resume, given to the agent run container only (never prepare or install), and never image inputs. Managed settings always deny `Read`/`Edit` on that folder, so the image tag changes once and never depends on the setting. Refusals, reserved names and the secret guard's folder rule: `sub-concepts/hooks.md`; keys and shape: `maestro-config-model`.
 - **Workers can run in Docker (`175`).** With `worker_runtime: "docker"` in `maestro.json`, the spawn list

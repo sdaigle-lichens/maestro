@@ -88,6 +88,9 @@ export {
   tokenSetupMessage,
   enabledPluginIds,
   pinPlugins,
+  // `279`: the plugins the image leaves out (`@builtin` ones and the project's skip list).
+  isBuiltinPlugin,
+  parseWorkerSkipPlugins,
   parsePackageSpecs,
   hookPackagesFor,
   imageTagInputs,

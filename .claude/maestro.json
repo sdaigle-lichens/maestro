@@ -1494,7 +1494,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.16.81",
+  "runtimeVersion": "0.16.82",
   "reports": {
     "backend": {
       "id": "backend",
@@ -1650,6 +1650,20 @@
     },
     "scribe/backend": {
       "id": "scribe/backend"
+    },
+    "frontend/reviewer": {
+      "id": "frontend/reviewer",
+      "syncedFrom": {
+        "version": 1,
+        "hash": "0f8f2a8b403d99139d688bff3577e0d9499edcbe5671b4ce94b1a21f1082e213"
+      }
+    },
+    "scribe/frontend": {
+      "id": "scribe/frontend",
+      "syncedFrom": {
+        "version": 1,
+        "hash": "2ae23ea0a440a60f436c17bfc34d63e300282debbd3c917bd8f65cef6277aa93"
+      }
     }
   },
   "use_maestro_tasks": true,

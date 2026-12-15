@@ -2433,12 +2433,66 @@ export function enabledPluginIds(settings: unknown): string[] {
     .map(([id]) => id);
 }
 
-/** The pin for each plugin id from `installed_plugins.json`, and the ids it has no install for. */
+/** `279`: the `maestro.json` key, as every refusal names it. */
+export const WORKER_SKIP_PLUGINS_KEY = "worker_skip_plugins";
+
+/** `279`: a plugin id, `name@marketplace`: letters, digits and `_ . -` on each side, each starting with a letter or digit. */
+const PLUGIN_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]*@[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+
+/**
+ * `279`: a plugin the container's own Claude Code ships (`<name>@builtin`). It has no `installed_plugins.json`
+ * entry on the host (seen on a real host: `cc-plugin-tips@builtin` in `enabledPlugins`, absent from
+ * installed_plugins.json), so it is never pinned, copied, enabled in the image's user settings or reported missing.
+ */
+export function isBuiltinPlugin(id: string): boolean {
+  return id.endsWith("@builtin");
+}
+
+export type WorkerSkipPluginsParse = { ok: true; plugins: string[] } | { ok: false; message: string };
+
+/**
+ * `279`: the shape of `worker_skip_plugins`: plugin ids (`name@marketplace`) the Docker worker image leaves
+ * out. Absent (undefined or null) and an empty list skip nothing. Ids are kept in order, de-duplicated. The
+ * maestro plugin itself (`maestro@<any marketplace>`) is refused: the workflow needs it. An id no settings file
+ * enables is accepted here and simply has no effect on the image. Every refusal names the setting.
+ */
+export function parseWorkerSkipPlugins(value: unknown): WorkerSkipPluginsParse {
+  if (value === undefined || value === null) return { ok: true, plugins: [] };
+  const fix = `Fix ${WORKER_SKIP_PLUGINS_KEY} in .claude/maestro.json, for example ["my-theme@my-marketplace"].`;
+  if (!Array.isArray(value))
+    return { ok: false, message: `${WORKER_SKIP_PLUGINS_KEY} must be a list of plugin ids (name@marketplace). ${fix}` };
+  const out: string[] = [];
+  for (const id of value as unknown[]) {
+    if (typeof id !== "string" || !PLUGIN_ID.test(id))
+      return {
+        ok: false,
+        message: `${WORKER_SKIP_PLUGINS_KEY} entry ${JSON.stringify(id)} is not a plugin id written as name@marketplace. ${fix}`,
+      };
+    if (pluginParts(id).name === "maestro")
+      return {
+        ok: false,
+        message: `${WORKER_SKIP_PLUGINS_KEY} lists ${id}, the maestro plugin the worker's workflow runs on; it cannot be skipped. ${fix}`,
+      };
+    if (!out.includes(id)) out.push(id);
+  }
+  return { ok: true, plugins: out };
+}
+
+/** `279`: whether the image carries an enabled plugin: never a `@builtin` one, never one the project skips. */
+function imageCarries(id: string, skip: readonly string[]): boolean {
+  return !isBuiltinPlugin(id) && !skip.includes(id);
+}
+
+/**
+ * The pin for each plugin id from `installed_plugins.json`, and the ids it has no install for. `279`: a
+ * `@builtin` id is in neither list (the container's Claude Code ships it).
+ */
 export function pinPlugins(ids: string[], installed: unknown): { pins: PluginPin[]; missing: string[] } {
   const table = (installed as { plugins?: Record<string, unknown> } | null)?.plugins ?? {};
   const pins: PluginPin[] = [];
   const missing: string[] = [];
   for (const id of [...new Set(ids)].sort()) {
+    if (isBuiltinPlugin(id)) continue;
     const entries = Array.isArray(table[id]) ? (table[id] as Array<Record<string, unknown>>) : [];
     const e = entries.find((x) => x.scope === "user") ?? entries[0];
     if (e && typeof e.version === "string" && typeof e.installPath === "string")
@@ -2803,11 +2857,14 @@ export interface GatherInput {
   verifyCommand?: string | null;
   /** `262`: `worker_image` from maestro.json, as read (unvalidated). An invalid value makes `gatherImageSpec` throw. */
   workerImage?: unknown;
+  /** `279`: `worker_skip_plugins` from maestro.json, as read (unvalidated). An invalid value makes `gatherImageSpec` throw. */
+  workerSkipPlugins?: unknown;
 }
 
 /**
  * The image spec for a project: the plugins its `.claude/settings.json` / `settings.local.json`
  * enable, pinned to the versions the host has installed, plus the hook dependencies they need.
+ * `279`: `@builtin` plugins and the ids `worker_skip_plugins` lists are left out before pinning.
  * `missing` names enabled plugins with no host install, which the caller must refuse on.
  */
 export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: ImageSpec; missing: string[] } {
@@ -2815,14 +2872,20 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
   if (!image.ok) throw new Error(image.message);
   // `286`: read and checked here, so a missing file or a refused line stops the build or launch first.
   const fragment = image.setting.dockerfile ? readDockerfileFragment(projectRoot, image.setting.dockerfile) : null;
+  const skip = parseWorkerSkipPlugins(g.workerSkipPlugins);
+  if (!skip.ok) throw new Error(skip.message);
+  // `279`: a `@builtin` plugin and a skipped one are dropped here, before pinning, so they are never copied,
+  // enabled in the image's user settings, reported missing or part of the tag. A skipped id no settings file
+  // enables changes nothing.
+  const carried = (ids: string[]) => ids.filter((id) => imageCarries(id, skip.plugins));
   // `176`: the user's own enabled plugins count too. The worker session loads them exactly like the
   // host session does (on this machine `maestro@maestro` supplies the workflow's agents and skills).
   const userPlugins = [
-    ...new Set(enabledPluginIds(readJsonFile(path.join(g.home, ".claude", "settings.json")))),
+    ...new Set(carried(enabledPluginIds(readJsonFile(path.join(g.home, ".claude", "settings.json"))))),
   ].sort();
   const ids = [
-    ...enabledPluginIds(readJsonFile(path.join(projectRoot, ".claude", "settings.json"))),
-    ...enabledPluginIds(readJsonFile(path.join(projectRoot, ".claude", "settings.local.json"))),
+    ...carried(enabledPluginIds(readJsonFile(path.join(projectRoot, ".claude", "settings.json")))),
+    ...carried(enabledPluginIds(readJsonFile(path.join(projectRoot, ".claude", "settings.local.json")))),
     ...userPlugins,
   ];
   const installed = readJsonFile(path.join(g.home, ".claude", "plugins", "installed_plugins.json"));

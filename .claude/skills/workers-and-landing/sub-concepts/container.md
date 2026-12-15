@@ -59,6 +59,8 @@ version, and a marketplace's content (only its `source` counts).
 - `detectHookPackages` finds only `KNOWN_HOOK_PACKAGES`. Anything else needs `--with-package`.
 - Plugins enabled in the user's settings count too. One that is enabled but missing on the host is
   refused, and `imagePluginProbe` checks the built image.
+- **`@builtin` and skipped plugins are left out (`279`).** `gatherImageSpec` drops every `@builtin` id (the container's Claude Code ships it) and every id in `worker_skip_plugins` before pinning, so neither is copied, enabled in the image's user settings, reported missing or part of the tag. `parseWorkerSkipPlugins` refuses a malformed value and any `maestro@<marketplace>` id; an id no settings file enables is ignored. The tag changes only when the carried set changes. The setting is edited on the `/maestro` page.
+- **Known gap (`279`):** the project's own `.claude/settings.json` is mounted into the container as is, so it can still enable a skipped plugin there.
 - **Credentials are a launch-time mount, never an image input (`285`).** `checkWorkerSecrets` (`worker-runtime.ts`) reads `worker_env_file` and `worker_credentials` before docker. The folder is one whole read-only directory at `/run/maestro-credentials`; a single-file mount would go stale on a host rename. Only the agent run container gets them, not prepare or install. The image's managed settings deny `Read`/`Edit` on that path, so the tag changes once. Same refusal rules as the env file, and a name set by both routes is refused.
 - `worker_image` text is checked in `parseWorkerImage` and again in `dockerfileFor`. Since `286` the one
   exception is `worker_image.dockerfile`, a committed fragment of RUN, ENV, ARG and `COPY --from=<image>` lines
