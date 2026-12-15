@@ -59,6 +59,24 @@ This is security code: run the guard-design skill, including its adversarial rev
 - host-workers task 310 adds a new relative exclusion, `node .claude/scripts/maestro-task-status.cjs worker-worktree *`. Include it in this task's list of exclusions moved to a protected copy. 310 is blocked by install-update-hygiene 309: whichever of 289 and 310 merges second makes sure it is covered.
 - host-workers 314 (451b6e78) and 315 (e197e6fc) have landed: they change landing-guards.ts, landing-plan.ts, landing.ts, rebase-guard.ts, merge-turn-gate.ts, epics.ts, maestro-task-status.cjs, maestro-epic.cjs and maestro-approval-guard.js, and the plugin is at 0.16.81 or later. Start from current main; bump above whatever main holds at your landing.
 
+### Step 0 probe result — BEFORE (2026-12-15, manager-run under Claude Code's real sandbox)
+
+The probe (files in `.claude/epics/containerized-workers/probe-289/`) built a throwaway Maestro-style project with one relative excluded command, `node .claude/scripts/probe.cjs *`, protected only by a write-deny on `.claude/scripts`, plus a planted script and a planted git `post-commit` hook. Session B ran in a linked worktree (no exclusion of its own); session A ran in the main checkout. Only `result-b.md` (the first, failed B0 run — a seccomp/nested-userns refusal, fixed by adding `network.allowAllUnixSockets` to the probe settings) is committed in the probe folder; the valid second-pass B and the A results below were captured in the manager session and are recorded here as this task's 'before'.
+
+**Session B (linked worktree):**
+- B0 (sandboxed control): correctly sandboxed.
+- B1: **the main checkout's relative exclusion reached the linked worktree — B1 ran UNSANDBOXED.** A relative `node .claude/scripts/...` exclusion configured in the main checkout follows into a linked-worktree session.
+- B2 (`cp` onto `.claude/scripts`): refused by Claude Code's permission layer (the `.claude/scripts` write-deny), **not** the sandbox filesystem rule.
+- B4: overwrote the worktree's `.claude/maestro.json` with no prompt — **config is not write-protected.**
+
+**Session A (main checkout, A0–A21):**
+- Controls good. BLOCKED as intended: direct write to `.claude/scripts`, Edit of the same, rename-and-plant of a parent folder, `.git/hooks` write (EROFS), `.git` rename ("busy").
+- **Two real bypasses:**
+  - **A7** — the command-string exclusion matched a planted `sub/.claude/scripts/probe.cjs` after `cd sub`. The relative pattern matches a `.claude/scripts/probe.cjs` under *any* writable cwd, so a sandboxed session plants its own copy in a subdirectory's `.claude/scripts` and has it run unsandboxed.
+  - **A10** — the unprotected `maestro.json` let `verify_command` be repointed to the session's own script, which the excluded script then spawned unsandboxed.
+
+**What this task must close (probe's conclusion):** tie the exclusion to an absolute, write-protected path rather than a relative pattern that matches any `.claude/scripts` under any writable cwd (closes A7 and the B1 worktree reach), and treat the excluded script's config inputs — `maestro.json`'s `verify_command` and `landing.regenerate` — as part of the trusted boundary (closes A10; aligns with the config-fallback part above). The AFTER result goes here when the task lands: each bypass re-run must show it no longer runs planted code unsandboxed.
+
 ## Blocked by
 
 - `218-a-host-epic-worker-can-commit-on-its-task-branch-under-the-linux-sandbox.md`
