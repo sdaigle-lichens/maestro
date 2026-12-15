@@ -380,6 +380,84 @@
       "topic": "sandbox placeholder lock",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p029",
+      "source": {
+        "kind": "worker",
+        "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md"
+      },
+      "at": "2026-12-14T22:13:56.584Z",
+      "description": "Once  refresh:runtime copied task 315's own maestro-epic.cjs into the worktree, the approval guard refused every maestro-epic.cjs call from the worker (worktree and main copies both not byte-identical to  shipped), blocking post-mortem-add, report and the landing approval checks",
+      "evidence": "Maestro approval guard: the script .../maestro-epic.cjs was refused: it is not byte-identical to the shipped  maestro-epic.cjs",
+      "topic": "epic CLI refused after refresh",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p030",
+      "source": {
+        "kind": "worker",
+        "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md"
+      },
+      "at": "2026-12-14T22:14:12.736Z",
+      "description": "Worktree setup stopped at the start on an empty read-only .git/config.lock in the main checkout, likely a sandbox placeholder; the user had to delete it",
+      "evidence": "worktree: stopped before any gi  step: .git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox placeholder config.lock",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p031",
+      "source": {
+        "kind": "worker",
+        "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md"
+      },
+      "at": "2026-12-14T22:14:25.369Z",
+      "description": "The ticket's live check needed throwaway commits but did not plan for the commit gate or cleanup: two blocked rounds, two throwaway approvals, a manual branch restore and manual  approval-record deletion",
+      "evidence": "backend HANDOFF: blocked twice; reports r030, r033",
+      "topic": "live-check preconditions vs commit gate",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p032",
+      "source": {
+        "kind": "worker",
+        "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md"
+      },
+      "at": "2026-12-14T22:14:38.734Z",
+      "description": "The live-check notes  were not updated after the user restored task-315, so scribe reported it was still on the throwaway merge",
+      "evidence": "scribe known gap: task-315 points at e0559d4b; git rev-parse task-315 =  038b254a",
+      "topic": "stale side notes",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p033",
+      "source": {
+        "kind": "worker",
+        "task": "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md"
+      },
+      "at": "2026-12-14T22:14:49.834Z",
+      "description": "mark-task-done was recorded as a CLI plan step, so the first done refused on it until marked by hand",
+      "evidence": "done REFUSED: the recorded plan still has 1 unfinished step(s) (mark-task-done)",
+      "topic": "plan and done bookkeeping",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p034",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-15T00:58:21.378Z",
+      "description": "Bringing main into a host worker's branch cost a commit and a merge approval on each round (1ee6872d, c4de74a1), because the installed 0.16.74 guard treats the handed merge as a merge stop and the resolution commit as its own commit stop. 315 itself fixes this, but only once the installed plugin is updated.",
+      "evidence": "r039, r040, r041, r042",
+      "topic": "installed guard predates host merge turn",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

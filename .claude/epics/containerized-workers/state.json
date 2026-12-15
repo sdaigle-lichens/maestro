@@ -5910,6 +5910,15 @@
       "subject": "Add the session-title CLAUDE_CONFIG_DIR fix to task 213",
       "file": "inbox/n039-from-host-workers.md",
       "at": "2026-12-14T20:21:45.413Z"
+    },
+    {
+      "kind": "note",
+      "id": "n040",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-852f0cee",
+      "subject": "314 landed: 289 merges second, rebuilds libs, bumps above 0.16.80",
+      "file": "inbox/n040-from-host-workers.md",
+      "at": "2026-12-14T21:41:25.190Z"
     }
   ],
   "boundaries": {
