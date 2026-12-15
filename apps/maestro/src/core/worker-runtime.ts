@@ -146,18 +146,24 @@ export function containerGitConfigArgs(): string[] {
  * names anything outside the repository's `.git/worktrees`. The `.git` file is writable by the agent, so
  * its word alone is not trusted: the entry counts only when its name is the worktree folder's own name AND
  * its `gitdir` file points back to this worktree's `.git`. An entry pointed at a sibling fails both checks.
+ *
+ * `317`: the folders are compared resolved (realpath), because git records the resolved path of a
+ * repository reached through a symlink (macOS's `/tmp` is `/private/tmp`) while `repoRoot` may not be.
+ * The answer is spelled under the given `repoRoot`, the base every mount of `workerMounts` uses.
  */
 export function worktreeAdminDir(repoRoot: string, worktreePath: string | null): string | null {
   if (!worktreePath) return null;
   try {
     const dir = gitdirOf(worktreePath);
     if (!dir) return null;
+    const real = (p: string) => fs.realpathSync(p);
     const parent = path.join(repoRoot, WORKTREES_ADMIN_PATH);
-    if (path.dirname(dir) !== parent || path.basename(dir) !== path.basename(worktreePath)) return null;
+    if (path.basename(dir) !== path.basename(worktreePath)) return null;
+    if (real(path.dirname(dir)) !== real(parent)) return null;
     if (!fs.statSync(dir).isDirectory()) return null;
     const back = fs.readFileSync(path.join(dir, "gitdir"), "utf8").trim();
-    const real = (p: string) => fs.realpathSync(p);
-    return real(path.resolve(dir, back)) === real(path.join(worktreePath, ".git")) ? dir : null;
+    if (real(path.resolve(dir, back)) !== real(path.join(worktreePath, ".git"))) return null;
+    return path.join(parent, path.basename(dir));
   } catch {
     return null;
   }

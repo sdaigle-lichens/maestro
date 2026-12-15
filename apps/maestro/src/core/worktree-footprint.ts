@@ -174,6 +174,19 @@ export function setAfterFolderCheckForTests(hook: ((dir: string) => void) | null
 
 const errCode = (err: unknown): string | undefined => (err as NodeJS.ErrnoException)?.code;
 
+/**
+ * Remove the file or link at `p` itself, absent being no error. `317`: `unlink`, not `fs.rmSync`: the
+ * macOS host's Node refused a link to a folder with `rmSync` ("Path is a directory"), so a link prepare
+ * meant to re-point was left pointing into the main checkout. `unlink` never follows a link.
+ */
+function unlinkEntry(p: string): void {
+  try {
+    fs.unlinkSync(p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
+
 /** Refuse unless `fd` is open on `p` itself, inside the worktree `root`, reached through no link. */
 function confirmFd(root: string, p: string, fd: number): void {
   if (procFd()) {
@@ -346,7 +359,7 @@ function removeEntry(root: string, p: string): void {
       throw err;
     }
     if (!st.isDirectory()) {
-      fs.rmSync(at(name), { force: true });
+      unlinkEntry(at(name));
       return;
     }
     removeContents(root, p);
@@ -582,7 +595,7 @@ function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolea
     // above it (also one swapped in after the check) is refused.
     const name = path.basename(linkPath);
     inFolder(wtPath, path.dirname(linkPath), (at) => {
-      fs.rmSync(at(name), { force: true });
+      unlinkEntry(at(name));
       fs.symlinkSync(next, at(name));
     });
     return true;

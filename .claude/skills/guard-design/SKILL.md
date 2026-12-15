@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.8"
-  last-update: dc9cab2a8d18984fa7e1dcfb680d6bc98deb2274
+  version: "2.9"
+  last-update: 2310abaa46295f20a9b206f5c486d2416ff13078
 ---
 
 # Guard design
@@ -58,6 +58,7 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 Prepare (`worker-worktree`) runs unsandboxed and writes, copies and removes inside an existing worktree a worker may have changed. A per-component check followed by an act by path is a time-of-check/time-of-use race: a worker swaps a parent folder for a link between the two. The rule:
 
 - **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree.
+- **Remove a single file or link with `unlink`, never `fs.rmSync`** (`317`). The macOS host's Node threw EISDIR on `rmSync` of a symlink to a folder, so `unlinkEntry` (`worktree-footprint.ts`) uses `fs.unlinkSync`, which never follows a link.
 - **Refuse hard links.** A file must have one link (`nlink === 1`), or a worker can write through a second name.
 - **Copies are exclusive.** `O_EXCL` on every copy, so an existing target is never followed or overwritten.
 - **Refuse, never follow.** A link at any level, or a `.git` naming another admin folder, ends the run NOT ready with the path named. Nothing is written after the first refusal.
