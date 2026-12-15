@@ -2200,9 +2200,10 @@
     }
   },
   "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "317-the-full-unit-suite-is-green-on-a-macos-host-and-the-docker-worker-launcher-accepts-a-repository-reached-through-a-symlinked-path.md": {
     "status": "done",

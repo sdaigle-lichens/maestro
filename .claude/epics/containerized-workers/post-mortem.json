@@ -244,6 +244,62 @@
       "topic": "plan without TaskCreate",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:50.565Z",
+      "description": "The guard needed 6 test-backend rounds: each test round found a new spelling of the same gap (expanded script words, then script text reaching a shell unjudged), because the first design modelled shell features and allowed by default. Only after @refactor showed the defects came from the design, and the user chose real-shell expansion plus fail-closed refusal, did rounds converge.",
+      "evidence": "digest: 5x 'fail: backend code (a test exposes a defect)', 1 test->refactor; approval-guard.ts edited 147x by backend",
+      "topic": "guard design: model vs fail closed",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:50.832Z",
+      "description": "Test rounds hunted bypasses but never tested false refusals inside script files; the reviewer found that built -c/eval text in an existing script (eval \"$(ssh-agent -s)\", the repo's check-worker-verify.sh) was refused with a workaround that looped back. Probe lists checked one-line commands only.",
+      "evidence": "reviewer a6c479128257f4239 FAIL: 'text read from a script file is refused, and the given workaround loops back on itself'",
+      "topic": "guard false refusals untested",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:51.120Z",
+      "description": "The ticket forbade editing pre-existing tests, but the chosen design (spawning a shell, closing a known open gap) necessarily broke two of them (isolation spawner list, qa-probes-187 OPEN_GAPS); this was found only in test round 6 and needed a user decision. Also the libs changed every round, so the user ran refresh:runtime 5 times.",
+      "evidence": "test a41602688e65c8d54 FAIL on isolation.test.ts and qa-probes-187-round3.test.ts; user asked whether 317 owned them",
+      "topic": "ticket pins vs design consequences",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "worker",
+        "task": "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md",
+        "session": "containerized-workers-316"
+      },
+      "at": "2026-12-15T21:32:51.368Z",
+      "description": "Backend ended HANDOFF: success after the review fix without a test payload (it wrote only the reviewer one, offered by the backend->reviewer edge); the orchestrator had to ask for the JSON and write the channel file. Backend also wrote tests twice against its role because loop-backs asked it to.",
+      "evidence": "handoff-issues: 'NO PAYLOAD written for HANDOFF: success ... test/backend.1.md'",
+      "topic": "handoff payload after review fix",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

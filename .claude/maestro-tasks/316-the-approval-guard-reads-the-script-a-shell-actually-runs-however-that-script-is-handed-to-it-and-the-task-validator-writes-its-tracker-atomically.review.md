@@ -27,3 +27,74 @@ The approval guard judges the script a shell actually runs, however it is handed
 
 ## Questions
 - Is the broader fail-closed refusal (a bare interactive `bash`; running a script the same command line creates or pulls) acceptable for this epic?
+
+## Proposed commit (landing)
+
+Commit on task-316 at base ece8b53a, staging only the task's files by path. These are the 17 modified files listed by `git status` and the 9 new test files under apps/maestro/test/core/ (approval-guard-316*.test.ts, maestro-validate-tasks-316.test.ts).
+
+```
+fix(guard): judge the script a shell actually runs, fail closed when unreadable; atomic task tracker (316)
+
+- approval-guard: expand script words with a real shell (argv only, no rc files, minimal env, 2 s timeout),
+  judge stdin, -s, option bundles, startup files, piped echo, `bash < file`, zsh pipe before a here-string,
+  and built -c/eval text; refuse what cannot be read and name a workaround
+- maestro-validate-tasks writes its tracker through writeAtomic
+- two pre-existing tests edited with the user's approval (isolation spawner list, qa-probes-187 printf gap)
+- plugin 0.16.90; libs and .claude/scripts mirrors refreshed; guard-design skill v2.9
+```
+
+Checks on it:
+- 316 set: 522 passed, 4 expected fail, 5 skipped.
+- Affected set (79 files): 2751 passed, 13 expected fail, 5 skipped.
+- Parity: 44/44.
+- Typecheck, lint and Prettier: green.
+- Reviewer: SUCCESS.
+- Full verification left to the landing (the merge turn's `tested` run).
+
+The branch changes host-run files (`.claude/scripts/**`, `.claude/skills/**`, `.claude/maestro.json`), so the merge needs the user's host-run-change answer.
+
+## Merge turn: merge-commit approval (HEAD ce4d53e8)
+
+Merge turn at base 76aeceee:
+1. Detach HEAD at ce4d53e8 and run `git merge 76aeceee5f16c0f94b5929c341acab106548727e`.
+2. Resolve the expected conflicts and commit:
+   - .claude/skills/guard-design/SKILL.md: keep both 317's and 316's sections;
+   - scribe-output/guard-design.ast.json: regenerate or take the union.
+3. Advance task-316 to the merge commit.
+4. After the user's refresh:runtime: re-bump the plugin above 317's 0.16.90 (to 0.16.91), and commit the rebuilt libs and mirrors.
+
+## Merge turn: version-bump commit (HEAD dad15386)
+
+Merge commit dad15386 merges main 76aeceee. Conflicts were resolved as follows:
+- guard-design SKILL.md: stamp only, set to v2.10 at 2310abaa.
+- guard-design ast.json: re-extracted.
+
+The rebuilt libs are identical. Parity passes 44/44 after the user's refresh:runtime.
+
+Proposed commit, staging plugins/maestro/.claude-plugin/plugin.json and .claude/maestro.json:
+
+    chore(plugin): bump maestro to 0.16.91 above 317's 0.16.90 (316)
+
+## Merge plan (task-316 at 5ab64dda into main)
+
+Full verification green on it:
+- `tested`, base 76aeceee: VERIFY PASSED (`pnpm verify` exit 0), run unsandboxed by the user.
+
+merge-plan reports BEHIND 1 main, merges=clean. Main moved by 772393b1, an unattended skills docs update:
+- skill stamps;
+- scribe-output;
+- scribe.config.json.
+
+`merge` may treat scribe.config.json as more than bookkeeping and ask for a new turn.
+
+Steps, as printed by merge-plan:
+1. set-aside: stash the main checkout's local `.claude/maestro.json` change (removes `"manager_channels": true`) as maestro-merge-task-316.
+2. merge (SANDBOX-BLOCKED, run by the user): maestro-task-status.cjs merge <task>.
+3. restore-stash: pop maestro-merge-task-316.
+
+Bookkeeping committed by the merge itself: epic inbox r230–r233, post-mortem.json, state.json, this review file, status.json.
+
+Host-run files changed by the branch need the user's host-run-change answer:
+- .claude/scripts/**;
+- .claude/skills/guard-design;
+- .claude/maestro.json.
