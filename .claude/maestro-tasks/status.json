@@ -1859,7 +1859,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c7193aacf0d292179c767dbc0c4f57ba3825196b",
+      "at": "2026-12-15T12:41:23.485Z"
+    }
   },
   "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md": {
     "status": "ready",
