@@ -528,6 +528,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-12T16:11:14.170Z"
+    },
+    {
+      "name": "containerized-workers-213",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "pane": "w9:p56",
+      "added_at": "2026-12-15T01:49:17.660Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-279",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "pane": "w9:p57",
+      "added_at": "2026-12-15T01:49:24.653Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -6040,6 +6060,87 @@
       "file": "inbox/n041-from-host-workers.md",
       "at": "2026-12-15T01:47:13.430Z",
       "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "review",
+      "id": "m058",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.review.md",
+      "at": "2026-12-15T01:59:16.790Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "verdict",
+      "id": "m058",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T01:59:28.822Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "report",
+      "id": "r206",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "file": "inbox/r206-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:08:22.134Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "ack",
+      "id": "r206",
+      "file": "inbox/r206-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:10:52.890Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "report",
+      "id": "r207",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "file": "inbox/r207-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:13:44.067Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "ack",
+      "id": "r207",
+      "file": "inbox/r207-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:13:55.390Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "report",
+      "id": "r208",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "file": "inbox/r208-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:19:53.714Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "review",
+      "id": "m059",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.review.md",
+      "at": "2026-12-15T02:20:40.761Z",
+      "from": "containerized-workers-213"
+    },
+    {
+      "kind": "ack",
+      "id": "r208",
+      "file": "inbox/r208-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:24:36.521Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "verdict",
+      "id": "m059",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T02:24:49.315Z",
+      "by": "maestro-mgr-903d7ee2"
     }
   ],
   "boundaries": {
@@ -6052,6 +6153,12 @@
       "base": "25bc4ee2204af8ec14abbc364abdf7b45f4e5b0b",
       "result": "green",
       "at": "2026-12-12T20:09:27.377Z"
+    },
+    "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md": {
+      "commit": "4d42caeba5b7734ca8093042d719930c6f173878",
+      "base": "6b154bdd4a0c040c77c315c2617670f8d7d6738c",
+      "result": "green",
+      "at": "2026-12-15T02:19:41.578Z"
     }
   }
 }

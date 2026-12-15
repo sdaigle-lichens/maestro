@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-903d7ee2"
+      },
+      "at": "2026-12-15T01:49:28.081Z",
+      "description": "Re-running worker-worktree after the sandboxed pnpm install prints NOT copied for .worktreeinclude files the first run already copied (identical), which the manager skill says means do not launch",
+      "evidence": "worker-worktree 213 and 279, second run: guardrails.mjs and guardrails.md already in the worktree, not overwritten; cmp identical",
+      "topic": "prepare-rerun-not-copied",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}
