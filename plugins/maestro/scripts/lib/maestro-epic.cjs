@@ -4936,10 +4936,22 @@ function sourceScriptFolders() {
   const out = [];
   for (const e of installedMaestro()) {
     const src = known?.[e.marketplace]?.source;
-    if (src?.source === "directory" && typeof src.path === "string" && import_node_path25.default.isAbsolute(src.path))
-      out.push({ source: import_node_path25.default.join(src.path, "plugins", "maestro", "scripts"), cache: e.scripts });
+    if (src?.source !== "directory" || typeof src.path !== "string" || !import_node_path25.default.isAbsolute(src.path)) continue;
+    const plugin = import_node_path25.default.join(src.path, "plugins", "maestro");
+    const caches = [e.scripts];
+    const sameVersion = sourceVersionCache(plugin, e.scripts);
+    if (sameVersion !== null && sameVersion !== e.scripts) caches.push(sameVersion);
+    out.push({ source: import_node_path25.default.join(plugin, "scripts"), caches });
   }
   return out;
+}
+function sourceVersionCache(plugin, recordedScripts) {
+  const manifest = readJsonSafe(import_node_path25.default.join(plugin, ".claude-plugin", "plugin.json"));
+  const version = manifest?.version;
+  if (typeof version !== "string" || !/^[0-9A-Za-z][0-9A-Za-z.+_-]*$/.test(version) || version.includes(".."))
+    return null;
+  const versions = import_node_path25.default.dirname(import_node_path25.default.dirname(recordedScripts));
+  return import_node_path25.default.join(versions, version, "scripts");
 }
 function libsMatch(source, cache) {
   let names2;
@@ -4958,16 +4970,24 @@ function libsMatch(source, cache) {
 }
 function sourceFolderTrust(name, text2, at) {
   const here = realTarget(at, scriptBase.cwd, scriptBase.home);
-  for (const { source, cache } of sourceScriptFolders()) {
+  let verdict = null;
+  for (const { source, caches } of sourceScriptFolders()) {
     if (import_node_path25.default.join(realTarget(source, "/", ""), name) !== here) continue;
-    try {
-      if (import_node_fs25.default.readFileSync(import_node_path25.default.join(cache, name), "utf8") !== text2) return "differs";
-    } catch {
-      return "differs";
+    for (const cache of caches) {
+      let same2 = false;
+      try {
+        same2 = import_node_fs25.default.readFileSync(import_node_path25.default.join(cache, name), "utf8") === text2;
+      } catch {
+      }
+      if (!same2) {
+        verdict ??= "differs";
+        continue;
+      }
+      if (libsMatch(source, cache)) return "ok";
+      verdict = "lib";
     }
-    return libsMatch(source, cache) ? "ok" : "lib";
   }
-  return null;
+  return verdict;
 }
 function realScriptPlaces(name) {
   const folders = installedPluginScripts();

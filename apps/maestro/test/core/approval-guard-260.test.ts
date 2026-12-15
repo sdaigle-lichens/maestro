@@ -109,6 +109,59 @@ describe("a shipped script run from a local-directory marketplace's source folde
   });
 });
 
+// A directory marketplace's update builds `<cache>/<new version>/` but leaves installed_plugins.json naming the
+// older folder, so the record alone compares the source with a stale copy. The source's own version's cache
+// copy is then a reference too; the version only picks among the cache folders, and trust is still byte equality.
+describe("a stale installed-plugins record for a directory marketplace", () => {
+  let fresh: string;
+  const version = (v: string) =>
+    put(
+      path.join(tmp, "marketplace", "plugins", "maestro", ".claude-plugin", "plugin.json"),
+      JSON.stringify({ name: "maestro", version: v })
+    );
+
+  beforeEach(() => {
+    // The recorded 1.0.0 copy is older than the source; 1.0.1 is the source's own version's copy.
+    put(path.join(cache, SANDBOX), read(path.join(cache, SANDBOX)) + "\n// older\n");
+    put(path.join(cache, INSTALLER), read(path.join(cache, INSTALLER)) + "\n// older\n");
+    fresh = path.join(tmp, ".claude", "plugins", "cache", "local", "maestro", "1.0.1", "scripts");
+    copyScripts(fresh);
+    version("1.0.1");
+  });
+
+  it("trusts a source byte-identical to its own version's cache copy", () => {
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBeNull();
+    expect(bash(`node ${path.join(source, SANDBOX)} .`)).toBeNull();
+  });
+
+  it("still refuses a source edited after its version's cache was built", () => {
+    put(path.join(source, INSTALLER), read(path.join(fresh, INSTALLER)) + "\n// edited\n");
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
+    expect(lastScriptRefusal()?.check).toContain("not byte-identical");
+  });
+
+  it("refuses when the source's version has no cache copy", () => {
+    version("1.0.2");
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
+  });
+
+  it("refuses a version that names a folder outside the cache", () => {
+    const outside = path.join(tmp, "planted", "scripts");
+    copyScripts(outside);
+    for (const v of ["../../../../../planted", "..", `${tmp}/planted`, "1.0.1/../../../../../planted"]) {
+      version(v);
+      expect(bash(`node ${path.join(source, INSTALLER)} .`), v).toBe("recorder");
+    }
+  });
+
+  it("refuses a lib that matches only the other cache copy (never a mix of two copies)", () => {
+    const name = fs.readdirSync(path.join(fresh, "lib"))[0] as string;
+    put(path.join(fresh, "lib", name), read(path.join(fresh, "lib", name)) + "\n// built later\n");
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
+    expect(lastScriptRefusal()?.check).toContain("lib folder differs");
+  });
+});
+
 describe("the other maestro-update steps, run from the marketplace source folder (260)", () => {
   // None holds a protected string, so they pass by text alone: the exemption is not what lets them run.
   const steps = [

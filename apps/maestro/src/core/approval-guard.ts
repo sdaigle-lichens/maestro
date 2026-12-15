@@ -154,23 +154,47 @@ function installedPluginScripts(): string[] {
  *      from; the folder maestro-update runs from then). The source folder is an ordinary repository a session
  *      can edit, so it is trusted only against the INSTALLED CACHE copy of the same version: the file must be
  *      byte-identical to the cache's, and every file in its lib folder (the code it loads) must be byte-identical
- *      to the cache's counterpart. A source copy edited after the install, or a source that moved ahead of the
- *      installed version, differs and is judged by its text until the plugin is updated.
+ *      to the cache's counterpart. The cache copies that count are the recorded install's and the one built for
+ *      the source plugin.json's own version (`sourceVersionCache`: a directory marketplace's update builds it but
+ *      leaves the record on the old folder); the file and its lib must match the SAME copy. A source copy edited
+ *      after the install, or a source ahead of every cache copy, differs and is judged by its text until the
+ *      plugin is updated.
  * A same-named copy anywhere else is judged by its text, however identical (its siblings are not checked).
  * What the rule does not cover: files a trusted script reads that are not code it loads (templates, hooks.json).
  */
-function sourceScriptFolders(): { source: string; cache: string }[] {
+function sourceScriptFolders(): { source: string; caches: string[] }[] {
   const known = readJsonSafe(path.join(scriptBase.home, ".claude", "plugins", "known_marketplaces.json")) as Record<
     string,
     { source?: { source?: unknown; path?: unknown } } | null
   > | null;
-  const out: { source: string; cache: string }[] = [];
+  const out: { source: string; caches: string[] }[] = [];
   for (const e of installedMaestro()) {
     const src = known?.[e.marketplace]?.source;
-    if (src?.source === "directory" && typeof src.path === "string" && path.isAbsolute(src.path))
-      out.push({ source: path.join(src.path, "plugins", "maestro", "scripts"), cache: e.scripts });
+    if (src?.source !== "directory" || typeof src.path !== "string" || !path.isAbsolute(src.path)) continue;
+    const plugin = path.join(src.path, "plugins", "maestro");
+    const caches = [e.scripts];
+    const sameVersion = sourceVersionCache(plugin, e.scripts);
+    if (sameVersion !== null && sameVersion !== e.scripts) caches.push(sameVersion);
+    out.push({ source: path.join(plugin, "scripts"), caches });
   }
   return out;
+}
+
+/**
+ * The cache copy built for the source's OWN version: `<cache>/<version in the source's plugin.json>/scripts`, a
+ * sibling of the recorded install's folder. For a directory marketplace Claude Code builds that copy on an
+ * update but leaves installed_plugins.json naming the older one, so the record alone would distrust a source
+ * that matches its own version's cache. The version is session-writable text, so it only CHOOSES among the cache
+ * folders Claude Code built (a plain version name, a folder in the same cache directory); trust is still byte
+ * equality with that cache copy, which the session cannot write. Null when there is no usable version.
+ */
+function sourceVersionCache(plugin: string, recordedScripts: string): string | null {
+  const manifest = readJsonSafe(path.join(plugin, ".claude-plugin", "plugin.json")) as { version?: unknown } | null;
+  const version = manifest?.version;
+  if (typeof version !== "string" || !/^[0-9A-Za-z][0-9A-Za-z.+_-]*$/.test(version) || version.includes(".."))
+    return null;
+  const versions = path.dirname(path.dirname(recordedScripts));
+  return path.join(versions, version, "scripts");
 }
 
 /** Is every file of `source/lib` byte-identical to its counterpart in `cache/lib`? (No lib folder: nothing is loaded.) */
@@ -199,18 +223,29 @@ function libsMatch(source: string, cache: string): boolean {
  */
 function sourceFolderTrust(name: string, text: string, at: string): "ok" | "differs" | "lib" | null {
   const here = realTarget(at, scriptBase.cwd, scriptBase.home);
-  for (const { source, cache } of sourceScriptFolders()) {
+  let verdict: "differs" | "lib" | null = null;
+  for (const { source, caches } of sourceScriptFolders()) {
     // The folder is resolved, the file name is not: a symlink in the folder to a file elsewhere (whose
     // siblings node would load from there) resolves to another path and is not trusted.
     if (path.join(realTarget(source, "/", ""), name) !== here) continue;
-    try {
-      if (fs.readFileSync(path.join(cache, name), "utf8") !== text) return "differs";
-    } catch {
-      return "differs";
+    // Trusted when the file AND its lib match one cache copy (the recorded install, or the source's own
+    // version); never a mix of two copies.
+    for (const cache of caches) {
+      let same = false;
+      try {
+        same = fs.readFileSync(path.join(cache, name), "utf8") === text;
+      } catch {
+        // no such cache copy
+      }
+      if (!same) {
+        verdict ??= "differs";
+        continue;
+      }
+      if (libsMatch(source, cache)) return "ok";
+      verdict = "lib";
     }
-    return libsMatch(source, cache) ? "ok" : "lib";
   }
-  return null;
+  return verdict;
 }
 
 /**
