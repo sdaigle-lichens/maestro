@@ -1876,7 +1876,11 @@
       "288-a-docker-worker-s-merge-trusts-the-tests-it-ran-in-its-container-and-runs-no-project-command-on-the-host-with-test-failures-going-to-the-manager-first.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0fec78aa68aa387d0c49f0c518deec6008be6cef",
+      "at": "2026-12-15T14:41:07.435Z"
+    }
   },
   "285-a-docker-worker-gets-temporary-credentials-from-an-env-file-and-a-read-only-credentials-folder-outside-the-repo.md": {
     "status": "done",
