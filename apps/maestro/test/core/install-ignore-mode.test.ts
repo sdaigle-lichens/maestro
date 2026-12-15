@@ -553,6 +553,44 @@ describe("maestro-install.js --ignore-mode maestro-only", () => {
     expect(fs.readFileSync(exclude(root), "utf8")).toBe(before);
   });
 
+  it("migrates a hand-made layout with comment and blank lines between and inside its lines", () => {
+    const root = gitProject();
+    const [marker, dir, neg, ...paths] = HAND_MADE;
+    const commented = [
+      marker,
+      dir,
+      "# ignore all of .claude/ first,",
+      "",
+      "# then let the project's own files back in",
+      neg,
+      "# Maestro's runtime",
+      ...paths.slice(0, 5),
+      "",
+      "# Maestro's state",
+      ...paths.slice(5),
+      "",
+      "*.log",
+      "",
+    ];
+    fs.appendFileSync(exclude(root), commented.join("\n"));
+    const { json } = run(root);
+    expect(json.ignoreMode).toBe("maestro-only");
+    expect(json.gitExcludeMigrated).toBe("hand-made");
+    const l = lines(exclude(root));
+    expect(l).not.toContain(MARKER);
+    expect(l).not.toContain("!/.claude/");
+    expect(l).not.toContain("/.claude/");
+    expect(l).not.toContain("# ignore all of .claude/ first,");
+    // Every owned path from both comment-separated groups is gone from outside the block.
+    expect(l.filter((x) => x === "/.claude/settings.local.json")).toHaveLength(1);
+    expect(l.filter((x) => x === "/.claude/maestro.json")).toHaveLength(1);
+    expect(l).toContain("/.claude/agents/");
+    expect(l).toContain("/.claude/.cc-writes/");
+    expect(l).toContain("*.log");
+    expect(ignored(root, ".claude/settings.json")).toBe(false);
+    expect(run(root).json.wroteGitExclude).toBe(false);
+  });
+
   it("switching between ignored and maestro-only replaces the other mode's lines", () => {
     const root = gitProject();
     run(root, "--ignore-mode", "ignored");

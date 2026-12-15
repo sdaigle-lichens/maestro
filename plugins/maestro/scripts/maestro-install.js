@@ -331,14 +331,36 @@ function excludeModeOf(text) {
 }
 
 const CLAUDE_DIR_LINES = new Set([".claude/", ".claude", "/.claude/", "/.claude"]);
+// A blank line or a comment the user put inside the hand-made layout; never one of this installer's
+// own marker lines, which always start a layout of their own.
+function isLayoutFiller(t) {
+  return t === "" || (t.startsWith("#") && t !== EXCLUDE_MARKER && t !== MAESTRO_ONLY_BEGIN && t !== MAESTRO_ONLY_END);
+}
+function skipFiller(trimmed, from) {
+  let j = from;
+  while (j < trimmed.length && isLayoutFiller(trimmed[j])) j++;
+  return j;
+}
+// Index of the hand-made layout's `!/.claude/` line when one starts at `markerAt`, else -1. Blank and
+// comment lines between the marker, `/.claude/` and `!/.claude/` are allowed.
+function handMadeNegationAt(trimmed, markerAt) {
+  const dir = skipFiller(trimmed, markerAt + 1);
+  if (!CLAUDE_DIR_LINES.has(trimmed[dir] ?? "")) return -1;
+  const neg = skipFiller(trimmed, dir + 1);
+  return /^!\/?\.claude\/?$/.test(trimmed[neg] ?? "") ? neg : -1;
+}
 function isHandMadeMaestroOnly(trimmed, markerAt) {
-  return CLAUDE_DIR_LINES.has(trimmed[markerAt + 1] ?? "") && /^!\/?\.claude\/?$/.test(trimmed[markerAt + 2] ?? "");
+  return handMadeNegationAt(trimmed, markerAt) !== -1;
+}
+// A line of the hand-made layout's path list: a pattern under some `.claude/` folder.
+function isClaudePathLine(t) {
+  return !t.startsWith("#") && /(^|\/)\.claude(\/|$)/.test(t.replace(/^!/, ""));
 }
 
 // Rewrite exclude-file `text` for `maestro-only` mode. Removes, in this order of what can be there:
 // an earlier block (everything from BEGIN to END), the `ignored` mode's marker + `.claude/` pair, and
-// the hand-made layout (marker, `/.claude/`, `!/.claude/`, and those following lines, up to the first
-// blank or comment line, that the new block repeats; any other line there is the user's and stays).
+// the hand-made layout (marker, `/.claude/`, `!/.claude/` with any comment between them, and those
+// lines of its path list that the new block repeats; any other line there is the user's and stays).
 // The block goes where the first removed line was, else at the end. Pure: text in, text out.
 function rewriteExcludeForMaestroOnly(text, blockPaths) {
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
@@ -366,8 +388,11 @@ function rewriteExcludeForMaestroOnly(text, blockPaths) {
     if (t === EXCLUDE_MARKER && isHandMadeMaestroOnly(trimmed, i)) {
       if (insertAt === -1) insertAt = out.length;
       migrated = "hand-made";
-      i += 2;
-      while (i + 1 < lines.length && trimmed[i + 1] !== "" && !trimmed[i + 1].startsWith("#")) {
+      // The marker, `/.claude/`, `!/.claude/` and any comment between them go.
+      i = handMadeNegationAt(trimmed, i);
+      // Then its path list: through blank and comment lines, up to the first line that is not a
+      // `.claude/` pattern. A path the block repeats goes; anything else is the user's and stays.
+      while (i + 1 < lines.length && (isLayoutFiller(trimmed[i + 1]) || isClaudePathLine(trimmed[i + 1]))) {
         i++;
         if (!owned.has(trimmed[i])) out.push(lines[i]);
       }

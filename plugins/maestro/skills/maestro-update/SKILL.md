@@ -114,7 +114,8 @@ place the refresh procedure is written down.
    hooks and the allow rule go to `.claude/settings.local.json` and the tracked `settings.json` and
    `.gitignore` are not touched. In `maestro-only` mode the block of Maestro's own paths is rewritten,
    so a path a newer version writes is covered. A hand-made exclude layout (the `ignored` marker
-   followed by `/.claude/` and `!/.claude/`, then Maestro's paths) is read as `maestro-only` and
+   followed by `/.claude/` and `!/.claude/`, then Maestro's paths; comment and blank lines between
+   them are fine) is read as `maestro-only` and
    replaced by the block; when `gitExcludeMigrated` is `"hand-made"`, tell the user so, and that any
    line of theirs the block does not hold was kept below it.
 
