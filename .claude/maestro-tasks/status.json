@@ -2188,5 +2188,10 @@
       "sha": "e197e6fc0e9777aa11b7ffde5402a8896d79c400",
       "at": "2026-12-15T01:04:37.580Z"
     }
+  },
+  "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }
