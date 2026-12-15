@@ -1072,5 +1072,4 @@ describe("maestro-sandbox-allow.cjs worker-worktree exclusion (310)", () => {
     expect(matches(ENTRY, "git worktree add ../310-a -b task-310")).toBe(false);
     expect(matches(ENTRY, `${TASK_STATUS} --project ${fs.realpathSync(root)} *`)).toBe(false);
   });
-
 });
