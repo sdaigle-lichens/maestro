@@ -244,25 +244,24 @@
     },
     {
       "_key": "08e02faa0c84a97935f81152932d0ad6",
-      "purpose": "Re-points one symlink in the worktree that points into the main checkout and returns whether it was rewritten; non-links and links pointing elsewhere are left alone, and the rewrite runs inside inFolder so it cannot escape the worktree (310).",
+      "purpose": "Re-points one worktree symlink that resolves into the main checkout at the same place inside the worktree (222), replacing the link with unlinkEntry plus symlink inside its confirmed folder (310); returns whether it was rewritten and swallows errors.",
       "inputs": [
-        "linkPath",
-        "mainRoot",
-        "wtPath"
+        "linkPath: link inside the worktree",
+        "mainRoot: main checkout root",
+        "wtPath: worktree root"
       ],
       "outputs": [
-        "true when the link was rewritten"
+        "boolean: true when the link was rewritten"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
-        "symlink",
-        "222",
-        "310"
+        "link-repoint",
+        "no-follow",
+        "worktree-footprint"
       ],
       "sig_seen": "function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolean",
-      "hash_seen": "f6a86d8377a1cd5ecbd2e73550f3dc1919a840866e98625e42de4c1634dc5978"
+      "hash_seen": "cae094b49a19337dd0c7e886fd9edb8a0c6e98b6ebf4a6e8169fbbba06544272"
     },
     {
       "_key": "0c030394bf7b0d306056206f01085c16",
@@ -2154,6 +2153,22 @@
       ],
       "sig_seen": "interface TabEmptyStateProps {",
       "hash_seen": "c4e2fdf51fa9738a1f7b1074847d6edde9e2451f61b6dfe07731a85b18d8eeb8"
+    },
+    {
+      "_key": "5680d802943d957f5546eef2444f64a1",
+      "purpose": "Removes the file or symlink at a path itself with unlink, never following a link, treating an absent entry as no error (317: replaces fs.rmSync, which macOS Node refused on a link to a folder).",
+      "inputs": [
+        "p: path of the file or link to remove"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function unlinkEntry(p: string): void",
+      "hash_seen": "635c2f5346d9b309967fecd2578f4b1b3fc8c58ce52a6fcdd0dbe9b447c24342"
     },
     {
       "_key": "570b3261d345d2e6ba9b618adfb6a352",
@@ -4423,25 +4438,20 @@
     },
     {
       "_key": "c5d710e1aa8a44335e278a6b9b09fbe8",
-      "purpose": "Removes a file, symlink or folder tree below the worktree root one entry at a time through confirmed folder descriptors, unlinking links rather than following them.",
+      "purpose": "Removes one entry below the worktree root inside its confirmed folder: a file or link is unlinked via unlinkEntry, a folder is emptied then rmdir'd, and a link swapped in mid-removal is unlinked rather than followed.",
       "inputs": [
-        "root: worktree root that bounds the removal",
-        "p: path of the entry to remove below root"
+        "root: worktree root",
+        "p: entry to remove"
       ],
-      "outputs": [
-        "none; ENOENT is swallowed by the caller removeNoFollow"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
+      "outputs": [],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree",
         "no-follow",
-        "symlink-guard"
+        "worktree-footprint"
       ],
       "sig_seen": "function removeEntry(root: string, p: string): void",
-      "hash_seen": "943507c39f3bac1a5612f32faf6cf0781f391f1c23a9e62703293004d515330d"
+      "hash_seen": "c76c5451dc0ca11429517adb2f667b4ebff83d33a36b2e478dab24aa04158660"
     },
     {
       "_key": "c6c94dde204e5be4e375a5e6601e7ecc",
@@ -5676,6 +5686,10 @@
       "reason": "formatPostMortemReview prints the PostMortemGroup values it is handed, so the group shape is its input."
     },
     {
+      "_key": "030a6c25bd5e8aae00ee814bbdac2b5c",
+      "reason": "Removes a non-folder entry (file or link) by unlinking it, never following a link."
+    },
+    {
       "_key": "03681e533fbee199d06aa1ab027b06fe",
       "reason": "With the docker runtime the launch command is the containerized launcher's, so it is built there."
     },
@@ -6088,6 +6102,10 @@
       "reason": "showEpic calls crossEpicEdges to list the links to other epics."
     },
     {
+      "_key": "286d5e2f555c7e13bb5c8549455bf656",
+      "reason": "Computes the link text re-pointed into the worktree, keeping absolute or relative form."
+    },
+    {
       "_key": "2870ea0cc44116caab6b9940088580c9",
       "reason": "Copies each listed runtime file."
     },
@@ -6360,6 +6378,10 @@
       "reason": "Writes the unreachable record under the epic's state lock."
     },
     {
+      "_key": "45b4f60495e1b92396a4836e81c9dff0",
+      "reason": "Lets an ENOENT (already absent) pass silently and rethrows any other unlink failure."
+    },
+    {
       "_key": "467091a40909ddf9cc1a5c07eb2d482c",
       "reason": "Leaves review files out of the task listing."
     },
@@ -6502,6 +6524,10 @@
     {
       "_key": "524b9afe4e961c84f75971f0c9a6cc9c",
       "reason": "Takes the injected git runner to confirm the copy is ignored."
+    },
+    {
+      "_key": "52ac0bd053a74de09309d3f925a68fe3",
+      "reason": "Replaces the link inside its confirmed folder so the rewrite cannot escape the worktree (310)."
     },
     {
       "_key": "52acf85c3a1aa7c6ae5bffb614fae15a",
@@ -7184,6 +7210,10 @@
       "reason": "removeEntry calls errCode at line 345 to treat a missing entry as already removed."
     },
     {
+      "_key": "90296a250a1cd03655f98ef29fc38d47",
+      "reason": "Runs the removal inside the entry's confirmed parent folder so a link on the way is refused."
+    },
+    {
       "_key": "905198604477c36f7738d353c23e6c19",
       "reason": "questionStatus calls taskQuestions to find the task's latest question."
     },
@@ -7640,6 +7670,10 @@
       "reason": "TaskRow mounts EpicBadge to show the row's epic."
     },
     {
+      "_key": "bbebf43f18e838f44e2575cc8dd7f813",
+      "reason": "Detects ENOTDIR from rmdir, meaning a link was swapped in, so it is unlinked instead."
+    },
+    {
       "_key": "bbff7821cc07fd9cecb06944f519c04f",
       "reason": "writeQuestion calls now to stamp when the question was written."
     },
@@ -7916,6 +7950,10 @@
       "reason": "openConfirmed calls confirmFd at line 236 to verify the opened descriptor is still inside the worktree."
     },
     {
+      "_key": "d82d94e10f6d8f11bddbfb6806aaeac3",
+      "reason": "Ignores ENOENT from rmdir and rethrows any other error."
+    },
+    {
       "_key": "d8772dc4d0ef1cf97018cd28dd4d4b8d",
       "reason": "removeContents calls removeNoFollow at line 366 to remove each child without following links."
     },
@@ -8180,6 +8218,10 @@
       "reason": "MaestroTasksPage declares Tab as the type of its active tab state."
     },
     {
+      "_key": "f2de28837020fd897217bf58ed92b89a",
+      "reason": "Empties a folder's contents before the folder itself is rmdir'd."
+    },
+    {
       "_key": "f32c4e41a7b371cc242514a953dd52f3",
       "reason": "Re-points a link an earlier prepare left pointing into main (222)."
     },
@@ -8242,6 +8284,10 @@
     {
       "_key": "f9fa29a0e03eafd8f730cec4d869469a",
       "reason": "questionStatus calls epicOfTask first to find the task's epic."
+    },
+    {
+      "_key": "fa3b24e646900b396bf9945fb2ef9392",
+      "reason": "Removes the old link itself before the new one is created (317: unlink, not rmSync)."
     },
     {
       "_key": "fa93c36c1157653352e847d713d71c9d",
