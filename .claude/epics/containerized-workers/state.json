@@ -542,8 +542,18 @@
     {
       "name": "containerized-workers-279",
       "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
-      "pane": "w9:p57",
       "added_at": "2026-12-15T01:49:24.653Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false,
+      "finished_at": "2026-12-15T02:31:07.069Z"
+    },
+    {
+      "name": "containerized-workers-283",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "pane": "w9:p58",
+      "added_at": "2026-12-15T02:30:08.961Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
