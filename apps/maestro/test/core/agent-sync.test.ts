@@ -14,7 +14,13 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { applyAgentSync, computeAgentSync, type AgentSyncOptions } from "../../src/core/agent-sync.js";
+import type { InstalledPlugin } from "@repo/claude-fs";
+import {
+  applyAgentSync,
+  computeAgentSync,
+  pluginSourcesFor,
+  type AgentSyncOptions,
+} from "../../src/core/agent-sync.js";
 import { hashAgentBody, readAgentForks, writeAgentForkRecord } from "../../src/core/agent-fork-record.js";
 import type { AgentForkRecord } from "../../src/core/contracts.js";
 
@@ -310,5 +316,49 @@ describe("computeAgentSync / applyAgentSync", () => {
 
   it("rejects an agent it has no fork record for", async () => {
     await expect(applyAgentSync(root, "ghost", "update", options)).rejects.toThrow(/no fork record/);
+  });
+});
+
+describe("pluginSourcesFor", () => {
+  // The layout that went wrong in practice: a user install, this project's install, and project
+  // records left by deleted task worktrees at older versions, listed LAST.
+  function install(version: string, scope: string, projectPath?: string): InstalledPlugin {
+    return {
+      key: "maestro@maestro",
+      pluginName: "maestro",
+      marketplace: "maestro",
+      scope,
+      version,
+      installedAt: "2026-12-01T00:00:00.000Z",
+      installPath: path.join(path.sep, "plugin-cache", version),
+      projectPath,
+    };
+  }
+  const project = path.join(path.sep, "work", "maestro");
+  const stale = [
+    install("0.15.28", "project", path.join(path.sep, "work", "maestro-task-201")),
+    install("0.15.33", "project", path.join(path.sep, "work", "maestro-task-203")),
+  ];
+
+  it("never takes another project's install, even when it is listed last", () => {
+    const sources = pluginSourcesFor([install("0.16.85", "user"), ...stale], project);
+    expect(sources.maestro).toEqual({
+      agentsDir: path.join(path.sep, "plugin-cache", "0.16.85", "agents"),
+      version: "0.16.85",
+    });
+  });
+
+  it("prefers this project's own install over the user one, in either order", () => {
+    const mine = install("0.16.90", "project", project + path.sep);
+    for (const list of [
+      [install("0.16.85", "user"), mine, ...stale],
+      [mine, install("0.16.85", "user"), ...stale],
+    ]) {
+      expect(pluginSourcesFor(list, project).maestro?.version).toBe("0.16.90");
+    }
+  });
+
+  it("leaves out a plugin installed only for other projects", () => {
+    expect(pluginSourcesFor(stale, project)).toEqual({});
   });
 });

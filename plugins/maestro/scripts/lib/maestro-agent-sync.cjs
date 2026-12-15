@@ -472,13 +472,22 @@ function templateNameOf(record) {
   const value = line?.slice(line.indexOf(":") + 1).trim().replace(/^["']|["']$/g, "");
   return value || record.agentName;
 }
-async function installedPluginSources() {
+function pluginSourcesFor(plugins, projectRoot) {
+  const root = import_node_path9.default.resolve(projectRoot);
+  const rank = (p) => {
+    if (p.projectPath && import_node_path9.default.resolve(p.projectPath) === root) return 2;
+    return p.scope === "user" ? 1 : 0;
+  };
+  const best = /* @__PURE__ */ new Map();
+  for (const plugin of plugins) {
+    const r = rank(plugin);
+    if (r === 0) continue;
+    const current = best.get(plugin.pluginName);
+    if (!current || r > rank(current)) best.set(plugin.pluginName, plugin);
+  }
   const out = {};
-  for (const plugin of await getInstalledPlugins()) {
-    out[plugin.pluginName] = {
-      agentsDir: import_node_path9.default.join(rebaseOnClaudeDir(plugin.installPath), "agents"),
-      version: plugin.version
-    };
+  for (const [name, plugin] of best) {
+    out[name] = { agentsDir: import_node_path9.default.join(rebaseOnClaudeDir(plugin.installPath), "agents"), version: plugin.version };
   }
   return out;
 }
@@ -487,7 +496,7 @@ async function readAgentFrom(dir, name) {
   const hit = (await readAgentEntriesFromDir(dir)).find((a) => a.name === name);
   return hit ? { file: hit.file, description: hit.description } : null;
 }
-async function resolveTemplate(record, options) {
+async function resolveTemplate(projectRoot, record, options) {
   const name = templateNameOf(record);
   if (record.sourceTier === "user") {
     const dir = options.userAgentsDir ?? import_node_path9.default.join(CLAUDE_DIR, "agents");
@@ -502,7 +511,7 @@ async function resolveTemplate(record, options) {
       return { ...hit2, contents: import_node_fs5.default.readFileSync(hit2.file, "utf8"), version: options.bundled.version ?? null };
     }
   }
-  const sources = options.pluginSources ?? await installedPluginSources();
+  const sources = options.pluginSources ?? pluginSourcesFor(await getInstalledPlugins(), projectRoot);
   const source = sources[plugin];
   if (!source) return null;
   const hit = await readAgentFrom(source.agentsDir, name);
@@ -521,7 +530,7 @@ function hasTemplateAdvanced(record, template) {
 async function buildEntry(projectRoot, record, options) {
   const local = await readAgentFrom(projectAgentsDir(projectRoot), record.agentName);
   const localContents = local ? import_node_fs5.default.readFileSync(local.file, "utf8") : null;
-  const template = await resolveTemplate(record, options);
+  const template = await resolveTemplate(projectRoot, record, options);
   const templateAdvanced = hasTemplateAdvanced(record, template);
   const verdict = decideSync({
     // A fork with a record is always tracking; "detached" is the record's ABSENCE, which is why a
@@ -592,7 +601,7 @@ async function applyAgentSync(projectRoot, agentName, action, options = {}) {
     removeAgentFork(projectRoot, agentName);
     return { agentName, action, fileWritten: null, record: null };
   }
-  const template = await resolveTemplate(record, options);
+  const template = await resolveTemplate(projectRoot, record, options);
   if (!template) {
     throw new Error(
       `The template "${agentName}" was forked from is no longer installed, so there is nothing to compare against. Detach it to stop tracking.`

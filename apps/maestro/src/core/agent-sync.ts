@@ -35,7 +35,13 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { CLAUDE_DIR, getInstalledPlugins, readAgentEntriesFromDir, rebaseOnClaudeDir } from "@repo/claude-fs";
+import {
+  CLAUDE_DIR,
+  getInstalledPlugins,
+  readAgentEntriesFromDir,
+  rebaseOnClaudeDir,
+  type InstalledPlugin,
+} from "@repo/claude-fs";
 import { diffLines } from "./diff.js";
 import { decideSync, type SyncVerdict } from "./sync-decision.js";
 import {
@@ -102,14 +108,35 @@ function templateNameOf(record: AgentForkRecord): string {
   return value || record.agentName;
 }
 
-/** Every installed plugin's agents directory and version, keyed by plugin name. */
-async function installedPluginSources(): Promise<Record<string, PluginTemplateSource>> {
+/**
+ * The install of each plugin that applies to `projectRoot`, keyed by plugin name.
+ *
+ * `installed_plugins.json` keeps one record per scope, and a project- or local-scope record for
+ * EVERY project that ever installed the plugin, including long-deleted task worktrees pinned at old
+ * versions. Keying all of them by name let the last record win, so a fork was measured against
+ * another project's stale template. Only two records can apply here: one whose `projectPath` is
+ * this project (it wins, as it does for Claude Code), else the user-scope one. Another project's
+ * record never does; a plugin with neither is absent.
+ */
+export function pluginSourcesFor(
+  plugins: InstalledPlugin[],
+  projectRoot: string
+): Record<string, PluginTemplateSource> {
+  const root = path.resolve(projectRoot);
+  const rank = (p: InstalledPlugin): number => {
+    if (p.projectPath && path.resolve(p.projectPath) === root) return 2;
+    return p.scope === "user" ? 1 : 0;
+  };
+  const best = new Map<string, InstalledPlugin>();
+  for (const plugin of plugins) {
+    const r = rank(plugin);
+    if (r === 0) continue;
+    const current = best.get(plugin.pluginName);
+    if (!current || r > rank(current)) best.set(plugin.pluginName, plugin);
+  }
   const out: Record<string, PluginTemplateSource> = {};
-  for (const plugin of await getInstalledPlugins()) {
-    out[plugin.pluginName] = {
-      agentsDir: path.join(rebaseOnClaudeDir(plugin.installPath), "agents"),
-      version: plugin.version,
-    };
+  for (const [name, plugin] of best) {
+    out[name] = { agentsDir: path.join(rebaseOnClaudeDir(plugin.installPath), "agents"), version: plugin.version };
   }
   return out;
 }
@@ -127,7 +154,11 @@ async function readAgentFrom(dir: string | null, name: string): Promise<{ file: 
  * shadows its own template by design. The record says which tier to look in, and only that tier is
  * consulted.
  */
-async function resolveTemplate(record: AgentForkRecord, options: AgentSyncOptions): Promise<ResolvedTemplate | null> {
+async function resolveTemplate(
+  projectRoot: string,
+  record: AgentForkRecord,
+  options: AgentSyncOptions
+): Promise<ResolvedTemplate | null> {
   const name = templateNameOf(record);
 
   if (record.sourceTier === "user") {
@@ -144,7 +175,7 @@ async function resolveTemplate(record: AgentForkRecord, options: AgentSyncOption
       return { ...hit, contents: fs.readFileSync(hit.file, "utf8"), version: options.bundled.version ?? null };
     }
   }
-  const sources = options.pluginSources ?? (await installedPluginSources());
+  const sources = options.pluginSources ?? pluginSourcesFor(await getInstalledPlugins(), projectRoot);
   const source = sources[plugin];
   if (!source) return null;
   const hit = await readAgentFrom(source.agentsDir, name);
@@ -188,7 +219,7 @@ async function buildEntry(
 ): Promise<{ entry: AgentSyncEntry; verdict: SyncVerdict }> {
   const local = await readAgentFrom(projectAgentsDir(projectRoot), record.agentName);
   const localContents = local ? fs.readFileSync(local.file, "utf8") : null;
-  const template = await resolveTemplate(record, options);
+  const template = await resolveTemplate(projectRoot, record, options);
   const templateAdvanced = hasTemplateAdvanced(record, template);
 
   const verdict = decideSync({
@@ -298,7 +329,7 @@ export async function applyAgentSync(
     return { agentName, action, fileWritten: null, record: null };
   }
 
-  const template = await resolveTemplate(record, options);
+  const template = await resolveTemplate(projectRoot, record, options);
   if (!template) {
     throw new Error(
       `The template "${agentName}" was forked from is no longer installed, so there is nothing to compare against. ` +
