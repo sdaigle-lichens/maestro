@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.12"
-  last-update: 6b154bdd4a0c040c77c315c2617670f8d7d6738c
+  version: "2.13"
+  last-update: e19419270a877fd59a79aff70e4583ec427e1658
 ---
 
 # Maestro Runtime Architecture
@@ -246,6 +246,7 @@ inside a worker session, and only for a task that has an epic:
 - **Plugins in the worker image (`279`).** The image leaves out `@builtin` plugins (the container's Claude Code ships them) and the ids in `worker_skip_plugins` (`name@marketplace`, edited on `/maestro`); a malformed value or `maestro@<marketplace>` is refused. A project's own `.claude/settings.json` is mounted as is, so it can still enable a skipped plugin inside the container. Detail: `workers-and-landing`'s `sub-concepts/container.md`.
 - **Secret files in Docker workers (`233`).** A worker image carries managed-settings `Read`/`Edit` deny rules for `.env*`, `.credentials.json`, `*.pem`, `id_rsa*` and `.npmrc`, and a docker-only `maestro-secret-guard.js` PreToolUse hook refuses a file tool or shell command that names one. Rules, limits and the image-tag caveat: `sub-concepts/hooks.md`.
 - **Opt-in worker secrets (`285`).** A Docker worker gets host credentials only when `maestro.json` sets `worker_env_file` (passed as `docker run --env-file`) or `worker_credentials` (a whole folder, read-only, at `/run/maestro-credentials`, with `MAESTRO_CREDENTIALS_DIR` set and optional NAME -> file variables). Both are read by `checkWorkerSecrets` at every launch and resume, given to the agent run container only (never prepare or install), and never image inputs. Managed settings always deny `Read`/`Edit` on that folder, so the image tag changes once and never depends on the setting. Refusals, reserved names and the secret guard's folder rule: `sub-concepts/hooks.md`; keys and shape: `maestro-config-model`.
+- **Host status line in Docker workers (`283`).** At each launch and resume the launcher carries the host user's `statusLine` object from `~/.claude/settings.json`, unchanged, in the launch-time `--settings` (`containerSettingsOverride`), so an edit takes effect at the next launch with no image rebuild. It is carried only when neither `.claude/settings.json` nor `.claude/settings.local.json` of the main checkout has a `statusLine` key; if either cannot be read, none is carried and one launcher line says so. Only `~/.claude/settings.json` is read (not `CLAUDE_CONFIG_DIR`), and no other user setting is carried by this route. A malformed or unreadable user file, or a `statusLine` that is not a `command` with a command, means no status line and no notice. The command is an argument of `docker run`, so it is visible in the host's process list: do not type a secret into it. A command that names a file under the host home is still carried, and the launcher prints one line naming that path as not available in the container. jq is in the image's base packages and the image layout is 12 (was 11), so existing images are rebuilt once. Code: `core/worker-status-line.ts` (`hostStatusLine`).
 - **Workers can run in Docker (`175`).** With `worker_runtime: "docker"` in `maestro.json`, the spawn list
   launches each worker in a per-project container. The worker runs the same `/maestro` command, but its
   container mounts the main checkout read-only except its shared `.claude/` folders (`256`), authenticates with a worker token instead of the

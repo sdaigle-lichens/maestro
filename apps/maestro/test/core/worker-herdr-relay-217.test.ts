@@ -300,7 +300,7 @@ describe("run args and image (217)", () => {
     expect(JSON.stringify(settings.hooks)).toContain(`node ${CONTAINER_HERDR_HOOK}`);
   });
 
-  it("the layout is 11 and the build context carries the hook script the Dockerfile copies", () => {
+  it("the layout is 12 and the build context carries the hook script the Dockerfile copies", () => {
     const spec = {
       projectRoot: "/work/repo",
       uid: 1000,
@@ -309,7 +309,7 @@ describe("run args and image (217)", () => {
       plugins: [],
       npmPackages: {},
     } as unknown as ImageSpec;
-    expect(imageTagInputs(spec).layout).toBe(11);
+    expect(imageTagInputs(spec).layout).toBe(12);
     expect(dockerfileFor(spec)).toContain(`COPY herdr-state.cjs ${CONTAINER_HERDR_HOOK}`);
     const dir = path.join(tmp, "ctx");
     writeBuildContext(dir, spec);

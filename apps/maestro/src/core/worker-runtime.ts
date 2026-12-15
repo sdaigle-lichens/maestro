@@ -26,6 +26,7 @@ import {
   herdrHookSettings,
   herdrStateScript,
 } from "./worker-herdr-relay.js";
+import type { StatusLineSetting } from "./worker-status-line.js";
 
 export type WorkerRuntime = "host" | "docker";
 
@@ -981,6 +982,8 @@ export interface RunArgsInput {
    * project as a label, so `prune` keeps the services of a worker that still runs. Absent changes nothing.
    */
   services?: { project: string; network: string; names: readonly string[] } | null;
+  /** `283`: the host user's status line (`hostStatusLine`), added to the launch-time settings. Absent changes nothing. */
+  statusLine?: StatusLineSetting | null;
 }
 
 /**
@@ -988,14 +991,18 @@ export interface RunArgsInput {
  * container, which only sees the image and its mounts, so it is turned off here. `186`: the read
  * block cannot be turned off this way (a `true` in any settings file wins), so the mounted settings
  * copies drop it instead; the task worktree, a sibling of the repository, is added as a working
- * directory so reading and working in it does not prompt.
+ * directory so reading and working in it does not prompt. `283`: `statusLine` is the host user's, as it is.
  */
-export function containerSettingsOverride(worktreePath: string | null): string {
+export function containerSettingsOverride(
+  worktreePath: string | null,
+  statusLine: StatusLineSetting | null = null
+): string {
   return JSON.stringify({
     ...(worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {}),
     sandbox: { enabled: false },
     // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE).
     hooks: herdrHookSettings(),
+    ...(statusLine ? { statusLine } : {}),
   });
 }
 
@@ -1053,7 +1060,10 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   for (const m of o.mounts) args.push("-v", mountArg(m));
   // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
   // settings override).
-  const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, path.basename(o.taskRel)));
+  const settings = containerSettingsOverride(
+    worktreeMountPath(o.repoRoot, path.basename(o.taskRel)),
+    o.statusLine ?? null
+  );
   args.push("-w", o.repoRoot, o.tag, "claude");
   // `188`: a resumed session keeps its id, so its worktree pointer and claim match again; the task
   // prompt is not sent twice.
@@ -1774,7 +1784,7 @@ export interface Toolchain {
   playwright: string | null;
   /** Browsers named by the project's vitest config (`chromium`, `firefox`, `webkit`). */
   browsers: string[];
-  /** Extra apt packages the `verify_command` names (`make`). Python3 is always installed. */
+  /** Extra apt packages the `verify_command` names (`make`). Python3 and jq are always installed. */
   apt: string[];
   /** `216`: the project has a justfile, so its verification (`just verify`) needs `just` in the image. */
   just: boolean;
@@ -2582,7 +2592,7 @@ function toolchainOf(spec: ImageSpec): Toolchain {
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 11,
+    layout: 12,
     // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
     // to them must change the tag. Hashed to keep the label small.
     managedSettings: crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
@@ -2954,8 +2964,9 @@ export function dockerfileFor(spec: ImageSpec): string {
   });
   if (!image.ok) throw new Error(image.message);
   const rustApt = image.setting.rust ? ["curl", "gcc", "libc6-dev"] : [];
+  // `283`: jq is what an inline status line command usually parses its input with.
   const apt = [
-    ...new Set(["git", "ca-certificates", "bash", "python3", ...tc.apt, ...rustApt, ...image.setting.apt]),
+    ...new Set(["git", "ca-certificates", "bash", "python3", "jq", ...tc.apt, ...rustApt, ...image.setting.apt]),
   ].join(" ");
   // `262`: rustup at that exact version (cargo comes with it), system-wide so the worker user finds it.
   const rust = image.setting.rust

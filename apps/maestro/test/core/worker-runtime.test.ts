@@ -352,7 +352,7 @@ describe("image tag inputs (175)", () => {
     const hash = crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16);
     expect(imageTagInputs(spec()).managedSettings).toBe(hash);
     expect(tagInputsLabelValue(spec())).toContain(hash);
-    expect(imageTagInputs(spec()).layout).toBe(11);
+    expect(imageTagInputs(spec()).layout).toBe(12);
   });
 
   it("managed settings exclude the guardrails rule, keep the sandbox off and the deny rules, and the tag follows (272)", () => {
@@ -562,7 +562,7 @@ describe("image files (175)", () => {
   });
 
   it("the layout marker is part of the tag inputs", () => {
-    expect(imageTagInputs(spec()).layout).toBe(11);
+    expect(imageTagInputs(spec()).layout).toBe(12);
   });
 
   it("trusts the project and its parent, so a sibling <repo>-task-N worktree needs no prompt", () => {
@@ -730,7 +730,7 @@ describe("project toolchain in the image (179)", () => {
         },
       })
     );
-    expect(df).toMatch(/apt-get install -y --no-install-recommends git ca-certificates bash python3 make/);
+    expect(df).toMatch(/apt-get install -y --no-install-recommends git ca-certificates bash python3 jq make/);
     expect(df).toContain("corepack prepare pnpm@12.10.1 --activate");
     // The binary is fetched at build time and the corepack home is writable by the non-root worker.
     expect(df).toMatch(/--activate && pnpm --version && chmod -R a\+rwX \/usr\/local\/share\/corepack/);

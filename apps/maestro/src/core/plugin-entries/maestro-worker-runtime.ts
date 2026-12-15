@@ -137,6 +137,9 @@ export {
   formatPrune,
 } from "../worker-runtime.js";
 
+// `283`: the host user's status line for the launch-time settings. `fs`/`path` only.
+export { hostStatusLine } from "../worker-status-line.js";
+
 // `181`: the per-project image lock, taken by `image` and by a real `prune`. `fs`/`path`/`crypto` only.
 export {
   workerLockDir,
