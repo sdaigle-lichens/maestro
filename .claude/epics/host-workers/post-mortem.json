@@ -458,6 +458,19 @@
       "topic": "installed guard predates host merge turn",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p035",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-852f0cee"
+      },
+      "at": "2026-12-15T01:07:35.167Z",
+      "description": "scribe-output/workers-and-landing.ast.json on main was written by code-graph 0.3.73 while the installed one is 0.3.72, which refuses to regenerate it; 315 kept main's side, so the AST does not reflect 315's skill edits. Regenerate once code-graph is 0.3.73 or later.",
+      "evidence": "315 landing message; e197e6fc",
+      "topic": "code-graph version skew",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

@@ -5919,6 +5919,15 @@
       "subject": "314 landed: 289 merges second, rebuilds libs, bumps above 0.16.80",
       "file": "inbox/n040-from-host-workers.md",
       "at": "2026-12-14T21:41:25.190Z"
+    },
+    {
+      "kind": "note",
+      "id": "n041",
+      "from_epic": "host-workers",
+      "from": "maestro-mgr-852f0cee",
+      "subject": "315 landed: 289 bumps above 0.16.81",
+      "file": "inbox/n041-from-host-workers.md",
+      "at": "2026-12-15T01:07:40.748Z"
     }
   ],
   "boundaries": {

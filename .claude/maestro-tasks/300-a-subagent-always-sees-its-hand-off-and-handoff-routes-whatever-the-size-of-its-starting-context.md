@@ -42,3 +42,14 @@ Includes: the hook change and any helper it needs (generated plugin libs rebuilt
 ## Blocked by
 
 None — can start immediately
+
+## Notes
+
+The limit. Claude Code's hooks page (https://code.claude.com/docs/en/hooks, fetched 2026-12-14, section "Hook input and output > JSON output") says, word for word:
+
+> A hook's `additionalContext`, `systemMessage`, and `initialUserMessage` strings, and its plain stdout, are capped at 10,000 characters:
+> * **Scope**: Claude Code measures each string on its own, even when several hooks run for the same event. For JSON output, each field is measured separately; plain stdout is measured whole.
+> * **Over the limit**: except for PreCompact stdout, Claude Code saves the output to a file in the session directory. It replaces the output with the file path and a preview of up to the first 2,000 characters.
+> * **Reading the file**: Claude Code doesn't ask Claude to read the file, so keep anything Claude must always see within the cap.
+
+The page does not say whether the JSON wrapping counts. The budget is therefore 8,500 characters on the `additionalContext` string (1,500 margin under the cap); `MAESTRO_CONTEXT_BUDGET` may only lower it.
