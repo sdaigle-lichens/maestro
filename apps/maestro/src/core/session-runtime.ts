@@ -14,6 +14,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import type { MaestroSession } from "./types.js";
+import { readJsonSafe } from "./config.js";
 import { deriveUsage } from "./session-usage.js";
 import { ensureSessionPaths, sessionPathsFor, SESSION_LOG_NAME, type SessionIdSource } from "./session-paths.js";
 
@@ -27,13 +28,8 @@ export function readStdin(): Promise<string> {
   });
 }
 
-export function readJson<T>(p: string): T | null {
-  try {
-    return JSON.parse(fs.readFileSync(p, "utf8")) as T;
-  } catch {
-    return null;
-  }
-}
+/** `readJsonSafe` under the name the maestro-session bundle exports (`213`: one definition, in config.ts). */
+export const readJson: <T>(p: string) => T | null = readJsonSafe;
 
 /**
  * Every JSON line of a hook-written log, best-effort: a null path (`064`: no session resolved) or
@@ -69,6 +65,10 @@ export function readSession(p: string | null): MaestroSession {
   return (p ? readJson<MaestroSession>(p) : null) ?? { workflow: null, generated_instances: [], run_id: null };
 }
 
+/**
+ * Not `writeAtomic`, which creates the folder: a session's folder is deleted when the session ends, and a
+ * late write must fail there, not bring it back (the hand-back gate stays silent on that failure).
+ */
 export function writeSession(p: string, session: MaestroSession): void {
   const tmp = p + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(session, null, 2));

@@ -17,6 +17,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { taskStem } from "./runtime-helpers.js";
 
 export type MergeRuntime = "host" | "docker";
 
@@ -30,10 +31,6 @@ export const LAUNCHES_REL = path.join(".config", "maestro", "launches");
 export function launchesDir(home: string, env: Record<string, string | undefined> = process.env): string {
   const override = env[LAUNCHES_DIR_ENV]?.trim();
   return override ? override : path.join(home, LAUNCHES_REL);
-}
-
-function taskStem(task: string): string {
-  return path.basename(task).replace(/\.md$/, "");
 }
 
 export function launchRecordFile(root: string, project: string, task: string): string {

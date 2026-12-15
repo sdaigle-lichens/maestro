@@ -20,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { readWorktreePointer, sessionPathsFor, sessionsRoot, SESSION_WORKTREE_NAME } from "./session-paths.js";
+import { realPathOrResolved } from "./runtime-helpers.js";
 import { mainCheckoutRoot } from "./worktree.js";
 
 function ancestorsOf(dir: string): string[] {
@@ -33,14 +34,6 @@ function ancestorsOf(dir: string): string[] {
   }
 }
 
-function realOf(dir: string): string {
-  try {
-    return fs.realpathSync(dir);
-  } catch {
-    return path.resolve(dir);
-  }
-}
-
 /**
  * Every directory that could be the project root for these starting folders, nearest first: each
  * folder and its ancestors (as given, then through symlinks), each followed by the main checkout
@@ -50,7 +43,7 @@ export function projectRootCandidates(dirs: ReadonlyArray<string | null | undefi
   const out = new Set<string>();
   for (const dir of dirs) {
     if (typeof dir !== "string" || !dir) continue;
-    for (const start of [path.resolve(dir), realOf(dir)]) {
+    for (const start of [path.resolve(dir), realPathOrResolved(dir)]) {
       for (const ancestor of ancestorsOf(start)) {
         out.add(ancestor);
         out.add(mainCheckoutRoot(ancestor));
@@ -149,7 +142,7 @@ export function locateSessions(candidates: readonly string[], sessionId: unknown
     // Deduplicated by real path, reported as reached: the meeting-directory check must still see a
     // symlinked session directory.
     const statePath = paths.state;
-    const real = realOf(statePath);
+    const real = realPathOrResolved(statePath);
     if (seen.has(real)) continue;
     seen.add(real);
     let state: unknown;

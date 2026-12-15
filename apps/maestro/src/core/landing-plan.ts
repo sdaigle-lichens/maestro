@@ -19,11 +19,11 @@ import {
   isBookkeepingPath,
   overwrittenByMerge,
   pathsChangedBetween,
-  shellQuote,
   unwritablePaths,
   type GitRunner,
   type OverwrittenPath,
 } from "./landing-guards.js";
+import { shellQuoteIfNeeded } from "./runtime-helpers.js";
 
 export type PlanStepKind =
   "restore" | "remove-copy" | "set-aside" | "commit" | "merge" | "restore-stash" | "rebase-start" | "rebase-continue";
@@ -131,9 +131,9 @@ function behindReport(input: PlanInput, base: string | null): BehindReport | nul
 /** Plan landing `input.branch`. Pure reads: no file, index, ref or object of the checkout changes. */
 export function planMerge(input: PlanInput): MergePlan {
   const { git, top, branch, task, trackerRel, prefix } = input;
-  const at = `git -C ${shellQuote(top)}`;
+  const at = `git -C ${shellQuoteIfNeeded(top)}`;
   const into = defaultBranch(git, top);
-  const q = (rels: string[]) => rels.map(shellQuote).join(" ");
+  const q = (rels: string[]) => rels.map(shellQuoteIfNeeded).join(" ");
 
   const overlap = overwrittenByMerge(git, top, branch, [trackerRel]) ?? [];
   const overlapRels = new Set(overlap.map((o) => o.rel));
@@ -188,8 +188,8 @@ export function planMerge(input: PlanInput): MergePlan {
     } else {
       // A stash cannot give an untracked file back over the branch's own copy of that path, so no
       // set-aside and restore pair is planned: the user picks which copy stays.
-      const abs = shellQuote(path.join(top, c.rel));
-      const kept = shellQuote(path.join(top, `${c.rel}.local`));
+      const abs = shellQuoteIfNeeded(path.join(top, c.rel));
+      const kept = shellQuoteIfNeeded(path.join(top, `${c.rel}.local`));
       changes.push({ kind: "choose", rel: c.rel, why: `untracked, different from ${branch}'s copy; both cannot stay` });
       blockers.push(
         `${c.rel} is untracked here and ${branch} adds a different copy: choose. To keep ${branch}'s copy: mv -n ${abs} ${kept} (then plan again; yours stays beside it). To keep yours: commit it on ${branch} first, then plan again.`
@@ -209,17 +209,17 @@ export function planMerge(input: PlanInput): MergePlan {
   if (remove.length)
     add(
       "remove-copy",
-      `rm -- ${remove.map((r) => shellQuote(path.join(top, r))).join(" ")}`,
+      `rm -- ${remove.map((r) => shellQuoteIfNeeded(path.join(top, r))).join(" ")}`,
       remove,
       blockedOf(remove)
     );
   if (stash) {
-    add("set-aside", `${at} stash push -m ${shellQuote(stash)} -- ${q(aside)}`, aside, blockedOf(aside));
+    add("set-aside", `${at} stash push -m ${shellQuoteIfNeeded(stash)} -- ${q(aside)}`, aside, blockedOf(aside));
   }
   if (fresh.length)
     add(
       "commit",
-      `${at} add -- ${q(fresh)} && ${at} commit -m ${shellQuote(`add files before merging ${branch}`)} -- ${q(fresh)}`,
+      `${at} add -- ${q(fresh)} && ${at} commit -m ${shellQuoteIfNeeded(`add files before merging ${branch}`)} -- ${q(fresh)}`,
       fresh,
       blockedOf(fresh)
     );
@@ -241,10 +241,10 @@ export function planMerge(input: PlanInput): MergePlan {
     if (input.docker || input.hostWorker) {
       // No step: the worker resolves it in its merge turn.
     } else if (input.worktree) {
-      add("rebase-start", input.command(`rebase ${shellQuote(task)}`), [], false, false);
+      add("rebase-start", input.command(`rebase ${shellQuoteIfNeeded(task)}`), [], false, false);
       add(
         "rebase-continue",
-        `git -C ${shellQuote(input.worktree)} add -- ${q(behind.conflicts)} && git -C ${shellQuote(input.worktree)} -c core.editor=true rebase --continue`,
+        `git -C ${shellQuoteIfNeeded(input.worktree)} add -- ${q(behind.conflicts)} && git -C ${shellQuoteIfNeeded(input.worktree)} -c core.editor=true rebase --continue`,
         behind.conflicts,
         false,
         false
@@ -253,11 +253,11 @@ export function planMerge(input: PlanInput): MergePlan {
       blockers.push(`${branch} conflicts with ${behind.base} and has no worktree to rebase in`);
     }
   } else {
-    add("merge", input.command(`merge ${shellQuote(task)}`), written, blockedOf(written));
+    add("merge", input.command(`merge ${shellQuoteIfNeeded(task)}`), written, blockedOf(written));
     if (stash)
       add(
         "restore-stash",
-        `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuote(stash)} | head -1)"`,
+        `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuoteIfNeeded(stash)} | head -1)"`,
         aside,
         blockedOf(aside)
       );

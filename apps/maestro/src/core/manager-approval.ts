@@ -26,7 +26,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { MaestroConfigV3 } from "./types.js";
+import { readJsonSafe } from "./config.js";
 import { classifyHostRun } from "./merge-trust.js";
+import { taskStem, writeAtomic } from "./runtime-helpers.js";
 import { mainCheckoutRoot, worktreeBranchFor, worktreePathFor } from "./worktree.js";
 
 export const APPROVAL_STOPS = ["human review", "commit", "merge"] as const;
@@ -116,10 +118,6 @@ function stopSlug(stop: ApprovalStop): string {
   return stop.replace(/ /g, "-");
 }
 
-function taskStem(task: string): string {
-  return path.basename(task).replace(/\.md$/, "");
-}
-
 /** A path-safe key for a project: its slug plus a short hash of the main checkout's real path. */
 export function projectKeyFor(projectRoot: string): string {
   const root = path.resolve(mainCheckoutRoot(path.resolve(projectRoot)));
@@ -193,14 +191,6 @@ export interface PendingEscalation {
   ts: string;
 }
 
-/** Write `text` to `file` through a temp file and a rename, creating the folder first. */
-function writeAtomic(file: string, text: string): void {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, text);
-  fs.renameSync(tmp, file);
-}
-
 function writeJson(file: string, value: unknown): void {
   writeAtomic(file, `${JSON.stringify(value, null, 2)}\n`);
 }
@@ -266,14 +256,6 @@ export function verifyApprovalSignature(root: string, record: ApprovalRecord): b
   }
 }
 
-function readJson(file: string): unknown {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
 export interface RecordInput extends ApprovalKey {
   commit: string;
   decision: ApprovalDecision;
@@ -311,7 +293,7 @@ export function writeApproval(root: string, input: RecordInput): { file: string;
 }
 
 export function readApproval(root: string, key: ApprovalKey): ApprovalRecord | null {
-  const raw = readJson(approvalFile(root, key));
+  const raw = readJsonSafe(approvalFile(root, key));
   return raw && typeof raw === "object" ? (raw as ApprovalRecord) : null;
 }
 
@@ -337,7 +319,7 @@ export function writePendingEscalation(
 }
 
 export function readPendingEscalation(root: string, key: ApprovalKey): PendingEscalation | null {
-  const raw = readJson(escalationFile(root, key));
+  const raw = readJsonSafe(escalationFile(root, key));
   return raw && typeof raw === "object" ? (raw as PendingEscalation) : null;
 }
 

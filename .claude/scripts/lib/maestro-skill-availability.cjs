@@ -45,9 +45,9 @@ __export(maestro_skill_availability_exports, {
 module.exports = __toCommonJS(maestro_skill_availability_exports);
 
 // src/core/skill-availability.ts
-var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
 var import_node_os = __toESM(require("node:os"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
+var import_node_path4 = __toESM(require("node:path"), 1);
 
 // src/core/skill-resolve.ts
 var import_node_fs2 = __toESM(require("node:fs"), 1);
@@ -124,21 +124,25 @@ function walkProjectSkillIds(root) {
   return Array.from(byId, ([id, dirs]) => ({ id, dirs }));
 }
 
-// src/core/skill-availability.ts
-function isSandboxed(env = process.env) {
-  return env.SANDBOX_RUNTIME === "1";
-}
-function readJson(file) {
+// src/core/config.ts
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path3 = __toESM(require("node:path"), 1);
+function readJsonSafe(p) {
   try {
-    return JSON.parse(import_node_fs3.default.readFileSync(file, "utf8"));
+    return JSON.parse(import_node_fs3.default.readFileSync(p, "utf8"));
   } catch {
     return null;
   }
 }
+
+// src/core/skill-availability.ts
+function isSandboxed(env = process.env) {
+  return env.SANDBOX_RUNTIME === "1";
+}
 function readJsonChecked(file, layer, hiddenWhenMissing = false) {
   let text;
   try {
-    text = import_node_fs3.default.readFileSync(file, "utf8");
+    text = import_node_fs4.default.readFileSync(file, "utf8");
   } catch (err) {
     const code = err?.code;
     if (code === "ENOENT" && hiddenWhenMissing) {
@@ -162,7 +166,7 @@ function pluginName(key) {
 }
 function skillDirIds(skillsDir) {
   try {
-    return import_node_fs3.default.readdirSync(skillsDir, { withFileTypes: true }).filter((e) => (e.isDirectory() || e.isSymbolicLink()) && import_node_fs3.default.existsSync(import_node_path3.default.join(skillsDir, e.name, "SKILL.md"))).map((e) => e.name);
+    return import_node_fs4.default.readdirSync(skillsDir, { withFileTypes: true }).filter((e) => (e.isDirectory() || e.isSymbolicLink()) && import_node_fs4.default.existsSync(import_node_path4.default.join(skillsDir, e.name, "SKILL.md"))).map((e) => e.name);
   } catch {
     return [];
   }
@@ -176,9 +180,9 @@ function readSkillSettings(projectRoot, homeDir = import_node_os.default.homedir
     pluginLayer: {}
   };
   const files = [
-    import_node_path3.default.join(homeDir, ".claude", "settings.json"),
-    import_node_path3.default.join(projectRoot, ".claude", "settings.json"),
-    import_node_path3.default.join(projectRoot, ".claude", "settings.local.json")
+    import_node_path4.default.join(homeDir, ".claude", "settings.json"),
+    import_node_path4.default.join(projectRoot, ".claude", "settings.json"),
+    import_node_path4.default.join(projectRoot, ".claude", "settings.local.json")
   ];
   for (const [layer, file] of files.entries()) {
     const { json, unreadable } = readJsonChecked(file, layer, sandboxed && layer === 0);
@@ -207,7 +211,7 @@ function namesWhere(plugins, on) {
 function readInstalledPlugins(homeDir) {
   const skills = {};
   const userScope = /* @__PURE__ */ new Set();
-  const json = readJson(import_node_path3.default.join(homeDir, ".claude", "plugins", "installed_plugins.json"));
+  const json = readJsonSafe(import_node_path4.default.join(homeDir, ".claude", "plugins", "installed_plugins.json"));
   if (!isObject(json) || !isObject(json.plugins)) return { skills, userScope: [] };
   for (const [key, installs] of Object.entries(json.plugins)) {
     if (!Array.isArray(installs)) continue;
@@ -217,7 +221,7 @@ function readInstalledPlugins(homeDir) {
       if (install.scope === "user") userScope.add(name);
       if (typeof install.installPath !== "string") continue;
       skills[name] = Array.from(
-        /* @__PURE__ */ new Set([...skills[name] ?? [], ...skillDirIds(import_node_path3.default.join(install.installPath, "skills"))])
+        /* @__PURE__ */ new Set([...skills[name] ?? [], ...skillDirIds(import_node_path4.default.join(install.installPath, "skills"))])
       );
     }
   }
@@ -228,7 +232,7 @@ function readSkillSources(projectRoot, homeDir = import_node_os.default.homedir(
   const installed = readInstalledPlugins(homeDir);
   return {
     projectSkillIds: walkProjectSkillIds(projectRoot).map((e) => e.id),
-    userSkillIds: skillDirIds(import_node_path3.default.join(homeDir, ".claude", "skills")),
+    userSkillIds: skillDirIds(import_node_path4.default.join(homeDir, ".claude", "skills")),
     enabledPlugins: namesWhere(settings.plugins, true),
     installedPluginSkills: installed.skills,
     disabledPlugins: namesWhere(settings.plugins, false),
@@ -367,12 +371,12 @@ function pluginSuggestions(projectRoot, sources) {
   const codeGraphOn = sources.enabledPlugins.includes("code-graph");
   const out = [];
   const installCommands = "claude plugin marketplace add sdaigle-lichens/code-graph, then claude plugin install code-graph@code-graph";
-  if (!codeGraphOn && isObject(readJson(import_node_path3.default.join(projectRoot, "scribe.config.json")))) {
+  if (!codeGraphOn && isObject(readJsonSafe(import_node_path4.default.join(projectRoot, "scribe.config.json")))) {
     out.push(
       `This project has a scribe.config.json (a code-graph project) but the code-graph plugin is not enabled. Install it from the code-graph marketplace (${installCommands}) and enable it for this project.`
     );
   }
-  if (!codeGraphOn && isObject(readJson(import_node_path3.default.join(projectRoot, ".claude", "concept-skills.json")))) {
+  if (!codeGraphOn && isObject(readJsonSafe(import_node_path4.default.join(projectRoot, ".claude", "concept-skills.json")))) {
     out.push(
       `This project keeps a concept-skill list (.claude/concept-skills.json) but the code-graph plugin is not enabled. Install code-graph from its own marketplace (it is not in Maestro's): ${installCommands}. Then migrate via /code-graph-install.`
     );
@@ -433,12 +437,16 @@ function findStaleSkillRefs(projectRoot, cfg, homeDir, options = {}) {
 }
 
 // src/core/landing-guards.ts
+var import_node_fs7 = __toESM(require("node:fs"), 1);
+var import_node_path7 = __toESM(require("node:path"), 1);
+
+// src/core/runtime-helpers.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 
 // src/core/worktree.ts
-var import_node_fs4 = __toESM(require("node:fs"), 1);
-var import_node_path4 = __toESM(require("node:path"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_path6 = __toESM(require("node:path"), 1);
 
 // src/core/landing-guards.ts
 function defaultBranch(git, root) {
@@ -489,16 +497,16 @@ function planPrLanding(input) {
 
 // src/core/user-settings-files.ts
 var import_node_os2 = __toESM(require("node:os"), 1);
-var import_node_path6 = __toESM(require("node:path"), 1);
+var import_node_path8 = __toESM(require("node:path"), 1);
 function userConfigDirs(env = process.env) {
   const home = env.HOME || import_node_os2.default.homedir();
   const raw = env.CLAUDE_CONFIG_DIR;
-  const configDir = raw ? import_node_path6.default.resolve(raw.replace(/^~(?=$|\/)/, home)) : import_node_path6.default.join(home, ".claude");
-  return { home, configDir, userDirs: [.../* @__PURE__ */ new Set([import_node_path6.default.join(home, ".claude"), configDir])] };
+  const configDir = raw ? import_node_path8.default.resolve(raw.replace(/^~(?=$|\/)/, home)) : import_node_path8.default.join(home, ".claude");
+  return { home, configDir, userDirs: [.../* @__PURE__ */ new Set([import_node_path8.default.join(home, ".claude"), configDir])] };
 }
 function userSettingsFiles(env = process.env) {
   return userConfigDirs(env).userDirs.flatMap(
-    (d) => ["settings.json", "settings.local.json"].map((f) => import_node_path6.default.join(d, f))
+    (d) => ["settings.json", "settings.local.json"].map((f) => import_node_path8.default.join(d, f))
   );
 }
 // Annotate the CommonJS export names for ESM import in node:

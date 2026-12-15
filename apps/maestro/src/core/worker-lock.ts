@@ -26,6 +26,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { isProcessAlive, sleepSync } from "./runtime-helpers.js";
 import { WORKER_TRANSCRIPTS_REL, workerProjectSegment } from "./worker-runtime.js";
 
 export type WorkerLockKind = "build" | "prune";
@@ -72,20 +73,8 @@ export type WorkerLockResult =
   | { ok: true; /** True when this call waited for another holder first. */ waited: boolean; release: () => void }
   | { ok: false; message: string };
 
-export function isProcessAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    // EPERM: it exists but belongs to someone else. Only ESRCH means gone.
-    return (err as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
-function sleepSync(ms: number): void {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
+// `213`: one definition, shared with the session heartbeat; re-exported for the worker-runtime bundle.
+export { isProcessAlive };
 
 function ownerFile(dir: string): string {
   return path.join(dir, "owner.json");

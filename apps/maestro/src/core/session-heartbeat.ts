@@ -25,6 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { HEARTBEAT_INTERVAL_ENV, HEARTBEAT_INTERVAL_MS, HEARTBEAT_STALE_MS } from "./handoff-channels.js";
+import { isProcessAlive } from "./runtime-helpers.js";
 import {
   SESSION_HEARTBEAT_NAME,
   SESSION_HEARTBEAT_PID_NAME,
@@ -148,16 +149,8 @@ export function heartbeatTick(input: HeartbeatTickInput): HeartbeatTickResult {
 
 // ── The process being watched ───────────────────────────────────────────────────────────────────
 
-/** True while `pid` exists. EPERM (exists, owned by someone else) counts as alive. */
-export function isProcessAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 1) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return (err as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
+// `213`: one definition, shared with the worker lock; re-exported for the maestro-session bundle.
+export { isProcessAlive };
 
 export interface ProcessInfo {
   ppid: number;

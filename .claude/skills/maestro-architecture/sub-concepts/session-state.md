@@ -209,6 +209,8 @@ unreadable or dangling pointer falls back to the given `claudeDir`.
 
 - **Session logs are append-only by design.** Don't switch a session's `log.jsonl` back to a
   read-modify-write JSON array — parallel subagents would lose entries.
+- **`writeSession` does not use `writeAtomic` (`213`).** It does its own temp file and rename on purpose:
+  `writeAtomic` creates a missing folder, and a late write must fail, not bring back a deleted session's folder.
 - **"No session id resolves" is silent everywhere, by design (`064`).** A hook that cannot say which
   session it is writes nothing and exits 0 rather than falling back to a shared path — so a missing
   `session_id` in a payload, or a script run outside a Claude Code session with no

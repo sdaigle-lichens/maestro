@@ -22,7 +22,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type { ChannelsBlockedReport, ManagerChannelsView } from "./types.js";
-import { shellQuote } from "./worker-runtime.js";
+import { shellQuoteAlways, writeAtomic } from "./runtime-helpers.js";
 
 export const CHANNEL_PLUGIN = "maestro";
 export const CHANNEL_FLAG = "--dangerously-load-development-channels";
@@ -82,7 +82,7 @@ export function channelLaunchPrefix(marketplace: string): string {
 
 /** The command that starts the manager of `slug` by hand with the doorbell (the flag goes last, see the file head). */
 export function managerStartCommand(slug: string, marketplace: string): string {
-  return `claude ${shellQuote(`/maestro-manager ${slug}`)} ${channelFlagFor(marketplace)}`;
+  return `claude ${shellQuoteAlways(`/maestro-manager ${slug}`)} ${channelFlagFor(marketplace)}`;
 }
 
 /** The recorded report, or null when none is stored (or the file is unreadable or malformed). */
@@ -106,14 +106,10 @@ export function recordChannelsBlocked(
   by: string | null,
   at: string = new Date().toISOString()
 ): ChannelsBlockedReport {
-  const file = path.join(mainRoot, CHANNELS_BLOCKED_FILE);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(
-    tmp,
+  writeAtomic(
+    path.join(mainRoot, CHANNELS_BLOCKED_FILE),
     `${JSON.stringify({ blocked: true, reported_at: at, epic, ...(by ? { by } : {}) }, null, 2)}\n`
   );
-  fs.renameSync(tmp, file);
   return { reportedAt: at, epic, by };
 }
 

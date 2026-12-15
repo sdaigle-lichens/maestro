@@ -15,6 +15,8 @@ import { parseLandingRecord, type LandingRecord } from "./landing-record.js";
 import { readClaims, deleteClaimIfAny, type TaskClaim } from "./claims.js";
 import { assertFreshShared, assertFreshTaskBodies, stampTaskBodies, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
+import { isReviewFile } from "./human-review-gate.js";
+import { hasAcceptanceCriteria } from "./runtime-helpers.js";
 export { CLAIMS_DIR_NAME, claimsDirFor, claimTask, releaseTask } from "./claims.js";
 export type { TaskClaim, ClaimResult, ReleaseResult } from "./claims.js";
 
@@ -111,7 +113,7 @@ function listTaskFiles(dir: string): string[] {
     const named = fs
       .readdirSync(dir)
       // `130`: `<task>.review.md` files sit beside the tasks but are not tasks.
-      .filter((f) => f.endsWith(".md") && !/\.review(-\d+)?\.md$/.test(f))
+      .filter((f) => f.endsWith(".md") && !isReviewFile(f))
       .sort((a, b) => a.localeCompare(b));
     return withoutSideFiles(named, (f) => readFileSafe(dir, f));
   } catch {
@@ -134,7 +136,7 @@ export function withoutSideFiles(sorted: string[], read: (file: string) => strin
   const drop = new Set<string>();
   for (const group of byNumber.values()) {
     if (group.length < 2) continue;
-    const tasks = group.filter((f) => /^##\s+Acceptance criteria/im.test(read(f)));
+    const tasks = group.filter((f) => hasAcceptanceCriteria(read(f)));
     const keep = new Set(tasks.length ? tasks : [group[0]]);
     for (const f of group) if (!keep.has(f)) drop.add(f);
   }

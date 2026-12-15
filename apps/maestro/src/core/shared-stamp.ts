@@ -7,16 +7,18 @@
 //
 // Twin: the stamp helpers in plugins/maestro/scripts/lib/maestro-tasks.cjs (hand-written, as that
 // file is). The stamp name must stay identical; test/core/shared-stamp-191.test.ts compares them.
-// `fs`/`path`/`crypto` only.
 //
 // `307`: also the one home of `sha256`, the full hex digest the install, the handoff-template sync and
 // the report-template sync compare files and recorded hashes with, and (`308`) the agent-fork body
-// hash, `hashAgentBody` in agent-fork-record.ts. It lives here because this module
-// imports node built-ins only (never `node:sqlite`), so any bundle can carry it.
+// hash, `hashAgentBody` in agent-fork-record.ts. It lives here because any bundle can carry this
+// module: it reaches `fs`/`path`/`crypto`, human-review-gate.ts (no imports) and runtime-helpers.ts
+// (`fs`/`path` only), and never `node:sqlite`.
 
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { isReviewFile } from "./human-review-gate.js";
+import { hasAcceptanceCriteria, writeAtomic } from "./runtime-helpers.js";
 
 export const STAMP_DIR = ".stamps";
 
@@ -63,9 +65,7 @@ export function writeStamped(file: string, text: string): void {
   if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
   const mine = stampName(file, text);
   fs.writeFileSync(path.join(dir, mine), "");
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, text);
-  fs.renameSync(tmp, file);
+  writeAtomic(file, text);
   for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
 }
 
@@ -100,11 +100,11 @@ export function taskBodyFiles(tasksDir: string): string[] {
     return [];
   }
   return names
-    .filter((n) => /^\d+-.+\.md$/.test(n) && !/\.review(-\d+)?\.md$/.test(n))
+    .filter((n) => /^\d+-.+\.md$/.test(n) && !isReviewFile(n))
     .sort((a, b) => a.localeCompare(b))
     .filter((n) => {
       try {
-        return /^##\s+Acceptance criteria/im.test(fs.readFileSync(path.join(tasksDir, n), "utf8"));
+        return hasAcceptanceCriteria(fs.readFileSync(path.join(tasksDir, n), "utf8"));
       } catch {
         return false;
       }

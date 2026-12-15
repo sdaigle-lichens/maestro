@@ -8,7 +8,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { isMaestroStatePath } from "./landing-guards.js";
+import { isMaestroStatePath, untrackedFiles } from "./landing-guards.js";
 import type { GitRunner } from "./worktree-footprint.js";
 
 export const COPY_LIMITS = {
@@ -83,10 +83,7 @@ export function snapshotUserFiles(git: GitRunner, top: string, prefix: string, l
   const unchecked: string[] = [];
   const locks = new Set(lockFiles.map((f) => `${prefix}${f}`));
   const skip = (rel: string) => locks.has(rel) || isOwnState(rel, prefix);
-  const list = (extra: string[]) => {
-    const r = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z", ...extra]);
-    return r.ok ? r.out.split("\0").filter(Boolean) : [];
-  };
+  const list = (extra: string[]) => untrackedFiles(git, top, extra) ?? [];
   let bytes = 0;
   const read = (rel: string, stat: fs.Stats, ignored: boolean) => {
     if (!stat.isFile() && !stat.isSymbolicLink()) return;

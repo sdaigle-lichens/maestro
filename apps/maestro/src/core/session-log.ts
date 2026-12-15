@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { LEGACY_SESSION_FILES, listSessionIds, sessionPathsFor } from "./session-paths.js";
+import { realPathOrResolved } from "./runtime-helpers.js";
 
 import type { SessionLogEntry } from "./contracts.js";
 export type { SessionLogEntry };
@@ -180,12 +181,7 @@ export function dedupeProjectRoots(roots: string[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const root of roots) {
-    let canonical: string;
-    try {
-      canonical = fs.realpathSync(root);
-    } catch {
-      canonical = path.resolve(root);
-    }
+    const canonical = realPathOrResolved(root);
     if (seen.has(canonical)) continue;
     seen.add(canonical);
     out.push(root);
