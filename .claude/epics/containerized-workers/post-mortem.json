@@ -12,6 +12,102 @@
       "topic": "prepare-rerun-not-copied",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-54a09c28"
+      },
+      "at": "2026-12-15T12:38:56.373Z",
+      "description": "283's merge-turn full suite went red on one process-group test that timed out after 30 s; it passed alone on the same commit. Load-related is suspected, not proven.",
+      "evidence": "r212; .claude/logs/verify-20261215T123103.log; test/core/claude.test.ts 'puts the child in its own process group'; load average about 17",
+      "topic": "full suite flaky under load",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+        "session": "containerized-workers-283"
+      },
+      "at": "2026-12-15T12:42:09.586Z",
+      "description": "The land-the-task skill, section 9, says merge removes the worktree and deletes the branch, but for a worker still recorded in an epic the script keeps both until finish-worker. merge-plan does not mention it either, so the merge approval text and the hand-off to the user stated a removal that did not happen.",
+      "evidence": "plugins/maestro/skills/land-the-task/SKILL.md section 9 against the kept-worktree note in maestro-task-status.cjs near line 2637; after merge c7193aac, git worktree list still showed maestro-task-283",
+      "topic": "landing skill text does not match merge",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+        "session": "containerized-workers-213"
+      },
+      "at": "2026-12-15T12:52:37.223Z",
+      "description": "The ticket asked for no guard verdict change and also for a hidden command to be caught by both checks, which conflicted: the general approval check never read piped shell input. It surfaced only at the test step and needed a user decision and another backend round.",
+      "evidence": "Test round 1 returned FAIL (a test exposes a defect); the user then chose to close the gap in 213, recorded in the User decisions section of the task file.",
+      "topic": "ticket wording",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+        "session": "containerized-workers-213"
+      },
+      "at": "2026-12-15T12:52:37.616Z",
+      "description": "The stdin fix lost an existing deny: a heredoc or here-string ending in a backslash was fused with the piped text, so the hidden command was no longer recognized. The tests written so far did not cover several stdin sources on one shell.",
+      "evidence": "Reviewer round 1 returned FAIL with this lost deny; the fix judges each source alone and joined, and 5 new backslash cases fail without it.",
+      "topic": "guard changes",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+        "session": "containerized-workers-213"
+      },
+      "at": "2026-12-15T12:52:38.001Z",
+      "description": "The first implementation round left copies of the helpers it was meant to unify, because the sweep followed the files the ticket listed and not every occurrence of the pattern.",
+      "evidence": "Reviewer round 1 found remaining copies in manager-channels.ts, worker-herdr-relay.ts and run-metrics.ts; more temp-file writers were converted in the same correction round.",
+      "topic": "duplicate sweep",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+        "session": "containerized-workers-213"
+      },
+      "at": "2026-12-15T12:52:38.387Z",
+      "description": "The scribe step wrote two statements the code contradicts, and no later step checks documentation against the code. The orchestrator found them by reading the diff.",
+      "evidence": "session-state.md said writeSession writes in place (it uses a temp file and a rename); plugin-libs-parity dropped isProcessAlive from the session bundle exports (it is still exported). Both corrected before the commit.",
+      "topic": "documentation accuracy",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-54a09c28"
+      },
+      "at": "2026-12-15T13:01:01.417Z",
+      "description": "A host worker's merge turn could not run step 3 itself: the guardrails hook refused git merge of the handed commit because it rewrites .claude/scripts files, so the user had to run it with !",
+      "evidence": "213's merge turn, git -C maestro-task-213 merge 72d10d5e, message from containerized-workers-213 on 2026-12-15",
+      "topic": "host merge turn needs a user command",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

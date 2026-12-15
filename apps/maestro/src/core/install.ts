@@ -49,13 +49,8 @@ import { maestroConfigRefusal, type ConfigRefusal } from "./config-usable.js";
 import { defaultV3Config, seededAgentNames, seedMissingSkillLists } from "./seed.js";
 import { seedSkillsFor } from "./skill-availability.js";
 import { HOOK_REGISTRATIONS, type HookRegistration } from "./hook-registrations.js";
-import {
-  realPathOrResolved,
-  removeHooksWhere,
-  scriptNameIn,
-  settingsRegisterScript,
-  type Settings,
-} from "./hook-arbitration.js";
+import { realPathOrResolved, writeAtomic } from "./runtime-helpers.js";
+import { removeHooksWhere, scriptNameIn, settingsRegisterScript, type Settings } from "./hook-arbitration.js";
 import { readAllProjectTags, DEFAULT_PROJECT_TAGS_DB_PATH } from "./project-tags.js";
 import { readAllAgentTypes } from "./agent-types.js";
 import { readAllAgentProjectTags } from "./agent-project-tags.js";
@@ -403,13 +398,18 @@ function addMissingHooks(settings: Settings, regs: HookRegistration[] = HOOK_REG
 export const CHANNEL_WRITE_ALLOW_RULE = "Edit(/.claude/channels/**)";
 
 /** The pre-`197` rule: accepted by Claude Code but never matched. An install replaces it. */
-export const LEGACY_CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
+const LEGACY_CHANNEL_WRITE_ALLOW_RULE = "Write(/.claude/channels/**)";
 
 /**
  * The main checkout's real root for `projectRoot`: the parent of the git common dir (so an install run
  * from a linked worktree still names the main checkout), else `projectRoot` itself. Symlinks resolved.
+ *
+ * Not `mainCheckoutRoot` in worktree.ts, on purpose (`213`): that one is spawn-free (it rides the
+ * maestro-session bundle, which may not spawn) and answers the folder as given. This one asks git, so it
+ * works from any subfolder, and resolves symlinks, because the `//` sandbox rule it feeds is matched
+ * against real paths.
  */
-export function mainCheckoutRoot(projectRoot: string): string {
+function realMainCheckoutRoot(projectRoot: string): string {
   try {
     const common = execFileSync("git", ["rev-parse", "--git-common-dir"], {
       cwd: projectRoot,
@@ -425,13 +425,13 @@ export function mainCheckoutRoot(projectRoot: string): string {
 }
 
 /** The absolute (`//`) rule covering the main checkout's channels directory. */
-export function channelWriteAbsoluteRule(mainRoot: string): string {
+function channelWriteAbsoluteRule(mainRoot: string): string {
   return `Edit(//${mainRoot.replace(/^\/+/, "").replace(/\/+$/, "")}/.claude/channels/**)`;
 }
 
 /** The machine-specific absolute rule for `projectRoot`'s main checkout (goes in settings.local.json). */
-export function channelLocalAllowRule(projectRoot: string): string {
-  return channelWriteAbsoluteRule(mainCheckoutRoot(projectRoot));
+function channelLocalAllowRule(projectRoot: string): string {
+  return channelWriteAbsoluteRule(realMainCheckoutRoot(projectRoot));
 }
 
 /** Every channel allow rule an install writes for `projectRoot`, anchored rule first. */
@@ -470,7 +470,7 @@ export function workerSandboxEntries(projectRoot: string): string[] {
 }
 
 function homeRelativeEntries(projectRoot: string, rel: string): string[] {
-  const roots = [mainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
+  const roots = [realMainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
   return [...new Set(roots)].map((r) => `~/${rel.split(path.sep).join("/")}/${workerProjectSegment(r)}`);
 }
 
@@ -742,10 +742,7 @@ export function readSettings(settingsPath: string): Settings {
 
 /** Write JSON where a crash mid-write cannot leave a truncated file behind. */
 export function writeJsonAtomic(target: string, value: unknown): void {
-  ensureDir(path.dirname(target));
-  const tmp = `${target}.tmp-${process.pid}`;
-  fs.writeFileSync(tmp, JSON.stringify(value, null, 2));
-  fs.renameSync(tmp, target);
+  writeAtomic(target, JSON.stringify(value, null, 2));
 }
 
 // ── the pieces of an install ───────────────────────────────────────────────

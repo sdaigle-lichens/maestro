@@ -22,10 +22,10 @@
 // A Bash command that redirects into the main checkout is out of reach of a path check on tool
 // input; this covers the file-writing tools, which is what an agent writes source with.
 
-import fs from "node:fs";
 import path from "node:path";
 import type { ChannelWriteVerdict } from "./channel-write-guard.js";
 import { isChannelScope } from "./handoff-channels.js";
+import { realResolve } from "./runtime-helpers.js";
 
 /**
  * The `.claude/` subdirectories that stay in the main checkout while a task runs in a worktree: the
@@ -47,31 +47,6 @@ const WRITE_TOOL_PATH_KEYS: Record<string, string> = {
   MultiEdit: "file_path",
   NotebookEdit: "notebook_path",
 };
-
-/** realpath of the deepest existing ancestor plus the not-yet-existing tail; null if unresolvable. */
-function realResolve(p: string): string | null {
-  let cur = path.resolve(p);
-  const tail: string[] = [];
-  for (;;) {
-    let exists = true;
-    try {
-      fs.lstatSync(cur);
-    } catch {
-      exists = false;
-    }
-    if (exists) {
-      try {
-        return path.join(fs.realpathSync(cur), ...tail);
-      } catch {
-        return null;
-      }
-    }
-    const parent = path.dirname(cur);
-    if (parent === cur) return path.join(cur, ...tail);
-    tail.unshift(path.basename(cur));
-    cur = parent;
-  }
-}
 
 const within = (target: string, root: string): boolean => target === root || target.startsWith(root + path.sep);
 

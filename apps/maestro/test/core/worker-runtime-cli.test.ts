@@ -249,6 +249,75 @@ describe("the launcher run command (175)", () => {
   });
 });
 
+describe("the launcher carries the user's status line (283)", () => {
+  const TASK = ".claude/maestro-tasks/175-x.md";
+  const userSettings = (value: unknown) => {
+    fs.mkdirSync(path.join(home, ".claude"), { recursive: true });
+    fs.writeFileSync(path.join(home, ".claude", "settings.json"), JSON.stringify(value));
+  };
+  const launch = (args: string[] = []) => {
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    const r = launcher(["run", "--name", "e1-283", ...args, TASK], { EXISTING_TAG: tag });
+    const argv = dockerCalls()
+      .filter((c) => c[0] === "run" && c.includes("-it"))
+      .at(-1)!;
+    return { r, argv, settings: argv[argv.indexOf("--settings") + 1]! };
+  };
+
+  it("passes the exact object on, at a launch and at a resume, with no new image tag", async () => {
+    await installed();
+    writeToken();
+    const before = launcher(["image", "--print-tag"]).stdout;
+    const line = { type: "command", command: "jq -r .model.id", padding: 2 };
+    userSettings({ statusLine: line, env: { TOKEN_283: "SENTINEL-283" } });
+    expect(launcher(["image", "--print-tag"]).stdout).toBe(before);
+    const first = launch();
+    expect(first.r.code).toBe(0);
+    expect(first.settings).toBe(
+      containerSettingsOverride(`${root}-task-175`, line as Parameters<typeof containerSettingsOverride>[1])
+    );
+    expect(JSON.parse(first.settings).statusLine).toEqual(line);
+    expect(first.argv.join("\n") + first.r.stdout + first.r.stderr).not.toContain("SENTINEL-283");
+    expect(first.r.stderr).not.toContain("status line");
+
+    fs.writeFileSync(
+      path.join(workerTranscriptDir(home, root, "e1-283"), "11111111-2222-4333-8444-555555555555.jsonl"),
+      `${JSON.stringify({ type: "user", message: { role: "user", content: "x" } })}\n`
+    );
+    userSettings({ statusLine: { ...line, command: "echo edited" } });
+    const resumed = launch(["--resume"]);
+    expect(resumed.argv).toContain("--resume");
+    expect(JSON.parse(resumed.settings).statusLine.command).toBe("echo edited");
+  });
+
+  it("prints one line for a path under the host home and still launches", async () => {
+    await installed();
+    writeToken();
+    const command = `${home}/.claude/line.sh`;
+    userSettings({ statusLine: { type: "command", command } });
+    const { r, settings } = launch();
+    expect(r.code).toBe(0);
+    expect(JSON.parse(settings).statusLine.command).toBe(command);
+    const lines = r.stderr.split("\n").filter((l) => l.includes("status line"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain(command);
+    expect(lines[0]).toContain("not available in the container");
+  });
+
+  it.each(["settings.json", "settings.local.json"])("leaves a status line set in .claude/%s alone", async (name) => {
+    await installed();
+    writeToken();
+    userSettings({ statusLine: { type: "command", command: "~/user.sh" } });
+    const file = path.join(root, ".claude", name);
+    const own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    fs.writeFileSync(file, JSON.stringify({ ...own, statusLine: { type: "command", command: "project" } }));
+    const { r, settings } = launch();
+    expect(r.code).toBe(0);
+    expect(settings).toBe(containerSettingsOverride(`${root}-task-175`));
+    expect(r.stderr).not.toContain("status line");
+  });
+});
+
 describe("the launcher's worktree mount point and settings copies (186)", () => {
   const RUN = ["run", "--name", "e1-186", ".claude/maestro-tasks/175-x.md"];
 

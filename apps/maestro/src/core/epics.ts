@@ -89,10 +89,10 @@ import {
   resolveWorkerCodeMode,
   resolveWorkerRuntime,
   resumableSession,
-  shellQuote,
   workerTranscriptDir,
   type WorkerRuntime,
 } from "./worker-runtime.js";
+import { shellQuoteAlways, sleepSync } from "./runtime-helpers.js";
 
 export const EPICS_DIR = path.join(".claude", "epics");
 const EPIC_FILE = "EPIC.md";
@@ -353,10 +353,6 @@ export function epicDirFor(projectRoot: string, slug: string): string | null {
 
 function now(): string {
   return new Date().toISOString();
-}
-
-function sleepSync(ms: number): void {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
 /**
@@ -2529,13 +2525,13 @@ export function launchCommandFor(
 ): string {
   if (runtime === "docker") return dockerLaunchCommandFor(name, filename, model);
   const rel = path.posix.join(".claude", "maestro-tasks", path.basename(filename));
-  const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
-  return `claude -n ${shellQuote(name)}${flag} ${shellQuote(`/maestro ${rel}`)}`;
+  const flag = model?.trim() ? ` --model ${shellQuoteAlways(model.trim())}` : "";
+  return `claude -n ${shellQuoteAlways(name)}${flag} ${shellQuoteAlways(`/maestro ${rel}`)}`;
 }
 
 /** `204`: the command that makes a host worker's task worktree and writes its commit grant. */
 export function prepareCommandFor(filename: string): string {
-  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${shellQuote(path.basename(filename))}`;
+  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${shellQuoteAlways(path.basename(filename))}`;
 }
 
 /**
@@ -2792,8 +2788,9 @@ export function openManagerPlan(
   const flag = marketplace ? ` ${channelFlagFor(marketplace)}` : "";
   const command =
     (sessionId
-      ? `claude --resume ${shellQuote(sessionId)}`
-      : `claude${manager ? ` -n ${shellQuote(manager)}` : ""} ${shellQuote(`/maestro-manager ${slug}`)}`) + flag;
+      ? `claude --resume ${shellQuoteAlways(sessionId)}`
+      : `claude${manager ? ` -n ${shellQuoteAlways(manager)}` : ""} ${shellQuoteAlways(`/maestro-manager ${slug}`)}`) +
+    flag;
   return {
     slug,
     mode: sessionId ? "resume" : "fresh",

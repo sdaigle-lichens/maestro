@@ -12,6 +12,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { writeAtomic } from "./runtime-helpers.js";
 
 export type HerdrState = "idle" | "working" | "blocked" | "released";
 
@@ -87,10 +88,7 @@ export function readStateFile(file: string): StateRecord | null {
 /** Write `{state, seq, at}` through a temp file and a rename, so a reader never sees half a file. */
 export function writeStateFile(file: string, state: HerdrState, now: Date = new Date()): void {
   const seq = (readStateFile(file)?.seq ?? 0) + 1;
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(tmp, JSON.stringify({ state, seq, at: now.toISOString() }));
-  fs.renameSync(tmp, file);
+  writeAtomic(file, JSON.stringify({ state, seq, at: now.toISOString() }));
 }
 
 /** The `hooks` block of the container's `--settings` JSON. */

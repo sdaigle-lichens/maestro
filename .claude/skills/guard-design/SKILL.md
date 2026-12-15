@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.6"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "2.7"
+  last-update: 6b154bdd4a0c040c77c315c2617670f8d7d6738c
 ---
 
 # Guard design
@@ -82,6 +82,14 @@ own task branch, which its commit approval already lets it fill with anything. I
 A conflict is finished with `git commit` (HEAD has not moved, so the same record covers it); `git merge --continue` stays a merge stop.
 A custom merge driver named in `.gitattributes` and a `pre-merge-commit` hook still take part in that merge: projects use both (lockfiles), and their effect stays on the worker's own branch.
 A worktree folder whose path holds both a single quote and a character that expands in double quotes has no accepted spelling.
+
+## Shell stdin is judged per source (`213`)
+
+The one shell walker (`shellRuns`, `approval-guard.ts`) serves the approval check and the landing check. A shell given no script reads its input, so `shellStdin` yields the text of each source: here-documents, input file names, and text piped in (`echo '<command>' | bash`).
+
+- Each source is judged on its own **and** joined. A joined-only reading loses a deny when one source ends in a backslash; a split-only reading misses a command cut over two here-strings.
+- An option's value (`-o pipefail`) is not a script. `-s` before the script word makes the rest arguments, not a script.
+- Extend `shellStdin`, never a second stdin reader.
 
 ## Accepted limits
 

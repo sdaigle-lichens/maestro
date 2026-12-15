@@ -32,3 +32,62 @@ Version and libs overlap every open plugin task (whoever merges second rebuilds 
 ## Questions
 
 - Is the pid 1 rule (dead everywhere, incl. worker-lock) the direction you want?
+
+## Commit request
+
+Commit on `task-213`, on top of `6b154bdd`: 62 files (57 changed, 5 new), all uncommitted in `/home/superadmin/gits/maestro-task-213`.
+
+Proposed message:
+
+```
+refactor(maestro): share one definition of each duplicated runtime helper (213)
+
+Add runtime-helpers.ts for the process-alive check, sleep, atomic write,
+path resolution, task-file tests and shell quoting, and use it everywhere.
+The approval guard has one shell walker and the write guards one resolver.
+Drop five unused exports.
+
+Behaviour changes:
+- the general approval check also judges what a shell reads from stdin
+- a worker lock owned by pid 1 counts as dead
+- session titles work under a ~-prefixed CLAUDE_CONFIG_DIR
+
+Plugin 0.16.82, libs and mirrors rebuilt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+## Verified
+
+- On the final uncommitted tree: typecheck and Prettier pass; parity, runtime-helpers and approval-guard-213 tests, 215 passed, 0 failed.
+- Before the last documentation edits: @test's affected set, 100 files, 2237 passed, 0 failed; @reviewer SUCCESS, 54 files, 1452 passed, ESLint clean.
+- Guard comparison with HEAD: 0 denies lost over 453,912 commands (@backend) and 78,608 general-check commands (@reviewer). The reviewer did not run the landing check side by side.
+- Full verification left to the landing.
+
+## Since the direction review
+
+- User decision: the general approval check reads piped shell input (adds denies only).
+- The reviewer's lost deny (a heredoc or here-string ending in a backslash, joined with piped text) is fixed and tested.
+- Known guard gaps older than 213 are not fixed here, the first being `bash -o pipefail <file>`, whose script file is never read. A follow-up task will be proposed.
+- The version must be raised above main's in the merge turn, and the libs rebuilt there.
+
+## Commit request: merge turn
+
+The work is committed as `6ada784a`. This approval covers one new commit on `task-213`: main's `72d10d5e` merged into the branch, with its conflicts resolved. It does not merge anything into main.
+
+- Nine conflicting files: `.claude/maestro.json`, `worker-runtime.ts`, `plugin.json`, the plugin-libs-parity `SKILL.md` and its scribe-output json, and the maestro-epic and maestro-worker-runtime libs with their mirrors.
+- `worker-runtime.ts`: keep main's changes and 213's shared helpers together.
+- `plugin.json`: 0.16.84, above main's 0.16.83.
+- Libs and mirrors: rebuilt, not merged by hand. The user runs `! pnpm --dir /home/superadmin/gits/maestro-task-213 refresh:runtime` before the merge commit, then the parity test is run.
+- Then the full verification on the merge commit, and a separate merge approval.
+
+## Merge request
+
+Merge `task-213` at `6a5aee14` into main (`72d10d5e`). Full verification green on it: `pnpm verify` exited 0, recorded with `tested`.
+
+- Merge plan: READY, 0 commits behind main, no conflicts, no local change to set aside. One step, the merge, which the sandbox blocks, so the user runs it as a `!` command.
+- The merge also commits main's pending bookkeeping on its own: this epic's state, post-mortem and inbox files, `status.json`, this review file, and five files under `.claude/epics/containerized-workers/probe-289/` that are not from 213.
+- The branch changes files the host runs: `.claude/scripts/lib/**`, `.claude/skills/**`, `.claude/maestro.json` and the plugin's generated libs.
+- Conflict resolution: main's plugin filter (279) now reads settings through 213's shared JSON reader; plugin 0.16.84; libs and mirrors rebuilt, parity 44 of 44.
+- Behaviour changes are the three in the first commit message: stdin judged by the general approval check, pid 1 dead in worker locks, session titles under a `~`-prefixed `CLAUDE_CONFIG_DIR`.
+- No push.

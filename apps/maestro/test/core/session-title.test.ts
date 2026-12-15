@@ -175,3 +175,25 @@ describe("resolveSessionTitles", () => {
     expect(sessionTitleKey("/p", "s")).toBe("/p::s");
   });
 });
+
+// `213` (n039): the config folder comes from userConfigDirs, so a `~`-prefixed CLAUDE_CONFIG_DIR is
+// expanded against HOME instead of being read as a literal folder named `~`.
+describe("session title under a ~-prefixed CLAUDE_CONFIG_DIR", () => {
+  it("reads the transcript under HOME/<rest of the ~ path>", () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", "~/alt-config");
+    const dir = path.join(home, "alt-config", "projects", projectSlug(proj));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, `${ID}.jsonl`),
+      JSON.stringify({ type: "ai-title", aiTitle: "Under tilde" }) + "\n"
+    );
+    expect(resolveSessionTitle(proj, ID)).toBe("Under tilde");
+    expect(fs.existsSync(path.join(home, "~"))).toBe(false);
+  });
+
+  it("does not read the transcript from the default ~/.claude when the config folder moved", () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", "~/alt-config");
+    writeTranscript([{ type: "ai-title", aiTitle: "Default folder" }]);
+    expect(resolveSessionTitle(proj, ID)).not.toBe("Default folder");
+  });
+});

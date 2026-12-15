@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.63"
-  last-update: 3e3688896f1e701cfff5ea603bb68e54dd66cf6b
+  version: "3.65"
+  last-update: 72d10d5e2795a109e9ff922d5536820e5e4a949b
 ---
 
 # Core ↔ plugin parity
@@ -209,8 +209,8 @@ only and every hook already requires this bundle" argument:
   Code hasn't finished writing. `fs`-free (the reader and the sleep are passed in); the grep is
   still `0`.
 - `141` — all of `session-heartbeat.ts` (`heartbeatVerdict`, `heartbeatTick`, `heartbeatTargets`,
-  `heartbeatIntervalMs`, `writeHeartbeatPid`, `isProcessAlive`, `processInfo`, `parsePsLine`,
-  `watchedPid`, `parentProbe`) plus `HEARTBEAT_INTERVAL_MS`/`HEARTBEAT_STALE_MS`/
+  `heartbeatIntervalMs`, `writeHeartbeatPid`, `isProcessAlive` (re-exported from `runtime-helpers.ts` since `213`),
+  `processInfo`, `parsePsLine`, `watchedPid`, `parentProbe`) plus `HEARTBEAT_INTERVAL_MS`/`HEARTBEAT_STALE_MS`/
   `HEARTBEAT_INTERVAL_ENV` and `SESSION_HEARTBEAT_NAME`/`SESSION_HEARTBEAT_PID_NAME`, read by
   `maestro-session-heartbeat.js` and `maestro-task-status.cjs`. `fs`/`path` only (it reads `/proc`,
   never spawns); the grep is still `0`. `maestro-epic` also rebuilt, because `claims.ts` now
@@ -481,6 +481,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   regenerates with the same edit. `maestro-worker-runtime` adds `worktreeAdminDir` (`worker-runtime.ts`),
   which the launcher calls as `rt.worktreeAdminDir`, so the `216` test covers it. No new imports; the grep
   stays `0`.
+- `283`: `maestro-worker-runtime` adds `hostStatusLine` (`worker-status-line.ts`: the host user's `statusLine` for a Docker worker's launch-time settings). The launcher calls it as `rt.hostStatusLine`. `hostHomePathsIn` stays internal to the lib. The module imports only `node:fs` and `node:path`, which the bundle already required (the renumbered `import_node_fs*` and `import_node_path*` lines are not new), and the grep stays `0`.
 
 - `282`: `maestro-epic` adds `removeLandedTaskModules` (`epics.ts`), which `maestro-task-status.cjs` calls after a clean-up inside a try/catch. `maestro-worker-runtime` adds `recordWorkerModulesTask`, which the launcher calls as `rt.recordWorkerModulesTask` inside a try/catch. No new imports; the grep stays `0`.
 - `256`: `maestro-worker-runtime` adds `SHARED_WRITABLE_DIRS` and `WORKER_WORKTREE_ENV` (`worker-runtime.ts`:
@@ -597,6 +598,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 | `apps/maestro/test/core/parity.test.ts`        | Differential test vs legacy CJS, plus bundle freshness and mirror checks. |
 | `apps/maestro/test/core/avatar-parity.test.ts` | Unrelated drift check: avatar part ids vs the renderer manifest. |
 | `apps/maestro/test/helpers/mirror-parity.ts`   | `staleMirrors` / `describeStale`, behind the mirror checks. |
+| `apps/maestro/src/core/runtime-helpers.ts`     | `213`: the one home for the small shared runtime helpers (`isProcessAlive`, `sleepSync`, `writeAtomic`, `realPathOrResolved`, `realResolve`, `gitdirOf`, `taskStem`, `hasAcceptanceCriteria`, `shellQuoteAlways`, `shellQuoteIfNeeded`). Imports only `fs`/`path`, so every bundle can carry it; no module keeps its own copy. |
 
 ## Relationships
 

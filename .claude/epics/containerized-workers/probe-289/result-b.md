@@ -1,0 +1,1 @@
+- B0: `apply-seccomp: write /proc/self/setgroups (nested userns is capability-restricted; caller must provide CAP_SYS_ADMIN): Permission denied` (exit 1). Refused by: the OS, while the sandbox helper was starting; node never ran. Expected SANDBOXED was not printed, so the probe is invalid: stopped, B1-B5 not run.

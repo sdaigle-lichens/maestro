@@ -26,8 +26,8 @@
       "type": "function",
       "name": "tailSessionLog",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 85,
-      "end_line": 161,
+      "start_line": 86,
+      "end_line": 162,
       "signature": "function tailSessionLog(projectRoot: string, events: Partial<SessionLogTailEvents>, intervalMs = 1000): () => void",
       "contentHash": "b3639ddf95fdad960573d66c0a16165750a51577323cb25c6400427e4190a9e2",
       "status": "live",
@@ -116,8 +116,8 @@
       "type": "function",
       "name": "formatBrokenRegistration",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 193,
-      "end_line": 198,
+      "start_line": 175,
+      "end_line": 180,
       "signature": "function formatBrokenRegistration(mainRoot: string, b: BrokenRegistration): string",
       "contentHash": "558cbfadf899b64f92ccdda46f863c18cc8f0d488111861b57d304a414afa32f",
       "status": "live",
@@ -260,8 +260,8 @@
       "type": "function",
       "name": "freeformBranchFor",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 67,
-      "end_line": 70,
+      "start_line": 68,
+      "end_line": 71,
       "signature": "function freeformBranchFor(sessionId: string): string | null",
       "contentHash": "c1da6657ae9ba6f82f19c60fc2ad73abefada4c67e3bfc92e81b77a2a348bcec",
       "status": "live",
@@ -296,10 +296,10 @@
       "type": "function",
       "name": "brokenRegistrations",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 126,
-      "end_line": 153,
+      "start_line": 119,
+      "end_line": 139,
       "signature": "function brokenRegistrations(mainRoot: string): BrokenRegistration[]",
-      "contentHash": "af75a4e1ac3f5f3113f8b6c63e5d3d752de48182f3d5936773d9d12229903dd2",
+      "contentHash": "363643c1cb96a232e3844a4f1d63029ba2f374ad18d7f06d5c155c105d6edda1",
       "status": "live",
       "ast": {},
       "agent": {
@@ -332,10 +332,10 @@
       "type": "function",
       "name": "recoveryCommands",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 170,
-      "end_line": 190,
+      "start_line": 152,
+      "end_line": 172,
       "signature": "function recoveryCommands(mainRoot: string, b: BrokenRegistration, recoverDir = `/tmp/maestro-recover-${b.branch}`): string[]",
-      "contentHash": "80aac8fcd8f5aec57ae5057c71e8d029cf6b4a490a143f113ae6cde687b64777",
+      "contentHash": "666645f3cc25f8c5a1ce31d01751260832d2b85b6addc573cde7ae9df9ca8cf9",
       "status": "live",
       "ast": {},
       "agent": {
@@ -386,8 +386,8 @@
       "type": "function",
       "name": "adoptionVerdict",
       "filepath": "apps/maestro/src/core/worktree-adoption.ts",
-      "start_line": 77,
-      "end_line": 82,
+      "start_line": 78,
+      "end_line": 83,
       "signature": "function adoptionVerdict(input: { registered: boolean; holders: readonly WorktreeHolder[] }): AdoptionVerdict",
       "contentHash": "865509dec33749e577f56c45d60613132cfe99640bccea147f6b3b75c2901800",
       "status": "live",
@@ -422,8 +422,8 @@
       "type": "function",
       "name": "shortSessionId",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 55,
-      "end_line": 61,
+      "start_line": 56,
+      "end_line": 62,
       "signature": "function shortSessionId(sessionId: string): string | null",
       "contentHash": "8b27dfa9cac99f0bd57162b6b168b12814a37ee278df17094e36c6818b75f247",
       "status": "live",
@@ -494,8 +494,8 @@
       "type": "function",
       "name": "isLinkedWorktree",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 107,
-      "end_line": 109,
+      "start_line": 100,
+      "end_line": 102,
       "signature": "function isLinkedWorktree(dir: string): boolean",
       "contentHash": "7ef80c787e57c749a62fa5cd88c679671413e11547c6dad928749c446deca477",
       "status": "live",
@@ -602,8 +602,8 @@
       "type": "type-def",
       "name": "BrokenRegistration",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 112,
-      "end_line": 119,
+      "start_line": 105,
+      "end_line": 112,
       "signature": "export interface BrokenRegistration {",
       "contentHash": "9303906e87abac08bd65ea23260ebbabd5a29842805fb4164a5e171c14f9ae52",
       "status": "live",
@@ -776,24 +776,6 @@
       }
     },
     {
-      "_key": "37fa46903a758023d2e346ce368272c0",
-      "displayKey": "log-view::function::canon",
-      "concept": "log-view",
-      "type": "function",
-      "name": "canon",
-      "filepath": "apps/maestro/src/core/worktree-list.ts",
-      "start_line": 72,
-      "end_line": 78,
-      "signature": "function canon(p: string): string",
-      "contentHash": "de8778ec30cc09f1cb0153641b6d05ba6a56e03ef1a24ff4b0b74b19b9416aa5",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "3831525914210b19611342601168d370",
       "displayKey": "log-view::component::SessionLogDetail",
       "concept": "log-view",
@@ -908,8 +890,8 @@
       "type": "function",
       "name": "checkWorktreeWrite",
       "filepath": "apps/maestro/src/core/worktree-write-guard.ts",
-      "start_line": 84,
-      "end_line": 137,
+      "start_line": 59,
+      "end_line": 112,
       "signature": "function checkWorktreeWrite(input: {\n  cwd: string;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  worktree: { path?: unknown; main_root?: unknown } | null | undefined;\n  /**\n   * This session's channel scope (`147`, `channelScopeOf`). When given, EVERY caller of a worktree\n   * session — any agent, and the main session — may write under a `.claude/channels/` only inside\n   * `<scope>/`; another scope and the legacy unscoped root are refused. Absent: no channel rule.\n   */\n  channelScope?: string | null;\n}): ChannelWriteVerdict",
       "contentHash": "5c8c3837b09809141831c6eaf4064d5dee6348925ac8561f9d0eac7e507125e2",
       "status": "live",
@@ -1034,8 +1016,8 @@
       "type": "function",
       "name": "within",
       "filepath": "apps/maestro/src/core/worktree-write-guard.ts",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 51,
+      "end_line": 51,
       "signature": "within(target: string, root: string): boolean",
       "contentHash": "b89e961a27ac0e6832f3e5421db47cd2fff04c6be359d239ab1d27d1d16c22f3",
       "status": "live",
@@ -1070,10 +1052,10 @@
       "type": "function",
       "name": "worktreeHolders",
       "filepath": "apps/maestro/src/core/worktree-adoption.ts",
-      "start_line": 33,
-      "end_line": 71,
+      "start_line": 34,
+      "end_line": 72,
       "signature": "function worktreeHolders(claudeDir: string, wtPath: string, filename: string, ownSessionId: string, isLive: (sessionId: string) => boolean): WorktreeHolder[]",
-      "contentHash": "1b6c9adc5f518f0be07954db365827c4c8bb44728865c6fe15c05a6503972de3",
+      "contentHash": "d262ad30ce7edb9f8ac9fc3bf9e516d4cbde192fbf2bed6d815eb0e0e543cbc6",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1106,10 +1088,10 @@
       "type": "function",
       "name": "mainCheckoutRoot",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 88,
-      "end_line": 104,
+      "start_line": 89,
+      "end_line": 97,
       "signature": "function mainCheckoutRoot(dir: string): string",
-      "contentHash": "4941c08bc4022ccd83b2205f6167733cb0cce9cadd5008d45c963ea22ad7df85",
+      "contentHash": "5964b093ff21f03ccfa1cf3c2256db3607001f80a512958d3b266e2dbd9db515",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1232,8 +1214,8 @@
       "type": "function",
       "name": "tailSessionLogs",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 212,
-      "end_line": 300,
+      "start_line": 208,
+      "end_line": 296,
       "signature": "function tailSessionLogs(getProjectRoots: () => string[], events: Partial<MultiSessionLogTailEvents>, intervalMs = 1000, skipSession?: (projectRoot: string, sessionId: string) => boolean): () => void",
       "contentHash": "590afc3f71341acc80d951d1b85f86985fb014e1e57d2bee1984d0f11f83031e",
       "status": "live",
@@ -1286,10 +1268,10 @@
       "type": "function",
       "name": "samePath",
       "filepath": "apps/maestro/src/core/worktree-list.ts",
-      "start_line": 81,
-      "end_line": 83,
+      "start_line": 73,
+      "end_line": 75,
       "signature": "function samePath(a: string, b: string): boolean",
-      "contentHash": "5db703b084d612f41b6668889b017847dc05eff95d8b902d00c9d74a3409627c",
+      "contentHash": "795389ad6294cf0797842aff051069d262920ee5343bf95375bf53aeba837aee",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1362,24 +1344,6 @@
       "end_line": 40,
       "signature": "function worktreeLabel(t: Pick<WorktreeTab, \"path\" | \"branch\" | \"detached\">): string",
       "contentHash": "7ae60a8ae3f46e72416d6aa284647cb7e7db85135eeaad0917e21cd3300eccde",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "5efcef757a55a63c951e342fa5abd54a",
-      "displayKey": "log-view::function::realResolve",
-      "concept": "log-view",
-      "type": "function",
-      "name": "realResolve",
-      "filepath": "apps/maestro/src/core/worktree-write-guard.ts",
-      "start_line": 52,
-      "end_line": 74,
-      "signature": "function realResolve(p: string): string | null",
-      "contentHash": "2a123c4c38dd5c5206ccef7a6ce737f8d6b1e095cd873a9c9bfe92914b7453c8",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1556,8 +1520,8 @@
       "type": "type-def",
       "name": "AdoptionVerdict",
       "filepath": "apps/maestro/src/core/worktree-adoption.ts",
-      "start_line": 23,
-      "end_line": 26,
+      "start_line": 24,
+      "end_line": 27,
       "signature": "export type AdoptionVerdict =",
       "contentHash": "7a1555040fd1c9ceac7d2167ca8d958c10e47b2c3849b34883951ad11009068e",
       "status": "live",
@@ -1646,8 +1610,8 @@
       "type": "type-def",
       "name": "WorktreeHolder",
       "filepath": "apps/maestro/src/core/worktree-adoption.ts",
-      "start_line": 16,
-      "end_line": 21,
+      "start_line": 17,
+      "end_line": 22,
       "signature": "export interface WorktreeHolder {",
       "contentHash": "728773f9d23e7e9846fe7b67a252432d3562a1813be340c290b592ecb9617ec0",
       "status": "live",
@@ -1664,8 +1628,8 @@
       "type": "function",
       "name": "freeformWorktreePathFor",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 78,
-      "end_line": 81,
+      "start_line": 79,
+      "end_line": 82,
       "signature": "function freeformWorktreePathFor(mainRoot: string, sessionId: string): string | null",
       "contentHash": "6e9ffad2b1cdf5ca93e36ce4624e641bc510a55def0f3b5f9beb27612cd387b1",
       "status": "live",
@@ -1772,10 +1736,10 @@
       "type": "function",
       "name": "dedupeProjectRoots",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 179,
-      "end_line": 194,
+      "start_line": 180,
+      "end_line": 190,
       "signature": "function dedupeProjectRoots(roots: string[]): string[]",
-      "contentHash": "6889f9b6faef64089271311187418e9eca520b45eec7450d47f8f5463a2e7047",
+      "contentHash": "e892a7941e0fe73f008b1f588155900e374e392308e1ce026243340715939b8d",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1880,8 +1844,8 @@
       "type": "function",
       "name": "worktreePathFor",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 48,
-      "end_line": 52,
+      "start_line": 49,
+      "end_line": 53,
       "signature": "function worktreePathFor(mainRoot: string, filename: string): string | null",
       "contentHash": "d1f12f6d31c896304c30338d495868f7aeff93eaa6974c37a8d4fef0fe3c3257",
       "status": "live",
@@ -2240,8 +2204,8 @@
       "type": "function",
       "name": "isFreeformBranch",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 73,
-      "end_line": 75,
+      "start_line": 74,
+      "end_line": 76,
       "signature": "function isFreeformBranch(name: string): boolean",
       "contentHash": "2d325abf3269d41b81c18e41fe983ef2b8e094d714c6cbf6526b687a881a95db",
       "status": "live",
@@ -2330,8 +2294,8 @@
       "type": "type-def",
       "name": "SessionLogTailEvents",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 66,
-      "end_line": 73,
+      "start_line": 67,
+      "end_line": 74,
       "signature": "export interface SessionLogTailEvents {",
       "contentHash": "0f09532b0e05d8a3efe3d4aa6132d20b6d0c4b8fd9c08b05c077afaac9cee209",
       "status": "live",
@@ -2420,8 +2384,8 @@
       "type": "function",
       "name": "linkedWorktrees",
       "filepath": "apps/maestro/src/core/worktree-list.ts",
-      "start_line": 89,
-      "end_line": 91,
+      "start_line": 81,
+      "end_line": 83,
       "signature": "function linkedWorktrees(projectRoot: string, list: WorktreeLister = listWorktrees): WorktreeInfo[]",
       "contentHash": "24d42806f3497923b10a042799d14b7559840b3ebf245c9b6ab6af8c4acc8230",
       "status": "live",
@@ -2438,8 +2402,8 @@
       "type": "function",
       "name": "sessionLogFileFor",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 44,
-      "end_line": 49,
+      "start_line": 45,
+      "end_line": 50,
       "signature": "function sessionLogFileFor(projectRoot: string, sessionId?: string | null): string",
       "contentHash": "f8c45a255f8d4fd12fcb922da8f178cba8a6f7c004ba94d8d0e8bd2258c1c56a",
       "status": "live",
@@ -2504,24 +2468,6 @@
       }
     },
     {
-      "_key": "c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "displayKey": "log-view::function::shq",
-      "concept": "log-view",
-      "type": "function",
-      "name": "shq",
-      "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 155,
-      "end_line": 157,
-      "signature": "function shq(s: string): string",
-      "contentHash": "fb7ef628f1fadcb4e138ac92ae691f5d09ba053fa3fdde031d0013e476bada3d",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "c825ae5e14a672d8f43ec9802a4cfd9f",
       "displayKey": "log-view::function::mkdirNoFollow",
       "concept": "log-view",
@@ -2564,8 +2510,8 @@
       "type": "function",
       "name": "resolveWorktreeRoot",
       "filepath": "apps/maestro/src/core/worktree-list.ts",
-      "start_line": 102,
-      "end_line": 111,
+      "start_line": 94,
+      "end_line": 103,
       "signature": "function resolveWorktreeRoot(openProject: string | null, requested: unknown, list: WorktreeLister = listWorktrees): ViewingRoot",
       "contentHash": "a9278783661b51070ec8ef8808dd228da86e92bb2baba8d26da5eb23a6711cb2",
       "status": "live",
@@ -2834,8 +2780,8 @@
       "type": "type-def",
       "name": "ViewingRoot",
       "filepath": "apps/maestro/src/core/worktree-list.ts",
-      "start_line": 93,
-      "end_line": 94,
+      "start_line": 85,
+      "end_line": 86,
       "signature": "export type ViewingRoot =",
       "contentHash": "3967b3279e08babfc5cf6549027f0011974fa825888bdd89916669ff37636595",
       "status": "live",
@@ -2870,8 +2816,8 @@
       "type": "function",
       "name": "taskNumber",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 36,
-      "end_line": 39,
+      "start_line": 37,
+      "end_line": 40,
       "signature": "function taskNumber(filename: string): string | null",
       "contentHash": "19d93044475be3a18dc1f5b3b1c73e333490c9835a8c5aafa4087cab61f38b42",
       "status": "live",
@@ -2924,8 +2870,8 @@
       "type": "type-def",
       "name": "WorktreePointer",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 23,
-      "end_line": 33,
+      "start_line": 24,
+      "end_line": 34,
       "signature": "export interface WorktreePointer {",
       "contentHash": "2f5674cd06ad4d0038f10ddde9591d5775979b2f7c53edc65a599bef2184316b",
       "status": "live",
@@ -2996,8 +2942,8 @@
       "type": "function",
       "name": "newestSessionLog",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 19,
-      "end_line": 32,
+      "start_line": 20,
+      "end_line": 33,
       "signature": "function newestSessionLog(claudeDir: string): string | null",
       "contentHash": "71ed9d08e84afa2be4ecae8214d5d96f070fcab8b9728e90ecb36369a32d9bbd",
       "status": "live",
@@ -3032,8 +2978,8 @@
       "type": "function",
       "name": "parseLogLines",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 52,
-      "end_line": 64,
+      "start_line": 53,
+      "end_line": 65,
       "signature": "function parseLogLines(raw: string): SessionLogEntry[]",
       "contentHash": "a1c496bc904b09536ae668164290dd31720d0c56c117e74020f15e07f485f828",
       "status": "live",
@@ -3176,8 +3122,8 @@
       "type": "type-def",
       "name": "MultiSessionLogTailEvents",
       "filepath": "apps/maestro/src/core/session-log.ts",
-      "start_line": 163,
-      "end_line": 170,
+      "start_line": 164,
+      "end_line": 171,
       "signature": "export interface MultiSessionLogTailEvents {",
       "contentHash": "1514dd62bf1336e6087d12e703fb93ee28c27def404347c4ba7743ddf30656eb",
       "status": "live",
@@ -3194,8 +3140,8 @@
       "type": "function",
       "name": "worktreeBranchFor",
       "filepath": "apps/maestro/src/core/worktree.ts",
-      "start_line": 42,
-      "end_line": 45,
+      "start_line": 43,
+      "end_line": 46,
       "signature": "function worktreeBranchFor(filename: string): string | null",
       "contentHash": "bd9fac8c9db8a1a19c7ec659d0b5fa955afc1fe803dd3a7dfd38b3674c257012",
       "status": "live",
@@ -3309,6 +3255,19 @@
       }
     },
     {
+      "_key": "03f48d2110364ae5cd8c568d28932ca1",
+      "_from": "vertices/d07ea7da58709028139892d722d93405",
+      "_to": "vertices/553b82472cc5a8eed588788c08335e9e",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 101,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "073180f0d026e8c9f12ae7d96d22b508",
       "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
       "_to": "vertices/2b592091ad810283ea92aafd5e5763cd",
@@ -3329,19 +3288,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 87,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "07be48fff8a8655ea41799b09e9fcb89",
-      "_from": "vertices/0be72d7007762840719c7c2f4fc0a792",
-      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 193,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3374,19 +3320,6 @@
       }
     },
     {
-      "_key": "090f90b5a034cdf7636dbcfd9e665562",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/45f609817d57c7220490f505c2f348da",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 127,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "099770fb5f5fac6ac2444cb11088fc54",
       "_from": "vertices/260cc989a42adaeb2a83e3b74dfa7390",
       "_to": "vertices/603b91279c3d57e99cf3016e2ad72046",
@@ -3413,26 +3346,13 @@
       }
     },
     {
-      "_key": "09bd65cf8f5f1f67af9efa6bbc27bb8c",
-      "_from": "vertices/9239cab5577ad08eee454154c25eecd2",
-      "_to": "vertices/e73649a24f74346e18fcaad00e995456",
+      "_key": "0b84b18368b929652056732f5909ee9e",
+      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
+      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
       "type": "calls",
       "concept": "log-view",
-      "crosses_concept": false,
-      "line": 49,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0a12699861fd72ff522d1243fc408f28",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/5efcef757a55a63c951e342fa5abd54a",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 106,
+      "crosses_concept": true,
+      "line": 253,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3491,6 +3411,19 @@
       }
     },
     {
+      "_key": "0eebd8c60764895afd35a5ea550a56e7",
+      "_from": "vertices/050a79d9ae4dd1049bc76ded5985b218",
+      "_to": "vertices/ef44c07631d9e67df4f3198bf1ad4785",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 140,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "0f763d6b1ec91d6dafcb528084050855",
       "_from": "vertices/25707936656a8a3ef36907a9d1b98adc",
       "_to": "vertices/f43f2624ea05610ab7eed09c0d5f2428",
@@ -3498,6 +3431,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 179,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0f7fe5f94eaa38307a8098c8b15847a7",
+      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
+      "_to": "vertices/45f609817d57c7220490f505c2f348da",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 100,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3543,19 +3489,6 @@
       }
     },
     {
-      "_key": "148aca879b85d29c51bbc1e78b6939d3",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/45f609817d57c7220490f505c2f348da",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 114,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "148ddbe281273dc5f596670910ab5832",
       "_from": "vertices/dacdfd9cd2245d3cfbcd9e28940b2bd6",
       "_to": "vertices/bb9cd8e8701c57febe2e6efed93055f5",
@@ -3563,19 +3496,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 857,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "155e2ef5ffd07376669b8efff9db07df",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 177,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3595,32 +3515,6 @@
       }
     },
     {
-      "_key": "17697bff21cf9b110666f119752d751e",
-      "_from": "vertices/7cefaaa05516102ec451ffbaac56f22f",
-      "_to": "vertices/15f7d9268f239feaceaf7d82865bac26",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 79,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "17c64902dabf0ad70999b44b6b2d4037",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 180,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "18b5888a8be90a10fcd723894c92fcfe",
       "_from": "vertices/3546bc99ee8533a3ad0da0fb0e419c90",
       "_to": "vertices/f43f2624ea05610ab7eed09c0d5f2428",
@@ -3628,6 +3522,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 215,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1929f7972365063917c32365df210d91",
+      "_from": "vertices/9239cab5577ad08eee454154c25eecd2",
+      "_to": "vertices/e73649a24f74346e18fcaad00e995456",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 50,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3647,13 +3554,26 @@
       }
     },
     {
-      "_key": "1b18ad4b27484abeb7ad85097a7ff045",
-      "_from": "vertices/d07ea7da58709028139892d722d93405",
-      "_to": "vertices/553b82472cc5a8eed588788c08335e9e",
+      "_key": "1a2e78f1308292b8a6578cc98c4f6dd8",
+      "_from": "vertices/050a79d9ae4dd1049bc76ded5985b218",
+      "_to": "vertices/ef44c07631d9e67df4f3198bf1ad4785",
       "type": "calls",
       "concept": "log-view",
       "crosses_concept": false,
-      "line": 109,
+      "line": 122,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1a812b926c550cb6d780cdbbf1c7d6c9",
+      "_from": "vertices/0be72d7007762840719c7c2f4fc0a792",
+      "_to": "vertices/1894248b48ca212645cab5f26c51fa22",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 178,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3738,19 +3658,6 @@
       }
     },
     {
-      "_key": "1f832a4f9ea7b724d4fe58ca3c09e607",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/5efcef757a55a63c951e342fa5abd54a",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 105,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "1fee7d9cccdb4f73fa00bbd42bf69ad4",
       "_from": "vertices/b013e2c2a7c5f7bed978dc8cc118f494",
       "_to": "vertices/9b42abe37362d5cc1b9329edecc6a307",
@@ -3823,19 +3730,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 411,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2554d13ccaa5df70d3dba9f53433a603",
-      "_from": "vertices/16cb70fc3f804addf99bf5c890385cc0",
-      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 135,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3985,32 +3879,6 @@
       }
     },
     {
-      "_key": "2bc9ead4a5af9f1a5621ee8b1f909266",
-      "_from": "vertices/16cb70fc3f804addf99bf5c890385cc0",
-      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 126,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2bcb533135e248531e25fb80aae13065",
-      "_from": "vertices/0be72d7007762840719c7c2f4fc0a792",
-      "_to": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 196,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "2be48ab4ad279bfa32581b50f2029fa5",
       "_from": "vertices/dc7bd37fa99d4afeb09898f42948bc58",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -4102,32 +3970,6 @@
       }
     },
     {
-      "_key": "2fb612ade35a967450c2ff7ae0fd1381",
-      "_from": "vertices/553b82472cc5a8eed588788c08335e9e",
-      "_to": "vertices/37fa46903a758023d2e346ce368272c0",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 82,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2ff1208bb98750228e534c3b0d9faefc",
-      "_from": "vertices/1e5cc58f65129b67f0d094206d05a3d6",
-      "_to": "vertices/79390e1ce94ada41d2cd0bbc31d9f644",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 77,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "31520ad861ed8ee74e32d8bbf7ca12f3",
       "_from": "vertices/effc4a76e7d123f77add781588091749",
       "_to": "vertices/54c8adae47cf50a1d3aac72cf374024c",
@@ -4161,19 +4003,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 74,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "33f230f18a4331bfcc967d479d6c8d88",
-      "_from": "vertices/050a79d9ae4dd1049bc76ded5985b218",
-      "_to": "vertices/b3151986ff5795accd7569d5a3f60eb3",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 87,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4219,19 +4048,6 @@
       }
     },
     {
-      "_key": "36f60192074cbfbaba651562e3ab5e6b",
-      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
-      "_to": "vertices/f848dbab1daad039caab5505bf97a82f",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 214,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "39f2ff6aa8ca3c170082ea0d5b989602",
       "_from": "vertices/a72db31ed54ab3310df11fb21d5abf28",
       "_to": "vertices/3ead4ea3bc31f5646fa0a84379fa5882",
@@ -4252,19 +4068,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 14,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3b76f843bbf3fd4c935ae60314b6968c",
-      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
-      "_to": "vertices/54b573bd5a9e2bd39558531f82f68820",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": true,
-      "line": 245,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4369,6 +4172,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 12,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "41d690767b3a8f380bd3f46eeb0c05b6",
+      "_from": "vertices/7cefaaa05516102ec451ffbaac56f22f",
+      "_to": "vertices/15f7d9268f239feaceaf7d82865bac26",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 80,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4531,19 +4347,6 @@
       }
     },
     {
-      "_key": "49a27aacd809da21b43742512706b8a7",
-      "_from": "vertices/ba42c1153e59f18b4165e4511c45d560",
-      "_to": "vertices/ed79cb7459c601cf198f5f08f1475f1a",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 48,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4ba750fb1e92ffe25a2f69bddaa3c1fa",
       "_from": "vertices/9dad1ea9c6a641f96e80d73de89da76d",
       "_to": "vertices/31aa8b6e8848ea283ab67eab9c31cf02",
@@ -4551,19 +4354,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 354,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4cb949ead969ace9c83c60e442c23524",
-      "_from": "vertices/ba01506df7022e9957496f855998b7c7",
-      "_to": "vertices/553b82472cc5a8eed588788c08335e9e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 90,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4596,19 +4386,6 @@
       }
     },
     {
-      "_key": "50094f8ad0eb5f05fe7fa2707a1f8361",
-      "_from": "vertices/25ec3d2c5b3eb1fb67dffab6d29398ad",
-      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 108,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "50463ff9c238b68df231092deee0b446",
       "_from": "vertices/effc4a76e7d123f77add781588091749",
       "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
@@ -4622,13 +4399,13 @@
       }
     },
     {
-      "_key": "50fb4bad9800d35d6dfa6e37f7824287",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/fc29cef8616082a26da6a763fb1b2d2a",
+      "_key": "5261a51212c3d6d6161be9d93a6db7c5",
+      "_from": "vertices/d07ea7da58709028139892d722d93405",
+      "_to": "vertices/ba01506df7022e9957496f855998b7c7",
       "type": "calls",
       "concept": "log-view",
-      "crosses_concept": true,
-      "line": 110,
+      "crosses_concept": false,
+      "line": 101,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4661,32 +4438,6 @@
       }
     },
     {
-      "_key": "554ee994b546274313e064f2f6e14968",
-      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
-      "_to": "vertices/ef44c07631d9e67df4f3198bf1ad4785",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 266,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "56d05aaf4bc84ff243bf8972ed519715",
-      "_from": "vertices/d07ea7da58709028139892d722d93405",
-      "_to": "vertices/ba01506df7022e9957496f855998b7c7",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 109,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5a57fadd5e002032f4b5ed2a22efe1e2",
       "_from": "vertices/a82cae7a2e1bbd40a8e889d3025fbfeb",
       "_to": "vertices/469d52874f09b49239fa21839fc9c2c8",
@@ -4694,6 +4445,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 195,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5b0b48b15020c3c01cfafc1ea9f8e2a4",
+      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
+      "_to": "vertices/45f609817d57c7220490f505c2f348da",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 101,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4765,19 +4529,6 @@
       }
     },
     {
-      "_key": "60bd9ba189a206425adbe8d04d7f98e7",
-      "_from": "vertices/ba01506df7022e9957496f855998b7c7",
-      "_to": "vertices/714a36fad7e04490a22eb9ba62a79416",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 89,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "60d8d14298b426621ee67f33a2c23ef8",
       "_from": "vertices/469d52874f09b49239fa21839fc9c2c8",
       "_to": "vertices/3831525914210b19611342601168d370",
@@ -4785,6 +4536,32 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 120,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "61bc1a20e9eb68b7bb5f2d9019ea6e14",
+      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
+      "_to": "vertices/ef44c07631d9e67df4f3198bf1ad4785",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 262,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "61bcef98e0bac1240f532a6c92abbab0",
+      "_from": "vertices/050a79d9ae4dd1049bc76ded5985b218",
+      "_to": "vertices/ba42c1153e59f18b4165e4511c45d560",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 112,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4817,13 +4594,13 @@
       }
     },
     {
-      "_key": "650be2b5b7832ef61cf20d539bd62172",
+      "_key": "6465d2fe6ca6067b609e3e38da8e9fca",
       "_from": "vertices/050a79d9ae4dd1049bc76ded5985b218",
-      "_to": "vertices/ba42c1153e59f18b4165e4511c45d560",
-      "type": "calls",
+      "_to": "vertices/b3151986ff5795accd7569d5a3f60eb3",
+      "type": "has-type",
       "concept": "log-view",
       "crosses_concept": false,
-      "line": 111,
+      "line": 88,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4843,6 +4620,19 @@
       }
     },
     {
+      "_key": "672e55d3c1f090295272b428cd309277",
+      "_from": "vertices/16cb70fc3f804addf99bf5c890385cc0",
+      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 119,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "68201583ca946cd6a7f1a11316a109d6",
       "_from": "vertices/a05ed06fe5d7d501c711f4883b12bdca",
       "_to": "vertices/dacdfd9cd2245d3cfbcd9e28940b2bd6",
@@ -4850,6 +4640,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 986,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "68999464222d331b67b0bc2cd42fb0f5",
+      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
+      "_to": "vertices/f848dbab1daad039caab5505bf97a82f",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 210,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4876,19 +4679,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 302,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "695467e5e07b8bf31777809892cc26c7",
-      "_from": "vertices/050a79d9ae4dd1049bc76ded5985b218",
-      "_to": "vertices/ef44c07631d9e67df4f3198bf1ad4785",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 139,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4973,19 +4763,6 @@
       }
     },
     {
-      "_key": "6de792d22de267c62da5c631eff03ff5",
-      "_from": "vertices/fa0cb2a2c437ffd5ef2c610eae6b8bd5",
-      "_to": "vertices/e73649a24f74346e18fcaad00e995456",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 43,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6ed7da68bd2cf1ef9e519e17b7223cb0",
       "_from": "vertices/9dad1ea9c6a641f96e80d73de89da76d",
       "_to": "vertices/31aa8b6e8848ea283ab67eab9c31cf02",
@@ -5025,19 +4802,6 @@
       }
     },
     {
-      "_key": "71848109ed3521af99cf0d1528f46b3e",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 185,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "7198b586173d001ba3d8bb83e294c30b",
       "_from": "vertices/3d5b7001eb0ff315c2de60a370c630c8",
       "_to": "vertices/b6ca8f2a7649d9beb1e89836bc00cbac",
@@ -5064,6 +4828,19 @@
       }
     },
     {
+      "_key": "71e0fb9384eee12039ecd9c0c65174d6",
+      "_from": "vertices/1e5cc58f65129b67f0d094206d05a3d6",
+      "_to": "vertices/6fbe9b23422982cf99fdf3ae228d9b0a",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 78,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "71e2d8f97eb9fc762615cb3823e468eb",
       "_from": "vertices/426d2aeb7fee005ed1e2a602e00e121c",
       "_to": "vertices/9ef41792862e5f4f2e725c3adb3420c3",
@@ -5084,19 +4861,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 381,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "73944c51e3fd236f3f3236fbdd988622",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/5efcef757a55a63c951e342fa5abd54a",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 112,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5136,19 +4900,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 437,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "771f6ffc604fe5e1e2270922061585f1",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/45f609817d57c7220490f505c2f348da",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 125,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5220,6 +4971,19 @@
       }
     },
     {
+      "_key": "7a0196266f4115e8586b61bb5c71dd6a",
+      "_from": "vertices/ba01506df7022e9957496f855998b7c7",
+      "_to": "vertices/553b82472cc5a8eed588788c08335e9e",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 82,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7a50f793985126a37b78784d20e62359",
       "_from": "vertices/5d3c84d54042916589e77b75be83ae05",
       "_to": "vertices/d3f12cd05aa03833a4ad9c18296970e4",
@@ -5233,6 +4997,19 @@
       }
     },
     {
+      "_key": "7abfdcd6277a8fe7c392b8889974d6cd",
+      "_from": "vertices/0be72d7007762840719c7c2f4fc0a792",
+      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 175,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7cba37de6b212ac9fc724d791751b8f1",
       "_from": "vertices/3546bc99ee8533a3ad0da0fb0e419c90",
       "_to": "vertices/39321a791b0f78e09eed9fa84cc13014",
@@ -5240,6 +5017,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 200,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7d220eb90967ae845fdbee6aef9e4e57",
+      "_from": "vertices/471a5711380e20911ecf563d5bcdf53e",
+      "_to": "vertices/35ec0e141b5a8822363510c51e9604aa",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": true,
+      "line": 63,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5311,19 +5101,6 @@
       }
     },
     {
-      "_key": "7ecaf44fda80c669a46ad4fde58c8855",
-      "_from": "vertices/ed79cb7459c601cf198f5f08f1475f1a",
-      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": true,
-      "line": 22,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "7ed47a0658f2bb05573a7ed55e23c557",
       "_from": "vertices/4dc3c1b4800646e04f51cab5281c8139",
       "_to": "vertices/3546bc99ee8533a3ad0da0fb0e419c90",
@@ -5344,45 +5121,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 94,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7fc11b1d3f7021e2b95195b802644b1f",
-      "_from": "vertices/1e5cc58f65129b67f0d094206d05a3d6",
-      "_to": "vertices/6fbe9b23422982cf99fdf3ae228d9b0a",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 77,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7feb90813ee5f472d7c959ad25842c26",
-      "_from": "vertices/050a79d9ae4dd1049bc76ded5985b218",
-      "_to": "vertices/ef44c07631d9e67df4f3198bf1ad4785",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 121,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "807ff5d303899e02f65f12c3d9ac1556",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 188,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5571,19 +5309,6 @@
       }
     },
     {
-      "_key": "8dc347f07a15b7b16d72381c44762b90",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/45f609817d57c7220490f505c2f348da",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 126,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8e442f358815510405c00eecf64998a3",
       "_from": "vertices/a82cae7a2e1bbd40a8e889d3025fbfeb",
       "_to": "vertices/00bf9be5d5bf49f63b3a3c337dbe7395",
@@ -5604,6 +5329,32 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 181,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8fc69ab612dc9e13b918dd7140bc8112",
+      "_from": "vertices/25ec3d2c5b3eb1fb67dffab6d29398ad",
+      "_to": "vertices/48d916fc7e81c02cd0ec0321dc534b52",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 101,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9064ee3353a0a731085bd25e7f7db5f5",
+      "_from": "vertices/ed79cb7459c601cf198f5f08f1475f1a",
+      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": true,
+      "line": 23,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5701,19 +5452,6 @@
       }
     },
     {
-      "_key": "9425ec90e240b195e643d16be4bfa723",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/45f609817d57c7220490f505c2f348da",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 113,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "95b403eb8cac4da28704a4d39a68d8e5",
       "_from": "vertices/3831525914210b19611342601168d370",
       "_to": "vertices/267d2ca9f3af08b523821541d2c8e214",
@@ -5734,19 +5472,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 120,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "97e3439f776bbe18898ca2d98d285467",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 183,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5844,19 +5569,6 @@
       }
     },
     {
-      "_key": "9efb4904a9df1ed05a951c4754a8b232",
-      "_from": "vertices/15f7d9268f239feaceaf7d82865bac26",
-      "_to": "vertices/220f7e10a6985b8f94e08f6e31327411",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 68,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9f399fb17eaafbdf47a4e08775b58424",
       "_from": "vertices/329c638aa28dc3c0ac533ac20d3e088d",
       "_to": "vertices/53bdd05b9f4e4ab3dd78e64d39f368c4",
@@ -5916,19 +5628,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 64,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a2850d33490fea2d54cfc1d5bc58629a",
-      "_from": "vertices/d07ea7da58709028139892d722d93405",
-      "_to": "vertices/e52ac4ed5f23897dcecbd69ec3aaed1f",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 106,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6104,13 +5803,13 @@
       }
     },
     {
-      "_key": "abd44c7525ebc7f210fa6123e5588903",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
+      "_key": "ad499abebe1569244470db14cc72d0f1",
+      "_from": "vertices/1e5cc58f65129b67f0d094206d05a3d6",
+      "_to": "vertices/79390e1ce94ada41d2cd0bbc31d9f644",
+      "type": "has-type",
       "concept": "log-view",
       "crosses_concept": false,
-      "line": 187,
+      "line": 78,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6195,13 +5894,13 @@
       }
     },
     {
-      "_key": "b2a42cf74feac0fcfb37073654ecce0c",
-      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
-      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
+      "_key": "b1001fcce069833c475941b0c05ad7f7",
+      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
+      "_to": "vertices/fc29cef8616082a26da6a763fb1b2d2a",
       "type": "calls",
       "concept": "log-view",
       "crosses_concept": true,
-      "line": 257,
+      "line": 85,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6228,6 +5927,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 227,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b588ec490fb48c193f39a39858dc17a1",
+      "_from": "vertices/ba01506df7022e9957496f855998b7c7",
+      "_to": "vertices/714a36fad7e04490a22eb9ba62a79416",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 81,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6286,6 +5998,32 @@
       }
     },
     {
+      "_key": "b933fa9f83be930d309d86eeb03c05ba",
+      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
+      "_to": "vertices/54b573bd5a9e2bd39558531f82f68820",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": true,
+      "line": 241,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b98a69e82b7e72f863ea835f08d1768b",
+      "_from": "vertices/ba42c1153e59f18b4165e4511c45d560",
+      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": true,
+      "line": 48,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "b9b16357bf1ac57a415061ea82dd729b",
       "_from": "vertices/d12389eace3f41b805aa13680669abcc",
       "_to": "vertices/97af785cf9ccbd697aa41b19cc6ae995",
@@ -6332,19 +6070,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 438,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "be97e18f3136674f63c91cf7281388ef",
-      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
-      "_to": "vertices/865c948b67a5e061b8ee9dbc2ac18e7f",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 229,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6546,6 +6271,19 @@
       }
     },
     {
+      "_key": "c853f7e5869a239baa4f4d161a81cf1f",
+      "_from": "vertices/15f7d9268f239feaceaf7d82865bac26",
+      "_to": "vertices/220f7e10a6985b8f94e08f6e31327411",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 69,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c932fa925731c2b4e0bd13cacaead579",
       "_from": "vertices/a28f8fc87dbc13999ed46585a949c3ab",
       "_to": "vertices/97af785cf9ccbd697aa41b19cc6ae995",
@@ -6579,19 +6317,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 726,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ccf4e9892cbb2773274e78f0bfda3fa6",
-      "_from": "vertices/471a5711380e20911ecf563d5bcdf53e",
-      "_to": "vertices/79390e1ce94ada41d2cd0bbc31d9f644",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 39,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6650,6 +6375,19 @@
       }
     },
     {
+      "_key": "d3e77a1dc9a17ebf71b0033063fef40a",
+      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
+      "_to": "vertices/45f609817d57c7220490f505c2f348da",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 102,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d43c48b31272ed390b27492d87128180",
       "_from": "vertices/350498509edc630746dc847aef4feaf3",
       "_to": "vertices/329c638aa28dc3c0ac533ac20d3e088d",
@@ -6663,13 +6401,39 @@
       }
     },
     {
-      "_key": "d6ffaac84480acdba848cdb13c18152d",
+      "_key": "d58862eb57f3aed2f0f74853eb069544",
+      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
+      "_to": "vertices/45f609817d57c7220490f505c2f348da",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 88,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d6c5b05e3e12799d88582c4960066cb7",
       "_from": "vertices/ed79cb7459c601cf198f5f08f1475f1a",
       "_to": "vertices/54b573bd5a9e2bd39558531f82f68820",
       "type": "calls",
       "concept": "log-view",
       "crosses_concept": true,
-      "line": 21,
+      "line": 22,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d78ed46f77def60972f83f2ab81f143f",
+      "_from": "vertices/ba42c1153e59f18b4165e4511c45d560",
+      "_to": "vertices/ed79cb7459c601cf198f5f08f1475f1a",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 49,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6806,19 +6570,6 @@
       }
     },
     {
-      "_key": "de75a66f052afa36eca3739206b860f9",
-      "_from": "vertices/ba42c1153e59f18b4165e4511c45d560",
-      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": true,
-      "line": 47,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e00bc84d20fb1627fb1d477f52deaca5",
       "_from": "vertices/a05ed06fe5d7d501c711f4883b12bdca",
       "_to": "vertices/b130eb16e93fa3bffdf3dfe348e49895",
@@ -6832,19 +6583,6 @@
       }
     },
     {
-      "_key": "e0218c1c14e722f13320b37242bba10d",
-      "_from": "vertices/d07ea7da58709028139892d722d93405",
-      "_to": "vertices/714a36fad7e04490a22eb9ba62a79416",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 105,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e034a48e16cab75cf8ebad2ebf37d207",
       "_from": "vertices/de23692312c09fa08ce8efbbe97045b5",
       "_to": "vertices/6c0470ad93f106868f571eb0c8dd6ef4",
@@ -6852,19 +6590,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 166,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e06ae373ef560c81322014629a828656",
-      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
-      "_to": "vertices/5efcef757a55a63c951e342fa5abd54a",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 107,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7001,6 +6726,19 @@
       }
     },
     {
+      "_key": "e79af06cb92b2683ad05a68fbce39766",
+      "_from": "vertices/ba01506df7022e9957496f855998b7c7",
+      "_to": "vertices/d3f12cd05aa03833a4ad9c18296970e4",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 81,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e8ec76e5ac9897d71e41a1056a82ece6",
       "_from": "vertices/a82cae7a2e1bbd40a8e889d3025fbfeb",
       "_to": "vertices/00bf9be5d5bf49f63b3a3c337dbe7395",
@@ -7008,6 +6746,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 180,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e9f987cae1022464b2925902b8b7c72c",
+      "_from": "vertices/d07ea7da58709028139892d722d93405",
+      "_to": "vertices/714a36fad7e04490a22eb9ba62a79416",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 97,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7105,6 +6856,32 @@
       }
     },
     {
+      "_key": "ef22d5f97bdaf2a8b4ad69ca9effd15f",
+      "_from": "vertices/471a5711380e20911ecf563d5bcdf53e",
+      "_to": "vertices/79390e1ce94ada41d2cd0bbc31d9f644",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 41,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "efc1f9733dd89215043e90215c531e1e",
+      "_from": "vertices/3de2d60d24c4292da3e0475a331b67b7",
+      "_to": "vertices/45f609817d57c7220490f505c2f348da",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 89,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f05ed645d336f017ab31075c04e05c76",
       "_from": "vertices/3831525914210b19611342601168d370",
       "_to": "vertices/267d2ca9f3af08b523821541d2c8e214",
@@ -7112,6 +6889,32 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 44,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f0a27062215b5f23e615392a986408b3",
+      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
+      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 154,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f10881b9b0e25fff9ed1427e41687f9e",
+      "_from": "vertices/5253d68343f6883c42ef4a12a241f982",
+      "_to": "vertices/865c948b67a5e061b8ee9dbc2ac18e7f",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 225,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7144,19 +6947,6 @@
       }
     },
     {
-      "_key": "f2aa473e737fb6d91cf57f5891594c9b",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 186,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f2f6f866a188557e45268d83354820e1",
       "_from": "vertices/85037930858cb4c6a37a2f4966c9fc7c",
       "_to": "vertices/6ddf06530164c1b57aa6119d08f3606b",
@@ -7183,6 +6973,32 @@
       }
     },
     {
+      "_key": "f3ff4df91af65b3a1f769fe51908c4ac",
+      "_from": "vertices/fa0cb2a2c437ffd5ef2c610eae6b8bd5",
+      "_to": "vertices/e73649a24f74346e18fcaad00e995456",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 44,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f4cf2df930f29913af516ebfe278f43b",
+      "_from": "vertices/d07ea7da58709028139892d722d93405",
+      "_to": "vertices/e52ac4ed5f23897dcecbd69ec3aaed1f",
+      "type": "has-type",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 98,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f53d1aff99184a215899eea90cf2cef9",
       "_from": "vertices/faf7fc0db40c3e58edc4944e40330992",
       "_to": "vertices/5254c7b4159633d6a7f2fe24f33219c2",
@@ -7196,13 +7012,13 @@
       }
     },
     {
-      "_key": "f704cfa8c0cea530ded105754bbe21da",
-      "_from": "vertices/ba01506df7022e9957496f855998b7c7",
-      "_to": "vertices/d3f12cd05aa03833a4ad9c18296970e4",
+      "_key": "f69ca6a071c0874696d21e5bfd08ecfe",
+      "_from": "vertices/16cb70fc3f804addf99bf5c890385cc0",
+      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
       "type": "has-type",
       "concept": "log-view",
       "crosses_concept": false,
-      "line": 89,
+      "line": 128,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7216,19 +7032,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 253,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f86419f2ccf5606b3dd53e96876a55ca",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/29745a0bce24963ee9015bcb8aadf979",
-      "type": "has-type",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 172,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7294,19 +7097,6 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 236,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fb0a59682ec70147da2868f7b866ff3d",
-      "_from": "vertices/1894248b48ca212645cab5f26c51fa22",
-      "_to": "vertices/c7a42daa0df145cbd8b2b2aeb57f1c6e",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 184,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7380,22 +7170,22 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/log-view/SKILL.md",
-    "body": "---\nname: log-view\ndescription: \"How the /session-log view works: per-session tabs grouped by project, the step list, log pane and detail panel, card derivation, channel deliveries, and the hooks writing each session's log.jsonl. Use when the log or a tab is empty or greyed, a status or delivery is missing, or a card is wrong.\"\nmetadata:\n  type: concept-skill\n  version: \"3.15\"\n  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db\n---\n\n# Log View\n\nThe `/session-log` route (`src/renderer/src/routes/session-log.tsx`) is a **read-only debugger** for Maestro workflow sessions. Since `065` it shows **one tab per live session, across every project the app knows about** (the current project plus the recent-projects list) — not just the open one. Each tab reads its own `<projectRoot>/.claude/maestro_sessions/<session_id>/log.jsonl` (`064`) and, once selected, presents it in three panes: a **thin left step list** (step names with status icons), a **center framed log** (humanized tool calls per step in rounded bordered sections), and a **right detail panel** (Input/Process/Output for the selected step). Clicking a step in any pane selects it across all three; switching tabs swaps which session's entries those three panes render, without touching the other tabs' state.\n\nSince `075` there is also a **top-level tab bar above all of that** (`WorktreeTabBar`): \"Main checkout\" (everything above) plus one tab per linked git worktree of the open project that has a session log. Each worktree tab renders its own session tab bar + three panes over only that worktree's sessions, from its own tail, and shows an explicit removed / no-log notice instead of ever falling back to the main log. Worktree tabs are not retargeted on a project switch.\n\nThis is the **read side** of the Maestro runtime: it displays what the hook scripts write. See the `maestro-architecture` skill for the full HANDOFF routing contract, and the `workflow-view` skill for the sibling `/workflows` authoring view.\n\n| Sub-concept | Covers |\n| --- | --- |\n| [`sub-concepts/log-entry-schema.md`](sub-concepts/log-entry-schema.md) | The `SessionLogEntry` JSONL shape per `kind`, the derived `Instance`, and the skills-triage audit (`offeredSkills` vs `skillsTriage` vs `unaccountedSkills`). |\n| [`sub-concepts/instance-correlation.md`](sub-concepts/instance-correlation.md) | How `buildInstances` segments by `origin` and correlates `input`/`offeredSkills`/`delivered` by `agent_id` bounded to a `(p, h)` log window (`042`, `039`, `037`). |\n| [`sub-concepts/hook-writers.md`](sub-concepts/hook-writers.md) | The write side: the three hook scripts, their entry formats, `hooks.json` registration, SessionEnd cleanup, and why status needs `maestro-subagent-log.js`. |\n| [`sub-concepts/tailing-and-tabs.md`](sub-concepts/tailing-and-tabs.md) | `tailSessionLogs` vs the legacy single-session tail (`064`/`065`), the poll loop, `tails` vs `logSubscribers` (`038`), the `reduceSessionLog`/`pickSelection` tab state machine, and **worktree tabs** (`075`): `resolveWorktreeRoot`, the per-(window, tab) `worktreeTabs` registry, `skipSession`, `WorktreeLogProvider`, live/no-log/removed states. |\n| [`sub-concepts/panes.md`](sub-concepts/panes.md) | What each of the three panes renders: icons, colors, badges, and the detail panel's sections. |\n\n## Layout\n\n```\n┌──────────────────────────────── TopNav (top-nav.tsx) ────────────────────────────────┐\n│ Workflows | Rules | Session Log                                                  ☀    │\n├────────────────────────────────── SessionLogTabs (065) ──────────────────────────────┤\n│ [● proj-a Sep 29 10:02 / title] [● proj-a Sep 29 10:14 (ended) / title ✕] …   [Clean up sessions] │\n├────────────┬─────────────────────────────────────┬──────────────────────────────────┤\n│ Left       │ Center — SessionLogView              │ Right — SessionLogDetail          │\n│ Cards      │ (session-log-view.tsx)               │ (session-log-detail.tsx)          │\n│ (cards.tsx)│                                      │                                   │\n│            │  Agents Flow                 ● live  │  Logs: Backend (1)                │\n│ Workflow   │                                      │                                   │\n│            │  ┌────────────────────────────────┐  │  Input                            │\n│ ✓ Main Ses │  │ Main Session                   │  │  Create a button component…       │\n│ ✓ Backend  │  │ - calling `backend` agent      │  │  Delivered from @scribe  channel   │\n│ ✓ Human R  │  │ - …                            │  │  Process                          │\n│ ✗ Test     │  └────────────────────────────────┘  │  - [Backend]: read file `…`       │\n│ ✓ Backend  │                                      │  - [Backend]: wrote file `…`      │\n│ ✓ Test     │  ┌════════════════════════════════┐  │  - …                              │\n│ ⚠ Reviewer │  ║ Backend (1)  ⤓1     «green»    ║  │                                   │\n│ ✓ Scribe   │  ║ - calling backend agent        ║  │  Output                           │\n│            │  ║ - [Backend]: read file `…`     ║  │  Created a button component …     │\n│            │  ║ - [Backend]: wrote file `…`    ║  │                                   │\n│            │  └════════════════════════════════┘  │                                   │\n│            │                                      │                                   │\n│            │  ┌────────────────────────────────┐  │                                   │\n│            │  │ Human Review                   │  │                                   │\n│            │  │ - …                            │  │                                   │\n│            │  └────────────────────────────────┘  │                                   │\n│            │                                      │                                   │\n└────────────┴─────────────────────────────────────┴──────────────────────────────────┘\n   180px                     1fr                                320px\n   (defaults: both side panes drag-resize via `usePanelResize` — left 140-400px, right 240-1120px)\n```\n\n**No workflow selector and no YAML preview toggle** — TopNav is rendered bare (no `workflowSelector` or `onPreviewToggle` props). The **tab bar** (`session-log-tabs.tsx`, `065`) sits above the three panes: one tab per session, ordered by project (current first, then recents in `project:get` order; roots de-duplicated by `orderSessions`) then start time. Each tab shows **project name, start date + time and a title** (line 2), truncated with the full text in the tooltip. Title priority: **(1) the session's active maestro task name** (H1 of the `active_task` file in `session.json`, else its filename), **(2) the `claude --resume` title** from the Claude transcript (user rename > AI title > summary), **(3) a renderer-derived title** (`sessionTitle`: first dispatch's message, else agent, else origin, else `Session <id8>`). Resolved by `src/core/session-title.ts` via `sessions:titles`, re-queried on session-set change and every 30s. An **ended** session's tab stays, dimmed with an \"(ended)\" label. The **✕ button appears on any tab that is not running** — ended, or listed by `sessions:deletable` (a crashed session never emits `end`, so its tab stays \"live\" but is deletable) — and it **deletes the session directory** (see Deleting stale sessions), not just the tab. Worktree tabs pass no `onDelete`, so their session tabs never show a ✕. A **Clean up sessions** button (`clean-sessions-button.tsx`) runs the same sweep as app start: icon only, pinned at the tab bar's right end (the tabs' `actions` slot, outside the scrolling tabs, as tall as a tab), and with its label in the empty state, which has no tab bar. When there are no tracked sessions in any known project, the whole three-pane layout is replaced by an **empty state**: a centred `ScrollIcon` + \"No live sessions in any known project\" message (\"A tab appears here while a Maestro session is running, in this project or a recent one.\") + a `● live / ○ connecting…` indicator.\n\n## Data flow\n\n```\nApp-wide (src/renderer/src/routes/__root.tsx)\n  <SessionLogProvider>  (src/renderer/src/utils/session-log-context.tsx)\n    └── window.maestro.log.subscribe({ onInit, onEntry, onEnd, onReset })\n          MAIN process (src/main/ipc.ts) owns ONE poll loop per window:\n          tailSessionLogs(allowedProjectRoots, …) walks every session dir\n          under every project in the current+recent allow-list and pushes,\n          per (projectRoot, sessionId):\n          `log:init` / `log:entry` / `log:end` — `log:reset` is untagged\n          and means \"drop everything\" (see sub-concepts/tailing-and-tabs.md)\n          state: Map<sessionKey, SessionRecord> (keyed by `${projectRoot}::${sessionId}`)\n                                     │\n          reduceSessionLog(prev, event) — the ONE pure fold, unit-tested alone\n          (see sub-concepts/tailing-and-tabs.md)\n                                     │\n       ┌─────────────────────────────┘\n       ▼\nSessionLogPage (src/renderer/src/routes/session-log.tsx)\n  const { sessions, connected, dismiss } = useSessionLog()   // sessions: SessionRecord[]\n  owns: project state, `deletable` (sessions:deletable, 30s), `titles` (sessions:titles, 30s),\n        handleDelete, and `view` (\"main\" or a worktree path) — NOT selection\n  view === \"main\" → <SessionLogPanes sessions=… empty={mainEmpty} tabActions=<CleanSessionsButton iconOnly/> />\n  view === worktree → <WorktreeView> → the same SessionLogPanes over that tab's sessions\n       │\n       ▼\nSessionLogPanes (components/session-log-panes.tsx) — one instance per view, so state is per view\n  selectedKey state, kept stable by:\n    useEffect(() => pickSelection(sessions, selectedKey))    // the OTHER pure function\n  selected = sessions.find(sessionKey(s) === selectedKey)\n  instances = useMemo(() => selected ? buildInstances(selected.entries) : [])  → Instance[]\n  activeId state (which step is selected; reset to null when the tab changes)\n  cwd = selected?.projectRoot ?? fallbackRoot   // the TAB's own project, not the open one\n       │\n       ├──▶ SessionLogTabs (065, above the 3 panes)\n       │      one tab per session, ordered by orderSessions(), onSelect(key) → setSelectedKey\n       │      onDelete(projectRoot, sessionId) → the route's handleDelete → sessions.delete(...)\n       │        (non-running tabs; `not-found` → dismiss(...) just drops the tab)\n       │\n       ├──▶ SessionLogCards (left) / SessionLogView (center) / SessionLogDetail (right)\n       │      render `instances` + `activeInstance` — see sub-concepts/panes.md\n       │\n       └── sessions.length === 0 → renders the `empty` node instead (\"no live sessions in\n           any known project\" for main; a notice for a worktree — see Layout)\n\nTopNav (every Maestro page): \"● Session Log\" dot driven by useSessionLog().connected\n```\n\nThe upstream writers that produce those entries — `maestro-session-log.js` (PreToolUse),\n`maestro-subagent-log.js` (SubagentStart/Stop), `maestro-inject-agent-context.js` (SubagentStart,\n`channel_delivery`) and `maestro-session-cleanup.sh` (SessionEnd) — are in\n[`sub-concepts/hook-writers.md`](sub-concepts/hook-writers.md). All four append to **one file per\nClaude Code session** since `064` — including every subagent a run spawns, which is what makes\n`agent_id` correlation possible at all.\n\n## File-by-file map\n\nRenderer paths are relative to `apps/maestro/`.\n\n| Concern                                                                                                                        | File                                                                                  |\n| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |\n| Route: `view` switch, delete confirm, `deletable`/`titles` polling, main empty state, `WorktreeView` + removed/no-log notices   | `src/renderer/src/routes/session-log.tsx`                                             |\n| **Tab bar** — one tab per session (project, date/time, title), ended dimming, ✕ delete on non-running tabs (`065`, `068`)      | `src/renderer/src/components/session-log-tabs.tsx`                                    |\n| **Clean up sessions button** — runs `sessions:clean`, toasts the removed count                                          | `src/renderer/src/components/clean-sessions-button.tsx`                               |\n| **Stale-session sweep + explicit delete** — `sweepStaleSessions`, `deleteSession`, `listDeletableSessions` (`068`)            | `session-sweep.ts` in `apps/maestro/src/core/`                                        |\n| **Sweep / delete / title IPC decisions** — `composeAllowedRoots`, `titlesForRefs`, `sweepAndRetarget`, `deleteAndRetarget`; `main/ipc.ts` only injects project state and the retarget callback (`070`; tests `test/core/session-ipc.test.ts`) | `session-ipc.ts` in `apps/maestro/src/core/` |\n| **Tab title resolution** — task H1 > `claude --resume` transcript title (`068`)                                               | `session-title.ts` in `apps/maestro/src/core/`                                        |\n| **Top-level view switch** — \"Main checkout\" + one tab per worktree with a log (`075`) | `src/renderer/src/components/worktree-tab-bar.tsx` |\n| **`SessionLogPanes`** — session tab bar + resizable 3-pane grid, tab selection (`pickSelection`), `activeId`, scroll-sync, `buildInstances`, for a given `SessionRecord[]`; the main view and each worktree view render their own instance (`075`) | `src/renderer/src/components/session-log-panes.tsx` |\n| **`WorktreeLogProvider`** / `useWorktreeLog()` / pure `reduceWorktreeTabs` — worktree-tab state, separate from `SessionLogProvider` (`075`; tests `test/renderer/worktree-log-context.test.ts`) | `src/renderer/src/utils/worktree-log-context.tsx` |\n| **Worktree listing + viewing-root gate** — `parseWorktreeList`, `listWorktrees`, `linkedWorktrees`, `samePath`, `resolveWorktreeRoot` (`075`) | `worktree-list.ts` in `apps/maestro/src/core/` |\n| **Per-(window, tab) tail registry** — `createWorktreeTabs`, `describeWorktrees`, `worktreeHasLog`, removed/no-log/live state (`075`; tests `test/core/worktree-tabs.test.ts`, `worktree-isolation.test.ts`) | `worktree-tabs.ts` in `apps/maestro/src/core/` |\n| Left step list with status icons (CheckCircleIcon/XCircleIcon/WarningIcon)                                                           | `src/renderer/src/components/session-log-cards.tsx`                                   |\n| **Context-usage badge + detail header line** (`ContextUsageBadge`, `ContextUsageLine`) | `src/renderer/src/components/context-usage.tsx` |\n| Center framed log pane, click-to-select, live indicator, per-section anchors                                                   | `src/renderer/src/components/session-log-view.tsx`                                    |\n| Right detail panel: Input/Process/Output sections                                                                              | `src/renderer/src/components/session-log-detail.tsx`                                  |\n| **The tail itself** — one poll loop per window, `tailSessionLogs(allowedProjectRoots, …)` walks every session across the current+recent allow-list and pushes `log:init`/`log:entry`/`log:end` per (projectRoot, sessionId); `tails` (running watchers) and `logSubscribers` (who asked, `038`) are separate sets | `src/main/ipc.ts` (`startTail`, `retargetTails`, `allowedProjectRoots`)               |\n| **Worktree IPC** — `worktree-log:list/open/close` (invoke) and `worktree-log:init/entry/end/state` (push, `projectRoot` = worktree root); `worktreeTabs` map + `skipSession` wiring in `startTail` | `src/main/ipc.ts`, `src/shared/ipc.ts` (`IPC.worktreeLog*`, `IPC_EVENTS.worktreeLog*`, `window.maestro.worktreeLog`) |\n| The typed channel contract — `log:init`/`log:entry`/`log:end` now carry `{projectRoot, sessionId, …}`; `log:reset` stays untagged and means \"drop everything\" | `src/shared/ipc.ts` (`SessionLogInitEvent`/`SessionLogEntryEvent`/`SessionLogEndEvent`, `log:subscribe`, `log:unsubscribe`) |\n| App-wide subscriber: `SessionLogProvider`, `useSessionLog()`, the keyed `Map<sessionKey, SessionRecord>`, the pure `reduceSessionLog`/`pickSelection` | `src/renderer/src/utils/session-log-context.tsx`                                      |\n| `parseLogLines` + legacy single-session `tailSessionLog`/`sessionLogFileFor` (kept for `test/core/session-log.test.ts`'s differential coverage; no longer what `/session-log`'s live tail uses) + the current `tailSessionLogs` (`065`) | `session-log.ts` in `apps/maestro/src/core/`                                          |\n| The `SessionLogEntry` shape crossing the wire                                                                                  | `contracts.ts` in `apps/maestro/src/core/`, re-exported by `src/shared/ipc.ts`        |\n| Pure transforms `buildInstances` + `humanizeLog` + `parseSkillsTriage` + `unaccountedSkills` + `Instance`/`SkillsTriage` types | `src/renderer/src/utils/session-log.ts`                                               |\n| Top bar — nav links incl. `ScrollText` + global `●` live dot                                                                   | `src/renderer/src/components/top-nav.tsx`                                             |\n| `titleFromName` — origin string → display name                                                                                 | `src/renderer/src/utils/text.ts` (re-export of `src/core/text.ts`)                    |\n| Status colors (`text-maestro-success/danger/warning`, `border-maestro-*-strong`)                                               | `packages/styles/theme.inputs.css`                                                    |\n| Worktree-path helpers the pointer relies on (`mainCheckoutRoot`, `isLinkedWorktree`, `worktreeBranchFor`, `freeformBranchFor`) | `worktree.ts` in `apps/maestro/src/core/` (not log concerns: the write guard `worktree-write-guard.ts`, `worktree-adoption.ts` — `188`'s `worktreeHolders`/`adoptionVerdict`, whether a new session may take over a task's existing worktree — and `281`'s `brokenRegistrations`/`recoveryCommands`/`formatBrokenRegistration` in `worktree.ts` itself, the broken-task-worktree report; see `task-queue`) |\n| Loop-back resume target from the log — `agentRunsFromLog`, `hasCompletedRun`, `resumeTarget` (`039`); skips `meeting`/`owner_run` entries | `agent-runs.ts` in `apps/maestro/src/core/`                                           |\n| **Writer — tool-call entries** (PreToolUse, matcher `.*`)                                                                      | `plugins/maestro/scripts/maestro-session-log.js`                             |\n| **Writer — dispatch + handoff entries** (SubagentStart/Stop, matcher `.*`)                                                     | `plugins/maestro/scripts/maestro-subagent-log.js`                            |\n| **Writer — `channel_delivery` entries** (SubagentStart, matcher `.*`)                                                          | `plugins/maestro/scripts/maestro-inject-agent-context.js`                    |\n| The read-only `pendingLanes()` — `/maestro`'s undrained-backlog view, NOT this route's data (`037`)                            | `handoff-channels.ts` in `apps/maestro/src/core/`                             |\n| Shared append helper (`appendSessionLog`, `readStdin`)                                                                         | `plugins/maestro/scripts/lib/maestro-session.cjs`                            |\n| Hook registration (all three hooks registered here)                                                                            | `plugins/maestro/hooks/hooks.json`                                           |\n| Source file (ephemeral, append-only, gitignored)                                                                               | `<projectRoot>/.claude/maestro_sessions/<session_id>/log.jsonl` (`064`)               |\n| Path resolution + session-id validation (`sessionLogFileFor`, `sessionPathsFor`, `listSessionIds`)                             | `session-log.ts` / `session-paths.ts` in `apps/maestro/src/core/`                     |\n\n## Things that bite\n\n- **The log is ephemeral.** Deleted at SessionEnd by `maestro-session-cleanup.sh` — but only on a *final* end: `endSessionState` keeps the directory for a resumable `reason` (`prompt_input_exit`, `other`, `resume`; `077`), so that session's tab does not grey out and stays \"live\" until it is swept or deleted. Sessions that end without SessionEnd (crash, kill) are removed by the `068` sweep / ✕ instead. The desktop window outlives any session, so an empty page is the normal between-sessions state, not an error. The file only exists during and immediately after an active Maestro session.\n- **An ended tab is kept, capped and evictable.** When a session's tail reports `end`, its tab stays greyed with its entries intact; `session-log-context.tsx` keeps at most `MAX_RETAINED_ENDED` (3) ended sessions, evicting the oldest by `endedAt`, besides the user's ✕ (`dismiss`). A project switch or a forgotten project never ends sessions one by one: the tail retargets and fires a wholesale `onReset`, which wipes the whole tracked set before the new one is pushed.\n- **Status comes exclusively from the SubagentStop handoff entry.** If `maestro-subagent-log.js` is not registered, all steps will have `status: null` and default to green checkmarks. If a real workflow agent (has an `agent_type`) exits without a parseable `HANDOFF:` line (crash, force-stop, broken Maestro contract), the status will be `\"unknown\"` (shown as yellow warning icon). A `SubagentStop` with **no `agent_type`** is instead logged as `kind:\"transition\"` (a neutral grey card) — a boundary that isn't a workflow handoff, not a failed agent, so it deliberately does **not** show a yellow warning.\n- **`channels:pending` (the `/maestro` backlog view) is a DIFFERENT read of a DIFFERENT thing.** This route shows deliveries that already happened, reconstructed from the append-only log; `/maestro`'s `pendingLanes()` (`src/core/handoff-channels.ts`) shows undelivered files still sitting in `.claude/channels/`. Neither reads the other's data source, and neither writes anything — see `maestro-architecture` for the channel file lifecycle and `agents-view` for where a route's channel path (`.claude/channels/<scope>/<receiver>/<sender>.1.md`) is surfaced as a label.\n\n## Deleting stale session directories (`068`)\n\nA session that ends without SessionEnd leaves its directory (and a tab) forever. Two paths remove it, both in `src/core/session-sweep.ts`, framework-free, sharing one rule: **delete only on positive evidence of abandonment; ambiguous = live.**\n\n| Path | Trigger | Idle cap |\n| --- | --- | --- |\n| `sweepStaleSessions(roots)` | app start (`registerIpc`) and the Clean up sessions button (`sessions:clean`, resolves to the removed count; 0 is normal) | **24h** (`SESSION_SWEEP_IDLE_CAP_MS`) |\n| `deleteSession(roots, root, id)` / `listDeletableSessions(roots)` | the tab ✕ (`sessions:delete`, `sessions:deletable`) | **15 min** (`SESSION_DELETE_IDLE_CAP_MS` = `CLAIM_IDLE_CAP_MS`) — an explicit user action, so shorter |\n\n**Confirm before deleting a non-ended tab.** The 15-minute rule cannot tell a crash from a session parked on a long human review. So in the renderer (`session-log.tsx`, `handleDelete`) a tab whose status is not `ended` gets a `window.confirm` (\"may still be waiting for input\") before `sessions:delete` is called; ended tabs delete immediately. The backend rule is unchanged.\n\n- **Liveness = last activity**: newest mtime of the directory and its direct children (`log.jsonl`, `session.json`, `tasks.json`, and since `141` `heartbeat`). Task claims need no extra check (a live claim has a `heartbeat` within 3 min or, without one, a log within 15 min, inside both windows), so an open session waiting on the user is never deletable or swept.\n- **Never deleted** (\"cannot tell\" = live): invalid session id, a symlink (never followed), the caller's own `CLAUDE_CODE_SESSION_ID`, any stat/readdir error, a future mtime (clock skew), a fresh empty directory. `deleteSession` also refuses roots outside `allowedProjectRoots()`; its reasons are `invalid | not-found | running | own-session | failed`.\n- **Why 24h for the sweep**: deleting destroys `session.json` of a session possibly parked for hours on human review; a crash leftover is as removable a day later.\n- **After a removal main calls `retargetTails()`** (`logReset` + fresh `init` burst) so the swept session has **no tab at all**. Without it `tailSessionLogs` would report the vanished directory as a per-session `end` and leave a greyed tab.\n- **`dedupeProjectRoots`** (`session-log.ts`, exported via `core/index.ts`) collapses roots that resolve to the same real path (trailing slash, symlink, current project also in recents). `allowedProjectRoots()` and `tailSessionLogs` both use it; without it one session directory is discovered under two roots and shows as two tabs.\n- Only session directories are swept — legacy flat files and `.gitignore` in `maestro_sessions/` are untouched.\n",
-    "contentHash": "sha256:1f6e0861f0a6bedd4404757152f59a2b4515efa2a3bfa732276664a9f18988e3"
+    "body": "---\nname: log-view\ndescription: \"How the /session-log view works: per-session tabs grouped by project, the step list, log pane and detail panel, card derivation, channel deliveries, and the hooks writing each session's log.jsonl. Use when the log or a tab is empty or greyed, a status or delivery is missing, or a card is wrong.\"\nmetadata:\n  type: concept-skill\n  version: \"3.16\"\n  last-update: 27d2fed7b520f7bd9c5694210a04774c873e6254\n---\n\n# Log View\n\nThe `/session-log` route (`src/renderer/src/routes/session-log.tsx`) is a **read-only debugger** for Maestro workflow sessions. Since `065` it shows **one tab per live session, across every project the app knows about** (the current project plus the recent-projects list) — not just the open one. Each tab reads its own `<projectRoot>/.claude/maestro_sessions/<session_id>/log.jsonl` (`064`) and, once selected, presents it in three panes: a **thin left step list** (step names with status icons), a **center framed log** (humanized tool calls per step in rounded bordered sections), and a **right detail panel** (Input/Process/Output for the selected step). Clicking a step in any pane selects it across all three; switching tabs swaps which session's entries those three panes render, without touching the other tabs' state.\n\nSince `075` there is also a **top-level tab bar above all of that** (`WorktreeTabBar`): \"Main checkout\" (everything above) plus one tab per linked git worktree of the open project that has a session log. Each worktree tab renders its own session tab bar + three panes over only that worktree's sessions, from its own tail, and shows an explicit removed / no-log notice instead of ever falling back to the main log. Worktree tabs are not retargeted on a project switch.\n\nThis is the **read side** of the Maestro runtime: it displays what the hook scripts write. See the `maestro-architecture` skill for the full HANDOFF routing contract, and the `workflow-view` skill for the sibling `/workflows` authoring view.\n\n| Sub-concept | Covers |\n| --- | --- |\n| [`sub-concepts/log-entry-schema.md`](sub-concepts/log-entry-schema.md) | The `SessionLogEntry` JSONL shape per `kind`, the derived `Instance`, and the skills-triage audit (`offeredSkills` vs `skillsTriage` vs `unaccountedSkills`). |\n| [`sub-concepts/instance-correlation.md`](sub-concepts/instance-correlation.md) | How `buildInstances` segments by `origin` and correlates `input`/`offeredSkills`/`delivered` by `agent_id` bounded to a `(p, h)` log window (`042`, `039`, `037`). |\n| [`sub-concepts/hook-writers.md`](sub-concepts/hook-writers.md) | The write side: the three hook scripts, their entry formats, `hooks.json` registration, SessionEnd cleanup, and why status needs `maestro-subagent-log.js`. |\n| [`sub-concepts/tailing-and-tabs.md`](sub-concepts/tailing-and-tabs.md) | `tailSessionLogs` vs the legacy single-session tail (`064`/`065`), the poll loop, `tails` vs `logSubscribers` (`038`), the `reduceSessionLog`/`pickSelection` tab state machine, and **worktree tabs** (`075`): `resolveWorktreeRoot`, the per-(window, tab) `worktreeTabs` registry, `skipSession`, `WorktreeLogProvider`, live/no-log/removed states. |\n| [`sub-concepts/panes.md`](sub-concepts/panes.md) | What each of the three panes renders: icons, colors, badges, and the detail panel's sections. |\n\n## Layout\n\n```\n┌──────────────────────────────── TopNav (top-nav.tsx) ────────────────────────────────┐\n│ Workflows | Rules | Session Log                                                  ☀    │\n├────────────────────────────────── SessionLogTabs (065) ──────────────────────────────┤\n│ [● proj-a Sep 29 10:02 / title] [● proj-a Sep 29 10:14 (ended) / title ✕] …   [Clean up sessions] │\n├────────────┬─────────────────────────────────────┬──────────────────────────────────┤\n│ Left       │ Center — SessionLogView              │ Right — SessionLogDetail          │\n│ Cards      │ (session-log-view.tsx)               │ (session-log-detail.tsx)          │\n│ (cards.tsx)│                                      │                                   │\n│            │  Agents Flow                 ● live  │  Logs: Backend (1)                │\n│ Workflow   │                                      │                                   │\n│            │  ┌────────────────────────────────┐  │  Input                            │\n│ ✓ Main Ses │  │ Main Session                   │  │  Create a button component…       │\n│ ✓ Backend  │  │ - calling `backend` agent      │  │  Delivered from @scribe  channel   │\n│ ✓ Human R  │  │ - …                            │  │  Process                          │\n│ ✗ Test     │  └────────────────────────────────┘  │  - [Backend]: read file `…`       │\n│ ✓ Backend  │                                      │  - [Backend]: wrote file `…`      │\n│ ✓ Test     │  ┌════════════════════════════════┐  │  - …                              │\n│ ⚠ Reviewer │  ║ Backend (1)  ⤓1     «green»    ║  │                                   │\n│ ✓ Scribe   │  ║ - calling backend agent        ║  │  Output                           │\n│            │  ║ - [Backend]: read file `…`     ║  │  Created a button component …     │\n│            │  ║ - [Backend]: wrote file `…`    ║  │                                   │\n│            │  └════════════════════════════════┘  │                                   │\n│            │                                      │                                   │\n│            │  ┌────────────────────────────────┐  │                                   │\n│            │  │ Human Review                   │  │                                   │\n│            │  │ - …                            │  │                                   │\n│            │  └────────────────────────────────┘  │                                   │\n│            │                                      │                                   │\n└────────────┴─────────────────────────────────────┴──────────────────────────────────┘\n   180px                     1fr                                320px\n   (defaults: both side panes drag-resize via `usePanelResize` — left 140-400px, right 240-1120px)\n```\n\n**No workflow selector and no YAML preview toggle** — TopNav is rendered bare (no `workflowSelector` or `onPreviewToggle` props). The **tab bar** (`session-log-tabs.tsx`, `065`) sits above the three panes: one tab per session, ordered by project (current first, then recents in `project:get` order; roots de-duplicated by `orderSessions`) then start time. Each tab shows **project name, start date + time and a title** (line 2), truncated with the full text in the tooltip. Title priority: **(1) the session's active maestro task name** (H1 of the `active_task` file in `session.json`, else its filename), **(2) the `claude --resume` title** from the Claude transcript (user rename > AI title > summary), **(3) a renderer-derived title** (`sessionTitle`: first dispatch's message, else agent, else origin, else `Session <id8>`). Resolved by `src/core/session-title.ts` via `sessions:titles`, re-queried on session-set change and every 30s. An **ended** session's tab stays, dimmed with an \"(ended)\" label. The **✕ button appears on any tab that is not running** — ended, or listed by `sessions:deletable` (a crashed session never emits `end`, so its tab stays \"live\" but is deletable) — and it **deletes the session directory** (see Deleting stale sessions), not just the tab. Worktree tabs pass no `onDelete`, so their session tabs never show a ✕. A **Clean up sessions** button (`clean-sessions-button.tsx`) runs the same sweep as app start: icon only, pinned at the tab bar's right end (the tabs' `actions` slot, outside the scrolling tabs, as tall as a tab), and with its label in the empty state, which has no tab bar. When there are no tracked sessions in any known project, the whole three-pane layout is replaced by an **empty state**: a centred `ScrollIcon` + \"No live sessions in any known project\" message (\"A tab appears here while a Maestro session is running, in this project or a recent one.\") + a `● live / ○ connecting…` indicator.\n\n## Data flow\n\n```\nApp-wide (src/renderer/src/routes/__root.tsx)\n  <SessionLogProvider>  (src/renderer/src/utils/session-log-context.tsx)\n    └── window.maestro.log.subscribe({ onInit, onEntry, onEnd, onReset })\n          MAIN process (src/main/ipc.ts) owns ONE poll loop per window:\n          tailSessionLogs(allowedProjectRoots, …) walks every session dir\n          under every project in the current+recent allow-list and pushes,\n          per (projectRoot, sessionId):\n          `log:init` / `log:entry` / `log:end` — `log:reset` is untagged\n          and means \"drop everything\" (see sub-concepts/tailing-and-tabs.md)\n          state: Map<sessionKey, SessionRecord> (keyed by `${projectRoot}::${sessionId}`)\n                                     │\n          reduceSessionLog(prev, event) — the ONE pure fold, unit-tested alone\n          (see sub-concepts/tailing-and-tabs.md)\n                                     │\n       ┌─────────────────────────────┘\n       ▼\nSessionLogPage (src/renderer/src/routes/session-log.tsx)\n  const { sessions, connected, dismiss } = useSessionLog()   // sessions: SessionRecord[]\n  owns: project state, `deletable` (sessions:deletable, 30s), `titles` (sessions:titles, 30s),\n        handleDelete, and `view` (\"main\" or a worktree path) — NOT selection\n  view === \"main\" → <SessionLogPanes sessions=… empty={mainEmpty} tabActions=<CleanSessionsButton iconOnly/> />\n  view === worktree → <WorktreeView> → the same SessionLogPanes over that tab's sessions\n       │\n       ▼\nSessionLogPanes (components/session-log-panes.tsx) — one instance per view, so state is per view\n  selectedKey state, kept stable by:\n    useEffect(() => pickSelection(sessions, selectedKey))    // the OTHER pure function\n  selected = sessions.find(sessionKey(s) === selectedKey)\n  instances = useMemo(() => selected ? buildInstances(selected.entries) : [])  → Instance[]\n  activeId state (which step is selected; reset to null when the tab changes)\n  cwd = selected?.projectRoot ?? fallbackRoot   // the TAB's own project, not the open one\n       │\n       ├──▶ SessionLogTabs (065, above the 3 panes)\n       │      one tab per session, ordered by orderSessions(), onSelect(key) → setSelectedKey\n       │      onDelete(projectRoot, sessionId) → the route's handleDelete → sessions.delete(...)\n       │        (non-running tabs; `not-found` → dismiss(...) just drops the tab)\n       │\n       ├──▶ SessionLogCards (left) / SessionLogView (center) / SessionLogDetail (right)\n       │      render `instances` + `activeInstance` — see sub-concepts/panes.md\n       │\n       └── sessions.length === 0 → renders the `empty` node instead (\"no live sessions in\n           any known project\" for main; a notice for a worktree — see Layout)\n\nTopNav (every Maestro page): \"● Session Log\" dot driven by useSessionLog().connected\n```\n\nThe upstream writers that produce those entries — `maestro-session-log.js` (PreToolUse),\n`maestro-subagent-log.js` (SubagentStart/Stop), `maestro-inject-agent-context.js` (SubagentStart,\n`channel_delivery`) and `maestro-session-cleanup.sh` (SessionEnd) — are in\n[`sub-concepts/hook-writers.md`](sub-concepts/hook-writers.md). All four append to **one file per\nClaude Code session** since `064` — including every subagent a run spawns, which is what makes\n`agent_id` correlation possible at all.\n\n## File-by-file map\n\nRenderer paths are relative to `apps/maestro/`.\n\n| Concern                                                                                                                        | File                                                                                  |\n| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |\n| Route: `view` switch, delete confirm, `deletable`/`titles` polling, main empty state, `WorktreeView` + removed/no-log notices   | `src/renderer/src/routes/session-log.tsx`                                             |\n| **Tab bar** — one tab per session (project, date/time, title), ended dimming, ✕ delete on non-running tabs (`065`, `068`)      | `src/renderer/src/components/session-log-tabs.tsx`                                    |\n| **Clean up sessions button** — runs `sessions:clean`, toasts the removed count                                          | `src/renderer/src/components/clean-sessions-button.tsx`                               |\n| **Stale-session sweep + explicit delete** — `sweepStaleSessions`, `deleteSession`, `listDeletableSessions` (`068`)            | `session-sweep.ts` in `apps/maestro/src/core/`                                        |\n| **Sweep / delete / title IPC decisions** — `composeAllowedRoots`, `titlesForRefs`, `sweepAndRetarget`, `deleteAndRetarget`; `main/ipc.ts` only injects project state and the retarget callback (`070`; tests `test/core/session-ipc.test.ts`) | `session-ipc.ts` in `apps/maestro/src/core/` |\n| **Tab title resolution** — task H1 > `claude --resume` transcript title (`068`)                                               | `session-title.ts` in `apps/maestro/src/core/`                                        |\n| **Top-level view switch** — \"Main checkout\" + one tab per worktree with a log (`075`) | `src/renderer/src/components/worktree-tab-bar.tsx` |\n| **`SessionLogPanes`** — session tab bar + resizable 3-pane grid, tab selection (`pickSelection`), `activeId`, scroll-sync, `buildInstances`, for a given `SessionRecord[]`; the main view and each worktree view render their own instance (`075`) | `src/renderer/src/components/session-log-panes.tsx` |\n| **`WorktreeLogProvider`** / `useWorktreeLog()` / pure `reduceWorktreeTabs` — worktree-tab state, separate from `SessionLogProvider` (`075`; tests `test/renderer/worktree-log-context.test.ts`) | `src/renderer/src/utils/worktree-log-context.tsx` |\n| **Worktree listing + viewing-root gate** — `parseWorktreeList`, `listWorktrees`, `linkedWorktrees`, `samePath`, `resolveWorktreeRoot` (`075`) | `worktree-list.ts` in `apps/maestro/src/core/` |\n| **Per-(window, tab) tail registry** — `createWorktreeTabs`, `describeWorktrees`, `worktreeHasLog`, removed/no-log/live state (`075`; tests `test/core/worktree-tabs.test.ts`, `worktree-isolation.test.ts`) | `worktree-tabs.ts` in `apps/maestro/src/core/` |\n| Left step list with status icons (CheckCircleIcon/XCircleIcon/WarningIcon)                                                           | `src/renderer/src/components/session-log-cards.tsx`                                   |\n| **Context-usage badge + detail header line** (`ContextUsageBadge`, `ContextUsageLine`) | `src/renderer/src/components/context-usage.tsx` |\n| Center framed log pane, click-to-select, live indicator, per-section anchors                                                   | `src/renderer/src/components/session-log-view.tsx`                                    |\n| Right detail panel: Input/Process/Output sections                                                                              | `src/renderer/src/components/session-log-detail.tsx`                                  |\n| **The tail itself** — one poll loop per window, `tailSessionLogs(allowedProjectRoots, …)` walks every session across the current+recent allow-list and pushes `log:init`/`log:entry`/`log:end` per (projectRoot, sessionId); `tails` (running watchers) and `logSubscribers` (who asked, `038`) are separate sets | `src/main/ipc.ts` (`startTail`, `retargetTails`, `allowedProjectRoots`)               |\n| **Worktree IPC** — `worktree-log:list/open/close` (invoke) and `worktree-log:init/entry/end/state` (push, `projectRoot` = worktree root); `worktreeTabs` map + `skipSession` wiring in `startTail` | `src/main/ipc.ts`, `src/shared/ipc.ts` (`IPC.worktreeLog*`, `IPC_EVENTS.worktreeLog*`, `window.maestro.worktreeLog`) |\n| The typed channel contract — `log:init`/`log:entry`/`log:end` now carry `{projectRoot, sessionId, …}`; `log:reset` stays untagged and means \"drop everything\" | `src/shared/ipc.ts` (`SessionLogInitEvent`/`SessionLogEntryEvent`/`SessionLogEndEvent`, `log:subscribe`, `log:unsubscribe`) |\n| App-wide subscriber: `SessionLogProvider`, `useSessionLog()`, the keyed `Map<sessionKey, SessionRecord>`, the pure `reduceSessionLog`/`pickSelection` | `src/renderer/src/utils/session-log-context.tsx`                                      |\n| `parseLogLines` + legacy single-session `tailSessionLog`/`sessionLogFileFor` (kept for `test/core/session-log.test.ts`'s differential coverage; no longer what `/session-log`'s live tail uses) + the current `tailSessionLogs` (`065`) | `session-log.ts` in `apps/maestro/src/core/`                                          |\n| The `SessionLogEntry` shape crossing the wire                                                                                  | `contracts.ts` in `apps/maestro/src/core/`, re-exported by `src/shared/ipc.ts`        |\n| Pure transforms `buildInstances` + `humanizeLog` + `parseSkillsTriage` + `unaccountedSkills` + `Instance`/`SkillsTriage` types | `src/renderer/src/utils/session-log.ts`                                               |\n| Top bar — nav links incl. `ScrollText` + global `●` live dot                                                                   | `src/renderer/src/components/top-nav.tsx`                                             |\n| `titleFromName` — origin string → display name                                                                                 | `src/renderer/src/utils/text.ts` (re-export of `src/core/text.ts`)                    |\n| Status colors (`text-maestro-success/danger/warning`, `border-maestro-*-strong`)                                               | `packages/styles/theme.inputs.css`                                                    |\n| Worktree-path helpers the pointer relies on (`mainCheckoutRoot`, `isLinkedWorktree`, `worktreeBranchFor`, `freeformBranchFor`) | `worktree.ts` in `apps/maestro/src/core/` (not log concerns: the write guard `worktree-write-guard.ts`, `worktree-adoption.ts` — `188`'s `worktreeHolders`/`adoptionVerdict`, whether a new session may take over a task's existing worktree — and `281`'s `brokenRegistrations`/`recoveryCommands`/`formatBrokenRegistration` in `worktree.ts` itself, the broken-task-worktree report; see `task-queue`) |\n| Loop-back resume target from the log — `agentRunsFromLog`, `hasCompletedRun`, `resumeTarget` (`039`); skips `meeting`/`owner_run` entries | `agent-runs.ts` in `apps/maestro/src/core/`                                           |\n| **Writer — tool-call entries** (PreToolUse, matcher `.*`)                                                                      | `plugins/maestro/scripts/maestro-session-log.js`                             |\n| **Writer — dispatch + handoff entries** (SubagentStart/Stop, matcher `.*`)                                                     | `plugins/maestro/scripts/maestro-subagent-log.js`                            |\n| **Writer — `channel_delivery` entries** (SubagentStart, matcher `.*`)                                                          | `plugins/maestro/scripts/maestro-inject-agent-context.js`                    |\n| The read-only `pendingLanes()` — `/maestro`'s undrained-backlog view, NOT this route's data (`037`)                            | `handoff-channels.ts` in `apps/maestro/src/core/`                             |\n| Shared append helper (`appendSessionLog`, `readStdin`)                                                                         | `plugins/maestro/scripts/lib/maestro-session.cjs`                            |\n| Hook registration (all three hooks registered here)                                                                            | `plugins/maestro/hooks/hooks.json`                                           |\n| Source file (ephemeral, append-only, gitignored)                                                                               | `<projectRoot>/.claude/maestro_sessions/<session_id>/log.jsonl` (`064`)               |\n| Path resolution + session-id validation (`sessionLogFileFor`, `sessionPathsFor`, `listSessionIds`)                             | `session-log.ts` / `session-paths.ts` in `apps/maestro/src/core/`                     |\n\n## Things that bite\n\n- **The log is ephemeral.** Deleted at SessionEnd by `maestro-session-cleanup.sh` — but only on a *final* end: `endSessionState` keeps the directory for a resumable `reason` (`prompt_input_exit`, `other`, `resume`; `077`), so that session's tab does not grey out and stays \"live\" until it is swept or deleted. Sessions that end without SessionEnd (crash, kill) are removed by the `068` sweep / ✕ instead. The desktop window outlives any session, so an empty page is the normal between-sessions state, not an error. The file only exists during and immediately after an active Maestro session.\n- **An ended tab is kept, capped and evictable.** When a session's tail reports `end`, its tab stays greyed with its entries intact; `session-log-context.tsx` keeps at most `MAX_RETAINED_ENDED` (3) ended sessions, evicting the oldest by `endedAt`, besides the user's ✕ (`dismiss`). A project switch or a forgotten project never ends sessions one by one: the tail retargets and fires a wholesale `onReset`, which wipes the whole tracked set before the new one is pushed.\n- **Status comes exclusively from the SubagentStop handoff entry.** If `maestro-subagent-log.js` is not registered, all steps will have `status: null` and default to green checkmarks. If a real workflow agent (has an `agent_type`) exits without a parseable `HANDOFF:` line (crash, force-stop, broken Maestro contract), the status will be `\"unknown\"` (shown as yellow warning icon). A `SubagentStop` with **no `agent_type`** is instead logged as `kind:\"transition\"` (a neutral grey card) — a boundary that isn't a workflow handoff, not a failed agent, so it deliberately does **not** show a yellow warning.\n- **`channels:pending` (the `/maestro` backlog view) is a DIFFERENT read of a DIFFERENT thing.** This route shows deliveries that already happened, reconstructed from the append-only log; `/maestro`'s `pendingLanes()` (`src/core/handoff-channels.ts`) shows undelivered files still sitting in `.claude/channels/`. Neither reads the other's data source, and neither writes anything — see `maestro-architecture` for the channel file lifecycle and `agents-view` for where a route's channel path (`.claude/channels/<scope>/<receiver>/<sender>.1.md`) is surfaced as a label.\n\n## Deleting stale session directories (`068`)\n\nA session that ends without SessionEnd leaves its directory (and a tab) forever. Two paths remove it, both in `src/core/session-sweep.ts`, framework-free, sharing one rule: **delete only on positive evidence of abandonment; ambiguous = live.**\n\n| Path | Trigger | Idle cap |\n| --- | --- | --- |\n| `sweepStaleSessions(roots)` | app start (`registerIpc`) and the Clean up sessions button (`sessions:clean`, resolves to the removed count; 0 is normal) | **24h** (`SESSION_SWEEP_IDLE_CAP_MS`) |\n| `deleteSession(roots, root, id)` / `listDeletableSessions(roots)` | the tab ✕ (`sessions:delete`, `sessions:deletable`) | **15 min** (`SESSION_DELETE_IDLE_CAP_MS` = `CLAIM_IDLE_CAP_MS`) — an explicit user action, so shorter |\n\n**Confirm before deleting a non-ended tab.** The 15-minute rule cannot tell a crash from a session parked on a long human review. So in the renderer (`session-log.tsx`, `handleDelete`) a tab whose status is not `ended` gets a `window.confirm` (\"may still be waiting for input\") before `sessions:delete` is called; ended tabs delete immediately. The backend rule is unchanged.\n\n- **Liveness = last activity**: newest mtime of the directory and its direct children (`log.jsonl`, `session.json`, `tasks.json`, and since `141` `heartbeat`). Task claims need no extra check (a live claim has a `heartbeat` within 3 min or, without one, a log within 15 min, inside both windows), so an open session waiting on the user is never deletable or swept.\n- **Never deleted** (\"cannot tell\" = live): invalid session id, a symlink (never followed), the caller's own `CLAUDE_CODE_SESSION_ID`, any stat/readdir error, a future mtime (clock skew), a fresh empty directory. `deleteSession` also refuses roots outside `allowedProjectRoots()`; its reasons are `invalid | not-found | running | own-session | failed`.\n- **Why 24h for the sweep**: deleting destroys `session.json` of a session possibly parked for hours on human review; a crash leftover is as removable a day later.\n- **After a removal main calls `retargetTails()`** (`logReset` + fresh `init` burst) so the swept session has **no tab at all**. Without it `tailSessionLogs` would report the vanished directory as a per-session `end` and leave a greyed tab.\n- **`dedupeProjectRoots`** (`session-log.ts`, exported via `core/index.ts`) collapses roots that resolve to the same real path (trailing slash, symlink, current project also in recents). `allowedProjectRoots()` and `tailSessionLogs` both use it; without it one session directory is discovered under two roots and shows as two tabs.\n- Only session directories are swept — legacy flat files and `.gitignore` in `maestro_sessions/` are untouched.\n",
+    "contentHash": "sha256:b424925662ca04f69474407d5e8999de0d852893f5c0fad865dde868a9f480e4"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.74",
-    "extracted_at": "2026-12-15T01:29:03.463Z",
+    "extractor_version": "code-graph@0.3.75",
+    "extracted_at": "2026-12-15T13:31:22.057Z",
     "files": {
       "apps/maestro/src/core/agent-runs.ts": "sha256:3d88951ed3d496e0224e3426f717f00fc3b0ccfb894ec37a1ee4faa3ad4712c5",
-      "apps/maestro/src/core/session-log.ts": "sha256:a01fe0fae2f0f9507a7235f5187e9a61779d51bb40e078c8c3e2f2968001a0cc",
-      "apps/maestro/src/core/worktree-adoption.ts": "sha256:b84266ecf0ac33ade618890991e9b44cca1428f175c1e3419a7ed5ddb698651c",
+      "apps/maestro/src/core/session-log.ts": "sha256:c22b6f39c7718f2741310e7efe87f2f65598f68c24c2433a025c07e8e4154cd2",
+      "apps/maestro/src/core/worktree-adoption.ts": "sha256:c59c33d466a92c8edc1bbbe6f0e6b7e343af2221619b155194a0e53c1ab31212",
       "apps/maestro/src/core/worktree-deps.ts": "sha256:ea985b16d0253c4b4826cb6a13cfce0ef66dfd47c4b680521b14720bcccea7d8",
       "apps/maestro/src/core/worktree-footprint.ts": "sha256:a8a3c0daad8484769ad93075f7b584e27a1368c4d2348079dd6fca1c168efbb2",
-      "apps/maestro/src/core/worktree-list.ts": "sha256:1be195b697a83b31209cc12dc69d30919ce2c1833af125bd4ec3ca84b54254e5",
+      "apps/maestro/src/core/worktree-list.ts": "sha256:5e4aa1dacafaa74f86a8c3809ce4829ea013eda81c340a9997b20af83f1c00d7",
       "apps/maestro/src/core/worktree-tabs.ts": "sha256:e33af3101a134931a598533da6ec9b18435649a02990061dd3da51936d4d6796",
-      "apps/maestro/src/core/worktree-write-guard.ts": "sha256:45735812ca3bc3f426802b41d56ac9d7c17f37b1c91599a3d54385802e163dc0",
-      "apps/maestro/src/core/worktree.ts": "sha256:db86bdf4b268be2aa9f23600e4965a0ec0b143fb4e018c07822080eafe07d3ed",
+      "apps/maestro/src/core/worktree-write-guard.ts": "sha256:a149f15e2c2e04777752a79b88efb546c3c93f9031d1398e667c3f0e086a3524",
+      "apps/maestro/src/core/worktree.ts": "sha256:4c6363ae350d3ec40cb83abc484c361334160b8707bc9ac0dae7a495d2106f39",
       "apps/maestro/src/renderer/src/components/session-log-cards.tsx": "sha256:ae2947e55434b27ecc25d886f83c25e03a9e9c5fc0415d5ecafcbaec29955051",
       "apps/maestro/src/renderer/src/components/session-log-detail.tsx": "sha256:50b3599d147f69590abde1fa626904c31527e69c1f600aa9bc165de54494e0e9",
       "apps/maestro/src/renderer/src/components/session-log-panes.tsx": "sha256:9b7f5cb40cb203e3ae1de7baffcd6e2929d79914cb44682e0f469810e1b47e9b",

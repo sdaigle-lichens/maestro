@@ -22,6 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { IGNORE_DIRS } from "./fs-scan.js";
+import { readJsonSafe } from "./config.js";
 
 import type { RepoDetection } from "./contracts.js";
 export type { RepoDetection };
@@ -168,13 +169,10 @@ interface Hit {
   file: string;
 }
 
+/** A JSON file that holds an object; anything else (unreadable, unparseable, a bare value) is null. */
 function readJson(file: string): Record<string, unknown> | null {
-  try {
-    const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
+  const parsed = readJsonSafe<unknown>(file);
+  return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
 }
 
 function readDirNames(dir: string): string[] {

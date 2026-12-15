@@ -38,6 +38,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { newestLanding } from "./landing-record.js";
+import { realPathOrResolved, shellQuoteIfNeeded } from "./runtime-helpers.js";
 import { worktreeBranchFor } from "./worktree.js";
 import type { GitRunner } from "./worktree-footprint.js";
 
@@ -86,6 +87,17 @@ export function currentBranch(git: GitRunner, root: string): string | null {
  */
 export const MAESTRO_STATE_DIRS: readonly string[] = [".claude/maestro-tasks/", ".claude/epics/"];
 
+/** A path in the form git names it: forward slashes, no leading `./`. */
+function repoPathForm(p: string): string {
+  return p.replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+/** `projectPrefix` as the start of a repo path: `""` at the top level, else `"sub/proj/"` (one slash). */
+function scopeOf(projectPrefix: string): string {
+  const prefix = repoPathForm(projectPrefix).replace(/\/*$/, "");
+  return prefix ? `${prefix}/` : "";
+}
+
 /**
  * True iff `rel` (forward slashes, relative to the git top level) is under one of
  * `MAESTRO_STATE_DIRS` of the project at `projectPrefix` below the top level (`""` when the project
@@ -93,9 +105,8 @@ export const MAESTRO_STATE_DIRS: readonly string[] = [".claude/maestro-tasks/", 
  * paths from the top level, so a project below it must be matched with its prefix.
  */
 export function isMaestroStatePath(rel: string, projectPrefix = ""): boolean {
-  const p = rel.replace(/\\/g, "/").replace(/^\.\//, "");
-  const prefix = projectPrefix.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/*$/, "");
-  const scoped = prefix ? `${prefix}/` : "";
+  const p = repoPathForm(rel);
+  const scoped = scopeOf(projectPrefix);
   return MAESTRO_STATE_DIRS.some((d) => p.startsWith(`${scoped}${d}`) || `${p}/` === `${scoped}${d}`);
 }
 
@@ -142,10 +153,20 @@ export function dirtyTrackedPaths(git: GitRunner, root: string): string[] | null
  * `dirtyTrackedPaths` uses), Maestro's state files excepted.
  */
 export function untrackedPaths(git: GitRunner, root: string): string[] {
-  const r = git(root, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z"]);
-  if (!r.ok) return [];
+  const listed = untrackedFiles(git, root);
+  if (!listed) return [];
   const prefix = projectPrefixFor(git, root);
-  return r.out.split("\0").filter((rel) => rel !== "" && !isMaestroStatePath(rel, prefix));
+  return listed.filter((rel) => !isMaestroStatePath(rel, prefix));
+}
+
+/**
+ * `213`: the one untracked listing, `git ls-files --others --exclude-standard --full-name -z` run in
+ * `cwd`: untracked, not ignored files as repo paths (relative to the git top level), empty names
+ * dropped. `extra` is appended (more flags, or `--` and pathspecs). Null when git fails.
+ */
+export function untrackedFiles(git: GitRunner, cwd: string, extra: readonly string[] = []): string[] | null {
+  const r = git(cwd, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z", ...extra]);
+  return r.ok ? r.out.split("\0").filter((rel) => rel !== "") : null;
 }
 
 // ── bookkeeping the main checkout carries (`209`) ───────────────────────────
@@ -163,10 +184,9 @@ const REVIEW_BRIEF = /(?:^|\/)[^/]+\.review(?:-\d+)?\.md$/;
 
 /** Whether the repo path `rel` is bookkeeping (see `BOOKKEEPING_DIRS`) of the project at `projectPrefix`. */
 export function isBookkeepingPath(rel: string, projectPrefix: string, trackerRel: string): boolean {
-  const p = rel.replace(/\\/g, "/").replace(/^\.\//, "");
+  const p = repoPathForm(rel);
   if (p === trackerRel) return true;
-  const prefix = projectPrefix.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/*$/, "");
-  const scoped = prefix ? `${prefix}/` : "";
+  const scoped = scopeOf(projectPrefix);
   // `212`: a task's review brief (`<task>.review.md`, `<task>.review-N.md`) is bookkeeping; the task file itself is not.
   if (REVIEW_BRIEF.test(p) && p.startsWith(`${scoped}.claude/maestro-tasks/`)) return true;
   return BOOKKEEPING_DIRS.some((d) => p.startsWith(`${scoped}${d}`));
@@ -178,8 +198,7 @@ export function isBookkeepingPath(rel: string, projectPrefix: string, trackerRel
  */
 export function bookkeepingChanges(git: GitRunner, top: string, projectPrefix: string, trackerRel: string): string[] {
   const dirty = git(top, [...REPO_DIFF_NAMES, "HEAD", "--"]);
-  const fresh = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z"]);
-  const names = [dirty, fresh].flatMap((r) => (r.ok ? r.out.split("\0") : []));
+  const names = [...(dirty.ok ? dirty.out.split("\0") : []), ...(untrackedFiles(git, top) ?? [])];
   return [...new Set(names.map((rel) => rel.trim()).filter((rel) => rel !== ""))]
     .filter((rel) => isBookkeepingPath(rel, projectPrefix, trackerRel))
     .sort();
@@ -302,11 +321,7 @@ export function pathsChangedBetween(git: GitRunner, root: string, from: string, 
  * `--no-overwrite-ignore` git overwrites an ignored local file without asking (`192`).
  */
 export function switchCommandFor(root: string, branch: string): string {
-  return `! git -C ${shellQuote(root)} switch --no-overwrite-ignore ${shellQuote(branch)}`;
-}
-
-export function shellQuote(s: string): string {
-  return /^[A-Za-z0-9_./@:=+-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
+  return `! git -C ${shellQuoteIfNeeded(root)} switch --no-overwrite-ignore ${shellQuoteIfNeeded(branch)}`;
 }
 
 // ── local changes the merge would overwrite (`173`) ─────────────────────────
@@ -325,15 +340,11 @@ export function gitTopLevel(git: GitRunner, root: string): string {
 export function trackerRelPath(top: string, projectRoot: string): string {
   // Both resolved: git prints the top level with symlinks resolved (a temp dir on macOS), and the
   // project root may still carry them.
-  const real = (p: string) => {
-    try {
-      return fs.realpathSync(p);
-    } catch {
-      return path.resolve(p);
-    }
-  };
   return path
-    .relative(real(top), path.join(real(projectRoot), ".claude", "maestro-tasks", "status.json"))
+    .relative(
+      realPathOrResolved(top),
+      path.join(realPathOrResolved(projectRoot), ".claude", "maestro-tasks", "status.json")
+    )
     .split(path.sep)
     .join("/");
 }

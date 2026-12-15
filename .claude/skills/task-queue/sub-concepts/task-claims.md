@@ -101,6 +101,8 @@ session, below), the orchestrator runs
   when the code runs from inside a worktree — `mainCheckoutRoot(dir)` reads a linked worktree's
   `.git` file (`gitdir: <main>/.git/worktrees/<name>`) to find it. It exists twice, by hand:
   `worktree.ts` and `maestro-tasks.cjs` (which `tasksDirFor` goes through). Change one, change both.
+  `install.ts`'s `realMainCheckoutRoot` is a different function on purpose (`213`): it asks git for the
+  common directory and resolves symlinks. Do not merge the two.
 - **Always a worktree for an epic task or a container (`184`).** A task whose `status.json` entry has
   an `epic`, and any run inside a worker container (`MAESTRO_WORKER_RUNTIME=docker`, also for
   `freeform-check`), gets a worktree even with no other live session: the epic manager never claims a

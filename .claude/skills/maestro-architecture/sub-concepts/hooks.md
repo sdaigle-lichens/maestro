@@ -163,7 +163,7 @@ and exits when the project registers the hook, so only the project copy runs.
 
 ## Shipped-script trust rule and the refusal text (`260`)
 
-The approval guard reads a script an interpreter runs and judges its text (`228`). The plugin's own scripts that hold the protected strings (the epic CLI, the sandbox script, the installer) are exempt, by one rule, stated in `core/approval-guard.ts` above `sourceScriptFolders`: **a file a session can write is never trusted by its name or its location alone.** A file run counts as the plugin's own only when its text is byte-identical to a trusted copy AND it sits in a trusted place:
+The approval guard reads a script an interpreter runs and judges its text (`228`), and the text a shell reads from stdin (piped text, heredocs, `-s`; `213`, see `guard-design`). The plugin's own scripts that hold the protected strings (the epic CLI, the sandbox script, the installer) are exempt, by one rule, stated in `core/approval-guard.ts` above `sourceScriptFolders`: **a file a session can write is never trusted by its name or its location alone.** A file run counts as the plugin's own only when its text is byte-identical to a trusted copy AND it sits in a trusted place:
 
 | Place | Trusted when |
 | --- | --- |

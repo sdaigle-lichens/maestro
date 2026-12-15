@@ -18,6 +18,8 @@ import {
   resolveManagerApproval,
 } from "./manager-approval.js";
 import type { MaestroConfigV3 } from "./types.js";
+import { readJsonSafe } from "./config.js";
+import { gitdirOf, realPathOrResolved, shellQuoteAlways } from "./runtime-helpers.js";
 import { worktreeBranchFor, worktreePathFor } from "./worktree.js";
 import {
   CONTAINER_HERDR_HOOK,
@@ -26,6 +28,7 @@ import {
   herdrHookSettings,
   herdrStateScript,
 } from "./worker-herdr-relay.js";
+import type { StatusLineSetting } from "./worker-status-line.js";
 
 export type WorkerRuntime = "host" | "docker";
 
@@ -147,10 +150,8 @@ export function containerGitConfigArgs(): string[] {
 export function worktreeAdminDir(repoRoot: string, worktreePath: string | null): string | null {
   if (!worktreePath) return null;
   try {
-    const text = fs.readFileSync(path.join(worktreePath, ".git"), "utf8");
-    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
-    if (!m) return null;
-    const dir = path.resolve(worktreePath, m[1] as string);
+    const dir = gitdirOf(worktreePath);
+    if (!dir) return null;
     const parent = path.join(repoRoot, WORKTREES_ADMIN_PATH);
     if (path.dirname(dir) !== parent || path.basename(dir) !== path.basename(worktreePath)) return null;
     if (!fs.statSync(dir).isDirectory()) return null;
@@ -343,11 +344,6 @@ export function refreshRuntimeWords(env: Record<string, string | undefined> = pr
   );
 }
 
-/** POSIX single-quote a value. */
-export function shellQuote(value: string): string {
-  return `'${value.replace(/'/g, `'\\''`)}'`;
-}
-
 /**
  * The one reader of `worker_runtime`: `docker` only for the exact string "docker" (trimmed,
  * case-insensitive); everything else, including absent, blank, unknown or a wrong-version config,
@@ -431,9 +427,9 @@ export function resolveCodeModeModel(model: string | undefined): CodeModeModelRe
  */
 export function dockerLaunchCommandFor(name: string, filename: string, model?: string, resume = false): string {
   const rel = path.posix.join(".claude", "maestro-tasks", path.basename(filename));
-  const flag = model?.trim() ? ` --model ${shellQuote(model.trim())}` : "";
+  const flag = model?.trim() ? ` --model ${shellQuoteAlways(model.trim())}` : "";
   // `188`: `--resume` makes the launcher start `claude --resume <session id>` from the worker's kept transcript.
-  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuote(name)}${resume ? " --resume" : ""}${flag} ${shellQuote(rel)}`;
+  return `node ${WORKER_RUNTIME_SCRIPT} run --name ${shellQuoteAlways(name)}${resume ? " --resume" : ""}${flag} ${shellQuoteAlways(rel)}`;
 }
 
 // ------------------------------------------------------------------ the kept transcript (`188`)
@@ -822,7 +818,7 @@ function workspacePatterns(root: string): string[] {
   } catch {
     // not a pnpm workspace: fall through to package.json
   }
-  const pkg = readJsonFile(path.join(root, "package.json")) as { workspaces?: unknown } | null;
+  const pkg = readJsonSafe(path.join(root, "package.json")) as { workspaces?: unknown } | null;
   const ws = pkg?.workspaces;
   const list = Array.isArray(ws) ? ws : isJsonObject(ws) && Array.isArray(ws.packages) ? ws.packages : [];
   return list.filter((x): x is string => typeof x === "string");
@@ -865,7 +861,7 @@ export function workspaceModuleDirs(root: string): string[] {
 
 /** `216`: the package manager of a worktree: package.json `packageManager`, else the lockfile, else null. */
 export function worktreePackageManager(root: string): "pnpm" | "yarn" | "npm" | null {
-  const pkg = readJsonFile(path.join(root, "package.json")) as Record<string, unknown> | null;
+  const pkg = readJsonSafe(path.join(root, "package.json")) as Record<string, unknown> | null;
   const pm = parsePackageManager(pkg?.packageManager)?.split("@")[0];
   if (pm === "pnpm" || pm === "yarn" || pm === "npm") return pm;
   if (fs.existsSync(path.join(root, "pnpm-lock.yaml"))) return "pnpm";
@@ -981,6 +977,8 @@ export interface RunArgsInput {
    * project as a label, so `prune` keeps the services of a worker that still runs. Absent changes nothing.
    */
   services?: { project: string; network: string; names: readonly string[] } | null;
+  /** `283`: the host user's status line (`hostStatusLine`), added to the launch-time settings. Absent changes nothing. */
+  statusLine?: StatusLineSetting | null;
 }
 
 /**
@@ -988,14 +986,18 @@ export interface RunArgsInput {
  * container, which only sees the image and its mounts, so it is turned off here. `186`: the read
  * block cannot be turned off this way (a `true` in any settings file wins), so the mounted settings
  * copies drop it instead; the task worktree, a sibling of the repository, is added as a working
- * directory so reading and working in it does not prompt.
+ * directory so reading and working in it does not prompt. `283`: `statusLine` is the host user's, as it is.
  */
-export function containerSettingsOverride(worktreePath: string | null): string {
+export function containerSettingsOverride(
+  worktreePath: string | null,
+  statusLine: StatusLineSetting | null = null
+): string {
   return JSON.stringify({
     ...(worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {}),
     sandbox: { enabled: false },
     // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE).
     hooks: herdrHookSettings(),
+    ...(statusLine ? { statusLine } : {}),
   });
 }
 
@@ -1053,7 +1055,10 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   for (const m of o.mounts) args.push("-v", mountArg(m));
   // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
   // settings override).
-  const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, path.basename(o.taskRel)));
+  const settings = containerSettingsOverride(
+    worktreeMountPath(o.repoRoot, path.basename(o.taskRel)),
+    o.statusLine ?? null
+  );
   args.push("-w", o.repoRoot, o.tag, "claude");
   // `188`: a resumed session keeps its id, so its worktree pointer and claim match again; the task
   // prompt is not sent twice.
@@ -1172,26 +1177,18 @@ function isSettingPath(value: string): boolean {
   return path.isAbsolute(value) || value.startsWith("~/");
 }
 
-function realOr(p: string): string {
-  try {
-    return fs.realpathSync(p);
-  } catch {
-    return path.resolve(p);
-  }
-}
-
 /**
  * `285`: the reason `p` may not hold secrets, or null: it is the repository or inside it, inside one of
  * `worktrees`, or inside any `<repo>-task-<n>` sibling (a task worktree, registered or not). Symlinks are
  * resolved where the path exists.
  */
 export function protectedPathReason(p: string, repoRoot: string, worktrees: readonly string[] = []): string | null {
-  const real = realOr(p);
+  const real = realPathOrResolved(p);
   const inside = (root: string) => real === root || real.startsWith(root.endsWith(path.sep) ? root : root + path.sep);
-  const repo = realOr(repoRoot);
+  const repo = realPathOrResolved(repoRoot);
   if (inside(repo)) return `is inside the repository ${repo}`;
   for (const wt of worktrees) {
-    const r = realOr(wt);
+    const r = realPathOrResolved(wt);
     if (inside(r)) return `is inside the task worktree ${r}`;
   }
   const first = path.relative(path.dirname(repo), real).split(path.sep)[0] ?? "";
@@ -1774,7 +1771,7 @@ export interface Toolchain {
   playwright: string | null;
   /** Browsers named by the project's vitest config (`chromium`, `firefox`, `webkit`). */
   browsers: string[];
-  /** Extra apt packages the `verify_command` names (`make`). Python3 is always installed. */
+  /** Extra apt packages the `verify_command` names (`make`). Python3 and jq are always installed. */
   apt: string[];
   /** `216`: the project has a justfile, so its verification (`just verify`) needs `just` in the image. */
   just: boolean;
@@ -2334,12 +2331,12 @@ function projectPackageDirs(root: string): string[] {
  * package.json beside that config.
  */
 export function detectToolchain(projectRoot: string, verifyCommand?: string | null): Toolchain {
-  const rootPkg = readJsonFile(path.join(projectRoot, "package.json")) as Record<string, unknown> | null;
+  const rootPkg = readJsonSafe(path.join(projectRoot, "package.json")) as Record<string, unknown> | null;
   const packageManager = parsePackageManager(rootPkg?.packageManager);
   let playwright: string | null = null;
   const browsers = new Set<string>();
   for (const dir of projectPackageDirs(projectRoot)) {
-    const pkg = readJsonFile(path.join(dir, "package.json")) as Record<string, Record<string, unknown>> | null;
+    const pkg = readJsonSafe(path.join(dir, "package.json")) as Record<string, Record<string, unknown>> | null;
     const version = pinnedVersion(pkg?.devDependencies?.playwright ?? pkg?.dependencies?.playwright);
     let entries: string[];
     try {
@@ -2582,7 +2579,7 @@ function toolchainOf(spec: ImageSpec): Toolchain {
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 11,
+    layout: 12,
     // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
     // to them must change the tag. Hashed to keep the label small.
     managedSettings: crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
@@ -2838,14 +2835,6 @@ export function installedPluginsJsonFor(pins: PluginPin[]): string {
   return `${JSON.stringify({ version: 2, plugins }, null, 2)}\n`;
 }
 
-function readJsonFile(p: string): unknown {
-  try {
-    return JSON.parse(fs.readFileSync(p, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
 export interface GatherInput {
   home: string;
   uid: number;
@@ -2881,19 +2870,19 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
   // `176`: the user's own enabled plugins count too. The worker session loads them exactly like the
   // host session does (on this machine `maestro@maestro` supplies the workflow's agents and skills).
   const userPlugins = [
-    ...new Set(carried(enabledPluginIds(readJsonFile(path.join(g.home, ".claude", "settings.json"))))),
+    ...new Set(carried(enabledPluginIds(readJsonSafe(path.join(g.home, ".claude", "settings.json"))))),
   ].sort();
   const ids = [
-    ...carried(enabledPluginIds(readJsonFile(path.join(projectRoot, ".claude", "settings.json")))),
-    ...carried(enabledPluginIds(readJsonFile(path.join(projectRoot, ".claude", "settings.local.json")))),
+    ...carried(enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.json")))),
+    ...carried(enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.local.json")))),
     ...userPlugins,
   ];
-  const installed = readJsonFile(path.join(g.home, ".claude", "plugins", "installed_plugins.json"));
+  const installed = readJsonSafe(path.join(g.home, ".claude", "plugins", "installed_plugins.json"));
   const pinned = pinPlugins(ids, installed);
   // An install whose files are gone cannot be copied into the image: refuse it like an absent one.
   const pins = pinned.pins.filter((p) => fs.existsSync(p.installPath));
   const missing = [...pinned.missing, ...pinned.pins.filter((p) => !pins.includes(p)).map((p) => p.id)].sort();
-  const known = readJsonFile(path.join(g.home, ".claude", "plugins", "known_marketplaces.json"));
+  const known = readJsonSafe(path.join(g.home, ".claude", "plugins", "known_marketplaces.json"));
   const marketplaces: MarketplacePin[] = [];
   for (const name of [...new Set(pins.map((p) => pluginParts(p.id).marketplace))].sort()) {
     const entry = known && typeof known === "object" ? (known as Record<string, unknown>)[name] : undefined;
@@ -2954,8 +2943,9 @@ export function dockerfileFor(spec: ImageSpec): string {
   });
   if (!image.ok) throw new Error(image.message);
   const rustApt = image.setting.rust ? ["curl", "gcc", "libc6-dev"] : [];
+  // `283`: jq is what an inline status line command usually parses its input with.
   const apt = [
-    ...new Set(["git", "ca-certificates", "bash", "python3", ...tc.apt, ...rustApt, ...image.setting.apt]),
+    ...new Set(["git", "ca-certificates", "bash", "python3", "jq", ...tc.apt, ...rustApt, ...image.setting.apt]),
   ].join(" ");
   // `262`: rustup at that exact version (cargo comes with it), system-wide so the worker user finds it.
   const rust = image.setting.rust
@@ -3026,10 +3016,12 @@ export function dockerfileFor(spec: ImageSpec): string {
  * settings do not enable. The launcher runs it in the image (`sh -c`) before starting a worker.
  */
 export function imagePluginProbe(spec: ImageSpec): string {
-  const lines = spec.plugins.map((p) => `[ -d ${shellQuote(containerPluginPath(p))} ] || echo ${shellQuote(p.id)}`);
+  const lines = spec.plugins.map(
+    (p) => `[ -d ${shellQuoteAlways(containerPluginPath(p))} ] || echo ${shellQuoteAlways(p.id)}`
+  );
   for (const id of spec.userPlugins ?? [])
     lines.push(
-      `grep -q ${shellQuote(`"${id}": true`)} ${CONTAINER_HOME}/.claude/settings.json || echo ${shellQuote(id)}`
+      `grep -q ${shellQuoteAlways(`"${id}": true`)} ${CONTAINER_HOME}/.claude/settings.json || echo ${shellQuoteAlways(id)}`
     );
   return `${lines.join("; ")}${lines.length ? "" : ":"}`;
 }

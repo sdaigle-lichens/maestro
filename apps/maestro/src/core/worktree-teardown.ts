@@ -14,8 +14,9 @@
 // The git runner and the spawn are INJECTED (a core module may not import `child_process`).
 
 import path from "node:path";
-import { defaultBranch, shellQuote } from "./landing-guards.js";
+import { defaultBranch } from "./landing-guards.js";
 import { readLandingSettings, resolveLandingSettings } from "./landing.js";
+import { shellQuoteIfNeeded } from "./runtime-helpers.js";
 import type { GitRunner } from "./worktree-footprint.js";
 
 // ── the runner for the project's `landing` commands ─────────────────────────
@@ -122,7 +123,7 @@ export function trustedTeardownCommand(git: GitRunner, projectDir: string, ref: 
 
 /** `{path}` replaced by the worktree's absolute path, quoted for the shell where it needs it. */
 export function teardownCommandFor(command: string, worktree: string): string {
-  return command.split("{path}").join(shellQuote(worktree));
+  return command.split("{path}").join(shellQuoteIfNeeded(worktree));
 }
 
 export function teardownEnv(worktree: string, branch: string, task: string | null): Record<string, string> {
@@ -131,13 +132,13 @@ export function teardownEnv(worktree: string, branch: string, task: string | nul
 
 /** The `!` command that reruns the teardown by hand. `sh -c` so the variables reach every part of a compound command. */
 export function teardownRerun(command: string, env: Record<string, string>): string {
-  const vars = Object.entries(env).map(([k, v]) => `${k}=${v ? shellQuote(v) : "''"}`);
-  return `! ${vars.join(" ")} sh -c ${shellQuote(command)}`;
+  const vars = Object.entries(env).map(([k, v]) => `${k}=${v ? shellQuoteIfNeeded(v) : "''"}`);
+  return `! ${vars.join(" ")} sh -c ${shellQuoteIfNeeded(command)}`;
 }
 
 /** The host command that deletes a task branch once its worktree is gone. */
 export function branchDeleteCommand(root: string, branch: string, flag: "-d" | "-D" = "-d"): string {
-  return `! git -C ${shellQuote(root)} branch ${flag} ${shellQuote(branch)}`;
+  return `! git -C ${shellQuoteIfNeeded(root)} branch ${flag} ${shellQuoteIfNeeded(branch)}`;
 }
 
 // ── the teardown of one worktree ────────────────────────────────────────────
@@ -184,7 +185,7 @@ export function tearDownWorktree(input: TeardownInput): TeardownOutcome {
       note:
         `kept worktree ${worktree} and branch ${branch}: the project's worktree teardown runs on the host only, and needs the worktree's files. ` +
         `Run on the host from ${root}, in this order:\n  ${rerun}\n` +
-        `  ! git -C ${shellQuote(root)} worktree remove ${shellQuote(worktree)}\n` +
+        `  ! git -C ${shellQuoteIfNeeded(root)} worktree remove ${shellQuoteIfNeeded(worktree)}\n` +
         `  ${branchDeleteCommand(root, branch, input.branchFlag)}`,
     };
 

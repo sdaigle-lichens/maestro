@@ -1207,11 +1207,16 @@
     }
   },
   "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "212-landing-a-task-asks-for-one-merge-approval-and-at-most-one-command-with-the-merge-sequence-owned-by-the-land-the-task-skill.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "a2649bb467dd2ca0b5048f3e0d0486a81f57900b",
+      "at": "2026-12-15T13:24:40.927Z"
+    }
   },
   "214-cut-the-unit-suite-s-wall-time-by-testing-logic-in-process-and-spawning-each-script-only-to-prove-it-runs.md": {
     "status": "done",
@@ -1856,9 +1861,14 @@
     }
   },
   "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "c7193aacf0d292179c767dbc0c4f57ba3825196b",
+      "at": "2026-12-15T12:41:23.485Z"
+    }
   },
   "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md": {
     "status": "ready",
@@ -2178,5 +2188,10 @@
       "sha": "e197e6fc0e9777aa11b7ffde5402a8896d79c400",
       "at": "2026-12-15T01:04:37.580Z"
     }
+  },
+  "316-the-approval-guard-reads-the-script-a-shell-actually-runs-however-that-script-is-handed-to-it-and-the-task-validator-writes-its-tracker-atomically.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
   }
 }

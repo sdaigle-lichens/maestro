@@ -39,8 +39,8 @@ __export(maestro_agent_fork_exports, {
 module.exports = __toCommonJS(maestro_agent_fork_exports);
 
 // src/core/agent-fork.ts
-var import_node_fs7 = __toESM(require("node:fs"), 1);
-var import_node_path11 = __toESM(require("node:path"), 1);
+var import_node_fs8 = __toESM(require("node:fs"), 1);
+var import_node_path12 = __toESM(require("node:path"), 1);
 
 // ../../packages/claude-fs/src/config/directories.ts
 var import_node_path = __toESM(require("node:path"), 1);
@@ -516,13 +516,19 @@ async function findAgentFile(projectRoot, bundledDir, agentName) {
 var FRONTMATTER = /^---\s*\n([\s\S]*?)\n---/;
 
 // src/core/agent-fork-record.ts
-var import_node_fs6 = __toESM(require("node:fs"), 1);
-var import_node_path10 = __toESM(require("node:path"), 1);
+var import_node_fs7 = __toESM(require("node:fs"), 1);
+var import_node_path11 = __toESM(require("node:path"), 1);
 
 // src/core/shared-stamp.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_path10 = __toESM(require("node:path"), 1);
+
+// src/core/runtime-helpers.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path9 = __toESM(require("node:path"), 1);
+
+// src/core/shared-stamp.ts
 function sha256(data) {
   return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
 }
@@ -530,7 +536,7 @@ function sha256(data) {
 // src/core/agent-fork-record.ts
 var AGENT_FORKS_FILENAME = "agent-forks.json";
 function agentForksPath(projectRoot) {
-  return import_node_path10.default.join(projectRoot, ".claude", AGENT_FORKS_FILENAME);
+  return import_node_path11.default.join(projectRoot, ".claude", AGENT_FORKS_FILENAME);
 }
 function isUsableRecord(value) {
   if (!value || typeof value !== "object") return false;
@@ -540,7 +546,7 @@ function isUsableRecord(value) {
 function readAgentForks(projectRoot) {
   let parsed;
   try {
-    parsed = JSON.parse(import_node_fs6.default.readFileSync(agentForksPath(projectRoot), "utf8"));
+    parsed = JSON.parse(import_node_fs7.default.readFileSync(agentForksPath(projectRoot), "utf8"));
   } catch {
     return {};
   }
@@ -553,8 +559,8 @@ function readAgentForks(projectRoot) {
 }
 function writeAllForks(projectRoot, all) {
   const file = agentForksPath(projectRoot);
-  import_node_fs6.default.mkdirSync(import_node_path10.default.dirname(file), { recursive: true });
-  import_node_fs6.default.writeFileSync(file, JSON.stringify(all, null, 2) + "\n", "utf8");
+  import_node_fs7.default.mkdirSync(import_node_path11.default.dirname(file), { recursive: true });
+  import_node_fs7.default.writeFileSync(file, JSON.stringify(all, null, 2) + "\n", "utf8");
 }
 function writeAgentForkRecord(projectRoot, record) {
   const all = readAgentForks(projectRoot);
@@ -626,16 +632,16 @@ async function forkAgent(projectRoot, bundledDir, bundledPluginVersion, agentNam
   if (!KEBAB_CASE.test(targetName)) {
     throw new Error("Use kebab-case: lowercase letters, numbers, and dashes.");
   }
-  const dir = import_node_path11.default.join(projectRoot, ".claude", "agents");
-  import_node_fs7.default.mkdirSync(dir, { recursive: true });
-  const targetFile = import_node_path11.default.join(dir, `${targetName}.md`);
+  const dir = import_node_path12.default.join(projectRoot, ".claude", "agents");
+  import_node_fs8.default.mkdirSync(dir, { recursive: true });
+  const targetFile = import_node_path12.default.join(dir, `${targetName}.md`);
   const renamed = targetName !== agentName;
-  if (renamed && import_node_fs7.default.existsSync(targetFile)) {
+  if (renamed && import_node_fs8.default.existsSync(targetFile)) {
     throw new Error(`"${targetName}" already exists in this project's .claude/agents/.`);
   }
-  const templateBody = import_node_fs7.default.readFileSync(ref.file, "utf8");
+  const templateBody = import_node_fs8.default.readFileSync(ref.file, "utf8");
   const contents = renamed ? renameAgentInFrontmatter(templateBody, targetName) : templateBody;
-  import_node_fs7.default.writeFileSync(targetFile, contents, "utf8");
+  import_node_fs8.default.writeFileSync(targetFile, contents, "utf8");
   if (renamed) copyAgentAttributeRows(agentName, targetName, projectRoot, storeDbPaths);
   const record = {
     agentName: targetName,
