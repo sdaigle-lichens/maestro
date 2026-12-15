@@ -2023,7 +2023,11 @@
       "295-full-test-runs-take-turns-across-the-host-and-every-worker-container.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "32557f827550b5445fd39e2f26cf9da5b77a442d",
+      "at": "2026-12-15T17:18:58.423Z"
+    }
   },
   "300-a-subagent-always-sees-its-hand-off-and-handoff-routes-whatever-the-size-of-its-starting-context.md": {
     "status": "done",
