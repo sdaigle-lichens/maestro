@@ -1507,7 +1507,7 @@
       "id": "frontend",
       "syncedFrom": {
         "version": 5,
-        "hash": "aeddaedc9e51a6eeddd5de3a0dd10d3dc426758a50b402b465d553d14c722e61"
+        "hash": "30355acc4b09a46dcfeafe140803fb585b862d516b7fc3a0fdb0c2545c4c628e"
       }
     },
     "scribe": {
@@ -1543,8 +1543,8 @@
     "test/reviewer": {
       "id": "test/reviewer",
       "syncedFrom": {
-        "version": 5,
-        "hash": "6cb1a176da96f8d277d9c7d52a9a7843b51eadc35e831cc3c1579eb11f42b7bf"
+        "version": 6,
+        "hash": "4370543a73a4e07f2192ae2af18969626bd14e8ad89de0d2cae19ee2ce3ab4bd"
       }
     },
     "reviewer/scribe": {
