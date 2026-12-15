@@ -340,24 +340,6 @@
       "hash_seen": "7aa31db5d040ff972510924bc021af6e330280461d1059d45cad4cc4be61bc49"
     },
     {
-      "_key": "2c90427c9243fc93988a0ab3ba884751",
-      "purpose": "Returns the real root of the main checkout for a project: the parent of the git common dir, so an install run from a linked worktree still names the main checkout; otherwise the project root itself. Symlinks are resolved.",
-      "inputs": [
-        "projectRoot: the project folder"
-      ],
-      "outputs": [
-        "the main checkout's real root path"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "project-local-install",
-        "symlink-safe-paths"
-      ],
-      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
-      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
-    },
-    {
       "_key": "2d95c11ad17881f49fe2e3885991724e",
       "purpose": "Returns every sandbox entry a manager needs to finish a Docker worker and prune its images: the workers cache folder and the worker-modules folder, which go in both the read and write lists because a recursive delete must read the tree.",
       "inputs": [
@@ -497,6 +479,24 @@
       "tags": [],
       "sig_seen": "function readJson(file: string): Record<string, unknown> | null",
       "hash_seen": "439e7ece8c767bf9495b38ea7533f8c7072fc42b04bad6c62afc529cb0daeff5"
+    },
+    {
+      "_key": "3ad9b2034f8016e07b8e89bdabb87380",
+      "purpose": "Returns the real root of the main checkout for a project: the parent of the git common dir, so an install run from a linked worktree still names the main checkout; otherwise the project root itself. Symlinks are resolved.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "the main checkout's real root path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-local-install",
+        "symlink-safe-paths"
+      ],
+      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
+      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
     },
     {
       "_key": "3b612a027a21f74c5e0579429218c07c",

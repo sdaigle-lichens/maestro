@@ -66,3 +66,9 @@ Item 1 note (n033): inside a container the main process is often pid 1; check th
 Extra acceptance criteria: worktree.ts has no private copy of the always-quote helper or of the gitdir read, and a search finds one definition of each; no new sha256 helper; session titles resolve under a `~`-prefixed `CLAUDE_CONFIG_DIR`.
 
 Extra touched surfaces: `merge-trust.ts`, `session-title.ts`, `user-settings-files.ts`. Overlap: 307 already merged (no order needed); the version and libs overlap every open plugin task, whoever merges second brings in main, rebuilds and takes the next patch.
+
+## User decisions (2026-12-14, during the run)
+
+- **Pipe gap closed here (one deliberate verdict change).** The approval guard's general check did not read text piped into a bare shell (`echo "<approve>" | bash`, `sh`, `bash -s`, `sh -s`), while the landing check did. Pre-existing gap; the user chose to close it in this task: the general check reads piped shell input like the landing check. It only adds a deny; every existing guard test still passes unchanged, and the done report names it.
+- **"Caught by both" reading.** The general check never judges `git commit` (it judges the approve, the recorder and the key). The criterion is met when the landing check catches the hidden commit and the general check catches the hidden approve through the same five wrappers (sh -c, eval, heredoc, pipe, command substitution).
+- **pid rule (manager m059).** pid <= 1 (and non-integer) is dead everywhere, worker-lock included (a behaviour change for worker-lock; name it in the done report).

@@ -139,6 +139,23 @@
       "hash_seen": "f3a2b3a6694a3508f6e07562f8aa598a9a9a678055611fdae1d77be50888a707"
     },
     {
+      "_key": "2f6c2074912dcca19f2047b17202c6a9",
+      "purpose": "Resolves the main checkout's real root as the parent of git's common dir, so an install run from a linked worktree still names the main checkout; falls back to the realpath of projectRoot.",
+      "inputs": [
+        "projectRoot: the project folder"
+      ],
+      "outputs": [
+        "absolute path of the main checkout"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
+      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
+    },
+    {
       "_key": "31840810ba7d95abb2747becae264816",
       "purpose": "Concatenates the workers cache and worker-modules entries: every folder a sandboxed manager must read and write to finish a Docker worker and prune its images.",
       "inputs": [
@@ -453,23 +470,6 @@
       ],
       "sig_seen": "function addSandboxAllowRead(settings: Settings, entries: string[]): string[]",
       "hash_seen": "0a6f5bf5ca726f4e138f87201bff36b085b2a46d2fda5a603573d9d545cde289"
-    },
-    {
-      "_key": "9769a7222eaf05b5df688a9a5b023300",
-      "purpose": "Resolves the main checkout's real root as the parent of git's common dir, so an install run from a linked worktree still names the main checkout; falls back to the realpath of projectRoot.",
-      "inputs": [
-        "projectRoot: the project folder"
-      ],
-      "outputs": [
-        "absolute path of the main checkout"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree"
-      ],
-      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
-      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
     },
     {
       "_key": "9817261c18043f93f05cb186a84eb718",
