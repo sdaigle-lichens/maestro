@@ -5,9 +5,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { pathsChangedBetween, unwritablePaths, type GitRunner } from "./landing-guards.js";
-
-const quote = (s: string) => (/^[A-Za-z0-9_./@:=+-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
+import { pathsChangedBetween, unwritablePaths, untrackedFiles, type GitRunner } from "./landing-guards.js";
+import { shellQuoteIfNeeded } from "./runtime-helpers.js";
 
 /** The literal pathspec git needs for a top-relative repo path, whatever the cwd. */
 const literal = (paths: string[]) => paths.map((p) => `:(top,literal)${p}`);
@@ -48,7 +47,7 @@ export function checkRebaseWritable(
   if (rewrites === null) return { ok: false, blocked: null, unreadable: true };
   const blocked = unwritablePaths(top, rewrites);
   if (!blocked.length) return { ok: true };
-  return { ok: false, blocked, command: `! git -C ${quote(checkout)} rebase ${quote(onto)}` };
+  return { ok: false, blocked, command: `! git -C ${shellQuoteIfNeeded(checkout)} rebase ${shellQuoteIfNeeded(onto)}` };
 }
 
 /** A worktree's state before a rebase: enough to tell afterwards whether git changed anything. */
@@ -60,11 +59,6 @@ export interface RebaseSnapshot {
   untracked: string[];
   /** No staged or unstaged change to a tracked file. */
   clean: boolean;
-}
-
-function untrackedIn(git: GitRunner, top: string): string[] {
-  const r = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z"]);
-  return r.ok ? r.out.split("\0").filter(Boolean) : [];
 }
 
 function trackedClean(git: GitRunner, top: string): boolean {
@@ -80,7 +74,7 @@ export function snapshotForRebase(git: GitRunner, top: string): RebaseSnapshot |
   return {
     headRef: ref.ok && ref.out.trim() ? ref.out.trim() : null,
     head: head.out.trim(),
-    untracked: untrackedIn(git, top),
+    untracked: untrackedFiles(git, top) ?? [],
     clean: trackedClean(git, top),
   };
 }
@@ -109,7 +103,7 @@ function differences(git: GitRunner, top: string, before: RebaseSnapshot, rebasi
     const files = status.out.split("\n").filter(Boolean);
     out.push(`${files.length} tracked file(s) differ from HEAD (e.g. ${files[0]?.trim()})`);
   }
-  const extra = untrackedIn(git, top).filter((rel) => !before.untracked.includes(rel));
+  const extra = (untrackedFiles(git, top) ?? []).filter((rel) => !before.untracked.includes(rel));
   if (extra.length) out.push(`${extra.length} untracked file(s) git left behind (e.g. ${extra[0]})`);
   return out;
 }
@@ -142,7 +136,7 @@ export function restoreAfterFailedRebase(
       if (!nowRef.ok || nowRef.out.trim() !== before.headRef) git(top, ["switch", "--force", branch]);
     }
     git(top, ["reset", "--hard", "--quiet", before.head, "--"]);
-    const extra = untrackedIn(git, top).filter((rel) => !before.untracked.includes(rel));
+    const extra = (untrackedFiles(git, top) ?? []).filter((rel) => !before.untracked.includes(rel));
     if (extra.length) git(top, ["clean", "-f", "-q", "--", ...literal(extra)]);
     remaining = differences(git, top, before, stillRebasing());
   }

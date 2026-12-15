@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { claimPathFor } from "./claims.js";
 import { SESSION_WORKTREE_NAME } from "./session-paths.js";
 
 export interface WorktreeHolder {
@@ -59,7 +60,7 @@ export function worktreeHolders(
   }
   try {
     const claim: unknown = JSON.parse(
-      fs.readFileSync(path.join(claudeDir, "maestro-tasks", "claims", `${path.basename(filename)}.json`), "utf8")
+      fs.readFileSync(claimPathFor(path.join(claudeDir, "maestro-tasks"), filename), "utf8")
     );
     const id = (claim as { session_id?: unknown } | null)?.session_id;
     if (typeof id === "string" && id !== ownSessionId && !holders.has(id))

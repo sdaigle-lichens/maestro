@@ -26,8 +26,10 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { readJsonSafe } from "./config.js";
 import { bareAgentName } from "./success-path.js";
 import { mainCheckoutRoot } from "./worktree.js";
+import { sleepSync, writeAtomic } from "./runtime-helpers.js";
 import { sessionPathsFor } from "./session-paths.js";
 
 export const METRICS_DIR_NAME = "maestro-metrics";
@@ -410,10 +412,6 @@ export function buildRunRecord(
 
 // ── the file (locked, atomic) ──────────────────────────────────────────────────────────────────
 
-function sleepSync(ms: number): void {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
-
 /** Run `fn` holding the metrics lock. Never throws on contention beyond LOCK_WAIT_MS — then it proceeds. */
 function withLock<T>(dir: string, fn: () => T): T {
   fs.mkdirSync(dir, { recursive: true });
@@ -476,10 +474,7 @@ export function recordRun(projectRoot: string, run: RunRecord, keep: number = DE
     const runs = file.runs.filter((r) => r.id !== run.id);
     runs.push(run);
     const next = compact({ ...file, runs }, keep);
-    const target = metricsFileFor(projectRoot);
-    const tmp = `${target}.${process.pid}.${Date.now()}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(next, null, 2));
-    fs.renameSync(tmp, target);
+    writeAtomic(metricsFileFor(projectRoot), JSON.stringify(next, null, 2));
   });
 }
 
@@ -507,15 +502,8 @@ export function recordSessionRun(projectRoot: string, sessionId: unknown): boole
       // a partially written trailing line
     }
   }
-  const readJson = (p: string): any => {
-    try {
-      return JSON.parse(fs.readFileSync(p, "utf8"));
-    } catch {
-      return null;
-    }
-  };
-  const cfg = readJson(path.join(claudeDir, "maestro.json"));
-  const run = buildRunRecord(entries, readJson(paths.state), cfg, paths.id);
+  const cfg = readJsonSafe<any>(path.join(claudeDir, "maestro.json"));
+  const run = buildRunRecord(entries, readJsonSafe<any>(paths.state), cfg, paths.id);
   if (!run) return false;
   recordRun(projectRoot, run, recentRunsLimit(cfg));
   return true;

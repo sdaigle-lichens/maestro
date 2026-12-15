@@ -19,6 +19,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { walkProjectSkillIds } from "./skill-resolve.js";
+import { readJsonSafe } from "./config.js";
 import type { UnavailableReason, DanglingSkillRef, UnconfirmedSkillRef, SkillRefReport } from "./contracts.js";
 
 /** Everything availability is decided from. Built once per question by `readSkillSources`. */
@@ -74,16 +75,8 @@ export function isSandboxed(env: NodeJS.ProcessEnv = process.env): boolean {
 /** What decides whether a skill is switched off. A subset of `SkillSources`. */
 export type DisableRules = Pick<SkillSources, "skillOverrides" | "disabledPlugins">;
 
-function readJson(file: string): unknown {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
 /**
- * Like `readJson`, but tells "unreadable" apart: a missing file (ENOENT/ENOTDIR) and an unparseable
+ * Like `readJsonSafe`, but tells "unreadable" apart: a missing file (ENOENT/ENOTDIR) and an unparseable
  * one are `json: null` as before; any other read error (EPERM, EACCES, ...) is also reported.
  * `hiddenWhenMissing` (the user-scope file, read inside a sandbox) reports ENOENT as `hidden`
  * instead, because the sandbox makes that file look missing whether it exists or not.
@@ -200,7 +193,7 @@ function namesWhere(plugins: Map<string, boolean>, on: boolean): string[] {
 function readInstalledPlugins(homeDir: string): { skills: Record<string, string[]>; userScope: string[] } {
   const skills: Record<string, string[]> = {};
   const userScope = new Set<string>();
-  const json = readJson(path.join(homeDir, ".claude", "plugins", "installed_plugins.json"));
+  const json = readJsonSafe(path.join(homeDir, ".claude", "plugins", "installed_plugins.json"));
   if (!isObject(json) || !isObject(json.plugins)) return { skills, userScope: [] };
   for (const [key, installs] of Object.entries(json.plugins)) {
     if (!Array.isArray(installs)) continue;
@@ -492,13 +485,13 @@ function pluginSuggestions(projectRoot: string, sources: SkillSources): string[]
   // Text only: Maestro has no code dependency on code-graph. The commands match code-graph's README.
   const installCommands =
     "claude plugin marketplace add sdaigle-lichens/code-graph, then claude plugin install code-graph@code-graph";
-  if (!codeGraphOn && isObject(readJson(path.join(projectRoot, "scribe.config.json")))) {
+  if (!codeGraphOn && isObject(readJsonSafe(path.join(projectRoot, "scribe.config.json")))) {
     out.push(
       "This project has a scribe.config.json (a code-graph project) but the code-graph plugin is not enabled. " +
         `Install it from the code-graph marketplace (${installCommands}) and enable it for this project.`
     );
   }
-  if (!codeGraphOn && isObject(readJson(path.join(projectRoot, ".claude", "concept-skills.json")))) {
+  if (!codeGraphOn && isObject(readJsonSafe(path.join(projectRoot, ".claude", "concept-skills.json")))) {
     out.push(
       "This project keeps a concept-skill list (.claude/concept-skills.json) but the code-graph plugin is not enabled. " +
         `Install code-graph from its own marketplace (it is not in Maestro's): ${installCommands}. Then migrate via /code-graph-install.`

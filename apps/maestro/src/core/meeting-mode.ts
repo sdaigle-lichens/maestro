@@ -30,6 +30,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { bareAgentName } from "./success-path.js";
 import { channelScopeFromState, unstampedFilesOf, type ChannelFileMark } from "./handoff-channels.js";
+import { writeAtomic } from "./runtime-helpers.js";
 import type { MaestroMeetingState, MaestroOwnerRunsState } from "./types.js";
 
 /** `<session dir>/meeting/` — the transcript directory and the only place participants may write. */
@@ -97,10 +98,7 @@ function readRawState(statePath: string): Record<string, unknown> {
 }
 
 function writeRawState(statePath: string, state: Record<string, unknown>): void {
-  fs.mkdirSync(path.dirname(statePath), { recursive: true });
-  const tmp = statePath + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
-  fs.renameSync(tmp, statePath);
+  writeAtomic(statePath, JSON.stringify(state, null, 2));
 }
 
 /**

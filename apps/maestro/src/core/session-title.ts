@@ -27,10 +27,10 @@
 // a session's life, so the tail carries the latest), and a result is cached by path+mtime+size.
 
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
 import { isValidSessionId, sessionPathsFor } from "./session-paths.js";
+import { userConfigDirs } from "./user-settings-files.js";
 import type { SessionRef } from "./session-sweep.js";
 
 const TAIL_BYTES = 4 * 1024 * 1024;
@@ -39,11 +39,6 @@ const MAX_TITLE_LEN = 200;
 /** Map key used by `resolveSessionTitles` and the renderer: `${projectRoot}::${sessionId}`. */
 export function sessionTitleKey(projectRoot: string, sessionId: string): string {
   return `${projectRoot}::${sessionId}`;
-}
-
-/** The directory Claude Code keeps transcripts under: `$CLAUDE_CONFIG_DIR` else `~/.claude`. */
-function claudeHome(env: Record<string, string | undefined>): string {
-  return env.CLAUDE_CONFIG_DIR || path.join(env.HOME || os.homedir(), ".claude");
 }
 
 export function projectSlug(projectRoot: string): string {
@@ -147,7 +142,9 @@ export function resolveSessionTitle(
   if (!projectRoot || !isValidSessionId(sessionId)) return null;
   const task = activeTaskTitle(projectRoot, sessionId);
   if (task) return task;
-  return readTranscriptTitle(path.join(claudeHome(env), "projects", projectSlug(projectRoot), `${sessionId}.jsonl`));
+  return readTranscriptTitle(
+    path.join(userConfigDirs(env).configDir, "projects", projectSlug(projectRoot), `${sessionId}.jsonl`)
+  );
 }
 
 /**

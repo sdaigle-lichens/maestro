@@ -38,6 +38,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { writeAtomic } from "./runtime-helpers.js";
 import { readSession } from "./session-runtime.js";
 import { isResumableEnd, isValidSessionId, listSessionIds, sessionPathsFor } from "./session-paths.js";
 import { mainCheckoutRoot } from "./worktree.js";
@@ -707,10 +708,7 @@ export function recordActiveTask(
   const prior = readJsonObject(paths.state);
   const priorScope = channelScopeFromState(prior, sessionId);
   const next = { ...prior, active_task: path.basename(task) };
-  fs.mkdirSync(paths.dir, { recursive: true });
-  const tmp = paths.state + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(next, null, 2));
-  fs.renameSync(tmp, paths.state);
+  writeAtomic(paths.state, JSON.stringify(next, null, 2));
   const scope = channelScopeFromState(next, sessionId);
   const retired = scope === priorScope ? [] : retireScope(projectDir, priorScope, sessionId);
   return { scope, priorScope, retired };

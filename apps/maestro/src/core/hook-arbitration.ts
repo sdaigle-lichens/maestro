@@ -36,6 +36,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { checkoutRootOf } from "./gate-project.js";
+import { realPathOrResolved } from "./runtime-helpers.js";
 
 // Exported for uninstall.ts and install.ts, which read the same settings.json with the same
 // tolerance for keys neither module wrote.
@@ -160,15 +161,6 @@ export function projectTwinName(scriptPath: string): string {
  */
 function samePath(a: string, b: string): boolean {
   return realPathOrResolved(a) === realPathOrResolved(b);
-}
-
-/** `realpath` of `p`, or `path.resolve(p)` when it does not exist. Shared with install.ts. */
-export function realPathOrResolved(p: string): string {
-  try {
-    return fs.realpathSync(path.resolve(p));
-  } catch {
-    return path.resolve(p);
-  }
 }
 
 /**

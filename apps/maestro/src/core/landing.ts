@@ -20,7 +20,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { defaultBranch, isMaestroStatePath, originHeadUnsetMessage } from "./landing-guards.js";
+import { defaultBranch, isMaestroStatePath, originHeadUnsetMessage, untrackedFiles } from "./landing-guards.js";
 import {
   addedUserFiles,
   changedUserFiles,
@@ -310,8 +310,8 @@ export function commitLandingRecord(git: GitRunner, top: string, rels: string[],
     "--",
     ...literal(rels),
   ]);
-  const fresh = git(top, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z", "--", ...literal(rels)]);
-  for (const r of [dirty, fresh]) if (r.ok) for (const p of r.out.split("\0")) if (p !== "") changed.add(p);
+  if (dirty.ok) for (const p of dirty.out.split("\0")) if (p !== "") changed.add(p);
+  for (const p of untrackedFiles(git, top, ["--", ...literal(rels)]) ?? []) changed.add(p);
   const paths = rels.filter((p) => changed.has(p));
   if (!paths.length) return { kind: "none" };
   const made = commitAutoPaths(git, top, paths, subject);

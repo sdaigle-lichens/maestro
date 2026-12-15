@@ -341,6 +341,14 @@ describe("recording a finished run", () => {
     expect(readFile(root).runs).toHaveLength(1);
   });
 
+  it("a malformed maestro.json still records the run with the default window (readJsonSafe gives null)", async () => {
+    const root = await installed();
+    fs.writeFileSync(path.join(root, ".claude", "maestro.json"), "{ not json");
+    seedSession(root, "s1", { log: [disp(t(0), "backend", "x"), hand(t(1), "backend", "x", "success")] });
+    expect(END(root, "s1").code).toBe(0);
+    expect(readFile(root).runs).toHaveLength(1);
+  });
+
   it("a resumable SessionEnd keeps the session dir and re-ending replaces its record rather than duplicating it", async () => {
     const root = await installed();
     seedSession(root, "s1", { log: [disp(t(0), "backend", "x"), hand(t(1), "backend", "x", "success")] });

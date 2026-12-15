@@ -18,6 +18,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { gitdirOf, shellQuoteAlways } from "./runtime-helpers.js";
 
 /** What the CLI records, in the main checkout's session directory, once a session has a worktree. */
 export interface WorktreePointer {
@@ -86,21 +87,13 @@ export function freeformWorktreePathFor(mainRoot: string, sessionId: string): st
  * answers `dir`, so a non-git folder or a main checkout behaves exactly as before.
  */
 export function mainCheckoutRoot(dir: string): string {
-  const gitEntry = path.join(dir, ".git");
-  try {
-    if (!fs.statSync(gitEntry).isFile()) return dir;
-    const text = fs.readFileSync(gitEntry, "utf8");
-    const m = /^gitdir:\s*(.+?)\s*$/m.exec(text);
-    if (!m) return dir;
-    const gitDir = path.resolve(dir, m[1] as string);
-    // <common>/worktrees/<name>
-    if (path.basename(path.dirname(gitDir)) !== "worktrees") return dir;
-    const common = path.dirname(path.dirname(gitDir));
-    if (path.basename(common) !== ".git") return dir;
-    return path.dirname(common);
-  } catch {
-    return dir;
-  }
+  const gitDir = gitdirOf(dir);
+  if (!gitDir) return dir;
+  // <common>/worktrees/<name>
+  if (path.basename(path.dirname(gitDir)) !== "worktrees") return dir;
+  const common = path.dirname(path.dirname(gitDir));
+  if (path.basename(common) !== ".git") return dir;
+  return path.dirname(common);
 }
 
 /** True iff `dir` is a linked worktree (not the main checkout). */
@@ -137,23 +130,12 @@ export function brokenRegistrations(mainRoot: string): BrokenRegistration[] {
     const m = /^(\d+)$/.exec(name.slice(prefix.length));
     if (!name.startsWith(prefix) || !m) continue;
     const folder = path.join(parent, name);
-    try {
-      if (!fs.statSync(path.join(folder, ".git")).isFile()) continue;
-      const text = fs.readFileSync(path.join(folder, ".git"), "utf8");
-      const g = /^gitdir:\s*(.+?)\s*$/m.exec(text);
-      if (!g) continue;
-      const gitdir = path.resolve(folder, g[1] as string);
-      if (path.basename(path.dirname(gitdir)) !== "worktrees" || fs.existsSync(gitdir)) continue;
-      found.push({ folder, branch: `task-${m[1]}`, gitdir });
-    } catch {
-      // no `.git` entry or unreadable: not a broken registration
-    }
+    // No `.git` file, or an unreadable one: not a broken registration.
+    const gitdir = gitdirOf(folder);
+    if (!gitdir || path.basename(path.dirname(gitdir)) !== "worktrees" || fs.existsSync(gitdir)) continue;
+    found.push({ folder, branch: `task-${m[1]}`, gitdir });
   }
   return found;
-}
-
-function shq(s: string): string {
-  return `'${s.replace(/'/g, `'\\''`)}'`;
 }
 
 /**
@@ -174,18 +156,18 @@ export function recoveryCommands(
 ): string[] {
   const gitDir = path.join(mainRoot, ".git");
   const tmp = recoverDir;
-  const idx = `GIT_INDEX_FILE=${shq(`${tmp}/index`)} git --git-dir=${shq(gitDir)} --work-tree=${shq(b.folder)}`;
+  const idx = `GIT_INDEX_FILE=${shellQuoteAlways(`${tmp}/index`)} git --git-dir=${shellQuoteAlways(gitDir)} --work-tree=${shellQuoteAlways(b.folder)}`;
   const fresh = `${b.folder}.new`;
   return [
-    `rm -rf ${shq(tmp)} && mkdir -p ${shq(tmp)}`,
+    `rm -rf ${shellQuoteAlways(tmp)} && mkdir -p ${shellQuoteAlways(tmp)}`,
     `${idx} read-tree ${b.branch}`,
     `${idx} add -A`,
-    `${idx} diff --cached --binary ${b.branch} > ${shq(`${tmp}/work.patch`)}`,
-    `git -C ${shq(mainRoot)} worktree add ${shq(fresh)} ${b.branch}`,
-    `git -C ${shq(fresh)} apply --index ${shq(`${tmp}/work.patch`)}`,
-    `mv ${shq(b.folder)} ${shq(`${b.folder}.broken`)} && mv ${shq(fresh)} ${shq(b.folder)}`,
-    `git -C ${shq(mainRoot)} worktree repair ${shq(b.folder)}`,
-    `git -C ${shq(b.folder)} status`,
+    `${idx} diff --cached --binary ${b.branch} > ${shellQuoteAlways(`${tmp}/work.patch`)}`,
+    `git -C ${shellQuoteAlways(mainRoot)} worktree add ${shellQuoteAlways(fresh)} ${b.branch}`,
+    `git -C ${shellQuoteAlways(fresh)} apply --index ${shellQuoteAlways(`${tmp}/work.patch`)}`,
+    `mv ${shellQuoteAlways(b.folder)} ${shellQuoteAlways(`${b.folder}.broken`)} && mv ${shellQuoteAlways(fresh)} ${shellQuoteAlways(b.folder)}`,
+    `git -C ${shellQuoteAlways(mainRoot)} worktree repair ${shellQuoteAlways(b.folder)}`,
+    `git -C ${shellQuoteAlways(b.folder)} status`,
   ];
 }
 

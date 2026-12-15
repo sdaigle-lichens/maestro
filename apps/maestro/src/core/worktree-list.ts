@@ -6,8 +6,8 @@
 // ones Maestro made: nothing here reads Maestro's own pointer files.
 
 import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 import path from "node:path";
+import { realPathOrResolved } from "./runtime-helpers.js";
 
 export interface WorktreeInfo {
   /** Absolute path of the working tree. */
@@ -69,17 +69,9 @@ export function listWorktrees(projectRoot: string): WorktreeInfo[] {
 
 export type WorktreeLister = (projectRoot: string) => WorktreeInfo[];
 
-function canon(p: string): string {
-  try {
-    return fs.realpathSync(p);
-  } catch {
-    return path.resolve(p);
-  }
-}
-
 /** True when two paths name the same directory (symlink/trailing-slash safe; falls back to lexical). */
 export function samePath(a: string, b: string): boolean {
-  return canon(a) === canon(b);
+  return realPathOrResolved(a) === realPathOrResolved(b);
 }
 
 /**

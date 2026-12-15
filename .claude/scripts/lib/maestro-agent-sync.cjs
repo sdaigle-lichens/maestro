@@ -50,8 +50,8 @@ __export(maestro_agent_sync_exports, {
 module.exports = __toCommonJS(maestro_agent_sync_exports);
 
 // src/core/agent-sync.ts
-var import_node_fs4 = __toESM(require("node:fs"), 1);
-var import_node_path8 = __toESM(require("node:path"), 1);
+var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_path9 = __toESM(require("node:path"), 1);
 
 // ../../packages/claude-fs/src/config/directories.ts
 var import_node_path = __toESM(require("node:path"), 1);
@@ -228,8 +228,8 @@ function decideSync({
 }
 
 // src/core/agent-fork-record.ts
-var import_node_fs3 = __toESM(require("node:fs"), 1);
-var import_node_path7 = __toESM(require("node:path"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_path8 = __toESM(require("node:path"), 1);
 
 // src/core/agent-descriptions.ts
 var import_node_fs = __toESM(require("node:fs"), 1);
@@ -350,8 +350,14 @@ var FRONTMATTER = /^---\s*\n([\s\S]*?)\n---/;
 
 // src/core/shared-stamp.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path7 = __toESM(require("node:path"), 1);
+
+// src/core/runtime-helpers.ts
 var import_node_fs2 = __toESM(require("node:fs"), 1);
 var import_node_path6 = __toESM(require("node:path"), 1);
+
+// src/core/shared-stamp.ts
 function sha256(data) {
   return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
 }
@@ -359,7 +365,7 @@ function sha256(data) {
 // src/core/agent-fork-record.ts
 var AGENT_FORKS_FILENAME = "agent-forks.json";
 function agentForksPath(projectRoot) {
-  return import_node_path7.default.join(projectRoot, ".claude", AGENT_FORKS_FILENAME);
+  return import_node_path8.default.join(projectRoot, ".claude", AGENT_FORKS_FILENAME);
 }
 function isUsableRecord(value) {
   if (!value || typeof value !== "object") return false;
@@ -369,7 +375,7 @@ function isUsableRecord(value) {
 function readAgentForks(projectRoot) {
   let parsed;
   try {
-    parsed = JSON.parse(import_node_fs3.default.readFileSync(agentForksPath(projectRoot), "utf8"));
+    parsed = JSON.parse(import_node_fs4.default.readFileSync(agentForksPath(projectRoot), "utf8"));
   } catch {
     return {};
   }
@@ -382,8 +388,8 @@ function readAgentForks(projectRoot) {
 }
 function writeAllForks(projectRoot, all) {
   const file = agentForksPath(projectRoot);
-  import_node_fs3.default.mkdirSync(import_node_path7.default.dirname(file), { recursive: true });
-  import_node_fs3.default.writeFileSync(file, JSON.stringify(all, null, 2) + "\n", "utf8");
+  import_node_fs4.default.mkdirSync(import_node_path8.default.dirname(file), { recursive: true });
+  import_node_fs4.default.writeFileSync(file, JSON.stringify(all, null, 2) + "\n", "utf8");
 }
 function writeAgentForkRecord(projectRoot, record) {
   const all = readAgentForks(projectRoot);
@@ -458,7 +464,7 @@ function renameAgentInFrontmatter(contents, name) {
 
 // src/core/agent-sync.ts
 function projectAgentsDir(projectRoot) {
-  return import_node_path8.default.join(projectRoot, ".claude", "agents");
+  return import_node_path9.default.join(projectRoot, ".claude", "agents");
 }
 function templateNameOf(record) {
   const match = record.templateBody.match(/^---\s*\n([\s\S]*?)\n---/);
@@ -470,7 +476,7 @@ async function installedPluginSources() {
   const out = {};
   for (const plugin of await getInstalledPlugins()) {
     out[plugin.pluginName] = {
-      agentsDir: import_node_path8.default.join(rebaseOnClaudeDir(plugin.installPath), "agents"),
+      agentsDir: import_node_path9.default.join(rebaseOnClaudeDir(plugin.installPath), "agents"),
       version: plugin.version
     };
   }
@@ -484,23 +490,23 @@ async function readAgentFrom(dir, name) {
 async function resolveTemplate(record, options) {
   const name = templateNameOf(record);
   if (record.sourceTier === "user") {
-    const dir = options.userAgentsDir ?? import_node_path8.default.join(CLAUDE_DIR, "agents");
+    const dir = options.userAgentsDir ?? import_node_path9.default.join(CLAUDE_DIR, "agents");
     const hit2 = await readAgentFrom(dir, name);
-    return hit2 ? { ...hit2, contents: import_node_fs4.default.readFileSync(hit2.file, "utf8"), version: null } : null;
+    return hit2 ? { ...hit2, contents: import_node_fs5.default.readFileSync(hit2.file, "utf8"), version: null } : null;
   }
   const plugin = record.sourcePlugin;
   if (!plugin) return null;
   if (plugin === "maestro" && options.bundled?.agentsDir) {
     const hit2 = await readAgentFrom(options.bundled.agentsDir, name);
     if (hit2) {
-      return { ...hit2, contents: import_node_fs4.default.readFileSync(hit2.file, "utf8"), version: options.bundled.version ?? null };
+      return { ...hit2, contents: import_node_fs5.default.readFileSync(hit2.file, "utf8"), version: options.bundled.version ?? null };
     }
   }
   const sources = options.pluginSources ?? await installedPluginSources();
   const source = sources[plugin];
   if (!source) return null;
   const hit = await readAgentFrom(source.agentsDir, name);
-  return hit ? { ...hit, contents: import_node_fs4.default.readFileSync(hit.file, "utf8"), version: source.version } : null;
+  return hit ? { ...hit, contents: import_node_fs5.default.readFileSync(hit.file, "utf8"), version: source.version } : null;
 }
 function trackedState(record) {
   return record.acknowledgedFrom ?? { pluginVersion: record.pluginVersion, templateBodyHash: record.templateBodyHash };
@@ -514,7 +520,7 @@ function hasTemplateAdvanced(record, template) {
 }
 async function buildEntry(projectRoot, record, options) {
   const local = await readAgentFrom(projectAgentsDir(projectRoot), record.agentName);
-  const localContents = local ? import_node_fs4.default.readFileSync(local.file, "utf8") : null;
+  const localContents = local ? import_node_fs5.default.readFileSync(local.file, "utf8") : null;
   const template = await resolveTemplate(record, options);
   const templateAdvanced = hasTemplateAdvanced(record, template);
   const verdict = decideSync({
@@ -537,7 +543,7 @@ async function buildEntry(projectRoot, record, options) {
       trackedVersion: trackedState(record).pluginVersion,
       templateVersion: template?.version ?? null,
       templateAdvanced,
-      file: local?.file ?? import_node_path8.default.join(projectAgentsDir(projectRoot), `${record.agentName}.md`),
+      file: local?.file ?? import_node_path9.default.join(projectAgentsDir(projectRoot), `${record.agentName}.md`),
       description: local?.description ?? null,
       templateFile: template?.file ?? null,
       templateDescription: template?.description ?? null,
@@ -601,15 +607,15 @@ async function applyAgentSync(projectRoot, agentName, action, options = {}) {
     return { agentName, action, fileWritten: null, record: next2 };
   }
   const local = await readAgentFrom(projectAgentsDir(projectRoot), agentName);
-  const forkSide = local ? import_node_fs4.default.readFileSync(local.file, "utf8") : record.templateBody;
+  const forkSide = local ? import_node_fs5.default.readFileSync(local.file, "utf8") : record.templateBody;
   let merged = mergeForkBody(template.contents, forkSide);
   try {
     merged = renameAgentInFrontmatter(merged, agentName);
   } catch {
   }
-  const file = local?.file ?? import_node_path8.default.join(projectAgentsDir(projectRoot), `${agentName}.md`);
-  import_node_fs4.default.mkdirSync(import_node_path8.default.dirname(file), { recursive: true });
-  import_node_fs4.default.writeFileSync(file, merged, "utf8");
+  const file = local?.file ?? import_node_path9.default.join(projectAgentsDir(projectRoot), `${agentName}.md`);
+  import_node_fs5.default.mkdirSync(import_node_path9.default.dirname(file), { recursive: true });
+  import_node_fs5.default.writeFileSync(file, merged, "utf8");
   const next = {
     ...record,
     pluginVersion: record.sourceTier === "plugin" ? template.version : null,

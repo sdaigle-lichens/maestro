@@ -23,9 +23,9 @@
 // `.claude/channels/<receiver>/` root, are refused, and so is every write when the scope is
 // missing or malformed (fail closed).
 
-import fs from "node:fs";
 import path from "node:path";
 import { isChannelScope } from "./handoff-channels.js";
+import { realResolve } from "./runtime-helpers.js";
 import { REPL_WRITE_WORDS, confinedReplRefusal, replCannotBeJudged } from "./repl-code.js";
 import { bareAgentName } from "./success-path.js";
 
@@ -49,35 +49,6 @@ export type ChannelWriteVerdict = { allow: true } | { allow: false; reason: stri
 /** Is this agent type confined to channel writes? Accepts `plugin:agent` namespaced names. */
 export function isChannelOnlyAgent(agentType: string | null | undefined): boolean {
   return CHANNEL_ONLY_AGENTS.includes(bareAgentName(agentType));
-}
-
-/**
- * Resolve `p` through symlinks even when its tail does not exist yet: realpath the deepest
- * existing ancestor and re-append the rest. A dangling symlink anywhere on the path returns null
- * (its target is unknowable, so it cannot be proven to stay inside the lane).
- */
-function realResolve(p: string): string | null {
-  let cur = path.resolve(p);
-  const tail: string[] = [];
-  for (;;) {
-    let st: fs.Stats | null = null;
-    try {
-      st = fs.lstatSync(cur);
-    } catch {
-      st = null;
-    }
-    if (st) {
-      try {
-        return path.join(fs.realpathSync(cur), ...tail);
-      } catch {
-        return null; // dangling symlink / unreadable
-      }
-    }
-    const parent = path.dirname(cur);
-    if (parent === cur) return cur ? path.join(cur, ...tail) : null;
-    tail.unshift(path.basename(cur));
-    cur = parent;
-  }
 }
 
 function denyMeeting(target: string, meetingDir: string): ChannelWriteVerdict {

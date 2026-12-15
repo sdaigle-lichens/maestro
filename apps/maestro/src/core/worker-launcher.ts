@@ -55,7 +55,7 @@ export function probeDockerDaemon(): Promise<DockerProbeResult> {
 }
 
 /** Path of the project's launcher script (in the main checkout). */
-export function workerLauncherPath(projectRoot: string): string {
+function workerLauncherPath(projectRoot: string): string {
   return path.join(mainCheckoutRoot(projectRoot), WORKER_RUNTIME_SCRIPT);
 }
 
@@ -63,7 +63,7 @@ export function workerLauncherPath(projectRoot: string): string {
  * Run `maestro-worker-runtime.cjs <args>` for a project. Never rejects. A project without the script
  * gets `{ ok: false, exitCode: null }` and a sentence naming the fix.
  */
-export function runWorkerLauncher(projectRoot: string, args: string[]): Promise<WorkerLauncherResult> {
+function runWorkerLauncher(projectRoot: string, args: string[]): Promise<WorkerLauncherResult> {
   const root = mainCheckoutRoot(projectRoot);
   const script = workerLauncherPath(projectRoot);
   if (!fs.existsSync(script))

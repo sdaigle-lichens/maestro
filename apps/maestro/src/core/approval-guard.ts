@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { readJsonSafe } from "./config.js";
 import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
 import { inlineProgramText, isProgramText, shellCommands, type ShellCommand } from "./shell-commands.js";
 import { withinDirectory } from "./read-scope.js";
@@ -124,7 +125,7 @@ const SHIPPED_SCRIPT = /^(?:maestro-sandbox-allow\.cjs|maestro-install\.js)$/;
 
 /** The maestro entries of the installed-plugins record: the marketplace each came from and its scripts folder. */
 function installedMaestro(): { marketplace: string; scripts: string }[] {
-  const record = readJson(path.join(scriptBase.home, ".claude", "plugins", "installed_plugins.json")) as {
+  const record = readJsonSafe(path.join(scriptBase.home, ".claude", "plugins", "installed_plugins.json")) as {
     plugins?: Record<string, unknown>;
   } | null;
   const out: { marketplace: string; scripts: string }[] = [];
@@ -135,14 +136,6 @@ function installedMaestro(): { marketplace: string; scripts: string }[] {
         out.push({ marketplace: key.slice("maestro@".length), scripts: path.join(e.installPath, "scripts") });
   }
   return out;
-}
-
-function readJson(file: string): unknown {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return null;
-  }
 }
 
 /** The plugin's scripts folders the installed-plugins record names for maestro (user scope or this machine's). */
@@ -167,7 +160,7 @@ function installedPluginScripts(): string[] {
  * What the rule does not cover: files a trusted script reads that are not code it loads (templates, hooks.json).
  */
 function sourceScriptFolders(): { source: string; cache: string }[] {
-  const known = readJson(path.join(scriptBase.home, ".claude", "plugins", "known_marketplaces.json")) as Record<
+  const known = readJsonSafe(path.join(scriptBase.home, ".claude", "plugins", "known_marketplaces.json")) as Record<
     string,
     { source?: { source?: unknown; path?: unknown } } | null
   > | null;
@@ -485,27 +478,126 @@ function inlineFlag(name: string): RegExp {
   return /^(?:-[a-zA-Z]*[eE]|--eval)$/;
 }
 
+/** One simple command a shell text runs, with its program found past assignments and wrappers. */
+interface ShellRun {
+  command: ShellCommand;
+  /** The index of the program in `command.words`. */
+  at: number;
+  program: string;
+  /** The program's base name. */
+  name: string;
+  /** The words after the program. */
+  args: string[];
+  /** How many shell texts deep (`eval`, `sh -c`, a shell's input) the command was found. */
+  depth: number;
+}
+
+/** How a check walks shell text: where the two checks that share `shellRuns` differ. */
+interface ShellWalk {
+  /** The texts a shell run without `-c` reads, each walked on its own, or null to hand the shell command itself to the check. */
+  shellInput(command: ShellCommand, args: string[]): string[] | null;
+  /** Whether the words of the commands piped or substituted into a command named `name` are walked as shell text too. */
+  walkSources?(name: string): boolean;
+}
+
+/**
+ * `213`: the one shell walker, shared by the approval check (`judgeShell`) and the landing-stop check
+ * (`landingShell`). It yields every simple command `text` runs, in order, descending into the shell text
+ * a command runs in turn: `eval`'s words, a shell's `-c` text, and the texts a shell reads without `-c`
+ * (`walk.shellInput`). Nothing deeper than four nested texts is yielded.
+ */
+function* shellRuns(text: string, walk: ShellWalk, depth = 0): Generator<ShellRun> {
+  if (depth > 4) return;
+  for (const command of shellCommands(text)) {
+    const at = programAt(command.words);
+    const program = command.words[at];
+    if (program === undefined) continue;
+    const name = baseName(program);
+    const args = command.words.slice(at + 1);
+    const inner = innerShellTexts(command, name, args, walk);
+    if (inner === null) yield { command, at, program, name, args, depth };
+    else for (const one of inner) yield* shellRuns(one, walk, depth + 1);
+    if (walk.walkSources?.(name))
+      for (const source of [...command.piped, ...command.substituted])
+        yield* shellRuns(source.words.join(" "), walk, depth + 1);
+  }
+}
+
+/** The shell texts a command runs in turn (`eval`, a shell), or null when it runs none. */
+function innerShellTexts(command: ShellCommand, name: string, args: string[], walk: ShellWalk): string[] | null {
+  if (name === "eval") return [args.join(" ")];
+  if (!SHELL.test(name)) return null;
+  const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
+  return flag !== -1 ? [args[flag + 1] ?? ""] : walk.shellInput(command, args);
+}
+
+/**
+ * The texts a shell given no `-c` may read as its script: its here-documents, the names of its input files
+ * (a file itself is not opened), and the text words and here-documents piped into it
+ * (`echo '<command>' | bash`). Both checks read them.
+ *
+ * Each source is a text of its own, so one that ends in a backslash or an open quote cannot swallow the
+ * start of the next and hide its command. The sources are given joined as well, since zsh reads several as
+ * one script: two here-strings, the first ending in a backslash, run a command that neither shows alone.
+ * The joined texts only add to what the single ones show, never replace them.
+ */
+function shellStdin(command: ShellCommand): string[] {
+  const own = [...command.heredocs, ...command.inputs];
+  const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
+  const all = [...own, ...fed];
+  return [...new Set([...all, own.join("\n"), all.join("\n")])];
+}
+
+/**
+ * Whether a shell given no `-c` reads its script from its input: no script word follows its options, or
+ * `-s` says so and the words after it are arguments. The value of an option (`-o pipefail`, `-eo pipefail`,
+ * `+O extglob`, `--rcfile <file>`) is not a script. Only options before the script count: in
+ * `bash run.sh -s` the `-s` belongs to the script.
+ */
+function readsStdinScript(args: string[]): boolean {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === "-" || arg === "--") return i === args.length - 1;
+    if (!/^[-+]/.test(arg)) return false;
+    if (/^--?(?:rcfile|init-file)$/.test(arg)) i++;
+    else if (/^[-+][A-Za-z]+$/.test(arg)) {
+      if (/^-.*s/.test(arg)) return true;
+      // Each `o` or `O` of a cluster takes the next word as its value.
+      i += arg.replace(/[^oO]/g, "").length;
+    }
+  }
+  return true;
+}
+
+/**
+ * The approval check reads what a shell without a script reads (`shellStdin`). A shell followed by a word
+ * that is not an option goes to `judgeCommand`, which judges that word as a script and, when
+ * `readsStdinScript` says so, the input too. `213`: the piped text was added here on purpose, a verdict
+ * change that only adds a deny (`echo '<approve>' | bash` was let through while the landing check already
+ * caught its commit).
+ */
+const JUDGE_WALK: ShellWalk = {
+  shellInput: (command, args) => (args.some((a) => !a.startsWith("-")) ? null : shellStdin(command)),
+};
+
 /** Judge one simple command. `whole` is the entire command line, quoting removed. */
-function judgeCommand(command: ShellCommand, whole: string, depth: number): ShellHit {
-  const at = programAt(command.words);
-  const program = command.words[at];
-  if (program === undefined) return null;
-  const name = baseName(program);
-  const args = command.words.slice(at + 1);
+function judgeCommand(run: ShellRun, whole: string): ShellHit {
+  const { command, at, program, name, args, depth } = run;
   const subcommand = (word: string | undefined) =>
     // A subcommand the shell fills in, or one `xargs` appends, cannot be read: refused too.
     word === undefined
       ? command.words.slice(0, at).some((w) => baseName(w) === "xargs")
       : MANAGER_SUBCOMMAND.test(word) || word.includes("$");
 
-  if (name === "eval") return judgeShell(args.join(" "), whole, depth + 1);
   if (SHELL.test(name)) {
-    const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
-    if (flag !== -1) return judgeShell(args[flag + 1] ?? "", whole, depth + 1);
-    const script = args.find((a) => !a.startsWith("-"));
-    if (script !== undefined)
-      return RECORDER.test(baseName(script)) ? "recorder" : judgeScriptFile(script, true, depth, args.join(" "));
-    return judgeShell([...command.heredocs, ...command.inputs].join("\n"), whole, depth + 1);
+    // `shellRuns` hands over a shell only when a word that does not start with `-` follows it: its script, an
+    // option's value, or with `-s` an argument of the script it reads from its input. The word is judged as a
+    // file in every case, since the script on the input can run it (`bash -s <file>` fed `bash "$1"`).
+    const script = args.find((a) => !a.startsWith("-")) as string;
+    if (RECORDER.test(baseName(script))) return "recorder";
+    const hits = readsStdinScript(args) ? shellStdin(command).map((text) => judgeShell(text, whole, depth + 1)) : [];
+    if (hits.includes("recorder")) return "recorder";
+    return hits.find((hit) => hit !== null) ?? judgeScriptFile(script, true, depth, args.join(" "));
   }
   if (RECORDER.test(name)) return "recorder";
   if (EPIC_CLI.test(name)) return subcommand(args[0]) ? "command" : null;
@@ -530,10 +622,9 @@ function judgeCommand(command: ShellCommand, whole: string, depth: number): Shel
 
 /** Does this command line run the recording hook, a record writer, or a manager-only subcommand? */
 function judgeShell(text: string, whole: string, depth = 0): ShellHit {
-  if (depth > 4) return null;
   let found: ShellHit = null;
-  for (const command of shellCommands(text)) {
-    const hit = judgeCommand(command, whole, depth);
+  for (const run of shellRuns(text, JUDGE_WALK, depth)) {
+    const hit = judgeCommand(run, whole);
     if (hit === "recorder") return hit;
     found ??= hit;
   }
@@ -739,34 +830,22 @@ function gitLanding(args: string[], into: Set<LandingStop>): void {
   }
 }
 
-function landingShell(text: string, into: Set<LandingStop>, depth: number): void {
-  if (depth > 4) return;
-  for (const command of shellCommands(text)) {
-    const at = programAt(command.words);
-    const program = command.words[at];
-    if (program === undefined) continue;
-    const name = baseName(program);
-    const args = command.words.slice(at + 1);
-    const sources = [...command.piped, ...command.substituted];
-    if (name === "git") {
-      gitLanding(args, into);
-      continue;
-    }
-    if (name === "eval") landingShell(args.join(" "), into, depth + 1);
-    else if (SHELL.test(name)) {
-      const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
-      if (flag !== -1) landingShell(args[flag + 1] ?? "", into, depth + 1);
-      else {
-        const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
-        landingShell([...command.heredocs, ...command.inputs, ...fed].join("\n"), into, depth + 1);
-      }
-    } else if (INTERPRETER.test(name) || program.includes("$")) {
+/**
+ * The landing check reads everything a shell given no `-c` may read: its here-documents and input files,
+ * and the text words and here-documents piped into it (a script argument is not read). The commands
+ * piped or substituted into any command but git are walked as shell text too: `echo $(git commit)`.
+ */
+const LANDING_WALK: ShellWalk = {
+  shellInput: shellStdin,
+  walkSources: (name) => name !== "git",
+};
+
+function landingShell(text: string, into: Set<LandingStop>): void {
+  for (const { command, program, name, args } of shellRuns(text, LANDING_WALK)) {
+    if (name === "git") gitLanding(args, into);
+    else if (INTERPRETER.test(name) || program.includes("$"))
       landingInText(foldRepl(nodeCall(args, command).code, ""), into);
-    } else if (!READERS.has(name)) {
-      landingInText(inlineProgramText(command, args), into);
-    }
-    // A substituted command runs too: `echo $(git commit)`.
-    for (const source of sources) landingShell(source.words.join(" "), into, depth + 1);
+    else if (!READERS.has(name)) landingInText(inlineProgramText(command, args), into);
   }
 }
 
@@ -781,7 +860,7 @@ export function landingStops(toolName: unknown, toolInput: unknown): LandingStop
   const into = new Set<LandingStop>();
   if (toolName === "REPL" && typeof input.code === "string") landingInRepl(input.code, into);
   else if (typeof toolName === "string" && SHELL_TOOLS.has(toolName) && typeof input.command === "string")
-    landingShell(input.command, into, 0);
+    landingShell(input.command, into);
   return [...into];
 }
 

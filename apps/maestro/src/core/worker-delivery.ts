@@ -17,7 +17,7 @@ import {
   recordedWorker,
 } from "./epics.js";
 import { readTaskTracker } from "./tasks.js";
-import { shellQuote } from "./worker-runtime.js";
+import { shellQuoteAlways } from "./runtime-helpers.js";
 
 export type DeliveryFailure = "no-pane" | "invalid-pane" | "unreachable";
 
@@ -290,7 +290,7 @@ export function closeWorkerPane(
 
 /** What `close-worker` prints: the next step after a close, else why not and what to do instead. */
 export function closeReport(result: CloseResult, slug: string, name: string): string {
-  const finish = `node .claude/scripts/maestro-epic.cjs finish-worker ${shellQuote(slug)} ${shellQuote(name)}`;
+  const finish = `node .claude/scripts/maestro-epic.cjs finish-worker ${shellQuoteAlways(slug)} ${shellQuoteAlways(name)}`;
   const prune = "node .claude/scripts/maestro-worker-runtime.cjs prune";
   if (result.status === "closed")
     return `Closed herdr pane ${result.pane} of worker "${name}". Now run finish-worker, then prune:\n${finish}\n${prune}\n`;
@@ -302,7 +302,7 @@ export function closeReport(result: CloseResult, slug: string, name: string): st
   if (result.reason === "unreachable" && result.pane)
     return (
       `${head} Do not retry. Give the user this one command:\n` +
-      `! herdr pane close ${shellQuote(result.pane)} && ${finish} && ${prune}\n`
+      `! herdr pane close ${shellQuoteAlways(result.pane)} && ${finish} && ${prune}\n`
     );
   const unproven =
     result.reason === "refused"

@@ -18,11 +18,11 @@
 //
 // Sync on purpose: `previewClaudeRun` is synchronous, and the whole file is a few hundred bytes.
 
-import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 import type { MarketplaceEntry } from "./contracts.js";
+import { readJsonSafe } from "./config.js";
 export type { MarketplaceEntry };
 
 export interface MarketplaceOptions {
@@ -50,17 +50,9 @@ function homeDir(opts: MarketplaceOptions): string {
   return opts.home ?? process.env.HOME ?? os.homedir();
 }
 
-function readJson<T>(file: string): T | null {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8")) as T;
-  } catch {
-    return null;
-  }
-}
-
 /** Plugin names a marketplace repo's manifest lists. Empty for a path that isn't one. */
 export function marketplacePlugins(marketplacePath: string): string[] {
-  const manifest = readJson<{ plugins?: Array<{ name?: string }> }>(
+  const manifest = readJsonSafe<{ plugins?: Array<{ name?: string }> }>(
     path.join(marketplacePath, ".claude-plugin", "marketplace.json")
   );
   return (manifest?.plugins ?? []).map((p) => String(p?.name ?? "")).filter(Boolean);
@@ -80,7 +72,7 @@ export function marketplacePlugins(marketplacePath: string): string[] {
  */
 export function listMarketplaces(opts: MarketplaceOptions = {}): MarketplaceEntry[] {
   const known =
-    readJson<Record<string, KnownMarketplace>>(
+    readJsonSafe<Record<string, KnownMarketplace>>(
       path.join(homeDir(opts), ".claude", "plugins", "known_marketplaces.json")
     ) ?? {};
 
@@ -108,7 +100,7 @@ export function marketplacePath(name: string, opts: MarketplaceOptions = {}): st
 
 /** The `owner` block of a marketplace manifest, so a new plugin can inherit its author. */
 export function marketplaceOwner(marketplacePath: string): { name: string; email: string } | null {
-  const manifest = readJson<{ owner?: { name?: string; email?: string } }>(
+  const manifest = readJsonSafe<{ owner?: { name?: string; email?: string } }>(
     path.join(marketplacePath, ".claude-plugin", "marketplace.json")
   );
   const owner = manifest?.owner;
