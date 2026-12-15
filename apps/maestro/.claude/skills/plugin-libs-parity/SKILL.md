@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.62"
-  last-update: 6b154bdd4a0c040c77c315c2617670f8d7d6738c
+  version: "3.65"
+  last-update: 72d10d5e2795a109e9ff922d5536820e5e4a949b
 ---
 
 # Core ↔ plugin parity
@@ -481,6 +481,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   regenerates with the same edit. `maestro-worker-runtime` adds `worktreeAdminDir` (`worker-runtime.ts`),
   which the launcher calls as `rt.worktreeAdminDir`, so the `216` test covers it. No new imports; the grep
   stays `0`.
+- `283`: `maestro-worker-runtime` adds `hostStatusLine` (`worker-status-line.ts`: the host user's `statusLine` for a Docker worker's launch-time settings). The launcher calls it as `rt.hostStatusLine`. `hostHomePathsIn` stays internal to the lib. The module imports only `node:fs` and `node:path`, which the bundle already required (the renumbered `import_node_fs*` and `import_node_path*` lines are not new), and the grep stays `0`.
 
 - `282`: `maestro-epic` adds `removeLandedTaskModules` (`epics.ts`), which `maestro-task-status.cjs` calls after a clean-up inside a try/catch. `maestro-worker-runtime` adds `recordWorkerModulesTask`, which the launcher calls as `rt.recordWorkerModulesTask` inside a try/catch. No new imports; the grep stays `0`.
 - `256`: `maestro-worker-runtime` adds `SHARED_WRITABLE_DIRS` and `WORKER_WORKTREE_ENV` (`worker-runtime.ts`:
@@ -563,6 +564,13 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   recorded Docker worker with no guard, so a stale epic bundle fails `finish-worker` with a `TypeError`.
   `maestro-rule-move` regenerates too (the `worker-services` arm of `mergeSlice` in `config.ts`). No new
   built-ins; the grep stays `0`.
+- `279`: `maestro-worker-runtime` adds `isBuiltinPlugin` and `parseWorkerSkipPlugins` (`worker-runtime.ts`:
+  the plugins the worker image leaves out). The launcher does not call either as `rt.<name>`: it passes the
+  raw `worker_skip_plugins` value to `gatherImageSpec`, which validates and applies it, so the `216` test
+  does not cover them. `gatherImageSpec` kept its name and arity: a stale bundle ignores
+  `worker_skip_plugins` with no error, so only a rebuild carries it. `maestro-epic` and `maestro-rule-move`
+  regenerate too (the `worker-skip-plugins` arm of `mergeSlice` in `config.ts`). No new imports; the grep
+  stays `0`.
 
 ## Why the build is so specific
 

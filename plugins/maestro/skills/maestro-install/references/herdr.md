@@ -140,7 +140,9 @@ sandbox or personal-guardrail prompts; only the worker's real review stops remai
    pins each plugin the project enables to the version installed on this machine, installs the
    packages their hooks need (ts-morph, when a hook names it) and Claude Code at your version, and gives
    the container user your uid so files it writes stay yours. Running it again with nothing changed
-   reuses the image; a plugin version bump builds a new one. Nothing secret goes into it.
+   reuses the image; a plugin version bump builds a new one. Nothing secret goes into it. Plugins the
+   container's Claude Code ships itself (ids ending in `@builtin`) are left out, and so are the plugins
+   listed in `worker_skip_plugins` (see "Plugins left out of the image" below).
 2. Create the worker token. Run `claude setup-token` yourself, then save what it prints:
 
    ```bash
@@ -204,6 +206,29 @@ For tools that are not Debian packages (terraform, the AWS CLI v2, a pinned rele
 
 A custom base image is not offered: every layer assumes Debian trixie, apt, node 22 at `/usr/local` and a root
 build user, and a base is identified only by its name, so a republished team image would never rebuild workers.
+
+### Plugins left out of the image (`worker_skip_plugins`)
+
+Some plugins you enable are only useful in your own session on the host: UI mods, themes, tools the
+workers never use. List them in `.claude/maestro.json` so the worker image leaves them out:
+
+```json
+"worker_skip_plugins": ["my-theme@my-marketplace"]
+```
+
+- A listed plugin is not copied into the image and not enabled in its user settings. The launcher never
+  refuses because of it, even when it has no install on this machine.
+- Each entry is a plugin id written as `name@marketplace`. A value that is not a list, or an entry in
+  another form, is refused with a message naming `worker_skip_plugins`.
+- The maestro plugin (`maestro@<any marketplace>`) cannot be listed: the workers need it.
+- An id that no settings file enables is accepted and changes nothing.
+- Plugins whose id ends in `@builtin` are always left out. They do not need an entry.
+- The image tag changes only when the list changes which plugins the image carries. Then the launcher
+  asks for a rebuild (step 1).
+- You can also edit the list on the `/maestro` page of the desktop app.
+
+**Known gap:** the project's own `.claude/settings.json` is mounted into the container as it is. If it
+enables a skipped plugin, the setting is still there inside the container, even though the plugin is not.
 
 ### Secrets in a worker
 

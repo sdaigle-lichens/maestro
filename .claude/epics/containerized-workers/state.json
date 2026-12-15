@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-903d7ee2",
-    "set_at": "2026-12-15T01:45:08.276Z",
-    "session_id": "903d7ee2-10c9-4821-b188-57ce93d70a2a"
+    "name": "maestro-mgr-54a09c28",
+    "set_at": "2026-12-15T12:12:10.227Z",
+    "session_id": "54a09c28-6809-4483-9d3a-004083afdad2"
   },
   "workers": [
     {
@@ -528,6 +528,46 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-12T16:11:14.170Z"
+    },
+    {
+      "name": "containerized-workers-213",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "pane": "w9:p56",
+      "added_at": "2026-12-15T01:49:17.660Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-279",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "added_at": "2026-12-15T01:49:24.653Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false,
+      "finished_at": "2026-12-15T02:31:07.069Z"
+    },
+    {
+      "name": "containerized-workers-283",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "added_at": "2026-12-15T02:30:08.961Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false,
+      "finished_at": "2026-12-15T12:44:28.801Z"
+    },
+    {
+      "name": "containerized-workers-284",
+      "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "pane": "w9:p5A",
+      "added_at": "2026-12-15T12:15:42.616Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -6040,6 +6080,198 @@
       "file": "inbox/n041-from-host-workers.md",
       "at": "2026-12-15T01:47:13.430Z",
       "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "review",
+      "id": "m058",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.review.md",
+      "at": "2026-12-15T01:59:16.790Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "verdict",
+      "id": "m058",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T01:59:28.822Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "report",
+      "id": "r206",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "file": "inbox/r206-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:08:22.134Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "ack",
+      "id": "r206",
+      "file": "inbox/r206-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:10:52.890Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "report",
+      "id": "r207",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "file": "inbox/r207-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:13:44.067Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "ack",
+      "id": "r207",
+      "file": "inbox/r207-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:13:55.390Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "report",
+      "id": "r208",
+      "task": "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "file": "inbox/r208-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:19:53.714Z",
+      "from": "containerized-workers-279"
+    },
+    {
+      "kind": "review",
+      "id": "m059",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.review.md",
+      "at": "2026-12-15T02:20:40.761Z",
+      "from": "containerized-workers-213"
+    },
+    {
+      "kind": "ack",
+      "id": "r208",
+      "file": "inbox/r208-279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md",
+      "at": "2026-12-15T02:24:36.521Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "verdict",
+      "id": "m059",
+      "task": "213-one-shared-definition-for-the-duplicated-runtime-helpers-process-alive-check-sleep-json-read-and-atomic-write-review-and-task-file-tests-git-untracked-listing-quoting-and-drop-unused-exports.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T02:24:49.315Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "review",
+      "id": "m060",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.review.md",
+      "at": "2026-12-15T03:13:23.115Z",
+      "from": "containerized-workers-283"
+    },
+    {
+      "kind": "verdict",
+      "id": "m060",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T03:13:34.345Z",
+      "by": "maestro-mgr-903d7ee2"
+    },
+    {
+      "kind": "report",
+      "id": "r209",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "file": "inbox/r209-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T03:27:39.673Z",
+      "from": "containerized-workers-283"
+    },
+    {
+      "kind": "ack",
+      "id": "r209",
+      "file": "inbox/r209-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:17:34.694Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r210",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "file": "inbox/r210-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:18:42.188Z",
+      "from": "containerized-workers-283"
+    },
+    {
+      "kind": "ack",
+      "id": "r210",
+      "file": "inbox/r210-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:19:57.875Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r211",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "file": "inbox/r211-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:20:15.593Z",
+      "from": "containerized-workers-283"
+    },
+    {
+      "kind": "ack",
+      "id": "r211",
+      "file": "inbox/r211-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:20:40.805Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r212",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "file": "inbox/r212-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:31:27.702Z",
+      "from": "containerized-workers-283"
+    },
+    {
+      "kind": "review",
+      "id": "m061",
+      "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.review.md",
+      "at": "2026-12-15T12:36:57.238Z",
+      "from": "containerized-workers-284"
+    },
+    {
+      "kind": "ack",
+      "id": "r212",
+      "file": "inbox/r212-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:38:42.215Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "report",
+      "id": "r213",
+      "task": "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "file": "inbox/r213-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:39:04.243Z",
+      "from": "containerized-workers-283"
+    },
+    {
+      "kind": "verdict",
+      "id": "m061",
+      "task": "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-15T12:39:13.166Z",
+      "by": "maestro-mgr-54a09c28"
+    },
+    {
+      "kind": "ack",
+      "id": "r213",
+      "file": "inbox/r213-283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md",
+      "at": "2026-12-15T12:40:43.185Z",
+      "by": "maestro-mgr-54a09c28"
     }
   ],
   "boundaries": {
@@ -6052,6 +6284,24 @@
       "base": "25bc4ee2204af8ec14abbc364abdf7b45f4e5b0b",
       "result": "green",
       "at": "2026-12-12T20:09:27.377Z"
+    },
+    "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md": {
+      "commit": "4d42caeba5b7734ca8093042d719930c6f173878",
+      "base": "6b154bdd4a0c040c77c315c2617670f8d7d6738c",
+      "result": "green",
+      "at": "2026-12-15T02:19:41.578Z"
+    },
+    "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": {
+      "commit": "45549e7e4a84d1db33c4a75cbe90c10351d9b535",
+      "base": "f78cf3e41db7acfc94c3bff118c661e687137ae5",
+      "result": "green",
+      "at": "2026-12-15T12:38:50.375Z"
     }
+  },
+  "suite_attempts": {
+    "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": 1
+  },
+  "suite_routes": {
+    "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": "rerun"
   }
 }

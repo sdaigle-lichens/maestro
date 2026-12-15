@@ -258,7 +258,7 @@ describe("--init and the marketplace copy (180)", () => {
       plugins: [],
       npmPackages: {},
     });
-    expect(inputs.layout).toBeGreaterThanOrEqual(7);
+    expect(inputs.layout).toBeGreaterThanOrEqual(12); // `283`: jq joined the base packages
     expect(PROJECT_LABEL).toBe("maestro.worker.project");
     expect(dockerfileFor).toBeTypeOf("function");
   });

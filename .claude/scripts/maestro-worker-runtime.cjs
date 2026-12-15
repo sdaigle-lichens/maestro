@@ -233,6 +233,12 @@ function workerImageOf(root) {
   }
 }
 
+// `279`: the project's `worker_skip_plugins` (plugin ids the image leaves out), as written. `gatherImageSpec`
+// validates it, so a malformed list, or one naming the maestro plugin, fails before docker is touched.
+function workerSkipPluginsOf(root) {
+  return readMaestroJson(root)?.worker_skip_plugins;
+}
+
 // The project's maestro.json, or null when it is missing or not JSON.
 function readMaestroJson(root) {
   try {
@@ -301,6 +307,7 @@ function specFor(root, extraPackages) {
     gathered = rt.gatherImageSpec(root, {
       verifyCommand: verifyCommandOf(root),
       workerImage: workerImageOf(root),
+      workerSkipPlugins: workerSkipPluginsOf(root),
       home: os.homedir(),
       uid: process.getuid(),
       gid: process.getgid(),
@@ -370,6 +377,7 @@ function currentTagOrNull() {
     const { spec, missing } = rt.gatherImageSpec(root, {
       verifyCommand: verifyCommandOf(root),
       workerImage: workerImageOf(root),
+      workerSkipPlugins: workerSkipPluginsOf(root),
       home: os.homedir(),
       uid: process.getuid(),
       gid: process.getgid(),
@@ -757,6 +765,9 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
               fs.writeFileSync(filteredSettings, lifted);
             }
           }
+          // `283`: the host user's status line, re-read at every launch and resume.
+          const userStatusLine = rt.hostStatusLine({ home, repoRoot: root, worktreePath });
+          if (userStatusLine.notice) process.stderr.write(`maestro worker: ${userStatusLine.notice}\n`);
           // `177`, `194`, `237`: the approvals directory (outside the repo) is ALWAYS mounted read-only
           // (created on the host first), so a worker reads approval records and can never write one, and
           // the approval guard sees the protection hold from inside the container. Without the mount the
@@ -907,6 +918,7 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
                   mounts,
                   resumeSessionId,
                   baseCommit,
+                  statusLine: userStatusLine.statusLine,
                   envFile: secrets.envFile,
                   credentialsEnv: secrets.credentials ? secrets.credentials.env : [],
                   services: started

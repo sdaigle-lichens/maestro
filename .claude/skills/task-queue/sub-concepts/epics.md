@@ -206,7 +206,7 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
     the launcher's own in-container install follows. `worktree` then prints one line in place of the host-only
     "install the dependencies yourself" STOP block; every other run keeps the block.
   - Git environment (`281`). `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_n` and `GIT_CONFIG_VALUE_n` set `gc.worktreePruneExpire=never` on prepare, install and run (`containerGitConfigArgs`), so `git gc --auto` never prunes a registration that looks missing.
-  - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath)`): the container's claude starts
+  - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath, statusLine)`; `283`: the host's `statusLine`, see `maestro-architecture`): the container's claude starts
     with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
     `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).
     Host launches never get it. `272`: the managed settings baked into the image add `claudeMdExcludes` for

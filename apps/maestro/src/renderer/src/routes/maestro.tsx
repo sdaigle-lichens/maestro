@@ -58,6 +58,7 @@ import type {
   WorkerImageData,
   WorkerSecretsData,
   WorkerServicesData,
+  WorkerSkipPluginsData,
   OpenClosedManagersData,
   ManagerSpawnData,
   ManagerChannelsData,
@@ -1488,7 +1489,7 @@ function WorkerImageCard({ viewedRoot }: { viewedRoot: string }) {
   );
 }
 
-/** Names typed into one field, separated by spaces or commas (apt packages, compose services). */
+/** Names typed into one field, separated by spaces, commas or newlines (apt packages, compose services, plugin ids). */
 function wordList(text: string): string[] {
   return text.split(/[\s,]+/).filter(Boolean);
 }
@@ -1667,6 +1668,67 @@ function WorkerServicesCard({ viewedRoot }: { viewedRoot: string }) {
             className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
           />
         </label>
+        <Button variant="primary" loading={busy} disabled={busy || !dirty} onClick={() => void save()}>
+          Save
+        </Button>
+      </div>
+    </SettingsCard>
+  );
+}
+
+/**
+ * Worker skip plugins (`279`): `worker_skip_plugins` in `maestro.json`, the enabled plugins the Docker worker
+ * image leaves out. Main trims, de-duplicates and re-validates with `parseWorkerSkipPlugins` (each id is
+ * `name@marketplace`, never the maestro plugin), rejects with its message, and the card re-renders from the
+ * returned value. An id no settings file enables is accepted and has no effect, so the card never rejects one.
+ */
+function WorkerSkipPluginsCard({ viewedRoot }: { viewedRoot: string }) {
+  const slice = useSettingsSlice<WorkerSkipPluginsData, string>({
+    viewedRoot,
+    load: () => window.maestro.data.workerSkipPlugins(),
+    save: (pluginsText) => {
+      const plugins = wordList(pluginsText);
+      return window.maestro.project.workerSkipPlugins.set({ plugins });
+    },
+    toDraft: (value) => value.plugins.join("\n"),
+    isDirty: (pluginsText, saved) => wordList(pluginsText).join(" ") !== saved.plugins.join(" "),
+    what: "skipped plugins",
+  });
+
+  if (!slice) return null;
+
+  const { saved, draft: pluginsText, setDraft: setPluginsText, dirty, busy } = slice;
+  const save = () => slice.save();
+
+  return (
+    <SettingsCard icon={<ShieldCheckIcon size={12} />} title="Skipped worker plugins">
+      <p className="text-[12px] text-maestro-muted m-0">
+        Plugins the Docker worker image leaves out (UI mods, themes, host-only tools), saved as{" "}
+        <span className="font-mono">worker_skip_plugins</span> in{" "}
+        <span className="font-mono">.claude/maestro.json</span>. One id per line, as{" "}
+        <span className="font-mono">name@marketplace</span>. Plugins from <span className="font-mono">@builtin</span>{" "}
+        are always left out and need no entry, and the maestro plugin cannot be skipped. An id that no settings file
+        enables has no effect. Changing which enabled plugins are skipped changes the image tag, so the next launch asks
+        for a rebuild.
+      </p>
+      {saved.invalid && (
+        <div role="alert" className="text-[12px] text-maestro-danger">
+          The stored value is invalid and is not shown: {saved.invalid}
+        </div>
+      )}
+      <label className="flex items-start gap-2 text-[12px]">
+        Plugins
+        <textarea
+          aria-label="Plugins skipped in the worker image"
+          placeholder="some-theme@some-marketplace"
+          rows={3}
+          value={pluginsText}
+          disabled={busy}
+          onChange={(e) => setPluginsText(e.target.value)}
+          className="w-96 px-2 py-1 rounded border border-maestro bg-maestro text-[12px] font-mono"
+        />
+      </label>
+      <div>
         <Button variant="primary" loading={busy} disabled={busy || !dirty} onClick={() => void save()}>
           Save
         </Button>
@@ -2015,6 +2077,7 @@ function InstallPage() {
           {status?.installed && viewedRoot && <WorkerImageCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerSecretsCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <WorkerServicesCard key={viewedRoot} viewedRoot={viewedRoot} />}
+          {status?.installed && viewedRoot && <WorkerSkipPluginsCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <OpenClosedManagersCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}
           {status?.installed && viewedRoot && <ManagerChannelsCard key={viewedRoot} viewedRoot={viewedRoot} />}

@@ -35,7 +35,7 @@ describe("worker_image setting (262)", () => {
     expect(dockerfileFor(spec({ toolchain: setting([], null) }))).toBe(plain);
     expect(imageTag(spec({ toolchain: setting([], null) }))).toBe(imageTag(spec()));
     expect(JSON.stringify(imageTagInputs(spec({ toolchain: setting([], null) })))).not.toMatch(/extraApt|"rust"/);
-    expect(plain).toContain("apt-get install -y --no-install-recommends git ca-certificates bash python3 \\");
+    expect(plain).toContain("apt-get install -y --no-install-recommends git ca-certificates bash python3 jq \\");
     expect(plain).not.toMatch(/rustup|cargo/);
   });
 

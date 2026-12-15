@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.19"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "2.20"
+  last-update: f6f930fb6f78c2649fc894721ee772d1c426d5ef
 ---
 
 # Electron shell invariants

@@ -1191,6 +1191,19 @@
       "hash_seen": "75c7234556b6a3b4c9e7a3aba3f8b66b7fd14329bb80628913d932fa5c9e8809"
     },
     {
+      "_key": "5121bc1c7793d8ba36bad412fddc082b",
+      "purpose": "What gatherImageSpec needs from the launcher: the host home, uid and gid, the Claude Code version, extra packages, the verify command, and the unvalidated worker_image and worker_skip_plugins values from maestro.json.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image"
+      ],
+      "sig_seen": "export interface GatherInput {",
+      "hash_seen": "474f8f9ba804679eef86f343e08f41390386e73d8953688de316139a9046dcfb"
+    },
+    {
       "_key": "52645403adc148c670f2bc50ab7346a3",
       "purpose": "Shortens a verification run's full output for the merge's console. It keeps the runner's count and duration lines when present, otherwise the last 8 lines. A failed run adds the last 25 lines, where the failure is, and every line is cut at 240 characters.",
       "inputs": [
@@ -1363,6 +1376,20 @@
       ],
       "sig_seen": "function checkReportCommit(git: GitRunner, root: string, input: { task: string; body: string; trackerDone?: boolean; defaultRef?: string }): ReportCommitVerdict",
       "hash_seen": "dfb35d5337deb271d5e7e2a948897e72eb1dfb174437bec8d3b6b383080978a4"
+    },
+    {
+      "_key": "5f4d96b936bc1858826103f9e1584fc0",
+      "purpose": "Result of parsing worker_skip_plugins: either the de-duplicated plugin ids, or a refusal message that names the setting.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "plugins"
+      ],
+      "sig_seen": "export type WorkerSkipPluginsParse = { ok: true; plugins: string[] } | { ok: false; message: string };",
+      "hash_seen": "560ebe6a6b032155bc15042e17a97d454aacde8e2e433dcf19f1124177dff955"
     },
     {
       "_key": "5f9eb35fc082dfee0a12ee0058e963b3",
@@ -1733,7 +1760,7 @@
     },
     {
       "_key": "7573439847c1e8dfe82b77813ab817c4",
-      "purpose": "Gathers the ImageSpec for a project's worker image (plugins, toolchain, packages, worker_image settings) and, since 286, reads and checks the worker_image.dockerfile fragment from the main checkout, throwing before docker is touched when the setting or fragment is invalid.",
+      "purpose": "Gathers the ImageSpec for a project's worker image: the enabled project and user plugins pinned to their host installs (leaving out @builtin ones and worker_skip_plugins before pinning), marketplaces, toolchain, hook packages and the checked worker_image.dockerfile fragment. Throws before docker is touched when worker_image, the fragment or worker_skip_plugins is invalid, and returns enabled plugins with no usable host install as missing.",
       "inputs": [
         "projectRoot: the host's main checkout",
         "g: GatherInput"
@@ -1745,10 +1772,11 @@
       "document_ref": null,
       "tags": [
         "worker-image",
-        "dockerfile-fragment"
+        "dockerfile-fragment",
+        "plugins"
       ],
       "sig_seen": "function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: ImageSpec; missing: string[]; }",
-      "hash_seen": "5ff7e80bb04c48f0f3577292cd2adee633e29ac60101f60bce62b071cc1d4e94"
+      "hash_seen": "0c3b5dfab430c3bd7323fefac3115371e55ada3346701982f63a37a99601f0bf"
     },
     {
       "_key": "76699aa8d0a623fb923403afeca1b679",
@@ -2114,6 +2142,25 @@
       ],
       "sig_seen": "isBuildkitEmpty(line: string): boolean",
       "hash_seen": "c1d064384439efde06c941167f1a352c3dec4527bca88ed4d058e905d6ac79d7"
+    },
+    {
+      "_key": "882136347a647321cdf5e8d4695fdc64",
+      "purpose": "Pins each distinct plugin id to the version and install path in installed_plugins.json, preferring a user-scope install, and lists the ids with no usable install as missing; @builtin ids go in neither list.",
+      "inputs": [
+        "ids: enabled plugin ids",
+        "installed: the parsed installed_plugins.json"
+      ],
+      "outputs": [
+        "{ pins: PluginPin[], missing: string[] }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "plugins"
+      ],
+      "sig_seen": "function pinPlugins(ids: string[], installed: unknown): { pins: PluginPin[]; missing: string[]; }",
+      "hash_seen": "e61a2c919a7f80da922b18756d4d14492a2dda551a9ef8e70b0aa4963638c25d"
     },
     {
       "_key": "88796cf3280a5f9de1f6adb5ba212ff3",
@@ -2899,6 +2946,25 @@
       "hash_seen": "9e43cd3270f45273c18756be957d4d14644748165a32326f80ee2c7d51e03c85"
     },
     {
+      "_key": "c624c425e375b3f20cd06c42227a7db9",
+      "purpose": "Validates the shape of worker_skip_plugins (the plugin ids the Docker worker image leaves out): absent or empty skips nothing, ids keep their order without duplicates, and a non-list, a malformed id or the maestro plugin from any marketplace is refused with a message naming the setting.",
+      "inputs": [
+        "value: worker_skip_plugins as read from maestro.json, or as sent by the /maestro page"
+      ],
+      "outputs": [
+        "WorkerSkipPluginsParse: { ok: true, plugins } or { ok: false, message }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "plugins",
+        "validation"
+      ],
+      "sig_seen": "function parseWorkerSkipPlugins(value: unknown): WorkerSkipPluginsParse",
+      "hash_seen": "64d76a2b88b8248086bec6ba5ddb53e46b563e85348ad4844f89836003f92694"
+    },
+    {
       "_key": "c85f3546e7625e5a0115a10cd4ac046e",
       "purpose": "Formats a byte count for display. Values under 1024 show as bytes. Larger values are scaled by 1024 through KB, MB, GB and TB, with one decimal place.",
       "inputs": [
@@ -3140,6 +3206,25 @@
       ],
       "sig_seen": "function firstLine(r: { error?: string; stderr: string; status: number | null }): string",
       "hash_seen": "7d66737ccad491a928971f0977b260ca6569cd9e76123d174bc3bda62f3b6654"
+    },
+    {
+      "_key": "d999c2f8b324d8b0c3eaf6de16907caf",
+      "purpose": "Decides whether the worker image carries an enabled plugin: never a @builtin one and never one the project lists in worker_skip_plugins.",
+      "inputs": [
+        "id: an enabled plugin id",
+        "skip: the parsed worker_skip_plugins ids"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "plugins"
+      ],
+      "sig_seen": "function imageCarries(id: string, skip: readonly string[]): boolean",
+      "hash_seen": "72e8d397e4ffdbde1c92da126e1c6d30677f12f9c6afe3a6b980595b3b99637f"
     },
     {
       "_key": "d9e7f312578e484ec1ddf2420fdca872",
@@ -3642,6 +3727,24 @@
       "hash_seen": "e42433656b0f147894b3f2547c9d60a37d067467c8f95e290061b0e47c379ccb"
     },
     {
+      "_key": "f01ac2dcb33b9d508e3e08d638ba3660",
+      "purpose": "Tells whether a plugin id ends in @builtin, meaning the container's own Claude Code ships it, so the worker image never pins, copies, enables or reports it missing.",
+      "inputs": [
+        "id: a plugin id (name@marketplace)"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "plugins"
+      ],
+      "sig_seen": "function isBuiltinPlugin(id: string): boolean",
+      "hash_seen": "e3db29edceb5624c49914c18fedd8295961d4324638e027a823e28b64b5ae2f6"
+    },
+    {
       "_key": "f0dcdfb5fc7120163a05575c90049492",
       "purpose": "Rebuilds the project's worker container image by running the launcher's image subcommand through the same launch path as every other launcher call.",
       "inputs": [
@@ -4112,6 +4215,10 @@
       "reason": "planMerge calls overwrittenByMerge to find checkout files the merge would overwrite."
     },
     {
+      "_key": "101cd8b7ece3987d766f111de928919e",
+      "reason": "Validates worker_skip_plugins and throws its message before any plugin is gathered."
+    },
+    {
       "_key": "10d986e1ee796ce265df5b8e4d1d4059",
       "reason": "Turns a failed checkout-index result into the message of the error thrown, which the enclosing try turns into the failure reason."
     },
@@ -4368,12 +4475,20 @@
       "reason": "removeWorkerServices calls firstLine to record the reason when a volume or network listing fails in the loop."
     },
     {
+      "_key": "2dd39bca1af2aa4005b898460b7973e6",
+      "reason": "Skips @builtin ids, which have no host install, so they are not reported missing."
+    },
+    {
       "_key": "2de6629a3f42de2f956e8c769102fa92",
       "reason": "Takes every launch input from one RunArgsInput."
     },
     {
       "_key": "2e27148fb5a8bab15852f0b05b4dcff2",
       "reason": "checkTargetCheckout calls dirtyTrackedPaths to list the tracked changes that decide whether the checkout is dirty."
+    },
+    {
+      "_key": "2e43e6171396b2231a7478ec3c2e93ad",
+      "reason": "Returns the parsed ids or the refusal message as this union."
     },
     {
       "_key": "2eb69356f02bfcea36caef1504ecb9a1",
@@ -4414,6 +4529,10 @@
     {
       "_key": "3225945c096cc0f5c1b982c45eb01761",
       "reason": "For an ignored file when the ignored-file budget is already used up, stores a fingerprint marked partial and lists it as unchecked, so a later change to that file is still seen."
+    },
+    {
+      "_key": "32498dbf307ae66d98f40556f1a49230",
+      "reason": "Collects the pins it builds in a PluginPin list."
     },
     {
       "_key": "330a2915b582ae0f16e101324d563d01",
@@ -4474,6 +4593,10 @@
     {
       "_key": "376b637c082a9c876d1aecd7ec1b1c26",
       "reason": "startWorkerServices derives the compose project name from the main checkout and worker name."
+    },
+    {
+      "_key": "387a726942ef056038ba9e3bf767637e",
+      "reason": "Returns the gathered image inputs as an ImageSpec."
     },
     {
       "_key": "388ac11ab0eee9ce5f69c5699d35a5af",
@@ -4612,6 +4735,10 @@
       "reason": "When docker ps fails, projectContainers reports the first line of the error as its reason."
     },
     {
+      "_key": "47a7fe4faabd81f5fd03164778d9814d",
+      "reason": "Filters each settings file's enabled plugins down to those the image carries, before pinning."
+    },
+    {
       "_key": "47b3f40bc475e5012206dd23fe24408b",
       "reason": "The 'did not start' refusal quotes the first line of the failed compose up call."
     },
@@ -4682,6 +4809,10 @@
     {
       "_key": "4f98172fdb30b5779d0bf3a2988b8200",
       "reason": "Declares the result shape approveStop returns: a success with the written file, or a refusal with a code and message."
+    },
+    {
+      "_key": "4fb7bf3832a020cae014159d1f186fdd",
+      "reason": "A @builtin plugin is never carried by the image."
     },
     {
       "_key": "4fc566749e32dd66f8a58836ae9f6e5d",
@@ -4818,6 +4949,10 @@
     {
       "_key": "5c99b1e31aea6a19efe4fcd9893e41e7",
       "reason": "Resolves the script path that runWorkerLauncher then checks and runs, so the launch uses the project's installed launcher."
+    },
+    {
+      "_key": "5cb4507af7f4a21272a46fb7c0c5ac80",
+      "reason": "Splits the id to refuse the maestro plugin whatever its marketplace."
     },
     {
       "_key": "5cf3e03ac93ed2d6abded1d4808890e2",
@@ -5026,6 +5161,10 @@
     {
       "_key": "6f233e38520852056fcb6ecbe6f5f91a",
       "reason": "Gives the settings override the worktree path to allow."
+    },
+    {
+      "_key": "6fd5c471764b1cacd69ca4bdf20f662c",
+      "reason": "Pins the carried plugin ids to their host installs."
     },
     {
       "_key": "708226553f615bdd5b9379604692f8ac",
@@ -5380,6 +5519,10 @@
       "reason": "Rejects a malformed pane id before anything is typed into a pane."
     },
     {
+      "_key": "98ead00658688bbb0ce0da94b965d755",
+      "reason": "Validates worker_image first and throws its message when it is invalid."
+    },
+    {
       "_key": "990af0a39939c38b9422e5be51735dbf",
       "reason": "Confirms the candidate SHA is reachable from the task branch, so a commit that is only on the default branch cannot pass the branch path."
     },
@@ -5518,6 +5661,10 @@
     {
       "_key": "aad85ea34de1d9b78653ee9ba9f0db60",
       "reason": "decideHandedMerge's merge-stop helper returns a HandedMergeVerdict."
+    },
+    {
+      "_key": "abed2415b2125d65f9744786d4af63b6",
+      "reason": "Reads and checks the project's Dockerfile fragment when worker_image names one."
     },
     {
       "_key": "ac240888d753a7129d5e17b2600a9671",
@@ -5868,6 +6015,10 @@
       "reason": "Converts each path to project-relative and drops those outside the project before matching the host-run patterns."
     },
     {
+      "_key": "cecefb0c4b9b63305f3c35c7c1cdb383",
+      "reason": "Returns the pins as PluginPin records."
+    },
+    {
       "_key": "cee949dc6951615d0f99af3743349cb0",
       "reason": "closeWorkerPane calls the injected closer to close the pane."
     },
@@ -6142,6 +6293,10 @@
     {
       "_key": "f079629dfc706b6847d1c4e254c4348d",
       "reason": "Lets through only the question carrying the escalation marker, so a manager can still ask the user about an approval."
+    },
+    {
+      "_key": "f0c31566e13c1fd8b4b811f09b5a5f2f",
+      "reason": "Takes the launcher's host facts and raw maestro.json values as GatherInput."
     },
     {
       "_key": "f0e9d4c4ab7e402105968a28a7959045",

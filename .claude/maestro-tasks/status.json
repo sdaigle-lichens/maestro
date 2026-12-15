@@ -1814,9 +1814,14 @@
     "blockedBy": []
   },
   "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "0b40826302fb5cd4e94d8fe8eb7ec8c4c9efee17",
+      "at": "2026-12-15T02:28:58.363Z"
+    }
   },
   "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md": {
     "status": "done",
@@ -1851,9 +1856,14 @@
     }
   },
   "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "c7193aacf0d292179c767dbc0c4f57ba3825196b",
+      "at": "2026-12-15T12:41:23.485Z"
+    }
   },
   "284-a-project-command-tears-down-a-task-worktree-s-own-resources-before-maestro-removes-it.md": {
     "status": "ready",

@@ -28,6 +28,7 @@ import {
   herdrHookSettings,
   herdrStateScript,
 } from "./worker-herdr-relay.js";
+import type { StatusLineSetting } from "./worker-status-line.js";
 
 export type WorkerRuntime = "host" | "docker";
 
@@ -976,6 +977,8 @@ export interface RunArgsInput {
    * project as a label, so `prune` keeps the services of a worker that still runs. Absent changes nothing.
    */
   services?: { project: string; network: string; names: readonly string[] } | null;
+  /** `283`: the host user's status line (`hostStatusLine`), added to the launch-time settings. Absent changes nothing. */
+  statusLine?: StatusLineSetting | null;
 }
 
 /**
@@ -983,14 +986,18 @@ export interface RunArgsInput {
  * container, which only sees the image and its mounts, so it is turned off here. `186`: the read
  * block cannot be turned off this way (a `true` in any settings file wins), so the mounted settings
  * copies drop it instead; the task worktree, a sibling of the repository, is added as a working
- * directory so reading and working in it does not prompt.
+ * directory so reading and working in it does not prompt. `283`: `statusLine` is the host user's, as it is.
  */
-export function containerSettingsOverride(worktreePath: string | null): string {
+export function containerSettingsOverride(
+  worktreePath: string | null,
+  statusLine: StatusLineSetting | null = null
+): string {
   return JSON.stringify({
     ...(worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {}),
     sandbox: { enabled: false },
     // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE).
     hooks: herdrHookSettings(),
+    ...(statusLine ? { statusLine } : {}),
   });
 }
 
@@ -1048,7 +1055,10 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   for (const m of o.mounts) args.push("-v", mountArg(m));
   // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
   // settings override).
-  const settings = containerSettingsOverride(worktreeMountPath(o.repoRoot, path.basename(o.taskRel)));
+  const settings = containerSettingsOverride(
+    worktreeMountPath(o.repoRoot, path.basename(o.taskRel)),
+    o.statusLine ?? null
+  );
   args.push("-w", o.repoRoot, o.tag, "claude");
   // `188`: a resumed session keeps its id, so its worktree pointer and claim match again; the task
   // prompt is not sent twice.
@@ -1761,7 +1771,7 @@ export interface Toolchain {
   playwright: string | null;
   /** Browsers named by the project's vitest config (`chromium`, `firefox`, `webkit`). */
   browsers: string[];
-  /** Extra apt packages the `verify_command` names (`make`). Python3 is always installed. */
+  /** Extra apt packages the `verify_command` names (`make`). Python3 and jq are always installed. */
   apt: string[];
   /** `216`: the project has a justfile, so its verification (`just verify`) needs `just` in the image. */
   just: boolean;
@@ -2420,12 +2430,66 @@ export function enabledPluginIds(settings: unknown): string[] {
     .map(([id]) => id);
 }
 
-/** The pin for each plugin id from `installed_plugins.json`, and the ids it has no install for. */
+/** `279`: the `maestro.json` key, as every refusal names it. */
+export const WORKER_SKIP_PLUGINS_KEY = "worker_skip_plugins";
+
+/** `279`: a plugin id, `name@marketplace`: letters, digits and `_ . -` on each side, each starting with a letter or digit. */
+const PLUGIN_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]*@[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+
+/**
+ * `279`: a plugin the container's own Claude Code ships (`<name>@builtin`). It has no `installed_plugins.json`
+ * entry on the host (seen on a real host: `cc-plugin-tips@builtin` in `enabledPlugins`, absent from
+ * installed_plugins.json), so it is never pinned, copied, enabled in the image's user settings or reported missing.
+ */
+export function isBuiltinPlugin(id: string): boolean {
+  return id.endsWith("@builtin");
+}
+
+export type WorkerSkipPluginsParse = { ok: true; plugins: string[] } | { ok: false; message: string };
+
+/**
+ * `279`: the shape of `worker_skip_plugins`: plugin ids (`name@marketplace`) the Docker worker image leaves
+ * out. Absent (undefined or null) and an empty list skip nothing. Ids are kept in order, de-duplicated. The
+ * maestro plugin itself (`maestro@<any marketplace>`) is refused: the workflow needs it. An id no settings file
+ * enables is accepted here and simply has no effect on the image. Every refusal names the setting.
+ */
+export function parseWorkerSkipPlugins(value: unknown): WorkerSkipPluginsParse {
+  if (value === undefined || value === null) return { ok: true, plugins: [] };
+  const fix = `Fix ${WORKER_SKIP_PLUGINS_KEY} in .claude/maestro.json, for example ["my-theme@my-marketplace"].`;
+  if (!Array.isArray(value))
+    return { ok: false, message: `${WORKER_SKIP_PLUGINS_KEY} must be a list of plugin ids (name@marketplace). ${fix}` };
+  const out: string[] = [];
+  for (const id of value as unknown[]) {
+    if (typeof id !== "string" || !PLUGIN_ID.test(id))
+      return {
+        ok: false,
+        message: `${WORKER_SKIP_PLUGINS_KEY} entry ${JSON.stringify(id)} is not a plugin id written as name@marketplace. ${fix}`,
+      };
+    if (pluginParts(id).name === "maestro")
+      return {
+        ok: false,
+        message: `${WORKER_SKIP_PLUGINS_KEY} lists ${id}, the maestro plugin the worker's workflow runs on; it cannot be skipped. ${fix}`,
+      };
+    if (!out.includes(id)) out.push(id);
+  }
+  return { ok: true, plugins: out };
+}
+
+/** `279`: whether the image carries an enabled plugin: never a `@builtin` one, never one the project skips. */
+function imageCarries(id: string, skip: readonly string[]): boolean {
+  return !isBuiltinPlugin(id) && !skip.includes(id);
+}
+
+/**
+ * The pin for each plugin id from `installed_plugins.json`, and the ids it has no install for. `279`: a
+ * `@builtin` id is in neither list (the container's Claude Code ships it).
+ */
 export function pinPlugins(ids: string[], installed: unknown): { pins: PluginPin[]; missing: string[] } {
   const table = (installed as { plugins?: Record<string, unknown> } | null)?.plugins ?? {};
   const pins: PluginPin[] = [];
   const missing: string[] = [];
   for (const id of [...new Set(ids)].sort()) {
+    if (isBuiltinPlugin(id)) continue;
     const entries = Array.isArray(table[id]) ? (table[id] as Array<Record<string, unknown>>) : [];
     const e = entries.find((x) => x.scope === "user") ?? entries[0];
     if (e && typeof e.version === "string" && typeof e.installPath === "string")
@@ -2515,7 +2579,7 @@ function toolchainOf(spec: ImageSpec): Toolchain {
 export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
   return {
     // Bump when the image's layout changes without any other input changing.
-    layout: 11,
+    layout: 12,
     // `233`: the managed settings are baked into the image (deny rules for secret files), so a change
     // to them must change the tag. Hashed to keep the label small.
     managedSettings: crypto.createHash("sha256").update(managedSettingsJson()).digest("hex").slice(0, 16),
@@ -2782,11 +2846,14 @@ export interface GatherInput {
   verifyCommand?: string | null;
   /** `262`: `worker_image` from maestro.json, as read (unvalidated). An invalid value makes `gatherImageSpec` throw. */
   workerImage?: unknown;
+  /** `279`: `worker_skip_plugins` from maestro.json, as read (unvalidated). An invalid value makes `gatherImageSpec` throw. */
+  workerSkipPlugins?: unknown;
 }
 
 /**
  * The image spec for a project: the plugins its `.claude/settings.json` / `settings.local.json`
  * enable, pinned to the versions the host has installed, plus the hook dependencies they need.
+ * `279`: `@builtin` plugins and the ids `worker_skip_plugins` lists are left out before pinning.
  * `missing` names enabled plugins with no host install, which the caller must refuse on.
  */
 export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: ImageSpec; missing: string[] } {
@@ -2794,14 +2861,20 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
   if (!image.ok) throw new Error(image.message);
   // `286`: read and checked here, so a missing file or a refused line stops the build or launch first.
   const fragment = image.setting.dockerfile ? readDockerfileFragment(projectRoot, image.setting.dockerfile) : null;
+  const skip = parseWorkerSkipPlugins(g.workerSkipPlugins);
+  if (!skip.ok) throw new Error(skip.message);
+  // `279`: a `@builtin` plugin and a skipped one are dropped here, before pinning, so they are never copied,
+  // enabled in the image's user settings, reported missing or part of the tag. A skipped id no settings file
+  // enables changes nothing.
+  const carried = (ids: string[]) => ids.filter((id) => imageCarries(id, skip.plugins));
   // `176`: the user's own enabled plugins count too. The worker session loads them exactly like the
   // host session does (on this machine `maestro@maestro` supplies the workflow's agents and skills).
   const userPlugins = [
-    ...new Set(enabledPluginIds(readJsonSafe(path.join(g.home, ".claude", "settings.json")))),
+    ...new Set(carried(enabledPluginIds(readJsonSafe(path.join(g.home, ".claude", "settings.json"))))),
   ].sort();
   const ids = [
-    ...enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.json"))),
-    ...enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.local.json"))),
+    ...carried(enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.json")))),
+    ...carried(enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.local.json")))),
     ...userPlugins,
   ];
   const installed = readJsonSafe(path.join(g.home, ".claude", "plugins", "installed_plugins.json"));
@@ -2870,8 +2943,9 @@ export function dockerfileFor(spec: ImageSpec): string {
   });
   if (!image.ok) throw new Error(image.message);
   const rustApt = image.setting.rust ? ["curl", "gcc", "libc6-dev"] : [];
+  // `283`: jq is what an inline status line command usually parses its input with.
   const apt = [
-    ...new Set(["git", "ca-certificates", "bash", "python3", ...tc.apt, ...rustApt, ...image.setting.apt]),
+    ...new Set(["git", "ca-certificates", "bash", "python3", "jq", ...tc.apt, ...rustApt, ...image.setting.apt]),
   ].join(" ");
   // `262`: rustup at that exact version (cargo comes with it), system-wide so the worker user finds it.
   const rust = image.setting.rust

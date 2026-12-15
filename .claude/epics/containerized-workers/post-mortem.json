@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-903d7ee2"
+      },
+      "at": "2026-12-15T01:49:28.081Z",
+      "description": "Re-running worker-worktree after the sandboxed pnpm install prints NOT copied for .worktreeinclude files the first run already copied (identical), which the manager skill says means do not launch",
+      "evidence": "worker-worktree 213 and 279, second run: guardrails.mjs and guardrails.md already in the worktree, not overwritten; cmp identical",
+      "topic": "prepare-rerun-not-copied",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-54a09c28"
+      },
+      "at": "2026-12-15T12:38:56.373Z",
+      "description": "283's merge-turn full suite went red on one process-group test that timed out after 30 s; it passed alone on the same commit. Load-related is suspected, not proven.",
+      "evidence": "r212; .claude/logs/verify-20261215T123103.log; test/core/claude.test.ts 'puts the child in its own process group'; load average about 17",
+      "topic": "full suite flaky under load",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}
