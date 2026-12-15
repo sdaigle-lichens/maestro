@@ -6057,9 +6057,9 @@ function planMerge(input) {
   const written = mergeBase ? pathsChangedBetween(git, top, mergeBase, branch) ?? [] : [];
   if (behind && behind.merges === "conflicts") {
     notes.push(
-      `${branch} is ${behind.behind} commit(s) behind ${behind.base} and does NOT merge cleanly: ${behind.conflicts.length} conflicting file(s). ` + (input.docker ? "This is a Docker worker's task: do not rebase it on the host, which would rewrite the approved and tested commits. Give the worker the merge turn (merge-turn) with the default branch's current commit: it merges that commit, resolves the files and runs tested. Run merge-plan again after that." : "The host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase.")
+      `${branch} is ${behind.behind} commit(s) behind ${behind.base} and does NOT merge cleanly: ${behind.conflicts.length} conflicting file(s). ` + (input.docker ? "This is a Docker worker's task: do not rebase it on the host, which would rewrite the approved and tested commits. Give the worker the merge turn (merge-turn) with the default branch's current commit: it merges that commit, resolves the files and runs tested. Run merge-plan again after that." : input.hostWorker ? "This is a host worker's task: do not rebase it on the host. Give the worker the merge turn (merge-turn) with the default branch's current commit: it merges that commit in its worktree, resolves the files, moves its branch with its advance-branch command and runs tested. Run merge-plan again after that." : "The host runs the two rebase steps below, resolving the files between them. Run merge-plan again after the rebase.")
     );
-    if (input.docker) {
+    if (input.docker || input.hostWorker) {
     } else if (input.worktree) {
       add2("rebase-start", input.command(`rebase ${shellQuote(task)}`), [], false, false);
       add2(

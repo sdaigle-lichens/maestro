@@ -3,6 +3,12 @@
 // on the task branch, so the commit approval for the branch's current commit covers it. Every other
 // merge stays a merge stop.
 //
+// `315`: a host worker takes the same turn. Under the Linux sandbox it cannot move refs/heads/task-NNN, so
+// it merges on a HEAD detached at its branch's tip and then moves the branch with the `218` advance-branch
+// helper (a fast-forward: the merge commit sits on top of the old tip). The gate accepts that detached
+// HEAD for a host worker only. A host worker's approvals stay the user's: the route never lets the
+// manager judge them (`approvalRoute`), and nothing here changes the route.
+//
 // Two pure halves, as the guard-design skill asks:
 // - `parseHandedMerge` accepts ONE exact command text and nothing else. It matches the raw text instead of
 //   using the shell parser, which keeps variables and globs unresolved and drops redirections.
@@ -49,6 +55,8 @@ export function parseHandedMerge(toolName: unknown, toolInput: unknown): HandedM
 /** What is known about the call. A null was not readable, or is not there; it never passes. */
 export interface HandedMergeFacts {
   containerWorker: boolean;
+  /** `315`: the session is the recorded, unfinished host worker of the task (never a container). */
+  hostWorker?: boolean;
   /** The session's active task file. */
   task: string;
   /** The epic's merge turn as its state names it. */
@@ -68,6 +76,10 @@ export interface HandedMergeFacts {
   topLevel: string | null;
   /** The full ref HEAD is on in that folder; null when detached. */
   headRef: string | null;
+  /** `315`: the commit HEAD is at in that folder. */
+  headCommit?: string | null;
+  /** `315`: the commit the task branch points at. */
+  branchTip?: string | null;
   /** The commit git resolves the id to: the id itself, unless it names a tag, a ref or nothing. */
   commitId: string | null;
   /** The repository's `refs/replace/` refs, one per line; empty when it has none. */
@@ -100,7 +112,8 @@ function changesMerge(key: string, branch: string): boolean {
 export function decideHandedMerge(facts: HandedMergeFacts): HandedMergeVerdict {
   const branch = worktreeBranchFor(facts.task);
   const mergeStop = (because: string | null): HandedMergeVerdict => ({ stop: "merge", because });
-  if (!facts.containerWorker || !branch) return mergeStop(null);
+  const host = !facts.containerWorker && facts.hostWorker === true;
+  if ((!facts.containerWorker && !host) || !branch) return mergeStop(null);
   const missed = facts.staleView ? STALE_VIEW : null;
   if (!facts.turn || facts.turn.task !== path.basename(facts.task))
     return mergeStop(facts.command ? (missed ?? NO_TURN) : null);
@@ -115,7 +128,13 @@ export function decideHandedMerge(facts: HandedMergeFacts): HandedMergeVerdict {
   const [gitDir, commonDir] = facts.gitDirs ?? [];
   if (!facts.mainCheckout || facts.worktree === facts.mainCheckout || !gitDir || !commonDir || gitDir === commonDir)
     return mergeStop("its folder is the main checkout, not a worktree of its own");
-  if (facts.headRef !== `refs/heads/${branch}`) return mergeStop(`that worktree is not on ${branch}`);
+  // A host worker merges on a HEAD detached at its branch's tip: it cannot move the branch from the sandbox.
+  const detachedAtTip =
+    host && facts.headRef === null && !!facts.headCommit && !!facts.branchTip && facts.headCommit === facts.branchTip;
+  if (facts.headRef !== `refs/heads/${branch}` && !detachedAtTip)
+    return mergeStop(
+      host ? `that worktree is neither on ${branch} nor detached at its tip` : `that worktree is not on ${branch}`
+    );
   if (facts.commitId !== base) return mergeStop("the handed id is not a commit in this repository");
   if (facts.replaceRefs !== "")
     return mergeStop("the repository has replacement objects (refs/replace), so the id may not name its real content");
@@ -130,17 +149,36 @@ export function decideHandedMerge(facts: HandedMergeFacts): HandedMergeVerdict {
  * that expands in double quotes has no accepted form; it is still printed as valid shell.
  */
 export function handedMergeCommand(worktree: string, base: string): string {
+  return `git -C ${handedMergeFolder(worktree)} merge ${base}`;
+}
+
+/** The worktree folder as the accepted command spells it. */
+function handedMergeFolder(worktree: string): string {
   let folder = `'${worktree.replaceAll("'", String.raw`'\''`)}'`;
   if (/^[A-Za-z0-9_./@+,-]+$/.test(worktree)) folder = worktree;
   else if (worktree.includes("'") && !/["$`\\!]/.test(worktree)) folder = `"${worktree}"`;
-  return `git -C ${folder} merge ${base}`;
+  return folder;
 }
 
 /**
  * The worker's steps in its merge turn, in the one order every text gives: commit approval, merge of the
- * handed commit, `tested`, merge approval.
+ * handed commit, `tested`, merge approval. `315`: a host worker merges on a HEAD detached at its branch's
+ * tip, then moves the branch with the `218` advance-branch command its prepare step granted, before `tested`.
  */
-export function mergeTurnSteps(task: string, worktree: string, base: string): string {
+export function mergeTurnSteps(task: string, worktree: string, base: string, host = false): string {
+  if (host) {
+    const num = worktreeBranchFor(task)?.replace(/^task-/, "") ?? "NNN";
+    return (
+      "(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); " +
+      `(2) detach HEAD at that commit: git -C ${handedMergeFolder(worktree)} switch --detach; ` +
+      `(3) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
+      "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); " +
+      "(4) move your branch to the merge commit with the advance-branch command your worktree's sandbox.excludedCommands lists, " +
+      `exactly as listed and alone in the call (node <installed plugin>/scripts/maestro-advance-branch.cjs --task ${num} --worktree ${worktree}); ` +
+      `(5) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${path.basename(task)} --base ${base}; ` +
+      "(6) when it is green, ask for the merge approval for the new commit."
+    );
+  }
   return (
     "(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); " +
     `(2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
@@ -169,20 +207,25 @@ export function judgeHandedMerge(input: {
   root: string;
   task: string;
   containerWorker: boolean;
+  /** `315`: the session is the task's recorded host worker. Absent (an older hook) counts as false. */
+  hostWorker?: boolean;
   turn: { task: unknown; base: unknown } | null;
   staleView: boolean;
   git: GitRead;
 }): { stop: "commit" | "merge"; hint: string; relaunch: boolean } {
   const { task, containerWorker, turn, staleView, git } = input;
+  const hostWorker = !containerWorker && input.hostWorker === true;
+  const branch = worktreeBranchFor(task);
   const command = parseHandedMerge(input.toolName, input.toolInput);
   const main = mainCheckoutRoot(input.root);
   const worktreePath = worktreePathFor(main, path.basename(task));
   const dir = realOrNull(command?.dir ?? null);
   // git runs only in the task's own worktree: another folder is refused without asking it anything.
   const worktree = realOrNull(worktreePath);
-  const here = containerWorker && dir && dir === worktree ? dir : null;
+  const here = (containerWorker || hostWorker) && dir && dir === worktree ? dir : null;
   const verdict = decideHandedMerge({
     containerWorker,
+    hostWorker,
     task,
     turn,
     staleView,
@@ -195,6 +238,11 @@ export function judgeHandedMerge(input: {
       : null,
     topLevel: here ? realOrNull(git(here, ["rev-parse", "--show-toplevel"])) : null,
     headRef: here ? git(here, ["symbolic-ref", "--quiet", "HEAD"]) : null,
+    headCommit: here && hostWorker ? git(here, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]) : null,
+    branchTip:
+      here && hostWorker && branch
+        ? git(here, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}^{commit}`])
+        : null,
     commitId: here && command ? git(here, ["rev-parse", "--verify", "--quiet", `${command.sha}^{commit}`]) : null,
     replaceRefs: here ? git(here, ["for-each-ref", "--format=%(refname)", "refs/replace/"]) : null,
     configKeys: here ? (git(here, ["config", "--list", "--name-only"])?.split("\n") ?? null) : null,
@@ -203,7 +251,11 @@ export function judgeHandedMerge(input: {
     const head = here ? git(here, ["rev-parse", "HEAD"]) : null;
     return {
       stop: "commit",
-      hint: `This is the merge of your merge turn: it needs the commit approval for your branch's current commit${head ? ` (${head})` : ""}. Once that is recorded, run the same command again.`,
+      hint:
+        `This is the merge of your merge turn: it needs the commit approval for your branch's current commit${head ? ` (${head})` : ""}. Once that is recorded, run the same command again.` +
+        (hostWorker
+          ? " Then move your branch to the merge commit with your worktree's advance-branch command, alone in its call."
+          : ""),
       relaunch: false,
     };
   }
@@ -214,7 +266,7 @@ export function judgeHandedMerge(input: {
   const holds = verdict.because !== NO_TURN && typeof turn?.base === "string" && FULL_SHA.test(turn.base);
   const form =
     holds && worktreePath
-      ? ` In your merge turn the handed commit needs only the commit approval for your branch's current commit, with exactly this command, alone in a Bash call: \`${handedMergeCommand(worktreePath, turn.base as string)}\` (only --no-ff and --no-edit may be added). Never rebase.`
+      ? ` In your merge turn the handed commit needs only the commit approval for your branch's current commit, with exactly this command, alone in a Bash call: \`${handedMergeCommand(worktreePath, turn.base as string)}\` (only --no-ff and --no-edit may be added)${hostWorker ? ", run on your branch or on a HEAD detached at its tip" : ""}. Never rebase.`
       : "";
   return { stop: verdict.stop, hint: why + form, relaunch: false };
 }

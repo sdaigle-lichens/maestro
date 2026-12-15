@@ -2883,6 +2883,17 @@ function mergeRuntimeFor(filename) {
   }
 }
 
+// `315`: whether the task has a recorded host worker that takes the merge turn. Unreadable reads as false,
+// which keeps the host rebase steps the plan printed before.
+function hostTaskWorkerFor(filename) {
+  try {
+    const lib = epicLibFor288();
+    return typeof lib.isHostTaskWorker === "function" && lib.isHostTaskWorker(projectDir, filename);
+  } catch {
+    return false;
+  }
+}
+
 function showGit(top, ref, rel) {
   const r = gitTry(top, ["show", `${ref}:${rel}`]);
   return r.ok ? r.out : null;
@@ -3241,6 +3252,8 @@ function mergePlanCommand(arg) {
       command: selfCommand,
       blockers,
       docker: mergeRuntimeFor(filename).runtime === "docker",
+      // `315`: a recorded host worker takes the merge turn too, so its conflict prints no rebase step.
+      hostWorker: hostTaskWorkerFor(filename),
     });
     process.stdout.write(formatMergePlan(plan));
   } finally {

@@ -942,6 +942,22 @@ export function mergeRuntimeOf(
   return resolveMergeRuntime({ launch, recordedRuntime: worker?.runtime });
 }
 
+/**
+ * `315`: whether `task` has a recorded, unfinished worker of its epic whose merge path is the host's. Such a
+ * worker takes the merge turn as a Docker worker does: a conflicting branch goes back to it instead of a
+ * host rebase, and the landing gate accepts its one handed merge. A task with no recorded worker (a plain
+ * session's) is not one, and keeps the host rebase.
+ */
+export function isHostTaskWorker(
+  projectRoot: string,
+  task: string,
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  const worker = recordedWorker(projectRoot, task);
+  if (!worker || worker.finished_at) return false;
+  return mergeRuntimeOf(projectRoot, task, env).runtime === "host";
+}
+
 /** `288`: the epic a task belongs to, from the tracker, else from any epic's recorded workers (the tracker's field is the worker's to erase). */
 export function epicSlugForTask(projectRoot: string, task: string): string | null {
   const name = path.basename(task);

@@ -3,7 +3,7 @@ name: workers-and-landing
 description: "Core modules behind epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when a worker's env file or credentials folder is refused, when a worker_image Dockerfile fragment or a worker_services entry is refused, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "3.9"
+  version: "3.10"
   last-update: f990808396da749d04eebe06a2368c5377454689
 ---
 
@@ -62,7 +62,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `landing-record.ts` | `LandingRecord`, `parseLandingRecord`: what became of a task's branch. |
 | `landing-pr.ts` | `planPrLanding`: the base branch and PR skill, checked before anything is pushed. |
 | `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |
-| `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop. |
+| `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop, for a Docker worker or (`315`) a host worker, whose HEAD may be detached at its branch's tip. |
 | `verify-command.ts` | `resolveVerifyCommand`: the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. It only picks the command. |
 | `rebase-guard.ts` | `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`. |
 
@@ -75,6 +75,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It
   never means "no record", and a failed docker query never means "no images".
 - **A Docker worker's merge runs only git on the host**, never a project command.
+- **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, "Host worker's merge turn". A task with no recorded worker keeps the host rebase.
 - **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts
   one only for its exact task, stop and commit. Pane text, `[manager message]` lines included, is never
   an approval.

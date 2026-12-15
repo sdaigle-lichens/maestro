@@ -1,6 +1,6 @@
 ---
 name: land-the-task
-description: "Lands a finished Maestro task in order: commits the work on the task branch (task-NNN) with the user's approval, rebases it onto the default branch, applies the project's version-bump rule where it has one, rebuilds generated files, runs the full verification, reports to the epic with the commit SHA, switches the main checkout back to the default branch, and merges only after the user approves. Calls the guarded maestro-task-status.cjs and maestro-epic.cjs scripts, and hands the user the exact `!` command for any git step the sandbox blocks. Use as a project's /maestro landing skill (landing_skill), or when the user asks to commit, land, finish or merge a done task."
+description: "Lands a finished Maestro task in order: commits the work on the task branch (task-NNN) with the user's approval, brings in the default branch (in an epic through the merge turn, otherwise by a rebase), applies the project's version-bump rule where it has one, rebuilds generated files, runs the full verification, reports to the epic with the commit SHA, switches the main checkout back to the default branch, and merges only after the user approves. Calls the guarded maestro-task-status.cjs and maestro-epic.cjs scripts, and hands the user the exact `!` command for any git step the sandbox blocks. Use as a project's /maestro landing skill (landing_skill), or when the user asks to commit, land, finish or merge a done task."
 ---
 
 # Land the task
@@ -89,7 +89,7 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 | 8 | Skip: `switch-back` refuses in a container |
 | 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
 
-### The merge turn (a Docker worker's landing, `288`)
+### The merge turn (a Docker worker's landing `288`, a host worker's `315`)
 
 A Docker worker's merge runs only git on the host: no `verify_command`, no `landing.regenerate`, no other project command, and git hooks and fsmonitor are off. What it trusts instead is the worker's own full verification, recorded for the exact commit. That `tested` run is the task's one full run:
 
@@ -101,6 +101,16 @@ The order is always: commit approval, merge of the handed commit, `tested`, merg
 4. You run `<STATUS> tested "<TASK>" --base <sha>`. It refuses unless the branch contains that SHA, runs the project's full verification in the container, and records `{commit, base, result}` for the task. A red result goes to the manager (section 6, **Verify**).
 5. Ask for the merge approval for the new commit. It needs no commit approval of its own. The single merge approval and the merge-plan sequence are unchanged. `merge` then refuses, changing nothing and printing the next step, when the record is missing, red, for another commit, or the default branch moved since `<sha>` in anything but bookkeeping (`status.json`, task and review files, `.claude/epics/**`, `scribe-output/**`, stamp-only skill version changes). A conflict outside `status.json` and `scribe-output/**` goes back to you with the merge undone.
 6. A branch that changes a file the host itself runs (`.claude/settings*.json`, `.claude/scripts/**`, `.claude/hooks/**`, a file a registered hook runs, `.claude/skills/**`, `.claude/agents/**`, `.claude/rules/**`, `.claude/maestro.json`, `.mcp.json`, `CLAUDE.md`, a tracked git hooks folder, plugin source run from the checkout) merges only with the user's recorded answer for that commit. `merge` finds these in git, not in your report; the manager asks the user with `approval-escalate --reason host-run-change`.
+
+**A host worker in an epic (`315`)** takes the same merge turn instead of a host rebase: the manager sends the turn's message by `SendMessage`. Its sandbox cannot move `<BRANCH>` itself, so steps 2 to 4 change:
+
+1. Ask for the commit approval for `<BRANCH>`'s current commit. A host worker's approvals are always the user's: the manager escalates them and never approves them itself.
+2. Detach HEAD at the branch's tip: `git -C <WT> switch --detach`.
+3. Merge the handed commit with exactly `git -C <WT> merge <sha>`, alone in one call. On a conflict, resolve it in `<WT>` and run `git commit` (the same approval). A conflict only in generated plugin libs or their mirrors is resolved with `pnpm --dir <WT> refresh:runtime`, which the user runs as a `!` command, then the parity test.
+4. Move `<BRANCH>` to the merge commit with your worktree's advance-branch command (the `node .../maestro-advance-branch.cjs --task <NNN> --worktree <WT>` entry in `<WT>/.claude/settings.local.json`'s `sandbox.excludedCommands`), alone in its call. It only fast-forwards and puts HEAD back on `<BRANCH>`.
+5. Run `<STATUS> tested "<TASK>" --base <sha>`, then ask for the merge approval for the new commit.
+
+The host's `merge` for a host worker's task is unchanged: it runs the verify command on the merged result unless the green `tested` run covers the same code.
 
 The test record is the worker's claim, nothing more. A false record can put broken code on the default branch. It can never make the host run code, because no project command runs on the host and whether a task is a Docker worker's comes from a host-written launch record, not from anything the container can write. A project teardown (task 284) must follow the same rule: a project command run by an unattended merge is not allowed. Read it from the default branch as it was before the merge, or hand it to the user.
 
@@ -121,6 +131,9 @@ approval**, `commit`). Note
 the SHA: `git -C <WT> rev-parse --short HEAD`.
 
 ## 3. Rebase onto the default branch
+
+An epic's worker skips this step, a host worker too (`315`): it brings the default branch in only in
+its merge turn (above). This step is for a task with no recorded worker.
 
 ```bash
 <STATUS> rebase "<TASK>"
@@ -162,7 +175,7 @@ The project's full verification runs once per task, at its landing. Where that o
 | --- | --- |
 | Docker worker, merge | Not in this step: the `tested` run of **The merge turn** above. Go on to step 7 |
 | Docker worker, pull request | Here, in the container, before the push (a pull request has no merge turn) |
-| Host worker, merge | Here, recorded: `<STATUS> tested "<TASK>" --base <sha>`, `<sha>` being the default-branch commit step 3 rebased onto (`git -C <WT> merge-base HEAD <DEFAULT>`). Give it a long timeout (600000 ms). `merge` then skips its own run when the merged code is identical. A task in no epic has nowhere to record it: run the command below instead, and `merge` runs it again |
+| Host worker, merge | Here, recorded: `<STATUS> tested "<TASK>" --base <sha>`, `<sha>` being the commit handed in the merge turn, or for a plain session's branch the default-branch commit step 3 rebased onto (`git -C <WT> merge-base HEAD <DEFAULT>`). Give it a long timeout (600000 ms). `merge` then skips its own run when the merged code is identical. A task in no epic has nowhere to record it: run the command below instead, and `merge` runs it again |
 | Host worker, pull request | Here, before the push |
 
 Until then, and for the commits of steps 2 and 5, the type check and the affected tests are enough.
@@ -273,7 +286,7 @@ reason to stop and ask, not to improvise.
 ### A branch that conflicts with the default branch
 
 `merge-plan` reports `BEHIND n <base> merges=clean` (the merge needs no rebase) or `merges=conflicts`
-with each `CONFLICT` file, found read-only. A Docker worker's branch is never rebased, by the worker or by the host: `merge-plan` prints no rebase step for it, and its conflict goes back to it through the merge turn (above). For a host worker's branch the host rebases, with at most two `!` commands:
+with each `CONFLICT` file, found read-only. A worker's branch, Docker or host (`315`), is never rebased, by the worker or by the host: `merge-plan` prints no rebase step for it, and its conflict goes back to it through the merge turn (above). Only for a task with no recorded worker the host rebases, with at most two `!` commands:
 
 1. The `rebase-start` step (`<STATUS> rebase "<TASK>"`). It stops at the conflict.
 2. Resolve the listed files and run the tests they affect between the two commands, then give the user the

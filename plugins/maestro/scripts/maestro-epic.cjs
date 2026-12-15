@@ -165,7 +165,8 @@
 //   node maestro-epic.cjs merge-turn <NNN-task.md> --base <default-branch sha> | --release
 //       `288`: the manager gives ONE worker at a time the merge turn and the default-branch commit its
 //       branch must contain. A second task asking while another holds an open turn is refused. The turn is
-//       over when the holder is merged or finished, or on --release. Host only.
+//       over when the holder is merged or finished, or on --release. Host only. `315`: a Docker worker's
+//       or a recorded host worker's task; the printed message names the host worker's own steps.
 //   node maestro-epic.cjs suite-failed --task <NNN-task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>
 //       `288`: records one red suite on the task (counted per TASK in the epic state, never per commit) and
 //       prints where it goes: the worker once, a rerun once, otherwise the user. It never makes a red suite
@@ -1059,10 +1060,15 @@ try {
       if (!worktree) fail(`"${path.basename(task)}" has no task number, so it has no worktree to merge into`);
       const taken = epics.claimMergeTurn(projectDir, slug, task, resolved.out);
       if (!taken.ok) fail(taken.message);
+      // `315`: a host worker takes the same turn; it merges on a detached HEAD and moves its branch with advance-branch.
+      const host = typeof epics.isHostTaskWorker === "function" && epics.isHostTaskWorker(projectDir, task);
       process.stdout.write(
         `Maestro epic: ${path.basename(task)} has the merge turn of "${slug}" with the default branch at ${taken.turn.base}. The other finished workers wait.\n` +
-          `Tell its worker (a containerized one with herdr pane run, never SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n` +
-          "If the worker answers that its container shows an old copy of the epic's state, stop it and relaunch it with --resume: the turn stays given.\n" +
+          (host
+            ? `Tell its host worker (by SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base, true)}"\n` +
+              "Its commit and merge approvals stay the user's: escalate them, never approve them yourself.\n"
+            : `Tell its worker (a containerized one with herdr pane run, never SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n` +
+              "If the worker answers that its container shows an old copy of the epic's state, stop it and relaunch it with --resume: the turn stays given.\n") +
           `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
       );
       break;
