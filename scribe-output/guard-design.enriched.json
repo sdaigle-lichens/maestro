@@ -3,7 +3,7 @@
   "vertices": [
     {
       "_key": "01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "purpose": "Classifies a shell command line by checking each command in it. A recorder hit returns at once. Otherwise the first other hit is returned. Recursion stops past depth 4, so a deeply nested line is not judged further.",
+      "purpose": "Classifies a shell command line by judging every command shellRuns finds in it, nested shell texts and text piped into a shell included. A recorder hit returns at once; otherwise the first other hit is returned.",
       "inputs": [
         "text: the shell command line",
         "whole: the full text used for the maestro check",
@@ -19,7 +19,7 @@
         "approval-record"
       ],
       "sig_seen": "function judgeShell(text: string, whole: string, depth = 0): ShellHit",
-      "hash_seen": "8e14ee8bc7b29240704d1bed0457c75ed54bfdae371d1c7dc7ce24ab3cbf0b4d"
+      "hash_seen": "07f9d924b9d0a6fdf6e51949ff006a92a6065ff10b81483dbd7674ca73f74e86"
     },
     {
       "_key": "0263f47123ebd43d4a6d20e9c14d95fd",
@@ -38,6 +38,26 @@
       ],
       "sig_seen": "function joinLiterals(code: string): string",
       "hash_seen": "f2642ac904eeb5eb762f01dc5953f6f15ae3c18ee540f3fda987953f37a57482"
+    },
+    {
+      "_key": "0c3de967875bdd57999fdc625718e758",
+      "purpose": "Judges one simple command by what it runs: the recording hook, the epic CLI with a manager-only subcommand, inline program text, or script files, which are read and judged by their content. For a shell with a script word it judges that file and, when the shell reads its input, the input too. A recorder hit wins over a command hit, and a subcommand that cannot be read is refused.",
+      "inputs": [
+        "run: the command found by shellRuns",
+        "whole: the entire command line with quoting removed"
+      ],
+      "outputs": [
+        "'recorder', 'command' or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "approval-record",
+        "fail-closed"
+      ],
+      "sig_seen": "function judgeCommand(run: ShellRun, whole: string): ShellHit",
+      "hash_seen": "f110d606ac2ba7c2ef0e67e09e20de35e02e5ff098b98fce8b047648b8ca44d8"
     },
     {
       "_key": "16d73c255ba1a166697fa6c0531531b2",
@@ -60,6 +80,19 @@
       "hash_seen": "6e74ffa3d2c8caef068bee8d6e8685f7c39919369aa58be6d4514fd7565a9b0e"
     },
     {
+      "_key": "17eb8ac1071da0616b486882796d03d0",
+      "purpose": "Describes one simple command found in a shell text: the parsed command, where its program sits after assignments and wrappers, the program's base name, its arguments and how many nested shell texts deep it was found.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing"
+      ],
+      "sig_seen": "interface ShellRun {",
+      "hash_seen": "9fb9b41d80990af1bfed661c0949d59359b552bb08a059da067871fb6c006115"
+    },
+    {
       "_key": "1826975d6a6bac17cafa618007d6b4a7",
       "purpose": "Turns a path into its real absolute form: expands a leading ~ to the home folder, resolves it against the working folder, and follows symlinks for the part that exists, re-appending any missing tail. This lets the guard compare the file a run actually reaches.",
       "inputs": [
@@ -78,6 +111,26 @@
       ],
       "sig_seen": "function realTarget(file: string, cwd: string, home: string): string",
       "hash_seen": "f266edccfea9a81a40b9d5fccfb5c4edd1e8de5622d60c76586f5bc7b9ff86d1"
+    },
+    {
+      "_key": "19f8e429e2524d0cac6d774eb927d96a",
+      "purpose": "Returns the shell texts a command runs in turn: the joined words of eval, the -c text of a shell, or whatever the walk says a shell without -c reads.",
+      "inputs": [
+        "command: the parsed command",
+        "name: the program's base name",
+        "args: the words after the program",
+        "walk: the calling check's walk rules"
+      ],
+      "outputs": [
+        "the nested shell texts, or null when the command itself goes to the check"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing"
+      ],
+      "sig_seen": "function innerShellTexts(command: ShellCommand, name: string, args: string[], walk: ShellWalk): string[] | null",
+      "hash_seen": "826b51ab7b4277de6211a79c93483b5f3173deba9fd9d9236597400a761958f7"
     },
     {
       "_key": "1e7f9cca5625a0d6205f86b4d62f486a",
@@ -170,6 +223,24 @@
       ],
       "sig_seen": "isIdPart(c: string): boolean",
       "hash_seen": "fac64cafb926ec2a577b747a04272268b3f4391cc9d241cbd274243b246b7aa4"
+    },
+    {
+      "_key": "311367e52209180a9ed252d11a0aae75",
+      "purpose": "Lists the landing stops (commit, merge) a tool call would carry out, from a shell command or a REPL snippet. Dry runs and merge --abort or --quit are not stops; cherry-pick, rebase, pull and git aliases are not judged.",
+      "inputs": [
+        "toolName: the tool being called",
+        "toolInput: the call's input, holding the command or the code"
+      ],
+      "outputs": [
+        "the distinct landing stops, empty when there is none"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing-gate"
+      ],
+      "sig_seen": "function landingStops(toolName: unknown, toolInput: unknown): LandingStop[]",
+      "hash_seen": "5557f72ea762f0cb8a790ffa70b5f329d4f7ca60e886f14adb32110d68ac46a3"
     },
     {
       "_key": "31ba1c914224845adcc17f5b40845f20",
@@ -270,6 +341,27 @@
       "hash_seen": "812d1057a47011772b81cea01cad043fa1e46f84778d76380a092f2e781aaa93"
     },
     {
+      "_key": "7a4d73ca2e7d40d76d4c14514a5c82c6",
+      "purpose": "Decides whether a script run from a local marketplace's source folder is the plugin's own. The script and every file in its lib folder must be byte-identical to the same cache copy, never a mix of two. The file name is not resolved, so a symlink in the folder that points elsewhere is not trusted.",
+      "inputs": [
+        "name: the shipped script file name",
+        "text: the text of the script being run",
+        "at: the path of the file being run"
+      ],
+      "outputs": [
+        "'ok' when trusted, 'differs' when no cache copy has the same script, 'lib' when the script matches but its lib does not, null when the file is not in a source folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "trusted-script",
+        "fail-closed",
+        "path-judging"
+      ],
+      "sig_seen": "function sourceFolderTrust(name: string, text: string, at: string): \"ok\" | \"differs\" | \"lib\" | null",
+      "hash_seen": "33fcfb4b1613ada20fa4c1b83eb542f59a6a607fbfb06761081b5bb7de70ec79"
+    },
+    {
       "_key": "82f6aad5b3284b57fa18caa62609e657",
       "purpose": "Parses shell text from a start index into simple commands. It handles quoting, escapes, $() and backtick substitution, here-documents whose bodies follow the line, pipes, redirections, and file-descriptor numbers, and it stops at an unmatched closer such as a closing parenthesis or backtick. Each parsed command is pushed to the out list, and the function returns the index after what it read.",
       "inputs": [
@@ -291,6 +383,20 @@
       "hash_seen": "49860fe41c8773c5106af72747b4b391d03336d7231199324db5db6bdc1b4468"
     },
     {
+      "_key": "883a70b461ebfb279f171b3bcfdbac94",
+      "purpose": "Holds the two points where the approval check and the landing check walk shell text differently: which texts a shell without -c is taken to read, and whether commands piped or substituted into a command are walked too.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "landing-gate"
+      ],
+      "sig_seen": "interface ShellWalk {",
+      "hash_seen": "9290805c71538148894ee31f08825b13a1b43335a2b936c27c33936db5e51281"
+    },
+    {
       "_key": "89e9181e94f03b185240b850b651c39f",
       "purpose": "Builds the refusal for a channel write outside this session's handoff channel lanes. The lane is named from the scope when the scope is valid, and otherwise by a placeholder. The reason tells the agent to report findings in its final message and to delegate edits instead.",
       "inputs": [
@@ -308,6 +414,24 @@
       ],
       "sig_seen": "function deny(target: string, scope: string | null | undefined): ChannelWriteVerdict",
       "hash_seen": "9298dd7a00929285687f08a25e76677fabea144bea0c3a19fbae1a0e4cceea87"
+    },
+    {
+      "_key": "8c7e8aa607d1eb8de6c975121c770fd5",
+      "purpose": "Collects the texts a shell without -c may read as its script: here-documents, input file names (the files are not opened) and text piped in. Each source is returned on its own and also joined, so neither a source ending in a backslash nor a command split over two sources hides a run.",
+      "inputs": [
+        "command: the parsed shell command, with its here-documents, inputs and piped commands"
+      ],
+      "outputs": [
+        "the distinct texts to judge, single and joined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "fail-closed"
+      ],
+      "sig_seen": "function shellStdin(command: ShellCommand): string[]",
+      "hash_seen": "0c9fb51449aeecb01a36c2f6a32e4c13f6ae42472b6a37e66138690469f36570"
     },
     {
       "_key": "901c01c3d7a6fca0169bc29d2b32b536",
@@ -346,6 +470,63 @@
       "hash_seen": "d37e0e2ef95e4f10f9e7476de54796a15c8b0b6648e3152eef5c6f611ea5692e"
     },
     {
+      "_key": "9f687836131bee5bec0af2d24a71ec59",
+      "purpose": "The one shell walker that the approval check and the landing check share. It yields each simple command a text runs, in order, and descends into eval words, a shell's -c text and what a shell reads from its input. It yields nothing past depth 4.",
+      "inputs": [
+        "text: the shell text",
+        "walk: how the calling check reads shell input and piped or substituted commands",
+        "depth: the current nesting depth"
+      ],
+      "outputs": [
+        "a generator of ShellRun entries, one per simple command"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "landing-gate"
+      ],
+      "sig_seen": "function shellRuns(text: string, walk: ShellWalk, depth = 0): Generator<ShellRun, any, any>",
+      "hash_seen": "622b2abb4ea9d6eb4c7801f06d52c90be1aa3f2a24082999ed792cac5ba6f58a"
+    },
+    {
+      "_key": "a24a9c2ea0656b75ea0d048200c53e76",
+      "purpose": "Finds the git commits and merges a shell text would run. A git command is read by its arguments, and an interpreter's program or any other non-reader command's program text is searched for git landing commands. Text fed to a shell and piped or substituted commands are walked too.",
+      "inputs": [
+        "text: the shell text",
+        "into: the set that collects the landing stops found"
+      ],
+      "outputs": [
+        "none returned; the found landing stops are added to the into set"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing-gate",
+        "shell-parsing"
+      ],
+      "sig_seen": "function landingShell(text: string, into: Set<LandingStop>): void",
+      "hash_seen": "31b54cb961dbbb6bde89b4dd9cf084bf4a6cb3c35b0231b38178471aa5ac8e77"
+    },
+    {
+      "_key": "a4580c133d390046fef889405d0a60d9",
+      "purpose": "Tells whether a shell without -c takes its script from its input: either no script word follows its options, or -s comes before one. Option values such as pipefail after -o are skipped, and options after the script word are ignored.",
+      "inputs": [
+        "args: the words after the shell"
+      ],
+      "outputs": [
+        "true when the shell reads its script from its input"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parsing",
+        "pure-helper"
+      ],
+      "sig_seen": "function readsStdinScript(args: string[]): boolean",
+      "hash_seen": "62f6ecdb5c5ee3b332b4c0b72293665ab3d77c3aa2a28bb0e617b9788e275510"
+    },
+    {
       "_key": "b7b06a054ea4744755f4dd962b6c9c0a",
       "purpose": "Strips only the comments that are certainly comments from a program text, by its language: block comments that open a line and lines that are only // (js, cjs, mjs, ts) or only # (py). Any other language, or a text with template literals, triple quotes, heredocs, line continuations or carriage returns and Unicode line separators, is returned whole, so a string that spans lines cannot hide a run.",
       "inputs": [
@@ -365,8 +546,23 @@
       "hash_seen": "dbb6ef0e658567f27072223664196fa70c0ce5915badfbc24dac4d65a801ccd5"
     },
     {
+      "_key": "b8ed457b24ee4cd66c82038d913f979d",
+      "purpose": "Reads installed_plugins.json and lists every maestro install it records, each with the marketplace it came from and its scripts folder. Entries without an absolute install path are skipped, and an unreadable record gives an empty list.",
+      "inputs": [],
+      "outputs": [
+        "a list of { marketplace, scripts } entries, one per recorded maestro install"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "trusted-script"
+      ],
+      "sig_seen": "function installedMaestro(): { marketplace: string; scripts: string; }[]",
+      "hash_seen": "864f2897abdb7e8bcc6064f646be0b4968226bd45aaa948860a167787d783c70"
+    },
+    {
       "_key": "bb25637461195d4271eca4ca041673db",
-      "purpose": "Decides whether a text is the real shipped script with the given name. It passes when the text is byte-identical to a copy in a trusted place (and, when a path is given, the file run must itself be in such a place), or when the source-folder trust check accepts it. A file that only has the same name is judged by its text like any other script.",
+      "purpose": "Decides whether a text is the real shipped script with the given name. It passes when the text is byte-identical to a copy in a trusted place (and, when a path is given, the file run must itself be that place), or when sourceFolderTrust accepts a file in a local marketplace's source folder against one installed cache copy. A file that only has the same name is judged by its text like any other script.",
       "inputs": [
         "name: the shipped script file name",
         "text: the script text to check",
@@ -442,6 +638,26 @@
       "hash_seen": "cee1b298d1c751a633b23b46a0a5ca797c6d365ae75c2ff071d1065c4a928516"
     },
     {
+      "_key": "f54a04378791dad00f767791f7aebbbb",
+      "purpose": "Names the cache scripts folder for the version in the marketplace source's own plugin.json, beside the recorded install, because a directory marketplace's update builds that folder but leaves the install record on the old one. The version is session-writable, so only a plain version name is accepted and it only chooses a folder; trust still needs byte equality.",
+      "inputs": [
+        "plugin: the maestro plugin folder inside the marketplace source",
+        "recordedScripts: the scripts folder of the recorded install"
+      ],
+      "outputs": [
+        "the scripts folder path for that version (it may not exist), or null when there is no usable version"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "trusted-script",
+        "fail-closed",
+        "path-judging"
+      ],
+      "sig_seen": "function sourceVersionCache(plugin: string, recordedScripts: string): string | null",
+      "hash_seen": "ef48f16014516c2ffdb96777b4439b5772405022d5f9187de115638d40e29456"
+    },
+    {
       "_key": "f91919ee3d202a5983c8657b0bbfaf77",
       "purpose": "Builds the refusal text shown when a snippet is blocked, by filling the refusal template with the quoted description of what was refused.",
       "inputs": [
@@ -460,10 +676,10 @@
     },
     {
       "_key": "fda3556dd00d0cef3a7bdc5c23457d02",
-      "purpose": "Lists the folder pairs that may trust a shipped script by its text: for each installed maestro plugin whose marketplace is a local directory, it pairs the plugin's scripts folder inside that source folder with the installed cache folder. The pairing lets a source copy be trusted only when it matches the installed cache byte for byte.",
+      "purpose": "Pairs the maestro scripts folder inside each local-directory marketplace's source with the cache copies it may be checked against: the recorded install's scripts folder and, when different, the one for the version in the source's own plugin.json. It only names the folders; sourceFolderTrust does the byte comparison.",
       "inputs": [],
       "outputs": [
-        "a list of { source, cache } folder pairs, empty when no local-directory marketplace has the plugin installed"
+        "a list of { source, caches } entries, empty when no local-directory marketplace has the plugin installed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -471,18 +687,34 @@
         "trusted-script",
         "fail-closed"
       ],
-      "sig_seen": "function sourceScriptFolders(): { source: string; cache: string; }[]",
-      "hash_seen": "1e2c781a5af5563fc86274e1f9df5a99578241224838da10db4bc5bc6c8b361d"
+      "sig_seen": "function sourceScriptFolders(): { source: string; caches: string[]; }[]",
+      "hash_seen": "072b8107b846020e1112d365b893ae655232d3b9b12f88f968ac27b71285db8e"
     }
   ],
   "edges": [
+    {
+      "_key": "06baf7c9faf34638f9050f3ff889bc05",
+      "reason": "shellRuns calls baseName so the program is recognised whatever folder it is called from."
+    },
     {
       "_key": "0fcf157b9d8a4311063f84414c60a8d9",
       "reason": "landingInText adds each match as a LandingStop, the type of a git landing stop."
     },
     {
+      "_key": "111e72311129f1ea7e730d992548b325",
+      "reason": "landingShell calls gitLanding to read a git command's subcommand from its arguments."
+    },
+    {
+      "_key": "13b0f78f76911369a47ad7b2c6dbd39f",
+      "reason": "judgeCommand calls nodeCall to separate an interpreter's inline code, the files it runs and their arguments."
+    },
+    {
       "_key": "16b937725c51367404132c67dc6d7dc0",
       "reason": "judgeScriptFile declares its hit variable as ShellHit because the hit is the classification it returns."
+    },
+    {
+      "_key": "1aa785c43ce4bd24d2b3ec79155f8443",
+      "reason": "shellRuns calls innerShellTexts to learn whether to yield the command or descend into the shell text it runs."
     },
     {
       "_key": "1b69a0d4149e63c322aab58b2ab3f5ff",
@@ -493,6 +725,10 @@
       "reason": "fits calls own to see whether a dash-led argument is a value option with a known kind."
     },
     {
+      "_key": "1d54825623571fc9f3c7f770ad3794e0",
+      "reason": "judgeCommand calls judgeShell on each text a shell reads from its input."
+    },
+    {
       "_key": "1f098629d0387480e207feedc9dccabd",
       "reason": "judgeShell is declared to return ShellHit, the kind of hit a shell line gives."
     },
@@ -501,8 +737,16 @@
       "reason": "sourceScriptFolders calls installedMaestro to get each installed maestro plugin whose folders it must pair with its marketplace source."
     },
     {
+      "_key": "2121c78938daba1aa7fb5f7f13b2e662",
+      "reason": "landingShell calls landingInText to search the program text given to any other non-reader command."
+    },
+    {
       "_key": "2aa0d87cc3b5faf1133c37b9d839c388",
       "reason": "sourceScriptFolders calls readJson to load the known marketplaces file that says which marketplaces are local directories."
+    },
+    {
+      "_key": "2c12b91d9e888f25d7b48823a1826200",
+      "reason": "shellRuns yields ShellRun entries, the shape both checks read."
     },
     {
       "_key": "305eebbc459073eff6595e57a3fcbbd2",
@@ -513,12 +757,20 @@
       "reason": "read is typed with ShellCommand for the waiting here-document entries, each of which keeps the command it belongs to."
     },
     {
+      "_key": "322da595bc87b75f2cb63ba6062535f6",
+      "reason": "landingShell calls landingInText to search an interpreter's folded inline code."
+    },
+    {
       "_key": "33e9f0e26231c30b1741c4079d380cc0",
       "reason": "fits is typed with Tpl because the template holds the flags, values, operand rule and limits it checks."
     },
     {
       "_key": "36e71984bcd4f1c55c1199ea2a966d41",
       "reason": "realScriptPlaces calls installedPluginScripts to add the installed plugin's scripts folder to the trusted places."
+    },
+    {
+      "_key": "370ab330974df0c9e16366f4362e05de",
+      "reason": "judgeCommand calls judgeOther for a program that is not a shell, the recorder, the epic CLI or a known interpreter."
     },
     {
       "_key": "3fa6e8e30084a35a7fd5e5661224388b",
@@ -537,6 +789,10 @@
       "reason": "pathOk calls noLane to refuse a path that points into a lane."
     },
     {
+      "_key": "494c837a703e44454af7241837cb6a95",
+      "reason": "judgeCommand keeps the first ShellHit found among the run files while a recorder hit can still win."
+    },
+    {
       "_key": "4e1b8b2c3ae021fab38cd4489a09bcf7",
       "reason": "names calls escapeRe so that the folder path is matched literally inside the regular expression."
     },
@@ -549,16 +805,48 @@
       "reason": "isRealShippedScript calls realTarget to compare the resolved path of the run file with each trusted place."
     },
     {
+      "_key": "545e961756e2161aa544f18493c0e212",
+      "reason": "judgeCommand calls baseName to see whether an interpreter runs the recording hook."
+    },
+    {
       "_key": "56af35652fa26de43c454a443f4e0ef7",
       "reason": "judgeProgram is declared to return ShellHit, the kind of hit a program's text gives."
+    },
+    {
+      "_key": "5ad2dd8c3eaaead0e3e1c312a90e0e7c",
+      "reason": "judgeCommand calls judgeScriptFile to read and judge each script or preloaded module an interpreter runs."
     },
     {
       "_key": "5b72d9affe4455506888a569bc3daf9d",
       "reason": "denyMeeting is declared to return ChannelWriteVerdict, the refusal shape it builds."
     },
     {
+      "_key": "5d7b49bf82cbe1ab2fb4626110f54848",
+      "reason": "sourceFolderTrust calls sourceScriptFolders to get each source folder and the cache copies it may match."
+    },
+    {
+      "_key": "5dc72e7f2a07ff077fcc6acdd080ab1c",
+      "reason": "sourceFolderTrust calls realTarget to resolve the path of the file being run."
+    },
+    {
+      "_key": "64fd8491843a7e1e9821a42b9409d075",
+      "reason": "judgeCommand is declared to return ShellHit, the kind of hit one command gives."
+    },
+    {
+      "_key": "66890bb0c871fe884de39b80b6308c23",
+      "reason": "installedMaestro calls readJsonSafe so a missing or broken installed_plugins.json gives no installs instead of an error."
+    },
+    {
+      "_key": "66d1b7b125670e3d37a043d8c24d3a17",
+      "reason": "judgeCommand calls judgeProgram to judge an interpreter's inline code."
+    },
+    {
       "_key": "6832107567c22c4357fa5f120a95ba17",
       "reason": "judgeScriptFile calls untrustedBecause to record why a shipped-named script that is not the real copy is untrusted."
+    },
+    {
+      "_key": "6bd9e939dfe893ac7f373bf81e33a764",
+      "reason": "landingShell calls shellRuns to get every command the text runs, piped and substituted ones included."
     },
     {
       "_key": "6cede1dd3bd1d80725547b464a654707",
@@ -573,6 +861,18 @@
       "reason": "judgeScriptFile is declared to return ShellHit, the kind of hit a script's judgment gives."
     },
     {
+      "_key": "712ac3057e69c947859b4b1032b84175",
+      "reason": "landingStops is declared to return LandingStop values."
+    },
+    {
+      "_key": "72009d8058d3b4018529f1aa2d2085f0",
+      "reason": "landingShell calls inlineProgramText to collect the program text another runner receives."
+    },
+    {
+      "_key": "79dc1526e86eb102a5782a15876055d7",
+      "reason": "judgeShell keeps a found ShellHit so the first other hit is kept while a recorder hit can still win."
+    },
+    {
       "_key": "897ecac9e0691593246f5ba41f3224e9",
       "reason": "judgeScriptFile calls judgeShell to judge a shell script's text as a command line."
     },
@@ -581,12 +881,36 @@
       "reason": "inlineProgramText is typed with ShellCommand because it reads the piped, substituted and here-document fields of a parsed command."
     },
     {
+      "_key": "8ac95469d30fec71bf0a0a542e213f03",
+      "reason": "landingShell takes a set of LandingStop values, the type it collects."
+    },
+    {
+      "_key": "8c0e6cf0db484dcb1c780cd1d8632590",
+      "reason": "judgeCommand calls judgeScriptFile to judge the word after a shell as a shell script file."
+    },
+    {
+      "_key": "8e5e4f8ec31d0e432c8846e09fe8a58d",
+      "reason": "judgeCommand calls baseName to see whether an interpreter runs the epic CLI."
+    },
+    {
+      "_key": "8f37a7b2c6137e12f703490409c7cf07",
+      "reason": "sourceScriptFolders calls readJsonSafe to load the known marketplaces file that says which marketplaces are local directories."
+    },
+    {
       "_key": "8fa225f1589b3f21787836c3a629e32c",
       "reason": "judgeShell keeps a found ShellHit so the first non-recorder hit is kept while a recorder hit can still win."
     },
     {
+      "_key": "9111c3ed645607902ee3c6710edd709b",
+      "reason": "landingStops collects into a set of LandingStop so each stop is listed once."
+    },
+    {
       "_key": "95c9d3267c915881d44b1362d2fd7c1a",
       "reason": "judgeProgram calls managerSubcommandUsed to check for a manager-only subcommand after the other checks."
+    },
+    {
+      "_key": "96132c66ad821db51ff90e308697083a",
+      "reason": "sourceVersionCache calls readJsonSafe to read the version from the source's plugin.json."
     },
     {
       "_key": "998ac94d9b3f319b16e2516b4ef19d15",
@@ -597,8 +921,16 @@
       "reason": "judgeScriptFile calls withoutComments so that a program's usage notes are not judged as runs."
     },
     {
+      "_key": "9c4c10699d060142ed34093290bdbdda",
+      "reason": "judgeCommand calls shellStdin to get the texts a shell reads when its script comes from its input."
+    },
+    {
       "_key": "9f1e6f5d645b4c256fe7a6e0157e6cea",
       "reason": "foldRepl calls decodeLiterals so the decoded base64 or hex literals of the original code are appended to the folded view."
+    },
+    {
+      "_key": "a0efd84584c6caa7556c1980dcd40316",
+      "reason": "shellRuns calls programAt to find the program past assignments and wrappers."
     },
     {
       "_key": "a100642e7e4e378387ee1d645f2288cf",
@@ -609,8 +941,36 @@
       "reason": "foldRepl calls joinLiterals to resolve a process.env key written as joined literals before it looks for the home spellings."
     },
     {
+      "_key": "a52c589e318e15b5de382f28a4991cc5",
+      "reason": "innerShellTexts takes the ShellCommand to pass it to the walk's shellInput rule."
+    },
+    {
+      "_key": "a7980b3e86e43a44331121f33fd72dcf",
+      "reason": "landingStops calls landingInRepl when the call is a REPL snippet."
+    },
+    {
+      "_key": "a909e04b8b37023043ae13d973a0dda7",
+      "reason": "judgeCommand calls readsStdinScript to decide whether a shell's input must be judged as well as its script word."
+    },
+    {
       "_key": "aaa0adb3d0f4e257eb7c7963860b6739",
       "reason": "fits calls own to find the kind of value an option expects."
+    },
+    {
+      "_key": "aca170e42ff8f98c6619a197525073af",
+      "reason": "judgeShell is declared to return ShellHit, the kind of hit a shell line gives."
+    },
+    {
+      "_key": "af5bf977072386bda5867540cb8d090d",
+      "reason": "shellStdin reads the here-documents, inputs and piped commands of a ShellCommand."
+    },
+    {
+      "_key": "b023029bd3ed7decc88780328b98dd7d",
+      "reason": "sourceFolderTrust calls libsMatch so the code the script loads must match the same cache copy as the script."
+    },
+    {
+      "_key": "b08b18e5ffb03c29e702d80c37bba1a8",
+      "reason": "judgeCommand calls baseName to spot xargs before the program, since xargs can append a subcommand that cannot be read."
     },
     {
       "_key": "b660fa554583ce0d1f1c9c600baca9ae",
@@ -621,8 +981,36 @@
       "reason": "judgeShell calls judgeCommand to classify each command in the shell line."
     },
     {
+      "_key": "bc42f5613e8c065fd7ccf1d8a1ee139f",
+      "reason": "sourceScriptFolders calls installedMaestro to get each recorded install whose marketplace source it must pair with cache copies."
+    },
+    {
+      "_key": "c68964a71576882a38e963d54ab79f76",
+      "reason": "innerShellTexts takes the ShellWalk because its shellInput rule decides what a shell without -c reads."
+    },
+    {
       "_key": "c935c94df7626e40ddabcf9d782a3f81",
       "reason": "closeOf reads each Tok to test whether it is an opener or a closer."
+    },
+    {
+      "_key": "cd68fd2eec4069f49e436cc554543b24",
+      "reason": "sourceScriptFolders calls sourceVersionCache to add the cache copy of the source's own version when the record names another one."
+    },
+    {
+      "_key": "cdf638c5df750cf8d23a47f7851954a8",
+      "reason": "shellRuns calls shellCommands to split the text into simple commands."
+    },
+    {
+      "_key": "d0afe97e2ee50b35127da39ed6cf7975",
+      "reason": "judgeShell calls shellRuns to get every command the line runs, nested ones included."
+    },
+    {
+      "_key": "d3426d12e7d044505ed8eb9a2688c25d",
+      "reason": "landingStops calls landingShell when the call is a shell command."
+    },
+    {
+      "_key": "d668fcf8b06ffdfe0bcf9b2dc2d53ad6",
+      "reason": "landingShell calls nodeCall to get the inline code an interpreter runs."
     },
     {
       "_key": "d6e87e6a311659ac61551edbe05a94e1",
@@ -631,6 +1019,10 @@
     {
       "_key": "da497535c778b942a9a74eea1183717f",
       "reason": "deny is declared to return ChannelWriteVerdict, the refusal shape it builds."
+    },
+    {
+      "_key": "e22ed8d151e5a91eef13c984bbe36ab6",
+      "reason": "judgeShell calls judgeCommand to classify each command found."
     },
     {
       "_key": "e2a12c9792f39e79393c1be3b7d770d4",
@@ -645,8 +1037,16 @@
       "reason": "landingInText is declared to take a set of LandingStop values, the type it collects."
     },
     {
+      "_key": "eb52ff5d05a9f15c214d46065d6d01c5",
+      "reason": "judgeCommand takes a ShellRun, the command shellRuns already located and split."
+    },
+    {
       "_key": "ec220f35426373bad24ecf3dc493cfd1",
       "reason": "read is typed with ShellCommand for the fresh command object it creates for each simple command."
+    },
+    {
+      "_key": "ee74b535c2b265f17a330c6ff8ca946e",
+      "reason": "shellRuns takes a ShellWalk so each check can set how shell input and piped commands are read."
     },
     {
       "_key": "f06143d291682eb6988fd115c22787df",
@@ -655,6 +1055,18 @@
     {
       "_key": "f490775d6a949b6de10a37578209d066",
       "reason": "foldRepl calls joinLiterals to merge the literal pieces of the text after the home folder has been substituted."
+    },
+    {
+      "_key": "f5f854728b877da75f80195914490d23",
+      "reason": "landingShell calls foldRepl so a git command spelled in pieces is seen whole."
+    },
+    {
+      "_key": "fafbdbd86cc0fbd10d6ca635bd1eaf36",
+      "reason": "sourceFolderTrust calls realTarget to resolve the source folder, but not the file name, before comparing it with the file being run."
+    },
+    {
+      "_key": "fb749251b95fc573c4d08290f9972efb",
+      "reason": "judgeCommand calls baseName to see whether a shell's script word is the recording hook."
     }
   ]
 }
