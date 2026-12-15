@@ -52,7 +52,13 @@ function buildFixture(root: string): void {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), text);
   };
-  for (const rel of ["scripts/with-verify-slot.mjs", "justfile", "apps/maestro/justfile", ".gitignore"])
+  for (const rel of [
+    "scripts/with-verify-slot.mjs",
+    "scripts/verify-runs.mjs",
+    "justfile",
+    "apps/maestro/justfile",
+    ".gitignore",
+  ])
     put(rel, fs.readFileSync(path.join(REPO, rel), "utf8"));
   const queued = "node scripts/with-verify-slot.mjs node run.mjs";
   put("run.mjs", RUN_SRC);
