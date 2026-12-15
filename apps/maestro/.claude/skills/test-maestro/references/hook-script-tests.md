@@ -79,6 +79,58 @@ worker container mounts writable.
 `test/core/verify-slot.test.ts` runs a copy of the script in a throwaway repository, so it never touches the real
 queue. Keep it that way: the script finds the queue from its own location, not from `cwd` or a variable.
 
+## Full-run figures in the log (`299`)
+
+`scripts/with-verify-slot.mjs` appends one line per run whose command starts to
+`<main checkout>/.claude/logs/verify-runs.jsonl`. `just verify-stats` (`scripts/verify-runs.mjs summary`) reads it.
+The measuring code is `scripts/verify-runs.mjs`; its test is `test/core/verify-runs.test.ts`.
+
+**Where and what is written:**
+
+- Beside the queue folder (`verify-slots/`), never inside it, so `MAESTRO_VERIFY_SLOTS=0` leaves the queue alone.
+  Host sessions, linked worktrees and worker containers all write here. Git-ignored (`**/.claude/logs/`).
+- Past 1 MiB the file moves to `verify-runs.jsonl.old`, replacing the previous one. A line is at most 4000 bytes,
+  written in one `O_APPEND` write, so two runs finishing together each write a whole line.
+- Written after the turn is released. A measuring or writing failure prints one `verify slot: this run is not
+  recorded` or `... not measured` notice and never changes the exit code.
+- Content is untrusted (workers can write to it): symbolic links to the folder, the log or `.old` are refused,
+  reads are bounded, and the summary recomputes `counted` and `reason` instead of trusting the stored mark.
+- Fields: checkout, dir, command, environment (`host` | `docker`), platform, waitMs, queuedAlone, queue, start,
+  durationMs, exitCode, signal, peakRamMb, averageCores, cache, atStart (totalRamMb, availableRamMb, cores,
+  loadAverage), cgroupMemoryPeakMb, sampleIntervalMs, overhead (samples, samplingMs, cacheScanMs, wrapperCpuMs),
+  counted, reason.
+- Runs that never started write no line: a duplicate refusal (exit 75), or an interrupt while waiting.
+  A command that cannot start is recorded as exit `127`, failed.
+
+**How each figure is measured (Linux only):**
+
+- **Duration** starts when the command starts, not when it queues. The wait is `waitMs`.
+- **Sampling** every **500 ms**. A RAM peak shorter than that can be missed.
+- **Peak RAM** is the highest sum of `VmRSS` over the command's process tree, walked through
+  `/proc/<pid>/task/<tid>/children` (a full `/proc` scan where that file is missing). RSS counts a shared page once
+  per process, so this is an **upper bound**. PSS is closer but reads every mapping of every process at each sample,
+  too costly at 500 ms.
+- **Average cores** is CPU of every process the command started and waited for, short-lived ones included: the
+  change in the wrapper's `cutime + cstime` (`/proc/self/stat`), divided by duration. It only counts processes the
+  kernel has reaped by the time the command ends.
+- **Start totals** (`atStart`) describe the machine. In Docker they describe the **Docker machine, not the host**.
+- **`cgroupMemoryPeakMb`** is the container's cgroup `memory.peak`. It also counts the Claude session and file cache,
+  and it is a peak since the container started. It is an **extra labelled field, never the peak RAM**.
+- **macOS host:** duration is recorded; `peakRamMb`, `averageCores`, `availableRamMb` and `cgroupMemoryPeakMb` are
+  `unknown`, never `0`. A Docker worker on a Mac is Linux, so it is measured.
+- **Cache result** (`cache`) compares the `<hash>-meta.json` names and mtimes in the Turborepo cache folders before
+  and after the run (`TURBO_CACHE_DIR`, else the main checkout's and the checkout's `.turbo/cache`). A new meta whose
+  manifest lists `apps/maestro/.turbo/turbo-test.log` is `ran`. A successful run with no such meta is `cached`.
+  An unreadable folder, or a failed run with no such meta, is `cache unknown`. A command without `turbo` is `not cached`.
+  `TURBO_RUN_SUMMARY` was not used: it prints a line into the caller's output, and this must change nothing visible.
+
+**What `just verify-stats` counts:**
+
+- Counted: exit `0`, no signal, queued alone (queue `alone`), and cache `ran` or `not cached`.
+- Left out, listed by reason: `interrupted`, `failed`, `possibly overlapping` (queue `N slots`, `off`, `not queued`
+  or `lost its turn`), `cached`, `cache unknown`. Unreadable lines are counted too.
+- Grouped by environment, folder and command. Each cell gives median / highest over the counted runs, and their number.
+
 ## The `CLAUDE_CODE_SESSION_ID` rule, because nothing about a green run reveals a violation
 
 That variable is set in the environment of a real Claude Code session, and a hook spawned with

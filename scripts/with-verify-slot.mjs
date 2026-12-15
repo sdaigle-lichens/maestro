@@ -29,12 +29,19 @@
 // and would report a refusal as failed tests.
 // MAESTRO_VERIFY_NOTICE (set by the `just` recipes) names a fifo that also gets the status lines,
 // because those recipes send stderr to a log file.
+//
+// Every run whose command starts is recorded, queued or not, as one line of
+// `<main checkout>/.claude/logs/verify-runs.jsonl` (`verify-runs.mjs`, 299): beside the queue folder,
+// never in it, so MAESTRO_VERIFY_SLOTS=0 still leaves that folder alone. The line is written after the
+// turn is released, and a failure to measure or write it only prints a notice.
 
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { appendRun, isPlainDir, mainCheckout as mainOf, measure, oneLine } from "./verify-runs.mjs";
 
 // Stale window, heartbeat, poll. The override is for tests only: callers that disagree on these would
 // take each other's turns.
@@ -51,15 +58,10 @@ if (!cmd) {
   process.exit(2);
 }
 
+const began = performance.now();
 const checkout = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const turnName = `${crypto.randomBytes(12).toString("hex")}.json`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** Text from the shared folder or an error, as one bounded line with no control or direction characters. */
-function oneLine(text, max = 160) {
-  const clean = String(text).replace(/[\p{C}\p{Zl}\p{Zp}]+/gu, "?");
-  return clean.length > max ? `...${clean.slice(3 - max)}` : clean;
-}
 
 /** A status line: to stderr, and to the fifo of the `just` recipe that hides stderr in a log. */
 function notice(text) {
@@ -79,28 +81,15 @@ function notice(text) {
   }
 }
 
-const unqueued = (reason) =>
+// How this run was queued, for its line in the log: "alone" is the only one that cannot have overlapped.
+let queueState = slots > 0 ? (slots === 1 ? "alone" : `${slots} slots`) : "off";
+
+const unqueued = (reason) => {
+  if (queueState === "alone") queueState = "not queued";
   notice(`this run is NOT queued, it may compete with another full run: ${oneLine(reason, 300)}`);
+};
 
-/** The main checkout: a linked worktree's `.git` is a file reading `gitdir: <main>/.git/worktrees/<name>`. */
-function mainCheckout() {
-  const entry = path.join(checkout, ".git");
-  if (fs.statSync(entry).isDirectory()) return checkout;
-  const gitdir = /^gitdir:\s*(.+?)\s*$/m.exec(fs.readFileSync(entry, "utf8"))?.[1];
-  const worktrees = gitdir && path.dirname(path.resolve(checkout, gitdir));
-  if (!worktrees || path.basename(worktrees) !== "worktrees" || path.basename(path.dirname(worktrees)) !== ".git")
-    throw new Error(`no main checkout found from ${entry}`);
-  return path.dirname(path.dirname(worktrees));
-}
-
-/** True for a real folder, false when nothing is there; a symbolic link or anything else throws. */
-function isPlainDir(dir) {
-  const st = fs.lstatSync(dir, { throwIfNoEntry: false });
-  if (!st) return false;
-  if (st.isSymbolicLink()) throw new Error(`${dir} is a symbolic link`);
-  if (!st.isDirectory()) throw new Error(`${dir} is not a folder`);
-  return true;
-}
+const mainCheckout = () => mainOf(checkout);
 
 function openQueue() {
   const logs = path.join(mainCheckout(), ".claude", "logs");
@@ -235,6 +224,7 @@ const beat = setInterval(() => {
     } catch (err) {
       if (err.code !== "ENOENT" || file !== turn) continue;
       turn = null;
+      queueState = "lost its turn";
       unqueued("it lost its turn, because its heartbeat stopped for too long");
     }
   }
@@ -361,12 +351,74 @@ const env = inContainer
 delete env.MAESTRO_VERIFY_REFUSE_DUPLICATE;
 delete env.MAESTRO_VERIFY_NOTICE;
 child = spawn(cmd, args, { stdio: "inherit", env });
-child.on("close", (code, signal) => {
+const waitMs = Math.round(performance.now() - began);
+
+// Measuring starts now that the command runs. Nothing it does may change the run's result.
+let main = null;
+try {
+  main = mainCheckout();
+} catch {
+  /* no log then: the line below says so at the end */
+}
+const cacheDirs = process.env.TURBO_CACHE_DIR
+  ? [path.resolve(checkout, process.env.TURBO_CACHE_DIR)]
+  : [...new Set([main, checkout].filter(Boolean).map((dir) => path.join(dir, ".turbo", "cache")))];
+let finishMeasure = null;
+try {
+  finishMeasure = measure(child.pid, { command: [cmd, ...args], cacheDirs });
+} catch (err) {
+  notice(`this run is not measured: ${oneLine(err.message, 300)}`);
+}
+
+/** Where the command ran, relative to the checkout when it is inside it: `apps/maestro`'s `pnpm test` is not the root's. */
+function here() {
+  let root = checkout;
+  try {
+    root = fs.realpathSync(checkout); // the working directory is always a real path
+  } catch {
+    /* compare as it is */
+  }
+  const rel = path.relative(root, process.cwd());
+  return rel === "" ? "." : rel.startsWith("..") || path.isAbsolute(rel) ? process.cwd() : rel;
+}
+
+/** Called once the turn is released: one line in the log, or a notice saying why there is none. */
+function recordRun(code, signal, queuedAlone) {
+  try {
+    if (!finishMeasure) return;
+    if (!main) throw new Error(`no main checkout found from ${checkout}`);
+    appendRun(path.join(main, ".claude", "logs"), {
+      checkout: oneLine(checkout, 300),
+      dir: oneLine(here(), 120),
+      command: oneLine([cmd, ...args].join(" "), 300),
+      environment: inContainer || fs.existsSync("/.dockerenv") ? "docker" : "host",
+      platform: process.platform,
+      waitMs,
+      queuedAlone,
+      queue: queueState,
+      ...finishMeasure({ code, signal }),
+    });
+  } catch (err) {
+    notice(`this run is not recorded: ${oneLine(err.message, 300)}`);
+  }
+}
+
+let ended = false;
+/** Release the turn first, then record: the log never holds up the next run. */
+function end(code, signal) {
+  ended = true;
+  const queuedAlone = queueState === "alone" && turn !== null;
   release();
+  recordRun(code, signal, queuedAlone);
+}
+child.on("close", (code, signal) => {
+  if (ended) return;
+  end(code, signal);
   process.exit(code ?? (signal ? 1 : 0));
 });
 child.on("error", (err) => {
-  release();
+  if (ended) return;
+  end(127, null);
   process.stderr.write(`${err.message}\n`);
   process.exit(127);
 });
