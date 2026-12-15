@@ -1,10 +1,10 @@
 ---
 name: docs-view
-description: "Explains the two markdown documentation readers in the Maestro desktop app — /docs/$group/$slug over the corpus the app SHIPS (not gated on an open project) and /project-docs/$slug over the open project's own docs/ — and what they share: the one parsing/slugging implementation in src/core/docs.ts (the *In primitives, slugifyHeading, isValidDocSlug), the react-markdown + remark-gfm + rehypeHighlightTerms stack, why a heading travels as the `at` SEARCH param instead of a URL fragment under hash history, and why in-page #anchor links must be intercepted. Use when adding a doc corpus or a route param to either reader, changing heading anchors or search highlighting, touching src/core/docs.ts or global-docs.ts, or debugging a search hit that scrolls nowhere or highlights nothing."
+description: "The desktop app's two markdown readers, /docs (shipped corpus) and /project-docs (the project's docs/), sharing src/core/docs.ts, react-markdown and the `at` search param for headings. Use when adding a corpus or route param, changing anchors or highlighting, or a search hit scrolls nowhere."
 metadata:
   type: concept-skill
-  version: "2.0"
-  last-update: 5dd6034b3d6ad0c8c3543ac1fa572e0d2f4a486c
+  version: "2.1"
+  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
 ---
 
 # Docs view

@@ -1,10 +1,10 @@
 ---
 name: claude-session-bridge
-description: "Explains how the Maestro desktop app runs Claude: the preview→token→run pipeline that is the app's whole security design, the live Agent SDK session in the pane, the four routes by which a tool call can be refused, and the pure modules that bound what a session may read, write, spend and ask (read-scope, write-scope, session-scope, session-budget, permission-registry, session-question, session-resume, session-handoff). Use when working inside apps/maestro and asking how a run is started, why a run was refused a read or a write, where a permission prompt comes from, how a budget ceiling is lifted, how a session resumes a terminal conversation, or why a module here must not import fs or child_process."
+description: "How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes."
 metadata:
   type: concept-skill
-  version: "2.9"
-  last-update: c80f3724f38d3e01c64e1269ca5fc344fccce9fd
+  version: "2.10"
+  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
 ---
 
 # Claude session bridge

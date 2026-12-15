@@ -228,21 +228,23 @@
     },
     {
       "_key": "0b0ed609417506d67d38c1ae960f5cd6",
-      "purpose": "Builds the test-hints instruction, written on HANDOFF: success whatever the route's receiver, for a later @test. It limits hints to what the project's existing test setup can hold and says to write the file even when there are no tests. Returns null when there are no routes.",
+      "purpose": "Builds the test-hints instruction, written on HANDOFF: success whatever the route's receiver, so a later @test has hints limited to the project's existing test setup.",
       "inputs": [
-        "routes: the test-hint payload routes",
-        "opts.withShapes: whether to inline the protocol shapes"
+        "routes: payload routes resolved for the test-hints file",
+        "opts.withShapes: inline each route's protocol when true",
+        "opts.tail: optional closing line for the file-names-only form"
       ],
       "outputs": [
-        "the instruction text, or null"
+        "instruction text, or null when there are no routes"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "handoff",
         "payload"
       ],
-      "sig_seen": "function testHintRequirement(routes: PayloadRoute[], opts: { withShapes: boolean }): string | null",
-      "hash_seen": "09ee5d423423aaa3d7c721a81910334838060c4f6e710320d445d6122548bb2f"
+      "sig_seen": "function testHintRequirement(routes: PayloadRoute[], opts: { withShapes: boolean; tail?: string }): string | null",
+      "hash_seen": "16edab16394a74867fad3feb7311afdb6c357e983a4446469f434775ef11a232"
     },
     {
       "_key": "0b742bff4c969ff6c046d266fb5518ba",
@@ -594,26 +596,27 @@
     },
     {
       "_key": "19d6fa2e474a138d3a027465a2c92c08",
-      "purpose": "Retires the lane files recorded for an agent that are still in the receiver's lane with the recorded run stamp, skipping gap reports and files already gone, then clears that agent's record; a file rewritten by the sender with the same stamp is retired too.",
+      "purpose": "Retires the lane files recorded for an agent that are still in the receiver's lane with the recorded run stamp, skipping gap reports and files already gone, then clears that agent's delivery record.",
       "inputs": [
-        "projectDir: project folder",
-        "scope: channel scope of the session",
-        "session: MaestroSession",
-        "agentId: agent id whose record is retired",
-        "receiver: agent type of the lane"
+        "projectDir: project root",
+        "scope: channel scope",
+        "session: current MaestroSession",
+        "agentId: agent whose record is retired",
+        "receiver: receiving agent name",
+        "field: resume_deliveries or path_deliveries"
       ],
       "outputs": [
-        "session without that agent's record",
-        "retired: channel entries that were retired"
+        "object with the updated session and the ChannelEntry list retired"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "agent-resume",
-        "channel-scope"
+        "channels",
+        "session",
+        "hooks"
       ],
-      "sig_seen": "function retireResumeDeliveries(projectDir: string, scope: string, session: MaestroSession, agentId: string, receiver: string): { session: MaestroSession; retired: ChannelEntry[]; }",
-      "hash_seen": "59096958626f213353d23f9ee544e3c4fac96b0a9241e27c794870734678cb54"
+      "sig_seen": "function retireResumeDeliveries(projectDir: string, scope: string, session: MaestroSession, agentId: string, receiver: string, field: DeliveryRecord = \"resume_deliveries\"): { session: MaestroSession; retired: ChannelEntry[]; }",
+      "hash_seen": "61a70652e176277bcff0fb72aa50e4876fcccab4b0801d4bf542664f4a06aa27"
     },
     {
       "_key": "19f30baef430b5724ebb59fc12cbed96",
@@ -790,6 +793,26 @@
       "hash_seen": "960a7c902aafb207a2da0da7a7bffa2f820db6d61df9c10a8fe49ff6aee7c9c9"
     },
     {
+      "_key": "28ce3707ee7666313076b9fcfea5f285",
+      "purpose": "Builds the absolute directory under a scope's channel root where one agent's moved starting-context parts are kept, with the agent id sanitised to a safe folder name.",
+      "inputs": [
+        "projectDir: project root path",
+        "scope: channel scope name",
+        "agentId: agent id, sanitised to letters, digits, underscore and hyphen (falls back to no-agent-id)"
+      ],
+      "outputs": [
+        "absolute path of .claude/channels/<scope>/.context/<agentId>"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "context-budget"
+      ],
+      "sig_seen": "function contextDir(projectDir: string, scope: string, agentId: string): string",
+      "hash_seen": "158490c90a8d1980c4b60a7420e84c50eb1b0b18b9db209c5ad7ea7a84a62154"
+    },
+    {
       "_key": "2abf01470e1946ac3d8c7d4670c2120c",
       "purpose": "Keeps only the last n characters of a text, with a marker saying earlier entries were clipped, so long logs fit the brief.",
       "inputs": [
@@ -845,6 +868,22 @@
       ],
       "sig_seen": "function lastFinishedRunAt(lines: unknown[], receiver: string): number | null",
       "hash_seen": "7073c8bbb4a7b96bcb753e4b528325f74ecc461f5d66851956eb6b3b2831190b"
+    },
+    {
+      "_key": "302fbd85178b03228dd0d89e7d084c13",
+      "purpose": "Names the two per-session fields that record which agents' deliveries were handed over: resume_deliveries (sent by resume) and path_deliveries (sent by file path).",
+      "inputs": [],
+      "outputs": [
+        "the union type \"resume_deliveries\" | \"path_deliveries\""
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "session"
+      ],
+      "sig_seen": "export type DeliveryRecord = \"resume_deliveries\" | \"path_deliveries\";",
+      "hash_seen": "b48c7a4074675d591ca09c24b51e3820a7dc5a15aafda6e386bb1adc7a4007b9"
     },
     {
       "_key": "3114b1dd0785d133a8179df55e8fc46f",
@@ -1424,22 +1463,24 @@
     },
     {
       "_key": "54dea01d0824d41638a18e2b2c4436d0",
-      "purpose": "Builds the REQUIRED-payload instruction for an agent's HANDOFF line: a missing payload is resumed, not skipped, and the stop hook checks it was written this run. withShapes inlines each route's protocol; otherwise it lists the files and says the shapes come from the first run. Returns null when there are no routes.",
+      "purpose": "Builds the REQUIRED-payload instruction for an agent's HANDOFF line, telling it to write each route's payload file before handing off, with the route protocols inlined on a first run or only the file names on a resume.",
       "inputs": [
-        "routes: the payload routes",
-        "opts.withShapes: whether to inline the protocol shapes"
+        "routes: payload routes of the agent (label, receiver, file, protocol)",
+        "opts.withShapes: inline each route's protocol when true",
+        "opts.tail: optional closing line for the file-names-only form"
       ],
       "outputs": [
-        "the instruction text, or null"
+        "instruction text, or null when there are no routes"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "handoff",
         "payload",
-        "handoff-contract"
+        "hooks"
       ],
-      "sig_seen": "function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: boolean }): string | null",
-      "hash_seen": "6b379a703e972c954ebb7343b76a74a640019e74aeda0f0dbf541099f8ccbe78"
+      "sig_seen": "function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: boolean; tail?: string }): string | null",
+      "hash_seen": "1eb3a1c515b9df35c419dc5af98f39ead721b676552ac2a0103649c6368e0b00"
     },
     {
       "_key": "551a31a9b89e8a253433c191c821bcda",
@@ -1461,12 +1502,12 @@
     },
     {
       "_key": "55ddfc7a9990df7b7f37d1cb43cbee42",
-      "purpose": "Lists the subdirectory names in a folder, skipping the .consumed folder, and returns an empty list when the folder cannot be read.",
+      "purpose": "Lists the subdirectory names in a folder, skipping the .consumed and .context folders, and returns an empty list when the folder cannot be read.",
       "inputs": [
-        "dir: the folder to list"
+        "dir: folder to list"
       ],
       "outputs": [
-        "array of subdirectory names"
+        "array of child directory names"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -1474,7 +1515,7 @@
         "channels"
       ],
       "sig_seen": "function listDirs(dir: string): string[]",
-      "hash_seen": "d7401f891a6409005ece933ede726d16c4bb77b28982ca2a70d42b5e35e98c20"
+      "hash_seen": "825c5e5632cf880cd5015df8bb66955965330ec20f8f03884833cdd955d25343"
     },
     {
       "_key": "55ea0f5f3a602c08c2f741fe4a5f7871",
@@ -1516,23 +1557,24 @@
     },
     {
       "_key": "56b213e4df5704afa81ac8506030f9d5",
-      "purpose": "Returns the session with the given deliveries recorded under the agent id, replacing any earlier record for that agent; an empty list clears the record, and the whole resume_deliveries key is removed when no agent has a record left.",
+      "purpose": "Returns the session with the given deliveries recorded under an agent id, replacing any earlier record for that agent; an empty list clears it, and the whole field is removed when no agent has a record left.",
       "inputs": [
-        "session: MaestroSession",
-        "agentId: agent id the record belongs to",
-        "deliveries: resume deliveries to record"
+        "session: current MaestroSession",
+        "agentId: agent whose record is set",
+        "deliveries: delivery records to store (empty clears)",
+        "field: resume_deliveries or path_deliveries"
       ],
       "outputs": [
-        "new session object with resume_deliveries updated"
+        "new MaestroSession with the record updated"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "agent-resume",
-        "payload"
+        "session",
+        "channels"
       ],
-      "sig_seen": "function recordResumeDeliveries(session: MaestroSession, agentId: string, deliveries: ResumeDelivery[]): MaestroSession",
-      "hash_seen": "e34ee64ccbf5dc59eb378f4dc58a8c466d08e349d6422c5a2f1038429f573a5e"
+      "sig_seen": "function recordResumeDeliveries(session: MaestroSession, agentId: string, deliveries: ResumeDelivery[], field: DeliveryRecord = \"resume_deliveries\"): MaestroSession",
+      "hash_seen": "434d7dad8d25722c77d08d9d509b28a0c0107407696eb6011a2c902d9a602e06"
     },
     {
       "_key": "57acf41aa3c59da1ea423fb00c7a58b2",
@@ -2083,6 +2125,29 @@
       ],
       "sig_seen": "function backendLikeV6(subagent: string): string",
       "hash_seen": "094286b63143cbc0a8f32875195a62233a08004ceb36878ee44f6def1f98c345"
+    },
+    {
+      "_key": "79c251936af124848f0d3f24d7d1c4b3",
+      "purpose": "Sweeps one scope's .context folder: removes each agent's aged or (when the run is over) all moved starting-context parts, then removes emptied folders.",
+      "inputs": [
+        "contextRoot: the scope's .context folder",
+        "now: current time in ms",
+        "ageCapMs: age past which files are removed",
+        "all: true when the run is over and everything goes now",
+        "removed: array that collects removed paths"
+      ],
+      "outputs": [
+        "none (mutates the filesystem and the removed array)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "context-budget",
+        "session-end"
+      ],
+      "sig_seen": "function sweepContext(contextRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void",
+      "hash_seen": "7d2ebcc55c7df4a0c7e9e810a617733f702b54e1bda849a39257920fa57a7fae"
     },
     {
       "_key": "7a7b03141e78cb1733400c453a2f2e8f",
@@ -2728,45 +2793,46 @@
     },
     {
       "_key": "9cb63817418ae48d730cd19d13ddee0c",
-      "purpose": "SessionEnd cleanup. It clears the ending session's own consumed folder outright unless the end reason is resumable; then it ages out files past the cap in every scope and in the legacy layout, and prunes empty folders. A lane file inside the cap is never touched.",
+      "purpose": "SessionEnd cleanup of the channel directory: clears the ending session's own consumed and context folders outright unless the end reason is resumable, ages out old files in every scope and the legacy layout, and prunes empty folders.",
       "inputs": [
-        "projectDir: the project folder",
-        "opts.now: optional current time",
-        "opts.ageCapMs: optional age limit",
-        "opts.scope: the ending session's scope or null",
-        "opts.reason: the SessionEnd reason"
+        "projectDir: project root",
+        "opts.now: current time override",
+        "opts.ageCapMs: age cap override",
+        "opts.scope: the ending session's channel scope or null",
+        "opts.reason: SessionEnd reason (resumable or final)"
       ],
       "outputs": [
-        "SweepResult with the removed paths"
+        "SweepResult with the list of removed paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "run-boundary",
-        "channel-scope"
+        "channels",
+        "session-end",
+        "hooks"
       ],
       "sig_seen": "function sweep(projectDir: string, opts: { now?: number; ageCapMs?: number; scope?: string | null; reason?: unknown } = {}): SweepResult",
-      "hash_seen": "2f52f937e0116a919538df9cc187cc823f891b9742038d12bc9986b13cafc001"
+      "hash_seen": "ebf654f85cf48fd77268687a7c6a2955714ba1bf4d4e6a292abe33c37ccc0451"
     },
     {
       "_key": "9d125993d78fee3293f3d81d5b63c332",
-      "purpose": "Moves the undelivered lane files of a scope the session is leaving into .consumed, keeping skill-gap reports in place and moving nothing when another session still owns the scope.",
+      "purpose": "Moves the undelivered lane files of a scope the session is leaving into .consumed, keeping skill-gap reports in place, and moves nothing when another live session still owns the scope.",
       "inputs": [
-        "projectDir",
+        "projectDir: project root",
         "scope: the channel scope being left",
-        "ownSessionId: the session to ignore when checking for owners"
+        "ownSessionId: the leaving session's id"
       ],
       "outputs": [
-        "the lane paths that were retired"
+        "array of retired file paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "agent-channel",
-        "channel-scope"
+        "channels",
+        "session"
       ],
       "sig_seen": "function retireScope(projectDir: string, scope: string, ownSessionId: unknown): string[]",
-      "hash_seen": "d979dbfe816797d265fe5220404d3ddf474faf3093346511c36a5cbb6c6e57a4"
+      "hash_seen": "f22457f3686fa09aaf9c3ff3dd23e14a0d3ae74b6dece5e5091926f3c413fa31"
     },
     {
       "_key": "9d87c8d04f5a6d44bf470d05c51b2a51",
@@ -2937,6 +3003,26 @@
       ],
       "sig_seen": "export interface LatestHandoff {",
       "hash_seen": "d7739805ea360ec3f7e9fb2c95262d3ef90147dbed8dda8000ba834c9345a3a0"
+    },
+    {
+      "_key": "a886f42eb629b817b4ce918193b985a0",
+      "purpose": "Records path-delivered files under an agent in path_deliveries, first dropping any other agent's record of the same files so a cut-off earlier run cannot retire a file this run now owns.",
+      "inputs": [
+        "session: current MaestroSession",
+        "agentId: agent receiving the path deliveries",
+        "deliveries: delivered file records"
+      ],
+      "outputs": [
+        "new MaestroSession with path_deliveries updated"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session",
+        "channels"
+      ],
+      "sig_seen": "function recordPathDeliveries(session: MaestroSession, agentId: string, deliveries: ResumeDelivery[]): MaestroSession",
+      "hash_seen": "6c8e0fc0fd4ab4aee2acbdd7e7dc646879b1bf0578bee5145823ef82f41ac61a"
     },
     {
       "_key": "aa18d3377f6d9db200d31c2e41425fda",
@@ -3959,6 +4045,25 @@
       "hash_seen": "a205c1e5cefbe95ee23807ec636372534410e3acd38f72d1ebea38b2e5e9df62"
     },
     {
+      "_key": "deac7b45af8f6c5ba74a7cb4ac91315d",
+      "purpose": "Removes every path_deliveries entry that names one of the given files, so a cold start that inlines or re-records a file no longer carries a stale record of it.",
+      "inputs": [
+        "session: current MaestroSession",
+        "files: project-relative file paths to drop"
+      ],
+      "outputs": [
+        "new MaestroSession without those path_deliveries entries (field removed when empty)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session",
+        "channels"
+      ],
+      "sig_seen": "function dropPathDeliveries(session: MaestroSession, files: readonly string[]): MaestroSession",
+      "hash_seen": "8a8ca90fcc15789e1bb621506913fd5033ba6f7ef59ccfd86f470597496e8639"
+    },
+    {
       "_key": "e16963089e1154873b2708ea34ee005d",
       "purpose": "Tells whether prefix starts text and ends on a word boundary, so 'fix' matches 'fix the api' but not 'fixer'.",
       "inputs": [
@@ -4497,6 +4602,10 @@
   ],
   "edges": [
     {
+      "_key": "0086934e0cda4d38723a1113238268c5",
+      "reason": "sweep clears the consumed folders of channel scopes through sweepConsumed."
+    },
+    {
       "_key": "009cb3d39df618ab7b65344a8bddc866",
       "reason": "currentPositions returns Proposal records, so its result type is built from Proposal."
     },
@@ -4605,6 +4714,10 @@
       "reason": "parseProposalFile returns a ParseResult, which is its declared result shape."
     },
     {
+      "_key": "12d568ee01cfcb78602fc4b1cd283707",
+      "reason": "sweep prunes emptied lane or scope folders through pruneEmptyDir."
+    },
+    {
       "_key": "1344239b68c068e69e6dc0836468b19c",
       "reason": "It takes the round from currentReviewStop instead of repeating the same logic."
     },
@@ -4657,6 +4770,10 @@
       "reason": "checkPayload returns a HandoffIssue of kind missing_payload, or null when no payload is missing."
     },
     {
+      "_key": "194592349da0dde7afc4bb21ef2df4e1",
+      "reason": "retireResumeDeliveries matches each recorded file by its scoped lane path through channelRelPath."
+    },
+    {
       "_key": "195ac525b6aa4c9552dc7d2c7ff4a84d",
       "reason": "hasGapBlock calls isNonEmptyArray to test whether the skill_gaps array holds at least one entry."
     },
@@ -4693,12 +4810,20 @@
       "reason": "A verdict is unconfirmed exactly when some unreadable file still doubts it."
     },
     {
+      "_key": "1c89e95d91b84ff1ebc009547636c63c",
+      "reason": "sweep lists the receiver folders inside a scope with listDirs."
+    },
+    {
       "_key": "1cb66e195a315383d445f7b1255724e4",
       "reason": "Gets the sessions, in the main checkout and the worktree, that could still own the scope."
     },
     {
       "_key": "1d3af98da260248a3b2b9c8fa7e5df53",
       "reason": "Adds suggestions for skill lists the config lacks."
+    },
+    {
+      "_key": "1eba11b2616e3cfc105c3c37ba20655d",
+      "reason": "testHintRequirement's routes parameter is typed as PayloadRoute."
     },
     {
       "_key": "1ebd203bee3cdafaf428293062337ea7",
@@ -4729,6 +4854,10 @@
       "reason": "sweep calls isChannelScope to decide whether the ending session's scope is valid."
     },
     {
+      "_key": "2248ed4a507e58a3b87152e17c75d16e",
+      "reason": "retireScope clears the scope's moved starting-context parts through sweepContext."
+    },
+    {
       "_key": "225d2c040e8e3e6314987ebe6f03aeee",
       "reason": "syncProjectHandoffs calls handoffPairs to turn the wired routes into the handoff ids it syncs."
     },
@@ -4739,6 +4868,14 @@
     {
       "_key": "22fa1ad677aa0d28c407d5a05fdcc8ed",
       "reason": "payloadRoutes calls channelRelPath to build the project-relative channel file path in the given scope."
+    },
+    {
+      "_key": "234be48577057ece9a022fa7fd2a612c",
+      "reason": "sweep lists the channel scope folders under the channels root with listDirs."
+    },
+    {
+      "_key": "247d069e147f5dffe3dce4107b063de8",
+      "reason": "retireResumeDeliveries reads the receiver's lane entries through readLane."
     },
     {
       "_key": "24ae9e7e78893e077d44ec7c1718bdfa",
@@ -4795,6 +4932,14 @@
     {
       "_key": "2921063a4256e7ca8f97d37d9e42fdfd",
       "reason": "blockReason takes a Proposal and checks it for a block."
+    },
+    {
+      "_key": "29e42483ed030d4f4753fa20cb6d9026",
+      "reason": "sweep's return type is the SweepResult interface."
+    },
+    {
+      "_key": "29ec20a70a31e485ed3da2fb30f86033",
+      "reason": "sweep calls an unnamed helper to read the sweep age and timing for the run."
     },
     {
       "_key": "2bc0c4b3decfd06d08e3b11ed985a65a",
@@ -4905,6 +5050,10 @@
       "reason": "sweep calls sweepConsumed to clear or age out the ending session's consumed folder."
     },
     {
+      "_key": "39dafe0582ee54edc9ad62ac494f8e68",
+      "reason": "retireResumeDeliveries's return type includes ChannelEntry records."
+    },
+    {
       "_key": "3a1dfe1f802c3aee4c818b3faf27e5e0",
       "reason": "unstampedFilesOf calls channelDir to build each receiver's lane folder before listing its files."
     },
@@ -4957,12 +5106,20 @@
       "reason": "tally builds its output as a list of TallyRow."
     },
     {
+      "_key": "3fba9b2830078eeb04525606a023d923",
+      "reason": "testHintRequirement shows each route's file path through shown when inlining the protocol."
+    },
+    {
       "_key": "40189f3ab1ddc5162ea9564fd8557c8a",
       "reason": "findStaleSkillRefs calls missingListsSuggestions to add the suggestions for missing start or end lists."
     },
     {
       "_key": "408984bf61e2480dfc7144bc139983c9",
       "reason": "isInterimStop is the negation of the sawCall result that scanRun reports for the current run."
+    },
+    {
+      "_key": "4091c1b729bed578d7b4c75cbbbe4608",
+      "reason": "retireResumeDeliveries skips gap reports with isGapReport, which only the scribe's own acknowledgement may retire."
     },
     {
       "_key": "409f67ba6b85075842b1e04f7d77a6bd",
@@ -4997,6 +5154,10 @@
       "reason": "It reduces each entry's origin to its bare name so it can be compared with the receiver."
     },
     {
+      "_key": "4318c1190aed96ffa87c242b5bf4aa4e",
+      "reason": "sweep resolves the channels root folder through channelsRoot."
+    },
+    {
       "_key": "4318dbb7a47ba14bab689fccecb228f3",
       "reason": "sweep calls sweepFiles to age out files in the legacy unscoped lane."
     },
@@ -5029,6 +5190,10 @@
       "reason": "parseProposalFile normalises the expected agent in the mismatch error message, so the message names the bare agent."
     },
     {
+      "_key": "46a75bacde9eb0843788b685a863aa1b",
+      "reason": "retireScope resolves the scope's folder through scopeRoot."
+    },
+    {
       "_key": "47ac6c1340a09fc71d3d2ac5ca067d4b",
       "reason": "Lists the session ids recorded under each root's .claude folder."
     },
@@ -5057,12 +5222,20 @@
       "reason": "testHintRequirement takes a list of PayloadRoute records."
     },
     {
+      "_key": "4c02a52fbe0a4300ec523f5007b2d935",
+      "reason": "retireScope checks which live sessions own a scope through laneOwnerStates."
+    },
+    {
       "_key": "4c23527b103eed4cf31bf2728a6f6363",
       "reason": "skillDisabledReason accepts a DisableRules value, because it needs only the overrides and disabled plugins to decide."
     },
     {
       "_key": "4c41713fb0d7a3332b8ebbd1e0262446",
       "reason": "Anchors the stored relative path in the main checkout instead of the worktree."
+    },
+    {
+      "_key": "4d5bfc5ce23ebf5887fe3660a423bc24",
+      "reason": "contextDir builds its path from the scope root, so it calls scopeRoot to resolve the scope's folder."
     },
     {
       "_key": "4d60677c7547002f9a883c8a69e2bb91",
@@ -5137,6 +5310,10 @@
       "reason": "laterSuccessSteps calls bareAgentName to name the agent it searches for."
     },
     {
+      "_key": "54d37b06eabfbd5be8b9f022eea013a4",
+      "reason": "retireScope maps each owning session's state to its scope through channelScopeFromState."
+    },
+    {
       "_key": "55ab925242eebd634875b8fd30869a5c",
       "reason": "testHintRequirement calls shown to name the file in the inline-shapes block."
     },
@@ -5171,6 +5348,10 @@
     {
       "_key": "5792464d5841e5fb715bc3e3d2285546",
       "reason": "scanHandbacks delegates the per-run transcript scan to scanRun, which does the actual boundary and call detection."
+    },
+    {
+      "_key": "57bad086f916f49dd3e8d868301964be",
+      "reason": "sweepContext prunes emptied per-agent context folders through pruneEmptyDir."
     },
     {
       "_key": "582cbf1fcfee3e157461cfa9ae7421b1",
@@ -5461,6 +5642,10 @@
       "reason": "It declares the returned list as payload routes."
     },
     {
+      "_key": "74e2bb08fcf77a62527477dffc45e5dd",
+      "reason": "sweep removes aged files from the legacy unscoped consumed or lane folders through sweepFiles."
+    },
+    {
       "_key": "7591c351dfaa67fda46ee19b0ed2ac7a",
       "reason": "Lists the skills an installed plugin ships from its install path's skills folder."
     },
@@ -5517,6 +5702,10 @@
       "reason": "It builds the scoped project-relative path each delivery is recorded under."
     },
     {
+      "_key": "7a38e284d1a7dc2b116d944eb4212cd8",
+      "reason": "sweep checks whether a folder name is a valid channel scope with isChannelScope."
+    },
+    {
       "_key": "7a838fa2abe45c7093d141fdea39b23b",
       "reason": "parseProposalFile reads each proposal's change text as a string and rejects it when empty."
     },
@@ -5559,6 +5748,10 @@
     {
       "_key": "7dd48a9a9dc8dc8b7079aee459096b23",
       "reason": "scribeReport calls scribeEndingNote to append the scribe's closing instructions to the report."
+    },
+    {
+      "_key": "7e13ceff4891be653194cfca10364de1",
+      "reason": "retireScope moves each undelivered lane file into .consumed through retire."
     },
     {
       "_key": "7e6fde0c58d0ad98111ca61c08e760cb",
@@ -5749,6 +5942,10 @@
       "reason": "collectSkillRefs calls strings to read a workflow instance's referenced_skills list."
     },
     {
+      "_key": "941e4e1b1a1aeecaa75149953a18f63d",
+      "reason": "retireResumeDeliveries clears the agent's record by calling recordResumeDeliveries with an empty list."
+    },
+    {
       "_key": "9455680723e8aea23f0d44577c2f5fd8",
       "reason": "Places the receiver's lane inside its scope folder."
     },
@@ -5777,6 +5974,10 @@
       "reason": "syncProjectHandoffs calls sha256 to hash the global content it writes, so the tracking can record that hash."
     },
     {
+      "_key": "9629633e2f0fee4244dead775fa5cc69",
+      "reason": "sweep clears the ending scope's consumed folder through sweepConsumed."
+    },
+    {
       "_key": "972116ac1332ec78dea529f412656172",
       "reason": "A prompt approval is refused only when no review stop is at, so it checks the stop first."
     },
@@ -5799,6 +6000,10 @@
     {
       "_key": "99a718f8836602f93c29a006970a64e2",
       "reason": "collectSkillRefs calls strings to read a workflow instance's list before adding its ids."
+    },
+    {
+      "_key": "9a37678a7ba4d49037aa9a05d93a5a10",
+      "reason": "retireScope lists the receiver folders of the scope with listDirs."
     },
     {
       "_key": "9a410276170b1b8073230eeec84b44bf",
@@ -5843,6 +6048,10 @@
     {
       "_key": "a03808291c788d4e7568ef69bbe8d11c",
       "reason": "isHandbackCall calls carriesMalformedHandoff to accept a malformed HANDOFF line as a hand-back."
+    },
+    {
+      "_key": "a06a3f08e0e3901cccd9d69fdffbfb0e",
+      "reason": "retireResumeDeliveries takes its field parameter typed as DeliveryRecord."
     },
     {
       "_key": "a230fae8a5e299ef02f6cdb51cb1c783",
@@ -5897,6 +6106,10 @@
       "reason": "sweep calls pruneEmptyDir to prune a receiver's lane folder after its files are swept."
     },
     {
+      "_key": "a8be63965546018726981581cbb31f0c",
+      "reason": "retireScope skips skill-gap reports with isGapReport so they stay in place."
+    },
+    {
       "_key": "a9f64cbc65e7f50cfa33f00c4ceafff9",
       "reason": "isGapReport calls hasGapBlock to test whether the entry body carries a non-empty gap block."
     },
@@ -5945,6 +6158,10 @@
       "reason": "readLane calls isChannelScope to return an empty list for an invalid scope."
     },
     {
+      "_key": "af9b3422df2b6b2316e715a66d456258",
+      "reason": "testHintRequirement shows each route's file path through shown in the file-names-only form."
+    },
+    {
       "_key": "afa2170b94cb55a38fc8e98c53f87334",
       "reason": "payloadRoutes calls readProjectHandoff to read the project-tier file first, before the global tier."
     },
@@ -5973,6 +6190,10 @@
       "reason": "It resolves a label that fits exactly one edge to that edge's label before matching."
     },
     {
+      "_key": "b21ac089e3cfe5be150dec86ac17d1cd",
+      "reason": "retireScope reads each receiver's lane entries through readLane."
+    },
+    {
       "_key": "b2304760840076d3e0fd1c4a2e02e417",
       "reason": "Refuses an invalid scope, stamping nothing."
     },
@@ -5981,8 +6202,16 @@
       "reason": "findStaleSkillRefs calls readSkillSources to gather the installed skills and settings first."
     },
     {
+      "_key": "b239b227f88c4501bf83dc72c0728774",
+      "reason": "retireScope resolves the scope's folder through scopeRoot for the lane walk."
+    },
+    {
       "_key": "b24d890ab19e2d7a0f31de4f9556be3f",
       "reason": "scanRun calls isHandbackCall to decide whether a tool call counts as a hand-back."
+    },
+    {
+      "_key": "b266d02322b39773bdd706d76ac8412b",
+      "reason": "retireResumeDeliveries collects its lane entries typed as ChannelEntry."
     },
     {
       "_key": "b282ab4b8773aee39b5da372ecfc2547",
@@ -6031,6 +6260,10 @@
     {
       "_key": "b67dd24c80f868f837b0b079e3c95c3c",
       "reason": "ownerOf takes a TallyRow and decides its owner from the row's kind, tier, and supporters."
+    },
+    {
+      "_key": "b6a4880c036e6e4bc4cd38fc7484f27d",
+      "reason": "recordResumeDeliveries takes its field parameter typed as DeliveryRecord."
     },
     {
       "_key": "b6c4e61ef638d419271aad52598b000f",
@@ -6237,6 +6470,10 @@
       "reason": "resolveHandoffRoute calls isFailLabel on the written label to decide whether it is a fail route when it has no verdict prefix."
     },
     {
+      "_key": "cd6bc9604037bd09e7999b45111ff694",
+      "reason": "sweepContext removes aged or all moved context files through sweepFiles."
+    },
+    {
       "_key": "ce0a5770928a8681cf47670c6dc9210b",
       "reason": "Resolves each receiver's lane directory."
     },
@@ -6255,6 +6492,10 @@
     {
       "_key": "cf96674643d93ea444e0ce0f21142420",
       "reason": "readSkillSources reads the merged settings through readSkillSettings before filling its settings fields."
+    },
+    {
+      "_key": "cfa20e6a60a4b3ba878ba2af114cbf5d",
+      "reason": "retireScope checks the scope name with isChannelScope before doing anything."
     },
     {
       "_key": "cfa5955496376e54541fcbdfd9468e5f",
@@ -6297,6 +6538,10 @@
       "reason": "It reads the raw session.json through readRawState before closing the meeting."
     },
     {
+      "_key": "d7e85fb50e7a93e8f0e118da4b13477b",
+      "reason": "payloadRequirement inlines each route's protocol through shown when withShapes is set."
+    },
+    {
       "_key": "d87b0de1849576254e1bda1892d0aa57",
       "reason": "Reads the session.json state to find the active task."
     },
@@ -6331,6 +6576,10 @@
     {
       "_key": "daa60e90f6ea6566561e23d541684864",
       "reason": "It declares InterimSettlement for its settled list so each settlement has the same shape."
+    },
+    {
+      "_key": "dabbeaf95d88dab4998cf2462f0d4bcb",
+      "reason": "recordPathDeliveries stores its records by calling recordResumeDeliveries with the path_deliveries field."
     },
     {
       "_key": "dae873363f24ba780f5531e2b91bb0b0",
@@ -6437,6 +6686,10 @@
       "reason": "Stores each enabledPlugins switch under the plugin name without the @marketplace suffix."
     },
     {
+      "_key": "e5731404cde20b6d829af406d05115a8",
+      "reason": "retireResumeDeliveries moves each matched lane file into .consumed through retire."
+    },
+    {
       "_key": "e5b3601dfd6bda601a987193ecf040e8",
       "reason": "The sender's write-slot path in the receiver's lane."
     },
@@ -6445,12 +6698,20 @@
       "reason": "readJsonChecked returns an UnreadableFile record for a file it could not read."
     },
     {
+      "_key": "e6a7557d77867cbc4fa29b2544534eec",
+      "reason": "sweep checks the scope when deciding whether the session owns it, through isChannelScope."
+    },
+    {
       "_key": "e86e78dfe2df041aeedb584bae3c46cd",
       "reason": "Its plan parameter is typed as PlanLike, which allows a missing plan."
     },
     {
       "_key": "e88289615916d4a0a77661c480ae868d",
       "reason": "Reads installed_plugins.json leniently: an unreadable or missing file just means no installed plugins."
+    },
+    {
+      "_key": "e89d7463c5b6147f8d369246fe8b785d",
+      "reason": "retireResumeDeliveries ignores a failed retire, leaving the file for the age-out sweep, through an unnamed helper."
     },
     {
       "_key": "e8d2146fa7c58a7c600f7ad455381423",
@@ -6463,6 +6724,10 @@
     {
       "_key": "ea6f703e67003b688e3b4ec77d601e5d",
       "reason": "Reads every availability source once for the whole check."
+    },
+    {
+      "_key": "ea9c74c91f0779baad48863c1e561763",
+      "reason": "sweepContext enumerates each agent's context folder with listDirs."
     },
     {
       "_key": "ead3f2cd8e6f698a289aeebcccc47595",
@@ -6505,6 +6770,10 @@
       "reason": "maestroProjectDirs calls enclosingProjectRoot to find the project above cwd, which is the first preferred candidate."
     },
     {
+      "_key": "efb0f30dc1dd9505d3dbc99e68113d23",
+      "reason": "sweep ages out files in each receiver's lane through sweepFiles."
+    },
+    {
       "_key": "eff8ccde70a545a8d4f9c173a8d32c8e",
       "reason": "It calls lastHandoffLabel to get the HANDOFF label of a late hand-back for the settlement record."
     },
@@ -6529,6 +6798,14 @@
       "reason": "Checks the session id before using its first characters as the scope name."
     },
     {
+      "_key": "f241c2aecf71246b7196c83368e68726",
+      "reason": "retireScope reads each owning session's state with readSession to see its scope."
+    },
+    {
+      "_key": "f24d7f384715e68a293db1282fe4ef9a",
+      "reason": "recordPathDeliveries first drops other agents' records of the same files through dropPathDeliveries."
+    },
+    {
       "_key": "f2905b4728fad551427a355de85c67b2",
       "reason": "It declares the variable that holds the latest handoff while the log is scanned."
     },
@@ -6539,6 +6816,10 @@
     {
       "_key": "f3d7b67b106417d08e59a4e1ad9233ee",
       "reason": "isSkillListed defers to skillDisabledReason so the list filter and the dangling-reference check give the same answer."
+    },
+    {
+      "_key": "f4f3f3a716450361a6c8571152332187",
+      "reason": "sweep cleans each scope's moved context parts through sweepContext."
     },
     {
       "_key": "f5e7956f7814e0e93a5c5dfd40538f9f",
@@ -6605,8 +6886,16 @@
       "reason": "checkRoute calls lastHandoffLabel to read the HANDOFF label from the message."
     },
     {
+      "_key": "fd4b49b73faf7f35574770442db103fe",
+      "reason": "payloadRequirement's routes parameter is typed as PayloadRoute."
+    },
+    {
       "_key": "feb941a4105ae77d0c2e57dadc7bfd14",
       "reason": "worthLogging delegates the channel-path test to isChannelPath, which does the segment matching."
+    },
+    {
+      "_key": "fec61333605b36791e6fed35fd5163b7",
+      "reason": "sweep prunes empty folders at the end of each scope through pruneEmptyDir."
     },
     {
       "_key": "ff337594687de04cad87cd9167bd9003",

@@ -148,6 +148,24 @@
       "hash_seen": "1324afb21c2b3462d5beed6cb1fc5a60d0c0d841dcacb01fd1ceebf60569228c"
     },
     {
+      "_key": "1544a39492d2395c2f93f38738967f21",
+      "purpose": "Tells whether a caught error is a WorktreeLinkRefusal, matched by error name so it works across bundle copies.",
+      "inputs": [
+        "err: unknown: the caught error"
+      ],
+      "outputs": [
+        "boolean: true when err is a WorktreeLinkRefusal"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function isLinkRefusal(err: unknown): boolean",
+      "hash_seen": "55322e9d51fc98547a85de78f304e2724bf745cc83042540284e2e5f0e8be808"
+    },
+    {
       "_key": "15f7d9268f239feaceaf7d82865bac26",
       "purpose": "Names the git branch a freeform run's worktree is created on. A freeform run has no task number, so the name is freeform- plus a short form of its session id; an id with no usable characters gets no name.",
       "inputs": [
@@ -278,21 +296,41 @@
       "hash_seen": "865509dec33749e577f56c45d60613132cfe99640bccea147f6b3b75c2901800"
     },
     {
-      "_key": "230d665796d3326c85f09bbe6cf60f59",
-      "purpose": "Result of copying .worktreeinclude paths into a task worktree: the repo-relative paths copied (settings.local.json marked merged or copied) and each listed path skipped with its reason.",
-      "inputs": [],
+      "_key": "1ec727f478b11713bcd27267d1440f08",
+      "purpose": "Computes the worktree's expected real path from its parent's real path plus its own name, without resolving the worktree folder itself.",
+      "inputs": [
+        "root: string: the worktree folder"
+      ],
       "outputs": [
-        "copied: string[]",
-        "skipped: { path, reason }[]"
+        "string: expected real path of the worktree"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "worktree",
-        "worktreeinclude"
+        "filesystem-safety"
+      ],
+      "sig_seen": "function rootReal(root: string): string",
+      "hash_seen": "13829103eb7feb86ba097eb42da50b91f75a5df48ebade57b1878c35c442a537"
+    },
+    {
+      "_key": "230d665796d3326c85f09bbe6cf60f59",
+      "purpose": "Result of copying .worktreeinclude paths into a task worktree: the paths copied (settings.local.json marked merged or copied), each skipped path with its reason, and links refused for writing through.",
+      "inputs": [],
+      "outputs": [
+        "copied: repo-relative paths copied",
+        "skipped: { path, reason } entries",
+        "refused: symlinks not written through (only when non-empty)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "provisioning",
+        "type"
       ],
       "sig_seen": "export interface WorktreeIncludeProvision {",
-      "hash_seen": "38b8dacbe66c072f68bfe0792455a0dc5c947230fe9799193a2be74d8b16c90c"
+      "hash_seen": "c1e79e25254c146956357a9230636cb0ede243dd42bb26d72d2b85c4c84e6e1b"
     },
     {
       "_key": "23949dc144af458b702ebdb8ffe3c70b",
@@ -318,6 +356,26 @@
       "hash_seen": "4dcf4d635abbd5daea6597c58dd28f557374b3d34bf8228c43d89b5d17bd2a8a"
     },
     {
+      "_key": "25707936656a8a3ef36907a9d1b98adc",
+      "purpose": "Confirms that an open file descriptor is the expected path inside the worktree and is reached through no link; uses /proc/self/fd where available, else a no-follow walk plus an inode comparison.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "p: string: the expected path",
+        "fd: number: the open descriptor"
+      ],
+      "outputs": [
+        "void: throws WorktreeLinkRefusal if the descriptor does not match"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function confirmFd(root: string, p: string, fd: number): void",
+      "hash_seen": "6409916c9794339d17ce05ff8ced2d5d0363132b48ba25fbf71c5772f01d2207"
+    },
+    {
       "_key": "25ec3d2c5b3eb1fb67dffab6d29398ad",
       "purpose": "Tells whether a folder is a linked worktree rather than the main checkout. It is true exactly when mainCheckoutRoot finds a different root for the folder.",
       "inputs": [
@@ -333,6 +391,26 @@
       ],
       "sig_seen": "function isLinkedWorktree(dir: string): boolean",
       "hash_seen": "7ef80c787e57c749a62fa5cd88c679671413e11547c6dad928749c446deca477"
+    },
+    {
+      "_key": "260cc989a42adaeb2a83e3b74dfa7390",
+      "purpose": "Recursively copies a source entry (link, folder or regular file) into the worktree without following links there, never overwriting existing content and skipping sockets, fifos and devices.",
+      "inputs": [
+        "root: worktree root the copy is confined to",
+        "src: source entry in the main checkout",
+        "dest: destination path below root"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function copyTreeNoFollow(root: string, src: string, dest: string): void",
+      "hash_seen": "ec127b8b221f439fbe321bf0f0a4dd4b47b12f639565f0e4ee1e7da7a66a4a7a"
     },
     {
       "_key": "267d2ca9f3af08b523821541d2c8e214",
@@ -396,6 +474,26 @@
       "hash_seen": "af64dbbf8c79c841250e55dcc49ed1a5dedc564fc9cb4572f0b9ce4d040957c8"
     },
     {
+      "_key": "28899f447726455c16c3d042ecf444f2",
+      "purpose": "Opens a file below the worktree through its confirmed folder, accepting only a single-link regular file, and returns the descriptor.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "file: string: the file path below root",
+        "flags: number: open flags"
+      ],
+      "outputs": [
+        "number: confirmed file descriptor"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
+      "hash_seen": "497a165e4d224bfa5dbbe05b0394b2ec6f5cac3ff642648eb402c945ef52b493"
+    },
+    {
       "_key": "29745a0bce24963ee9015bcb8aadf979",
       "purpose": "Describes one task worktree folder whose .git file points to a missing .git/worktrees admin directory: the folder, its task-NNN branch and the missing gitdir.",
       "inputs": [],
@@ -409,6 +507,28 @@
       ],
       "sig_seen": "export interface BrokenRegistration {",
       "hash_seen": "9303906e87abac08bd65ea23260ebbabd5a29842805fb4164a5e171c14f9ae52"
+    },
+    {
+      "_key": "2b592091ad810283ea92aafd5e5763cd",
+      "purpose": "Walks dest without following links and collects every planted link at dest or below it, so a link a worker planted inside an already-copied folder is found on a re-run.",
+      "inputs": [
+        "dest: path in the worktree to check",
+        "src: matching path in the main checkout",
+        "mainRoot: main checkout root",
+        "wtPath: worktree root"
+      ],
+      "outputs": [
+        "string[]: paths of planted links found (empty when none)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "symlink",
+        "security"
+      ],
+      "sig_seen": "function plantedLinksUnder(dest: string, src: string, mainRoot: string, wtPath: string): string[]",
+      "hash_seen": "b89add12ea39e9a5c1f638055bb7dc4dd94858a091da77a3b04f90d5dea69053"
     },
     {
       "_key": "2fb68c02e449330c45e2a40bab629f03",
@@ -503,6 +623,26 @@
       "hash_seen": "63485e7f1445a37ab56a8679314f6d1b13f89f06a34bbef7688d155e224f4041"
     },
     {
+      "_key": "3546bc99ee8533a3ad0da0fb0e419c90",
+      "purpose": "Opens a folder without following links, confirms the descriptor, then runs an action whose entry paths go through that open folder, closing it afterwards. This closes the parent-folder race.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "dir: string: the folder to open (the worktree or one below it)",
+        "act: callback receiving an entry-path function `at(name)`"
+      ],
+      "outputs": [
+        "T: the return value of act"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string) => T): T",
+      "hash_seen": "216f5b518a725acf4cf11c3b8e8d8ece41ee74ad39665ded4be63f35fb0198b8"
+    },
+    {
       "_key": "3831525914210b19611342601168d370",
       "purpose": "Renders the detail pane for the selected instance: a header with the context-usage line, then Input (with delivered channel payloads, labelled channel, resume or acknowledged gap), Process (log rows, including interim-settled rows), Skills Triage (loaded, unaccounted, and skipped with hollow reasons flagged) and Output. With no instance it shows a placeholder.",
       "inputs": [
@@ -521,6 +661,64 @@
       ],
       "sig_seen": "function SessionLogDetail({ instance, cwd }: SessionLogDetailProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "26914e3c76c432b6146f65d338bb1487ee84d47f49ab583fb4c3e56484186265"
+    },
+    {
+      "_key": "39321a791b0f78e09eed9fa84cc13014",
+      "purpose": "Throws a WorktreeLinkRefusal when a symlink sits on the path to the target inside the worktree.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "target: string: the path about to be written"
+      ],
+      "outputs": [
+        "void: throws WorktreeLinkRefusal if a link is found"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function refuseLinkOnTheWay(root: string, target: string): void",
+      "hash_seen": "aa86d64ba07e25ec97cc22c0e5bf8514e1a7528db2b0edf5763dd656292b6738"
+    },
+    {
+      "_key": "39f5c731d758cca179d43c4781811591",
+      "purpose": "Test seam that installs a callback run inside inFolder after the folder is confirmed and before the act.",
+      "inputs": [
+        "hook: ((dir: string) => void) | null: callback, or null to clear"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety",
+        "testing"
+      ],
+      "sig_seen": "function setAfterFolderCheckForTests(hook: ((dir: string) => void) | null): void",
+      "hash_seen": "f1a6da39949549be8d1ec43451dd09d88acdcd8b8591cc58e2cd7e3bcd403b79"
+    },
+    {
+      "_key": "3a5f3c0b2f150b205c07bddb77350321",
+      "purpose": "Copies a regular file from outside the worktree into the worktree at dest, keeping its permission bits.",
+      "inputs": [
+        "root: worktree root the copy is confined to",
+        "src: source file (outside the worktree)",
+        "dest: destination path below root"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function copyFileNoFollow(root: string, src: string, dest: string): void",
+      "hash_seen": "f1e4689a187abcc0f5dc9f99fad2cc8be65cc67a5adf6185f81d3ff264a8a396"
     },
     {
       "_key": "3c875ee9a781d548a2429ccf0d521039",
@@ -760,6 +958,27 @@
       "hash_seen": "99f15001ac68654e4d52be0bf6dca6b794d627563708965a355a80e77cf964fb"
     },
     {
+      "_key": "4bc4a026f0fbb6e1957e733c3509275c",
+      "purpose": "Writes a file below the worktree root without following symlinks, by delegating to writeConfirmed with overwrite allowed.",
+      "inputs": [
+        "root: worktree root the write is confined to",
+        "file: target path below root",
+        "data: string or Buffer to write",
+        "mode: optional permission bits"
+      ],
+      "outputs": [
+        "void (throws on refusal or I/O error)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function writeFileNoFollow(root: string, file: string, data: string | Buffer, mode?: number): void",
+      "hash_seen": "eace8216047cb52705f490ba23525793439d9cd75ae892edea26d248646c1f7c"
+    },
+    {
       "_key": "4c5adabb380f2d7800925c03de3c9a22",
       "purpose": "Shortens a path list for a worktree notice: the first `limit` items, then how many were left out, either inline (', and K more') or one indented line each ('  ... and K more'); nothing is appended when the list fits.",
       "inputs": [
@@ -795,6 +1014,26 @@
       ],
       "sig_seen": "function sessionKey(s: Pick<SessionRecord, \"projectRoot\" | \"sessionId\">): string",
       "hash_seen": "6de89e8c1d1f3d1cb2de4cfcd039a544b5500ba88c7496506cc2470c2e951502"
+    },
+    {
+      "_key": "4dc3c1b4800646e04f51cab5281c8139",
+      "purpose": "Creates a symlink at dest below root with the given link text, inside a confirmed folder.",
+      "inputs": [
+        "root: confinement root",
+        "text: link target text stored as-is",
+        "dest: link path below root"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function symlinkNoFollow(root: string, text: string, dest: string): void",
+      "hash_seen": "bd64ce54ec8aeb2d865c8cd454ece6164d6b841aa8323f0f7419fd1fa978195e"
     },
     {
       "_key": "5253d68343f6883c42ef4a12a241f982",
@@ -861,6 +1100,25 @@
       "hash_seen": "5db703b084d612f41b6668889b017847dc05eff95d8b902d00c9d74a3409627c"
     },
     {
+      "_key": "5982c31647ca6370d3f1295b393d2d8c",
+      "purpose": "Result of provisionExcludedDirs: the git-excluded directories copied into the worktree, the ones not copied with a warning, and the links refused for writing through.",
+      "inputs": [],
+      "outputs": [
+        "copied: directories copied into the worktree",
+        "warned: directories not copied, with the reason",
+        "refused: symlinks not written through (only when non-empty)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "provisioning",
+        "type"
+      ],
+      "sig_seen": "export interface ExcludedProvision {",
+      "hash_seen": "ac1adb85fe51173d004aad006adf61f980e70d7ac1f8a0cd7cad274661e26ad0"
+    },
+    {
       "_key": "5d3c84d54042916589e77b75be83ae05",
       "purpose": "Parses git worktree list --porcelain output into WorktreeInfo records, treating the first block as the main checkout and reading the branch (with refs/heads stripped), head, and the detached, locked and prunable flags.",
       "inputs": [
@@ -876,6 +1134,28 @@
       ],
       "sig_seen": "function parseWorktreeList(porcelain: string): WorktreeInfo[]",
       "hash_seen": "f92073c07aad85f193649c9e7bf36e61417d2042f9c4a4b21e32a24a4b24ffc7"
+    },
+    {
+      "_key": "5d8bb1ed440c016ad9b50867d52fa684",
+      "purpose": "Core confined write: creates the parent folder without following links, opens the file through a confirmed descriptor, truncates and writes it, and optionally sets its mode; onlyNew makes it fail with EEXIST instead of overwriting.",
+      "inputs": [
+        "root: confinement root",
+        "file: target path below root",
+        "data: string or Buffer to write",
+        "mode: optional permission bits to apply via fchmod",
+        "onlyNew: when true, create-only (O_EXCL)"
+      ],
+      "outputs": [
+        "void (throws EEXIST when onlyNew and the file exists)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function writeConfirmed(root: string, file: string, data: string | Buffer, mode: number | undefined, onlyNew: boolean): void",
+      "hash_seen": "ca538e11f877abbe63a18cbde40310c54b7bc0bf14e2b94149b0d28d6bd5bd01"
     },
     {
       "_key": "5efcef757a55a63c951e342fa5abd54a",
@@ -912,6 +1192,24 @@
       "hash_seen": "c4edd9ac1521e507fefb514b9b543197a1fead22e282c4d35ca0bbd61a0d7ad6"
     },
     {
+      "_key": "603b91279c3d57e99cf3016e2ad72046",
+      "purpose": "Reads the Node error code (for example ELOOP or EEXIST) from an unknown caught error.",
+      "inputs": [
+        "err: unknown: the caught error"
+      ],
+      "outputs": [
+        "string | undefined: the errno-style code"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "errCode(err: unknown): string | undefined",
+      "hash_seen": "a7c27609a3e5cb31699152a4ce0296f9cd1fae1196ddd6b6acf057887e3f96de"
+    },
+    {
       "_key": "6c1bc1b84cdce27534191ee11a315046",
       "purpose": "Lists every worktree of a project's repository by running git worktree list --porcelain with a 5 second timeout and parsing it; returns an empty list when the folder is not a repository, git is missing, or the call fails.",
       "inputs": [
@@ -946,6 +1244,25 @@
       "hash_seen": "d4f00f5e85e429bcb7f355608f0ffb6168f8f8d287cca7138c92dab9e1046e99"
     },
     {
+      "_key": "6ddf06530164c1b57aa6119d08f3606b",
+      "purpose": "Removes a path below root without following links, treating an already-absent path as success.",
+      "inputs": [
+        "root: confinement root",
+        "p: path to remove below root"
+      ],
+      "outputs": [
+        "void (throws on errors other than ENOENT)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function removeNoFollow(root: string, p: string): void",
+      "hash_seen": "ddc4b8934b7a8c8d737b4faf9c25d84bd2783c04749f6e608f81dbbb5f6012fb"
+    },
+    {
       "_key": "6fbe9b23422982cf99fdf3ae228d9b0a",
       "purpose": "The result of asking whether a new session may take over an existing worktree: adopt, with the holders it would replace; refused as not-registered; or refused as held by live sessions, naming them.",
       "inputs": [],
@@ -960,16 +1277,26 @@
     },
     {
       "_key": "78ce13c8ffa4ade5d581b37ac64457e7",
-      "purpose": "Result of provisioning an ignored task into a worktree: the task file outcome, the runtime file count, the files not copied and whether listing failed.",
+      "purpose": "Result of provisionIgnoredTask: the task-file outcome, the number of ignored runtime files copied, the files not copied and whether git could not list them.",
       "inputs": [],
-      "outputs": [],
-      "cross_concept_refs": [],
+      "outputs": [
+        "task: copied, present, not-ignored or failed",
+        "runtime: count of ignored .claude runtime files copied",
+        "warned: runtime files not copied",
+        "unlisted: true when git could not list the files",
+        "refused: symlinks not written through (only when non-empty)"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree"
+        "worktree",
+        "provisioning",
+        "type"
       ],
       "sig_seen": "export interface IgnoredTaskProvision {",
-      "hash_seen": "d8d76b4fe1281601c09ca4de5381f2d21c5b5ac3ddcdbc96da2dd9c6cc19dafd"
+      "hash_seen": "8f87a1c01183a8510c60f44d9c50feb171ef291db9bb63b8828f768efe97d847"
     },
     {
       "_key": "79390e1ce94ada41d2cd0bbc31d9f644",
@@ -1031,25 +1358,23 @@
     },
     {
       "_key": "85037930858cb4c6a37a2f4966c9fc7c",
-      "purpose": "Copies git-ignored nested .claude entries from the main checkout into the worktree at the same paths, never overwriting existing content; links keep their text (verbatimSymlinks) and any link pointing into the main checkout is re-pointed at the worktree (222). A copy git reports as untracked is removed again and listed as warned.",
+      "purpose": "Copies git-ignored nested .claude entries from the main checkout into the worktree at the same paths without overwriting, re-points links into the main checkout at the worktree, and removes and warns about any copy git reports as untracked.",
       "inputs": [
-        "git: GitRunner",
-        "mainRoot: main checkout path",
-        "wtPath: task worktree path"
+        "git: GitRunner used for status and ignore queries",
+        "mainRoot: main checkout root",
+        "wtPath: worktree path being provisioned"
       ],
       "outputs": [
-        "{ copied, warned }: relative paths copied and paths removed or failed"
+        "ExcludedProvision: copied, warned and optionally refused entry lists"
       ],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
-        "ignored-mode"
+        "worktree",
+        "no-follow-fs"
       ],
-      "sig_seen": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): { copied: string[]; warned: string[]; }",
-      "hash_seen": "02afe83c3158b3f89e6c1c56fd187d7c749b456feb07c6a3bf1ead6d970586da"
+      "sig_seen": "function provisionExcludedDirs(git: GitRunner, mainRoot: string, wtPath: string): ExcludedProvision",
+      "hash_seen": "ce79bcfff49521ed6198ce4d1484a73a1366a8d0236100773393cf8d565982d1"
     },
     {
       "_key": "865c948b67a5e061b8ee9dbc2ac18e7f",
@@ -1084,6 +1409,25 @@
       ],
       "sig_seen": "function formatExcludedProvision(r: { copied: string[]; warned: string[] }): string",
       "hash_seen": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a"
+    },
+    {
+      "_key": "8c23978ea56a8020b85a3fc2d0028926",
+      "purpose": "Removes one entry: unlinks links and files, recursively empties directories, and rmdirs them, falling back to unlink when a link is swapped in mid-removal.",
+      "inputs": [
+        "root: confinement root",
+        "p: entry path below root"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function removeEntry(root: string, p: string): void",
+      "hash_seen": "943507c39f3bac1a5612f32faf6cf0781f391f1c23a9e62703293004d515330d"
     },
     {
       "_key": "8ddeb9e44e21d6ed01c086dae38806ae",
@@ -1123,6 +1467,44 @@
       ],
       "sig_seen": "function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: string): string[]",
       "hash_seen": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0"
+    },
+    {
+      "_key": "934c0333b014ea501ea0c907c322839c",
+      "purpose": "Reads a UTF-8 file below root through a confirmed no-follow descriptor, returning null when the file or its folder is missing.",
+      "inputs": [
+        "root: confinement root",
+        "file: path below root to read"
+      ],
+      "outputs": [
+        "file contents as string, or null when absent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function readFileNoFollow(root: string, file: string): string | null",
+      "hash_seen": "3f246accffaee2577d25b48a77021f55003eb1437c645f9db0e33f0fad2463a8"
+    },
+    {
+      "_key": "9601ebdec255912f9661d8cfbd73d992",
+      "purpose": "Empties a directory's children through a confirmed descriptor on that directory, removing each child with removeNoFollow.",
+      "inputs": [
+        "root: confinement root",
+        "dir: directory whose contents are removed"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function removeContents(root: string, dir: string): void",
+      "hash_seen": "9dbfa156a130a4af49ca97bc4ea133c685d4e28039a457867f5f192985b254c7"
     },
     {
       "_key": "96c77398f0775d8e2f7364103ad5d271",
@@ -1262,27 +1644,26 @@
     },
     {
       "_key": "a05ed06fe5d7d501c711f4883b12bdca",
-      "purpose": "Copies into a new task worktree the git-ignored paths the main checkout's .worktreeinclude lists (matched by git itself with gitignore syntax), never overwriting, merging settings.local.json, and recording every tracked, non-ignored, missing, '..' or out-of-repo-symlink entry as skipped; does nothing when the file is absent.",
+      "purpose": "Copies the git-ignored paths listed in the main checkout's .worktreeinclude into a new task worktree, never overwriting, merging settings.local.json, and recording every skipped entry with its reason; does nothing when the file is absent.",
       "inputs": [
-        "git: injected GitRunner",
+        "git: git runner",
         "mainRoot: main checkout root",
-        "wtPath: new worktree path"
+        "wtPath: new worktree root"
       ],
       "outputs": [
-        "WorktreeIncludeProvision"
+        "WorktreeIncludeProvision: copied paths, skipped entries with reasons, and refused links"
       ],
       "cross_concept_refs": [
-        "task-queue",
-        "plugin-libs-parity"
+        "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [
         "worktree",
-        "worktreeinclude",
-        "git-runner-injected"
+        "provisioning",
+        "settings"
       ],
       "sig_seen": "function provisionWorktreeInclude(git: GitRunner, mainRoot: string, wtPath: string): WorktreeIncludeProvision",
-      "hash_seen": "9947d4563d3c41aaee93bf6966679b94bfeaec3ddb6cd8693f6571b08d0c6e53"
+      "hash_seen": "11d2e32b002ebd6e7a219327809dc10712841e5360bd06a353279a13d07218a1"
     },
     {
       "_key": "a28f8fc87dbc13999ed46585a949c3ab",
@@ -1451,6 +1832,25 @@
       "hash_seen": "f8c45a255f8d4fd12fcb922da8f178cba8a6f7c004ba94d8d0e8bd2258c1c56a"
     },
     {
+      "_key": "bb9cd8e8701c57febe2e6efed93055f5",
+      "purpose": "Walks from the worktree root down to a target path and returns the first symlink on the way, or null if there is none.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "target: string: the path about to be written"
+      ],
+      "outputs": [
+        "string | null: path of the first symlink strictly below root, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function linkOnTheWay(root: string, target: string): string | null",
+      "hash_seen": "095bf1ef0aa5f3adfccc573ff5f3fe131ccf5be4be6655a8a8326193c3575c73"
+    },
+    {
       "_key": "c7a42daa0df145cbd8b2b2aeb57f1c6e",
       "purpose": "Single-quotes a string for a POSIX shell, escaping embedded single quotes.",
       "inputs": [
@@ -1464,6 +1864,25 @@
       "tags": [],
       "sig_seen": "function shq(s: string): string",
       "hash_seen": "fb7ef628f1fadcb4e138ac92ae691f5d09ba053fa3fdde031d0013e476bada3d"
+    },
+    {
+      "_key": "c825ae5e14a672d8f43ec9802a4cfd9f",
+      "purpose": "Creates a directory and its missing parents below the worktree one folder at a time, each inside its confirmed parent, refusing any symlink.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "dir: string: the directory to create below root"
+      ],
+      "outputs": [
+        "void: throws on a symlink, a non-folder, or an error"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
+      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
     },
     {
       "_key": "d07ea7da58709028139892d722d93405",
@@ -1561,22 +1980,23 @@
     },
     {
       "_key": "dacdfd9cd2245d3cfbcd9e28940b2bd6",
-      "purpose": "Merges the main checkout's .claude/settings.local.json into the worktree's copy (writes it whole when the worktree has none), keeping the worktree's own keys; returns \"merged\", \"copied\" or a skip reason when either file is not a readable JSON object or the write fails.",
+      "purpose": "Merges the main checkout's .claude/settings.local.json into the worktree's copy, keeping the worktree's own keys; writes the whole file when the worktree has none.",
       "inputs": [
         "mainRoot: main checkout root",
-        "wtPath: new worktree path"
+        "wtPath: worktree root"
       ],
       "outputs": [
-        "\"merged\" | \"copied\" | skip-reason string"
+        "\"merged\", \"copied\", a { refused } object for a symlink on the path, or a skip-reason string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktreeinclude",
-        "settings-merge"
+        "worktree",
+        "settings",
+        "provisioning"
       ],
-      "sig_seen": "function mergeSettingsLocal(mainRoot: string, wtPath: string): string",
-      "hash_seen": "d4ff871f0aa3a02731fbc0c7b4f44f43d3491fb0f73e40019d149bec3c4fc226"
+      "sig_seen": "function mergeSettingsLocal(mainRoot: string, wtPath: string): string | { refused: string; }",
+      "hash_seen": "9121ec96c1a81fcd6ffb8469508cdb64381b76994d61777d66bce0375fb2a3c7"
     },
     {
       "_key": "dc7bd37fa99d4afeb09898f42948bc58",
@@ -1667,24 +2087,49 @@
     },
     {
       "_key": "e60dff1c9e97d5a8f2f527718cf463a8",
-      "purpose": "Copies one ignored file or symlink from the main checkout into a worktree without overwriting; a link is written with re-pointed text, an already-present link from an earlier prepare is re-pointed (222), and a copy git would not ignore is removed again.",
+      "purpose": "Copies one git-ignored file or symlink from the main checkout into the worktree without overwriting, re-pointing links into main and removing any copy git would not ignore.",
       "inputs": [
-        "git: GitRunner",
-        "mainRoot",
-        "wtPath",
-        "rel: path relative to the repo root"
+        "git: git runner",
+        "mainRoot: main checkout root",
+        "wtPath: worktree root",
+        "rel: repo-relative path to copy",
+        "refused: accumulator for refused link paths"
       ],
       "outputs": [
-        "\"copied\" | \"present\" | \"failed\""
+        "\"copied\", \"present\", \"failed\" or \"refused\""
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
-        "ignored-mode"
+        "worktree",
+        "provisioning",
+        "symlink",
+        "security"
       ],
-      "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string): \"copied\" | \"present\" | \"failed\"",
-      "hash_seen": "bbff5cd25dca74916479b5425d36fa88c832905e2c2d7fc6b8af6c578e98f7bd"
+      "sig_seen": "function copyIgnored(git: GitRunner, mainRoot: string, wtPath: string, rel: string, refused: string[]): \"copied\" | \"present\" | \"failed\" | \"refused\"",
+      "hash_seen": "575795e0cf6044a52e3564976520e372ff45f40ebac8adbff1926b11e1409e56"
+    },
+    {
+      "_key": "e8bbcba29e47ea01b0722f12aad3255a",
+      "purpose": "Decides whether the link at dest in the worktree is one a prior prepare run placed for the main checkout's src link, so it is accepted rather than refused as planted.",
+      "inputs": [
+        "dest: copy path in the worktree",
+        "src: matching path in the main checkout",
+        "mainRoot: main checkout root",
+        "wtPath: worktree root"
+      ],
+      "outputs": [
+        "boolean: true when dest is a link that was not placed by a prepare run (planted), false when it is not a link or is an accepted link"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "symlink",
+        "security"
+      ],
+      "sig_seen": "function plantedLinkAt(dest: string, src: string, mainRoot: string, wtPath: string): boolean",
+      "hash_seen": "14db80a042b6318e893660de784d09c7d3880c0a06e144c03928c02edcb00c7b"
     },
     {
       "_key": "e971832dd39ad5cec8835b6b18b9785c",
@@ -1778,26 +2223,43 @@
     },
     {
       "_key": "f11272b8beadaf0bb19848b6d709e572",
-      "purpose": "When git ignores the task file, copies it and the ignored .claude runtime files a worker session needs into the new worktree, skipping never-copied dirs and secret env files; links into main are re-pointed and dangling links, including ones an earlier run left, are warned on every run (222).",
+      "purpose": "When git ignores the task file, copies it and the ignored .claude runtime files a worker session needs into the new worktree, skipping dependency folders and secret env files, and warns about links that lead nowhere.",
       "inputs": [
-        "git: GitRunner",
-        "mainRoot",
-        "wtPath",
-        "taskRel: task file path relative to the repo root"
+        "git: git runner",
+        "mainRoot: main checkout root",
+        "wtPath: new worktree root",
+        "taskRel: repo-relative task file path"
       ],
       "outputs": [
-        "IgnoredTaskProvision: { task, runtime, warned, unlisted? }"
+        "IgnoredTaskProvision: task outcome, runtime count, warned paths, unlisted flag and refused links"
       ],
       "cross_concept_refs": [
-        "task-queue"
+        "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
-        "ignored-mode"
+        "worktree",
+        "provisioning",
+        "task-queue"
       ],
       "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
-      "hash_seen": "515c6379e0c551590df633fd2a1d17e1b96f634df6451e61ef683504c73760a5"
+      "hash_seen": "7d4cd19af6d5b435d81d7e2748145f624c4d751ebc0065b16f2543d4750e17f5"
+    },
+    {
+      "_key": "f43f2624ea05610ab7eed09c0d5f2428",
+      "purpose": "Reports once, and caches, whether /proc/self/fd can be used to resolve paths through an open descriptor (Linux only).",
+      "inputs": [],
+      "outputs": [
+        "boolean: true on Linux when /proc/self/fd is a directory"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function procFd(): boolean",
+      "hash_seen": "0211b77d20b17b6b2d3e160e6112762cfa6ad73d5d18da61167a9abf9d29be03"
     },
     {
       "_key": "f4fafbb210fb00701250984628424a1d",
@@ -1818,23 +2280,24 @@
     },
     {
       "_key": "f667865929422ec8f0341a8b113516ee",
-      "purpose": "Re-points one symlink in the worktree that points into the main checkout, replacing it with the text worktreeLinkText computes; returns whether it rewrote it, leaving non-links and other links alone and swallowing errors.",
+      "purpose": "Re-points one symlink in the worktree that points into the main checkout at the worktree's own copy of the target, leaving non-links and other links untouched; errors are swallowed.",
       "inputs": [
-        "linkPath",
-        "mainRoot",
-        "wtPath"
+        "linkPath: symlink path inside the worktree",
+        "mainRoot: main checkout root",
+        "wtPath: worktree root"
       ],
       "outputs": [
-        "boolean: rewritten"
+        "boolean: true when the link was rewritten, false otherwise"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
-        "ignored-mode"
+        "worktree",
+        "symlink",
+        "security"
       ],
       "sig_seen": "function repointLink(linkPath: string, mainRoot: string, wtPath: string): boolean",
-      "hash_seen": "478a7d7593d35e43110cc88a926e502c5caa07eba1cf572612cb072753347a0d"
+      "hash_seen": "f6a86d8377a1cd5ecbd2e73550f3dc1919a840866e98625e42de4c1634dc5978"
     },
     {
       "_key": "f70291db4918d16f0614ee36c8b02718",
@@ -1901,6 +2364,10 @@
       "reason": "formatWorktreeInclude renders a WorktreeIncludeProvision as notice text."
     },
     {
+      "_key": "026d9d04071a788c74be079c3161d9ea",
+      "reason": "plantedLinkAt calls worktreeLinkText to compare the destination link text with the re-pointed form of the source link."
+    },
+    {
       "_key": "02734276401b3f472c648cb5da468820",
       "reason": "Stores session records in its state map."
     },
@@ -1913,8 +2380,16 @@
       "reason": "provisionWorktreeInclude builds its result as a WorktreeIncludeProvision."
     },
     {
+      "_key": "073180f0d026e8c9f12ae7d96d22b508",
+      "reason": "provisionExcludedDirs checks for planted links under an existing destination with plantedLinksUnder."
+    },
+    {
       "_key": "0785497c47520ae0315ece163d9d030a",
       "reason": "Refreshes a tab's state."
+    },
+    {
+      "_key": "07e496e7f23cc2b91211888d0eafbf1a",
+      "reason": "provisionExcludedDirs catches copy errors and checks whether they are link refusals with isLinkRefusal."
     },
     {
       "_key": "080744f5a3fd718b8ef02c6567c30e3f",
@@ -1923,6 +2398,14 @@
     {
       "_key": "090f90b5a034cdf7636dbcfd9e665562",
       "reason": "Tests whether the write target is inside the worktree or the main checkout, which decides whether the call is allowed."
+    },
+    {
+      "_key": "099770fb5f5fac6ac2444cb11088fc54",
+      "reason": "copyTreeNoFollow uses errCode to tolerate EEXIST when a link already exists."
+    },
+    {
+      "_key": "09a7455864f9feddc49989e06dc36bc5",
+      "reason": "mergeSettingsLocal calls writeFileNoFollow to write the merged settings when the worktree copy is first created."
     },
     {
       "_key": "09d1127465dd98e72bdd838e7e49d57a",
@@ -1941,6 +2424,10 @@
       "reason": "Takes the injected git runner used to list ignored paths and check status."
     },
     {
+      "_key": "0bb117c926099a5867440636a7decf18",
+      "reason": "mkdirNoFollow refuses a symlink on the path to the target before creating anything."
+    },
+    {
       "_key": "0d85540b61c669e54eb0b77a77c29af4",
       "reason": "Gets each tab's title from the session and its stored title."
     },
@@ -1957,6 +2444,10 @@
       "reason": "Skips meeting and owner-run handoffs when collecting runs."
     },
     {
+      "_key": "0f763d6b1ec91d6dafcb528084050855",
+      "reason": "confirmFd uses procFd to choose between the /proc/self/fd readlink check and the fallback path."
+    },
+    {
       "_key": "103fd0dde2554b0cf938d1dcccb9d1b1",
       "reason": "Types the component's props."
     },
@@ -1969,12 +2460,20 @@
       "reason": "Git is run through an injected runner."
     },
     {
+      "_key": "1322deebfa6f7fb8ca48ae90faaee564",
+      "reason": "openConfirmed opens the file's parent folder through inFolder so the file is reached through a confirmed folder."
+    },
+    {
       "_key": "1367e944c54a3cc471294a926ce68b28",
       "reason": "dependencyStatus calls installCommand to build the suggested command when the lockfile names exactly one manager."
     },
     {
       "_key": "148aca879b85d29c51bbc1e78b6939d3",
       "reason": "Tests whether the target is inside this session's own channel scope folder."
+    },
+    {
+      "_key": "148ddbe281273dc5f596670910ab5832",
+      "reason": "mergeSettingsLocal calls linkOnTheWay to refuse the merge when a symlink sits on the settings path."
     },
     {
       "_key": "155e2ef5ffd07376669b8efff9db07df",
@@ -1989,8 +2488,16 @@
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
+      "_key": "18b5888a8be90a10fcd723894c92fcfe",
+      "reason": "inFolder calls procFd to decide whether entry paths should be named through /proc/self/fd."
+    },
+    {
       "_key": "19504f28f8860fd7592107389bbe62f5",
       "reason": "Lists the git-excluded paths of the main checkout to choose what to copy."
+    },
+    {
+      "_key": "19bb7af92ef8b097ce5a4a90fc891ef5",
+      "reason": "removeEntry operates inside a folder confirmed by inFolder."
     },
     {
       "_key": "1a051267b38a0aa00eb69fe913d6b420",
@@ -2013,8 +2520,20 @@
       "reason": "Orders the tabs by project priority and then by start time."
     },
     {
+      "_key": "1e3386bef960dc14918de6b9ced2cc76",
+      "reason": "symlinkNoFollow creates the link's parent folder with mkdirNoFollow."
+    },
+    {
+      "_key": "1e882b0919db9b0bd552564d9eaad5c6",
+      "reason": "provisionIgnoredTask calls copyIgnored to copy each listed runtime file into the worktree."
+    },
+    {
       "_key": "1f2b078c0b6e40c730ac8b216bf55349",
       "reason": ".claude/settings.local.json is merged into the worktree's copy instead of being copied over it."
+    },
+    {
+      "_key": "1f67c53f7fa83dfe80850ee660e21787",
+      "reason": "provisionIgnoredTask calls isIgnoredFile to check that git ignores the task file before copying it."
     },
     {
       "_key": "1f832a4f9ea7b724d4fe58ca3c09e607",
@@ -2029,8 +2548,20 @@
       "reason": "Detects that git no longer lists the worktree."
     },
     {
+      "_key": "22da0eb2853355855ccf513370f65e66",
+      "reason": "copyIgnored calls plantedLinksUnder to refuse planted links inside an already-present copied folder."
+    },
+    {
       "_key": "233d78f7dd2d60704ddbf37e5dc6f91d",
       "reason": "Every other matched ignored path is copied with copyIgnored, which never overwrites a file already in the worktree."
+    },
+    {
+      "_key": "23562bdefd372b526c5a67a1f8e0fee8",
+      "reason": "removeNoFollow uses errCode to ignore ENOENT on absent paths."
+    },
+    {
+      "_key": "237930ec9c6b8551bc972186ca9b5fee",
+      "reason": "provisionExcludedDirs takes a GitRunner parameter typed by that alias."
     },
     {
       "_key": "2486c8284c57992fb6d494c445bbf840",
@@ -2043,6 +2574,10 @@
     {
       "_key": "262d2551d63b525d31246bad58ec653c",
       "reason": "parseWorktreeList creates each block's record as a WorktreeInfo before filling in its fields."
+    },
+    {
+      "_key": "27742a7a31eccbd448d410e078ac991f",
+      "reason": "readFileNoFollow opens the file through openConfirmed for a confined read."
     },
     {
       "_key": "28347c5ee3ccd24b2b48199d57bed9d2",
@@ -2061,8 +2596,20 @@
       "reason": "Skips Maestro's own session, channel and config bookkeeping so it is never reported as work a commit would lose."
     },
     {
+      "_key": "299e1b9635cbdeec12b83e02967098eb",
+      "reason": "mkdirNoFollow creates each path segment inside inFolder so every parent is confirmed first."
+    },
+    {
       "_key": "29a9213096789f48c13dc2f8ea312b0c",
       "reason": "Re-points the folder itself when the given path is a link."
+    },
+    {
+      "_key": "29d8c65324fc050a4c7e8ca6d7d2db99",
+      "reason": "provisionExcludedDirs returns the ExcludedProvision result type."
+    },
+    {
+      "_key": "2a2de7a1fee0902a5f1717e767a69e91",
+      "reason": "removeEntry empties a directory via removeContents before rmdir."
     },
     {
       "_key": "2bc9ead4a5af9f1a5621ee8b1f909266",
@@ -2083,6 +2630,10 @@
     {
       "_key": "2c7d31c33ce62619898dfd4d41835ee7",
       "reason": "Gets the worktree's ignored paths from git ls-files, the candidate list it then filters."
+    },
+    {
+      "_key": "2d2e025c8e8d2b241bc3487e762f1c59",
+      "reason": "provisionWorktreeInclude calls listTracked to name tracked files the include list matches as skipped."
     },
     {
       "_key": "2df536165ea7a90ec2923aa045816c9f",
@@ -2115,6 +2666,10 @@
     {
       "_key": "323651f12b57658f66510105f6093972",
       "reason": "Returns the provisioning result."
+    },
+    {
+      "_key": "32accd356937475f35cc740ea12cdccc",
+      "reason": "writeConfirmed opens the target file through openConfirmed to get a no-follow descriptor."
     },
     {
       "_key": "32dc20d77ae7dff61b164738f3c75693",
@@ -2161,12 +2716,20 @@
       "reason": "Appends the recovery commands under the report line."
     },
     {
+      "_key": "3f92b39a8bdbff5bcfca87487bcf10d5",
+      "reason": "provisionExcludedDirs filters candidate ignored paths with nestedClaudeEntry."
+    },
+    {
       "_key": "3fef70660bccdf1ae04babc23974caaa",
       "reason": "Takes the injected git runner to check the copy is ignored in the worktree."
     },
     {
       "_key": "402f6c837b22b539a7e30b35ee1a9ba1",
       "reason": "Computes the re-pointed link text before replacing the link."
+    },
+    {
+      "_key": "40447e8c47cd35c2a1b2c3c47b6bfa27",
+      "reason": "writeConfirmed creates the parent folder first with mkdirNoFollow."
     },
     {
       "_key": "404945d7e9973a1c796fcd8d49242862",
@@ -2181,12 +2744,24 @@
       "reason": "Unaccounted skill count shown on the card."
     },
     {
+      "_key": "42626f067374b7e32fda21bc670862cf",
+      "reason": "removeContents lists the directory inside a folder confirmed by inFolder."
+    },
+    {
       "_key": "42a665d18ba8f0c7fa5c020ab82ad476",
       "reason": "Turns each interim_settled entry into a structured row."
     },
     {
       "_key": "44f3902d8c9bb4a039f3f58ea8b90081",
       "reason": "Writes a copied symlink with its text re-pointed at the worktree when it pointed into main."
+    },
+    {
+      "_key": "4620adddbcab66af6fe4c83291f4a9e2",
+      "reason": "mergeSettingsLocal calls isLinkRefusal to turn a refused write into a refused result."
+    },
+    {
+      "_key": "46263d7332d01ad09e49fa2ef32cacfe",
+      "reason": "refuseLinkOnTheWay delegates the search for a symlink on the path to linkOnTheWay before throwing."
     },
     {
       "_key": "467408bfae65168db8eab2ce51a639fb",
@@ -2199,6 +2774,10 @@
     {
       "_key": "4805e6b73e516deecc8f8ff7037cf640",
       "reason": "Returns an InterimSettledRow built from the entry."
+    },
+    {
+      "_key": "48c6427565232e7739504baaf8036c38",
+      "reason": "repointLink calls worktreeLinkText to compute the re-pointed text of the link it rewrites."
     },
     {
       "_key": "4960334ce8d49a75d8965554984fe85e",
@@ -2221,6 +2800,14 @@
       "reason": "linkedWorktrees calls samePath to drop the entry that is the project's own folder."
     },
     {
+      "_key": "4d7974583b8d4aad05cf38c4d49d80d6",
+      "reason": "removeEntry uses errCode to tolerate ENOENT on rmdir."
+    },
+    {
+      "_key": "4ea11867b07d5a6a1d6fdb4d26cc577a",
+      "reason": "inFolder confirms the opened folder descriptor with confirmFd before running the action."
+    },
+    {
       "_key": "50094f8ad0eb5f05fe7fa2707a1f8361",
       "reason": "Compares the result of mainCheckoutRoot with dir, and a difference means dir is a linked worktree."
     },
@@ -2237,6 +2824,10 @@
       "reason": "Reads the worktree tabs."
     },
     {
+      "_key": "5533ae4dc6a423f80930aa5d9f6990f5",
+      "reason": "inFolder reads the error code via errCode to tell a link-caused ELOOP or ENOTDIR from other open failures."
+    },
+    {
       "_key": "554ee994b546274313e064f2f6e14968",
       "reason": "Parses each session's log file into entries."
     },
@@ -2249,12 +2840,24 @@
       "reason": "Shows a live worktree's sessions in the shared panes."
     },
     {
+      "_key": "5b200c3547dfb898e8b5f4d36cde4d9f",
+      "reason": "removeEntry uses errCode to tolerate ENOENT on lstat."
+    },
+    {
       "_key": "5d1e3ce55b043b4f3c145ba0bddc1728",
       "reason": "Finds the session receiving an entry."
     },
     {
       "_key": "5e847deedf23a3f0e53051eb8e7c0228",
       "reason": "Takes the broken registration the report describes."
+    },
+    {
+      "_key": "5f53a1188161a2a917675275940f5a1e",
+      "reason": "provisionWorktreeInclude calls pathPresent to report literal list entries missing from the main checkout."
+    },
+    {
+      "_key": "6021a4599e9880d5789fe143042e43a5",
+      "reason": "provisionIgnoredTask's declared return type is IgnoredTaskProvision."
     },
     {
       "_key": "6034873a4ede9b746970c3b7cd49b38b",
@@ -2281,8 +2884,20 @@
       "reason": "tailSessionLog re-resolves the file through sessionLogFileFor on each poll, because the newest session can change between polls."
     },
     {
+      "_key": "66db98903980e0ce12cbcc9a8b71b63c",
+      "reason": "copyTreeNoFollow creates destination folders with mkdirNoFollow."
+    },
+    {
+      "_key": "68201583ca946cd6a7f1a11316a109d6",
+      "reason": "provisionWorktreeInclude calls mergeSettingsLocal to merge settings.local.json instead of copying it."
+    },
+    {
       "_key": "68dd38d2c9ebf87bb87e047e3c6229ac",
       "reason": "Hands the entry event to the reducer, which applies the retention and cap rules."
+    },
+    {
+      "_key": "68ee931bd4f6d57c22863657b8ca12ae",
+      "reason": "readFileNoFollow uses errCode to detect ENOENT and return null."
     },
     {
       "_key": "695467e5e07b8bf31777809892cc26c7",
@@ -2293,8 +2908,16 @@
       "reason": "provisionWorktreeInclude takes the injected git runner and passes it to the ls-files helpers."
     },
     {
+      "_key": "6a779881589069b733520bfcadf38a83",
+      "reason": "mergeSettingsLocal calls writeFileNoFollow to write back the merged settings file."
+    },
+    {
       "_key": "6b18951d0c0202a65f2b02fe84923c26",
       "reason": "Checks the current selection still exists."
+    },
+    {
+      "_key": "6baabe4c75f6da1d0c971a3691ec1614",
+      "reason": "mkdirNoFollow uses errCode to treat EEXIST as an existing folder rather than an error."
     },
     {
       "_key": "6c3caa0149a5a0991dc422869b09c4d8",
@@ -2317,6 +2940,10 @@
       "reason": "worktreeHasLog calls the session-id lookup for the worktree's .claude folder before checking each session's log."
     },
     {
+      "_key": "70d0842b9d5217fef0904c1df17f9ff1",
+      "reason": "provisionWorktreeInclude calls listUntracked to get the ignored files the include list matches."
+    },
+    {
       "_key": "717827233c68096b97a1c8c914d392c2",
       "reason": "Returns the provision summary of task, runtime count and warnings."
     },
@@ -2333,6 +2960,10 @@
       "reason": "Flags which worktrees have a session log."
     },
     {
+      "_key": "721c9d814cc16959cba7e9fa528062f6",
+      "reason": "copyTreeNoFollow recreates source symlinks with symlinkNoFollow, keeping their text."
+    },
+    {
       "_key": "73944c51e3fd236f3f3236fbdd988622",
       "reason": "Resolves the target path to its real location before the containment checks."
     },
@@ -2343,6 +2974,10 @@
     {
       "_key": "759a5d466b49f50bc41c3d79ecc26d2e",
       "reason": "Tracked files the list matches are named as skipped, since git already puts them in the worktree."
+    },
+    {
+      "_key": "76a02cb21db272fa643da38531a09ebc",
+      "reason": "provisionExcludedDirs copies each candidate entry with copyTreeNoFollow."
     },
     {
       "_key": "771f6ffc604fe5e1e2270922061585f1",
@@ -2357,6 +2992,14 @@
       "reason": "Builds a new tab record."
     },
     {
+      "_key": "780a62258c433c8a144e19abc58f76f1",
+      "reason": "openConfirmed uses errCode to map an ELOOP on open to a WorktreeLinkRefusal."
+    },
+    {
+      "_key": "78b85aa59529b7019c99eb5d5ceae5ee",
+      "reason": "copyTreeNoFollow writes regular files with writeConfirmed in create-only mode."
+    },
+    {
       "_key": "79cde3363cca98f4ef2bb9db1c4dcb2f",
       "reason": "Lists skills offered but not reported, shown in red."
     },
@@ -2365,12 +3008,32 @@
       "reason": "parseWorktreeList returns its records as a WorktreeInfo[] array."
     },
     {
+      "_key": "7cba37de6b212ac9fc724d791751b8f1",
+      "reason": "inFolder first refuses a symlink at or above the folder through refuseLinkOnTheWay."
+    },
+    {
       "_key": "7daed36dc36e062b1213aed44422f5ee",
       "reason": "Takes a WorktreeTab as its input type."
     },
     {
       "_key": "7dc8c602965a275f7ab88e5e9bf62156",
       "reason": "Takes the registry options."
+    },
+    {
+      "_key": "7e0eaad47325fea1a871a186dd25ac12",
+      "reason": "inFolder uses linkOnTheWay to check whether the folder path, or a parent, is a link while classifying an open error."
+    },
+    {
+      "_key": "7e33d654936e629719297f0c21947e7f",
+      "reason": "provisionWorktreeInclude calls listUntracked to get all ignored files, to decide which matches are copyable."
+    },
+    {
+      "_key": "7e5c6928c266c58a6d0e6b86a5cf95c0",
+      "reason": "mergeSettingsLocal calls readFileNoFollow to read the worktree's existing settings file without following links."
+    },
+    {
+      "_key": "7ed47a0658f2bb05573a7ed55e23c557",
+      "reason": "symlinkNoFollow creates the link inside a folder confirmed by inFolder."
     },
     {
       "_key": "7ef1b8f0048f48832ba4cd75b46b1110",
@@ -2405,6 +3068,14 @@
       "reason": "missingDependenciesNotice calls dependencyStatus to decide whether anything is missing before it writes the message."
     },
     {
+      "_key": "8300e5145b907b3363366ab77732eda4",
+      "reason": "removeContents removes each child with removeNoFollow."
+    },
+    {
+      "_key": "833afcf4f59652703504d67e6373fb1f",
+      "reason": "provisionIgnoredTask's early return for an unlisted result is typed as IgnoredTaskProvision."
+    },
+    {
       "_key": "83b8ae3a6956e137cf37a8b7dabcaae3",
       "reason": "Lists the paths that were not copied inline, capped at 20, through the shared shortener."
     },
@@ -2415,6 +3086,14 @@
     {
       "_key": "83fbdcfa6cd03b9a3772c2481d624764",
       "reason": "Produces the label text shown on each worktree tab."
+    },
+    {
+      "_key": "861cb2ce6db00f304fdb4c72bc25d1f3",
+      "reason": "copyIgnored calls pathPresent to tell whether the destination already exists, including dangling links."
+    },
+    {
+      "_key": "871d3a52c7e99f9f32fcb15515000c7f",
+      "reason": "provisionWorktreeInclude's local result variable is typed as WorktreeIncludeProvision."
     },
     {
       "_key": "87af908fcfb5713ef8c64077d8d089b9",
@@ -2447,6 +3126,10 @@
     {
       "_key": "8c3782f1953543a931cc8fca4df788ef",
       "reason": "parseWorktreeList fills the WorktreeInfo fields for branch, head and the status flags from each block's lines."
+    },
+    {
+      "_key": "8d24f35836ac6e501c8e5bac58b8208d",
+      "reason": "provisionIgnoredTask calls isSecretEnvFile to keep secret env files in the main checkout."
     },
     {
       "_key": "8dc347f07a15b7b16d72381c44762b90",
@@ -2501,6 +3184,10 @@
       "reason": "Git is run through an injected runner."
     },
     {
+      "_key": "93fe25f31950e8bc23752ee559d46664",
+      "reason": "provisionExcludedDirs checks link refusals raised during the copy with isLinkRefusal."
+    },
+    {
       "_key": "9425ec90e240b195e643d16be4bfa723",
       "reason": "Tests whether the target is inside the channels folder before the scope check."
     },
@@ -2525,6 +3212,10 @@
       "reason": "provisionExcludedDirs calls ignoredPaths to get the git-ignored candidates from the main checkout."
     },
     {
+      "_key": "9adab66ea1e150129885aed93f17d373",
+      "reason": "writeFileNoFollow delegates its write to writeConfirmed with onlyNew set to false."
+    },
+    {
       "_key": "9c72203735a6ccff7f0e0ae982771301",
       "reason": "Re-points links inside each copied folder that point into the main checkout (222)."
     },
@@ -2537,12 +3228,20 @@
       "reason": "Declares the type of the context value it provides."
     },
     {
+      "_key": "9e401a35b447b2569c0ea73f61f4b4f4",
+      "reason": "provisionWorktreeInclude calls copyIgnored to copy each matched ignored file."
+    },
+    {
       "_key": "9efb4904a9df1ed05a951c4754a8b232",
       "reason": "Shortens the session id to the suffix used in the freeform branch name."
     },
     {
       "_key": "9f399fb17eaafbdf47a4e08775b58424",
       "reason": "The input map holds session records."
+    },
+    {
+      "_key": "9f8f604c68b83cbbe8e18e6427dc9e17",
+      "reason": "provisionExcludedDirs lists git-ignored paths with ignoredPaths to find candidates."
     },
     {
       "_key": "a1e488077263655c3436fefd212ca0bd",
@@ -2573,6 +3272,10 @@
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
+      "_key": "a6895c9bbbfe032b34d24a9f20b63be0",
+      "reason": "copyIgnored calls worktreeLinkText to write a copied symlink with its worktree-relative text."
+    },
+    {
       "_key": "a6b7f05c0c4d75d21d0aac8acb6115de",
       "reason": "Turns the instance's entries into displayable process rows."
     },
@@ -2597,6 +3300,14 @@
       "reason": "Copies the task file into the worktree."
     },
     {
+      "_key": "a80557169b4e1dbedf41d80dc3513bec",
+      "reason": "copyIgnored calls isLinkRefusal to recognise a refusal error and record the refused link."
+    },
+    {
+      "_key": "a855d491dece9d85ce81e7254af2c441",
+      "reason": "provisionExcludedDirs removes copies that git reports as untracked with removeNoFollow."
+    },
+    {
       "_key": "a97f93c4e6db597147e5aa24357cb5ad",
       "reason": "Keys a new session on init."
     },
@@ -2617,6 +3328,14 @@
       "reason": "Shell-quotes a path in a recovery command."
     },
     {
+      "_key": "ad63c7d5bab9bb8b4ea4d8057b54d872",
+      "reason": "mergeSettingsLocal calls isLinkRefusal to report a link refusal raised by the write."
+    },
+    {
+      "_key": "ad8f9a5a3dddcefe5d84dc394b9ad0b6",
+      "reason": "provisionExcludedDirs creates the folders above a copy with mkdirNoFollow."
+    },
+    {
       "_key": "ae7be15e1ed6f620f65953cccd7fc3c1",
       "reason": "Reads whether dependencies are missing and the detected install command; a non-missing state returns null."
     },
@@ -2625,12 +3344,20 @@
       "reason": "Shortens a file path in a tool-call line to be relative to the project."
     },
     {
+      "_key": "aed1c0628021abce2d71ad97e8f20317",
+      "reason": "provisionWorktreeInclude's declared return type is WorktreeIncludeProvision."
+    },
+    {
       "_key": "b061a7a8bd0a737b71617eac9e7b7cb5",
       "reason": "Accumulates AgentRun records."
     },
     {
       "_key": "b2a42cf74feac0fcfb37073654ecce0c",
       "reason": "Resolves a session's log path."
+    },
+    {
+      "_key": "b63ab37cb5f70c1ab3164ed95fc7a341",
+      "reason": "provisionIgnoredTask calls copyIgnored to copy the ignored task file itself."
     },
     {
       "_key": "b63e3f8df1b15e297df8a334d5db08ce",
@@ -2649,6 +3376,10 @@
       "reason": "Delivered payload count shown on the card."
     },
     {
+      "_key": "ba8e92768211fd5bbd5bf169ed355e38",
+      "reason": "copyIgnored takes a GitRunner parameter to check whether git ignores the copy."
+    },
+    {
       "_key": "baf85f459a3b684e566824b368d6eb93",
       "reason": "Git is run through an injected runner."
     },
@@ -2661,12 +3392,20 @@
       "reason": "Takes the broken registration whose folder, branch and gitdir the commands name."
     },
     {
+      "_key": "bd6c062694b68c2666b77cd3a0ed5388",
+      "reason": "provisionExcludedDirs re-points links inside the copied tree with repointLinksUnder."
+    },
+    {
       "_key": "be97e18f3136674f63c91cf7281388ef",
       "reason": "De-duplicates project roots on each poll."
     },
     {
       "_key": "beab847a36ccecb96e3f3418a66b4ea3",
       "reason": "Queries which sessions are deletable."
+    },
+    {
+      "_key": "bf51af334bf3f47c56dc2f9d050846ba",
+      "reason": "mergeSettingsLocal calls isLinkRefusal to report a link refusal raised by the read."
     },
     {
       "_key": "c06fd55b8c84d7cb28c535886f93796b",
@@ -2701,12 +3440,28 @@
       "reason": "Keeps the tab selection stable."
     },
     {
+      "_key": "c584acc83d10c7d0780e02f920a47d8f",
+      "reason": "copyIgnored calls symlinkNoFollow to write a copied link without following any link on the path."
+    },
+    {
       "_key": "c59ce590fc50a26ff921a6d9701e105c",
       "reason": "Finds the record being deleted."
     },
     {
       "_key": "c69aef164c61485921bd6614a35a091a",
       "reason": "Shows the delivered badge only when non-zero."
+    },
+    {
+      "_key": "c7d3c8d18d063d939771c36358fb5deb",
+      "reason": "provisionWorktreeInclude takes a GitRunner parameter to run git listing commands."
+    },
+    {
+      "_key": "cb197a75aa5b9831eb1b4420a8a7abc1",
+      "reason": "copyFileNoFollow writes the copied bytes with writeFileNoFollow."
+    },
+    {
+      "_key": "cbf52438e4f0b028fc1a1936f023c7f1",
+      "reason": "provisionIgnoredTask takes a GitRunner parameter to list and check ignored files."
     },
     {
       "_key": "ccf4e9892cbb2773274e78f0bfda3fa6",
@@ -2745,6 +3500,18 @@
       "reason": "Renders the main checkout's panes."
     },
     {
+      "_key": "d84fcd63300b06d0f481d8d9e53cdef0",
+      "reason": "copyTreeNoFollow uses errCode to tolerate EEXIST on file writes."
+    },
+    {
+      "_key": "d93ac357824347292eb9c59a17f91294",
+      "reason": "On the non-Linux fallback path, confirmFd refuses any link above the file via refuseLinkOnTheWay."
+    },
+    {
+      "_key": "daa9efea8babe874624751904d14cb3a",
+      "reason": "repointLink calls inFolder to replace the link inside its confirmed folder without following it."
+    },
+    {
       "_key": "dba43576593d788e2d05c62bdafbc7dc",
       "reason": "Lists the ignored paths one per line, capped at 20, through the shared shortener."
     },
@@ -2769,6 +3536,10 @@
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
     {
+      "_key": "e00bc84d20fb1627fb1d477f52deaca5",
+      "reason": "provisionWorktreeInclude calls linkLeavesRepo to skip a symlink whose target lies outside the repository."
+    },
+    {
       "_key": "e0218c1c14e722f13320b37242bba10d",
       "reason": "The worktree lister is injectable."
     },
@@ -2789,6 +3560,10 @@
       "reason": "Active card's border colour by instance status."
     },
     {
+      "_key": "e36cdf0a8a5f8ff0465a430e84b566a5",
+      "reason": "plantedLinksUnder calls plantedLinkAt on each link it finds while walking the tree."
+    },
+    {
       "_key": "e3ff20853c0f9d740dd5b9a7bab3358c",
       "reason": "Shows the unaccounted badge only when non-zero."
     },
@@ -2801,12 +3576,32 @@
       "reason": "provisionWorktreeInclude returns a WorktreeIncludeProvision."
     },
     {
+      "_key": "e51860eec17420ea87d0db2e82237f09",
+      "reason": "copyIgnored calls removeNoFollow to delete a copy git would not ignore."
+    },
+    {
+      "_key": "e6ee6fa6cf514f3bc5666a18252ebbf0",
+      "reason": "removeEntry uses errCode to distinguish ENOENT from other lstat failures."
+    },
+    {
+      "_key": "e76ae3a75da698b4792c954e60400ddd",
+      "reason": "copyIgnored calls copyFileNoFollow to copy a regular file without following links on the destination path."
+    },
+    {
       "_key": "e85fb3a167b4df8ee20980717f6abd83",
       "reason": "Re-points each symlink found while walking the folder."
     },
     {
       "_key": "e8ec76e5ac9897d71e41a1056a82ece6",
       "reason": "Shows the pending or no-log notice as the empty state."
+    },
+    {
+      "_key": "ea9677d956305326143f3dca6a5c9d57",
+      "reason": "mergeSettingsLocal calls mergeMissing to add the main checkout's keys the worktree lacks."
+    },
+    {
+      "_key": "eb0f84b0fa2dee92e68348f966217017",
+      "reason": "removeNoFollow delegates the actual removal to removeEntry."
     },
     {
       "_key": "ec6839aafb2ec03c53e5208766a05147",
@@ -2841,6 +3636,14 @@
       "reason": "Shell-quotes a path in a recovery command."
     },
     {
+      "_key": "f2f6f866a188557e45268d83354820e1",
+      "reason": "provisionExcludedDirs cleans up a partial copy after a non-refusal failure with removeNoFollow."
+    },
+    {
+      "_key": "f30ab7bf7971cfe5e0311cb6a5688803",
+      "reason": "copyIgnored calls linkOnTheWay to refuse the copy when a symlink sits on the destination path."
+    },
+    {
       "_key": "f53d1aff99184a215899eea90cf2cef9",
       "reason": "ignoredPaths takes a GitRunner as its git argument so it can run git ls-files through the injected runner."
     },
@@ -2861,16 +3664,36 @@
       "reason": "Reads the broken registration's folder and branch to build the commands."
     },
     {
+      "_key": "fa72ab5965037b618dd535963e964337",
+      "reason": "provisionExcludedDirs takes ExcludedProvision as its return type."
+    },
+    {
       "_key": "fa9ed7e34d712572a717321ffa304b5f",
       "reason": "Props: instances, selection, refs, connection state and cwd."
+    },
+    {
+      "_key": "fac64fc445899ab698dc8b8d5899f46c",
+      "reason": "openConfirmed confirms the opened file descriptor with confirmFd before returning it."
     },
     {
       "_key": "fb0a59682ec70147da2868f7b866ff3d",
       "reason": "Shell-quotes a path in a recovery command."
     },
     {
+      "_key": "fd81fa27488ecf1b39ced4281012ff2e",
+      "reason": "confirmFd compares the descriptor's real path against the expected path produced by rootReal."
+    },
+    {
       "_key": "fdcbc8ffba36ba17f70c2c4ef31720ec",
       "reason": "Defines the registry API object."
+    },
+    {
+      "_key": "fdcf324ce161544b569a045a4cb0c37a",
+      "reason": "copyIgnored calls repointLink to re-point a link an earlier prepare copied into the worktree."
+    },
+    {
+      "_key": "fe2082e0692e633b1c06fb8e989a4b87",
+      "reason": "provisionExcludedDirs checks whether the destination already exists with pathPresent."
     },
     {
       "_key": "fec087ae26cc261981f309069f3764da",

@@ -1,10 +1,10 @@
 ---
 name: create-skills-architecture
-description: "Explains how the four create-* flows (create-skill, create-subagent, create-plugin, create-marketplace) work end-to-end: the desktop app's form routes, the deterministic scaffold in src/core, the confirmation dialog and the Agent SDK session it runs, and the consuming SKILL.md prompts. Use when the user is working inside apps/maestro or plugins/maestro and asks how a create flow works, where to add a new field, why a form change isn't reaching the prompt, why the confirmation dialog did or didn't open, why a run was refused a write, how target=project differs from target=marketplace, or how create-subagent's template-seed field differs from an /agents fork."
+description: "How the four create-* flows (skill, subagent, plugin, marketplace) work: form routes, the src/core scaffold, the confirmation dialog and its Agent SDK run, the SKILL.md prompts. Use when adding a form field, a form change doesn't reach the prompt, or a dialog or write is refused."
 metadata:
   type: concept-skill
-  version: "2.1"
-  last-update: 1fac55ee297de777db667b61f670fa7e0a08687c
+  version: "2.2"
+  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
 ---
 
 # Create-Skills Architecture

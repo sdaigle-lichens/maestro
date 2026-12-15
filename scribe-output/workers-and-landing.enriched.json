@@ -40,6 +40,64 @@
       "hash_seen": "5fbfbde9fa98cbaa7ff5d2c44023d2108d457415e0de4075d85fe3e7c4870272"
     },
     {
+      "_key": "054fef537718d7556cba45fd016c8c05",
+      "purpose": "Resolves a path to its real location through symlinks, falling back to a resolved absolute path when the target does not exist.",
+      "inputs": [
+        "p: path to resolve"
+      ],
+      "outputs": [
+        "real path, or the absolute resolved path if realpath fails"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "paths",
+        "secrets",
+        "filesystem"
+      ],
+      "sig_seen": "function realOr(p: string): string",
+      "hash_seen": "d8a6a86d9b72a6d4578282efc04b8db7166f845ae2747be7a295c8de767a2119"
+    },
+    {
+      "_key": "060f8e709b3a01f66d0c7a4d1be341d8",
+      "purpose": "Input to the prune of worker services: the main checkout, the workers still on record, dry-run flag, and whether a failed docker query is reported.",
+      "inputs": [],
+      "outputs": [
+        "mainRoot: main checkout path (only this project's service projects are considered)",
+        "recordedWorkers: unfinished workers whose projects are kept",
+        "dryRun: report without removing",
+        "reportUnreadable: whether an unreadable docker query exits 1"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune",
+        "worker-services"
+      ],
+      "sig_seen": "export interface PruneServicesRequest {",
+      "hash_seen": "685c4d23953636f34b0beabb3acd735b0ab2e6dbf135589312f83e9e3a4151d9"
+    },
+    {
+      "_key": "066e9d093215eaf803ee46321133f8ab",
+      "purpose": "Judges the output of docker compose version and returns a reason when compose is missing or older than 2.24, or null when it is usable.",
+      "inputs": [
+        "status: exit status of docker compose version, or null",
+        "stdout: its output text"
+      ],
+      "outputs": [
+        "string explanation of the problem, or null when compose 2.24 or later is present"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "version-check"
+      ],
+      "sig_seen": "function composeVersionProblem(status: number | null, stdout: string): string | null",
+      "hash_seen": "c9181f33952825d5fb5ec747b0901d2c181dba4c9f98ffce566c00ce99575624"
+    },
+    {
       "_key": "06c6533909f1525a9e7777fd38e58d43",
       "purpose": "The gate's decision on whether an approval record covers this task, stop and commit. It returns a coded refusal for a missing, malformed, wrong-task, wrong-stop, unresolvable-commit, wrong-commit or rejected record. It returns ok only for an approved record that matches all three.",
       "inputs": [
@@ -115,6 +173,38 @@
       "hash_seen": "2b439dd41f267dd5e2bd203ebf15c117039cc1187d686946f35d5d48132b192c"
     },
     {
+      "_key": "0a2bea28ab45a76bfb8ab1688e118e4b",
+      "purpose": "Collects the git and session facts that the handed-merge decision needs about a merge-turn call.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge",
+        "approval",
+        "worker"
+      ],
+      "sig_seen": "export interface HandedMergeFacts {",
+      "hash_seen": "04df200beb9ea80b6e601b3fc352a4cfc57568a040befb19dbcd895ed83605f1"
+    },
+    {
+      "_key": "0ac756bd57128923ec806b4aa4efae9e",
+      "purpose": "Type of the result of parsing worker_services: the ordered list of service names or a refusal message.",
+      "inputs": [],
+      "outputs": [
+        "WorkerServicesParse union: {ok:true,services} or {ok:false,message}"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "type"
+      ],
+      "sig_seen": "export type WorkerServicesParse = { ok: true; services: string[] } | { ok: false; message: string };",
+      "hash_seen": "00a8195b7c0297b57064798a4831b3c9f3b38b7b12a48a8d266771edce653dea"
+    },
+    {
       "_key": "0f7d31016beab3578282f204f03441e5",
       "purpose": "Puts a file back to a saved copy after a git step. If the file already matches, it does nothing; otherwise it removes the current file and recreates it as a symlink or a regular file with the saved mode, or leaves it absent when the saved copy was absent.",
       "inputs": [
@@ -134,6 +224,28 @@
       "hash_seen": "756f1da3e7c677277924f132e5881eea663002f9177747fa936368fe9256ae08"
     },
     {
+      "_key": "132d3a0a0b10e2cca8aaf0e00d63957d",
+      "purpose": "Finds another unfinished worker, in any epic, recorded on the same pane so the caller can refuse to close a shared pane.",
+      "inputs": [
+        "projectRoot: project root path",
+        "slug: current epic slug",
+        "name: current worker name",
+        "pane: pane id to look up"
+      ],
+      "outputs": [
+        "name of the other unfinished worker, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "pane",
+        "epic"
+      ],
+      "sig_seen": "function otherWorkerOnPane(projectRoot: string, slug: string, name: string, pane: string): string | null",
+      "hash_seen": "f593401796156fe4c4c35b91b4fe4ea60d487db9c3d00738d5b2f7755aa5507b"
+    },
+    {
       "_key": "160f51c27ed7f92271b9cfcb9ba52f5c",
       "purpose": "Reads the owner record of a worker-image lock directory. It returns null when the file is missing, is not valid JSON, or lacks a numeric pid or string token, so a damaged record is treated as no owner. Any kind other than prune is normalised to build.",
       "inputs": [
@@ -151,6 +263,27 @@
       "hash_seen": "b2b3e2416b9ab6d1c7614712d1a2cfaeada288c3729f4cfd3f74969ec6ee5c79"
     },
     {
+      "_key": "16c338d672ae5d04f8d341cbae7ced3a",
+      "purpose": "Decides whether a variable name from a project setting is reserved, returning the human reason or null when it is allowed.",
+      "inputs": [
+        "name: variable name from worker_env_file or worker_credentials.env",
+        "launcherNames: names the launcher sets (defaults to launcherEnvNames())"
+      ],
+      "outputs": [
+        "reason string when reserved, null when allowed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "secrets",
+        "env",
+        "validation",
+        "reserved-names"
+      ],
+      "sig_seen": "function reservedEnvReason(name: string, launcherNames: readonly string[] = launcherEnvNames()): string | null",
+      "hash_seen": "f3763d07d5df462089c7df7820d098ab0159b86f601f0384b1d4ef0098217d8d"
+    },
+    {
       "_key": "17c67c222238f155b549010009b4527e",
       "purpose": "Describes the outcome of choosing a verification command for a project: either a command to run, with the place it came from, or none, with the reason no command could be picked. The none case makes a merge report its result as unverified.",
       "inputs": [],
@@ -163,6 +296,26 @@
       ],
       "sig_seen": "export type VerifyCommand = { kind: \"command\"; command: string; source: string } | { kind: \"none\"; reason: string };",
       "hash_seen": "59032e99781a52a7745e0c780fdd409858ff705436f762f218e9418f8bd89969"
+    },
+    {
+      "_key": "18954837272823cd58169267ac4675af",
+      "purpose": "Lists the project's services that are not running, or are unhealthy or still starting, read from docker ps; returns an empty list when the output cannot be read.",
+      "inputs": [
+        "docker: injected docker runner",
+        "project: compose project label value"
+      ],
+      "outputs": [
+        "string[]: 'service (status)' entries"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docker",
+        "services",
+        "health"
+      ],
+      "sig_seen": "function unhealthyServices(docker: DockerRun, project: string): string[]",
+      "hash_seen": "d1d51bfc9e9b5a2abf836569c5a39ecb6360460c8384d9812d54972d5bbd5e11"
     },
     {
       "_key": "1ae82ce9d74740ac70999ce350d737cb",
@@ -182,6 +335,71 @@
       ],
       "sig_seen": "function queryOf(docker: DockerRun, args: string[]): { lines: string[] | null; reason?: string; }",
       "hash_seen": "0a3d22fe021de1f48a2245a2ac302a23bc63556860d8bf260e2ef8f8088f266e"
+    },
+    {
+      "_key": "1bd083c3caf62efc0e43543a3c2b59a5",
+      "purpose": "Type describing everything the worker image build needs: project root, uid/gid, Claude version, plugin and marketplace pins, user-scope plugins, npm packages, base image, toolchain and the optional dockerfile fragment.",
+      "inputs": [],
+      "outputs": [
+        "projectRoot, uid, gid, claudeVersion, plugins, npmPackages, and optional marketplaces, userPlugins, baseImage, toolchain, dockerfileFragment"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "dockerfile"
+      ],
+      "sig_seen": "export interface ImageSpec {",
+      "hash_seen": "101dfd2523257178c0a628e89801b5bc5ccbd1318a74b96b61b13d82c610b148"
+    },
+    {
+      "_key": "1c7782c008403a156cc623c79703d60b",
+      "purpose": "Input bundle for planMerge: the git runners, the task branch and worktree, the collisions, blockers and worker flags that describe one landing.",
+      "inputs": [
+        "git: GitRunner: runs git in the checkout",
+        "scratch: GitRunner: optional runner whose object directory is scratch, used for merge-tree",
+        "top: string: main checkout root",
+        "branch: string: task branch",
+        "task: string: task name",
+        "trackerRel: string: tracker path relative to the checkout",
+        "prefix: string: bookkeeping path prefix",
+        "handled: function: says whether a path needs no step",
+        "collisions: array: untracked files the branch also has, with identical flag",
+        "worktree: string or null: the task's worktree",
+        "command: function: builds the maestro sub-command line",
+        "blockers: string array: refusals no step fixes",
+        "docker: boolean: Docker worker task",
+        "hostWorker: boolean: recorded host worker task"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "landing",
+        "merge",
+        "plan"
+      ],
+      "sig_seen": "export interface PlanInput {",
+      "hash_seen": "01525be2bb362eda652529c637d1de1e05852f7a1d2d6d7dc4642805a8a82c04"
+    },
+    {
+      "_key": "1cacad6cb0e6d37fc5e6cbfad437b3f3",
+      "purpose": "Produces the launcher line that tells the user the services come from the main checkout's compose file and so may test an older service setup until the branch lands.",
+      "inputs": [
+        "services: readonly string[]: the started services",
+        "files: readonly string[]: compose files used"
+      ],
+      "outputs": [
+        "string: the origin note printed at each start"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "function servicesOriginNote(services: readonly string[], files: readonly string[]): string",
+      "hash_seen": "4791e35110dc57799c06f98a5a4cb45baaa21d67eb03e58205ce930ae0652e16"
     },
     {
       "_key": "1e3280dbccb8adb8c8afa4aa3e083ade",
@@ -279,6 +497,21 @@
       ],
       "sig_seen": "same(a: string, b: string): boolean",
       "hash_seen": "e3bdcfeb1cada7b4e6b94b2765d292ac7927076c26f0cec082f2ac0e638878cc"
+    },
+    {
+      "_key": "242bf515339042a824583917eb263ae9",
+      "purpose": "A labelled launcher step, a label plus a run function, held between the services start and docker run.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "launch"
+      ],
+      "sig_seen": "export type ServicesHeldStep = readonly [label: string, run: () => void];",
+      "hash_seen": "8ed3e0946d955a2ad1d8d74ee0da5c42582b1c3611a6974135c6adca9623efbe"
     },
     {
       "_key": "26bd9eea42e222f0a8af63be067c9200",
@@ -409,6 +642,26 @@
       "hash_seen": "b42023866806095061951cd7a9d590b04c9f2a1cec4265ad713d4b5b5b71f697"
     },
     {
+      "_key": "2960e4cefb6cc30134756e2ac50a3f59",
+      "purpose": "Extracts the variable names passed with -e flags from a docker run argument list, stopping at the image tag.",
+      "inputs": [
+        "args: docker run argument list",
+        "tag: image tag marking the end of the flags"
+      ],
+      "outputs": [
+        "names of the variables set with -e, without their values"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "env",
+        "secrets"
+      ],
+      "sig_seen": "function envNamesOf(args: string[], tag: string): string[]",
+      "hash_seen": "27221732b4347d83e8cce8c0c9495e0fc54b22d4d1b80e6525c4524842f0a461"
+    },
+    {
       "_key": "2d2eeb38f2c1d0b0fcfd99800e557a7b",
       "purpose": "Builds the refusal text shown when origin/HEAD is unset, naming the folder and the two git remote set-head commands that fix it, so the user can repair the clone instead of Maestro guessing a branch.",
       "inputs": [
@@ -519,6 +772,25 @@
       "hash_seen": "adfeb42fc1ea63d1a2c23cc1327fcf06f5a1a4de08ca9b61a92b195391cf9cf8"
     },
     {
+      "_key": "36149b97b4ee6eddafa2ea3ed9a3fc0b",
+      "purpose": "Lowercases a string and replaces every character outside a-z, 0-9, _ and - with a hyphen, to form a compose project name part.",
+      "inputs": [
+        "value: raw string"
+      ],
+      "outputs": [
+        "compose-safe string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "compose",
+        "util"
+      ],
+      "sig_seen": "function composeSafe(value: string): string",
+      "hash_seen": "3c0e9465a85f4404b0bdb9c232387292e990f33055b627fad67f9c9041c1d4af"
+    },
+    {
       "_key": "36e2c0427e24ffae5172a148663ca930",
       "purpose": "Asks the Docker daemon for its version with docker info. It reports the daemon reachable with its version, or not reachable with the reason: docker not on PATH, the first line of the error from docker, or a fallback message when the daemon does not answer.",
       "inputs": [],
@@ -551,6 +823,25 @@
       ],
       "sig_seen": "function workingCopy(file: string): FileCopy",
       "hash_seen": "50edf6fc1b7954dc3682d9651035d338d1b976ea0e8fe475bd4b1a65e2b2455e"
+    },
+    {
+      "_key": "3766f1f23da421def9c1daafcf344b09",
+      "purpose": "Tells whether a settings value is a usable path, meaning absolute or starting with ~/.",
+      "inputs": [
+        "value: settings string"
+      ],
+      "outputs": [
+        "true when the value is an absolute path or starts with ~/"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config",
+        "paths",
+        "validation"
+      ],
+      "sig_seen": "function isSettingPath(value: string): boolean",
+      "hash_seen": "a525c06a557a8a5f2effce4de9aca1583fa3f7139c99b41b35db0dd82aa3cf2d"
     },
     {
       "_key": "37e362676d49ab7185eefa4eb89d76fc",
@@ -610,6 +901,25 @@
       "hash_seen": "1a52cc323dbd7eb7bf394ec7008a29ac9e239d2a0e0d2e0de06f167482f7a047"
     },
     {
+      "_key": "3d08a2b7bceed60b98d2e481c82addd9",
+      "purpose": "Returns the name of the maestro-owned Docker network that a worker and its services share.",
+      "inputs": [
+        "project: compose project name"
+      ],
+      "outputs": [
+        "string network name of the form <project>-net"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "network"
+      ],
+      "sig_seen": "function servicesNetworkName(project: string): string",
+      "hash_seen": "1325838dca507afd2d89503c695e9a70a58cccc1741ed46962cbe47de897d018"
+    },
+    {
       "_key": "3f62407630779183387c2f6236bbd6f9",
       "purpose": "Decides whether a merge outcome is sent to the worker. Merged and verify-failed outcomes always notify. A refusal notifies only when it is marked workerFixes, because a refusal caused by the host or the main checkout (the manager's own uncommitted change, a staged file, a lock) is not the worker's to fix.",
       "inputs": [
@@ -626,6 +936,26 @@
       ],
       "sig_seen": "function mergeOutcomeNotifiesWorker(outcome: MergeOutcome): boolean",
       "hash_seen": "9591126189a1787a9b25bba5216dac20333281da893ab1e1af9bd3a3d5d13bd0"
+    },
+    {
+      "_key": "40b835a0a2af9aab3ea1b47f28183ded",
+      "purpose": "Builds the shared leading docker compose arguments (project directory, project name, each -f file) for every project command.",
+      "inputs": [
+        "mainRoot: project directory for compose",
+        "project: compose project name",
+        "files: compose files in order"
+      ],
+      "outputs": [
+        "string[] compose arguments without the leading docker"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "function composeBaseArgs(mainRoot: string, project: string, files: readonly string[]): string[]",
+      "hash_seen": "ca28c3e1a170a768ebcb74c40dff85d91690641b6f28d37cba44ea8632bbb967"
     },
     {
       "_key": "413744e8e979a72d54cec54836735e13",
@@ -663,6 +993,30 @@
       ],
       "sig_seen": "function computeWorkerReadiness(input: {\n  home: string;\n  probeDocker: () => Promise<DockerProbeResult>;\n}): Promise<WorkerReadiness>",
       "hash_seen": "aab1c8ca9591fc7ceb620838bad5d2a50eeee1ab23c11c5a19f5c11236c959d6"
+    },
+    {
+      "_key": "452529a11ede506fc5daedb367e24f5f",
+      "purpose": "Produces the ordered step text a worker follows in its merge turn, with a separate host-worker variant that detaches HEAD and advances the branch.",
+      "inputs": [
+        "task: string: task name",
+        "worktree: string: worktree path",
+        "base: string: handed commit id",
+        "host: boolean: host worker variant (default false)"
+      ],
+      "outputs": [
+        "string: numbered merge-turn steps"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "merge",
+        "worker",
+        "approval"
+      ],
+      "sig_seen": "function mergeTurnSteps(task: string, worktree: string, base: string, host = false): string",
+      "hash_seen": "8d8d31df7ecefe51286eadfa559f72406bfd1baffe3787fbebcd4ae6aa475e5a"
     },
     {
       "_key": "4576229237262b4203762dc219100592",
@@ -795,6 +1149,48 @@
       "hash_seen": "627deabdc5f9a537f03f0e36abe75fdc0546ed6398e49ef077d92a6a6e516136"
     },
     {
+      "_key": "4eeebb320a96d30fb9c5460c2ddfd790",
+      "purpose": "Decides whether a handed merge call needs the commit stop or the merge stop, and says why a call is not the allowed one, from the session's facts.",
+      "inputs": [
+        "facts: HandedMergeFacts: session role, merge turn, command, worktree and git facts"
+      ],
+      "outputs": [
+        "HandedMergeVerdict: stop (commit or merge) and because (reason or null)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge",
+        "approval",
+        "worker",
+        "gate"
+      ],
+      "sig_seen": "function decideHandedMerge(facts: HandedMergeFacts): HandedMergeVerdict",
+      "hash_seen": "70db79c497b4104d430e462e0f0a887eb343ef5d8caec6a9eb92c4abfcc5af79"
+    },
+    {
+      "_key": "4ffa38664d251e510e894c1a3801c1d8",
+      "purpose": "Default PaneCloser: runs `herdr pane close <pane>` and reports whether herdr answered (a JSON error or usage exit) or was not reached.",
+      "inputs": [
+        "pane: herdr pane id to close (w<n>:p<n>)"
+      ],
+      "outputs": [
+        "{ ok, answered?, error? } result of the close attempt"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "herdr",
+        "pane",
+        "worker",
+        "docker"
+      ],
+      "sig_seen": "herdrPaneCloser(pane): { ok: true; answered?: undefined; error?: undefined; } | { ok: false; answered: boolean; error: string; }",
+      "hash_seen": "75c7234556b6a3b4c9e7a3aba3f8b66b7fd14329bb80628913d932fa5c9e8809"
+    },
+    {
       "_key": "52645403adc148c670f2bc50ab7346a3",
       "purpose": "Shortens a verification run's full output for the merge's console. It keeps the runner's count and duration lines when present, otherwise the last 8 lines. A failed run adds the last 25 lines, where the failure is, and every line is cut at 240 characters.",
       "inputs": [
@@ -848,6 +1244,66 @@
       ],
       "sig_seen": "function planHostVerify(record: TestRecord | null, differing: readonly string[] | null): { skip: true; line: string; } | { skip: false; why: string; }",
       "hash_seen": "cd5790dc1f4429347fdf166d2a1766ed29d5ad272cc0711e8716252f03877b25"
+    },
+    {
+      "_key": "591a1201732a3293f8aedfb94d8b6b99",
+      "purpose": "Force-removes a worker's compose containers, then its volumes and networks, so the worker's service data is gone (used by finish-worker and prune).",
+      "inputs": [
+        "docker: DockerRun: injected docker runner",
+        "project: string: compose service project name (label com.docker.compose.project value)"
+      ],
+      "outputs": [
+        "RemoveServicesOutcome with counts and ok/reason; ok false when a listing or removal failed"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "finish-worker",
+        "docker",
+        "prune"
+      ],
+      "sig_seen": "function removeWorkerServices(docker: DockerRun, project: string): RemoveServicesOutcome",
+      "hash_seen": "b1f076f38859bc0dfa02329300aa21bd7ba9086e6d52c59a73593ee0fe69ccfa"
+    },
+    {
+      "_key": "5937bdf327a7981485441570700b82d4",
+      "purpose": "Derives the sorted, de-duplicated list of environment variable names the launcher itself sets, by reading the real docker argument builders with every optional part enabled.",
+      "inputs": [],
+      "outputs": [
+        "sorted unique env variable names set by the launcher's agent, prepare and install docker run arguments"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "env",
+        "secrets",
+        "reserved-names"
+      ],
+      "sig_seen": "function launcherEnvNames(): string[]",
+      "hash_seen": "8710865a81d2a129809fc3efe78bb8f14898f6ddc91996ec8bf5f417be53e66c"
+    },
+    {
+      "_key": "59be4d37cf742d0e41b70674cb24a9cc",
+      "purpose": "Describes the page's read of a worker image setting: apt packages, rust version and dockerfile fragment path, with any invalid stored value reported instead of thrown.",
+      "inputs": [],
+      "outputs": [
+        "apt: string[]",
+        "rust: string",
+        "dockerfile: string",
+        "invalid?: string: refusal message for an invalid stored value"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "dockerfile"
+      ],
+      "sig_seen": "export interface WorkerImageView {",
+      "hash_seen": "39f6091938e1eaad1a4e9cd0f06c16176b1ebb90ad00eeeb9500cb120465f780"
     },
     {
       "_key": "5a0c5c543eaca8115eeb57dfda2a1051",
@@ -909,6 +1365,23 @@
       "hash_seen": "dfb35d5337deb271d5e7e2a948897e72eb1dfb174437bec8d3b6b383080978a4"
     },
     {
+      "_key": "5f9eb35fc082dfee0a12ee0058e963b3",
+      "purpose": "Result type of the launcher's secrets check: the host env-file path and credentials folder to mount, or a refusal message.",
+      "inputs": [],
+      "outputs": [
+        "WorkerSecretsCheck union: {ok:true,envFile,credentials} or {ok:false,message}"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "type"
+      ],
+      "sig_seen": "export type WorkerSecretsCheck =",
+      "hash_seen": "722ea2366e0c595619fc58a78657e2174b6eb0b81185c4218f756b387bac0b7d"
+    },
+    {
       "_key": "605d56318177b6a02a5183badfad6a05",
       "purpose": "Chooses where a worker's approval request goes. A containerized worker with manager approval is judged by the manager unless a user fallback is pending. Otherwise the request goes to the manager when approvals route there and the manager is named, reachable and live. Anything else is asked in the worker's own session.",
       "inputs": [
@@ -949,6 +1422,49 @@
       "hash_seen": "20466c59bb105f87ceb474a43e5171986dd691860232725612a83baf6654359d"
     },
     {
+      "_key": "659978619aadfd9b81197d74636d5719",
+      "purpose": "Refuses a secret or credential path that lies inside the repository, inside a registered task worktree, or inside a sibling task worktree folder, returning the reason or null.",
+      "inputs": [
+        "p: absolute path to check (real path resolved)",
+        "repoRoot: main checkout path",
+        "worktrees: registered worktree paths (default empty)"
+      ],
+      "outputs": [
+        "string reason naming the containing location, or null when the path is allowed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "guard",
+        "path"
+      ],
+      "sig_seen": "function protectedPathReason(p: string, repoRoot: string, worktrees: readonly string[] = []): string | null",
+      "hash_seen": "95798a5886a1f79ef72fdf61844ceb115b6f13c0d080ffec3cb948df4162cb8d"
+    },
+    {
+      "_key": "662800bbd10471c0fe3ab4f2eb933165",
+      "purpose": "Describes the inputs the worker-container mount planner needs: repo, worktree, host paths to mount and the flags that gate each optional mount.",
+      "inputs": [
+        "repoRoot: host repository root",
+        "worktreePath: task's sibling worktree or null",
+        "filteredSettingsLocal: host path of the filtered settings.local.json or null",
+        "exists: callback checking a host path exists before it is mounted",
+        "approvalsDir, transcriptDir, defaultBranch, modules, worktreeAdmin, pnpmStoreVolume, credentialsDir: optional extra mount sources"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "mounts",
+        "docker"
+      ],
+      "sig_seen": "export interface MountInput {",
+      "hash_seen": "f0aa1fc92f9b3a06cb9b95366d3badfdab029e1ed0c55a452f8ef71328e770be"
+    },
+    {
       "_key": "6778378d14a49b316e25ffeef7495001",
       "purpose": "Quotes a string for a POSIX shell. Plain names of letters, digits and a few safe symbols pass unchanged; anything else is wrapped in single quotes with embedded single quotes escaped, so a command shown to the user can be pasted safely.",
       "inputs": [
@@ -981,6 +1497,29 @@
       ],
       "sig_seen": "function trimContinuation(line: string): { text: string; end: boolean; }",
       "hash_seen": "6f827b4caffd4df43d8961b26655ed697b709ed0b4ded091665e5dbce966dc74"
+    },
+    {
+      "_key": "68a537aa5bb351e220149a9d39494b67",
+      "purpose": "Input to startWorkerServices: the main checkout, the worker name, the parsed services, the project label, the override writer, and optional existence check and health wait.",
+      "inputs": [
+        "mainRoot: main checkout; the compose file is always read from here, never from the worker's branch",
+        "workerName: the worker's name",
+        "services: parsed worker_services, non-empty",
+        "projectLabel: label put on every started service container",
+        "writeOverride: writes the generated override YAML and returns its path",
+        "exists: optional file-existence check",
+        "waitSeconds: optional health wait"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "docker"
+      ],
+      "sig_seen": "export interface StartServicesRequest {",
+      "hash_seen": "11033ea3b5bdd958702bd2cc216b1ae2b55dae13182f0607ccd09fd26fea3c2c"
     },
     {
       "_key": "68dd7a9e50e675af9ff00142013d953b",
@@ -1037,6 +1576,22 @@
       ],
       "sig_seen": "function pruneWorkerImages(projectRoot: string): Promise<WorkerPruneRun>",
       "hash_seen": "efc850e6e499101bc83d433cd500c875790f53dcf3b26c456aa1b849046a1d93"
+    },
+    {
+      "_key": "704cb45046bd98d24a2e4e6d36002526",
+      "purpose": "Type of a function that closes a herdr pane and reports whether it succeeded.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "herdr",
+        "worker"
+      ],
+      "sig_seen": "export type PaneCloser = (pane: string) => { ok: boolean; answered?: boolean; error?: string };",
+      "hash_seen": "17f788bd2b6749dc4178607f05abd39577a9e59052312372723035aae713c334"
     },
     {
       "_key": "7173b553f30899d4fbe894b6a313ad27",
@@ -1157,6 +1712,26 @@
       "hash_seen": "334a5d4d7c2a472a6b3a6b1b40c0f047738de6f85a5ce870de4213038d5d2885"
     },
     {
+      "_key": "755ecdf51bf0a36f77cc6d5e04a1e83a",
+      "purpose": "Builds the /maestro page's worker-runtime slice from the config, each field through its own reader; never throws and reads defaults for a null config.",
+      "inputs": [
+        "cfg: MaestroConfigV3 or null"
+      ],
+      "outputs": [
+        "WorkerRuntimeView"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "runtime",
+        "view",
+        "config"
+      ],
+      "sig_seen": "function workerRuntimeView(cfg: MaestroConfigV3 | null): WorkerRuntimeView",
+      "hash_seen": "aad1aff1b4167ab5a103320629a8f56abf08634599734a4b22867ba192a15e8c"
+    },
+    {
       "_key": "7573439847c1e8dfe82b77813ab817c4",
       "purpose": "Gathers the ImageSpec for a project's worker image (plugins, toolchain, packages, worker_image settings) and, since 286, reads and checks the worker_image.dockerfile fragment from the main checkout, throwing before docker is touched when the setting or fragment is invalid.",
       "inputs": [
@@ -1266,6 +1841,27 @@
       "hash_seen": "0e29345b92f4bd6738496160424f5d324d59a09554bea602311d5212d915e4f3"
     },
     {
+      "_key": "7882713bc0dbea5776e655af1b02f2d3",
+      "purpose": "Lists the container ids of a compose project via docker ps, running only or all; returns a null id list with a reason when docker fails.",
+      "inputs": [
+        "docker: injected docker runner",
+        "project: compose project label value",
+        "all: include stopped containers"
+      ],
+      "outputs": [
+        "{ids: string[]} on success",
+        "{ids: null, reason} on docker failure"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docker",
+        "services"
+      ],
+      "sig_seen": "function projectContainers(docker: DockerRun, project: string, all: boolean): { ids: string[]; } | { ids: null; reason: string; }",
+      "hash_seen": "1032e93890b44f6fb0c8d7f60130b16c102c59bf76b857d63ea504c8f9fb6341"
+    },
+    {
       "_key": "78e961b9453cc0f99b2455319b450c9d",
       "purpose": "Builds the report for a prune run that changed nothing: no removals, zero bytes, unknown usage, and the lag note. The docker state it records shows why nothing ran, such as missing, not-running, or ready.",
       "inputs": [
@@ -1301,6 +1897,42 @@
       "hash_seen": "a9a2114dab270838012dc9f82db0b9296f23d890310cf59f9cd18f62060e4975"
     },
     {
+      "_key": "797a54ca854234f745b70a8beb6cd22c",
+      "purpose": "Strict check that a pane string is the explicit herdr form w<n>:p<n>, the only form a pane close is given.",
+      "inputs": [
+        "pane: candidate pane string"
+      ],
+      "outputs": [
+        "boolean: true only for the w<n>:p<n> form"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "herdr",
+        "pane"
+      ],
+      "sig_seen": "function isHerdrPaneId(pane: string): boolean",
+      "hash_seen": "8378565eea6a3b380b25f6979e96fa8005d20a0a646e02a808f670b0636e441d"
+    },
+    {
+      "_key": "7fc54e34435ff4877f32500aed76c184",
+      "purpose": "Spells a worktree folder as the shell argument the accepted merge command must use, quoting it only when needed.",
+      "inputs": [
+        "worktree: string: worktree path"
+      ],
+      "outputs": [
+        "string: the folder as shell text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge",
+        "worker"
+      ],
+      "sig_seen": "function handedMergeFolder(worktree: string): string",
+      "hash_seen": "d124991edbb46fee3512b31d93203f4ba8a3b622c0754277eaf0ceb1719c9104"
+    },
+    {
       "_key": "81eb9dd26e1c548812a409c775734c99",
       "purpose": "Decides whether a task ran in Docker or on the host, which selects the merge path. A launch record that exists but cannot be read gives unreadable, so the merge refuses. A launch record gives its own runtime. With no launch record, an epic worker record that says docker gives docker, since some workers were launched before the record existed. Anything else is host, including a task in no epic.",
       "inputs": [
@@ -1320,23 +1952,68 @@
       "hash_seen": "49dde08cce70d1b290b8ad6c608e296f1b593bdbee9c2e2cdee5c3333abff441"
     },
     {
-      "_key": "832b87fb2c29749c6b99488d7506be38",
-      "purpose": "Plans how a task branch will land in the default branch, as a read-only report that makes no change to files, index, refs or objects. It sorts the checkout's dirty and colliding files into restore, remove-copy, set-aside, commit and bookkeeping changes, and marks steps that the sandbox blocks. When the branch is behind and conflicts it plans two host rebase steps in a worktree, no step for a Docker worker (which gets a merge turn), and a blocker when there is no worktree; the verdict is READY only when every step is a plain merge and nothing blocks.",
+      "_key": "82e3066502f9f0c19863eee4ec0bcc79",
+      "purpose": "Builds the single merge command a worker runs in its merge turn, pointing at the worktree folder and the handed base commit.",
       "inputs": [
-        "input: the PlanInput with git runner, checkout top, branch, task, tracker path, prefix, collisions, the handled check, blockers, the command builder, worktree and docker flags"
+        "worktree: string: the task's worktree path",
+        "base: string: the handed commit id"
       ],
       "outputs": [
-        "MergePlan: the READY or NEEDS verdict, the changes, the behind report, blockers, notes, the stash name and the ordered steps"
+        "string: git -C <folder> merge <base>"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "merge-plan",
+        "merge",
+        "worker"
+      ],
+      "sig_seen": "function handedMergeCommand(worktree: string, base: string): string",
+      "hash_seen": "6aecf4becc6502a2bfaee39d1266e27f05d0bff155cf9225769da298abad44cc"
+    },
+    {
+      "_key": "832b87fb2c29749c6b99488d7506be38",
+      "purpose": "Plans how a task branch will land in the default branch as a read-only report, sorting dirty and colliding files into change kinds and marking steps the sandbox blocks; the verdict is READY only when every step is a plain merge and nothing blocks.",
+      "inputs": [
+        "input: PlanInput: the landing facts (git runners, branch, task, collisions, worktree, blockers, worker flags)"
+      ],
+      "outputs": [
+        "MergePlan: verdict READY or NEEDS, changes, behind report, blockers, notes, stash name and steps"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
         "landing",
-        "pure-helper"
+        "merge",
+        "plan",
+        "git",
+        "worker"
       ],
       "sig_seen": "function planMerge(input: PlanInput): MergePlan",
-      "hash_seen": "a156022abfc31def0ffb2adbfe0c95583cfd4681cdf91d7807d413094d977d43"
+      "hash_seen": "7c45b83a09a150b33a4bf02e969b774bd686e7a890c2d25a39c281550bf0384d"
+    },
+    {
+      "_key": "846c41d8c464c7bdac9e462244ff9ad4",
+      "purpose": "The prune step for worker services: removes service projects whose worker is no longer recorded and whose worker container is not running; keeps the rest and reports each decision.",
+      "inputs": [
+        "docker: DockerRun: injected docker runner",
+        "req: PruneServicesRequest: main checkout, recorded workers, dryRun, reportUnreadable"
+      ],
+      "outputs": [
+        "PruneServicesOutcome: stdout lines (kept, would remove, removed, or could-not-tell messages) and exitCode"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "prune",
+        "worker-services",
+        "docker"
+      ],
+      "sig_seen": "function pruneWorkerServices(docker: DockerRun, req: PruneServicesRequest): PruneServicesOutcome",
+      "hash_seen": "e619b013b188353415173cc86c8e39196edb0b74c48613da8e38c192fd861814"
     },
     {
       "_key": "8543fc9f0baef425416473326056aea5",
@@ -1420,6 +2097,25 @@
       "hash_seen": "f926d36676947da1c5c0f4db168d20a528992b7a5bd210b4529a50f291ef3066"
     },
     {
+      "_key": "87ca6d7b92365d3a6a8052fda7f15197",
+      "purpose": "Tests whether a Dockerfile line is empty after leading-whitespace trimming, matching buildkit's empty continuation rule.",
+      "inputs": [
+        "line: string: one raw line"
+      ],
+      "outputs": [
+        "boolean: true for an empty line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "dockerfile",
+        "validation"
+      ],
+      "sig_seen": "isBuildkitEmpty(line: string): boolean",
+      "hash_seen": "c1d064384439efde06c941167f1a352c3dec4527bca88ed4d058e905d6ac79d7"
+    },
+    {
       "_key": "88796cf3280a5f9de1f6adb5ba212ff3",
       "purpose": "Makes a worker name safe to use as one directory name: characters outside letters, digits, underscore, dot and hyphen become hyphens, a leading dot run becomes an underscore, and an empty result becomes an underscore.",
       "inputs": [
@@ -1435,6 +2131,64 @@
       ],
       "sig_seen": "function safeSegment(value: string): string",
       "hash_seen": "5ef9c8b41424552d0087f9c434b8c7b6fe836f010aa86c4c40f941f6fa911c61"
+    },
+    {
+      "_key": "8914481fededb302903b1595930fdd8a",
+      "purpose": "Checks a worker's requested compose services against the parsed `docker compose config` JSON and returns the start plan (started services, their networks, fixed networks and volumes) or a refusal message.",
+      "inputs": [
+        "services: readonly string[]: service names the worker asks for",
+        "configJson: string: output of docker compose config --format json",
+        "project: string: compose project name, used to detect fixed names",
+        "composeFile: string: path named in refusal messages"
+      ],
+      "outputs": [
+        "WorkerServicesCheck: { ok: false, message } on unknown service, container_name, or network_mode; otherwise { ok: true, plan } with started, serviceNetworks, allServices, fixedNetworks, fixedVolumes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "validation"
+      ],
+      "sig_seen": "function checkWorkerServices(services: readonly string[], configJson: string, project: string, composeFile: string): WorkerServicesCheck",
+      "hash_seen": "14fab7509e77c0aeaa215b7c2b769b3fd43461ef0f8a058cd99eb64e5ec88237"
+    },
+    {
+      "_key": "8c48f1f345ea734e490ebec78845d961",
+      "purpose": "Splits docker stdout into trimmed, non-empty lines.",
+      "inputs": [
+        "stdout: raw command output"
+      ],
+      "outputs": [
+        "string[]: trimmed non-empty lines"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docker"
+      ],
+      "sig_seen": "function linesOf(stdout: string): string[]",
+      "hash_seen": "69e9298f1425dacd6570070800ee01474c1b11e6a0ab7d56f77d851ae84a237c"
+    },
+    {
+      "_key": "8e68872b306cea08965260b15ee61812",
+      "purpose": "Chooses the main checkout's compose file and its standard override file, as compose itself would, or none.",
+      "inputs": [
+        "mainRoot: main checkout path, always used instead of a worker's branch",
+        "exists: file-existence check, defaults to fs.existsSync"
+      ],
+      "outputs": [
+        "string[] of [base] or [base, override] paths, or [] when no compose file exists"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "function composeFilesIn(mainRoot: string, exists: (p: string) => boolean = fs.existsSync): string[]",
+      "hash_seen": "ad14e1c2868886329af6c5061736072d129a79b8e698e1a990e8ab891cfb095f"
     },
     {
       "_key": "8f250c853b6dbcf50c714f0ab84713f5",
@@ -1495,6 +2249,27 @@
       "hash_seen": "0e0f366786695bd0ce84a6f5d4dbbe4bc5862f434a4742777337749093327f26"
     },
     {
+      "_key": "91aee64c12243bb0857615c310f760b7",
+      "purpose": "Starts a Docker worker's compose services and waits for them to be healthy; when compose up fails, it stops what it started and keeps the data.",
+      "inputs": [
+        "docker: injected docker runner",
+        "req: StartServicesRequest"
+      ],
+      "outputs": [
+        "StartServicesOutcome: started project details, or a refusal with stopped flag"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "docker",
+        "compose"
+      ],
+      "sig_seen": "function startWorkerServices(docker: DockerRun, req: StartServicesRequest): StartServicesOutcome",
+      "hash_seen": "d12e97b5842109e1faabbff4e72d08cd0708a0d780046fc3f99e4c5db7ac3fd3"
+    },
+    {
       "_key": "92339e965ac7547ec77d12396b944d2d",
       "purpose": "Reads a JSON file and parses it. A missing, unreadable or invalid JSON file yields null instead of throwing, so callers can treat absent configuration as empty.",
       "inputs": [
@@ -1549,6 +2324,23 @@
       ],
       "sig_seen": "function planPrLanding(input: {\n  git: GitRunner;\n  root: string;\n  prSkill: string;\n  unavailable: UnavailableReason | null;\n}): PrLandingPlan",
       "hash_seen": "46140266f2cb24f2b6fb91a6a61951ba38f620da777730e7812224af35845307"
+    },
+    {
+      "_key": "94765a935066328e81a012615c00aa21",
+      "purpose": "Outcome of closing a worker pane: either closed (with the pane id) or not-closed with a refusal reason, detail and optional pane.",
+      "inputs": [],
+      "outputs": [
+        "CloseResult: { status: closed, pane } or { status: not-closed, reason, detail, pane? }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "pane",
+        "close-worker"
+      ],
+      "sig_seen": "export type CloseResult =",
+      "hash_seen": "11526222883554063973c845ea2c6ee4eeee03a903ac5085a52a95af253dfea8"
     },
     {
       "_key": "96c5050df81cf5ef9b68e6cfaceb8b9d",
@@ -1623,6 +2415,27 @@
       "hash_seen": "de655468beed9afa2407ea7d0d3febce4f38b257dd80b7f53b307120189e7526"
     },
     {
+      "_key": "a197bc96e952bcd6c28a8606e5e73f14",
+      "purpose": "Returns the compose project name for one worker's services, identical at start, stop, resume, finish and prune.",
+      "inputs": [
+        "projectRoot: main checkout path",
+        "workerName: worker name, hashed to 6 hex so names differing only by case or punctuation do not collide"
+      ],
+      "outputs": [
+        "string compose project name: prefix, composeSafe worker name cut to 40 chars, hash suffix"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "naming",
+        "prune"
+      ],
+      "sig_seen": "function servicesProjectName(projectRoot: string, workerName: string): string",
+      "hash_seen": "db2bffc62c3b6d32b3b732d353aa43c73b9471ff40aabc835beda8764e8c9a6b"
+    },
+    {
       "_key": "a23dcc5e11128df79e6b3c4161f8fc98",
       "purpose": "Picks the verification command a merge runs for a project. A verify_command set in .claude/maestro.json wins; a blank or non-string value gives none. Otherwise it uses a verify or test script from package.json that is not the npm placeholder, prefixed with the detected package manager (npm when none is detected). It gives none, with a reason, when package.json is unreadable, has no usable script, or has lockfiles from several package managers.",
       "inputs": [
@@ -1656,6 +2469,79 @@
       ],
       "sig_seen": "function planPrune(input: PruneInput): PrunePlan",
       "hash_seen": "4d6b995aec738934d22e383858a76807a195f06f119fe537f60e5f45fb75266c"
+    },
+    {
+      "_key": "a3547d111cc52d89a2379f9f7a779c3e",
+      "purpose": "Formats one human-readable line describing a services removal, or an empty string when nothing was there and nothing failed.",
+      "inputs": [
+        "project: string: service project name",
+        "r: RemoveServicesOutcome: result of removeWorkerServices"
+      ],
+      "outputs": [
+        "a single line ending in newline, or \"\" when nothing was removed and nothing failed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "prune"
+      ],
+      "sig_seen": "function formatServicesRemoval(project: string, r: RemoveServicesOutcome): string",
+      "hash_seen": "13080025c57b3478d2c05707c574487e55a93fd614fc6d0c2880467902b70fe7"
+    },
+    {
+      "_key": "a43dbeba37320a446e4eb27355f0946b",
+      "purpose": "Shape of the worker secrets setting: the env file path and the credentials folder with its variable-to-file map.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "secrets",
+        "config",
+        "worker-container"
+      ],
+      "sig_seen": "export interface WorkerSecretsSetting {",
+      "hash_seen": "dc4d395be963422b9a37192309698e2f300e00254a5e5da07cf5aa4ce79dfd35"
+    },
+    {
+      "_key": "a4912d3e5cb7aaac73166e726fad3068",
+      "purpose": "Stops the running containers of a Docker worker's compose service project (a normal exit, not a removal).",
+      "inputs": [
+        "docker: DockerRun: injected docker runner",
+        "project: string: compose service project name"
+      ],
+      "outputs": [
+        "{ ok: true, stopped: number } when listed containers were stopped (0 if none ran)",
+        "{ ok: false, reason } when docker could not list or stop them"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "docker",
+        "worker-services"
+      ],
+      "sig_seen": "function stopWorkerServices(docker: DockerRun, project: string): { ok: true; stopped: number; } | { ok: false; reason: string; }",
+      "hash_seen": "df331d14438c13eb57411fc4acadc26af8138746f7ad6fe863b340029775d4e4"
+    },
+    {
+      "_key": "a4adf1d4ba849e5dcf72eb096c35e5ae",
+      "purpose": "Type for one parsed Dockerfile instruction as buildkit reads it: its first line number, joined text, and whether a line continuation was still open at end of input.",
+      "inputs": [],
+      "outputs": [
+        "start: number",
+        "text: string",
+        "open: boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "dockerfile"
+      ],
+      "sig_seen": "interface BuildkitLine {",
+      "hash_seen": "3db84c1e25830d56c9da949ee340f7d4ec34aec50d521dc296aea81d2c57db6e"
     },
     {
       "_key": "a617755ad1740f95e5f9ad64dca61beb",
@@ -1692,6 +2578,25 @@
       ],
       "sig_seen": "function fragmentTagInput(fragment: DockerfileFragment): string",
       "hash_seen": "3722c2d41c42e5fbd15e0a9132cf6e032b5f5cf9e7a7538458503b4c2e05539c"
+    },
+    {
+      "_key": "a9829f73401fa5eb0c283b6533be7a7d",
+      "purpose": "Splits a Dockerfile instruction's arguments on unquoted whitespace, keeping both the unquoted text and the raw word as written so later checks can see whether Docker expands variables.",
+      "inputs": [
+        "text: string: instruction arguments with quotes and escapes present"
+      ],
+      "outputs": [
+        "{ text, raw }[]: one entry per word"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "dockerfile",
+        "validation"
+      ],
+      "sig_seen": "function splitWords(text: string): { text: string; raw: string; }[]",
+      "hash_seen": "4fa431568e34a5e074aad5d63bcd629c0be4f57fb252fc0932757296bc779056"
     },
     {
       "_key": "a98a39b241cd809c194e77f9326491b8",
@@ -1784,6 +2689,26 @@
       "hash_seen": "4350ba2df5beb76678150907a3190e8e47972d7eaa8bdb7df1c4d42b9ba39526"
     },
     {
+      "_key": "b3379cfeaa8af56a5a93a420006f145d",
+      "purpose": "Extracts the error text from a herdr JSON reply, returning null when the output is not a herdr error.",
+      "inputs": [
+        "output: string: raw herdr command output"
+      ],
+      "outputs": [
+        "string or null: error code and message, or null"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "herdr",
+        "worker"
+      ],
+      "sig_seen": "function herdrError(output: string): string | null",
+      "hash_seen": "0bcb61b05ec2525d2f5295e6bcc59a9167d4853e2b3b2734ecdba7197dd4531f"
+    },
+    {
       "_key": "b41bbf9c79c944423124fb753be1f23b",
       "purpose": "Puts the named user files back to their `before` copies. A file that was added to the index since the snapshot and is not in HEAD is removed from the index first; a path with no copy, or with a partial copy, is reported as failed instead of written.",
       "inputs": [
@@ -1804,6 +2729,46 @@
       ],
       "sig_seen": "function restoreUserFiles(git: GitRunner, top: string, before: UserFiles, rels: readonly string[]): { restored: string[]; failed: string[]; }",
       "hash_seen": "e2219fcfc8c3e498ab58635cf83caf7d534d821de88c7b254e9af6c6cb16c8b1"
+    },
+    {
+      "_key": "b4c0b9f1e56ecaa8a0a8a7161bc14296",
+      "purpose": "Carries everything needed to build the worker's docker run argument list, including the tag, mounts, git identity, resume id, code mode, env file and compose services.",
+      "inputs": [
+        "tag: image tag",
+        "name: container name",
+        "taskRel: task file path relative to repo",
+        "mounts: Mount list",
+        "envFile: checked host path passed as --env-file",
+        "credentialsEnv: variable-to-file pairs under the credentials mount",
+        "services: started compose project, network and service names"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "docker",
+        "launch"
+      ],
+      "sig_seen": "export interface RunArgsInput {",
+      "hash_seen": "a3500b0225b88247bc6ef9e28a4eddf6aa1bd1e95ef7a055207c2e75120e3fd7"
+    },
+    {
+      "_key": "b4f90498a1a8bfd4f961b76356a9b183",
+      "purpose": "Union of the reasons closeWorkerPane can refuse to close a worker's pane.",
+      "inputs": [],
+      "outputs": [
+        "CloseRefusal: one of the refusal reason strings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "pane",
+        "close-worker"
+      ],
+      "sig_seen": "export type CloseRefusal =",
+      "hash_seen": "884eb86b4e82016d1d978e4be674afa9ac7ffe91857cfe78af6d5483f28593b0"
     },
     {
       "_key": "b66a43fa4bc80ffb82ba8cbb319e9a33",
@@ -1861,6 +2826,27 @@
       "hash_seen": "7895b850ce43c3a6a26fb4dccb80a1203b08d9cd01c7a4f0b7b754ab1b810d29"
     },
     {
+      "_key": "b8da3bc6ecd7bf5eafccba3980489883",
+      "purpose": "Checks env-file text line by line against how docker run --env-file reads it, refusing export prefixes, lines without =, malformed or reserved names and quoted values, and returns only variable names.",
+      "inputs": [
+        "text: contents of the env file",
+        "launcherNames: variable names the launcher reserves (default launcherEnvNames())"
+      ],
+      "outputs": [
+        "EnvFileCheck: names on success, or the failing line number and reason (never a value)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "guard",
+        "env"
+      ],
+      "sig_seen": "function checkEnvFileText(text: string, launcherNames: readonly string[] = launcherEnvNames()): EnvFileCheck",
+      "hash_seen": "b22837661fd67c5c1654a1a637069a2fe59fe5e69843626d5c5f2639c5316923"
+    },
+    {
       "_key": "bc78a0d1ba724393efce7ae43290329c",
       "purpose": "Splits a plugin id of the form name@marketplace into its name and marketplace. An id with no @ is treated as a local plugin with marketplace local.",
       "inputs": [
@@ -1894,6 +2880,23 @@
       ],
       "sig_seen": "function readDockerfileFragment(projectRoot: string, rel: string): DockerfileFragment",
       "hash_seen": "a079f0d9e58af122cb3fff681b4a03d6ddfb153cc858dae141201225908da95e"
+    },
+    {
+      "_key": "c5b2f9b5e109c71591458b79140fee88",
+      "purpose": "Result type of checking a worker's services against the resolved compose config: either a plan or a refusal message.",
+      "inputs": [],
+      "outputs": [
+        "union: { ok: true, plan: WorkerServicesPlan } or { ok: false, message: string }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "type"
+      ],
+      "sig_seen": "export type WorkerServicesCheck = { ok: true; plan: WorkerServicesPlan } | { ok: false; message: string };",
+      "hash_seen": "9e43cd3270f45273c18756be957d4d14644748165a32326f80ee2c7d51e03c85"
     },
     {
       "_key": "c85f3546e7625e5a0115a10cd4ac046e",
@@ -1949,6 +2952,23 @@
       "hash_seen": "3141a6a0834262ca76fa894432bec27660c1c2a235b7d3faa9883e3337a56280"
     },
     {
+      "_key": "cd1d0e95950ce8ddfbc379d0a59c3d1c",
+      "purpose": "Type of the result of checking an env file's text: either the variable names it sets or the first refused line with its reason.",
+      "inputs": [],
+      "outputs": [
+        "EnvFileCheck union: {ok:true,names} or {ok:false,line,reason}"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "type"
+      ],
+      "sig_seen": "export type EnvFileCheck = { ok: true; names: string[] } | { ok: false; line: number; reason: string };",
+      "hash_seen": "f7974812d000f7aadd8347577b2b648e2449b87180bbc745096443292c63d242"
+    },
+    {
       "_key": "cd3b8f95ac9e771c66df25f31873469f",
       "purpose": "Parses an ENV instruction's arguments into name/raw-value pairs (both the NAME=value and legacy NAME value forms), keeping the value as written so quoting can be judged.",
       "inputs": [
@@ -1964,6 +2984,27 @@
       ],
       "sig_seen": "function envPairs(args: string): { name: string; raw: string; }[]",
       "hash_seen": "40d84aef5702c7689b4479ba13c66ba6b337d5d915b216e182fc20bf98487f94"
+    },
+    {
+      "_key": "cf1fc69da8a945417cea07c8db7138cd",
+      "purpose": "Validates the shape of worker_env_file and worker_credentials from maestro.json (and, given a context, that their paths sit outside the repository and task worktrees) without opening any file.",
+      "inputs": [
+        "raw: maestro.json worker_env_file and worker_credentials values",
+        "ctx: optional repoRoot, home and worktrees for path refusal"
+      ],
+      "outputs": [
+        "WorkerSecretsParse: ok with a normalised setting, or ok false with a message naming the setting"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "parse",
+        "config"
+      ],
+      "sig_seen": "function parseWorkerSecrets(raw: { worker_env_file?: unknown; worker_credentials?: unknown } | null | undefined, ctx?: { repoRoot: string; home: string; worktrees?: readonly string[] }): WorkerSecretsParse",
+      "hash_seen": "ec9a25bc76a09f18e268b80e6ef05cba35d55241e592f6426c333ba0394c99c6"
     },
     {
       "_key": "d19f1487664d5888f231c56df7bca917",
@@ -2016,29 +3057,49 @@
     },
     {
       "_key": "d7dbad75be78b5745581f1a63f77b44a",
-      "purpose": "Decides which approval stop a handed merge call needs: the commit stop when it is exactly the handed merge in the task's own worktree, otherwise the merge stop. It reads git facts only from the task's own worktree and asks git nothing for any other folder. It returns a hint for the refusal: the commit to approve, or the exact command to run in the merge turn. When the container's view is stale it asks for a relaunch instead, because no approval would help.",
+      "purpose": "Decides which approval stop a handed merge call needs and returns a refusal hint, asking for a relaunch instead when the container's view is stale.",
       "inputs": [
-        "toolName and toolInput: the tool call being judged",
-        "root: the project root, used to find the main checkout",
-        "task: the task name, used to find its worktree",
-        "containerWorker: whether the caller is a containerized worker",
-        "turn: the merge turn's task and base commit, or null",
-        "staleView: whether the container's view of the repository is old",
-        "git: a read-only git runner"
+        "input: object: tool name and input, root, task, worker flags, merge turn, stale view flag and a git reader"
       ],
       "outputs": [
-        "stop: commit or merge",
-        "hint: text added to the refusal, empty when no specific reason or form applies",
-        "relaunch: true when a fresh container is needed rather than an approval"
+        "{stop: commit or merge, hint: string, relaunch: boolean}"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "merge",
+        "approval",
+        "gate",
+        "worker"
+      ],
+      "sig_seen": "function judgeHandedMerge(input: {\n  toolName: unknown;\n  toolInput: unknown;\n  root: string;\n  task: string;\n  containerWorker: boolean;\n  /** `315`: the session is the task's recorded host worker. Absent (an older hook) counts as false. */\n  hostWorker?: boolean;\n  turn: { task: unknown; base: unknown } | null;\n  staleView: boolean;\n  git: GitRead;\n}): { stop: \"commit\" | \"merge\"; hint: string; relaunch: boolean; }",
+      "hash_seen": "e158e065bfe39d8ad7d95734375617fe3bce1488266278e383ab32ee3e944b53"
+    },
+    {
+      "_key": "d7f5545e198db22b44b8a749ec23d555",
+      "purpose": "Builds the arguments that start, or start again, the listed services detached and wait until they are healthy or running.",
+      "inputs": [
+        "mainRoot: project directory for compose",
+        "project: compose project name",
+        "files: base compose files",
+        "overrideFile: generated override file added last",
+        "services: services to start",
+        "waitSeconds: wait timeout, defaults to SERVICES_WAIT_SECONDS"
+      ],
+      "outputs": [
+        "string[] compose arguments for up --detach --wait with the timeout and service names"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "merge-turn",
-        "merge-trust"
+        "worker-services",
+        "compose",
+        "startup"
       ],
-      "sig_seen": "function judgeHandedMerge(input: {\n  toolName: unknown;\n  toolInput: unknown;\n  root: string;\n  task: string;\n  containerWorker: boolean;\n  turn: { task: unknown; base: unknown } | null;\n  staleView: boolean;\n  git: GitRead;\n}): { stop: \"commit\" | \"merge\"; hint: string; relaunch: boolean; }",
-      "hash_seen": "e68769bd41eda07957f1e764a28cd27bca433925e4adab4ab541ef0e0df9f14e"
+      "sig_seen": "function composeUpArgs(mainRoot: string, project: string, files: readonly string[], overrideFile: string, services: readonly string[], waitSeconds: number = SERVICES_WAIT_SECONDS): string[]",
+      "hash_seen": "ccd068aa3fb721a66670805e6a5d8a51d3928a380ccf074918c4044826ee1370"
     },
     {
       "_key": "d830529e776e0b228017c9d727ddace0",
@@ -2061,6 +3122,41 @@
       ],
       "sig_seen": "function snapshotUserFiles(git: GitRunner, top: string, prefix: string, lockFiles: string[]): UserFiles",
       "hash_seen": "f6326bca5125b107914026709c1b5cb3926243e2e801e4315237e97a83774ee4"
+    },
+    {
+      "_key": "d883de52e98896c236250e32f56d8c36",
+      "purpose": "Returns the last non-empty line of a failed docker call's error or stderr, falling back to the exit status, for use in a refusal message.",
+      "inputs": [
+        "r: docker call result with error, stderr and status"
+      ],
+      "outputs": [
+        "string: the last non-empty line, or 'exit N'"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docker",
+        "error-message"
+      ],
+      "sig_seen": "function firstLine(r: { error?: string; stderr: string; status: number | null }): string",
+      "hash_seen": "7d66737ccad491a928971f0977b260ca6569cd9e76123d174bc3bda62f3b6654"
+    },
+    {
+      "_key": "d9e7f312578e484ec1ddf2420fdca872",
+      "purpose": "Result union of parsing the worker secrets setting: either the parsed setting or an error message.",
+      "inputs": [],
+      "outputs": [
+        "ok: true with setting, or ok: false with message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "secrets",
+        "config",
+        "validation"
+      ],
+      "sig_seen": "export type WorkerSecretsParse = { ok: true; setting: WorkerSecretsSetting } | { ok: false; message: string };",
+      "hash_seen": "5f21d366201547566e38e4eb8ed341e8f78affba10a5b381f910cf529a492066"
     },
     {
       "_key": "d9f7968f307d707692dac0f4a3b05ae2",
@@ -2093,6 +3189,21 @@
       "hash_seen": "bc820d20535eb94903cfc77922db31e78908bea57b074a3ce9db25c8015ebc97"
     },
     {
+      "_key": "dbb718cd5be7ef01eb326aa34919a4d2",
+      "purpose": "Context the secrets check needs: the repository root, the user's home folder and the registered worktrees.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "type"
+      ],
+      "sig_seen": "export interface WorkerSecretsContext {",
+      "hash_seen": "7634bee428e66d4b4e3dd71f956fb8cca9873096e5cb099244cf45b915843a36"
+    },
+    {
       "_key": "df0628e222d012fa6436e4306654e5af",
       "purpose": "Reports whether a repo path matches at least one of the given glob patterns, each compiled to a regular expression before the test.",
       "inputs": [
@@ -2110,6 +3221,26 @@
       ],
       "sig_seen": "function matchesAnyGlob(rel: string, globs: readonly string[]): boolean",
       "hash_seen": "c88533fae621cd3d081933bea26c60a92a7c128dd8f75c0bc3eb3ebde16968f5"
+    },
+    {
+      "_key": "e131ba812e5161165a15b344f2861a51",
+      "purpose": "Builds the arguments that make docker compose print the resolved config as JSON, with no daemon.",
+      "inputs": [
+        "mainRoot: project directory for compose",
+        "project: compose project name",
+        "files: compose files in order"
+      ],
+      "outputs": [
+        "string[] compose arguments ending in config --format json"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "function composeConfigArgs(mainRoot: string, project: string, files: readonly string[]): string[]",
+      "hash_seen": "2d3326901e31a3404cb104c0dda308593da3edffc2964c1fc33afe69f8c6ce07"
     },
     {
       "_key": "e17695e69e25f3fa923041bbc24c8350",
@@ -2165,6 +3296,63 @@
       "hash_seen": "77ef3dbace622610ddec39d272c51b982b3a6d3f985234c5ad986f5214452e7e"
     },
     {
+      "_key": "e37680bd6a965518a0bb5c7c6467fa4b",
+      "purpose": "Renders a string as a YAML scalar by JSON-encoding it (valid YAML for double-quoted strings).",
+      "inputs": [
+        "s: string: the value to quote"
+      ],
+      "outputs": [
+        "string: the quoted YAML scalar"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "yq(s: string): string",
+      "hash_seen": "b3f961132a014bda730ae4a165bd3269e60cbba7dd4f7d481e8c2451c06d263f"
+    },
+    {
+      "_key": "e4e2f39992a13cb73a8a20f02f818e50",
+      "purpose": "Builds the per-worker compose override YAML that removes published ports, restores fixed names, attaches listed services to the maestro-owned network, and labels started services.",
+      "inputs": [
+        "plan: WorkerServicesPlan: the checked start plan",
+        "o.project: string: compose project name",
+        "o.projectLabel: string: project label value",
+        "o.workerName: string: worker name written as a label"
+      ],
+      "outputs": [
+        "string: override file contents, starting with a generated-by-maestro header"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "worker-container"
+      ],
+      "sig_seen": "function servicesOverrideYaml(plan: WorkerServicesPlan, o: { project: string; projectLabel: string; workerName: string }): string",
+      "hash_seen": "28a21c8ab98704ccde32f4d4efec2b52429186ffc217bd1803ba25ae054ee98a"
+    },
+    {
+      "_key": "e5b7a72813b5d1c0f6182be42d0ff0e8",
+      "purpose": "Result of pruneWorkerServices: the text prune prints and its exit code.",
+      "inputs": [],
+      "outputs": [
+        "stdout: report lines, empty when this project has no service project",
+        "exitCode: 0 or 1"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune",
+        "worker-services"
+      ],
+      "sig_seen": "export interface PruneServicesOutcome {",
+      "hash_seen": "a2a15d399b78b127b0f265fc5f88f3bea7132bc8c40d582f9cf69d91c1096001"
+    },
+    {
       "_key": "e783e6d9ba8a9aaa0d49c29c04e82989",
       "purpose": "Turns an unknown value, such as a hand-edited landing file, into a LandingRecord. It returns null for a non-object, an array, or an unknown result, for a pr-opened record without a non-blank url, and keeps the sha of a merged record only when it is non-blank.",
       "inputs": [
@@ -2205,6 +3393,26 @@
       "hash_seen": "f65035440f5821472a2bb765fa54000315981b272f82c790a2671a74f73ccd7f"
     },
     {
+      "_key": "e9ff421f99b2f6d0ba2f7194addbc981",
+      "purpose": "Path inside the container where the repo's Claude transcript directory is mounted, keyed by the project.",
+      "inputs": [
+        "repoRoot: repository root path"
+      ],
+      "outputs": [
+        "container path string under the container home .claude/projects/<key>"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "container",
+        "worker",
+        "transcript",
+        "mount"
+      ],
+      "sig_seen": "function containerTranscriptDir(repoRoot: string): string",
+      "hash_seen": "542bbd416d1099a16bfeb64c5bafee8cd511505510deb401c802bb208f07a69a"
+    },
+    {
       "_key": "ea7244c40e5100c06cba3282a4ca2b35",
       "purpose": "Recognises a manager escalation question by the marker in any question's text, so the gate can tell a question the manager raised from a worker's own question.",
       "inputs": [
@@ -2221,6 +3429,23 @@
       ],
       "sig_seen": "function isEscalationQuestion(toolInput: unknown): boolean",
       "hash_seen": "9ff2cb59bdb3236046aa9ae28d8cbc5c35e1582abe516b7cbe239485c5b46ac0"
+    },
+    {
+      "_key": "eb6571803d5aee3b7277558c875c7419",
+      "purpose": "Shape of the resolved worker-runtime slice the /maestro page reads: runtime, manager approval, approvals-in-manager and worker code mode.",
+      "inputs": [],
+      "outputs": [
+        "WorkerRuntimeView: { workerRuntime, managerApproval, approvalsInManager, workerCodeMode }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "runtime",
+        "view"
+      ],
+      "sig_seen": "export interface WorkerRuntimeView {",
+      "hash_seen": "3d63aa135d2967cb64d051943ab468adf32d785fa02de8369471e9e8c84508ba"
     },
     {
       "_key": "ebe15b333ecf9280198f7aea8bbc7e09",
@@ -2242,6 +3467,56 @@
       "hash_seen": "fd6e9e583b43af595920c01316ec36f1354ebedea18c5ceb25c8dd2d35647fd7"
     },
     {
+      "_key": "ebe90b04976bc35ed0b288d9870f31a5",
+      "purpose": "Formats the close-worker command's output: the next step after a close, or why the pane was not closed and what the user or manager should do instead.",
+      "inputs": [
+        "result: CloseResult from closeWorkerPane",
+        "slug: epic slug",
+        "name: worker name"
+      ],
+      "outputs": [
+        "text message with next commands (finish-worker, prune) or the instruction to give the user"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "pane",
+        "close-worker"
+      ],
+      "sig_seen": "function closeReport(result: CloseResult, slug: string, name: string): string",
+      "hash_seen": "226defa544331833f3f22d2550e27d52a87fb43f765774b5a96d5f6be7fefc0d"
+    },
+    {
+      "_key": "ebfeda8f7f840e7f87d3624123a7d53c",
+      "purpose": "Closes the recorded herdr pane of a merged Docker worker after a series of refusal checks (merged, not shared, not own pane, inside herdr), changing no records.",
+      "inputs": [
+        "projectRoot: project root path",
+        "slug: epic slug",
+        "name: worker name",
+        "closer: PaneCloser, injected, defaults to herdrPaneCloser",
+        "env: environment, defaults to process.env"
+      ],
+      "outputs": [
+        "CloseResult: closed with the pane, or not-closed with the refusal reason"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "pane",
+        "close-worker",
+        "merge",
+        "docker"
+      ],
+      "sig_seen": "function closeWorkerPane(projectRoot: string, slug: string, name: string, closer: PaneCloser = herdrPaneCloser, env: Record<string, string | undefined> = process.env): CloseResult",
+      "hash_seen": "f8f423060f775a3324410f3f2b0f9779b2a887f200ffdea19ceb43c47aba7535"
+    },
+    {
       "_key": "ecd9b188e3050cd7fecbd30cb54fd626",
       "purpose": "Returns the plugin ids a settings object enables: only entries in enabledPlugins whose value is exactly true. Returns an empty list when the input is not an object or has no enabledPlugins map, so a missing or malformed settings file enables nothing.",
       "inputs": [
@@ -2257,6 +3532,26 @@
       ],
       "sig_seen": "function enabledPluginIds(settings: unknown): string[]",
       "hash_seen": "3e8317fd7bd8d6351e4b8584e4f88b553d6800b923b6edf6793989c699e9039f"
+    },
+    {
+      "_key": "ed055b71831d3c78910c94be4f72638b",
+      "purpose": "Lists every compose project name docker knows (from containers, volumes and networks) that starts with the given project prefix.",
+      "inputs": [
+        "docker: DockerRun: injected docker runner",
+        "prefix: string: servicesProjectPrefix of the main checkout"
+      ],
+      "outputs": [
+        "{ names: sorted unique project names } or { names: null, reason } when any of the three queries fails"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "prune",
+        "docker"
+      ],
+      "sig_seen": "function serviceProjects(docker: DockerRun, prefix: string): { names: string[]; } | { names: null; reason: string; }",
+      "hash_seen": "fc5eeefdbf6298fa9df46b28ec648b640e1f883cc3d83edd4f213762e8b421cf"
     },
     {
       "_key": "ed2c726e861878fbae89ad6e2855ea5f",
@@ -2365,6 +3660,26 @@
       "hash_seen": "f2252c9dca91fb556f085aa3a4abd5fd1774380953230413b196cd581de8679b"
     },
     {
+      "_key": "f13b19e309b7db0d16e45d73622af422",
+      "purpose": "Validates the shape of worker_services as a list of compose service names, dropping duplicates while keeping order; absent or null means no services.",
+      "inputs": [
+        "value: the raw worker_services value from maestro.json"
+      ],
+      "outputs": [
+        "WorkerServicesParse: services list, or a message naming the setting and the bad entry"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "parse",
+        "config"
+      ],
+      "sig_seen": "function parseWorkerServices(value: unknown): WorkerServicesParse",
+      "hash_seen": "09f2902df48c37d35caaef995e18cf73533d74012be5b41e830551eb865bbb87"
+    },
+    {
       "_key": "f2746e262a5973344a66ab4cc92e45b5",
       "purpose": "Routes a red suite to one place: the user for a failure already on the default branch, a fix that weakens a test or changes scope, a security finding, a push, or a second red suite on the task; a single rerun for a temporary failure; or one fix attempt by the worker for a break the worker caused. It only routes and never approves a merge, and any kind other than temporary or the listed ones is treated as a worker break.",
       "inputs": [
@@ -2382,6 +3697,45 @@
       ],
       "sig_seen": "function decideFailure(kind: FailureKind, attempts: number): FailureDecision",
       "hash_seen": "8dcaff5c76f948bac5c4036a8dfbea393dbc9a25d3e9e7f1c9d382b1705bc034"
+    },
+    {
+      "_key": "f2b8ac3baecf249907b66bcb84d5fecb",
+      "purpose": "Result of removing a worker's compose services: what was found and removed, and the first failure if any.",
+      "inputs": [],
+      "outputs": [
+        "ok: whether docker could be asked and every removal succeeded",
+        "containers, volumes, networks: counts removed",
+        "reason: first failure message, when one happened"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "docker"
+      ],
+      "sig_seen": "export interface RemoveServicesOutcome {",
+      "hash_seen": "b7c0e0c6a35e62b2d7670cbb1b20d924f24d8904be24084202d83b780a82c7e5"
+    },
+    {
+      "_key": "f393954ebdba89688f467563425770f9",
+      "purpose": "The single reader of worker_env_file and worker_credentials run at every worker launch and resume: it checks the paths exist, the env file is valid and within size, and no variable name is set by both the env file and the credentials map.",
+      "inputs": [
+        "cfg: maestro.json worker_env_file and worker_credentials",
+        "ctx: WorkerSecretsContext (repoRoot, home, worktrees)"
+      ],
+      "outputs": [
+        "WorkerSecretsCheck: envFile path and credentials {dir,env} to mount, or a message ending in 'the worker was not started'"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "guard",
+        "launch"
+      ],
+      "sig_seen": "function checkWorkerSecrets(cfg: { worker_env_file?: unknown; worker_credentials?: unknown } | null | undefined, ctx: WorkerSecretsContext): WorkerSecretsCheck",
+      "hash_seen": "9393cde38fb86259783ffaea28b1e5219042dd007fa9319a944eefb508d53ea0"
     },
     {
       "_key": "f5882c54e184c68abff279244a8be335",
@@ -2402,6 +3756,26 @@
       "hash_seen": "605ceed550e4a9973be8c620278eef5d219820738fac81f8541b017991cd901a"
     },
     {
+      "_key": "f5a03cb770e40aeef761c0f7bd7bf118",
+      "purpose": "Expands a leading ~/ in a settings path against a given home directory and normalizes the result.",
+      "inputs": [
+        "value: path as written in settings",
+        "home: home directory to expand ~/ against"
+      ],
+      "outputs": [
+        "normalized absolute path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "config",
+        "paths",
+        "secrets"
+      ],
+      "sig_seen": "function expandSettingPath(value: string, home: string): string",
+      "hash_seen": "848d4fa55869c15ad5c7fe7a5935c7663bea382a682ea10ae4ba1a70cce668e7"
+    },
+    {
       "_key": "f5c35f05ceba29af0cbbd02101b2afa3",
       "purpose": "Tells whether a container's image reference points at a given image. It matches an exact reference, or a hex id prefix of at least six characters that the image id starts with, after removing any sha256: prefix.",
       "inputs": [
@@ -2418,6 +3792,25 @@
       ],
       "sig_seen": "function sameImage(ref: string, img: PruneImage): boolean",
       "hash_seen": "dbdd57da8cae92f8448225a9fc86afd57947966fd136e3f6f28f7551f27f8893"
+    },
+    {
+      "_key": "f6818cb6fde4925c9769de831074ddab",
+      "purpose": "Tests whether a Dockerfile line is a comment, after trimming leading whitespace the way buildkit's parser does.",
+      "inputs": [
+        "line: string: one raw line"
+      ],
+      "outputs": [
+        "boolean: true for a comment line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-image",
+        "dockerfile",
+        "validation"
+      ],
+      "sig_seen": "isBuildkitComment(line: string): boolean",
+      "hash_seen": "d4ac84bb14457de6d601049e4833bb63b30d6dde9f85157c40a3fa0f6a0426af"
     },
     {
       "_key": "f89c7996d84a22f3781b65dbfc254a15",
@@ -2439,6 +3832,23 @@
       "hash_seen": "b061cbf5830091f6fb15cca33a9ef056bfd6dbb6e7465e8eea55519daa0ff5e3"
     },
     {
+      "_key": "f9494f081c67c1a29d6c1ba5f8afa1ae",
+      "purpose": "Builds the Read and Edit deny-rule strings for the secret-file patterns and the credentials-directory patterns so a worker cannot read or edit them.",
+      "inputs": [],
+      "outputs": [
+        "string[]: one Read(...) and one Edit(...) rule per secret or credentials pattern"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "secrets",
+        "permissions"
+      ],
+      "sig_seen": "function secretFileDenyRules(): string[]",
+      "hash_seen": "5b311d79d920a1bf467a1a64f2ce7dfd9d6c0f501de9d67f8a49b0f85ca1f2d4"
+    },
+    {
       "_key": "fa407bb375b255ebbf5f81ad53e083bf",
       "purpose": "Maps a repo path to a project-relative path by removing the project prefix. It returns the path unchanged when the prefix is empty, and null when the path lies outside the project.",
       "inputs": [
@@ -2456,6 +3866,83 @@
       ],
       "sig_seen": "function inProject(rel: string, prefix: string): string | null",
       "hash_seen": "fe331abcaa7a466c07a0b560214965281b9a53c16310f46857b5b604c3b64715"
+    },
+    {
+      "_key": "fb51625bbe72e09c9d437db2381230fe",
+      "purpose": "Describes what the launcher starts for one worker: listed services, their dependencies, networks and the fixed names the override must reset.",
+      "inputs": [],
+      "outputs": [
+        "type shape: services, started, serviceNetworks, allServices, fixedNetworks, fixedVolumes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "type"
+      ],
+      "sig_seen": "export interface WorkerServicesPlan {",
+      "hash_seen": "033c94c09ac4ed282e1d5dea9d7b33f2f05c13164a9824c6f74a5a6ebae3ffa0"
+    },
+    {
+      "_key": "fd27050598da256cf29794667f33d685",
+      "purpose": "Returns the start of every compose project name for one checkout's worker services, so prune can find that project's service projects.",
+      "inputs": [
+        "projectRoot: main checkout path, its folder name and path hash form the segment"
+      ],
+      "outputs": [
+        "string prefix of the form maestro-svc-<project segment>-"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "naming",
+        "prune"
+      ],
+      "sig_seen": "function servicesProjectPrefix(projectRoot: string): string",
+      "hash_seen": "b7357a3e39dba09d23ffc8328b1a3b878ef5d75561d407f0e75ba466613f9a1f"
+    },
+    {
+      "_key": "fd7d850d6d8c128c80b5101ec1028c41",
+      "purpose": "Result of startWorkerServices: either the started project's details, or a refusal message saying whether the started services were stopped again.",
+      "inputs": [],
+      "outputs": [
+        "ok true: project, network, services, files, overrideFile, note",
+        "ok false: message (without the maestro worker prefix), stopped"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "docker"
+      ],
+      "sig_seen": "export type StartServicesOutcome =",
+      "hash_seen": "07296ada05529e397e847c011dc78d484ef4cf51be1e3c410161461fbc90e5c7"
+    },
+    {
+      "_key": "ff9459e7ba351d5b343dbcd1c5db0cb1",
+      "purpose": "Runs the launcher's steps in order after services have started; if a step throws while services run, it stops them and returns a refusal naming the failed step.",
+      "inputs": [
+        "docker: injected docker runner",
+        "project: compose project name, or null when the worker has no services",
+        "steps: labelled steps to run in order"
+      ],
+      "outputs": [
+        "{ok: true} when all steps run",
+        "{ok: false, message} naming the failed step and whether the services were stopped"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "launch"
+      ],
+      "sig_seen": "function runStepsHoldingServices(docker: DockerRun, project: string | null, steps: readonly ServicesHeldStep[]): { ok: true; } | { ok: false; message: string; }",
+      "hash_seen": "6b5d81ea1bb54a77ceafbf0ec7dc12b11cdadb3dc5b842401e61ef40345e0643"
     },
     {
       "_key": "ffc569f6f1e6fc6e0b75938a1c943e42",
@@ -2505,6 +3992,14 @@
       "reason": "Quotes each conflicted path as a literal pathspec so git ls-files -u reports the unmerged stages of exactly those files, not glob matches."
     },
     {
+      "_key": "03bf152531af10c1284d1cb5b7c198cd",
+      "reason": "planMerge calls unwritablePaths to find which planned paths the sandbox cannot write, so their steps are marked blocked."
+    },
+    {
+      "_key": "045c47585b4a2afdf5b621e8d2f8882f",
+      "reason": "mergeTurnSteps includes the handed merge command as its step 2 or 3 text."
+    },
+    {
       "_key": "049dc8c106269677598ac957626834b6",
       "reason": "checkTargetCheckout names TargetCheckoutVerdict in the type of its no helper, so each refusal kind and its fields match the verdict type."
     },
@@ -2533,12 +4028,28 @@
       "reason": "unwritablePaths calls writable on the file, or on its folder, to check whether git could rewrite that path in this process."
     },
     {
+      "_key": "0851763772ba34f6f68a21e6e030e8ea",
+      "reason": "launcherEnvNames calls envNamesOf to read the -e variable names off the agent-run docker argument list."
+    },
+    {
       "_key": "087e4e630dd746f22596ae52c18cd048",
       "reason": "runEpicBoundary wraps its decide-and-claim logic in updateState so the boundary claim and base commit are written back into the epic's stored state as one update."
     },
     {
+      "_key": "0897b0aa756a460ef07cf0b431b93bd8",
+      "reason": "startWorkerServices declares its return type as the StartServicesOutcome union."
+    },
+    {
       "_key": "089e3f4636567f7e3718ee6b68c5ed6e",
       "reason": "Declares the shape of the manager's decision that approveStop reads, such as the stop, commit and facts."
+    },
+    {
+      "_key": "08e05b64305cb40cf8e82c4090472c23",
+      "reason": "stopWorkerServices calls firstLine to turn a failed docker stop into its reason string."
+    },
+    {
+      "_key": "096bbf3460b96ed406080ccb5bfce19f",
+      "reason": "judgeHandedMerge finds the main checkout root from the session root via mainCheckoutRoot."
     },
     {
       "_key": "0a4c783449bc74df4b50b8622ad77fcd",
@@ -2555,6 +4066,14 @@
     {
       "_key": "0b56398a8806c28bbad47e3241c725d0",
       "reason": "Derives the task-NNN branch name from the task file's base name, which the commit check then uses to find the commits that hold the task's work."
+    },
+    {
+      "_key": "0b625c8af4b774370d0cd0d7f0ead36f",
+      "reason": "pruneWorkerServices calls servicesProjectPrefix to get the prefix that limits which service projects it considers."
+    },
+    {
+      "_key": "0bb9120d9ea30f2091859892878a8adb",
+      "reason": "pruneWorkerServices returns the PruneServicesOutcome type."
     },
     {
       "_key": "0c6308b2dc2873aba1ba45ad0ab46bf7",
@@ -2577,12 +4096,20 @@
       "reason": "planPrune uses sameImage to leave images used by running containers out of the skipped list."
     },
     {
+      "_key": "0f8e02ebb31966c7b094d4fdddfe077b",
+      "reason": "formatServicesRemoval takes a RemoveServicesOutcome as its r parameter."
+    },
+    {
       "_key": "0fbdf4ad41d3602eb00489375b474d95",
       "reason": "Types the add helper's kind argument, so every step added to the plan is one of the known kinds such as restore, commit, merge or rebase-start."
     },
     {
       "_key": "0fcff48f07e915a165e4e2b6ab625b9d",
       "reason": "detectToolchain returns a Toolchain, the record of package manager, playwright, browsers, apt packages and just flag that the worker image build reads."
+    },
+    {
+      "_key": "1002b4bb7f66a63bfbf7d802cb309d4c",
+      "reason": "planMerge calls overwrittenByMerge to find checkout files the merge would overwrite."
     },
     {
       "_key": "10d986e1ee796ce265df5b8e4d1d4059",
@@ -2609,8 +4136,20 @@
       "reason": "gatherImageSpec reads known_marketplaces.json so it can find each marketplace's install location."
     },
     {
+      "_key": "134845b31b4742928fedcdc5d95025a9",
+      "reason": "parseWorkerSecrets calls reservedEnvReason to refuse credential variable names the launcher reserves."
+    },
+    {
       "_key": "136a489db2067a28f62758d5a10126e7",
       "reason": "Puts the set-head fix text into the missing-base refusal, so the user learns why nothing was pushed and how to fix the base."
+    },
+    {
+      "_key": "14585b83dd27177fe1a94ae62bdcecca",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
+      "_key": "14a887b368e110b5e55d0b8460839cf4",
+      "reason": "stopWorkerServices takes the injected DockerRun runner as its docker parameter type."
     },
     {
       "_key": "15056bfc020455f52e97be36af552c41",
@@ -2649,8 +4188,16 @@
       "reason": "Describes each overlapping path against the branch so the refusal can name it."
     },
     {
+      "_key": "19c19349e2856f9728319d53d92d91f9",
+      "reason": "unhealthyServices takes the injected docker runner typed as DockerRun."
+    },
+    {
       "_key": "1ae2f71729692dac0fcf2ae1eac9f9c5",
       "reason": "mergeTaskTrackers uses TrackerMap as the type of its base parameter, so the three inputs are typed as the same tracker shape."
+    },
+    {
+      "_key": "1b04ebd8385b308a078780a10c63f9f5",
+      "reason": "judgeHandedMerge derives the task's branch name via worktreeBranchFor."
     },
     {
       "_key": "1ba3540376ab95ca3df53addb2b6b7b6",
@@ -2661,12 +4208,28 @@
       "reason": "Returns the no-change report when the daemon does not answer the image listing, so the run never claims nothing needed removing."
     },
     {
+      "_key": "1d117c00c35c7889bd3f2370c2593afa",
+      "reason": "protectedPathReason resolves the path and the repository root through realOr to compare real locations."
+    },
+    {
+      "_key": "1e06f3fe14a934cad117750ec07958a7",
+      "reason": "When compose up fails, startWorkerServices collects the unhealthy services to name them in the refusal."
+    },
+    {
       "_key": "1e8561e42dcb4475cd9b934e1ac1bf25",
       "reason": "Builds the exact handed merge command text that goes into the refusal hint, so the agent can run the form that needs only the commit stop."
     },
     {
+      "_key": "1ea8357c40dbd41b3757ca608375d2cf",
+      "reason": "protectedPathReason resolves the candidate path through realOr before comparing it to the protected roots."
+    },
+    {
       "_key": "1eaab8885321ba5b66f89dff64826deb",
       "reason": "Checks whether the user already answered this stop at this commit, so a manager cannot record over the user's decision."
+    },
+    {
+      "_key": "1f7a7fb36d88f75099a5ca50e8ec1584",
+      "reason": "removeWorkerServices calls firstLine to record the reason when a volume or network listing fails."
     },
     {
       "_key": "1fcef9aed323819efa89423f9b30378d",
@@ -2679,6 +4242,14 @@
     {
       "_key": "2041f6839b7c95c6a4965202aa35438c",
       "reason": "Captures the untracked file list now, so restoration can later tell which files the rebase itself left behind."
+    },
+    {
+      "_key": "20c01e860bed72c2f1855908e51ae120",
+      "reason": "servicesOverrideYaml calls yq to quote the service name in the override YAML."
+    },
+    {
+      "_key": "20c31c18cf835a721a3bac25c03a0af9",
+      "reason": "planMerge names the set-aside stash with mergeStashName so the stash can be found later."
     },
     {
       "_key": "20edcce62d5e9150adbe20c1d449ea2e",
@@ -2729,12 +4300,36 @@
       "reason": "Types the return value as a verdict that either allows or refuses the worker's question."
     },
     {
+      "_key": "2404c66bf633a5cc2fcd5fe196d1dddf",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
+      "_key": "246f4da96750680253886acbbe340078",
+      "reason": "projectContainers splits the docker ps output into container ids."
+    },
+    {
+      "_key": "2534504bbba8671f0b4bc6cff8e314d6",
+      "reason": "unhealthyServices splits the docker ps output into lines before parsing each row."
+    },
+    {
+      "_key": "257075ad12c5033a8a03e7543b8a44f0",
+      "reason": "reservedEnvReason uses launcherEnvNames as its default list of names the launcher sets."
+    },
+    {
       "_key": "26053c9e350a6f8226a982af0c29df74",
       "reason": "Puts the user's own held files back after the commands and staging finish, and keeps the list of any that could not be restored."
     },
     {
       "_key": "2617a3814898c9bc10033b4f24e3ae8f",
       "reason": "Checks that the task branch exists, so a missing branch takes the default-branch message path instead of the branch-ancestry path."
+    },
+    {
+      "_key": "266cd9cc973e9e1d4e94162e51575fe5",
+      "reason": "closeWorkerPane checks the recorded pane is a valid herdr pane id before closing it."
+    },
+    {
+      "_key": "285966dc9b4e918b3cee512976faf1de",
+      "reason": "startWorkerServices builds the docker compose config invocation for the project's files."
     },
     {
       "_key": "288f4e6cbfcc6c2157402d1430722c71",
@@ -2749,6 +4344,14 @@
       "reason": "Delegates the image rebuild to the launcher with the image argument, so rebuilding uses the same launch path and error handling."
     },
     {
+      "_key": "2a14e0f9c37dc9613e68d3f17cb9ebe4",
+      "reason": "startWorkerServices checks the requested services against the compose config before starting anything."
+    },
+    {
+      "_key": "2b9d060fa64ca84c5d99cdbf83a44c35",
+      "reason": "parseWorkerSecrets expands a leading ~/ in the env-file path through expandSettingPath when checking its location."
+    },
+    {
       "_key": "2c4d012d165e4413e91c61397ae48b97",
       "reason": "mountArg takes a Mount, the record whose source, target and readonly flag it turns into the docker volume spec."
     },
@@ -2759,6 +4362,10 @@
     {
       "_key": "2d4374f5b2d2c97a2213577e2e024d55",
       "reason": "Defines the held predicate that tells whether a path is a never-commit file, which resetHeld and the later filters use."
+    },
+    {
+      "_key": "2dce7ebdd4f41991ca77cf6d6f410e08",
+      "reason": "removeWorkerServices calls firstLine to record the reason when a volume or network listing fails in the loop."
     },
     {
       "_key": "2de6629a3f42de2f956e8c769102fa92",
@@ -2775,6 +4382,10 @@
     {
       "_key": "2fee372f3a166c739be5b9ea8683d588",
       "reason": "planPrune uses sameImage to pick the stopped worker containers whose image is one of this project's images for removal."
+    },
+    {
+      "_key": "3025146b6f52a1e89dfbadf00b73275b",
+      "reason": "checkWorkerSecrets's return type is the WorkerSecretsCheck union."
     },
     {
       "_key": "30728050e0f703538f36052c1cf24188",
@@ -2797,6 +4408,10 @@
       "reason": "Derives the task's own worktree path from the main checkout and the task name; that path is the only place git is allowed to run."
     },
     {
+      "_key": "321b6faf1816ed6db474254cb66566ac",
+      "reason": "checkWorkerSecrets passes the env-file text to checkEnvFileText to validate each line before any launch."
+    },
+    {
       "_key": "3225945c096cc0f5c1b982c45eb01761",
       "reason": "For an ignored file when the ignored-file budget is already used up, stores a fingerprint marked partial and lists it as unchecked, so a later change to that file is still seen."
     },
@@ -2805,12 +4420,24 @@
       "reason": "Return type reporting whether the checkout was restored, whether anything changed, and what differences remain."
     },
     {
+      "_key": "33281616cef61fba576024da51e187f8",
+      "reason": "Every worker's project name begins with the shared servicesProjectPrefix, which is what prune matches on."
+    },
+    {
       "_key": "335b0be3e180cfaacda160d2892124ff",
       "reason": "Adds the git config overrides that stop age-based worktree pruning."
     },
     {
+      "_key": "33f191279f8450893147309f64040be5",
+      "reason": "workerRuntimeView reads manager approval routing through resolveApprovalsInManager."
+    },
+    {
       "_key": "342ebbd2381c0fbe81a9d027d799e191",
       "reason": "workerProjectSegment passes the project basename through safeSegment so that the folder part of the name is safe to use as a directory."
+    },
+    {
+      "_key": "3436571a5308762e847bcd4b98a23c54",
+      "reason": "closeWorkerPane takes a PaneCloser as its injected closer parameter."
     },
     {
       "_key": "347c4b79e10ef67fd6bc7bc7a75a6c68",
@@ -2841,8 +4468,24 @@
       "reason": "readWorkerToken returns a TokenResult, the ok-with-token or failed-with-message shape that its callers branch on."
     },
     {
+      "_key": "3719dcddd978944f01436377a7e8abe3",
+      "reason": "planMerge asks defaultBranch which branch the task lands into."
+    },
+    {
+      "_key": "376b637c082a9c876d1aecd7ec1b1c26",
+      "reason": "startWorkerServices derives the compose project name from the main checkout and worker name."
+    },
+    {
       "_key": "388ac11ab0eee9ce5f69c5699d35a5af",
       "reason": "detectToolchain calls readJsonFile on the root package.json so its packageManager field can be parsed."
+    },
+    {
+      "_key": "38b45959eb03a5e216433614243eef6f",
+      "reason": "planMerge's overlap entries are typed as OverwrittenPath."
+    },
+    {
+      "_key": "39e05f275d8acd330671de02b281d4ae",
+      "reason": "startWorkerServices refuses the launch when the installed compose version is too old."
     },
     {
       "_key": "3a1c4749f655471f37415268b2d21930",
@@ -2851,6 +4494,14 @@
     {
       "_key": "3a4b1cf96685f9f4f964a011c42e7278",
       "reason": "Declares workingCopy's return type as a FileCopy, the snapshot form that the snapshot and restore code compare and write back."
+    },
+    {
+      "_key": "3ac9db9b3dc6dd8754d730eb7da7e652",
+      "reason": "pruneWorkerServices calls formatServicesRemoval to produce the report line for each removed project."
+    },
+    {
+      "_key": "3b23974a01684c80c983e002b8ef30d7",
+      "reason": "servicesOverrideYaml calls servicesNetworkName to name the maestro-owned network in the override."
     },
     {
       "_key": "3bdda35371744aa357169f0c2e29c3bc",
@@ -2877,6 +4528,10 @@
       "reason": "runEpicBoundary calls epicDirFor to get the epic's folder, and a null result is what triggers the no-epic error."
     },
     {
+      "_key": "3ef9b27f4f917b29af90a1c223af2f6d",
+      "reason": "runStepsHoldingServices stops the started services when a held launcher step throws."
+    },
+    {
       "_key": "3f3c77626187adfb1ce8f4b41c025f99",
       "reason": "workerMounts takes a MountInput, the record carrying the repo root, existence check, filtered settings, worktree and approval paths that the function reads to decide each mount."
     },
@@ -2893,6 +4548,10 @@
       "reason": "Supplies the explanation for a missing origin HEAD, so the failure tells the user what is unset."
     },
     {
+      "_key": "421f9b31d3c71d841d0f6290fd9822cb",
+      "reason": "launcherEnvNames calls workerPrepareArgs to include the prepare step's docker argument variable names."
+    },
+    {
       "_key": "42d51e35aec4ea246a32c78e8459824b",
       "reason": "gatherImageSpec adds the plugins enabled in the project's settings.local.json to the ids it pins."
     },
@@ -2905,12 +4564,28 @@
       "reason": "Checks that the local default branch ref resolves, so the check refuses early when that branch does not exist locally."
     },
     {
+      "_key": "439ca6e23cc873c0a52bf3b18794e41b",
+      "reason": "planMerge calls bookkeepingChanges to list bookkeeping paths the merge commits itself."
+    },
+    {
+      "_key": "43d477224d82fce99f2936b0f3f0904c",
+      "reason": "planMerge calls gitDirWritable to see whether the git directory is writable, which blocks steps that need it."
+    },
+    {
       "_key": "4440feb81f0928f50c9ccdb88bef78b7",
       "reason": "Builds the `ls-files` pathspec for one path, so the index entry is read for that exact path and nothing matches by pattern."
     },
     {
       "_key": "449e43bbc98002fb3fc588f98b9a9c10",
       "reason": "gatherImageSpec takes the plugins enabled in the user's own settings as the user plugins that the worker session also loads."
+    },
+    {
+      "_key": "452fdf3f049dc6a36fa7e8d595812cb6",
+      "reason": "closeWorkerPane reads the task tracker to confirm the worker's task is recorded as merged."
+    },
+    {
+      "_key": "45a6c16eece1660e4db9732d1e1906d1",
+      "reason": "parseWorkerSecrets gets the launcher's reserved variable names from launcherEnvNames to check credential names against."
     },
     {
       "_key": "45af4bf789d0526db459b559dbbe069b",
@@ -2933,6 +4608,22 @@
       "reason": "planPrune uses repositoryOf to compare each image's repository with the current tag's, so only this project's repository is considered."
     },
     {
+      "_key": "46fb4138f5d7de50652cecb39052c0c3",
+      "reason": "When docker ps fails, projectContainers reports the first line of the error as its reason."
+    },
+    {
+      "_key": "47b3f40bc475e5012206dd23fe24408b",
+      "reason": "The 'did not start' refusal quotes the first line of the failed compose up call."
+    },
+    {
+      "_key": "47f7111dc72ed07b935124dff8cfd807",
+      "reason": "checkWorkerSecrets gets the launcher's reserved variable names from launcherEnvNames to detect clashes."
+    },
+    {
+      "_key": "492fb7a56a6ff9bc7d36816e5698d07b",
+      "reason": "workerRuntimeView reads the worker runtime through resolveWorkerRuntime."
+    },
+    {
       "_key": "49835fbd23f84af580b53c43a66e951a",
       "reason": "workerRunArgs passes the worker's own in-container worktree path into containerSettingsOverride, so the settings override names the one worktree that this claude may read."
     },
@@ -2945,8 +4636,16 @@
       "reason": "Builds the escalation file name from the same stop slug, so it sits beside the approval record."
     },
     {
+      "_key": "4af6d22ebf52b607d00d84074ba6c85a",
+      "reason": "checkWorkerServices calls isJsonObject to narrow the parsed compose config before reading its services and top-level keys."
+    },
+    {
       "_key": "4b16bbbb18117691a152c8753948e9bc",
       "reason": "Takes the first line of the failed git add output so the failure reason stays short and readable."
+    },
+    {
+      "_key": "4b85cefb3f445ec3d8d7ad4760c408f0",
+      "reason": "checkWorkerSecrets calls parseWorkerSecrets first to validate the shape and paths of the settings."
     },
     {
       "_key": "4cde3b03f1bb02290d28a9605e7e6f12",
@@ -2955,6 +4654,10 @@
     {
       "_key": "4cfe64ba74b793029b1fa5ab0e674c60",
       "reason": "Normalises the `never_commit_paths` value into the neverCommitPaths field of the returned settings."
+    },
+    {
+      "_key": "4d5fd889e5ec3d079e176418dbf1c8e6",
+      "reason": "checkWorkerSecrets expands the env-file path through expandSettingPath before stat-ing it."
     },
     {
       "_key": "4e0bfc7ad4ea5009ad02c33582efbcfb",
@@ -2985,12 +4688,28 @@
       "reason": "Turns a failed `ls-files` result into the short reason string returned to the caller."
     },
     {
+      "_key": "519a8aa8391431007bcb96b0deaf1a29",
+      "reason": "herdrPaneCloser is the concrete implementation of the PaneCloser type."
+    },
+    {
+      "_key": "51b48588c14ccc8042f2bb1d4fc0537d",
+      "reason": "servicesOverrideYaml calls yq to quote each service name when emitting the services block."
+    },
+    {
       "_key": "523fc4d4240b4ecb727acaf9e949837c",
       "reason": "resolveVerifyCommand reads .claude/maestro.json first, because a verify_command set there takes precedence over any script."
     },
     {
       "_key": "529b0f8f56073b99fdef40f26da42fbb",
       "reason": "Turns the stop into its hyphenated file name, so the approval record is named consistently."
+    },
+    {
+      "_key": "52d1bb6171d42cd3f592cf214790e140",
+      "reason": "servicesOverrideYaml calls yq to quote the volume name when emitting the volumes block."
+    },
+    {
+      "_key": "53028a680ce8fa208f88a273157b740a",
+      "reason": "composeUpArgs reuses composeBaseArgs for its shared leading compose arguments, adding the override file to the file list before up."
     },
     {
       "_key": "5322b15fce2e4c225f16f4b0538cc927",
@@ -3001,8 +4720,16 @@
       "reason": "runEpicBoundary types its phase parameter as EpicBoundaryPhase, which limits it to start or end before the runtime check on the first line."
     },
     {
+      "_key": "538af007692065ce708a3c60bc7bab00",
+      "reason": "startWorkerServices takes the injected docker runner typed as DockerRun."
+    },
+    {
       "_key": "539479fe4da4aa396abcd6f62a4b67a2",
       "reason": "Types the function's input parameter, which carries the git runner, checkout, branch, collisions, blockers and command builder the plan reads."
+    },
+    {
+      "_key": "547048a2a8a052b581a6e92bb579db91",
+      "reason": "pruneWorkerServices calls firstLine to report why a worker-container query failed."
     },
     {
       "_key": "54bd0b203c2287d9ce92369163410e9e",
@@ -3017,6 +4744,10 @@
       "reason": "Quotes the stash name and the set-aside paths in the stash push step, so the printed command can be run as written."
     },
     {
+      "_key": "5610c639839407f9a806ab065e6e808e",
+      "reason": "startWorkerServices builds the compose up invocation with the override file and the planned services."
+    },
+    {
       "_key": "5661ecb076f3e7549d6750cf834ae46e",
       "reason": "Finds which of the rewritten paths this process cannot write; an empty result means the rebase may proceed."
     },
@@ -3027,6 +4758,22 @@
     {
       "_key": "570e3a8f6fa6b34945a3e3fd88d53242",
       "reason": "Resolves the worktree's top-level directory to a real path so it can be compared with the expected worktree."
+    },
+    {
+      "_key": "573d9e8d89805092cc68c4ed7705c483",
+      "reason": "checkWorkerSecrets's return type is the WorkerSecretsCheck union (second reference in its body)."
+    },
+    {
+      "_key": "58fe68d7205e3774ad300755f2417c95",
+      "reason": "checkWorkerSecrets takes a WorkerSecretsContext for repoRoot, home and worktrees."
+    },
+    {
+      "_key": "5919904b0edbc898409f71cf7b3cc507",
+      "reason": "removeWorkerServices calls projectContainers (including stopped containers) to find the containers to force-remove."
+    },
+    {
+      "_key": "595a2a0ec7e37f038ac27a6add21a99f",
+      "reason": "closeWorkerPane reads the epic state to find the named worker."
     },
     {
       "_key": "598bccd23f11926c2f434b97b06d5d1b",
@@ -3077,8 +4824,16 @@
       "reason": "The annotation types the kept list as the plan's kept entries."
     },
     {
+      "_key": "5d290c6006b596ddacf844f7be3a45d7",
+      "reason": "judgeHandedMerge resolves the command's folder to a real path with realOrNull."
+    },
+    {
       "_key": "5d3315387250377cda4b220ddcfdaf7c",
       "reason": "Returns OverwrittenPath entries for the paths a merge would overwrite."
+    },
+    {
+      "_key": "5d8b21c65bc2178c6865e45b51a7ba0b",
+      "reason": "removeWorkerServices calls linesOf to split the volume and network ls output into ids."
     },
     {
       "_key": "5db0097f74b12970cef221359ecb11c5",
@@ -3109,8 +4864,16 @@
       "reason": "Declares the return type: either ok with the staged files, or a failure reason with the files it concerns."
     },
     {
+      "_key": "604d072f32c33bad391c33c1cfd78d46",
+      "reason": "checkWorkerServices is declared to return the WorkerServicesCheck result type."
+    },
+    {
       "_key": "60c94fd2a3712471afc8c6fd0dca5a05",
       "reason": "Writes the manager's accepted decision as a manager-source record, which is the only output for a rejection or an allowed approval."
+    },
+    {
+      "_key": "619e33b20cb0993a938d676090ec6196",
+      "reason": "workerRuntimeView reads the code mode flag through resolveWorkerCodeMode."
     },
     {
       "_key": "62171c3d5dcd2f7709ce8541f757e39f",
@@ -3119,6 +4882,10 @@
     {
       "_key": "62fe38c45ed1af24196d6de6b1a0f4f2",
       "reason": "workerRunArgs takes a RunArgsInput, whose fields decide each flag and env var the docker run list gets."
+    },
+    {
+      "_key": "630bc3ea1d04c48349d07f127149a8d4",
+      "reason": "removeWorkerServices declares its local out variable as RemoveServicesOutcome."
     },
     {
       "_key": "631d314859ae8df02143e6cd24b7e5df",
@@ -3169,6 +4936,18 @@
       "reason": "Builds the pathspec for the `git add` of untracked files, so only those present, untracked paths are added before the commit."
     },
     {
+      "_key": "66d5dbeb4c10b1845e8a01c30e8347f0",
+      "reason": "judgeHandedMerge computes the task's worktree path from the main checkout via worktreePathFor."
+    },
+    {
+      "_key": "6751dbf525e9971bebc27b762eeca77c",
+      "reason": "servicesOverrideYaml takes a WorkerServicesPlan as its plan parameter."
+    },
+    {
+      "_key": "679ab1d7317de1955c9cf52ef4d754dd",
+      "reason": "decideHandedMerge derives the task's branch name from the task via worktreeBranchFor."
+    },
+    {
       "_key": "679fdc8f5115036b5684dd5e67d6d615",
       "reason": "Quotes the absolute path of the untracked file and its .local side path in the choose blocker, so the user can paste the mv line that keeps one copy."
     },
@@ -3189,8 +4968,24 @@
       "reason": "Lists local image refs so the run can pick out this project's worker images."
     },
     {
+      "_key": "6a2be7b61d251889451d06fa96071ed7",
+      "reason": "planMerge calls dirtyTrackedPaths to find modified tracked files in the checkout that need a change kind."
+    },
+    {
+      "_key": "6a86b0e55271c662a06c4ba9cc7b1f9c",
+      "reason": "checkEnvFileText's return type is the EnvFileCheck union."
+    },
+    {
       "_key": "6a909241dd0353cc239b5193ca599449",
       "reason": "Re-reads the owner before release, so the lock directory is removed only while its token still matches this acquisition."
+    },
+    {
+      "_key": "6bf452efa8e76495efbad8a4a93a30b9",
+      "reason": "judgeHandedMerge resolves the worktree path to a real path with realOrNull."
+    },
+    {
+      "_key": "6bfbff9a903fdb363836b15f4a00d25a",
+      "reason": "composeConfigArgs reuses composeBaseArgs for its shared leading compose arguments before appending config --format json."
     },
     {
       "_key": "6c963ff9397b70be3814474c9e76c31c",
@@ -3207,6 +5002,10 @@
     {
       "_key": "6db3aac4ce0d59dcd2e7737c64b590d7",
       "reason": "Computes how far the branch is behind the default branch and whether a merge would conflict; that result picks the merge step or the rebase steps."
+    },
+    {
+      "_key": "6dd76b10fa5fc1f7de91367f8f720dcd",
+      "reason": "planMerge calls isBookkeepingPath to exclude bookkeeping paths from the normal entries."
     },
     {
       "_key": "6de604c86b89168380238e43cb0267d0",
@@ -3229,12 +5028,36 @@
       "reason": "Gives the settings override the worktree path to allow."
     },
     {
+      "_key": "708226553f615bdd5b9379604692f8ac",
+      "reason": "planMerge's steps are typed with PlanStepKind."
+    },
+    {
+      "_key": "719ce8d4b5f6c05e92030c4de58f3aea",
+      "reason": "checkWorkerServices calls isJsonObject to check a service entry from the compose config."
+    },
+    {
       "_key": "72d4a5be2190ba3c8da760bd090f035d",
       "reason": "Snapshots the untracked and ignored user files a failed merge must preserve."
     },
     {
+      "_key": "73e2a779215cb00032a2d6b99f9bbadd",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
       "_key": "740ae9ea797759c144990126b46f401b",
       "reason": "Validates the stop name before any state is read or written, so a bad stop cannot create a pending escalation."
+    },
+    {
+      "_key": "7469a1585d964f410cd4599f99f3208a",
+      "reason": "closeWorkerPane refuses to close a pane another unfinished worker also records."
+    },
+    {
+      "_key": "750787aab4c2459199c731588d33e37a",
+      "reason": "serviceProjects takes the injected DockerRun runner as its docker parameter type."
+    },
+    {
+      "_key": "769003975f861acf9234bd787ea82f53",
+      "reason": "The prefix embeds the project segment computed from the main checkout path by workerProjectSegment."
     },
     {
       "_key": "76e244f5f4d250df07fd510d7a020a01",
@@ -3249,8 +5072,20 @@
       "reason": "Declares the return type, so every caller receives the launcher result with ok, exit code and output."
     },
     {
+      "_key": "77fd0ade467b19b2e18ba3914b9c0ffe",
+      "reason": "parseWorkerSecrets returns a WorkerSecretsSetting value as its normalised setting."
+    },
+    {
       "_key": "78085f09c87b9eed5b382d56331f46ae",
       "reason": "Tests the project-relative path against each regenerate rule's glob list to find the rule that covers it."
+    },
+    {
+      "_key": "78804b40a66965b49d70ffda8bef176b",
+      "reason": "mergeTurnSteps derives the task number from the branch name via worktreeBranchFor for the host variant."
+    },
+    {
+      "_key": "788af63d077e3ea799561dcde542bade",
+      "reason": "pruneWorkerServices takes the injected DockerRun runner as its docker parameter type."
     },
     {
       "_key": "7896c0f946b10bb84404065a2803f9d6",
@@ -3259,6 +5094,18 @@
     {
       "_key": "78d9cd2175c4853fc425baea991c2095",
       "reason": "Lists the tracked files with uncommitted changes, which are the candidates the plan restores or sets aside before merging."
+    },
+    {
+      "_key": "79202da8dc06081379cd4b05baadc66c",
+      "reason": "otherWorkerOnPane lists the epics to scan for a worker recorded on the pane."
+    },
+    {
+      "_key": "79e1d7f550da7717319dfa5013d4e0d7",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
+      "_key": "79fd6fccbee32d1c36483cb67dc100f5",
+      "reason": "planMerge returns a MergePlan."
     },
     {
       "_key": "7ac26bcc7f63b1ac74f74240e6c099f5",
@@ -3285,6 +5132,10 @@
       "reason": "Quotes the untracked file's absolute path into the mv command the choose blocker prints, so the user's move of their copy is safe to paste."
     },
     {
+      "_key": "7cc21ac9652127a24fbe37d01d3dd0f5",
+      "reason": "startWorkerServices resolves the compose files from the main checkout only."
+    },
+    {
       "_key": "7dbc2bb9cac7b0492b450ad77ce7d747",
       "reason": "Lets an approval prompt through as an allowed stop, so a covered worker can still ask for approval."
     },
@@ -3295,6 +5146,10 @@
     {
       "_key": "7dda00ad574fda2e14c7f9947fbd289b",
       "reason": "Computes the escalation reasons for an approval. Any reason blocks the approval and sends the manager to ask the user."
+    },
+    {
+      "_key": "7e0be09deb6d5768ca90ad93f1e118eb",
+      "reason": "judgeHandedMerge builds the exact merge command for the refusal hint with handedMergeCommand."
     },
     {
       "_key": "7e245467e460002c12c0a8131573a8d8",
@@ -3325,8 +5180,20 @@
       "reason": "runEpicBoundary passes the config to resolveSkillLists to get the start and end manager skill lists that decide whether the boundary has any work."
     },
     {
+      "_key": "805b589cef7434f39981953a0e5ef73c",
+      "reason": "parseWorkerSecrets is declared to return the WorkerSecretsParse result type."
+    },
+    {
       "_key": "81f2af24ddb6ec3dc09b12cbebf22a29",
       "reason": "Reads the locally modified tracked paths to intersect with the branch's changes."
+    },
+    {
+      "_key": "82558ec9fee43e2d59e26811bf5350e3",
+      "reason": "The project segment is passed through composeSafe so the prefix uses compose's allowed characters."
+    },
+    {
+      "_key": "826935c69a7dcb27d1d41e95d4e0dcc1",
+      "reason": "judgeHandedMerge's git reader is typed as GitRead."
     },
     {
       "_key": "82f4673ec0f2759ccf29696d34a8f281",
@@ -3341,8 +5208,20 @@
       "reason": "Takes the snapshot of the user's untracked and ignored files, using the project prefix and lock-file settings, so it can be compared before and after the commands."
     },
     {
+      "_key": "8363e5541997389fb2fa73564475444b",
+      "reason": "serviceProjects calls firstLine to report the reason when a docker query fails."
+    },
+    {
+      "_key": "83b9f03da515b60f08e170a22e2a1d06",
+      "reason": "removeWorkerServices calls firstLine to record the reason when a volume or network removal fails."
+    },
+    {
       "_key": "83cb7c57db7e2ce7216895c9aeac8046",
       "reason": "Calls putBack in restore() to write each saved copy back to its working-tree path when the set-aside is undone."
+    },
+    {
+      "_key": "8403eae5489336eab47c183a5de60f4e",
+      "reason": "mergeTurnSteps spells the worktree folder with handedMergeFolder for the detach step."
     },
     {
       "_key": "844528f9cbb894b3f43b1a8f5928926f",
@@ -3357,6 +5236,10 @@
       "reason": "Mounts the kept-conversation folder at its container path."
     },
     {
+      "_key": "84e47fb012c7887b34b849f8dbb1bc11",
+      "reason": "launcherEnvNames calls workerRunArgs to include the agent run's docker argument variable names."
+    },
+    {
       "_key": "85770a0b152a767ebec5287d909ed18f",
       "reason": "Drops bookkeeping paths from the dirty-file entries unless they overlap the merge, so the manager's own state files are not reported as user changes."
     },
@@ -3367,6 +5250,10 @@
     {
       "_key": "86d0472f1c022b45c2b02393cb186e29",
       "reason": "resolveVerifyCommand passes the parsed config to resolveConfiguredVerifyCommand to read the verify_command setting."
+    },
+    {
+      "_key": "877c3b78ccddcb366df1c5c5629cbcf5",
+      "reason": "handedMergeCommand spells the worktree folder with handedMergeFolder."
     },
     {
       "_key": "878723034f1dda3ffd5e10c1630817a8",
@@ -3381,8 +5268,28 @@
       "reason": "Finds which user files changed since the snapshot, so the held ones among them can be restored after staging."
     },
     {
+      "_key": "88f08569396ec251b8eefb180ddf749f",
+      "reason": "decideHandedMerge takes a HandedMergeFacts as its parameter."
+    },
+    {
+      "_key": "8913b2d57ac736d4aa953fc0ca0e57c1",
+      "reason": "herdrPaneCloser uses herdrError to read herdr's JSON error output."
+    },
+    {
       "_key": "891a4c012ed857382d3896d8be464469",
       "reason": "workerRunArgs calls containerTranscriptDir to get the kept-conversation folder path, then checks it against the mounts so the herdr state-file env var is set only when that folder is actually mounted."
+    },
+    {
+      "_key": "8971f3a60f4be55ab8c553f4ed7dc2fe",
+      "reason": "planMerge takes a PlanInput as its only parameter."
+    },
+    {
+      "_key": "8af2b4cd999e031b091fa9cf22c7311c",
+      "reason": "workerRuntimeView reads the manager approval flag through resolveManagerApproval."
+    },
+    {
+      "_key": "8b2c3e00a615952cdd3db061e3d0f013",
+      "reason": "decideHandedMerge returns a HandedMergeVerdict."
     },
     {
       "_key": "8b2f56afd34a1903aad507b4af1c4f26",
@@ -3409,8 +5316,32 @@
       "reason": "gatherImageSpec reads the project's settings.json as one source of enabled plugins."
     },
     {
+      "_key": "906ca57231f78df9c4ad424f2906d758",
+      "reason": "servicesOverrideYaml calls yq to quote the worker name written as the started-service label value."
+    },
+    {
+      "_key": "919881301afb636e34250ecda26cd14c",
+      "reason": "pruneWorkerServices takes a PruneServicesRequest as its req parameter."
+    },
+    {
+      "_key": "92a7c5541700389e036d81e51f7c3ef0",
+      "reason": "removeWorkerServices returns the RemoveServicesOutcome type."
+    },
+    {
       "_key": "931f96eace9f86995e57d4c075965668",
       "reason": "Gets the unstaged paths, so a path with both staged and unstaged changes gets its index version saved separately."
+    },
+    {
+      "_key": "93304b4d0a1ed95e69f68ea7be5c6970",
+      "reason": "checkWorkerSecrets expands the credentials folder path through expandSettingPath before stat-ing it."
+    },
+    {
+      "_key": "9356f063e326423507852a756eca2aab",
+      "reason": "launcherEnvNames calls workerInstallArgs to include the install step's docker argument variable names."
+    },
+    {
+      "_key": "9432c77406afb51f1850e0533436d61f",
+      "reason": "planMerge builds its change list as PlanChange entries."
     },
     {
       "_key": "943e7189f2d05d019569db779cc57272",
@@ -3419,6 +5350,14 @@
     {
       "_key": "94b4d605a5a06424663abb86f90f138a",
       "reason": "formatVerifyResult takes a VerifyCommand as its first input, so it can tell a configured run from an unconfigured one."
+    },
+    {
+      "_key": "952a94bbad767d1332f7866a31d01565",
+      "reason": "closeReport formats the CloseResult it is given."
+    },
+    {
+      "_key": "95565c34f7914fd9719431bce018f554",
+      "reason": "parseWorkerServices is declared to return the WorkerServicesParse result type."
     },
     {
       "_key": "963341a5669e406f929dba1dbcac223a",
@@ -3445,6 +5384,10 @@
       "reason": "Confirms the candidate SHA is reachable from the task branch, so a commit that is only on the default branch cannot pass the branch path."
     },
     {
+      "_key": "9997baadf719549a72c1db2e3413da0c",
+      "reason": "launcherEnvNames calls containerTranscriptDir to build the transcript mount used when probing the launcher's arguments."
+    },
+    {
       "_key": "9a64885273a555c467ea4165f89c990c",
       "reason": "workerMounts calls containerTranscriptDir to get the in-container path for the kept-conversation folder, mounted writable so the transcripts persist on the host."
     },
@@ -3453,8 +5396,20 @@
       "reason": "The return type shows that gatherImageSpec returns the ImageSpec together with the missing plugin list."
     },
     {
+      "_key": "9b1444d5222b6433c1c9b56f1abc48d7",
+      "reason": "startWorkerServices generates the override YAML that compose up is run with."
+    },
+    {
       "_key": "9bd0cf4a3e3998003400220fa65f510a",
       "reason": "Requires a non-blank url before a pr-opened record is accepted; a blank url makes the function fall through to null."
+    },
+    {
+      "_key": "9be0da3cc5df6d4a384830d30ff98058",
+      "reason": "The worker name is normalised with composeSafe before it is cut and suffixed to form the project name."
+    },
+    {
+      "_key": "9c5a325ef71b59beb1bb59645d685e6b",
+      "reason": "parseWorkerSecrets uses isJsonObject to require worker_credentials to be an object."
     },
     {
       "_key": "9c93fdaf8a0b36871f1a4175c918d976",
@@ -3469,6 +5424,10 @@
       "reason": "gatherImageSpec validates the worker image setting first, so an invalid setting throws before any spec is built."
     },
     {
+      "_key": "9ee4a4b3ebc99d662f7cc0a03e473c7f",
+      "reason": "closeReport shell-quotes the slug in the finish-worker command it prints."
+    },
+    {
       "_key": "9f84c53bada7c9dfc89e775d89d69db3",
       "reason": "Checks that the git directory is writable; when it is not, every step whose blocked flag comes from the writability check (all but the rebase steps) is marked blocked."
     },
@@ -3479,6 +5438,10 @@
     {
       "_key": "9f996c8ef7b690835ed628e1670fb4d7",
       "reason": "Types the before parameter as the earlier UserFiles snapshot whose files are compared with the current state."
+    },
+    {
+      "_key": "a063693d1c9dddd7acbbd4b6d057b857",
+      "reason": "planMerge calls behindReport to say how far the branch is behind the default branch and whether it conflicts."
     },
     {
       "_key": "a093c6efee2d5f538fcdd3b6bf0b5782",
@@ -3505,6 +5468,10 @@
       "reason": "On the failure path, restores the user's files that changed during the failed run so the failed command does not leave them overwritten."
     },
     {
+      "_key": "a35411de384036f41ccfebab225cee2b",
+      "reason": "judgeHandedMerge resolves the worktree to a real path with realOrNull."
+    },
+    {
       "_key": "a3aaa534202e5af0805fc7bfe81f57d5",
       "reason": "Finds the base branch the pull request targets; a null result sends the function to the missing-base refusal."
     },
@@ -3517,6 +5484,10 @@
       "reason": "Builds the key from the answer's task and stop, so the pending escalation is found for the right stop."
     },
     {
+      "_key": "a5dd4376805d42ea3e7755399bca5b00",
+      "reason": "checkEnvFileText calls reservedEnvReason to refuse an env-file line that sets a reserved name."
+    },
+    {
       "_key": "a5f2ffa51e250e6501a060f5f0890440",
       "reason": "workerProjectSegment gets the path hash from projectLabelFor and keeps its first 8 hex characters as the suffix that makes the folder name unique per project path."
     },
@@ -3525,16 +5496,36 @@
       "reason": "readWorkerToken calls tokenSetupMessage when the file cannot be read, so the user gets the setup instructions in place of a token."
     },
     {
+      "_key": "a85fc8e75aff37942f29692c443388ad",
+      "reason": "closeWorkerPane returns a CloseResult."
+    },
+    {
       "_key": "a93c768644a1b43f0708b57fef024f94",
       "reason": "Return type for the skipped, failed or delivered outcome of the delivery attempt."
+    },
+    {
+      "_key": "aa11f320635bd533dcc5e6b461da876d",
+      "reason": "parseWorkerSecrets calls protectedPathReason to refuse an env file or credentials folder inside the repository or a task worktree."
+    },
+    {
+      "_key": "aa140d3614493df6a4a1067685622b94",
+      "reason": "checkWorkerServices calls isJsonObject to check the depends_on value of a service."
     },
     {
       "_key": "aa3760fb9f6682284475236848f6a15e",
       "reason": "readWorkerToken calls tokenSetupMessage again when the file exists but is blank after trimming, giving the same setup guidance for an empty token."
     },
     {
+      "_key": "aad85ea34de1d9b78653ee9ba9f0db60",
+      "reason": "decideHandedMerge's merge-stop helper returns a HandedMergeVerdict."
+    },
+    {
       "_key": "ac240888d753a7129d5e17b2600a9671",
       "reason": "Extracts the merge command's directory and commit from the raw tool name and input; a null result takes the early exit paths."
+    },
+    {
+      "_key": "ac9c1a6e3be9121d9b6f31f82c941742",
+      "reason": "checkWorkerServices calls isJsonObject to check the services object from the compose config."
     },
     {
       "_key": "ae153776f5bb0361af744d805ba771a8",
@@ -3543,6 +5534,10 @@
     {
       "_key": "aeac1077296bd24d6fa7bb173852825a",
       "reason": "Return type with reachable and a detail string that the caller shows to the user."
+    },
+    {
+      "_key": "aeb71042659e3d89e91bc43645391085",
+      "reason": "checkWorkerServices calls isJsonObject to check each network or volume entry when finding fixed names."
     },
     {
       "_key": "aedc906c83ceb2b38532c2fab3690848",
@@ -3561,6 +5556,10 @@
       "reason": "Declares the return type as either an acquired lock with a release callback or a timeout failure."
     },
     {
+      "_key": "b054b8157142e40bed60ceea6d658686",
+      "reason": "runStepsHoldingServices types its steps array as ServicesHeldStep."
+    },
+    {
       "_key": "b064990f0a394ded344a3b6b923be328",
       "reason": "Deletes any approval file left from an earlier round, because only the user's new answer may settle the stop."
     },
@@ -3569,12 +5568,20 @@
       "reason": "Appends the docker usage and host free lines to the printed output on real, non-dry runs."
     },
     {
+      "_key": "b0b6ca7f3f91145b1ea65c2ad5432606",
+      "reason": "servicesOverrideYaml calls yq to quote each network name a listed service keeps when attaching it."
+    },
+    {
       "_key": "b0c75cb5d03ee732c9437e42072f3d6f",
       "reason": "Finds the project folder below the git top so state paths are matched on the right base."
     },
     {
       "_key": "b1cf18e596d3b238bc8e3c92a52604fd",
       "reason": "Reads the auto-commit record it undoes."
+    },
+    {
+      "_key": "b24d3c34007ed6fd88e41c04bee1f538",
+      "reason": "startWorkerServices derives the maestro-owned network name it returns in the outcome."
     },
     {
       "_key": "b29ed208965b05eead9231e45fcc84ad",
@@ -3597,6 +5604,10 @@
       "reason": "runEpicBoundary calls git for rev-parse HEAD so that the start boundary records the current commit as the base, and only when no base is recorded yet."
     },
     {
+      "_key": "b563e96132a3d9a23d304b6940e45125",
+      "reason": "planMerge calls pathsChangedBetween to list the paths the merge writes, which the merge step is checked against."
+    },
+    {
       "_key": "b57e52ca1fd102059ebac1fb45e7cf80",
       "reason": "Leaves Maestro's state files out of the snapshot."
     },
@@ -3611,6 +5622,10 @@
     {
       "_key": "b71239dd6a801fcb2968651ba3df8aff",
       "reason": "Types the `before` parameter as UserFiles, so the restore reads each saved copy from the snapshot taken before the operation."
+    },
+    {
+      "_key": "b79c93f1ee5dd88e99cca5a88d6deba9",
+      "reason": "closeWorkerPane's refusals use the CloseRefusal reason union."
     },
     {
       "_key": "b7bb54b23491416b0933cea8e974e4c6",
@@ -3645,6 +5660,10 @@
       "reason": "Lets a report that starts with Merge request: count as needing a commit even without a done line, so the check still runs for it."
     },
     {
+      "_key": "bace8492c9ee0480afbea38dd1630e66",
+      "reason": "servicesOverrideYaml calls yq to quote the label key and the project label value for started services."
+    },
+    {
       "_key": "bae97f45116a55fc8e7d6d92e8903e85",
       "reason": "Checks first, before any repair, whether the checkout differs from the snapshot at all; a clean result returns early."
     },
@@ -3661,8 +5680,24 @@
       "reason": "mergeTaskTrackers calls sameEntry a second time to see if ours is unchanged from base, in which case only theirs changed and the theirs entry is taken."
     },
     {
+      "_key": "bc6b4bda4b47c51ebed92126a6c42add",
+      "reason": "checkEnvFileText defaults its reserved-name list to launcherEnvNames()."
+    },
+    {
+      "_key": "bcdee5b36d5e0ad960062c5d1d74ad2c",
+      "reason": "When compose up fails, startWorkerServices stops the services it started so nothing is left running."
+    },
+    {
+      "_key": "bd0ba8dd6a719ddebc01218a4ae847f2",
+      "reason": "pruneWorkerServices calls serviceProjects to list the candidate service projects."
+    },
+    {
       "_key": "bde0e454e7128cb0440251a28c45a647",
       "reason": "Quotes the worktree path and the conflicting files in the rebase-continue step, so the printed add and rebase --continue run in the task's worktree."
+    },
+    {
+      "_key": "bdef3fed4ccfe2ebf0fb63ea950279ce",
+      "reason": "parseWorkerSecrets uses isJsonObject to require the worker_credentials env map to be an object."
     },
     {
       "_key": "be97312563f70f75afc996ec3f4c866c",
@@ -3677,8 +5712,16 @@
       "reason": "Lists the paths the branch changes since its merge base; those become the merge step's written paths, used for its blocked check."
     },
     {
+      "_key": "c13614588115395392ed61fe8dcb4e3e",
+      "reason": "startWorkerServices adds the note saying the services use the main checkout's compose file to its outcome."
+    },
+    {
       "_key": "c16032c5f2d231ccbd85776c0452d52f",
       "reason": "Finds files created during the failed run so they can be reported in the failure result."
+    },
+    {
+      "_key": "c17b2498459802b41b3ebbd5180b346d",
+      "reason": "projectContainers takes the injected docker runner typed as DockerRun."
     },
     {
       "_key": "c1b9f366fcd931d063ef80c751618795",
@@ -3745,6 +5788,14 @@
       "reason": "detectToolchain calls projectPackageDirs to list the root and one-level-down package folders, each of which is scanned for vitest config files."
     },
     {
+      "_key": "c7e62ca53c033206d31b0b753fc4902c",
+      "reason": "judgeHandedMerge hands the gathered facts to decideHandedMerge to get the verdict."
+    },
+    {
+      "_key": "c84aa38681251ba00ef13834bcb66308",
+      "reason": "A failed compose config call is reported with the first line of its error."
+    },
+    {
       "_key": "c851bdacedb9a8022c53d61acaa34afc",
       "reason": "workerRunArgs calls worktreeMountPath to set the env var that tells the worker where its own worktree is, which is where a write refused by the read-only main checkout should go instead."
     },
@@ -3757,12 +5808,20 @@
       "reason": "Return type for the ok, blocked or unreadable result of the writability check."
     },
     {
+      "_key": "c94a43c92d0308ff25b9f491665eba8c",
+      "reason": "pruneWorkerServices calls servicesProjectName to build the project name of each recorded worker for the keep set."
+    },
+    {
       "_key": "ca188610eb38b95809f885ba24c8cb1c",
       "reason": "Declares the return type: ok with the full sha and default branch name, or a failure message."
     },
     {
       "_key": "ca35acb9d3dfd365500553d281905376",
       "reason": "runEpicBoundary names EpicBoundaryResult as its declared return type, so every return path must produce one of its outcomes."
+    },
+    {
+      "_key": "caf8e6965a8b8e17a14250f11055aa1e",
+      "reason": "planMerge builds its steps as PlanStep entries."
     },
     {
       "_key": "cb2c33a0e7db31037eb3342c5455ff31",
@@ -3779,6 +5838,14 @@
     {
       "_key": "cbd90e09fbe1179f7741818b642c1fbb",
       "reason": "Records whether tracked files are clean, which later decides whether a hard reset is safe to run."
+    },
+    {
+      "_key": "cbe27bac18a2369e6e9eed1883ae6736",
+      "reason": "closeWorkerPane's refusal path returns a CloseResult with a not-closed status."
+    },
+    {
+      "_key": "cc53e5dd5bfa5443fb7ee7d80d19cce8",
+      "reason": "protectedPathReason resolves each registered worktree through realOr before the containment test."
     },
     {
       "_key": "ccaa7912a86c923c84ffb218c001fc25",
@@ -3801,12 +5868,24 @@
       "reason": "Converts each path to project-relative and drops those outside the project before matching the host-run patterns."
     },
     {
+      "_key": "cee949dc6951615d0f99af3743349cb0",
+      "reason": "closeWorkerPane calls the injected closer to close the pane."
+    },
+    {
+      "_key": "cf44c0173e7d4dfbcc5850b133cccf3b",
+      "reason": "launcherEnvNames declares the Mount type for the probe mount list it builds."
+    },
+    {
       "_key": "cf5797f9615b6002a15a62835acf33f4",
       "reason": "Declares the key type that identifies the task and stop whose record path is wanted."
     },
     {
       "_key": "d0510458f752d896d6a53a7ab53c7abb",
       "reason": "Normalises the `lock_files` value into the lockFiles field of the returned settings."
+    },
+    {
+      "_key": "d1869f51b7eaa37b89623009ed218a1d",
+      "reason": "otherWorkerOnPane reads each epic's recorded workers to find one on the same pane."
     },
     {
       "_key": "d19e4b55fba8528596582c51161fdd41",
@@ -3817,12 +5896,28 @@
       "reason": "gatherImageSpec detects the project's toolchain from its files and verify command, and this becomes the spec's toolchain."
     },
     {
+      "_key": "d232ba090d0b426d323aa1e2b635758f",
+      "reason": "pruneWorkerServices calls linesOf to read the ids of running worker containers."
+    },
+    {
       "_key": "d257293bc372b5f5ec5b661213d6d2e5",
       "reason": "Records the set of already-changed files before any command runs, as the baseline that changedSince measures against."
     },
     {
+      "_key": "d2800ad41830a89ed1a2d47cb412a6ab",
+      "reason": "judgeHandedMerge parses the tool call into a handed-merge command with parseHandedMerge."
+    },
+    {
+      "_key": "d29b73720d2a17a5f7308b03fde7edd9",
+      "reason": "planMerge calls compareWithBranch to decide whether each dirty file matches the branch's copy (restore) or differs (set-aside)."
+    },
+    {
       "_key": "d35d508dc88031ebd1e69327fb4c46b5",
       "reason": "Blocks a manager approval while an escalation for the same stop is still waiting for the user's answer."
+    },
+    {
+      "_key": "d3a3e2651eeb41dfd1d70de8b1e7e546",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
     {
       "_key": "d3f43aa58d7c0f3ca0777439dd4afa26",
@@ -3845,8 +5940,16 @@
       "reason": "Returns the behind count and whether the base merges cleanly."
     },
     {
+      "_key": "d6605bf3615d0f164044977895bc916f",
+      "reason": "parseWorkerSecrets calls isSettingPath to require each path to be absolute or start with ~/."
+    },
+    {
       "_key": "d6743ca8ec1c8e112194935754361a29",
       "reason": "The before parameter is the snapshot the restore compares the current checkout against and resets to."
+    },
+    {
+      "_key": "d6ae8068b82a9a7ec4a9bc77a7e9ccbe",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
     {
       "_key": "d6f9b4f4e8af93303cf574e9e5f8f052",
@@ -3867,6 +5970,10 @@
     {
       "_key": "d89cef97cdf5bd14e29de438ad626877",
       "reason": "checkTargetCheckout calls originHeadUnsetMessage when no default branch exists, so the refusal tells the user how to set origin/HEAD."
+    },
+    {
+      "_key": "d89e4ec9754b25776682bb88dfdb93cb",
+      "reason": "judgeHandedMerge resolves a real path with realOrNull for the git facts it reads."
     },
     {
       "_key": "d9a66e66f9950f71acaf216894b8f305",
@@ -3897,6 +6004,22 @@
       "reason": "Declares the answer shape the hook passes in, which holds the decision, the answer text and the question."
     },
     {
+      "_key": "ddd3d0181df65ee07e9f9e6364b2933b",
+      "reason": "pruneWorkerServices calls removeWorkerServices to remove a service project that has no recorded or running worker."
+    },
+    {
+      "_key": "de2225be6270a01d60ee064857f88203",
+      "reason": "launcherEnvNames calls envNamesOf on the prepare step's argument list."
+    },
+    {
+      "_key": "e0110cc0b50797f8b3848893e42310fb",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
+      "_key": "e12a1e0b57a85c17877cbb677b251033",
+      "reason": "startWorkerServices takes the StartServicesRequest as its input type."
+    },
+    {
       "_key": "e1594805f58227908ccc439d9dfaedd7",
       "reason": "Copies a file in full, with content, mode or link target, while it fits within the per-file and total byte limits."
     },
@@ -3905,8 +6028,16 @@
       "reason": "Adds outward-git when any recorded git operation is an outward-facing one."
     },
     {
+      "_key": "e2de7e169c8bbf9fdc4a49dea654f93e",
+      "reason": "mergeTurnSteps uses handedMergeCommand for the merge step text."
+    },
+    {
       "_key": "e2ee246988fa63b01b24663b4d2d8792",
       "reason": "Finds the default branch the plan merges into; it is shown in the report header and used by the behind check."
+    },
+    {
+      "_key": "e3916355f4d0358ad55ee2dad0384e71",
+      "reason": "closeReport shell-quotes the worker name in the printed commands."
     },
     {
       "_key": "e3bbb2d1356eef5c6a4b6d7d130c1842",
@@ -3965,8 +6096,20 @@
       "reason": "Declares the input that planTrust reads: runtime, test record, branch tip and the approval state."
     },
     {
+      "_key": "eb6a910ea85f082e77d473d3e0760b5e",
+      "reason": "stopWorkerServices calls projectContainers to list the running containers of the project before stopping them."
+    },
+    {
+      "_key": "ec2f5a8096fff109d3fc4949dac32163",
+      "reason": "servicesOverrideYaml calls yq to quote the maestro-owned network key when declaring it."
+    },
+    {
       "_key": "ec9e961f3d03b1917dc9ba214e190c80",
       "reason": "The declared return type Mount[] is the ordered list that workerRunArgs later turns into docker -v arguments, so the order of the mounts is what decides which path wins."
+    },
+    {
+      "_key": "eca46f1c917118d15691b11656ac5c1f",
+      "reason": "servicesOverrideYaml calls yq to quote the service alias and the maestro-owned network key in the attachment."
     },
     {
       "_key": "ede35826bbb9b346117549acd6b3f5d9",
@@ -3977,8 +6120,20 @@
       "reason": "The annotation types removeImages as the list of images planPrune will remove."
     },
     {
+      "_key": "eead59ee9b178b3ab638a82f2d36259a",
+      "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
       "_key": "eeb2059eab7af51d943a71f965fa60de",
       "reason": "checkTargetCheckout calls currentBranch first so that a detached HEAD, which returns no branch, is refused before anything else is checked."
+    },
+    {
+      "_key": "efbe80121fc3ff8cc1d6ecb8651d5175",
+      "reason": "removeWorkerServices takes the injected DockerRun runner as its docker parameter type."
+    },
+    {
+      "_key": "f0033067a8220d205a32794a2a3ea3e0",
+      "reason": "checkWorkerServices calls isJsonObject to check the top-level networks or volumes object."
     },
     {
       "_key": "f02754a257f6147476c5abffb26c3329",
@@ -3993,12 +6148,20 @@
       "reason": "Normalises each regenerate rule's `paths` so that a rule with no usable paths is dropped."
     },
     {
+      "_key": "f1aecb8613f4e86e4eed9ee9c7c0cd63",
+      "reason": "decideHandedMerge calls changesMerge to refuse a merge when a git setting changes what a plain merge does."
+    },
+    {
       "_key": "f1e97babdcbdcd3c26995240d28fa3be",
       "reason": "gatherImageSpec reads the project's settings.json to collect its enabled plugin ids."
     },
     {
       "_key": "f2bdafb088e17f688c92d16e98e1e7d9",
       "reason": "Lists the current untracked files so the extra ones (not present in the snapshot) can be removed; the files that existed before are kept."
+    },
+    {
+      "_key": "f32de432b8df8a4e379c1b684dae3ebe",
+      "reason": "launcherEnvNames calls envNamesOf on the agent-run argument list."
     },
     {
       "_key": "f3868f17e370b80daeb01e87757e7ce1",
@@ -4011,6 +6174,10 @@
     {
       "_key": "f44343b28572594beda6d51edcaaa3fa",
       "reason": "workerRunArgs calls mountArg on each mount to turn it into the -v argument that docker run receives."
+    },
+    {
+      "_key": "f455a698b23c156d76189f24cb3f82d8",
+      "reason": "containerTranscriptDir derives the project key used in its path via transcriptProjectKey."
     },
     {
       "_key": "f4c3e58f6aa6bd064183922db245168b",
@@ -4063,6 +6230,10 @@
     {
       "_key": "fef41c964d35431f3f6a6e959f2ac58c",
       "reason": "Resolves the given rev to a full commit id, which the ancestor test and the verdict both use."
+    },
+    {
+      "_key": "ff3b323f3c971ef35dd9060b96d35088",
+      "reason": "serviceProjects calls linesOf to split each docker query's stdout into names."
     },
     {
       "_key": "ff9a95c8310ebac3bd23c009501bd96f",

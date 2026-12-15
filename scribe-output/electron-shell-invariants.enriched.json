@@ -102,6 +102,25 @@
       "hash_seen": "dbd2e029900e313d6ca10641ee217f64cd7ff58fc4e93d2efb674a319958e346"
     },
     {
+      "_key": "35896d7bfaee80d8cb7608740746a630",
+      "purpose": "Maps a handler's projectScoped flag to the open project root, or undefined for the machine-wide store.",
+      "inputs": [
+        "projectScoped: true when the handler wants project-scoped data"
+      ],
+      "outputs": [
+        "string root when a project is open and scoped, else undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc",
+        "project-root",
+        "main-process"
+      ],
+      "sig_seen": "function scopedRoot(projectScoped?: boolean): string | undefined",
+      "hash_seen": "642a2e7d3848f4fa206774fad8ad6c7abc587c60755d55c5540694a77b63bc39"
+    },
+    {
       "_key": "359962e5b6d472a6f9be197a96f4d449",
       "purpose": "Runs after a project switch in main: broadcasts project:changed, retargets log and task tails, restarts the config watch, clears outstanding run previews and ends live pane sessions rather than re-pointing them.",
       "inputs": [
@@ -385,21 +404,20 @@
       "purpose": "Registers every ipcMain handler: thin adapters that read the current project root and call into src/core, including the per-setting data:/project:...:set pairs (287 adds worker-services, which re-validates with parseWorkerServices and saves only the worker-services slice).",
       "inputs": [],
       "outputs": [
-        "side effect: ipcMain handlers for every IPC channel"
+        "void: side effect of registering ipcMain handlers and starting the config watch and stale-session sweep"
       ],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "workers-and-landing",
-        "installing-maestro"
+        "log-view",
+        "task-queue"
       ],
       "document_ref": null,
       "tags": [
-        "main-process",
         "ipc",
-        "adapter"
+        "main-process",
+        "project-switch"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "7c65d0ff32d94e2a98498062033a42a4b271e5cefccc7fbe5098d9173b2d6d00"
+      "hash_seen": "dffd9ad3a61c166ef9adf82846d0b8ba8dfb05bfecc07aad61bd6d02f5f92265"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",
@@ -454,6 +472,25 @@
       "hash_seen": "b5a475e2a87972163815bc8f205efb04de62c6a7587e37cb034a9a2b9c69a98f"
     },
     {
+      "_key": "f147cbd907823a1e6374c4b25b87df3f",
+      "purpose": "Returns the open project root, or throws 'No project is open.', the single place IPC handlers get that error from.",
+      "inputs": [
+        "viewingRoot: optional root the viewer is looking at, resolved before falling back to the open project"
+      ],
+      "outputs": [
+        "string: absolute project root path (throws when none)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc",
+        "project-root",
+        "main-process"
+      ],
+      "sig_seen": "function requireProjectRoot(viewingRoot?: string): string",
+      "hash_seen": "b56dbe6db40d8a59fc6d14f50ae5e3c569ac38abdbddf128483f9a4da6e4dd69"
+    },
+    {
       "_key": "f91751e9b3f6a10228edd3369a5d951d",
       "purpose": "Locates the bundled Maestro subagents directory: env override, then the packaged app's unpacked resources beside app.asar, then a search up from the app path in a repo checkout.",
       "inputs": [],
@@ -470,5 +507,626 @@
       "hash_seen": "cdea552595a2d0e8e6b8bbc55ed60c05dbd478a093aceb9c7b9a62dc933d9d57"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "_key": "00ebd11393363bef35fc7984ab74f57a",
+      "reason": "registerIpc handler at line 1229 reads bundledAgentsDir to locate the bundled agents for its channel."
+    },
+    {
+      "_key": "02cc5828bcd520e7271f54293c8b4e8a",
+      "reason": "registerIpc handler at line 1224 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "03c144589097c33c4c545a4c4b7d6f91",
+      "reason": "registerIpc handler at line 1270 reads allowedProjectRoots to validate a project root it is about to act on."
+    },
+    {
+      "_key": "049625eb754f63c718b0b7c4dac6a290",
+      "reason": "registerIpc handler at line 795 is typed by the WorkerPruneResult shape in its reply."
+    },
+    {
+      "_key": "04da7f0525c11a97eb816bcddbf7bdce",
+      "reason": "registerIpc handler at line 1235 reads bundledAgentsDir to locate bundled agents for its channel."
+    },
+    {
+      "_key": "08c2963ce27dee99b6558a577f2f765a",
+      "reason": "registerIpc handler at line 1256 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "0a140163fc6ac2e45e201d960c1a218e",
+      "reason": "registerIpc handler at line 1267 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "0bafb0dcca0a2df8a774c197ef60b6df",
+      "reason": "registerIpc handler at line 743 is typed by WorkerServicesData in its worker-services channel."
+    },
+    {
+      "_key": "0eee0a5327a7be3caf2e52ec65b9f8ba",
+      "reason": "registerIpc handler at line 1056 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "11cc5282a2a88e0a512c9bd2e14bdfbf",
+      "reason": "registerIpc handler at line 1229 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "175e7bdfd15f4ce8c2b7061cbcdebdc2",
+      "reason": "registerIpc handler at line 1283 starts the task tail for the task-queue channel."
+    },
+    {
+      "_key": "17a3bb1fddb61cd7f06100237c315a38",
+      "reason": "registerIpc handler at line 717 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "17b90ec14953799c659a63e3a4388aca",
+      "reason": "registerIpc handler at line 1530 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "17f0c321eae1b88d495fa147e15bf2f4",
+      "reason": "registerIpc handler at line 744 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "1908879e872a02c27d64670cc46e9c58",
+      "reason": "registerIpc handler at line 631 calls skillMapForSeed to build the skill map for its channel."
+    },
+    {
+      "_key": "193e38934aaff43be1790138719ba22b",
+      "reason": "registerIpc handler at line 1105 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "19a6d110cc378a1d0d474b9c357474f2",
+      "reason": "registerIpc handler at line 716 is typed by WorkerRuntimeData in its worker-runtime channel."
+    },
+    {
+      "_key": "1c3c963ac6cfd354ce45c902ba201682",
+      "reason": "registerIpc handler at line 800 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "1dcd80b1392ec74eddbef7a3b9cf7a8a",
+      "reason": "registerIpc handler at line 1242 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "1e320f8426ccb6aa6ac169e0a68c8b5a",
+      "reason": "registerIpc handler at line 1170 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "1eab5db911b14caff504f4cebb020db5",
+      "reason": "registerIpc handler at line 977 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "1ef5c0fb2401e00267d978f101b7e6a3",
+      "reason": "registerIpc handler at line 1242 reads bundledPluginVersion for its plugin channel."
+    },
+    {
+      "_key": "1f5d172d9699b10ef48953a8c7c07e33",
+      "reason": "registerIpc handler at line 1165 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "228dc4d3c17755659cfff3c2adf42b0b",
+      "reason": "registerIpc handler at line 1049 calls channelsViewFor to build the channels view for its channel."
+    },
+    {
+      "_key": "231de2a99368ae8b7a91845872ecaee5",
+      "reason": "registerIpc handler at line 1566 starts the log tail for its channel."
+    },
+    {
+      "_key": "2458ba9e9c99592020fd908d39091667",
+      "reason": "registerIpc handler at line 1405 reads bundledPluginDir to locate the bundled plugin for its channel."
+    },
+    {
+      "_key": "25bd8f20cda4baeddd96ba87fb541e1c",
+      "reason": "registerIpc handler at line 589 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "2631a3fbb9bffb4521c77a62e8a044b2",
+      "reason": "registerIpc handler at line 976 is typed by WorkerRuntimeData in its worker-runtime channel."
+    },
+    {
+      "_key": "27c5542d51e7840238cd04b564cfbd0d",
+      "reason": "registerIpc handler at line 1573 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "28d6a5ace89c5f4a5f76cd3d3c9619e1",
+      "reason": "registerIpc handler at line 791 is typed by WorkerLauncherResult in its launcher reply."
+    },
+    {
+      "_key": "2b5d8c0584f3f289988a4a58f410b1df",
+      "reason": "registerIpc handler at line 1352 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "2d346a047c031c048a59737d82a1cfcb",
+      "reason": "registerIpc handler at line 1055 is typed by ManagerPlainQuestionsData in its manager channel."
+    },
+    {
+      "_key": "2fb0892a0f4c51269221770fac06784b",
+      "reason": "registerIpc handler at line 1492 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "335506eb18c7a327632516aa4c6b4df2",
+      "reason": "registerIpc handler at line 651 calls skillMapForSeed to build the skill map for its channel."
+    },
+    {
+      "_key": "33d43adff643c43deb7da5a675591463",
+      "reason": "registerIpc handler at line 643 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "34d0dfd1fadd84b2a6c5f71f5569528b",
+      "reason": "registerIpc handler at line 701 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "3862010783fb9651224e77ae0bd84ac3",
+      "reason": "registerIpc handler at line 1560 starts the log tail for its channel."
+    },
+    {
+      "_key": "3bf5e0d322fc1da8e82d98a94bb8b923",
+      "reason": "registerIpc handler at line 763 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "3d5ccf760579e4d6f1c2e268e69ea854",
+      "reason": "registerIpc handler at line 770 is typed by ManagerChannelsData in its manager channel."
+    },
+    {
+      "_key": "3e6cc8c9e1d669bf91e80dc77c64cd72",
+      "reason": "registerIpc handler at line 836 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "41a913815baa92225ebe08d1653a2ce2",
+      "reason": "registerIpc handler at line 1204 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "428cfffaf0f14c3b62c5ad3433340cb1",
+      "reason": "registerIpc handler at line 813 calls resolveProjectRoot to resolve the viewing root for its channel."
+    },
+    {
+      "_key": "447adef78fedd0bca37021222a0346ea",
+      "reason": "registerIpc handler at line 934 is typed by WorkerSecretsData in its worker-secrets channel."
+    },
+    {
+      "_key": "46a7c3bbc9866efad27af32352dbd706",
+      "reason": "registerIpc handler at line 777 is typed by ManagerPlainQuestionsData in its manager channel."
+    },
+    {
+      "_key": "4c0e00f231ee655a0b2747b3e3d640c1",
+      "reason": "registerIpc handler at line 1042 is typed by ManagerChannelsData in its manager channel."
+    },
+    {
+      "_key": "4e8c459b14f00d9f772be7a362a1babc",
+      "reason": "registerIpc handler at line 1338 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "4ee6371bb94279ab7eac047725f11215",
+      "reason": "registerIpc handler at line 1254 reads bundledPluginVersion for its plugin channel."
+    },
+    {
+      "_key": "503db17b9ab98e19c5841a737d90704d",
+      "reason": "registerIpc handler at line 708 is typed by WorkerModelData in its worker-model channel."
+    },
+    {
+      "_key": "51acd274e163899e24493e1ccfeca63a",
+      "reason": "registerIpc handler at line 935 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "51e5285aa87b29a42acad9204645926e",
+      "reason": "scopedRoot calls currentRoot() at line 450 to read the open project root for project-scoped handlers."
+    },
+    {
+      "_key": "52b33cff1c3492613453d00ebecb64c7",
+      "reason": "registerIpc handler at line 575 is typed by ProjectState in its project-pick channel."
+    },
+    {
+      "_key": "5767f960d3fa447adb2bee6e02347a13",
+      "reason": "registerIpc handler at line 731 is typed by WorkerSecretsData in its worker-secrets channel."
+    },
+    {
+      "_key": "596576d538121316803b87b3b3b2ae47",
+      "reason": "registerIpc handler at line 1084 is typed by ProjectTagsData in its project-tags channel."
+    },
+    {
+      "_key": "59f902963f9d8fb7b2e0b3abc5a3a38d",
+      "reason": "registerIpc handler at line 1391 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "5b78d12e7248bb0e212e8e5aed312cd4",
+      "reason": "registerIpc handler at line 1557 calls worktreeTabsFor for the worktree-log channel, keyed by its own worktree root."
+    },
+    {
+      "_key": "60eecff2a2051e1a1d512caddf18a6ef",
+      "reason": "registerIpc handler at line 1091 calls applyProjectTagsSet to save the project-tags slice."
+    },
+    {
+      "_key": "62be002c13646d83c67ede127ca5b2b6",
+      "reason": "registerIpc handler at line 584 calls announce to broadcast the project change after opening."
+    },
+    {
+      "_key": "69272bcc194d6014bf6716f566b245da",
+      "reason": "registerIpc handler at line 963 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "6a551415ed29b0c0134d622d9da22f1b",
+      "reason": "registerIpc handler at line 773 calls channelsViewFor to build the channels view for its channel."
+    },
+    {
+      "_key": "6ce9801b0186fcc9ca1049d658c33000",
+      "reason": "registerIpc handler at line 1503 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "6f0e7f17a7b7f3c87decadce884c6777",
+      "reason": "registerIpc handler at line 1003 is typed by OpenClosedManagersData in its manager channel."
+    },
+    {
+      "_key": "6f57abb01e8e05c94918aab1d53ef699",
+      "reason": "registerIpc handler at line 866 is typed by SaveInput in its save channel."
+    },
+    {
+      "_key": "708349208f073b87c265ba3f2e1e052a",
+      "reason": "registerIpc handler at line 1496 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "72df77fcdd625db931da66c1241f04db",
+      "reason": "registerIpc handler at line 860 calls maestroAppDocsDirs to list the docs directories for its channel."
+    },
+    {
+      "_key": "7448360c34a4181216761ccd6c25ac8c",
+      "reason": "registerIpc handler at line 1261 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "77aa05eb1a1fe478565d42a87aeb4c16",
+      "reason": "registerIpc handler at line 790 is typed by WorkerLauncherResult in its launcher reply."
+    },
+    {
+      "_key": "79ca1d93a3c60e4b787487c48caf82be",
+      "reason": "registerIpc handler at line 1068 calls applyProjectTagsSet to save the project-tags slice."
+    },
+    {
+      "_key": "7a7d3e48d5801d694cded58151325177",
+      "reason": "registerIpc handler at line 632 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "7bdbcb727edb9cdb863590fbcae33961",
+      "reason": "registerIpc handler at line 909 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "7c8a4e113b8bffa4740f8469c51e6023",
+      "reason": "registerIpc handler at line 784 is typed by WorkerReadinessData in its worker-readiness channel."
+    },
+    {
+      "_key": "7d561b5cc085c21acf6e45b5abb6ab9f",
+      "reason": "registerIpc handler at line 910 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "7ec11fa02e0685aee53ecbec49a0afa1",
+      "reason": "registerIpc handler at line 762 is typed by ManagerSpawnData in its manager-spawn channel."
+    },
+    {
+      "_key": "7f71f9d8622333678682527274addc11",
+      "reason": "registerIpc handler at line 563 calls sweepAndRefresh at app start to clear stale sessions before any window subscribes."
+    },
+    {
+      "_key": "814929e0f8be46d7045f14d280333a48",
+      "reason": "registerIpc handler at line 755 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "817a09d88d5ed12e0ff6acefcb3a813a",
+      "reason": "requireProjectRoot calls resolveProjectRoot at line 439 to turn the viewing root into a project root before checking it is set."
+    },
+    {
+      "_key": "85606c7966555127d1a93c3c8665633b",
+      "reason": "registerIpc handler at line 629 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "88e77ff4dc2b995d358541fcdb654de9",
+      "reason": "registerIpc handler at line 585 calls announce to broadcast the project change after forgetting."
+    },
+    {
+      "_key": "89707650110dcd685db31943cda05144",
+      "reason": "registerIpc handler at line 724 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "8ae9af8a2d6240700867863c7ff3673c",
+      "reason": "registerIpc handler at line 1312 reads bundledAgentsDir to locate bundled agents for its channel."
+    },
+    {
+      "_key": "8b29362d4f4c5a02b8130fdfe8cf8161",
+      "reason": "registerIpc handler at line 1161 calls resolveProjectRoot to resolve the viewing root for its channel."
+    },
+    {
+      "_key": "8bb4fd53518419563689846226da4ff8",
+      "reason": "registerIpc handler at line 1209 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "8bf019462c19757be2ae24138d0f9659",
+      "reason": "registerIpc handler at line 1286 calls stopTaskTail to stop the task tail on a project switch."
+    },
+    {
+      "_key": "8dbc763b94a06a7efb34d9a323b01273",
+      "reason": "registerIpc handler at line 845 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "8e3af28d8baaea9e075d44ebd1d0fb9c",
+      "reason": "registerIpc handler at line 1323 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "8ea49b6da7be25d25c335667f4d85d9e",
+      "reason": "registerIpc handler at line 1346 calls resolveProjectRoot to resolve the viewing root for its channel."
+    },
+    {
+      "_key": "923a658bf0b4637ef02bb9c62775f963",
+      "reason": "registerIpc handler at line 1182 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "93bcfd0e0ecfe0d41b0d0ebf777daa69",
+      "reason": "registerIpc handler at line 602 reads bundledAgentsDir to locate bundled agents for its channel."
+    },
+    {
+      "_key": "96837d11c66a638391d222814f79344d",
+      "reason": "registerIpc handler at line 1085 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "968900b568eb11bce5607a2c62313fa7",
+      "reason": "registerIpc handler at line 1004 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "9888bac8e8d2a919d5b0e0972858362a",
+      "reason": "registerIpc handler at line 1242 reads bundledAgentsDir to locate bundled agents for its channel."
+    },
+    {
+      "_key": "98c1ad5725ae98ac1f567ea092f54723",
+      "reason": "registerIpc handler at line 1254 reads bundledAgentsDir to locate bundled agents for its channel."
+    },
+    {
+      "_key": "995332995863ed545293907218f57c93",
+      "reason": "registerIpc handler at line 1276 calls sweepAndRefresh to refresh stale sessions."
+    },
+    {
+      "_key": "9bd6a905c2f3a783b7c8c8e5b249620e",
+      "reason": "registerIpc handler at line 1366 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "9d009ee572c2869dca4c6d43a4ec71c8",
+      "reason": "registerIpc handler at line 1043 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "9e6e5ab18b34bdbef21dbefd8fda45ac",
+      "reason": "registerIpc handler at line 962 is typed by WorkerServicesData in its worker-services channel."
+    },
+    {
+      "_key": "9ea67efc6b0809dc15d1b57e05c23a7b",
+      "reason": "registerIpc handler at line 693 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "a05b8e9f1c38a6b11340be6e4c6fd426",
+      "reason": "registerIpc handler at line 1312 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "a2b150981e21979f7ec768fa3e5f7331",
+      "reason": "registerIpc handler at line 835 is typed by DocsData in its docs channel."
+    },
+    {
+      "_key": "a47a3c1a830a06f0efd1db5a0ca4783f",
+      "reason": "registerIpc handler at line 570 calls restartConfigWatch so the maestro.json watcher follows the restored project."
+    },
+    {
+      "_key": "a7c07fa4386e9dafe85aa97e41bf728c",
+      "reason": "registerIpc handler at line 1272 reads allowedProjectRoots to validate a project root it is about to act on."
+    },
+    {
+      "_key": "ab2639e02020229590a9c64091ff181b",
+      "reason": "registerIpc handler at line 918 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "ad3c1812bd5ba7341ba6350f349489d5",
+      "reason": "registerIpc handler at line 1266 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "ad50d67c539efc12eed066b7887b7f41",
+      "reason": "registerIpc handler at line 799 is typed by WorkerLauncherResult in its launcher reply."
+    },
+    {
+      "_key": "ad758e65c69d9b25571e5e00c44c8286",
+      "reason": "registerIpc handler at line 649 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "b685a1e0167b478c65faf4ea1ab0cbc6",
+      "reason": "registerIpc handler at line 1555 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "b764026de776cc8182170c17ad07c065",
+      "reason": "registerIpc handler at line 778 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "b91cde17080195ba49f096eb15a09382",
+      "reason": "registerIpc handler at line 588 is typed by WorkflowsData in its workflows channel."
+    },
+    {
+      "_key": "bbfda9fd99fdd8fd0874e53db7dced8d",
+      "reason": "registerIpc handler at line 1067 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "bd455dc9e7852a538daaf12c44012e55",
+      "reason": "registerIpc handler at line 1235 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "bdee217048b7139e7594e07a8f753a36",
+      "reason": "registerIpc handler at line 796 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "bfe80a888882f21ae8ab2fd92d7d3b0d",
+      "reason": "registerIpc handler at line 1023 is typed by ManagerSpawnData in its manager-spawn channel."
+    },
+    {
+      "_key": "c1161af5b894ef82cae0665767923108",
+      "reason": "registerIpc handler at line 573 is typed by ProjectState in its project-get channel."
+    },
+    {
+      "_key": "c16511c0c4d12ec55291a25cbc3af81c",
+      "reason": "registerIpc handler at line 754 is typed by OpenClosedManagersData in its manager channel."
+    },
+    {
+      "_key": "c1dea6954a4350888f80c22524757008",
+      "reason": "registerIpc handler at line 684 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "c46ca4601ea1db938c7e3562e0185cad",
+      "reason": "registerIpc handler at line 1274 reads allowedProjectRoots to validate a project root it is about to act on."
+    },
+    {
+      "_key": "c49c6a0fe42e0b41558455ccdae11731",
+      "reason": "registerIpc handler at line 732 is typed by WorkerSecretsData in its worker-secrets channel."
+    },
+    {
+      "_key": "c71ebec4b3b58f95a1e4cf17b619f885",
+      "reason": "registerIpc handler at line 1441 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "c7705bde8022823696d0aebbe83b8a7e",
+      "reason": "registerIpc handler at line 1224 reads bundledAgentsDir to locate bundled agents for its channel."
+    },
+    {
+      "_key": "c7d670422b05064ec6fb214c421128a2",
+      "reason": "registerIpc handler at line 818 reads bundledAgentsDir to locate bundled agents for its channel."
+    },
+    {
+      "_key": "caa81b3740856a59da5ba8bb66751421",
+      "reason": "registerIpc handler at line 718 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "cc20c817c24e7b62a4996f988ef6f9f1",
+      "reason": "registerIpc handler at line 1333 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "cd7036a92e5f98b31b75743082d36599",
+      "reason": "registerIpc handler at line 898 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "d014330c97148f47e6c96b264acdf65c",
+      "reason": "registerIpc handler at line 584 is typed by ProjectState in its project-open channel."
+    },
+    {
+      "_key": "d2e4163cc71438b32852afe8a7680086",
+      "reason": "registerIpc handler at line 1431 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "d31751d7106ea8d56aaa3bba4192c13e",
+      "reason": "registerIpc handler at line 771 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "d3521731d2ee18e3a1cdfa9836c744c7",
+      "reason": "registerIpc handler at line 585 is typed by ProjectState in its project-forget channel."
+    },
+    {
+      "_key": "d4756bf5239402e25667cd5f3781d65f",
+      "reason": "registerIpc handler at line 709 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "d6344e48a9a7888a90828a5871f986fd",
+      "reason": "registerIpc handler at line 733 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "d81143a0665654037ff62d9396f0a784",
+      "reason": "registerIpc handler at line 792 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "d8db8466b467243a8ed7581c42d9aa1f",
+      "reason": "registerIpc handler at line 1542 calls startTail to start the log tail for its channel."
+    },
+    {
+      "_key": "da4ce380e441f9f5836cbf1195c90f74",
+      "reason": "registerIpc handler at line 723 is typed by WorkerImageData in its worker-image channel."
+    },
+    {
+      "_key": "da8e844febc4a0cbcd81036d532102f1",
+      "reason": "registerIpc handler at line 1268 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "dfba99ab50afb3e494db72d2ede7c04c",
+      "reason": "registerIpc handler at line 655 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "e35c0f247fbd5ec3e26258c5645e3bb6",
+      "reason": "registerIpc handler at line 654 is typed by RulesData in its rules channel."
+    },
+    {
+      "_key": "e3b6070cc8ce9627f2e4d2f6e542f4b1",
+      "reason": "registerIpc handler at line 682 is typed by ProjectTagsData in its project-tags channel."
+    },
+    {
+      "_key": "e4af1d3217241effde61b5df53139b3d",
+      "reason": "registerIpc handler at line 692 is typed by SkillListsData in its skill-lists channel."
+    },
+    {
+      "_key": "e98561a811a1cb515388c4e1d76e551b",
+      "reason": "registerIpc handler at line 1551 calls stopTail to stop the log tail on a project switch."
+    },
+    {
+      "_key": "ea0a8f0f7f74d0dfed966ba02c6076a2",
+      "reason": "registerIpc handler at line 1311 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "ea17199e6b38539394c457f11adaed69",
+      "reason": "registerIpc handler at line 700 is typed by TaskRoutingData in its task-routing channel."
+    },
+    {
+      "_key": "eb37bc9ac5436df990dde8ac20679320",
+      "reason": "registerIpc handler at line 1296 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "ebeb0ae3931f96578b02d6c48e180b69",
+      "reason": "registerIpc handler at line 1120 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "ee1b7df5a3583376b28327d15fd70933",
+      "reason": "registerIpc handler at line 867 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "ee34ca6a408c7a5d12014ef82d961d46",
+      "reason": "registerIpc handler at line 1115 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "ee6eadd76277b9c46878d38f6e35a9b4",
+      "reason": "registerIpc handler at line 880 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "ee852df6e95c0f0bd2d61d62154461c4",
+      "reason": "registerIpc handler at line 1213 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "ef18cd1e6adb80376791e1a8389e44f9",
+      "reason": "registerIpc handler at line 812 is typed by ToolsData in its tools channel."
+    },
+    {
+      "_key": "f1ee40c32684c2113b9d259659b60f57",
+      "reason": "registerIpc handler at line 1024 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "f2695c0d5bc3cd62c8f736f388cba2e7",
+      "reason": "registerIpc handler at line 1444 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "f3495f20b49f0057951cb9f599f7a38e",
+      "reason": "registerIpc handler at line 917 is typed by WorkerImageData in its worker-image channel."
+    },
+    {
+      "_key": "f375f5cef0369fc3775e3ece24dab4e2",
+      "reason": "registerIpc handler at line 1177 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "f4ce1fcc95ffae64187d10e7cd2f9ec4",
+      "reason": "registerIpc handler at line 1099 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "f58c15698df900e66f3a74da5fbf024c",
+      "reason": "registerIpc handler at line 1545 calls stopTail to stop the log tail on a project switch."
+    },
+    {
+      "_key": "f645ecf31c5af2119ebbf63991273bc6",
+      "reason": "registerIpc handler at line 581 calls announce to broadcast the project change after picking."
+    },
+    {
+      "_key": "f7c798b473681586adc8872233e3ab31",
+      "reason": "registerIpc handler at line 854 calls maestroAppDocsDirs to list the docs directories for its channel."
+    },
+    {
+      "_key": "f83a0198ae805731f475c14666b1e153",
+      "reason": "registerIpc handler at line 1292 calls stopTaskTail to stop the task tail on a project switch."
+    }
+  ]
 }

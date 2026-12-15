@@ -125,19 +125,20 @@
       "_key": "5490cdbc11ca566a6d3b33562e77d45a",
       "purpose": "Produces a SHA-256 fingerprint of an agent file's body, computed over the text returned by bodyForHashing so that the fork's own name and description do not change the hash.",
       "inputs": [
-        "contents: the full text of an agent file"
+        "contents: full text of an agent .md file"
       ],
       "outputs": [
-        "hex SHA-256 digest string"
+        "string: hex SHA-256 of the normalised body"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "template-sync",
-        "provenance"
+        "fork",
+        "hash",
+        "sync"
       ],
       "sig_seen": "function hashAgentBody(contents: string): string",
-      "hash_seen": "5387eb50c8a56ee22a68620f158b0aa45c1064dc285ed69dfabe65daa1f85939"
+      "hash_seen": "051e9e5b0be4d4c73e7185092f80f34d1712672c551b04bae37269c1903da08e"
     },
     {
       "_key": "7580424d53b346363a42aa32bbd6d6dc",
@@ -343,6 +344,10 @@
     {
       "_key": "052ad00dd9e8c0e2447f4c8ea5467512",
       "reason": "syncProjectHandoffs calls readConfig to read the project's maestro.json."
+    },
+    {
+      "_key": "069255cbc5382571b6d509b40773c7cb",
+      "reason": "hashAgentBody calls sha256 over bodyForHashing(contents) at line 155, so the fingerprint is taken only over the normalised body."
     },
     {
       "_key": "0975466641473aff34a060a2b0ab64ab",

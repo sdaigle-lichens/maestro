@@ -1,10 +1,10 @@
 ---
 name: tools-view
-description: "The desktop app's machine and project read-outs and global settings: /tools (plugins, marketplaces, usage stats, curated tools, rules), /skills and /templates. Use when changing those routes, a components/tabs/*.tsx file, the project selector, ccusage.ts, curated.ts or commands.ts, or when a tab is empty, shows the wrong project, or usage stats won't run."
+description: "The desktop app's machine and project read-outs: /tools (plugins, marketplaces, usage stats, curated tools, rules), /skills and /templates. Use when changing those routes, a components/tabs/*.tsx file, ccusage.ts, curated.ts or commands.ts, or a tab is empty, wrong or won't run."
 metadata:
   type: concept-skill
-  version: "1.0"
-  last-update: d177e2217e8334b71f87b43ceea1cae896540c62
+  version: "1.1"
+  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
 ---
 
 # Tools, Skills and Templates views

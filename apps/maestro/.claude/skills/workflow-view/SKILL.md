@@ -1,10 +1,10 @@
 ---
 name: workflow-view
-description: "Explains how the /workflows view in the Maestro desktop app is built end-to-end: the React Flow canvas (workflow-canvas.tsx), the left agents/skills pane and top workflow selector, and how the diagram maps to the MaestroConfigV3 model written to .claude/maestro.json. Use when the user is working inside apps/maestro and asks how the workflow view/canvas works, how nodes and edges map to maestro.json, how the success vs condition paths are built, how workflow instances and per-instance skills work, why a duplicate-agent-type banner is showing and what the instance picker's fork-an-agent affordance does about it (`041`), or why a workflow change isn't reaching the config."
+description: "How the desktop app's /workflows view works: the React Flow canvas, agents and skills pane, workflow selector, and how nodes, edges, success and condition paths and instances map to maestro.json. Use when changing the canvas, a duplicate-agent banner shows, or a change doesn't reach the config."
 metadata:
   type: concept-skill
-  version: "2.4"
-  last-update: 58bc5d0a869207ee3d4159fe3b574951dd4e3aac
+  version: "2.5"
+  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
 ---
 
 # Workflow View
