@@ -453,6 +453,10 @@ describe("the claude bridge across the process boundary", () => {
       .map((f) => path.relative(appRoot, f))
       .sort();
     expect(spawners).toEqual([
+      // `316`: real-shell glob/brace expansion of a script word: argv only, `/bin/bash --norc --noprofile` /
+      // `/bin/zsh -f` (a `PATH` lookup only where `/bin` has none), no user rc files (`zsh -f` still reads the
+      // system `/etc/zshenv`), minimal env, 2 s timeout, results capped at 64 words.
+      "src/core/approval-guard.ts",
       "src/core/ccusage.ts", //     usage stats — token-gated, previewed, version-pinned
       "src/core/claude-run.ts", //  the bridge — token-gated
       "src/core/discovery.ts", //   `vibe-rules list`

@@ -4399,6 +4399,7 @@ ${prune}
 }
 
 // src/core/approval-guard.ts
+var import_node_child_process3 = require("node:child_process");
 var import_node_fs25 = __toESM(require("node:fs"), 1);
 var import_node_path25 = __toESM(require("node:path"), 1);
 
@@ -4726,6 +4727,9 @@ var JS_ESCAPES = {
 JS_ESCAPES[TICK] = TICK;
 
 // src/core/shell-commands.ts
+var PARAMETER = /[A-Za-z_{0-9@*#?$!-]/;
+var OPENS = /^(?:\{|while|until|if|for|case|select)$/;
+var CLOSES = /^(?:\}|done|fi|esac)$/;
 var isProgramText = (word) => /[\s(]/.test(word);
 function inlineProgramText(command, args) {
   const sources = [...command.piped, ...command.substituted];
@@ -4741,15 +4745,35 @@ function shellCommands(text2) {
   return out;
 }
 function read(text2, start, closer, out) {
-  const fresh = (piped = []) => ({
+  const fresh = (piped = [], pipedIn = false) => ({
     words: [],
     inputs: [],
     heredocs: [],
     piped,
-    substituted: []
+    substituted: [],
+    outputs: [],
+    pipedIn,
+    substitutedWords: [],
+    parameterWords: [],
+    decodedWords: []
   });
   let command = fresh();
   let word = null;
+  let wordSubstituted = false;
+  let wordParameter = false;
+  let wordDecoded = false;
+  let pendingPipe = false;
+  let groups = 0;
+  const fedGroups = [];
+  const feeding = () => pendingPipe || fedGroups.length > 0;
+  const open = () => {
+    groups += 1;
+    if (command.pipedIn) fedGroups.push(groups);
+  };
+  const close = () => {
+    if (fedGroups.at(-1) === groups) fedGroups.pop();
+    groups = Math.max(0, groups - 1);
+  };
   let redirect = "";
   let waiting = [];
   let depth = 0;
@@ -4759,11 +4783,19 @@ function read(text2, start, closer, out) {
   };
   const endWord = () => {
     if (word === null) return;
+    if (wordParameter) command.parameterWords?.push(word);
+    if (wordDecoded) command.decodedWords?.push(word);
+    wordParameter = false;
+    wordDecoded = false;
     if (redirect === "in") command.inputs.push(word);
     else if (redirect === "here") command.heredocs.push(word);
     else if (redirect === "doc") waiting.push({ delimiter: word, command });
-    else if (redirect === "") command.words.push(word);
+    else if (redirect === "") {
+      command.words.push(word);
+      if (wordSubstituted) command.substitutedWords?.push(word);
+    } else if (redirect === "out") command.outputs?.push(word);
     word = null;
+    wordSubstituted = false;
     redirect = "";
   };
   const endCommand = (pipe = false) => {
@@ -4771,11 +4803,18 @@ function read(text2, start, closer, out) {
     redirect = "";
     const used = command.words.length || command.inputs.length || command.heredocs.length;
     const waited = waiting.some((w) => w.command === command);
-    if (used || waited) out.push(command);
-    command = fresh(pipe && (used || waited) ? [...command.piped, command] : []);
+    if (used || waited) {
+      out.push(command);
+      const first = command.words[0] ?? "";
+      if (OPENS.test(first)) open();
+      else if (CLOSES.test(first)) close();
+      pendingPipe = pipe;
+    } else pendingPipe ||= pipe;
+    command = fresh(pipe && (used || waited) ? [...command.piped, command] : [], feeding());
   };
   const substitution = (from, end) => {
     add("$");
+    wordSubstituted = true;
     return read(text2, from, end, out);
   };
   const bodies = (from) => {
@@ -4817,12 +4856,28 @@ function read(text2, start, closer, out) {
           i += 2;
         } else if (text2[i] === "$" && text2[i + 1] === "(") i = substitution(i + 2, ")");
         else if (text2[i] === "`") i = substitution(i + 1, "`");
-        else add(text2[i++]);
+        else {
+          if (text2[i] === "$" && PARAMETER.test(text2[i + 1] ?? "")) wordParameter = true;
+          add(text2[i++]);
+        }
       }
       i += 1;
     } else if (c === "$" && next === "(") i = substitution(i + 2, ")");
-    else if (c === "$" && (next === "'" || next === '"')) i += 1;
-    else if (c === "`") i = substitution(i + 1, "`");
+    else if (c === "$" && next === "'") {
+      let end = i + 2;
+      while (end < text2.length && text2[end] !== "'") end += text2[end] === "\\" ? 2 : 1;
+      const body = text2.slice(i + 2, Math.min(end, text2.length));
+      if (body.includes("\\")) wordDecoded = true;
+      add(body);
+      i = end + 1;
+    } else if (c === "$" && next === '"') {
+      wordDecoded = true;
+      i += 1;
+    } else if (c === "$" && next !== void 0 && PARAMETER.test(next)) {
+      wordParameter = true;
+      add(c);
+      i += 1;
+    } else if (c === "`") i = substitution(i + 1, "`");
     else if (c === "#" && word === null) {
       const newline = text2.indexOf("\n", i);
       i = newline === -1 ? text2.length : newline;
@@ -4845,10 +4900,23 @@ function read(text2, start, closer, out) {
     } else if (c === "|") {
       endCommand(next !== "|");
       i += next === "|" || next === "&" ? 2 : 1;
+    } else if (c === "(" && word !== null && /[@+?*!]$/.test(word)) {
+      let level = 0;
+      do {
+        if (text2[i] === "(") level += 1;
+        else if (text2[i] === ")") level -= 1;
+        add(text2[i]);
+        i += 1;
+      } while (i < text2.length && level > 0);
     } else if (c === ";" || c === "&" || c === "(" || c === ")") {
       if (c === "(") depth += 1;
       if (c === ")") depth -= 1;
       endCommand();
+      if (c === "(") open();
+      if (c === ")") {
+        close();
+        command.pipedIn = feeding();
+      }
       i += 1;
     } else {
       add(c);
@@ -4871,9 +4939,9 @@ function withinDirectory(parent, child) {
 var FILE_TOOLS = /* @__PURE__ */ new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 var SHELL_TOOLS = /* @__PURE__ */ new Set(["Bash", "Monitor"]);
 var INTERPRETER = /^(?:node|nodejs|bun|deno|tsx|ts-node)(?:\.exe)?$/;
-var SHELL = /^(?:sh|bash|zsh|dash|ksh)$/;
+var SHELL = /^(?:sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh)$/;
 var WRAPPERS = new Set(
-  "env command exec nohup nice time timeout stdbuf setsid sudo busybox xargs find npx bunx pnpm npm yarn if then do else elif while until ! {".split(
+  "env command exec nohup nice time timeout stdbuf setsid sudo busybox xargs parallel find npx bunx pnpm npm yarn if then do else elif while until ! {".split(
     " "
   )
 );
@@ -4890,18 +4958,117 @@ var WRITERS = /\b(?:recordUserAnswer|ensureSigningKey|writeApproval)\b/;
 var MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
 var MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
 var EPIC_CLI_PIECE = "maestro-epic(?:\\.c?js|\\.\\*)?";
+var refusedForAll = (hit) => hit === "recorder" || hit === "key";
+var LINE = 0;
+var FILE = 1;
+var SECONDARY = 2;
+var FIX = {
+  missing: "the script does not exist yet; create it in one call and run it in a separate call, naming it by its path from the call's folder (not after a `cd`)",
+  pattern: "run the script by its plain path, with no glob, brace, extglob, parenthesis or variable in the word",
+  program: "name the program by its plain path, with no glob, brace or parenthesis in the word",
+  wrapper: "drop the wrapper: run the shell on each script by its plain path, or give `-c` a text that holds no `{}`, replace string or positional parameter",
+  input: "write the script to a file in one call and run it as `bash <file>` in a separate call",
+  file: "copy the script to a regular file under 1 MB and run that file by its plain path",
+  written: "the line writes the script before running it; write it in one call and run it in a separate call, naming it by its plain path",
+  substituted: "write the script to a file in one call and run it by its plain path (`bash <file>`) in a separate call",
+  chdir: "drop `env -C`: run the script by its path from the call's folder",
+  decoded: "write the word plainly, in single quotes, with no `$'...'` escape or `$\"...\"`",
+  parameter: 'put the shell text in single quotes so the shell it starts reads the variable itself, or pass the value as an argument (`bash -c \'... "$1"\' _ "$X"`); for `eval`, run the command directly',
+  argv: "give the argument list as plain string literals, or run the shell or interpreter on the script by its plain path in its own Bash call",
+  envFile: "drop `BASH_ENV`, `ENV` or `ZDOTDIR` from the line, or run that file by its plain path in its own call"
+};
+var refuses = (kind, reach) => {
+  if (kind === "missing") return reach === LINE && lineRunsFirst;
+  if (kind === "built") return !readingFiles.length;
+  return reach !== SECONDARY || kind === "other";
+};
+var readingFiles = [];
+var lineRunsFirst = false;
+function runsFirst(text2) {
+  const commands = shellCommands(text2);
+  const own = commands.filter((c) => !commands.some((o) => o.piped.includes(c)));
+  return own.length > 1 || />/.test(quietOf(text2.replace(/'[^']*'|"(?:[^"\\]|\\[\s\S])*"/g, " ")));
+}
+var lineFed = false;
+function feedsInput(text2) {
+  return shellCommands(text2).some((c) => {
+    if (c.inputs.length || c.heredocs.length) return true;
+    return !!c.pipedIn && baseName(c.words[programAt(c.words)] ?? "") === "eval";
+  });
+}
+var fedCommand = (command) => !!command.pipedIn || command.inputs.length > 0 || command.heredocs.length > 0;
+var lineWrites = /* @__PURE__ */ new Set();
+function realPathOf(file) {
+  const full = scriptPath(file);
+  try {
+    return import_node_fs25.default.realpathSync(full);
+  } catch {
+    try {
+      return import_node_path25.default.join(import_node_fs25.default.realpathSync(import_node_path25.default.dirname(full)), import_node_path25.default.basename(full));
+    } catch {
+      return full;
+    }
+  }
+}
+function writeTargets(text2) {
+  const targets = [];
+  for (const command of shellCommands(text2)) {
+    targets.push(...(command.outputs ?? []).filter((o) => !/^(?:\d+|-)$/.test(o)));
+    const at = programAt(command.words);
+    const name = baseName(command.words[at] ?? "");
+    const args = command.words.slice(at + 1);
+    const operands = args.filter((a) => !a.startsWith("-"));
+    const valueOf = (flag) => args.flatMap((a, k) => flag.test(a) ? [args[k + 1] ?? ""] : a.match(/^--[\w-]+=(.*)$/s)?.[1] ?? []);
+    if (/^(?:cp|mv|ln|install|rsync|scp)$/.test(name)) {
+      const into = valueOf(/^(?:-t|--target-directory)$/)[0];
+      const last = into ?? operands.at(-1);
+      if (last === void 0) continue;
+      const sources = into === void 0 ? operands.slice(0, -1) : operands;
+      const folder = into !== void 0 || import_node_fs25.default.existsSync(scriptPath(last)) && import_node_fs25.default.statSync(scriptPath(last)).isDirectory();
+      targets.push(...folder ? sources.map((s) => import_node_path25.default.join(last, import_node_path25.default.basename(s))) : [last]);
+    } else if (name === "tee") targets.push(...operands);
+    else if (name === "dd") targets.push(...args.filter((a) => a.startsWith("of=")).map((a) => a.slice(3)));
+    else if (name === "curl") targets.push(...valueOf(/^(?:-o|--output)$/));
+    else if (name === "wget") targets.push(...valueOf(/^(?:-O|--output-document)$/));
+    else if (/^(?:sed|gsed|perl)$/.test(name) && args.some((a) => /^-[A-Za-z]*i|^--in-place/.test(a)))
+      targets.push(...operands);
+  }
+  return targets.filter(Boolean).map(realPathOf);
+}
+var lineEnvFiles = [];
+var ZSH_STARTUP = [".zshenv", ".zprofile", ".zshrc", ".zlogin"];
+function envFiles(text2) {
+  const files = [];
+  for (const command of shellCommands(text2))
+    for (const word of command.words) {
+      const env = /^(?:BASH_ENV|ENV)=(.*)$/s.exec(word)?.[1];
+      if (env) files.push(env);
+      const zdot = /^ZDOTDIR=(.*)$/s.exec(word)?.[1];
+      if (zdot) files.push(...ZSH_STARTUP.map((f) => `${zdot}/${f}`));
+    }
+  return files;
+}
 var OTHER_INTERPRETER = /^(?:python[\d.]*|pypy3?|ruby|perl|php|lua|Rscript)(?:\.exe)?$/;
 var MAX_SCRIPT_BYTES = 1e6;
-var scriptBase = { cwd: "", home: "" };
-function readScript(file) {
+var scriptBase = { cwd: "", home: "", keys: "", approvals: "" };
+function scriptSource(file) {
   if (!file || file.includes("$")) return null;
+  const abs = scriptPath(file);
+  let stat;
   try {
-    const expanded = file === "~" || file.startsWith("~/") ? import_node_path25.default.join(scriptBase.home, file.slice(1)) : file;
-    const abs = import_node_path25.default.resolve(scriptBase.cwd, expanded);
-    const stat = import_node_fs25.default.statSync(abs);
-    return stat.isFile() && stat.size <= MAX_SCRIPT_BYTES ? import_node_fs25.default.readFileSync(abs, "utf8") : null;
-  } catch {
-    return null;
+    stat = import_node_fs25.default.statSync(abs);
+  } catch (err) {
+    const code = err.code;
+    return code === "ENOENT" || code === "ENOTDIR" ? null : { unread: `it cannot be read (${code ?? "error"})` };
+  }
+  if (stat.isDirectory()) return null;
+  if (!stat.isFile())
+    return { unread: "it is not a regular file, so what it holds when the shell reads it is unknown" };
+  if (stat.size > MAX_SCRIPT_BYTES) return { unread: `it is larger than ${MAX_SCRIPT_BYTES} bytes` };
+  try {
+    return { text: import_node_fs25.default.readFileSync(abs, "utf8") };
+  } catch (err) {
+    return { unread: `it cannot be read (${err.code ?? "error"})` };
   }
 }
 var REPL_RUN = /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
@@ -5034,10 +5201,132 @@ function untrustedBecause(name, text2, at) {
 }
 var scriptRefusal = null;
 var lastScriptRefusal = () => scriptRefusal;
-function judgeScriptFile(file, shell, depth, args = "") {
+var REFUSED_TEXT = {
+  recorder: "names the recording hook or a record writer",
+  command: "runs the epic CLI's manager-only `approve` or `approval-escalate`",
+  key: "names the approval signing key",
+  record: "writes beside the approval records"
+};
+function scriptPath(file) {
+  const expanded = file === "~" || file.startsWith("~/") ? import_node_path25.default.join(scriptBase.home, file.slice(1)) : file;
+  return import_node_path25.default.resolve(scriptBase.cwd, expanded);
+}
+var EXPANDS = /[*?[\]{}]/;
+var PATTERN_WORD = /^[\w./~+%@:,=*?[\]{}!^-]+$/;
+var EXTENDED_GLOB = /[\^#]|.~/;
+var EXPAND_SCRIPT = 'for p in "$@"; do eval "set -- $p" || exit 3; printf "%s\\0" "$#" "$@"; done';
+var EXPANDERS = [
+  ["bash", ["--norc", "--noprofile", "-c", EXPAND_SCRIPT, "expand"]],
+  ["zsh", ["-f", "-c", `setopt nullglob; ${EXPAND_SCRIPT}`, "expand"]]
+];
+var expanderPath = (shell) => import_node_fs25.default.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell;
+var MAX_EXPANSION = 64;
+var expansionCache = /* @__PURE__ */ new Map();
+function shellExpand(words) {
+  const unreadOf = (why) => ({
+    lists: [words],
+    unread: { why, fix: FIX.pattern, kind: "other" }
+  });
+  const patterns = [...new Set(words.filter((w) => EXPANDS.test(w) || w.includes("(") || EXTENDED_GLOB.test(w)))];
+  if (!patterns.length) return { lists: [words], unread: null };
+  const extended = patterns.find((p) => EXTENDED_GLOB.test(p));
+  if (extended !== void 0)
+    return unreadOf(
+      `the word \`${extended}\` holds \`^\`, \`#\` or a \`~\` after its start, a pattern under zsh's EXTENDED_GLOB, which the guard does not model`
+    );
+  const key = JSON.stringify([scriptBase.cwd, patterns]);
+  const cached = expansionCache.get(key);
+  if (cached) return cached;
+  const odd = patterns.find((p) => !PATTERN_WORD.test(p));
+  if (odd !== void 0)
+    return unreadOf(
+      /[$`(]/.test(odd) ? `the word \`${odd}\` holds a substitution, an extglob or a glob qualifier, which the guard never hands to a shell` : `the pattern \`${odd}\` holds characters the guard does not hand to a shell to expand`
+    );
+  const lists = [];
+  for (const [shell, args] of EXPANDERS) {
+    const run = (0, import_node_child_process3.spawnSync)(expanderPath(shell), [...args, ...patterns], {
+      cwd: scriptBase.cwd,
+      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
+      encoding: "utf8",
+      timeout: 2e3,
+      maxBuffer: 1e6,
+      stdio: ["ignore", "pipe", "ignore"]
+    });
+    if (run.error?.code === "ENOENT") continue;
+    if (run.error || run.status !== 0)
+      return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
+    const out = run.stdout.split("\0");
+    const by = /* @__PURE__ */ new Map();
+    let at = 0;
+    for (const pattern of patterns) {
+      const count = Number(out[at]);
+      if (!Number.isInteger(count) || count < 0) return unreadOf(`${shell}'s expansion of \`${pattern}\` was unclear`);
+      if (count > MAX_EXPANSION) return unreadOf(`\`${pattern}\` names more than ${MAX_EXPANSION} files or words`);
+      by.set(pattern, out.slice(at + 1, at + 1 + count));
+      at += 1 + count;
+    }
+    lists.push(words.flatMap((w) => by.get(w) ?? [w]));
+  }
+  if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
+  expansionCache.set(key, { lists, unread: null });
+  return { lists, unread: null };
+}
+function scriptFiles(word, operand) {
+  const files = [];
+  const texts = [];
+  let unread = null;
+  const { lists, unread: unexpanded } = shellExpand([word]);
+  unread = unexpanded;
+  for (const file of /* @__PURE__ */ new Set([word, ...lists.flat()])) {
+    const source = scriptSource(file);
+    if (source === null) continue;
+    if ("unread" in source) unread ??= { why: `\`${file}\`: ${source.unread}`, fix: FIX.file, kind: "other" };
+    else {
+      files.push(file);
+      texts.push(source.text);
+    }
+  }
+  const operands = !operand || word.includes("$") ? [] : EXPANDS.test(word) ? lists.map((l) => l[0]) : [word];
+  const missing = operands.find((o) => o !== void 0 && !import_node_fs25.default.existsSync(scriptPath(o)));
+  if (missing !== void 0) unread ??= { why: `\`${missing}\` does not exist yet`, fix: FIX.missing, kind: "missing" };
+  unread ??= writtenOnLine([word, ...lists.flat()]);
+  return { files, texts, unread };
+}
+function writtenOnLine(files) {
+  if (!lineWrites.size) return null;
+  const file = files.find((f) => !f.includes("$") && lineWrites.has(realPathOf(f)));
+  return file === void 0 ? null : {
+    why: `\`${file}\` is written earlier on the same line, so what runs is not what is on disk now`,
+    fix: FIX.written,
+    kind: "other"
+  };
+}
+function cannotRead(what, unread) {
+  const holder = readingFiles.at(-1);
+  const outermost = readingFiles[0];
+  const where = holder === void 0 ? "" : holder === outermost ? ` in the script \`${holder}\`` : ` in the script \`${holder}\` (run from \`${outermost}\`)`;
+  scriptRefusal ??= {
+    file: `${what}${where}`,
+    hit: "recorder",
+    check: `the guard cannot read the script a shell runs from it: ${unread.why}`,
+    fix: unread.fix
+  };
+  return "recorder";
+}
+var quietOf = (text2) => text2.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
+var namesKey = (text2) => !!scriptBase.keys && names(text2, scriptBase.keys, scriptBase.home);
+var writesRecord = (text2) => !!scriptBase.approvals && names(text2, scriptBase.approvals, scriptBase.home) && WRITES.test(quietOf(text2));
+function judgeShellText(text2, depth, reach = LINE) {
+  if (namesKey(text2)) return "key";
+  return judgeShell(text2, text2.replace(/\\\n|[\\'"]/g, ""), depth, reach) ?? (writesRecord(text2) ? "record" : null);
+}
+function judgeScriptFile(file, shell, depth, args = "", reach = LINE) {
   if (depth > 4) return null;
-  const text2 = readScript(file);
-  if (text2 === null) return null;
+  const source = scriptSource(file);
+  if (source === null) return null;
+  if ("unread" in source)
+    return shell ? cannotRead(`the script \`${scriptPath(file)}\``, { why: source.unread, fix: FIX.file, kind: "other" }) : null;
+  const text2 = source.text;
   const name = baseName(file);
   const epicNamed = EPIC_CLI.test(name);
   let why = null;
@@ -5046,20 +5335,19 @@ function judgeScriptFile(file, shell, depth, args = "") {
     why = untrustedBecause(epicNamed ? CLI_NAME : name, text2, epicNamed ? void 0 : file);
   }
   let hit;
-  if (shell) hit = judgeShell(text2, text2.replace(/\\\n|[\\'"]/g, ""), depth + 1);
-  else {
+  if (shell) {
+    readingFiles.push(scriptPath(file));
+    try {
+      hit = judgeShellText(text2, depth + 1, reach === SECONDARY ? SECONDARY : FILE);
+    } finally {
+      readingFiles.pop();
+    }
+  } else {
     const code = withoutComments(text2, file);
     hit = judgeProgram(code, code.replace(/\\\n|[\\'"]/g, ""), args);
   }
-  if (hit && scriptRefusal === null) {
-    const expanded = file === "~" || file.startsWith("~/") ? import_node_path25.default.join(scriptBase.home, file.slice(1)) : file;
-    const what = hit === "recorder" ? "names the recording hook or a record writer" : "runs the epic CLI's manager-only `approve` or `approval-escalate`";
-    scriptRefusal = {
-      file: import_node_path25.default.resolve(scriptBase.cwd, expanded),
-      hit,
-      check: `${why ? why + "; so " : ""}its text ${what}`
-    };
-  }
+  if (hit && scriptRefusal === null)
+    scriptRefusal = { file: scriptPath(file), hit, check: `${why ? why + "; so " : ""}its text ${REFUSED_TEXT[hit]}` };
   return hit;
 }
 var WRITES = /(?:^|[\s;&|(`])(?:rm|mv|cp|tee|touch|mkdir|rmdir|ln|install|dd|rsync|truncate|chmod|chown|sed|perl|python3?|node|ruby|sh|bash|zsh)(?=$|[\s;&|)`])|>/;
@@ -5089,6 +5377,7 @@ function names(command, dir, home) {
   return spellings.some((s) => new RegExp(`${escapeRe(s)}(?![\\w.-])`).test(command));
 }
 var baseName = (word) => word.slice(word.lastIndexOf("/") + 1);
+var FIND_EXEC = /^-(?:exec|execdir|ok|okdir)$/;
 function programAt(words) {
   let i = 0;
   while (i < words.length && /^[A-Za-z_]\w*=/.test(words[i])) i += 1;
@@ -5096,7 +5385,7 @@ function programAt(words) {
     const wrapper = baseName(words[i] ?? "");
     if (!WRAPPERS.has(wrapper)) return i;
     if (wrapper === "find") {
-      const exec = words.findIndex((w, j) => j > i && /^-exec(?:dir)?$/.test(w));
+      const exec = words.findIndex((w, j) => j > i && FIND_EXEC.test(w));
       if (exec === -1) return i;
       i = exec + 1;
       continue;
@@ -5105,12 +5394,45 @@ function programAt(words) {
       const found = words.findIndex((w, j) => j > i && (INTERPRETER.test(baseName(w)) || SHELL.test(baseName(w))));
       if (found !== -1) return found;
     }
+    const takesValue = WRAPPER_VALUE_OPTIONS[wrapper] ?? DEFAULT_VALUE_OPTIONS;
     let next = i + 1;
     while (next < words.length && /^(?:-.*|\w+=.*|\d+[smhd]?|exec|dlx)$/.test(words[next]))
-      next += /^-[usgknI]$/.test(words[next]) ? 2 : 1;
+      next += takesValue.test(words[next]) ? 2 : 1;
     if (next >= words.length) return i;
     i = next;
   }
+}
+var DEFAULT_VALUE_OPTIONS = /^-[usgknI]$/;
+var ENV_VALUE = /^(?:-[i0v]*[uCPS]|--(?:unset|chdir|split-string))$/;
+var WRAPPER_VALUE_OPTIONS = {
+  env: ENV_VALUE,
+  xargs: /^(?:-[adEILnPs]|--(?:arg-file|delimiter|max-lines|max-args|max-procs|max-chars|process-slot-var))$/,
+  parallel: /^(?:-[adjSIELnNPsCX]|--(?:arg-file|jobs|sshlogin|delimiter|colsep|max-args|max-lines|timeout|results|joblog|tagstring|workdir|tmpdir|env|halt|retries|delay|memfree|load|basefile|return|transfer-file))$/
+};
+function wordSuppliers(prefix) {
+  const suppliers = [];
+  const placeholders = /* @__PURE__ */ new Set();
+  for (let i = 0; i < prefix.length; i++) {
+    const name = baseName(prefix[i]);
+    if (name === "xargs" || name === "parallel") suppliers.push(name);
+    else if (name === "find" && prefix.slice(i).some((w) => FIND_EXEC.test(w))) suppliers.push(name);
+  }
+  if (suppliers.length) {
+    placeholders.add("{}");
+    for (let i = 0; i < prefix.length; i++) {
+      const word = prefix[i];
+      if (word === "-I") placeholders.add(prefix[i + 1] ?? "{}");
+      else if (/^-I./.test(word)) placeholders.add(word.slice(2));
+      else if (/^-i./.test(word)) placeholders.add(word.slice(2));
+      else if (word.startsWith("--replace=")) placeholders.add(word.slice("--replace=".length));
+    }
+  }
+  return { suppliers, placeholders: [...placeholders].filter(Boolean) };
+}
+function suppliedInto(text2, placeholders, parallel) {
+  if (placeholders.some((p) => text2.includes(p))) return true;
+  if (parallel && /\{(?:[./#%]+|\d+[./]*|=[\s\S]*=)\}/.test(text2)) return true;
+  return /\$(?:[0-9@*#]|\{[0-9@*#])/.test(text2);
 }
 function nodeCall(args, command) {
   const runs = [];
@@ -5156,13 +5478,13 @@ function managerSubcommandUsed(code, args) {
   if (!new RegExp(EPIC_CLI_PIECE).test(code)) return false;
   return MANAGER_ARG.test(args) || MANAGER_QUOTED.test(code) || MANAGER_FLAGGED.test(code);
 }
-function judgeOther(command, name, args, whole) {
+function judgeOther(command, name, args, whole, depth) {
   const first = command.words.findIndex(isProgramText);
   const before = first === -1 ? command.words : command.words.slice(0, first);
   if (READERS.has(name) || before.some((w) => CHECKERS.test(baseName(w)))) return null;
   const code = inlineProgramText(command, args);
   if (/^[gmn]?awk$/.test(name) && !/\bsystem\s*\(|\|/.test(code)) return null;
-  const inline = judgeProgram(code, whole);
+  const inline = judgeProgram(code, whole) ?? judgeProgramShells(code, whole, depth);
   if (inline || !OTHER_INTERPRETER.test(name)) return inline;
   if (args.some((a) => inlineFlag(name).test(a))) return null;
   const script = args.find((a) => !a.startsWith("-"));
@@ -5175,7 +5497,9 @@ function inlineFlag(name) {
 }
 function* shellRuns(text2, walk, depth = 0) {
   if (depth > 4) return;
-  for (const command of shellCommands(text2)) {
+  for (const parsed of shellCommands(text2)) {
+    const words = envSplit(parsed.words);
+    const command = words === parsed.words ? parsed : { ...parsed, words };
     const at = programAt(command.words);
     const program = command.words[at];
     if (program === void 0) continue;
@@ -5190,52 +5514,318 @@ function* shellRuns(text2, walk, depth = 0) {
   }
 }
 function innerShellTexts(command, name, args, walk) {
+  if (walk.judgesShells) return null;
   if (name === "eval") return [args.join(" ")];
   if (!SHELL.test(name)) return null;
-  const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));
+  const flag = args.findIndex((a) => INLINE_CLUSTER.test(a));
   return flag !== -1 ? [args[flag + 1] ?? ""] : walk.shellInput(command, args);
 }
-function shellStdin(command) {
-  const own = [...command.heredocs, ...command.inputs];
-  const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
-  const all = [...own, ...fed];
-  return [.../* @__PURE__ */ new Set([...all, own.join("\n"), all.join("\n")])];
-}
-function readsStdinScript(args) {
-  for (let i = 0; i < args.length; i++) {
+var STDIN_PATH = /^(?:\/dev\/stdin|\/dev\/fd\/0|\/proc\/(?:self|\d+)\/fd\/0)$/;
+var INLINE_CLUSTER = /^-[A-Za-z]*c[A-Za-z]*$/;
+function shellArgs(args) {
+  const scripts = [];
+  let dynamic = false;
+  let stdinFlag = false;
+  let inline = false;
+  let i = 0;
+  for (; i < args.length; i++) {
     const arg = args[i];
-    if (arg === "-" || arg === "--") return i === args.length - 1;
-    if (!/^[-+]/.test(arg)) return false;
-    if (/^--?(?:rcfile|init-file)$/.test(arg)) i++;
-    else if (/^[-+][A-Za-z]+$/.test(arg)) {
-      if (/^-.*s/.test(arg)) return true;
-      i += arg.replace(/[^oO]/g, "").length;
+    if (arg === "-" || arg === "--") {
+      i++;
+      break;
     }
+    if (arg.includes("$")) {
+      dynamic = true;
+      scripts.push(arg);
+      continue;
+    }
+    if (!/^[-+]/.test(arg)) break;
+    const glued = /^--?(?:rcfile|init-file)=(.*)$/s.exec(arg);
+    if (glued) {
+      scripts.push(glued[1]);
+      continue;
+    }
+    let values = 0;
+    if (/^--?(?:rcfile|init-file)$/.test(arg)) values = 1;
+    else if (/^[-+][A-Za-z]+$/.test(arg)) {
+      if (/^-.*s/.test(arg)) stdinFlag = true;
+      if (INLINE_CLUSTER.test(arg)) inline = true;
+      values = arg.replace(/[^oO]/g, "").length;
+    }
+    scripts.push(...args.slice(i + 1, i + 1 + values));
+    i += values;
   }
-  return true;
+  if (inline) return { scripts, script: null, readsInput: false, inline };
+  const operand = args[i];
+  if (operand !== void 0) scripts.push(operand);
+  if (dynamic) scripts.push(...args.slice(i + 1).filter((a) => !/^[-+]/.test(a)));
+  return {
+    scripts,
+    script: operand !== void 0 && !stdinFlag && !dynamic ? operand : null,
+    readsInput: operand === void 0 || stdinFlag || dynamic || STDIN_PATH.test(operand),
+    inline
+  };
+}
+function printfOutput(args) {
+  const [format = "", ...rest] = args[0] === "--" ? args.slice(1) : args;
+  if (format.startsWith("-") || /%(?!%|s)/.test(format.replace(/%%/g, "")) || /\\(?![nt\\])/.test(format)) return null;
+  if (rest.some((a) => a.includes("\\"))) return null;
+  const pieces = format.split(/(%%|%s)/);
+  const specs = pieces.filter((p) => p === "%s").length;
+  const unescape = (s) => s.replace(/\\([nt\\])/g, (_m, c) => c === "n" ? "\n" : c === "t" ? "	" : "\\");
+  let out = "";
+  let k = 0;
+  do {
+    for (const piece of pieces) out += piece === "%s" ? rest[k++] ?? "" : piece === "%%" ? "%" : unescape(piece);
+  } while (specs > 0 && k < rest.length);
+  return out;
+}
+function producerFed(producer, depth) {
+  const unread = (why, kind = "built") => ({
+    texts: [],
+    unread: { why, fix: FIX.input, kind }
+  });
+  if (depth > 8) return unread("the pipeline feeding it is too deep to read", "other");
+  const at = programAt(producer.words);
+  const program = producer.words[at];
+  if (program === void 0) return { texts: [], unread: null };
+  const name = baseName(program);
+  const args = producer.words.slice(at + 1);
+  if (args.some((a) => a.includes("$")) || program.includes("$"))
+    return unread(`the text \`${name}\` writes into it holds a variable or a substitution`);
+  if (name === "echo") {
+    const first = args.findIndex((a) => !/^-[neE]+$/.test(a));
+    const words = first === -1 ? [] : args.slice(first);
+    if (words.some((a) => a.includes("\\"))) return unread("the text `echo` writes into it holds a backslash escape");
+    const expanded = shellExpand(words);
+    return {
+      texts: [.../* @__PURE__ */ new Set([words.join(" "), ...expanded.lists.map((l) => l.join(" "))])],
+      unread: expanded.unread
+    };
+  }
+  if (name === "printf") {
+    const expanded = shellExpand(args);
+    const outs = [args, ...expanded.lists].map(printfOutput);
+    if (outs.some((o) => o === null))
+      return unread("the `printf` format writing into it uses more than `%s` and the `\\n`, `\\t` escapes");
+    return { texts: [...new Set(outs)], unread: expanded.unread };
+  }
+  if (name === "cat") {
+    const files = args.filter((a) => a === "-" || !a.startsWith("-"));
+    const fed = files.filter((f) => f !== "-").map((f) => scriptFiles(f, true));
+    if (!files.length || files.includes("-")) fed.push(shellStdin(producer, depth + 1));
+    return { texts: fed.flatMap((f) => f.texts), unread: fed.find((f) => f.unread)?.unread ?? null };
+  }
+  return unread(`it reads the output of \`${name}\`, which the guard cannot read before it runs`);
+}
+function shellStdin(command, depth = 0, contents = true, unknown = false) {
+  const own = [...command.heredocs];
+  const unread = [];
+  if (contents) {
+    const decodedInputs = command.inputs.filter((f) => command.decodedWords?.includes(f));
+    unread.push(builtText("", command, [...command.heredocs, ...decodedInputs]));
+  }
+  for (const file of command.inputs) {
+    own.push(file);
+    if (!contents || STDIN_PATH.test(file)) continue;
+    const fed2 = scriptFiles(file, true);
+    own.push(...fed2.texts);
+    unread.push(fed2.unread);
+  }
+  const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
+  const producer = command.piped.at(-1);
+  if (!contents) {
+  } else if (producer) {
+    const out = producerFed(producer, depth);
+    fed.push(...out.texts);
+    unread.push(out.unread);
+  } else if (!command.heredocs.length && !command.inputs.length && (command.pipedIn || lineFed || unknown))
+    unread.push({
+      why: "nothing on the command line shows what feeds its input (a subshell, group or loop fed by the line)",
+      fix: FIX.input,
+      kind: "input"
+    });
+  const all = [...own, ...fed];
+  return {
+    texts: [.../* @__PURE__ */ new Set([...all, own.join("\n"), all.join("\n"), [...fed, ...own].join("\n")])],
+    unread: unread.find((u) => u) ?? null
+  };
+}
+var substitutedText = (what, word) => ({
+  what,
+  why: `\`${word}\` comes from a command substitution, which the guard cannot read before it runs`,
+  fix: FIX.substituted,
+  kind: "built"
+});
+function builtText(what, command, words) {
+  for (const word of words) {
+    if (command.substitutedWords?.includes(word)) return substitutedText(what, word);
+    if (command.decodedWords?.includes(word)) return { what, ...decodedUnread(word) };
+    if (command.parameterWords?.includes(word))
+      return {
+        what,
+        why: `\`${word}\` holds a variable the outer shell fills in before the text is read as commands`,
+        fix: FIX.parameter,
+        kind: "built"
+      };
+  }
+  return null;
+}
+var decodedUnread = (word) => ({
+  why: `\`${word}\` is a \`$'...'\` or \`$"..."\` word the shell decodes before it runs`,
+  fix: FIX.decoded,
+  kind: "other"
+});
+var strongest = (hits) => hits.find(refusedForAll) ?? hits.find((h) => h !== null) ?? null;
+function judgeShellRun(command, name, args, whole, depth, wrappers, reach) {
+  return fedBy(command, () => judgeShellScripts(command, name, args, whole, depth, wrappers, reach));
+}
+function fedBy(command, judge) {
+  const outer = lineFed;
+  lineFed ||= fedCommand(command);
+  try {
+    return judge();
+  } finally {
+    lineFed = outer;
+  }
+}
+function judgeShellScripts(command, name, args, whole, depth, wrappers, reach) {
+  const sourced = name === "source" || name === ".";
+  if (sourced && !args.length && !wordSuppliers(wrappers).suppliers.length) return null;
+  const parsed = sourced ? { scripts: args.slice(0, 1), script: args[0] ?? null, readsInput: STDIN_PATH.test(args[0] ?? ""), inline: false } : shellArgs(args);
+  const hits = [];
+  const unread = [];
+  const scripts = [];
+  if (!sourced)
+    for (const file of lineEnvFiles) {
+      if (file.includes("$") || /[*?[{]/.test(file))
+        unread.push({
+          what: `the startup file \`${file}\` ${name} reads`,
+          why: "its name holds a variable or a pattern",
+          fix: FIX.envFile,
+          kind: "other"
+        });
+      else parsed.scripts.push(file);
+    }
+  for (const word of parsed.scripts) {
+    if (command.decodedWords?.includes(word)) {
+      unread.push({ what: `the script word \`${word}\``, ...decodedUnread(word) });
+      continue;
+    }
+    if (STDIN_PATH.test(word)) continue;
+    const named = scriptFiles(word, word === parsed.script);
+    if (named.unread) unread.push({ what: `the script word \`${word}\``, ...named.unread });
+    scripts.push(word, ...named.files);
+  }
+  if (scripts.some((s) => RECORDER.test(baseName(s)))) return "recorder";
+  const { suppliers, placeholders } = wordSuppliers(wrappers);
+  const end = args.findIndex((a) => !/^[-+]/.test(a));
+  const text2 = end === -1 ? args : args.slice(0, end + 1);
+  if (suppliers.length) {
+    const supplied = parsed.inline ? text2.some((a) => suppliedInto(a, placeholders, suppliers.includes("parallel"))) : suppliers.some((s) => s !== "find") || args.some((a) => placeholders.some((p) => a.includes(p)));
+    if (supplied)
+      unread.push({
+        what: `the script \`${suppliers[0]}\` hands ${name}`,
+        why: `\`${suppliers[0]}\` supplies words of its own (from its input, a list or what it finds) to the script`,
+        fix: FIX.wrapper,
+        kind: "other"
+      });
+  }
+  if (!sourced && args.some((a) => INLINE_CLUSTER.test(a))) {
+    hits.push(...args.map((a) => judgeShell(a, whole, depth + 1, reach)));
+    const built = builtText(`the \`-c\` text of ${name}`, command, text2);
+    if (built) unread.push(built);
+  }
+  for (const file of new Set(scripts))
+    if (scriptSource(file) !== null && !STDIN_PATH.test(file))
+      hits.push(judgeScriptFile(file, true, depth, args.join(" "), reach));
+  if (scripts.some((s) => s.includes("$")))
+    for (const sub of command.substituted) {
+      const fed = producerFed(sub, depth);
+      if (fed.unread) unread.push({ what: `the process substitution given to ${name}`, ...fed.unread });
+      hits.push(...fed.texts.map((t) => judgeShellText(t, depth + 1, reach)));
+    }
+  if (parsed.readsInput) {
+    const dollars = parsed.scripts.filter((s) => s.includes("$"));
+    const processSubstitution = dollars.length === 1 && dollars[0] === "$" && command.substituted.length > 0;
+    const fed = shellStdin(command, 0, true, dollars.length > 0 && !processSubstitution);
+    if (fed.unread) unread.push({ what: `the input ${name} reads as its script`, ...fed.unread });
+    hits.push(...fed.texts.map((t) => judgeShellText(t, depth + 1, reach)));
+  }
+  const hit = strongest(hits);
+  const refused = unread.find((u) => refuses(u.kind, reach));
+  return hit ?? (refused ? cannotRead(refused.what, refused) : null);
 }
 var JUDGE_WALK = {
-  shellInput: (command, args) => args.some((a) => !a.startsWith("-")) ? null : shellStdin(command)
+  shellInput: () => null,
+  judgesShells: true
 };
-function judgeCommand(run, whole) {
+function judgeCommand(run, whole, reach = LINE) {
   const { command, at, program, name, args, depth } = run;
+  const prefix = command.words.slice(0, at);
+  const { suppliers, placeholders } = wordSuppliers(prefix);
   const subcommand = (word) => (
-    // A subcommand the shell fills in, or one `xargs` appends, cannot be read: refused too.
-    word === void 0 ? command.words.slice(0, at).some((w) => baseName(w) === "xargs") : MANAGER_SUBCOMMAND.test(word) || word.includes("$")
+    // A subcommand the shell fills in, or one `xargs`, `parallel` or `find` supplies, cannot be read: refused too.
+    word === void 0 ? suppliers.some((s) => s !== "find") : MANAGER_SUBCOMMAND.test(word) || word.includes("$") || placeholders.some((p) => word.includes(p))
   );
-  if (SHELL.test(name)) {
-    const script = args.find((a) => !a.startsWith("-"));
-    if (RECORDER.test(baseName(script))) return "recorder";
-    const hits = readsStdinScript(args) ? shellStdin(command).map((text2) => judgeShell(text2, whole, depth + 1)) : [];
-    if (hits.includes("recorder")) return "recorder";
-    return hits.find((hit) => hit !== null) ?? judgeScriptFile(script, true, depth, args.join(" "));
+  if (command.decodedWords?.includes(program))
+    return cannotRead(`the program word \`${program}\``, { ...decodedUnread(program), fix: FIX.program });
+  if (!program.includes("$") && /[*?[\]{}(]/.test(program) && !/^[[\]{}()!]+$/.test(program)) {
+    const { lists, unread } = shellExpand([program]);
+    if (unread) return cannotRead(`the program word \`${program}\``, { ...unread, fix: FIX.program });
+    return strongest(
+      lists.map((list) => {
+        const words = [...prefix, ...list, ...args];
+        const next = programAt(words);
+        const word = words[next];
+        if (word === void 0 || word === program) return null;
+        const again = { ...command, words };
+        const one = {
+          command: again,
+          at: next,
+          program: word,
+          name: baseName(word),
+          args: words.slice(next + 1),
+          depth
+        };
+        return judgeCommand(one, whole, reach) ?? judgeLater(one, whole);
+      })
+    );
+  }
+  if (LATER_RUN(name) && envChdir(prefix))
+    return cannotRead(`the script ${name} runs`, {
+      why: "`env -C` starts it in another folder, where its script word may name another file",
+      fix: FIX.chdir,
+      kind: "other"
+    });
+  if (SHELL.test(name) || name === "source" || name === ".")
+    return judgeShellRun(command, name, args, whole, depth, prefix, reach);
+  if (name === "eval") return judgeEval(command, args, whole, depth, reach);
+  if (/^::::?\+?$/.test(name) && suppliers.includes("parallel")) {
+    if (name.startsWith("::::"))
+      return cannotRead("the commands `parallel` reads", {
+        why: "they come from a list file",
+        fix: "drop the wrapper: give the commands with `:::` on the line, or run them directly",
+        kind: "other"
+      });
+    return strongest(args.filter((a) => !/^::::?\+?$/.test(a)).map((a) => judgeShell(a, whole, depth + 1, reach)));
   }
   if (RECORDER.test(name)) return "recorder";
   if (EPIC_CLI.test(name)) return subcommand(args[0]) ? "command" : null;
-  if (!INTERPRETER.test(name) && !program.includes("$")) return judgeOther(command, name, args, whole);
+  if (!INTERPRETER.test(name) && !program.includes("$")) return judgeOther(command, name, args, whole, depth);
+  if (program.includes("$")) {
+    const asShell = judgeShellRun(command, program, args, whole, depth, prefix, SECONDARY);
+    if (asShell) return asShell;
+  }
   const call = nodeCall(args, command);
+  const expanded = shellExpand(call.runs);
+  call.runs = [.../* @__PURE__ */ new Set([...call.runs, ...expanded.lists.flat()])];
   if (call.runs.some((r) => RECORDER.test(baseName(r)))) return "recorder";
-  const inline = judgeProgram(call.code, whole, args.join(" "));
+  const evals = args.some((a) => /^(?:-e|-p|-pe|--eval|--print)(?:=|$)/.test(a));
+  const supplied = call.runs.some((r) => placeholders.some((p) => r.includes(p))) || !call.runs.length && !evals && suppliers.some((s) => s !== "find");
+  const decodedRun = call.runs.find((r) => command.decodedWords?.includes(r));
+  const unreadScript = (decodedRun === void 0 ? null : decodedUnread(decodedRun)) ?? expanded.unread ?? writtenOnLine(call.runs) ?? (supplied ? { why: `\`${suppliers[0]}\` supplies the script ${name} runs`, fix: FIX.wrapper, kind: "other" } : null);
+  const inline = judgeProgram(call.code, whole, args.join(" ")) ?? judgeProgramShells(call.code, whole, depth);
   if (inline === "recorder") return inline;
   if (call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0])) return "command";
   if (inline) return inline;
@@ -5245,16 +5835,177 @@ function judgeCommand(run, whole) {
     if (hit === "recorder") return hit;
     found ??= hit;
   }
-  return found;
+  return found ?? (unreadScript ? cannotRead(`the script ${name} runs`, unreadScript) : null);
 }
-function judgeShell(text2, whole, depth = 0) {
-  let found = null;
-  for (const run of shellRuns(text2, JUDGE_WALK, depth)) {
-    const hit = judgeCommand(run, whole);
-    if (hit === "recorder") return hit;
-    found ??= hit;
+function judgeEval(command, args, whole, depth, reach) {
+  const hit = fedBy(command, () => judgeShell(args.join(" "), whole, depth + 1, reach));
+  const unread = builtText("the text `eval` runs", command, args);
+  return hit ?? (unread && refuses(unread.kind, reach) ? cannotRead(unread.what, unread) : null);
+}
+function envChdir(prefix) {
+  const at = prefix.findIndex((w) => baseName(w) === "env");
+  return at !== -1 && prefix.slice(at + 1).some((w) => /^-[i0v]*C|^--chdir(?:=|$)/.test(w));
+}
+function envSplit(words) {
+  const at = words.findIndex((w) => baseName(w) === "env");
+  if (at === -1 || at > programAt(words)) return words;
+  const out = [...words];
+  for (let j = at + 1, rounds = 0; j < out.length && rounds < 32; rounds++) {
+    const word = out[j];
+    const split = /^(-[i0v]*)S(.*)$/s.exec(word) ?? /^()--split-string(?:=(.*))?$/s.exec(word);
+    if (split) {
+      const inline = split[2];
+      const value = inline !== void 0 && inline !== "" ? inline : out[j + 1] ?? "";
+      const parsed = shellCommands(value);
+      const pieces = parsed.length === 1 ? parsed[0].words : value.split(/\s+/).filter(Boolean);
+      const flags = split[1] && split[1] !== "-" ? [split[1]] : [];
+      out.splice(j, inline !== void 0 && inline !== "" ? 1 : 2, ...flags, ...pieces);
+      continue;
+    }
+    if (ENV_VALUE.test(word)) j += 2;
+    else if (/^-/.test(word) || /^[A-Za-z_]\w*=/.test(word)) j += 1;
+    else break;
   }
-  return found;
+  return out;
+}
+var STRING_LITERAL = /(["'`])((?:\\[\s\S]|(?!\1)[^\\])*?)\1/g;
+function judgeProgramShells(code, whole, depth) {
+  if (depth > 4) return null;
+  const hits = [];
+  const texts = /* @__PURE__ */ new Set();
+  for (const match of code.matchAll(STRING_LITERAL)) {
+    const raw = match[2];
+    for (const text2 of [raw, decodeLiteral(raw) ?? raw]) {
+      if (!/\s/.test(text2)) continue;
+      const runs = shellCommands(text2).some((c) => LATER_RUN(baseName(c.words[programAt(c.words)] ?? "")));
+      if (runs) texts.add(text2);
+    }
+  }
+  const lists = argumentLists(code);
+  if ("unread" in lists && refuses(lists.unread.kind, LINE)) return cannotRead(lists.what, lists.unread);
+  for (const text2 of [...texts, ..."unread" in lists ? [] : lists]) {
+    const hit = judgeShell(text2, whole, depth + 1, SECONDARY);
+    if (refusedForAll(hit)) return hit;
+    hits.push(hit);
+  }
+  return strongest(hits);
+}
+function decodeLiteral(text2) {
+  if (!text2.includes("\\")) return text2;
+  if (text2.includes("\\N{")) return null;
+  const simple = { n: "\n", t: "	", r: "\r", b: "\b", f: "\f", v: "\v" };
+  try {
+    return text2.replace(
+      /\\(?:x([0-9a-fA-F]{2})|u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8})|([0-7]{1,3})|\r?\n|([\s\S]))/g,
+      (_m, x, braced, u, wide, octal, other) => {
+        const hex = x ?? braced ?? u ?? wide;
+        if (hex !== void 0) return String.fromCodePoint(parseInt(hex, 16));
+        if (octal !== void 0) return String.fromCodePoint(parseInt(octal, 8));
+        if (other === void 0) return "";
+        return simple[other] ?? other;
+      }
+    );
+  } catch {
+    return null;
+  }
+}
+function argumentLists(code) {
+  const lines = [];
+  const unread = (program) => ({
+    what: `the argument list handed to \`${program}\``,
+    unread: { why: "it holds a word that is not a plain string literal", fix: FIX.argv, kind: "built" }
+  });
+  const quote = (w) => `'${w.replace(/'/g, `'\\''`)}'`;
+  for (const match of code.matchAll(STRING_LITERAL)) {
+    const program = decodeLiteral(match[2]);
+    if (program === null || !LATER_RUN(baseName(program))) continue;
+    const start = match.index ?? 0;
+    const after = code.slice(start + match[0].length);
+    if (/\[\s*$/.test(code.slice(0, start))) {
+      const rest = listWords(after, true);
+      if (rest === null) return unread(program);
+      lines.push([program, ...rest].map(quote).join(" "));
+    } else if (/\(\s*$/.test(code.slice(0, start)) && /^\s*,/.test(after)) {
+      const second = after.replace(/^\s*,\s*/, "");
+      if (second.startsWith("{") || second.startsWith(")")) continue;
+      const rest = second.startsWith("[") ? listWords(second.slice(1), false) : null;
+      if (rest === null) return unread(program);
+      lines.push([program, ...rest].map(quote).join(" "));
+    }
+  }
+  return lines;
+}
+function listWords(text2, afterFirst) {
+  const words = [];
+  let at = 0;
+  const literal2 = new RegExp(STRING_LITERAL.source, "y");
+  for (let first = !afterFirst; ; first = false) {
+    at += /^\s*/.exec(text2.slice(at))[0].length;
+    if (text2[at] === "]") return words;
+    if (!first) {
+      if (text2[at] !== ",") return null;
+      at += 1;
+      at += /^\s*/.exec(text2.slice(at))[0].length;
+      if (text2[at] === "]") return words;
+    }
+    literal2.lastIndex = at;
+    const match = literal2.exec(text2);
+    if (!match) return null;
+    const word = decodeLiteral(match[2]);
+    if (word === null || match[1] === "`" && word.includes("${")) return null;
+    words.push(word);
+    at += match[0].length;
+  }
+}
+var READ_IN_FULL = (name) => READERS.has(name) || CHECKERS.test(name) || SHELL.test(name) || INTERPRETER.test(name) || OTHER_INTERPRETER.test(name) || RECORDER.test(name) || EPIC_CLI.test(name) || /^(?:source|\.|eval|::::?\+?|[gmn]?awk)$/.test(name);
+var LATER_RUN = (name) => SHELL.test(name) || INTERPRETER.test(name) || OTHER_INTERPRETER.test(name) || RECORDER.test(name) || EPIC_CLI.test(name) || name === "source" || name === ".";
+function judgeLater(run, whole) {
+  const { command, at, name, depth } = run;
+  if (READ_IN_FULL(name)) return null;
+  const hits = [];
+  for (let j = at + 1; j < command.words.length; j++) {
+    const word = command.words[j];
+    const base = baseName(word);
+    if (READERS.has(base) && base !== "find" || CHECKERS.test(base) || /^[gmn]?awk$/.test(base)) break;
+    const value = /^--[\w-]+=/.test(word) ? word.slice(word.indexOf("=") + 1) : word;
+    let hit = null;
+    if (/\s/.test(value)) hit = judgeShell(value, whole, depth + 1, SECONDARY);
+    else if (LATER_RUN(baseName(value))) {
+      const words = [...command.words.slice(0, j), value, ...command.words.slice(j + 1)];
+      const later = { command: { ...command, words }, at: j, program: value, name: baseName(value), depth };
+      hit = judgeCommand({ ...later, args: words.slice(j + 1) }, whole, SECONDARY);
+    }
+    if (refusedForAll(hit)) return hit;
+    hits.push(hit);
+  }
+  return strongest(hits);
+}
+function judgeShell(text2, whole, depth = 0, reach = LINE) {
+  const outer = lineRunsFirst;
+  const outerFed = lineFed;
+  const outerWrites = lineWrites;
+  const outerEnv = lineEnvFiles;
+  lineRunsFirst ||= runsFirst(text2);
+  lineFed ||= feedsInput(text2);
+  const writes = writeTargets(text2);
+  if (writes.length) lineWrites = /* @__PURE__ */ new Set([...outerWrites, ...writes]);
+  const env = envFiles(text2);
+  if (env.length) lineEnvFiles = [.../* @__PURE__ */ new Set([...outerEnv, ...env])];
+  try {
+    let found = null;
+    for (const run of shellRuns(text2, JUDGE_WALK, depth)) {
+      const own = judgeCommand(run, whole, reach);
+      const hit = refusedForAll(own) ? own : strongest([own, judgeLater(run, whole)]);
+      if (refusedForAll(hit)) return hit;
+      found ??= hit;
+    }
+    return found;
+  } finally {
+    lineRunsFirst = outer;
+    lineFed = outerFed;
+    lineWrites = outerWrites;
+    lineEnvFiles = outerEnv;
+  }
 }
 function replGuardHit(code, dirs) {
   const folded = foldRepl(code, dirs.home);
@@ -5320,16 +6071,18 @@ function pathOnlyHit(toolName, input, dirs) {
     return near && REPL_WRITES.test(input.code) ? "record" : null;
   }
   if (typeof input.command !== "string") return null;
-  if (names(input.command, dirs.keys, dirs.home)) return "key";
-  const quiet = input.command.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
-  return names(input.command, dirs.approvals, dirs.home) && WRITES.test(quiet) ? "record" : null;
+  return namesKey(input.command) ? "key" : writesRecord(input.command) ? "record" : null;
 }
 function approvalGuardHit(toolName, toolInput, cwd, dirs) {
   const input = toolInput ?? {};
   if (typeof toolName !== "string") return null;
   scriptBase.cwd = cwd;
   scriptBase.home = dirs.home;
+  scriptBase.keys = dirs.keys;
+  scriptBase.approvals = dirs.approvals;
   scriptRefusal = null;
+  readingFiles.length = 0;
+  expansionCache.clear();
   if (process.env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker" && (toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
     return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {
@@ -5344,12 +6097,7 @@ function approvalGuardHit(toolName, toolInput, cwd, dirs) {
     return within(dirs.approvals) ? "record" : null;
   }
   if (!SHELL_TOOLS.has(toolName) || typeof input.command !== "string") return null;
-  const command = input.command;
-  if (names(command, dirs.keys, dirs.home)) return "key";
-  const run = judgeShell(command, command.replace(/\\\n|[\\'"]/g, ""));
-  if (run) return run;
-  const quiet = command.replace(/\d?>&\d|\d?>\s*\/dev\/null/g, " ");
-  return names(command, dirs.approvals, dirs.home) && WRITES.test(quiet) ? "record" : null;
+  return judgeShellText(input.command, 0);
 }
 var BOTH_STOPS = ["commit", "merge"];
 var GIT_VALUE_OPTIONS = /^(?:-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env|--exec-path)$/;
@@ -5388,7 +6136,7 @@ function gitLanding(args, into) {
   }
 }
 var LANDING_WALK = {
-  shellInput: shellStdin,
+  shellInput: (command) => shellStdin(command, 0, false).texts,
   walkSources: (name) => name !== "git"
 };
 function landingShell(text2, into) {
@@ -5423,6 +6171,8 @@ function renamedManagerHint(sessionName, epics) {
 }
 function approvalGuardReason(hit, note = "", refusal = null) {
   const why = refusal && refusal.hit === hit ? `the script ${refusal.file} was refused: ${refusal.check}. The guard reads a script an interpreter runs and judges its text; \`maestro-epic.cjs approve\` and \`approval-escalate\` stay the epic manager's, and a worker asks with \`approval-request\`` : GUARD_REASONS[hit];
+  if (refusal?.fix && refusal.hit === hit)
+    return `Maestro approval guard: ${refusal.file} was refused: ${refusal.check}. To go on without the user: ${refusal.fix}.${note ? ` ${note}` : ""}`;
   return `Maestro approval guard: ${why}. Do not work around this.${note ? ` ${note}` : ""}`;
 }
 

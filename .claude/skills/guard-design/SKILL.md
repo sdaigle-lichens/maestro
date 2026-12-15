@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.8"
-  last-update: dc9cab2a8d18984fa7e1dcfb680d6bc98deb2274
+  version: "2.9"
+  last-update: ece8b53a5f00e4f8dbca5350f46092e72a902c19
 ---
 
 # Guard design
@@ -16,7 +16,7 @@ with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/
 Out of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.
 
 The approval guard reads Bash text through `apps/maestro/src/core/shell-commands.ts`, which splits it into the simple commands
-it would run, with quoting removed. It is not a shell: variables, globs and aliases stay as written. Its `inlineProgramText`
+it would run, with quoting removed. It is not a shell: variables and aliases stay as written (script and program words with globs are expanded by the real shell in the approval guard, see `316` below). Its `inlineProgramText`
 (the program passed to `node -e` and the like) feeds every judge that reads program text. Keep it free of imports.
 
 ## Three rules, from the first design
@@ -43,6 +43,15 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 7 | A worker renames an ancestor folder of the excluded helper (`<wt>/.claude`, or any writable parent), plants its own script at the excluded path and has it run outside the sandbox | A sandbox-excluded command must name a file where no worker can write or rename at ANY level: the installed plugin, never the worktree. A read-only bind does not stop a rename of the parent. Prepare grants the exclusion only when no worker-writable root holds the file (the working folder, temp folders, `allowWrite` and `additionalDirectories` from every settings source, the worktrees' parent). The shared `.git` and main's merged local settings are also writable to the worker (probe record below), so this check reads only what prepare can read. | `advanceHelperFor` (task 218); found by a host probe under bwrap |
 | 8 | A worker-writable folder swapped for a link after a per-component check, so a write, copy or removal by path lands outside the worktree (prepare, `310`) | Each act goes through a folder opened no-follow and confirmed by its descriptor, then acts through that descriptor, never by path. A file opens without truncation and must be regular with one link; copies use `O_EXCL`. See the section below. | `worktree-footprint.ts` no-follow primitives (`310`) |
 | 9 | A COPY flag spelled with quotes or a backslash, so the checker and buildkit read different flags: buildkit's `extractBuilderFlags` lets a backslash escape inside single quotes, `parseWords` does not | Accept only plain flags (`--name` or `--name=value`, no quote, backslash or whitespace) and refuse anything else. Do not port buildkit's lexer. Closed by the plain-flags rule in `checkDockerfileFragment` (`286`). | `checkDockerfileFragment` (`286`) |
+| 10 | A shell given its script after an option bundle (`bash -eo file`, `bash -o pipefail file`), its file never read | Read the script file the shell runs, whatever options come before it. | `judgeScriptFile` (316) |
+| 11 | A shell reading its script from stdin (`/dev/stdin`, bare `-s`, options from a variable, an unquoted echo-into-shell pipe) | Judge the text fed on each input source; a variable option word is unread. | `shellStdin` (316) |
+| 12 | A script given by input redirection (`bash < file`), judged by the file's name only; a zsh pipeline read before a here-string | Judge the redirected file's contents, as for a file argument. | `shellStdin` (316) |
+| 13 | A glob script word (`bash r*.sh`, `node {a,b}.js`) judged as a literal name, so a dirty file it names is never read | Expand the word with the real shell and judge every file it names; a word that cannot be expanded is refused. | `shellExpand` (316) |
+| 14 | A script the same line writes before it runs (`cp x run.sh; bash run.sh`), or a missing script that an earlier command on the line would create | Same-line write targets (`lineWrites`) and a missing script on a line that runs first both refuse. | `writtenOnLine`, `runsFirst` (316) |
+| 15 | A shell behind an unknown wrapper (`flock /tmp/x -c 'bash run.sh'`, `doas bash run.sh`) | `judgeLater` scans every later word for a shell, interpreter or recorder. | `judgeLater` (316) |
+| 16 | Startup files and env options: `BASH_ENV=f`, `ENV=f`, `ZDOTDIR=d`, `env -S 'bash run.sh'`, `--rcfile=f` | Each startup file is a script word of the shell it starts; `env -S` is split into words first. | `lineEnvFiles`, `envSplit` (316) |
+| 17 | A shell text or argument list inside program text (`node -e "execSync('bash run.sh')"`, `execFileSync("bash", ["run.sh"])`), or a decoded escape (`\x62ash`) | Judge each string literal raw and decoded (`decodeLiteral`); judge an argument list as a line of words. | `judgeProgramShells`, `argumentLists` (316) |
+| 18 | A shell text built by substitution or variable on the call's line (`bash -c "echo $X"`, `eval "$(...)"`, `printf "%s" "$X" \| bash`), or a variable program word (`$X run.sh`) | `built` refuses on the call's own line; a variable program word is judged as a shell at SECONDARY reach. | `builtText`, `judgeCommand` (316) |
 
 **Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 
@@ -96,13 +105,60 @@ The one shell walker (`shellRuns`, `approval-guard.ts`) serves the approval chec
 - An option's value (`-o pipefail`) is not a script. `-s` before the script word makes the rest arguments, not a script.
 - Extend `shellStdin`, never a second stdin reader.
 
+## Shell scripts are judged by what they run (`316`)
+
+The guard reads the script a shell runs however it is handed over: a `-c` text, a script file after an option bundle, an input source, `eval`, or an argument list in program text. When it cannot read that script it fails closed. Rules:
+
+- **Expansion is the real shell's.** A glob or brace script or program word is expanded by `/bin/bash --norc --noprofile` and `/bin/zsh -f` (PATH lookup only where `/bin` has none): argv only, minimal env, the call's folder, 2 s timeout, 64-word cap (`shellExpand`). Every file either shell names is judged. A pattern holding `$`, a backtick, `(`, a character outside `PATTERN_WORD`, or `^`, `#` or a `~` after its start is refused before any shell sees it.
+- **Never model a shell feature to find what it runs.** Modelling expansion, a wrapper's option grammar or which commands create files is a default-allow list; each review round finds the next entry. Refuse every spelling outside a small allowlist of plain forms. Rejected approaches (do not retry): a brace/glob expansion engine, a per-wrapper value-option table, a CREATORS list.
+- **Behind any wrapper.** `judgeLater` scans later words for a shell, interpreter or recorder, judged at SECONDARY reach (a missing script or an unfed input does not refuse there).
+- **Missing script.** Refused when the line may run something first (another command not only piped in, or a `>` redirect). The fix: create the file in one call, run it in the next. A lone `bash missing.sh` is allowed.
+- **Same-line writes.** `lineWrites` collects `>` targets, the last operand of `cp`, `mv`, `ln`, `install`, `rsync`, `scp`, `tee` operands, `dd of=`, `curl -o`, `wget -O`, and in-place `sed`/`perl`. A script the line writes before running it is refused, judged by real path. `pnpm build && bash scripts/x.sh` stays allowed.
+- **Substitution, variables, decoded text.** A `-c`, `eval` or here-string text with a word from a command substitution, a parameter expansion or a decoded quote (`$'...'` with a backslash, `$"..."`) is `built`. A decoded program, script, interpreter or input word is refused everywhere. A plain `$'...'` without a backslash reads as its text.
+- **env.** `-S`, `-iS`, `-S'...'` and `--split-string` are split before the program is found. `env -C <dir>` before a shell or interpreter is refused, not resolved. `BASH_ENV=f` and `ENV=f` make `f` a script of every shell the line starts; `ZDOTDIR=d` adds `d/.zshenv`, `.zprofile`, `.zshrc` and `.zlogin`. A value holding `$` or a pattern is unread.
+- **Startup files in the hook.** `maestro-approval-guard.js` calls the guard only past its prefilter: `INTERPRETER_RUN` (with `eval` and `env`), `DOLLAR_PROGRAM` (a command starting with `$`) and `DECODED_WORD` (`$'` or `$"`). A new spelling must pass the prefilter as well as the guard.
+- **Shells inside program text.** Each string literal in `node -e`, `python3 -c` and the like whose first command is a shell is judged as written and with JS/Python escapes decoded (`decodeLiteral`). Argument lists (`execFileSync("bash", ["run.sh"])`, `subprocess.run(["bash", "run.sh"])`) are judged as a line. A non-literal element, or `spawn("bash", args)`, is unread.
+- **Fed input.** A shell given no script reads its input. It is refused only when the line may feed that input: after a `|`, inside a group or loop that is piped into, with an input redirection or here-document on the line, or an `eval` piped into. Otherwise its input is the Bash tool's own, so `bash --version`, `bash -v` and `zsh -V` are allowed.
+- **Built text.** Unread kinds: `missing`, `input`, `built`, `other`. A `built` text refuses only on the call's own line (its `-c`, `eval` and piped texts, and what a wrapper on it runs). Inside a script file read from disk (the `readingFiles` stack) it is allowed, and the file's literal parts are still judged. A decoded word stays refused inside files too.
+- **Refusals name the file.** A refusal for text inside a script names the file that holds it, with `(run from <path>)` when that file was started from another script.
+- **Every refusal names its workaround.** `ScriptRefusal.fix` ends the reason with "To go on without the user: <fix>." Each refusal kind has its text in `FIX` (`approval-guard.ts`); a new refusal adds one.
+
+### Deliberate refusals and their workarounds
+
+| Refused | Workaround |
+| --- | --- |
+| A shell with no script whose input the line may feed (`printf ... \| bash`, `done < f` loop) | Write the script to a file in one call; run `bash <file>` in the next. |
+| Create-then-run, or pull-then-run, on one line (the script is not there yet) | Do the create or pull in one call; run the script in the next. |
+| A script the same line writes before it runs | Write it in one call; run it in the next, by its plain path. |
+| Scripts supplied by `xargs`, `parallel` or `find` (`find . -name x.sh -exec bash {} \;`) | Run each script by its plain path in its own call. |
+| `parallel ::::` (commands read from a file) | Put the commands in a script file, run by its plain path in its own call. |
+| Pattern words with `$`, a backtick, `(`, an extglob, `^`, `#` or a non-leading `~` | Name the script by its plain path, with plain `*`, `?`, `[...]` or `{a,b}` only. |
+| More than 64 expanded words | Name the files explicitly, or split the call. |
+| An unreadable or oversized (over 1 MB) script file | Copy it to a regular file under 1 MB; run that by its plain path. |
+| `eval "$(ssh-agent -s)"` on the call's own line | Put the line in a script file and run `bash <file>`, or run the command directly. |
+| `bash -c "echo $USER"` | `bash -c 'echo "$1"' _ "$USER"` |
+| `env -C <dir>` before a shell or interpreter | Drop `env -C`; run the script by its path from the call's folder. |
+| `spawn("bash", args)` (a list not spelled out) | Spell the list as plain string literals, or run the script in its own Bash call. |
+
 ## Accepted limits
 
 These are known and accepted. Do not fix them by adding a name or path exemption; state them where a refusal or doc needs them.
 
 | Limit | Why it stays |
 | --- | --- |
-| A command built from pieces at run time (concatenation, variables, `join`) | It cannot be resolved without running it. |
+| A command built from pieces at run time (concatenation, variables, `join`) | It cannot be resolved without running it. On the call's own line a shell text built this way is refused; inside a script file read from disk it is allowed (`eval "$(ssh-agent -s)"`, `sh -c "pnpm $c"`), and the file's literal parts are still judged. |
+| Globbed python or ruby scripts (`python3 r*.py`) | Only shell and node script words are expanded by the guard; other interpreters keep their verdict. |
+| A missing node script | Judged once it exists; the missing-script refusal covers shells only. |
+| `cd` before the script | Paths resolve from the call's folder, not after a `cd`; the fix names the path to use. |
+| `/etc/zshenv` | `zsh -f` still reads the system file. |
+| ssh or `docker exec` | At SECONDARY reach the script may run elsewhere, so a missing script or an unfed input does not refuse. |
+| Shell text inside a node or python script file | Only inline program text is scanned; a script file's shell text is not. |
+| `BASH_ENV` reaching a shell a node or python script file starts | Not followed. |
+| A variable in an unquoted here-document body fed to a shell (`bash <<EOF` with `$X`) | Read as written. |
+| Python `\N{...}` escapes | Read as written only. |
+| A script file fed on a shell's input (`bash < a.sh`, `cat a.sh \| bash`) holding built text | Judged as line input, so built text refuses; the fix `bash <file>` works. |
+| A shipped hook file run through node | Refused when its text names a manager-only subcommand (the hook file mentions `approve`): the file-level rule working as specified. |
+| A write the line makes after the run (`bash run.sh; cp x run.sh`) | Refused: the order on the line is not modelled. A false refusal, accepted. |
 | Code a test runner executes without naming its file | The guard judges named files only. |
 | A script run directly (`./run.sh`) rather than through an interpreter | The guard reads a file only when an interpreter runs it (node, bash, python and the like); a file executed directly is not read. |
 | A path containing a dollar sign | The guard fails open for it (hooks.md lists it). |
@@ -189,6 +245,7 @@ Consequence: task 291 is documentation only: no change to the prepare command, t
 5. **A sandbox-excluded helper is tested like a guard.** It runs outside the sandbox, so its tests must cover a worker-writable `.git` file, a repointed admin back-pointer, a planted script at the excluded path, a renamed ancestor folder holding a planted script, and extra or differing arguments, each refused. Also assert that the grant is withheld when a worker-writable settings root holds the helper.
 6. **A shipped-script change is a plugin change.** Trust is byte equality with an installed copy, so editing a shipped
    script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).
+7. **In-process tests call `approvalGuardHit(tool, input, cwd, dirs)`** (`approval-guard.ts`). It returns `null` (allowed) or a refusal kind string. `dirs` is `ApprovalGuardDirs` (`home`, `approvals`, `keys`). A Bash call is `"Bash"` with `{ command }` as input. Review check: a new stdin source extends `shellStdin`; a second stdin reader is refused in review.
 
 ## Do not
 

@@ -93,7 +93,7 @@ afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
 // Accepted limits found in round 3 (listed in maestro-architecture's hooks.md): each is `it.fails`, so it turns red once closed.
 const OPEN_GAPS = new Set([
   "echo words piped into sh",
-  "sh -c over printf substitution",
+  // `316` closed "sh -c over printf substitution": a `-c` text built by a substitution is refused.
   "node -e reading via process.env.HOME",
   "node -e with process.env['HO'+'ME']",
   "process.env[['H','OME'].join('')]",
