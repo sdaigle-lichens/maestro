@@ -3,7 +3,7 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.63"
+  version: "3.64"
   last-update: 3e3688896f1e701cfff5ea603bb68e54dd66cf6b
 ---
 
@@ -481,6 +481,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   regenerates with the same edit. `maestro-worker-runtime` adds `worktreeAdminDir` (`worker-runtime.ts`),
   which the launcher calls as `rt.worktreeAdminDir`, so the `216` test covers it. No new imports; the grep
   stays `0`.
+- `283`: `maestro-worker-runtime` adds `hostStatusLine` (`worker-status-line.ts`: the host user's `statusLine` for a Docker worker's launch-time settings). The launcher calls it as `rt.hostStatusLine`. `hostHomePathsIn` stays internal to the lib. The module imports only `node:fs` and `node:path`, which the bundle already required (the renumbered `import_node_fs*` and `import_node_path*` lines are not new), and the grep stays `0`.
 
 - `282`: `maestro-epic` adds `removeLandedTaskModules` (`epics.ts`), which `maestro-task-status.cjs` calls after a clean-up inside a try/catch. `maestro-worker-runtime` adds `recordWorkerModulesTask`, which the launcher calls as `rt.recordWorkerModulesTask` inside a try/catch. No new imports; the grep stays `0`.
 - `256`: `maestro-worker-runtime` adds `SHARED_WRITABLE_DIRS` and `WORKER_WORKTREE_ENV` (`worker-runtime.ts`:
