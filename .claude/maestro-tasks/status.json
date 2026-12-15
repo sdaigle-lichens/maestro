@@ -1817,7 +1817,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0b40826302fb5cd4e94d8fe8eb7ec8c4c9efee17",
+      "at": "2026-12-15T02:28:58.363Z"
+    }
   },
   "280-the-manager-closes-a-finished-docker-worker-s-herdr-tab-itself-once-its-merge-is-verified-and-its-post-mortem-is-recorded.md": {
     "status": "done",
