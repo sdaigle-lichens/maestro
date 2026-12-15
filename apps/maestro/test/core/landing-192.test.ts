@@ -490,6 +490,7 @@ describe("landing settings", () => {
       lockFiles: [],
       lockTimeoutSeconds: 90,
       regenerate: [],
+      worktreeTeardown: null,
     });
     expect(
       resolveLandingSettings({
@@ -506,6 +507,7 @@ describe("landing settings", () => {
       lockFiles: [],
       lockTimeoutSeconds: 90,
       regenerate: [{ paths: ["g"], command: "c" }],
+      worktreeTeardown: null,
     });
   });
 

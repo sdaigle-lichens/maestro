@@ -146,6 +146,11 @@ export interface MaestroConfigV3 {
     lock_files?: string[];
     lock_timeout_seconds?: number;
     regenerate?: { paths: string[]; command: string }[];
+    /**
+     * `284`: a shell command run in the project root before Maestro removes a task worktree, to delete what
+     * the worktree created outside git. `{path}` is the worktree's path. Read from the default branch only.
+     */
+    worktree_teardown?: string;
   };
   /**
    * Whether the orchestrator's Step 4 should suggest running `/to-maestro-tasks` to queue up

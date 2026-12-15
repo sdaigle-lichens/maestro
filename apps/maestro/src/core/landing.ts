@@ -8,7 +8,8 @@
 //     "never_commit_paths": ["<glob>"],     // local changes never committed that never block landing
 //     "lock_files": ["<path>"],             // `merge` waits while one of these exists
 //     "lock_timeout_seconds": 90,
-//     "regenerate": [{ "paths": ["<glob>"], "command": "<shell command>" }]
+//     "regenerate": [{ "paths": ["<glob>"], "command": "<shell command>" }],
+//     "worktree_teardown": "<shell command with {path}>" // `284`: run before a task worktree is removed
 //   }
 //
 // Every path and glob is relative to the PROJECT directory. `merge` and `rebase` in
@@ -48,6 +49,8 @@ export interface LandingSettings {
   lockFiles: string[];
   lockTimeoutSeconds: number;
   regenerate: RegenerateRule[];
+  /** `284`: the command run before a task worktree is removed (`worktree-teardown.ts`); `null` for none. */
+  worktreeTeardown: string | null;
 }
 
 // ── the configuration ───────────────────────────────────────────────────────
@@ -87,6 +90,7 @@ export function resolveLandingSettings(cfg: unknown): LandingSettings {
       const command = typeof rule.command === "string" ? rule.command.trim() : "";
       return paths.length && command ? [{ paths, command }] : [];
     }),
+    worktreeTeardown: typeof block.worktree_teardown === "string" ? block.worktree_teardown.trim() || null : null,
   };
 }
 
