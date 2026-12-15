@@ -16,21 +16,24 @@
     },
     {
       "_key": "003bb8352a6e6cdf5d67a388c7adebd8",
-      "purpose": "Reads ~/.claude/plugins/installed_plugins.json for the skill ids each installed plugin ships (from every install path's skills folder) and the plugins with a user-scope install record, which decide whether a hidden user settings file can leave a plugin skill unconfirmed.",
+      "purpose": "Reads ~/.claude/plugins/installed_plugins.json for the skill ids each installed plugin ships (from every install path's skills folder) and the plugins with a user-scope install, which decide whether a hidden user settings file can leave a plugin skill unconfirmed.",
       "inputs": [
-        "homeDir"
+        "homeDir: the user's home folder"
       ],
       "outputs": [
-        "{ skills: plugin name to skill ids, userScope: plugin names }"
+        "skills per plugin name",
+        "userScope: plugin names installed at user scope"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "plugin-libs-parity"
+      ],
       "document_ref": null,
       "tags": [
         "skill-availability",
-        "sandbox"
+        "plugins"
       ],
       "sig_seen": "function readInstalledPlugins(homeDir: string): { skills: Record<string, string[]>; userScope: string[]; }",
-      "hash_seen": "c22e6e539b98417f52016618b346dd8af00335dba683147cf86d5cefedd1ca60"
+      "hash_seen": "20e14e6d47f1c051c1e216de79b7229114b1d760560a46bbd9a2117bebea461e"
     },
     {
       "_key": "02c86c2ca296f5444a6c190af1e41c94",
@@ -774,23 +777,26 @@
     },
     {
       "_key": "28cc04cf1c2e4e35046cae140ed7a3c2",
-      "purpose": "Writes a task file name as the session's active_task in session.json, keeping the other keys. When that changes the session's channel scope, it retires the old scope; a claim relies on this to move the scope to task-NNN.",
+      "purpose": "Writes a task file name as the session's active_task in session.json atomically, keeping every other key, and when that moves the session's channel scope (to task-NNN) retires the old scope after the new state is on disk; null for an invalid session id.",
       "inputs": [
-        "projectDir: the project folder",
-        "sessionId: the session id",
-        "task: the task-queue file name"
+        "projectDir: project root",
+        "sessionId: session id",
+        "task: task-queue file name"
       ],
       "outputs": [
-        "object with scope, priorScope and retired, or null when the session id is invalid"
+        "the new scope, the prior scope and the retired files, or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
+        "session-state",
         "channel-scope",
-        "session-state"
+        "claim"
       ],
       "sig_seen": "function recordActiveTask(projectDir: string, sessionId: unknown, task: string): { scope: string; priorScope: string; retired: string[]; } | null",
-      "hash_seen": "960a7c902aafb207a2da0da7a7bffa2f820db6d61df9c10a8fe49ff6aee7c9c9"
+      "hash_seen": "3175b8df578420198af57a003f37ad524800bc14c5e9661a1b983e6a8e4a4933"
     },
     {
       "_key": "28ce3707ee7666313076b9fcfea5f285",
@@ -916,6 +922,26 @@
       ],
       "sig_seen": "export type RouteResolution<R extends RouteRef> =",
       "hash_seen": "b53845768fa5bd72c55da93e31be7f9d3ad2cad44b975dabf68b24d2a5bfa070"
+    },
+    {
+      "_key": "31dbb019a95f2ecd4090920afde5258f",
+      "purpose": "Removes duplicate project roots, keeping the first spelling of each, where two roots are the same when they resolve to the same real path (trailing slash, symlink, the current project also listed among recents), so one session directory is not shown as two log tabs.",
+      "inputs": [
+        "roots: project root paths"
+      ],
+      "outputs": [
+        "the roots with duplicates removed, order kept"
+      ],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "session-log",
+        "project-root"
+      ],
+      "sig_seen": "function dedupeProjectRoots(roots: string[]): string[]",
+      "hash_seen": "e892a7941e0fe73f008b1f588155900e374e392308e1ce026243340715939b8d"
     },
     {
       "_key": "331a21b7d5be639d7a49c267ed042228",
@@ -1926,19 +1952,21 @@
     },
     {
       "_key": "6bb2baf2e5bd5a8175fb1d540f8533be",
-      "purpose": "Writes a session state object to its path through a temp file and a rename, creating the parent directory first, so the file is replaced whole.",
+      "purpose": "Writes a whole session state object to its path through the shared writeAtomic helper (temp file and rename), so a reader never sees a half-written file.",
       "inputs": [
-        "statePath: the path to session.json",
-        "state: the object to write"
+        "statePath: session.json path",
+        "state: the full state object"
       ],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "session-state"
+        "session-state",
+        "atomic-write",
+        "team-meeting"
       ],
       "sig_seen": "function writeRawState(statePath: string, state: Record<string, unknown>): void",
-      "hash_seen": "88a1a7f82f06207da318f49260132870cb43ed9fc4bf60993334131c021517b5"
+      "hash_seen": "6add7978347038376512b268d061a72741d94dcf66d32af6712f0ff56e3a19fd"
     },
     {
       "_key": "6c66282d2a162aea08af7874e20002aa",
@@ -3376,22 +3404,23 @@
     },
     {
       "_key": "b8759aa5b4b3df8ce8856da9b2c0d9cd",
-      "purpose": "Finds each distinct session.json for a session id under the candidate folders, following worktree pointers and de-duplicating by real path. A missing file is skipped silently; a file that exists but cannot be read or is not a JSON object is recorded in unreadable, as are worktree pointers that lead nowhere.",
+      "purpose": "Finds every distinct session.json for a session id under the candidate folders, following worktree pointers and de-duplicating by real path; a missing file is skipped, while a file that cannot be read or is not a JSON object, and a pointer that leads nowhere, go to unreadable so a gate can tell 'not in a run' from 'cannot tell'.",
       "inputs": [
-        "candidates: project folders to search",
-        "sessionId: the session to locate, of unknown type"
+        "candidates: candidate project roots",
+        "sessionId: the hook payload's session id"
       ],
       "outputs": [
-        "SessionLookup with the sessions found and the unreadable paths"
+        "SessionLookup: located sessions (root, statePath, state) and unreadable paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "session-state",
-        "worktree"
+        "worktree",
+        "fail-closed"
       ],
       "sig_seen": "function locateSessions(candidates: readonly string[], sessionId: unknown): SessionLookup",
-      "hash_seen": "6bc75226d9ecdb4b45f6b2f1e4e834dd43c4889727a7f5ab90f6e7822adc09b2"
+      "hash_seen": "4c1c9d8bbe1f7718d932e259bf5112c573d557a7afdb046033842185800f8362"
     },
     {
       "_key": "b89577b99d4a308dccd848c92ec48677",
@@ -3448,20 +3477,21 @@
     },
     {
       "_key": "bca1654ecba4351fb172035536c41a2b",
-      "purpose": "Builds the list of folders that could be the project root for a set of starting folders. For each start, as given and symlink-resolved, it adds every ancestor and, after each one, that ancestor's main checkout when it is a linked worktree. Blank and missing entries are skipped and duplicates removed.",
+      "purpose": "Lists every folder that could be the project root for the given starting folders, nearest first: each start as given and symlink-resolved, every ancestor of it, and after each ancestor its main checkout when it is a linked worktree; blank entries are skipped and duplicates removed.",
       "inputs": [
-        "dirs: starting folders, any of which may be null or blank"
+        "dirs: starting folders, blanks and nulls ignored"
       ],
       "outputs": [
-        "de-duplicated array of candidate project roots, nearest first"
+        "candidate project roots, de-duplicated, nearest first"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "project-root",
         "worktree"
       ],
       "sig_seen": "function projectRootCandidates(dirs: ReadonlyArray<string | null | undefined>): string[]",
-      "hash_seen": "9aa88c212d47e9dde9a0326df7c0280d8dfd66e1d4a1603ee2af3404d7642a54"
+      "hash_seen": "aa05bb584e1a42f019b3155931b6d3dcba8a7dc46c94aadc25678c3f65d70b25"
     },
     {
       "_key": "bcc6ec7cc2f513c4a1e38b97a3cbb30e",
@@ -4461,22 +4491,22 @@
     },
     {
       "_key": "faa62810753e9585f748b9928a285b6c",
-      "purpose": "Builds the hints telling a project with scribe.config.json or a legacy concept-skills list to install and enable the code-graph plugin, with the exact marketplace-add and install commands.",
+      "purpose": "Builds hints for a project that keeps a concept-skill list but has the code-graph plugin off: a scribe.config.json project is told to install and enable it, a legacy .claude/concept-skills.json project also to migrate, each with the exact marketplace-add and install commands.",
       "inputs": [
-        "projectRoot",
-        "sources: the enabled plugins"
+        "projectRoot: project root",
+        "sources: the skill sources with the enabled plugins"
       ],
       "outputs": [
-        "hint sentences"
+        "suggestion lines, empty when code-graph is on or no list exists"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "code-graph",
-        "skill-availability"
+        "skill-availability",
+        "plugins"
       ],
       "sig_seen": "function pluginSuggestions(projectRoot: string, sources: SkillSources): string[]",
-      "hash_seen": "52b2ae60f014878ba76ac3857f8d152a510f413fe69a9be3bb71fad4927ef5bf"
+      "hash_seen": "c33cab290bc0e812bbe8314730b310a936362780836567881a8e8e21984e40a8"
     },
     {
       "_key": "fb060cf9cac5b6142bd26e66b2e1458d",
@@ -4642,6 +4672,10 @@
       "reason": "routedEdgeLabel calls reportVerdict to pass the message verdict into the edge resolution."
     },
     {
+      "_key": "05e4817ce5b583b83b5719c3066d9cfe",
+      "reason": "Treats only an object scribe.config.json as a code-graph project."
+    },
+    {
       "_key": "06c61277f25de069e09292d26c9f5aa1",
       "reason": "It returns allow early unless the state belongs to a maestro run."
     },
@@ -4720,6 +4754,10 @@
     {
       "_key": "1344239b68c068e69e6dc0836468b19c",
       "reason": "It takes the round from currentReviewStop instead of repeating the same logic."
+    },
+    {
+      "_key": "136ae9832e8b3d3feb81aa818da94140",
+      "reason": "Each located session is returned as a LocatedSession record."
     },
     {
       "_key": "138432e0c6eb9398ca53e1738ba05121",
@@ -4910,6 +4948,10 @@
       "reason": "The route names the scope, sender and receiver to check."
     },
     {
+      "_key": "281c4fa6c62482fe565bd76402d0a3b3",
+      "reason": "Reads the legacy .claude/concept-skills.json without throwing."
+    },
+    {
       "_key": "2854f79db4c43feb492e1a9527671a8f",
       "reason": "sweep calls sweepFiles to age out files in each scope's lane folder."
     },
@@ -4972,6 +5014,10 @@
     {
       "_key": "2f5a0592a41d07d86cc6aec623eea7e6",
       "reason": "collectSkillRefs calls strings to read the skills_available list."
+    },
+    {
+      "_key": "2f63008af5dc09f28e48c79f3a5a17b3",
+      "reason": "Resolves the session's state paths under the candidate, skipping an invalid session id."
     },
     {
       "_key": "2f93c9a000d1298060a2c22420e0f32e",
@@ -5038,6 +5084,10 @@
       "reason": "unconfirmedNote names each doubting UnreadableFile and offers a re-check for a hidden one."
     },
     {
+      "_key": "36bf3760e7b9a356ddedc7812311e436",
+      "reason": "Tells a missing session.json (skipped) from one that cannot be read (reported as unreadable)."
+    },
+    {
       "_key": "373ef7a52b60a35f37c4cd3b1e846981",
       "reason": "collectSkillRefs calls strings to read a workflow instance's loaded_skills list."
     },
@@ -5048,6 +5098,10 @@
     {
       "_key": "38c92193e8dea7e229e9e665589a9b2f",
       "reason": "sweep calls sweepConsumed to clear or age out the ending session's consumed folder."
+    },
+    {
+      "_key": "393fea162781f4100f9c4b6b03f8035e",
+      "reason": "Lists the skill ids in each install path's skills folder."
     },
     {
       "_key": "39dafe0582ee54edc9ad62ac494f8e68",
@@ -5458,6 +5512,10 @@
       "reason": "acknowledgeGaps works on ChannelEntry values read from the lane, so it takes that type for its entries."
     },
     {
+      "_key": "6020fd32f53ef45461a553918505b556",
+      "reason": "Computes the scope the session had before the active task is written."
+    },
+    {
       "_key": "60f686fb465d62040b524fe531bd751e",
       "reason": "whyUnavailableRaw takes SkillSources because the reason depends on the installed, enabled and disabled state of plugins."
     },
@@ -5542,6 +5600,10 @@
       "reason": "checkPayload takes RouteRef values as the full route list used for label resolution."
     },
     {
+      "_key": "68c31a2787dc12df41fc415ff6584301",
+      "reason": "Adds each ancestor's main checkout, so a linked worktree also tries the project root it was made from."
+    },
+    {
       "_key": "68eb26a6208d386c1a277a06a1778615",
       "reason": "locateSessions returns a SessionLookup, which carries both the sessions found and the unreadable paths."
     },
@@ -5600,6 +5662,10 @@
     {
       "_key": "6ee0d246c4a41a4f214dea6255986535",
       "reason": "findConflicts calls sameChange to see whether all proposals on a target ask for the same change, which makes it agreement rather than conflict."
+    },
+    {
+      "_key": "6ef9b8b5c1c83d0b8912cca04b24670a",
+      "reason": "Computes the scope the session has after the active task is written."
     },
     {
       "_key": "6f51d25252cc5b3eb94f7cd788259287",
@@ -5706,6 +5772,10 @@
       "reason": "sweep checks whether a folder name is a valid channel scope with isChannelScope."
     },
     {
+      "_key": "7a815059d453041a9ef625d8a3106870",
+      "reason": "Turns an installed_plugins.json key into the plain plugin name."
+    },
+    {
       "_key": "7a838fa2abe45c7093d141fdea39b23b",
       "reason": "parseProposalFile reads each proposal's change text as a string and rejects it when empty."
     },
@@ -5760,6 +5830,10 @@
     {
       "_key": "7e8a7fce9d5541eefd2de0e5fe4f553a",
       "reason": "readProjectHandoff calls splitHandoffId to split the id into sender and receiver for the file path."
+    },
+    {
+      "_key": "7e926bebfdad0701eb9856e175f7a15f",
+      "reason": "Treats only an object concept-skills.json as a legacy concept-skill list."
     },
     {
       "_key": "7efca257f1bc6f586f6a4bc3325d083f",
@@ -5918,6 +5992,10 @@
       "reason": "buildCommonBrief takes a BriefInput as its only input."
     },
     {
+      "_key": "90d83b93bc08b1757f54ab543094b9d0",
+      "reason": "Reads installed_plugins.json without throwing on a missing or broken file."
+    },
+    {
       "_key": "915861f3b1e5a8f91d10f342143d4a07",
       "reason": "Skips skill-gap reports, which stay in their lane by design."
     },
@@ -5928,6 +6006,10 @@
     {
       "_key": "91941752495dc79f76e23b4455e7931e",
       "reason": "isSkillListed takes a DisableRules value, because a list filter has only those settings."
+    },
+    {
+      "_key": "929c1cc9349be7954ac2be1b2ebfaaa4",
+      "reason": "Reads the session's worktree pointer and reports a pointer that leads nowhere as unreadable."
     },
     {
       "_key": "9342dabf0932290c4d4616d4153b8520",
@@ -5964,6 +6046,10 @@
     {
       "_key": "95294b8b2fad3b332a77d5dfd9387e4b",
       "reason": "Returns early when the given name is not a scope."
+    },
+    {
+      "_key": "95441fde84ed47653896c62aba63b277",
+      "reason": "Reads the current session.json so every other key is kept."
     },
     {
       "_key": "95fd68d761e850dba0fb70f34918fbcc",
@@ -6008,6 +6094,10 @@
     {
       "_key": "9a410276170b1b8073230eeec84b44bf",
       "reason": "Places the scope folder under the main checkout's channels folder."
+    },
+    {
+      "_key": "9afe00a024eae96af71314fe657eab99",
+      "reason": "Resolves the session's state path, returning null for an invalid session id."
     },
     {
       "_key": "9b08a123dad6d02ef971b79b441b3708",
@@ -6092,6 +6182,10 @@
     {
       "_key": "a698735fcb8dea4c5629c9e68ccc111f",
       "reason": "Meeting leftovers are skipped by path, mtime and size."
+    },
+    {
+      "_key": "a6cc551aaa355a22a203b9c8f31db66f",
+      "reason": "Locates the sessions folder to build the worktree pointer's path."
     },
     {
       "_key": "a7ce88def9f867d16b0f5e43fd684f67",
@@ -6458,6 +6552,10 @@
       "reason": "It gets the session's last resumable end, which bounds which files may come back."
     },
     {
+      "_key": "cb158d7f6509d31fc6388399e6d9856c",
+      "reason": "Skips an install record that is not an object."
+    },
+    {
       "_key": "cc49c91deaa975b945116bf1e886e1d4",
       "reason": "recordActiveTask calls retireScope to retire the old scope when the scope has changed."
     },
@@ -6510,6 +6608,10 @@
       "reason": "It ends the meeting through closeMeeting and writes the file only when that call reports the meeting was ended."
     },
     {
+      "_key": "d1f63dfad0d0601dd573816dd4dd3949",
+      "reason": "Reads scribe.config.json without throwing."
+    },
+    {
       "_key": "d3470f4d3fbde36d3032e8a3be5513a4",
       "reason": "replaceRegion calls startMarker to write the opening marker."
     },
@@ -6552,6 +6654,10 @@
     {
       "_key": "d98fef3e201d1eed519a029590916406",
       "reason": "parseProposalFile reads the proposal id as a string and falls back to a generated id."
+    },
+    {
+      "_key": "d9d6b145dc348b371fc95de132f76d46",
+      "reason": "Walks every ancestor of each starting folder, nearest first."
     },
     {
       "_key": "d9fa1a16b3c5b094d9ed40be8af5dfcb",
@@ -6670,6 +6776,10 @@
       "reason": "maestroProjectDirs calls hasMaestroConfig on the enclosing root, so that root is preferred only when it is a Maestro project."
     },
     {
+      "_key": "e3bc96597837f12750908f395bbd221f",
+      "reason": "Checks the file and its plugins key are objects before walking them."
+    },
+    {
       "_key": "e44e4759b4a4410f9e0d0500fb031ace",
       "reason": "ownerOf calls bareAgentName to take the agent name out of a report target."
     },
@@ -6700,6 +6810,10 @@
     {
       "_key": "e6a7557d77867cbc4fa29b2544534eec",
       "reason": "sweep checks the scope when deciding whether the session owns it, through isChannelScope."
+    },
+    {
+      "_key": "e7733de6021d9f8d091d62932ad87bbb",
+      "reason": "The function returns a SessionLookup of sessions and unreadable paths."
     },
     {
       "_key": "e86e78dfe2df041aeedb584bae3c46cd",
@@ -6746,6 +6860,10 @@
       "reason": "It reads the participant names through readMeeting, so the leftovers are taken from the people in this meeting."
     },
     {
+      "_key": "ebaa59aefcb54d6f1d485e52a9a172eb",
+      "reason": "Takes the skill sources to know whether code-graph is enabled."
+    },
+    {
       "_key": "ecdeb1f87d17323318280a2ceee81d62",
       "reason": "It builds each lane entry's scoped path to match against the recorded paths."
     },
@@ -6760,6 +6878,10 @@
     {
       "_key": "edbc159defd094ba671358a105d90902",
       "reason": "collectSkillRefs calls strings to read the workflow skill lists."
+    },
+    {
+      "_key": "eeec922b82444b15706713718b186467",
+      "reason": "Retires the scope the session left when the active task changed it."
     },
     {
       "_key": "ef525c69d708eb2077b96f913766034b",

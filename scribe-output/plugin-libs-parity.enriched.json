@@ -61,21 +61,22 @@
     },
     {
       "_key": "0c7072b0aa6e6f41fe0c63caa9c26491",
-      "purpose": "Reads `~/.claude/plugins/installed_plugins.json` into the skills each installed plugin ships and the plugin names that have a user-scope install.",
+      "purpose": "Reads ~/.claude/plugins/installed_plugins.json for the skill ids each installed plugin ships (from every install path's skills folder) and the plugins with a user-scope install, which decide whether a hidden user settings file can leave a plugin skill unconfirmed; shipped through the maestro-skill-availability bundle.",
       "inputs": [
-        "homeDir"
+        "homeDir: the user's home folder"
       ],
       "outputs": [
-        "{ skills, userScope }"
+        "skills per plugin name",
+        "userScope: plugin names installed at user scope"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "maestro-skill-availability",
-        "306"
+        "fs-path-only"
       ],
       "sig_seen": "function readInstalledPlugins(homeDir: string): { skills: Record<string, string[]>; userScope: string[]; }",
-      "hash_seen": "c22e6e539b98417f52016618b346dd8af00335dba683147cf86d5cefedd1ca60"
+      "hash_seen": "20e14e6d47f1c051c1e216de79b7229114b1d760560a46bbd9a2117bebea461e"
     },
     {
       "_key": "0e7e31fa975292e0628486b7a4a209e3",
@@ -866,22 +867,21 @@
     },
     {
       "_key": "719473e6712cfe0e67e38830c500942f",
-      "purpose": "Builds the hints telling a project with scribe.config.json or a legacy concept-skills list to install and enable the code-graph plugin, with the exact marketplace-add and install commands.",
+      "purpose": "Builds hints for a project that keeps a concept-skill list but has the code-graph plugin off: a scribe.config.json project is told to install and enable it, a legacy .claude/concept-skills.json project also to migrate, each with the exact marketplace-add and install commands (text only, no code dependency on code-graph).",
       "inputs": [
-        "projectRoot",
-        "sources: the enabled plugins"
+        "projectRoot: project root",
+        "sources: the skill sources with the enabled plugins"
       ],
       "outputs": [
-        "hint sentences"
+        "suggestion lines, empty when code-graph is on or no list exists"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "code-graph",
-        "skill-availability"
+        "maestro-skill-availability"
       ],
       "sig_seen": "function pluginSuggestions(projectRoot: string, sources: SkillSources): string[]",
-      "hash_seen": "52b2ae60f014878ba76ac3857f8d152a510f413fe69a9be3bb71fad4927ef5bf"
+      "hash_seen": "c33cab290bc0e812bbe8314730b310a936362780836567881a8e8e21984e40a8"
     },
     {
       "_key": "72888926b2b59bc9906b9b36886272f5",

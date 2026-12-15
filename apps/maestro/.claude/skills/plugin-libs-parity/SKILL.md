@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.65"
-  last-update: 72d10d5e2795a109e9ff922d5536820e5e4a949b
+  version: "3.66"
+  last-update: 7ef22ea81aaca5ab9072be06c2b99375d4102719
 ---
 
 # Core ↔ plugin parity
@@ -131,8 +131,10 @@ reaches.** `claims.ts` and everything it imports sit in `claude-preview.ts`'s im
 `child_process`) plus `test/core/claude.test.ts`'s "spawns nothing" walk fail the moment one does.
 When a hook needs a process spawn (`141`'s macOS `ps` fallback), put the spawn in the hook script
 under `plugins/maestro/scripts/` and keep a pure parser in core (`parsePsLine`), or pass the
-spawner in as a port. `epic-boundary.ts` (`158`) is the reviewed exception: nothing on the preview
-path imports it, so it is on the isolation allow-list for its read-only `git` calls.
+spawner in as a port. Two reviewed exceptions sit on the isolation allow-list, both in `maestro-epic`
+and off the preview path: `epic-boundary.ts` (`158`, read-only `git` calls) and `approval-guard.ts`
+(`316`, `spawnSync` of a real shell to expand a script word's glob/brace: argv only, no rc files,
+minimal env, 2 s timeout, at most 64 words). Adding a spawn elsewhere means a reviewed allow-list edit.
 
 **Ten of the eighteen are also COPIED into projects, which widens what a rename breaks (`035`).** A
 bundle runs from the marketplace cache _and_, if it is in `install.ts`'s `STATIC_ASSETS`, from
@@ -538,6 +540,12 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   with a `TypeError` at the first call. The provisioners' results gain an optional `refused` list (a
   stale bundle simply never reports one). Only `fs`/`path`; the grep stays `0`.
 - `284`: `maestro-session` adds `runProjectCommand`, `tearDownWorktree`, `trustedTeardownCommand`, `teardownConfigRef`, `afterFailedRemoval` and the `TeardownOutcome` type (`worktree-teardown.ts`), and `teardownRunFiles` (`teardown-run-files.ts`). `maestro-task-status.cjs` destructures them with no guard, and `maestro-epic.cjs` all but `teardownRunFiles`, so a stale bundle fails at the first teardown call with a `TypeError`. `trustedTeardownCommand` runs on every merge, even with no teardown set, so a stale bundle breaks every merge. `teardown-run-files.ts` brings `shell-commands.ts` into the bundle, a new module import (the first). `landing.ts` gains `worktreeTeardown` on `LandingSettings`. Otherwise no new module imports beyond `landing-guards.ts` and `landing.ts`; the grep stays `0`.
+- `316`: `maestro-session` adds `writeAtomic` (`runtime-helpers.ts`, already inside the bundle), for the
+  hand-written hooks. `maestro-validate-tasks.js` (PostToolUse on `TaskCreate`) destructures it with no guard
+  and writes its `tasks.json` tracker through it, so a stale bundle leaves it `undefined` and the hook throws
+  at the first write. The same task's `approval-guard.ts` and `shell-commands.ts` edits regenerate
+  `maestro-epic`; `approval-guard.ts` now imports `node:child_process` (see the isolation exception above), a
+  built-in `maestro-epic` already required. The grep stays `0` on both.
 - `285`: `maestro-worker-runtime` adds `CONTAINER_CREDENTIALS_DIR`, `CREDENTIALS_DIR_ENV`,
   `CREDENTIALS_DIR_PATTERNS`, `checkWorkerSecrets`, `parseWorkerSecrets`, `checkEnvFileText`,
   `launcherEnvNames`, `reservedEnvReason` and `protectedPathReason` (`worker-runtime.ts`: a Docker worker's
@@ -619,7 +627,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 
 ## The approval guard and its bundle (`228`)
 
-`approval-guard.ts` rides the `maestro-epic` bundle, and `maestro-approval-guard.js` (hand-written) requires it, so an edit to the guard needs `just plugin-libs`, a plugin version bump (0.16.11, then 0.16.12 to 0.16.15 for the fix that stops the guard judging the real epic CLI file as a run: the guard compares a script's text with the CLI and library bundle found only in its own `__dirname`, that folder's parent and its `lib` sibling (never a project-root ancestor; from the app's source tree it also trusts that checkout's `plugins/maestro/scripts`), so the bundle keeps working only while the CLI ships beside it) and, on the host, `pnpm refresh:runtime` for the `.claude/scripts` mirrors (the parity test names them). The guard now reads a file an interpreter runs (`readScript`, size-capped, relative to the call's cwd), so it touches `fs` at judgement time, still `fs`/`path` only: `grep -c "node:sqlite"` stays `0`. The hook script's pre-filter also lets any command naming an interpreter through to the bundle. Known limits: a script that builds the command from pieces, and code a test runner runs without the call naming its file, are not seen (the guard's tests pin both). Fails open for a script that is missing, unreadable, not a regular file, over 1 MB, or whose path contains `$`.
+`approval-guard.ts` rides the `maestro-epic` bundle, and `maestro-approval-guard.js` (hand-written) requires it, so an edit to the guard needs `just plugin-libs`, a plugin version bump (0.16.11, then 0.16.12 to 0.16.15 for the fix that stops the guard judging the real epic CLI file as a run: the guard compares a script's text with the CLI and library bundle found only in its own `__dirname`, that folder's parent and its `lib` sibling (never a project-root ancestor; from the app's source tree it also trusts that checkout's `plugins/maestro/scripts`), so the bundle keeps working only while the CLI ships beside it) and, on the host, `pnpm refresh:runtime` for the `.claude/scripts` mirrors (the parity test names them). The guard reads a file an interpreter runs (`scriptSource`, size-capped at 1 MB, relative to the call's cwd), so it touches `fs` at judgement time, and since `316` it also spawns a real shell to expand a script word (`fs`/`path`/`child_process`; `grep -c "node:sqlite"` stays `0`). The hook script's pre-filter lets through any command naming an interpreter, `eval`, `env`, `source` or `.`, a program word the shell expands (`*?[{`) and a `$`-held or `$'…'`-decoded program word; a pre-filter regex that misses a form skips the bundle entirely, so widen it with any new run form the guard learns. Known limits: a script that builds the command from pieces, and code a test runner runs without the call naming its file, are not seen (the guard's tests pin both). A missing file, a folder, or a path containing `$` passes (nothing runs, or an accepted limit). Since `316` a script a **shell** runs that the guard cannot read (not a regular file, over 1 MB, unreadable) fails **closed**, for every session, manager included, with a workaround in the refusal; another interpreter's unreadable file still passes. `guard-design` owns the full rule set.
 
 ## Sub-concepts
 
