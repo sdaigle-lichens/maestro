@@ -291,23 +291,6 @@
       "hash_seen": "3d73dda7832c459c58761b7d469b4db10b6fd858784bef8c631b5fdafe53ad55"
     },
     {
-      "_key": "24207079c013b40e47eed73f2892a0de",
-      "purpose": "Runs refreshReadiness only when the docker flag is set, and again when the project root or that function changes.",
-      "inputs": [
-        "docker: whether Docker is available",
-        "viewedRoot: the project root",
-        "refreshReadiness: the readiness refresh function"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-runtime"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948"
-    },
-    {
       "_key": "267a66d9ba09eaed54c665b20c57867f",
       "purpose": "Manager channels card: toggles manager_channels through useSettingsSlice, saving at once, and renders only main's returned view (notices, marketplace and blocked-channel warnings, manual start command), never the draft.",
       "inputs": [
@@ -602,6 +585,27 @@
       "hash_seen": "9697df86de8c3dc8ba3c5dfe7f09896dba6d99fa21e936a0f26e543114ee995d"
     },
     {
+      "_key": "42e915a7822f7b0d9f8788f7e61a7302",
+      "purpose": "The /maestro page's Skipped worker plugins card: edits worker_skip_plugins, the plugin ids the Docker worker image leaves out, one per line, shows an invalid stored value as an alert, and re-renders from what main validated and saved.",
+      "inputs": [
+        "viewedRoot: the project root the page is showing"
+      ],
+      "outputs": [
+        "the settings card, or null until its value has loaded"
+      ],
+      "cross_concept_refs": [
+        "electron-shell-invariants",
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "maestro-page",
+        "settings-card"
+      ],
+      "sig_seen": "function WorkerSkipPluginsCard({ viewedRoot }: { viewedRoot: string }): import(\"react/jsx-runtime\").JSX.Element | null",
+      "hash_seen": "1c99100eca60f209ec8851e49aeff734484e8b88485b0b17ac1abde54c22accf"
+    },
+    {
       "_key": "443311fb3734a1cf6bd8a417e8313d7e",
       "purpose": "Reads a project's settings.json as an object, returning an empty object when the file is absent and throwing (writing nothing) when it exists but is not a valid JSON object.",
       "inputs": [
@@ -888,21 +892,6 @@
       "hash_seen": "dde325867fe94dd71fe077a296e1ca04ad53fb9edeb6446e06a98d0deaecec61"
     },
     {
-      "_key": "6127f25c4c39e384444dca20740b43dc",
-      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
-      "inputs": [
-        "viewedRoot: the project root"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "maestro-page"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
-    },
-    {
       "_key": "61b8f02e935c69fff8645ea5db103892",
       "purpose": "Decides whether the plugin's copy of a hook should stand down for a hook whose project is not the payload's cwd: never for a project .cjs copy, and for the plugin copy only when the checkout has the project twin and registers the hook there.",
       "inputs": [
@@ -1120,6 +1109,21 @@
       "hash_seen": "8c03863594a6243369a4783645f1a97dcecf4ff170ce4819ee6323279b8483f0"
     },
     {
+      "_key": "7c69fae716a24a1aaedf91b0e7e1e4f0",
+      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
+      "inputs": [
+        "refreshStatus: reloads the install status for viewedRoot"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
+    },
+    {
       "_key": "7c735528dac8fa9fdbe4fcb32dcc1ce5",
       "purpose": "Post-install Project tags card: loads the project's selected tags and the catalog through useSettingsSlice and saves the whole selected list at once on every checkbox toggle. Renders nothing until the slice has loaded.",
       "inputs": [
@@ -1330,6 +1334,23 @@
       "hash_seen": "a5bbead543194e328580798f05218aca167fe4c5028bc766c639b939e8abddee"
     },
     {
+      "_key": "8e2ba44cb055cf837db88805597184af",
+      "purpose": "Runs refreshReadiness only when the docker flag is set, and again when the project root or that function changes.",
+      "inputs": [
+        "docker: whether Docker is available",
+        "viewedRoot: the project root",
+        "refreshReadiness: the readiness refresh function"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-runtime"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "18b6a80e930468f084b9dc007d60d20eb64e8c23a8abec2681ec2fe718b9c948"
+    },
+    {
       "_key": "8f8f9a2a961740c3653110db5f2e82ff",
       "purpose": "One hook the install writes into a project's settings.json: its event, matcher, script, exact command, and an `<Event>:<script>` id that stays unique when one script is registered on two events.",
       "inputs": [],
@@ -1377,22 +1398,6 @@
       ],
       "sig_seen": "function parseVibeList(out: string): string[]",
       "hash_seen": "95689eef5b4a06143d60ebb3bd69f8c06996b3aff53416fbb68487d56e66d091"
-    },
-    {
-      "_key": "929cf5d7ee546cde4d5dff13809f6801",
-      "purpose": "Adds a window keydown listener that calls onCancel when Escape is pressed, but only while busy is false. The listener is removed on cleanup.",
-      "inputs": [
-        "busy: suppresses the Escape handler while true",
-        "onCancel: called when Escape is pressed"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "install-page-card"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b"
     },
     {
       "_key": "936777ef272dc838fcb690a73822ac45",
@@ -1587,6 +1592,21 @@
       "hash_seen": "247e7ac50ae2616777df92ad21d4d911a054d25c93f2190938da2cf6263ba1ed"
     },
     {
+      "_key": "b6dcd7887f0f77d7389efaaf783be3e6",
+      "purpose": "Loads the pending channel lanes for the viewed project. A result that arrives after the root changes is ignored.",
+      "inputs": [
+        "viewedRoot: the project root"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "maestro-page"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "309a91a51f7a60fe0574d8a7935bb7d69b5a6aa6085b8ea951d63a9b3a604c9e"
+    },
+    {
       "_key": "b6e955612307d95985c781e7d1d8ff5d",
       "purpose": "Rewrites hook commands still using the legacy project-dir variable to the current command in place, since the install's add step skips a script that is already registered and would otherwise leave the broken command forever.",
       "inputs": [
@@ -1717,6 +1737,21 @@
       ],
       "sig_seen": "export type HookEvent =",
       "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
+    },
+    {
+      "_key": "cd6e8513b8201d2a1889275b3d317956",
+      "purpose": "SkillListsCard's effect that loads the discovered skills for the viewed project (getToolsData through callMain) as the pickers' offered choices, ignoring a result that arrives after the project changed.",
+      "inputs": [
+        "viewedRoot"
+      ],
+      "outputs": [
+        "skills state"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "a8a3d96303751a1a40402e0e4bea61ef8a0a1be107f95688d5a24f97a2a4a6b6"
     },
     {
       "_key": "cd90b0a703ef8cf8f666c20680fc9c0b",
@@ -1992,6 +2027,22 @@
       "hash_seen": "2f90b9c6169a0303c8a45ea41476387dd53a604bfbecb3c27ef5e285200e5a75"
     },
     {
+      "_key": "db8265d1d182df2b765d78aabc02ab10",
+      "purpose": "Adds a window keydown listener that calls onCancel when Escape is pressed, but only while busy is false. The listener is removed on cleanup.",
+      "inputs": [
+        "busy: suppresses the Escape handler while true",
+        "onCancel: called when Escape is pressed"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-page-card"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b"
+    },
+    {
       "_key": "dcd8623025cb10692fdc3e701e6e28f5",
       "purpose": "Adds entries to one of sandbox.filesystem.allowWrite or allowRead in place, creating missing objects but leaving a non-object sandbox/filesystem or non-array list untouched as the user's.",
       "inputs": [
@@ -2089,7 +2140,7 @@
     },
     {
       "_key": "ebaf9ff768b50527fb326cad1a59da54",
-      "purpose": "The /maestro install page: shows install status and the install report, and once the viewed project is installed renders its settings cards (worker model, runtime, image, secrets, services, closed managers, spawn, channels and the rest), each keyed by the viewed root so a project switch remounts it.",
+      "purpose": "The /maestro install page: shows install status and the install report, and once the viewed project is installed renders its settings cards (worker model, runtime, image, secrets, services, skipped plugins, closed managers, spawn, channels and the rest), each keyed by the viewed root so a project switch remounts it.",
       "inputs": [],
       "outputs": [
         "the /maestro route's page"
@@ -2106,7 +2157,7 @@
         "route"
       ],
       "sig_seen": "function InstallPage(): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "5637f8945fc285ce054a93963e2f4ca2b6a0d98a49ac4233446fed583f19ec4d"
+      "hash_seen": "40fd1bd1454a04d28606cf53a8e30ec6eed1cd949364d9421012ea27a7058180"
     },
     {
       "_key": "ed8834c6a9964fe6ade7bc85c850e0f6",
@@ -2184,21 +2235,6 @@
       "hash_seen": "48bc02d7823133a0c70af6857fe22dc4fc2be984c40634231074d7c463a0b2dd"
     },
     {
-      "_key": "f65d3210a5742ddaeeac021ef291d09c",
-      "purpose": "SkillListsCard's effect that loads the discovered skills for the viewed project (getToolsData through callMain) as the pickers' offered choices, ignoring a result that arrives after the project changed.",
-      "inputs": [
-        "viewedRoot"
-      ],
-      "outputs": [
-        "skills state"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "a8a3d96303751a1a40402e0e4bea61ef8a0a1be107f95688d5a24f97a2a4a6b6"
-    },
-    {
       "_key": "f8b053f81c1499189588512acdda63d4",
       "purpose": "Returns the (possibly new) permissions object and the current allow or deny list to add rules to, or null when permissions or the list has an unexpected shape the installer must not repair.",
       "inputs": [
@@ -2215,21 +2251,6 @@
       ],
       "sig_seen": "function permissionList(settings: Settings, key: PermissionKey): { perms: Partial<Record<PermissionKey, unknown>>; rules: unknown[]; } | null",
       "hash_seen": "ee01c5409d0bc82394f96885467dbd3990fbc9482b4935fb7a1dc7eb342597ee"
-    },
-    {
-      "_key": "fd3854258326b8fa2325c31e7a84f9b7",
-      "purpose": "Clears the outcome and the tag offer, then reloads the install status. It runs whenever the status loader changes, which happens when the viewed project changes.",
-      "inputs": [
-        "refreshStatus: reloads the install status for viewedRoot"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "install-page-card"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
     },
     {
       "_key": "fd5d6a2d0916d4e8f1e7123d1004fc23",
@@ -2509,6 +2530,10 @@
     {
       "_key": "34919d4ff335f03a2cdc6c3fb08da4db",
       "reason": "It shows the offer for project categories the catalog never held, which is set only right after a first install."
+    },
+    {
+      "_key": "35d794c2f992bfe0758a6ff23ee84835",
+      "reason": "Shows the Skipped worker plugins card once the viewed project is installed."
     },
     {
       "_key": "35f9bb2b38402ef4f3e2b9f4df00e6b1",
@@ -3379,6 +3404,10 @@
       "reason": "purgeTargets calls runtimeAssets at line 270 so the purge list covers every destination in the install manifest."
     },
     {
+      "_key": "cc8e8e77b801f03665291e1d1f66e90f",
+      "reason": "Splits the textarea into plugin ids before saving them."
+    },
+    {
       "_key": "cd2bb4575b91fef45ed0dd105158ce4a",
       "reason": "workerModulesAllowEntries calls homeRelativeEntries to turn the worker-modules path into home-relative entries."
     },
@@ -3481,6 +3510,10 @@
     {
       "_key": "e3f6b96a6a9a755e540c08168fbd46e5",
       "reason": "hasHook delegates the registration test to settingsRegisterScript so install and runtime share one definition of registered."
+    },
+    {
+      "_key": "e46f75488e116622dc433a94c69fa657",
+      "reason": "Compares the typed ids with the saved ones to decide whether the draft is dirty."
     },
     {
       "_key": "e5c8595ed753e721d8b8a39201e657ff",

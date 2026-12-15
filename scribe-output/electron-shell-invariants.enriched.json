@@ -174,18 +174,17 @@
     },
     {
       "_key": "504798e63994fa669878f05bc6918ffb",
-      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one method per IPC channel grouped by area (project setters such as workerServices.set, data readers such as data.workerServices), with no generic invoke escape hatch.",
+      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one method per IPC channel grouped by area (project setters such as workerSkipPlugins.set, data readers such as data.workerSkipPlugins), with no generic invoke escape hatch.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "ipc-contract",
-        "preload",
+        "ipc",
         "process-boundary"
       ],
       "sig_seen": "export interface MaestroApi {",
-      "hash_seen": "cf2c7ef0e66bcd55df08d35289058636756eb77d758e0918adb0647a49c6786a"
+      "hash_seen": "6b6a93f954b6b9445489b5ff484f6734c7a08b32ef7610b02dac3c1e09f54ca8"
     },
     {
       "_key": "53e8de802fe1e44c53828c10cb6c4854",
@@ -369,6 +368,21 @@
       "hash_seen": "263df66d4524e857dd5e19ad06537ac4a32d379b452547b8e1f3d3ef47740c8e"
     },
     {
+      "_key": "9445f17292ff2f5e811cc4b382b9e53a",
+      "purpose": "The project's worker_skip_plugins as the /maestro page edits it: the plugin ids the Docker worker image leaves out, plus the validation message in invalid when the stored value could not be parsed and reads back empty.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc"
+      ],
+      "sig_seen": "export interface WorkerSkipPluginsData {",
+      "hash_seen": "5b1bfc34e0d6a214958899d2ef8147781cf9bf0a17d8a6ed40efe6aced6741d1"
+    },
+    {
       "_key": "a4ba1f7f8dbc26f4dc75ac892b3aea96",
       "purpose": "The IPC result of the real worker prune: the launcher run plus its PruneReport as data, or a null report (with output saying why) when the launcher never ran or printed none.",
       "inputs": [],
@@ -401,7 +415,7 @@
     },
     {
       "_key": "c670afd5e2ad92c273898f575e8ce77b",
-      "purpose": "Registers every ipcMain handler: thin adapters that read the current project root and call into src/core, including the per-setting data:/project:...:set pairs (287 adds worker-services, which re-validates with parseWorkerServices and saves only the worker-services slice).",
+      "purpose": "Registers every ipcMain handler: thin adapters that read the current project root and call into src/core, including the per-setting data:/project:...:set pairs, whose setters (worker-services, worker-skip-plugins) re-validate with the core parser and save only their own config slice.",
       "inputs": [],
       "outputs": [
         "void: side effect of registering ipcMain handlers and starting the config watch and stale-session sweep"
@@ -417,7 +431,7 @@
         "project-switch"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "dffd9ad3a61c166ef9adf82846d0b8ba8dfb05bfecc07aad61bd6d02f5f92265"
+      "hash_seen": "77b77ca10ba38923d638416982030ad88cda4d6679f66d224989d01fc1145aa5"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",
@@ -599,6 +613,10 @@
     {
       "_key": "1f5d172d9699b10ef48953a8c7c07e33",
       "reason": "registerIpc handler at line 1165 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "219d21648e744e16020c43ff41ca298b",
+      "reason": "The data:worker-skip-plugins handler answers with this shape and never rejects."
     },
     {
       "_key": "228dc4d3c17755659cfff3c2adf42b0b",
@@ -791,6 +809,10 @@
     {
       "_key": "7d561b5cc085c21acf6e45b5abb6ab9f",
       "reason": "registerIpc handler at line 910 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "7e6a36c23d68ffc8535969308286720c",
+      "reason": "The project:worker-skip-plugins:set handler returns what is now stored in this shape."
     },
     {
       "_key": "7ec11fa02e0685aee53ecbec49a0afa1",
