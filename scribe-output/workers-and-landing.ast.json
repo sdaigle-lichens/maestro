@@ -244,7 +244,7 @@
       "filepath": "apps/maestro/src/core/manager-approval.ts",
       "start_line": 108,
       "end_line": 115,
-      "signature": "function normalizeStop(stop: unknown): \"commit\" | \"merge\" | \"human review\" | null",
+      "signature": "function normalizeStop(stop: unknown): \"human review\" | \"commit\" | \"merge\" | null",
       "contentHash": "661bec7b8f74c0a2e9482d9fb9a3dcb796502b9ac64120cfb365608aa4c704de",
       "status": "live",
       "ast": {},
@@ -2710,7 +2710,7 @@
       "filepath": "apps/maestro/src/core/worker-runtime.ts",
       "start_line": 863,
       "end_line": 871,
-      "signature": "function worktreePackageManager(root: string): \"pnpm\" | \"npm\" | \"yarn\" | null",
+      "signature": "function worktreePackageManager(root: string): \"pnpm\" | \"yarn\" | \"npm\" | null",
       "contentHash": "6bb41308b495eda9c148b4fc80f6b28378a375106f9b6091ac29de53eee2c3e7",
       "status": "live",
       "ast": {},
@@ -20748,7 +20748,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-15T14:05:04.309Z",
+    "extracted_at": "2026-12-15T14:42:16.874Z",
     "files": {
       "apps/maestro/src/core/epic-boundary.ts": "sha256:94109d92e671ac13e30b5750bbcd7d4583d6e4a1403067069601b4ad49cd342b",
       "apps/maestro/src/core/landing-guards.ts": "sha256:6ad483fbe9ea4c7db5e6001343a92f1ca0fcaa4959076b2592819ec03c809380",
