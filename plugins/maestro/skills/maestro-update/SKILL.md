@@ -109,9 +109,14 @@ place the refresh procedure is written down.
    also adds that file to the repo `.gitignore`); the old `Write(...)` rule is removed from both (`permissionsAdded` in its JSON
    summary), so subagents' channel writes are not judged by the auto-mode classifier; a second run leaves both files unchanged.
    It also adds `~/.cache/maestro/workers/<project>-<hash8>` (the project folder's name plus a short hash of its path; it holds the kept worker conversations and the worker-image lock) and `~/.cache/maestro/worker-modules/<project>-<hash8>` to BOTH `sandbox.filesystem.allowRead` and `allowWrite` in `.claude/settings.local.json`, so the manager can run `finish-worker` for a finished worker and a real `prune` itself; a project not updated since lacks the read entries, and the manager then hands you one `!` command instead. Uninstall removes exactly those entries. A lock an older running plugin left in `~/.config/maestro/locks` no longer serialises against the new one during the upgrade: accepted.
-   A project installed with `--ignore-mode ignored` keeps that mode without the flag (the installer
-   finds its marker in `.git/info/exclude`): hooks and the allow rule go to `.claude/settings.local.json`
-   and the tracked `settings.json` and `.gitignore` are not touched.
+   A project installed with `--ignore-mode ignored` or `--ignore-mode maestro-only` keeps that mode
+   without the flag (the installer finds its marker or its `# Maestro begin` block in `.git/info/exclude`):
+   hooks and the allow rule go to `.claude/settings.local.json` and the tracked `settings.json` and
+   `.gitignore` are not touched. In `maestro-only` mode the block of Maestro's own paths is rewritten,
+   so a path a newer version writes is covered. A hand-made exclude layout (the `ignored` marker
+   followed by `/.claude/` and `!/.claude/`, then Maestro's paths) is read as `maestro-only` and
+   replaced by the block; when `gitExcludeMigrated` is `"hand-made"`, tell the user so, and that any
+   line of theirs the block does not hold was kept below it.
 
    **It refuses a downgrade.** When `maestro.json`'s `runtimeVersion` is newer than this plugin's
    version, the installer writes nothing, exits 1 and prints

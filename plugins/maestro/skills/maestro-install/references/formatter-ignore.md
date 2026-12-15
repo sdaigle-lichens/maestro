@@ -38,7 +38,7 @@ project root, it appends the managed paths that no existing line covers:
 
 ## Decisions
 
-- **`--ignore-mode ignored`:** the formatter ignore file is still updated. It is a project file, not
+- **`--ignore-mode ignored` or `maestro-only`:** the formatter ignore file is still updated. It is a project file, not
   a Maestro file, and `.git/info/exclude` hides `.claude/` from git, not from a formatter that walks
   the disk.
 - **Tracked ignore file:** it is edited anyway and the change is reported in `formatterIgnore`. The

@@ -72,7 +72,14 @@ and a `pr_skill` setting (default `git:create-pr`) the `/maestro` route's skill-
 seeded or migrated by an install, and the `maestro-skill-availability` lib backing the PR plan is a
 `STATIC_ASSET` (below).
 
-**Terminal-only: `--ignore-mode committed|ignored`.** `ignored` writes `.claude/` into the
+**Terminal-only: `--ignore-mode committed|ignored|maestro-only`.** `maestro-only` writes a
+`# Maestro begin (…)` / `# Maestro end` block to the same exclude file listing only Maestro's paths
+(`MAESTRO_OWNED_PATHS` = `FORMATTER_IGNORE_PATHS` plus the rest, and each `agent-forks.json` key's
+`agents/<name>.md`), anchored at the project's path below the git toplevel and rewritten whole on
+every run; it shares `ignored`'s settings.local.json routing and skips the `.gitignore` block.
+`excludeModeOf` decides a flagless run's mode; it reads the hand-made layout (marker, `/.claude/`,
+`!/.claude/`) as `maestro-only`, and `rewriteExcludeForMaestroOnly` migrates it, keeping lines the
+block does not hold (`gitExcludeMigrated`). Purge removes the block. `ignored` writes `.claude/` into the
 clone-local `git rev-parse --git-path info/exclude` (first write of the run) instead of the
 committed `.gitignore` `# Maestro` block. The app's `installRuntime()` has no ignore mode and always
 writes the block. The exclude line is preceded by a `# Maestro (added by maestro-install)` marker;

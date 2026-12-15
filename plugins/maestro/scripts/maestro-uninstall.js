@@ -39,7 +39,8 @@
 //
 // --purge also removes the `.claude/` line (and the marker above it) that
 //   `maestro-install.js --ignore-mode ignored` added to the git exclude file, reported as
-//   `removedGitExclude`; a `.claude/` line without that marker is the user's and is kept.
+//   `removedGitExclude`; a `.claude/` line without that marker is the user's and is kept. It also
+//   removes the whole `--ignore-mode maestro-only` block (BEGIN to END), reported the same way.
 //
 // Default (no --purge): never touches maestro.json, maestro-tasks/, reports/ or
 // handoffs/ — those are user-authored and kept so a later /maestro-install can
@@ -59,6 +60,7 @@ const {
   runtimeAssets,
   EXCLUDE_ENTRY,
   EXCLUDE_MARKER,
+  stripMaestroOnlyBlock,
   resolveGitExcludePath,
 } = require("./maestro-install.js");
 
@@ -227,6 +229,9 @@ function cleanSettings(settingsPath, deleteWhenEmpty = false) {
 function removeGitExclude() {
   const excludePath = resolveGitExcludePath(projectDir);
   if (!excludePath || !fs.existsSync(excludePath)) return false;
+  // `--ignore-mode maestro-only`: everything between its BEGIN and END lines is the installer's.
+  const block = stripMaestroOnlyBlock(fs.readFileSync(excludePath, "utf8"));
+  if (block.removed) fs.writeFileSync(excludePath, block.text);
   const lines = fs.readFileSync(excludePath, "utf8").split("\n");
   const out = [];
   let removed = false;
@@ -239,7 +244,7 @@ function removeGitExclude() {
     out.push(lines[i]);
   }
   if (removed) fs.writeFileSync(excludePath, out.join("\n"));
-  return removed;
+  return removed || block.removed;
 }
 
 function removeIfPresent(p) {

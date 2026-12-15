@@ -67,11 +67,17 @@
 // app's installRuntime() applies, and same degrade-on-old-`node` discipline as the skill-tags read
 // above.
 //
-// `--ignore-mode committed|ignored` (default `committed`, today's behaviour): `ignored` records
-// `.claude/` in the clone-local git exclude file (`git rev-parse --git-path info/exclude`) instead of
-// writing the committed repo-root .gitignore `# Maestro` block. Idempotent; skipped if `.claude/` is
-// already ignored. Summary fields: ignoreMode, wroteGitExclude, gitExcludePath. Refusal:
-// `{ ok:false, refused:"ignore-mode", reason }`. The desktop app's installRuntime() has no equivalent.
+// `--ignore-mode committed|ignored|maestro-only` (default `committed`, today's behaviour): `ignored`
+// records `.claude/` in the clone-local git exclude file (`git rev-parse --git-path info/exclude`)
+// instead of writing the committed repo-root .gitignore `# Maestro` block. Idempotent; skipped if
+// `.claude/` is already ignored. `maestro-only` writes a marked block there listing only the paths
+// Maestro owns (MAESTRO_OWNED_PATHS plus each forked agent file), rewritten on every run, so the
+// project's own `.claude/` files stay committable; it replaces an `ignored` pair, and the hand-made
+// layout (marker, `/.claude/`, `!/.claude/`, paths), reported as `gitExcludeMigrated`. Both exclude
+// modes put hooks and the channel rules in settings.local.json and leave the tracked settings.json and
+// .gitignore alone; a flagless run keeps whichever the exclude file shows. Summary fields: ignoreMode,
+// wroteGitExclude, gitExcludePath, gitExcludeMigrated. Refusal: `{ ok:false, refused:"ignore-mode",
+// reason }`. The desktop app's installRuntime() has no equivalent.
 //
 // `--allow-downgrade` (`087`, a bare flag): without it, a project whose maestro.json `runtimeVersion`
 // is NEWER than this plugin's version is refused before anything is written — JSON
@@ -235,7 +241,14 @@ function ensureRepoRootGitignore(repoRoot) {
 // entry THIS installer added from one the user wrote themselves, and remove only the former.
 const EXCLUDE_ENTRY = ".claude/";
 const EXCLUDE_MARKER = "# Maestro (added by maestro-install)";
-const IGNORE_MODES = ["committed", "ignored"];
+const IGNORE_MODES = ["committed", "ignored", "maestro-only"];
+// `--ignore-mode maestro-only`: the project commits its own `.claude/` files (rules, hooks, skills,
+// settings.json) and only the paths Maestro owns go in the exclude file, between these two lines.
+// Everything between them is the installer's: each run rewrites the block, so a path a newer version
+// owns is covered on the next update, and a purge removes the whole block.
+const MAESTRO_ONLY_BEGIN =
+  "# Maestro begin (added by maestro-install --ignore-mode maestro-only; rewritten on every install)";
+const MAESTRO_ONLY_END = "# Maestro end";
 
 function gitOut(cwd, args) {
   try {
@@ -277,6 +290,128 @@ function ensureGitExclude(projectDir, excludePath) {
   return { wrote: true, excludePath };
 }
 
+// The `maestro-only` block's path lines, anchored at the project's `.claude/` below the git toplevel
+// (exclude patterns are relative to the worktree root, so a monorepo package gets its own prefix).
+function maestroOnlyExcludeLines(projectDir) {
+  let prefix = "";
+  const top = gitOut(projectDir, "rev-parse --show-toplevel");
+  if (top) {
+    const real = (p) => {
+      try {
+        return fs.realpathSync(p);
+      } catch {
+        return path.resolve(p);
+      }
+    };
+    const rel = path.relative(real(top), real(projectDir)).split(path.sep).join("/");
+    if (rel && !rel.startsWith("..")) prefix = `${rel}/`;
+  }
+  const paths = [...MAESTRO_OWNED_PATHS];
+  try {
+    const forks = JSON.parse(fs.readFileSync(path.join(projectDir, ".claude", "agent-forks.json"), "utf8"));
+    for (const name of Object.keys(forks || {}).sort()) {
+      if (/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) paths.push(`.claude/agents/${name}.md`);
+    }
+  } catch {
+    // No fork record, or one that does not parse: no forked agents to hide.
+  }
+  return [...new Set(paths)].map((p) => `/${prefix}${p}`);
+}
+
+// Which exclude mode this installer left in the exclude file's text, or null. `maestro-only` is also
+// what the hand-made layout some projects used before this mode existed reads as: the legacy marker
+// followed by `/.claude/` and `!/.claude/` (ignore the folder, then un-ignore it, then list paths).
+function excludeModeOf(text) {
+  const lines = text.split(/\r?\n/).map((l) => l.trim());
+  if (lines.includes(MAESTRO_ONLY_BEGIN)) return "maestro-only";
+  const at = lines.indexOf(EXCLUDE_MARKER);
+  if (at === -1) return null;
+  if (isHandMadeMaestroOnly(lines, at)) return "maestro-only";
+  return "ignored";
+}
+
+const CLAUDE_DIR_LINES = new Set([".claude/", ".claude", "/.claude/", "/.claude"]);
+function isHandMadeMaestroOnly(trimmed, markerAt) {
+  return CLAUDE_DIR_LINES.has(trimmed[markerAt + 1] ?? "") && /^!\/?\.claude\/?$/.test(trimmed[markerAt + 2] ?? "");
+}
+
+// Rewrite exclude-file `text` for `maestro-only` mode. Removes, in this order of what can be there:
+// an earlier block (everything from BEGIN to END), the `ignored` mode's marker + `.claude/` pair, and
+// the hand-made layout (marker, `/.claude/`, `!/.claude/`, and those following lines, up to the first
+// blank or comment line, that the new block repeats; any other line there is the user's and stays).
+// The block goes where the first removed line was, else at the end. Pure: text in, text out.
+function rewriteExcludeForMaestroOnly(text, blockPaths) {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text === "" ? [] : text.split(/\r?\n/);
+  const hadFinalNewline = lines.length > 0 && lines[lines.length - 1] === "";
+  if (hadFinalNewline) lines.pop();
+  const trimmed = lines.map((l) => l.trim());
+  const owned = new Set(blockPaths);
+  const out = [];
+  let insertAt = -1;
+  let migrated = null;
+  for (let i = 0; i < lines.length; i++) {
+    const t = trimmed[i];
+    if (t === MAESTRO_ONLY_BEGIN) {
+      if (insertAt === -1) insertAt = out.length;
+      const end = trimmed.indexOf(MAESTRO_ONLY_END, i + 1);
+      if (end !== -1) {
+        i = end;
+        continue;
+      }
+      // No END line: drop only the lines the block would hold, so nothing of the user's is lost.
+      while (i + 1 < lines.length && owned.has(trimmed[i + 1])) i++;
+      continue;
+    }
+    if (t === EXCLUDE_MARKER && isHandMadeMaestroOnly(trimmed, i)) {
+      if (insertAt === -1) insertAt = out.length;
+      migrated = "hand-made";
+      i += 2;
+      while (i + 1 < lines.length && trimmed[i + 1] !== "" && !trimmed[i + 1].startsWith("#")) {
+        i++;
+        if (!owned.has(trimmed[i])) out.push(lines[i]);
+      }
+      continue;
+    }
+    if (t === EXCLUDE_MARKER && trimmed[i + 1] === EXCLUDE_ENTRY) {
+      if (insertAt === -1) insertAt = out.length;
+      migrated = migrated || "ignored";
+      i++;
+      continue;
+    }
+    out.push(lines[i]);
+  }
+  const block = [MAESTRO_ONLY_BEGIN, ...blockPaths, MAESTRO_ONLY_END];
+  if (insertAt === -1) insertAt = out.length;
+  out.splice(insertAt, 0, ...block);
+  return { text: out.join(eol) + eol, migrated };
+}
+
+// Remove the `maestro-only` block (BEGIN to END) from exclude-file `text`. A BEGIN with no END is left
+// alone: without the END line the installer cannot tell where its lines stop.
+function stripMaestroOnlyBlock(text) {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(/\r?\n/);
+  const trimmed = lines.map((l) => l.trim());
+  const begin = trimmed.indexOf(MAESTRO_ONLY_BEGIN);
+  if (begin === -1) return { text, removed: false };
+  const end = trimmed.indexOf(MAESTRO_ONLY_END, begin + 1);
+  if (end === -1) return { text, removed: false };
+  lines.splice(begin, end - begin + 1);
+  return { text: lines.join(eol), removed: true };
+}
+
+// Write the `maestro-only` block into the exclude file. Returns { wrote, excludePath, migrated }, where
+// `migrated` is "hand-made" or "ignored" when an earlier layout was replaced, else null.
+function ensureMaestroOnlyExclude(projectDir, excludePath) {
+  const existing = fs.existsSync(excludePath) ? fs.readFileSync(excludePath, "utf8") : "";
+  const next = rewriteExcludeForMaestroOnly(existing, maestroOnlyExcludeLines(projectDir));
+  if (next.text === existing) return { wrote: false, excludePath, migrated: null };
+  ensureDir(path.dirname(excludePath));
+  fs.writeFileSync(excludePath, next.text);
+  return { wrote: true, excludePath, migrated: next.migrated };
+}
+
 // Formatter ignore files. A formatter (prettier on save, lint-staged, CI) that rewrites a managed
 // file changes its bytes, so its hash matches no seed and the sync reports it stale-customized
 // forever. Append the managed paths to each ignore file that ALREADY exists; never create one.
@@ -290,6 +425,21 @@ const FORMATTER_IGNORE_PATHS = [
   ".claude/maestro-tasks/",
   ".claude/maestro-metrics/",
   ".claude/skills/maestro/",
+];
+// Every path under `.claude/` that Maestro writes, for the `maestro-only` exclude block: the formatter
+// paths above plus what a formatter never sees but git must not either. Forked agents are added per
+// file from `.claude/agent-forks.json` (`maestroOnlyExcludeLines`), never `.claude/agents/` as a whole,
+// which also holds the user's own agents.
+const MAESTRO_OWNED_PATHS = [
+  ...FORMATTER_IGNORE_PATHS,
+  ".claude/maestro.json.*",
+  ".claude/maestro_session*",
+  ".claude/scripts/",
+  ".claude/epics/",
+  ".claude/logs/",
+  ".claude/maestro-sandbox/",
+  ".claude/agent-forks.json",
+  ".claude/settings.local.json",
 ];
 // Files whose presence means the project runs a formatter that may touch .claude/.
 const FORMATTER_CONFIG_FILES = [
@@ -1088,6 +1238,12 @@ module.exports = {
   runtimeAssets,
   EXCLUDE_ENTRY,
   EXCLUDE_MARKER,
+  MAESTRO_ONLY_BEGIN,
+  MAESTRO_ONLY_END,
+  MAESTRO_OWNED_PATHS,
+  excludeModeOf,
+  rewriteExcludeForMaestroOnly,
+  stripMaestroOnlyBlock,
   resolveGitExcludePath,
   channelAllowRules,
   workersCacheAllowEntries,
@@ -1181,19 +1337,17 @@ function main() {
 
   // Absent flag = today's behaviour ("committed"). An unknown value or "ignored" outside a git repo is
   // refused before any write.
-  // An absent flag on a project this installer already put in `ignored` mode (its marker is in the
-  // exclude file) keeps that mode, so /maestro-update, which runs the installer without a flag, never
-  // writes the tracked settings.json or the committed .gitignore block.
-  const previouslyIgnored = (() => {
+  // An absent flag on a project this installer already put in `ignored` or `maestro-only` mode (its
+  // marker or block is in the exclude file) keeps that mode, so /maestro-update, which runs the
+  // installer without a flag, never writes the tracked settings.json or the committed .gitignore block.
+  const previousMode = (() => {
     const p = resolveGitExcludePath(projectDir);
-    if (!p || !fs.existsSync(p)) return false;
-    return fs
-      .readFileSync(p, "utf8")
-      .split(/\r?\n/)
-      .some((l) => l.trim() === EXCLUDE_MARKER);
+    if (!p || !fs.existsSync(p)) return null;
+    return excludeModeOf(fs.readFileSync(p, "utf8"));
   })();
-  const ignoreMode =
-    flags["ignore-mode"] === undefined ? (previouslyIgnored ? "ignored" : "committed") : flags["ignore-mode"];
+  const ignoreMode = flags["ignore-mode"] === undefined ? previousMode || "committed" : flags["ignore-mode"];
+  // Both exclude-file modes keep Maestro out of the tracked settings.json and .gitignore.
+  const excludeMode = ignoreMode !== "committed";
   let gitExcludePath = null;
   if (!IGNORE_MODES.includes(ignoreMode)) {
     const reason = `--ignore-mode must be one of ${IGNORE_MODES.join(", ")} (got "${ignoreMode}")`;
@@ -1201,11 +1355,10 @@ function main() {
     process.stderr.write(`maestro-install: ${reason}\n`);
     process.exit(1);
   }
-  if (ignoreMode === "ignored") {
+  if (excludeMode) {
     gitExcludePath = resolveGitExcludePath(projectDir);
     if (!gitExcludePath) {
-      const reason =
-        "--ignore-mode ignored needs a git repository to hold the exclude entry, and this project is not in one";
+      const reason = `--ignore-mode ${ignoreMode} needs a git repository to hold the exclude entry, and this project is not in one`;
       process.stdout.write(JSON.stringify({ ok: false, refused: "ignore-mode", reason }) + "\n");
       process.stderr.write(`maestro-install: ${reason}\n`);
       process.exit(1);
@@ -1294,7 +1447,18 @@ function main() {
 
   try {
     // First write of the run: the ignore entry lands before anything under .claude/ exists.
-    const gitExclude = ignoreMode === "ignored" ? ensureGitExclude(projectDir, gitExcludePath) : null;
+    // Switching from `maestro-only` to `ignored` drops the block first; `maestro-only` replaces an
+    // `ignored` pair or the hand-made layout itself (`migrated`).
+    let gitExclude = null;
+    if (ignoreMode === "ignored") {
+      if (fs.existsSync(gitExcludePath)) {
+        const stripped = stripMaestroOnlyBlock(fs.readFileSync(gitExcludePath, "utf8"));
+        if (stripped.removed) fs.writeFileSync(gitExcludePath, stripped.text);
+      }
+      gitExclude = { ...ensureGitExclude(projectDir, gitExcludePath), migrated: null };
+    } else if (ignoreMode === "maestro-only") {
+      gitExclude = ensureMaestroOnlyExclude(projectDir, gitExcludePath);
+    }
 
     const claudeDir = path.join(projectDir, ".claude");
     const orchestratorSkillDir = path.join(claudeDir, "skills", "maestro");
@@ -1332,12 +1496,10 @@ function main() {
     // `197`: `ignored` mode puts both channel rules in the local file; `committed` mode keeps only the
     // portable anchored rule in the shared file and the absolute one in the (gitignored) local file.
     const [anchoredRule, absoluteRule] = channelAllowRules(projectDir);
-    const { hooksAdded, hooksRemoved, permissionsAdded } =
-      ignoreMode === "ignored"
-        ? mergeSettings(localSettings, sharedSettings, [anchoredRule, absoluteRule])
-        : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule]);
-    if (ignoreMode !== "ignored")
-      permissionsAdded.push(...mergeLocalChannelRule(localSettings, sharedSettings, projectDir));
+    const { hooksAdded, hooksRemoved, permissionsAdded } = excludeMode
+      ? mergeSettings(localSettings, sharedSettings, [anchoredRule, absoluteRule])
+      : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule]);
+    if (!excludeMode) permissionsAdded.push(...mergeLocalChannelRule(localSettings, sharedSettings, projectDir));
     // `248`: both modes keep the workers cache allowed write in the (gitignored) local file.
     permissionsAdded.push(...mergeLocalSandboxWrite(localSettings, projectDir));
     // After the settings write: a crash between the two leaves a harmless unreferenced file, never
@@ -1350,8 +1512,8 @@ function main() {
       fs.rmSync(abs, { force: true });
       retiredScriptsRemoved.push(rel);
     }
-    // Ignored mode never touches the committed .gitignore.
-    const wroteRepoGitignore = ignoreMode === "ignored" ? false : ensureRepoRootGitignore(findRepoRoot(projectDir));
+    // Neither exclude-file mode touches the committed .gitignore.
+    const wroteRepoGitignore = excludeMode ? false : ensureRepoRootGitignore(findRepoRoot(projectDir));
 
     // Seed maestro.json only when there isn't one. An existing config is the user's own graph —
     // re-seeding it would silently discard every workflow and rule assignment they authored.
@@ -1421,6 +1583,7 @@ function main() {
         ignoreMode,
         wroteGitExclude: gitExclude ? gitExclude.wrote : false,
         gitExcludePath: gitExclude ? gitExclude.excludePath : null,
+        gitExcludeMigrated: gitExclude ? gitExclude.migrated : null,
         seededConfig,
         skillListsSeeded,
         implAgents: seededConfig ? implAgents : undefined,

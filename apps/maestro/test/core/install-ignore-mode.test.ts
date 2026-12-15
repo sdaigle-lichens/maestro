@@ -416,3 +416,187 @@ describe("maestro-uninstall.js and the git exclude entry", () => {
     expect(lines(exclude(main))).not.toContain(".claude/");
   });
 });
+
+// `--ignore-mode maestro-only`: only the paths Maestro owns go in the exclude file, inside a marked
+// block the installer rewrites on every run, so the project's own `.claude/` files stay committable.
+const BEGIN_PREFIX = "# Maestro begin";
+const END = "# Maestro end";
+
+function block(root: string): string[] {
+  const l = lines(exclude(root));
+  const b = l.findIndex((x) => x.startsWith(BEGIN_PREFIX));
+  const e = l.indexOf(END, b + 1);
+  return b === -1 || e === -1 ? [] : l.slice(b + 1, e);
+}
+
+function ignored(root: string, rel: string): boolean {
+  try {
+    execFileSync("git", ["check-ignore", "-q", "--no-index", "--", rel], { cwd: root });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The layout acces-portail-email wrote by hand before this mode existed.
+const HAND_MADE = [
+  MARKER,
+  "/.claude/",
+  "!/.claude/",
+  "/.claude/maestro.json",
+  "/.claude/maestro.json.*",
+  "/.claude/scripts/",
+  "/.claude/skills/maestro/",
+  "/.claude/handoffs/",
+  "/.claude/reports/",
+  "/.claude/epics/",
+  "/.claude/maestro-tasks/",
+  "/.claude/maestro-metrics/",
+  "/.claude/maestro-sandbox/",
+  "/.claude/maestro_sessions/",
+  "/.claude/maestro_session*",
+  "/.claude/channels/",
+  "/.claude/logs/",
+  "/.claude/agents/",
+  "/.claude/.cc-writes/",
+  "/.claude/settings.local.json",
+];
+
+describe("maestro-install.js --ignore-mode maestro-only", () => {
+  it("hides Maestro's paths and leaves the project's own .claude/ files trackable", () => {
+    const root = gitProject();
+    fs.appendFileSync(exclude(root), "*.log\n");
+    const { status, json } = run(root, "--ignore-mode", "maestro-only");
+    expect(status).toBe(0);
+    expect(json.ignoreMode).toBe("maestro-only");
+    expect(json.wroteGitExclude).toBe(true);
+    expect(json.wroteRepoGitignore).toBe(false);
+    expect(fs.existsSync(path.join(root, ".gitignore"))).toBe(false);
+    expect(lines(exclude(root))).toContain("*.log");
+    expect(lines(exclude(root))).not.toContain(".claude/");
+    for (const rel of [
+      ".claude/maestro.json",
+      ".claude/scripts/maestro-step0.cjs",
+      ".claude/skills/maestro/SKILL.md",
+      ".claude/handoffs/backend/test.md",
+      ".claude/settings.local.json",
+    ])
+      expect(ignored(root, rel), rel).toBe(true);
+    for (const rel of [
+      ".claude/settings.json",
+      ".claude/rules/a.md",
+      ".claude/skills/mine/SKILL.md",
+      ".claude/agents/mine.md",
+    ])
+      expect(ignored(root, rel), rel).toBe(false);
+  });
+
+  it("puts hooks in settings.local.json and never writes a tracked settings.json", () => {
+    const root = gitProject();
+    const shared = path.join(root, ".claude", "settings.json");
+    fs.mkdirSync(path.dirname(shared), { recursive: true });
+    const original = JSON.stringify({ permissions: { allow: ["Bash(ls)"] } }, null, 2);
+    fs.writeFileSync(shared, original);
+    run(root, "--ignore-mode", "maestro-only");
+    expect(fs.readFileSync(shared, "utf8")).toBe(original);
+    const local = JSON.parse(fs.readFileSync(path.join(root, ".claude", "settings.local.json"), "utf8"));
+    expect(Object.keys(local.hooks).length).toBeGreaterThan(0);
+    expect(local.permissions.allow).toContain("Edit(/.claude/channels/**)");
+  });
+
+  it("a flagless re-run keeps the mode and rewrites nothing", () => {
+    const root = gitProject();
+    run(root, "--ignore-mode", "maestro-only");
+    const before = fs.readFileSync(exclude(root), "utf8");
+    const again = run(root);
+    expect(again.json.ignoreMode).toBe("maestro-only");
+    expect(again.json.wroteGitExclude).toBe(false);
+    expect(fs.readFileSync(exclude(root), "utf8")).toBe(before);
+    expect(fs.existsSync(path.join(root, ".gitignore"))).toBe(false);
+  });
+
+  it("each run rewrites the block: a stale line goes, a forked agent file is added, the user's lines stay", () => {
+    const root = gitProject();
+    run(root, "--ignore-mode", "maestro-only");
+    const text = fs.readFileSync(exclude(root), "utf8").replace(END, `/.claude/gone/\n${END}`);
+    fs.writeFileSync(exclude(root), text + "my-own-line\n");
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), JSON.stringify({ scribe: {} }));
+    const { json } = run(root);
+    expect(json.wroteGitExclude).toBe(true);
+    expect(block(root)).not.toContain("/.claude/gone/");
+    expect(block(root)).toContain("/.claude/agents/scribe.md");
+    expect(lines(exclude(root))).toContain("my-own-line");
+    expect(ignored(root, ".claude/agents/scribe.md")).toBe(true);
+    expect(ignored(root, ".claude/agents/mine.md")).toBe(false);
+  });
+
+  it("migrates the hand-made layout on a flagless run, keeping the lines the block does not hold", () => {
+    const root = gitProject();
+    fs.appendFileSync(exclude(root), [...HAND_MADE, "", "*.log", ""].join("\n"));
+    const { json } = run(root);
+    expect(json.ignoreMode).toBe("maestro-only");
+    expect(json.gitExcludeMigrated).toBe("hand-made");
+    const l = lines(exclude(root));
+    expect(l).not.toContain(MARKER);
+    expect(l).not.toContain("!/.claude/");
+    expect(l).not.toContain("/.claude/");
+    expect(block(root)).toContain("/.claude/maestro.json");
+    // Not Maestro's, so kept as the user wrote them.
+    expect(l).toContain("/.claude/agents/");
+    expect(l).toContain("/.claude/.cc-writes/");
+    expect(l).toContain("*.log");
+    expect(l.filter((x) => x === "/.claude/maestro.json")).toHaveLength(1);
+    expect(ignored(root, ".claude/settings.json")).toBe(false);
+    // Settled: the next run changes nothing.
+    const before = fs.readFileSync(exclude(root), "utf8");
+    expect(run(root).json.wroteGitExclude).toBe(false);
+    expect(fs.readFileSync(exclude(root), "utf8")).toBe(before);
+  });
+
+  it("switching between ignored and maestro-only replaces the other mode's lines", () => {
+    const root = gitProject();
+    run(root, "--ignore-mode", "ignored");
+    const toOnly = run(root, "--ignore-mode", "maestro-only");
+    expect(toOnly.json.gitExcludeMigrated).toBe("ignored");
+    expect(lines(exclude(root))).not.toContain(MARKER);
+    expect(lines(exclude(root))).not.toContain(".claude/");
+    run(root, "--ignore-mode", "ignored");
+    expect(block(root)).toEqual([]);
+    expect(lines(exclude(root)).some((x) => x.startsWith(BEGIN_PREFIX))).toBe(false);
+    expect(lines(exclude(root))).toContain(".claude/");
+    expect(run(root).json.ignoreMode).toBe("ignored");
+  });
+
+  it("anchors the paths at a project below the git toplevel", () => {
+    const top = gitProject();
+    const pkg = path.join(top, "apps", "web");
+    fs.mkdirSync(pkg, { recursive: true });
+    run(pkg, "--ignore-mode", "maestro-only");
+    expect(block(top)).toContain("/apps/web/.claude/maestro.json");
+    expect(ignored(top, "apps/web/.claude/maestro.json")).toBe(true);
+    expect(ignored(top, ".claude/maestro.json")).toBe(false);
+  });
+
+  it("is refused outside a git repository, writing nothing", () => {
+    const root = path.join(tmp, "plain");
+    fs.mkdirSync(root);
+    const { status, json } = run(root, "--ignore-mode", "maestro-only");
+    expect(status).toBe(1);
+    expect(json.refused).toBe("ignore-mode");
+    expect(fs.existsSync(path.join(root, ".claude"))).toBe(false);
+  });
+
+  it("uninstall --purge removes the whole block; a plain uninstall keeps it", () => {
+    const root = gitProject();
+    fs.appendFileSync(exclude(root), "*.log\n");
+    run(root, "--ignore-mode", "maestro-only");
+    expect(uninstall(root).json.removedGitExclude).toBe(false);
+    expect(block(root).length).toBeGreaterThan(0);
+    run(root);
+    expect(uninstall(root, "--purge").json.removedGitExclude).toBe(true);
+    const l = lines(exclude(root));
+    expect(l.some((x) => x.startsWith(BEGIN_PREFIX))).toBe(false);
+    expect(l).not.toContain(END);
+    expect(l).toContain("*.log");
+  });
+});
