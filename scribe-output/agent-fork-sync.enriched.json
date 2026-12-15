@@ -43,6 +43,27 @@
       "hash_seen": "007b7f48311bd7cd639921482b07ac5b5b4834a5dcd666b0cfa97f1b0c70b361"
     },
     {
+      "_key": "298063798f19da9f455de2bd7e9f76a3",
+      "purpose": "Builds one forked agent's sync entry: reads the local fork and its template, computes templateAdvanced and the decideSync verdict, and diffs the fork against what an update would write.",
+      "inputs": [
+        "projectRoot",
+        "record: the fork's provenance record",
+        "options"
+      ],
+      "outputs": [
+        "entry: AgentSyncEntry with verdict, versions, files and diff",
+        "verdict: SyncVerdict"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "decide-sync-caller",
+        "read-only"
+      ],
+      "sig_seen": "function buildEntry(projectRoot: string, record: AgentForkRecord, options: AgentSyncOptions): Promise<{ entry: AgentSyncEntry; verdict: SyncVerdict; }>",
+      "hash_seen": "89b0f9076cf3564a66d53c549b49c8f131f36248f7ff0ed3b89d47500c0b4aff"
+    },
+    {
       "_key": "37ce458d0a98d165e18fa63896949301",
       "purpose": "Builds the result of taking a template's new body while keeping the fork's own name and description. The fork's name and description lines are carried over verbatim, so the user's quoting survives. A template with no frontmatter is returned unchanged.",
       "inputs": [
@@ -141,6 +162,26 @@
       "hash_seen": "051e9e5b0be4d4c73e7185092f80f34d1712672c551b04bae37269c1903da08e"
     },
     {
+      "_key": "5d667bc8bfa2b4a1363563ef8dc9bd73",
+      "purpose": "Finds where a fork's template stands today in only the tier its record names (user agents dir, the bundled maestro agents, or the project-applicable plugin install), never through findAgentFile, returning its contents and version or null.",
+      "inputs": [
+        "projectRoot",
+        "record: the fork's provenance record",
+        "options: injected user dir, bundled agents, plugin sources"
+      ],
+      "outputs": [
+        "ResolvedTemplate (file, description, contents, version) or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "template-resolution",
+        "read-only"
+      ],
+      "sig_seen": "function resolveTemplate(projectRoot: string, record: AgentForkRecord, options: AgentSyncOptions): Promise<ResolvedTemplate | null>",
+      "hash_seen": "76894062bc37717807e6f06ce8211e3e901f19e3af16d025d283740ffdb19d74"
+    },
+    {
       "_key": "7580424d53b346363a42aa32bbd6d6dc",
       "purpose": "Splits an agent file into its frontmatter lines and the untouched body after the closing delimiter. Returns null when the file has no frontmatter block.",
       "inputs": [
@@ -215,26 +256,44 @@
       "hash_seen": "130bad12e9cf4d10bc2570cfa49cfd02ac3cf98cf026e0690ea6a549ea6d2619"
     },
     {
-      "_key": "d145fd28bb17c44af2cce6723d04a21c",
-      "purpose": "Applies one review action to one forked agent, and is the only writing function in the agent-sync module. Detach drops the record and keeps the file. Keep records the declined template state so the same diff is not raised again. Update merges the new template body with the fork's name and description, then re-stamps the record.",
+      "_key": "b4eec9339b558a1b98051b2a413e6d8b",
+      "purpose": "Picks, per plugin name, the one installed_plugins.json record that applies to this project (its own projectPath record, else the user-scope one, never another project's) and returns its agents directory and version.",
       "inputs": [
-        "projectRoot: the project folder",
-        "agentName: the forked agent",
-        "action: update, keep or detach",
-        "options: optional sync options"
+        "plugins: every installed plugin record",
+        "projectRoot: the project whose forks are checked"
       ],
       "outputs": [
-        "the agent name, action, path of the file written or null, and the updated record or null"
+        "Record of plugin name to PluginTemplateSource (agentsDir, version)"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "template-sync",
-        "provenance",
-        "agent-fork"
+        "template-resolution",
+        "plugin-tier"
+      ],
+      "sig_seen": "function pluginSourcesFor(plugins: InstalledPlugin[], projectRoot: string): Record<string, PluginTemplateSource>",
+      "hash_seen": "084f10f4779466dd1e3d18ef3d34cda5f3cff235ffe4c371c8a49c1f2049c3d8"
+    },
+    {
+      "_key": "d145fd28bb17c44af2cce6723d04a21c",
+      "purpose": "Applies one review action to one forked agent and is the agent sync's only writer: detach drops the record and keeps the file, keep records the declined template state in acknowledgedFrom, update merges the template body with the fork's name and description and re-stamps the record.",
+      "inputs": [
+        "projectRoot",
+        "agentName: the fork's own name",
+        "action: update | keep | detach",
+        "options"
+      ],
+      "outputs": [
+        "AgentSyncApplyResult (file written, resulting record)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "writer",
+        "fork-record"
       ],
       "sig_seen": "function applyAgentSync(projectRoot: string, agentName: string, action: AgentSyncAction, options: AgentSyncOptions = {}): Promise<AgentSyncApplyResult>",
-      "hash_seen": "aa9e552b8778d6bdedf4e33f812c1f362513de80971adce1ceacc902e615b3cd"
+      "hash_seen": "e65fde6518e88dea7b6592f89dbb8d435aee5879f0f8061202addf755364aaa5"
     },
     {
       "_key": "d94f81c08b550da2899a9c307664f6db",
@@ -358,6 +417,10 @@
       "reason": "computeAgentSync calls buildEntry to build the sync entry and verdict for each provenance record."
     },
     {
+      "_key": "1606c2b2cdc318dd1f5bb06ad9d77851",
+      "reason": "Reads the template from the bundled maestro agents directory when one is injected."
+    },
+    {
       "_key": "1c879935dc5b7d243fe5c691e730859f",
       "reason": "copyAgentAttributeRows calls setAgentProjectTag to write the template's project tag under the fork's name on the fork's project."
     },
@@ -366,8 +429,20 @@
       "reason": "mergeForkBody calls fieldSpan to find the fork's description or name lines to carry over."
     },
     {
+      "_key": "1e6d895e223b20d438e5a7a60fb8e42a",
+      "reason": "Detach deletes the provenance record and leaves the agent file untouched."
+    },
+    {
       "_key": "211d6540081331c3df83c277e4750d39",
       "reason": "mergeForkBody calls splitFrontmatter to split the template into frontmatter and body."
+    },
+    {
+      "_key": "2286311e1f39559a35a1b66bf7a4b7f5",
+      "reason": "Hands the fork's answered inputs to the one shared sync rule for its verdict."
+    },
+    {
+      "_key": "2375c40e6796452ae00bb585c348044c",
+      "reason": "Locates the project's agents directory to read the fork before an update."
     },
     {
       "_key": "23bbfeab568cd3b43e25d0ae770db22b",
@@ -382,16 +457,44 @@
       "reason": "mergeForkBody calls joinFrontmatter to reassemble the merged file from the template's body."
     },
     {
+      "_key": "2897d2bd074ec17d51e57b2961e266bd",
+      "reason": "Update renames the merged body back to the fork's own name."
+    },
+    {
+      "_key": "2ce5a0a951a4c00f675bb70101061d2d",
+      "reason": "Update re-stamps the record with the new template body hash."
+    },
+    {
+      "_key": "2ec717b97842bb39b6bfc8872c38dc6e",
+      "reason": "Returns the decideSync verdict alongside the entry."
+    },
+    {
       "_key": "32d66f5382b58569510dbf192a4aa3ea",
       "reason": "applyAgentSync calls readAgentFrom to read the fork's own file, so its description can be carried over."
+    },
+    {
+      "_key": "369a4b7fb39dd286d7220fef0794cd38",
+      "reason": "Reads the template from the selected plugin install's agents directory."
     },
     {
       "_key": "36c3c10bfb451a158c0d60fbd2a59083",
       "reason": "readAgentForks calls isUsableRecord to keep only the well-formed records from the parsed sidecar."
     },
     {
+      "_key": "3749e0bf7a7ade07214029cca0baf243",
+      "reason": "Reports the tracked version from the acknowledgement or the baseline."
+    },
+    {
+      "_key": "3c2ee0598dc835e5dffda03ac1fb3275",
+      "reason": "The resolved template is returned as a ResolvedTemplate or null."
+    },
+    {
       "_key": "3e2405e1c761c8a1c1780ed272de4837",
       "reason": "forkAgent calls writeAgentForkRecord to store the provenance record for the new fork."
+    },
+    {
+      "_key": "3e87e6ff588bb36294e5bc47bfec858f",
+      "reason": "The function returns a map of PluginTemplateSource values."
     },
     {
       "_key": "3ec340fc2dffa46d61d5e057599fa46a",
@@ -400,6 +503,14 @@
     {
       "_key": "401c91def16b3fd990e9565c736c7903",
       "reason": "syncProjectHandoffs calls decideSync to choose the action for each handoff id."
+    },
+    {
+      "_key": "45062f96c3e375971a97c9f73b3c6050",
+      "reason": "Options are passed through to template resolution."
+    },
+    {
+      "_key": "46b445d3eadccf1d53bd27d1ce921b54",
+      "reason": "Keep and update both need the template's current state; a missing template is an error."
     },
     {
       "_key": "477ad44f9ece6c213c004ed8ecb40c3e",
@@ -418,6 +529,10 @@
       "reason": "copyAgentAttributeRows calls setAvatar to write that avatar under the fork's name on the fork's project."
     },
     {
+      "_key": "574a00f73abb34a4e41e6b74184510b3",
+      "reason": "Options inject the user agents dir, bundled agents and plugin sources for tests and the CLI."
+    },
+    {
       "_key": "59614cf44b43f1ed45aa924b32a7fae1",
       "reason": "forkAgent calls pluginVersionFor to record the plugin version the template came from."
     },
@@ -426,16 +541,68 @@
       "reason": "applyAgentSync calls projectAgentsDir to find the fork's folder when it reads the fork's file."
     },
     {
+      "_key": "5c1f767d219ec92a1a60794e3f433ddb",
+      "reason": "Hashes the local fork with name and description normalised out for the localHash input."
+    },
+    {
       "_key": "5d935f6359a9542f35191f504d575c97",
       "reason": "mergeForkBody calls fieldSpan to find the description line in the template, so it can be replaced."
+    },
+    {
+      "_key": "60e2eb3b7872c1308361d9547a09cac4",
+      "reason": "Diffs the local fork against what an update would write, for both review surfaces."
     },
     {
       "_key": "627fd54bbaa57fdf6fe730d0e11cabe7",
       "reason": "mergeForkBody calls fieldSpan to find the name line in the template, so it can be replaced."
     },
     {
+      "_key": "63071f4d200dcb229c13899d8f1c1922",
+      "reason": "Options are passed through to template resolution."
+    },
+    {
+      "_key": "634db3b89e55f9aa1584a2a432956440",
+      "reason": "Locates the project's .claude/agents directory to read the fork."
+    },
+    {
+      "_key": "63553571870d4a0fee720bb20c7b9e89",
+      "reason": "Loads the fork's provenance record from agent-forks.json."
+    },
+    {
+      "_key": "63619646d018602c5027a8e8f98e81de",
+      "reason": "Reads the local fork file by the fork's own name."
+    },
+    {
+      "_key": "6785dd5991ad8358978a178cd2acb249",
+      "reason": "Builds the fork's expected path when its file is missing."
+    },
+    {
+      "_key": "70c41067657fa43d507932052f85c325",
+      "reason": "Builds each chosen install's agents directory path from its rebased install path."
+    },
+    {
+      "_key": "728fc0877ebd8cddfeab1fbc31a72c8c",
+      "reason": "Computes what an update would write, carrying over the fork's name and description."
+    },
+    {
+      "_key": "75f0578ca0579696834fae6b1d86825d",
+      "reason": "Reads a user-tier template from the user agents directory."
+    },
+    {
+      "_key": "7a513982eccfd411e28d65d94075971b",
+      "reason": "Keep records the declined template body hash in acknowledgedFrom."
+    },
+    {
+      "_key": "7d22627460e6484e4cf412eac2082f11",
+      "reason": "Lists installed plugins when no plugin sources were injected."
+    },
+    {
       "_key": "80b3403845d0124ad5804641900b34d2",
       "reason": "copyAgentAttributeRows calls readAllAgentProjectTags to read the template's project tag from the global store."
+    },
+    {
+      "_key": "8226170dbfd1a1425382bd22a626aa6c",
+      "reason": "Update merges the template body with the fork's name and description."
     },
     {
       "_key": "85d99f2f57548eba7b8917527ce9ddea",
@@ -450,12 +617,20 @@
       "reason": "writeAgentForkRecord calls readAgentForks to load the existing records before it adds or replaces one."
     },
     {
+      "_key": "941fed5bade81b34b1db4c6839841df9",
+      "reason": "The output map is typed as PluginTemplateSource per plugin name."
+    },
+    {
       "_key": "952b31310e54f1d0d013398587f5e1db",
       "reason": "applyAgentSync calls mergeForkBody to build the updated file for the update action."
     },
     {
       "_key": "9a02710e81d47aa4df4bf49758545fe6",
       "reason": "syncProjectHandoffs calls readHandoffDefault to read the current global template for each handoff id."
+    },
+    {
+      "_key": "9a23751f9150e1f060d825ea222cd7ea",
+      "reason": "Update writes the re-stamped record and clears acknowledgedFrom."
     },
     {
       "_key": "9aa3b323aa8a77d91af0e400b0328eaa",
@@ -466,12 +641,20 @@
       "reason": "mergeForkBody calls splitFrontmatter to split the fork's file, so its name and description can be read."
     },
     {
+      "_key": "9cc75b9163d8c9bc812f733c21317d3e",
+      "reason": "Finds the fork's template in the tier its record names."
+    },
+    {
       "_key": "a12997602482ddf2bcd879a2150db9c7",
       "reason": "computeAgentSync uses AgentSyncOptions as the type of its options argument."
     },
     {
       "_key": "a83aa998034c056fbf0334382438d1a2",
       "reason": "renameAgentInFrontmatter calls fieldSpan to find the name line it rewrites."
+    },
+    {
+      "_key": "b4bbba63fd013a2917a757a5ffcb8a4a",
+      "reason": "Answers whether the template moved, with the per-tier version and body rules."
     },
     {
       "_key": "bdda1072cac901a20186d368450c7200",
@@ -510,6 +693,10 @@
       "reason": "applyAgentSync calls hashAgentBody to fingerprint the new template body after the update action."
     },
     {
+      "_key": "d7766f1875fe77f1e297c4e49e05579c",
+      "reason": "Recovers the template's own name, which differs from a renamed fork's name."
+    },
+    {
       "_key": "dc20b8bfb83a4bd99a49cbc96905bb8e",
       "reason": "applyAgentSync calls resolveTemplate to find the template the fork was taken from, and fails if it is gone."
     },
@@ -526,6 +713,10 @@
       "reason": "syncProjectHandoffs calls handoffPairs to turn the wired routes into unique handoff ids."
     },
     {
+      "_key": "e39592f67faf20587b9bc65290edbe1c",
+      "reason": "Builds the path the updated fork is written to."
+    },
+    {
       "_key": "e4a19211be61c6b47ecb22b52138d226",
       "reason": "decideSync uses SyncVerdict as the type of its result."
     },
@@ -536,6 +727,10 @@
     {
       "_key": "e64bbbaafa53093263ef142e632b503a",
       "reason": "computeAgentSync calls readAgentForks to get the project's provenance records."
+    },
+    {
+      "_key": "e74ba4049d3102853dda2d7ab729541a",
+      "reason": "Keep writes only the acknowledgedFrom field of the record."
     },
     {
       "_key": "eb9012a61f3223ab15428b715a258844",
@@ -554,8 +749,16 @@
       "reason": "renameAgentInFrontmatter calls splitFrontmatter to split the file before its name line is edited."
     },
     {
+      "_key": "f7e531e9fdb275767eea5040bb56a821",
+      "reason": "Reads the local fork file to merge from on update."
+    },
+    {
       "_key": "f93d7040547020830d512f03f2d7b0c0",
       "reason": "syncProjectHandoffs uses SyncTracking to describe each handoff entry's provenance."
+    },
+    {
+      "_key": "ff52f043d5dc32a7392faba5704e2ad9",
+      "reason": "Narrows the installed plugin records to the one install that applies to this project."
     }
   ]
 }

@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree."
 metadata:
   type: concept-skill
-  version: "2.4"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "2.5"
+  last-update: 122c32993914b4a1dbd123ab6394c57246e219db
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -147,6 +147,14 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
   order and hands back the fork itself — a same-name fork shadows its own template by design.
   `agent-sync.ts` consults only the tier the record names, and recovers the *template's* name from
   `record.templateBody`'s frontmatter, since a renamed fork is keyed by its own name.
+- **A plugin template comes from the install that applies to THIS project, never "the" install.**
+  `installed_plugins.json` keeps a project-scope record for every project that ever installed the
+  plugin, deleted task worktrees at old versions included. Keyed by plugin name alone the last record
+  wins, and forks were compared against another project's stale template (0.15.33 instead of
+  0.16.85). `pluginSourcesFor(plugins, projectRoot)` takes the record whose `projectPath` is this
+  project, else the `user`-scope one, and never another project's; with neither the plugin is absent
+  (→ `no-template`). Tests pass `options.pluginSources` and bypass it; `pluginSourcesFor` has its own
+  cases in `agent-sync.test.ts`.
 - **An agent with no record is invisible here, and that is the feature.** Hand-authored project
   agents and detached forks are the project's own answer. There is no scan that could recover what
   an unrecorded fork came from, which is why `forkAgent` writes the sidecar unconditionally.
@@ -164,7 +172,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 | --- | --- |
 | `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. |
 | `apps/maestro/src/core/report-sync.ts` | Caller 1: reports, on install/update. Writes. |
-| `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes. |
+| `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes; `pluginSourcesFor` picks the plugin install that applies to the project. |
 | `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |
 | `apps/maestro/src/core/agent-fork-record.ts` | The `agent-forks.json` sidecar, `hashAgentBody` (full hex SHA-256 from `shared-stamp.ts`'s `sha256`, `308`), `mergeForkBody`, `renameAgentInFrontmatter`. No sqlite. |
 | `apps/maestro/src/core/agent-fork.ts` | `forkAgent` + `copyAgentAttributeRows`; re-exports the above. |
@@ -174,7 +182,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 | `plugins/maestro/scripts/maestro-agent-forks.cjs` | The CLI: `list` / `diff` / `update` / `keep` / `detach`. Driven by `/maestro-update`. |
 | `plugins/maestro/scripts/maestro-step0.js` | The readiness hook. Calls `computeAgentSync` from the bundle directly — no CLI spawn; read-only, never blocks, speaks only when something diverged. |
 | `apps/maestro/test/core/sync-decision.test.ts` | The branch table, incl. the two ordering guarantees. |
-| `apps/maestro/test/core/agent-sync.test.ts` | One case per `031` acceptance criterion. |
+| `apps/maestro/test/core/agent-sync.test.ts` | One case per `031` acceptance criterion, plus `pluginSourcesFor`'s scope selection. |
 | `apps/maestro/test/core/diff.test.ts` | The diff and its elision. |
 
 ## Relationships
