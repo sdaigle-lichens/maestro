@@ -39,7 +39,7 @@
     },
     {
       "_key": "02f2c777c417965559143dd7f8986fe8",
-      "purpose": "Builds the absolute allow rule covering the main checkout's channels directory, so writes to it are permitted from any checkout.",
+      "purpose": "Formats the absolute Edit(//<root>/.claude/channels/**) allow rule for a main checkout, trimming leading and trailing slashes from the root.",
       "inputs": [
         "mainRoot: the main checkout root"
       ],
@@ -53,7 +53,7 @@
         "settings-local"
       ],
       "sig_seen": "function channelWriteAbsoluteRule(mainRoot: string): string",
-      "hash_seen": "37892c753a550c2e8db5af2ac90533098b36ef0376cd530e82e0e7abf89929ea"
+      "hash_seen": "0d0451ccd135f922ee423e2ec69ec9f7ac40c550ae08f6384034fd8a4d61b31b"
     },
     {
       "_key": "0693d061ac966131db86706c8400a7aa",
@@ -160,7 +160,7 @@
     },
     {
       "_key": "145ce06672871a0e3547ccce20a6b77f",
-      "purpose": "Builds the machine-specific absolute Edit(//...) allow rule for the main checkout's .claude/channels directory, which goes in the gitignored settings.local.json.",
+      "purpose": "Builds the machine-specific absolute channel allow rule for the project's main checkout, which goes in the gitignored settings.local.json.",
       "inputs": [
         "projectRoot: the project being installed"
       ],
@@ -174,7 +174,7 @@
         "settings-local"
       ],
       "sig_seen": "function channelLocalAllowRule(projectRoot: string): string",
-      "hash_seen": "2ec5c64e1b4ae0ce4b2a428a630f195035265ee712601c31645454def890f30e"
+      "hash_seen": "aebc7323b0a0d408ed6dfdf3376101c669b003a072eed090586133ecdaccaa03"
     },
     {
       "_key": "156dac752e18cb677d5f5b21dd270404",
@@ -467,22 +467,22 @@
     },
     {
       "_key": "39c6c779cecbbb4ded462cf8577e4ccb",
-      "purpose": "Reads and JSON-parses a file, returning it as a plain object, or null if the file is missing, unparseable, or not an object.",
+      "purpose": "Reads a JSON file through readJsonSafe and returns it when it holds an object (an array passes too); a missing, unparseable or bare-value file gives null.",
       "inputs": [
         "file: path to a JSON file"
       ],
       "outputs": [
-        "Record<string, unknown> parsed object, or null"
+        "the parsed object, or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [],
       "sig_seen": "function readJson(file: string): Record<string, unknown> | null",
-      "hash_seen": "439e7ece8c767bf9495b38ea7533f8c7072fc42b04bad6c62afc529cb0daeff5"
+      "hash_seen": "b8bef249960e14930fe1a72a79a5d86ef8082a1440c7b77550c0317b6ad4d798"
     },
     {
       "_key": "3ad9b2034f8016e07b8e89bdabb87380",
-      "purpose": "Returns the real root of the main checkout for a project: the parent of the git common dir, so an install run from a linked worktree still names the main checkout; otherwise the project root itself. Symlinks are resolved.",
+      "purpose": "Asks git for the main checkout's root with symlinks resolved, so an install run from a linked worktree or a subfolder still names the main checkout; outside a git checkout it answers the project folder's real path. Deliberately separate from the spawn-free mainCheckoutRoot in worktree.ts, because the // sandbox rule it feeds is matched against real paths.",
       "inputs": [
         "projectRoot: the project folder"
       ],
@@ -495,8 +495,8 @@
         "project-local-install",
         "symlink-safe-paths"
       ],
-      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
-      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
+      "sig_seen": "function realMainCheckoutRoot(projectRoot: string): string",
+      "hash_seen": "06fcf89bea35e980e8daececfbb151e241dad63a881eca1557b389d5736e1938"
     },
     {
       "_key": "3b612a027a21f74c5e0579429218c07c",
@@ -802,7 +802,7 @@
     },
     {
       "_key": "5483c02a8519f9f61938faac157011ed",
-      "purpose": "Writes JSON to a pid-suffixed temp file and renames it over the target, so a crash mid-write never leaves a truncated settings or config file.",
+      "purpose": "Writes a value as two-space-indented JSON through writeAtomic (temp file and rename), so a crash mid-write never leaves a truncated settings or config file.",
       "inputs": [
         "target: destination path",
         "value: the value to serialise"
@@ -814,7 +814,7 @@
         "atomic-write"
       ],
       "sig_seen": "function writeJsonAtomic(target: string, value: unknown): void",
-      "hash_seen": "683eaeeecb36e2df1d3315ea988825fbc43b93b0281fd9b3e8b6a2fd54379cf4"
+      "hash_seen": "f92e19026dabd781a250f0231edc01a19407a51a51b837a6e85f4995107b71f9"
     },
     {
       "_key": "57a14fe42936740a1482b82ba62628b0",
@@ -1791,22 +1791,24 @@
     },
     {
       "_key": "cf779d07dc9db28ddafa805efb93fe89",
-      "purpose": "Builds the home-relative worker-modules entries for both the main checkout root and the given project root, de-duplicated, so a worktree and its main checkout share the folder.",
+      "purpose": "Builds the ~/<rel>/<project segment> sandbox entries for a worker folder (the workers cache or worker-modules), one for the main checkout's real root and one for the path as given when it differs, so an entry matches whichever path the manager hashes.",
       "inputs": [
         "projectRoot: the project folder",
-        "rel: the path relative to home"
+        "rel: the folder's path relative to home"
       ],
       "outputs": [
         "the de-duplicated home-relative entries"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "sandbox-entries",
         "symlink-safe-paths"
       ],
       "sig_seen": "function homeRelativeEntries(projectRoot: string, rel: string): string[]",
-      "hash_seen": "58c65b687df79eb51be4265836567e947b765d50cbc6357ec3bdf7379718c141"
+      "hash_seen": "2cfd3606debf832e6dff7f3f818915bae8c11bfd401339da96916062f92592d6"
     },
     {
       "_key": "d024e8214970fbd7ae3b037db4ba79c1",
@@ -2496,6 +2498,10 @@
       "reason": "installRuntime adds the channel-write allow rule to the settings it writes."
     },
     {
+      "_key": "2f9888f28f963bc7fe798f405d0bccbb",
+      "reason": "Gives the project folder segment the manager uses for the same root."
+    },
+    {
       "_key": "2ff5a1dc97340176b4e860a2585a3182",
       "reason": "installRuntime calls readSettings to preflight-parse settings.json before writing anything."
     },
@@ -2600,6 +2606,10 @@
       "reason": "installRuntime calls addChannelAllowRules to add the channel allow rules to the settings."
     },
     {
+      "_key": "404ffab009ebbad7bdd6f980a5949bc8",
+      "reason": "The rule must name the main checkout's real path, even when installing from a worktree."
+    },
+    {
       "_key": "40ae13ad7c2351ab924a572d032a5359",
       "reason": "purgeTargets calls orchestratorSkillPath at line 269 to add the .bak file the installer leaves when migrating the skill."
     },
@@ -2662,6 +2672,10 @@
     {
       "_key": "4d963bd6b4516da6126e5a6299d714d9",
       "reason": "Renders a readiness row with the shared Row component."
+    },
+    {
+      "_key": "4dd60aa175573c591f33bfb8c5d0dbc7",
+      "reason": "Formats the resolved root as the absolute allow rule."
     },
     {
       "_key": "4f4fed78d872132bc4f6cff899f07672",
@@ -2910,6 +2924,10 @@
     {
       "_key": "774f0b667201c2932dbe0f44285942aa",
       "reason": "installRuntime calls installOrchestratorSkill to write the orchestrator skill file."
+    },
+    {
+      "_key": "7800e3a666cc1b392c0ccfc510d9127d",
+      "reason": "Worker folders are keyed by the main checkout's path, not the worktree's."
     },
     {
       "_key": "786349a6b20aa2fc816edcf1021e387e",
@@ -3342,6 +3360,10 @@
     {
       "_key": "c3140e7f3eeacbb6436221450c522766",
       "reason": "installRuntime calls localSettingsPathFor to find the settings.local.json path."
+    },
+    {
+      "_key": "c34629f00d6ab577160091c07699bbb1",
+      "reason": "Does the read and parse, answering null on failure, so this function only checks that the value is an object."
     },
     {
       "_key": "c4c6d77346efebe3d7f2957c80ca442d",

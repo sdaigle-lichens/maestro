@@ -188,10 +188,10 @@
       "type": "function",
       "name": "listMarketplaces",
       "filepath": "apps/maestro/src/core/marketplaces.ts",
-      "start_line": 81,
-      "end_line": 96,
+      "start_line": 73,
+      "end_line": 88,
       "signature": "function listMarketplaces(opts: MarketplaceOptions = {}): MarketplaceEntry[]",
-      "contentHash": "90eee17e6942fd66eea15d506e88fff94d59a4a09ef3e99e04ee4eb4165d7686",
+      "contentHash": "714dc2d994cb62b7ddba3a02174a2a8e10bd1d27cd9be43a8d7a853f3470476b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -260,10 +260,10 @@
       "type": "function",
       "name": "marketplaceOwner",
       "filepath": "apps/maestro/src/core/marketplaces.ts",
-      "start_line": 110,
-      "end_line": 116,
+      "start_line": 102,
+      "end_line": 108,
       "signature": "function marketplaceOwner(marketplacePath: string): { name: string; email: string; } | null",
-      "contentHash": "d9f54baed60d15da6213416cb0358dd32c6d8debbb5fafcdb671c3cb70c0b77b",
+      "contentHash": "b947c4180a2c250b8cda43e81d0e2a4da025dfc4459881e7613843ec9086e1ae",
       "status": "live",
       "ast": {},
       "agent": {
@@ -944,10 +944,10 @@
       "type": "function",
       "name": "marketplacePlugins",
       "filepath": "apps/maestro/src/core/marketplaces.ts",
-      "start_line": 62,
-      "end_line": 67,
+      "start_line": 54,
+      "end_line": 59,
       "signature": "function marketplacePlugins(marketplacePath: string): string[]",
-      "contentHash": "e934d23f6dfad292416ffc4de21ac7707105fac0b835a8b20a332d599310be3b",
+      "contentHash": "e0900f86b80dac216d5346cec7d359fc33488be1e59295fb07e5298a82b463d0",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1038,24 +1038,6 @@
       "end_line": 422,
       "signature": "function build(projectRoot: string, request: ClaudeRequest, opts: ResolveOptions): Promise<BuiltRequest>",
       "contentHash": "ba11255243a3f1ddb72e6f36026beeeb0f43a86b713732a4fae4257473c3a696",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "a550f07902d5b39c17bf5dc2ae41a5bf",
-      "displayKey": "create-skills-architecture::function::readJson",
-      "concept": "create-skills-architecture",
-      "type": "function",
-      "name": "readJson",
-      "filepath": "apps/maestro/src/core/marketplaces.ts",
-      "start_line": 53,
-      "end_line": 59,
-      "signature": "function readJson(file: string): T | null",
-      "contentHash": "6cd998ac50d97d1c4b5ef7ecd09780ebd8cd4f261954f6253996c568128774a8",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1214,8 +1196,8 @@
       "type": "function",
       "name": "marketplacePath",
       "filepath": "apps/maestro/src/core/marketplaces.ts",
-      "start_line": 105,
-      "end_line": 107,
+      "start_line": 97,
+      "end_line": 99,
       "signature": "function marketplacePath(name: string, opts: MarketplaceOptions = {}): string | null",
       "contentHash": "0c3e164cbb25f9dbdf2ff2b2117ba7fc62b399fba20c6490c61ce9692fe0cc5c",
       "status": "live",
@@ -1627,19 +1609,6 @@
       }
     },
     {
-      "_key": "03628ca0975ed6e3ca5d79cd4404a28c",
-      "_from": "vertices/2040fce0d6475cc39f6d8c3ceb08a4fc",
-      "_to": "vertices/a550f07902d5b39c17bf5dc2ae41a5bf",
-      "type": "calls",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 111,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "04965d77e937a3da44f34f0420209d07",
       "_from": "vertices/4aedca979b13b7ec9e8d7707b2e37a46",
       "_to": "vertices/8da62c1c090db0d797863556885c0763",
@@ -1673,6 +1642,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 143,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "08a4f55a30850d6f4a2316fccad4a155",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/e844550bc73ad6db8489d3e9bd34c5fc",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 75,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1874,19 +1856,6 @@
       }
     },
     {
-      "_key": "2d4f35cdf78cc40beac3e00bed9e0d14",
-      "_from": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
-      "_to": "vertices/e7630239852367d7e782a37385644fa7",
-      "type": "has-type",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 105,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "2fcee8bcd298167d21edcde552e987e0",
       "_from": "vertices/309cdd41bc5087908a5e56e8eca97fe7",
       "_to": "vertices/163d493ce6ff100694c10739b4d5dbe4",
@@ -1965,19 +1934,6 @@
       }
     },
     {
-      "_key": "3b4c634c82a6f59f74c10b1759c95f65",
-      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
-      "_to": "vertices/e844550bc73ad6db8489d3e9bd34c5fc",
-      "type": "has-type",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 83,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4112e90acac96a343daaeb34c258083f",
       "_from": "vertices/25d7549944c079b621b5d2e992f3dddd",
       "_to": "vertices/f1780510e3d0f7bf0e10e00a76ac2604",
@@ -1991,6 +1947,19 @@
       }
     },
     {
+      "_key": "4562216b71a4d46b00d8637096d7a2f0",
+      "_from": "vertices/87c0e25381ab11fa20470b4f7f266a22",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": true,
+      "line": 55,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4bea34d8aeaa41fe35a02ce2b1b39d65",
       "_from": "vertices/8553be2f64d01f03ba24e0e49c7ec15c",
       "_to": "vertices/1550801c764beb78302230c30886f5d7",
@@ -1998,19 +1967,6 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 30,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4c88987379a40e1a60d3cc1753574232",
-      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
-      "_to": "vertices/09eb2dd6e88365382e7e3d0f06d080c9",
-      "type": "calls",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 84,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2303,19 +2259,6 @@
       }
     },
     {
-      "_key": "6b856d47d266c077963b35b7d6647244",
-      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
-      "_to": "vertices/87c0e25381ab11fa20470b4f7f266a22",
-      "type": "calls",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 92,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6c97c5ab7509e462e3c7d322d701f6d6",
       "_from": "vertices/874395bcf53c7b766b2811b70760fb44",
       "_to": "vertices/ba0f8f34eb9f842a92e1a2c105aabf7b",
@@ -2388,19 +2331,6 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 159,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6f77c973fcecfefea93679f7e507344b",
-      "_from": "vertices/87c0e25381ab11fa20470b4f7f266a22",
-      "_to": "vertices/a550f07902d5b39c17bf5dc2ae41a5bf",
-      "type": "calls",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 63,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2550,6 +2480,19 @@
       }
     },
     {
+      "_key": "7c2cba0f47fd8485e273896f6e84c65a",
+      "_from": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
+      "_to": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 98,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7e1dbb7c98d37986817e9a0fedde8e1b",
       "_from": "vertices/8651a43ccbafbb06df7f40783906bbcc",
       "_to": "vertices/59aca55a94da530637fd003921f1a722",
@@ -2602,13 +2545,13 @@
       }
     },
     {
-      "_key": "8165b1fadfb080e2b0271d5c5f046120",
+      "_key": "82bd00b97e623d56c334e2916c90eed6",
       "_from": "vertices/bbde2386a477b7edf0bb12977cf6c1fe",
-      "_to": "vertices/1b5ae7d249424c958f33b44a587d79d0",
-      "type": "calls",
+      "_to": "vertices/e7630239852367d7e782a37385644fa7",
+      "type": "has-type",
       "concept": "create-skills-architecture",
       "crosses_concept": false,
-      "line": 106,
+      "line": 97,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2674,6 +2617,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 446,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8b91cc7d2e25441147e2bcb0d5141258",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": true,
+      "line": 75,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2823,19 +2779,6 @@
       }
     },
     {
-      "_key": "9968dcae611c78470260d0b471e83878",
-      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
-      "_to": "vertices/2040fce0d6475cc39f6d8c3ceb08a4fc",
-      "type": "calls",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 93,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9a113824da5af8e842732378ce5bd7f0",
       "_from": "vertices/bbacf9c98d8a9035842feab705b251cd",
       "_to": "vertices/16793103fcc1cfaff8fed7452f443a05",
@@ -2966,19 +2909,6 @@
       }
     },
     {
-      "_key": "a7c10de905b0a7ae03a93d79f85ca2b0",
-      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
-      "_to": "vertices/e7630239852367d7e782a37385644fa7",
-      "type": "has-type",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 81,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a9170e67bb6671fd87df54401d714aa0",
       "_from": "vertices/8651a43ccbafbb06df7f40783906bbcc",
       "_to": "vertices/d5d7b6d20c17a118e077e0b1ec31c248",
@@ -3096,6 +3026,19 @@
       }
     },
     {
+      "_key": "b3a8f3ca03d79436ed2818ab3bfef360",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/87c0e25381ab11fa20470b4f7f266a22",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 84,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ba8f0b4b82bbc6b6754bf4c1403be78d",
       "_from": "vertices/7f47f99e5226754f0f4b1676defb7215",
       "_to": "vertices/db869e66636077043ea03ca0b8ce570e",
@@ -3148,19 +3091,6 @@
       }
     },
     {
-      "_key": "c15f0b540c73bd7d08766c7d91be44c9",
-      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
-      "_to": "vertices/a550f07902d5b39c17bf5dc2ae41a5bf",
-      "type": "calls",
-      "concept": "create-skills-architecture",
-      "crosses_concept": false,
-      "line": 83,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c340d7ff92d3baf9fe755a7918fda18e",
       "_from": "vertices/6712415a2782b499c65a69ed7bed8ec7",
       "_to": "vertices/47950fb9c9e72c76dd72f28f818edfc1",
@@ -3168,6 +3098,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 242,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c386e2c2132266b9d9ad4286d8e15995",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/09eb2dd6e88365382e7e3d0f06d080c9",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 76,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3246,6 +3189,19 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 93,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c89b967df266b3cac3d09ee3680f18ca",
+      "_from": "vertices/2040fce0d6475cc39f6d8c3ceb08a4fc",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": true,
+      "line": 103,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3363,6 +3319,32 @@
       "concept": "create-skills-architecture",
       "crosses_concept": false,
       "line": 61,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d8d25a4dfd95181f1745f59b8b05bdde",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/e7630239852367d7e782a37385644fa7",
+      "type": "has-type",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 73,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d8fcc6d9151d02487e9b407985b7370b",
+      "_from": "vertices/1b5ae7d249424c958f33b44a587d79d0",
+      "_to": "vertices/2040fce0d6475cc39f6d8c3ceb08a4fc",
+      "type": "calls",
+      "concept": "create-skills-architecture",
+      "crosses_concept": false,
+      "line": 85,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3696,16 +3678,16 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/create-skills-architecture/SKILL.md",
-    "body": "---\nname: create-skills-architecture\ndescription: \"How the four create-* flows (skill, subagent, plugin, marketplace) work: form routes, the src/core scaffold, the confirmation dialog and its Agent SDK run, the SKILL.md prompts. Use when adding a form field, a form change doesn't reach the prompt, or a dialog or write is refused.\"\nmetadata:\n  type: concept-skill\n  version: \"2.2\"\n  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db\n---\n\n# Create-Skills Architecture\n\nFour creation flows share one pipeline: `create-skill`, `create-subagent`, `create-plugin`,\n`create-marketplace`. Each is a route in the Maestro desktop app, a scaffold function in\n`src/core`, and a `SKILL.md` prompt the app hands to a Claude run — which since `018` is an **Agent\nSDK session**, not a `claude -p` spawn.\n\n## End-to-end pipeline\n\n```\nUser opens the Maestro desktop app → /tools → Skills tab → Create (link at the bottom)\n        │\n        ▼\nsrc/renderer/src/routes/create-skill.tsx\n  • react-hook-form + zod govern state and validation (schema at the top of the route)\n  • split pane: form left, live FilePreview right — the file that WILL be generated\n  • the preview's description comes from src/core/text.ts's buildDesc, the same\n    implementation the scaffold uses, so preview and file cannot disagree\n        │ submit\n        ▼\nutils/create-flow.tsx  — the submit path all four routes share\n        │\n        ├─1─▶ window.maestro.create.scaffold(request)     IPC `create:scaffold`\n        │       → scaffoldSkill/Subagent/Plugin/Marketplace in src/core\n        │         writes the directory, the frontmatter, the plugin manifest, the\n        │         marketplace registration — everything deterministic\n        │         and, for a new marketplace, `git init` + the first commit\n        │       ← { path, name, needsModel, repo?, ... }\n        │       NO MODEL, and none reachable: the module behind it imports nothing\n        │       that can reach one. `git` arrives as an injected GitPort, not an import.\n        │\n        └─2─▶ only when needsModel: claude:preview → ClaudeRunDialog → claude:run\n              (headless) or session:handoff (Continue in the pane).\n              See `sub-concepts/confirmed-run.md`.\n        │\n        ▼\nThe run — headless or in the pane — calls the Skill tool for\nplugins/maestro/skills/create-<name>/SKILL.md and finishes only what\nthe scaffold left — authoring a body, enriching a README.\n```\n\n**The ordering in 1–2 is the design.** The artifact is on disk before Claude is mentioned, so\ncancelling the confirmation — or having no CLI installed at all — still leaves the user with the\nthing they asked for. `needsModel` decides whether the dialog opens by itself: an auto-mode body or\na brand-new marketplace's docs need one; a manual-mode skeleton and a plugin manifest are complete\nas written. **Finish with Claude** on the result card stays available either way.\n\nThere is no hook in this path, no result file, and no blocking wait. `/create-skill` typed into a\nsession is a different thing entirely: the skill prompt with no payload and nothing pre-scaffolded,\nwhich the SKILL.md handles by gathering the fields conversationally. Each consuming `SKILL.md` opens\nwith a \"Which entry you are on\" table that distinguishes the two, and `026` deleted the second,\ninlined copy of the finishing guidance that the prompt used to carry — the token, the dialog, the\nsession's tools and skills, and every trap in that half of the pipeline are in\n`sub-concepts/confirmed-run.md`.\n\n## File-by-file map\n\nRenderer paths are relative to `apps/maestro/`.\n\n| Concern                                                                              | File                                                                                                             |\n| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |\n| Form (route): schema, fields, preview, shortcut map                                  | `src/renderer/src/routes/create-<name>.tsx`                                                                      |\n| Shared chrome: layout, header, shortcuts, submit row                                 | `src/renderer/src/components/create-shell.tsx`                                                                   |\n| The scaffold → preview → dialog path, shared by all four                             | `src/renderer/src/utils/create-flow.tsx`                                                                         |\n| What landed on disk, plus **Finish with Claude**                                     | `src/renderer/src/components/create-result.tsx`                                                                  |\n| The confirmation: read scope, prompt, equivalent argv, cwd, targets, streamed output | `src/renderer/src/components/claude-run-dialog.tsx`                                                              |\n| **Continue in the pane**: what a handoff says to the session (seed, notice, title)   | `session-handoff.ts` in `apps/maestro/src/core/` (pure), spent by `src/main/claude-session.ts`                   |\n| \"What it can read\" — ONE component, both confirmations                               | `src/renderer/src/components/read-scope.tsx`                                                                     |\n| Live file preview components                                                         | `src/renderer/src/components/{skill,subagent}-template-preview.tsx`, `{plugin,marketplace}-manifest-preview.tsx` |\n| The typed channel contract                                                           | `src/shared/ipc.ts` (`create:options`, `create:scaffold`, `claude:preview\\|run\\|cancel`, `session:handoff`)      |\n| Main-process handlers                                                                | `src/main/ipc.ts`                                                                                                |\n| **Deterministic scaffold** + `resolveCreateTarget`                                   | `scaffold.ts` in `apps/maestro/src/core/`                                                                        |\n| Making a new marketplace a repository, via `execFile`                                | `git.ts` in `apps/maestro/src/core/` (a `GitPort`, injected)                                                     |\n| \"Is this inside a repository?\", answered with `fs`                                   | `repo.ts` in `apps/maestro/src/core/`, with no `child_process`                                                   |\n| Where the `GitPort` is supplied - the composition root                               | `src/main/ipc.ts`, `scaffoldCreate(root, request, { git: nodeGit() })`                                           |\n| Prompt + argv + cwd construction, and the token                                      | `claude-preview.ts`, `claude-tokens.ts` in `apps/maestro/src/core/`                                              |\n| Deriving the read scope from a settings snapshot (pure)                              | `read-scope.ts` in `apps/maestro/src/core/`                                                                      |\n| Deciding each write — `canUseTool`'s answer (pure)                                   | `write-scope.ts` in `apps/maestro/src/core/` (`decideWrite`)                                                     |\n| Resolving the settings cascade — the `SettingsPort`                                  | `agent-sdk.ts` in `apps/maestro/src/core/` (`nodeSettings()`), injected at `src/main/ipc.ts`                     |\n| The session itself, and the ONLY SDK import                                          | `agent-sdk.ts` in `apps/maestro/src/core/` (`startAgentSession`, `SESSION_TOOLS`)                                |\n| Start, stream, cancel, dispose                                                       | `claude-run.ts`, `claude-cli.ts` in `apps/maestro/src/core/`                                                     |\n| Marketplace discovery for the selectors                                              | `marketplaces.ts` in `apps/maestro/src/core/`                                                                    |\n| `buildDesc` and friends — ONE implementation                                         | `text.ts` in `apps/maestro/src/core/`                                                                            |\n| Shared UI primitives                                                                 | `packages/ui/src/`                                                                                               |\n| Consuming prompt                                                                     | `plugins/maestro/skills/create-<name>/SKILL.md`                                                         |\n\n## The four flows compared\n\n|                                       | create-skill                | create-subagent             | create-plugin | create-marketplace |\n| ------------------------------------- | --------------------------- | --------------------------- | ------------- | ------------------ |\n| Mode toggle (auto / manual)           | yes                         | yes                         | no            | no                 |\n| Target toggle (marketplace / project) | yes                         | yes                         | no            | no                 |\n| Template seed (target=project only)   | no                          | yes                         | no            | no                 |\n| Chip-array fields                     | `useWhen`                   | `triggers`, `tools`         | `keywords`    | —                  |\n| File generated                        | `SKILL.md`                  | `AGENTS.md` or `<name>.md`  | `plugin.json` | `marketplace.json` |\n| Preview type                          | YAML frontmatter + markdown | YAML frontmatter + markdown | JSON          | JSON               |\n| Dialog opens on submit                | auto mode only              | auto mode only              | no            | yes                |\n\n`create-skill` and `create-subagent` are deeply parallel — they share the description-building\nalgorithm (`buildDesc`: first sentence of the idea + Oxford-joined chips, clipped to 140 chars).\n\n`create-marketplace` is the only flow that touches git: the scaffold makes the new marketplace a\nrepository itself, in a three-state, all-or-nothing sequence — see\n`sub-concepts/marketplace-repository.md`.\n\n## Mode dispatch (skill & subagent)\n\n- **Auto mode**: the payload carries `idea` and the chip arrays. The scaffold writes the frontmatter\n  with the computed description and a placeholder body; the prompt authors the body in place.\n- **Manual mode**: the payload carries `description` verbatim (plus chips). The scaffold writes a\n  minimal skeleton the user will fill in, and nothing is left for a model — hence no dialog.\n\n## Target dispatch (skill & subagent)\n\nThe `target` toggle changes where the file lands:\n\n- `target: \"marketplace\"` — the payload carries `{ marketplacePath, plugin }`; the file goes to\n  `<marketplacePath>/plugins/<plugin>/{skills,agents}/<name>/…`.\n- `target: \"project\"` — the file goes to `<projectRoot>/.claude/skills/<name>/SKILL.md` (skill) or\n  `<projectRoot>/.claude/agents/<name>.md` (subagent — single file, no enclosing directory).\n\nThe toggle survived the container's retirement; only its Docker half did not. Marketplace vs.\nproject is a real choice about where a skill lives. What went is the _path ambiguity_ that existed\nonly because the container could not write outside its mount — there is no longer any target the\napp can see but cannot reach.\n\n## Template seeding (create-subagent, project target only) (`029`)\n\n`create:options` also returns `agentTemplates: DiscoveredDefinition[]` — every discovered agent,\nproject tier included, not filtered to global. `/create-subagent` renders a \"Start from a template\"\npicker only when `target === \"project\"` and that list is non-empty; picking one sets `mode:\n\"manual\"` plus `name`/`description` from the chosen entry. **This is a form seed, not a fork** — a\n`DiscoveredDefinition` carries only `id`/`description`, so the scaffold still writes a fresh\nskeleton via `manualAgentBody()` rather than cloning the source agent's actual body/tools/triggers.\nThe byte-for-byte version lives on `/agents`' card instead (`forkAgent`,\n`src/core/agent-fork.ts`) — see `agents-view`.\n\n## Common edits — where to make them\n\n| Want to…                         | Edit                                                                                                                                                                      |\n| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| Add a field to a form            | the route's zod schema **and** `scaffold.ts` **and** the prompt builder in `claude-preview.ts` **and** the matching `SKILL.md` — all four must agree on the payload shape |\n| Change validation rules          | the zod schema at the top of the route                                                                                                                                    |\n| Change the live preview          | the `<name>-preview.tsx` component                                                                                                                                        |\n| Change the description algorithm | `text.ts` in `src/core` — affects skill & subagent, preview and file, at once                                                                                             |\n| Change keyboard shortcuts        | the route's `SHORTCUT_SECTIONS` and `create-shell.tsx`                                                                                                                    |\n| Add a new shared UI primitive    | new file in `packages/ui/src/`, then an export in `packages/ui/package.json`                                                                                              |\n| Add a new create-\\* flow         | new route + a `scaffold*` function + a preview builder + a `SKILL.md`; wire it in as a **Create** link on the page that owns the thing (`components/tabs/create-link.tsx`), not into a top-bar menu — and add it to the reachability map in `test/isolation.test.ts`, which pins **which file** holds each entry point. Step-by-step: `apps/maestro/docs/extending-the-app.md`. |\n\n**Where the four entry points live.** `test/isolation.test.ts`'s reachability map is the list of\nrecord, because a Create link nobody can reach is a green suite and a dead feature:\n\n| Flow                 | Entry point                                                  |\n| -------------------- | ------------------------------------------------------------ |\n| `create-skill`       | `src/renderer/src/routes/skills.tsx`                          |\n| `create-subagent`    | `src/renderer/src/components/agents/agent-list.tsx` — the \"+ New agent\" link at the foot of `/agents`' left pane, not the route file |\n| `create-plugin`      | `src/renderer/src/components/tabs/command-center.tsx`         |\n| `create-marketplace` | `src/renderer/src/components/tabs/marketplace.tsx`            |\n\nSkills and Agents moved off `/tools` onto their own pages; only the last two are still `/tools` tabs.\n\n## Things that bite\n\n- **Don't change the payload in just one place.** A field rename must hit the form schema, the\n  scaffold, the prompt builder, _and_ the consuming `SKILL.md` — otherwise data silently drops.\n- **Preview and scaffold must resolve the same path.** Both go through `resolveCreateTarget` in\n  `src/core`, and the confirmation dialog names the file it returns. A second resolution\n  anywhere — a path computed in the renderer, a `path.join` inlined into a prompt builder — makes the\n  modal describe a file other than the one on disk, and the user is consenting to the wrong thing.\n  `test/core/create-preview.test.ts` and `test/core/scaffold.test.ts` compare the two.\n- **The renderer's `utils/text.ts` re-exports and must never implement.** `buildDesc` decides the\n  `description:` frontmatter; the form's preview shows it before the file exists and the node-side\n  scaffold writes it after. Two implementations means a preview that silently stops matching the\n  file, and it looks fine right up until someone edits one of them. Import the **subpath**\n  (`src/core/text.ts`) — that module, never the `src/core/index.ts` barrel, which re-exports `fs`. `test/isolation.test.ts` fails on a\n  re-implementation anywhere under `src/renderer`.\n- **The prompt is prose, never `/create-skill`.** A slash command in a headless run would re-enter\n  the skill from the top instead of finishing the scaffold — and historically it fired the plugin's\n  `UserPromptExpansion` hook, which launched the Docker app and blocked forever on a form submission\n  that could never arrive. That hook is gone, but the rule stands: a slash command re-enters the\n  skill's \"gather everything from scratch\" entry rather than the one written for an\n  already-scaffolded artifact. A test asserts no create prompt contains a slash command.\n- **Scaffold can still fail.** A bad path or a refused overwrite yields `scaffolded: false` with a\n  `reason`, and the consuming skill must create the artifact itself. Always branch on the `scaffold`\n  object; never assume the file exists.\n- **Nothing in a create-\\* prompt may run git.** The repository is the scaffold's, and a model that\n  helpfully runs `git init` either nests a second repository or re-commits the scaffold under a\n  different author. The prompt tells the run the repository state instead — `claude-preview.ts`\n  derives that line from `enclosingRepo(target.path)` on disk, so it is true whether or not the\n  scaffold made one.\n- Everything about the token, the dialog, what the session may read and write, and how a run is\n  cancelled: `sub-concepts/confirmed-run.md`. Everything about the new-marketplace repository:\n  `sub-concepts/marketplace-repository.md`.\n",
-    "contentHash": "sha256:965fafa44a6d7d5c701ae6848325d7666b29a25a1b9ea47b07ce5f2a6e09e73b"
+    "body": "---\nname: create-skills-architecture\ndescription: \"How the four create-* flows (skill, subagent, plugin, marketplace) work: form routes, the src/core scaffold, the confirmation dialog and its Agent SDK run, the SKILL.md prompts. Use when adding a form field, a form change doesn't reach the prompt, or a dialog or write is refused.\"\nmetadata:\n  type: concept-skill\n  version: \"2.3\"\n  last-update: 27d2fed7b520f7bd9c5694210a04774c873e6254\n---\n\n# Create-Skills Architecture\n\nFour creation flows share one pipeline: `create-skill`, `create-subagent`, `create-plugin`,\n`create-marketplace`. Each is a route in the Maestro desktop app, a scaffold function in\n`src/core`, and a `SKILL.md` prompt the app hands to a Claude run — which since `018` is an **Agent\nSDK session**, not a `claude -p` spawn.\n\n## End-to-end pipeline\n\n```\nUser opens the Maestro desktop app → /tools → Skills tab → Create (link at the bottom)\n        │\n        ▼\nsrc/renderer/src/routes/create-skill.tsx\n  • react-hook-form + zod govern state and validation (schema at the top of the route)\n  • split pane: form left, live FilePreview right — the file that WILL be generated\n  • the preview's description comes from src/core/text.ts's buildDesc, the same\n    implementation the scaffold uses, so preview and file cannot disagree\n        │ submit\n        ▼\nutils/create-flow.tsx  — the submit path all four routes share\n        │\n        ├─1─▶ window.maestro.create.scaffold(request)     IPC `create:scaffold`\n        │       → scaffoldSkill/Subagent/Plugin/Marketplace in src/core\n        │         writes the directory, the frontmatter, the plugin manifest, the\n        │         marketplace registration — everything deterministic\n        │         and, for a new marketplace, `git init` + the first commit\n        │       ← { path, name, needsModel, repo?, ... }\n        │       NO MODEL, and none reachable: the module behind it imports nothing\n        │       that can reach one. `git` arrives as an injected GitPort, not an import.\n        │\n        └─2─▶ only when needsModel: claude:preview → ClaudeRunDialog → claude:run\n              (headless) or session:handoff (Continue in the pane).\n              See `sub-concepts/confirmed-run.md`.\n        │\n        ▼\nThe run — headless or in the pane — calls the Skill tool for\nplugins/maestro/skills/create-<name>/SKILL.md and finishes only what\nthe scaffold left — authoring a body, enriching a README.\n```\n\n**The ordering in 1–2 is the design.** The artifact is on disk before Claude is mentioned, so\ncancelling the confirmation — or having no CLI installed at all — still leaves the user with the\nthing they asked for. `needsModel` decides whether the dialog opens by itself: an auto-mode body or\na brand-new marketplace's docs need one; a manual-mode skeleton and a plugin manifest are complete\nas written. **Finish with Claude** on the result card stays available either way.\n\nThere is no hook in this path, no result file, and no blocking wait. `/create-skill` typed into a\nsession is a different thing entirely: the skill prompt with no payload and nothing pre-scaffolded,\nwhich the SKILL.md handles by gathering the fields conversationally. Each consuming `SKILL.md` opens\nwith a \"Which entry you are on\" table that distinguishes the two, and `026` deleted the second,\ninlined copy of the finishing guidance that the prompt used to carry — the token, the dialog, the\nsession's tools and skills, and every trap in that half of the pipeline are in\n`sub-concepts/confirmed-run.md`.\n\n## File-by-file map\n\nRenderer paths are relative to `apps/maestro/`.\n\n| Concern                                                                              | File                                                                                                             |\n| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |\n| Form (route): schema, fields, preview, shortcut map                                  | `src/renderer/src/routes/create-<name>.tsx`                                                                      |\n| Shared chrome: layout, header, shortcuts, submit row                                 | `src/renderer/src/components/create-shell.tsx`                                                                   |\n| The scaffold → preview → dialog path, shared by all four                             | `src/renderer/src/utils/create-flow.tsx`                                                                         |\n| What landed on disk, plus **Finish with Claude**                                     | `src/renderer/src/components/create-result.tsx`                                                                  |\n| The confirmation: read scope, prompt, equivalent argv, cwd, targets, streamed output | `src/renderer/src/components/claude-run-dialog.tsx`                                                              |\n| **Continue in the pane**: what a handoff says to the session (seed, notice, title)   | `session-handoff.ts` in `apps/maestro/src/core/` (pure), spent by `src/main/claude-session.ts`                   |\n| \"What it can read\" — ONE component, both confirmations                               | `src/renderer/src/components/read-scope.tsx`                                                                     |\n| Live file preview components                                                         | `src/renderer/src/components/{skill,subagent}-template-preview.tsx`, `{plugin,marketplace}-manifest-preview.tsx` |\n| The typed channel contract                                                           | `src/shared/ipc.ts` (`create:options`, `create:scaffold`, `claude:preview\\|run\\|cancel`, `session:handoff`)      |\n| Main-process handlers                                                                | `src/main/ipc.ts`                                                                                                |\n| **Deterministic scaffold** + `resolveCreateTarget`                                   | `scaffold.ts` in `apps/maestro/src/core/`                                                                        |\n| Making a new marketplace a repository, via `execFile`                                | `git.ts` in `apps/maestro/src/core/` (a `GitPort`, injected)                                                     |\n| \"Is this inside a repository?\", answered with `fs`                                   | `repo.ts` in `apps/maestro/src/core/`, with no `child_process`                                                   |\n| Where the `GitPort` is supplied - the composition root                               | `src/main/ipc.ts`, `scaffoldCreate(root, request, { git: nodeGit() })`                                           |\n| Prompt + argv + cwd construction, and the token                                      | `claude-preview.ts`, `claude-tokens.ts` in `apps/maestro/src/core/`                                              |\n| Deriving the read scope from a settings snapshot (pure)                              | `read-scope.ts` in `apps/maestro/src/core/`                                                                      |\n| Deciding each write — `canUseTool`'s answer (pure)                                   | `write-scope.ts` in `apps/maestro/src/core/` (`decideWrite`)                                                     |\n| Resolving the settings cascade — the `SettingsPort`                                  | `agent-sdk.ts` in `apps/maestro/src/core/` (`nodeSettings()`), injected at `src/main/ipc.ts`                     |\n| The session itself, and the ONLY SDK import                                          | `agent-sdk.ts` in `apps/maestro/src/core/` (`startAgentSession`, `SESSION_TOOLS`)                                |\n| Start, stream, cancel, dispose                                                       | `claude-run.ts`, `claude-cli.ts` in `apps/maestro/src/core/`                                                     |\n| Marketplace discovery for the selectors                                              | `marketplaces.ts` in `apps/maestro/src/core/`                                                                    |\n| `buildDesc` and friends — ONE implementation                                         | `text.ts` in `apps/maestro/src/core/`                                                                            |\n| Shared UI primitives                                                                 | `packages/ui/src/`                                                                                               |\n| Consuming prompt                                                                     | `plugins/maestro/skills/create-<name>/SKILL.md`                                                         |\n\n## The four flows compared\n\n|                                       | create-skill                | create-subagent             | create-plugin | create-marketplace |\n| ------------------------------------- | --------------------------- | --------------------------- | ------------- | ------------------ |\n| Mode toggle (auto / manual)           | yes                         | yes                         | no            | no                 |\n| Target toggle (marketplace / project) | yes                         | yes                         | no            | no                 |\n| Template seed (target=project only)   | no                          | yes                         | no            | no                 |\n| Chip-array fields                     | `useWhen`                   | `triggers`, `tools`         | `keywords`    | —                  |\n| File generated                        | `SKILL.md`                  | `AGENTS.md` or `<name>.md`  | `plugin.json` | `marketplace.json` |\n| Preview type                          | YAML frontmatter + markdown | YAML frontmatter + markdown | JSON          | JSON               |\n| Dialog opens on submit                | auto mode only              | auto mode only              | no            | yes                |\n\n`create-skill` and `create-subagent` are deeply parallel — they share the description-building\nalgorithm (`buildDesc`: first sentence of the idea + Oxford-joined chips, clipped to 140 chars).\n\n`create-marketplace` is the only flow that touches git: the scaffold makes the new marketplace a\nrepository itself, in a three-state, all-or-nothing sequence — see\n`sub-concepts/marketplace-repository.md`.\n\n## Mode dispatch (skill & subagent)\n\n- **Auto mode**: the payload carries `idea` and the chip arrays. The scaffold writes the frontmatter\n  with the computed description and a placeholder body; the prompt authors the body in place.\n- **Manual mode**: the payload carries `description` verbatim (plus chips). The scaffold writes a\n  minimal skeleton the user will fill in, and nothing is left for a model — hence no dialog.\n\n## Target dispatch (skill & subagent)\n\nThe `target` toggle changes where the file lands:\n\n- `target: \"marketplace\"` — the payload carries `{ marketplacePath, plugin }`; the file goes to\n  `<marketplacePath>/plugins/<plugin>/{skills,agents}/<name>/…`.\n- `target: \"project\"` — the file goes to `<projectRoot>/.claude/skills/<name>/SKILL.md` (skill) or\n  `<projectRoot>/.claude/agents/<name>.md` (subagent — single file, no enclosing directory).\n\nThe toggle survived the container's retirement; only its Docker half did not. Marketplace vs.\nproject is a real choice about where a skill lives. What went is the _path ambiguity_ that existed\nonly because the container could not write outside its mount — there is no longer any target the\napp can see but cannot reach.\n\n## Template seeding (create-subagent, project target only) (`029`)\n\n`create:options` also returns `agentTemplates: DiscoveredDefinition[]` — every discovered agent,\nproject tier included, not filtered to global. `/create-subagent` renders a \"Start from a template\"\npicker only when `target === \"project\"` and that list is non-empty; picking one sets `mode:\n\"manual\"` plus `name`/`description` from the chosen entry. **This is a form seed, not a fork** — a\n`DiscoveredDefinition` carries only `id`/`description`, so the scaffold still writes a fresh\nskeleton via `manualAgentBody()` rather than cloning the source agent's actual body/tools/triggers.\nThe byte-for-byte version lives on `/agents`' card instead (`forkAgent`,\n`src/core/agent-fork.ts`) — see `agents-view`.\n\n## Common edits — where to make them\n\n| Want to…                         | Edit                                                                                                                                                                      |\n| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| Add a field to a form            | the route's zod schema **and** `scaffold.ts` **and** the prompt builder in `claude-preview.ts` **and** the matching `SKILL.md` — all four must agree on the payload shape |\n| Change validation rules          | the zod schema at the top of the route                                                                                                                                    |\n| Change the live preview          | the `<name>-preview.tsx` component                                                                                                                                        |\n| Change the description algorithm | `text.ts` in `src/core` — affects skill & subagent, preview and file, at once                                                                                             |\n| Change keyboard shortcuts        | the route's `SHORTCUT_SECTIONS` and `create-shell.tsx`                                                                                                                    |\n| Add a new shared UI primitive    | new file in `packages/ui/src/`, then an export in `packages/ui/package.json`                                                                                              |\n| Add a new create-\\* flow         | new route + a `scaffold*` function + a preview builder + a `SKILL.md`; wire it in as a **Create** link on the page that owns the thing (`components/tabs/create-link.tsx`), not into a top-bar menu — and add it to the reachability map in `test/isolation.test.ts`, which pins **which file** holds each entry point. Step-by-step: `apps/maestro/docs/extending-the-app.md`. |\n\n**Where the four entry points live.** `test/isolation.test.ts`'s reachability map is the list of\nrecord, because a Create link nobody can reach is a green suite and a dead feature:\n\n| Flow                 | Entry point                                                  |\n| -------------------- | ------------------------------------------------------------ |\n| `create-skill`       | `src/renderer/src/routes/skills.tsx`                          |\n| `create-subagent`    | `src/renderer/src/components/agents/agent-list.tsx` — the \"+ New agent\" link at the foot of `/agents`' left pane, not the route file |\n| `create-plugin`      | `src/renderer/src/components/tabs/command-center.tsx`         |\n| `create-marketplace` | `src/renderer/src/components/tabs/marketplace.tsx`            |\n\nSkills and Agents moved off `/tools` onto their own pages; only the last two are still `/tools` tabs.\n\n## Things that bite\n\n- **Don't change the payload in just one place.** A field rename must hit the form schema, the\n  scaffold, the prompt builder, _and_ the consuming `SKILL.md` — otherwise data silently drops.\n- **Preview and scaffold must resolve the same path.** Both go through `resolveCreateTarget` in\n  `src/core`, and the confirmation dialog names the file it returns. A second resolution\n  anywhere — a path computed in the renderer, a `path.join` inlined into a prompt builder — makes the\n  modal describe a file other than the one on disk, and the user is consenting to the wrong thing.\n  `test/core/create-preview.test.ts` and `test/core/scaffold.test.ts` compare the two.\n- **The renderer's `utils/text.ts` re-exports and must never implement.** `buildDesc` decides the\n  `description:` frontmatter; the form's preview shows it before the file exists and the node-side\n  scaffold writes it after. Two implementations means a preview that silently stops matching the\n  file, and it looks fine right up until someone edits one of them. Import the **subpath**\n  (`src/core/text.ts`) — that module, never the `src/core/index.ts` barrel, which re-exports `fs`. `test/isolation.test.ts` fails on a\n  re-implementation anywhere under `src/renderer`.\n- **The prompt is prose, never `/create-skill`.** A slash command in a headless run would re-enter\n  the skill from the top instead of finishing the scaffold — and historically it fired the plugin's\n  `UserPromptExpansion` hook, which launched the Docker app and blocked forever on a form submission\n  that could never arrive. That hook is gone, but the rule stands: a slash command re-enters the\n  skill's \"gather everything from scratch\" entry rather than the one written for an\n  already-scaffolded artifact. A test asserts no create prompt contains a slash command.\n- **Scaffold can still fail.** A bad path or a refused overwrite yields `scaffolded: false` with a\n  `reason`, and the consuming skill must create the artifact itself. Always branch on the `scaffold`\n  object; never assume the file exists.\n- **Nothing in a create-\\* prompt may run git.** The repository is the scaffold's, and a model that\n  helpfully runs `git init` either nests a second repository or re-commits the scaffold under a\n  different author. The prompt tells the run the repository state instead — `claude-preview.ts`\n  derives that line from `enclosingRepo(target.path)` on disk, so it is true whether or not the\n  scaffold made one.\n- Everything about the token, the dialog, what the session may read and write, and how a run is\n  cancelled: `sub-concepts/confirmed-run.md`. Everything about the new-marketplace repository:\n  `sub-concepts/marketplace-repository.md`.\n",
+    "contentHash": "sha256:4e1a46008d6cf65ca3f5345b5dd83a266094430373dea17aec15079b6c06c2e1"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.74",
-    "extracted_at": "2026-12-15T01:28:58.133Z",
+    "extractor_version": "code-graph@0.3.75",
+    "extracted_at": "2026-12-15T13:31:20.786Z",
     "files": {
       "apps/maestro/src/core/claude-preview.ts": "sha256:7563e9ebc87f00bfb4a297a1ceb0736d7c6ee5b14dbf1b21e9af7905e0268031",
       "apps/maestro/src/core/git.ts": "sha256:9864542585d52f433eddcf1cec83059cf29e1afd5c3b0b20fdbd92b52fd4ad36",
-      "apps/maestro/src/core/marketplaces.ts": "sha256:d52f42b9111afe049808245e1efc779cc029e0f2656736adeb97c0ca67a219ad",
+      "apps/maestro/src/core/marketplaces.ts": "sha256:855bcd1710f3028b286a0755c8a6d43d5f2fa548ddf6d72c6250737fd1eadd35",
       "apps/maestro/src/core/scaffold.ts": "sha256:ddf76a1c01daa063f5a61afd6dd15828e3174b3aabf0d658d4461401abdb40ee",
       "apps/maestro/src/renderer/src/components/create-result.tsx": "sha256:00e94ddad7f87c6ba0eacb925084a1052c4bd335eb2c703499d128295e95fd3a",
       "apps/maestro/src/renderer/src/components/create-shell.tsx": "sha256:af789b474726e8903aa4c4eb3d9741ba58c984234b0f8b309884e1a17effcbbd",

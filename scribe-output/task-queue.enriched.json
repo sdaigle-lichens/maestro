@@ -1005,7 +1005,7 @@
     },
     {
       "_key": "2d17634c416ccaca728c6f8d8a1863d2",
-      "purpose": "Writes text to a shared file safely: it writes the new stamp first, then the content to a temporary file that it renames over the target, then deletes the older stamps. It also creates the git-ignored stamp folder and its .gitignore on first use.",
+      "purpose": "Writes text to a shared file and leaves its stamp: the new stamp first, then the content through writeAtomic (temp file and rename), then the older stamps are deleted. Creates the stamp folder and its .gitignore when they are missing.",
       "inputs": [
         "file: path of the shared file",
         "text: the new content"
@@ -1020,7 +1020,7 @@
         "status-json"
       ],
       "sig_seen": "function writeStamped(file: string, text: string): void",
-      "hash_seen": "0df61ab7c8533b7a788d92f79427ffcd1756e7c616b3c24e3a36f04e8a89192b"
+      "hash_seen": "621253270bfb1f2764df5420c49948781d329f2ed55acb352140afb8026ca957"
     },
     {
       "_key": "2f65d9ab9d67e1d4b0dbf976488da5f7",
@@ -1256,7 +1256,7 @@
     },
     {
       "_key": "3a9ae570137f604ef13169c05473c550",
-      "purpose": "Builds the command a host worker runs first to create its task worktree and branch and write the commit grant for that task file.",
+      "purpose": "Builds the maestro-task-status.cjs worker-worktree command that makes a host worker's task worktree and writes its commit grant, with the task's file name always single-quoted.",
       "inputs": [
         "filename: the task file"
       ],
@@ -1269,7 +1269,7 @@
         "worktree-provision"
       ],
       "sig_seen": "function prepareCommandFor(filename: string): string",
-      "hash_seen": "a85b37023c4ef93a910d596cec51618036a2e68c50ed35f6357470c78ed7a80c"
+      "hash_seen": "d70e8b5cbbe1e0c8d0b87ec7bcebdfd7c040b7b52635aaab6ff0467341df763a"
     },
     {
       "_key": "3b8d9a1ace5300c3ab47765623015c12",
@@ -2127,12 +2127,12 @@
     },
     {
       "_key": "540f0b68de78d81852395d53e079208c",
-      "purpose": "Lists the task .md files in the tasks directory in run order, skipping review files and same-numbered side files (withoutSideFiles); empty on a read error.",
+      "purpose": "Lists the task .md files in the tasks directory in run order, skipping review files (isReviewFile) and same-numbered side files (withoutSideFiles); empty on a read error.",
       "inputs": [
-        "dir"
+        "dir: the tasks directory"
       ],
       "outputs": [
-        "string[]"
+        "the task file names, sorted"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -2140,7 +2140,7 @@
         "task-files"
       ],
       "sig_seen": "function listTaskFiles(dir: string): string[]",
-      "hash_seen": "5a9ce91ce58c92273f5a43ab0a9b19f114575ff0137457a6e591c3dff62bfc2d"
+      "hash_seen": "b413241bf9ea6909532160eda288fa8afb1a3060bebca2ab5cc9eb378cc2c8b6"
     },
     {
       "_key": "54d7c9a8c536ca8752bc2788b6860fed",
@@ -2393,7 +2393,7 @@
     },
     {
       "_key": "66e97c0dd0efd4cb150ada77e873b6da",
-      "purpose": "Builds the exact claude launch command for a worker: the session name, an optional --model flag when the project sets a non-blank model, and the /maestro prompt that points at the task file. With the docker runtime it delegates to the containerized launcher's command instead.",
+      "purpose": "Builds the shell command that launches a worker from its task worktree: claude -n with the session name, a --model flag when a non-blank model is set, and the /maestro prompt naming the task file, each value always single-quoted. With the docker runtime it delegates to dockerLaunchCommandFor instead.",
       "inputs": [
         "name: the session name",
         "filename: the task file",
@@ -2403,14 +2403,16 @@
       "outputs": [
         "the shell-quoted launch command string"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "docker-worker",
         "worker-delivery"
       ],
       "sig_seen": "function launchCommandFor(name: string, filename: string, model?: string, runtime: WorkerRuntime = \"host\"): string",
-      "hash_seen": "40e659b4b30aa4501388450697c550609f14df9b744fd107946a33fb63e41874"
+      "hash_seen": "520136671f3ee41c583ca80d99d3263d07a0f6ed71befacab0d975e224e57fc6"
     },
     {
       "_key": "68351a31dae328b045e771522c64e398",
@@ -2554,7 +2556,7 @@
     },
     {
       "_key": "70e13e8cbc05e8bfb4ff40417455c82e",
-      "purpose": "Lists the task body files in a tasks folder: names matching NNN-*.md, excluding review files, sorted by name, and kept only when the file has an Acceptance criteria heading. Review files and a worker's side files are excluded because they are not tasks.",
+      "purpose": "Lists the task body files in a tasks folder, sorted by name: NNN-*.md files that are not review files and have an Acceptance criteria heading. Review files and workers' side files are left out, so they are never stamped.",
       "inputs": [
         "tasksDir: path of the tasks folder"
       ],
@@ -2568,7 +2570,7 @@
         "stamp"
       ],
       "sig_seen": "function taskBodyFiles(tasksDir: string): string[]",
-      "hash_seen": "59deba7430412e02ab326bf3b1e1b48628cf68e3a8d7c93a259afc3e10d42c6d"
+      "hash_seen": "2e05f3a336240fc84717f48424f33946559c1ef9eb4c4230a7927758ff971aab"
     },
     {
       "_key": "73c8d3490362876ff24b09821ea87435",
@@ -3690,13 +3692,13 @@
     },
     {
       "_key": "a18028661ce0880893300284b9147e15",
-      "purpose": "196: drops worker side files from a task listing: a file sharing a task's number that has no ## Acceptance criteria section is not a task. Twin in maestro-tasks.cjs.",
+      "purpose": "Drops workers' side files from a task listing. Only when several files share a number, it keeps those with an Acceptance criteria section, or the first by name when none has one; a file alone on its number is always kept. Twin of withoutSideFiles in maestro-tasks.cjs.",
       "inputs": [
         "sorted: candidate task file names, sorted",
         "read: reads a file's text"
       ],
       "outputs": [
-        "the task files only"
+        "the task files only, in the same order"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -3705,7 +3707,7 @@
         "parity-pair"
       ],
       "sig_seen": "function withoutSideFiles(sorted: string[], read: (file: string) => string): string[]",
-      "hash_seen": "86e8380058e04cd1f4b1fb3f8f4b5c019e700b326703f7870869916662d21e01"
+      "hash_seen": "ea13c493220d590bc14ff719d0d3d7b8236b13dbd18cf4d2e8892902b5167be2"
     },
     {
       "_key": "a1c77134536e9138a4b79ff35306ee42",
@@ -3948,24 +3950,26 @@
     },
     {
       "_key": "ae4e95a1080f2f229c16eefe36d8bf97",
-      "purpose": "245: plans how to open an epic's closed manager: claude --resume <id> when a session id is recorded, else a fresh /maestro-manager <slug>, launched from the main checkout; throws when the manager is live.",
+      "purpose": "Plans how to open an epic's closed manager from the main checkout: claude --resume with the recorded session id when it is valid, else a fresh /maestro-manager <slug>. When manager_channels is on and one marketplace is known, the channel flag goes last in the command. Throws when the epic does not exist or its manager is live.",
       "inputs": [
         "projectRoot",
-        "slug",
+        "slug: the epic",
         "at: the time liveness is judged at",
         "home: the home directory"
       ],
       "outputs": [
-        "OpenManagerPlan"
+        "OpenManagerPlan with the command, launch folder, tab label and channel state"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "epics",
         "open-manager"
       ],
       "sig_seen": "function openManagerPlan(projectRoot: string, slug: string, at: number = Date.now(), home: string = os.homedir()): OpenManagerPlan",
-      "hash_seen": "76f63b259922dc0de8bbcb933a2fde9a4baaaf1c2792bde65503d582c8eafee9"
+      "hash_seen": "832a48fb02799c7ab31ddd37dbbff44d4f7b674cea60528bee69bc1f68655780"
     },
     {
       "_key": "af2392ab84b8de3f226d8017aac5eb76",
@@ -5644,6 +5648,10 @@
   ],
   "edges": [
     {
+      "_key": "00460140edbda54105a8779f0536b505",
+      "reason": "Lists the file's stamps so every one but the new stamp can be deleted."
+    },
+    {
       "_key": "00806f899b8347a06a4b1fe7d6ca6a28",
       "reason": "stampExisting computes the stamp name from the content it just read, so the stamp matches what is on disk."
     },
@@ -5666,6 +5674,10 @@
     {
       "_key": "0268fdb409db42fd72006649c4f6a14f",
       "reason": "formatPostMortemReview prints the PostMortemGroup values it is handed, so the group shape is its input."
+    },
+    {
+      "_key": "03681e533fbee199d06aa1ab027b06fe",
+      "reason": "With the docker runtime the launch command is the containerized launcher's, so it is built there."
     },
     {
       "_key": "037ee19f784ff3a91a72d543099f0570",
@@ -5862,6 +5874,10 @@
     {
       "_key": "1513eaa8b72175a8f31bb589651df3cc",
       "reason": "showEpic calls resolveWorkerModel to get the model used in the resume command."
+    },
+    {
+      "_key": "154818fe2238cd4545ff0a2a064cde91",
+      "reason": "Finds the single installed marketplace the channel flag must name, only when channels are wanted."
     },
     {
       "_key": "159bb3cbec2d0966f13ff4f3da14ddfb",
@@ -6144,6 +6160,10 @@
       "reason": "formatIgnoredTaskProvision formats the IgnoredTaskProvision result it is given."
     },
     {
+      "_key": "31ea175f0cfe0099ae1714fa1aa22fb5",
+      "reason": "Returns the plan in this shape."
+    },
+    {
       "_key": "31f19b04df625412428c55de2626a678",
       "reason": "The parsed file is checked for kind answer before it is typed as an EpicAnswerEntry."
     },
@@ -6338,6 +6358,10 @@
     {
       "_key": "45100205ada04e140cbefa5dee6bee5f",
       "reason": "Writes the unreachable record under the epic's state lock."
+    },
+    {
+      "_key": "467091a40909ddf9cc1a5c07eb2d482c",
+      "reason": "Leaves review files out of the task listing."
     },
     {
       "_key": "478f3ea1610d16f706e6f2c71132657d",
@@ -6540,6 +6564,10 @@
       "reason": "claimPathFor builds the claim file path from the claims directory returned by claimsDirFor."
     },
     {
+      "_key": "57a4c300f9722e5fec513391a3dce6e5",
+      "reason": "Names the stamp for the content about to be written."
+    },
+    {
       "_key": "57a9b3d314b19a7a44204f027fc52c54",
       "reason": "Takes the previous map and returns the rebuilt one."
     },
@@ -6664,6 +6692,10 @@
       "reason": "It returns an EpicReadyView."
     },
     {
+      "_key": "645e532f61adab071eaaab1fde75eb69",
+      "reason": "Builds the channel flag appended last to the command when a marketplace is known."
+    },
+    {
       "_key": "6534da3a121ff787e1366ec3c373cce6",
       "reason": "isFreshShared uses stampName to turn the file's current content into a stamp name and checks whether that name is among the stamps on disk."
     },
@@ -6764,6 +6796,10 @@
       "reason": "writePostMortemItems calls postMortemPath to find the file it writes."
     },
     {
+      "_key": "70c60a7e13d00fad23ccb350c0ced929",
+      "reason": "Leaves review files out of the task bodies."
+    },
+    {
       "_key": "71122b1e4e28feb560a1c34d05c0c25a",
       "reason": "A loose pre-check avoids touching state.json when nothing waits."
     },
@@ -6862,6 +6898,10 @@
     {
       "_key": "784e78405001c4dfd4709b2a4dccc6bf",
       "reason": "writeConfirmed calls openConfirmed at line 279 to obtain the confirmed descriptor it writes through."
+    },
+    {
+      "_key": "7942baf8a861a1104006becf2b64119d",
+      "reason": "Adds the recorded blocked-channels report to the plan when channels are wanted."
     },
     {
       "_key": "7996d63900892bdb735c30daffcf3328",
@@ -6976,6 +7016,10 @@
       "reason": "Checks the state's workers for the turn's task."
     },
     {
+      "_key": "826babfba57c63d5550f50dd55a5d1ae",
+      "reason": "Drops side files that share a task's number."
+    },
+    {
       "_key": "82ed03e46d1bad94a9500690a0daa0e4",
       "reason": "allAnswers filters the state log down to EpicAnswerEntry values."
     },
@@ -7074,6 +7118,10 @@
     {
       "_key": "8b0da5199ea6afb7ed4088aa30e4afef",
       "reason": "writeConfirmed calls mkdirNoFollow at line 278 to create the file's parent folders without following links."
+    },
+    {
+      "_key": "8be53e66273964531a4de66f817a9110",
+      "reason": "Reads the config and marketplace from the main checkout, not from a worktree."
     },
     {
       "_key": "8bf16f957beba886fa05be57c5fc0e8b",
@@ -7628,8 +7676,16 @@
       "reason": "taskClaimName reads the claim's session name through claimSessionName."
     },
     {
+      "_key": "c11345481dc0e91364d043048815ae36",
+      "reason": "Supplies the file text withoutSideFiles checks for the Acceptance criteria heading."
+    },
+    {
       "_key": "c1222c2bd223e22b9e9f8794b577c38b",
       "reason": "epicOfTask reads the task tracker through readTaskTracker to find the task's epic field."
+    },
+    {
+      "_key": "c17132bbb298cc466d104fca736350c4",
+      "reason": "Only a valid recorded session id may go into a claude --resume command."
     },
     {
       "_key": "c175753fb513779eec27236db75d882d",
@@ -7732,6 +7788,10 @@
       "reason": "buildStatusMap calls readFileSafe to read each task file's contents before parsing its blockedBy section."
     },
     {
+      "_key": "cb966912e76fb79b91fa67efc5d99ac9",
+      "reason": "The manager is always launched from the main checkout."
+    },
+    {
       "_key": "cc7355ebc5cb0afa83e8eb9931c96a04",
       "reason": "The sorted copy of the map is declared as a StatusMap before being written."
     },
@@ -7766,6 +7826,10 @@
     {
       "_key": "cf8ae476f52ef1c08518318405eb5932",
       "reason": "writeNote returns a WrittenNote describing the file it created."
+    },
+    {
+      "_key": "cfdf4ca5123e388940bd9e357d1f74d9",
+      "reason": "Reads the epic's recorded manager name and session id, and detects an unknown epic."
     },
     {
       "_key": "d001c6f5573f543be45b9b495150ef80",
@@ -7826,6 +7890,10 @@
     {
       "_key": "d54e04cf3a080710edec9ef76305be52",
       "reason": "deleteTask persists the status map with the deleted task removed."
+    },
+    {
+      "_key": "d55b8339ab406bb38ae56adc487e9b36",
+      "reason": "Refuses to open a second session of a manager that is still live."
     },
     {
       "_key": "d68974b3408d91782b7b2e59cc245489",

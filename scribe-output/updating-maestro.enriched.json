@@ -140,20 +140,20 @@
     },
     {
       "_key": "2f6c2074912dcca19f2047b17202c6a9",
-      "purpose": "Resolves the main checkout's real root as the parent of git's common dir, so an install run from a linked worktree still names the main checkout; falls back to the realpath of projectRoot.",
+      "purpose": "Asks git for the main checkout's root with symlinks resolved, so an install run from a linked worktree or a subfolder still names the main checkout; falls back to the real path of projectRoot outside a git checkout. Separate on purpose from the spawn-free mainCheckoutRoot in worktree.ts.",
       "inputs": [
         "projectRoot: the project folder"
       ],
       "outputs": [
-        "absolute path of the main checkout"
+        "absolute real path of the main checkout"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "worktree"
       ],
-      "sig_seen": "function mainCheckoutRoot(projectRoot: string): string",
-      "hash_seen": "b490bc23a7c5cd1bde6027ccbb5e20a2e129468b7f4ef29dd33c8aeed3f3b72f"
+      "sig_seen": "function realMainCheckoutRoot(projectRoot: string): string",
+      "hash_seen": "06fcf89bea35e980e8daececfbb151e241dad63a881eca1557b389d5736e1938"
     },
     {
       "_key": "31840810ba7d95abb2747becae264816",
@@ -244,7 +244,7 @@
         "channel-allow-rule"
       ],
       "sig_seen": "function channelWriteAbsoluteRule(mainRoot: string): string",
-      "hash_seen": "37892c753a550c2e8db5af2ac90533098b36ef0376cd530e82e0e7abf89929ea"
+      "hash_seen": "0d0451ccd135f922ee423e2ec69ec9f7ac40c550ae08f6384034fd8a4d61b31b"
     },
     {
       "_key": "5e81ed592e7d7ae8e9c7206326ea588a",
@@ -500,7 +500,7 @@
         "project-local-install"
       ],
       "sig_seen": "function channelLocalAllowRule(projectRoot: string): string",
-      "hash_seen": "2ec5c64e1b4ae0ce4b2a428a630f195035265ee712601c31645454def890f30e"
+      "hash_seen": "aebc7323b0a0d408ed6dfdf3376101c669b003a072eed090586133ecdaccaa03"
     },
     {
       "_key": "9b36c290c5bc96838005735d037ec4cc",
@@ -666,21 +666,23 @@
     },
     {
       "_key": "d8bb40eb56cefb45676411f81a3fc8b2",
-      "purpose": "Builds ~/<rel>/<workerProjectSegment(root)> entries for the main checkout root and the resolved given root, deduplicated, so the entry matches whichever path the manager hashes.",
+      "purpose": "Builds ~/<rel>/<workerProjectSegment(root)> entries for the main checkout's real root and the resolved given root, deduplicated, so the entry matches whichever path the manager hashes.",
       "inputs": [
         "projectRoot: the project folder",
-        "rel: home-relative cache folder"
+        "rel: home-relative worker folder"
       ],
       "outputs": [
         "string[] of deduplicated entries"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "sandbox-grant"
       ],
       "sig_seen": "function homeRelativeEntries(projectRoot: string, rel: string): string[]",
-      "hash_seen": "58c65b687df79eb51be4265836567e947b765d50cbc6357ec3bdf7379718c141"
+      "hash_seen": "2cfd3606debf832e6dff7f3f818915bae8c11bfd401339da96916062f92592d6"
     },
     {
       "_key": "dfccfb520f6c761f3d2ef729660fb877",
@@ -890,6 +892,10 @@
       "reason": "removeRetiredHooks takes its settings argument typed as Settings."
     },
     {
+      "_key": "365c04f7a8dd8ab390ae129f242ed74d",
+      "reason": "Gives the project folder segment the manager uses for the same root."
+    },
+    {
       "_key": "379aa63e408f7bbe26adab1959d3a4b4",
       "reason": "removeRetiredHooks hands the removal to the shared removeHooksWhere helper so the install and uninstall rules match."
     },
@@ -1026,6 +1032,10 @@
       "reason": "installStatus calls syncManagedRegions at line 728 to detect whether the installed orchestrator skill differs from the template."
     },
     {
+      "_key": "8b750434f98e584e8e3f83a13e6b12e5",
+      "reason": "Formats the resolved root as the absolute allow rule."
+    },
+    {
       "_key": "8c3b7ba228f8746638f855ace9feae30",
       "reason": "installStatus calls readSettings at line 737 to read the project's settings.json for hook checks."
     },
@@ -1040,6 +1050,10 @@
     {
       "_key": "93c66665cfb624b86ac490953c6a6d28",
       "reason": "installStatus calls settingsPathFor at line 733 to locate the project's settings.json."
+    },
+    {
+      "_key": "94cb9d54064211a5aa7bc6993601aaf7",
+      "reason": "Worker folders are keyed by the main checkout's path, not the worktree's."
     },
     {
       "_key": "95db4ee3d795cb8ef25323c4dbca21a6",
@@ -1128,6 +1142,10 @@
     {
       "_key": "d64ea12057a444d8e2df1ab8412becbd",
       "reason": "installRuntime calls addChannelAllowRule at line 851 to add the channel Write allow rule to settings."
+    },
+    {
+      "_key": "da9d787d3b697d83f859f6bddda3888f",
+      "reason": "The rule must name the main checkout's real path, even when installing from a worktree."
     },
     {
       "_key": "dcb1a37d5fb520a8948895639b3931d3",

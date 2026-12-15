@@ -78,7 +78,7 @@
     },
     {
       "_key": "1b5ae7d249424c958f33b44a587d79d0",
-      "purpose": "Lists the user's marketplaces from known_marketplaces.json, keeping only directory-sourced entries unless includeRemote is set, each with its plugins and owner, sorted by name. The directory-only default exists because a GitHub-sourced marketplace is overwritten by the next plugin marketplace update.",
+      "purpose": "Lists the user's marketplaces from known_marketplaces.json that have an install location, each with its plugins and owner, sorted by name. Only directory-sourced entries are kept unless includeRemote is set, because a GitHub-sourced marketplace is overwritten by the next plugin marketplace update.",
       "inputs": [
         "opts: MarketplaceOptions (home, includeRemote)"
       ],
@@ -92,11 +92,11 @@
         "create-flow"
       ],
       "sig_seen": "function listMarketplaces(opts: MarketplaceOptions = {}): MarketplaceEntry[]",
-      "hash_seen": "90eee17e6942fd66eea15d506e88fff94d59a4a09ef3e99e04ee4eb4165d7686"
+      "hash_seen": "714dc2d994cb62b7ddba3a02174a2a8e10bd1d27cd9be43a8d7a853f3470476b"
     },
     {
       "_key": "2040fce0d6475cc39f6d8c3ceb08a4fc",
-      "purpose": "Returns the owner name and email from a marketplace manifest, or null when there is no owner name, so a new plugin can inherit its author.",
+      "purpose": "Returns the owner name and email from a marketplace manifest (an empty email when none is given), or null when there is no owner name, so a new plugin can inherit its author.",
       "inputs": [
         "marketplacePath: folder of the marketplace repo"
       ],
@@ -110,7 +110,7 @@
         "create-flow"
       ],
       "sig_seen": "function marketplaceOwner(marketplacePath: string): { name: string; email: string; } | null",
-      "hash_seen": "d9f54baed60d15da6213416cb0358dd32c6d8debbb5fafcdb671c3cb70c0b77b"
+      "hash_seen": "b947c4180a2c250b8cda43e81d0e2a4da025dfc4459881e7613843ec9086e1ae"
     },
     {
       "_key": "387f1b6219dc2584a4fc972775d66831",
@@ -274,7 +274,7 @@
     },
     {
       "_key": "87c0e25381ab11fa20470b4f7f266a22",
-      "purpose": "Returns the plugin names a marketplace repo's manifest lists, and an empty list for a path that has no manifest.",
+      "purpose": "Returns the plugin names a marketplace repo's manifest lists, skipping unnamed entries; empty when the manifest is missing or unparseable.",
       "inputs": [
         "marketplacePath: folder of the marketplace repo"
       ],
@@ -288,7 +288,7 @@
         "create-flow"
       ],
       "sig_seen": "function marketplacePlugins(marketplacePath: string): string[]",
-      "hash_seen": "e934d23f6dfad292416ffc4de21ac7707105fac0b835a8b20a332d599310be3b"
+      "hash_seen": "e0900f86b80dac216d5346cec7d359fc33488be1e59295fb07e5298a82b463d0"
     },
     {
       "_key": "a22e814206eb85adf36923616063a839",
@@ -437,6 +437,10 @@
       "reason": "marketplaceOwner reads the manifest through readJson so a missing manifest gives no owner rather than an error."
     },
     {
+      "_key": "08a4f55a30850d6f4a2316fccad4a155",
+      "reason": "Types each entry of known_marketplaces.json."
+    },
+    {
       "_key": "15a74e32143ab77841145296938186f0",
       "reason": "CreateShell calls jumpToField at line 83 for the Cmd/Ctrl-number shortcut that focuses a field."
     },
@@ -451,6 +455,10 @@
     {
       "_key": "3b4c634c82a6f59f74c10b1759c95f65",
       "reason": "listMarketplaces parses known_marketplaces.json as KnownMarketplace records so it can filter them by source."
+    },
+    {
+      "_key": "4562216b71a4d46b00d8637096d7a2f0",
+      "reason": "Reads the manifest, treating a missing or broken one as no plugins."
     },
     {
       "_key": "4bea34d8aeaa41fe35a02ce2b1b39d65",
@@ -501,6 +509,10 @@
       "reason": "marketplacePath finds its result among the listMarketplaces output, so only a listed name ever resolves to a path."
     },
     {
+      "_key": "8b91cc7d2e25441147e2bcb0d5141258",
+      "reason": "Reads known_marketplaces.json, treating a missing or broken one as no marketplaces."
+    },
+    {
       "_key": "8f318ac12355c37727697c4b7d6f8a9c",
       "reason": "readSkillsFromDir uses parseFrontmatter to read each SKILL.md's name and description."
     },
@@ -533,6 +545,10 @@
       "reason": "Reads the saved tags of every skill, to pair them with the project skills."
     },
     {
+      "_key": "b3a8f3ca03d79436ed2818ab3bfef360",
+      "reason": "Fills each entry's plugin names from its manifest."
+    },
+    {
       "_key": "ba8f0b4b82bbc6b6754bf4c1403be78d",
       "reason": "Reads the project's disable rules, so switched-off skills can be left out."
     },
@@ -541,8 +557,16 @@
       "reason": "listMarketplaces reads known_marketplaces.json through readJson, so a missing file means no marketplaces rather than an error."
     },
     {
+      "_key": "c386e2c2132266b9d9ad4286d8e15995",
+      "reason": "Resolves the home folder that holds known_marketplaces.json, with a caller override."
+    },
+    {
       "_key": "c84d329b5c379524b73ad5ed86bd52d2",
       "reason": "readSkillsFromDir returns DefinitionInfo entries, so its result shape is the one defined there."
+    },
+    {
+      "_key": "c89b967df266b3cac3d09ee3680f18ca",
+      "reason": "Reads the manifest, treating a missing or broken one as having no owner."
     },
     {
       "_key": "cb01c9a50a8f3250a3e00441e3b87d4e",
@@ -555,6 +579,14 @@
     {
       "_key": "d3117c539680b6414fd73fd3e5ccb851",
       "reason": "homeDir reads its home override from a MarketplaceOptions argument."
+    },
+    {
+      "_key": "d8d25a4dfd95181f1745f59b8b05bdde",
+      "reason": "Takes the home override and the includeRemote switch."
+    },
+    {
+      "_key": "d8fcc6d9151d02487e9b407985b7370b",
+      "reason": "Fills each entry's owner from its manifest."
     },
     {
       "_key": "da3458a12405f9b5438d5b1016cd8c02",
