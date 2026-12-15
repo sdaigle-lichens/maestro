@@ -2158,7 +2158,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "host-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "451b6e78ada83dc8d5a36cc0fd7cc7111fbe0b28",
+      "at": "2026-12-14T21:40:52.160Z"
+    }
   },
   "315-a-host-worker-brings-in-the-default-branch-through-a-merge-turn-as-a-docker-worker-does-instead-of-a-host-rebase.md": {
     "status": "ready",

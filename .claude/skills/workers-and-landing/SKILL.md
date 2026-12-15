@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Core modules behind epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), signed approvals, question gates, epic boundaries, and the merge, rebase and pull-request steps that land a task's branch. Use when changing worker-*.ts, landing*.ts, merge-*.ts, rebase-guard.ts, manager-*.ts or epic-boundary.ts in apps/maestro/src/core, when a worker container won't start, resume or prune, when a worker's env file or credentials folder is refused, when a worker_image Dockerfile fragment or a worker_services entry is refused, when an approval is not accepted, or when a merge is refused."
 metadata:
   type: concept-skill
-  version: "3.9"
-  last-update: 451b6e78ada83dc8d5a36cc0fd7cc7111fbe0b28
+  version: "3.10"
+  last-update: f990808396da749d04eebe06a2368c5377454689
 ---
 
 # Workers and landing

@@ -95,6 +95,26 @@
       "hash_seen": "661bec7b8f74c0a2e9482d9fb9a3dcb796502b9ac64120cfb365608aa4c704de"
     },
     {
+      "_key": "07f1680b6c015abaacd92d41f95b3352",
+      "purpose": "For the merge-plan report, counts how many commits the branch is behind the base and, when behind, asks `git merge-tree` whether bringing the base in merges cleanly, conflicts (naming the files, tracker excluded) or cannot be told.",
+      "inputs": [
+        "input: plan input with git, top, branch, optional scratch runner, trackerRel",
+        "base: default branch or null"
+      ],
+      "outputs": [
+        "BehindReport, or null when there is no base or the count fails"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "merge-plan",
+        "read-only"
+      ],
+      "sig_seen": "function behindReport(input: PlanInput, base: string | null): BehindReport | null",
+      "hash_seen": "2b439dd41f267dd5e2bd203ebf15c117039cc1187d686946f35d5d48132b192c"
+    },
+    {
       "_key": "0f7d31016beab3578282f204f03441e5",
       "purpose": "Puts a file back to a saved copy after a git step. If the file already matches, it does nothing; otherwise it removes the current file and recreates it as a symlink or a regular file with the saved mode, or leaves it absent when the saved copy was absent.",
       "inputs": [
@@ -164,6 +184,28 @@
       "hash_seen": "0a3d22fe021de1f48a2245a2ac302a23bc63556860d8bf260e2ef8f8088f266e"
     },
     {
+      "_key": "1e3280dbccb8adb8c8afa4aa3e083ade",
+      "purpose": "Records the checkout state a failed merge must leave unchanged: HEAD, whether a merge is in progress, each tracked path differing from HEAD with its index entry and working copy, and the user's untracked and ignored files.",
+      "inputs": [
+        "git",
+        "top",
+        "prefix: project folder below the top",
+        "settings: landing settings (lock files)"
+      ],
+      "outputs": [
+        "CheckoutSnapshot"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "restore",
+        "path-base"
+      ],
+      "sig_seen": "function snapshotCheckout(git: GitRunner, top: string, prefix: string, settings: LandingSettings): CheckoutSnapshot",
+      "hash_seen": "94c0ca33f42278a3990752858c3d72e605568be3166516e0b22737351d812c01"
+    },
+    {
       "_key": "1ff273848d9230657b79f3774a354e62",
       "purpose": "Runs one git command in the given root and returns its stdout, or null when git fails (no git, not a repository, no commit, bad revision, or the timeout passes), so a caller can refuse instead of guessing.",
       "inputs": [
@@ -180,6 +222,26 @@
       ],
       "sig_seen": "function git(root: string, args: string[]): string | null",
       "hash_seen": "890ba28e98b07a2ec5a4a05dd09f0368d99de80429550c65e158c4780b2c5987"
+    },
+    {
+      "_key": "2164ec986b52af6e4fbf717ac774266e",
+      "purpose": "Lists the tracked paths with staged or unstaged changes against HEAD, relative to the git top level and without Maestro's state files, from a NUL-separated name-only diff that ends its revision with `--`; null when git fails.",
+      "inputs": [
+        "git: injected git runner",
+        "root: checkout to read"
+      ],
+      "outputs": [
+        "repo-relative dirty tracked paths, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "path-base",
+        "unreadable-refuses"
+      ],
+      "sig_seen": "function dirtyTrackedPaths(git: GitRunner, root: string): string[] | null",
+      "hash_seen": "c17f289a4339c3ca7921127b9ce1207696ae6020d9ba8769c8fcbbd26d8fdc95"
     },
     {
       "_key": "22c9e7f3cbff3aeac8334bd99495f73e",
@@ -712,6 +774,27 @@
       "hash_seen": "de7f83c52409de77706cd8030ce5e9363a320c888aa0a3c372a948137d627d38"
     },
     {
+      "_key": "4dfe30c7b58c86e6ed60039186c4d103",
+      "purpose": "Takes back the bookkeeping auto-commit after a merge that did not happen: soft-resets to the commit before it and restores each path's earlier index entry (or removes it from the index), only while HEAD is still that commit.",
+      "inputs": [
+        "git",
+        "top",
+        "commit: the AutoCommit record (sha, before, index lines, paths)"
+      ],
+      "outputs": [
+        "true when undone, false when HEAD moved or git refused"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "bookkeeping",
+        "restore"
+      ],
+      "sig_seen": "function undoAutoCommit(git: GitRunner, top: string, commit: AutoCommit): boolean",
+      "hash_seen": "627deabdc5f9a537f03f0e36abe75fdc0546ed6398e49ef077d92a6a6e516136"
+    },
+    {
       "_key": "52645403adc148c670f2bc50ab7346a3",
       "purpose": "Shortens a verification run's full output for the merge's console. It keeps the runner's count and duration lines when present, otherwise the last 8 lines. A failed run adds the last 25 lines, where the failure is, and every line is cut at 240 characters.",
       "inputs": [
@@ -1052,6 +1135,28 @@
       "hash_seen": "9f21c5d79fb900512296e4051c0d9d70b858299488d6722622755190990c8311"
     },
     {
+      "_key": "754f84b98e258d827f941c763900427a",
+      "purpose": "Tells whether a commit's message names the task, either its task file name or its task-NNN branch as a whole word.",
+      "inputs": [
+        "git",
+        "root",
+        "sha: commit to read",
+        "branch: task branch or null",
+        "file: task file name"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "report-commit"
+      ],
+      "sig_seen": "function namesTask(git: GitRunner, root: string, sha: string, branch: string | null, file: string): boolean",
+      "hash_seen": "334a5d4d7c2a472a6b3a6b1b40c0f047738de6f85a5ce870de4213038d5d2885"
+    },
+    {
       "_key": "7573439847c1e8dfe82b77813ab817c4",
       "purpose": "Gathers the ImageSpec for a project's worker image (plugins, toolchain, packages, worker_image settings) and, since 286, reads and checks the worker_image.dockerfile fragment from the main checkout, throwing before docker is touched when the setting or fragment is invalid.",
       "inputs": [
@@ -1255,24 +1360,44 @@
     },
     {
       "_key": "85bcdcb2a72c36f157c1c671df1df376",
-      "purpose": "Undoes a rebase that failed for a reason other than a conflict. It aborts any rebase git left in progress. If the checkout no longer matches the snapshot, it puts the branch, the commit and a clean tracked tree back, and removes the untracked files the rebase left behind. A reset happens only when the tracked tree was clean before; otherwise it reports the remaining differences, so the user's uncommitted work is never discarded.",
+      "purpose": "Undoes a rebase that failed for a reason other than a conflict: aborts any rebase left in progress and, if the checkout no longer matches the snapshot, puts back the branch, the commit (a reset closed by `--`) and a clean tracked tree, and removes untracked files the rebase added. It resets only when the tracked tree was clean before, otherwise it reports the remaining differences, so uncommitted work is never discarded.",
       "inputs": [
-        "git: the git runner",
-        "top: the git top level",
-        "before: the snapshot taken before the rebase",
-        "rebasing: whether git left a rebase in progress"
+        "git",
+        "top",
+        "before: RebaseSnapshot",
+        "rebasing: whether a rebase is still in progress"
       ],
       "outputs": [
-        "RebaseRestore: restored (true when no differences remain), changed, and the remaining differences"
+        "RebaseRestore"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "git-call",
         "rebase",
-        "fail-closed"
+        "restore"
       ],
       "sig_seen": "function restoreAfterFailedRebase(git: GitRunner, top: string, before: RebaseSnapshot, rebasing: boolean): RebaseRestore",
-      "hash_seen": "7c442128f75ff000b6bb75aa54af61fd4c09058ad31a845051cbbf476241444e"
+      "hash_seen": "bc681941dc769b61e259cf4c6c499e4069e59c7f3bc7e1c6bfc62f84c55730bd"
+    },
+    {
+      "_key": "85e6acf1eb39f74a2cb41ca107749627",
+      "purpose": "Lists tracked paths with staged or unstaged changes against HEAD in the top level, Maestro's state included, de-duplicated; null when git fails.",
+      "inputs": [
+        "git",
+        "top: git top level"
+      ],
+      "outputs": [
+        "repo paths, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "unreadable-refuses"
+      ],
+      "sig_seen": "function locallyModifiedPaths(git: GitRunner, top: string): string[] | null",
+      "hash_seen": "2724a3fde0b7ef0f3bd373b72593c5ae88fabda47370968f2e8de726be719ded"
     },
     {
       "_key": "870bca8ce0b53292cd39781ba2a586b3",
@@ -1330,6 +1455,28 @@
       "hash_seen": "8ae05a8d648bc6f11136ff5dfc9a895107239b36e25b89e75f6706c5233da57b"
     },
     {
+      "_key": "917f2415257dedcdd88376fc71337c33",
+      "purpose": "Collects every changed bookkeeping path (tracker, .claude/epics/, scribe-output/, review briefs) in the checkout, tracked or untracked-not-ignored, sorted, so a merge can commit them separately first.",
+      "inputs": [
+        "git",
+        "top: git top level",
+        "projectPrefix: project folder below the top",
+        "trackerRel: tracker repo path"
+      ],
+      "outputs": [
+        "sorted repo paths of changed bookkeeping files"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "bookkeeping",
+        "path-base"
+      ],
+      "sig_seen": "function bookkeepingChanges(git: GitRunner, top: string, projectPrefix: string, trackerRel: string): string[]",
+      "hash_seen": "e0efe113d92bb305179917d5e2819413a69139f344e645e7e904fb216a966593"
+    },
+    {
       "_key": "91a8caf8e3908c2c659a78a574853d32",
       "purpose": "Finds which marketplace the maestro plugin was installed from for this project. It reads the installed plugins file in the user's home and counts user-scope installs plus project or local installs for this exact project path. It returns null when the file cannot be read, when none qualifies, or when two different marketplaces qualify, so it never guesses.",
       "inputs": [
@@ -1366,24 +1513,24 @@
     },
     {
       "_key": "92b0f8b71c4a2c9cb43e32f45596d9f8",
-      "purpose": "Lists the repo paths a checkout from one revision to another would rewrite, using a NUL-separated name-only diff so that unusual file names parse safely. It returns null when git fails, so the caller cannot treat a failed diff as no changes.",
+      "purpose": "Lists the repo paths a checkout from one revision to another would rewrite, from a NUL-separated name-only diff closed by `--` so a revision that is also a tracked folder name is not ambiguous (task 314). Returns null when git fails, so a failed diff is never read as no changes.",
       "inputs": [
-        "git: the git runner",
-        "root: the folder to run in",
-        "from: the starting revision",
-        "to: the ending revision"
+        "git",
+        "root",
+        "from: starting revision",
+        "to: target revision"
       ],
       "outputs": [
-        "the changed repo paths relative to the git top level, or null when the diff fails"
+        "repo-relative paths, or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "path-base",
-        "fail-closed"
+        "git-call",
+        "unreadable-refuses"
       ],
       "sig_seen": "function pathsChangedBetween(git: GitRunner, root: string, from: string, to: string): string[] | null",
-      "hash_seen": "51db44409d73049f7338b8d8ad1176643099e916101ce4a262c7eb68fce93ee8"
+      "hash_seen": "8a735f6abb42698d45e9cb042368e0baaa2b657e400dffbd4b4bc5bb28e61a10"
     },
     {
       "_key": "93792a8f31da5d22f3ff2060ead9c281",
@@ -2036,6 +2183,28 @@
       "hash_seen": "c8c93204dc00788451ab7b2d618b4627386d5050ceb3360f1f17d8202226fdd0"
     },
     {
+      "_key": "e934ba4818e45297398af386b9244c9a",
+      "purpose": "Names the locally modified tracked files that merging the branch would overwrite (changed on the branch since its merge base and changed locally), minus the excepted paths, before git refuses the merge itself; null when git cannot answer.",
+      "inputs": [
+        "git",
+        "top",
+        "branch: branch to merge",
+        "except: paths the merge handles itself, such as the tracker"
+      ],
+      "outputs": [
+        "OverwrittenPath entries, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-call",
+        "merge-check",
+        "unreadable-refuses"
+      ],
+      "sig_seen": "function overwrittenByMerge(git: GitRunner, top: string, branch: string, except: readonly string[] = []): OverwrittenPath[] | null",
+      "hash_seen": "f65035440f5821472a2bb765fa54000315981b272f82c790a2671a74f73ccd7f"
+    },
+    {
       "_key": "ea7244c40e5100c06cba3282a4ca2b35",
       "purpose": "Recognises a manager escalation question by the marker in any question's text, so the gate can tell a question the manager raised from a worker's own question.",
       "inputs": [
@@ -2344,6 +2513,10 @@
       "reason": "Declares the success type, so a successful commit returns the AutoCommit record that the caller needs to trace it."
     },
     {
+      "_key": "0561e4a667fcb750368e23c69859f75e",
+      "reason": "Lists the tracked paths that differ from HEAD."
+    },
+    {
       "_key": "069eeb58911f84acdb1da9572059c827",
       "reason": "Declares the return type, a LandingRecord or null that callers check before using the record."
     },
@@ -2472,6 +2645,10 @@
       "reason": "Names the container from the worker name."
     },
     {
+      "_key": "19619f20b5b60de16d8932f1a6817697",
+      "reason": "Describes each overlapping path against the branch so the refusal can name it."
+    },
+    {
       "_key": "1ae2f71729692dac0fcf2ae1eac9f9c5",
       "reason": "mergeTaskTrackers uses TrackerMap as the type of its base parameter, so the three inputs are typed as the same tracker shape."
     },
@@ -2534,6 +2711,10 @@
     {
       "_key": "222e39b1a4c8f4d4e2fb4767290fb2b8",
       "reason": "Types the word map keyed by change kind, which gives each change its printed label such as SET-ASIDE or REMOVE-COPY."
+    },
+    {
+      "_key": "225808fa349b696f73347e93db0ede27",
+      "reason": "Takes the merge plan's input for git, checkout, branch and tracker path."
     },
     {
       "_key": "2289781f0a856d369f5d65584616cfa9",
@@ -2704,6 +2885,10 @@
       "reason": "Declares the parsed owner record as a partial type, since any field in the file may be absent before validation."
     },
     {
+      "_key": "407e3239eefa69b8de465de5d55a659b",
+      "reason": "Captures each changed path's working copy."
+    },
+    {
       "_key": "40bb61b0dfb7bc2b2200ff0dc0393bb4",
       "reason": "Supplies the explanation for a missing origin HEAD, so the failure tells the user what is unset."
     },
@@ -2872,6 +3057,10 @@
       "reason": "Types the output list that the function fills as each reason is found."
     },
     {
+      "_key": "5b1bb2bdebc84aa4ed082fa2605cbf7a",
+      "reason": "Reads the landing settings for the lock files the user-file snapshot skips."
+    },
+    {
       "_key": "5bd62b19fe2f347c2b2d534228a48854",
       "reason": "Reads the current content of each path through workingCopy, so the copy saved under `saved` is what the user had before the reset."
     },
@@ -2886,6 +3075,10 @@
     {
       "_key": "5cf3e03ac93ed2d6abded1d4808890e2",
       "reason": "The annotation types the kept list as the plan's kept entries."
+    },
+    {
+      "_key": "5d3315387250377cda4b220ddcfdaf7c",
+      "reason": "Returns OverwrittenPath entries for the paths a merge would overwrite."
     },
     {
       "_key": "5db0097f74b12970cef221359ecb11c5",
@@ -2942,6 +3135,14 @@
     {
       "_key": "63bf6430eb9eded2704763ac7189fcc1",
       "reason": "Reads the current owner record to decide whether the lock is live, stale or ownerless on this poll."
+    },
+    {
+      "_key": "63dfe0d4ed0151fb88d8da7ed7344818",
+      "reason": "Drops Maestro's own state files from the dirty-path list."
+    },
+    {
+      "_key": "64e26a86309a9b08f703c25124524752",
+      "reason": "Passes the path to ls-files as a literal pathspec."
     },
     {
       "_key": "657ce48834d0f15ea59831810d8528c8",
@@ -3026,6 +3227,10 @@
     {
       "_key": "6f233e38520852056fcb6ecbe6f5f91a",
       "reason": "Gives the settings override the worktree path to allow."
+    },
+    {
+      "_key": "72d4a5be2190ba3c8da760bd090f035d",
+      "reason": "Snapshots the untracked and ignored user files a failed merge must preserve."
     },
     {
       "_key": "740ae9ea797759c144990126b46f401b",
@@ -3118,6 +3323,10 @@
     {
       "_key": "8031ca9d6f4634aae69848183e7911bc",
       "reason": "runEpicBoundary passes the config to resolveSkillLists to get the start and end manager skill lists that decide whether the boundary has any work."
+    },
+    {
+      "_key": "81f2af24ddb6ec3dc09b12cbebf22a29",
+      "reason": "Reads the locally modified tracked paths to intersect with the branch's changes."
     },
     {
       "_key": "82f4673ec0f2759ccf29696d34a8f281",
@@ -3264,6 +3473,10 @@
       "reason": "Checks that the git directory is writable; when it is not, every step whose blocked flag comes from the writability check (all but the rebase steps) is marked blocked."
     },
     {
+      "_key": "9f9277c8087bfdd23b467080aa143f42",
+      "reason": "Keeps only the changed paths that count as bookkeeping."
+    },
+    {
       "_key": "9f996c8ef7b690835ed628e1670fb4d7",
       "reason": "Types the before parameter as the earlier UserFiles snapshot whose files are compared with the current state."
     },
@@ -3356,6 +3569,14 @@
       "reason": "Appends the docker usage and host free lines to the printed output on real, non-dry runs."
     },
     {
+      "_key": "b0c75cb5d03ee732c9437e42072f3d6f",
+      "reason": "Finds the project folder below the git top so state paths are matched on the right base."
+    },
+    {
+      "_key": "b1cf18e596d3b238bc8e3c92a52604fd",
+      "reason": "Reads the auto-commit record it undoes."
+    },
+    {
       "_key": "b29ed208965b05eead9231e45fcc84ad",
       "reason": "Keeps the sha on a merged record only when it is a non-blank string, so a blank sha is dropped rather than stored."
     },
@@ -3374,6 +3595,10 @@
     {
       "_key": "b4e1e8d6c17ae3a011a127607acc3d3b",
       "reason": "runEpicBoundary calls git for rev-parse HEAD so that the start boundary records the current commit as the base, and only when no base is recorded yet."
+    },
+    {
+      "_key": "b57e52ca1fd102059ebac1fb45e7cf80",
+      "reason": "Leaves Maestro's state files out of the snapshot."
     },
     {
       "_key": "b5e92a89f847b317272fff446876d27a",
@@ -3422,6 +3647,10 @@
     {
       "_key": "bae97f45116a55fc8e7d6d92e8903e85",
       "reason": "Checks first, before any repair, whether the checkout differs from the snapshot at all; a clean result returns early."
+    },
+    {
+      "_key": "bc1fc767a0b9efd2616d1d51dd6b8720",
+      "reason": "Returns the CheckoutSnapshot compared after a failed merge."
     },
     {
       "_key": "bc247906f632388b92a0372f192750e3",
@@ -3610,6 +3839,10 @@
     {
       "_key": "d522ee7f620bb4b593e3c2de51dc6306",
       "reason": "Types the injected read-only git function, so the judge can query git without writing to the repository."
+    },
+    {
+      "_key": "d5f89da2b1651ae418b5600f3ef6dd41",
+      "reason": "Returns the behind count and whether the base merges cleanly."
     },
     {
       "_key": "d6743ca8ec1c8e112194935754361a29",

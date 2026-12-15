@@ -80,12 +80,12 @@
     {
       "name": "host-workers-314",
       "task": "314-landing-works-when-the-default-branch-name-is-also-a-tracked-folder.md",
-      "pane": "w9:p54",
       "added_at": "2026-12-14T20:28:39.213Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-14T21:58:24.942Z"
     },
     {
       "name": "host-workers-315",
