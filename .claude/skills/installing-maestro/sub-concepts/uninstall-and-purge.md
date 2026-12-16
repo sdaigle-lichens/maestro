@@ -76,6 +76,10 @@ installer; a BEGIN with no END is left alone). Purge-only because a plain uninst
 kept `.claude/settings.json`, `reports/` and `handoffs/` show as untracked in `git status`. The
 `.gitignore` block is still never removed.
 
+**Both hook forms come out at every level (`290`).** Uninstall removes Maestro's registrations from
+`settings.json` and `settings.local.json`, whichever form they are in (the project form, or a leftover
+from an older install). It leaves the plugin's `hooks.json` alone, which is the plugin's own file.
+
 ## Remove only our own
 
 A hook command is Maestro's only if it points into `.claude/scripts/` **and** names a script the

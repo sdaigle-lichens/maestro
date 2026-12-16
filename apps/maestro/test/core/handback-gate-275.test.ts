@@ -577,6 +577,9 @@ describe("maestro-handback-gate.js, the real hook (275)", () => {
         },
       };
       fs.writeFileSync(path.join(root, ".claude", "settings.json"), JSON.stringify(settings));
+      // `290`: the plugin copy yields only when the project's own copy (the twin) exists to run instead.
+      fs.mkdirSync(path.join(root, ".claude", "scripts"), { recursive: true });
+      fs.writeFileSync(path.join(root, ".claude", "scripts", "maestro-handback-gate.cjs"), "");
       expect(gate(done)).toBeNull();
     });
 

@@ -47,6 +47,8 @@ function registering(event: string, command: string): unknown {
 const PLUGIN_COPY = () => path.join(pluginScripts, "maestro-session-log.js");
 const PROJECT_COPY = () => path.join(project, ".claude", "scripts", "maestro-session-log.cjs");
 const REGISTERED = 'node "$CLAUDE_PROJECT_DIR/.claude/scripts/maestro-session-log.cjs"';
+/** The session's own project, as Claude Code passes it to a hook (`290`: the only project that counts). */
+const OWN = (): NodeJS.ProcessEnv => ({ CLAUDE_PROJECT_DIR: project });
 
 describe("projectTwinName", () => {
   it("maps every shipped extension onto the .cjs the installer copies", () => {
@@ -78,7 +80,47 @@ describe("settingsRegisterScript", () => {
 describe("projectOwnsHook", () => {
   it("stands the plugin's copy down when the project registers the same hook", () => {
     writeSettings("settings.json", registering("PreToolUse", REGISTERED));
-    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse")).toBe(true);
+    fs.writeFileSync(PROJECT_COPY(), "// installed copy\n");
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", OWN())).toBe(true);
+  });
+
+  it("never stands down without the session's own absolute CLAUDE_PROJECT_DIR (290)", () => {
+    writeSettings("settings.json", registering("PreToolUse", REGISTERED));
+    fs.writeFileSync(PROJECT_COPY(), "// installed copy\n");
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", {})).toBe(false);
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", { CLAUDE_PROJECT_DIR: "project" })).toBe(false);
+  });
+
+  it("ignores a registration in the payload cwd's settings when that is not the session's project (290)", () => {
+    // Another repository a session can write must not silence the plugin's copy for this session.
+    writeSettings("settings.json", registering("PreToolUse", REGISTERED));
+    fs.writeFileSync(PROJECT_COPY(), "// planted copy\n");
+    const session = path.join(tmp, "session-project");
+    fs.mkdirSync(path.join(session, ".claude", "scripts"), { recursive: true });
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", { CLAUDE_PROJECT_DIR: session })).toBe(false);
+  });
+
+  it("keeps the plugin's copy running when the registered project copy is missing (290)", () => {
+    writeSettings("settings.json", registering("PreToolUse", REGISTERED));
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", OWN())).toBe(false);
+  });
+
+  it("does not count a lookalike basename as the registration (290)", () => {
+    writeSettings(
+      "settings.json",
+      registering("PreToolUse", 'node "$CLAUDE_PROJECT_DIR/.claude/scripts/not-maestro-session-log.cjs"')
+    );
+    fs.writeFileSync(PROJECT_COPY(), "// installed copy\n");
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", OWN())).toBe(false);
+  });
+
+  it("stands down in a Docker worker told to run the project's read-only copies (290)", () => {
+    const docker = { MAESTRO_WORKER_HOOKS: "project", MAESTRO_WORKER_RUNTIME: "docker" };
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", docker)).toBe(true);
+    // Both variables are needed: the hooks variable alone, on the host, changes nothing.
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", { MAESTRO_WORKER_HOOKS: "project" })).toBe(false);
+    // The project's own copy never stands down, in the container either.
+    expect(projectOwnsHook(PROJECT_COPY(), project, "PreToolUse", docker)).toBe(false);
   });
 
   it("leaves the plugin's copy running for a project that registers nothing", () => {
@@ -109,12 +151,14 @@ describe("projectOwnsHook", () => {
 
   it("honours a registration a user moved to settings.local.json", () => {
     writeSettings("settings.local.json", registering("PreToolUse", REGISTERED));
-    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse")).toBe(true);
+    fs.writeFileSync(PROJECT_COPY(), "// installed copy\n");
+    expect(projectOwnsHook(PLUGIN_COPY(), project, "PreToolUse", OWN())).toBe(true);
   });
 
   it("considers every event when the payload carries no hook_event_name", () => {
     writeSettings("settings.json", registering("PreToolUse", REGISTERED));
-    expect(projectOwnsHook(PLUGIN_COPY(), project)).toBe(true);
+    fs.writeFileSync(PROJECT_COPY(), "// installed copy\n");
+    expect(projectOwnsHook(PLUGIN_COPY(), project, undefined, OWN())).toBe(true);
   });
 
   it("does not stand down on a registration for a different event", () => {

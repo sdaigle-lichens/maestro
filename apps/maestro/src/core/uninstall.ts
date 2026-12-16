@@ -359,7 +359,10 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   // `248`: the workers cache allowed write goes from this file too.
   const channelLocalRemoved = localSettings ? removeChannelAllowRule(localSettings, projectRoot) : false;
   const workersCacheLocal = localSettings ? removeSandboxReadWrite(localSettings, workersCacheEntries) : false;
-  if (localSettings && (channelLocalRemoved || workersCacheLocal)) {
+  // `290`: a terminal `ignored`-mode install registered its hooks here; remove them from this file too.
+  const localHooksRemoved = localSettings ? removeMaestroHooks(localSettings) : [];
+  for (const id of localHooksRemoved) if (!hooksRemoved.includes(id)) hooksRemoved.push(id);
+  if (localSettings && (channelLocalRemoved || workersCacheLocal || localHooksRemoved.length > 0)) {
     if (purge && Object.keys(localSettings).length === 0) fs.rmSync(localSettingsPath, { force: true });
     else writeJsonAtomic(localSettingsPath, localSettings);
   }

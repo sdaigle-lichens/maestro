@@ -23,6 +23,18 @@ export { planPrLanding, type PrLandingPlan } from "../landing-pr.js";
 // `maestro-task-status.cjs user-settings` (both already load this lib).
 export { userConfigDirs, userSettingsFiles, type UserConfigDirs } from "../user-settings-files.js";
 
+// `290`: whether the protected plugin delivers Maestro's hooks (so an install registers none in settings),
+// the settings edit that removes the project-local form, and the task worktrees still on it.
+export {
+  hookDelivery,
+  undeliveredHooks,
+  removeMaestroHooks,
+  registersMaestroHooks,
+  linkedWorktrees,
+  oldFormWorktrees,
+  type HookDelivery,
+} from "../hook-delivery.js";
+
 // `289`: the protected plugin copy a sandbox-excluded command runs from, the exclusions themselves, their
 // printed form, and the hardening a pinned excluded run applies first. Loaded by maestro-sandbox-allow.cjs and
 // by every excluded script (maestro-task-status, -epic, -agent-forks, -render-orchestrator) from its own folder.

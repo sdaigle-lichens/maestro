@@ -125,6 +125,7 @@ __export(maestro_session_exports, {
   compareWithBranch: () => compareWithBranch,
   conflictedPaths: () => conflictedPaths,
   consumedDir: () => consumedDir,
+  containerRunsProjectHooks: () => containerRunsProjectHooks,
   contextBudget: () => contextBudget,
   contextDir: () => contextDir,
   copyFileNoFollow: () => copyFileNoFollow,
@@ -256,6 +257,7 @@ __export(maestro_session_exports, {
   pendingResumeDeliveries: () => pendingResumeDeliveries,
   planMerge: () => planMerge,
   plantedLinkAt: () => plantedLinkAt,
+  pluginBehindWarning: () => pluginBehindWarning,
   pluginCopyStandsDown: () => pluginCopyStandsDown,
   processInfo: () => processInfo,
   projectOwnsHook: () => projectOwnsHook,
@@ -1069,45 +1071,62 @@ function locateSessions(candidates, sessionId) {
 }
 
 // src/core/hook-arbitration.ts
-function settingsRegisterScript(settings, event, script) {
-  const entries = settings.hooks?.[event];
-  if (!Array.isArray(entries)) return false;
-  return entries.some(
-    (e) => e && Array.isArray(e.hooks) && e.hooks.some((h) => h && typeof h.command === "string" && h.command.includes(script))
-  );
+var SCRIPT_REFERENCE = /\.claude[/\\]scripts[/\\]([^"'\s;|&]+)/g;
+function scriptNameIn(command, names) {
+  if (typeof command !== "string") return null;
+  for (const m of command.matchAll(SCRIPT_REFERENCE)) {
+    const name = import_node_path5.default.posix.basename(m[1]);
+    if (names.has(name)) return name;
+  }
+  return null;
 }
 function projectTwinName(scriptPath) {
   return import_node_path5.default.basename(scriptPath).replace(/\.(js|cjs|sh)$/, "") + ".cjs";
 }
-function samePath(a, b) {
-  return realPathOrResolved(a) === realPathOrResolved(b);
+var CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
+function containerRunsProjectHooks(env = process.env) {
+  return env[CONTAINER_HOOKS_ENV] === "project" && env.MAESTRO_WORKER_RUNTIME === "docker";
 }
 var PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"];
-function pluginCopyStandsDown(scriptPath, where, event) {
-  const twin = projectTwinName(scriptPath);
-  if (import_node_path5.default.basename(scriptPath) === twin) return false;
-  const runs = checkoutRootOf(where.cwd) ?? where.projectDirEnv;
-  if (!runs || !import_node_fs5.default.existsSync(import_node_path5.default.join(runs, ".claude", "scripts", twin))) return false;
-  return [runs, where.recordDir, where.projectDirEnv].some((dir) => !!dir && projectOwnsHook(scriptPath, dir, event));
-}
-function projectOwnsHook(scriptPath, cwd, event) {
-  if (!cwd || !scriptPath) return false;
-  const projectScripts = import_node_path5.default.join(cwd, ".claude", "scripts");
-  if (samePath(import_node_path5.default.dirname(scriptPath), projectScripts)) return false;
-  const twin = projectTwinName(scriptPath);
+function registersTwin(dir, twin, event) {
+  const names = /* @__PURE__ */ new Set([twin]);
   for (const file of PROJECT_SETTINGS_FILES) {
     let settings;
     try {
-      const parsed = JSON.parse(import_node_fs5.default.readFileSync(import_node_path5.default.join(cwd, ".claude", file), "utf8"));
+      const parsed = JSON.parse(import_node_fs5.default.readFileSync(import_node_path5.default.join(dir, ".claude", file), "utf8"));
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
       settings = parsed;
     } catch {
       continue;
     }
-    const events = event ? [event] : Object.keys(settings.hooks ?? {});
-    if (events.some((e) => settingsRegisterScript(settings, e, twin))) return true;
+    const hooks = settings.hooks;
+    if (!hooks || typeof hooks !== "object") continue;
+    const events = event ? [event] : Object.keys(hooks);
+    for (const e of events) {
+      const entries = hooks[e];
+      if (!Array.isArray(entries)) continue;
+      for (const entry of entries)
+        if (entry && Array.isArray(entry.hooks) && entry.hooks.some((h) => h && scriptNameIn(h.command, names)))
+          return true;
+    }
   }
   return false;
+}
+function projectOwnsHook(scriptPath, cwd, event, env = process.env) {
+  if (!scriptPath) return false;
+  const twin = projectTwinName(scriptPath);
+  if (import_node_path5.default.basename(scriptPath) === twin) return false;
+  if (containerRunsProjectHooks(env)) return true;
+  const projectDir = env.CLAUDE_PROJECT_DIR;
+  if (!projectDir || !import_node_path5.default.isAbsolute(projectDir)) return false;
+  const runs = (cwd && import_node_path5.default.isAbsolute(cwd) ? checkoutRootOf(cwd) : null) ?? projectDir;
+  if (!import_node_fs5.default.existsSync(import_node_path5.default.join(runs, ".claude", "scripts", twin))) return false;
+  const own2 = [projectDir, checkoutRootOf(projectDir)].filter((d) => !!d);
+  return [...new Set(own2.map((d) => realPathOrResolved(d)))].some((d) => registersTwin(d, twin, event));
+}
+function pluginCopyStandsDown(scriptPath, where, event, env = process.env) {
+  const projectEnv = where.projectDirEnv !== void 0 ? { ...env, CLAUDE_PROJECT_DIR: where.projectDirEnv } : env;
+  return projectOwnsHook(scriptPath, where.cwd, event, projectEnv);
 }
 
 // src/core/session-runtime.ts
@@ -4438,6 +4457,10 @@ function runtimeNeedsRefresh(projectVersion, pluginVersion) {
   if (verdict === "unknown") return projectVersion !== pluginVersion;
   return verdict === "older";
 }
+function pluginBehindWarning(expectedVersion, runningVersion) {
+  if (compareRuntimeVersions(expectedVersion, runningVersion) !== "newer") return null;
+  return `Maestro: the maestro plugin running this session's hooks is ${String(runningVersion)}, older than ${String(expectedVersion)}, the version this project expects. Update the plugin with /plugin, then /reload-plugins.`;
+}
 
 // src/core/worktree-write-guard.ts
 var import_node_path18 = __toESM(require("node:path"), 1);
@@ -7547,6 +7570,7 @@ function meetingNotice(meeting, agentType) {
   compareWithBranch,
   conflictedPaths,
   consumedDir,
+  containerRunsProjectHooks,
   contextBudget,
   contextDir,
   copyFileNoFollow,
@@ -7678,6 +7702,7 @@ function meetingNotice(meeting, agentType) {
   pendingResumeDeliveries,
   planMerge,
   plantedLinkAt,
+  pluginBehindWarning,
   pluginCopyStandsDown,
   processInfo,
   projectOwnsHook,

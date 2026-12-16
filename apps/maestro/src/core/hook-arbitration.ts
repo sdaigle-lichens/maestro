@@ -10,24 +10,26 @@
 // The arbitration lives here, in scripts this repo owns, rather than in the user's global
 // configuration — which the app reads to notice things and never writes. The rule:
 //
-//   THE PLUGIN'S COPY OF A HOOK STANDS DOWN WHEN THE PROJECT REGISTERS THAT SAME HOOK ITSELF.
+//   THE PLUGIN'S COPY OF A HOOK STANDS DOWN WHEN THE SESSION'S OWN PROJECT REGISTERS THAT SAME HOOK
+//   ITSELF AND ITS COPY OF THE SCRIPT EXISTS (or, in a Docker worker, when `MAESTRO_WORKER_HOOKS=project`).
 //
 // ONE EXCEPTION: the channel write guard (`maestro-channel-write-guard`, task 122). The plugin's
 // copy of that hook NEVER stands down, even when the project registers it, so the guard cannot be
 // switched off by a project-local registration (or a stale local copy) leaving it uncovered.
 // The approval guard (`maestro-approval-guard`, task 194) is exempt for the same reason.
 //
-// Project-local wins because it is the copy the user can see, refresh and commit. Precedence is
-// per hook, not per project: a partial install (some registrations missing) still gets the plugin
-// covering the rest, so an incomplete install degrades to "everything runs" rather than "one hook
-// silently never fires". Nothing at all is suppressed for a project with no local install — that
-// is the case the plugin's global hooks exist to serve, and it keeps working untouched.
+// `290`: the project-local form runs a file a sandboxed session can replace, and Claude Code runs
+// hooks outside the sandbox. With the plugin installed and protected, an install registers NO Maestro
+// hook in settings (hook-delivery.ts), so the plugin's copy is the one that runs. The stand-down is
+// now only a de-duplication against a project still registering the old form, and it reads only the
+// SESSION'S OWN project (`CLAUDE_PROJECT_DIR`), never the payload cwd's settings, which may belong to
+// another repository. Precedence stays per hook: a partial old-form install still gets the plugin
+// covering the rest. Nothing is suppressed for a project with no local registration.
 //
-// KEYED ON THE REGISTRATION, NEVER ON THE TWIN FILE EXISTING. Plain `/maestro-uninstall` removes
+// KEYED ON THE REGISTRATION, NEVER ON THE TWIN FILE ALONE. Plain `/maestro-uninstall` removes
 // the registrations and deliberately LEAVES `.claude/scripts/` on disk (only `--purge` deletes
 // them). A file-existence test would then suppress the plugin's hooks in favour of hooks nobody
-// runs — turning Maestro off entirely instead of falling back to the plugin, which is a worse
-// failure than the double-firing this fixes.
+// runs — turning Maestro off entirely instead of falling back to the plugin.
 //
 // Note this can only take effect once the plugin cache holds a copy of these scripts that carries
 // the guard, i.e. after a `plugin.json` version bump — see the `updating-maestro` skill.
@@ -147,20 +149,16 @@ export function projectTwinName(scriptPath: string): string {
 }
 
 /**
- * Are these the same directory, through symlinks?
- *
- * `path.resolve` alone is not enough and the failure is SILENT AND TOTAL. A hook payload's `cwd` is
- * the path the session was opened at (`/tmp/p`, `/var/folders/...`), while `__filename` inside the
- * running script is already the real one (`/private/tmp/p`) — so on any project reached through a
- * symlinked ancestor, the project's OWN copy of a hook fails to recognise itself, decides the
- * project owns the hook and stands down. The plugin's copy stands down for the same registration,
- * and the hook then runs nowhere at all: no error, no output, nothing in the log.
- *
- * `realpathSync` throws on a path that does not exist (a project with no `.claude/scripts/`), which
- * is a legitimate answer of "not the same", so each side falls back to `resolve`.
+ * `290`: set to `project` (with `MAESTRO_WORKER_RUNTIME=docker`) by the Docker worker launcher when it
+ * registers the read-only project copies of Maestro's hooks in the container's launch settings. The
+ * image's plugin folder is writable by the container session, so there the project copies are the ones
+ * that must run, and every plugin copy that may stand down does.
  */
-function samePath(a: string, b: string): boolean {
-  return realPathOrResolved(a) === realPathOrResolved(b);
+export const CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
+
+/** Does this (container) session run the read-only project copies of every Maestro hook? */
+export function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env[CONTAINER_HOOKS_ENV] === "project" && env.MAESTRO_WORKER_RUNTIME === "docker";
 }
 
 /**
@@ -170,51 +168,13 @@ function samePath(a: string, b: string): boolean {
  */
 const PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"] as const;
 
-/**
- * `projectOwnsHook` for a hook whose project is not simply the payload's `cwd` (the session-name
- * hook, which works on the checkout holding the session's record): should this copy stand down?
- *
- *   - A project copy (`.cjs`, the installer's name for it) never does. The registered command runs
- *     the copy of the checkout holding `cwd` (else `CLAUDE_PROJECT_DIR`), which in a linked worktree
- *     is not the checkout the record sits in.
- *   - The plugin's copy does only when that checkout has the copy the command would run AND the hook
- *     is registered there, in `projectDirEnv` or in `recordDir`. With no file to run, yielding would
- *     leave the hook running nowhere.
- */
-export function pluginCopyStandsDown(
-  scriptPath: string,
-  where: { cwd: string; recordDir: string; projectDirEnv?: string },
-  event?: string
-): boolean {
-  const twin = projectTwinName(scriptPath);
-  if (path.basename(scriptPath) === twin) return false;
-  const runs = checkoutRootOf(where.cwd) ?? where.projectDirEnv;
-  if (!runs || !fs.existsSync(path.join(runs, ".claude", "scripts", twin))) return false;
-  return [runs, where.recordDir, where.projectDirEnv].some((dir) => !!dir && projectOwnsHook(scriptPath, dir, event));
-}
-
-/**
- * Should this copy of a hook script stand down in favour of the project's own?
- *
- * `scriptPath` is the running script (`__filename`), `cwd` the project from the hook payload, and
- * `event` the payload's `hook_event_name` when it carries one — omit it and every registered event
- * is considered, which is the safe superset.
- *
- * Always false for the project's own copy: it is the copy that should run, never the one that
- * yields. That check is what lets one source file serve as both the plugin's script and the copy
- * installed into a project.
- */
-export function projectOwnsHook(scriptPath: string, cwd: string, event?: string): boolean {
-  if (!cwd || !scriptPath) return false;
-
-  const projectScripts = path.join(cwd, ".claude", "scripts");
-  if (samePath(path.dirname(scriptPath), projectScripts)) return false;
-
-  const twin = projectTwinName(scriptPath);
+/** Does `dir/.claude/<settings file>` register `twin` (a `.claude/scripts/` path, whole basename) on `event`? */
+function registersTwin(dir: string, twin: string, event?: string): boolean {
+  const names = new Set([twin]);
   for (const file of PROJECT_SETTINGS_FILES) {
     let settings: Settings;
     try {
-      const parsed: unknown = JSON.parse(fs.readFileSync(path.join(cwd, ".claude", file), "utf8"));
+      const parsed: unknown = JSON.parse(fs.readFileSync(path.join(dir, ".claude", file), "utf8"));
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
       settings = parsed as Settings;
     } catch {
@@ -222,8 +182,71 @@ export function projectOwnsHook(scriptPath: string, cwd: string, event?: string)
       // means Claude Code isn't running those hooks either, so the plugin's copy should.
       continue;
     }
-    const events = event ? [event] : Object.keys(settings.hooks ?? {});
-    if (events.some((e) => settingsRegisterScript(settings, e, twin))) return true;
+    const hooks = settings.hooks;
+    if (!hooks || typeof hooks !== "object") continue;
+    const events = event ? [event] : Object.keys(hooks);
+    for (const e of events) {
+      const entries = hooks[e];
+      if (!Array.isArray(entries)) continue;
+      for (const entry of entries)
+        if (entry && Array.isArray(entry.hooks) && entry.hooks.some((h) => h && scriptNameIn(h.command, names)))
+          return true;
+    }
   }
   return false;
+}
+
+/**
+ * Should this copy of a hook script stand down in favour of the project's own?
+ *
+ * `scriptPath` is the running script (`__filename`), `cwd` the hook payload's working folder, and
+ * `event` the payload's `hook_event_name` when it carries one — omit it and every registered event
+ * is considered, which is the safe superset.
+ *
+ * `290`: the rule.
+ *   - The project's own copy (`.cjs`, the installer's name for it) never stands down. One source file is
+ *     both the plugin's script and the copy installed into a project.
+ *   - A plugin copy stands down in a Docker worker whose launcher registered the read-only project copies
+ *     (`containerRunsProjectHooks`).
+ *   - Otherwise only when the SESSION'S OWN project, `CLAUDE_PROJECT_DIR` (or its checkout root), registers
+ *     the twin in its `.claude/settings.json` or `settings.local.json`, AND the twin file exists where the
+ *     registered command runs it (the checkout holding `cwd`, else `CLAUDE_PROJECT_DIR`). Never on the
+ *     strength of the payload `cwd`'s settings: the session can be working in another repository, whose
+ *     settings file anyone could have written. With no `CLAUDE_PROJECT_DIR`, nothing stands down.
+ *
+ * This is a de-duplication against hooks Claude Code is really running (a project still on the old
+ * `.claude/scripts` form), not a precedence rule: an install with the plugin protected registers no
+ * Maestro hook in settings, so the plugin's copy runs. Keyed on the registration, never on the twin
+ * file alone: a plain `/maestro-uninstall` leaves the copies on disk with nothing running them.
+ */
+export function projectOwnsHook(
+  scriptPath: string,
+  cwd: string,
+  event?: string,
+  env: NodeJS.ProcessEnv = process.env
+): boolean {
+  if (!scriptPath) return false;
+  const twin = projectTwinName(scriptPath);
+  if (path.basename(scriptPath) === twin) return false;
+  if (containerRunsProjectHooks(env)) return true;
+  const projectDir = env.CLAUDE_PROJECT_DIR;
+  if (!projectDir || !path.isAbsolute(projectDir)) return false;
+  const runs = (cwd && path.isAbsolute(cwd) ? checkoutRootOf(cwd) : null) ?? projectDir;
+  if (!fs.existsSync(path.join(runs, ".claude", "scripts", twin))) return false;
+  const own = [projectDir, checkoutRootOf(projectDir)].filter((d): d is string => !!d);
+  return [...new Set(own.map((d) => realPathOrResolved(d)))].some((d) => registersTwin(d, twin, event));
+}
+
+/**
+ * The session-name hook's form of `projectOwnsHook` (`185`). `290`: the record's folder no longer counts,
+ * since it is found from the payload; only the session's own project decides, as for every other hook.
+ */
+export function pluginCopyStandsDown(
+  scriptPath: string,
+  where: { cwd: string; recordDir?: string; projectDirEnv?: string },
+  event?: string,
+  env: NodeJS.ProcessEnv = process.env
+): boolean {
+  const projectEnv = where.projectDirEnv !== undefined ? { ...env, CLAUDE_PROJECT_DIR: where.projectDirEnv } : env;
+  return projectOwnsHook(scriptPath, where.cwd, event, projectEnv);
 }

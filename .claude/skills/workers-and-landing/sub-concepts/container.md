@@ -93,6 +93,23 @@ characters of the same hash.
 `removeTaskWorkerModules` finds folders by their `.maestro-task` mark, since a task outside an epic has no
 worker record.
 
+## Hook registration (`290`)
+
+A container's Maestro hooks are registered by the launcher, not read from the image's plugin folder:
+
+- Each Maestro hook is registered in the launch-time `--settings` (`containerSettingsOverride`, with
+  `containerProjectHooks`) by its **absolute, quoted** path under the main checkout's `.claude/scripts`. That
+  folder is mounted read-only (`READONLY_PATHS`), so the protection is the mount, not the plugin copy.
+- The launcher sets `MAESTRO_WORKER_HOOKS=project` (with `MAESTRO_WORKER_RUNTIME=docker`). Only that pair makes
+  the plugin copies in the image stand down (`containerRunsProjectHooks`, `hook-arbitration.ts`).
+- The mounted `settings.json` is a copy without the rev-parse Maestro registrations (`containerSettingsCopy`).
+  Without them the command would resolve to the writable task worktree's `.claude/scripts` from the worker's cwd.
+  Other project hooks are kept.
+- This form is used when the main checkout has the scripts (`projectHooks`). Other settings, the read block
+  and the herdr hooks are unchanged.
+- A container started before this change keeps the old hook form until it is relaunched with `run --resume`.
+  Its mounts and settings are set when it starts.
+
 ## Prune and the lock
 
 - `planPrune` removes nothing when the current tag is unknown. It removes only images with this project's

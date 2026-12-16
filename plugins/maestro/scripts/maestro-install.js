@@ -905,12 +905,14 @@ function readSettingsFile(settingsPath) {
 }
 
 // `channelRules` are the channel allow rules THIS file gets (see addChannelAllowRules).
-function mergeSettings(settingsPath, otherPath, channelRules, dropRules = []) {
+// `290`: with `pluginHooks` (the protected plugin delivers every hook, see hookDelivery) no Maestro hook is
+// registered or moved here; migrateToPluginHooks has already removed the ones found.
+function mergeSettings(settingsPath, otherPath, channelRules, dropRules = [], pluginHooks = false) {
   const settings = readSettingsFile(settingsPath);
   const other = otherPath ? readSettingsFile(otherPath) : null;
   const hooksRemoved = removeRetiredHooks(settings);
-  const hooksMoved = [...updateHookMatchers(settings), ...updateHookCommands(settings)];
-  const hooksAdded = addMissingHooks(settings, other);
+  const hooksMoved = pluginHooks ? [] : [...updateHookMatchers(settings), ...updateHookCommands(settings)];
+  const hooksAdded = pluginHooks ? [] : addMissingHooks(settings, other);
   const channel = addChannelAllowRules(settings, other, channelRules, dropRules);
   const permissionsAdded = [...channel.added, ...addApprovalDenyRules(settings, other)];
   if (
@@ -924,6 +926,28 @@ function mergeSettings(settingsPath, otherPath, channelRules, dropRules = []) {
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
   }
   return { hooksAdded, hooksRemoved, permissionsAdded };
+}
+
+// `290`: remove every Maestro hook registration (the replaceable `.claude/scripts` form) from each settings
+// file, keeping the project's own hooks. Writes a file only when something was removed. Returns the ids.
+function migrateToPluginHooks(paths) {
+  const { removeMaestroHooks } = require("./lib/maestro-skill-availability.cjs");
+  const removed = [];
+  for (const file of paths) {
+    if (!fs.existsSync(file)) continue;
+    let settings;
+    try {
+      settings = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+      continue;
+    }
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) continue;
+    const ids = removeMaestroHooks(settings);
+    if (ids.length === 0) continue;
+    fs.writeFileSync(file, JSON.stringify(settings, null, 2));
+    removed.push(...ids);
+  }
+  return [...new Set(removed)];
 }
 
 // `197`: in a committed-mode install the machine-specific absolute channel rule goes in the
@@ -1531,9 +1555,17 @@ function main() {
     // `197`: `ignored` mode puts both channel rules in the local file; `committed` mode keeps only the
     // portable anchored rule in the shared file and the absolute one in the (gitignored) local file.
     const [anchoredRule, absoluteRule] = channelAllowRules(projectDir);
+    // `290`: when the protected, enabled plugin delivers every hook, settings register none of them (a
+    // `.claude/scripts` hook runs a file a sandboxed session can replace) and the ones found are removed.
+    const skillAvailability = require("./lib/maestro-skill-availability.cjs");
+    const delivery = skillAvailability.hookDelivery(projectDir);
+    const hooksMigrated = delivery.protected ? migrateToPluginHooks([sharedSettings, localSettings]) : [];
+    const oldFormWorktrees = delivery.protected
+      ? skillAvailability.oldFormWorktrees(skillAvailability.linkedWorktrees(projectDir))
+      : [];
     const { hooksAdded, hooksRemoved, permissionsAdded } = excludeMode
-      ? mergeSettings(localSettings, sharedSettings, [anchoredRule, absoluteRule])
-      : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule]);
+      ? mergeSettings(localSettings, sharedSettings, [anchoredRule, absoluteRule], [], delivery.protected)
+      : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule], delivery.protected);
     if (!excludeMode) permissionsAdded.push(...mergeLocalChannelRule(localSettings, sharedSettings, projectDir));
     // `248`: both modes keep the workers cache allowed write in the (gitignored) local file.
     permissionsAdded.push(...mergeLocalSandboxWrite(localSettings, projectDir));
@@ -1614,6 +1646,11 @@ function main() {
         permissionsAdded,
         hooksRemoved,
         retiredScriptsRemoved,
+        hooksProtected: delivery.protected,
+        hooksDelivery: delivery.delivery,
+        hooksWhy: delivery.why,
+        hooksMigrated,
+        oldFormWorktrees,
         wroteRepoGitignore,
         ignoreMode,
         wroteGitExclude: gitExclude ? gitExclude.wrote : false,

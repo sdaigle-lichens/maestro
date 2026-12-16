@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.11"
-  last-update: 2310abaa46295f20a9b206f5c486d2416ff13078
+  version: "2.12"
+  last-update: 371f30c716b70ec9247eb11afa59bafc5bf47169
 ---
 
 # Guard design
@@ -65,6 +65,8 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 29 | A fake `<repo>` + `<repo>-task-N` layout nested in a worktree, so a checkout confirms its own main | Every folder above a checkout is checked: a Maestro layout next to a real main, a `.git` that is not a real folder, or a path through `.claude`/`.git` refuses. Any non-ENOENT error on a `.git` or `commondir` check also refuses. | `enclosedCheckoutRefusal`, `lstatOrNull` (`289`) |
 | 30 | A gate root under main's worker-writable `.claude` folders (`epics`, `maestro-tasks`, `channels`, `maestro_sessions`, `maestro-metrics`, `logs`) | A root with a `.claude` or `.git` segment below its checkout is refused, compared case-folded. | `hasStateSegment` (`289`) |
 | 31 | A case variant (`.CLAUDE`, `repo-TASK-1`) on a case-insensitive volume escapes the segment or layout check | The root is canonicalised with `realpathSync.native`, and names are compared folded (`foldName`, the `iu` layout regex). Node's `fs.realpathSync` alone does not fix case. | `canonicalPath`, `foldName`, `layoutMainOf` (`289`) |
+
+| 32 | A sandboxed session replaces a hook's script at its registered path (a renamed parent folder, or a `cd` into another repository holding its own `.claude/scripts`), so an unsandboxed hook runs the planted file (`290`) | Hooks run from the protected installed plugin copy, never from a path the session can resolve (`hookDelivery`, `290`). The project-form copy is kept only where that copy is not protected, and the install says so. The stand-down reads only the session's own `CLAUDE_PROJECT_DIR`, never the payload `cwd`'s settings, so a foreign repository's settings cannot switch a plugin hook off. | `hookDelivery`, `projectOwnsHook` (`290`) |
 
 **Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 

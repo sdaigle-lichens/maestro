@@ -222,27 +222,44 @@ export function readUserSettingsStates(mainDir: string, env: Env = process.env):
 }
 
 /** The maestro install the record names for this project: the install scoped to it first, else the last one. */
-function recordedInstall(projectDir: string, env: Env): { installPath: string; version: string | null } | null {
+function recordedInstall(projectDir: string, env: Env): RecordedInstall | null {
   const record = readJsonOr(path.join(userConfigDirs(env).configDir, "plugins", "installed_plugins.json")) as {
     plugins?: Record<string, unknown>;
   } | null;
-  let install: { installPath: string; version: string | null } | null = null;
+  let install: RecordedInstall | null = null;
   for (const [key, list] of Object.entries(record?.plugins ?? {})) {
     if ((key.includes("@") ? key.slice(0, key.lastIndexOf("@")) : key) !== "maestro" || !Array.isArray(list)) continue;
-    for (const i of list as { installPath?: unknown; version?: unknown; projectPath?: unknown }[]) {
+    for (const i of list as { installPath?: unknown; version?: unknown; projectPath?: unknown; scope?: unknown }[]) {
       if (!i || typeof i.installPath !== "string" || !path.isAbsolute(i.installPath)) continue;
       const scoped = typeof i.projectPath === "string" && path.resolve(i.projectPath) === path.resolve(projectDir);
       if (!install || scoped)
-        install = { installPath: i.installPath, version: typeof i.version === "string" ? i.version : null };
+        install = {
+          installPath: i.installPath,
+          version: typeof i.version === "string" ? i.version : null,
+          scope: typeof i.scope === "string" ? i.scope : null,
+          projectPath: typeof i.projectPath === "string" ? i.projectPath : null,
+        };
     }
   }
   return install;
+}
+
+interface RecordedInstall {
+  installPath: string;
+  version: string | null;
+  /** `290`: the record's `scope` (`user`, `project`, `local`), when it names one. */
+  scope: string | null;
+  /** `290`: the project a `project` or `local` install is for. */
+  projectPath: string | null;
 }
 
 export interface ProtectedCopy {
   /** The real path of the installed plugin's folder. */
   root: string;
   version: string | null;
+  /** `290`: the recorded install's scope and project (an install for another project does not apply here). */
+  scope?: string | null;
+  projectPath?: string | null;
   /** `<root>/scripts/<name>` when it is a regular file at its own real path, else null. */
   script(name: string): string | null;
 }
@@ -338,6 +355,8 @@ export function protectedPluginCopy(
   return {
     root,
     version: install.version,
+    scope: install.scope,
+    projectPath: install.projectPath,
     script(name: string) {
       const file = path.join(root, "scripts", name);
       try {

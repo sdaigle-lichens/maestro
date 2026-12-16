@@ -83,6 +83,44 @@ describe("InstallReportCard", () => {
   });
 });
 
+// `290`: the card states whether the hooks are protected (the installed plugin runs them) and lists task
+// worktrees still on the old form. Shown even when nothing else changed.
+describe("InstallReportCard hook protection (290)", () => {
+  it("renders the protected state, with no reason and no old-form line, when the plugin delivers the hooks", () => {
+    const html = render(report({ hooksProtected: true, hooksDelivery: "plugin", hooksWhy: null, unchanged: true }));
+    expect(html).toContain("Hooks are protected: the installed maestro plugin runs them from its own folder.");
+    expect(html).not.toContain("Hooks are not protected");
+    expect(html).not.toContain("old hook form");
+  });
+
+  it("renders the not-protected state with the reason, in the warning colour", () => {
+    const why = "the maestro plugin is not enabled (enabledPlugins) for this project";
+    const html = render(report({ hooksProtected: false, hooksDelivery: "project", hooksWhy: why }));
+    expect(html).toContain("Hooks are not protected: they run from .claude/scripts");
+    expect(html).toContain(`(${why})`);
+    expect(html).toContain("text-amber-500");
+    expect(html).not.toContain("Hooks are protected");
+  });
+
+  it("falls back to a generic reason when the install gives none", () => {
+    const html = render(report({ hooksProtected: false, hooksDelivery: "project", hooksWhy: null }));
+    expect(html).toContain("(no protected maestro plugin)");
+  });
+
+  it("names every task worktree still on the old form", () => {
+    const html = render(
+      report({ hooksProtected: true, hooksDelivery: "plugin", oldFormWorktrees: ["/wt/a", "/wt/b"] })
+    );
+    expect(html).toContain("Task worktrees still on the old hook form until updated: /wt/a, /wt/b");
+  });
+
+  it("renders no protection line for a report that carries no hook state (an older installer)", () => {
+    const html = render(report());
+    expect(html).not.toContain("Hooks are protected");
+    expect(html).not.toContain("Hooks are not protected");
+  });
+});
+
 describe("describeRuntimeRefresh", () => {
   it("names hooks, the orchestrator skill and skill lists, in that order", () => {
     const r = report({

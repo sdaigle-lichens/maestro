@@ -789,10 +789,20 @@ describe("pluginCopyStandsDown (the decision the plugin's copy makes)", () => {
     expect(pluginCopyStandsDown(PLUGIN_HOOK, { cwd: root, recordDir: root }, "UserPromptSubmit")).toBe(false);
   });
 
-  it("stands down when the checkout holding cwd has its copy and registers the hook", async () => {
+  it("stands down when the session's own project has its copy and registers the hook", async () => {
     const root = await installed();
     const { pluginCopyStandsDown } = await import("../../src/core/hook-arbitration.js");
-    expect(pluginCopyStandsDown(PLUGIN_HOOK, { cwd: root, recordDir: root }, "UserPromptSubmit")).toBe(true);
+    expect(
+      pluginCopyStandsDown(PLUGIN_HOOK, { cwd: root, recordDir: root, projectDirEnv: root }, "UserPromptSubmit")
+    ).toBe(true);
+  });
+
+  it("does not stand down on the payload cwd's registration alone, without the session's project (290)", async () => {
+    const root = await installed();
+    const { pluginCopyStandsDown } = await import("../../src/core/hook-arbitration.js");
+    expect(
+      pluginCopyStandsDown(PLUGIN_HOOK, { cwd: root, recordDir: root, projectDirEnv: "" }, "UserPromptSubmit")
+    ).toBe(false);
   });
 });
 

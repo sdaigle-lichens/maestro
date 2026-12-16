@@ -51,6 +51,13 @@ import { seedSkillsFor } from "./skill-availability.js";
 import { HOOK_REGISTRATIONS, type HookRegistration } from "./hook-registrations.js";
 import { realPathOrResolved, writeAtomic } from "./runtime-helpers.js";
 import { removeHooksWhere, scriptNameIn, settingsRegisterScript, type Settings } from "./hook-arbitration.js";
+import {
+  hookDelivery,
+  linkedWorktrees,
+  oldFormWorktrees,
+  registersMaestroHooks,
+  removeMaestroHooks,
+} from "./hook-delivery.js";
 import { readAllProjectTags, DEFAULT_PROJECT_TAGS_DB_PATH } from "./project-tags.js";
 import { readAllAgentTypes } from "./agent-types.js";
 import { readAllAgentProjectTags } from "./agent-project-tags.js";
@@ -920,10 +927,21 @@ export async function installStatus(projectRoot: string, pluginRoot?: string): P
   } catch {
     settingsUnreadable = true;
   }
+  // `290`: with the protected plugin delivering every hook, "registered" means delivered by it, and a
+  // project-local registration still in either settings file is what makes the install stale.
+  const delivery = hookDelivery(projectRoot);
+  let localSettings: Settings = {};
+  try {
+    localSettings = readSettings(localSettingsPathFor(projectRoot));
+  } catch {
+    localSettings = {};
+  }
+  const oldForm = delivery.protected && (registersMaestroHooks(settings) || registersMaestroHooks(localSettings));
   const hooksRegistered: string[] = [];
   const hooksMissing: string[] = [];
   for (const reg of HOOK_REGISTRATIONS) {
-    (settingsUnreadable || !hasHook(settings, reg) ? hooksMissing : hooksRegistered).push(reg.id);
+    const registered = delivery.protected || (!settingsUnreadable && hasHook(settings, reg));
+    (registered ? hooksRegistered : hooksMissing).push(reg.id);
   }
 
   const scriptsDir = fs.existsSync(path.join(projectRoot, ".claude", "scripts"));
@@ -939,7 +957,7 @@ export async function installStatus(projectRoot: string, pluginRoot?: string): P
   const stale =
     installed &&
     !appBehind &&
-    (scriptsMissing.length > 0 || scriptsOutOfDate.length > 0 || hooksMissing.length > 0 || skillOutOfDate);
+    (scriptsMissing.length > 0 || scriptsOutOfDate.length > 0 || hooksMissing.length > 0 || oldForm || skillOutOfDate);
 
   return {
     projectRoot,
@@ -952,6 +970,8 @@ export async function installStatus(projectRoot: string, pluginRoot?: string): P
     scriptsOutOfDate,
     hooksRegistered,
     hooksMissing,
+    hooksProtected: delivery.protected,
+    hooksWhy: delivery.why,
     shippedRuntimeId: runtimeDigest(assets, (a) => fs.readFileSync(path.join(root, ...a.src.split("/")))),
     installedRuntimeId: runtimeDigest(assets, (a) => {
       const dest = projectPath(projectRoot, a.dest);
@@ -1030,8 +1050,21 @@ export async function installRuntime(
   ensureDir(path.join(projectRoot, ".claude", "scripts"));
 
   const hooksRemoved = removeRetiredHooks(settings);
-  const hooksMoved = [...updateHookMatchers(settings), ...updateHookCommands(settings)];
-  const hooksAdded = addMissingHooks(settings);
+  // `290`: the protected plugin delivers every hook from a folder no sandboxed session can replace, so the
+  // project's settings register none of them and the ones found are removed (the migration), from the
+  // gitignored settings.local.json too. Otherwise the project-local `.claude/scripts` form, as before.
+  const delivery = hookDelivery(projectRoot);
+  let hooksMoved: string[] = [];
+  let hooksAdded: string[] = [];
+  let hooksMigrated: string[] = [];
+  let localHooksMigrated: string[] = [];
+  if (delivery.protected) {
+    hooksMigrated = removeMaestroHooks(settings);
+    localHooksMigrated = removeMaestroHooks(localSettings);
+  } else {
+    hooksMoved = [...updateHookMatchers(settings), ...updateHookCommands(settings)];
+    hooksAdded = addMissingHooks(settings);
+  }
   const channelShared = addChannelAllowRules(
     settings,
     [CHANNEL_WRITE_ALLOW_RULE],
@@ -1042,6 +1075,7 @@ export async function installRuntime(
     hooksRemoved.length > 0 ||
     hooksMoved.length > 0 ||
     hooksAdded.length > 0 ||
+    hooksMigrated.length > 0 ||
     permissionsAdded.length > 0 ||
     channelShared.changed
   )
@@ -1064,7 +1098,10 @@ export async function installRuntime(
   const channelLocal = addChannelAllowRules(localSettings, [channelLocalAllowRule(projectRoot)]);
   // `248`: and the workers cache folder the manager's finish-worker deletes from, as a sandbox allowed write.
   const workersCacheAdded = addSandboxReadWrite(localSettings, workerSandboxEntries(projectRoot));
-  if (channelLocal.changed || workersCacheAdded.length > 0) writeJsonAtomic(localSettingsPath, localSettings);
+  if (channelLocal.changed || workersCacheAdded.length > 0 || localHooksMigrated.length > 0)
+    writeJsonAtomic(localSettingsPath, localSettings);
+  const migrated = [...new Set([...hooksMigrated, ...localHooksMigrated])];
+  const staleWorktrees = delivery.protected ? oldFormWorktrees(linkedWorktrees(projectRoot)) : [];
   permissionsAdded.push(...channelLocal.added, ...workersCacheAdded);
 
   // First install only: no maestro.json yet, so seed one right here instead of waiting for
@@ -1169,6 +1206,10 @@ export async function installRuntime(
     permissionsAdded,
     hooksRemoved,
     retiredScriptsRemoved,
+    hooksProtected: delivery.protected,
+    hooksWhy: delivery.why,
+    hooksMigrated: migrated,
+    oldFormWorktrees: staleWorktrees,
     gitignoreUpdated,
     runtimeVersion,
     runtimeVersionUpdated,
@@ -1178,6 +1219,7 @@ export async function installRuntime(
       orchestratorSkill.action === "unchanged" &&
       scriptsWritten.length === 0 &&
       hooksAdded.length === 0 &&
+      migrated.length === 0 &&
       permissionsAdded.length === 0 &&
       hooksRemoved.length === 0 &&
       retiredScriptsRemoved.length === 0 &&
@@ -1208,6 +1250,8 @@ async function refusedReport(projectRoot: string, root: string, refusal: ConfigR
     permissionsAdded: [],
     hooksRemoved: [],
     retiredScriptsRemoved: [],
+    hooksMigrated: [],
+    oldFormWorktrees: [],
     gitignoreUpdated: false,
     runtimeVersion: shippedRuntimeVersion(root),
     runtimeVersionUpdated: false,

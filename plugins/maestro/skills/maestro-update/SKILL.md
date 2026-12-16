@@ -122,6 +122,17 @@ place the refresh procedure is written down.
    `.claude/settings.json`, and the machine-specific absolute one in the gitignored `.claude/settings.local.json` (the installer
    also adds that file to the repo `.gitignore`); the old `Write(...)` rule is removed from both (`permissionsAdded` in its JSON
    summary), so subagents' channel writes are not judged by the auto-mode classifier; a second run leaves both files unchanged.
+   **Hook form.** When the installed maestro plugin is protected, enabled for this project and
+   delivers every Maestro hook (`hooksProtected: true`), the update removes the project's
+   `.claude/scripts` hook registrations from `settings.json` and `settings.local.json`
+   (`hooksMigrated`) and adds none, so each hook fires once, from the plugin. Hooks that are not
+   Maestro's are never touched, and a second run changes nothing. Otherwise the hooks stay in the
+   project form and `hooksWhy` says why; tell the user in one line. List `oldFormWorktrees` when it
+   is not empty: those task worktrees keep the old form until each is updated or removed. Running
+   sessions and workers keep the hooks they started with until a `/reload-plugins` or a restart.
+   When the plugin is later older than the version this project was installed with, each session
+   start prints one warning naming both versions; the fix is to update the plugin with `/plugin`,
+   then `/reload-plugins`.
    It also adds `~/.cache/maestro/workers/<project>-<hash8>` (the project folder's name plus a short hash of its path; it holds the kept worker conversations and the worker-image lock) and `~/.cache/maestro/worker-modules/<project>-<hash8>` to BOTH `sandbox.filesystem.allowRead` and `allowWrite` in `.claude/settings.local.json`, so the manager can run `finish-worker` for a finished worker and a real `prune` itself; a project not updated since lacks the read entries, and the manager then hands you one `!` command instead. Uninstall removes exactly those entries. A lock an older running plugin left in `~/.config/maestro/locks` no longer serialises against the new one during the upgrade: accepted.
    A project installed with `--ignore-mode ignored` or `--ignore-mode maestro-only` keeps that mode
    without the flag (the installer finds its marker or its `# Maestro begin` block in `.git/info/exclude`):

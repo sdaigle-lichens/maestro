@@ -51,12 +51,15 @@ __export(maestro_skill_availability_exports, {
   gitGlobalOptions: () => gitGlobalOptions,
   hardenExcludedRun: () => hardenExcludedRun,
   hardenedGitEnvFor: () => hardenedGitEnvFor,
+  hookDelivery: () => hookDelivery,
   isOursAbsoluteExcluded: () => isOursAbsoluteExcluded,
   isProtectedCopy: () => isProtectedCopy,
   isRetiredExcluded: () => isRetiredExcluded,
   isSandboxed: () => isSandboxed,
   linkOnPath: () => linkOnPath,
+  linkedWorktrees: () => linkedWorktrees,
   makeScratchObjects: () => makeScratchObjects,
+  oldFormWorktrees: () => oldFormWorktrees,
   pinGitSpawns: () => pinGitSpawns,
   pinInstallerGit: () => pinInstallerGit,
   pinnedGitEnv: () => pinnedGitEnv,
@@ -67,10 +70,13 @@ __export(maestro_skill_availability_exports, {
   protectedPluginCopy: () => protectedPluginCopy,
   readSkillSources: () => readSkillSources,
   readUserSettingsStates: () => readUserSettingsStates,
+  registersMaestroHooks: () => registersMaestroHooks,
+  removeMaestroHooks: () => removeMaestroHooks,
   safeGitEnv: () => safeGitEnv,
   seedSkillsFor: () => seedSkillsFor,
   shellGitPlan: () => shellGitPlan,
   shellWord: () => shellWord,
+  undeliveredHooks: () => undeliveredHooks,
   unprotectedCommandText: () => unprotectedCommandText,
   userConfigDirs: () => userConfigDirs,
   userEntryRunsWritableFile: () => userEntryRunsWritableFile,
@@ -547,10 +553,115 @@ function userSettingsFiles(env = process.env) {
   );
 }
 
-// src/core/protected-plugin.ts
+// src/core/hook-delivery.ts
+var import_node_fs12 = __toESM(require("node:fs"), 1);
+var import_node_os4 = __toESM(require("node:os"), 1);
+var import_node_path14 = __toESM(require("node:path"), 1);
+
+// src/core/hook-arbitration.ts
+var import_node_fs10 = __toESM(require("node:fs"), 1);
+var import_node_path11 = __toESM(require("node:path"), 1);
+
+// src/core/gate-project.ts
+var import_node_fs9 = __toESM(require("node:fs"), 1);
+var import_node_path10 = __toESM(require("node:path"), 1);
+
+// src/core/session-paths.ts
 var import_node_fs8 = __toESM(require("node:fs"), 1);
-var import_node_os3 = __toESM(require("node:os"), 1);
 var import_node_path9 = __toESM(require("node:path"), 1);
+
+// src/core/hook-arbitration.ts
+var SCRIPT_REFERENCE = /\.claude[/\\]scripts[/\\]([^"'\s;|&]+)/g;
+function scriptNameIn(command, names) {
+  if (typeof command !== "string") return null;
+  for (const m of command.matchAll(SCRIPT_REFERENCE)) {
+    const name = import_node_path11.default.posix.basename(m[1]);
+    if (names.has(name)) return name;
+  }
+  return null;
+}
+function removeHooksWhere(settings, scriptIn) {
+  const removed = [];
+  const hooks = settings.hooks;
+  if (!hooks || typeof hooks !== "object") return removed;
+  for (const event of Object.keys(hooks)) {
+    const entries = hooks[event];
+    if (!Array.isArray(entries)) continue;
+    const emptied = /* @__PURE__ */ new Set();
+    for (const entry of entries) {
+      if (!entry || !Array.isArray(entry.hooks)) continue;
+      const kept = entry.hooks.filter((h) => {
+        const script = h && scriptIn(h.command);
+        if (script) removed.push(`${event}:${script}`);
+        return !script;
+      });
+      if (kept.length === entry.hooks.length) continue;
+      entry.hooks = kept;
+      if (kept.length === 0) emptied.add(entry);
+    }
+    if (emptied.size === 0) continue;
+    const keptEntries = entries.filter((e) => !emptied.has(e));
+    if (keptEntries.length === 0) delete hooks[event];
+    else hooks[event] = keptEntries;
+  }
+  if (removed.length > 0 && Object.keys(hooks).length === 0) delete settings.hooks;
+  return removed;
+}
+
+// src/core/hook-registrations.ts
+var SCRIPTS_VAR = '$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/scripts';
+var SESSION_NAME_EXPANSION_MATCHER = "^(maestro|(maestro:)?maestro-manager)$";
+var CHANNEL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|REPL";
+var APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL";
+var SECRET_GUARD_MATCHER = "Read|Edit|MultiEdit|Write|NotebookEdit|Bash|Monitor|REPL";
+function nodeHook(event, matcher, script) {
+  return { event, matcher, script, command: `node "${SCRIPTS_VAR}/${script}"`, id: `${event}:${script}` };
+}
+var HOOK_REGISTRATIONS = [
+  nodeHook("UserPromptExpansion", "maestro", "maestro-step0.cjs"),
+  nodeHook("PreToolUse", "Skill", "maestro-step0.cjs"),
+  // `047`: the same two entrances, watching for /to-maestro-tasks instead of /maestro.
+  nodeHook("UserPromptExpansion", "to-maestro-tasks", "maestro-enable-task-routing.cjs"),
+  nodeHook("PreToolUse", "Skill", "maestro-enable-task-routing.cjs"),
+  // Same two entrances again, watching for /maestro-post-mortem.
+  nodeHook("UserPromptExpansion", "maestro-post-mortem", "maestro-post-mortem-context.cjs"),
+  nodeHook("PreToolUse", "Skill", "maestro-post-mortem-context.cjs"),
+  // `113`: session names. ONE UserPromptExpansion entry for both commands, not one per command:
+  // a registration is keyed on event + script (`hasHook`), so a second UserPromptExpansion entry
+  // for the same script would read as already registered and never be written. The anchored regex
+  // covers `maestro`, `maestro-manager` and the plugin-namespaced `maestro:maestro-manager`.
+  nodeHook("UserPromptExpansion", SESSION_NAME_EXPANSION_MATCHER, "maestro-session-name.cjs"),
+  nodeHook("PreToolUse", "Skill", "maestro-session-name.cjs"),
+  nodeHook("UserPromptSubmit", "", "maestro-session-name.cjs"),
+  nodeHook("SessionStart", "", "maestro-session-name.cjs"),
+  // `141`: the session heartbeat (claim liveness while the session waits on the user).
+  nodeHook("SessionStart", "", "maestro-session-heartbeat.cjs"),
+  nodeHook("SubagentStart", ".*", "maestro-inject-agent-context.cjs"),
+  nodeHook("SubagentStart", ".*", "maestro-subagent-log.cjs"),
+  nodeHook("SubagentStop", ".*", "maestro-subagent-log.cjs"),
+  nodeHook("PreToolUse", ".*", "maestro-session-log.cjs"),
+  nodeHook("PostToolUse", "TaskCreate", "maestro-validate-tasks.cjs"),
+  nodeHook("PreToolUse", CHANNEL_GUARD_MATCHER, "maestro-channel-write-guard.cjs"),
+  nodeHook("PreToolUse", APPROVAL_GUARD_MATCHER, "maestro-approval-guard.cjs"),
+  // `233`: refuses file tools and commands that name a secret file; acts only in a Docker worker.
+  nodeHook("PreToolUse", SECRET_GUARD_MATCHER, "maestro-secret-guard.cjs"),
+  // `132`: also SendMessage, so a manager review request waits for that round's review file.
+  nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
+  // `177`: the same script records the user's answer to a manager's escalation question.
+  nodeHook("PostToolUse", "AskUserQuestion", "maestro-human-review-gate.cjs"),
+  // `250`: a covered Docker worker's non-approval question goes to its epic manager, not the user.
+  nodeHook("PreToolUse", "AskUserQuestion", "maestro-worker-question-gate.cjs"),
+  // `266`: with manager_plain_questions on, the epic manager asks in plain marked text, not the menu.
+  nodeHook("PreToolUse", "AskUserQuestion", "maestro-manager-question-gate.cjs"),
+  // `275`: refuses a workflow subagent's unroutable hand-back once per run, naming the accepted labels.
+  nodeHook("PreToolUse", "SubagentHandback|SendMessage", "maestro-handback-gate.cjs"),
+  nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs")
+];
+
+// src/core/protected-plugin.ts
+var import_node_fs11 = __toESM(require("node:fs"), 1);
+var import_node_os3 = __toESM(require("node:os"), 1);
+var import_node_path12 = __toESM(require("node:path"), 1);
 var EXCLUDED_IDS = [
   "render",
   "worktree",
@@ -606,26 +717,26 @@ function shellWord(s) {
 }
 function realPathOr(p) {
   try {
-    return import_node_fs8.default.realpathSync(p);
+    return import_node_fs11.default.realpathSync(p);
   } catch {
-    return import_node_path9.default.resolve(p);
+    return import_node_path12.default.resolve(p);
   }
 }
 function readJsonOr(file) {
   try {
-    const v = JSON.parse(import_node_fs8.default.readFileSync(file, "utf8"));
+    const v = JSON.parse(import_node_fs11.default.readFileSync(file, "utf8"));
     return v && typeof v === "object" && !Array.isArray(v) ? v : null;
   } catch {
     return null;
   }
 }
 function expandHome(raw, home) {
-  let e = raw === "~" ? home : raw.startsWith("~/") ? import_node_path9.default.join(home, raw.slice(2)) : raw;
+  let e = raw === "~" ? home : raw.startsWith("~/") ? import_node_path12.default.join(home, raw.slice(2)) : raw;
   if (e.startsWith("//")) e = e.slice(1);
   return e;
 }
 function under(file, root) {
-  return file === root || file.startsWith(root.endsWith(import_node_path9.default.sep) ? root : `${root}${import_node_path9.default.sep}`);
+  return file === root || file.startsWith(root.endsWith(import_node_path12.default.sep) ? root : `${root}${import_node_path12.default.sep}`);
 }
 function workerWritableRoots(dir, settingsList, env = process.env) {
   const home = env.HOME || import_node_os3.default.homedir();
@@ -637,9 +748,9 @@ function workerWritableRoots(dir, settingsList, env = process.env) {
       if (!Array.isArray(list)) continue;
       for (const raw of list) {
         if (typeof raw !== "string" || !raw) continue;
-        let e = import_node_path9.default.resolve(dir, expandHome(raw, home));
+        let e = import_node_path12.default.resolve(dir, expandHome(raw, home));
         const glob = e.search(/[*?[{]/);
-        if (glob >= 0) e = import_node_path9.default.dirname(`${e.slice(0, glob)}x`);
+        if (glob >= 0) e = import_node_path12.default.dirname(`${e.slice(0, glob)}x`);
         roots.push(e);
       }
     }
@@ -649,27 +760,27 @@ function workerWritableRoots(dir, settingsList, env = process.env) {
 function managedSettingsIn(dir) {
   let dropIns = [];
   try {
-    dropIns = import_node_fs8.default.readdirSync(import_node_path9.default.join(dir, "managed-settings.d")).filter((f) => f.endsWith(".json")).sort().map((f) => import_node_path9.default.join(dir, "managed-settings.d", f));
+    dropIns = import_node_fs11.default.readdirSync(import_node_path12.default.join(dir, "managed-settings.d")).filter((f) => f.endsWith(".json")).sort().map((f) => import_node_path12.default.join(dir, "managed-settings.d", f));
   } catch {
     dropIns = [];
   }
-  return [import_node_path9.default.join(dir, "managed-settings.json"), ...dropIns].map(readJsonOr);
+  return [import_node_path12.default.join(dir, "managed-settings.json"), ...dropIns].map(readJsonOr);
 }
 var MANAGED_SETTINGS_DIRS = ["/etc/claude-code", "/Library/Application Support/ClaudeCode"];
 function readUserSettingsStates(mainDir, env = process.env) {
   const sandboxed = isSandboxed(env);
   const home = env.HOME || import_node_os3.default.homedir();
-  const main = readJsonOr(import_node_path9.default.join(mainDir, ".claude", "settings.local.json"));
+  const main = readJsonOr(import_node_path12.default.join(mainDir, ".claude", "settings.local.json"));
   const allowRead = main?.sandbox?.filesystem?.allowRead;
   const allowed = (file) => Array.isArray(allowRead) && allowRead.some((raw) => {
     if (typeof raw !== "string" || !raw) return false;
     const e = expandHome(raw, home);
-    return import_node_path9.default.isAbsolute(e) && under(file, import_node_path9.default.resolve(e));
+    return import_node_path12.default.isAbsolute(e) && under(file, import_node_path12.default.resolve(e));
   });
   return userSettingsFiles(env).map((file) => {
     let text;
     try {
-      text = import_node_fs8.default.readFileSync(file, "utf8");
+      text = import_node_fs11.default.readFileSync(file, "utf8");
     } catch (err) {
       if (!sandboxed) return { file, state: "absent", json: null };
       const code = err?.code;
@@ -685,15 +796,20 @@ function readUserSettingsStates(mainDir, env = process.env) {
   });
 }
 function recordedInstall(projectDir, env) {
-  const record = readJsonOr(import_node_path9.default.join(userConfigDirs(env).configDir, "plugins", "installed_plugins.json"));
+  const record = readJsonOr(import_node_path12.default.join(userConfigDirs(env).configDir, "plugins", "installed_plugins.json"));
   let install = null;
   for (const [key, list] of Object.entries(record?.plugins ?? {})) {
     if ((key.includes("@") ? key.slice(0, key.lastIndexOf("@")) : key) !== "maestro" || !Array.isArray(list)) continue;
     for (const i of list) {
-      if (!i || typeof i.installPath !== "string" || !import_node_path9.default.isAbsolute(i.installPath)) continue;
-      const scoped = typeof i.projectPath === "string" && import_node_path9.default.resolve(i.projectPath) === import_node_path9.default.resolve(projectDir);
+      if (!i || typeof i.installPath !== "string" || !import_node_path12.default.isAbsolute(i.installPath)) continue;
+      const scoped = typeof i.projectPath === "string" && import_node_path12.default.resolve(i.projectPath) === import_node_path12.default.resolve(projectDir);
       if (!install || scoped)
-        install = { installPath: i.installPath, version: typeof i.version === "string" ? i.version : null };
+        install = {
+          installPath: i.installPath,
+          version: typeof i.version === "string" ? i.version : null,
+          scope: typeof i.scope === "string" ? i.scope : null,
+          projectPath: typeof i.projectPath === "string" ? i.projectPath : null
+        };
     }
   }
   return install;
@@ -706,7 +822,7 @@ function protectedPluginCopy(projectDir, opts = {}) {
   const root = realPathOr(install.installPath);
   let st = null;
   try {
-    st = import_node_fs8.default.lstatSync(import_node_path9.default.join(root, "scripts"));
+    st = import_node_fs11.default.lstatSync(import_node_path12.default.join(root, "scripts"));
   } catch {
     st = null;
   }
@@ -724,7 +840,7 @@ function protectedPluginCopy(projectDir, opts = {}) {
       installRoot: root,
       why: `the sandbox hides the user settings file${hidden.length > 1 ? "s" : ""} ${hidden.join(", ")}, so a write grant there that covers ${root} cannot be ruled out`
     };
-  const mainLocal = readJsonOr(import_node_path9.default.join(main, ".claude", "settings.local.json"));
+  const mainLocal = readJsonOr(import_node_path12.default.join(main, ".claude", "settings.local.json"));
   const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
   const userJson = user.map((f) => f.json);
   const sessions = [{ dir: main, local: mainLocal }];
@@ -732,19 +848,19 @@ function protectedPluginCopy(projectDir, opts = {}) {
     const wt = realPathOr(opts.worktree);
     sessions.push({
       dir: wt,
-      local: opts.localSettings !== void 0 ? opts.localSettings : readJsonOr(import_node_path9.default.join(wt, ".claude", "settings.local.json"))
+      local: opts.localSettings !== void 0 ? opts.localSettings : readJsonOr(import_node_path12.default.join(wt, ".claude", "settings.local.json"))
     });
   }
   const roots = [];
   for (const s of sessions) {
     const list = [
       ...userJson,
-      readJsonOr(import_node_path9.default.join(s.dir, ".claude", "settings.json")),
+      readJsonOr(import_node_path12.default.join(s.dir, ".claude", "settings.json")),
       s.local,
       mainLocal,
       ...managed
     ];
-    roots.push(...workerWritableRoots(s.dir, list, env), import_node_path9.default.dirname(s.dir));
+    roots.push(...workerWritableRoots(s.dir, list, env), import_node_path12.default.dirname(s.dir));
   }
   const holder = roots.find((r) => under(root, r));
   if (holder)
@@ -761,10 +877,12 @@ function protectedPluginCopy(projectDir, opts = {}) {
   return {
     root,
     version: install.version,
+    scope: install.scope,
+    projectPath: install.projectPath,
     script(name) {
-      const file = import_node_path9.default.join(root, "scripts", name);
+      const file = import_node_path12.default.join(root, "scripts", name);
       try {
-        const s = import_node_fs8.default.lstatSync(file);
+        const s = import_node_fs11.default.lstatSync(file);
         return s.isFile() && realPathOr(file) === file ? file : null;
       } catch {
         return null;
@@ -823,14 +941,14 @@ function excludedCommandText(projectDir, id, opts = {}) {
   if (!text) return { text: null, why: `the installed plugin has no ${ENTRY_SHAPE[id].script}; update it` };
   if (HOST_ONLY_IDS.includes(id)) return { text: `! ${text}`, inEffect: false };
   const value = ENTRY_SHAPE[id].any ? `${text} *` : text;
-  const local = readJsonOr(import_node_path9.default.join(main, ".claude", "settings.local.json"));
+  const local = readJsonOr(import_node_path12.default.join(main, ".claude", "settings.local.json"));
   const list = local?.sandbox?.excludedCommands;
   const inEffect = Array.isArray(list) && list.includes(value);
   return { text: inEffect ? text : `! ${text}`, inEffect };
 }
 function unprotectedCommandText(id, projectDir) {
   const shape = ENTRY_SHAPE[id];
-  const file = import_node_path9.default.join(projectDir, ".claude", "scripts", shape.script);
+  const file = import_node_path12.default.join(projectDir, ".claude", "scripts", shape.script);
   if (id === "install") return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js ${shellWord(projectDir)}`;
   return `! node ${shellWord(file)} ${shape.pinned(shellWord(projectDir))}`;
 }
@@ -928,10 +1046,10 @@ function safeGitEnv(env, pairs) {
 var NO_REPOSITORY = "/dev/null/no-repository";
 function verifiedCheckouts(main) {
   let top = null;
-  for (let d = realPathOr(main); ; d = import_node_path9.default.dirname(d)) {
+  for (let d = realPathOr(main); ; d = import_node_path12.default.dirname(d)) {
     let st = null;
     try {
-      st = import_node_fs8.default.lstatSync(import_node_path9.default.join(d, ".git"));
+      st = import_node_fs11.default.lstatSync(import_node_path12.default.join(d, ".git"));
     } catch {
       st = null;
     }
@@ -940,48 +1058,48 @@ function verifiedCheckouts(main) {
       top = d;
       break;
     }
-    if (import_node_path9.default.dirname(d) === d) return null;
+    if (import_node_path12.default.dirname(d) === d) return null;
   }
-  const common = import_node_path9.default.join(top, ".git");
-  if (import_node_fs8.default.existsSync(import_node_path9.default.join(common, "commondir"))) return null;
+  const common = import_node_path12.default.join(top, ".git");
+  if (import_node_fs11.default.existsSync(import_node_path12.default.join(common, "commondir"))) return null;
   const realCommon = realPathOr(common);
   const out = [{ root: top, gitDir: common }];
   let admins = [];
   try {
-    admins = import_node_fs8.default.readdirSync(import_node_path9.default.join(common, "worktrees"));
+    admins = import_node_fs11.default.readdirSync(import_node_path12.default.join(common, "worktrees"));
   } catch {
     admins = [];
   }
   for (const name of admins) {
-    const admin = import_node_path9.default.join(common, "worktrees", name);
+    const admin = import_node_path12.default.join(common, "worktrees", name);
     try {
-      if (!import_node_fs8.default.lstatSync(admin).isDirectory()) continue;
+      if (!import_node_fs11.default.lstatSync(admin).isDirectory()) continue;
     } catch {
       continue;
     }
     let commondir = "";
     try {
-      commondir = import_node_fs8.default.readFileSync(import_node_path9.default.join(admin, "commondir"), "utf8").trim();
+      commondir = import_node_fs11.default.readFileSync(import_node_path12.default.join(admin, "commondir"), "utf8").trim();
     } catch {
       continue;
     }
-    if (!commondir || realPathOr(import_node_path9.default.resolve(admin, commondir)) !== realCommon) continue;
+    if (!commondir || realPathOr(import_node_path12.default.resolve(admin, commondir)) !== realCommon) continue;
     let pointer = "";
     try {
-      pointer = import_node_fs8.default.readFileSync(import_node_path9.default.join(admin, "gitdir"), "utf8").trim();
+      pointer = import_node_fs11.default.readFileSync(import_node_path12.default.join(admin, "gitdir"), "utf8").trim();
     } catch {
       continue;
     }
-    if (!import_node_path9.default.isAbsolute(pointer) || import_node_path9.default.basename(pointer) !== ".git") continue;
-    const dotGit = import_node_path9.default.join(import_node_path9.default.dirname(pointer), ".git");
+    if (!import_node_path12.default.isAbsolute(pointer) || import_node_path12.default.basename(pointer) !== ".git") continue;
+    const dotGit = import_node_path12.default.join(import_node_path12.default.dirname(pointer), ".git");
     try {
-      if (!import_node_fs8.default.lstatSync(dotGit).isFile()) continue;
-      const m = /^gitdir:\s*(.+?)\s*$/m.exec(import_node_fs8.default.readFileSync(dotGit, "utf8"));
-      if (!m || realPathOr(import_node_path9.default.resolve(import_node_path9.default.dirname(dotGit), m[1])) !== realPathOr(admin)) continue;
+      if (!import_node_fs11.default.lstatSync(dotGit).isFile()) continue;
+      const m = /^gitdir:\s*(.+?)\s*$/m.exec(import_node_fs11.default.readFileSync(dotGit, "utf8"));
+      if (!m || realPathOr(import_node_path12.default.resolve(import_node_path12.default.dirname(dotGit), m[1])) !== realPathOr(admin)) continue;
     } catch {
       continue;
     }
-    out.push({ root: realPathOr(import_node_path9.default.dirname(pointer)), gitDir: admin });
+    out.push({ root: realPathOr(import_node_path12.default.dirname(pointer)), gitDir: admin });
   }
   const nested = (c) => out.some((o) => o !== c && under(o.root, c.root)) || under(top, c.root);
   return [out[0], ...out.slice(1).filter((c) => !nested(c))];
@@ -993,11 +1111,11 @@ function checkoutHolding(checkouts, dir) {
   return hit;
 }
 function gitActsFrom(args, cwd) {
-  let dir = import_node_path9.default.resolve(cwd);
+  let dir = import_node_path12.default.resolve(cwd);
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "-C" && typeof args[i + 1] === "string") {
-      dir = import_node_path9.default.resolve(dir, args[i + 1]);
+      dir = import_node_path12.default.resolve(dir, args[i + 1]);
       i++;
     } else if (a === "-c" || a === "--exec-path" || a === "--namespace" || a === "--config-env") i++;
     else if (!a.startsWith("-")) break;
@@ -1117,7 +1235,7 @@ function gitGlobalOptions(args, cwd) {
   return {
     refused: null,
     command,
-    location: gitDir !== null && workTree !== null ? { gitDir: import_node_path9.default.resolve(from, gitDir), workTree: import_node_path9.default.resolve(from, workTree) } : null
+    location: gitDir !== null && workTree !== null ? { gitDir: import_node_path12.default.resolve(from, gitDir), workTree: import_node_path12.default.resolve(from, workTree) } : null
   };
 }
 function gitOptionRefusal(option) {
@@ -1175,7 +1293,7 @@ function pinnedGitEnv(checkouts, dir, env, hardened, git, scratch) {
       const why = scratchObjectsRefusal(scratch, checkouts, process.env);
       if (why) throw new PinnedRefusal(why);
       out.GIT_OBJECT_DIRECTORY = scratch;
-      out.GIT_ALTERNATE_OBJECT_DIRECTORIES = import_node_path9.default.join(checkouts[0].gitDir, "objects");
+      out.GIT_ALTERNATE_OBJECT_DIRECTORIES = import_node_path12.default.join(checkouts[0].gitDir, "objects");
     }
   } else out.GIT_DIR = NO_REPOSITORY;
   return out;
@@ -1187,19 +1305,19 @@ function sessionWritableRoots(checkouts, env) {
   const user = readUserSettingsStates(main, env);
   if (user.some((f) => f.state === "hidden")) return null;
   const userJson = user.map((f) => f.json);
-  const mainLocal = readJsonOr(import_node_path9.default.join(main, ".claude", "settings.local.json"));
+  const mainLocal = readJsonOr(import_node_path12.default.join(main, ".claude", "settings.local.json"));
   const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
   const uid = typeof process.getuid === "function" ? process.getuid() : null;
   const roots = uid === null ? [] : [`/tmp/claude-${uid}`, `/private/tmp/claude-${uid}`].map(realPathOr);
   for (const c of checkouts) {
     const list = [
       ...userJson,
-      readJsonOr(import_node_path9.default.join(c.root, ".claude", "settings.json")),
-      readJsonOr(import_node_path9.default.join(c.root, ".claude", "settings.local.json")),
+      readJsonOr(import_node_path12.default.join(c.root, ".claude", "settings.json")),
+      readJsonOr(import_node_path12.default.join(c.root, ".claude", "settings.local.json")),
       mainLocal,
       ...managed
     ];
-    roots.push(...workerWritableRoots(c.root, list, env), realPathOr(import_node_path9.default.dirname(c.root)));
+    roots.push(...workerWritableRoots(c.root, list, env), realPathOr(import_node_path12.default.dirname(c.root)));
   }
   return roots;
 }
@@ -1211,10 +1329,10 @@ function writableHolder(real, checkouts, env) {
 }
 function scratchObjectsRefusal(dir, checkouts, env) {
   const bad = `git is not run with ${dir} as its object folder`;
-  if (!import_node_path9.default.isAbsolute(dir)) return `${bad}: not an absolute path`;
+  if (!import_node_path12.default.isAbsolute(dir)) return `${bad}: not an absolute path`;
   let st;
   try {
-    st = import_node_fs8.default.lstatSync(dir);
+    st = import_node_fs11.default.lstatSync(dir);
   } catch {
     return `${bad}: it does not exist`;
   }
@@ -1229,14 +1347,14 @@ function scratchObjectsRefusal(dir, checkouts, env) {
   return held ? `${bad}: ${held}` : null;
 }
 function untrustedLinkOn(p) {
-  const abs = import_node_path9.default.resolve(p);
-  const parts = abs.split(import_node_path9.default.sep).filter(Boolean);
-  let cur = import_node_path9.default.parse(abs).root;
+  const abs = import_node_path12.default.resolve(p);
+  const parts = abs.split(import_node_path12.default.sep).filter(Boolean);
+  let cur = import_node_path12.default.parse(abs).root;
   for (let i = 0; i < parts.length; i++) {
-    cur = import_node_path9.default.join(cur, parts[i]);
+    cur = import_node_path12.default.join(cur, parts[i]);
     let st;
     try {
-      st = import_node_fs8.default.lstatSync(cur);
+      st = import_node_fs11.default.lstatSync(cur);
     } catch {
       return `${cur} does not exist`;
     }
@@ -1244,7 +1362,7 @@ function untrustedLinkOn(p) {
     if (i === parts.length - 1) return `${cur} is a link`;
     let parent;
     try {
-      parent = import_node_fs8.default.statSync(import_node_path9.default.dirname(cur));
+      parent = import_node_fs11.default.statSync(import_node_path12.default.dirname(cur));
     } catch {
       return `the folder holding ${cur} cannot be read`;
     }
@@ -1256,12 +1374,12 @@ function untrustedLinkOn(p) {
 var GETCONF = "/usr/bin/getconf";
 function rootOwnedProgramRefusal(file) {
   try {
-    const st = import_node_fs8.default.lstatSync(file);
-    const dir = import_node_fs8.default.lstatSync(import_node_path9.default.dirname(file));
+    const st = import_node_fs11.default.lstatSync(file);
+    const dir = import_node_fs11.default.lstatSync(import_node_path12.default.dirname(file));
     if (!st.isFile() || st.uid !== 0 || (st.mode & 18) !== 0)
       return `${file} is not a regular file only root can write`;
     if (!dir.isDirectory() || dir.uid !== 0 || (dir.mode & 18) !== 0)
-      return `${import_node_path9.default.dirname(file)} is not a folder only root can write`;
+      return `${import_node_path12.default.dirname(file)} is not a folder only root can write`;
   } catch {
     return `${file} cannot be read`;
   }
@@ -1269,7 +1387,7 @@ function rootOwnedProgramRefusal(file) {
 }
 function darwinScratchParents(run) {
   if (process.platform !== "darwin" || rootOwnedProgramRefusal(GETCONF)) return [];
-  return ["DARWIN_USER_TEMP_DIR", "DARWIN_USER_CACHE_DIR"].map((k) => run(GETCONF, [k])?.trim() ?? "").filter((d) => import_node_path9.default.isAbsolute(d));
+  return ["DARWIN_USER_TEMP_DIR", "DARWIN_USER_CACHE_DIR"].map((k) => run(GETCONF, [k])?.trim() ?? "").filter((d) => import_node_path12.default.isAbsolute(d));
 }
 function makeScratchObjects(checkouts, env, darwin) {
   const uid = typeof process.getuid === "function" ? process.getuid() : null;
@@ -1277,7 +1395,7 @@ function makeScratchObjects(checkouts, env, darwin) {
     ...Array.isArray(darwin) ? darwin : [darwin],
     env.XDG_RUNTIME_DIR,
     uid === null ? null : `/run/user/${uid}`
-  ].filter((c) => typeof c === "string" && import_node_path9.default.isAbsolute(c));
+  ].filter((c) => typeof c === "string" && import_node_path12.default.isAbsolute(c));
   const why = [];
   for (const c of candidates) {
     const link = untrustedLinkOn(c);
@@ -1288,7 +1406,7 @@ function makeScratchObjects(checkouts, env, darwin) {
     const real = realPathOr(c);
     let st;
     try {
-      st = import_node_fs8.default.lstatSync(real);
+      st = import_node_fs11.default.lstatSync(real);
     } catch {
       continue;
     }
@@ -1303,14 +1421,14 @@ function makeScratchObjects(checkouts, env, darwin) {
     }
     let dir;
     try {
-      dir = import_node_fs8.default.mkdtempSync(import_node_path9.default.join(real, "maestro-plan-"));
+      dir = import_node_fs11.default.mkdtempSync(import_node_path12.default.join(real, "maestro-plan-"));
     } catch (err) {
       why.push(`${c}: ${err.message}`);
       continue;
     }
     const refused = scratchObjectsRefusal(dir, checkouts, env);
     if (!refused) return { dir };
-    import_node_fs8.default.rmSync(dir, { recursive: true, force: true });
+    import_node_fs11.default.rmSync(dir, { recursive: true, force: true });
     why.push(refused);
   }
   return {
@@ -1337,7 +1455,7 @@ function hardenExcludedRun(argv, env, cwd, git) {
   if (argv[0] !== "--project") return { pinned: false };
   const raw = argv[1];
   const rest = argv.slice(2);
-  if (typeof raw !== "string" || !import_node_path9.default.isAbsolute(raw))
+  if (typeof raw !== "string" || !import_node_path12.default.isAbsolute(raw))
     return { pinned: true, refused: "--project needs an absolute folder" };
   if (rest.includes("--project")) return { pinned: true, refused: "--project may be given once, first" };
   const main = realPathOr(raw);
@@ -1365,7 +1483,7 @@ function hardenExcludedRun(argv, env, cwd, git) {
 }
 var PINNED_GIT_VAR = "MAESTRO_PINNED_GIT";
 function isGitFile(file) {
-  return typeof file === "string" && /^git(?:\.exe|\.cmd)?$/i.test(import_node_path9.default.basename(file));
+  return typeof file === "string" && /^git(?:\.exe|\.cmd)?$/i.test(import_node_path12.default.basename(file));
 }
 var PinnedRefusal = class extends Error {
   constructor(why) {
@@ -1437,7 +1555,7 @@ function pinGitSpawns(cp, run, cwd, live = process.env) {
       const at = hasArgs ? 2 : 1;
       const raw = a[at];
       const opts = raw && typeof raw === "object" ? raw : null;
-      const base = opts?.cwd ? import_node_path9.default.resolve(cwd(), opts.cwd) : cwd();
+      const base = opts?.cwd ? import_node_path12.default.resolve(cwd(), opts.cwd) : cwd();
       let next;
       try {
         next = apply(planGitSpawn(a[0], args, !!opts?.shell, base), opts);
@@ -1458,7 +1576,7 @@ function pinGitSpawns(cp, run, cwd, live = process.env) {
     cp[name] = (...a) => {
       if (!active() || typeof a[0] !== "string") return original(...a);
       const opts = a[1] && typeof a[1] === "object" ? a[1] : null;
-      const base = opts?.cwd ? import_node_path9.default.resolve(cwd(), opts.cwd) : cwd();
+      const base = opts?.cwd ? import_node_path12.default.resolve(cwd(), opts.cwd) : cwd();
       let next;
       try {
         next = apply(shellGitPlan(a[0], base), opts);
@@ -1666,9 +1784,9 @@ function shellGitCommands(cmd, depth = 0) {
     if (words.some((x) => x.assign)) return shRefusal("a variable assignment");
     let name;
     if (head.dynamic) {
-      if (!head.tail.includes("/") || !import_node_path9.default.basename(head.tail)) return shRefusal("a command name built at run time");
-      name = import_node_path9.default.basename(head.tail);
-    } else name = import_node_path9.default.basename(head.text);
+      if (!head.tail.includes("/") || !import_node_path12.default.basename(head.tail)) return shRefusal("a command name built at run time");
+      name = import_node_path12.default.basename(head.tail);
+    } else name = import_node_path12.default.basename(head.text);
     if (SH_SETTERS.has(name)) return shRefusal(`\`${name}\``);
     if (name === "printf" && words.some((x) => !x.dynamic && /^-[a-zA-Z]*v/.test(x.text)))
       return shRefusal("`printf -v`");
@@ -1699,7 +1817,7 @@ function shellGitCommands(cmd, depth = 0) {
       git.push(...inner.git);
       continue;
     }
-    const g = rest.findIndex((x) => !x.dynamic && /^git(?:\.exe|\.cmd)?$/i.test(import_node_path9.default.basename(x.text)));
+    const g = rest.findIndex((x) => !x.dynamic && /^git(?:\.exe|\.cmd)?$/i.test(import_node_path12.default.basename(x.text)));
     if (g >= 0) {
       const after = rest.slice(g + 1);
       if (after.some((x) => x.dynamic)) return shRefusal("an expansion in git's words");
@@ -1723,18 +1841,18 @@ function shellGitPlan(cmd, base) {
   const read = shellGitCommands(cmd);
   if ("kind" in read) return read;
   const { commands, seps } = read.parse;
-  const gitWord = (x) => !!x && !x.dynamic && /^git(?:\.exe|\.cmd)?$/i.test(import_node_path9.default.basename(x.text));
+  const gitWord = (x) => !!x && !x.dynamic && /^git(?:\.exe|\.cmd)?$/i.test(import_node_path12.default.basename(x.text));
   const isGit = (ws) => gitWord(ws[0]) || ws[0].text === "env" && !ws[0].dynamic && gitWord(ws[1]);
   if (commands.length === 1 && isGit(commands[0])) return { kind: "pin", dir: gitActsFrom(read.git[0], base) };
   const [cd, second] = commands;
   if (commands.length === 2 && seps[0] === "&&" && cd.length === 2 && cd[0].text === "cd" && !cd[0].dynamic && !cd[1].dynamic && isGit(second))
-    return { kind: "pin", dir: gitActsFrom(read.git[0], import_node_path9.default.resolve(base, cd[1].text)) };
+    return { kind: "pin", dir: gitActsFrom(read.git[0], import_node_path12.default.resolve(base, cd[1].text)) };
   return { kind: "pin", dir: base };
 }
 function planGitSpawn(file, args, shell, base) {
   if (shell) return shellGitPlan([file, ...args].join(" "), base);
   if (isGitFile(file)) return gitArgsPlan(args, base);
-  const name = import_node_path9.default.basename(file);
+  const name = import_node_path12.default.basename(file);
   if (!RUNNERS.test(name)) return PASS;
   if (SHELLS.test(name)) {
     const c = args.findIndex((x) => /^-[a-zA-Z]*c[a-zA-Z]*$/.test(x));
@@ -1782,7 +1900,7 @@ function applyExcludedRun(proc, cp) {
   return run;
 }
 function pinInstallerGit(cp, projectDir, env = process.env) {
-  if (!import_node_path9.default.isAbsolute(projectDir) || !verifiedCheckouts(projectDir)) return false;
+  if (!import_node_path12.default.isAbsolute(projectDir) || !verifiedCheckouts(projectDir)) return false;
   const main = realPathOr(projectDir);
   pinGitSpawns(
     cp,
@@ -1793,14 +1911,14 @@ function pinInstallerGit(cp, projectDir, env = process.env) {
   return true;
 }
 function linkOnPath(root, file) {
-  const rel = import_node_path9.default.relative(root, file);
-  if (rel.startsWith("..") || import_node_path9.default.isAbsolute(rel)) return file;
+  const rel = import_node_path12.default.relative(root, file);
+  if (rel.startsWith("..") || import_node_path12.default.isAbsolute(rel)) return file;
   let at = root;
-  for (const part of rel.split(import_node_path9.default.sep)) {
-    at = import_node_path9.default.join(at, part);
+  for (const part of rel.split(import_node_path12.default.sep)) {
+    at = import_node_path12.default.join(at, part);
     let st;
     try {
-      st = import_node_fs8.default.lstatSync(at);
+      st = import_node_fs11.default.lstatSync(at);
     } catch {
       return null;
     }
@@ -1813,16 +1931,155 @@ function userEntryRunsWritableFile(value, projectDir, env = process.env) {
   if (!m) return null;
   const file = m[1].replace(/^['"]|['"]$/g, "");
   const main = realPathOr(projectDir);
-  const abs = import_node_path9.default.resolve(main, expandHome(file, env.HOME || import_node_os3.default.homedir()));
-  if (!import_node_path9.default.isAbsolute(file) && !file.startsWith("~")) return abs;
+  const abs = import_node_path12.default.resolve(main, expandHome(file, env.HOME || import_node_os3.default.homedir()));
+  if (!import_node_path12.default.isAbsolute(file) && !file.startsWith("~")) return abs;
   const user = readUserSettingsStates(main, env).map((f) => f.json);
   const list = [
     ...user,
-    readJsonOr(import_node_path9.default.join(main, ".claude", "settings.json")),
-    readJsonOr(import_node_path9.default.join(main, ".claude", "settings.local.json"))
+    readJsonOr(import_node_path12.default.join(main, ".claude", "settings.json")),
+    readJsonOr(import_node_path12.default.join(main, ".claude", "settings.local.json"))
   ];
-  const roots = [...workerWritableRoots(main, list, env), import_node_path9.default.dirname(main)];
+  const roots = [...workerWritableRoots(main, list, env), import_node_path12.default.dirname(main)];
   return roots.some((r) => under(realPathOr(abs), r)) ? abs : null;
+}
+
+// src/core/worktree-list.ts
+var import_node_child_process = require("node:child_process");
+var import_node_path13 = __toESM(require("node:path"), 1);
+function parseWorktreeList(porcelain) {
+  const out = [];
+  for (const block of porcelain.split(/\r?\n\r?\n/)) {
+    const lines = block.split(/\r?\n/).filter(Boolean);
+    const first = lines.find((l) => l.startsWith("worktree "));
+    if (!first) continue;
+    const info = {
+      path: first.slice("worktree ".length),
+      branch: null,
+      head: null,
+      isMain: out.length === 0,
+      detached: false,
+      locked: false,
+      prunable: false
+    };
+    for (const l of lines) {
+      if (l.startsWith("HEAD ")) info.head = l.slice(5);
+      else if (l.startsWith("branch ")) info.branch = l.slice(7).replace(/^refs\/heads\//, "");
+      else if (l === "detached") info.detached = true;
+      else if (l === "locked" || l.startsWith("locked ")) info.locked = true;
+      else if (l === "prunable" || l.startsWith("prunable ")) info.prunable = true;
+    }
+    out.push(info);
+  }
+  return out;
+}
+function listWorktrees(projectRoot) {
+  if (!projectRoot) return [];
+  try {
+    const text = (0, import_node_child_process.execFileSync)("git", ["-C", projectRoot, "worktree", "list", "--porcelain"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 5e3
+    });
+    return parseWorktreeList(text);
+  } catch {
+    return [];
+  }
+}
+
+// src/core/hook-delivery.ts
+var MAESTRO_HOOK_SCRIPT_NAMES = new Set(HOOK_REGISTRATIONS.map((r) => r.script));
+function realPathOr2(p) {
+  try {
+    return import_node_fs12.default.realpathSync(p);
+  } catch {
+    return import_node_path14.default.resolve(p);
+  }
+}
+function pluginStems(reg) {
+  const stem = reg.script.replace(/\.cjs$/, "");
+  return [`${stem}.js`, `${stem}.sh`];
+}
+function undeliveredHooks(hooksJson, regs = HOOK_REGISTRATIONS) {
+  const hooks = hooksJson && typeof hooksJson === "object" ? hooksJson.hooks : void 0;
+  const byEvent = hooks && typeof hooks === "object" ? hooks : {};
+  return regs.filter((reg) => {
+    const entries = byEvent[reg.event];
+    if (!Array.isArray(entries)) return true;
+    const targets = pluginStems(reg).map((s) => `\${CLAUDE_PLUGIN_ROOT}/scripts/${s}`);
+    return !entries.some((entry) => {
+      if (!entry || typeof entry !== "object") return false;
+      const e = entry;
+      if ((typeof e.matcher === "string" ? e.matcher : "") !== reg.matcher || !Array.isArray(e.hooks)) return false;
+      return e.hooks.some((h) => {
+        if (!h || typeof h !== "object") return false;
+        const c = h;
+        const words = [c.command, ...Array.isArray(c.args) ? c.args : []].filter(
+          (w) => typeof w === "string"
+        );
+        return words.some((w) => targets.some((t) => w === t || w.includes(t)));
+      });
+    });
+  }).map((reg) => reg.id);
+}
+function hookDelivery(projectRoot, opts = {}) {
+  const env = opts.env ?? process.env;
+  const project = (why) => ({
+    protected: false,
+    delivery: "project",
+    why,
+    pluginRoot: null,
+    pluginVersion: null
+  });
+  const copy = protectedPluginCopy(projectRoot, { env });
+  if (!isProtectedCopy(copy)) return project(copy.why);
+  const scope = copy.scope ?? null;
+  const forProject = copy.projectPath ? realPathOr2(copy.projectPath) === realPathOr2(projectRoot) : false;
+  if (scope !== null && scope !== "user" && !forProject)
+    return project(
+      `the installed maestro plugin is a ${scope}-scope install for ${copy.projectPath ?? "another project"}, not this project`
+    );
+  const home = opts.homeDir ?? (env.HOME || import_node_os4.default.homedir());
+  const enabled = readSkillSettings(projectRoot, home, isSandboxed(env)).plugins.get("maestro");
+  if (enabled !== true) return project("the maestro plugin is not enabled (enabledPlugins) for this project");
+  let hooksJson = null;
+  try {
+    hooksJson = JSON.parse(import_node_fs12.default.readFileSync(import_node_path14.default.join(copy.root, "hooks", "hooks.json"), "utf8"));
+  } catch {
+    return project(`the installed maestro plugin (${copy.version ?? copy.root}) has no readable hooks/hooks.json`);
+  }
+  const missing = undeliveredHooks(hooksJson);
+  if (missing.length > 0)
+    return project(
+      `the installed maestro plugin (${copy.version ?? copy.root}) does not deliver ${missing.join(", ")}; update the plugin with /plugin, then re-run the install`
+    );
+  return { protected: true, delivery: "plugin", why: null, pluginRoot: copy.root, pluginVersion: copy.version };
+}
+function removeMaestroHooks(settings) {
+  return removeHooksWhere(settings, (command) => scriptNameIn(command, MAESTRO_HOOK_SCRIPT_NAMES));
+}
+function registersMaestroHooks(settings) {
+  const hooks = settings && typeof settings === "object" ? settings.hooks : void 0;
+  if (!hooks || typeof hooks !== "object") return false;
+  return Object.values(hooks).some(
+    (entries) => Array.isArray(entries) && entries.some(
+      (e) => e && Array.isArray(e.hooks) && e.hooks.some((h) => h && scriptNameIn(h.command, MAESTRO_HOOK_SCRIPT_NAMES) !== null)
+    )
+  );
+}
+function linkedWorktrees(projectRoot) {
+  const main = realPathOr2(projectRoot);
+  return listWorktrees(projectRoot).map((w) => w.path).filter((p) => p && realPathOr2(p) !== main);
+}
+function oldFormWorktrees(worktrees) {
+  return worktrees.filter(
+    (wt) => ["settings.json", "settings.local.json"].some((file) => {
+      try {
+        return registersMaestroHooks(JSON.parse(import_node_fs12.default.readFileSync(import_node_path14.default.join(wt, ".claude", file), "utf8")));
+      } catch {
+        return false;
+      }
+    })
+  );
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
@@ -1844,12 +2101,15 @@ function userEntryRunsWritableFile(value, projectDir, env = process.env) {
   gitGlobalOptions,
   hardenExcludedRun,
   hardenedGitEnvFor,
+  hookDelivery,
   isOursAbsoluteExcluded,
   isProtectedCopy,
   isRetiredExcluded,
   isSandboxed,
   linkOnPath,
+  linkedWorktrees,
   makeScratchObjects,
+  oldFormWorktrees,
   pinGitSpawns,
   pinInstallerGit,
   pinnedGitEnv,
@@ -1860,10 +2120,13 @@ function userEntryRunsWritableFile(value, projectDir, env = process.env) {
   protectedPluginCopy,
   readSkillSources,
   readUserSettingsStates,
+  registersMaestroHooks,
+  removeMaestroHooks,
   safeGitEnv,
   seedSkillsFor,
   shellGitPlan,
   shellWord,
+  undeliveredHooks,
   unprotectedCommandText,
   userConfigDirs,
   userEntryRunsWritableFile,

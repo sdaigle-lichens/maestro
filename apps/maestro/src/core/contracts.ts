@@ -776,6 +776,14 @@ export interface InstallStatus {
   /** Hook ids (`<Event>:<script>`) registered in the project's settings, and those still absent. */
   hooksRegistered: string[];
   hooksMissing: string[];
+  /**
+   * `290`: the protected, enabled maestro plugin delivers every Maestro hook from its own folder, so the
+   * project's settings must register none (a registration still there makes the install `stale`).
+   * Absent in a status built before `290`.
+   */
+  hooksProtected?: boolean;
+  /** `290`: why the hooks are not protected (the project-local `.claude/scripts` form); null when they are. */
+  hooksWhy?: string | null;
   /** Digest of the runtime the app ships vs. the copy in the project. Equal ⇒ files are current. */
   shippedRuntimeId: string;
   installedRuntimeId: string;
@@ -941,6 +949,17 @@ export interface InstallReport {
   hooksRemoved: string[];
   /** Project-relative paths of retired hook scripts deleted from `.claude/scripts/`. */
   retiredScriptsRemoved: string[];
+  /**
+   * `290`: true when the protected plugin delivers Maestro's hooks, so this run registered none and removed
+   * any it found (`hooksMigrated`); false when the hooks stay in the project-local `.claude/scripts` form,
+   * which a sandboxed session can replace (`hooksWhy` says why).
+   */
+  hooksProtected?: boolean;
+  hooksWhy?: string | null;
+  /** `290`: Maestro hook ids this run removed from settings.json and settings.local.json (the migration). */
+  hooksMigrated?: string[];
+  /** `290`: task worktrees whose own settings still register the project-local form, until they are updated. */
+  oldFormWorktrees?: string[];
   gitignoreUpdated: boolean;
   /** The plugin.json version this run stamped into `maestro.json`'s `runtimeVersion`. */
   runtimeVersion: string;

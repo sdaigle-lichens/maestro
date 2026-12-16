@@ -79,3 +79,16 @@ export function runtimeNeedsRefresh(projectVersion: unknown, pluginVersion: unkn
   if (verdict === "unknown") return projectVersion !== pluginVersion;
   return verdict === "older";
 }
+
+/**
+ * `290`: the one SessionStart warning when the installed plugin running this session's hooks is OLDER
+ * than the version the project expects (its stamped `runtimeVersion`), else null. Equal, newer and
+ * unknown versions never warn, and nothing here blocks a session.
+ */
+export function pluginBehindWarning(expectedVersion: unknown, runningVersion: unknown): string | null {
+  if (compareRuntimeVersions(expectedVersion, runningVersion) !== "newer") return null;
+  return (
+    `Maestro: the maestro plugin running this session's hooks is ${String(runningVersion)}, older than ` +
+    `${String(expectedVersion)}, the version this project expects. Update the plugin with /plugin, then /reload-plugins.`
+  );
+}
