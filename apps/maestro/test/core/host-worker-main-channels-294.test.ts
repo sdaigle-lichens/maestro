@@ -172,9 +172,14 @@ function guard(wt: string, agentType: string | null, file: string): string {
   return out.trim() ? (JSON.parse(out).hookSpecificOutput.permissionDecision as string) : "allow";
 }
 
-/** The channel file path the injected routing tells `backend` to write for `test`, exactly as shown. */
+/**
+ * The channel file path the injected routing tells `backend` to write for `test`, exactly as shown.
+ * The route is shown either with its payload shape (`write this to \`path\``) or, when a long
+ * temp path (macOS's `/private/var/folders/...`) pushes the context over its budget and the shapes
+ * move to a file (`300`), as the file name alone (`write \`path\``).
+ */
 function shownRoute(ctx: string): string {
-  const m = /write this to `([^`]+)`/.exec(ctx);
+  const m = /write (?:this to )?`([^`]+)`/.exec(ctx);
   expect(m, ctx).not.toBeNull();
   return m![1];
 }
