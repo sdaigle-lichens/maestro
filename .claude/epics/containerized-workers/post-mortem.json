@@ -409,6 +409,75 @@
       "topic": "affected set misses guard tests",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p031",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-16T02:23:55.411Z",
+      "description": "The approval guard refuses just lint-file plugins/maestro/scripts/maestro-human-review-gate.js because it judges the hook script name by text, so 289's agents had to run the full just lint; a lint or format recipe that only names the file as an argument could be allowed",
+      "evidence": "289 follow-up message to the manager, item 4",
+      "topic": "guard refuses lint-file on hook script",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p032",
+      "source": {
+        "kind": "worker",
+        "task": "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
+        "session": "containerized-workers-290"
+      },
+      "at": "2026-12-16T18:49:54.009Z",
+      "description": "The epic's recorded manager (maestro-mgr-5b912015) was not live; the acting manager was maestro-cc, so q046 and m066 sends to the recorded name failed and the review stop briefly fell back to a human review",
+      "evidence": "SendMessage: No agent named 'maestro-mgr-5b912015' is reachable; ListAgents listed maestro-cc",
+      "topic": "stale manager record",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p033",
+      "source": {
+        "kind": "worker",
+        "task": "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
+        "session": "containerized-workers-290"
+      },
+      "at": "2026-12-16T18:49:54.130Z",
+      "description": "The orchestrator printed a ! worktree command for a session already launched inside its prepared worktree, so the worker waited on the user until the manager said it did not apply",
+      "evidence": "excluded worktree printed '! node .../maestro-task-status.cjs --project ... worktree'; manager: your worktree already exists",
+      "topic": "worktree step in pre-made worktree",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p034",
+      "source": {
+        "kind": "worker",
+        "task": "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
+        "session": "containerized-workers-290"
+      },
+      "at": "2026-12-16T18:49:54.256Z",
+      "description": "Putting mark-task-done in the plan made done refuse until it was marked done by hand",
+      "evidence": "done REFUSED: the recorded plan still has 1 unfinished step(s) (mark-task-done)",
+      "topic": "plan labels",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p035",
+      "source": {
+        "kind": "worker",
+        "task": "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
+        "session": "containerized-workers-290"
+      },
+      "at": "2026-12-16T18:49:54.394Z",
+      "description": "code-graph skills stamp cannot write .claude/skills from the sandbox, so scribe's stamp needed a user ! run",
+      "evidence": "scribe: stamp writes refused EPERM on each SKILL.md",
+      "topic": "sandbox vs concept-skill stamps",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
