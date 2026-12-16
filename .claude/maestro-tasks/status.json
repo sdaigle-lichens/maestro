@@ -1974,9 +1974,9 @@
     ],
     "epic": "containerized-workers",
     "landing": {
-      "result": "refused",
-      "reason": "the branch changes files that run in host sessions and the user has not answered for this commit: .claude/maestro.json, .claude/scripts/lib/maestro-epic.cjs, .claude/scripts/lib/maestro-worker-runtime.cjs, .claude/scripts/maestro-enable-task-routing.cjs, .claude/scripts/maestro-inject-agent-context.",
-      "at": "2026-12-16T21:47:00.642Z"
+      "result": "merged",
+      "sha": "5b47403373bb738cf852b508cf7bd2bd90306aeb",
+      "at": "2026-12-16T21:58:15.296Z"
     }
   },
   "293-a-host-worker-s-commit-takes-218-s-fallback-on-the-error-claude-code-s-sandbox-really-gives.md": {
