@@ -19,11 +19,13 @@
 // (`.js`) and from a project copy (`.cjs`). No `.claude/maestro.json`, no session id, or any
 // failure: no output, exit 0 — a hook must never block a session's start.
 
+const fs = require("fs");
 const path = require("path");
 const { spawn, execFileSync } = require("child_process");
 const {
   readStdin,
   projectOwnsHook,
+  pluginBehindWarning,
   hookProjectDir,
   resolveSessionId,
   isValidSessionId,
@@ -101,6 +103,22 @@ function runChild(claudeDir, sessionId, watchPid) {
   loop();
 }
 
+// `290`: the plugin copy (never a project `.cjs` copy) prints ONE warning when the installed plugin running
+// this session's hooks is older than the project's stamped `runtimeVersion`. It never blocks the session.
+function warnIfPluginBehind(claudeDir) {
+  if (path.extname(__filename) !== ".js") return;
+  try {
+    const expected = JSON.parse(fs.readFileSync(path.join(claudeDir, "maestro.json"), "utf8")).runtimeVersion;
+    const running = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "..", ".claude-plugin", "plugin.json"), "utf8")
+    ).version;
+    const warning = pluginBehindWarning(expected, running);
+    if (warning) fs.writeSync(1, JSON.stringify({ systemMessage: warning }));
+  } catch {
+    // Unreadable config or manifest: nothing to compare, nothing to say.
+  }
+}
+
 async function runHook() {
   let p = {};
   try {
@@ -119,6 +137,7 @@ async function runHook() {
   const root = hookProjectDir(cwd, process.env.CLAUDE_PROJECT_DIR);
   if (!root) return;
   const claudeDir = path.join(root, ".claude");
+  warnIfPluginBehind(claudeDir);
   const sessionId = resolveSessionId(p);
   if (!sessionId) return;
 

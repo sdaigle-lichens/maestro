@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.17"
-  last-update: dea02ebb9b1f41c199ce5531ad422f63d153e67e
+  version: "2.18"
+  last-update: 371f30c716b70ec9247eb11afa59bafc5bf47169
 ---
 
 # Maestro Runtime Architecture
@@ -31,7 +31,7 @@ runs.
 Two paths write the same files and end at a rendered orchestrator over a seeded `maestro.json`: the
 desktop app's `/maestro` route (`installRuntime()` in `src/core`, no session involved, and the path
 to prefer) and `/maestro-install` for a machine without the app. Both copy the runtime scripts into
-`<project>/.claude/scripts/`, register the hooks in the project's own `.claude/settings.json`,
+`<project>/.claude/scripts/`, register the hooks in the project's own `.claude/settings.json` (`290`: unless the protected plugin delivers them, in which case they are registered by the plugin only and the install removes any project-form entries),
 ignore the session files from the repo-root `.gitignore`, and seed `maestro.json` **only when
 absent**. Rendering is always a separate step afterwards, because the renderer consumes
 `maestro.json` and writes into `maestro/SKILL.md`, so both must already exist — which is all

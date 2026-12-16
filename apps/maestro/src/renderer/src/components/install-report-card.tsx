@@ -136,6 +136,13 @@ export default function InstallReportCard({ report }: { report: InstallReport })
               <span className="font-mono text-maestro-muted">{hooksAdded.join(", ")}</span>
             </li>
           )}
+          {(report.hooksMigrated?.length ?? 0) > 0 && (
+            <li>
+              {report.hooksMigrated!.length} hook{report.hooksMigrated!.length === 1 ? "" : "s"} removed from the
+              project&rsquo;s settings: the maestro plugin runs {report.hooksMigrated!.length === 1 ? "it" : "them"}{" "}
+              now.
+            </li>
+          )}
           {report.gitignoreUpdated && <li>Session files added to the repo&rsquo;s .gitignore.</li>}
           <SyncLines sync={report.reportsSync} noun="Report" staleLead={() => "Stale but customized"} />
           {/*
@@ -157,6 +164,22 @@ export default function InstallReportCard({ report }: { report: InstallReport })
         be current while a hand-edited config still carries the collision. Kept out of the `ul`
         above and its `unchanged` gate for that reason.
       */}
+      {/*
+        `290`: whether the hooks run from the protected plugin or from `.claude/scripts`, which a sandboxed
+        session can replace. Shown even when nothing changed: it is the install's security state, not a change.
+      */}
+      {report.hooksProtected !== undefined && (
+        <p className={`text-[12px] m-0 ${report.hooksProtected ? "text-maestro-muted" : "text-amber-500"}`}>
+          {report.hooksProtected
+            ? "Hooks are protected: the installed maestro plugin runs them from its own folder."
+            : `Hooks are not protected: they run from .claude/scripts, which a sandboxed session can replace (${report.hooksWhy ?? "no protected maestro plugin"}).`}
+        </p>
+      )}
+      {(report.oldFormWorktrees?.length ?? 0) > 0 && (
+        <p className="text-[12px] m-0 text-amber-500">
+          Task worktrees still on the old hook form until updated: {report.oldFormWorktrees!.join(", ")}
+        </p>
+      )}
       {report.configIssues.length > 0 && (
         <ul className="list-none p-0 m-0 flex flex-col gap-1 text-[12px]">
           {report.configIssues.map((issue, i) => (

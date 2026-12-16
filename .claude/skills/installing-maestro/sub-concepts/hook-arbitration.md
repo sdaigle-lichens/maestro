@@ -23,7 +23,8 @@ never writes.
 | --- | --- |
 | `settingsRegisterScript(settings, event, script)` | Is this script registered on this event here? Keyed on the **basename appearing anywhere in a command string**, so re-quoted paths still match. |
 | `projectTwinName(scriptPath)` | The project-local twin of a plugin script: same stem, always `.cjs` (so `maestro-session-cleanup.sh` → `.cjs`). |
-| `projectOwnsHook(scriptPath, cwd, event?)` | The guard the plugin's hook scripts call. |
+| `projectOwnsHook(scriptPath, cwd, event?, env?)` | The guard the plugin's hook scripts call. `290`: reads only the session's own `CLAUDE_PROJECT_DIR` (and its checkout root). |
+| `containerRunsProjectHooks(env?)` | `290`: true only with `MAESTRO_WORKER_HOOKS=project` **and** `MAESTRO_WORKER_RUNTIME=docker`. |
 | `pluginCopyStandsDown(scriptPath, {cwd, recordDir, projectDirEnv?}, event?)` | `185`: the session-name hook's guard, for a hook whose record is not in `cwd`'s checkout. |
 
 ## The session-name hook (`185`)
@@ -39,41 +40,63 @@ It asks `pluginCopyStandsDown` instead:
   checkout. With no file to run, yielding would leave the hook running nowhere. The checkout is found
   by `checkoutRootOf` in `gate-project.ts` (`190`), the same project-root walk `session-name.ts` uses.
 
-This is the one exception to the header rule "keyed on the registration, never on the twin file
-existing": here the twin file is also required. Every other hook still uses `projectOwnsHook`.
+The twin file is also required for `projectOwnsHook` since `290`, so both guards now need the registration
+and the file. Keyed on the registration alone was the header's old wording and is no longer true.
 
 `install.ts`'s `hasHook()` delegates to `settingsRegisterScript`, deliberately: the installer's
 idempotency test and the runtime guard must never disagree about what "registered" means. Two
 answers to that question would put the two mechanisms at odds. `install.ts` also re-exports
 `Settings` / `HookEntry` / `HookCommand`, which now live here.
 
-`projectOwnsHook` returns **false immediately when it is running as the project's own copy**
-(`path.dirname(scriptPath)` resolves to `<cwd>/.claude/scripts`). That check is what lets one source
-file serve as both the plugin's script and the copy installed into a project. Otherwise it reads
-`<cwd>/.claude/settings.json` **and** `settings.local.json` — the user's untracked tier, which the
-installer never writes but into which a user may have moved our hooks — and returns true iff the
-twin is registered on that event. An absent or unparseable settings file means nothing project-local
-is running, so the plugin's copy should.
+`projectOwnsHook` (`290`, the tightened rule) returns **false** when the running script is the project's
+own `.cjs` copy (its basename is the twin name), so one source file serves as both the plugin's script
+and the installed copy. Otherwise, in order:
+
+1. **Docker worker:** true when `containerRunsProjectHooks()` holds (the launcher registered the read-only
+   project copies; the image's plugin folder is writable by the worker).
+2. **No absolute `CLAUDE_PROJECT_DIR`:** false. Nothing stands down.
+3. **Twin file:** the copy must exist at `<checkout holding cwd, else CLAUDE_PROJECT_DIR>/.claude/scripts/<twin>`.
+   The twin file is required here, unlike the header's "registration only" wording, because a stand-down
+   with nothing to run leaves the hook running nowhere.
+4. **Registration:** only the session's own `CLAUDE_PROJECT_DIR` (and its checkout root) counts, read from
+   `.claude/settings.json` and `settings.local.json`, and only for a registration whose **whole script name**
+   matches (`scriptNameIn`). The payload `cwd`'s settings never count: a session can be working in another
+   repository, whose settings anyone could have written.
+
+Stated as a rule: the plugin's copy stands down only when the session's own project still registers the
+twin, the twin file is on disk where the command runs it, and the session is not a Docker worker with the
+project copies registered.
 
 ## Three decisions, each with a failure mode behind it
 
-- **Keyed on the registration, never on the twin file existing.** Plain `/maestro-uninstall` removes
+- **Keyed on the registration and the twin file together (`290`).** Plain `/maestro-uninstall` removes
   the registrations and deliberately **leaves `.claude/scripts/` on disk** (only `--purge` deletes
-  them). A file-existence test would then suppress the plugin's hooks in favour of hooks nobody
-  runs — Maestro off entirely instead of falling back. There is an explicit test for this.
+  them). A registration-only test would then suppress the plugin's hooks in favour of nothing, and a
+  file-only test would stand down on a copy nothing registers; the stand-down needs both.
 - **Precedence is per hook, not per project.** A partial install still gets the plugin covering the
   registrations the project is missing, so an incomplete install degrades to "everything runs"
   rather than "one hook silently never fires".
 - **Nothing is suppressed for a project with no local install.** That is the case the plugin's
   global hooks exist to serve, and it is untouched.
 
+## Protected plugin: the stand-down is now a de-duplication (`290`)
+
+With the maestro plugin installed, enabled and **protected** (`hookDelivery()` in `core/hook-delivery.ts`,
+`protectedPluginCopy` in `protected-plugin.ts`), an install or update registers **no** Maestro hook in
+`settings.json` or `settings.local.json` and removes any it finds. Then the plugin's `hooks.json` is the
+only copy, and nothing stands down. The stand-down above now only matters for a project still on the old
+`.claude/scripts` form (a plugin that is not protected, or an install not yet updated). Full delivery rule:
+`installing-maestro` SKILL.md, "Hook delivery (`290`)".
+
 ## Where the guard is called
 
-Ten plugin hook scripts have a project twin and stand down. Nine call `projectOwnsHook` right
-after resolving `cwd` and `exit 0` when it is true: `maestro-session-log.js`,
-`maestro-subagent-log.js`, `maestro-validate-tasks.js`, `maestro-inject-agent-context.js`,
-`maestro-step0.js`, `maestro-enable-task-routing.js`, `maestro-post-mortem-context.js`,
-`maestro-human-review-gate.js` (`130`) and `maestro-session-heartbeat.js` (`141`). The tenth,
+Thirteen plugin hook scripts have a project twin and stand down (`updating-maestro` has the count
+of sixteen). Twelve call `projectOwnsHook` right after resolving `cwd` and `exit 0` when it is true:
+`maestro-session-log.js`, `maestro-subagent-log.js`, `maestro-validate-tasks.js`,
+`maestro-inject-agent-context.js`, `maestro-step0.js`, `maestro-enable-task-routing.js`,
+`maestro-post-mortem-context.js`, `maestro-human-review-gate.js` (`130`), `maestro-session-heartbeat.js`
+(`141`), `maestro-worker-question-gate.js` (`250`), `maestro-manager-question-gate.js` (`266`) and
+`maestro-handback-gate.js` (`275`, which fails open). The thirteenth,
 `maestro-session-name.js`, calls `pluginCopyStandsDown` instead (`185`, see the session-name
 section above). `maestro-channel-write-guard.js` is a `HOOK_SCRIPTS` entry too (since `121`) but
 **does not stand down at all**; see below. Both guards reach the hooks through the
@@ -108,8 +131,9 @@ worse than the no-op.
 
 ## Symlinks, and why the comparison is `realpath`
 
-"Am I the project's own copy?" is `samePath(dirname(__filename), <cwd>/.claude/scripts)`, and
-`path.resolve` alone is not enough. A hook payload's `cwd` is the path the session was opened at
+`290` removed `samePath`: "am I the project's own copy" is now the basename test above, and the only path
+comparison left is the checkout lookup, which resolves both sides with `realPathOrResolved` (`runtime-helpers.ts`).
+Why `path.resolve` alone is not enough for any comparison of two paths: A hook payload's `cwd` is the path the session was opened at
 (`/tmp/p`, `/var/folders/…` on macOS) while `__filename` inside the running script is already the
 real one (`/private/tmp/p`). On any project reached through a symlinked ancestor the project's own
 copy fails to recognise itself, decides the project owns the hook and stands down — and the

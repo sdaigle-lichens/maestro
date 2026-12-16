@@ -233,6 +233,10 @@ describe("the launcher run command (175)", () => {
     const seen = JSON.parse(fs.readFileSync(settingsOut, "utf8"));
     expect(seen).toEqual({ permissions: { allow: ["Bash(ls)"] } });
 
+    // `290`: the project ships `.claude/scripts`, so the container runs Maestro's hooks from those
+    // read-only copies by absolute path, and the plugin's writable copies stand down.
+    expect(argv).toContain("MAESTRO_WORKER_HOOKS=project");
+
     // The claude invocation is the host launch, verbatim, after the image tag.
     const tail = argv.slice(argv.indexOf(tag));
     expect(tail).toEqual([
@@ -241,7 +245,7 @@ describe("the launcher run command (175)", () => {
       "-n",
       "e1-175",
       "--settings",
-      containerSettingsOverride(worktree),
+      containerSettingsOverride(worktree, null, root),
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
@@ -274,7 +278,7 @@ describe("the launcher carries the user's status line (283)", () => {
     const first = launch();
     expect(first.r.code).toBe(0);
     expect(first.settings).toBe(
-      containerSettingsOverride(`${root}-task-175`, line as Parameters<typeof containerSettingsOverride>[1])
+      containerSettingsOverride(`${root}-task-175`, line as Parameters<typeof containerSettingsOverride>[1], root)
     );
     expect(JSON.parse(first.settings).statusLine).toEqual(line);
     expect(first.argv.join("\n") + first.r.stdout + first.r.stderr).not.toContain("SENTINEL-283");
@@ -313,7 +317,7 @@ describe("the launcher carries the user's status line (283)", () => {
     fs.writeFileSync(file, JSON.stringify({ ...own, statusLine: { type: "command", command: "project" } }));
     const { r, settings } = launch();
     expect(r.code).toBe(0);
-    expect(settings).toBe(containerSettingsOverride(`${root}-task-175`));
+    expect(settings).toBe(containerSettingsOverride(`${root}-task-175`, null, root));
     expect(r.stderr).not.toContain("status line");
   });
 });
@@ -389,17 +393,40 @@ describe("the launcher's worktree mount point and settings copies (186)", () => 
     expect(r.code).toBe(0);
     const seen = JSON.parse(fs.readFileSync(sharedSeen, "utf8"));
     expect(seen.permissions).not.toHaveProperty("blockReadsOutsideWorkingDirectories");
-    expect(seen.hooks).toEqual(config.hooks);
+    // `290`: Maestro's own hooks are left out of the copy; the container registers them by absolute
+    // read-only path through --settings instead.
+    expect(config.hooks).toBeDefined();
+    expect(JSON.stringify(seen)).not.toContain(".claude/scripts/maestro-");
     expect(JSON.parse(fs.readFileSync(localSeen, "utf8"))).toEqual({ permissions: {} });
     expect([shared, local].map((f) => fs.readFileSync(f, "utf8"))).toEqual(before);
   });
 
-  it("mounts settings.json itself when it sets no read block", async () => {
+  it("mounts a copy of settings.json without Maestro's hooks, keeping the project's own (290)", async () => {
     const { env } = await ready();
+    const shared = path.join(root, ".claude", "settings.json");
+    const config = JSON.parse(fs.readFileSync(shared, "utf8"));
+    const own = { type: "command", command: "node tools/own-hook.js" };
+    config.hooks.Stop = [...(config.hooks.Stop ?? []), { hooks: [own] }];
+    fs.writeFileSync(shared, JSON.stringify(config));
+    const before = fs.readFileSync(shared, "utf8");
+    const sharedSeen = path.join(tmp, "shared-seen.json");
+
+    expect(launcher(RUN, { ...env, PROJECT_SETTINGS_OUT: sharedSeen }).code).toBe(0);
+    const argv = dockerCalls().find((c) => c.includes("-it"))!;
+    expect(argv).not.toContain(`${shared}:${shared}:ro`);
+    const seen = JSON.parse(fs.readFileSync(sharedSeen, "utf8"));
+    expect(JSON.stringify(seen)).not.toContain(".claude/scripts/maestro-");
+    expect(seen.hooks.Stop).toEqual([{ hooks: [own] }]);
+    expect(fs.readFileSync(shared, "utf8")).toBe(before);
+  });
+
+  it("mounts settings.json itself when it has neither a read block nor Maestro's hooks", async () => {
+    const { env } = await ready();
+    const shared = path.join(root, ".claude", "settings.json");
+    fs.writeFileSync(shared, JSON.stringify({ permissions: { allow: ["Bash(ls)"] } }));
     expect(launcher(RUN, env).code).toBe(0);
     const argv = dockerCalls().find((c) => c.includes("-it"))!;
-    const target = `${root}/.claude/settings.json`;
-    expect(argv).toContain(`${target}:${target}:ro`);
+    expect(argv).toContain(`${shared}:${shared}:ro`);
   });
 });
 

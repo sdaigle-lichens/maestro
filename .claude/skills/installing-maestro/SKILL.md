@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.34"
-  last-update: 151336ae9ccfd5939637cccc67c6e46aa2b32361
+  version: "3.35"
+  last-update: 371f30c716b70ec9247eb11afa59bafc5bf47169
 ---
 
 # Installing Maestro
@@ -36,6 +36,43 @@ same hooks in the _project's_ own `.claude/settings.json`, pointing at
 `$CLAUDE_PROJECT_DIR/.claude/scripts/`, makes "update this project's runtime" a file copy the app
 can do and the user can see. That is the whole reason the copies exist. `updating-maestro` covers
 the consequences when a change doesn't land.
+
+**`290` makes this conditional.** When the protected plugin delivers the hooks (next section), the
+project does not register them at all: the plugin's `hooks.json` is the only copy, and the project-local
+copies are not written into settings. Without the plugin, the project form stays and is reported as
+unprotected.
+
+## Hook delivery (`290`, option A)
+
+`hookDelivery(projectRoot)` (`core/hook-delivery.ts`) decides which form a project's hooks take. The plugin
+form is used only when **all** of these hold; any failure gives the project form and a reason (`hooksWhy`):
+
+| Condition | Fails when |
+| --- | --- |
+| The maestro plugin is installed for this project | no record in `installed_plugins.json` (`protectedPluginCopy`) |
+| The copy is protected: no session-writable folder holds it | it lies in or under a writable root |
+| The plugin is enabled for the project | `enabledPlugins` does not set `maestro` to `true` |
+| Its `hooks/hooks.json` delivers every `HOOK_REGISTRATIONS` entry | an older plugin lacks one (all or nothing) |
+
+- **Protected:** install and update register **no** Maestro hook in `settings.json` or `settings.local.json`,
+  and remove any they find (`hooksMigrated`). Output: `hooksProtected: true`, `hooksDelivery: "plugin"`.
+- **Not protected:** the `.claude/scripts` form stays. Output: `hooksProtected: false`, `hooksWhy` says why.
+  The desktop app's install card says the hooks are unprotected.
+- **Uninstall** removes both forms, whichever delivered them.
+- **Task worktrees:** `oldFormWorktrees` lists linked worktrees whose own `settings.json` or
+  `settings.local.json` still registers the project form. They keep the replaceable copies until updated
+  or removed.
+
+**Accepted cost and a trap (reviewer).** A clone without the plugin gets no Maestro hooks from the tracked
+`settings.json` until it runs the install, and that install writes the project form back into the tracked
+file. Hook changes in this repo reach its own sessions only after a plugin update: see `updating-maestro`.
+
+**What stays unprotected (not Maestro's to fix):**
+
+- a `settings.json` or `settings.local.json` that the session itself can write (a writable settings file can
+  register any command, outside the sandbox);
+- the project's own, non-Maestro hooks;
+- the herdr opt-in, which is already a full sandbox escape (`--herdr`).
 
 **The flip side used to be double registration**, and it is now arbitrated at runtime rather than
 warned about — the plugin's copy of a hook stands down when the project registers that same hook
@@ -123,6 +160,7 @@ refuses cleanly. Both write nothing; only the shape differs.
 | File                                                         | Lines | What it owns                                                                                  |
 | ------------------------------------------------------------ | ----- | --------------------------------------------------------------------------------------------- |
 | `apps/maestro/src/core/install.ts`                           | —     | The manifest (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `RETIRED_HOOK_SCRIPTS`), `installStatus`, `installRuntime`, `refreshStaleRuntime`. It **re-exports** `HOOK_REGISTRATIONS`, the matcher constants and the `HookEvent`/`HookRegistration` types from `hook-registrations.ts`, so importers are unchanged. Permission-rule edits share `permissionList` / `removePermissionRules` (allow and deny); retired-hook removal is `removeHooksWhere`. |
+| `apps/maestro/src/core/hook-delivery.ts`                     | —     | `290`: `hookDelivery` (plugin vs project form, `hooksWhy`), `undeliveredHooks`, `removeMaestroHooks`, `registersMaestroHooks`, `linkedWorktrees`, `oldFormWorktrees`. Bundled into `maestro-skill-availability.cjs`. |
 | `apps/maestro/src/core/hook-registrations.ts`                | 112   | The `HOOK_REGISTRATIONS` list itself (and `SESSION_NAME_EXPANSION_MATCHER`, `CHANNEL_GUARD_MATCHER`, `APPROVAL_GUARD_MATCHER`). **Pure on purpose: no imports**, so the renderer's dev-stub install report reads the same ids a real install writes; `test/isolation.test.ts` holds the no-imports rule. Edit the list here, not in `install.ts`. |
 | `apps/maestro/src/core/uninstall.ts`                         | —     | The mirror — `uninstallPlan`, `purgeTargets`, `uninstallRuntime`. Hook removal is `removeHooksWhere` over `scriptNameIn(command, HOOK_SCRIPT_NAMES)`; the tasks folder is named by `TASKS_SUBDIR` from `tasks.ts`. |
 | `apps/maestro/src/core/hook-arbitration.ts`                  | —     | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook` and (`185`) the session-name hook's `pluginCopyStandsDown`. Also the helpers install and uninstall share: `scriptNameIn` (is this command one of our scripts: `.claude/scripts/` path **and** whole-basename match) and `removeHooksWhere` (strip matching hooks, pruning only entries and events WE emptied). `realPathOrResolved` is in `runtime-helpers.ts` since `213`. |
@@ -145,7 +183,7 @@ refuses cleanly. Both write nothing; only the shape differs.
 | `plugins/maestro/scripts/maestro-worker-question-gate.js` | — | `250`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`), not the guards' exemption. Logic is `core/worker-question-gate.ts`. |
 | `plugins/maestro/scripts/maestro-handback-gate.js` | 109 | `275`'s `PreToolUse` hook, matcher `SubagentHandback\|SendMessage`: refuses a workflow subagent's unroutable hand-back once per run (see `maestro-architecture`'s hooks sub-concept). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`); it fails open. Logic is `core/handback-gate.ts`, reached through the `maestro-session` lib. |
 | `plugins/maestro/scripts/maestro-approval-guard.js` | — | `194`'s `PreToolUse` hook, matcher `Write\|Edit\|MultiEdit\|NotebookEdit\|Bash\|Monitor\|REPL` (`APPROVAL_GUARD_MATCHER`, `REPL` since `187`). Denies a session any touch of the approval records and signing key, except the manager's own calls. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry. Like the channel write guard it is EXEMPT from the plugin-copy stand-down (`122`), so both copies run. Its decision logic is `core/approval-guard.ts`. The sandbox allow-list also excludes the manager's `approve`, `approval-escalate` and `approval-check` commands (`maestro-sandbox-allow.cjs`). |
-| `plugins/maestro/scripts/maestro-secret-guard.js` | — | `233`'s `PreToolUse` hook, matcher `Read\|Edit\|MultiEdit\|Write\|NotebookEdit\|Bash\|Monitor\|REPL` (`SECRET_GUARD_MATCHER`). Acts only when `MAESTRO_WORKER_RUNTIME=docker`; on the host it exits at once. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Unlike the channel write guard it is not exempt from the plugin-copy stand-down (`122`), so the plugin copy stands down when the project registers it. |
+| `plugins/maestro/scripts/maestro-secret-guard.js` | — | `233`'s `PreToolUse` hook, matcher `Read\|Edit\|MultiEdit\|Write\|NotebookEdit\|Bash\|Monitor\|REPL` (`SECRET_GUARD_MATCHER`). Acts only when `MAESTRO_WORKER_RUNTIME=docker`; on the host it exits at once. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Like the channel write guard it is exempt from the plugin-copy stand-down (`122`): it never calls `projectOwnsHook`, so both copies always run. |
 | `plugins/maestro/scripts/maestro-session-heartbeat.js` | 156 | `141`'s `SessionStart` hook: spawns a detached watcher that keeps the session's `heartbeat` fresh for claim liveness (see `task-queue`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry beside `maestro-session-name` on `SessionStart`; the plugin copy stands down (`projectOwnsHook`). Re-spawns itself as `process.execPath __filename`, so the `.cjs` copy works unchanged. |
 | `plugins/maestro/scripts/maestro-epic.cjs`, `maestro-workflow-spec.cjs`, `maestro-resume-target.cjs` | — | Orchestrator- or skill-invoked `STATIC_ASSETS` (`084`, `063`, `039`), not hooks. |
 | `plugins/maestro/scripts/maestro-write-tasks.cjs` | — | **Plugin path only** (`209`): not in `STATIC_ASSETS`, so no `.claude/scripts` copy and parity does not cover it. `to-maestro-tasks` runs it as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. Its `./lib/maestro-tasks.cjs` is a copied asset. |
@@ -181,7 +219,7 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
 - **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install
   report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks
   the renderer bundle; `test/isolation.test.ts` fails first.
-- **The install writes HOOKS into `settings.json`, the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its
+- **The install writes HOOKS into `settings.json` (not when the protected plugin delivers them, `290`), the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its
   grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel
   pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`
   in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`

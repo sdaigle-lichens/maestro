@@ -97,6 +97,8 @@ export {
   imageTag,
   containerSettingsOverride,
   liftReadBlock,
+  containerSettingsCopy,
+  containerProjectHooks,
   TAG_INPUTS_LABEL,
   tagInputsLabelValue,
   parseTagInputsLabel,

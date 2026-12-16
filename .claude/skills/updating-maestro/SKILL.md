@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.23"
-  last-update: 27d2fed7b520f7bd9c5694210a04774c873e6254
+  version: "2.24"
+  last-update: 371f30c716b70ec9247eb11afa59bafc5bf47169
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -163,6 +163,33 @@ else, and since `032` the thing outside the region is an `allowed-tools` grant w
 `/maestro` abort rather than degrade. The two fixes and the general rule:
 [the frontmatter trap](sub-concepts/frontmatter-trap.md).
 
+## Protected projects run hooks only from the plugin (`290`, option A)
+
+When the protected maestro plugin delivers the hooks (`installing-maestro`, "Hook delivery"), the installed
+plugin copy is the **only** copy of Maestro's hooks. A project's `.claude/scripts` copies are then not
+registered and run nothing. Consequences:
+
+- A hook or script change reaches a project only through a `plugin.json` version bump and a plugin update
+  (`/plugin`, then `/reload-plugins`). `pnpm refresh:runtime` does not reach the hooks.
+- **Accepted cost (manager q046):** this repo's own sessions are covered too. Testing a hook edit here needs a
+  plugin update, not just `pnpm refresh:runtime`.
+- A project without the plugin keeps the `.claude/scripts` form, which `/maestro-update` refreshes as before,
+  and the install reports it unprotected.
+
+### The plugin-behind warning (`290`)
+
+At session start, `maestro-session-heartbeat.js` (the plugin's `.js` copy only) compares the running plugin's
+`plugin.json` `version` with the project's `maestro.json` `runtimeVersion`. When the plugin is older it prints
+one message that names both versions and says to update with `/plugin`, then `/reload-plugins`. Equal or newer
+prints nothing. It warns only and never blocks.
+
+Its limits, which the warning cannot fix:
+
+- an edit without a version bump is not detected;
+- running sessions and workers keep their old hooks until `/reload-plugins` or a restart;
+- a Docker image keeps its build-time plugin version until it is rebuilt;
+- a plugin older than this check cannot warn.
+
 ## Generated files that need a build, not just an edit
 
 Every `scripts/lib/*.cjs` except `maestro-tasks.cjs` (`maestro-session`, `maestro-seed`,
@@ -209,6 +236,8 @@ import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/`
 | An agent gets **no** output format, or the shipped handoff protocol instead of the customized one | the project is on a runtime older than `0.4.4`, so its `.claude/scripts/lib/` has no `maestro-report-defaults.cjs` / `maestro-handoff-defaults.cjs` and the global sqlite tier silently does not exist for its copy of the hook. Confirm with `ls <project>/.claude/scripts/lib/`; fix by re-installing (path 1). Note this only shows up where the project's copy **wins** the arbitration — the plugin's copy resolves the tier fine |
 | A running Docker worker can still move the default branch, or lacks `MAESTRO_WORKER_BRANCH` and the stamp check (`191`) | It was launched before the change. Its mounts, guard hook and stamps are set when a container starts, so a launcher change reaches only containers started after it. Refresh first (`pnpm refresh:runtime` in this repo, `/maestro-update` elsewhere), then relaunch the worker with `--resume`. |
 | `watch_epic` is not offered to a manager session, or the epic channel server is missing after an update (`246`) | The plugin cache predates `plugins/maestro/.mcp.json` or `scripts/maestro-epic-channel.cjs`. Check `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/scripts/maestro-epic-channel.cjs` and the `.mcp.json` beside `.claude-plugin/`; a missing file means the version was not bumped or the cache was not refreshed (path 2). `Channel flag: OFF` is not a stale cache: that session was launched without the channel flag. |
+| A hook change is not taking effect in a protected project (`290`) | Expected under option A: the hooks come only from the plugin. Bump `plugin.json` `version`, update with `/plugin`, then `/reload-plugins`. `pnpm refresh:runtime` does not reach them. |
+| Session start says the plugin is behind the project's `runtimeVersion` (`290`) | Update the plugin with `/plugin`, then `/reload-plugins`. The check warns only; see its limits above. |
 | `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites frontmatter. Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |
 
 If skills work but `hooks/`/`scripts/` are absent from the cache → **stale cache, version was never

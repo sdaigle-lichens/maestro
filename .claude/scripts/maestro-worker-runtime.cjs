@@ -756,10 +756,15 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
           }
           // `186`: a committed read block would win over any override, so such a settings.json is
           // mounted from a copy without it; any other one is mounted as it is.
+          // `290`: the image's plugin folder is writable by the worker, so Maestro's hooks run from the main
+          // checkout's read-only `.claude/scripts` by absolute path (the settings override), and the copy drops
+          // their `git rev-parse` registrations, which would resolve to the writable task worktree.
+          const projectHooks = fs.existsSync(path.join(root, ".claude", "scripts", "maestro-step0.cjs"));
           let filteredSettings = null;
           const settingsPath = path.join(root, ".claude", "settings.json");
           if (fs.existsSync(settingsPath)) {
-            const lifted = rt.liftReadBlock(fs.readFileSync(settingsPath, "utf8"));
+            const text = fs.readFileSync(settingsPath, "utf8");
+            const lifted = projectHooks ? rt.containerSettingsCopy(text) : rt.liftReadBlock(text);
             if (lifted) {
               filteredSettings = path.join(tmp, "settings.json");
               fs.writeFileSync(filteredSettings, lifted);
@@ -919,6 +924,7 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
                   resumeSessionId,
                   baseCommit,
                   statusLine: userStatusLine.statusLine,
+                  projectHooks,
                   envFile: secrets.envFile,
                   credentialsEnv: secrets.credentials ? secrets.credentials.env : [],
                   services: started

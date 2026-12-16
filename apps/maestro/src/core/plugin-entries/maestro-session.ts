@@ -19,10 +19,10 @@ export {
 // definition for every hook that resolves a payload route).
 export { readGlobalHandoff } from "../global-handoff.js";
 
-// Hook arbitration: lets the plugin's copy of a hook stand down when the project registers the
-// same hook itself. Required by every hook script the plugin ships, and a no-op in the copy of
-// that same script installed into a project.
-export { projectOwnsHook, pluginCopyStandsDown } from "../hook-arbitration.js";
+// Hook arbitration: lets the plugin's copy of a hook stand down when the session's own project still
+// registers the same hook itself (`290`: never on the payload cwd's settings). Required by every hook
+// script the plugin ships, and a no-op in the copy of that same script installed into a project.
+export { projectOwnsHook, pluginCopyStandsDown, containerRunsProjectHooks } from "../hook-arbitration.js";
 
 export {
   readStdin,
@@ -373,7 +373,12 @@ export {
 
 // Project runtime vs plugin version, semantically (`087`) — the readiness check and
 // `maestro-install.js`'s downgrade refusal both ask it; the app's refreshStaleRuntime too. Pure.
-export { compareRuntimeVersions, runtimeNeedsRefresh, type RuntimeVersionVerdict } from "../runtime-version.js";
+export {
+  compareRuntimeVersions,
+  runtimeNeedsRefresh,
+  pluginBehindWarning,
+  type RuntimeVersionVerdict,
+} from "../runtime-version.js";
 
 // A worktree run may not write into the main checkout (`082`). `fs`/`path` only.
 export { checkWorktreeWrite, MAIN_CHECKOUT_SHARED_DIRS } from "../worktree-write-guard.js";

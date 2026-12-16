@@ -29,6 +29,8 @@ import {
   herdrStateScript,
 } from "./worker-herdr-relay.js";
 import type { StatusLineSetting } from "./worker-status-line.js";
+import { CONTAINER_HOOKS_ENV, removeHooksWhere, scriptNameIn, type Settings } from "./hook-arbitration.js";
+import { HOOK_REGISTRATIONS } from "./hook-registrations.js";
 
 export type WorkerRuntime = "host" | "docker";
 
@@ -607,6 +609,45 @@ export function liftReadBlock(text: string): string | null {
   return lifted ? settingsText(lifted) : null;
 }
 
+const MAESTRO_HOOK_SCRIPTS: ReadonlySet<string> = new Set(HOOK_REGISTRATIONS.map((r) => r.script));
+
+/**
+ * `290`: the container's copy of the project's `settings.json`: without the read block (`186`) and without
+ * Maestro's own hook registrations, whose `git rev-parse` form would resolve to the writable task worktree's
+ * `.claude/scripts` from the worker's cwd. The container registers them by absolute read-only path instead
+ * (`containerSettingsOverride`). The project's other hooks are kept. Null when neither changes anything,
+ * and when the text is not a JSON object: the original is then mounted as it is.
+ */
+export function containerSettingsCopy(text: string): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isJsonObject(parsed)) return null;
+  const copy = structuredClone(withoutReadBlock(parsed) ?? parsed) as Settings;
+  const removed = removeHooksWhere(copy, (command) => scriptNameIn(command, MAESTRO_HOOK_SCRIPTS));
+  return removed.length > 0 || withoutReadBlock(parsed) ? settingsText(copy as Record<string, unknown>) : null;
+}
+
+/**
+ * `290`: Maestro's hooks for a container session, each run by ABSOLUTE path from the main checkout's
+ * `.claude/scripts`, which the container mounts read-only (`READONLY_PATHS`). The image's plugin folder is
+ * writable by the worker, so its copies stand down there (`MAESTRO_WORKER_HOOKS=project`).
+ */
+export function containerProjectHooks(repoRoot: string): Record<string, unknown[]> {
+  const hooks: Record<string, unknown[]> = {};
+  for (const reg of HOOK_REGISTRATIONS) {
+    const script = path.posix.join(repoRoot, ".claude", "scripts", reg.script);
+    (hooks[reg.event] ??= []).push({
+      matcher: reg.matcher,
+      hooks: [{ type: "command", command: `node ${shellQuoteAlways(script)}` }],
+    });
+  }
+  return hooks;
+}
+
 // ---------------------------------------------------------------------------------- mounts
 
 export interface Mount {
@@ -985,6 +1026,12 @@ export interface RunArgsInput {
   services?: { project: string; network: string; names: readonly string[] } | null;
   /** `283`: the host user's status line (`hostStatusLine`), added to the launch-time settings. Absent changes nothing. */
   statusLine?: StatusLineSetting | null;
+  /**
+   * `290`: register Maestro's hooks by absolute path from the main checkout's read-only `.claude/scripts`
+   * (`containerProjectHooks`) and set `MAESTRO_WORKER_HOOKS=project`, so the copies in the image's
+   * worker-writable plugin folder stand down. The launcher sets it when the project has those scripts.
+   */
+  projectHooks?: boolean;
 }
 
 /**
@@ -996,13 +1043,19 @@ export interface RunArgsInput {
  */
 export function containerSettingsOverride(
   worktreePath: string | null,
-  statusLine: StatusLineSetting | null = null
+  statusLine: StatusLineSetting | null = null,
+  projectHooksRoot: string | null = null
 ): string {
+  // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE).
+  const hooks = { ...herdrHookSettings() } as Record<string, unknown[]>;
+  // `290`: and Maestro's own hooks, by absolute read-only path, when the launcher passes the main checkout.
+  if (projectHooksRoot)
+    for (const [event, entries] of Object.entries(containerProjectHooks(projectHooksRoot)))
+      hooks[event] = [...(hooks[event] ?? []), ...entries];
   return JSON.stringify({
     ...(worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {}),
     sandbox: { enabled: false },
-    // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE).
-    hooks: herdrHookSettings(),
+    hooks,
     ...(statusLine ? { statusLine } : {}),
   });
 }
@@ -1026,6 +1079,8 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   args.push(...containerGitConfigArgs());
   // `187`: Code Mode is read from the environment only, so the launcher sets it here.
   if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
+  // `290`: the plugin copies of Maestro's hooks stand down; the read-only project copies run instead.
+  if (o.projectHooks) args.push("-e", `${CONTAINER_HOOKS_ENV}=project`);
   // `177`: the worker reads approval records from the read-only mount, wherever the host keeps them.
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
@@ -1063,7 +1118,8 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   // settings override).
   const settings = containerSettingsOverride(
     worktreeMountPath(o.repoRoot, path.basename(o.taskRel)),
-    o.statusLine ?? null
+    o.statusLine ?? null,
+    o.projectHooks ? o.repoRoot : null
   );
   args.push("-w", o.repoRoot, o.tag, "claude");
   // `188`: a resumed session keeps its id, so its worktree pointer and claim match again; the task
@@ -1134,6 +1190,7 @@ export function launcherEnvNames(): string[] {
         gitIdentity: { name: "probe", email: "probe" },
         baseCommit: "probe",
         codeMode: true,
+        projectHooks: true,
         services: { project: "probe", network: "probe", names: ["probe"] },
       }),
       tag

@@ -1844,7 +1844,9 @@ function StatusCard({ status }: { status: InstallStatus }) {
         label="Session hooks"
         detail={
           status.hooksMissing.length === 0
-            ? `All ${status.hooksRegistered.length} registered in this project's .claude/settings.json.`
+            ? status.hooksProtected
+              ? `All ${status.hooksRegistered.length} run from the installed maestro plugin (protected).`
+              : `All ${status.hooksRegistered.length} registered in this project's .claude/settings.json.`
             : `${status.hooksMissing.length} not registered: ${status.hooksMissing.join(", ")}`
         }
       />
