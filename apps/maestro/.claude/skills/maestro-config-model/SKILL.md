@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "MaestroConfigV3 in .claude/maestro.json: the slice-merge rule that keeps one page's save from clobbering another's, read-before-write, machine-owned fields, and state kept elsewhere. Use when adding a config field, when a saved change vanished, or to ask which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.30"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "2.31"
+  last-update: adcdbb4c424b6d28147c5d84825c32c898c13a2e
 ---
 
 # Maestro config model (v3)
@@ -54,14 +54,16 @@ entry point the IPC layer calls.
 
 ## Slice merges are the load-bearing rule
 
-Saves never write the whole file. `ConfigSlice` is a union of exactly fourteen shapes — `workflows`,
-`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `worker-image` (`262`), `worker-secrets` (`285`), `worker-services` (`287`), `open-closed-managers` (`245`), `manager-channels` (`249`), `manager-spawn` (`251`), `manager-plain-questions` (`266`) — and `mergeSlice` copies only that slice's
+Saves never write the whole file. `ConfigSlice` is a union of exactly fifteen shapes — `workflows`,
+`rules`, `project-tags`, `skill-lists`, `task-routing` (`046`), `worker-model`, `worker-runtime` (`181`), `worker-image` (`262`), `worker-secrets` (`285`), `worker-services` (`287`), `worker-skip-plugins` (`279`), `open-closed-managers` (`245`), `manager-channels` (`249`), `manager-spawn` (`251`), `manager-plain-questions` (`266`) — and `mergeSlice` copies only that slice's
 fields onto the current config. The comment on it is explicit about why: **this separation is the
 reason `/workflows` saves can't clobber `/rules` assignments and vice versa, and widening any branch
 to write another's fields reintroduces that bug.** Adding a field means deciding which slice owns
-it, not appending to whichever save path is nearest.
+it, not appending to whichever save path is nearest. Each slice's type is re-exported from
+`contracts.ts` (`MaestroWorker*Slice` and the rest), the only types file the renderer and
+`shared/ipc.ts` may import.
 
-**`mergeSlice` has fourteen explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
+**`mergeSlice` has fifteen explicit `sliceType` tests and no `else`, on purpose** (`032`, `046`). It
 used to end in a catch-all `else` that happened to mean `project-tags`; that is a latent instance of
 exactly the clobbering bug the function's own header warns about, because the _next_ slice added
 would have silently inherited the previous one's write. `046`'s `task-routing` arm writes only
@@ -143,6 +145,7 @@ The card keeps its own channels; the hook adds no contract.
 | File                          | Role                                                                                                                                                                                                           |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/core/types.ts`           | The schema — every `MaestroConfigV3` type and slice.                                                                                                                                                           |
+| `src/core/contracts.ts`       | Renderer-safe re-exports of the slice types, plus the install contracts (`InstallStatus`, `InstallReport`; their `290` hook-delivery fields belong to `installing-maestro`).                                    |
 | `src/core/config-usable.ts`   | `maestroConfigRefusal(raw)` (`096`) — the one "is this existing file installable over" check (unparseable or not `version: 3`), shared by `installRuntime()` and `maestro-install.js` via `maestro-seed`. Pure; `readConfig` is unrelated and still treats those files as a read failure. |
 | `src/core/config.ts`          | `maestroJsonPath`, `readConfig`, `readJsonSafe`, `serializeConfig`, `writeConfig`, `mergeSlice`, `blankConfig`, `writeRuntimeVersion`, `resolveUseMaestroTasks`, `readAgentsAvailable`. (`resolveGates`/`DEFAULT_GATES` are gone; the reader is `resolveSkillLists` in `src/core/skill-lists.ts`.) |
 | `src/core/config-watch.ts`    | `watchConfigFile` — polls the raw `maestro.json` text (not `fs.watch`) and fires on any difference; main owns the one watcher and broadcasts to every window. |

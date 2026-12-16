@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.67"
-  last-update: dea02ebb9b1f41c199ce5531ad422f63d153e67e
+  version: "3.68"
+  last-update: adcdbb4c424b6d28147c5d84825c32c898c13a2e
 ---
 
 # Core ↔ plugin parity
@@ -103,7 +103,7 @@ callers is probably load-bearing for exactly that reason; check before deleting 
 
 `maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), and `192`: `skill-lists.ts`, so an edit to any of them reaches this bundle too), `maestro-skill-tags`,
 `maestro-report-defaults`, `maestro-project-tags`, `maestro-agent-project-tags`,
-`maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too; `193` adds `planPrLanding` and `PrLandingPlan` from `landing-pr.ts`, which imports `landing-guards.ts`, so the bundle also moves with that file; `collectSkillRefs` in `skill-availability.ts` now counts `pr_skill` as a skill reference; `226` adds `readJsonChecked`, `UnreadableFile` and the `unconfirmed`/`unconfirmedNote` report fields, so an edit there needs the rebuild too; `306` changes what the stale-reference check answers without renaming anything: inside the Bash sandbox (`isSandboxed`, which reads `SANDBOX_RUNTIME=1` from the environment at hook time, not the project's `sandbox.enabled`), a missing user `settings.json` is an `UnreadableFile` marked `hidden`, which leaves a plugin skill unconfirmed only when `installed_plugins.json` records that plugin at user scope (`SkillSources.userScopePlugins`), and `unconfirmedNote` then names an outside-the-sandbox re-check (`StaleRefsOptions.recheckCommand`; `maestro-stale-refs.cjs` relies on it). `readSkillSettings`, `readSkillSources` and `findStaleSkillRefs` only gained optional trailing arguments, so old callers still work, but a stale bundle keeps calling the hidden file absent; `309` exports `isSandboxed` itself, which three hand-written scripts require from this bundle inside a try/catch: `maestro-task-status.cjs` (`sandboxedNow`, behind its per-file rule for a hidden user settings file and the `user-settings` command), `maestro-sandbox-allow.cjs` and `maestro-worker-runtime.cjs` (`userSettingsHidden`). A stale bundle without the export throws inside that try/catch, so every caller silently reads "outside the sandbox", the pre-`309` behaviour; `312` adds `userConfigDirs`, `userSettingsFiles` and the `UserConfigDirs` type from the new `user-settings-files.ts` (`node:os`/`node:path` only): the one list of user settings files, which `maestro-sandbox-allow.cjs` (`--user-settings`) and `maestro-task-status.cjs` (`user-settings`) both require from this bundle with no try/catch, so a stale bundle without them fails those commands with a `TypeError` instead of degrading; `289` adds all of `protected-plugin.ts`, see the `289` bullet below), `maestro-agent-sync` (`031`),
+`maestro-agent-types`, `maestro-skill-availability` (`090`: seeds and the stale-reference check; `142` adds the disable decision, `skillDisabledReason`/`isSkillListed`/`readDisableRules`, which `discoverSkills` also imports, so an edit here changes the app's skill lists too; `193` adds `planPrLanding` and `PrLandingPlan` from `landing-pr.ts`, which imports `landing-guards.ts`, so the bundle also moves with that file; `collectSkillRefs` in `skill-availability.ts` now counts `pr_skill` as a skill reference; `226` adds `readJsonChecked`, `UnreadableFile` and the `unconfirmed`/`unconfirmedNote` report fields, so an edit there needs the rebuild too; `306` changes what the stale-reference check answers without renaming anything: inside the Bash sandbox (`isSandboxed`, which reads `SANDBOX_RUNTIME=1` from the environment at hook time, not the project's `sandbox.enabled`), a missing user `settings.json` is an `UnreadableFile` marked `hidden`, which leaves a plugin skill unconfirmed only when `installed_plugins.json` records that plugin at user scope (`SkillSources.userScopePlugins`), and `unconfirmedNote` then names an outside-the-sandbox re-check (`StaleRefsOptions.recheckCommand`; `maestro-stale-refs.cjs` relies on it). `readSkillSettings`, `readSkillSources` and `findStaleSkillRefs` only gained optional trailing arguments, so old callers still work, but a stale bundle keeps calling the hidden file absent; `309` exports `isSandboxed` itself, which three hand-written scripts require from this bundle inside a try/catch: `maestro-task-status.cjs` (`sandboxedNow`, behind its per-file rule for a hidden user settings file and the `user-settings` command), `maestro-sandbox-allow.cjs` and `maestro-worker-runtime.cjs` (`userSettingsHidden`). A stale bundle without the export throws inside that try/catch, so every caller silently reads "outside the sandbox", the pre-`309` behaviour; `312` adds `userConfigDirs`, `userSettingsFiles` and the `UserConfigDirs` type from the new `user-settings-files.ts` (`node:os`/`node:path` only): the one list of user settings files, which `maestro-sandbox-allow.cjs` (`--user-settings`) and `maestro-task-status.cjs` (`user-settings`) both require from this bundle with no try/catch, so a stale bundle without them fails those commands with a `TypeError` instead of degrading; `289` adds all of `protected-plugin.ts`, see the `289` bullet below; `290` adds `hook-delivery.ts`, see the `290` bullet), `maestro-agent-sync` (`031`),
 `maestro-handoff-defaults` (`033`), `maestro-workflow-spec` (`063`), `maestro-team-meeting`,
 `maestro-agent-fork`, `maestro-rule-move` (`081`), `maestro-skill-lists` (`089`: `resolveSkillLists`, behind both Step-1/end-skills scripts; `193` adds `prSkill`, `PR_LANDING_SKILL`, `BUILT_IN_LANDING_SKILLS` and `DEFAULT_PR_SKILL`) and `maestro-epic` (`084`: epics, the report
 inbox; `085`: cross-epic notes, adding `listEpicSummaries`, `checkNoteRoute`, `writeNote` and
@@ -559,6 +559,21 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   types). `maestro-sandbox-allow.cjs` and every excluded script (`maestro-task-status`, `-epic`,
   `-agent-forks`, `-render-orchestrator`) load it from their own folder; it is a copied asset, so a rename
   also breaks project copies until a re-install. The grep stays `0` on both.
+- `290`: three bundles grow (Maestro's hooks run only from files a sandboxed session cannot replace; the
+  rules are in `installing-maestro` and `workers-and-landing`'s container sub-concept).
+  `maestro-skill-availability` adds all of the new `hook-delivery.ts` (`hookDelivery`, `undeliveredHooks`,
+  `removeMaestroHooks`, `registersMaestroHooks`, `linkedWorktrees`, `oldFormWorktrees`, the `HookDelivery`
+  type). `maestro-install.js` requires them with no guard, so a stale bundle fails the install. The module
+  brings `hook-arbitration.ts`, `hook-registrations.ts`, `protected-plugin.ts` and `worktree-list.ts` into
+  the bundle; **`worktree-list.ts` imports `node:child_process`** (`execFileSync` of a read-only
+  `git worktree list`, on the isolation allow-list since `075`), so this bundle now requires that built-in.
+  `maestro-session` adds `containerRunsProjectHooks` (`hook-arbitration.ts`: `MAESTRO_WORKER_HOOKS=project`
+  makes every plugin copy stand down, called inside `pluginCopyStandsDown`) and `pluginBehindWarning`
+  (`runtime-version.ts`), which `maestro-session-heartbeat.js` destructures with no guard.
+  `maestro-worker-runtime` adds `containerSettingsCopy` and `containerProjectHooks` (`worker-runtime.ts`,
+  which now imports `hook-arbitration.ts` and `hook-registrations.ts`); the launcher calls
+  `rt.containerSettingsCopy`, so the `216` test covers it, and `containerSettingsOverride` gained an optional
+  third argument (old callers unchanged). The grep stays `0` on all three.
 - `285`: `maestro-worker-runtime` adds `CONTAINER_CREDENTIALS_DIR`, `CREDENTIALS_DIR_ENV`,
   `CREDENTIALS_DIR_PATTERNS`, `checkWorkerSecrets`, `parseWorkerSecrets`, `checkEnvFileText`,
   `launcherEnvNames`, `reservedEnvReason` and `protectedPathReason` (`worker-runtime.ts`: a Docker worker's
@@ -636,7 +651,8 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   that consume these bundles, and the _other_ staleness problem (delivery, not generation).
 - `installing-maestro`'s **hook arbitration** sub-concept — `projectOwnsHook` ships through the
   `maestro-session` bundle, so editing `hook-arbitration.ts` without re-running the build leaves the
-  plugin's hooks arbitrating with the old rule.
+  plugin's hooks arbitrating with the old rule. Since `290` `hook-arbitration.ts` also rides
+  `maestro-skill-availability` and `maestro-worker-runtime`, so an edit there regenerates all three.
 
 ## The approval guard and its bundle (`228`)
 

@@ -607,6 +607,28 @@
       "hash_seen": "e6728e0e18ed80286aa152fbbec9d115eb218026b04295f12b747d73b1f24d9c"
     },
     {
+      "_key": "287d069ff6b02821f0b715ea47e23fe6",
+      "purpose": "Builds the container's copy of the project's settings.json (290): drops the read block and Maestro's own hook registrations, whose git rev-parse form would run the writable task worktree's .claude/scripts, and keeps the project's other hooks. Null when nothing changes or the text is not a JSON object, so the original is mounted as it is.",
+      "inputs": [
+        "text: the project's settings.json text"
+      ],
+      "outputs": [
+        "the filtered settings text, or null"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "settings-filter",
+        "hook-delivery",
+        "read-only-hooks"
+      ],
+      "sig_seen": "function containerSettingsCopy(text: string): string | null",
+      "hash_seen": "b3ebe06b9312648bae89af9df3db88ed4ccb60325362d179a31908e6cb6eb0fd"
+    },
+    {
       "_key": "287eb9f5722e2aa147dc1214a56a6c72",
       "purpose": "Collects the inputs the worker image tag is hashed from (layout, base, plugins, toolchain, npm packages and, only when set, the dockerfile fragment), so a missing image can name what changed.",
       "inputs": [
@@ -995,6 +1017,25 @@
       "hash_seen": "aab1c8ca9591fc7ceb620838bad5d2a50eeee1ab23c11c5a19f5c11236c959d6"
     },
     {
+      "_key": "4312a68e4cec1039917891014ba9cd34",
+      "purpose": "Returns the settings object without permissions.blockReadsOutsideWorkingDirectories, or null when it does not carry that key (186): a true from any settings scope wins, so the key must be absent from every file the container reads.",
+      "inputs": [
+        "settings: a parsed settings object"
+      ],
+      "outputs": [
+        "the settings without the read block, or null when there was none"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "settings-filter",
+        "read-block"
+      ],
+      "sig_seen": "function withoutReadBlock(settings: Record<string, unknown>): Record<string, unknown> | null",
+      "hash_seen": "7942b7f255b4d12cc7414a36199d141dd27778f146482580cd82b87724df391f"
+    },
+    {
       "_key": "452529a11ede506fc5daedb367e24f5f",
       "purpose": "Produces the ordered step text a worker follows in its merge turn, with a separate host-worker variant that detaches HEAD and advances the branch.",
       "inputs": [
@@ -1283,7 +1324,7 @@
     },
     {
       "_key": "5937bdf327a7981485441570700b82d4",
-      "purpose": "Derives the sorted, de-duplicated list of environment variable names the launcher itself sets, by reading the real docker argument builders with every optional part enabled.",
+      "purpose": "Derives the sorted, de-duplicated list of environment variable names the launcher itself sets, by reading the real docker argument builders with every optional part enabled (projectHooks included, so MAESTRO_WORKER_HOOKS is reserved too).",
       "inputs": [],
       "outputs": [
         "sorted unique env variable names set by the launcher's agent, prepare and install docker run arguments"
@@ -1297,7 +1338,7 @@
         "reserved-names"
       ],
       "sig_seen": "function launcherEnvNames(): string[]",
-      "hash_seen": "8710865a81d2a129809fc3efe78bb8f14898f6ddc91996ec8bf5f417be53e66c"
+      "hash_seen": "03e95e1361375787b19e6d39aed755a2d041850f1c2ef8fba59732fb3e6bd92b"
     },
     {
       "_key": "59be4d37cf742d0e41b70674cb24a9cc",
@@ -1490,6 +1531,24 @@
       ],
       "sig_seen": "export interface MountInput {",
       "hash_seen": "f0aa1fc92f9b3a06cb9b95366d3badfdab029e1ed0c55a452f8ef71328e770be"
+    },
+    {
+      "_key": "6682a8352a2a557e4bcc4bcc907a4d14",
+      "purpose": "Serialises a settings object the way every container settings copy is written: two-space JSON with a trailing newline.",
+      "inputs": [
+        "settings: a settings object"
+      ],
+      "outputs": [
+        "the JSON text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "settings-filter"
+      ],
+      "sig_seen": "function settingsText(settings: Record<string, unknown>): string",
+      "hash_seen": "69d41c078c79642ea02393001b7a0a034d8de0acf409bfe83a5f5f13c5887490"
     },
     {
       "_key": "6778378d14a49b316e25ffeef7495001",
@@ -2103,6 +2162,27 @@
       ],
       "sig_seen": "function locallyModifiedPaths(git: GitRunner, top: string): string[] | null",
       "hash_seen": "2724a3fde0b7ef0f3bd373b72593c5ae88fabda47370968f2e8de726be719ded"
+    },
+    {
+      "_key": "8688e28bb0ef7be9cf53ad7f78b54b3c",
+      "purpose": "Builds the --settings JSON a containerized claude starts with: sandbox off (184), the task worktree as an additional directory (186), the herdr state hooks (217), the host status line (283) and, when given the main checkout (290), Maestro's own hooks by absolute read-only path.",
+      "inputs": [
+        "worktreePath: the task worktree, or null",
+        "statusLine: the host user's status line, or null",
+        "projectHooksRoot: the main checkout whose read-only scripts run Maestro's hooks, or null"
+      ],
+      "outputs": [
+        "the settings JSON string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "settings-override",
+        "hook-delivery"
+      ],
+      "sig_seen": "function containerSettingsOverride(worktreePath: string | null, statusLine: StatusLineSetting | null = null, projectHooksRoot: string | null = null): string",
+      "hash_seen": "e650623b070a66dbbe5f4f539b86aa6b8289d4a56aba2ee2793063025bcf0c9f"
     },
     {
       "_key": "870bca8ce0b53292cd39781ba2a586b3",
@@ -2779,7 +2859,7 @@
     },
     {
       "_key": "b4c0b9f1e56ecaa8a0a8a7161bc14296",
-      "purpose": "Carries everything needed to build the worker's docker run argument list, including the tag, mounts, git identity, resume id, code mode, env file and compose services.",
+      "purpose": "Carries everything needed to build the worker's docker run argument list: the tag, mounts, git identity, base commit, resume id, code mode, env file, credentials variables, compose services, the host status line (283) and projectHooks (290), which registers Maestro's hooks from the read-only checkout and sets MAESTRO_WORKER_HOOKS=project.",
       "inputs": [
         "tag: image tag",
         "name: container name",
@@ -2787,7 +2867,9 @@
         "mounts: Mount list",
         "envFile: checked host path passed as --env-file",
         "credentialsEnv: variable-to-file pairs under the credentials mount",
-        "services: started compose project, network and service names"
+        "services: started compose project, network and service names",
+        "statusLine: the host user's status line",
+        "projectHooks: run Maestro's hooks from the read-only project copies"
       ],
       "outputs": [],
       "cross_concept_refs": [],
@@ -2798,7 +2880,7 @@
         "launch"
       ],
       "sig_seen": "export interface RunArgsInput {",
-      "hash_seen": "a3500b0225b88247bc6ef9e28a4eddf6aa1bd1e95ef7a055207c2e75120e3fd7"
+      "hash_seen": "3a97122a0c613a8aea966dce2a606808ef0888f3d816640885b18d018d5f9dce"
     },
     {
       "_key": "b4f90498a1a8bfd4f961b76356a9b183",
@@ -3456,6 +3538,27 @@
       "hash_seen": "c8c93204dc00788451ab7b2d618b4627386d5050ceb3360f1f17d8202226fdd0"
     },
     {
+      "_key": "e8a17a21cdf4864e8716908d210559cc",
+      "purpose": "Builds Maestro's hook registrations for a container session (290): every HOOK_REGISTRATIONS entry run as node with the absolute path of the main checkout's .claude/scripts copy, which the container mounts read-only, grouped by hook event.",
+      "inputs": [
+        "repoRoot: the main checkout's path inside the container"
+      ],
+      "outputs": [
+        "hook entries keyed by event"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worker-container",
+        "hook-delivery",
+        "read-only-hooks"
+      ],
+      "sig_seen": "function containerProjectHooks(repoRoot: string): Record<string, unknown[]>",
+      "hash_seen": "09fa759c461f5a65afe90c22c93331acdbf9060dee57ba527899a4dc2e942f1a"
+    },
+    {
       "_key": "e934ba4818e45297398af386b9244c9a",
       "purpose": "Names the locally modified tracked files that merging the branch would overwrite (changed on the branch since its merge base and changed locally), minus the excepted paths, before git refuses the merge itself; null when git cannot answer.",
       "inputs": [
@@ -3917,7 +4020,7 @@
     },
     {
       "_key": "f89c7996d84a22f3781b65dbfc254a15",
-      "purpose": "Assembles the docker run arguments for a worker container: the token as a bare -e name, guardrails off, git config overrides, Code Mode, approvals, base commit, state-file and pnpm-store env, the branch and worktree env for the reference guard, git identity, the credentials variables and --env-file by path (285), and (287) the services network, compose-project label and MAESTRO_WORKER_SERVICES, then the mounts and the claude command. A resumed run gets --resume and no task prompt.",
+      "purpose": "Assembles the docker run arguments for a worker container: the token as a bare -e name, guardrails off, git config overrides, Code Mode, MAESTRO_WORKER_HOOKS=project when projectHooks is set (290), approvals, base commit, state-file and pnpm-store env, the branch and worktree env for the reference guard, git identity, the credentials variables and --env-file by path (285), and (287) the services network, compose-project label and MAESTRO_WORKER_SERVICES, then the mounts and the claude command with its settings override. A resumed run gets --resume and no task prompt.",
       "inputs": [
         "o: RunArgsInput"
       ],
@@ -3932,7 +4035,7 @@
         "worker-services"
       ],
       "sig_seen": "function workerRunArgs(o: RunArgsInput): string[]",
-      "hash_seen": "b061cbf5830091f6fb15cca33a9ef056bfd6dbb6e7465e8eea55519daa0ff5e3"
+      "hash_seen": "10033de066b1a96f9dd20f7967fdc7c5029ec9af0ab8c108ad78f9b5a1295c67"
     },
     {
       "_key": "f9494f081c67c1a29d6c1ba5f8afa1ae",
@@ -4087,6 +4190,10 @@
       "reason": "workerMounts calls moduleMounts so the worker's node_modules folders are mounted after the worktree, and land over the host's own node_modules."
     },
     {
+      "_key": "0207021d6c525ad30e44b083b574cd0f",
+      "reason": "Takes every launch input as one RunArgsInput object."
+    },
+    {
       "_key": "026dd7ec46a36b139c3e570e2123b7c3",
       "reason": "Types the steps array that collects the ordered commands the host or the skill will run, so each added step keeps its kind, command, paths and flags."
     },
@@ -4129,6 +4236,10 @@
     {
       "_key": "0781616a03d974215b3e20ae30ef3a00",
       "reason": "unwritablePaths calls writable on the file, or on its folder, to check whether git could rewrite that path in this process."
+    },
+    {
+      "_key": "082055b5d4ff7220e5d4252d23174fc3",
+      "reason": "Runs the real agent argument builder with every option on to read the names it sets."
     },
     {
       "_key": "0851763772ba34f6f68a21e6e030e8ea",
@@ -4189,6 +4300,10 @@
     {
       "_key": "0e091cb6e1a92a69f7d650007139a825",
       "reason": "resolveVerifyCommand reads the package.json scripts through readScripts only when the project's maestro.json names no verify command."
+    },
+    {
+      "_key": "0e94c9caaf04c06899fac4bb0235266b",
+      "reason": "Turns each mount into a -v argument."
     },
     {
       "_key": "0ed29b22cef48552ce145ff90907349d",
@@ -4259,6 +4374,10 @@
       "reason": "stopWorkerServices takes the injected DockerRun runner as its docker parameter type."
     },
     {
+      "_key": "14a900132c738153d1f201bc7572ab74",
+      "reason": "Seeds the override's hooks with the herdr state hooks every container session gets."
+    },
+    {
       "_key": "15056bfc020455f52e97be36af552c41",
       "reason": "Declares the options carrying the project prefix and tracked git hook folders used when matching paths."
     },
@@ -4285,6 +4404,10 @@
     {
       "_key": "176c486d580b2c8b51a3807e273caea9",
       "reason": "Runs the launcher's prune subcommand with build-cache and JSON flags, and waits for its result before the output is split."
+    },
+    {
+      "_key": "1928ea68c23d3091b72e799ba7691bb4",
+      "reason": "Finds the kept-conversation folder so the herdr state file env points inside it when it is mounted."
     },
     {
       "_key": "192977043c86876405f083f50bd40616",
@@ -4443,6 +4566,10 @@
       "reason": "Declares the options type that supplies the clock, liveness check, timeouts, lock kind and the optional pid."
     },
     {
+      "_key": "28ebc1d948e66c674db8f5449b84dcc7",
+      "reason": "Derives the task's own branch so the reference-transaction guard lets the worker move only that one."
+    },
+    {
       "_key": "290c4e63de5cf9550d66098cf2315904",
       "reason": "gatherImageSpec uses pluginParts to group the pinned plugins by marketplace, so each marketplace entry is looked up once."
     },
@@ -4469,6 +4596,10 @@
     {
       "_key": "2d4374f5b2d2c97a2213577e2e024d55",
       "reason": "Defines the held predicate that tells whether a path is a never-commit file, which resetHeld and the later filters use."
+    },
+    {
+      "_key": "2da0b661051cf5ee8c6f3f03c2e8fa5c",
+      "reason": "Starts the copy from the settings without the read block when there is one."
     },
     {
       "_key": "2dce7ebdd4f41991ca77cf6d6f410e08",
@@ -4549,6 +4680,10 @@
     {
       "_key": "33f191279f8450893147309f64040be5",
       "reason": "workerRuntimeView reads manager approval routing through resolveApprovalsInManager."
+    },
+    {
+      "_key": "33f48659efb947ace9796f166a056403",
+      "reason": "Builds probe mounts for every optional mount target so their env vars are emitted."
     },
     {
       "_key": "342ebbd2381c0fbe81a9d027d799e191",
@@ -4671,8 +4806,16 @@
       "reason": "Supplies the explanation for a missing origin HEAD, so the failure tells the user what is unset."
     },
     {
+      "_key": "41d1b2586e75f5220e664b195e73dac2",
+      "reason": "Serialises the filtered copy in the shared settings text format."
+    },
+    {
       "_key": "421f9b31d3c71d841d0f6290fd9822cb",
       "reason": "launcherEnvNames calls workerPrepareArgs to include the prepare step's docker argument variable names."
+    },
+    {
+      "_key": "426897833388898054e74be270018d90",
+      "reason": "Part of removing from the copy every hook whose command names one of Maestro's own hook scripts."
     },
     {
       "_key": "42d51e35aec4ea246a32c78e8459824b",
@@ -4703,8 +4846,16 @@
       "reason": "gatherImageSpec takes the plugins enabled in the user's own settings as the user plugins that the worker session also loads."
     },
     {
+      "_key": "44a93116a4dd445cf5e03e66deeb0b95",
+      "reason": "Names the container after the worker, with unsafe characters replaced."
+    },
+    {
       "_key": "452fdf3f049dc6a36fa7e8d595812cb6",
       "reason": "closeWorkerPane reads the task tracker to confirm the worker's task is recorded as merged."
+    },
+    {
+      "_key": "453b024d7742d2b518e3a6839098ae43",
+      "reason": "Checks that permissions is a plain object before looking for the read-block key."
     },
     {
       "_key": "45a6c16eece1660e4db9732d1e1906d1",
@@ -4773,6 +4924,10 @@
     {
       "_key": "4b85cefb3f445ec3d8d7ad4760c408f0",
       "reason": "checkWorkerSecrets calls parseWorkerSecrets first to validate the shape and paths of the settings."
+    },
+    {
+      "_key": "4c836640d92dde0f153649363789b428",
+      "reason": "Computes the task worktree path for the env var that redirects refused writes to the read-only checkout."
     },
     {
       "_key": "4cde3b03f1bb02290d28a9605e7e6f12",
@@ -4867,6 +5022,10 @@
       "reason": "Declares the input type; the raw stop value is the one that gets normalized."
     },
     {
+      "_key": "5538641510c6c454cfa20f6fed1d71ef",
+      "reason": "Returns null for text that parses to anything but a JSON object, so the original is mounted unchanged."
+    },
+    {
       "_key": "555a78b6bcf4468458e58c591971b1e8",
       "reason": "Compares the recorded test commit with the branch tip, allowing an abbreviated commit, so the test is only trusted for this exact code."
     },
@@ -4917,6 +5076,10 @@
     {
       "_key": "59f8cc8574c75b3499133a3be30890f2",
       "reason": "dockerfileFor re-validates the toolchain's extra apt, Rust and Node values through parseWorkerImage before writing them into the Dockerfile."
+    },
+    {
+      "_key": "5aa790f146367d48edd43d7b434857dc",
+      "reason": "Reads the -e names off the agent's docker run arguments."
     },
     {
       "_key": "5ac54870eda74e28c83cb2b9559199c8",
@@ -5147,6 +5310,10 @@
       "reason": "Stops a second question at the same commit when the user already answered, except when the earlier answer was a rejection and the reason is user-approval, so a worker may ask again."
     },
     {
+      "_key": "6dfa21dfb588c8739b6cf81f6bd9b6b0",
+      "reason": "Reads the -e names off the install step's docker run arguments."
+    },
+    {
       "_key": "6ed066b565e25f6bb4481a343ea94055",
       "reason": "Lists paths the checkout cannot write, so any step that touches them is marked SANDBOX-BLOCKED in the report."
     },
@@ -5239,6 +5406,10 @@
       "reason": "otherWorkerOnPane lists the epics to scan for a worker recorded on the pane."
     },
     {
+      "_key": "7947096e6e90bb9f93a164581fd30411",
+      "reason": "Runs the real install argument builder so its env names are reserved too."
+    },
+    {
       "_key": "79e1d7f550da7717319dfa5013d4e0d7",
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
@@ -5273,6 +5444,10 @@
     {
       "_key": "7cc21ac9652127a24fbe37d01d3dd0f5",
       "reason": "startWorkerServices resolves the compose files from the main checkout only."
+    },
+    {
+      "_key": "7d18208d19b7b124bcab0442e1970e20",
+      "reason": "Appends Maestro's hooks by absolute read-only path when the launcher passes the main checkout."
     },
     {
       "_key": "7dbc2bb9cac7b0492b450ad77ce7d747",
@@ -5373,6 +5548,10 @@
     {
       "_key": "847abae4a48dbad10cba9a98d648b727",
       "reason": "Mounts the kept-conversation folder at its container path."
+    },
+    {
+      "_key": "849151725e8f3d8b685913fab8a2bf52",
+      "reason": "Includes the kept-conversation folder among the probe mounts so the herdr state env is emitted."
     },
     {
       "_key": "84e47fb012c7887b34b849f8dbb1bc11",
@@ -5495,6 +5674,10 @@
       "reason": "closeReport formats the CloseResult it is given."
     },
     {
+      "_key": "95401aa5f4dbfc5bddc9e383d835b934",
+      "reason": "Part of removing from the copy every hook whose command names one of Maestro's own hook scripts."
+    },
+    {
       "_key": "95565c34f7914fd9719431bce018f554",
       "reason": "parseWorkerServices is declared to return the WorkerServicesParse result type."
     },
@@ -5525,6 +5708,10 @@
     {
       "_key": "990af0a39939c38b9422e5be51735dbf",
       "reason": "Confirms the candidate SHA is reachable from the task branch, so a commit that is only on the default branch cannot pass the branch path."
+    },
+    {
+      "_key": "9995cbbeb5cb60e263895471e0e681c8",
+      "reason": "Builds the --settings override, passing the main checkout when Maestro's hooks run from the read-only project copies."
     },
     {
       "_key": "9997baadf719549a72c1db2e3413da0c",
@@ -5815,6 +6002,10 @@
       "reason": "Checks first, before any repair, whether the checkout differs from the snapshot at all; a clean result returns early."
     },
     {
+      "_key": "bb6db8d07c9b6a7e1a54d417cef9d0d2",
+      "reason": "Passes the task worktree to the settings override as an additional working directory."
+    },
+    {
       "_key": "bc1fc767a0b9efd2616d1d51dd6b8720",
       "reason": "Returns the CheckoutSnapshot compared after a failed merge."
     },
@@ -5995,6 +6186,10 @@
       "reason": "protectedPathReason resolves each registered worktree through realOr before the containment test."
     },
     {
+      "_key": "cc5ba931d5ab562ef35f987771f9e7e1",
+      "reason": "Reads the -e names off the prepare step's docker run arguments."
+    },
+    {
       "_key": "ccaa7912a86c923c84ffb218c001fc25",
       "reason": "runEpicBoundary calls mainCheckoutRoot so that the config and task tracker are read from the main checkout, not from a worktree."
     },
@@ -6061,6 +6256,10 @@
     {
       "_key": "d29b73720d2a17a5f7308b03fde7edd9",
       "reason": "planMerge calls compareWithBranch to decide whether each dirty file matches the branch's copy (restore) or differs (set-aside)."
+    },
+    {
+      "_key": "d2c04a165c0d59a0088ff0c8fe409581",
+      "reason": "Writes a copy also when only the read block changed, even with no Maestro hook removed."
     },
     {
       "_key": "d35d508dc88031ebd1e69327fb4c46b5",
@@ -6131,6 +6330,10 @@
       "reason": "gatherImageSpec applies the worker image setting on top of the detected toolchain."
     },
     {
+      "_key": "d9c64f08cba5b72bb771370ff2bd22c7",
+      "reason": "Adds the git config overrides that turn off age-based worktree pruning in the container."
+    },
+    {
       "_key": "da2e1450198592c96a33d622e08bd3a8",
       "reason": "Computes the set of paths the rebase would rewrite; a null result means that set could not be read, so the check reports unreadable."
     },
@@ -6149,6 +6352,10 @@
     {
       "_key": "dc428eb3ad45ac6f4d4529eda1e87d5e",
       "reason": "Finds the main checkout root from the project root; the task worktree path is computed from it."
+    },
+    {
+      "_key": "dc6ef3cb363e8d71efec3cb0fdbf9579",
+      "reason": "Runs the real prepare argument builder so its env names are reserved too."
     },
     {
       "_key": "dd4e45394018c5f0aa0659adafdc19c4",
@@ -6285,6 +6492,10 @@
     {
       "_key": "f0033067a8220d205a32794a2a3ea3e0",
       "reason": "checkWorkerServices calls isJsonObject to check the top-level networks or volumes object."
+    },
+    {
+      "_key": "f008a4a030bb7627211cbadc07423ad3",
+      "reason": "Takes the host user's status line in the shape Claude Code settings expect."
     },
     {
       "_key": "f02754a257f6147476c5abffb26c3329",

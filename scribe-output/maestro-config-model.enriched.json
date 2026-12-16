@@ -135,7 +135,7 @@
     },
     {
       "_key": "22361e4fdd4574f3ef23a3caa44033bb",
-      "purpose": "Copies only the fields of one ConfigSlice onto the current config and re-stamps version 3: fourteen explicit sliceType arms with no else, so a forgotten slice is a no-op rather than a write to another slice's fields (287 adds worker-services: trimmed names kept, an empty list deletes the key).",
+      "purpose": "Copies only the fields of one ConfigSlice onto the current config and re-stamps version 3: fifteen explicit sliceType arms with no else, so a forgotten slice is a no-op rather than a write to another slice's fields (287 worker-services and 279 worker-skip-plugins: trimmed, de-duplicated names kept, an empty list deletes the key).",
       "inputs": [
         "current: the config read from disk",
         "input: one ConfigSlice"
@@ -151,7 +151,7 @@
         "invariant"
       ],
       "sig_seen": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
-      "hash_seen": "249675a98f2c65cc5e5796d62549df727f41759ffe967c83934115e592282f82"
+      "hash_seen": "cbd3be578231bb62f1f3d04d6d39eed1acbd515e71237674fdd3e63379ce897e"
     },
     {
       "_key": "2a9693f18900ba716aed47a74ba019fe",
@@ -225,6 +225,22 @@
       ],
       "sig_seen": "export interface SessionLogHandoffIssue {",
       "hash_seen": "d98134f2f814d9bdb2df39ae01a76af0d9c3e4562c35c50da6bcf69254a1d065"
+    },
+    {
+      "_key": "3d243127b1fd81367e4a7242070c8ee8",
+      "purpose": "Save payload of the worker-skip-plugins slice (279): writes only worker_skip_plugins; the caller validates it with parseWorkerSkipPlugins first, and an empty list removes the key.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "slice-merge",
+        "schema"
+      ],
+      "sig_seen": "export interface MaestroWorkerSkipPluginsSlice {",
+      "hash_seen": "18a62be62cae80633837093175b1af80f8e742b45853e83da7ed2390eae5f446"
     },
     {
       "_key": "3ddbd36740984006cb58c7780f94399f",
@@ -308,7 +324,7 @@
     },
     {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
-      "purpose": "The schema of .claude/maestro.json: workflows, rules, skill lists and every project setting, including the Docker worker keys worker_image (with the 286 dockerfile fragment path), worker_env_file, worker_credentials and worker_services (287).",
+      "purpose": "The schema of .claude/maestro.json: workflows, rules, skill lists and every project setting, including the Docker worker keys worker_image (with the 286 dockerfile fragment path), worker_env_file, worker_credentials, worker_services (287) and worker_skip_plugins (279, read and validated only by parseWorkerSkipPlugins).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -320,7 +336,22 @@
         "maestro-json"
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
-      "hash_seen": "84b50f897226da7f01836302d650589b07f51c7322b7a47551c9a337a907bbc6"
+      "hash_seen": "d19c97e7fe5591783fe0760caac5871b456f5edda64ee9c821b487d186adf33c"
+    },
+    {
+      "_key": "4e683b8077ad1b50861c0c292e498844",
+      "purpose": "A project's install state as the app reads it: whether the orchestrator skill, scripts and config exist, which runtime files and hooks are missing or out of date, the shipped and installed runtime digests, stale and appBehind, unreadable settings, and (290) whether the protected plugin delivers the hooks, with hooksWhy when it does not.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "schema"
+      ],
+      "sig_seen": "export interface InstallStatus {",
+      "hash_seen": "542601656650cb2ee3310bbb256f1e93e8d773493fc12523ee843370d0409252"
     },
     {
       "_key": "4fb10ab20b00101756439720563f711e",
@@ -950,16 +981,18 @@
     },
     {
       "_key": "e3f6cea43c407330fcd6b1618433cb57",
-      "purpose": "What an install changed on disk: the orchestrator skill action, scripts written, hooks added and removed, retired scripts deleted, the stamped runtime version, first-install seeding, list seeding, sync summaries, config issues, and a configRefusal when an existing maestro.json is unusable (then nothing is written).",
+      "purpose": "What an install changed on disk: the orchestrator skill action, scripts written, hooks added and removed, retired scripts deleted, the 290 hook fields (hooksProtected, hooksWhy, hooksMigrated, oldFormWorktrees), the stamped runtime version, first-install seeding, list seeding, sync summaries, config issues, and a configRefusal when an existing maestro.json is unusable (then nothing is written).",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
       "document_ref": null,
       "tags": [
         "seed"
       ],
       "sig_seen": "export interface InstallReport {",
-      "hash_seen": "c9e542ec4a7ff61cf2cb68a72eefcecc146b9b0bfbfc989962b5f13d3cafa0cd"
+      "hash_seen": "803b788a9149408aadfde1ca39ab116f23dc04526679c38f51c9e88b851bb204"
     },
     {
       "_key": "eaf0e5c5a11d7cd0c293971397f0cbc8",
@@ -981,7 +1014,7 @@
     },
     {
       "_key": "eb989359b956bcd0861ef264e58bdf29",
-      "purpose": "The union of the fourteen slice shapes a config:save may write, each tagged by sliceType; reports and handoffs deliberately have no member.",
+      "purpose": "The union of the fifteen slice shapes a config:save may write, each tagged by sliceType and defined once so the config merge and the renderer's SaveInput cannot drift; reports and handoffs deliberately have no member.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
@@ -992,7 +1025,7 @@
         "invariant"
       ],
       "sig_seen": "export type ConfigSlice =",
-      "hash_seen": "6e065456addae4022a364068b2455946a800cf8bb52d5370840881256c09544e"
+      "hash_seen": "5a0dcd07cd306cbbe1f6222753649de790875b1e25023b38a3ec08a6a6a7deae"
     },
     {
       "_key": "ed5ef882f73bfa4c601423309c3e3ce1",
@@ -1158,6 +1191,10 @@
       "reason": "Normalises the auto-spawn flag so only true is stored."
     },
     {
+      "_key": "412a8de044d3af8317c87e10e56f42f3",
+      "reason": "The manager-channels arm reads the slice's value through resolveManagerChannels so only a true value is stored and off removes the key."
+    },
+    {
       "_key": "44f5cfbcf787a23846f26f417fc1ea0c",
       "reason": "Resolves the file to read."
     },
@@ -1184,6 +1221,10 @@
     {
       "_key": "5138cc6525ac691996a606e1c1ce78a9",
       "reason": "Resolves the file to write."
+    },
+    {
+      "_key": "52c7b91b0d486bd0002d137cdbf6bd70",
+      "reason": "The open-closed-managers arm types the config it hands to a resolver as MaestroConfigV3."
     },
     {
       "_key": "5355225d423fa31cd83b70f46d6b1c50",
@@ -1266,6 +1307,10 @@
       "reason": "Reads open_closed_managers from the config it is given."
     },
     {
+      "_key": "94c39f33309c4af7755a247e61f84eef",
+      "reason": "The manager-plain-questions arm types the config it hands to its resolver as MaestroConfigV3."
+    },
+    {
       "_key": "9547914a34b5d07c108e46653781aafd",
       "reason": "Takes and returns the whole config."
     },
@@ -1274,8 +1319,16 @@
       "reason": "The open-closed-managers arm builds a minimal MaestroConfigV3 for the mode reader."
     },
     {
+      "_key": "9aee3197221b342fb652f06306cfa909",
+      "reason": "The manager-channels arm types the config it hands to its resolver as MaestroConfigV3."
+    },
+    {
       "_key": "9be22bd710715282c20993769c0c6a75",
       "reason": "Accumulates the issues it finds in a ConfigIssue list."
+    },
+    {
+      "_key": "9cc49d87e1642a451ec31d2d84ba36ca",
+      "reason": "The open-closed-managers arm normalises the mode through resolveOpenClosedManagers so ask, the default, is stored as absence."
     },
     {
       "_key": "9e030b2f098ceb6dc8765135df53acd2",
@@ -1306,6 +1359,10 @@
       "reason": "The duplicate-agent check is the only check the aggregate runs."
     },
     {
+      "_key": "ac4fba8d90acc474f651e0a361c0f835",
+      "reason": "The open-closed-managers arm types the config it hands to a resolver as MaestroConfigV3."
+    },
+    {
       "_key": "ae3291c07503bfb10ede082b63a2a2be",
       "reason": "Applies the saved rule assignments."
     },
@@ -1314,8 +1371,20 @@
       "reason": "Reads open_closed_managers_always from the config it is given."
     },
     {
+      "_key": "b0071e7a6bc867653f553d5cf46fa00b",
+      "reason": "The manager-plain-questions arm reads the slice's value through resolveManagerPlainQuestions so off removes the key."
+    },
+    {
+      "_key": "b101df54dda0659f29189d1b831a3977",
+      "reason": "The open-closed-managers arm cleans the always-list through resolveOpenClosedManagersAlways so an empty list removes the key."
+    },
+    {
       "_key": "b1cd4a972fbd961834ab21a0e199ecc1",
       "reason": "Normalizes namespaced and bare agent spellings so they compare equal."
+    },
+    {
+      "_key": "b8d09a5974003986380e0d17e7466674",
+      "reason": "The manager-spawn arm types the config it hands to its resolvers as MaestroConfigV3."
     },
     {
       "_key": "bc5e96375401f29d84f9b4bb110ae3e9",
@@ -1344,6 +1413,10 @@
     {
       "_key": "cad61f544dece832fa5cf4612bc5b28f",
       "reason": "Writes the config back with only runtimeVersion changed."
+    },
+    {
+      "_key": "d29d1a0a8f633e8d6769d1811522704c",
+      "reason": "The manager-spawn arm clamps the worker cap through resolveMaxParallelWorkers so the default of 5 is stored as absence."
     },
     {
       "_key": "d2d6b778b7859dbe67131214ee01cdf4",
@@ -1380,6 +1453,10 @@
     {
       "_key": "e73ba1bde2cb800db96ae2ea8e0a1a1c",
       "reason": "Returns the duplicate-agent-type issues."
+    },
+    {
+      "_key": "ecb7ba6b90e73dc45a661130ca4aae70",
+      "reason": "The manager-spawn arm reads auto-spawn through resolveAutoSpawnWorkers so off, the default, removes the key."
     },
     {
       "_key": "ef6c797c6b8fcd4e8a4273e03824822d",
