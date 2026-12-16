@@ -300,6 +300,115 @@
       "topic": "handoff payload after review fix",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+        "session": "containerized-workers-289"
+      },
+      "at": "2026-12-15T22:49:15.888Z",
+      "description": "Test and review FAILed across rounds 3-6 on one class: a pinned git run reached a program or file a session controls (command-line config, repo alias and program keys, a refusal throwing out of spawnSync, the scratch folder in a session-writable temp, a link parent followed). Each round fixed one instance, not the class; an allowlist-first design up front would have saved about 4 loop-backs.",
+      "evidence": "channels task-289 defect-classes.md rounds 3-6; reviewer FAIL x4; test FAIL rounds 2-6",
+      "topic": "same-class repeat in guard hardening",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "worker",
+        "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+        "session": "containerized-workers-289"
+      },
+      "at": "2026-12-15T22:49:23.056Z",
+      "description": "A QA probe assumed os.tmpdir() lies under the sandbox temp root; it passed in the sandbox and failed in the user's unsandboxed run (95 of 96). Success paths that need a non-sandbox folder could only be proven by the user, which also hid this environment-bound probe until the end.",
+      "evidence": "user run: pinned-refusal-289.test.ts line 662 expected undefined, got the per-user T folder",
+      "topic": "sandbox-only tests assumed sandbox paths",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "worker",
+        "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+        "session": "containerized-workers-289"
+      },
+      "at": "2026-12-15T22:49:23.110Z",
+      "description": "code-graph skills stamp exits 9 (EPERM) on .claude/skills in a worktree sandbox; the scribe applied the printed version lines by hand, and the tool allows only minor or major bumps, forcing extra bumps on a one-line edit.",
+      "evidence": "scribe: skills stamp exit 9 EPERM for 5 skills; guard-design 2.9 to 2.10, installing-maestro 3.33 to 3.34",
+      "topic": "skills stamp EPERM in sandbox",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p026",
+      "source": {
+        "kind": "worker",
+        "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+        "session": "containerized-workers-289"
+      },
+      "at": "2026-12-15T22:49:23.163Z",
+      "description": "The scribe found published plugin-doc gaps (sandbox.md run-user fallback, herdr full escape) after the review passed, forcing a backend loop-back and a re-review.",
+      "evidence": "scribe HANDOFF PARTIAL: a code change or published plugin doc the scribe may not make",
+      "topic": "plugin-doc gap found after review",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p027",
+      "source": {
+        "kind": "worker",
+        "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
+        "session": "containerized-workers-289"
+      },
+      "at": "2026-12-15T22:49:23.216Z",
+      "description": "After refresh:runtime, the worktree's maestro-epic.cjs differs from the installed plugin copy, so the approval guard refuses it; the worker had to use the main checkout's copy (user-approved) for post-mortem, report and approval checks. Any plugin task that changes maestro-epic.cjs will hit this.",
+      "evidence": "PreToolUse approval guard: maestro-epic.cjs is not byte-identical to the shipped maestro-epic.cjs",
+      "topic": "refreshed epic script refused by guard",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p028",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-15T22:55:28.873Z",
+      "description": "After a pnpm refresh:runtime in a host worker's worktree, the guard refused the worktree's approval-check (the only sandbox-exempt form) and the main-checkout copy ran sandboxed and read no record; the user had to run approval-check by ! (reported by 289 as an addition to p027)",
+      "evidence": "inbox r236 (289 done report)",
+      "topic": "verify inside host-worker sandbox",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p029",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-15T23:01:38.611Z",
+      "description": "289's commit approval request r238 named a full sha that does not exist (44237605ddec2c4b0f...); only the first 12 characters matched the real HEAD 44237605ddec7fa5.... The request was not escalated and the worker was asked to resend from git rev-parse HEAD",
+      "evidence": "inbox r238; git -C maestro-task-289 rev-parse HEAD",
+      "topic": "approval request names wrong commit",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p030",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-5b912015"
+      },
+      "at": "2026-12-15T23:30:39.815Z",
+      "description": "289 reached its merge turn with a gate regression (gates fail open in a non-git or unconfirmed project) that only the landing's full run caught: the affected-files runs before landing did not include qa-probes-187, qa-probes-187-round3 and the 194 approval tests that exercise the gates it changed",
+      "evidence": "/tmp/claude-501/red2-289.md; .claude/logs/verify-20261215T232029.log",
+      "topic": "affected set misses guard tests",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }
