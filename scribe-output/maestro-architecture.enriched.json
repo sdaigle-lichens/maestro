@@ -556,6 +556,24 @@
       "hash_seen": "877f9800338652f17eedfeb078d27f2a4717f5badcfbc38b0f08387e2be94c9a"
     },
     {
+      "_key": "17a8a3a50a4e749c00a43218f0fd33f1",
+      "purpose": "True when a checkout-relative path passes through a .claude or .git folder (compared folded), where a worker can write, so no config there is trusted.",
+      "inputs": [
+        "rel: checkout-relative path"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-trust",
+        "fail-closed"
+      ],
+      "sig_seen": "function hasStateSegment(rel: string): boolean",
+      "hash_seen": "1987f1cdc17ebeef635efcc0817ccef57e82c86c4ed342cda66bbe5d1c2bb92a"
+    },
+    {
       "_key": "18634fe1945c6356943f3c51297d7502",
       "purpose": "Writes the scribe's closing instructions: a SKILL_GAPS_HANDLED line naming the gap files acted on, then a HANDOFF label last, with success whenever the docs are done even if steps were skipped.",
       "inputs": [
@@ -755,6 +773,25 @@
       ],
       "sig_seen": "function meetingLeftovers(session: unknown): ChannelFileMark[]",
       "hash_seen": "ce01411c2db492aa4ac9a498a2885147e830bb7d34153f94cc5428810041adc4"
+    },
+    {
+      "_key": "28228864cb463fc2b89e9f197d93dcab",
+      "purpose": "Returns root when it is a genuine main checkout, its main when it is a Maestro worktree proven by the fixed <repo>-task-<N>/-freeform-<id> layout plus the .git file → worktrees/<name> → commondir chain, else null.",
+      "inputs": [
+        "root: folder holding .git"
+      ],
+      "outputs": [
+        "main checkout path or null"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-trust"
+      ],
+      "sig_seen": "function trustedMainCheckout(root: string): string | null",
+      "hash_seen": "b421ee6c433ba72a54a8b7dc40706f8edd83e7b0829ce4b40bb9f8101efdcc7a"
     },
     {
       "_key": "289c3c859bf18cd2bf20e051a1ce4b42",
@@ -1021,6 +1058,28 @@
       ],
       "sig_seen": "function channelScopeFromState(state: unknown, sessionId: unknown): string",
       "hash_seen": "4d465a49ee91cf7e1b3297176020cce1fe99460b4772ed5d7e2f6b42dc775bea"
+    },
+    {
+      "_key": "38ac876b225f94ccad6e49e955c83c23",
+      "purpose": "Reads main's .claude/maestro.json at the worktree's relative path for a confirmed worktree; refuses when it is missing, unreadable, not JSON, not a version-3 object, or holds a non-boolean approvals_in_manager/manager_approval.",
+      "inputs": [
+        "main: main checkout path",
+        "rel: project path relative to the worktree"
+      ],
+      "outputs": [
+        "GateConfig"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "gate-config",
+        "worktree-trust",
+        "fail-closed"
+      ],
+      "sig_seen": "function confirmedWorktreeConfig(main: string, rel: string): GateConfig",
+      "hash_seen": "af3daae443f8774c1859802a0d242ec097757829b239e21cee85fea465d0d757"
     },
     {
       "_key": "38c3778433334aef4cfcef909b5f06ec",
@@ -1412,6 +1471,24 @@
       "hash_seen": "23cc4ea1bd030a1013d2144c1603d814b044d80fbb7c52653b8b13fa6d34935e"
     },
     {
+      "_key": "4d7ff42cef3ccfa52155723309dbad00",
+      "purpose": "Folds a file name (NFKD, combining marks removed, upper then lower case) so any spelling a case- or normalisation-insensitive volume treats as .claude or .git compares equal.",
+      "inputs": [
+        "name: path segment"
+      ],
+      "outputs": [
+        "folded name"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-canonicalisation",
+        "fail-closed"
+      ],
+      "sig_seen": "function foldName(name: string): string",
+      "hash_seen": "d7fa0de8d18c048182ab5f92bc244e5a4bbf4b23d1a13359aa0f407a9a881b73"
+    },
+    {
       "_key": "4debc4157d196f8bafd32066fe2b59a7",
       "purpose": "Finds the review stop the session is at and its round, or null when the next unfinished step is not a review stop. The round is 1 plus recorded loop-backs plus review stops already done, so a second review in one plan and a re-review after corrections each get their own file.",
       "inputs": [
@@ -1525,6 +1602,24 @@
       ],
       "sig_seen": "function latestWorkflowHandoff(lines: unknown[]): LatestHandoff | null",
       "hash_seen": "6712ea10eaf6213723a7b34f04d3af958c13597ec0cfe2946ebba584aeb42f80"
+    },
+    {
+      "_key": "55d93d88d77828265769d87943dc334b",
+      "purpose": "True when gitDir is a real .git folder (not a link) with no commondir, i.e. its own common folder; filesystem errors other than missing throw UncheckablePath.",
+      "inputs": [
+        "gitDir: path to a .git"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-trust",
+        "fail-closed"
+      ],
+      "sig_seen": "function isOwnGitFolder(gitDir: string): boolean",
+      "hash_seen": "99100d5a8dddc8ee5b90e7cf22629471d5d1b1c072db3046b0d4c1a61d7a6dc4"
     },
     {
       "_key": "55ddfc7a9990df7b7f37d1cb43cbee42",
@@ -2294,6 +2389,24 @@
       "hash_seen": "fdcfd76548c9d168a65d3530fbab08f2728a68a692fb809e8b14ab49e6402ffc"
     },
     {
+      "_key": "7e039c127036877e3e1966201cd82d21",
+      "purpose": "Maps a folder named <repo>-task-<N> or <repo>-freeform-<id> (matched case-insensitively with Unicode folding) to <parent>/<repo>, Maestro's main checkout location, else null.",
+      "inputs": [
+        "realRoot: folder path"
+      ],
+      "outputs": [
+        "layout main path or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-trust",
+        "worktree-layout"
+      ],
+      "sig_seen": "function layoutMainOf(realRoot: string): string | null",
+      "hash_seen": "a08256f879dd47f730055ab149a2fb40a3ce030d426364d3df63cf4744dc317d"
+    },
+    {
       "_key": "7e574ade7856253324d2c4fdcad2badc",
       "purpose": "Returns every file in a receiver's lane in a scope, delivered or not. It returns an empty list for an invalid scope and never reads other scopes or the legacy unscoped lane.",
       "inputs": [
@@ -2349,6 +2462,24 @@
       ],
       "sig_seen": "function pruneEmptyDir(dir: string, now: number): void",
       "hash_seen": "db4e89aba4a36ed630f1d24f939f04423edc103dd2d15e51fb96e17296c7e964"
+    },
+    {
+      "_key": "82ccf9169f7f4c4550d2df977aff4d3c",
+      "purpose": "Returns why a checkout cannot vouch for its own location (an ancestor is a linked worktree, sits in Maestro's worktree layout next to a real main, or reaches it through a .claude/.git folder), or null.",
+      "inputs": [
+        "checkout: folder holding .git"
+      ],
+      "outputs": [
+        "refusal reason or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-trust",
+        "fail-closed"
+      ],
+      "sig_seen": "function enclosedCheckoutRefusal(checkout: string): string | null",
+      "hash_seen": "4d6f1e63dfafd8cdcc4f59e314a931e53831dcb38cfdeb037ad8f7cc9a0f7228"
     },
     {
       "_key": "852b8f82f2f5f34c946476d2c5f8927f",
@@ -2537,6 +2668,22 @@
       ],
       "sig_seen": "function reviewFileName(taskFile: string, round: number): string",
       "hash_seen": "907433a995b8622bfad22c7a3f51bef4705b16cf4af8d5052f144e52a20d43a6"
+    },
+    {
+      "_key": "8f14762c854f7aef29425bb6edfa6ca6",
+      "purpose": "Result of gateProjectConfig: the maestro.json a gate trusts ({config}, null when absent or malformed) or a refusal reason ({refused}) that makes the gate deny.",
+      "inputs": [],
+      "outputs": [
+        "{ config: Record<string, unknown> | null } | { refused: string }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "gate-config",
+        "fail-closed"
+      ],
+      "sig_seen": "export type GateConfig = { config: Record<string, unknown> | null } | { refused: string };",
+      "hash_seen": "076982386270a8782df4392d989e4f13154680de90f0036bd57ba0d94f4889cf"
     },
     {
       "_key": "8fc9f5fdec8aa986d637a458538117d5",
@@ -3053,6 +3200,25 @@
       "hash_seen": "6c8e0fc0fd4ab4aee2acbdd7e7dc646879b1bf0578bee5145823ef82f41ac61a"
     },
     {
+      "_key": "a9dbe22a6400e212a0ef670375765e24",
+      "purpose": "Core decision of gateProjectConfig on a real path: finds the enclosing checkout, confirms its main, refuses enclosed checkouts and paths under .claude/.git, reads main's file for a confirmed worktree, else the project's own file unless the folder poses in the worktree layout.",
+      "inputs": [
+        "realRoot: canonical project path"
+      ],
+      "outputs": [
+        "GateConfig"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "gate-config",
+        "worktree-trust",
+        "fail-closed"
+      ],
+      "sig_seen": "function gateProjectConfigOf(realRoot: string): GateConfig",
+      "hash_seen": "6110198bc2f0fc740b0d3fcbdee1eed759dfe445d378d14e1615968a73b329c5"
+    },
+    {
       "_key": "aa18d3377f6d9db200d31c2e41425fda",
       "purpose": "One handoff route ready for payload delivery: its label, sender and receiver, the channel scope, the project-relative channel file, an optional absolute path shown in a worktree session, and the resolved protocol body the agent must write.",
       "inputs": [],
@@ -3135,6 +3301,23 @@
       ],
       "sig_seen": "function ownerRunNotice(state: MaestroOwnerRunsState, agentType: string): string",
       "hash_seen": "45af2cb0a361a63b0601f4e007ff8f6e745d491329164442cc2fb32e055a6523"
+    },
+    {
+      "_key": "ae35b7483fb8e50a963f363c86a1e928",
+      "purpose": "A main checkout's or non-git project's own .claude/maestro.json: parsed object, config null when missing or malformed, refused when reached through a link or otherwise untrustworthy.",
+      "inputs": [
+        "realRoot: canonical project path"
+      ],
+      "outputs": [
+        "GateConfig"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "gate-config"
+      ],
+      "sig_seen": "function ownProjectConfig(realRoot: string): GateConfig",
+      "hash_seen": "2588644ff94db7e1ebe2d63f0f22e494a33919e905b717b402ff92663a532c7f"
     },
     {
       "_key": "ae852034487ba095e1dae7d5a6950df5",
@@ -3298,6 +3481,23 @@
       ],
       "sig_seen": "function writeStamp(projectDir: string, scope: string, sender: string, runId: string, opts: { skip?: readonly ChannelFileMark[] | null } = {}): string[]",
       "hash_seen": "13bd8868112644affe01417581a03d5586c90b9c41e4b0a6efc1d69efad2a3db"
+    },
+    {
+      "_key": "b6418ea77c0d9b161c073be2c255bb19",
+      "purpose": "lstat that returns null only for a missing path and throws UncheckablePath for any other error, so an unreadable path fails closed instead of passing a check.",
+      "inputs": [
+        "p: path"
+      ],
+      "outputs": [
+        "fs.Stats or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-closed"
+      ],
+      "sig_seen": "function lstatOrNull(p: string): fs.Stats | null",
+      "hash_seen": "a39ad3aaf578a53815b0dc38b83147358b7671c71412a8ff06f6030215c86a24"
     },
     {
       "_key": "b64fdb030f245a1e0b29ad15cc43ab0e",
@@ -3964,6 +4164,25 @@
       "hash_seen": "477fd5dd8a7b0e955a25d7c674c586e885af2840c4629d13f3f7f7789df1ad80"
     },
     {
+      "_key": "d9ec6af1b302e9fdf279af2a49480138",
+      "purpose": "Reads <base>/<rel>/.claude/maestro.json only from the checkout's own files: every folder must be a real folder, the file opened O_NOFOLLOW and checked by fstat as a regular file with one link; returns text, missing, or a bad reason.",
+      "inputs": [
+        "base: checkout root",
+        "rel: relative project path"
+      ],
+      "outputs": [
+        "{ text } | { missing: true } | { bad: string }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow-read",
+        "fail-closed"
+      ],
+      "sig_seen": "function readOwnConfigText(base: string, rel: string): { text: string; } | { missing: true; } | { bad: string; }",
+      "hash_seen": "4d093db48e5773d6a7743d8cc5c38736c736dbb1f07926ba94033ba11ba52940"
+    },
+    {
       "_key": "db0502a1a5f9c94b93829b21a04dfe01",
       "purpose": "Reports whether a hand-back tool input carries a malformed uppercase HANDOFF line (e.g. `HANDOFF success.`) on a line of its own, which makes the stop final and flagged missing.",
       "inputs": [
@@ -4092,6 +4311,45 @@
       ],
       "sig_seen": "function dropPathDeliveries(session: MaestroSession, files: readonly string[]): MaestroSession",
       "hash_seen": "8a8ca90fcc15789e1bb621506913fd5033ba6f7ef59ccfd86f470597496e8639"
+    },
+    {
+      "_key": "df3e80ea0b410f11790cd534cffe48ca",
+      "purpose": "Real path in the disk's stored spelling (realpathSync.native), falling back to the resolved path when it does not exist, so case variants of a folder compare as the same folder.",
+      "inputs": [
+        "p: path"
+      ],
+      "outputs": [
+        "canonical absolute path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "path-canonicalisation"
+      ],
+      "sig_seen": "function canonicalPath(p: string): string",
+      "hash_seen": "deeb2f46ab200a34068ab31bdf798b8ca171646fd1172a45e3b52f43bd1e6a7b"
+    },
+    {
+      "_key": "e0bf1178a2304cdba6010f2464f24858",
+      "purpose": "Entry point (289) for the approval, human-review and worker-question gates: canonicalises root and returns the config they may trust, turning an UncheckablePath filesystem error into a refusal.",
+      "inputs": [
+        "root: project folder path"
+      ],
+      "outputs": [
+        "GateConfig"
+      ],
+      "cross_concept_refs": [
+        "plugin-libs-parity",
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "gate-config",
+        "fail-closed",
+        "worktree-trust"
+      ],
+      "sig_seen": "function gateProjectConfig(root: string): GateConfig",
+      "hash_seen": "491c91155cc5064514a730b91a0b38af34957b6d19b988acfca162db11ffe0a3"
     },
     {
       "_key": "e16963089e1154873b2708ea34ee005d",
@@ -4672,6 +4930,10 @@
       "reason": "routedEdgeLabel calls reportVerdict to pass the message verdict into the edge resolution."
     },
     {
+      "_key": "05e26a2827bcb6696582f41d41b736cd",
+      "reason": "Names the layout main in the refusal message for a folder posing as a worktree."
+    },
+    {
       "_key": "05e4817ce5b583b83b5719c3066d9cfe",
       "reason": "Treats only an object scribe.config.json as a code-graph project."
     },
@@ -4708,6 +4970,10 @@
       "reason": "handbackHandoff takes its text from scanHandbacks, which handles the run boundary and refused-call skipping."
     },
     {
+      "_key": "0b22aaedf2a74070d65d2a57a5ee1240",
+      "reason": "An ancestor in Maestro's worktree layout next to a real main makes the checkout untrustworthy."
+    },
+    {
       "_key": "0b28a04d9ee711a0fc72ef3f5c002ae1",
       "reason": "It reduces the receiver to its bare name for the lane path."
     },
@@ -4738,6 +5004,10 @@
     {
       "_key": "0fc11e6765f2af8e7fe0ae4136003828",
       "reason": "Resolves each session id to the path of its session.json."
+    },
+    {
+      "_key": "1056e2462ffeb67edd99581364d7e641",
+      "reason": "A checkout built inside a worker-writable place cannot vouch for itself, so it is refused."
     },
     {
       "_key": "1213181af554cc7c3bad56211e70950d",
@@ -4808,6 +5078,10 @@
       "reason": "checkPayload returns a HandoffIssue of kind missing_payload, or null when no payload is missing."
     },
     {
+      "_key": "194284af3d66030a9c1a4077877e9399",
+      "reason": "Segments are folded so any spelling of .claude or .git matches."
+    },
+    {
       "_key": "194592349da0dde7afc4bb21ef2df4e1",
       "reason": "retireResumeDeliveries matches each recorded file by its scoped lane path through channelRelPath."
     },
@@ -4856,6 +5130,10 @@
       "reason": "Gets the sessions, in the main checkout and the worktree, that could still own the scope."
     },
     {
+      "_key": "1ce63b7317890815bb262b058a171ba7",
+      "reason": "A main checkout or non-git project reads its own maestro.json."
+    },
+    {
       "_key": "1d3af98da260248a3b2b9c8fa7e5df53",
       "reason": "Adds suggestions for skill lists the config lacks."
     },
@@ -4890,6 +5168,10 @@
     {
       "_key": "21e5f9b8fdb0456a394e9d1aa934bc5f",
       "reason": "sweep calls isChannelScope to decide whether the ending session's scope is valid."
+    },
+    {
+      "_key": "2218401d4cefac5f632bbb1fcad16e10",
+      "reason": "Only a missing path is read as null; other errors throw."
     },
     {
       "_key": "2248ed4a507e58a3b87152e17c75d16e",
@@ -5080,6 +5362,10 @@
       "reason": "pendingLanes calls isChannelScope to tell scope folders from the legacy unscoped lanes."
     },
     {
+      "_key": "35fdba4fde689dbafb2ae8c4831bcd90",
+      "reason": "Walks every ancestor to detect a folder posing in Maestro's worktree layout."
+    },
+    {
       "_key": "360394bc6163c3d4372a1cba6f0dc91d",
       "reason": "unconfirmedNote names each doubting UnreadableFile and offers a re-check for a hidden one."
     },
@@ -5110,6 +5396,10 @@
     {
       "_key": "3a1dfe1f802c3aee4c818b3faf27e5e0",
       "reason": "unstampedFilesOf calls channelDir to build each receiver's lane folder before listing its files."
+    },
+    {
+      "_key": "3a7a180f49ba243a188cdf1aa90d4523",
+      "reason": "ownProjectConfig returns a GateConfig."
     },
     {
       "_key": "3b968113dfdf5807cd94753618f730fc",
@@ -5308,6 +5598,10 @@
       "reason": "runProfile takes its resumed and wroteFiles flags from scanRun."
     },
     {
+      "_key": "4e768ff066fcc32989cd83d8e2d7fdfd",
+      "reason": "gateProjectConfig delegates the decision to gateProjectConfigOf on the canonical path."
+    },
+    {
       "_key": "4ed630b18e91617d04fa8ec2e09872ae",
       "reason": "syncProjectHandoffs calls handoffRoutes to get the workflow routes it must wire project files for."
     },
@@ -5376,6 +5670,10 @@
       "reason": "Declares the SeedSkills result shape."
     },
     {
+      "_key": "55bdf300e3acf14c3c537949238561a9",
+      "reason": "Checks every folder above the checkout."
+    },
+    {
       "_key": "55e5e2d7c9a7ee6f51d1242db5a15671",
       "reason": "sweepConsumed calls pruneEmptyDir to prune each receiver's consumed folder after it is swept."
     },
@@ -5432,6 +5730,10 @@
       "reason": "It reads the whole state file first so the marker can be written without dropping any other key."
     },
     {
+      "_key": "5afe99048e65d2590d33c59ec3b52a1e",
+      "reason": "Reads the root's .git to tell a main folder from a worktree file."
+    },
+    {
       "_key": "5b89617b33d3aa528c9862a1ae8137df",
       "reason": "retire takes a ChannelEntry, the delivered entry it moves to the consumed folder."
     },
@@ -5482,6 +5784,10 @@
     {
       "_key": "5d1a48a613fc3b96f3350b2f2537bee9",
       "reason": "acknowledgeGaps calls retire to move each acknowledged gap report to the consumed folder instead of deleting it."
+    },
+    {
+      "_key": "5da2847423fdf54c5afcc7a13ca63a66",
+      "reason": "Reads main's file with the no-follow, single-link checks."
     },
     {
       "_key": "5dad79f72748f82cc3b733590a26fe69",
@@ -5612,6 +5918,14 @@
       "reason": "It starts from the leftovers already recorded so the merge keeps them."
     },
     {
+      "_key": "69497e62dca211a4aeafb185b1bfaeca",
+      "reason": "Confirms the found checkout's main; an unconfirmable main is refused."
+    },
+    {
+      "_key": "69a908f051b3466e45b7ac8f1a750056",
+      "reason": "Refuses a project path under the checkout's .claude or .git folder."
+    },
+    {
       "_key": "69d73e0c872da2b86c63d46b015998b0",
       "reason": "unstampedFilesOf calls listFiles to get the file names inside each receiver's lane folder."
     },
@@ -5632,12 +5946,20 @@
       "reason": "Reads the files waiting in each receiver's lane."
     },
     {
+      "_key": "6c6c396b1755bf40014dc6b27dc97aeb",
+      "reason": "Canonicalises the root before comparing paths."
+    },
+    {
       "_key": "6c9c0441e61d49d8006ce03a4bf32cbc",
       "reason": "placedAgents calls bareAgentName so each placed instance's agent is listed by its bare name."
     },
     {
       "_key": "6ccd25a820e52d38043c46e5d5d4ffd8",
       "reason": "currentPositions keeps the latest ProposalFile per agent in a map."
+    },
+    {
+      "_key": "6cee0aea1eeb20eb892272e68f2fc284",
+      "reason": "A layout match counts only when the layout main has a real .git folder of its own."
     },
     {
       "_key": "6d358d264a93703a82d51518fa276d1e",
@@ -5740,6 +6062,14 @@
       "reason": "readJsonChecked returns an UnreadableFile record when a read fails with a code other than missing or not-a-directory."
     },
     {
+      "_key": "77eefcad20459a249d766be1906bc006",
+      "reason": "Walks ancestors to find the nearest folder holding a .git."
+    },
+    {
+      "_key": "782dfd80656ee12366bcee7dfe584659",
+      "reason": "A missing file is checked again for a dangling link before reading as missing."
+    },
+    {
       "_key": "78544cbc445d627c05d24318ee77dfa8",
       "reason": "Splits each unavailable reference into unconfirmed or dangling by whether any file doubts its verdict."
     },
@@ -5778,6 +6108,10 @@
     {
       "_key": "7a838fa2abe45c7093d141fdea39b23b",
       "reason": "parseProposalFile reads each proposal's change text as a string and rejects it when empty."
+    },
+    {
+      "_key": "7b28c7f83aa9d3a75aa2ac3ae67054b2",
+      "reason": "Checks that the .git exists and is a real folder."
     },
     {
       "_key": "7b470f82d81c3387aeb0b7befab88525",
@@ -5864,6 +6198,10 @@
       "reason": "payloadRequirement calls shown to name the file in the inline-shapes block."
     },
     {
+      "_key": "814acedcc5951554ef7e2037efc03bcd",
+      "reason": "gateProjectConfigOf returns a GateConfig."
+    },
+    {
       "_key": "81644ecb4562424c7fa19beaab1d4160",
       "reason": "sweepConsumed calls pruneEmptyDir to prune the consumed root after all receivers are swept."
     },
@@ -5900,6 +6238,10 @@
       "reason": "Derives the explicitly disabled plugins from the merged switches."
     },
     {
+      "_key": "82ff39e1633af8ed719667360c5892b8",
+      "reason": "A missing folder on the way to .claude reads as missing, other errors as bad."
+    },
+    {
       "_key": "83879e029966b9ab64a9e1104b6a3c10",
       "reason": "findStaleSkillRefs calls whyUnavailableRaw to test each reference."
     },
@@ -5922,6 +6264,10 @@
     {
       "_key": "85d50e742ab4b2cd5ae2757ec56de76e",
       "reason": "readDirEntries calls parseStampedContent to split each file into its run_id and body."
+    },
+    {
+      "_key": "86ad0f276d01a5f53e9febcf1d3a2763",
+      "reason": "A .git folder with a commondir is a linked git folder, not a main."
     },
     {
       "_key": "870d39d432de7d55a3a381dc4857e0f8",
@@ -6072,6 +6418,10 @@
       "reason": "sweepConsumed calls listDirs to get each receiver's folder under the consumed root."
     },
     {
+      "_key": "98b408dc8624ecf91142333135e6ba30",
+      "reason": "The root is canonicalised first so case-variant spellings compare as the same folder."
+    },
+    {
       "_key": "98e5e1e8701866244a50a5f7aa33c388",
       "reason": "readDisableRules reads the merged settings through readSkillSettings to get the overrides and plugin switches."
     },
@@ -6140,6 +6490,10 @@
       "reason": "isHandbackCall calls carriesMalformedHandoff to accept a malformed HANDOFF line as a hand-back."
     },
     {
+      "_key": "a05c2d25b4f86e51776733a91363eb6b",
+      "reason": "confirmedWorktreeConfig returns a GateConfig."
+    },
+    {
       "_key": "a06a3f08e0e3901cccd9d69fdffbfb0e",
       "reason": "retireResumeDeliveries takes its field parameter typed as DeliveryRecord."
     },
@@ -6186,6 +6540,10 @@
     {
       "_key": "a6cc551aaa355a22a203b9c8f31db66f",
       "reason": "Locates the sessions folder to build the worktree pointer's path."
+    },
+    {
+      "_key": "a74c2a1f5aa5f6746c57f37db2781915",
+      "reason": "Probes each ancestor for .git, failing closed on filesystem errors."
     },
     {
       "_key": "a7ce88def9f867d16b0f5e43fd684f67",
@@ -6238,6 +6596,10 @@
     {
       "_key": "ad8311c948e348475bc6b51fde254375",
       "reason": "replaceRegion calls regionRe to find the region to replace."
+    },
+    {
+      "_key": "add6a6bfb1cac2dfe64f172f69e98ebc",
+      "reason": "A checkout reached through an enclosing checkout's .claude or .git is refused."
     },
     {
       "_key": "adf3017529a38f98aea2d65ed07bd236",
@@ -6332,6 +6694,10 @@
       "reason": "payloadRoutes builds each result as a PayloadRoute."
     },
     {
+      "_key": "b45c7bb79afc6a1097c277f5cde16f73",
+      "reason": "A confirmed worktree reads main's file at the same relative path instead of its own copy."
+    },
+    {
       "_key": "b52f58c98330feff5ff20c13b360b0d7",
       "reason": "projectRootCandidates calls mainCheckoutRoot so each linked worktree's main checkout is added as a candidate too."
     },
@@ -6378,6 +6744,10 @@
     {
       "_key": "babfdda70c502bd51fa8a37827dc668f",
       "reason": "Its return type carries the ReviewStopLabel of the stop it found."
+    },
+    {
+      "_key": "badd7a2046d1ec3e48a71ae062cb9e7a",
+      "reason": "The layout main's .git must be its own folder before the worktree chain is checked."
     },
     {
       "_key": "baeb5805e1e481753ba6d3bb5431fbdf",
@@ -6470,6 +6840,10 @@
     {
       "_key": "c0cb5680fd6e3fb7519d68abda9a6fc0",
       "reason": "enclosingProjectRoot calls ancestorsOf to walk up from dir, stopping at the first project or checkout it finds."
+    },
+    {
+      "_key": "c0cc7b64a3805d346a86e15c13ba7505",
+      "reason": "gateProjectConfig returns a GateConfig."
     },
     {
       "_key": "c1717e4c706708b10491ea4619c0dda0",
@@ -6772,6 +7146,10 @@
       "reason": "parseProposalFile normalises the expected agent before comparing it with the file's agent."
     },
     {
+      "_key": "e28824f571b25f30615832289889d3a1",
+      "reason": "A main-looking checkout posing next to a real main is rejected."
+    },
+    {
       "_key": "e2a9b16b36e4685a15e2230b80fce51f",
       "reason": "maestroProjectDirs calls hasMaestroConfig on the enclosing root, so that root is preferred only when it is a Maestro project."
     },
@@ -6804,12 +7182,20 @@
       "reason": "The sender's write-slot path in the receiver's lane."
     },
     {
+      "_key": "e5c66248571253e256ab2bdd5b276d93",
+      "reason": "The local refuse helper builds a GateConfig refusal."
+    },
+    {
       "_key": "e5f670a8ec398a039d64ec39789e7a20",
       "reason": "readJsonChecked returns an UnreadableFile record for a file it could not read."
     },
     {
       "_key": "e6a7557d77867cbc4fa29b2544534eec",
       "reason": "sweep checks the scope when deciding whether the session owns it, through isChannelScope."
+    },
+    {
+      "_key": "e702e6564abae849e5417167f2fdf97d",
+      "reason": "Finds an enclosing .git and whether it is a real folder or a linked worktree file."
     },
     {
       "_key": "e7733de6021d9f8d091d62932ad87bbb",
@@ -6862,6 +7248,10 @@
     {
       "_key": "ebaa59aefcb54d6f1d485e52a9a172eb",
       "reason": "Takes the skill sources to know whether code-graph is enabled."
+    },
+    {
+      "_key": "ebd1a5559efa609efa51b5bd72b1ea9f",
+      "reason": "Computes the layout main for each ancestor when checking for a posing folder."
     },
     {
       "_key": "ecdeb1f87d17323318280a2ceee81d62",
@@ -6940,12 +7330,24 @@
       "reason": "isSkillListed defers to skillDisabledReason so the list filter and the dangling-reference check give the same answer."
     },
     {
+      "_key": "f3f3e91cc8f834c2656995de9f5bf583",
+      "reason": "Main is derived from the fixed folder layout, never from the worktree's own files."
+    },
+    {
+      "_key": "f4563c813a07cd0210f8751dcf988b0c",
+      "reason": "Reads the project's own file with the no-follow, single-link checks."
+    },
+    {
       "_key": "f4f3f3a716450361a6c8571152332187",
       "reason": "sweep cleans each scope's moved context parts through sweepContext."
     },
     {
       "_key": "f5e7956f7814e0e93a5c5dfd40538f9f",
       "reason": "It removes a marker from the Pending map it receives."
+    },
+    {
+      "_key": "f64e18eb55bc945e1e8cfa5105f75f87",
+      "reason": "Checks that the .git has no commondir, so it is its own common folder."
     },
     {
       "_key": "f6752391c3c4e30bdd54afdc9037b1d8",
@@ -6966,6 +7368,10 @@
     {
       "_key": "f76199035f32a7f1bdf84e9540fe77e0",
       "reason": "Turns the session state into a scope name."
+    },
+    {
+      "_key": "f8b989214187b9c2d68242a336e14e7f",
+      "reason": "The layout ancestor counts only when its main has a real own .git folder."
     },
     {
       "_key": "f99a464c43dc76fe810c03ad3ace01c1",

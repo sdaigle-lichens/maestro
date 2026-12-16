@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.16"
-  last-update: 7ef22ea81aaca5ab9072be06c2b99375d4102719
+  version: "2.17"
+  last-update: dea02ebb9b1f41c199ce5531ad422f63d153e67e
 ---
 
 # Maestro Runtime Architecture
@@ -203,6 +203,7 @@ verdict id (`mNNN`) or the user's answer decided the stop. Who may decide is unc
 | A resumed agent says its channel file doesn't exist (`088`) | The orchestrator must name every `deliver: <file>` line from `maestro-resume-target.cjs` in its `SendMessage`; the file stays in the lane until that run's `SubagentStop` retires it (`session.json` `resume_deliveries`). A `missing:` line means the sender never wrote it — also queued as a `missing_payload` issue for `handoff-issues`. See `sub-concepts/agent-resume.md`. |
 | A subagent got a "team meeting in progress" notice instead of its routing, or a write was blocked outside `meeting/` | this session's `session.json` has a `meeting` listing that agent type. Starting a workflow (`maestro-set-session-workflow.cjs`) or `maestro-team-meeting.cjs end` removes it. See `sub-concepts/team-meeting.md`. |
 | Why does a hand-edited config's duplicate agent type show up as a banner / stderr warning / install report line? (`041`) | `apps/maestro/src/core/config-validate.ts`'s `duplicateAgentTypes(cfg)` — a pure validator reporting two **placed** instances in one workflow sharing a bare agent, run from three call sites (the app's config load, `/maestro-update`, and `install.ts`) and never auto-repairing. See `maestro-config-model` (apps/maestro's `.claude/skills`) for where each call site computes it. |
+| A gate (approval, human review, worker question) denies with "cannot be confirmed" / "no maestro.json is trusted" (`289`) | `gateProjectConfig` (`gate-project.ts`) returned `refused`: see "Things that bite", first bullet. |
 
 ## Epics and the manager (`084`)
 
@@ -402,10 +403,25 @@ run-boundary misread: that suspect was ruled out for this shape.
 
 ## Things that bite
 
-- **Excluded commands run the protected installed copy (`289`).** A sandbox exclusion names the absolute
-  copy recorded in `installed_plugins.json`, and the three gates read the main checkout's `maestro.json` when a
-  worktree has none. Only the Docker-worker merge stays excluded; the host merge is a `!` line. Details:
-  `installing-maestro`, `workers-and-landing`.
+- **Excluded commands run the protected installed copy, and gates trust only a provable `maestro.json`
+  (`289`).** A sandbox exclusion names the absolute copy recorded in `installed_plugins.json`. The
+  approval guard, the human-review gate and the worker-question gate read their config only through
+  `gateProjectConfig` (`gate-project.ts`), never `<cwd>/.claude/maestro.json`:
+
+  | Where the project root is | Config read |
+  | --- | --- |
+  | a main checkout, or no git checkout | its own `.claude/maestro.json` |
+  | a Maestro worktree whose main is confirmed | main's file at the same relative path, never the worktree's own (its worker writes it); main's file must exist, be `version: 3`, and hold `approvals_in_manager`/`manager_approval` only as booleans |
+  | anything it cannot prove | `{ refused }`, and the gate **denies** |
+
+  Main is proven only from Maestro's layout (`<repo>-task-<N>` or `<repo>-freeform-<id>` next to
+  `<repo>`) plus the `.git` file → `.git/worktrees/<name>` → `commondir` chain back to main's own
+  `.git` folder, never from what the worktree says. Refused also: a root under a `.claude` or `.git`
+  folder, a checkout built inside a linked worktree or posing in the layout, a link anywhere from the
+  checkout down to the file, a hard-linked or special file, and any filesystem error other than
+  "missing" (`UncheckablePath`). Names compare case- and Unicode-folded (`foldName`). Only the
+  Docker-worker merge stays excluded; the host merge is a `!` line. Details: `installing-maestro`,
+  `workers-and-landing`, `guard-design`.
 
 Each sub-concept carries the traps specific to it. These cut across all of them:
 
