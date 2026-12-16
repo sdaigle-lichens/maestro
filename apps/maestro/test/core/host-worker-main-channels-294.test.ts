@@ -85,11 +85,17 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 /** Runs `projectDir`'s own installed script, as a session started in `projectDir` does. */
-function script(projectDir: string, name: string, args: string[], input?: unknown): string {
+function script(
+  projectDir: string,
+  name: string,
+  args: string[],
+  input?: unknown,
+  extraEnv: NodeJS.ProcessEnv = {}
+): string {
   const r = runScript([path.join(projectDir, ".claude", "scripts", name), ...args], {
     cwd: projectDir,
     encoding: "utf8",
-    env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: projectDir, CLAUDE_CODE_SESSION_ID: SESSION }),
+    env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: projectDir, CLAUDE_CODE_SESSION_ID: SESSION, ...extraEnv }),
     ...(input !== undefined ? { input: JSON.stringify(input) } : {}),
   });
   expect(r.status, r.stderr + r.stdout).toBe(0);
@@ -130,7 +136,7 @@ function claim(wt: string): string {
   return out;
 }
 
-function start(wt: string, agentType: string, id: string): string {
+function start(wt: string, agentType: string, id: string, extraEnv: NodeJS.ProcessEnv = {}): string {
   const payload = {
     cwd: wt,
     session_id: SESSION,
@@ -138,8 +144,8 @@ function start(wt: string, agentType: string, id: string): string {
     agent_type: agentType,
     agent_id: id,
   };
-  script(wt, "maestro-subagent-log.cjs", [], payload);
-  const out = script(wt, "maestro-inject-agent-context.cjs", [], payload);
+  script(wt, "maestro-subagent-log.cjs", [], payload, extraEnv);
+  const out = script(wt, "maestro-inject-agent-context.cjs", [], payload, extraEnv);
   return out.trim() ? (JSON.parse(out).hookSpecificOutput.additionalContext as string) : "";
 }
 
@@ -166,9 +172,14 @@ function guard(wt: string, agentType: string | null, file: string): string {
   return out.trim() ? (JSON.parse(out).hookSpecificOutput.permissionDecision as string) : "allow";
 }
 
-/** The channel file path the injected routing tells `backend` to write for `test`, exactly as shown. */
+/**
+ * The channel file path the injected routing tells `backend` to write for `test`, exactly as shown.
+ * The route is shown either with its payload shape (`write this to \`path\``) or, when a long
+ * temp path (macOS's `/private/var/folders/...`) pushes the context over its budget and the shapes
+ * move to a file (`300`), as the file name alone (`write \`path\``).
+ */
 function shownRoute(ctx: string): string {
-  const m = /write this to `([^`]+)`/.exec(ctx);
+  const m = /write (?:this to )?`([^`]+)`/.exec(ctx);
   expect(m, ctx).not.toBeNull();
   return m![1];
 }
@@ -252,9 +263,59 @@ describe.each([
     expect(ctx).toContain(`started inside its task's own git worktree, ${wt} (branch ${SCOPE})`);
     expect(ctx).toContain("Your shell starts there");
     expect(ctx).toContain(`${root}/.claude/channels/${SCOPE}/`);
-    expect(ctx).toContain(`--root ${wt}`);
+    // `292`: the project folder is the worktree, so the stamping tool needs no `--root`
+    expect(ctx).not.toContain(`--root ${wt}`);
+    expect(ctx).toContain("pass no `--root`");
     expect(ctx).not.toContain("Your shell does NOT start in the worktree");
     expect(ctx).not.toContain("because another Maestro session is working in the main checkout");
+  });
+});
+
+describe("a Docker worker started in its task worktree (292)", () => {
+  it("is told the main checkout by its own root, not the worktree, and keeps lanes in main and state in the worktree", async () => {
+    const { root, wt } = await started(true);
+    const docker = { MAESTRO_WORKER_RUNTIME: "docker", MAESTRO_WORKER_WORKTREE: wt };
+    expect(script(wt, "maestro-task-status.cjs", ["claim", TASK], undefined, docker)).toContain("claimed");
+    script(wt, "maestro-task-status.cjs", ["worktree", TASK], undefined, docker);
+    script(wt, "maestro-set-session-workflow.cjs", ["feature", "--task", TASK], undefined, docker);
+    const ctx = start(wt, "backend", "b1", docker);
+    expect(ctx).toContain(`The main checkout (${root}) is mounted read-only here`);
+    expect(ctx).not.toContain(`The main checkout (${wt})`);
+    expect(ctx).toContain(`${wt}) instead`);
+    // the session's state is in the worktree, the pointer and the lanes are in main, no record in the worktree's lanes
+    expect(readState(wt).active_task).toBe(TASK);
+    expect(fs.readdirSync(sessionDir(root))).toEqual(["worktree.json"]);
+    expect(path.resolve(wt, shownRoute(ctx))).toBe(lane(root, SCOPE, "test", "backend.1.md"));
+    expect(fs.existsSync(lane(wt))).toBe(false);
+    for (const dir of ["epics", "maestro-tasks", "logs", "maestro-metrics"])
+      expect(fs.existsSync(path.join(wt, ".claude", dir, "x")), dir).toBe(false);
+  });
+});
+
+describe("the task-routing hook in a worktree (292)", () => {
+  const routed = (cfgPath: string) => JSON.parse(fs.readFileSync(cfgPath, "utf8")).use_maestro_tasks;
+  const fire = (wt: string, env: NodeJS.ProcessEnv) =>
+    script(
+      wt,
+      "maestro-enable-task-routing.cjs",
+      [],
+      { cwd: wt, hook_event_name: "UserPromptExpansion", command_name: "to-maestro-tasks" },
+      env
+    );
+
+  it("writes the setting to the main checkout's config, leaving the worktree's tracked copy alone", async () => {
+    const { root, wt } = await started(true);
+    const before = fs.readFileSync(path.join(wt, ".claude", "maestro.json"), "utf8");
+    fire(wt, {});
+    expect(routed(path.join(root, ".claude", "maestro.json"))).toBe(true);
+    expect(fs.readFileSync(path.join(wt, ".claude", "maestro.json"), "utf8")).toBe(before);
+  });
+
+  it("writes nothing in a Docker worker, whose main checkout is read-only", async () => {
+    const { root, wt } = await started(true);
+    const before = fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8");
+    fire(wt, { MAESTRO_WORKER_RUNTIME: "docker" });
+    expect(fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8")).toBe(before);
   });
 });
 

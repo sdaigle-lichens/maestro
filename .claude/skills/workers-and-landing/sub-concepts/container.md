@@ -16,8 +16,10 @@ A later mount wins over an earlier one, so moving a line in `workerMounts` chang
 | 5 | `.git/worktrees`, then this worker's own entry | read-only, then writable |
 | 6 | `packed-refs` and the default branch's ref file | read-only |
 | 7 | The worktree | writable |
+| 7a | `292`: main's filtered `settings.local.json` over the worktree's own git-ignored copy, and (ignored-mode install only) the container `settings.json` copy over the worktree's untracked one; each only if the target exists and never in an agent-free step | read-only |
+| 7b | `292`: the per-launch managed settings file over `/etc/claude-code/managed-settings.json` (not in an agent-free step) | read-only |
 | 8 | Approvals | read-only |
-| 9 | Transcripts, module folders, the pnpm store | writable |
+| 9 | Transcripts (target keyed on the claude's start folder), module folders, the pnpm store | writable |
 
 - **Whole folders are shared, never single files.** A rename over a mounted file fails, and Maestro
   writes by rename. Step 6 uses that failure on purpose to protect the default branch.
@@ -51,6 +53,56 @@ conversation's saved value, then the epic's worker record, then `maestro.json`.
 `--settings` can't turn it off, so it is removed from the mounted copies. `filterSettingsLocal` also
 drops `hooks` and throws on text that isn't JSON. `liftReadBlock` keeps the hooks and mounts the
 original when it can't parse it.
+
+## Where the claude starts (`292`)
+
+A task with a number starts its claude in its own worktree: `-w <worktree>` and
+`-e CLAUDE_PROJECT_DIR=<worktree>` (`CLAUDE_PROJECT_DIR_ENV`). A task with no number keeps the repo root.
+Prepare and install steps stay at the repo root. `permissions.additionalDirectories` is the folder the claude
+does NOT start in: the main checkout for a worktree start. Session state stays in the worktree
+(`hookProjectDir`); channels, the task queue and the shared records resolve to the main checkout
+(`channelRootRef`, `mainCheckoutRoot`, the `294` mechanism, identical to a host worker's); the guards read
+main's `maestro.json` for a confirmed worktree (`gateProjectConfig`, `289`).
+
+- **The launch record's `launch_dir`** (`task-worktree` | `repo-root`, `merge-trust.ts`) is written by a fresh
+  launch. `run --resume` reads it: a record with no field (a worker from before `292`) or no readable record
+  resumes in the OLD layout (`-w <repo>`, no `CLAUDE_PROJECT_DIR`, `containerTranscriptDir(repoRoot)`, herdr
+  state under that key). The container transcript folder and the herdr state file are keyed on the start
+  folder; the host's kept transcript folder is unchanged (keyed on the main checkout and the worker's name).
+- **Protections come from managed settings, not the project's files.** The launcher writes one managed settings
+  file per launch (baked `managedSettingsJson()` plus Maestro's hooks by absolute quoted path under main's
+  read-only `.claude/scripts`, `launchManagedSettingsJson`) and bind-mounts it read-only over
+  `/etc/claude-code/managed-settings.json`. A single-file bind is safe here because the file is written once in
+  the launcher's own temp folder and never renamed during the run. Managed settings are the one scope a project
+  file cannot override, and a probe showed managed hooks KEEP firing when a project file sets
+  `disableAllHooks`. `MAESTRO_WORKER_HOOKS=project` stays.
+- **Probe difference.** `docs/291` say a host worktree session loads main's `settings.local.json`; the container
+  session did NOT (its project folder is the worktree, whose `settings.local.json` is a different file). So the
+  launcher mounts main's filtered copy over the worktree's git-ignored one (only if it exists).
+- **Accepted trade-off.** The worker can edit its worktree's tracked `settings.json`. The user accepted this ONLY
+  because managed hooks survive `disableAllHooks`: a worker may change its own permission rules, status line, env
+  and add hooks, and nothing else. Never mount over the worktree's tracked `settings.json` or scripts (it shows in
+  `git status` and breaks a rebase).
+- **A tracked worktree `settings.json` with the read block REFUSES the launch** (`worktreeSettingsPlan`), naming
+  the fix: move the key to `settings.local.json` or the user settings. No override can turn that block off.
+- **Overlay targets are checked at every launch and resume (review of `292`).** The worktree is writable by the
+  worker, so before any file is mounted over `<wt>/.claude/settings.local.json` or `<wt>/.claude/settings.json`
+  the launcher `lstat`s each component from the worktree down and compares the realpath. A link anywhere on the
+  path REFUSES the launch (a link to `<main>/.claude/scripts/maestro-approval-guard.cjs` would otherwise get the
+  filtered JSON mounted over the guard). "Tracked" is `git ls-files --error-unmatch`: only exit status 1 means
+  untracked; any other status or a spawn error REFUSES. A tracked `settings.local.json` also refuses (the mount
+  would show as a change); a tracked `settings.json` is never mounted over (read block: refusal, as above). The
+  old layout (`launch_dir` `repo-root`) mounts no overlay inside the worktree at all.
+- **Guard variables are pinned in the managed settings `env`** (`launchEnvPins`). A worker can edit `env` in its
+  worktree's tracked `settings.json`, and managed settings win over project settings, so the launcher writes the
+  launch's own values into the managed file after building the run args. The list is read off those args,
+  limited to names in `launcherEnvNames()` in the `MAESTRO_*`, `GIT_*` and `CLAUDE_GUARDRAILS` families
+  (`MAESTRO_WORKER_RUNTIME`, `MAESTRO_WORKER_HOOKS`, `MAESTRO_APPROVALS_DIR`, `MAESTRO_WORKER_BASE`, ...), never a
+  name passed without a value (the token). The managed file is now mounted at every agent launch, with the hooks
+  only when `projectHooks`. NOT probed: whether a project `env` could override a process variable set by
+  `docker run -e`; the pin removes the need to know.
+- A tracked `settings.json` that still holds old project-form Maestro hook registrations runs the worktree's
+  writable scripts in addition to the managed ones (duplicate firing is out of scope; the managed hooks still guard).
 
 ## The image tag
 
@@ -93,13 +145,15 @@ characters of the same hash.
 `removeTaskWorkerModules` finds folders by their `.maestro-task` mark, since a task outside an epic has no
 worker record.
 
-## Hook registration (`290`)
+## Hook registration (`290`, moved to managed settings by `292`)
 
 A container's Maestro hooks are registered by the launcher, not read from the image's plugin folder:
 
-- Each Maestro hook is registered in the launch-time `--settings` (`containerSettingsOverride`, with
-  `containerProjectHooks`) by its **absolute, quoted** path under the main checkout's `.claude/scripts`. That
-  folder is mounted read-only (`READONLY_PATHS`), so the protection is the mount, not the plugin copy.
+- Each Maestro hook is registered in the per-launch managed settings file (`launchManagedSettingsJson`, with
+  `containerProjectHooks`; before `292` it was the `--settings` override, which now carries only the herdr hooks,
+  the sandbox switch, the extra directory and the status line) by its **absolute, quoted** path under the main
+  checkout's `.claude/scripts`. That folder is mounted read-only (`READONLY_PATHS`), so the protection is the
+  mount, not the plugin copy.
 - The launcher sets `MAESTRO_WORKER_HOOKS=project` (with `MAESTRO_WORKER_RUNTIME=docker`). Only that pair makes
   the plugin copies in the image stand down (`containerRunsProjectHooks`, `hook-arbitration.ts`).
 - The mounted `settings.json` is a copy without the rev-parse Maestro registrations (`containerSettingsCopy`).

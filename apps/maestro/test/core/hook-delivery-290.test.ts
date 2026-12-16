@@ -28,6 +28,9 @@ import {
   containerProjectHooks,
   containerSettingsCopy,
   containerSettingsOverride,
+  launchManagedSettingsJson,
+  managedSettingsJson,
+  secretFileDenyRules,
 } from "../../src/core/worker-runtime.js";
 import { defaultish } from "./fixtures/configs.js";
 import { PLUGIN_ROOT, recordInstalledPlugin } from "../helpers/protected-copy.js";
@@ -229,12 +232,15 @@ describe("the Docker worker's project hooks (290)", () => {
     expect(commands.some((c) => c.includes("rev-parse") || c.includes("CLAUDE_PROJECT_DIR"))).toBe(false);
   });
 
-  it("containerSettingsOverride adds the project hooks beside herdr's only when given the repo root", () => {
-    const without = JSON.parse(containerSettingsOverride("/wt"));
-    const withRoot = JSON.parse(containerSettingsOverride("/wt", null, "/repo"));
-    expect(JSON.stringify(without)).not.toContain(".claude/scripts/");
-    expect(JSON.stringify(withRoot)).toContain("node '/repo/.claude/scripts/");
-    expect(withRoot.hooks.SessionStart.length).toBeGreaterThan(without.hooks.SessionStart.length);
+  it("292: the launch settings carry only herdr's hooks; Maestro's are in the launch's managed settings, beside the baked deny rules", () => {
+    const override = JSON.parse(containerSettingsOverride("/repo"));
+    expect(JSON.stringify(override)).not.toContain(".claude/scripts/");
+    const managed = JSON.parse(launchManagedSettingsJson("/repo"));
+    expect(managed.hooks).toEqual(containerProjectHooks("/repo"));
+    // everything the image bakes stays: sandbox off, the guardrails exclude and the secret-file deny rules
+    const { hooks: _hooks, ...rest } = managed;
+    expect(rest).toEqual(JSON.parse(managedSettingsJson()));
+    expect(managed.permissions.deny).toEqual(secretFileDenyRules());
   });
 
   it("containerSettingsCopy strips Maestro's hooks and the read block, keeps the rest, and is null when nothing changes", () => {

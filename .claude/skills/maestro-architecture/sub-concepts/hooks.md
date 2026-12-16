@@ -239,9 +239,10 @@ Full rule: `installing-maestro`'s hook-arbitration sub-concept. A plugin copy ch
 a stale cached plugin keeps its old hook code until it is updated.
 
 **Docker worker hooks (`290`).** The image's plugin folder is writable by the worker, so the launcher does not
-rely on it. It registers every Maestro hook through `--settings` as an absolute, quoted path into the main
+rely on it. It registers every Maestro hook in the launch's managed settings file (`292`; before it, the `--settings` override) as an absolute, quoted path into the main
 checkout's `.claude/scripts`, which is mounted read-only, and sets `MAESTRO_WORKER_HOOKS=project`. The
-container's protection comes from that read-only mount, not from the plugin copy. The mounted settings copy
+container's protection comes from that read-only mount, not from the plugin copy. Managed hooks also survive a
+project's `disableAllHooks` (host probe, `292`). The mounted settings copy
 drops the rev-parse registrations. A container started before this change keeps the old hook form until it
 is relaunched with `run --resume`.
 

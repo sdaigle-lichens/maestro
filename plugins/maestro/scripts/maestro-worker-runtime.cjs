@@ -660,6 +660,30 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
         // --resume, the session in it. Checked before docker is touched: no transcript means nothing to resume.
         const home = os.homedir();
         const transcriptDir = rt.workerTranscriptDir(home, root, name);
+        // `292`: where the worker's claude starts. A fresh launch starts in the task's own worktree (a task
+        // with no number has none and keeps the repo root). A resume keeps the layout its conversation began
+        // in, read from the host launch record: a worker with no `launch_dir` (launched before `292`), or an
+        // unreadable record, resumes in the old layout, because its transcript folder and herdr state are
+        // keyed on that directory.
+        const launchTaskRel = path.posix.join(".claude", "maestro-tasks", path.basename(taskArg));
+        let launchDir = rt.freshLaunchDir(root, launchTaskRel);
+        if (flags.resume) {
+          let recorded = null;
+          try {
+            const epicLib = require("./lib/maestro-epic.cjs");
+            recorded = epicLib.readLaunchRecord(
+              epicLib.launchesDir(os.homedir(), process.env),
+              epicLib.projectKeyFor(root),
+              launchTaskRel
+            );
+          } catch {
+            recorded = null;
+          }
+          launchDir =
+            recorded && recorded.kind === "record" && recorded.launchDir === "task-worktree"
+              ? "task-worktree"
+              : "repo-root";
+        }
         let resumeSessionId;
         if (flags.resume) {
           resumeSessionId = rt.resumableSession(transcriptDir) || undefined;
@@ -817,7 +841,8 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
               epicLib.launchesDir(os.homedir(), process.env),
               epicLib.projectKeyFor(root),
               taskRel,
-              "docker"
+              "docker",
+              flags.resume ? undefined : launchDir
             );
           } catch (err) {
             fail(
@@ -837,6 +862,7 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
             exists: (p) => fs.existsSync(p),
             approvalsDir: approvals,
             transcriptDir,
+            launchDir,
           };
           const baseCommit = defaultBranchCommit(root);
           // `216`: the worker's own node_modules (Linux) and a shared pnpm store, so the project's full
@@ -873,12 +899,83 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
                 `could not create the task worktree ${worktreePath} (exit ${made.status}); the worker was not started, because its container must not get a writable .git/worktrees`
               );
           }
+          // `292`: the claude starts in the task worktree (the worktree now exists: prepare made it), so its
+          // project settings are the worktree's own. A tracked settings.json with the read block REFUSES (no
+          // override can lift it and a mount over a tracked file breaks the rebase); an untracked one (an
+          // ignored-mode install) gets the container copy mounted over it. The launch's managed settings carry
+          // Maestro's hooks by absolute path from main's read-only scripts and the image's deny rules.
+          let worktreeSettings = null;
+          const managedSettings = path.join(tmp, "managed-settings.json");
+          fs.writeFileSync(managedSettings, rt.launchManagedSettingsJson(root, {}, projectHooks));
+          if (worktreePath && launchDir === "task-worktree") {
+            // The overlay targets live in a folder the worker writes. A link on the path (the file or a folder
+            // above it) would make the bind mount land on another file, such as a guard script in the main
+            // checkout, so a link refuses the launch. Only git exit status 1 means "not tracked"; any other
+            // status or a failed spawn refuses, and a TRACKED file is never mounted over (git status and a
+            // rebase would see a change).
+            const overlayProblem = (rel) => {
+              const target = path.join(worktreePath, rel);
+              let at = worktreePath;
+              for (const part of rel.split("/")) {
+                at = path.join(at, part);
+                let st;
+                try {
+                  st = fs.lstatSync(at);
+                } catch (err) {
+                  if (err && err.code === "ENOENT") return null; // absent: nothing is mounted over it
+                  return `cannot inspect ${at} (${err && err.code ? err.code : err})`;
+                }
+                if (st.isSymbolicLink())
+                  return `${at} is a symbolic link. A Docker worker must not start with a link where a settings file is mounted over, because the mount would land on the link's target. Remove the link and launch again.`;
+              }
+              try {
+                if (fs.realpathSync(target) !== path.join(fs.realpathSync(worktreePath), rel))
+                  return `${target} resolves to another path (${fs.realpathSync(target)}). Remove the link and launch again.`;
+              } catch (err) {
+                return `cannot resolve ${target} (${err && err.code ? err.code : err})`;
+              }
+              return "";
+            };
+            const trackedState = (rel) => {
+              const r = spawnSync("git", ["-C", worktreePath, "ls-files", "--error-unmatch", "--", rel], {
+                stdio: "ignore",
+              });
+              if (r.error) return null;
+              return r.status === 0 ? true : r.status === 1 ? false : null;
+            };
+            for (const rel of [".claude/settings.local.json", ".claude/settings.json"]) {
+              const problem = overlayProblem(rel);
+              if (problem === null) continue; // absent
+              if (problem) fail(`the task worktree's ${rel}: ${problem}`);
+              const tracked = trackedState(rel);
+              if (tracked === null)
+                fail(
+                  `could not tell whether the task worktree's ${rel} is tracked by git (git ls-files failed); the worker was not started`
+                );
+              const file = path.join(worktreePath, rel);
+              if (rel.endsWith("settings.local.json")) {
+                if (tracked)
+                  fail(
+                    `the task worktree's ${rel} is tracked by git. It is meant to be git-ignored: the launcher mounts the project's filtered copy over it, which a tracked file would show as a change. Untrack it (git rm --cached) or move its settings to .claude/settings.json, commit, and launch again.`
+                  );
+                continue;
+              }
+              const plan = rt.worktreeSettingsPlan(fs.readFileSync(file, "utf8"), tracked, projectHooks);
+              if (plan.refusal) fail(plan.refusal);
+              if (plan.copy) {
+                worktreeSettings = path.join(tmp, "worktree-settings.json");
+                fs.writeFileSync(worktreeSettings, plan.copy);
+              }
+            }
+          }
           // `285`: only the agent's container gets the credentials folder and the env file.
           const mounts = rt.workerMounts({
             ...mountInput,
             ...deps,
             worktreeAdmin: rt.worktreeAdminDir(root, worktreePath),
             credentialsDir: secrets.credentials ? secrets.credentials.dir : null,
+            worktreeSettings,
+            managedSettings,
           });
           // `287`: the worker's services start (or start again, on resume) and are healthy before the worker
           // does. A refusal has already stopped what it started.
@@ -925,6 +1022,7 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
                   baseCommit,
                   statusLine: userStatusLine.statusLine,
                   projectHooks,
+                  launchDir,
                   envFile: secrets.envFile,
                   credentialsEnv: secrets.credentials ? secrets.credentials.env : [],
                   services: started
@@ -935,6 +1033,12 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
                     email: capture("git", ["-C", root, "config", "user.email"]) || undefined,
                   },
                 });
+                // `292`: the launch's guard variables are pinned in the managed settings `env`, which wins over a
+                // project `env` the worker can edit in its worktree's settings.json.
+                fs.writeFileSync(
+                  managedSettings,
+                  rt.launchManagedSettingsJson(root, rt.launchEnvPins(args, tag), projectHooks)
+                );
               },
             ],
             [

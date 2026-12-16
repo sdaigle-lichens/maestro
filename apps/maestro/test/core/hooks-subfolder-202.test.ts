@@ -100,14 +100,18 @@ describe.each(kinds)("hooks from a subfolder of the $kind (202)", ({ home: homeO
     expectNothingInSubfolder(homeOf());
   });
 
-  it("maestro-enable-task-routing.js flips use_maestro_tasks in the project's maestro.json", () => {
+  it("maestro-enable-task-routing.js flips use_maestro_tasks in the main checkout's maestro.json, never the worktree's (292)", () => {
+    // 292: the setting is the project's own config, the main checkout's; the worktree's tracked copy is left alone.
+    const worktreeCfg = path.join(worktree, ".claude", "maestro.json");
+    const worktreeBefore = fs.readFileSync(worktreeCfg, "utf8");
     run(
       "maestro-enable-task-routing.js",
       { hook_event_name: "UserPromptExpansion", command_name: "to-maestro-tasks" },
       sub()
     );
-    const cfg = JSON.parse(fs.readFileSync(path.join(homeOf(), ".claude", "maestro.json"), "utf8"));
+    const cfg = JSON.parse(fs.readFileSync(path.join(root, ".claude", "maestro.json"), "utf8"));
     expect(cfg.use_maestro_tasks).toBe(true);
+    expect(fs.readFileSync(worktreeCfg, "utf8")).toBe(worktreeBefore);
     expectNothingInSubfolder(homeOf());
   });
 

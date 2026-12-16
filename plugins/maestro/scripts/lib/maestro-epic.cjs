@@ -704,17 +704,35 @@ function launchesDir(home, env = process.env) {
 function launchRecordFile(root, project, task) {
   return import_node_path6.default.join(root, project, `${taskStem(task)}.json`);
 }
-function writeLaunchRecord(root, project, task, runtime) {
+function isLaunchDir(v) {
+  return v === "task-worktree" || v === "repo-root";
+}
+function writeLaunchRecord(root, project, task, runtime, launchDir) {
   const file = launchRecordFile(root, project, task);
   import_node_fs6.default.mkdirSync(import_node_path6.default.dirname(file), { recursive: true });
-  const body = `${JSON.stringify({ version: 1, task: import_node_path6.default.basename(task), runtime, at: (/* @__PURE__ */ new Date()).toISOString() }, null, 2)}
-`;
+  const record = {
+    version: 1,
+    task: import_node_path6.default.basename(task),
+    runtime,
+    ...launchDir ? { launch_dir: launchDir } : {},
+    at: (/* @__PURE__ */ new Date()).toISOString()
+  };
   try {
-    import_node_fs6.default.writeFileSync(file, body, { flag: "wx" });
+    import_node_fs6.default.writeFileSync(file, `${JSON.stringify(record, null, 2)}
+`, { flag: "wx" });
     return { written: true, file };
   } catch (err) {
-    if (err.code === "EEXIST") return { written: false, file };
-    throw err;
+    if (err.code !== "EEXIST") throw err;
+    if (launchDir) {
+      try {
+        const existing = JSON.parse(import_node_fs6.default.readFileSync(file, "utf8"));
+        if (existing && typeof existing === "object" && existing.launch_dir !== launchDir)
+          import_node_fs6.default.writeFileSync(file, `${JSON.stringify({ ...existing, launch_dir: launchDir }, null, 2)}
+`);
+      } catch {
+      }
+    }
+    return { written: false, file };
   }
 }
 function readLaunchRecord(root, project, task) {
@@ -727,7 +745,7 @@ function readLaunchRecord(root, project, task) {
   }
   try {
     const v = JSON.parse(text2);
-    return v.runtime === "docker" || v.runtime === "host" ? { kind: "record", runtime: v.runtime } : { kind: "unreadable" };
+    return v.runtime === "docker" || v.runtime === "host" ? { kind: "record", runtime: v.runtime, ...isLaunchDir(v.launch_dir) ? { launchDir: v.launch_dir } : {} } : { kind: "unreadable" };
   } catch {
     return { kind: "unreadable" };
   }

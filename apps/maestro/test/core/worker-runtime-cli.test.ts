@@ -245,7 +245,7 @@ describe("the launcher run command (175)", () => {
       "-n",
       "e1-175",
       "--settings",
-      containerSettingsOverride(worktree, null, root),
+      containerSettingsOverride(root, null),
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
@@ -278,7 +278,7 @@ describe("the launcher carries the user's status line (283)", () => {
     const first = launch();
     expect(first.r.code).toBe(0);
     expect(first.settings).toBe(
-      containerSettingsOverride(`${root}-task-175`, line as Parameters<typeof containerSettingsOverride>[1], root)
+      containerSettingsOverride(root, line as Parameters<typeof containerSettingsOverride>[1])
     );
     expect(JSON.parse(first.settings).statusLine).toEqual(line);
     expect(first.argv.join("\n") + first.r.stdout + first.r.stderr).not.toContain("SENTINEL-283");
@@ -317,7 +317,7 @@ describe("the launcher carries the user's status line (283)", () => {
     fs.writeFileSync(file, JSON.stringify({ ...own, statusLine: { type: "command", command: "project" } }));
     const { r, settings } = launch();
     expect(r.code).toBe(0);
-    expect(settings).toBe(containerSettingsOverride(`${root}-task-175`, null, root));
+    expect(settings).toBe(containerSettingsOverride(root, null));
     expect(r.stderr).not.toContain("status line");
   });
 });
@@ -610,7 +610,8 @@ describe("the launcher's resume mode and kept transcript (188)", () => {
     const dir = workerTranscriptDir(home, root, "e1-188");
     expect(fs.existsSync(dir)).toBe(true);
     const argv = dockerCalls().find((c) => c[0] === "run" && c.includes("-it"));
-    expect(argv).toContain(`${dir}:${containerTranscriptDir(root)}`);
+    // `292`: a fresh launch starts in the task worktree, so the kept transcript is mounted at that folder's key
+    expect(argv).toContain(`${dir}:${containerTranscriptDir(`${root}-task-175`)}`);
     expect(argv.join("\n")).not.toContain(TOKEN);
 
     // after a run with a token, nothing under ~/.cache/maestro holds the token or a credentials file
@@ -781,5 +782,243 @@ describe("the launcher accepts a repository reached through a symlinked path (31
     expect(fs.readFileSync(path.join(siblingAdmin, "gitdir"), "utf8").trim()).toBe(
       path.join(realBase, "p-task-999", ".git")
     );
+  });
+});
+
+describe("the launcher starts the worker in its own task worktree (292)", () => {
+  const RUN = ["run", "--name", "e1-292", ".claude/maestro-tasks/175-x.md"];
+
+  async function ready() {
+    await installed();
+    writeToken();
+    const tag = launcher(["image", "--print-tag"]).stdout.trim();
+    return { worktree: `${root}-task-175`, env: { EXISTING_TAG: tag } };
+  }
+  const runArgv = () => dockerCalls().find((c) => c[0] === "run" && c.includes("-it"))!;
+  /** The docker stub also copies the managed settings file it is given (read at the `run`) into `MANAGED_OUT`. */
+  const captureManaged = () => {
+    fs.writeFileSync(
+      path.join(bin, "docker"),
+      fs
+        .readFileSync(path.join(bin, "docker"), "utf8")
+        .replace(
+          "    printf '%s' \"$CLAUDE_CODE_OAUTH_TOKEN\"",
+          '    for a in "$@"; do case "$a" in *:/etc/claude-code/managed-settings.json:ro) cp "${a%%:*}" "$MANAGED_OUT" ;; esac; done\n    printf \'%s\' "$CLAUDE_CODE_OAUTH_TOKEN"'
+        )
+    );
+  };
+  const recordFiles = () => {
+    const dir = path.join(home, ".config", "maestro", "launches");
+    return fs.existsSync(dir) ? walk(dir).filter((f) => f.endsWith(".json")) : [];
+  };
+  /** Commits the install; the git-ignored settings.local.json stays untracked unless `trackLocal`. */
+  const commitAll = (trackLocal = false) => {
+    execFileSync("git", ["add", "-f", "-A"], { cwd: root });
+    if (!trackLocal)
+      execFileSync("git", ["rm", "-q", "--cached", "--ignore-unmatch", ".claude/settings.local.json"], { cwd: root });
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"], { cwd: root });
+  };
+
+  it("starts in the worktree with CLAUDE_PROJECT_DIR set, the main checkout as the extra directory, and records launch_dir", async () => {
+    const { worktree, env } = await ready();
+    expect(launcher(RUN, env).code).toBe(0);
+    const argv = runArgv();
+    expect(argv[argv.indexOf("-w") + 1]).toBe(worktree);
+    expect(argv).toContain(`CLAUDE_PROJECT_DIR=${worktree}`);
+    const settings = JSON.parse(argv[argv.indexOf("--settings") + 1]!);
+    expect(settings.permissions.additionalDirectories).toEqual([root]);
+    expect(JSON.stringify(settings)).not.toContain(".claude/scripts/maestro-");
+    const files = recordFiles();
+    expect(files).toHaveLength(1);
+    expect(JSON.parse(fs.readFileSync(files[0]!, "utf8"))).toMatchObject({
+      runtime: "docker",
+      launch_dir: "task-worktree",
+    });
+  });
+
+  it("mounts Maestro's hooks as a managed settings file, read-only, by absolute path under the main checkout", async () => {
+    const { env } = await ready();
+    expect(launcher(RUN, env).code).toBe(0);
+    const argv = runArgv();
+    const mount = argv
+      .filter((_, i) => argv[i - 1] === "-v")
+      .find((m) => m.endsWith(":/etc/claude-code/managed-settings.json:ro"));
+    expect(mount).toBeDefined();
+    expect(argv).toContain("MAESTRO_WORKER_HOOKS=project");
+  });
+
+  it("mounts the filtered settings.local.json over the worktree's own ignored copy, only where one exists", async () => {
+    const { worktree, env } = await ready();
+    // the prepare step copies nothing here, so create the file the way a project with a git-ignored copy has it
+    const seen = path.join(tmp, "wt-local-seen.json");
+    const stub = (n: string) => path.join(worktree, ".claude", n);
+    expect(launcher(RUN, env).code).toBe(0);
+    expect(runArgv().some((a) => a.endsWith(`:${stub("settings.local.json")}:ro`))).toBe(false);
+    fs.rmSync(path.join(tmp, "docker.log"));
+    fs.mkdirSync(path.join(worktree, ".claude"), { recursive: true });
+    fs.writeFileSync(
+      stub("settings.local.json"),
+      JSON.stringify({ hooks: { Stop: [] }, permissions: { allow: ["Bash(x)"] } })
+    );
+    expect(launcher(RUN, { ...env, SETTINGS_OUT: seen }).code).toBe(0);
+    const targets = runArgv()
+      .filter((_, i) => runArgv()[i - 1] === "-v")
+      .filter((m) => m.endsWith(`:${stub("settings.local.json")}:ro`));
+    expect(targets).toHaveLength(1);
+    // the file mounted over it is main's filtered copy: no hooks, no read block
+    expect(JSON.parse(fs.readFileSync(seen, "utf8"))).not.toHaveProperty("hooks");
+  });
+
+  it("refuses, with the way out, when the worktree's tracked settings.json carries the read block", async () => {
+    const { env } = await ready();
+    const shared = path.join(root, ".claude", "settings.json");
+    const config = JSON.parse(fs.readFileSync(shared, "utf8"));
+    config.permissions = { ...config.permissions, blockReadsOutsideWorkingDirectories: true };
+    fs.writeFileSync(shared, JSON.stringify(config));
+    commitAll();
+    const r = launcher(RUN, env);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("blockReadsOutsideWorkingDirectories");
+    expect(r.stderr).toContain("settings.local.json");
+    expect(runArgv()).toBeUndefined();
+  });
+
+  it("a record with no launch_dir (a worker from before 292) resumes in the old layout, and a new one resumes where it began", async () => {
+    const { env } = await ready();
+    expect(launcher(RUN, env).code).toBe(0);
+    const [file] = recordFiles();
+    const record = JSON.parse(fs.readFileSync(file!, "utf8"));
+    const transcript = workerTranscriptDir(home, root, "e1-292");
+    fs.mkdirSync(transcript, { recursive: true });
+    fs.writeFileSync(path.join(transcript, "11111111-2222-3333-4444-555555555555.jsonl"), "{}\n");
+    const RESUME = ["run", "--name", "e1-292", "--resume", ".claude/maestro-tasks/175-x.md"];
+
+    // new record: the resume starts in the worktree and mounts the worktree's transcript key
+    fs.rmSync(dockerLog);
+    expect(launcher(RESUME, env).code).toBe(0);
+    let argv = runArgv();
+    expect(argv[argv.indexOf("-w") + 1]).toBe(`${root}-task-175`);
+    expect(argv).toContain(`${transcript}:${containerTranscriptDir(`${root}-task-175`)}`);
+
+    // old record: no launch_dir, so the repo root and its transcript key, as before
+    delete record.launch_dir;
+    fs.writeFileSync(file!, JSON.stringify(record));
+    fs.rmSync(dockerLog);
+    expect(launcher(RESUME, env).code).toBe(0);
+    argv = runArgv();
+    expect(argv[argv.indexOf("-w") + 1]).toBe(root);
+    expect(argv.some((a) => a.startsWith("CLAUDE_PROJECT_DIR="))).toBe(false);
+    expect(argv).toContain(`${transcript}:${containerTranscriptDir(root)}`);
+    // the record's layout is not rewritten by a resume
+    expect(JSON.parse(fs.readFileSync(file!, "utf8"))).not.toHaveProperty("launch_dir");
+  });
+
+  it("mounts nothing over the worktree's tracked .claude/settings.json or .claude/scripts, and no Maestro record folder is in its .claude", async () => {
+    const { worktree, env } = await ready();
+    commitAll(); // the worktree is created from HEAD at launch, so its settings and scripts are tracked there
+    expect(launcher(RUN, env).code).toBe(0);
+    // precondition: the worktree is a checkout that carries its tracked settings and scripts mirror
+    expect(fs.existsSync(path.join(worktree, ".claude", "settings.json"))).toBe(true);
+    expect(fs.existsSync(path.join(worktree, ".claude", "scripts"))).toBe(true);
+    // a mount argument is source:target[:ro]; no path here has a colon
+    const targets = runArgv()
+      .filter((_, i, a) => a[i - 1] === "-v")
+      .map((m) => m.split(":")[1]!);
+    const tracked = [path.join(worktree, ".claude", "settings.json"), path.join(worktree, ".claude", "scripts")];
+    expect(targets.filter((t) => tracked.some((p) => t === p || t.startsWith(`${p}/`)))).toEqual([]);
+    // every record the launcher or its hooks write lands in main; none is created under the worktree's .claude
+    for (const name of ["status.json", "epics", "channels", "maestro-metrics", "logs", "maestro_sessions"])
+      expect(fs.existsSync(path.join(worktree, ".claude", name)), name).toBe(false);
+  });
+  it("refuses when an overlay target, or a folder above it, in the worktree is a symbolic link", async () => {
+    const { worktree, env } = await ready();
+    expect(launcher(RUN, env).code).toBe(0); // the first launch makes the worktree
+    const guard = path.join(root, ".claude", "scripts", "maestro-approval-guard.cjs");
+    fs.mkdirSync(path.join(worktree, ".claude"), { recursive: true });
+    fs.rmSync(dockerLog);
+    const local = path.join(worktree, ".claude", "settings.local.json");
+    fs.symlinkSync(guard, local);
+    let r = launcher(RUN, env);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("symbolic link");
+    expect(r.stderr).toContain("settings.local.json");
+    expect(runArgv()).toBeUndefined();
+    fs.unlinkSync(local);
+    fs.rmSync(dockerLog);
+    // the settings.json target
+    fs.rmSync(path.join(worktree, ".claude", "settings.json"), { force: true });
+    fs.symlinkSync(guard, path.join(worktree, ".claude", "settings.json"));
+    r = launcher(RUN, env);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("settings.json");
+    expect(runArgv()).toBeUndefined();
+    fs.rmSync(dockerLog);
+    // a link for the .claude folder itself
+    fs.rmSync(path.join(worktree, ".claude"), { recursive: true, force: true });
+    fs.symlinkSync(path.join(root, ".claude"), path.join(worktree, ".claude"));
+    r = launcher(RUN, env);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("symbolic link");
+    expect(runArgv()).toBeUndefined();
+  });
+
+  it("refuses when the worktree's settings.local.json is tracked by git", async () => {
+    const { env } = await ready();
+    fs.writeFileSync(path.join(root, ".claude", "settings.local.json"), JSON.stringify({ permissions: {} }));
+    commitAll(true);
+    const r = launcher(RUN, env);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("tracked by git");
+    expect(runArgv()).toBeUndefined();
+  });
+
+  it("refuses, and starts no agent, when git ls-files exits 128 (not 1) for an overlay target: not 'untracked'", async () => {
+    const { worktree, env } = await ready();
+    expect(launcher(RUN, env).code).toBe(0); // the first launch makes the worktree
+    // a git stub on PATH: ls-files fails with status 128, every other git call is the real one
+    const realGit = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+    writeStub(
+      "git",
+      `case " $* " in *" ls-files "*) echo "fatal: simulated" >&2; exit 128 ;; esac\nexec ${realGit} "$@"`
+    );
+    fs.mkdirSync(path.join(worktree, ".claude"), { recursive: true });
+    for (const rel of ["settings.local.json", "settings.json"]) {
+      fs.rmSync(dockerLog, { force: true });
+      fs.writeFileSync(path.join(worktree, ".claude", rel), JSON.stringify({ permissions: { allow: [] } }));
+      const r = launcher(RUN, env);
+      expect(r.code, rel).toBe(1);
+      expect(r.stderr, rel).toContain("git ls-files failed");
+      expect(r.stderr, rel).toContain("the worker was not started");
+      expect(runArgv(), rel).toBeUndefined();
+      fs.rmSync(path.join(worktree, ".claude", rel));
+    }
+  });
+
+  it("mounts the managed settings with the launch's pins when the project has no Maestro hooks, and no hooks in it", async () => {
+    const { env } = await ready();
+    fs.rmSync(path.join(root, ".claude", "scripts", "maestro-step0.cjs"), { force: true });
+    const managed = path.join(tmp, "managed-seen-nohooks.json");
+    captureManaged();
+    expect(launcher(RUN, { ...env, MANAGED_OUT: managed }).code).toBe(0);
+    const argv = runArgv();
+    expect(argv.some((a) => a.endsWith(":/etc/claude-code/managed-settings.json:ro"))).toBe(true);
+    const json = JSON.parse(fs.readFileSync(managed, "utf8"));
+    expect(json).not.toHaveProperty("hooks");
+    expect(json.env.MAESTRO_WORKER_RUNTIME).toBe("docker");
+    expect(argv).toContain("MAESTRO_WORKER_RUNTIME=docker");
+  });
+
+  it("pins the launch's guard variables in the managed settings env", async () => {
+    const { env } = await ready();
+    const managed = path.join(tmp, "managed-seen.json");
+    captureManaged();
+    expect(launcher(RUN, { ...env, MANAGED_OUT: managed }).code).toBe(0);
+    const argv = runArgv();
+    const pinned = JSON.parse(fs.readFileSync(managed, "utf8")).env as Record<string, string>;
+    expect(pinned.MAESTRO_WORKER_RUNTIME).toBe("docker");
+    expect(pinned.MAESTRO_WORKER_HOOKS).toBe("project");
+    for (const [k, v] of Object.entries(pinned)) expect(argv).toContain(`${k}=${v}`);
+    expect(Object.keys(pinned).every((k) => /^(MAESTRO_|GIT_|CLAUDE_GUARDRAILS$)/.test(k))).toBe(true);
+    expect(JSON.stringify(pinned)).not.toContain(TOKEN);
   });
 });

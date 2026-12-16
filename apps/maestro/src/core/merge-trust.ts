@@ -38,28 +38,59 @@ export function launchRecordFile(root: string, project: string, task: string): s
 }
 
 /**
- * The host launcher's record that `task` was started in `runtime`. The first write wins and nothing
- * overwrites it, so a later launch of the same task cannot turn a Docker record into `host`.
+ * `292`: where a Docker worker's claude was started. `task-worktree`: in the task's own worktree (cwd and
+ * `CLAUDE_PROJECT_DIR`). `repo-root`: in the main checkout, the layout before `292`. The record carries it so
+ * `run --resume` keeps the layout a conversation began in: the container's transcript folder and the herdr
+ * state file are keyed on that directory. A record with no `launch_dir` is a worker from before `292`.
+ */
+export type LaunchDir = "task-worktree" | "repo-root";
+
+function isLaunchDir(v: unknown): v is LaunchDir {
+  return v === "task-worktree" || v === "repo-root";
+}
+
+/**
+ * The host launcher's record that `task` was started in `runtime`. The first write wins for the runtime and
+ * nothing overwrites it, so a later launch of the same task cannot turn a Docker record into `host`.
+ * `292`: `launchDir` (given by a FRESH launch only) is the one field a later write may set, so a worker
+ * relaunched fresh after an old record records the layout it now runs in.
  */
 export function writeLaunchRecord(
   root: string,
   project: string,
   task: string,
-  runtime: MergeRuntime
+  runtime: MergeRuntime,
+  launchDir?: LaunchDir
 ): { written: boolean; file: string } {
   const file = launchRecordFile(root, project, task);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const body = `${JSON.stringify({ version: 1, task: path.basename(task), runtime, at: new Date().toISOString() }, null, 2)}\n`;
+  const record = {
+    version: 1,
+    task: path.basename(task),
+    runtime,
+    ...(launchDir ? { launch_dir: launchDir } : {}),
+    at: new Date().toISOString(),
+  };
   try {
-    fs.writeFileSync(file, body, { flag: "wx" });
+    fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, { flag: "wx" });
     return { written: true, file };
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "EEXIST") return { written: false, file };
-    throw err;
+    if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+    if (launchDir) {
+      try {
+        const existing = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+        if (existing && typeof existing === "object" && existing.launch_dir !== launchDir)
+          fs.writeFileSync(file, `${JSON.stringify({ ...existing, launch_dir: launchDir }, null, 2)}\n`);
+      } catch {
+        // An unreadable record stays as it is: the merge reports it, and a resume treats it as the old layout.
+      }
+    }
+    return { written: false, file };
   }
 }
 
-export type LaunchRead = { kind: "none" } | { kind: "record"; runtime: MergeRuntime } | { kind: "unreadable" };
+export type LaunchRead =
+  { kind: "none" } | { kind: "record"; runtime: MergeRuntime; launchDir?: LaunchDir } | { kind: "unreadable" };
 
 export function readLaunchRecord(root: string, project: string, task: string): LaunchRead {
   const file = launchRecordFile(root, project, task);
@@ -70,9 +101,9 @@ export function readLaunchRecord(root: string, project: string, task: string): L
     return (err as NodeJS.ErrnoException).code === "ENOENT" ? { kind: "none" } : { kind: "unreadable" };
   }
   try {
-    const v = JSON.parse(text) as { runtime?: unknown };
+    const v = JSON.parse(text) as { runtime?: unknown; launch_dir?: unknown };
     return v.runtime === "docker" || v.runtime === "host"
-      ? { kind: "record", runtime: v.runtime }
+      ? { kind: "record", runtime: v.runtime, ...(isLaunchDir(v.launch_dir) ? { launchDir: v.launch_dir } : {}) }
       : { kind: "unreadable" };
   } catch {
     return { kind: "unreadable" };

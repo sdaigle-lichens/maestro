@@ -75,9 +75,19 @@ describe("resume launch arguments (188)", () => {
     expect(a).toContain("e1-188");
     expect(a).toContain("--model");
     expect(a.some((x) => x.startsWith("/maestro"))).toBe(false);
-    // still the same container shape: -w repo, the image, the settings override
-    expect(a.slice(a.indexOf("-w"), a.indexOf("-w") + 3)).toEqual(["-w", repo, "img:1"]);
+    // still the same container shape: -w, the image, the settings override (`292`: -w is the task worktree)
+    expect(a.slice(a.indexOf("-w"), a.indexOf("-w") + 3)).toEqual(["-w", `${repo}-task-188`, "img:1"]);
     expect(a).toContain("--settings");
+  });
+
+  it("292: a resume launched in the old layout (repo-root) starts in the repo root, as before", () => {
+    const a = workerRunArgs({ ...base, resumeSessionId: SESSION, launchDir: "repo-root" });
+    expect(a.slice(a.indexOf("-w"), a.indexOf("-w") + 3)).toEqual(["-w", repo, "img:1"]);
+    expect(a.some((x) => x.startsWith("CLAUDE_PROJECT_DIR="))).toBe(false);
+    const settings = JSON.parse(a[a.indexOf("--settings") + 1]!) as {
+      permissions: { additionalDirectories: string[] };
+    };
+    expect(settings.permissions.additionalDirectories).toEqual([`${repo}-task-188`]);
   });
 
   it("the launch command gains --resume only when asked", () => {
@@ -100,6 +110,21 @@ describe("the transcript mount (188)", () => {
     expect(transcriptProjectKey("/home/u/gits/proj")).toBe("-home-u-gits-proj");
     // nothing else of the container's home is mounted
     expect(m.filter((x) => x.target.startsWith("/home/worker")).map((x) => x.target)).toEqual([t.target]);
+  });
+
+  it("292: the transcript target follows where the claude starts: the worktree's key, or the repo root's in the old layout", () => {
+    const host = "/home/u/.cache/maestro/workers/proj-ab12cd34/e1-188";
+    const wt = `${repo}-task-188`;
+    const withWt = { ...input, worktreePath: wt, transcriptDir: host };
+    expect(workerMounts(withWt).find((x) => x.source === host)!.target).toBe(containerTranscriptDir(wt));
+    expect(workerMounts({ ...withWt, launchDir: "task-worktree" }).find((x) => x.source === host)!.target).toBe(
+      containerTranscriptDir(wt)
+    );
+    expect(workerMounts({ ...withWt, launchDir: "repo-root" }).find((x) => x.source === host)!.target).toBe(
+      containerTranscriptDir(repo)
+    );
+    // the HOST folder is unchanged by the layout: still keyed on the main checkout and the worker's name
+    expect(workerTranscriptDir("/h", repo, "e1-188")).toBe(workerTranscriptDir("/h", repo, "e1-188"));
   });
 
   it("mounts nothing when no directory is given", () => {

@@ -482,8 +482,29 @@ export function transcriptProjectKey(cwd: string): string {
  * launcher's `-w`). Only this one directory is mounted over the private home: never `~/.claude.json`,
  * the plugins or the settings.
  */
-export function containerTranscriptDir(repoRoot: string): string {
-  return `${CONTAINER_HOME}/.claude/projects/${transcriptProjectKey(repoRoot)}`;
+export function containerTranscriptDir(cwd: string): string {
+  return `${CONTAINER_HOME}/.claude/projects/${transcriptProjectKey(cwd)}`;
+}
+
+/**
+ * `292`: where a Docker worker's claude starts (its `-w` and `CLAUDE_PROJECT_DIR`). `task-worktree` is the
+ * task's own worktree; `repo-root` is the main checkout, the layout before `292`, kept for a conversation that
+ * began there (`run --resume` reads the launch record's `launch_dir`) and for a task with no number, which has
+ * no worktree. The container's transcript folder and herdr state file follow this directory.
+ */
+export type LaunchDir = "task-worktree" | "repo-root";
+
+export function launchCwd(
+  repoRoot: string,
+  worktreePath: string | null,
+  launchDir: LaunchDir = "task-worktree"
+): string {
+  return launchDir === "task-worktree" && worktreePath ? worktreePath : repoRoot;
+}
+
+/** `292`: the launch dir a fresh launch of `taskRel` uses and records: its worktree when the task has a number. */
+export function freshLaunchDir(repoRoot: string, taskRel: string): LaunchDir {
+  return worktreeMountPath(repoRoot, path.basename(taskRel)) ? "task-worktree" : "repo-root";
 }
 
 const SESSION_TRANSCRIPT = /^([A-Za-z0-9][A-Za-z0-9-]{0,127})\.jsonl$/;
@@ -648,6 +669,88 @@ export function containerProjectHooks(repoRoot: string): Record<string, unknown[
   return hooks;
 }
 
+/** The image's managed-settings path, where Claude Code reads the one settings scope a project cannot override. */
+export const CONTAINER_MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
+
+/**
+ * `292`: the managed settings of ONE launch: the image's baked {@link managedSettingsJson} (the secret-file deny
+ * rules, sandbox off) plus Maestro's hooks by absolute path under the main checkout's read-only
+ * `.claude/scripts`. The container's claude now starts in the task worktree, a writable copy of the project, so
+ * the hooks cannot be found by a relative path there; and a settings file a project owns cannot lift a managed
+ * hook (a project's `disableAllHooks` leaves managed hooks running, probed on the real worker image). Written
+ * once by the launcher outside the repository and mounted read-only over the image's file.
+ */
+export function launchManagedSettingsJson(
+  repoRoot: string,
+  env: Record<string, string> = {},
+  projectHooks = true
+): string {
+  const base = JSON.parse(managedSettingsJson()) as Record<string, unknown>;
+  const baseEnv = isJsonObject(base.env) ? base.env : {};
+  const out: Record<string, unknown> = { ...base };
+  if (projectHooks) out.hooks = containerProjectHooks(repoRoot);
+  if (Object.keys(env).length) out.env = { ...baseEnv, ...env };
+  return `${JSON.stringify(out, null, 2)}\n`;
+}
+
+/**
+ * `292`: the guard-relevant variables of ONE launch, to pin in the managed settings `env`. A worker may edit
+ * `env` in its tracked worktree `settings.json`; managed settings win over project settings, so a variable
+ * pinned there keeps the launch's value for the hooks (`maestro-secret-guard.js` acts only when
+ * `MAESTRO_WORKER_RUNTIME=docker`). Read off the real `docker run` argument list, limited to names the launcher
+ * itself sets (`launcherEnvNames`) in the `MAESTRO_*`, `GIT_*` and `CLAUDE_GUARDRAILS` families, so a variable
+ * added to the builder is pinned with no list to keep. Never a name passed without a value (the token).
+ */
+export function launchEnvPins(args: string[], tag: string): Record<string, string> {
+  const known = new Set(launcherEnvNames().filter((n) => /^(MAESTRO_|GIT_|CLAUDE_GUARDRAILS$)/.test(n)));
+  const pins: Record<string, string> = {};
+  const end = args.indexOf(tag);
+  for (let i = 0; i < (end < 0 ? args.length : end); i += 1) {
+    if (args[i] !== "-e" || i + 1 >= args.length) continue;
+    const eq = args[i + 1]!.indexOf("=");
+    if (eq <= 0) continue;
+    const name = args[i + 1]!.slice(0, eq);
+    if (known.has(name)) pins[name] = args[i + 1]!.slice(eq + 1);
+  }
+  return pins;
+}
+
+/**
+ * `292`: what the launcher does with the worktree's `.claude/settings.json`, the file the worker's claude reads
+ * as its project settings now that it starts in the worktree.
+ * - TRACKED (the usual install): the file is the worker's to edit and the launcher cannot mount over it (a
+ *   mount would show as a change in `git status` and break a rebase). `permissions.blockReadsOutsideWorkingDirectories`
+ *   there cannot be lifted by any override (`186`), so the launch REFUSES, naming the two places the key may live.
+ * - UNTRACKED (an ignored-mode install, `222`): the file is a git-ignored copy, so the launcher mounts the
+ *   container copy (`containerSettingsCopy` with project hooks, else `liftReadBlock`) over it, as it does for main's.
+ * Returns `refusal` or `copy` (null: leave the file as it is).
+ */
+export function worktreeSettingsPlan(
+  text: string | null,
+  tracked: boolean,
+  projectHooks: boolean
+): { refusal: string | null; copy: string | null } {
+  if (text === null) return { refusal: null, copy: null };
+  if (tracked) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return { refusal: null, copy: null };
+    }
+    if (isJsonObject(parsed) && withoutReadBlock(parsed))
+      return {
+        refusal:
+          "the task worktree's tracked .claude/settings.json sets permissions.blockReadsOutsideWorkingDirectories. " +
+          "A Docker worker's claude starts in that worktree, and no launch setting can turn the block off, so it would be unable to read the main checkout's files. " +
+          "Move the key to .claude/settings.local.json (git-ignored; the launcher mounts a copy without it) or to your user settings, commit the change, and launch again.",
+        copy: null,
+      };
+    return { refusal: null, copy: null };
+  }
+  return { refusal: null, copy: projectHooks ? containerSettingsCopy(text) : liftReadBlock(text) };
+}
+
 // ---------------------------------------------------------------------------------- mounts
 
 export interface Mount {
@@ -691,6 +794,22 @@ export interface MountInput {
   agentFree?: boolean;
   /** `216`: the named docker volume holding the pnpm store, mounted at `CONTAINER_PNPM_STORE`. */
   pnpmStoreVolume?: string | null;
+  /**
+   * `292`: where the claude starts; the transcript mount's container path follows it
+   * (`containerTranscriptDir(launchCwd(...))`). Default `task-worktree`.
+   */
+  launchDir?: LaunchDir;
+  /**
+   * `292`: host path of this launch's managed settings (`launchManagedSettingsJson`), mounted read-only
+   * over `CONTAINER_MANAGED_SETTINGS`. A single-file bind is acceptable here: the launcher writes the file
+   * once into its own temp folder and never replaces it by rename while the container runs. Agent container only.
+   */
+  managedSettings?: string | null;
+  /**
+   * `292`: host path of an untracked task worktree's container settings.json copy (ignored-mode install,
+   * `worktreeSettingsPlan`), mounted read-only over the worktree's own `.claude/settings.json`.
+   */
+  worktreeSettings?: string | null;
   /**
    * `285`: the host credentials folder (`worker_credentials.dir`, already checked by `checkWorkerSecrets`),
    * mounted read-only as a whole directory at `CONTAINER_CREDENTIALS_DIR`. Only the agent's container gets it.
@@ -747,9 +866,27 @@ export function workerMounts(input: MountInput): Mount[] {
     if (input.exists(target)) mounts.push({ source: target, target, readonly: true });
   }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
+  // `292`: the worktree is the claude's project, so its git-ignored settings.local.json is the filtered copy (no
+  // hooks, no read block) and, in an ignored-mode install, so is its untracked settings.json. Only files that
+  // exist (docker would create a missing source root-owned), never in a launcher step that runs no agent (there
+  // the worktree is an empty mount point), and never over a TRACKED file (git status and a rebase would break).
+  if (input.worktreePath && !input.agentFree && input.launchDir !== "repo-root") {
+    const wtLocal = path.join(input.worktreePath, ".claude", "settings.local.json");
+    if (input.filteredSettingsLocal && input.exists(wtLocal))
+      mounts.push({ source: input.filteredSettingsLocal, target: wtLocal, readonly: true });
+    const wtSettings = path.join(input.worktreePath, ".claude", "settings.json");
+    if (input.worktreeSettings && input.exists(wtSettings))
+      mounts.push({ source: input.worktreeSettings, target: wtSettings, readonly: true });
+  }
+  if (input.managedSettings && !input.agentFree)
+    mounts.push({ source: input.managedSettings, target: CONTAINER_MANAGED_SETTINGS, readonly: true });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
   if (input.transcriptDir)
-    mounts.push({ source: input.transcriptDir, target: containerTranscriptDir(repoRoot), readonly: false });
+    mounts.push({
+      source: input.transcriptDir,
+      target: containerTranscriptDir(launchCwd(repoRoot, input.worktreePath, input.launchDir)),
+      readonly: false,
+    });
   // `216`: after the worktree mount, so each lands over the host's own node_modules (a later mount wins).
   if (input.worktreePath && input.modules)
     for (const m of moduleMounts(input.worktreePath, input.modules.hostDir, input.modules.dirs)) mounts.push(m);
@@ -1032,33 +1169,36 @@ export interface RunArgsInput {
    * worker-writable plugin folder stand down. The launcher sets it when the project has those scripts.
    */
   projectHooks?: boolean;
+  /** `292`: where the claude starts (`-w`, `CLAUDE_PROJECT_DIR`, the transcript and herdr paths). Default `task-worktree`; a task with no number has no worktree and keeps the repo root. */
+  launchDir?: LaunchDir;
 }
 
 /**
  * `184`: the `--settings` JSON a containerized claude starts with. The Bash sandbox cannot run in the
  * container, which only sees the image and its mounts, so it is turned off here. `186`: the read
  * block cannot be turned off this way (a `true` in any settings file wins), so the mounted settings
- * copies drop it instead; the task worktree, a sibling of the repository, is added as a working
- * directory so reading and working in it does not prompt. `283`: `statusLine` is the host user's, as it is.
+ * copies drop it instead. `292`: `additionalDirectory` is the folder the claude does NOT start in: the main
+ * checkout when it starts in the task worktree (so reading it does not prompt), the worktree when it starts in
+ * the main checkout. `283`: `statusLine` is the host user's, as it is.
  */
 export function containerSettingsOverride(
-  worktreePath: string | null,
-  statusLine: StatusLineSetting | null = null,
-  projectHooksRoot: string | null = null
+  additionalDirectory: string | null,
+  statusLine: StatusLineSetting | null = null
 ): string {
-  // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE).
+  // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE). `292`:
+  // Maestro's own hooks are no longer here: they are registered in the launch's managed settings, which a
+  // project's settings cannot switch off (`launchManagedSettingsJson`).
   const hooks = { ...herdrHookSettings() } as Record<string, unknown[]>;
-  // `290`: and Maestro's own hooks, by absolute read-only path, when the launcher passes the main checkout.
-  if (projectHooksRoot)
-    for (const [event, entries] of Object.entries(containerProjectHooks(projectHooksRoot)))
-      hooks[event] = [...(hooks[event] ?? []), ...entries];
   return JSON.stringify({
-    ...(worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {}),
+    ...(additionalDirectory ? { permissions: { additionalDirectories: [additionalDirectory] } } : {}),
     sandbox: { enabled: false },
     hooks,
     ...(statusLine ? { statusLine } : {}),
   });
 }
+
+/** `292`: Claude Code's project-directory variable, set to the worktree when the claude starts there. */
+export const CLAUDE_PROJECT_DIR_ENV = "CLAUDE_PROJECT_DIR";
 
 export function containerNameFor(name: string): string {
   return `maestro-worker-${name.replace(/[^A-Za-z0-9_.-]/g, "-")}`;
@@ -1086,7 +1226,9 @@ export function workerRunArgs(o: RunArgsInput): string[] {
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
   // `217`: the state file lives in the already-mounted kept-conversation folder.
-  const keptDir = containerTranscriptDir(o.repoRoot);
+  const ownWorktree = worktreeMountPath(o.repoRoot, path.basename(o.taskRel));
+  const cwd = launchCwd(o.repoRoot, ownWorktree, o.launchDir);
+  const keptDir = containerTranscriptDir(cwd);
   if (o.mounts.some((m) => m.target === keptDir))
     args.push("-e", `${HERDR_STATE_FILE_ENV}=${keptDir}/${HERDR_STATE_FILE_NAME}`);
   // `216`: a later `pnpm install` by the worker reuses the shared store.
@@ -1096,8 +1238,9 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   const ownBranch = worktreeBranchFor(path.basename(o.taskRel));
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
   // `256`: where a refused write to the read-only main checkout should go instead.
-  const ownWorktree = worktreeMountPath(o.repoRoot, path.basename(o.taskRel));
   if (ownWorktree) args.push("-e", `${WORKER_WORKTREE_ENV}=${ownWorktree}`);
+  // `292`: a claude started in the worktree has the worktree as its project directory.
+  if (cwd !== o.repoRoot) args.push("-e", `${CLAUDE_PROJECT_DIR_ENV}=${cwd}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
@@ -1116,12 +1259,8 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   for (const m of o.mounts) args.push("-v", mountArg(m));
   // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
   // settings override).
-  const settings = containerSettingsOverride(
-    worktreeMountPath(o.repoRoot, path.basename(o.taskRel)),
-    o.statusLine ?? null,
-    o.projectHooks ? o.repoRoot : null
-  );
-  args.push("-w", o.repoRoot, o.tag, "claude");
+  const settings = containerSettingsOverride(cwd === o.repoRoot ? ownWorktree : o.repoRoot, o.statusLine ?? null);
+  args.push("-w", cwd, o.tag, "claude");
   // `188`: a resumed session keeps its id, so its worktree pointer and claim match again; the task
   // prompt is not sent twice.
   if (o.resumeSessionId) args.push("--resume", o.resumeSessionId);
@@ -1175,7 +1314,7 @@ export function launcherEnvNames(): string[] {
   const worktreePath = "/probe/repo-task-1";
   const mounts: Mount[] = [
     CONTAINER_APPROVALS_DIR,
-    containerTranscriptDir(repoRoot),
+    containerTranscriptDir(worktreePath),
     CONTAINER_PNPM_STORE,
     CONTAINER_CREDENTIALS_DIR,
   ].map((target) => ({ source: "/probe/source", target, readonly: true }));

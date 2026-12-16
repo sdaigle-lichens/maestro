@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.20"
-  last-update: adcdbb4c424b6d28147c5d84825c32c898c13a2e
+  version: "3.21"
+  last-update: 5861f6ca9615b094fac068084fe5a3e30b228d5b
 ---
 
 # Workers and landing
@@ -146,10 +146,12 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   setup is tested against main's version until it lands; `servicesOriginNote` prints that at every start.
   The services project name must stay the same at start, stop, resume, finish and prune, or `prune` loses
   track of a running worker's services.
-- **Ignored-mode Docker launch (`222`).** The launcher's prepare step (`worker-worktree` with
+- **Ignored-mode Docker launch (`222`, changed by `292`).** The launcher's prepare step (`worker-worktree` with
   `MAESTRO_WORKER_RUNTIME=docker`) copies the ignored task file and `.claude` runtime into the worktree; the
-  worker's claude starts in the main checkout, where that `.claude` exists. Checked by a test only, not by
-  a real container run. Prepare details: `task-queue`'s `sub-concepts/task-claims.md`.
+  worker's claude now starts in that worktree, so its `.claude` is the project's. The worktree's `.claude` copy
+  is untracked, so the launcher mounts the container `settings.json` copy read-only over it (a tracked file is
+  never mounted over; a link on the overlay path, a git failure or a tracked `settings.local.json` refuses the launch). Checked by a test only, not by a real container run. Prepare details: `task-queue`'s
+  `sub-concepts/task-claims.md`; layout, managed settings and `launch_dir`: [Container](sub-concepts/container.md).
 - **Host prepare runs unsandboxed (`310`).** `worker-worktree` is a sandbox exclusion, so its writes into an existing worktree are fd-pinned and refuse links (`guard-design`, row 8 and its section). `git worktree add` still runs the main checkout's hooks, which is out of scope.
 - **Worker secrets are checked only by the launcher (`285`).** The `/maestro` page's save runs
   `parseWorkerSecrets` (shape, reserved names, a path inside the repository) but never opens either file;

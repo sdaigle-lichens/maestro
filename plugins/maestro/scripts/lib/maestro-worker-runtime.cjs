@@ -37,6 +37,7 @@ __export(maestro_worker_runtime_exports, {
   CODE_MODE_FILE: () => CODE_MODE_FILE,
   CONTAINER_APPROVALS_DIR: () => CONTAINER_APPROVALS_DIR,
   CONTAINER_CREDENTIALS_DIR: () => CONTAINER_CREDENTIALS_DIR,
+  CONTAINER_MANAGED_SETTINGS: () => CONTAINER_MANAGED_SETTINGS,
   CONTAINER_PNPM_STORE: () => CONTAINER_PNPM_STORE,
   CREDENTIALS_DIR_ENV: () => CREDENTIALS_DIR_ENV,
   CREDENTIALS_DIR_PATTERNS: () => CREDENTIALS_DIR_PATTERNS,
@@ -90,6 +91,7 @@ __export(maestro_worker_runtime_exports, {
   filterSettingsLocal: () => filterSettingsLocal,
   formatBytes: () => formatBytes,
   formatPrune: () => formatPrune,
+  freshLaunchDir: () => freshLaunchDir,
   gatherImageSpec: () => gatherImageSpec,
   herdrStateScript: () => herdrStateScript,
   hookPackagesFor: () => hookPackagesFor,
@@ -109,6 +111,9 @@ __export(maestro_worker_runtime_exports, {
   isProcessAlive: () => isProcessAlive,
   knownMarketplacesJsonFor: () => knownMarketplacesJsonFor,
   latestTranscriptSession: () => latestTranscriptSession,
+  launchCwd: () => launchCwd,
+  launchEnvPins: () => launchEnvPins,
+  launchManagedSettingsJson: () => launchManagedSettingsJson,
   launcherEnvNames: () => launcherEnvNames,
   liftReadBlock: () => liftReadBlock,
   managedSettingsJson: () => managedSettingsJson,
@@ -175,6 +180,7 @@ __export(maestro_worker_runtime_exports, {
   worktreeAdminDir: () => worktreeAdminDir,
   worktreeMountPath: () => worktreeMountPath,
   worktreePackageManager: () => worktreePackageManager,
+  worktreeSettingsPlan: () => worktreeSettingsPlan,
   writeBuildContext: () => writeBuildContext,
   writeStateFile: () => writeStateFile
 });
@@ -797,8 +803,14 @@ function workerProjectSegment(projectRoot) {
 function transcriptProjectKey(cwd) {
   return cwd.replace(/[^A-Za-z0-9]/g, "-");
 }
-function containerTranscriptDir(repoRoot) {
-  return `${CONTAINER_HOME}/.claude/projects/${transcriptProjectKey(repoRoot)}`;
+function containerTranscriptDir(cwd) {
+  return `${CONTAINER_HOME}/.claude/projects/${transcriptProjectKey(cwd)}`;
+}
+function launchCwd(repoRoot, worktreePath, launchDir = "task-worktree") {
+  return launchDir === "task-worktree" && worktreePath ? worktreePath : repoRoot;
+}
+function freshLaunchDir(repoRoot, taskRel) {
+  return worktreeMountPath(repoRoot, import_node_path15.default.basename(taskRel)) ? "task-worktree" : "repo-root";
 }
 var SESSION_TRANSCRIPT = /^([A-Za-z0-9][A-Za-z0-9-]{0,127})\.jsonl$/;
 function latestTranscriptSession(files) {
@@ -897,6 +909,47 @@ function containerProjectHooks(repoRoot) {
   }
   return hooks;
 }
+var CONTAINER_MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
+function launchManagedSettingsJson(repoRoot, env = {}, projectHooks = true) {
+  const base = JSON.parse(managedSettingsJson());
+  const baseEnv = isJsonObject(base.env) ? base.env : {};
+  const out = { ...base };
+  if (projectHooks) out.hooks = containerProjectHooks(repoRoot);
+  if (Object.keys(env).length) out.env = { ...baseEnv, ...env };
+  return `${JSON.stringify(out, null, 2)}
+`;
+}
+function launchEnvPins(args, tag) {
+  const known = new Set(launcherEnvNames().filter((n) => /^(MAESTRO_|GIT_|CLAUDE_GUARDRAILS$)/.test(n)));
+  const pins = {};
+  const end = args.indexOf(tag);
+  for (let i = 0; i < (end < 0 ? args.length : end); i += 1) {
+    if (args[i] !== "-e" || i + 1 >= args.length) continue;
+    const eq = args[i + 1].indexOf("=");
+    if (eq <= 0) continue;
+    const name = args[i + 1].slice(0, eq);
+    if (known.has(name)) pins[name] = args[i + 1].slice(eq + 1);
+  }
+  return pins;
+}
+function worktreeSettingsPlan(text, tracked, projectHooks) {
+  if (text === null) return { refusal: null, copy: null };
+  if (tracked) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return { refusal: null, copy: null };
+    }
+    if (isJsonObject(parsed) && withoutReadBlock(parsed))
+      return {
+        refusal: "the task worktree's tracked .claude/settings.json sets permissions.blockReadsOutsideWorkingDirectories. A Docker worker's claude starts in that worktree, and no launch setting can turn the block off, so it would be unable to read the main checkout's files. Move the key to .claude/settings.local.json (git-ignored; the launcher mounts a copy without it) or to your user settings, commit the change, and launch again.",
+        copy: null
+      };
+    return { refusal: null, copy: null };
+  }
+  return { refusal: null, copy: projectHooks ? containerSettingsCopy(text) : liftReadBlock(text) };
+}
 function workerMounts(input) {
   const { repoRoot } = input;
   const mounts = [{ source: repoRoot, target: repoRoot, readonly: true }];
@@ -937,9 +990,23 @@ function workerMounts(input) {
     if (input.exists(target)) mounts.push({ source: target, target, readonly: true });
   }
   if (input.worktreePath) mounts.push({ source: input.worktreePath, target: input.worktreePath, readonly: false });
+  if (input.worktreePath && !input.agentFree && input.launchDir !== "repo-root") {
+    const wtLocal = import_node_path15.default.join(input.worktreePath, ".claude", "settings.local.json");
+    if (input.filteredSettingsLocal && input.exists(wtLocal))
+      mounts.push({ source: input.filteredSettingsLocal, target: wtLocal, readonly: true });
+    const wtSettings = import_node_path15.default.join(input.worktreePath, ".claude", "settings.json");
+    if (input.worktreeSettings && input.exists(wtSettings))
+      mounts.push({ source: input.worktreeSettings, target: wtSettings, readonly: true });
+  }
+  if (input.managedSettings && !input.agentFree)
+    mounts.push({ source: input.managedSettings, target: CONTAINER_MANAGED_SETTINGS, readonly: true });
   if (input.approvalsDir) mounts.push({ source: input.approvalsDir, target: CONTAINER_APPROVALS_DIR, readonly: true });
   if (input.transcriptDir)
-    mounts.push({ source: input.transcriptDir, target: containerTranscriptDir(repoRoot), readonly: false });
+    mounts.push({
+      source: input.transcriptDir,
+      target: containerTranscriptDir(launchCwd(repoRoot, input.worktreePath, input.launchDir)),
+      readonly: false
+    });
   if (input.worktreePath && input.modules)
     for (const m of moduleMounts(input.worktreePath, input.modules.hostDir, input.modules.dirs)) mounts.push(m);
   if (input.pnpmStoreVolume)
@@ -1079,18 +1146,16 @@ function workerInstallArgs(o) {
 function mountArg(m) {
   return `${m.source}:${m.target}${m.readonly ? ":ro" : ""}`;
 }
-function containerSettingsOverride(worktreePath, statusLine = null, projectHooksRoot = null) {
+function containerSettingsOverride(additionalDirectory, statusLine = null) {
   const hooks = { ...herdrHookSettings() };
-  if (projectHooksRoot)
-    for (const [event, entries] of Object.entries(containerProjectHooks(projectHooksRoot)))
-      hooks[event] = [...hooks[event] ?? [], ...entries];
   return JSON.stringify({
-    ...worktreePath ? { permissions: { additionalDirectories: [worktreePath] } } : {},
+    ...additionalDirectory ? { permissions: { additionalDirectories: [additionalDirectory] } } : {},
     sandbox: { enabled: false },
     hooks,
     ...statusLine ? { statusLine } : {}
   });
 }
+var CLAUDE_PROJECT_DIR_ENV = "CLAUDE_PROJECT_DIR";
 function containerNameFor(name) {
   return `maestro-worker-${name.replace(/[^A-Za-z0-9_.-]/g, "-")}`;
 }
@@ -1104,15 +1169,17 @@ function workerRunArgs(o) {
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
     args.push("-e", `${APPROVALS_DIR_ENV}=${CONTAINER_APPROVALS_DIR}`);
   if (o.baseCommit) args.push("-e", `${WORKER_BASE_ENV}=${o.baseCommit}`);
-  const keptDir = containerTranscriptDir(o.repoRoot);
+  const ownWorktree = worktreeMountPath(o.repoRoot, import_node_path15.default.basename(o.taskRel));
+  const cwd = launchCwd(o.repoRoot, ownWorktree, o.launchDir);
+  const keptDir = containerTranscriptDir(cwd);
   if (o.mounts.some((m) => m.target === keptDir))
     args.push("-e", `${HERDR_STATE_FILE_ENV}=${keptDir}/${HERDR_STATE_FILE_NAME}`);
   if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
     args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
   const ownBranch = worktreeBranchFor(import_node_path15.default.basename(o.taskRel));
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
-  const ownWorktree = worktreeMountPath(o.repoRoot, import_node_path15.default.basename(o.taskRel));
   if (ownWorktree) args.push("-e", `${WORKER_WORKTREE_ENV}=${ownWorktree}`);
+  if (cwd !== o.repoRoot) args.push("-e", `${CLAUDE_PROJECT_DIR_ENV}=${cwd}`);
   const id = o.gitIdentity;
   if (id?.name) args.push("-e", `GIT_AUTHOR_NAME=${id.name}`, "-e", `GIT_COMMITTER_NAME=${id.name}`);
   if (id?.email) args.push("-e", `GIT_AUTHOR_EMAIL=${id.email}`, "-e", `GIT_COMMITTER_EMAIL=${id.email}`);
@@ -1127,12 +1194,8 @@ function workerRunArgs(o) {
     args.push("-e", `${WORKER_SERVICES_ENV}=${o.services.names.join(",")}`);
   }
   for (const m of o.mounts) args.push("-v", mountArg(m));
-  const settings = containerSettingsOverride(
-    worktreeMountPath(o.repoRoot, import_node_path15.default.basename(o.taskRel)),
-    o.statusLine ?? null,
-    o.projectHooks ? o.repoRoot : null
-  );
-  args.push("-w", o.repoRoot, o.tag, "claude");
+  const settings = containerSettingsOverride(cwd === o.repoRoot ? ownWorktree : o.repoRoot, o.statusLine ?? null);
+  args.push("-w", cwd, o.tag, "claude");
   if (o.resumeSessionId) args.push("--resume", o.resumeSessionId);
   args.push("-n", o.name, "--settings", settings);
   if (o.model?.trim()) args.push("--model", o.model.trim());
@@ -1164,7 +1227,7 @@ function launcherEnvNames() {
   const worktreePath = "/probe/repo-task-1";
   const mounts = [
     CONTAINER_APPROVALS_DIR,
-    containerTranscriptDir(repoRoot),
+    containerTranscriptDir(worktreePath),
     CONTAINER_PNPM_STORE,
     CONTAINER_CREDENTIALS_DIR
   ].map((target) => ({ source: "/probe/source", target, readonly: true }));
@@ -3241,6 +3304,7 @@ function pruneWorkerServices(docker, req) {
   CODE_MODE_FILE,
   CONTAINER_APPROVALS_DIR,
   CONTAINER_CREDENTIALS_DIR,
+  CONTAINER_MANAGED_SETTINGS,
   CONTAINER_PNPM_STORE,
   CREDENTIALS_DIR_ENV,
   CREDENTIALS_DIR_PATTERNS,
@@ -3294,6 +3358,7 @@ function pruneWorkerServices(docker, req) {
   filterSettingsLocal,
   formatBytes,
   formatPrune,
+  freshLaunchDir,
   gatherImageSpec,
   herdrStateScript,
   hookPackagesFor,
@@ -3313,6 +3378,9 @@ function pruneWorkerServices(docker, req) {
   isProcessAlive,
   knownMarketplacesJsonFor,
   latestTranscriptSession,
+  launchCwd,
+  launchEnvPins,
+  launchManagedSettingsJson,
   launcherEnvNames,
   liftReadBlock,
   managedSettingsJson,
@@ -3379,6 +3447,7 @@ function pruneWorkerServices(docker, req) {
   worktreeAdminDir,
   worktreeMountPath,
   worktreePackageManager,
+  worktreeSettingsPlan,
   writeBuildContext,
   writeStateFile
 });
