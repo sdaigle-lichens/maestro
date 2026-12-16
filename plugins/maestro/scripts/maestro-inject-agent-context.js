@@ -366,7 +366,7 @@ function collectReportContext(cfg, projectDir, agentType) {
         `- Never edit files under ${mainRoot} outside its shared \`.claude/\` folders: that is another working tree, and a file-tool write there is refused.\n` +
         `- The shared \`.claude/\` state stays in the main checkout: the task queue (${mainRoot}/.claude/maestro-tasks/) and this task's handoff channels (${mainRoot}/.claude/channels/${scope}/) are read and written at those absolute paths, not inside the worktree. Write exactly the channel file your routes name, with the Write tool (it creates the folder); never mkdir it from Bash.\n` +
         `- If writing your handoff payload to a channel file under ${mainRoot}/.claude/channels/${scope}/ is denied, do not stall, retry in a loop or ask the user: include the full payload (the JSON block) in your final message, before your HANDOFF: line. The orchestrator writes the channel file for you from it.\n` +
-        `- Run every command of the skill-stamping tool the scribe step uses (\`skills extract\`, \`apply\`, \`refresh-skills\`, any stamp) by passing \`--root ${wt.path}\`, so the stamp always uses this branch's skills and HEAD.\n` +
+        `- The skill-stamping tool the scribe step uses (\`skills extract\`, \`apply\`, \`refresh-skills\`, any stamp) already acts on this worktree, because the project folder (\`CLAUDE_PROJECT_DIR\`) is the worktree: pass no \`--root\`.\n` +
         `- Do not merge, push, or remove the worktree or branch; the user does that.`,
       "required"
     );
@@ -394,13 +394,18 @@ function collectReportContext(cfg, projectDir, agentType) {
       .trim()
       .toLowerCase() === "docker"
   ) {
+    // `292`: the worker's project folder is its task worktree, so `projectDir` is no longer the main checkout.
+    const dockerMainRoot =
+      (worktreeRef && worktreeRef.main_root) ||
+      (wt && typeof wt.main_root === "string" && wt.main_root ? wt.main_root : null) ||
+      projectDir;
     add(
       "docker-note",
       `Containerized worker: don't trust what you read from the main checkout about the host. A file the host replaced by rename can still show its old content here.\n` +
         `- Do not rely on the main checkout's git state (\`git status\`, \`log\`, \`HEAD\`, branch \`main\`) or on the files in its \`.claude/maestro-tasks/\`, \`status.json\` and task files included. Never hand-edit \`status.json\`.\n` +
         `- Run your own \`git\` only in your task worktree. Wherever you would name \`main\` (a diff, a log, a comparison), even from the worktree, use the commit in \`MAESTRO_WORKER_BASE\`: the host's default-branch commit when the container was launched, which does not move afterwards. If it is unset, say so instead of guessing.\n` +
         `- If a task file or a status looks outdated or contradicts your dispatch, report that to the agent that launched you.\n` +
-        `- The main checkout (${projectDir}) is mounted read-only here, except its shared \`.claude/\` folders (maestro-tasks, epics, channels, maestro_sessions, maestro-metrics, logs). A write that fails with "Read-only file system" went to the main checkout: write the same relative path under your task worktree (${process.env.MAESTRO_WORKER_WORKTREE || "the sibling folder <repo>-task-NNN, named by your orchestrator"}) instead, and do not retry the main path.`,
+        `- The main checkout (${dockerMainRoot}) is mounted read-only here, except its shared \`.claude/\` folders (maestro-tasks, epics, channels, maestro_sessions, maestro-metrics, logs). A write that fails with "Read-only file system" went to the main checkout: write the same relative path under your task worktree (${process.env.MAESTRO_WORKER_WORKTREE || "the sibling folder <repo>-task-NNN, named by your orchestrator"}) instead, and do not retry the main path.`,
       "required"
     );
   }

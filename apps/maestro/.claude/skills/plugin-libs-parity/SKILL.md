@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.68"
-  last-update: adcdbb4c424b6d28147c5d84825c32c898c13a2e
+  version: "3.69"
+  last-update: 5861f6ca9615b094fac068084fe5a3e30b228d5b
 ---
 
 # Core ↔ plugin parity
@@ -96,6 +96,8 @@ scripts for the name across `plugins/maestro/scripts/` rather than trusting the 
 Related, same task: `SESSION_LOG_FILE` is now an alias for `SESSION_LOG_NAME` with **no live
 callers** — retained solely because this rule forbids removing it. An export you find with no
 callers is probably load-bearing for exactly that reason; check before deleting it.
+
+**`292`: the container's managed settings and start directory.** `maestro-worker-runtime` adds `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan`, `launchCwd`, `freshLaunchDir` and `CONTAINER_MANAGED_SETTINGS` (all from `worker-runtime.ts`). The launcher calls `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan` and `freshLaunchDir` as `rt.<name>`, so `216` covers them; `launchCwd` and `CONTAINER_MANAGED_SETTINGS` are not called through `rt.`. `grep -c "node:sqlite"` on the bundle stays `0`.
 
 **`216`: the launcher's own calls.** `plugins/maestro/scripts/maestro-worker-runtime.cjs` calls each worker-runtime helper as `rt.<name>`. Each one must be exported by `plugin-entries/maestro-worker-runtime.ts`, or the launcher fails only when a Docker worker starts. `apps/maestro/test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated `lib/maestro-worker-runtime.cjs`. Export a helper from the entry before the launcher uses it.
 

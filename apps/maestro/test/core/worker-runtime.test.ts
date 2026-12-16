@@ -18,6 +18,11 @@ import {
   WORKER_WORKTREE_ENV,
   WORKTREES_ADMIN_PATH,
   containerSettingsOverride,
+  CONTAINER_MANAGED_SETTINGS,
+  freshLaunchDir,
+  launchEnvPins,
+  launchManagedSettingsJson,
+  worktreeSettingsPlan,
   liftReadBlock,
   tagInputsLabelValue,
   parseTagInputsLabel,
@@ -198,6 +203,104 @@ describe("workerMounts and workerRunArgs (175)", () => {
     expect(m).toEqual([{ source: repo, target: repo, readonly: true }]);
   });
 
+  it("292: the worktree's own git-ignored settings.local.json and untracked settings.json get read-only overlays, only when they exist", () => {
+    const base = {
+      repoRoot: repo,
+      worktreePath: wt,
+      filteredSettingsLocal: "/tmp/f/l.json",
+      worktreeSettings: "/tmp/f/s.json",
+    };
+    const overlays = (m: ReturnType<typeof workerMounts>) =>
+      m.filter((x) => x.target.startsWith(`${wt}/.claude/`)).map((x) => [x.source, x.target, x.readonly]);
+    const both = new Set([`${wt}/.claude/settings.local.json`, `${wt}/.claude/settings.json`]);
+    expect(overlays(workerMounts({ ...base, exists: (p) => both.has(p) }))).toEqual([
+      ["/tmp/f/l.json", `${wt}/.claude/settings.local.json`, true],
+      ["/tmp/f/s.json", `${wt}/.claude/settings.json`, true],
+    ]);
+    // a file the worktree does not have is never mounted over (docker would create it root-owned: git status dirty)
+    expect(overlays(workerMounts({ ...base, exists: () => false }))).toEqual([]);
+    // a tracked settings.json is never mounted over: the launcher passes no worktreeSettings for it
+    const local = new Set([`${wt}/.claude/settings.local.json`, `${wt}/.claude/settings.json`]);
+    expect(
+      overlays(workerMounts({ ...base, worktreeSettings: undefined, exists: (p) => local.has(p) })).map((o) => o[1])
+    ).toEqual([`${wt}/.claude/settings.local.json`]);
+    // a launcher step that runs no agent has an empty mount point: no file mount inside it
+    expect(overlays(workerMounts({ ...base, agentFree: true, exists: () => true }))).toEqual([]);
+  });
+
+  it("292: the managed settings file is mounted read-only over the one path Claude Code reads, never in an agent-free step", () => {
+    const base = {
+      repoRoot: repo,
+      worktreePath: wt,
+      filteredSettingsLocal: null,
+      managedSettings: "/tmp/f/m.json",
+      exists: () => false,
+    };
+    expect(workerMounts(base)).toContainEqual({
+      source: "/tmp/f/m.json",
+      target: CONTAINER_MANAGED_SETTINGS,
+      readonly: true,
+    });
+    expect(CONTAINER_MANAGED_SETTINGS).toBe("/etc/claude-code/managed-settings.json");
+    expect(workerMounts({ ...base, agentFree: true }).some((x) => x.target === CONTAINER_MANAGED_SETTINGS)).toBe(false);
+  });
+
+  it("292: the worktree's tracked settings.json with the read block refuses; an untracked copy is lifted or stripped", () => {
+    const blocked = JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true, allow: ["Bash(ls)"] } });
+    const tracked = worktreeSettingsPlan(blocked, true, true);
+    expect(tracked.copy).toBeNull();
+    expect(tracked.refusal).toContain("blockReadsOutsideWorkingDirectories");
+    expect(tracked.refusal).toContain(".claude/settings.local.json");
+    // tracked with no read block, unparseable, or absent: left alone
+    expect(worktreeSettingsPlan(JSON.stringify({ permissions: {} }), true, true)).toEqual({
+      refusal: null,
+      copy: null,
+    });
+    expect(worktreeSettingsPlan("not json", true, true)).toEqual({ refusal: null, copy: null });
+    expect(worktreeSettingsPlan(null, false, true)).toEqual({ refusal: null, copy: null });
+    // untracked (ignored-mode install, 222): a copy with no read block, with or without project hooks
+    for (const hooks of [true, false]) {
+      const plan = worktreeSettingsPlan(blocked, false, hooks);
+      expect(plan.refusal).toBeNull();
+      expect(JSON.parse(plan.copy!).permissions).toEqual({ allow: ["Bash(ls)"] });
+    }
+  });
+
+  it("292: the old layout (repo-root) mounts no overlay inside the worktree", () => {
+    const m = workerMounts({
+      repoRoot: repo,
+      worktreePath: wt,
+      launchDir: "repo-root",
+      filteredSettingsLocal: "/tmp/f/l.json",
+      worktreeSettings: "/tmp/f/s.json",
+      worktreeAdmin: path.join(repo, ".git/worktrees/task-175"),
+      exists: () => true,
+    });
+    expect(m.some((x) => x.target.startsWith(`${wt}/.claude/`))).toBe(false);
+  });
+
+  it("292: launchEnvPins reads the launch's own guard variables off the run args, never a bare name", () => {
+    const args = workerRunArgs({
+      tag: "img:1",
+      name: "n",
+      taskRel: ".claude/maestro-tasks/175-x.md",
+      repoRoot: repo,
+      mounts: [],
+      baseCommit: "abc",
+      projectHooks: true,
+    });
+    const pins = launchEnvPins(args, "img:1");
+    expect(pins.MAESTRO_WORKER_RUNTIME).toBe("docker");
+    expect(pins.MAESTRO_WORKER_HOOKS).toBe("project");
+    expect(pins.MAESTRO_WORKER_BASE).toBe("abc");
+    expect(pins).not.toHaveProperty("CLAUDE_CODE_OAUTH_TOKEN");
+    expect(pins).not.toHaveProperty("CLAUDE_PROJECT_DIR");
+    const json = JSON.parse(launchManagedSettingsJson(repo, pins, true));
+    expect(json.env).toEqual(pins);
+    expect(json.hooks).toBeDefined();
+    expect(JSON.parse(launchManagedSettingsJson(repo, {}, false))).not.toHaveProperty("hooks");
+  });
+
   it("the worktree path is the sibling <repo>-task-N", () => {
     expect(worktreeMountPath(repo, "175-x.md")).toBe(wt);
     expect(worktreeMountPath(repo, "x.md")).toBeNull();
@@ -240,21 +343,51 @@ describe("workerMounts and workerRunArgs (175)", () => {
       "-n",
       "e1-175",
       "--settings",
-      containerSettingsOverride(wt),
+      containerSettingsOverride(repo),
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
     ]);
-    expect(args[args.indexOf("-w") + 1]).toBe(repo);
+    // `292`: the claude starts in the task worktree, whose directory is its project directory.
+    expect(args[args.indexOf("-w") + 1]).toBe(wt);
+    expect(args).toContain(`CLAUDE_PROJECT_DIR=${wt}`);
   });
 
-  it("184/186: the override turns the Bash sandbox off and adds only the task worktree as a working directory", () => {
+  it("292: a task with no number has no worktree and starts in the repo root, with no CLAUDE_PROJECT_DIR", () => {
+    const args = workerRunArgs({
+      tag: "t",
+      name: "n",
+      taskRel: ".claude/maestro-tasks/x.md",
+      repoRoot: repo,
+      mounts: [],
+    });
+    expect(args[args.indexOf("-w") + 1]).toBe(repo);
+    expect(args.some((a) => a.startsWith("CLAUDE_PROJECT_DIR="))).toBe(false);
+    expect(freshLaunchDir(repo, ".claude/maestro-tasks/x.md")).toBe("repo-root");
+    expect(freshLaunchDir(repo, ".claude/maestro-tasks/175-x.md")).toBe("task-worktree");
+  });
+
+  it("292: the old layout (launchDir repo-root) is today's launch: -w repo, no CLAUDE_PROJECT_DIR, the worktree as the extra directory", () => {
+    const args = workerRunArgs({
+      tag: "t",
+      name: "n",
+      taskRel: ".claude/maestro-tasks/175-x.md",
+      repoRoot: repo,
+      mounts: [],
+      launchDir: "repo-root",
+    });
+    expect(args[args.indexOf("-w") + 1]).toBe(repo);
+    expect(args.some((a) => a.startsWith("CLAUDE_PROJECT_DIR="))).toBe(false);
+    expect(JSON.parse(args[args.indexOf("--settings") + 1]).permissions.additionalDirectories).toEqual([wt]);
+  });
+
+  it("184/186/292: the override turns the Bash sandbox off and adds the folder the claude does not start in (the main checkout)", () => {
     const override = (taskRel: string) => {
       const args = workerRunArgs({ tag: "t", name: "n", taskRel, repoRoot: repo, mounts: [] });
       return JSON.parse(args[args.indexOf("--settings") + 1]);
     };
     expect(override(".claude/maestro-tasks/175-x.md")).toEqual({
-      permissions: { additionalDirectories: [wt] },
+      permissions: { additionalDirectories: [repo] },
       sandbox: { enabled: false },
       hooks: herdrHookSettings(),
     });

@@ -175,6 +175,8 @@ describe("SubagentStart worktree block (104)", () => {
     expect(out).toContain(`pnpm --dir ${wt}`);
     expect(out).toContain(`git -C ${wt}`);
     expect(out).toContain("Never `cd`");
+    // `292`: a session that moved into the worktree from main still names the worktree with `--root`
+    expect(out).toContain(`--root ${wt}`);
     // `147`: B's own scoped lane. The claim of 002 records `active_task`, so B's scope is `task-002`.
     expect(out).toContain(`${root}/.claude/channels/${B_SCOPE}/ is denied`);
     expect(out).toContain("include the full payload");

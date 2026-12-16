@@ -49,10 +49,10 @@ function launchSettings(): string {
   return args[args.indexOf("--settings") + 1]!;
 }
 
-/** The settings as they were before 283, spelled out. */
+/** The settings as they were before 283, spelled out (`292`: the extra directory is the main checkout, the claude starts in the task worktree). */
 const before283 = () =>
   JSON.stringify({
-    permissions: { additionalDirectories: [`${repoRoot}-task-283`] },
+    permissions: { additionalDirectories: [repoRoot] },
     sandbox: { enabled: false },
     hooks: herdrHookSettings(),
   });
@@ -108,7 +108,7 @@ describe("the launch-time settings carry the user's status line (283)", () => {
     if (value !== undefined) user(value);
     expect(read()).toEqual({ statusLine: null, notice: null });
     expect(launchSettings()).toBe(before283());
-    expect(containerSettingsOverride(`${repoRoot}-task-283`)).toBe(before283());
+    expect(containerSettingsOverride(repoRoot)).toBe(before283());
   });
 
   it("survives a user settings path that is a folder", () => {

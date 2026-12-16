@@ -276,7 +276,8 @@ describe("run args and image (217)", () => {
   const base = { tag: "t", name: "n", taskRel: ".claude/maestro-tasks/217-x.md", repoRoot: repo };
 
   it("passes the state file path inside the already mounted kept folder, with no herdr mount or socket", () => {
-    const kept = containerTranscriptDir(repo);
+    // `292`: the claude starts in the task worktree, so the kept folder is keyed on it.
+    const kept = containerTranscriptDir(`${repo}-task-217`);
     const args = workerRunArgs({
       ...base,
       mounts: [{ source: "/h/cache/w", target: kept, readonly: false }],
@@ -287,6 +288,25 @@ describe("run args and image (217)", () => {
     expect(args.filter((a) => /^HERDR_/.test(a))).toEqual([]);
     expect(args.filter((a, i) => args[i - 1] === "-v" && /herdr/i.test(a))).toEqual([]);
     expect(args.filter((a) => a === "-v")).toHaveLength(1);
+  });
+
+  it("292: a worker launched in the old layout (repo-root) keeps its state file under the repo root's key", () => {
+    const kept = containerTranscriptDir(repo);
+    const args = workerRunArgs({
+      ...base,
+      launchDir: "repo-root",
+      mounts: [{ source: "/h/cache/w", target: kept, readonly: false }],
+    });
+    expect(args).toContain(`${HERDR_STATE_FILE_ENV}=${kept}/${HERDR_STATE_FILE_NAME}`);
+    // the worktree's key is not mounted in that layout, so a state file under it would not be set
+    const wrongKey = containerTranscriptDir(`${repo}-task-217`);
+    expect(
+      workerRunArgs({
+        ...base,
+        launchDir: "repo-root",
+        mounts: [{ source: "/h", target: wrongKey, readonly: false }],
+      }).join(" ")
+    ).not.toContain(HERDR_STATE_FILE_ENV);
   });
 
   it("sets no state file when the kept folder is not mounted", () => {
