@@ -715,8 +715,10 @@ describe("merge SANDBOX-BLOCKED (083)", () => {
       expect(run.code).toBe(1);
       expect(run.stdout).toContain("merge SANDBOX-BLOCKED");
       expect(run.stdout).toContain("Do NOT retry");
+      // 289: the pinned form, `--project <main>` instead of an environment-variable prefix (no plugin copy here,
+      // so the script is the project's own).
       expect(run.stdout).toContain(
-        `! CLAUDE_PROJECT_DIR='${root}' node '${path.join(root, ".claude", "scripts", "maestro-task-status.cjs")}' merge '002-b.md'`
+        `! node ${path.join(root, ".claude", "scripts", "maestro-task-status.cjs")} --project ${root} merge '002-b.md'`
       );
       expect(run.stdout).not.toContain("merged task-002");
       // no half-applied merge left behind, work intact

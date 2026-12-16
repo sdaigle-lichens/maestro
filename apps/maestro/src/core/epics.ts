@@ -93,6 +93,7 @@ import {
   type WorkerRuntime,
 } from "./worker-runtime.js";
 import { shellQuoteAlways, sleepSync } from "./runtime-helpers.js";
+import { excludedCommandHint, protectedCommandFor } from "./protected-plugin.js";
 
 export const EPICS_DIR = path.join(".claude", "epics");
 const EPIC_FILE = "EPIC.md";
@@ -2381,7 +2382,7 @@ export function approvalRequestBody(input: {
   const args = `--task "${input.task}" --stop "${input.stop}" --commit ${input.commit}`;
   const head = `Approval request: the "${input.stop}" stop of ${input.task} at commit ${input.commit}.\n\n`;
   return input.userAnswers
-    ? `${head}The user answers this one, never you. Run \`node .claude/scripts/maestro-epic.cjs approval-escalate ${args} --reason user-approval\`, ` +
+    ? `${head}The user answers this one, never you. Run \`${excludedCommandHint("approval-escalate")}\` for the exact command, run it with \`${args} --reason user-approval\` appended, ` +
         "ask the user the question it prints, exactly as printed and with no `answers` filled in, then tell the worker with a " +
         "[manager message] that an answer is recorded."
     : `${head}Judge it with \`maestro-epic.cjs approve\` or \`approval-escalate\` (${args}), then reply with a [manager message].`;
@@ -2529,9 +2530,15 @@ export function launchCommandFor(
   return `claude -n ${shellQuoteAlways(name)}${flag} ${shellQuoteAlways(`/maestro ${rel}`)}`;
 }
 
-/** `204`: the command that makes a host worker's task worktree and writes its commit grant. */
-export function prepareCommandFor(filename: string): string {
-  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${shellQuoteAlways(path.basename(filename))}`;
+/**
+ * `204`: the command that makes a host worker's task worktree and writes its commit grant. `289`: with the
+ * project's main checkout, the sandbox-excluded command from the installed plugin, pinned to that checkout
+ * (`! `-prefixed when the user must run it on the host); never the project's own writable copy unprefixed.
+ */
+export function prepareCommandFor(filename: string, root?: string): string {
+  const task = shellQuoteAlways(path.basename(filename));
+  if (root !== undefined) return protectedCommandFor(root, "worker-worktree", task);
+  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${task}`;
 }
 
 /**
@@ -2625,7 +2632,7 @@ export function readyTasks(
       worker: name,
       command: launchCommandFor(name, filename, model, runtime),
       launchFrom: hostWorktree ?? root,
-      ...(hostWorktree ? { prepare: prepareCommandFor(filename) } : {}),
+      ...(hostWorktree ? { prepare: prepareCommandFor(filename, root) } : {}),
       ...(hostWorktree && git && isIgnoredFile(git, root, relativePath) ? { copiesIgnoredTask: true as const } : {}),
     });
   }

@@ -73,8 +73,9 @@ describe("the plugin approval-guard hook, shipped-script refusals (260)", () => 
   });
 
   it("an edited source-folder copy is denied, naming the file and that it is not byte-identical", () => {
-    const file = path.join(source, SANDBOX);
-    put(file, read(path.join(cache, SANDBOX)) + "\n// edited\n");
+    // The installer, not the sandbox script: its text names the recording hook, so an edited copy is refused by text.
+    const file = path.join(source, INSTALLER);
+    put(file, read(path.join(cache, INSTALLER)) + "\n// edited\n");
     const reason = runHook(`node ${file} .`);
     expect(reason).not.toBeNull();
     expect(reason).toContain(file);

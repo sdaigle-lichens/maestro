@@ -280,7 +280,10 @@ describe("merge SANDBOX-BLOCKED (182 QA round 2)", () => {
       expect(r.code).toBe(1);
       expect(r.out).toContain("merge SANDBOX-BLOCKED");
       expect(r.out).toContain("Do NOT retry");
-      expect(r.out).toContain("! CLAUDE_PROJECT_DIR=");
+      // 289: the re-run is the user's `!` command naming the script by absolute path and the project folder,
+      // with no environment prefix (no protected copy is recorded in this HOME, so the checkout's own script).
+      expect(r.out).toMatch(/^\s*! node \S+maestro-task-status\.cjs --project \S+ merge '001-a\.md'$/m);
+      expect(r.out).not.toContain("CLAUDE_PROJECT_DIR=");
       expect(git(root, "rev-parse", "HEAD")).toBe(head);
       expect(realGit(root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok).toBe(false);
       expect(fs.existsSync(path.join(locked, "new.txt"))).toBe(false);

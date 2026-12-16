@@ -57,7 +57,9 @@ describe("the manager skill names who merges a containerized worker's task (189)
     const section = text.slice(at, text.indexOf("\n## ", at + 5));
     expect(section).toContain("A containerized worker never merges");
     expect(section).toContain("view of the main checkout's git state can be stale");
-    expect(section).toContain("**on the host**, by you or the user.");
+    expect(section).toContain("**on the host**, by you or the user:");
+    // 289: the host merge goes through the printed `excluded merge` line, never the project's own script copy.
+    expect(section).toContain("run the `excluded merge` command the report names (it only prints)");
   });
 
   it("the manager's pointer to that section from its approval rules is present", () => {

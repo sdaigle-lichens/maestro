@@ -238,6 +238,8 @@ export {
   hasMaestroProject,
   checkoutRootOf,
   enclosingProjectRoot,
+  gateProjectConfig,
+  type GateConfig,
   hookProjectDir,
   locateSessions,
   type LocatedSession,

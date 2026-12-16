@@ -3,6 +3,10 @@
 // trust rule (see approval-guard.ts): byte-identical to the installed plugin's cache copy AND in a trusted place
 // (the source folder the marketplace record names counts, with its lib folder also matching the cache). A
 // refusal of a script judged as text names the script and the failed check. Nothing here runs the scripts.
+//
+// The refusal fixtures use the installer: it names the recording hook, so an untrusted copy is refused by its
+// text. The sandbox script runs no manager command in its code (its entries name the protected path), so its
+// text does not refuse it; its trust cases are the ones that pass.
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
@@ -20,6 +24,8 @@ const PLUGIN_SCRIPTS = path.resolve(__dirname, "../../../../plugins/maestro/scri
 const SANDBOX = "maestro-sandbox-allow.cjs";
 const INSTALLER = "maestro-install.js";
 const read = (file: string) => fs.readFileSync(file, "utf8");
+// Built from pieces so this file never holds the protected strings literally.
+const EPIC_APPROVE = ["maestro-", "epic.cjs ", ["appr", "ove"].join("")].join("");
 
 let tmp: string;
 let dirs: ApprovalGuardDirs;
@@ -76,15 +82,13 @@ describe("a shipped script run from a local-directory marketplace's source folde
   });
 
   it("is refused when the source copy was edited after the install", () => {
-    put(path.join(source, SANDBOX), read(path.join(cache, SANDBOX)) + "\n// edited\n");
     put(path.join(source, INSTALLER), read(path.join(cache, INSTALLER)) + "\n// edited\n");
-    expect(bash(`node ${path.join(source, SANDBOX)} .`)).toBe("command");
     expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
   });
 
   it("is refused when the source is ahead of the installed version (the cache copy differs)", () => {
-    put(path.join(cache, SANDBOX), read(path.join(cache, SANDBOX)) + "\n// older\n");
-    expect(bash(`node ${path.join(source, SANDBOX)} .`)).toBe("command");
+    put(path.join(cache, INSTALLER), read(path.join(cache, INSTALLER)) + "\n// older\n");
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
   });
 
   it("is refused when a file in the source lib folder differs from the installed plugin's", () => {
@@ -96,16 +100,16 @@ describe("a shipped script run from a local-directory marketplace's source folde
 
   it("is refused when the marketplace record does not name that folder (a github source, or another path)", () => {
     records({ source: "github", repo: "o/r" });
-    expect(bash(`node ${path.join(source, SANDBOX)} .`)).toBe("command");
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
     records({ source: "directory", path: path.join(tmp, "elsewhere") });
-    expect(bash(`node ${path.join(source, SANDBOX)} .`)).toBe("command");
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
   });
 
   it("is refused through a symlink whose target is outside the source folder", () => {
-    const real = put(path.join(tmp, "other", SANDBOX), read(path.join(cache, SANDBOX)));
-    fs.rmSync(path.join(source, SANDBOX));
-    fs.symlinkSync(real, path.join(source, SANDBOX));
-    expect(bash(`node ${path.join(source, SANDBOX)} .`)).toBe("command");
+    const real = put(path.join(tmp, "other", INSTALLER), read(path.join(cache, INSTALLER)));
+    fs.rmSync(path.join(source, INSTALLER));
+    fs.symlinkSync(real, path.join(source, INSTALLER));
+    expect(bash(`node ${path.join(source, INSTALLER)} .`)).toBe("recorder");
   });
 });
 
@@ -181,19 +185,22 @@ describe("the other maestro-update steps, run from the marketplace source folder
 });
 
 describe("a same-named copy elsewhere is still judged by its text (260)", () => {
-  it("a byte-identical copy outside the trusted places is refused, with or without a source record", () => {
-    const sandbox = put(path.join(tmp, "copy", SANDBOX), read(path.join(cache, SANDBOX)));
+  it("a byte-identical installer copy outside the trusted places is refused, with or without a source record", () => {
     const installer = put(path.join(tmp, "copy", INSTALLER), read(path.join(cache, INSTALLER)));
-    expect(bash(`node ${sandbox} .`)).toBe("command");
     expect(bash(`node ${installer} .`)).toBe("recorder");
     fs.rmSync(path.join(tmp, ".claude", "plugins", "known_marketplaces.json"));
-    expect(bash(`node ${sandbox} .`)).toBe("command");
+    expect(bash(`node ${installer} .`)).toBe("recorder");
   });
 
   it("an edited copy elsewhere is refused", () => {
-    expect(bash(`node ${put(path.join(tmp, "x", SANDBOX), read(path.join(cache, SANDBOX)) + "\n//x\n")} .`)).toBe(
-      "command"
+    expect(bash(`node ${put(path.join(tmp, "x", INSTALLER), read(path.join(cache, INSTALLER)) + "\n//x\n")} .`)).toBe(
+      "recorder"
     );
+  });
+
+  it("a copy of the sandbox script elsewhere that runs no manager command is not refused by text", () => {
+    const sandbox = put(path.join(tmp, "copy", SANDBOX), read(path.join(cache, SANDBOX)));
+    expect(bash(`node ${sandbox} .`)).toBeNull();
   });
 
   it("the installed cache copy itself stays allowed", () => {
@@ -210,7 +217,7 @@ describe("a refusal of a script judged as text names the script and the failed c
   };
 
   it("a byte-identical copy outside the trusted places says so and lists the places", () => {
-    const file = put(path.join(tmp, "copy", SANDBOX), read(path.join(cache, SANDBOX)));
+    const file = put(path.join(tmp, "copy", INSTALLER), read(path.join(cache, INSTALLER)));
     const text = reason(`node ${file} .`);
     expect(text).toContain(file);
     expect(text).toContain("byte-identical to the shipped");
@@ -227,19 +234,21 @@ describe("a refusal of a script judged as text names the script and the failed c
   });
 
   it("an edited source copy names the source folder", () => {
-    const file = put(path.join(source, SANDBOX), read(path.join(cache, SANDBOX)) + "\n//x\n");
-    expect(reason(`node ${file} .`)).toContain("source folder but is not byte-identical to the installed plugin's");
+    put(path.join(source, INSTALLER), read(path.join(cache, INSTALLER)) + "\n//x\n");
+    expect(reason(`node ${path.join(source, INSTALLER)} .`)).toContain(
+      "source folder but is not byte-identical to the installed plugin's"
+    );
   });
 
   it("any other script that runs the manager-only command names the script and its text", () => {
-    const file = put(path.join(tmp, "s.cjs"), 'run("node maestro-epic.cjs approve x");\n');
+    const file = put(path.join(tmp, "s.cjs"), `run("node ${EPIC_APPROVE} x");\n`);
     const text = reason(`node ${file}`);
     expect(text).toContain(file);
     expect(text).toContain("manager-only");
   });
 
   it("a refusal that is not a script keeps the generic line", () => {
-    const hit = approvalGuardHit("Bash", { command: "node maestro-epic.cjs approve x" }, tmp, dirs);
+    const hit = approvalGuardHit("Bash", { command: `node ${EPIC_APPROVE} x` }, tmp, dirs);
     expect(hit).toBe("command");
     expect(lastScriptRefusal()).toBeNull();
     expect(approvalGuardReason(hit!, "", lastScriptRefusal())).toContain("only the epic's manager session runs");

@@ -42,12 +42,14 @@ give the user the exact command to run with `!` (the script prints it when it kn
 `! git -C <ROOT> switch --no-overwrite-ignore <DEFAULT>`) and wait for them.
 
 **Asking for an approval** (before the commits of steps 2 and 5 and before the merge of step 9).
-When `<EPIC> of "<TASK>"` prints an epic slug, first run this, typed with that relative script path
-and no `CLAUDE_PROJECT_DIR=` prefix (the sandbox exclusion matches only this form, and the script
-reads the main checkout's epic from a worktree too):
+When `<EPIC> of "<TASK>"` prints an epic slug, first run the approval check. On the host, get its
+exact text with `<STATUS> excluded approval-check` (the installed plugin's copy, pinned to this
+project; the sandbox exclusion matches only that text) and run it with the arguments below appended,
+alone in its call and with no prefix. A printed line starting `! ` is the user's to run. In a
+containerized worker run `node .claude/scripts/maestro-epic.cjs approval-check` instead. Arguments:
 
 ```bash
-node .claude/scripts/maestro-epic.cjs approval-check --task "<TASK>" --stop <commit|merge> --commit <sha>
+--task "<TASK>" --stop <commit|merge> --commit <sha>
 ```
 
 `<sha>` is `git -C <WT> rev-parse HEAD` before a commit, and `git -C <ROOT> rev-parse <BRANCH>` for
@@ -87,7 +89,7 @@ read-only to it. Commit on `<BRANCH>` in `<WT>` as below, with these changes:
 | 6 | Follow the table of section 6: with a merge to come, run nothing here; with a pull request, run it here |
 | 7 | With a merge to come, the report says `full verification left to the landing`, never a result you do not have. The manager's acknowledgement starts your merge turn |
 | 8 | Skip: `switch-back` refuses in a container |
-| 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the exact host command. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command. Wait for the host's output and relay its `VERIFY` line |
+| 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the host-side `excluded merge` command, which the host session runs (it only prints) to get the exact `!` line on the installed plugin's copy. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside an epic give the user the command to run in a host session. Wait for the host's output and relay its `VERIFY` line |
 
 ### The merge turn (a Docker worker's landing `288`, a host worker's `315`)
 
@@ -266,8 +268,9 @@ as printed, and never composes a git argument itself.
      of the branch's new files, and files new in this checkout.
    - `set-aside`: differing local changes go into the stash named on the `STASH` line
      (`maestro-merge-<BRANCH>`).
-   - `merge`: `<STATUS> merge "<TASK>"`. Give it a long timeout (600000 ms) and relay its output
-     verbatim. It prints the verification summary and the path of the full log, then the `VERIFY`
+   - `merge`: the command printed on that step (the installed plugin's copy, pinned to this
+     project; never a sandbox exclusion, since it runs the project's verify command). Give it a long
+     timeout (600000 ms) and relay its output verbatim. It prints the verification summary and the path of the full log, then the `VERIFY`
      line, and commits the landing record on its own.
    - `restore-stash`: puts the set-aside changes back after the merge. On a conflict git keeps the
      stash: name it (`git -C <ROOT> stash list`) to the user and stop. Never drop it.

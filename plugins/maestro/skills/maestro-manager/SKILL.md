@@ -26,9 +26,10 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
   worker's stops are always the user's to answer). Then you are the approving authority for that worker's human-review, commit
   and merge stops, from its report; you never read code or a diff. You approve by writing a record,
   never by a message: `node .claude/scripts/maestro-epic.cjs approve --task <t> --stop <human review|commit|merge>
-  --commit <sha> --decision <approved|rejected> --suite <green|affected-green|red|partial>` (typed with that relative script
-  path, as is `approval-escalate`: the sandbox exclusion matches only that form; add `--op`, `--paths`,
-  `--escalation` when the report shows one). The worker's gate accepts only a record matching its
+  --commit <sha> --decision <approved|rejected> --suite <green|affected-green|red|partial>` (the command is the text
+  `node .claude/scripts/maestro-task-status.cjs excluded approve` prints, run with these arguments
+  appended, alone in its call: the sandbox exclusion matches only that form, and the same goes for
+  `approval-escalate` and `approval-check`; add `--op`, `--paths`, `--escalation` when the report shows one). The worker's gate accepts only a record matching its
   exact task, stop and commit. `--suite affected-green` means the affected tests are green and the full
   verification is left to the landing: it is enough for the human-review and commit stops and is kept in
   the record. The merge stop takes only `green`, the worker's full run on that exact commit. **Always
@@ -202,14 +203,14 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       launch from the worktree it names are the only way to start a host worker: never launch one from
       the main checkout, where it gets no task worktree with its task file and no commit grant. A link in
       the copied `.claude` files that points into the main checkout is re-pointed at the worktree, so a
-      worker's edits stay in its worktree. Then run that command exactly as printed, alone in the call (no `cd`, pipe, redirect, `$(...)`, environment prefix or second command), or it stays sandboxed and prints SANDBOX-BLOCKED. It creates the
+      worker's edits stay in its worktree. Then run that command exactly as printed, alone in the call (no `cd`, pipe, redirect, `$(...)`, environment prefix or second command), or it stays sandboxed and prints SANDBOX-BLOCKED. It names the installed plugin's copy, pinned to this project with `--project`; a printed line starting `! ` is the user's to run (no protected plugin copy, or the project's exclusions are not applied yet). It creates the
       task's worktree and branch `task-NNN` (the same worktree the worker's orchestrator would have
       made), and writes the worktree's commit grant into that worktree's own gitignored
       `.claude/settings.local.json` (`sandbox.filesystem.allowWrite`: the worktree's git directory, the
       shared objects folder, the branch ref and its lock, the branch's reflog; `denyWrite`: the
       worktree's `config.worktree`, `gitdir` and `commondir`), after first seeding that file from the
       main checkout's local settings (keys it lacks, such as the channel Edit rule, are copied). It only
-      reads the main checkout's settings, never writes them, and prints the names it wrote. The exclusion is a relative `node .claude/scripts/...` entry, so it runs whatever file is at that path in the caller's folder until 289 (containerized-workers) closes that gap; prepare never installs anything, and a link in the worktree that it did not place itself makes it print NOT ready and name the path (a `.git` re-pointed elsewhere is refused, with the `git worktree repair` hint). When the sandbox can't create the worktree
+      reads the main checkout's settings, never writes them, and prints the names it wrote. The exclusion names the installed plugin's script by absolute path, written only when no folder a sandboxed session can write holds it, so a file planted in a worktree never runs unsandboxed; prepare never installs anything, and a link in the worktree that it did not place itself makes it print NOT ready and name the path (a `.git` re-pointed elsewhere is refused, with the `git worktree repair` hint). When the sandbox can't create the worktree
       it prints the exact `! git ... worktree add ...` command (a project without the `worker-worktree` exclusion; `/maestro-update` adds it and is the lasting fix): hand it to the user, record nothing for
       that task, and launch only after the user says it ran and you have run the prepare command again
       (which finds the worktree and writes the grant). Never run the `!` command yourself or launch
@@ -485,8 +486,9 @@ and the worker sends you the file's name and asks what to do.
 A worker's report starting `Approval request:` names a task, a stop and a commit. Its text says
 which case it is: "The user answers this one" (below) or "Judge it" (**Rules that never bend**).
 
-1. Run, typed with this relative script path (the sandbox exclusion matches only this form):
-   `node .claude/scripts/maestro-epic.cjs approval-escalate --task <task.md> --stop "<stop>" --commit <sha> --reason user-approval`
+1. Run the text `node .claude/scripts/maestro-task-status.cjs excluded approval-escalate` prints, with
+   `--task <task.md> --stop "<stop>" --commit <sha> --reason user-approval` appended, alone in its call
+   (the sandbox exclusion matches only that form; a printed `! ` line is the user's to run).
 2. Tell the user the path of the task's latest review file (`.claude/maestro-tasks/<task>.review*.md`,
    in the task's worktree if it has one, else the main checkout) and the command that opens it
    (`! xdg-open <path>` on Linux, `! open <path>` on macOS). It carries the proposed commit message
@@ -495,8 +497,9 @@ which case it is: "The user answers this one" (below) or "Judge it" (**Rules tha
    option), using the printed question exactly, marker and commit included. Pass no `answers`: a hook
    denies a marked question that arrives already answered, and records only what the user picks.
 4. **Confirm before you tell the worker.** After the answer, the recording hook adds a line to this
-   session saying the answer was recorded or why it was not. Then run
-   `node .claude/scripts/maestro-epic.cjs approval-check --task <task.md> --stop "<stop>" --commit <sha>`.
+   session saying the answer was recorded or why it was not. Then run the text
+   `node .claude/scripts/maestro-task-status.cjs excluded approval-check` prints, with
+   `--task <task.md> --stop "<stop>" --commit <sha>` appended.
    If it accepts the record, tell the worker an answer is recorded, in one line starting
    `[manager message]` (`SendMessage` for a host worker, its pane for a containerized one). Do not
    state it as an approval: the worker reads the signed record with `approval-check`. If it prints
@@ -544,7 +547,8 @@ mentions the hook (or `maestro-epic` together with `approve`). Put that text in 
 A containerized worker never merges into the default branch: its view of the main checkout's git state can be stale, so
 `merge` and `switch-back` refuse in a container. It commits on its task branch, gets the merge
 approval, and sends a report starting `Merge request:` naming the task and the commit. The merge runs
-**on the host**, by you or the user.
+**on the host**, by you or the user: run the `excluded merge` command the report names (it only prints)
+and hand the user the printed `!` line, which runs the installed plugin's copy, never the project's.
 
 Three protections keep a container from acting on a stale or shared view (`191`):
 

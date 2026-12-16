@@ -59,6 +59,17 @@ const WRITERS = /\b(?:recordUserAnswer|ensureSigningKey|writeApproval)\b/;
 const MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
 const MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
 
+/**
+ * `289`: the epic CLI's subcommand word in its arguments. The sandbox exclusions run it pinned,
+ * `--project <main> <subcommand> ...`, so the word after the pair is the subcommand; `--project=<main>`
+ * likewise. Without that pair it is the first argument.
+ */
+function epicSubcommandWord(args: readonly string[]): string | undefined {
+  if (args[0] === "--project") return args[2];
+  if (args[0]?.startsWith("--project=")) return args[1];
+  return args[0];
+}
+
 // `221`: the epic CLI's manager-only subcommands count as USED only when the word stands as an
 // argument right after the CLI's name: within a short stretch of the same statement, with no sentence
 // end or blank line between. Prose, a report body or a comment that merely mentions the word, further
@@ -1415,7 +1426,7 @@ function judgeCommand(run: ShellRun, whole: string, reach: Reach = LINE): ShellH
     return strongest(args.filter((a) => !/^::::?\+?$/.test(a)).map((a) => judgeShell(a, whole, depth + 1, reach)));
   }
   if (RECORDER.test(name)) return "recorder";
-  if (EPIC_CLI.test(name)) return subcommand(args[0]) ? "command" : null;
+  if (EPIC_CLI.test(name)) return subcommand(epicSubcommandWord(args)) ? "command" : null;
   // A program held in a variable (`"$NODE" script`) is read as an interpreter.
   if (!INTERPRETER.test(name) && !program.includes("$")) return judgeOther(command, name, args, whole, depth);
   // 316: and as a shell (`$X run.sh`, `$X -c "$Y"`), at `SECONDARY` reach: what it would read is judged, but a
@@ -1445,7 +1456,7 @@ function judgeCommand(run: ShellRun, whole: string, reach: Reach = LINE): ShellH
       : null);
   const inline = judgeProgram(call.code, whole, args.join(" ")) ?? judgeProgramShells(call.code, whole, depth);
   if (inline === "recorder") return inline;
-  if (call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(call.args[0])) return "command";
+  if (call.runs.some((r) => EPIC_CLI.test(baseName(r))) && subcommand(epicSubcommandWord(call.args))) return "command";
   if (inline) return inline;
   // 228: the script itself, and every preloaded module, are read now and judged like inline code.
   let found: ShellHit = null;

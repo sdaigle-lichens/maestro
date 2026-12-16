@@ -50,9 +50,9 @@ The manager drives herdr through its CLI (`herdr tab create`, `herdr pane run`, 
 Unix socket at `~/.config/herdr/herdr.sock`. If Claude Code's Bash sandbox is on, it blocks that
 socket, and the manager falls back to printing the commands for you to run.
 
-**Letting the sandbox reach this socket is a sandbox escape.** `herdr pane run` runs any command it
-is given outside the sandbox, so once the socket is reachable, any sandboxed command can run
-anything unsandboxed. Leave it blocked unless you accept that.
+**Letting the sandbox reach this socket is a full sandbox escape.** `herdr pane run` runs any command
+it is given outside the sandbox, so once the socket is reachable, any sandboxed command can run
+anything unsandboxed: the sandbox no longer protects anything. Leave it blocked unless you accept that.
 
 The simplest way is the allow-list script's opt-in, which `/maestro-install` and `/maestro-update`
 offer when herdr is in use (`HERDR_ENV=1`, its socket exists, or a herdr entry is already in your

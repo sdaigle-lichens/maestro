@@ -39,7 +39,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
 const SESSION = "sess-worker-310";
 const TASK = "001-a.md";
-const RELATIVE_PREPARE = `node .claude/scripts/maestro-task-status.cjs worker-worktree '${TASK}'`;
 
 let tmp: string;
 
@@ -259,24 +258,29 @@ describe("git calls inside the worktree run with hooks and fsmonitor off and an 
   );
 });
 
-describe("the SANDBOX-BLOCKED re-run command is the relative form ready prints (310)", () => {
-  it.skipIf(process.getuid?.() === 0)("names the relative prepare command, no CLAUDE_PROJECT_DIR prefix", async () => {
-    const root = await repo();
-    expect(prepareCommandFor(`.claude/maestro-tasks/${TASK}`)).toBe(RELATIVE_PREPARE);
-    const metaDir = path.join(root, ".git", "worktrees");
-    fs.mkdirSync(metaDir, { recursive: true });
-    fs.chmodSync(metaDir, 0o555);
-    try {
-      const res = prepare(root);
-      expect(res.out).toContain("SANDBOX-BLOCKED");
-      expect(res.out).toContain(RELATIVE_PREPARE);
-      const rerunLine = res.out.split("\n").find((l) => l.includes(RELATIVE_PREPARE));
-      expect(rerunLine).not.toContain("CLAUDE_PROJECT_DIR=");
-      expect(rerunLine).not.toContain(path.join(root, ".claude", "scripts"));
-    } finally {
-      fs.chmodSync(metaDir, 0o755);
+// 289: the re-run is the absolute prepare command with the project folder, printed as the user's `!` command.
+// The relative `node .claude/scripts/...` form is only the no-folder fallback, which no production caller uses.
+describe("the SANDBOX-BLOCKED re-run command is the absolute form with the project folder (310)", () => {
+  it.skipIf(process.getuid?.() === 0)(
+    "names the absolute prepare command with --project, no CLAUDE_PROJECT_DIR prefix",
+    async () => {
+      const root = await repo();
+      const metaDir = path.join(root, ".git", "worktrees");
+      fs.mkdirSync(metaDir, { recursive: true });
+      fs.chmodSync(metaDir, 0o555);
+      try {
+        const res = prepare(root);
+        expect(res.out).toContain("SANDBOX-BLOCKED");
+        const rerun = res.out.match(/`(! node \S+maestro-task-status\.cjs --project \S+ worker-worktree '001-a\.md')`/);
+        expect(rerun, res.out).not.toBeNull();
+        expect(rerun![1]).toContain(`--project ${root} `);
+        expect(rerun![1]).not.toContain("CLAUDE_PROJECT_DIR=");
+        expect(res.out).not.toContain("node .claude/scripts/maestro-task-status.cjs worker-worktree");
+      } finally {
+        fs.chmodSync(metaDir, 0o755);
+      }
     }
-  });
+  );
 });
 
 describe("prepare installs nothing (310)", () => {
@@ -704,10 +708,11 @@ describe("plantedLinkAt (310)", () => {
 });
 
 describe("the SANDBOX-BLOCKED re-run command quotes the task name (310)", () => {
-  it("a task name with a single quote is shell-quoted in the relative form", () => {
-    expect(prepareCommandFor(".claude/maestro-tasks/it's a.md")).toBe(
-      "node .claude/scripts/maestro-task-status.cjs worker-worktree 'it'\\''s a.md'"
-    );
+  it("a task name with a single quote is shell-quoted in the absolute form with the project folder", () => {
+    const root = fs.realpathSync(os.tmpdir());
+    const cmd = prepareCommandFor(".claude/maestro-tasks/it's a.md", root);
+    expect(cmd).toContain(`--project ${root} `);
+    expect(cmd).toMatch(/maestro-task-status\.cjs --project \S+ worker-worktree 'it'\\''s a\.md'$/);
   });
 });
 

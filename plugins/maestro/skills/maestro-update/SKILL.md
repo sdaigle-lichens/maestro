@@ -12,7 +12,7 @@ place the refresh procedure is written down.
 ## Workflow
 
 1. **Check the sandbox allow-list first**, which writes nothing. It comes before the installer
-   because the installer's `excludedCommands` entry carries the plugin's versioned path: right
+   because every `excludedCommands` entry carries the plugin's versioned path: right
    after a plugin update the old entry is stale and the installer can fail on a sandbox write
    before the user is ever offered the fix.
 
@@ -89,6 +89,18 @@ place the refresh procedure is written down.
      outside the sandbox is the user's choice. If `broadEntries` is non-empty, say those wide
      patterns can be deleted by hand once the narrow entries are in. Continue with step 2 whether
      or not they run it.
+   - **Retired exclusions.** Earlier versions excluded `node .claude/scripts/...` commands by
+     relative path, which ran whatever file sat at that path in any folder. `staleEntries` lists the
+     ones still in this project's local settings: the `applyCommand` replaces them with absolute
+     entries naming the installed plugin, pinned to this project. `staleWorktrees` lists task
+     worktrees whose own local settings still carry them (`settingsPath`, `entries`): name each to
+     the user; running the host worker's prepare step again drops them, or the user deletes those
+     lines by hand.
+   - **No protected plugin copy (`needBang` non-empty):** no exclusion is offered, because a folder a
+     sandboxed session can write holds the installed plugin (`excludedWhy` says which). Tell the user
+     the commands in `needBang` now run only as `!` lines they type themselves.
+   - **`writableUserEntries` non-empty:** an `excludedCommands` entry the user wrote runs a file a
+     sandboxed session can write. Name each (`value`, `file`) and leave it: only the user changes it.
    - **`herdr.unparseableSettings` is non-empty:** tell the user which settings files do not parse
      and that `allowAllUnixSockets` was read as unset from them.
    - **`upToDate` and no herdr or user-settings opt-in chosen:** say nothing about it.
@@ -98,11 +110,13 @@ place the refresh procedure is written down.
    lines that are missing, so a glob added in a newer version reaches an existing install once):
 
    ```bash
-   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js .
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print install
    ```
 
-   Run it in exactly this form, unquoted: the sandbox allow-list's `excludedCommands` entry
-   (step 1) matches this literal command text. This overwrites the project-copied scripts in `.claude/scripts/` with the plugin's, and stamps
+   That prints the installer's exact command (the installed plugin and this project by absolute
+   path). Run the printed text unchanged, alone in its call: the sandbox allow-list's
+   `excludedCommands` entry (step 1) matches only that text. A printed line starting `! ` is the
+   user's to run. This overwrites the project-copied scripts in `.claude/scripts/` with the plugin's, and stamps
    the plugin's `plugin.json` version into `maestro.json`'s `runtimeVersion` — the field the Step 0
    check compares against. It also adds the `Edit(/.claude/channels/**)` and absolute main-checkout `Edit(//…/.claude/channels/**)` allow rules when missing: the portable `Edit(/.claude/channels/**)` in
    `.claude/settings.json`, and the machine-specific absolute one in the gitignored `.claude/settings.local.json` (the installer
@@ -150,10 +164,11 @@ place the refresh procedure is written down.
      offer to re-apply any custom prose from the `.bak` outside the managed regions before deleting it.
 
 3. **Run the renderer**, after step 2 — a `migrated` sync leaves the handoff table at its
-   placeholder, and this restores it from each workflow's derived success path:
+   placeholder, and this restores it from each workflow's derived success path. Run the text this
+   prints, alone in its call (a line starting `! ` is the user's to run):
 
    ```bash
-   node .claude/scripts/maestro-render-orchestrator.cjs
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print render
    ```
 
    If it reports `maestro/SKILL.md not found`, the orchestrator was never installed. Stop and ask

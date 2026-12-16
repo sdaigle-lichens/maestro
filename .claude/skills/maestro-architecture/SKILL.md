@@ -3,7 +3,7 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.15"
+  version: "2.16"
   last-update: 7ef22ea81aaca5ab9072be06c2b99375d4102719
 ---
 
@@ -401,6 +401,11 @@ run-boundary misread: that suspect was ruled out for this shape.
   now appends through `appendHandoffIssue`, which lists an issue once per `kind|agent_id|files`.
 
 ## Things that bite
+
+- **Excluded commands run the protected installed copy (`289`).** A sandbox exclusion names the absolute
+  copy recorded in `installed_plugins.json`, and the three gates read the main checkout's `maestro.json` when a
+  worktree has none. Only the Docker-worker merge stays excluded; the host merge is a `!` line. Details:
+  `installing-maestro`, `workers-and-landing`.
 
 Each sub-concept carries the traps specific to it. These cut across all of them:
 
