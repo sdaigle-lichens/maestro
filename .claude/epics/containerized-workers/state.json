@@ -582,12 +582,12 @@
     {
       "name": "containerized-workers-289",
       "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
-      "pane": "wR:p2Z",
       "added_at": "2026-12-15T16:49:08.378Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-16T02:25:53.745Z"
     },
     {
       "name": "containerized-workers-316",
@@ -6810,11 +6810,6 @@
     "base": "e84b315c35aac8d37c90729f84bc4566c951b949"
   },
   "unreachable": {},
-  "merge_turn": {
-    "task": "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md",
-    "base": "36af0888b0f1f70e84aa915802829ee2bbb24fc9",
-    "at": "2026-12-15T22:55:28.690Z"
-  },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
       "commit": "f9bad8fdd438a611140581da87bf8e8567ddc568",
