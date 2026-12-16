@@ -554,10 +554,9 @@ function userSettingsFiles(env = process.env) {
 }
 
 // src/core/hook-delivery.ts
-var import_node_child_process = require("node:child_process");
 var import_node_fs12 = __toESM(require("node:fs"), 1);
 var import_node_os4 = __toESM(require("node:os"), 1);
-var import_node_path13 = __toESM(require("node:path"), 1);
+var import_node_path14 = __toESM(require("node:path"), 1);
 
 // src/core/hook-arbitration.ts
 var import_node_fs10 = __toESM(require("node:fs"), 1);
@@ -1944,13 +1943,56 @@ function userEntryRunsWritableFile(value, projectDir, env = process.env) {
   return roots.some((r) => under(realPathOr(abs), r)) ? abs : null;
 }
 
+// src/core/worktree-list.ts
+var import_node_child_process = require("node:child_process");
+var import_node_path13 = __toESM(require("node:path"), 1);
+function parseWorktreeList(porcelain) {
+  const out = [];
+  for (const block of porcelain.split(/\r?\n\r?\n/)) {
+    const lines = block.split(/\r?\n/).filter(Boolean);
+    const first = lines.find((l) => l.startsWith("worktree "));
+    if (!first) continue;
+    const info = {
+      path: first.slice("worktree ".length),
+      branch: null,
+      head: null,
+      isMain: out.length === 0,
+      detached: false,
+      locked: false,
+      prunable: false
+    };
+    for (const l of lines) {
+      if (l.startsWith("HEAD ")) info.head = l.slice(5);
+      else if (l.startsWith("branch ")) info.branch = l.slice(7).replace(/^refs\/heads\//, "");
+      else if (l === "detached") info.detached = true;
+      else if (l === "locked" || l.startsWith("locked ")) info.locked = true;
+      else if (l === "prunable" || l.startsWith("prunable ")) info.prunable = true;
+    }
+    out.push(info);
+  }
+  return out;
+}
+function listWorktrees(projectRoot) {
+  if (!projectRoot) return [];
+  try {
+    const text = (0, import_node_child_process.execFileSync)("git", ["-C", projectRoot, "worktree", "list", "--porcelain"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 5e3
+    });
+    return parseWorktreeList(text);
+  } catch {
+    return [];
+  }
+}
+
 // src/core/hook-delivery.ts
 var MAESTRO_HOOK_SCRIPT_NAMES = new Set(HOOK_REGISTRATIONS.map((r) => r.script));
 function realPathOr2(p) {
   try {
     return import_node_fs12.default.realpathSync(p);
   } catch {
-    return import_node_path13.default.resolve(p);
+    return import_node_path14.default.resolve(p);
   }
 }
 function pluginStems(reg) {
@@ -2001,7 +2043,7 @@ function hookDelivery(projectRoot, opts = {}) {
   if (enabled !== true) return project("the maestro plugin is not enabled (enabledPlugins) for this project");
   let hooksJson = null;
   try {
-    hooksJson = JSON.parse(import_node_fs12.default.readFileSync(import_node_path13.default.join(copy.root, "hooks", "hooks.json"), "utf8"));
+    hooksJson = JSON.parse(import_node_fs12.default.readFileSync(import_node_path14.default.join(copy.root, "hooks", "hooks.json"), "utf8"));
   } catch {
     return project(`the installed maestro plugin (${copy.version ?? copy.root}) has no readable hooks/hooks.json`);
   }
@@ -2025,23 +2067,14 @@ function registersMaestroHooks(settings) {
   );
 }
 function linkedWorktrees(projectRoot) {
-  let out = "";
-  try {
-    out = (0, import_node_child_process.execFileSync)("git", ["-C", projectRoot, "worktree", "list", "--porcelain"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"]
-    });
-  } catch {
-    return [];
-  }
   const main = realPathOr2(projectRoot);
-  return out.split("\n").filter((l) => l.startsWith("worktree ")).map((l) => l.slice("worktree ".length).trim()).filter((p) => p && realPathOr2(p) !== main);
+  return listWorktrees(projectRoot).map((w) => w.path).filter((p) => p && realPathOr2(p) !== main);
 }
 function oldFormWorktrees(worktrees) {
   return worktrees.filter(
     (wt) => ["settings.json", "settings.local.json"].some((file) => {
       try {
-        return registersMaestroHooks(JSON.parse(import_node_fs12.default.readFileSync(import_node_path13.default.join(wt, ".claude", file), "utf8")));
+        return registersMaestroHooks(JSON.parse(import_node_fs12.default.readFileSync(import_node_path14.default.join(wt, ".claude", file), "utf8")));
       } catch {
         return false;
       }

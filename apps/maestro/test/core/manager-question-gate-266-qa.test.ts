@@ -129,6 +129,9 @@ describe("manager question gate hook: QA gaps (266)", () => {
       },
     };
     fs.writeFileSync(path.join(root, ".claude", "settings.json"), JSON.stringify(settings));
+    // `290`: the plugin copy yields only when the project's own copy (the twin) exists to run instead.
+    fs.mkdirSync(path.join(root, ".claude", "scripts"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "scripts", "maestro-manager-question-gate.cjs"), "");
     // Without the registration the plugin copy refuses (see the test above); with it the plugin copy yields.
     expect(run(MGR, PLAIN)).toBeNull();
   });

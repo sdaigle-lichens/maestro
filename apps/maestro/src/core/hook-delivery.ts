@@ -14,7 +14,6 @@
 //
 // Rides the `maestro-skill-availability` bundle (with `protected-plugin.ts`) for `maestro-install.js`.
 
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -23,6 +22,7 @@ import { removeHooksWhere, scriptNameIn, type Settings } from "./hook-arbitratio
 import { HOOK_REGISTRATIONS, type HookRegistration } from "./hook-registrations.js";
 import { isProtectedCopy, protectedPluginCopy } from "./protected-plugin.js";
 import { isSandboxed, readSkillSettings } from "./skill-availability.js";
+import { listWorktrees } from "./worktree-list.js";
 
 type Env = NodeJS.ProcessEnv;
 
@@ -145,22 +145,14 @@ export function registersMaestroHooks(settings: unknown): boolean {
   );
 }
 
-/** The linked worktrees of `projectRoot`'s repository, from `git worktree list --porcelain` (none on failure). */
+/**
+ * The other worktrees of `projectRoot`'s repository (none on failure). Lists through `worktree-list.ts`,
+ * the reviewed module that runs `git worktree list`, so this file starts no process of its own.
+ */
 export function linkedWorktrees(projectRoot: string): string[] {
-  let out = "";
-  try {
-    out = execFileSync("git", ["-C", projectRoot, "worktree", "list", "--porcelain"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-  } catch {
-    return [];
-  }
   const main = realPathOr(projectRoot);
-  return out
-    .split("\n")
-    .filter((l) => l.startsWith("worktree "))
-    .map((l) => l.slice("worktree ".length).trim())
+  return listWorktrees(projectRoot)
+    .map((w) => w.path)
     .filter((p) => p && realPathOr(p) !== main);
 }
 

@@ -172,6 +172,9 @@ describe("the hook stays silent where no escalation is involved (219)", () => {
         },
       })
     );
+    // `290`: the plugin copy yields only when the project's own copy (the twin) exists to run instead.
+    fs.mkdirSync(path.join(ctx.root, ".claude", "scripts"), { recursive: true });
+    fs.writeFileSync(path.join(ctx.root, ".claude", "scripts", "maestro-human-review-gate.cjs"), "");
     const r = runPost(ctx, captured(ctx, "answers-map.json", question, "Approve"));
     expect(r.status).toBe(0);
     expect(r.stdout).toBe("");
