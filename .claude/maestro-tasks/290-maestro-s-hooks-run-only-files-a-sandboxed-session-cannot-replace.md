@@ -37,3 +37,64 @@ This is security code: run the guard-design skill, including its adversarial rev
 ## Blocked by
 
 - `289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md`
+
+## Manager direction
+
+2026-12-16, added with the user's approval. Under option A (q046), the installed plugin copy is the only copy of the hooks, so a stale plugin silently runs old hook code. On 2026-12-16 this machine ran 0.16.89 while the repo was on 0.16.92.
+
+- When a session starts and the installed maestro plugin running the hooks is older than the version this project expects, print one warning. It names both versions and the fix: update the plugin with `/plugin`, then `/reload-plugins`.
+- The agents choose where the expected version comes from: the project's install stamp, or this repo's `plugins/maestro/.claude-plugin/plugin.json`.
+- Warn only, never block.
+- Test the older, equal and newer cases.
+- The done report states the limits:
+  - An edit without a version bump is not detected.
+  - Running sessions and workers keep the old hooks until a reload or restart.
+  - A Docker image keeps its build-time plugin version until it is rebuilt.
+  - A plugin older than this check cannot warn.
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q046 (2026-12-16T15:46:19.047Z)
+
+Question:
+
+> # Task 290: where Maestro's hooks run from when the plugin is installed
+>
+> The ticket says "choose one": the protected installed copy, or the plugin's own hook registration. The user asked that you decide.
+>
+> ## Option A: plugin only (my recommendation)
+>
+> When the plugin is installed, install and update remove Maestro's hooks from `.claude/settings.json`. The plugin's `hooks.json` then fires each hook once, from `${CLAUDE_PLUGIN_ROOT}`, which is the installed copy the sandbox cannot write (task 289's `protectedPluginCopy`).
+>
+> - No machine path anywhere, and no `settings.local.json` entries.
+> - The plugin-copy stand-down becomes moot for projects that have the plugin.
+> - Projects with no plugin (desktop-app install only) keep today's `.claude/scripts` form, and the install says it is unprotected.
+>
+> Cost: a hook change reaches a project only through a plugin version bump. That includes this repo's own sessions: testing a hook edit here needs a plugin update, not just `pnpm refresh:runtime`.
+>
+> ## Option B: protected copy in settings.local.json
+>
+> Every hook is registered in the gitignored `settings.local.json`, with the absolute path of the protected installed copy, and the plugin's `hooks.json` stops firing them.
+>
+> - Every checkout and task worktree needs its own local entries.
+> - A clone with no local file has no hooks.
+>
+> ## Also open, to confirm
+>
+> Docker workers: does the worker container have the plugin installed (`installed_plugins.json` and the cache mounted)? If it does not, option A would leave a container with no hooks, unless the container keeps the `.claude/scripts` form (read-only mounts, so it can't be planted there). If you know, say so; otherwise @backend will find out.
+>
+> ## What I will assume without an answer
+>
+> Option A, with the Docker container keeping whichever form its mounts support.
+
+Answer:
+
+> Option A: plugin only. Go ahead.
+>
+> - When the plugin is installed, install and /maestro-update remove Maestro's hooks from `.claude/settings.json`, and the plugin's `hooks.json` fires each hook once from the installed copy. No machine path, no settings.local.json hook entries. Uninstall still removes both forms.
+> - Projects with no plugin keep the `.claude/scripts` form, and the install says it is unprotected (as the ticket allows).
+> - The cost you flagged is accepted. A hook change in this repo reaches its own sessions only after a plugin update. Say so in the done report and in the updating-maestro / maestro-architecture docs you touch.
+>
+> Docker: the worker image installs the plugins pinned to the host versions (EPIC scope: "per-project worker image (plugins pinned to host versions, hook deps ...)", and the launcher overlays a settings.local.json without hooks). So option A should give the container its hooks from the image's plugin copy. That is the EPIC's design, not a live check: @backend confirms that plugin hooks fire in the container, and that the container session cannot write the image's plugin folder. If they don't fire, keep the `.claude/scripts` form inside the container (read-only mounts) and say so in the report. Acceptance item "Hooks still fire in a Docker worker's container" stays required either way.
