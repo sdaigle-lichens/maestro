@@ -478,6 +478,32 @@
       "topic": "sandbox vs concept-skill stamps",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p036",
+      "source": {
+        "kind": "worker",
+        "task": "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md"
+      },
+      "at": "2026-12-16T21:02:23.240Z",
+      "description": "In a Docker worker, 'excluded worktree' printed a '! node /home/worker/.claude/plugins/cache/...' host command; the path exists only in the container, so it failed on the host.",
+      "evidence": "Error: Cannot find module '/home/worker/.claude/plugins/cache/maestro/maestro/0.16.93/scripts/maestro-task-status.cjs'",
+      "topic": "container-only path in host command",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p037",
+      "source": {
+        "kind": "worker",
+        "task": "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md"
+      },
+      "at": "2026-12-16T21:02:23.270Z",
+      "description": "Reviewer and scribe subagents in a worktree run could not write their channel files (channel-write hook refused); the orchestrator wrote the payloads by hand, and test.1.md copied to the reviewer's session channel path did not register for resume-target.",
+      "evidence": "maestro-resume-target.cjs reviewer: 'missing: .../session-5814b1d1/reviewer/test.1.md (from test)' after cp",
+      "topic": "channel writes in docker worktree",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
