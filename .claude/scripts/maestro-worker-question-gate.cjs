@@ -57,8 +57,14 @@ function emitDeny(reason) {
       if (!lib.isInMaestroRun(s.state)) continue;
       const task = typeof s.state.active_task === "string" ? s.state.active_task : "";
       if (!task) continue;
-      // `289`: the main checkout's config, never the worktree's (the worker can write that one).
-      const cfg = lib.mainCheckoutConfig(s.root);
+      // `289`: the main checkout's config, never the worktree's (the worker can write that one). A worktree
+      // whose main cannot be confirmed is refused: reading no config would let every question through.
+      const gateCfg = lib.gateProjectConfig(s.root);
+      if ("refused" in gateCfg) {
+        emitDeny(`Maestro: ${gateCfg.refused}`);
+        break;
+      }
+      const cfg = gateCfg.config;
       const covered = epics.questionsGoToManager(s.root, task, cfg, true);
       const verdict = epics.checkWorkerQuestion({
         covered,

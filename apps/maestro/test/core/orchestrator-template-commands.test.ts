@@ -49,7 +49,9 @@ describe("orchestrator template script commands (094)", () => {
     for (const sub of [
       "claim",
       "release",
-      "worktree",
+      // 289: the orchestrator asks `excluded worktree` for the pinned command, then runs what it prints.
+      "excluded worktree",
+      "excluded freeform-check",
       "plan",
       "plan-step",
       "plan-show",

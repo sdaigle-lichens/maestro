@@ -76,11 +76,6 @@ function managerOf(root, state) {
   }
 }
 
-// `289`: the main checkout's config, never a task worktree's (the worker it gates can write that one).
-function projectConfig(root) {
-  return lib.mainCheckoutConfig(root);
-}
-
 function gitRead(cwd, args) {
   try {
     return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
@@ -99,7 +94,11 @@ function approvalFor(root, state, stop) {
     const task = state.active_task;
     const container = epics.isContainerWorker();
     // `181`: the values recorded for THIS worker at launch decide, not the live maestro.json.
-    const { route, epic } = epics.approvalRouteForTask(root, task, projectConfig(root), container);
+    // `289`: the main checkout's config, never a task worktree's (the worker it gates can write that one). A
+    // worktree whose main cannot be confirmed is refused here (the stop is not asked), never treated as unset.
+    const gateCfg = lib.gateProjectConfig(root);
+    if ("refused" in gateCfg) return { route: "refused", message: gateCfg.refused };
+    const { route, epic } = epics.approvalRouteForTask(root, task, gateCfg.config, container);
     if (!epic) return null;
     const commit = epics.stopCommitFor(root, task, container, gitRead, stop);
     const check = epics.findApproval(

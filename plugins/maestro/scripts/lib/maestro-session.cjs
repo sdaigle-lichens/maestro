@@ -161,6 +161,7 @@ __export(maestro_session_exports, {
   formatWorktreeInclude: () => formatWorktreeInclude,
   freeformBranchFor: () => freeformBranchFor,
   freeformWorktreePathFor: () => freeformWorktreePathFor,
+  gateProjectConfig: () => gateProjectConfig,
   gitTopLevel: () => gitTopLevel,
   handbackHandoff: () => handbackHandoff,
   handbackRefusalReason: () => handbackRefusalReason,
@@ -218,7 +219,6 @@ __export(maestro_session_exports, {
   locateSessions: () => locateSessions,
   lockHolder: () => lockHolder,
   logChannelWriteAttempt: () => logChannelWriteAttempt,
-  mainCheckoutConfig: () => mainCheckoutConfig,
   mainCheckoutRoot: () => mainCheckoutRoot,
   meetingDirFor: () => meetingDirFor,
   meetingFor: () => meetingFor,
@@ -822,27 +822,174 @@ function enclosingProjectRoot(dir) {
   }
   return null;
 }
-function mainCheckoutConfig(root) {
-  const main = trustedMainCheckout(root);
-  if (main === null) return null;
+function gateProjectConfig(root) {
   try {
-    const parsed = JSON.parse(import_node_fs4.default.readFileSync(import_node_path4.default.join(main, ".claude", "maestro.json"), "utf8"));
-    return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+    return gateProjectConfigOf(canonicalPath(root));
+  } catch (err) {
+    if (err instanceof UncheckablePath)
+      return { refused: `${err.path} cannot be checked (${err.code}), so no maestro.json is trusted.` };
+    throw err;
+  }
+}
+var UncheckablePath = class extends Error {
+  constructor(path31, code) {
+    super(`${path31} cannot be checked (${code})`);
+    this.path = path31;
+    this.code = code;
+  }
+  path;
+  code;
+};
+function canonicalPath(p) {
+  try {
+    return import_node_fs4.default.realpathSync.native(import_node_path4.default.resolve(p));
   } catch {
-    return null;
+    return realPathOrResolved(p);
+  }
+}
+function foldName(name) {
+  return name.normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").toUpperCase().toLowerCase();
+}
+function gateProjectConfigOf(realRoot) {
+  const checkout = ancestorsOf(realRoot).find((a) => lstatOrNull(import_node_path4.default.join(a, ".git")) !== null) ?? null;
+  const main = checkout === null ? null : trustedMainCheckout(checkout);
+  if (checkout !== null && main === null)
+    return {
+      refused: `the main checkout of ${checkout} cannot be confirmed (its .git does not lead back to a main checkout in Maestro's layout), so no maestro.json is trusted.`
+    };
+  if (checkout !== null) {
+    const enclosed = enclosedCheckoutRefusal(checkout);
+    if (enclosed !== null) return { refused: enclosed };
+    const rel = import_node_path4.default.relative(checkout, realRoot);
+    if (hasStateSegment(rel))
+      return {
+        refused: `${realRoot} lies inside ${checkout}'s .claude or .git folder, where a worker can write, so no maestro.json there is trusted.`
+      };
+    if (main !== checkout) return confirmedWorktreeConfig(main, rel);
+  }
+  const posed = ancestorsOf(realRoot).find((a) => {
+    const layoutMain = layoutMainOf(a);
+    return layoutMain !== null && isOwnGitFolder(import_node_path4.default.join(layoutMain, ".git"));
+  });
+  return posed === void 0 ? ownProjectConfig(realRoot) : {
+    refused: `${posed} sits where a Maestro worktree of ${layoutMainOf(posed)} sits, so its main checkout cannot be confirmed and no maestro.json is trusted.`
+  };
+}
+function hasStateSegment(rel) {
+  return rel.split(import_node_path4.default.sep).some((seg) => {
+    const folded = foldName(seg);
+    return folded === ".claude" || folded === ".git";
+  });
+}
+function enclosedCheckoutRefusal(checkout) {
+  for (const above of ancestorsOf(import_node_path4.default.dirname(checkout))) {
+    const layoutMain = layoutMainOf(above);
+    if (layoutMain !== null && isOwnGitFolder(import_node_path4.default.join(layoutMain, ".git")))
+      return `${checkout} lies inside ${above}, which sits where a Maestro worktree of ${layoutMain} sits, so it cannot vouch for its main checkout and no maestro.json is trusted.`;
+    const git = lstatOrNull(import_node_path4.default.join(above, ".git"));
+    if (git === null) continue;
+    if (!git.isDirectory())
+      return `${checkout} lies inside ${above}, a linked worktree, so it cannot vouch for its main checkout and no maestro.json is trusted.`;
+    if (hasStateSegment(import_node_path4.default.relative(above, checkout)))
+      return `${checkout} lies inside ${above}'s .claude or .git folder, where a worker can write, so no maestro.json is trusted.`;
+  }
+  return null;
+}
+function lstatOrNull(p) {
+  try {
+    return import_node_fs4.default.lstatSync(p);
+  } catch (err) {
+    if (isMissing(err)) return null;
+    throw new UncheckablePath(p, err?.code ?? "error");
+  }
+}
+var GATE_BOOLEAN_KEYS = ["approvals_in_manager", "manager_approval"];
+function confirmedWorktreeConfig(main, rel) {
+  const file = import_node_path4.default.join(main, rel, ".claude", "maestro.json");
+  const refuse2 = (why) => ({
+    refused: `the main checkout's ${file} ${why}, so this worktree's approval settings cannot be read and the stop is refused.`
+  });
+  const read2 = readOwnConfigText(main, rel);
+  if ("missing" in read2) return refuse2("is missing");
+  if ("bad" in read2) return refuse2(read2.bad);
+  const text2 = read2.text;
+  let parsed;
+  try {
+    parsed = JSON.parse(text2);
+  } catch {
+    return refuse2("is not valid JSON");
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return refuse2("is not a JSON object");
+  const cfg = parsed;
+  if (cfg.version !== 3) return refuse2("is not a version 3 Maestro config");
+  const bad = GATE_BOOLEAN_KEYS.find((k) => cfg[k] !== void 0 && typeof cfg[k] !== "boolean");
+  if (bad !== void 0) return refuse2(`holds a ${bad} that is not true or false`);
+  return { config: cfg };
+}
+function ownProjectConfig(realRoot) {
+  const read2 = readOwnConfigText(realRoot, "");
+  if ("bad" in read2)
+    return {
+      refused: `${import_node_path4.default.join(realRoot, ".claude", "maestro.json")} ${read2.bad}, so no maestro.json is trusted.`
+    };
+  if ("missing" in read2) return { config: null };
+  try {
+    const parsed = JSON.parse(read2.text);
+    return {
+      config: parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null
+    };
+  } catch {
+    return { config: null };
+  }
+}
+function readOwnConfigText(base, rel) {
+  let dir = "";
+  for (const seg of [base, ...rel.split(import_node_path4.default.sep).filter((s) => s !== "" && s !== "."), ".claude"]) {
+    dir = dir === "" ? seg : import_node_path4.default.join(dir, seg);
+    let st;
+    try {
+      st = import_node_fs4.default.lstatSync(dir);
+    } catch (err) {
+      if (isMissing(err)) return { missing: true };
+      return { bad: `cannot be read (${dir} cannot be checked)` };
+    }
+    if (st.isSymbolicLink()) return { bad: `is reached through a link (${dir})` };
+    if (!st.isDirectory()) return { missing: true };
+  }
+  const file = import_node_path4.default.join(dir, "maestro.json");
+  let fd;
+  try {
+    fd = import_node_fs4.default.openSync(file, import_node_fs4.default.constants.O_RDONLY | (import_node_fs4.default.constants.O_NOFOLLOW ?? 0) | (import_node_fs4.default.constants.O_NONBLOCK ?? 0));
+  } catch (err) {
+    const code = err?.code;
+    if (code === "ELOOP" || code === "EMLINK") return { bad: "is a link" };
+    if (isMissing(err)) {
+      try {
+        if (import_node_fs4.default.lstatSync(file).isSymbolicLink()) return { bad: "is a link" };
+      } catch {
+      }
+      return { missing: true };
+    }
+    return { bad: "cannot be read" };
+  }
+  try {
+    const st = import_node_fs4.default.fstatSync(fd);
+    if (!st.isFile()) return { bad: "is not a regular file" };
+    if (st.nlink !== 1) return { bad: "is hard-linked to another file" };
+    return { text: import_node_fs4.default.readFileSync(fd, "utf8") };
+  } catch {
+    return { bad: "cannot be read" };
+  } finally {
+    import_node_fs4.default.closeSync(fd);
   }
 }
 function trustedMainCheckout(root) {
-  const realRoot = realPathOrResolved(root);
-  let st;
-  try {
-    st = import_node_fs4.default.lstatSync(import_node_path4.default.join(realRoot, ".git"));
-  } catch {
-    return null;
-  }
+  const realRoot = canonicalPath(root);
+  const st = lstatOrNull(import_node_path4.default.join(realRoot, ".git"));
+  if (st === null) return null;
   const main = layoutMainOf(realRoot);
   if (st.isDirectory()) {
-    if (import_node_fs4.default.existsSync(import_node_path4.default.join(realRoot, ".git", "commondir"))) return null;
+    if (lstatOrNull(import_node_path4.default.join(realRoot, ".git", "commondir")) !== null) return null;
     return main !== null && isOwnGitFolder(import_node_path4.default.join(main, ".git")) ? null : realRoot;
   }
   if (!st.isFile() || main === null) return null;
@@ -862,15 +1009,12 @@ function trustedMainCheckout(root) {
   return main;
 }
 function layoutMainOf(realRoot) {
-  const m = /^(.+)-(?:task-\d+|freeform-[a-z0-9]{1,8})$/.exec(import_node_path4.default.basename(realRoot));
+  const m = /^(.+)-(?:task-\d+|freeform-[a-z0-9]{1,8})$/iu.exec(import_node_path4.default.basename(realRoot).normalize("NFC"));
   return m ? import_node_path4.default.join(import_node_path4.default.dirname(realRoot), m[1]) : null;
 }
 function isOwnGitFolder(gitDir) {
-  try {
-    return import_node_fs4.default.lstatSync(gitDir).isDirectory() && !import_node_fs4.default.existsSync(import_node_path4.default.join(gitDir, "commondir"));
-  } catch {
-    return false;
-  }
+  const st = lstatOrNull(gitDir);
+  return st !== null && st.isDirectory() && lstatOrNull(import_node_path4.default.join(gitDir, "commondir")) === null;
 }
 function hasMaestroConfig(claudeDir) {
   try {
@@ -7439,6 +7583,7 @@ function meetingNotice(meeting, agentType) {
   formatWorktreeInclude,
   freeformBranchFor,
   freeformWorktreePathFor,
+  gateProjectConfig,
   gitTopLevel,
   handbackHandoff,
   handbackRefusalReason,
@@ -7496,7 +7641,6 @@ function meetingNotice(meeting, agentType) {
   locateSessions,
   lockHolder,
   logChannelWriteAttempt,
-  mainCheckoutConfig,
   mainCheckoutRoot,
   meetingDirFor,
   meetingFor,

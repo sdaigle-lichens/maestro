@@ -201,8 +201,8 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   `needBang`, `excludedWhy`, `staleEntries` and `staleWorktrees`. Only the Docker-worker merge stays
   excluded; the host merge, rebase and switch-back are printed with `!` (`HOST_ONLY_IDS`). The excluded ids are
   in `EXCLUDED_IDS`. Update and uninstall migrate the retired relative entries (`RETIRED_EXCLUDED`,
-  `OURS_ABSOLUTE`). The three gates fall back to the main checkout's `maestro.json` (`mainCheckoutConfig`,
-  `trustedMainCheckout`) when a worktree has none.
+  `OURS_ABSOLUTE`). The three gates read `maestro.json` only through `gateProjectConfig` (`gate-project.ts`), which
+  returns `{ config }` or `{ refused }`: a confirmed worktree reads main's file at the same relative path, and anything unconfirmable is refused.
 - **The skills must run `maestro-install.js` unquoted, on one line:**
   `node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js . …` (`127`). The allow-list's
   `excludedCommands` entry (`node <plugin>/scripts/maestro-install.js *`) matches the literal command

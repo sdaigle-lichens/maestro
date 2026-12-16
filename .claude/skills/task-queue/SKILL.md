@@ -176,8 +176,8 @@ read error is `hidden`. An unparseable file is `absent` either way. When the spa
 - An excluded command runs the protected installed-plugin copy from `installed_plugins.json`, never a
   relative `.claude/scripts` path. A relative entry matched a planted file under a writable cwd (A7), and
   the main checkout's exclusion reached linked worktrees (B1). Both are closed by absolute pinned entries.
-- The main checkout's `maestro.json` is the fallback for the three gates when a worktree has none
-  (`mainCheckoutConfig`, `trustedMainCheckout`). A worktree's own `maestro.json` cannot repoint `verify_command` (A10).
+- The three gates read `maestro.json` only through `gateProjectConfig` (`gate-project.ts`), which returns `{ config }` or `{ refused }`:
+  a confirmed Maestro worktree reads main's file at the same relative path, and anything unconfirmable, including a main file that is missing or not a v3 object, is refused (the gate denies). A worktree's own `maestro.json` cannot repoint `verify_command` (A10).
 - A pinned run (`MAESTRO_PINNED_GIT`) allows only verified checkouts, allowlisted `GIT_*` env, the built-in
   `GIT_COMMANDS` set, and `-c` for `SAFE_CLI_CONFIG` keys. Refusals and the scratch folder for merge previews:
   `guard-design`.
