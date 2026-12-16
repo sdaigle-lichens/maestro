@@ -29,6 +29,15 @@ Harden the approval guard that signs the user's Maestro approvals. The guard par
 - plugins/maestro/.claude-plugin/plugin.json (version, patch bump)
 - parallel OK with task 289 (both touch approval-guard.ts and the plugin version/generated libs): no fixed order, whoever merges second brings in main, rebuilds the libs and re-bumps the patch. Does not block 289, 290 or 292.
 
+## User direction
+
+- Goal: workers stay autonomous, so a false refusal is a cost. The guard runs on every session's Bash calls, not only workers'.
+- Glob and brace script words are expanded by the real shell (`bash --norc`/`zsh -f`, no rc files), then the files they name are judged. A word holding `$`, a backtick or `(` is refused. No home-made expansion engine.
+- A script missing at check time (created earlier on the same line) is refused. The refusal message tells the agent to create the file in one call and run it in the next, so it recovers alone.
+- A shell behind any wrapper is found by scanning later words for a shell, interpreter or recorder (refactor finding 2). Refactor findings 3–7 apply; finding 8 does not.
+- Every refusal message names the exact workaround, so a worker never needs the user to get past a false refusal.
+- Two pre-existing tests may be edited, and no others: `test/isolation.test.ts`, to add `approval-guard.ts` to the reviewed spawner list with a note on why (argv only, no rc files, minimal env, timeout); and `test/core/qa-probes-187-round3.test.ts`, to turn the printf case 316 closes from an open gap into a normal passing test.
+
 ## Blocked by
 
 None — can start immediately
