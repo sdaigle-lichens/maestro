@@ -1947,7 +1947,11 @@
       "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "826c7ad40bc893d561e697d7b4ce7a0b974ba4aa",
+      "at": "2026-12-16T19:36:47.311Z"
+    }
   },
   "291-a-host-worker-can-write-only-to-its-own-worktree-and-maestro-s-shared-records.md": {
     "status": "done",
@@ -1962,7 +1966,7 @@
     }
   },
   "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md",
       "222-a-host-epic-worker-can-be-prepared-and-launched-in-a-project-installed-in-ignored-mode.md",
