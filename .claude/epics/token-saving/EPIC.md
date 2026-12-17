@@ -15,4 +15,20 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 - The orchestrator's description re-syncs into existing projects when the project hasn't edited it (user's choice at plan review, F1). 278 owns that description alone.
 - 278 was reused and narrowed in place. Its original MCP and agent criteria moved to 337 and 335.
 - 338 leads with the worker-to-manager relay: hops a hook or script could carry so neither session spends a turn on transport (user's request, added after the tasks were written).
+- Hold (user, 2026-12-17): no merge turn and no merge for any task until the user has done a small review of it and says to go ahead. Commits on task branches continue. Cleared by the user: 278.
 - Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
+
+## Merge plan
+
+Base branch for every task: `main` (origin/HEAD). Version: each task bumps the plugin.json patch on its own branch; a task whose merge turn brings in a sibling's bump re-bumps above it. Generated libs and mirrors: resolved with `pnpm refresh:runtime` in the worker's worktree, never hand-merged.
+
+| Order | Task | Base | Shared surfaces with siblings | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | 278 | main | skill frontmatter (333, 334), plan-review contract (335), libs/mirrors (333, 336, 338), plugin.json | merges first |
+| 2 | 333 | main | orchestrator template + land skills (278 frontmatter), landing tests (332), libs/mirrors, plugin.json | after 278 |
+| 3 | 334 | main | maestro-update frontmatter (278), plugin.json | after 278 |
+| 4 | 335 | main | plan-reviewer contract (278), plugin.json | after 278, re-checks the contract |
+| 5 | 336 | main | libs/mirrors (278, 333, 338), plugin.json | any time after 278 and 333 |
+| 6 | 332 | main | manager skill, landing tests (333), plugin.json | blocked by 235 and 330; after 333 |
+| 7 | 337 | main | epic channel script, plugin.json | blocked by 235 |
+| 8 | 338 | main | everything above | last; blocked by all others |
