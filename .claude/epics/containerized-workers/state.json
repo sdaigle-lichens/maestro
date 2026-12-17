@@ -632,12 +632,12 @@
     {
       "name": "containerized-workers-319",
       "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
-      "pane": "wR:p39",
       "added_at": "2026-12-17T00:42:08.280Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-17T02:03:28.747Z"
     },
     {
       "name": "containerized-workers-320",
@@ -664,6 +664,16 @@
       "task": "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md",
       "pane": "wR:p3C",
       "added_at": "2026-12-17T01:29:39.393Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-322",
+      "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "pane": "wR:p3D",
+      "added_at": "2026-12-17T02:00:40.789Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
@@ -7300,6 +7310,66 @@
       "file": "inbox/r258-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
       "at": "2026-12-17T01:50:34.773Z",
       "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r259",
+      "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "file": "inbox/r259-321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "at": "2026-12-17T01:53:49.626Z",
+      "from": "containerized-workers-321"
+    },
+    {
+      "kind": "ack",
+      "id": "r259",
+      "file": "inbox/r259-321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "at": "2026-12-17T01:54:16.542Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r260",
+      "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "file": "inbox/r260-321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "at": "2026-12-17T01:54:41.622Z",
+      "from": "containerized-workers-321"
+    },
+    {
+      "kind": "ack",
+      "id": "r260",
+      "file": "inbox/r260-321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "at": "2026-12-17T01:54:58.124Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r261",
+      "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "file": "inbox/r261-321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "at": "2026-12-17T01:55:18.467Z",
+      "from": "containerized-workers-321"
+    },
+    {
+      "kind": "report",
+      "id": "r262",
+      "task": "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md",
+      "file": "inbox/r262-323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md",
+      "at": "2026-12-17T01:55:52.165Z",
+      "from": "containerized-workers-323"
+    },
+    {
+      "kind": "ack",
+      "id": "r261",
+      "file": "inbox/r261-321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "at": "2026-12-17T01:56:57.279Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "ack",
+      "id": "r262",
+      "file": "inbox/r262-323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md",
+      "at": "2026-12-17T01:57:33.921Z",
+      "by": "maestro-mgr-3f2c01f3"
     }
   ],
   "boundaries": {
@@ -7312,9 +7382,9 @@
     }
   },
   "merge_turn": {
-    "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
-    "base": "fe64cfde6b872fd0ae6a263ba691f22d4f288ebb",
-    "at": "2026-12-17T01:34:21.917Z"
+    "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+    "base": "e604190b418a525214ba5c4c3d27d3168a1e5d55",
+    "at": "2026-12-17T01:54:58.304Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
