@@ -722,12 +722,12 @@
     {
       "name": "containerized-workers-328",
       "task": ".claude/maestro-tasks/328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
-      "pane": "wR:p3N",
       "added_at": "2026-12-17T16:31:42.413Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T17:54:04.042Z"
     },
     {
       "name": "containerized-workers-329",
@@ -8442,7 +8442,10 @@
     }
   ],
   "boundaries": {
-    "base": "e84b315c35aac8d37c90729f84bc4566c951b949"
+    "base": "e84b315c35aac8d37c90729f84bc4566c951b949",
+    "end": {
+      "at": "2026-12-17T17:51:19.800Z"
+    }
   },
   "unreachable": {
     "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md": {
