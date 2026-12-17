@@ -728,6 +728,74 @@
       "status": "task",
       "decided_at": "2026-12-17T13:33:58.862Z",
       "decision_note": "ticket 327"
+    },
+    {
+      "id": "p054",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T14:56:56.200Z",
+      "description": "Manager launched three Docker workers (324, 325, 327) without reading their panes afterwards; all three had exited at once on a missing worker image (402d0f15af9b) and the manager only noticed 25 minutes later when no task was claimed",
+      "evidence": "herdr pane read wR:p3F/p3G/p3H: 'the worker image maestro-worker-maestro:402d0f15af9b does not exist'",
+      "topic": "launch not verified",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p055",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T15:10:19.809Z",
+      "description": "Approval guard refused the manager's herdr pane run reply to Docker worker 325 (leading [manager message] word read as a zsh glob); note moved into the task file's Manager direction and the user asked to type a pointer line",
+      "evidence": "herdr pane run wR:p3H '[manager message] note on m074...' -> 'program word [manager was refused'",
+      "topic": "manager pane reply blocked by guard (326)",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p056",
+      "source": {
+        "kind": "worker",
+        "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+        "session": "containerized-workers-327"
+      },
+      "at": "2026-12-17T15:18:50.199Z",
+      "description": "Task 327's acceptance criterion 4 said a missing launch record must make close-worker refuse, but task 280 (code and a green test) deliberately closes a Docker worker's pane when no record exists. @test flagged the conflict and the manager had to settle it (q054). Ticket criteria that restate existing behaviour should be checked against that behaviour when written.",
+      "evidence": "q054; worker-close-280.test.ts 'closes the recorded pane by its id'",
+      "topic": "ticket criterion contradicts existing behaviour",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p057",
+      "source": {
+        "kind": "worker",
+        "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+        "session": "containerized-workers-325"
+      },
+      "at": "2026-12-17T15:23:52.653Z",
+      "description": "Round-1 fix matched a trailing ** only as written; brace expansion (d/{*,}*) produced ** and bypassed it. Reviewer FAIL forced a second backend round.",
+      "evidence": "reviewer: TRAILING_GLOBSTAR regex at approval-guard.ts:562 misses cat d/{*,}* | bash",
+      "topic": "guard reads word as written, not as the shell expands it",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p058",
+      "source": {
+        "kind": "worker",
+        "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+        "session": "containerized-workers-325"
+      },
+      "at": "2026-12-17T15:23:52.801Z",
+      "description": "Task 322's RECURSIVE no-zsh rule has the same brace gap: bash {*,}*/run.sh with no zsh is not refused as recursive. Left unchanged as 325's acceptance criteria require; needs its own ticket.",
+      "evidence": "backend round 2 report; reviewer round 2 warning",
+      "topic": "guard reads word as written, not as the shell expands it",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }
