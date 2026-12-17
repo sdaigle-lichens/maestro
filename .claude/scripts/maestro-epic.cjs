@@ -368,6 +368,15 @@ function removeTaskCheckout(task, exempt = null) {
     });
     if (teardown.kind !== "none") text += `Maestro epic: ${teardown.note}\n`;
     if (teardown.kind === "handed") return text;
+    // `339`: under the sandbox git's worktree folders are read-only, and `git worktree remove` deletes the worktree's
+    // files before it fails on its entry there, leaving a half-removed folder. When that entry cannot be written,
+    // removal is never started: the worktree stays intact and the line that removes it is named.
+    const blocked = worktreeEntryUnwritable(wt);
+    if (blocked)
+      return exempt
+        ? `${text}Maestro epic: did not start removing worktree ${wt}: ${blocked}; it is left intact. Remove it and its branch with the sandbox-exempt finish-worker (git only, no --force):\n  ${exempt}\n`
+        : `${text}Maestro epic: did not start removing worktree ${wt}: ${blocked}; it is left intact. To remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n` +
+            `  ${afterFailedRemoval(main, branch, teardown)}\n`;
     const rm = git(["worktree", "remove", wt]);
     if (!rm.ok)
       return exempt
@@ -383,6 +392,25 @@ function removeTaskCheckout(task, exempt = null) {
       ? `Maestro epic: kept branch ${branch}; delete it with the sandbox-exempt finish-worker (git branch -d only):\n  ${exempt}\n`
       : `Maestro epic: kept branch ${branch}; to delete it yourself: git -C ${quote(main)} branch -d ${branch}\n`;
   return text;
+}
+
+// `339`: why git's entry for worktree `wt` (its admin folder, and `.git/worktrees` that holds it) cannot be written by
+// this process, or null when both can (or git cannot name the entry: git then tries as before). Probed by creating
+// and removing one file in each, since the sandbox's read-only folders are not visible to a permission check alone.
+function worktreeEntryUnwritable(wt) {
+  const admin = gitRunner(wt, ["rev-parse", "--absolute-git-dir"]);
+  if (!admin.ok || !admin.out) return null;
+  for (const dir of [admin.out, path.dirname(admin.out)]) {
+    const probe = path.join(dir, `.maestro-write-probe-${process.pid}`);
+    try {
+      fs.closeSync(fs.openSync(probe, "wx"));
+      fs.unlinkSync(probe);
+    } catch (err) {
+      if (err && err.code === "EEXIST") continue;
+      return `git's worktree entry ${dir} cannot be written here (${(err && err.code) || "error"}: the sandbox keeps git's worktree folders read-only)`;
+    }
+  }
+  return null;
 }
 
 // `330`: the pinned, sandbox-exempt `finish-worker` command for a Docker worker (`! `-prefixed when the exclusion is
@@ -407,6 +435,7 @@ function exemptFinishCommand(slug, name) {
 // a task not recorded as merged, a branch not merged into main's HEAD, and a worktree that is not the task's own
 // verified one. `331`: a worktree whose folder is already gone and that git lists prunable at exactly the task's
 // expected path has its stale entry pruned (`git worktree prune`) instead, then the branch is deleted the same way.
+// `339`: a folder there holding only OS junk counts as gone (`staleTaskWorktree`); its junk files are deleted first.
 // Returns the exit code.
 function exemptFinish(slug, name) {
   const refuse = (why) => {
@@ -443,7 +472,16 @@ function exemptFinish(slug, name) {
   // `331`: a worktree whose folder is already gone (a sandboxed finish deleted its files but not git's read-only
   // `.git/worktrees` entry): git lists it prunable. Only when it is prunable at exactly the task's expected path is
   // that stale entry pruned (`git worktree prune`, nothing forced); then the branch is deleted as below.
-  if (wt && block && staleTaskWorktree(wt, block, expected)) {
+  const stale = wt && block ? staleTaskWorktree(wt, block, expected) : null;
+  if (stale) {
+    // `339`: a folder holding only OS junk (`.DS_Store`, `Thumbs.db`, `desktop.ini`) counts as gone: those files are
+    // deleted and the folder removed first. Anything else in it, or any failure, refuses with nothing forced.
+    if (stale.junk) {
+      const why = removeJunkFolder(wt, stale.junk);
+      if (why)
+        return refuse(`the worktree folder of ${branch} (${wt}) holds only OS junk, but ${why}; nothing was forced`);
+      text += `Maestro epic: removed the folder ${wt}, which held only OS junk${stale.junk.length ? ` (${stale.junk.join(", ")})` : ""}\n`;
+    }
     const pr = git(["worktree", "prune"]);
     const again = git(["worktree", "list", "--porcelain"]);
     if (
@@ -478,23 +516,54 @@ function exemptFinish(slug, name) {
   return 0;
 }
 
-// `331`: is `wt` (a `git worktree list --porcelain` block's path) a stale entry of the task's own worktree? True only
+// `331`: is `wt` (a `git worktree list --porcelain` block's path) a stale entry of the task's own worktree? Only
 // when git marks the block prunable, nothing exists at the path (not even a link), and the path is exactly
 // `expected` (the task's worktree path): compared as written, or by the real path of the folder holding it.
+// `339`: a real folder (not a link) at that path holding nothing but OS junk files (regular files named exactly as
+// `OS_JUNK_FILES`), or nothing at all, counts too. Returns null when it is not stale, else `{ junk }`: null when
+// the path is gone, the junk file names when a folder is there.
 function staleTaskWorktree(wt, block, expected) {
-  if (!expected || !block.split("\n").some((l) => l === "prunable" || l.startsWith("prunable "))) return false;
+  if (!expected || !block.split("\n").some((l) => l === "prunable" || l.startsWith("prunable "))) return null;
+  let junk = null;
+  let st = null;
   try {
-    fs.lstatSync(wt);
-    return false;
+    st = fs.lstatSync(wt);
   } catch (err) {
-    if (!err || err.code !== "ENOENT") return false;
+    if (!err || err.code !== "ENOENT") return null;
   }
-  if (path.resolve(wt) === path.resolve(expected)) return true;
-  if (path.basename(wt) !== path.basename(expected)) return false;
+  if (st) {
+    if (!st.isDirectory()) return null;
+    try {
+      junk = fs.readdirSync(wt);
+      if (!junk.every((n) => epics.OS_JUNK_FILES.includes(n) && fs.lstatSync(path.join(wt, n)).isFile())) return null;
+    } catch {
+      return null;
+    }
+  }
+  if (path.resolve(wt) === path.resolve(expected)) return { junk };
+  if (path.basename(wt) !== path.basename(expected)) return null;
   try {
-    return fs.realpathSync(path.dirname(wt)) === fs.realpathSync(path.dirname(expected));
+    return fs.realpathSync(path.dirname(wt)) === fs.realpathSync(path.dirname(expected)) ? { junk } : null;
   } catch {
-    return false;
+    return null;
+  }
+}
+
+// `339`: deletes the OS junk files `names` in folder `wt` (each re-checked as a regular file; unlink never follows a
+// link), then the folder itself (rmdir: only when empty, never through a link). Returns why it could not, or null.
+// A check by path: a folder swapped after it is the accepted `310` race, bounded to files of those three names.
+function removeJunkFolder(wt, names) {
+  try {
+    if (!fs.lstatSync(wt).isDirectory()) return "it is no longer a folder";
+    for (const n of names) {
+      const file = path.join(wt, n);
+      if (!epics.OS_JUNK_FILES.includes(n) || !fs.lstatSync(file).isFile()) return `${n} is not a junk file`;
+      fs.unlinkSync(file);
+    }
+    fs.rmdirSync(wt);
+    return null;
+  } catch (err) {
+    return `it could not be removed (${(err && err.code) || (err && err.message) || "error"})`;
   }
 }
 

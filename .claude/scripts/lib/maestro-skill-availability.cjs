@@ -65,6 +65,7 @@ __export(maestro_skill_availability_exports, {
   pinGitSpawns: () => pinGitSpawns,
   pinInstallerGit: () => pinInstallerGit,
   pinnedGitEnv: () => pinnedGitEnv,
+  pinnedToolCheck: () => pinnedToolCheck,
   planGitSpawn: () => planGitSpawn,
   planPrLanding: () => planPrLanding,
   programOverrides: () => programOverrides,
@@ -87,7 +88,8 @@ __export(maestro_skill_availability_exports, {
   userSettingsFiles: () => userSettingsFiles,
   verifiedCheckouts: () => verifiedCheckouts,
   whyUnavailable: () => whyUnavailable,
-  workerWritableRoots: () => workerWritableRoots
+  workerWritableRoots: () => workerWritableRoots,
+  writableHolder: () => writableHolder
 });
 module.exports = __toCommonJS(maestro_skill_availability_exports);
 
@@ -753,6 +755,8 @@ var EXCLUDED_IDS = [
   "approval-escalate",
   "approval-check",
   "finish-worker",
+  "worker-image",
+  "worker-prune",
   "install"
 ];
 var HOST_ONLY_IDS = ["merge", "rebase", "switch-back"];
@@ -769,13 +773,17 @@ var ENTRY_SHAPE = {
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
   // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
   "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
+  // `339`: builds the worker image from the inputs committed on the default branch (`committedImageInputs`), and
+  // prunes this project's labelled worker images and stopped worker containers. Exact entries: no argument passes.
+  "worker-image": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} image`, any: false },
+  "worker-prune": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} prune`, any: false },
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
   uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
-var PINNED_COMMANDS_MIN_VERSION = "0.16.106";
+var PINNED_COMMANDS_MIN_VERSION = "0.16.108";
 function tooOldForPinnedCommands(version) {
   if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
   return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
@@ -792,7 +800,7 @@ var RETIRED_EXCLUDED = [
   "node .claude/scripts/maestro-epic.cjs approval-escalate *",
   "node .claude/scripts/maestro-epic.cjs approval-check *"
 ];
-var OURS_ABSOLUTE = /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|install\.js \S+ \*)$/;
+var OURS_ABSOLUTE = /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|worker-runtime\.cjs --project \S+ (?:image|prune)|install\.js \S+ \*)$/;
 function isRetiredExcluded(value) {
   return typeof value === "string" && RETIRED_EXCLUDED.includes(value);
 }
@@ -997,6 +1005,8 @@ var ENTRY_WHY = {
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
   "finish-worker": "removing a merged Docker worker's task worktree (git only) writes git's worktree folders",
+  "worker-image": "building the worker image (from committed inputs only) needs the Docker daemon",
+  "worker-prune": "removing this project's superseded worker images and stopped worker containers needs the Docker daemon",
   install: "a re-install writes .claude/settings.json and .claude/skills"
 };
 function excludedCommands(projectDir, opts = {}) {
@@ -1449,6 +1459,39 @@ function scratchObjectsRefusal(dir, checkouts, env) {
   const held = writableHolder(real, checkouts, env);
   return held ? `${bad}: ${held}` : null;
 }
+function pinnedToolCheck(projectDir, names, env, cwd, execPath) {
+  const checkouts = verifiedCheckouts(realPathOr(projectDir));
+  if (!checkouts) return { refused: `${projectDir} is not a main checkout` };
+  const roots = sessionWritableRoots(checkouts, env);
+  if (!roots)
+    return {
+      refused: "the sandbox hides a user settings file, so the programs found through PATH cannot be proven outside every folder a session can write"
+    };
+  const holder = (p) => roots.find((r) => under(realPathOr(p), r)) ?? null;
+  const entries = (env.PATH ?? "").split(import_node_path13.default.delimiter);
+  const held = [];
+  const check = (what, file) => {
+    const h = holder(file);
+    if (h)
+      held.push(`${what} resolves to ${file} (${realPathOr(file)}), inside ${h}, which a sandboxed session can write`);
+  };
+  for (const name of names) {
+    for (const e of entries) {
+      const file = import_node_path13.default.resolve(cwd, e || ".", name);
+      try {
+        import_node_fs12.default.accessSync(file, import_node_fs12.default.constants.X_OK);
+        if (!import_node_fs12.default.statSync(file).isFile()) continue;
+      } catch {
+        continue;
+      }
+      check(name, file);
+      break;
+    }
+  }
+  if (execPath) check("node (the running process)", execPath);
+  if (held.length) return { refused: held.join("; ") };
+  return { path: entries.filter((e) => e && import_node_path13.default.isAbsolute(e) && !holder(e)).join(import_node_path13.default.delimiter) };
+}
 function untrustedLinkOn(p) {
   const abs = import_node_path13.default.resolve(p);
   const parts = abs.split(import_node_path13.default.sep).filter(Boolean);
@@ -1492,7 +1535,7 @@ function darwinScratchParents(run) {
   if (process.platform !== "darwin" || rootOwnedProgramRefusal(GETCONF)) return [];
   return ["DARWIN_USER_TEMP_DIR", "DARWIN_USER_CACHE_DIR"].map((k) => run(GETCONF, [k])?.trim() ?? "").filter((d) => import_node_path13.default.isAbsolute(d));
 }
-function makeScratchObjects(checkouts, env, darwin) {
+function makeScratchObjects(checkouts, env, darwin, prefix = "maestro-plan-") {
   const uid = typeof process.getuid === "function" ? process.getuid() : null;
   const candidates = [
     ...Array.isArray(darwin) ? darwin : [darwin],
@@ -1524,7 +1567,7 @@ function makeScratchObjects(checkouts, env, darwin) {
     }
     let dir;
     try {
-      dir = import_node_fs12.default.mkdtempSync(import_node_path13.default.join(real, "maestro-plan-"));
+      dir = import_node_fs12.default.mkdtempSync(import_node_path13.default.join(real, prefix));
     } catch (err) {
       why.push(`${c}: ${err.message}`);
       continue;
@@ -2218,6 +2261,7 @@ function oldFormWorktrees(worktrees) {
   pinGitSpawns,
   pinInstallerGit,
   pinnedGitEnv,
+  pinnedToolCheck,
   planGitSpawn,
   planPrLanding,
   programOverrides,
@@ -2240,5 +2284,6 @@ function oldFormWorktrees(worktrees) {
   userSettingsFiles,
   verifiedCheckouts,
   whyUnavailable,
-  workerWritableRoots
+  workerWritableRoots,
+  writableHolder
 });

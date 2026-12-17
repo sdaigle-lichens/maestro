@@ -46,6 +46,7 @@ __export(maestro_worker_runtime_exports, {
   GIT_WRITABLE_PATHS: () => GIT_WRITABLE_PATHS,
   HERDR_STATE_FILE_ENV: () => HERDR_STATE_FILE_ENV,
   HERDR_STATE_FILE_NAME: () => HERDR_STATE_FILE_NAME,
+  IMAGE_CONFIG_KEYS: () => IMAGE_CONFIG_KEYS,
   JUST_NPM_PACKAGE: () => JUST_NPM_PACKAGE,
   KNOWN_HOOK_PACKAGES: () => KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL: () => PROJECT_LABEL,
@@ -70,10 +71,12 @@ __export(maestro_worker_runtime_exports, {
   WORKER_WORKTREE_ENV: () => WORKER_WORKTREE_ENV,
   acquireWorkerLock: () => acquireWorkerLock,
   approvalsDir: () => approvalsDir,
+  cacheMarketplaceJson: () => cacheMarketplaceJson,
   checkDockerfileFragment: () => checkDockerfileFragment,
   checkEnvFileText: () => checkEnvFileText,
   checkWorkerSecrets: () => checkWorkerSecrets,
   claudeJsonFor: () => claudeJsonFor,
+  committedImageInputs: () => committedImageInputs,
   containerNameFor: () => containerNameFor,
   containerProjectHooks: () => containerProjectHooks,
   containerSettingsCopy: () => containerSettingsCopy,
@@ -1954,6 +1957,12 @@ function readDockerfileFragment(projectRoot, rel) {
   if (!checked.ok) throw new Error(checked.message);
   return { path: rel, text };
 }
+function fragmentFor(projectRoot, rel, given) {
+  if (given === void 0) return readDockerfileFragment(projectRoot, rel);
+  if (!given || given.path !== rel)
+    throw new Error(`worker_image.dockerfile names ${rel}, but no checked fragment of that path was given`);
+  return given;
+}
 var EMPTY_TOOLCHAIN = {
   packageManager: null,
   playwright: null,
@@ -2220,8 +2229,8 @@ function diffTagInputs(older, current, prefix = "") {
   }
   return out;
 }
-function missingImageMessage(tag, older, current) {
-  const base = `the worker image ${tag} does not exist. Build it first: node .claude/scripts/maestro-worker-runtime.cjs image`;
+function missingImageMessage(tag, older, current, buildCommand = "node .claude/scripts/maestro-worker-runtime.cjs image") {
+  const base = `the worker image ${tag} does not exist. Build it first: ${buildCommand}`;
   const diffs = older ? diffTagInputs(older.inputs, current) : [];
   if (!older || !diffs.length) return base;
   return `${base}. This project's older image ${older.tag} was built from different inputs, so a rebuild is expected. Inputs that changed since then: ${diffs.join("; ")}`;
@@ -2258,7 +2267,7 @@ function knownMarketplacesJsonFor(marketplaces) {
       throw new Error(`marketplace "${m.name}" has credentials in its source URL; refusing to bake it into an image`);
     const location = `${CONTAINER_HOME}/.claude/plugins/marketplaces/${m.name}`;
     const source = m.entry.source;
-    const local = source && typeof source === "object" && source.source === "directory" && m.dir;
+    const local = source && typeof source === "object" && source.source === "directory" && (m.dir || m.fromCache);
     out[m.name] = {
       ...m.entry,
       ...local ? { source: { ...source, path: location } } : {},
@@ -2266,6 +2275,11 @@ function knownMarketplacesJsonFor(marketplaces) {
     };
   }
   return `${JSON.stringify(out, null, 2)}
+`;
+}
+function cacheMarketplaceJson(name, plugins) {
+  const entries = plugins.filter((p) => pluginParts(p.id).marketplace === name).map((p) => ({ name: pluginParts(p.id).name, source: `./plugins/${pluginParts(p.id).name}`, version: p.version })).sort((a, b) => a.name.localeCompare(b.name));
+  return `${JSON.stringify({ name, owner: { name }, plugins: entries }, null, 2)}
 `;
 }
 function userSettingsJsonFor(pluginIds) {
@@ -2320,7 +2334,7 @@ function installedPluginsJsonFor(pins) {
 function gatherImageSpec(projectRoot, g) {
   const image = parseWorkerImage(g.workerImage);
   if (!image.ok) throw new Error(image.message);
-  const fragment = image.setting.dockerfile ? readDockerfileFragment(projectRoot, image.setting.dockerfile) : null;
+  const fragment = image.setting.dockerfile ? fragmentFor(projectRoot, image.setting.dockerfile, g.fragment) : null;
   const skip = parseWorkerSkipPlugins(g.workerSkipPlugins);
   if (!skip.ok) throw new Error(skip.message);
   const carried = (ids2) => ids2.filter((id) => imageCarries(id, skip.plugins));
@@ -2459,8 +2473,8 @@ function parseProbeOutput(out) {
     )
   ].sort();
 }
-function missingPluginMessage(tag, missing) {
-  return `the worker image ${tag} does not carry ${missing.length === 1 ? "this plugin" : "these plugins"} the host session has enabled: ${missing.join(", ")}. A worker started on it would stop mid-run on a missing agent or skill. Rebuild the image: node .claude/scripts/maestro-worker-runtime.cjs image (if that reuses this image, remove it first with docker image rm ${tag}).`;
+function missingPluginMessage(tag, missing, buildCommand = "node .claude/scripts/maestro-worker-runtime.cjs image") {
+  return `the worker image ${tag} does not carry ${missing.length === 1 ? "this plugin" : "these plugins"} the host session has enabled: ${missing.join(", ")}. A worker started on it would stop mid-run on a missing agent or skill. Rebuild the image: ${buildCommand} (if that reuses this image, remove it first with docker image rm ${tag}).`;
 }
 function isExcludedName(name) {
   return name === ".git" || name === "node_modules" || name === ".npmrc" || name === ".credentials.json" || name.startsWith(".env") || name.startsWith("id_rsa") || name.endsWith(".pem");
@@ -2495,6 +2509,16 @@ function writeBuildContext(dir, spec, overrides = {}) {
   put(".dockerignore", dockerignoreText());
   const copy = (from, to, excluded) => io.copyDir(from, to, io.trackedFiles?.(from) ?? null, excluded);
   for (const m of marketplaces) if (m.dir) copy(m.dir, import_node_path16.default.join(dir, "marketplaces", m.name), isMarketplaceExcluded);
+  for (const m of marketplaces) {
+    if (!m.fromCache) continue;
+    const root = import_node_path16.default.join(dir, "marketplaces", m.name);
+    import_node_fs15.default.mkdirSync(import_node_path16.default.join(root, ".claude-plugin"), { recursive: true });
+    import_node_fs15.default.writeFileSync(import_node_path16.default.join(root, ".claude-plugin", "marketplace.json"), cacheMarketplaceJson(m.name, spec.plugins));
+    for (const p of spec.plugins) {
+      const { name, marketplace } = pluginParts(p.id);
+      if (marketplace === m.name) copy(p.installPath, import_node_path16.default.join(root, "plugins", name));
+    }
+  }
   for (const p of spec.plugins) {
     const { name, marketplace } = pluginParts(p.id);
     copy(p.installPath, import_node_path16.default.join(dir, "plugins", marketplace, name, p.version));
@@ -3322,6 +3346,120 @@ function pruneWorkerServices(docker, req) {
   }
   return { stdout, exitCode };
 }
+
+// src/core/worktree-teardown.ts
+var import_node_path23 = __toESM(require("node:path"), 1);
+
+// src/core/landing-guards.ts
+var import_node_fs19 = __toESM(require("node:fs"), 1);
+var import_node_path20 = __toESM(require("node:path"), 1);
+function defaultBranch(git, root) {
+  const remote = git(root, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
+  if (remote.ok && remote.out.trim()) {
+    const name = remote.out.trim().replace(/^origin\//, "");
+    if (name) return name;
+  }
+  return null;
+}
+
+// src/core/landing.ts
+var import_node_fs21 = __toESM(require("node:fs"), 1);
+var import_node_path22 = __toESM(require("node:path"), 1);
+
+// src/core/landing-user-files.ts
+var import_node_fs20 = __toESM(require("node:fs"), 1);
+var import_node_path21 = __toESM(require("node:path"), 1);
+var COPY_LIMITS = {
+  fileBytes: 10 * 1024 * 1024,
+  totalBytes: 100 * 1024 * 1024,
+  ignoredFiles: 5e3
+};
+
+// src/core/worktree-teardown.ts
+function teardownConfigRef(git, projectDir) {
+  const def = defaultBranch(git, projectDir);
+  if (def) return `refs/heads/${def}`;
+  const head = git(projectDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  const name = head.out.trim();
+  if (!head.ok || !name || /^(?:task|freeform)-/.test(name)) return null;
+  return `refs/heads/${name}`;
+}
+
+// src/core/worker-image-inputs.ts
+var CONFIG = ".claude/maestro.json";
+var IMAGE_CONFIG_KEYS = ["worker_image", "verify_command", "worker_skip_plugins"];
+function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object")
+    return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`).join(",")}}`;
+  return value === void 0 ? "undefined" : JSON.stringify(value);
+}
+function committedText(git, projectDir, ref, rel) {
+  const listed = git(projectDir, ["ls-tree", "--name-only", ref, "--", rel]);
+  if (!listed.ok) return void 0;
+  if (!listed.out.trim()) return null;
+  const shown = git(projectDir, ["cat-file", "blob", `${ref}:./${rel}`]);
+  return shown.ok ? shown.out : void 0;
+}
+var verifyOf = (config) => {
+  const v = config.verify_command;
+  return typeof v === "string" && v.trim() ? v.trim() : null;
+};
+function committedImageInputs(git, projectDir, readWorking) {
+  const refuse = (why) => ({ ok: false, why });
+  const ref = teardownConfigRef(git, projectDir);
+  if (!ref)
+    return refuse("no default branch could be named (origin/HEAD is unset and the main checkout is on a task branch)");
+  const branch = ref.replace(/^refs\/heads\//, "");
+  const parse = (text, where) => {
+    if (text === null) return {};
+    try {
+      const v = JSON.parse(text);
+      return v && typeof v === "object" && !Array.isArray(v) ? v : `${where} is not a JSON object`;
+    } catch {
+      return `${where} is not valid JSON`;
+    }
+  };
+  const committedConfig = committedText(git, projectDir, ref, CONFIG);
+  if (committedConfig === void 0) return refuse(`git could not read ${CONFIG} on ${branch}`);
+  const committed = parse(committedConfig, `${CONFIG} on ${branch}`);
+  if (typeof committed === "string") return refuse(committed);
+  const working = parse(readWorking(CONFIG), `the working tree's ${CONFIG}`);
+  if (typeof working === "string") return refuse(working);
+  const changed = IMAGE_CONFIG_KEYS.filter(
+    (k) => k === "verify_command" ? verifyOf(committed) !== verifyOf(working) : canonical(committed[k]) !== canonical(working[k])
+  );
+  if (changed.length)
+    return refuse(
+      `${changed.map((k) => `\`${k}\``).join(", ")} in ${CONFIG} ${changed.length === 1 ? "differs" : "differ"} from ${branch}'s commit${committedConfig === null ? ` (${CONFIG} is not committed there)` : ""}; commit the change on ${branch} or undo it first`
+    );
+  const image = parseWorkerImage(committed.worker_image);
+  if (!image.ok) return refuse(image.message);
+  let fragment = null;
+  const rel = image.setting.dockerfile;
+  if (rel) {
+    const text = committedText(git, projectDir, ref, rel);
+    if (text === void 0) return refuse(`git could not read ${rel} on ${branch}`);
+    if (text === null)
+      return refuse(`worker_image.dockerfile names ${rel}, which is not committed on ${branch}; commit it first`);
+    const own = readWorking(rel);
+    if (own === null || own.trim() !== text.trim())
+      return refuse(
+        `${rel} (worker_image.dockerfile) differs from ${branch}'s commit; commit the change on ${branch} or undo it first`
+      );
+    const checked = checkDockerfileFragment(own, rel);
+    if (!checked.ok) return refuse(checked.message);
+    fragment = { path: rel, text: own };
+  }
+  return {
+    ok: true,
+    ref,
+    workerImage: committed.worker_image,
+    verifyCommand: verifyOf(committed),
+    workerSkipPlugins: committed.worker_skip_plugins,
+    fragment
+  };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CODE_MODE_ENV,
@@ -3337,6 +3475,7 @@ function pruneWorkerServices(docker, req) {
   GIT_WRITABLE_PATHS,
   HERDR_STATE_FILE_ENV,
   HERDR_STATE_FILE_NAME,
+  IMAGE_CONFIG_KEYS,
   JUST_NPM_PACKAGE,
   KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL,
@@ -3361,10 +3500,12 @@ function pruneWorkerServices(docker, req) {
   WORKER_WORKTREE_ENV,
   acquireWorkerLock,
   approvalsDir,
+  cacheMarketplaceJson,
   checkDockerfileFragment,
   checkEnvFileText,
   checkWorkerSecrets,
   claudeJsonFor,
+  committedImageInputs,
   containerNameFor,
   containerProjectHooks,
   containerSettingsCopy,

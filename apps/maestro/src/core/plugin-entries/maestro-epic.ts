@@ -8,6 +8,9 @@
 // the manager's name. `epic-boundary.ts` adds `node:child_process` for its read-only git calls:
 // a built-in, so it stays external and the bundle still runs under bare node.
 
+// `339`: the pinned finish-worker treats a task folder holding only these OS junk files like a missing one.
+export { OS_JUNK_FILES } from "../worktree-footprint.js";
+
 export {
   EPICS_DIR,
   isValidEpicSlug,

@@ -45,6 +45,7 @@ __export(maestro_epic_exports, {
   MANAGER_MESSAGE_MARKER: () => MANAGER_MESSAGE_MARKER,
   MANAGER_QUESTION_MARKER: () => MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP: () => MANAGER_REDIRECT_CAP,
+  OS_JUNK_FILES: () => OS_JUNK_FILES,
   POST_MORTEM_DECISIONS: () => POST_MORTEM_DECISIONS,
   POST_MORTEM_PRIORITIES: () => POST_MORTEM_PRIORITIES,
   REVIEW_VERDICTS: () => REVIEW_VERDICTS,
@@ -239,30 +240,38 @@ __export(maestro_epic_exports, {
 });
 module.exports = __toCommonJS(maestro_epic_exports);
 
+// src/core/worktree-footprint.ts
+var import_node_fs = __toESM(require("node:fs"), 1);
+var import_node_path = __toESM(require("node:path"), 1);
+var OS_JUNK_FILES = [".DS_Store", "Thumbs.db", "desktop.ini"];
+function isIgnoredFile(git2, root, rel) {
+  return import_node_fs.default.existsSync(import_node_path.default.join(root, rel)) && git2(root, ["check-ignore", "-q", "--", rel]).ok;
+}
+
 // src/core/epics.ts
 var import_node_fs27 = __toESM(require("node:fs"), 1);
 var import_node_os5 = __toESM(require("node:os"), 1);
 var import_node_path26 = __toESM(require("node:path"), 1);
 
 // src/core/worktree.ts
-var import_node_fs2 = __toESM(require("node:fs"), 1);
-var import_node_path2 = __toESM(require("node:path"), 1);
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path3 = __toESM(require("node:path"), 1);
 
 // src/core/runtime-helpers.ts
-var import_node_fs = __toESM(require("node:fs"), 1);
-var import_node_path = __toESM(require("node:path"), 1);
+var import_node_fs2 = __toESM(require("node:fs"), 1);
+var import_node_path2 = __toESM(require("node:path"), 1);
 function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 function writeAtomic(file, text2) {
-  import_node_fs.default.mkdirSync(import_node_path.default.dirname(file), { recursive: true });
+  import_node_fs2.default.mkdirSync(import_node_path2.default.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
   try {
-    import_node_fs.default.writeFileSync(tmp, text2);
-    import_node_fs.default.renameSync(tmp, file);
+    import_node_fs2.default.writeFileSync(tmp, text2);
+    import_node_fs2.default.renameSync(tmp, file);
   } catch (err) {
     try {
-      import_node_fs.default.rmSync(tmp, { force: true });
+      import_node_fs2.default.rmSync(tmp, { force: true });
     } catch {
     }
     throw err;
@@ -270,23 +279,23 @@ function writeAtomic(file, text2) {
 }
 function realPathOrResolved(p) {
   try {
-    return import_node_fs.default.realpathSync(import_node_path.default.resolve(p));
+    return import_node_fs2.default.realpathSync(import_node_path2.default.resolve(p));
   } catch {
-    return import_node_path.default.resolve(p);
+    return import_node_path2.default.resolve(p);
   }
 }
 function gitdirOf(checkout) {
-  const gitEntry = import_node_path.default.join(checkout, ".git");
+  const gitEntry = import_node_path2.default.join(checkout, ".git");
   try {
-    if (!import_node_fs.default.statSync(gitEntry).isFile()) return null;
-    const m = /^gitdir:\s*(.+?)\s*$/m.exec(import_node_fs.default.readFileSync(gitEntry, "utf8"));
-    return m ? import_node_path.default.resolve(checkout, m[1]) : null;
+    if (!import_node_fs2.default.statSync(gitEntry).isFile()) return null;
+    const m = /^gitdir:\s*(.+?)\s*$/m.exec(import_node_fs2.default.readFileSync(gitEntry, "utf8"));
+    return m ? import_node_path2.default.resolve(checkout, m[1]) : null;
   } catch {
     return null;
   }
 }
 function taskStem(task) {
-  return import_node_path.default.basename(task).replace(/\.md$/, "");
+  return import_node_path2.default.basename(task).replace(/\.md$/, "");
 }
 function hasAcceptanceCriteria(text2) {
   return /^##\s+Acceptance criteria/im.test(text2);
@@ -297,7 +306,7 @@ function shellQuoteAlways(value) {
 
 // src/core/worktree.ts
 function taskNumber(filename) {
-  const m = /^(\d+)-/.exec(import_node_path2.default.basename(filename));
+  const m = /^(\d+)-/.exec(import_node_path3.default.basename(filename));
   return m ? m[1] : null;
 }
 function worktreeBranchFor(filename) {
@@ -307,22 +316,22 @@ function worktreeBranchFor(filename) {
 function worktreePathFor(mainRoot, filename) {
   const n = taskNumber(filename);
   if (!n) return null;
-  return import_node_path2.default.join(import_node_path2.default.dirname(mainRoot), `${import_node_path2.default.basename(mainRoot)}-task-${n}`);
+  return import_node_path3.default.join(import_node_path3.default.dirname(mainRoot), `${import_node_path3.default.basename(mainRoot)}-task-${n}`);
 }
 function mainCheckoutRoot(dir) {
   const gitDir = gitdirOf(dir);
   if (!gitDir) return dir;
-  if (import_node_path2.default.basename(import_node_path2.default.dirname(gitDir)) !== "worktrees") return dir;
-  const common = import_node_path2.default.dirname(import_node_path2.default.dirname(gitDir));
-  if (import_node_path2.default.basename(common) !== ".git") return dir;
-  return import_node_path2.default.dirname(common);
+  if (import_node_path3.default.basename(import_node_path3.default.dirname(gitDir)) !== "worktrees") return dir;
+  const common = import_node_path3.default.dirname(import_node_path3.default.dirname(gitDir));
+  if (import_node_path3.default.basename(common) !== ".git") return dir;
+  return import_node_path3.default.dirname(common);
 }
 function brokenRegistrations(mainRoot) {
-  const parent = import_node_path2.default.dirname(mainRoot);
-  const prefix = `${import_node_path2.default.basename(mainRoot)}-task-`;
+  const parent = import_node_path3.default.dirname(mainRoot);
+  const prefix = `${import_node_path3.default.basename(mainRoot)}-task-`;
   let names2;
   try {
-    names2 = import_node_fs2.default.readdirSync(parent);
+    names2 = import_node_fs3.default.readdirSync(parent);
   } catch {
     return [];
   }
@@ -330,15 +339,15 @@ function brokenRegistrations(mainRoot) {
   for (const name of names2.sort()) {
     const m = /^(\d+)$/.exec(name.slice(prefix.length));
     if (!name.startsWith(prefix) || !m) continue;
-    const folder = import_node_path2.default.join(parent, name);
+    const folder = import_node_path3.default.join(parent, name);
     const gitdir = gitdirOf(folder);
-    if (!gitdir || import_node_path2.default.basename(import_node_path2.default.dirname(gitdir)) !== "worktrees" || import_node_fs2.default.existsSync(gitdir)) continue;
+    if (!gitdir || import_node_path3.default.basename(import_node_path3.default.dirname(gitdir)) !== "worktrees" || import_node_fs3.default.existsSync(gitdir)) continue;
     found.push({ folder, branch: `task-${m[1]}`, gitdir });
   }
   return found;
 }
 function recoveryCommands(mainRoot, b, recoverDir = `/tmp/maestro-recover-${b.branch}`) {
-  const gitDir = import_node_path2.default.join(mainRoot, ".git");
+  const gitDir = import_node_path3.default.join(mainRoot, ".git");
   const tmp = recoverDir;
   const idx = `GIT_INDEX_FILE=${shellQuoteAlways(`${tmp}/index`)} git --git-dir=${shellQuoteAlways(gitDir)} --work-tree=${shellQuoteAlways(b.folder)}`;
   const fresh = `${b.folder}.new`;
@@ -359,13 +368,6 @@ function formatBrokenRegistration(mainRoot, b) {
     `Maestro tasks: BROKEN WORKTREE ${b.folder}: its .git file points to ${b.gitdir}, which no longer exists, so git fails there ("not a git repository") and its uncommitted work cannot be committed. Nothing was changed. To recover (run on the host, in order; the old folder is kept as ${b.folder}.broken, where ignored files such as node_modules stay):`,
     ...recoveryCommands(mainRoot, b).map((c) => `  ${c}`)
   ].join("\n");
-}
-
-// src/core/worktree-footprint.ts
-var import_node_fs3 = __toESM(require("node:fs"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
-function isIgnoredFile(git2, root, rel) {
-  return import_node_fs3.default.existsSync(import_node_path3.default.join(root, rel)) && git2(root, ["check-ignore", "-q", "--", rel]).ok;
 }
 
 // src/core/shared-stamp.ts
@@ -1068,13 +1070,17 @@ var ENTRY_SHAPE = {
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
   // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
   "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
+  // `339`: builds the worker image from the inputs committed on the default branch (`committedImageInputs`), and
+  // prunes this project's labelled worker images and stopped worker containers. Exact entries: no argument passes.
+  "worker-image": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} image`, any: false },
+  "worker-prune": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} prune`, any: false },
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
   uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
-var PINNED_COMMANDS_MIN_VERSION = "0.16.106";
+var PINNED_COMMANDS_MIN_VERSION = "0.16.108";
 function tooOldForPinnedCommands(version) {
   if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
   return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
@@ -6954,6 +6960,7 @@ function judgeHandedMerge(input) {
   MANAGER_MESSAGE_MARKER,
   MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP,
+  OS_JUNK_FILES,
   POST_MORTEM_DECISIONS,
   POST_MORTEM_PRIORITIES,
   REVIEW_VERDICTS,

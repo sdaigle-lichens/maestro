@@ -36,6 +36,9 @@ function ours(root: string): string[] {
     `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} approval-check *`,
     // `330`: the sandbox-exempt finish-worker (git only).
     `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} finish-worker *`,
+    // `339`: the sandbox-exempt worker image build and prune (exact, no arguments).
+    `node ${path.join(PROTECTED, "maestro-worker-runtime.cjs")} --project ${m} image`,
+    `node ${path.join(PROTECTED, "maestro-worker-runtime.cjs")} --project ${m} prune`,
     installerEntry(root),
   ];
 }
@@ -133,8 +136,8 @@ describe("maestro-sandbox-allow.cjs", () => {
     run(root, "--apply");
 
     const preview = run(root, "--remove", "--dry-run");
-    // 11 entries (the host merge is not one; `330` adds finish-worker) + the denyWrite and the Edit deny
-    expect(preview.out.removed).toHaveLength(13);
+    // 13 entries (the host merge is not one; `330` adds finish-worker, `339` image and prune) + the denyWrite and the Edit deny
+    expect(preview.out.removed).toHaveLength(15);
     expect(readSettings(settingsPath).permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
 
     expect(run(root, "--remove").code).toBe(0);
@@ -421,7 +424,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     runEnv(hh.env, root, "--apply", "--herdr");
 
     const preview = runEnv(hh.env, root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(16); // 13 base + allowWrite, allowRead, allowUnixSockets
+    expect(preview.out.removed).toHaveLength(18); // 15 base + allowWrite, allowRead, allowUnixSockets
 
     expect(runEnv(hh.env, root, "--remove").code).toBe(0);
     expect(readSettings(settingsPath)).toEqual(original);

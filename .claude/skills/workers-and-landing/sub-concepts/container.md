@@ -176,3 +176,46 @@ A container's Maestro hooks are registered by the launcher, not read from the im
   have built it.
 - In the app, `worker-launcher.ts` runs the script through Electron, which needs
   `ELECTRON_RUN_AS_NODE=1`.
+
+## The pinned image build and prune (`339`)
+
+`maestro-worker-runtime.cjs --project <main> image` and `... prune` are sandbox exclusions
+(`worker-image`, `worker-prune` in `protected-plugin.ts`, exact entries, floor 0.16.108), so the manager
+builds and prunes itself. `applyExcludedRun` hardens the run (env, git spawns, main checkout only). The script
+then:
+
+- **Refuses anything but the bare forms**: `image` takes no argument (no `--with-package`, no
+  `--build-cache`); `prune` accepts only `--dry-run` and `--json`; every other command refuses.
+- **Builds only committed image inputs.** `committedImageInputs` (`worker-image-inputs.ts`) reads
+  `maestro.json`'s `worker_image`, `verify_command` and `worker_skip_plugins` from the default branch's
+  commit (`teardownConfigRef`) and refuses when the working tree's values differ; the `worker_image.dockerfile`
+  fragment must be committed there with the same text. The decision and its reason: [SKILL.md](../SKILL.md),
+  "The pinned image build refuses a working tree that differs".
+- **Keeps the build context out of session-writable folders.** The context folder is made by
+  `makeScratchObjects(..., "maestro-worker-image-")` (outside every writable root, 0700, link-checked). A
+  plugin `installPath`, a non-directory marketplace folder or `~/.docker` inside a writable root refuses, as
+  does `DOCKER_CONFIG` set.
+- **A local-directory marketplace is built from the installed copies.** When a `directory` marketplace's source
+  folder is session-writable (this repository installing maestro from its own checkout), `withCacheMarketplaces`
+  sets `fromCache` and drops its `dir`: `writeBuildContext` writes a `.claude-plugin/marketplace.json` made by
+  `cacheMarketplaceJson` (name, owner, one `./plugins/<name>` entry per pinned plugin) and copies each plugin
+  from its install folder (the protected cache copy the other pinned commands run from). The source folder is
+  never read. Checked with `claude plugin validate` and `marketplace add` + `install` in a throwaway HOME
+  (Claude Code 2.1.352); not checked in a real container build. The tag is unchanged (a marketplace's content
+  is not a tag input), so a plain build of the same tag carries the full source folder instead.
+- **Refuses a program in a writable folder.** `pinnedToolCheck` (`protected-plugin.ts`) runs before anything
+  is spawned (`applyExcludedRun` itself runs git): `docker`, `git`, `node` and `claude` are looked up along
+  `PATH` as the system would, plus the running node, and refused, naming the program and its path, when the
+  real path (links followed) is in a folder a session can write. The run then keeps only `PATH` entries
+  outside those folders (relative entries dropped), so a program planted there later is never found.
+- **Refuses a link on the lock path** (`linkOnPath`): `.locks` sits in an `allowWrite` folder. A swap after
+  that check is the accepted `310` race.
+- **Prune without compose.** The pinned prune skips `pruneWorkerServices`, since the epic state it reads is
+  session-writable, and says the plain prune removes those services. Its current tag comes from the committed
+  inputs; when they refuse, the tag is null and `planPrune` keeps every image.
+- **The run's messages name the pinned form** (`missingImageMessage`/`missingPluginMessage` take the build
+  command) only when that exclusion is in effect; otherwise they keep the plain `node .claude/scripts/... image`
+  line the user runs with `!`.
+- **Still read from the working tree**: package-version files, vitest configs, the justfile and
+  `enabledPlugins` are still read from the working tree, each through its bounded parser
+  (`parsePackageManager`, `pinnedVersion`, `KNOWN_HOOK_PACKAGES`).
