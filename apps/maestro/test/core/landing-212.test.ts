@@ -20,7 +20,13 @@ import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
 import { runScript } from "../helpers/run-script.js";
-import { darwinScratchParents, makeScratchObjects, verifiedCheckouts } from "../../src/core/protected-plugin.js";
+import {
+  darwinScratchParents,
+  makeScratchObjects,
+  protectedCommandFor,
+  verifiedCheckouts,
+} from "../../src/core/protected-plugin.js";
+import { recordInstalledPlugin } from "../helpers/protected-copy.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -344,6 +350,74 @@ describe("merge-plan on a branch behind the default branch (212)", () => {
         true
       );
     });
+  });
+
+  // `330`: a Docker worker's clean merge is the docker-merge sandbox exclusion, never the host-only merge the
+  // manager's sandboxed session would run itself (it cannot read the user's recorded answers under HOME).
+  it("a Docker worker's clean merge step is docker-merge, part of the user's line when the exclusion is absent (330)", async () => {
+    const root = await installed();
+    finished(root);
+    writeLaunchRecord(launchesDir(tmp, env(root)), projectKeyFor(root), "001-a.md", "docker");
+    readOnly(root, () => {
+      const p = planOf(root);
+      const merge = p.steps.find((s) => s.kind === "merge");
+      expect(merge, p.out).toBeDefined();
+      expect(merge!.command).toMatch(/ docker-merge '?001-a\.md'?$/);
+      expect(merge!.command).not.toMatch(/ merge '?001-a\.md'?$/);
+      expect(merge!.command.startsWith("! ")).toBe(false);
+      expect(merge!.blocked).toBe(true);
+      expect(merge!.separate).toBe(false);
+      expect(p.lines.some((l) => l.startsWith("NOTE") && l.includes("is not in effect in this project"))).toBe(true);
+    });
+  });
+
+  it("a Docker worker's clean merge step is the plain, separate exclusion when it is in effect (330)", async () => {
+    const root = await installed();
+    finished(root);
+    writeLaunchRecord(launchesDir(tmp, env(root)), projectKeyFor(root), "001-a.md", "docker");
+    recordInstalledPlugin(tmp);
+    const exclusion = protectedCommandFor(root, "docker-merge", "", { env: env(root) }).replace(/^! /, "");
+    write(root, ".claude/settings.local.json", JSON.stringify({ sandbox: { excludedCommands: [`${exclusion} *`] } }));
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "exclusion");
+    readOnly(root, () => {
+      const p = planOf(root);
+      const merge = p.steps.find((s) => s.kind === "merge");
+      expect(merge, p.out).toBeDefined();
+      expect(merge!.command).toBe(`${exclusion} 001-a.md`);
+      expect(merge!.blocked).toBe(false);
+      expect(merge!.separate).toBe(true);
+      expect(joined(p.steps)).not.toContain("docker-merge");
+      const note = p.lines.find((l) => l.startsWith("NOTE") && l.includes("docker-merge sandbox exclusion"));
+      expect(note).toContain("never as a `!` line");
+    });
+  });
+
+  it("a host task's clean merge step stays the host merge on the user's line (330)", async () => {
+    const root = await installed();
+    finished(root);
+    const p = planOf(root);
+    const merge = p.steps.find((s) => s.kind === "merge");
+    expect(merge!.command).not.toContain("docker-merge");
+    expect(merge!.command).toMatch(/ merge '?001-a\.md'?$/);
+    expect(merge!.separate).toBe(false);
+  });
+
+  it("merge refuses a Docker worker's task inside the sandbox and names docker-merge (330)", async () => {
+    const root = await installed();
+    finished(root);
+    writeLaunchRecord(launchesDir(tmp, env(root)), projectKeyFor(root), "001-a.md", "docker");
+    const before = head(root);
+    const res = runScript([path.join(root, ".claude", "scripts", "maestro-task-status.cjs"), "merge", "001-a.md"], {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...env(root), SANDBOX_RUNTIME: "1" },
+    });
+    const out = `${res.stdout ?? ""}${res.stderr ?? ""}`;
+    expect(res.status, out).not.toBe(0);
+    expect(out).toContain("merged by the docker-merge sandbox exclusion");
+    expect(out).toMatch(/docker-merge '?001-a\.md'?/);
+    expect(head(root)).toBe(before);
   });
 
   it("a Docker worker's conflict goes back to it through the merge turn: no rebase step (297)", async () => {

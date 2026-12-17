@@ -45,6 +45,7 @@ export const EXCLUDED_IDS = [
   "approve",
   "approval-escalate",
   "approval-check",
+  "finish-worker",
   "install",
 ] as const;
 export type ExcludedId = (typeof EXCLUDED_IDS)[number];
@@ -67,6 +68,8 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
+  // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
+  "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
@@ -76,11 +79,11 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
 
 /**
  * `319`: the oldest installed plugin that runs every command `ENTRY_SHAPE` pins to it (`--project` first
- * shipped in 0.16.92, task 289). An installed copy recorded older than this is no protected copy: its scripts
+ * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330). An installed copy recorded older than this is no protected copy: its scripts
  * would answer `unknown command` to the printed line. **Every new or changed pinned entry (a new id, a new
  * flag or subcommand in `pinned`, a new script) raises this floor to the plugin version that first ships it.**
  */
-export const PINNED_COMMANDS_MIN_VERSION = "0.16.92";
+export const PINNED_COMMANDS_MIN_VERSION = "0.16.106";
 
 /** Why an installed copy recorded at `version` is too old for the pinned commands, or null when it is not. */
 export function tooOldForPinnedCommands(version: string | null): string | null {
@@ -111,7 +114,7 @@ export const RETIRED_EXCLUDED: readonly string[] = [
  * a pinned project or `--project`. Matched by shape so an entry a plugin update made stale is recognised.
  */
 const OURS_ABSOLUTE =
-  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check) \*|install\.js \S+ \*)$/;
+  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|install\.js \S+ \*)$/;
 
 export function isRetiredExcluded(value: unknown): boolean {
   return typeof value === "string" && RETIRED_EXCLUDED.includes(value);
@@ -421,6 +424,7 @@ const ENTRY_WHY: Record<ExcludedId, string> = {
   approve: "the manager's approval record is written under ~/.config/maestro",
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
+  "finish-worker": "removing a merged Docker worker's task worktree (git only) writes git's worktree folders",
   install: "a re-install writes .claude/settings.json and .claude/skills",
 };
 

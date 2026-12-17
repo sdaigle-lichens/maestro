@@ -163,6 +163,8 @@ export {
   // `280`: `close-worker` closes a merged Docker worker's recorded pane.
   closeWorkerPane,
   closeReport,
+  // `330`: the facts the pinned, sandbox-exempt `finish-worker` checks before it removes a worktree.
+  exemptFinishCheck,
   // `326`: `send` types the manager's own message into a Docker worker's recorded pane.
   sendToWorker,
   sendReport,

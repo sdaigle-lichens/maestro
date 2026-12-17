@@ -93,6 +93,14 @@ export interface PlanInput {
    * conflict goes back to it, and the plan prints no rebase step.
    */
   hostWorker?: boolean;
+  /**
+   * `330`: a Docker worker's task's merge step, the sandbox-excluded `docker-merge` instead of the host-only
+   * `merge`, so the manager's sandboxed session never runs the merge itself (it cannot read the user's recorded
+   * answers under the home folder). `exempt`: the exclusion is in effect, so the manager runs `command` as it
+   * is, on its own (`SEPARATE`); otherwise `command` is for the user's `!` line (`SANDBOX-BLOCKED`). Used only
+   * when `docker` is set.
+   */
+  dockerMerge?: { command: string; exempt: boolean };
 }
 
 /** The name of the stash a merge's set-aside changes go in, so the skill can find it and report it. */
@@ -253,13 +261,24 @@ export function planMerge(input: PlanInput): MergePlan {
       blockers.push(`${branch} conflicts with ${behind.base} and has no worktree to rebase in`);
     }
   } else {
-    add("merge", input.command(`merge ${shellQuoteIfNeeded(task)}`), written, blockedOf(written));
+    // `330`: an exempt Docker merge is the manager's own command, run after the `!` line of the steps before it,
+    // so the stash restore that must follow it is separate too.
+    const ownMerge = Boolean(input.docker && input.dockerMerge?.exempt);
+    if (input.docker && input.dockerMerge) {
+      add("merge", input.dockerMerge.command, written, !ownMerge, !ownMerge);
+      notes.push(
+        ownMerge
+          ? "This is a Docker worker's task: its merge is the docker-merge sandbox exclusion. Run that step yourself, as printed, after any `!` line of the steps before it; never as a `!` line, never the host merge."
+          : "This is a Docker worker's task: its merge is the docker-merge exclusion, which is not in effect in this project, so it is part of the user's `!` line. /maestro-update writes the exclusion."
+      );
+    } else add("merge", input.command(`merge ${shellQuoteIfNeeded(task)}`), written, blockedOf(written));
     if (stash)
       add(
         "restore-stash",
         `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuoteIfNeeded(stash)} | head -1)"`,
         aside,
-        blockedOf(aside)
+        blockedOf(aside),
+        !ownMerge
       );
   }
 

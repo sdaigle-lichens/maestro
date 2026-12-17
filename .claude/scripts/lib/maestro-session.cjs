@@ -6770,13 +6770,20 @@ function planMerge(input) {
       blockers.push(`${branch} conflicts with ${behind.base} and has no worktree to rebase in`);
     }
   } else {
-    add2("merge", input.command(`merge ${shellQuoteIfNeeded(task)}`), written, blockedOf(written));
+    const ownMerge = Boolean(input.docker && input.dockerMerge?.exempt);
+    if (input.docker && input.dockerMerge) {
+      add2("merge", input.dockerMerge.command, written, !ownMerge, !ownMerge);
+      notes.push(
+        ownMerge ? "This is a Docker worker's task: its merge is the docker-merge sandbox exclusion. Run that step yourself, as printed, after any `!` line of the steps before it; never as a `!` line, never the host merge." : "This is a Docker worker's task: its merge is the docker-merge exclusion, which is not in effect in this project, so it is part of the user's `!` line. /maestro-update writes the exclusion."
+      );
+    } else add2("merge", input.command(`merge ${shellQuoteIfNeeded(task)}`), written, blockedOf(written));
     if (stash)
       add2(
         "restore-stash",
         `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuoteIfNeeded(stash)} | head -1)"`,
         aside,
-        blockedOf(aside)
+        blockedOf(aside),
+        !ownMerge
       );
   }
   const ready = !blockers.length && !(behind && behind.merges === "conflicts") && steps.every((s) => s.kind === "merge");

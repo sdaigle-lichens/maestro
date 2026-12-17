@@ -302,12 +302,13 @@ export const herdrPaneCloser: PaneCloser = (pane) => {
 };
 
 /**
- * `280`: the one pane form `herdr pane close` is given, as checked on herdr 0.9.5 (`w9:p47`). Stricter
+ * `280`: the one pane form `herdr pane close` is given: `w<id>:p<id>`, each id letters and digits only, as herdr
+ * prints them (`w9:p47` on herdr 0.9.5; `wR:p3F`, `wR:p3M` later, `330`). Stricter
  * than the shared `isValidPaneId` on purpose: a close ends a session, and the epic state is writable
  * from a container, so a word herdr might resolve to some other pane (`focused`, `all`, `1`) never
  * reaches it. Another form falls back to asking the user.
  */
-const HERDR_PANE_ID = /^w\d+:p\d+$/;
+const HERDR_PANE_ID = /^w[A-Za-z0-9]+:p[A-Za-z0-9]+$/;
 
 export function isHerdrPaneId(pane: string): boolean {
   return HERDR_PANE_ID.test(pane);
@@ -398,7 +399,7 @@ export function closeWorkerPane(
 
   if (!pane) return no("no-pane", "no herdr pane is recorded for it");
   if (!isHerdrPaneId(pane))
-    return no("invalid-pane", `the recorded pane "${pane}" is not an explicit herdr pane id (w<n>:p<n>)`);
+    return no("invalid-pane", `the recorded pane "${pane}" is not an explicit herdr pane id (w<id>:p<id>)`);
   if (env.HERDR_ENV !== "1") return no("not-in-herdr", "this session does not run inside herdr");
   const shared = paneRefusal(projectRoot, slug, name, pane, env);
   if (shared) return no(shared.reason, shared.detail);
@@ -440,4 +441,35 @@ export function closeReport(result: CloseResult, slug: string, name: string): st
     `${head}${unproven} Tell the user why and ask them to stop the session in its herdr tab. ` +
     `Only once they confirm, run finish-worker, then prune:\n${finish}\n${prune}\n`
   );
+}
+
+/**
+ * `330`: whether the pinned, sandbox-exempt `finish-worker` may remove `name`'s task worktree and branch. The same
+ * facts as `closeWorkerPane`, read the same way (a fact that cannot be read refuses): a worker recorded in the
+ * epic, recorded as a Docker worker, whose host launch record does not say `host` and can be read, and whose task
+ * is recorded as merged. A finished worker passes: the sandboxed `finish-worker` has usually marked it already.
+ * The caller still proves the merge with git (`branch -d`, the ancestry check) and never runs a project command.
+ */
+export function exemptFinishCheck(
+  projectRoot: string,
+  slug: string,
+  name: string,
+  env: Record<string, string | undefined> = process.env
+):
+  | { ok: true; task: string }
+  | { ok: false; reason: "no-worker" | "host-worker" | "unreadable-launch" | "not-merged"; detail: string } {
+  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w.name === name);
+  if (!worker) return { ok: false, reason: "no-worker", detail: `epic "${slug}" records no worker "${name}"` };
+  if (worker.runtime !== "docker")
+    return { ok: false, reason: "host-worker", detail: `worker "${name}" is not recorded as a Docker worker` };
+  const task = worker.task ? path.basename(worker.task) : null;
+  if (!task) return { ok: false, reason: "not-merged", detail: `no task is recorded for worker "${name}"` };
+  const runtime = mergeRuntimeOf(projectRoot, task, env);
+  if (runtime.runtime === "host")
+    return { ok: false, reason: "host-worker", detail: "the host's launch record says its task ran in a host session" };
+  if (runtime.runtime === "unreadable") return { ok: false, reason: "unreadable-launch", detail: runtime.why };
+  const tracked = readTaskTracker(projectRoot)[task];
+  if (tracked?.landing?.result !== "merged" || tracked.unmerged)
+    return { ok: false, reason: "not-merged", detail: `${task} is not recorded as merged` };
+  return { ok: true, task };
 }
