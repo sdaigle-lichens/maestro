@@ -943,6 +943,19 @@
       "topic": "refresh-runtime-hooks",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p070",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T18:50:58.811Z",
+      "description": "331's first launch needed a stale worker image rebuilt by the user with !, and the manager's prune cannot reach Docker from its sandbox; ticketed as 339",
+      "evidence": "user message after 331 launch in pane wR:p3S; prune printed docker could not be reached",
+      "topic": "worker-image-docker-socket",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

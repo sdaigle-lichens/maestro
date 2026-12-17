@@ -748,6 +748,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-17T18:37:05.923Z"
+    },
+    {
+      "name": "containerized-workers-331",
+      "task": ".claude/maestro-tasks/331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "pane": "wR:p3T",
+      "added_at": "2026-12-17T18:48:21.755Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8574,6 +8584,94 @@
       "file": "inbox/r311-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
       "at": "2026-12-17T18:37:03.207Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "review",
+      "id": "m080",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.review.md",
+      "at": "2026-12-17T18:56:46.353Z",
+      "from": "containerized-workers-331"
+    },
+    {
+      "kind": "verdict",
+      "id": "m080",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T18:56:56.922Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q066",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "file": "inbox/q066-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "source": ".claude/maestro-tasks/notes/331-refresh-request.md",
+      "at": "2026-12-17T19:03:12.205Z",
+      "from": "containerized-workers-331"
+    },
+    {
+      "kind": "answer",
+      "id": "q066",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "text": "The user ran on the host: pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-331 refresh:runtime && git -C /Users/samueldaigle/Documents/gits/maestro-task-331 restore .claude/settings.json (the restore undoes the hook block refresh re-adds, p069). Re-run the parity and affected tests, then continue to the commit stop.",
+      "at": "2026-12-17T19:07:18.815Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r312",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "file": "inbox/r312-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:07:58.376Z",
+      "from": "containerized-workers-331"
+    },
+    {
+      "kind": "ack",
+      "id": "r312",
+      "file": "inbox/r312-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:08:22.011Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r313",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "file": "inbox/r313-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:08:51.511Z",
+      "from": "containerized-workers-331"
+    },
+    {
+      "kind": "ack",
+      "id": "r313",
+      "file": "inbox/r313-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:09:01.655Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r314",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "file": "inbox/r314-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:09:09.048Z",
+      "from": "containerized-workers-331"
+    },
+    {
+      "kind": "ack",
+      "id": "r314",
+      "file": "inbox/r314-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:10:01.612Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r315",
+      "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "file": "inbox/r315-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:12:09.835Z",
+      "from": "containerized-workers-331"
     }
   ],
   "boundaries": {
@@ -8589,9 +8687,9 @@
     }
   },
   "merge_turn": {
-    "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
-    "base": "ce82511a9769b1b2bb0c66c1d5b0e12391b4febb",
-    "at": "2026-12-17T18:24:47.475Z"
+    "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+    "base": "76f3d7c51cc4cafd874fe14a89a84000778b85ff",
+    "at": "2026-12-17T19:09:01.884Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
@@ -8731,6 +8829,12 @@
       "base": "ce82511a9769b1b2bb0c66c1d5b0e12391b4febb",
       "result": "green",
       "at": "2026-12-17T18:32:48.788Z"
+    },
+    "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md": {
+      "commit": "7db3726d4f6a8c2e81c8e9f12d5d2b3bb5b6b491",
+      "base": "76f3d7c51cc4cafd874fe14a89a84000778b85ff",
+      "result": "green",
+      "at": "2026-12-17T19:12:01.705Z"
     }
   },
   "suite_attempts": {
