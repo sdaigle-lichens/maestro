@@ -85,6 +85,11 @@ function build(name: string, opts: { conflict: boolean; verify?: string; landing
   const main = path.join(tmp, name, "main");
   fs.mkdirSync(main, { recursive: true });
   git(main, "init", "-q", "-b", "main");
+  // The pinned run drops every caller GIT_* (pinnedEnv's test identity included), so its commits read the identity
+  // from the repository, as a real checkout's would. Without one, git on a machine with no name to fall back on
+  // (a Docker worker) refuses the bookkeeping commit before the merge starts.
+  git(main, "config", "user.name", "qa");
+  git(main, "config", "user.email", "qa@example.invalid");
   writeConfig(main, {
     ...defaultish,
     verify_command: opts.verify ?? "true",

@@ -48,6 +48,8 @@ covers spawned processes only. A repo the test `git init`s, where the merge or l
 sets `user.name` and `user.email` with `git config` in that repo, so every worktree of it shares the
 identity with no global one. `landing-212.test.ts` does this.
 
+**Tests that must also pass in a Docker worker (`322`).** The container differs from the host in four ways: `/bin/sh` is dash, so a test that spawns `$'...'` or other bash-only syntax sets `shell: "/bin/bash"`; there is no `zsh`, so a test of the zsh expander must seed its absence with `setExpanderPaths` (`approval-guard.ts`); there is no account-name git identity, so a fixture that commits sets its own `user.name` and `user.email`; and `/.dockerenv` exists, so a test of the verify slot's container path sets `MAESTRO_VERIFY_TEST_DOCKERENV` (test-only, read by `scripts/with-verify-slot.mjs`) rather than relying on the file.
+
 **A difference that only the macOS sandbox causes gets a skip that probes the condition (`318`).** Inside
 the sandbox a `node` child started by bare name reports `process.execPath` as `node`, and `ps` is refused,
 so another process's launch command cannot be read. Detect it from the child (`spawnSync("node", ["-p",

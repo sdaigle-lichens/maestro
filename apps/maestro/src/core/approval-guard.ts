@@ -546,8 +546,25 @@ const EXPANDERS: [string, string[]][] = [
   ["bash", ["--norc", "--noprofile", "-c", EXPAND_SCRIPT, "expand"]],
   ["zsh", ["-f", "-c", `setopt nullglob; ${EXPAND_SCRIPT}`, "expand"]],
 ];
+/** Test-only: the path each expanding shell is run from, in place of `expanderPath` (`setExpanderPaths`). */
+let expanderOverride: Partial<Record<string, string>> = {};
 /** The expanding shell's absolute path in `/bin`, else its name for a `PATH` lookup. */
-const expanderPath = (shell: string): string => (fs.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell);
+const expanderPath = (shell: string): string =>
+  expanderOverride[shell] ?? (fs.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell);
+/**
+ * Test-only seam: run an expanding shell from another path (a missing one simulates a machine without that
+ * shell), so a test of the fail-closed rule does not depend on which shells the machine has. `{}` restores.
+ */
+export function setExpanderPaths(paths: Partial<Record<"bash" | "zsh", string>>): void {
+  expanderOverride = { ...paths };
+  expansionCache.clear();
+}
+/**
+ * `322`: a recursive glob. Only zsh expands `**` recursively by default; bash reads it as `*` unless the
+ * line turns `globstar` on (`bash -O globstar -c '…'`, `shopt -s globstar`). Without zsh the guard would see
+ * one level of a word a shell can run many levels deep, so it is refused.
+ */
+const RECURSIVE = /\*\*/;
 /** At most this many words come out of one expansion; more is unread. */
 const MAX_EXPANSION = 64;
 /** The expansions of one judgement, by folder and word: a text is judged several times (each join). */
@@ -560,7 +577,7 @@ const expansionCache = new Map<string, { lists: string[][]; unread: Unread | nul
  * its own. Fail closed: a pattern that also holds `$`, a backtick or `(` (a substitution, an extglob, a zsh
  * qualifier) is refused before any shell sees it, as is one holding any character outside `PATTERN_WORD`; so
  * are a spawn failure, a timeout, and more than `MAX_EXPANSION` words. A word holding `$` and no pattern is
- * left as written (an accepted limit).
+ * left as written (an accepted limit). A recursive glob (`RECURSIVE`) with no zsh installed is unread too (`322`).
  */
 function shellExpand(words: string[]): { lists: string[][]; unread: Unread | null } {
   const unreadOf = (why: string): { lists: string[][]; unread: Unread } => ({
@@ -585,6 +602,7 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
         : `the pattern \`${odd}\` holds characters the guard does not hand to a shell to expand`
     );
   const lists: string[][] = [];
+  let deep: string | undefined;
   for (const [shell, args] of EXPANDERS) {
     const run = spawnSync(expanderPath(shell), [...args, ...patterns], {
       cwd: scriptBase.cwd,
@@ -594,7 +612,10 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
       maxBuffer: 1_000_000,
       stdio: ["ignore", "pipe", "ignore"],
     });
-    if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") continue;
+    if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") {
+      if (shell === "zsh") deep = patterns.find((p) => RECURSIVE.test(p));
+      continue;
+    }
     if (run.error || run.status !== 0)
       return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
     const out = run.stdout.split("\0");
@@ -610,8 +631,17 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
     lists.push(words.flatMap((w) => by.get(w) ?? [w]));
   }
   if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
-  expansionCache.set(key, { lists, unread: null });
-  return { lists, unread: null };
+  // `322`: the files the other shells found are still judged; the levels below them cannot be.
+  const unread: Unread | null =
+    deep === undefined
+      ? null
+      : {
+          why: `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed`,
+          fix: FIX.pattern,
+          kind: "other",
+        };
+  expansionCache.set(key, { lists, unread });
+  return { lists, unread };
 }
 
 /**
