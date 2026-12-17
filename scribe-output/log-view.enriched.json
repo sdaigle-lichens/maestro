@@ -496,23 +496,25 @@
     },
     {
       "_key": "28899f447726455c16c3d042ecf444f2",
-      "purpose": "Opens a file below the worktree through its confirmed folder, accepting only a single-link regular file, and returns the descriptor.",
+      "purpose": "Opens a file below the worktree through its confirmed folder, accepting only a single-link regular file, confirms it is still the folder's entry with confirmEntryFd (329), and returns the descriptor.",
       "inputs": [
-        "root: string: the worktree folder",
-        "file: string: the file path below root",
-        "flags: number: open flags"
+        "root",
+        "file",
+        "flags: open flags (O_NOFOLLOW added)"
       ],
       "outputs": [
-        "number: confirmed file descriptor"
+        "an open file descriptor"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "filesystem-safety"
+        "no-follow",
+        "worktree-footprint"
       ],
       "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
-      "hash_seen": "497a165e4d224bfa5dbbe05b0394b2ec6f5cac3ff642648eb402c945ef52b493"
+      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
     },
     {
       "_key": "29745a0bce24963ee9015bcb8aadf979",
@@ -645,23 +647,25 @@
     },
     {
       "_key": "3546bc99ee8533a3ad0da0fb0e419c90",
-      "purpose": "Opens a folder without following links, confirms the descriptor, then runs an action whose entry paths go through that open folder, closing it afterwards. This closes the parent-folder race.",
+      "purpose": "Opens a folder without following links, confirms the descriptor, then runs an action whose entry paths go through that open folder plus a recheck callback that confirms the folder again (329), closing it afterwards. This closes the parent-folder race.",
       "inputs": [
-        "root: string: the worktree folder",
-        "dir: string: the folder to open (the worktree or one below it)",
-        "act: callback receiving an entry-path function `at(name)`"
+        "root",
+        "dir: folder at or below root",
+        "act(at, recheck)"
       ],
       "outputs": [
-        "T: the return value of act"
+        "the action's result"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "filesystem-safety"
+        "no-follow",
+        "worktree-footprint"
       ],
-      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string) => T): T",
-      "hash_seen": "216f5b518a725acf4cf11c3b8e8d8ece41ee74ad39665ded4be63f35fb0198b8"
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
+      "hash_seen": "4c483c67963383009d92f8ba84715130e0509b4360739eb4b58245e34eadcacf"
     },
     {
       "_key": "3831525914210b19611342601168d370",
@@ -1836,6 +1840,31 @@
       "hash_seen": "3f7604c0bec99217dfbe32e5436b81fad0507652d1fad3778fc6091ac10afafc"
     },
     {
+      "_key": "a4306a9d0c2db1e8ee1103515b79b238",
+      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
+      "inputs": [
+        "root: worktree root",
+        "file: path of the opened file",
+        "fd: its descriptor",
+        "open: fstat of the descriptor",
+        "at: entry path through the pinned folder",
+        "recheck: re-confirms the pinned folder"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
+      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
+    },
+    {
       "_key": "a4d54aaae9695d5f44bd25487267b292",
       "purpose": "Recursively adds to dst every key of src it lacks (nested objects merge, arrays gain missing entries by JSON equality) without overwriting any existing value; returns whether dst changed.",
       "inputs": [
@@ -2714,6 +2743,10 @@
       "reason": "confirmFd uses procFd to choose between the /proc/self/fd readlink check and the fallback path."
     },
     {
+      "_key": "0fad102fb5158b79e43dbe43c1d6a0e2",
+      "reason": "Resolves entries through /proc/self/fd when available, else by plain path."
+    },
+    {
       "_key": "103fd0dde2554b0cf938d1dcccb9d1b1",
       "reason": "Types the component's props."
     },
@@ -2746,6 +2779,10 @@
       "reason": "Replaces the link inside its confirmed folder so the rewrite cannot escape the worktree."
     },
     {
+      "_key": "1542f96b7c8f2c2fac388869d388fed2",
+      "reason": "Chooses between the inode comparison (with /proc) and the plain descriptor check."
+    },
+    {
       "_key": "155e2ef5ffd07376669b8efff9db07df",
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
@@ -2768,6 +2805,10 @@
     {
       "_key": "19bb7af92ef8b097ce5a4a90fc891ef5",
       "reason": "removeEntry operates inside a folder confirmed by inFolder."
+    },
+    {
+      "_key": "19fbe657c97eb2c7bcd8fc0761e04c5a",
+      "reason": "The recheck callback confirms the pinned folder descriptor again on demand."
     },
     {
       "_key": "1a051267b38a0aa00eb69fe913d6b420",
@@ -2796,6 +2837,10 @@
     {
       "_key": "1e3386bef960dc14918de6b9ced2cc76",
       "reason": "symlinkNoFollow creates the link's parent folder with mkdirNoFollow."
+    },
+    {
+      "_key": "1e4ef4aa89e9d2e182023318c3c75a8b",
+      "reason": "Opens the file through its confirmed parent folder."
     },
     {
       "_key": "1e882b0919db9b0bd552564d9eaad5c6",
@@ -2960,6 +3005,10 @@
     {
       "_key": "3562bcbfd543c3744b96dcd07e872727",
       "reason": "Calls extractTriage on each fenced block, last first, until one yields a triage."
+    },
+    {
+      "_key": "366ba4b138c2308d42ed68640ca11fce",
+      "reason": "Names the link that made the folder open fail, for the refusal."
     },
     {
       "_key": "3684170bae8c79cae03254f92b15d6a2",
@@ -3218,6 +3267,10 @@
       "reason": "tailSessionLog parses the whole file with parseLogLines to build the initial snapshot."
     },
     {
+      "_key": "697e91bf3c11ed2950f59e308bb4416a",
+      "reason": "Refuses a link at the folder or any folder above it before opening it."
+    },
+    {
       "_key": "69cd52e618d8e86cd26c5245c947a78f",
       "reason": "provisionWorktreeInclude takes the injected git runner and passes it to the ls-files helpers."
     },
@@ -3256,6 +3309,10 @@
     {
       "_key": "70d0842b9d5217fef0904c1df17f9ff1",
       "reason": "provisionWorktreeInclude calls listUntracked to get the ignored files the include list matches."
+    },
+    {
+      "_key": "70e237db04079f533f9f51a01703e26d",
+      "reason": "Confirms the opened folder descriptor is still inside the worktree."
     },
     {
       "_key": "717827233c68096b97a1c8c914d392c2",
@@ -3666,6 +3723,10 @@
       "reason": "provisionExcludedDirs creates the folders above a copy with mkdirNoFollow."
     },
     {
+      "_key": "ae17effa9a15b7215f46cd96bb53919c",
+      "reason": "Reads the open error code to report a symlink at the path as a refusal."
+    },
+    {
       "_key": "ae7be15e1ed6f620f65953cccd7fc3c1",
       "reason": "Reads whether dependencies are missing and the detected install command; a non-missing state returns null."
     },
@@ -3686,8 +3747,16 @@
       "reason": "Takes the spawn function as an injected SpawnShell because core may not import child_process."
     },
     {
+      "_key": "b0a3c711703536ff7a968200dc12aa68",
+      "reason": "Without /proc the file is confirmed by the generic descriptor check instead."
+    },
+    {
       "_key": "b2a42cf74feac0fcfb37073654ecce0c",
       "reason": "Resolves a session's log path."
+    },
+    {
+      "_key": "b3d1d00f3b15df780c5405fe9deeaccf",
+      "reason": "Confirms the just-opened file is still the pinned folder's entry."
     },
     {
       "_key": "b63ab37cb5f70c1ab3164ed95fc7a341",
@@ -3916,6 +3985,10 @@
     {
       "_key": "e06ae373ef560c81322014629a828656",
       "reason": "Resolves the target path to a real path for the containment checks."
+    },
+    {
+      "_key": "e071e9edb181a0bb2c8ce72cd23ae770",
+      "reason": "Reads the error code of a failed folder open to tell a link from other failures."
     },
     {
       "_key": "e13ad574905fda371c362485e472eb64",

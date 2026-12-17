@@ -128,27 +128,25 @@
     },
     {
       "_key": "05cb9aa94275b78acb53361bbfb3a036",
-      "purpose": "Opens a folder under root after checking no link is on the way, confirms the opened descriptor is still inside root, then runs the action with names resolved through /proc/self/fd so a link swapped in after the check cannot redirect it (310).",
+      "purpose": "Opens a folder under root after checking no link is on the way, confirms the descriptor is still inside root, then runs the action with entry names resolved through /proc/self/fd and a recheck callback that confirms the pinned folder again (329), so a link swapped in after the check cannot redirect it (310).",
       "inputs": [
         "root",
-        "dir: folder under root",
-        "act: callback given a name-to-pinned-path function"
+        "dir: folder at or below root",
+        "act(at, recheck)"
       ],
       "outputs": [
-        "the callback's result; throws WorktreeLinkRefusal when the folder escapes"
+        "the action's result"
       ],
       "cross_concept_refs": [
         "guard-design"
       ],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
         "no-follow",
-        "fd-pinned",
-        "310"
+        "worktree-footprint"
       ],
-      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string) => T): T",
-      "hash_seen": "216f5b518a725acf4cf11c3b8e8d8ece41ee74ad39665ded4be63f35fb0198b8"
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
+      "hash_seen": "4c483c67963383009d92f8ba84715130e0509b4360739eb4b58245e34eadcacf"
     },
     {
       "_key": "068c9c841bb64b924fd6e49f4f0e6e46",
@@ -4544,7 +4542,7 @@
     },
     {
       "_key": "c887148af8f3b5ebec8ef4c2f8d4b7c1",
-      "purpose": "An epic's record of one worker: name, task, herdr pane id and when it was added; finished_at is set once the user confirmed its session stopped (180) or the manager closed a Docker worker's pane itself (280), and the pane id is then dropped.",
+      "purpose": "An epic's record of one worker: name, task, herdr pane id (176; the manager's own messages reach a containerized worker's pane through maestro-epic.cjs send, 326) and when it was added; finished_at is set once its session is confirmed stopped (180) or the manager closed a Docker worker's pane (280).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -4552,10 +4550,11 @@
       ],
       "document_ref": null,
       "tags": [
-        "epics"
+        "epic-state",
+        "worker-delivery"
       ],
       "sig_seen": "export interface EpicWorker {",
-      "hash_seen": "99e53581414c98d58d0ee01cb83dc8e98ec7dfe33e1531a3446e3ca42a21898b"
+      "hash_seen": "87773861643474773a0ccd6019c6e7b8d78edeb9ade8799eebd7b20977b7be4e"
     },
     {
       "_key": "c8dc3b9ff99b6dc053f794f3e116761a",
@@ -5171,26 +5170,25 @@
     },
     {
       "_key": "e9a97a75a09e4613a57beb70e3f41570",
-      "purpose": "Opens a file below the worktree root through a folder descriptor, refusing a symlink at the path or a hard-linked or non-regular file, and confirms the descriptor's real path.",
+      "purpose": "Opens a file below the worktree root through its confirmed folder, refusing a symlink at the path or a hard-linked or non-regular file, and confirms the open file is still the folder's entry with confirmEntryFd (329).",
       "inputs": [
-        "root: worktree root that bounds the open",
-        "file: absolute path of the file to open, below root",
-        "flags: open(2) flags, e.g. O_RDONLY or O_WRONLY|O_CREAT"
+        "root",
+        "file",
+        "flags: open flags (O_NOFOLLOW added)"
       ],
       "outputs": [
-        "file descriptor (number) opened without following links; caller must close it"
+        "an open file descriptor"
       ],
       "cross_concept_refs": [
         "guard-design"
       ],
       "document_ref": null,
       "tags": [
-        "worktree",
         "no-follow",
-        "symlink-guard"
+        "worktree-footprint"
       ],
       "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
-      "hash_seen": "497a165e4d224bfa5dbbe05b0394b2ec6f5cac3ff642648eb402c945ef52b493"
+      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
     },
     {
       "_key": "ea08ee09e122c99ff2057f8e5ac94475",
@@ -5473,6 +5471,31 @@
       ],
       "sig_seen": "useEffect(() => {",
       "hash_seen": "072119796dbf1f4c2c3faec32ee27e098980b8cba935c2b48d6687ca8d7bf40c"
+    },
+    {
+      "_key": "f36b9df2876631c69c73e6ffd6b13649",
+      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
+      "inputs": [
+        "root: worktree root",
+        "file: path of the opened file",
+        "fd: its descriptor",
+        "open: fstat of the descriptor",
+        "at: entry path through the pinned folder",
+        "recheck: re-confirms the pinned folder"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
+      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
     },
     {
       "_key": "f3a535c99aa239538211b6bf0854524b",
@@ -5791,6 +5814,10 @@
       "reason": "recordedManagerApproval calls recordedWorker to find the worker record for the task."
     },
     {
+      "_key": "083e8fbcb8c3967f3f74e0dd1e467614",
+      "reason": "The recheck callback confirms the pinned folder descriptor again on demand."
+    },
+    {
       "_key": "085c9b583427a45f8c363c5330428ede",
       "reason": "Each task's blockers come from its markdown."
     },
@@ -5809,6 +5836,10 @@
     {
       "_key": "0bea580fb3c28b14c30b176403dd75d6",
       "reason": "Reads the worker's recorded runtime before deciding what to clean up."
+    },
+    {
+      "_key": "0c3d9ae5128591253cd5e52d3d8a466d",
+      "reason": "Refuses a link at the folder or any folder above it before opening it."
     },
     {
       "_key": "0d8e201abba01513bb5eafaf7744a176",
@@ -5869,6 +5900,10 @@
     {
       "_key": "11c0e20308483627b82f032ca3685963",
       "reason": "Takes the injected git runner for the ignored-file listing."
+    },
+    {
+      "_key": "123454fdcdd6161e984cb3aacae7c8ca",
+      "reason": "Names the link that made the folder open fail, for the refusal."
     },
     {
       "_key": "124a6dfae74d181a00740c7991d1cebf",
@@ -5941,6 +5976,10 @@
     {
       "_key": "19a724be6218c2f7f4f0bf947eb47e0c",
       "reason": "acknowledgeReport resolves the id argument to entries through matchInboxEntries."
+    },
+    {
+      "_key": "1a041db4dac3d083482f98d2e70b8a30",
+      "reason": "Without /proc the file is confirmed by the generic descriptor check instead."
     },
     {
       "_key": "1a06a3da9d9e8a5c741721d3106b2983",
@@ -6417,6 +6456,10 @@
     {
       "_key": "478f3ea1610d16f706e6f2c71132657d",
       "reason": "readyTasks resolves the worker model from the project config to build launch commands."
+    },
+    {
+      "_key": "479b38061cf9964785ff558c9290be01",
+      "reason": "Confirms the just-opened file is still the pinned folder's entry."
     },
     {
       "_key": "48319b3e993e348924fa2c88c8439a01",
@@ -7019,6 +7062,10 @@
       "reason": "Reads status, epic, unmerged and blockers per task."
     },
     {
+      "_key": "7d7ccfe2bffa53968858b7fb7cf3ed78",
+      "reason": "Confirms the opened folder descriptor is still inside the worktree."
+    },
+    {
       "_key": "7da2a2dd4cf86c9f529dfaebd0b20c13",
       "reason": "showEpic calls pendingInboxViews to list the inbox entries still waiting."
     },
@@ -7213,6 +7260,10 @@
     {
       "_key": "8cbfb099c551e69e46b512f6147e3506",
       "reason": "Reads a fresh tracker for the epic's tasks."
+    },
+    {
+      "_key": "8d1f9eaf7481239a70108b0e5011a132",
+      "reason": "Reads the open error code to report a symlink at the path as a refusal."
     },
     {
       "_key": "8d783066f388d878b7eb4b65038468d7",
@@ -7467,6 +7518,10 @@
       "reason": "listEpicSummaries calls unacknowledgedReports to count each epic's reports not yet acknowledged."
     },
     {
+      "_key": "a12f0309476d9d94a7288baae64805a5",
+      "reason": "Reads the error code of a failed folder open to tell a link from other failures."
+    },
+    {
       "_key": "a1679f64df17468cb283fd58ebfd6017",
       "reason": "Derives ready versus blocked for a task with no tracker status."
     },
@@ -7585,6 +7640,10 @@
     {
       "_key": "a99da7aec0a62ab84095edd62d196165",
       "reason": "showEpic calls readConfig to read the project config for the worker model and runtime."
+    },
+    {
+      "_key": "a9c29552618e8f49ea3462e098b2d686",
+      "reason": "Chooses between the inode comparison (with /proc) and the plain descriptor check."
     },
     {
       "_key": "ac0112a810da03c0bd954a52611677e7",
@@ -7995,6 +8054,10 @@
       "reason": "Refuses to open a second session of a manager that is still live."
     },
     {
+      "_key": "d5bc8c582b2e59b1cc9980c9d3ab3e54",
+      "reason": "Opens the file through its confirmed parent folder."
+    },
+    {
       "_key": "d68974b3408d91782b7b2e59cc245489",
       "reason": "assertFreshTaskBodies checks each task body through assertFreshShared, which throws the refusal for the first stale one."
     },
@@ -8041,6 +8104,10 @@
     {
       "_key": "da4e9495a4f81f6902165c83cfe5351e",
       "reason": "claimTask calls nameOf to attach the winning claim's session name when reporting already-claimed after EEXIST."
+    },
+    {
+      "_key": "da6629379061696af06627e8bd4f3895",
+      "reason": "Resolves entries through /proc/self/fd when available, else by plain path."
     },
     {
       "_key": "da7d522164b11d9d3ef393ddba53b8de",
