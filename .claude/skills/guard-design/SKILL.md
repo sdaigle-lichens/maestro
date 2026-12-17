@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.17"
-  last-update: 41b5cd3e682254e7e1d29fbec35785f77ded9276
+  version: "2.18"
+  last-update: 61f4bb841bed8d630e46f89b1aff8b40e85a8fa1
 ---
 
 # Guard design
@@ -313,3 +313,5 @@ Consequence: task 291 is documentation only: no change to the prepare command, t
 - Do not let a text check be the only layer for a manager-only rule. The epic CLI's session check is the stronger layer.
 - Do not strip a comment from a text the rule for row 2 or row 4 says to judge whole.
 - Do not place a sandbox-excluded command's file in any folder a worker can write or rename at any level, including the worktree's ancestors.
+- Do not point the approval guard's installed-plugin read at `CLAUDE_CONFIG_DIR`. It reads `~/.claude` on purpose; `protected-plugin.ts` follows `CLAUDE_CONFIG_DIR` because it re-checks writability (`installed-plugins.ts`, `331`).
+- Do not keep a second writable-roots list. `sandboxWritableRoots` (`protected-plugin.ts`, `331`) is the one list for `protectedPluginCopy` and `sessionWritableRoots`.

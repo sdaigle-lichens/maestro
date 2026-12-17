@@ -28,7 +28,7 @@ import { sha256 } from "./shared-stamp.js";
 import { readHandoffDefault, DEFAULT_HANDOFF_DEFAULTS_DB_PATH } from "./handoff-defaults.js";
 import { handoffRoutes, handoffPairs, testHintRoutes } from "./handoff-routes.js";
 import { isValidHandoffId, PRIOR_SEEDS } from "./handoff-seeds.js";
-import { decideSync, type SyncTracking } from "./sync-decision.js";
+import { decideSync, knownTemplateHashes, trackingOf, writeAndRecord } from "./sync-decision.js";
 import type { MaestroHandoffsSlice } from "./types.js";
 import type { HandoffSyncSummary } from "./contracts.js";
 
@@ -82,17 +82,13 @@ export function syncProjectHandoffs(
     // thing: `.claude/handoffs/` predates this slice as an undocumented escape hatch, so a file
     // sitting there with nothing pointing at it is somebody's own and must survive untouched —
     // unless its bytes are themselves the evidence (`matchesKnownVersion` below).
-    const tracking: SyncTracking = entry
-      ? entry.syncedFrom
-        ? { kind: "tracked", hash: entry.syncedFrom.hash }
-        : { kind: "detached" }
-      : { kind: "untracked" };
+    const tracking = trackingOf(entry);
 
     // Known versions of this route's protocol: the CURRENT global body, plus every body this
     // route has ever been seeded with (`refreshSupersededSeeds`'s own history in
     // `handoff-defaults.ts`). A pair only ever hand-written through `/templates` has no prior
     // seeds, so only the current body counts.
-    const knownHashes = global ? [global.content, ...(PRIOR_SEEDS[id] ?? [])].map(sha256) : [];
+    const knownHashes = knownTemplateHashes(global, PRIOR_SEEDS[id] ?? [], sha256);
 
     const verdict = decideSync({
       tracking,
@@ -122,13 +118,19 @@ export function syncProjectHandoffs(
     }
     if (verdict === "detached") continue;
 
-    if (verdict === "materialize" || verdict === "refresh" || verdict === "adopt") {
-      // `adopt` may already match byte-for-byte — the write is then a no-op on disk, done anyway
-      // so tracking always ends up recorded without a second "did it already match" check.
-      fs.mkdirSync(path.dirname(filePath), { recursive: true });
-      fs.writeFileSync(filePath, global!.content);
-      handoffs[id] = { id, syncedFrom: { version: global!.version, hash: sha256(global!.content) } };
-      summary[verdict === "materialize" ? "materialized" : verdict === "refresh" ? "refreshed" : "adopted"].push(id);
+    // `materialize`, `refresh` and `adopt` write the current default and record its tracking (`writeAndRecord`).
+    const written = writeAndRecord(
+      verdict,
+      global!,
+      (content) => {
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+        fs.writeFileSync(filePath, content);
+      },
+      sha256
+    );
+    if (written) {
+      handoffs[id] = { id, syncedFrom: written.syncedFrom };
+      summary[written.bucket].push(id);
       changed = true;
       continue;
     }

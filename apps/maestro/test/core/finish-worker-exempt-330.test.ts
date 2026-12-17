@@ -229,3 +229,53 @@ describe("a normal finish-worker prints the sandbox-exempt command when its clea
     expect(fs.readFileSync(path.join(wt, "work.txt"), "utf8")).toBe("changed\n");
   });
 });
+
+describe("the sandbox-exempt finish-worker prunes a stale worktree entry at the task's path (331)", () => {
+  const listing = () => git(main, "worktree", "list", "--porcelain");
+
+  it("a worktree whose folder is gone, listed prunable at the task's path: the entry is pruned and the merged branch deleted", () => {
+    fs.rmSync(wt, { recursive: true, force: true });
+    expect(listing()).toContain("prunable");
+    const r = pinned("e1", "w1");
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain(`pruned the stale worktree entry ${wt}`);
+    expect(r.out).toContain("deleted branch task-001");
+    expect(listing()).not.toContain(wt);
+    expect(hasBranch()).toBe(false);
+  });
+
+  it("a prunable entry at another path (folder gone) is refused and nothing is pruned", () => {
+    git(main, "worktree", "remove", "--force", wt);
+    const elsewhere = path.join(tmp, "elsewhere");
+    git(main, "worktree", "add", "-q", elsewhere, "task-001");
+    fs.rmSync(elsewhere, { recursive: true, force: true });
+    expect(listing()).toContain("prunable");
+    const r = pinned("e1", "w1");
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("refused: finish-worker (sandbox-exempt)");
+    expect(r.out).toContain("not the task's own verified worktree");
+    expect(listing()).toContain(elsewhere);
+    expect(hasBranch()).toBe(true);
+  });
+
+  it("a branch not merged is refused before the stale entry is touched", () => {
+    fs.rmSync(wt, { recursive: true, force: true });
+    git(main, "reset", "-q", "--hard", "HEAD~1");
+    const r = pinned("e1", "w1");
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("is not merged into the main checkout's HEAD");
+    expect(listing()).toContain(wt);
+    expect(hasBranch()).toBe(true);
+  });
+
+  it("a symlink left at the task's path is refused, not pruned", () => {
+    fs.rmSync(wt, { recursive: true, force: true });
+    const target = path.join(tmp, "link-target");
+    fs.mkdirSync(target, { recursive: true });
+    fs.symlinkSync(target, wt);
+    const r = pinned("e1", "w1");
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("not the task's own verified worktree");
+    expect(hasBranch()).toBe(true);
+  });
+});

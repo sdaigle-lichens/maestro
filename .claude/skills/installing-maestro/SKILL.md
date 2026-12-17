@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.38"
-  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
+  version: "3.39"
+  last-update: 61f4bb841bed8d630e46f89b1aff8b40e85a8fa1
 ---
 
 # Installing Maestro
@@ -167,6 +167,7 @@ refuses cleanly. Both write nothing; only the shape differs.
 | `apps/maestro/src/core/hook-arbitration.ts`                  | —     | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook`, (`185`) the session-name hook's `pluginCopyStandsDown` and (`321`) the three guards' `managedCopyOwnsGuard` with `MANAGED_SETTINGS_PATH` (the worker image's managed-settings file; `worker-runtime.ts`'s `CONTAINER_MANAGED_SETTINGS` is this value). Also the helpers install and uninstall share: `scriptNameIn` (is this command one of our scripts: `.claude/scripts/` path **and** whole-basename match) and `removeHooksWhere` (strip matching hooks, pruning only entries and events WE emptied). `realPathOrResolved` is in `runtime-helpers.ts` since `213`. |
 | `apps/maestro/src/core/approval-guard.ts`                    | —     | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`) behind `maestro-approval-guard.js`. Not a manifest file. |
 | `apps/maestro/src/core/shell-commands.ts`                    | —     | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. Not a manifest file. |
+| `apps/maestro/src/core/installed-plugins.ts` | — | `331`: `maestroInstallEntries`, the one parser of `installed_plugins.json` for maestro entries. The approval guard reads `~/.claude` only, on purpose; `protected-plugin.ts` follows `CLAUDE_CONFIG_DIR`. |
 | `apps/maestro/src/core/skill-resolve.ts`                     | 91    | `walkProjectSkillIds`/`resolveProjectSkillPath`/`isRootSkillPath` (`061`) — see the skill-discovery sub-concept. |
 | `plugins/maestro/scripts/maestro-install.js`                 | 1255  | The terminal implementation of the same manifest, including `syncProjectHandoffs()` and `syncProjectReports()` (`059`). Its `HOOK_REGISTRATIONS`/`STATIC_ASSETS`/`runtimeAssets` are `module.exports`ed with **no side effect** (`060`) — everything that touches a project sits behind `require.main === module` — so the uninstaller can `require` them instead of keeping a second manifest. |
 | `plugins/maestro/scripts/maestro-uninstall.js`               | 351   | The terminal implementation of the same removal — `require`s its hook-script and asset lists from `maestro-install.js` (`060`). |
@@ -237,8 +238,8 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   legacy root), not the allow rule's.
 - **`--herdr` is a full sandbox escape, not a narrow exception.** Once herdr's socket is reachable, `herdr pane run` runs any command outside the sandbox, so every sandboxed command can escape. Opt in only if you accept that (`maestro-install/references/sandbox.md`, "The herdr opt-in").
 - **Every sandbox exclusion runs the protected installed-plugin copy (`289`).** `protectedPluginCopy`
-  (`protected-plugin.ts`) reads `~/.claude/plugins/installed_plugins.json`, prefers the install scoped to
-  the project, and refuses a copy that lies in or contains a session-writable root. The printed command is
+  (`protected-plugin.ts`) reads the installed-plugins record under `CLAUDE_CONFIG_DIR` (else `~/.claude`, `331`), prefers the install scoped to
+  the project, and refuses a copy that lies in or contains a session-writable root. The roots come from `sandboxWritableRoots`, the one list `protectedPluginCopy` and `sessionWritableRoots` share (`331`). The printed command is
   `maestro-sandbox-allow.cjs --print <id>` (or `maestro-task-status.cjs excluded <id>`), with the JSON fields
   `needBang`, `excludedWhy`, `staleEntries` and `staleWorktrees`. Only the Docker-worker merge stays
   excluded; the host merge, rebase and switch-back are printed with `!` (`HOST_ONLY_IDS`). The excluded ids are

@@ -29,6 +29,7 @@ import {
   servicesProjectPrefix,
 } from "./worker-runtime.js";
 import type { DockerRun } from "./worker-prune.js";
+import { dockerFailureReason } from "./docker-reason.js";
 
 export interface StartServicesRequest {
   /** The main checkout: the compose file is always read from here (never from the worker's branch). */
@@ -62,18 +63,6 @@ export type StartServicesOutcome =
       /** True when something had been started and was stopped again. */
       stopped: boolean;
     };
-
-/** The first line of a failed call's error, for a message. */
-function firstLine(r: { error?: string; stderr: string; status: number | null }): string {
-  return (
-    String(r.error || r.stderr || `exit ${r.status}`)
-      .trim()
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .pop() ?? `exit ${r.status}`
-  );
-}
 
 function linesOf(stdout: string): string[] {
   return String(stdout)
@@ -121,7 +110,7 @@ export function startWorkerServices(docker: DockerRun, req: StartServicesRequest
   if (config.error || config.status !== 0)
     return {
       ok: false,
-      message: `${WORKER_SERVICES_KEY}: docker compose could not read ${files[0]}: ${firstLine(config)}`,
+      message: `${WORKER_SERVICES_KEY}: docker compose could not read ${files[0]}: ${dockerFailureReason(config)}`,
       stopped: false,
     };
   const check = checkWorkerServices(req.services, config.stdout, project, files[0]);
@@ -136,7 +125,7 @@ export function startWorkerServices(docker: DockerRun, req: StartServicesRequest
     const stop = stopWorkerServices(docker, project);
     const what = bad.length
       ? `${bad.length > 1 ? "services" : "service"} ${bad.join(", ")} never became healthy within ${waitSeconds}s`
-      : `the services ${check.plan.services.join(", ")} did not start: ${firstLine(up)}`;
+      : `the services ${check.plan.services.join(", ")} did not start: ${dockerFailureReason(up)}`;
     return {
       ok: false,
       message: `${WORKER_SERVICES_KEY}: ${what}; ${stop.ok ? "stopped what was started (their data is kept)" : `could not stop them: ${stop.reason}`}`,
@@ -196,7 +185,7 @@ function projectContainers(
   all: boolean
 ): { ids: string[] } | { ids: null; reason: string } {
   const r = docker(["ps", ...(all ? ["-a"] : []), "-q", "--filter", `label=${COMPOSE_PROJECT_LABEL}=${project}`]);
-  if (r.error || r.status !== 0) return { ids: null, reason: firstLine(r) };
+  if (r.error || r.status !== 0) return { ids: null, reason: dockerFailureReason(r) };
   return { ids: linesOf(r.stdout) };
 }
 
@@ -209,7 +198,7 @@ export function stopWorkerServices(
   if (running.ids === null) return { ok: false, reason: running.reason };
   if (!running.ids.length) return { ok: true, stopped: 0 };
   const r = docker(["stop", ...running.ids]);
-  if (r.error || r.status !== 0) return { ok: false, reason: firstLine(r) };
+  if (r.error || r.status !== 0) return { ok: false, reason: dockerFailureReason(r) };
   return { ok: true, stopped: running.ids.length };
 }
 
@@ -239,19 +228,19 @@ export function removeWorkerServices(docker: DockerRun, project: string): Remove
   }
   if (containers.ids.length) {
     const r = docker(["rm", "-f", "-v", ...containers.ids]);
-    if (r.error || r.status !== 0) fail(firstLine(r));
+    if (r.error || r.status !== 0) fail(dockerFailureReason(r));
     else out.containers = containers.ids.length;
   }
   for (const kind of ["volume", "network"] as const) {
     const ls = docker([kind, "ls", "-q", ...filter]);
     if (ls.error || ls.status !== 0) {
-      fail(firstLine(ls));
+      fail(dockerFailureReason(ls));
       continue;
     }
     const ids = linesOf(ls.stdout);
     if (!ids.length) continue;
     const rm = docker([kind, "rm", ...ids]);
-    if (rm.error || rm.status !== 0) fail(firstLine(rm));
+    if (rm.error || rm.status !== 0) fail(dockerFailureReason(rm));
     else if (kind === "volume") out.volumes = ids.length;
     else out.networks = ids.length;
   }
@@ -306,7 +295,7 @@ function serviceProjects(docker: DockerRun, prefix: string): { names: string[] }
   ];
   for (const q of queries) {
     const r = docker(q);
-    if (r.error || r.status !== 0) return { names: null, reason: firstLine(r) };
+    if (r.error || r.status !== 0) return { names: null, reason: dockerFailureReason(r) };
     for (const n of linesOf(r.stdout)) if (n.startsWith(prefix)) names.add(n);
   }
   return { names: [...names].sort() };
@@ -335,7 +324,7 @@ export function pruneWorkerServices(docker: DockerRun, req: PruneServicesRequest
     }
     const worker = docker(["ps", "-q", "--filter", `label=${SERVICES_PROJECT_LABEL}=${project}`]);
     if (worker.error || worker.status !== 0) {
-      stdout += `kept the services of ${project}: could not tell whether its worker runs (${firstLine(worker)})\n`;
+      stdout += `kept the services of ${project}: could not tell whether its worker runs (${dockerFailureReason(worker)})\n`;
       exitCode = 1;
       continue;
     }

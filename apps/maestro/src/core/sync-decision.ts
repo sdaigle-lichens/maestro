@@ -112,3 +112,74 @@ export function decideSync({
   if (localHash !== tracking.hash) return "stale-customized";
   return templateAdvanced ? "refresh" : "unchanged";
 }
+
+// `331`: the steps the two STORE-backed callers (report-sync.ts, handoff-sync.ts) shared line for line. Both keep a
+// `{ id, syncedFrom? }` entry in maestro.json per copy and sync it from a global store row `{ content, version }`.
+// Still `fs`-free: the hash and the write are handed in.
+
+/** What a store-backed copy records about the template it was last synced from. */
+export interface StoreSyncRecord {
+  version: number;
+  hash: string;
+}
+
+/** A global store row: the template's current content and its integer version. */
+export interface StoreTemplate {
+  content: string;
+  version: number;
+}
+
+/**
+ * The tracking of a store-backed copy from its maestro.json entry: an entry with `syncedFrom` is tracked, an entry
+ * without one is a hand-authored override (`detached`, the shape `saveProject*Override` writes), and no entry at
+ * all is `untracked` (a file with nothing pointing at it).
+ */
+export function trackingOf(entry: { syncedFrom?: { hash: string } } | undefined | null): SyncTracking {
+  return entry
+    ? entry.syncedFrom
+      ? { kind: "tracked", hash: entry.syncedFrom.hash }
+      : { kind: "detached" }
+    : {
+        kind: "untracked",
+      };
+}
+
+/**
+ * The hashes of every known version of a template: its CURRENT content plus every body it was ever seeded with
+ * (`priorBodies`). None when there is no template. Feeds `matchesKnownVersion`.
+ */
+export function knownTemplateHashes(
+  template: StoreTemplate | null,
+  priorBodies: readonly string[],
+  hash: (text: string) => string
+): string[] {
+  return template ? [template.content, ...priorBodies].map(hash) : [];
+}
+
+/** The summary bucket each writing verdict lands in. */
+export type WrittenBucket = "materialized" | "refreshed" | "adopted";
+
+/**
+ * The write-and-record step: on `materialize`, `refresh` or `adopt`, writes the template's CURRENT content (an
+ * `adopt` that already matches is rewritten anyway, so tracking always ends up recorded without a second "did it
+ * already match" check) and returns the record to store and the summary bucket. Null, and nothing written, for any
+ * other verdict.
+ */
+export function writeAndRecord(
+  verdict: SyncVerdict,
+  template: StoreTemplate,
+  write: (content: string) => void,
+  hash: (text: string) => string
+): { bucket: WrittenBucket; syncedFrom: StoreSyncRecord } | null {
+  const bucket: WrittenBucket | null =
+    verdict === "materialize"
+      ? "materialized"
+      : verdict === "refresh"
+        ? "refreshed"
+        : verdict === "adopt"
+          ? "adopted"
+          : null;
+  if (bucket === null) return null;
+  write(template.content);
+  return { bucket, syncedFrom: { version: template.version, hash: hash(template.content) } };
+}

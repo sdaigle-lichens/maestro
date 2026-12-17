@@ -1,6 +1,6 @@
 # The shared decision
 
-`src/core/sync-decision.ts` is one exported function and three types. It has no `fs`, no imports
+`src/core/sync-decision.ts` is `decideSync` and three types, plus three helpers the report and handoff syncs share (`trackingOf`, `knownTemplateHashes`, `writeAndRecord`; `331`). It has no `fs`, no imports
 beyond its own types, and no knowledge of reports or agents.
 
 ```ts

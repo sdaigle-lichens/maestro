@@ -4571,6 +4571,8 @@ function checkWorktreeWrite(input) {
 var import_node_fs20 = __toESM(require("node:fs"), 1);
 var import_node_path19 = __toESM(require("node:path"), 1);
 var BOOKKEEPING = [".claude/maestro_sessions", ".claude/channels", ".claude/maestro.json"];
+var OS_JUNK_FILES = [".DS_Store", "Thumbs.db", "desktop.ini"];
+var isOsJunk = (rel) => !rel.endsWith("/") && OS_JUNK_FILES.includes(rel.split("/").pop() ?? "");
 var isBookkeeping = (rel) => BOOKKEEPING.some((b) => rel === b || rel === `${b}/` || rel.startsWith(`${b}/`));
 function ignoredPaths(git, cwd) {
   const r = git(cwd, ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"]);
@@ -4581,6 +4583,7 @@ function ignoredOnlyInWorktree(git, mainRoot, wtPath) {
   const out = [];
   for (const rel of ignoredPaths(git, wtPath)) {
     if (isBookkeeping(rel)) continue;
+    if (isOsJunk(rel)) continue;
     if (rel.split("/").includes("node_modules")) continue;
     if (import_node_fs20.default.existsSync(import_node_path19.default.join(mainRoot, rel))) continue;
     out.push(rel);

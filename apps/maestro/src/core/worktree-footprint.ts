@@ -22,6 +22,16 @@ export type GitRunner = (cwd: string, args: string[]) => { ok: boolean; out: str
 /** Maestro's own per-session bookkeeping, never user content: never listed as "would be lost". */
 const BOOKKEEPING = [".claude/maestro_sessions", ".claude/channels", ".claude/maestro.json"];
 
+/**
+ * `331`: operating-system junk files (Finder's `.DS_Store`, Windows Explorer's `Thumbs.db` and `desktop.ini`),
+ * which the OS writes into any folder and nothing in a project depends on. A FILE entry with exactly one of these
+ * names (its last path component, case as written) is never listed as "would be lost". A wholly ignored folder
+ * (`dir/`) is still listed whatever it holds.
+ */
+export const OS_JUNK_FILES: readonly string[] = [".DS_Store", "Thumbs.db", "desktop.ini"];
+
+const isOsJunk = (rel: string): boolean => !rel.endsWith("/") && OS_JUNK_FILES.includes(rel.split("/").pop() ?? "");
+
 const isBookkeeping = (rel: string): boolean =>
   BOOKKEEPING.some((b) => rel === b || rel === `${b}/` || rel.startsWith(`${b}/`));
 
@@ -41,6 +51,7 @@ export function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: 
   const out: string[] = [];
   for (const rel of ignoredPaths(git, wtPath)) {
     if (isBookkeeping(rel)) continue;
+    if (isOsJunk(rel)) continue;
     // 231: a dependency folder (node_modules at any depth) is environment, not something a commit would lose.
     if (rel.split("/").includes("node_modules")) continue;
     if (fs.existsSync(path.join(mainRoot, rel))) continue;
