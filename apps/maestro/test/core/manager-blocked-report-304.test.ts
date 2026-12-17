@@ -71,7 +71,8 @@ describe("manager skill: a worker's blocked report (304)", () => {
 
   it("tells the worker by name: SendMessage for a host, the pane with the [manager message] marker for a containerized one", () => {
     expect(blocked).toMatch(/a host worker by `SendMessage`/);
-    expect(blocked).toMatch(/a containerized one by its pane, starting the line with `\[manager message\]`/);
+    // `326`: a containerized worker is told with `send`, which adds the [manager message] marker itself.
+    expect(blocked).toMatch(/a containerized one with\s+`send`/);
     expect(blocked).toMatch(/\*\*Replying to a containerized worker\*\*/);
   });
 

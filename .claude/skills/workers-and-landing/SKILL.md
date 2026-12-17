@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.24"
-  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
+  version: "3.25"
+  last-update: 0e28f7ea476bdc91e5fbd6d41e801fb8078ecc1e
 ---
 
 # Workers and landing
@@ -38,7 +38,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
 | `worker-launcher.ts` | The app's spawns: `probeDockerDaemon`, `rebuildWorkerImage`, `pruneWorkerImages`. |
 | `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |
-| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<n>:p<n>` pane through `herdrPaneCloser`, `herdr pane close`). |
+| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `326`: `sendToWorker`, the manager-only `send --task --file` free-form message, shares the same delivery and pane checks. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<n>:p<n>` pane through `herdrPaneCloser`, `herdr pane close`). |
 | `worker-services.ts` | `287`: a Docker worker's compose services (`worker_services`). `startWorkerServices` (compose version, config, name check, override, `up --wait`; a failure stops what started), `stopWorkerServices` (a normal exit), `removeWorkerServices` (`finish-worker`), `pruneWorkerServices` (`prune`), `runStepsHoldingServices` (a launcher step that throws after the start stops them). The docker runner is injected. |
 | `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. |
 

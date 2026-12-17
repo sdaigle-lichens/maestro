@@ -607,7 +607,9 @@ describe("a host worker that holds the merge turn (315)", () => {
     recordWorker("docker");
     const r = cli(["merge-turn", TASK, "--base", "main"]);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain("herdr pane run");
+    // `326`: merge-turn types the line itself; with no recorded pane it says NOT delivered, never herdr pane run.
+    expect(r.stdout).not.toContain("herdr pane run");
+    expect(r.stdout).toContain("NOT delivered");
     expect(r.stdout).not.toContain("switch --detach");
     expect(r.stdout).not.toContain("stay the user's");
   }, 60_000);

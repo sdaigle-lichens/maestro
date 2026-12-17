@@ -57,7 +57,8 @@ const EPIC_CLI = /^maestro-epic(?:\.cjs|\.?\*)?$/;
 /** The library functions that sign or write a record directly. */
 const WRITERS = /\b(?:recordUserAnswer|ensureSigningKey|writeApproval)\b/;
 const MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
-const MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
+// `326`: `send` types the manager's message into a Docker worker's pane, so it is the manager's alone too.
+const MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate|send)$/;
 
 /**
  * `289`: the epic CLI's subcommand word in its arguments. The sandbox exclusions run it pinned,
@@ -507,7 +508,7 @@ export const lastScriptRefusal = (): ScriptRefusal | null => scriptRefusal;
 
 const REFUSED_TEXT: Record<Exclude<ShellHit, null>, string> = {
   recorder: "names the recording hook or a record writer",
-  command: "runs the epic CLI's manager-only `approve` or `approval-escalate`",
+  command: "runs the epic CLI's manager-only `approve`, `approval-escalate` or `send`",
   key: "names the approval signing key",
   record: "writes beside the approval records",
 };
@@ -932,7 +933,8 @@ function judgeProgram(code: string, whole: string, args = ""): ShellHit {
   return managerSubcommandUsed(code, args) ? "command" : null;
 }
 
-const MANAGER_WORD = "(?<![\\w-])(?:approve|approval-escalate)(?![\\w-])";
+// `326`: `send` is manager-only too, so a program text that runs it is judged as the shell form is.
+const MANAGER_WORD = "(?<![\\w-])(?:approve|approval-escalate|send)(?![\\w-])";
 const MANAGER_USE = new RegExp(`${EPIC_CLI_PIECE}(?:(?![.!?;]\\s|\\n\\s*\\n)[\\s\\S]){0,200}?${MANAGER_WORD}`);
 const MANAGER_ARG = new RegExp(MANAGER_WORD);
 // A snippet that names the CLI in one statement and passes the word in a later one (a quoted argument,
@@ -1971,7 +1973,7 @@ const GUARD_REASONS: Record<ApprovalGuardHit, string> = {
     "no session, the manager included, runs the recording hook (`maestro-human-review-gate`) or calls the record writers itself: only the user's answer to the question records it. Reading the file is fine",
   record: "only the user's answer, or the epic's manager session, writes an approval record",
   command:
-    "only the epic's manager session runs `maestro-epic.cjs approve` or `approval-escalate`; a worker asks with `approval-request`",
+    "only the epic's manager session runs `maestro-epic.cjs approve`, `approval-escalate` or `send`; a worker asks with `approval-request`",
   dynamic:
     "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected",
 };

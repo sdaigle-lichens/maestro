@@ -110,7 +110,8 @@ export interface EpicWorker {
   task?: string;
   /**
    * `176`: the worker's herdr pane id, when the manager recorded it. A containerized worker has no
-   * address the manager can SendMessage; the manager replies with `herdr pane run <pane> "<text>"`.
+   * address the manager can SendMessage; the manager replies with `maestro-epic.cjs send` (`326`), which
+   * types the line into this pane through `worker-delivery.ts`.
    */
   pane?: string;
   added_at: string;
@@ -146,7 +147,8 @@ export interface WorkerLaunchSettings {
 }
 
 /**
- * `176`: what a manager's `herdr pane run` text starts with. Pane input looks exactly like text the
+ * `176`: what a manager's line typed into a worker's pane starts with (`worker-delivery.ts`, `326`'s
+ * `send` included). Pane input looks exactly like text the
  * user typed, so the worker recognizes a manager's message by this marker and never counts it as the
  * user's approval.
  */
