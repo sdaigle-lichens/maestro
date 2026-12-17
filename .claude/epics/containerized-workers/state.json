@@ -682,12 +682,12 @@
     {
       "name": "containerized-workers-327",
       "task": ".claude/maestro-tasks/327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
-      "pane": "wR:p3F",
       "added_at": "2026-12-17T14:31:26.548Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T16:15:16.771Z"
     },
     {
       "name": "containerized-workers-324",
@@ -708,6 +708,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "containerized-workers-326",
+      "task": ".claude/maestro-tasks/326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "added_at": "2026-12-17T15:59:40.960Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "pane": "wR:p3J"
     }
   ],
   "log": [
@@ -7921,6 +7931,48 @@
       "file": "inbox/r284-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
       "at": "2026-12-17T15:56:15.643Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "review",
+      "id": "m076",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.review.md",
+      "at": "2026-12-17T16:06:29.937Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "verdict",
+      "id": "m076",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T16:06:39.973Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r285",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r285-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:11:01.861Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r285",
+      "file": "inbox/r285-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:13:32.330Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q058",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q058-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321.md",
+      "at": "2026-12-17T16:15:18.575Z",
+      "from": "containerized-workers-326"
     }
   ],
   "boundaries": {
@@ -7933,9 +7985,9 @@
     }
   },
   "merge_turn": {
-    "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
-    "base": "94df9cd3aaa8536cb9d6394857dbbdef2da3c76e",
-    "at": "2026-12-17T15:48:23.944Z"
+    "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+    "base": "0e28f7ea476bdc91e5fbd6d41e801fb8078ecc1e",
+    "at": "2026-12-17T15:59:29.378Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
