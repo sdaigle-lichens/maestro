@@ -161,6 +161,9 @@ Each unfinished epic task (tracker `epic === slug`, oldest first) lands in exact
 | `pending` | A worker recorded with `add-worker --task` and no live claim: spawned, not started, or its claim aged out. |
 | `ready` | Tracker `ready` **and** every `blockedBy` entry the tracker knows is `done` — a hand-edited stale `ready` never spawns a blocked task. Blockers in other epics or none count too. |
 
+`319`: each `readyTasks` entry carries `prepareWhy`. `formatReady` prints it under step 1 when the prepare line is
+not the protected installed copy (the reason it fell back to the project copy, e.g. the installed plugin is too old).
+
 A fourth list, `waitingOnMerge` (`146`), holds tasks whose blockers are all done but at least one is
 `unmerged` (see [Task files](task-files.md)); it is never spawnable. `formatReady` prints each as
 `waiting on merge: <blockers> done but not merged (run merge or mark-merged)`. `ready` is not given

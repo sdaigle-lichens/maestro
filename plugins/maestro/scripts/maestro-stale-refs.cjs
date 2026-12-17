@@ -28,7 +28,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { findStaleSkillRefs } = require("./lib/maestro-skill-availability.cjs");
+const { findStaleSkillRefs, protectedScriptOr, shellWord } = require("./lib/maestro-skill-availability.cjs");
 
 function main() {
   const projectDir = path.resolve(process.argv[2] || process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -44,9 +44,13 @@ function main() {
     process.stdout.write(JSON.stringify({ checked: false, dangling: [], suggestions }) + "\n");
     return;
   }
-  // Re-running this same check outside the sandbox settles it for certain (see the header).
+  // Re-running this same check outside the sandbox settles it for certain (see the header). `319`: the `!`
+  // command names this script in the protected installed copy, not this file's own folder (which, for a plugin
+  // from a `directory` marketplace, is a source folder a sandboxed session can write); with none, this file.
+  const runner = protectedScriptOr(projectDir, "maestro-stale-refs.cjs", __filename);
   const report = findStaleSkillRefs(projectDir, cfg, undefined, {
-    recheckCommand: `node "${__filename}" "${projectDir}"`,
+    // Single-quoted (shellWord), so a `$` or backtick in a path reaches node as written, not expanded by the user's shell.
+    recheckCommand: `node ${shellWord(runner.file)} ${shellWord(projectDir)}`,
   });
   process.stdout.write(JSON.stringify({ checked: true, ...report }) + "\n");
 }

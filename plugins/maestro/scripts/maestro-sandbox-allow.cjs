@@ -553,7 +553,7 @@ function applyPlan(settings, { added, removed }) {
 // project copy's `maestro-task-status.cjs excluded <id>`), so no tracked file holds a machine path.
 function printCommand(id, projectDir) {
   const lib = sandboxLib();
-  const ids = [...lib.EXCLUDED_IDS, ...lib.HOST_ONLY_IDS];
+  const ids = [...lib.EXCLUDED_IDS, ...lib.HOST_ONLY_IDS, ...lib.USER_RUN_IDS];
   if (!ids.includes(id)) {
     process.stderr.write(`maestro-sandbox-allow: --print needs one of: ${ids.join(", ")}\n`);
     process.exit(1);
@@ -590,6 +590,12 @@ function main() {
   const user = userSettingsVisibility(projectDir);
   const h = herdrInfo(projectDir, user);
   const excluded = sandboxLib().excludedCommands(projectDir);
+  // `319`: the printed commands (apply, remove, the opt-in declines) name this script in the protected
+  // installed copy, never this file's own folder: a plugin from a `directory` marketplace runs its skills'
+  // `${CLAUDE_PLUGIN_ROOT}` commands from the marketplace source, which a sandboxed session can write. With no
+  // protected copy they fall back to this file, and `commandsWhy` says why.
+  const runner = sandboxLib().protectedScriptOr(projectDir, "maestro-sandbox-allow.cjs", SELF);
+  const cmd = `node ${sandboxLib().shellWord(runner.file)} ${sandboxLib().shellWord(projectDir)}`;
   const { want, known } = decide(projectDir, mode, { herdr, userSettings }, h, excluded);
   // `289`: our exclusions already present that this run replaces (retired relative, an older plugin's
   // absolute, the pre-`289` installer), judged before anything is written. A removal replaces nothing (it
@@ -703,7 +709,7 @@ function main() {
         ask,
         ...herdrDecline,
         fingerprint,
-        declineCommand: `node ${SELF} ${projectDir} --dry-run --decline-herdr`,
+        declineCommand: `${cmd} --dry-run --decline-herdr`,
         // true, false, or null (`309`: unknown, a hidden user settings file could set it).
         allowAllUnixSockets: h.allowAllUnixSockets,
         // Settings files that exist but do not parse; allowAllUnixSockets is read as unset from them.
@@ -718,13 +724,17 @@ function main() {
         ask: userAsk,
         ...userDecline,
         fingerprint: userFingerprint,
-        declineCommand: `node ${SELF} ${projectDir} --dry-run --decline-user-settings`,
-        applyCommand: `node ${SELF} ${projectDir} --apply --user-settings`,
+        declineCommand: `${cmd} --dry-run --decline-user-settings`,
+        applyCommand: `${cmd} --apply --user-settings`,
         offer: USER_SETTINGS_OFFER,
         ...(user.error ? { error: user.error } : {}),
       },
-      applyCommand: `node ${SELF} ${projectDir} --apply${flags}`,
-      removeCommand: `node ${SELF} ${projectDir} --remove${flags}`,
+      applyCommand: `${cmd} --apply${flags}`,
+      removeCommand: `${cmd} --remove${flags}`,
+      // `319`: whether the commands above name the protected installed copy; when false, `commandsWhy` says
+      // why and they name this script's own folder (the no-copy path).
+      commandsProtected: runner.protected,
+      commandsWhy: runner.why,
     }) + "\n"
   );
 }
