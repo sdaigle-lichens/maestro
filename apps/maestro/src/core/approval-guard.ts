@@ -546,6 +546,30 @@ const EXPANDERS: [string, string[]][] = [
   ["bash", ["--norc", "--noprofile", "-c", EXPAND_SCRIPT, "expand"]],
   ["zsh", ["-f", "-c", `setopt nullglob; ${EXPAND_SCRIPT}`, "expand"]],
 ];
+/**
+ * `325`: a whole path component `**` with no `/` after it (`dir/**`, a bare `**`, `{a,b}/**`, `{a/**,b}`).
+ * Plain bash and `zsh -f` read it as `*`, one level deep, but bash with `globstar` on reaches every file
+ * below, and globstar can be on outside the call's text (a `.bashrc`, the Bash tool's shell snapshot). The
+ * line's own `shopt` or `-O` is never read: such a word is always expanded once more, by bash with globstar
+ * on (`GLOBSTAR_EXPANDER`), and so is a word whose braces make one (`globstarReach`). A `**` with a `/` after it (a recursive name search) and `a**b` (not a whole component) are not this form.
+ */
+const TRAILING_GLOBSTAR = /(?:^|[/{,])\*\*(?=$|[},])/;
+/**
+ * `325`: bash with globstar on. `EXPAND_SCRIPT` exits 3 on a pattern it cannot expand; a bash without globstar
+ * (macOS's 3.2) exits 4 instead, and the word is unread.
+ */
+const GLOBSTAR_EXPANDER: [string, string[]] = [
+  "bash",
+  ["--norc", "--noprofile", "-c", `shopt -s globstar || exit 4; ${EXPAND_SCRIPT}`, "expand"],
+];
+/**
+ * `325`: brace expansion only, by the real bash (`set -f` turns pathname expansion off). Braces run before
+ * globbing, so `d/{*,}*` becomes `d/**`: the words the braces make are what `TRAILING_GLOBSTAR` is tested on.
+ */
+const BRACE_EXPANDER: [string, string[]] = [
+  "bash",
+  ["--norc", "--noprofile", "-c", `set -f; ${EXPAND_SCRIPT}`, "expand"],
+];
 /** Test-only: the path each expanding shell is run from, in place of `expanderPath` (`setExpanderPaths`). */
 let expanderOverride: Partial<Record<string, string>> = {};
 /** The expanding shell's absolute path in `/bin`, else its name for a `PATH` lookup. */
@@ -569,6 +593,49 @@ const RECURSIVE = /\*\*/;
 const MAX_EXPANSION = 64;
 /** The expansions of one judgement, by folder and word: a text is judged several times (each join). */
 const expansionCache = new Map<string, { lists: string[][]; unread: Unread | null }>();
+
+/** One expanding shell's words for each pattern, or why it gave none. */
+type Expansion = { by: Map<string, string[]> } | { missing: true } | { status: number | null } | { why: string };
+
+/** `316`: runs one expanding shell over `patterns` (argv only, minimal env, the call's folder, 2 s, capped). */
+function runExpander([shell, args]: [string, string[]], patterns: string[]): Expansion {
+  const run = spawnSync(expanderPath(shell), [...args, ...patterns], {
+    cwd: scriptBase.cwd,
+    env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
+    encoding: "utf8",
+    timeout: 2000,
+    maxBuffer: 1_000_000,
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") return { missing: true };
+  if (run.error || run.status !== 0) return { status: run.error ? null : run.status };
+  const out = run.stdout.split("\0");
+  const by = new Map<string, string[]>();
+  let at = 0;
+  for (const pattern of patterns) {
+    const count = Number(out[at]);
+    if (!Number.isInteger(count) || count < 0) return { why: `${shell}'s expansion of \`${pattern}\` was unclear` };
+    if (count > MAX_EXPANSION) return { why: `\`${pattern}\` names more than ${MAX_EXPANSION} files or words` };
+    by.set(pattern, out.slice(at + 1, at + 1 + count));
+    at += 1 + count;
+  }
+  return { by };
+}
+
+/**
+ * `325`: the first pattern that is, or whose braces make, a whole-component `**` with no `/` after it, or
+ * undefined. A pattern with `{` and `*` is brace-expanded by the real bash (`BRACE_EXPANDER`), never by the
+ * guard; when that fails, every such pattern counts (fail closed).
+ */
+function globstarReach(patterns: string[]): string | undefined {
+  const plain = patterns.find((p) => TRAILING_GLOBSTAR.test(p));
+  if (plain !== undefined) return plain;
+  const braced = patterns.filter((p) => p.includes("{") && p.includes("*"));
+  if (!braced.length) return undefined;
+  const run = runExpander(BRACE_EXPANDER, braced);
+  if (!("by" in run)) return braced[0];
+  return braced.find((p) => (run.by.get(p) ?? []).some((w) => TRAILING_GLOBSTAR.test(w)));
+}
 
 /**
  * `316`: the words `words` become on a shell's line, one list per shell that may expand them, each word with
@@ -603,43 +670,36 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
     );
   const lists: string[][] = [];
   let deep: string | undefined;
-  for (const [shell, args] of EXPANDERS) {
-    const run = spawnSync(expanderPath(shell), [...args, ...patterns], {
-      cwd: scriptBase.cwd,
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
-      encoding: "utf8",
-      timeout: 2000,
-      maxBuffer: 1_000_000,
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-    if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") {
+  let noGlobstar: string | undefined;
+  const trailing = globstarReach(patterns);
+  const expanders = trailing === undefined ? EXPANDERS : [...EXPANDERS, GLOBSTAR_EXPANDER];
+  for (const [index, expander] of expanders.entries()) {
+    const shell = expander[0];
+    const withGlobstar = index === EXPANDERS.length;
+    const run = runExpander(expander, patterns);
+    // `325`: no bash, or a bash with no globstar: the levels below a trailing `**` cannot be read.
+    if (withGlobstar && ("missing" in run || ("status" in run && run.status === 4))) {
+      noGlobstar = "missing" in run ? "no bash is installed" : "this machine's bash has no globstar";
+      continue;
+    }
+    if ("missing" in run) {
       if (shell === "zsh") deep = patterns.find((p) => RECURSIVE.test(p));
       continue;
     }
-    if (run.error || run.status !== 0)
+    if ("status" in run)
       return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
-    const out = run.stdout.split("\0");
-    const by = new Map<string, string[]>();
-    let at = 0;
-    for (const pattern of patterns) {
-      const count = Number(out[at]);
-      if (!Number.isInteger(count) || count < 0) return unreadOf(`${shell}'s expansion of \`${pattern}\` was unclear`);
-      if (count > MAX_EXPANSION) return unreadOf(`\`${pattern}\` names more than ${MAX_EXPANSION} files or words`);
-      by.set(pattern, out.slice(at + 1, at + 1 + count));
-      at += 1 + count;
-    }
-    lists.push(words.flatMap((w) => by.get(w) ?? [w]));
+    if ("why" in run) return unreadOf(run.why);
+    lists.push(words.flatMap((w) => run.by.get(w) ?? [w]));
   }
   if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
   // `322`: the files the other shells found are still judged; the levels below them cannot be.
-  const unread: Unread | null =
-    deep === undefined
-      ? null
-      : {
-          why: `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed`,
-          fix: FIX.pattern,
-          kind: "other",
-        };
+  const why =
+    deep !== undefined
+      ? `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed`
+      : noGlobstar !== undefined
+        ? `\`${trailing}\` may reach every depth under bash's globstar, and ${noGlobstar} to expand it so`
+        : undefined;
+  const unread: Unread | null = why === undefined ? null : { why, fix: FIX.pattern, kind: "other" };
   expansionCache.set(key, { lists, unread });
   return { lists, unread };
 }

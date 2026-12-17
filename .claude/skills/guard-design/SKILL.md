@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.14"
-  last-update: b2b4cc43145a5e10dee237972ef6fd0e28d1661f
+  version: "2.15"
+  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
 ---
 
 # Guard design
@@ -69,8 +69,9 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 32 | A sandboxed session replaces a hook's script at its registered path (a renamed parent folder, or a `cd` into another repository holding its own `.claude/scripts`), so an unsandboxed hook runs the planted file (`290`) | Hooks run from the protected installed plugin copy, never from a path the session can resolve (`hookDelivery`, `290`). The project-form copy is kept only where that copy is not protected, and the install says so. The stand-down reads only the session's own `CLAUDE_PROJECT_DIR`, never the payload `cwd`'s settings, so a foreign repository's settings cannot switch a plugin hook off. A deny-only guard's plugin copy stands down only in a Docker worker, and only on positive proof from the fixed read-only managed settings (`managedCopyOwnsGuard`, `321`); any error or doubt means the guard runs. | `hookDelivery`, `projectOwnsHook`, `managedCopyOwnsGuard` (`290`, `321`) |
 | 33 | A Docker worker edits its worktree's tracked `.claude/settings.json` (or the untracked copy's source) to switch Maestro's hooks off or open its own permissions for its session (`292`) | **Accepted trade-off, not a fix.** Protection rests on the managed settings' hooks, which survive `disableAllHooks` (host probe, `292`). The worker may change its own permission rules, status line, env and add hooks, and nothing else. The launcher pins the guard variables (`launchEnvPins`) in the managed settings env. Each overlay target (the worktree's `settings.local.json`, and `settings.json` when untracked) is `lstat`-checked on its whole path, and a link refuses the launch; a tracked `settings.json` is never mounted over. | `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan` (`292`) |
 | 34 | Expander shell missing: a recursive glob (`dir/**`) judged one level deep, since bash without `globstar` reads `**` as `*` and only zsh expands it at every depth | **Fail closed** when zsh is not installed: a word holding `**` is refused (`unread`, kind `other`), so the guard never judges a shallow read of a deep glob. The files the other expander finds are still judged. `setExpanderPaths` is the test-only seam; it is tree-shaken out of the plugin bundle. | `shellExpand`, `RECURSIVE` (`322`) |
+| 35 | Trailing whole-component `**` (`dir/**`, `**`, `{a,b}/**`, or braces that produce one, e.g. `d/{*,}*`): plain bash and zsh read it one level deep, so a script two folders down that globstar-on bash runs was never read | Judge the word as bash with globstar on (`GLOBSTAR_EXPANDER`) and every file it reaches within the 64-word cap. Braces are expanded by the real bash with `set -f` (`BRACE_EXPANDER`), never by the guard. No globstar, or no bash: unread, refused. A bash-3.2-only macOS host refuses it (see Accepted limits). | `shellExpand`, `globstarReach`, `GLOBSTAR_EXPANDER`, `BRACE_EXPANDER` (`325`) |
 
-**Open, not fixed (`322`).** With zsh present, the trailing `dir/**` form (no slash after `**`) is still read one level by zsh while bash with `globstar` recurses. `bash -O globstar -c 'cat a/** | bash'` then reads only the top level of `a/`. Out of scope for 322; the manager tracks it as a separate finding. Do not treat it as closed.
+**Closed by `325`.** The trailing `dir/**` form (no slash after `**`), which zsh and plain bash read one level deep while bash with `globstar` recurses, is judged as if globstar were on: `shellExpand` runs `GLOBSTAR_EXPANDER` on it, and `globstarReach` finds the words that braces make into one (`BRACE_EXPANDER`). Where bash has no globstar or is missing, the word is unread and refused (fail closed); the guard never reads a `shopt` in the call's text.
 
 **Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 
@@ -205,6 +206,9 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 | `pager`, `config.worktree` alias, `packObjectsHook`, `help.browser` and `diffFilter` are not proven live | Accepted until probed (`289`) |
 | A host worker can write `Documents/gits`: main's `maestro.json` and a fake sibling repo can be changed by it | Host workers are not isolated (probe record); the gate reads main's file as written. Follow-up. (`289`) |
 | `session.json` and epic `state.json` are worker-writable, so a worker can change its own session and epic state | Follow-up pending; only the config reads are guarded (`289`) |
+| On a macOS host whose only bash is 3.2 (no globstar), a trailing-`**` word is refused as unread even when globstar is off | False refusal, accepted. A Homebrew bash found by path or name is trust-by-name, so it is ruled out (`325`, m074). |
+| A deep script judged through `cat f \| bash` (text fed to a shell) is refused without its file name, since fed text never carries one | The refusal names the input; run the file by its plain path in its own call. |
+| With no bash installed, a pattern holding `{` and `*` is unread | Fail closed: brace expansion needs the real bash. |
 
 ## Pinned-run refusal contract (`289`)
 
