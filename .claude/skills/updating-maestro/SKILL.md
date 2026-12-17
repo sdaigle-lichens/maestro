@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.25"
-  last-update: 5861f6ca9615b094fac068084fe5a3e30b228d5b
+  version: "2.26"
+  last-update: b2b4cc43145a5e10dee237972ef6fd0e28d1661f
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -24,17 +24,20 @@ project-local (wins per hook)                 plugin-global (fallback / no-insta
 
 **Both being live is no longer a bug — it is a precedence rule.** The plugin's copy of a hook
 stands down when the project registers that same hook itself, arbitrated at runtime in
-`apps/maestro/src/core/hook-arbitration.ts`. Thirteen of the sixteen plugin hook scripts that have a
-project twin (`HOOK_SCRIPTS`) stand down: twelve call `projectOwnsHook` (including
-`maestro-worker-question-gate.js`, `250`, `maestro-manager-question-gate.js`, `266`, and
-`maestro-handback-gate.js`, `275`, which fail open by design), and
-`maestro-session-name.js` calls `pluginCopyStandsDown` (`185`), which also requires the project
-copy's file to exist, because its session record can sit outside the payload's `cwd` checkout. The
-other three, `maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and
-`maestro-secret-guard.js` (`233`, acts only when `MAESTRO_WORKER_RUNTIME=docker`), are **exempt**: a
-guard must fail closed, and standing down would fail open when the project copy can't run, so both
-copies always run. A new guard script joins the exempt set by never calling either helper, and is
-added to `HOOK_SCRIPTS` in both installers like any other hook. So the left column wins per hook, the
+`apps/maestro/src/core/hook-arbitration.ts`. Plugin hook scripts that have a project twin
+(`HOOK_SCRIPTS`) stand down through `projectOwnsHook`, including `maestro-session-cleanup.sh` (`321`,
+`SessionEnd`), `maestro-worker-question-gate.js` (`250`), `maestro-manager-question-gate.js` (`266`)
+and `maestro-handback-gate.js` (`275`), which fail open by design. `maestro-session-name.js` calls
+`pluginCopyStandsDown` (`185`), which also requires the project copy's file to exist, because its
+session record can sit outside the payload's `cwd` checkout. The three guards,
+`maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and
+`maestro-secret-guard.js` (`233`), never stand down on the host: a guard must fail closed. Inside a
+Docker worker only (`321`), each stands down through `managedCopyOwnsGuard` when the fixed read-only
+managed settings positively show its `.cjs` twin registered for the event and tool; any error or
+doubt leaves the guard running. A host session with both an old project-local copy and the plugin
+therefore still double-fires the three guards: a known, accepted limit. A new guard script calls
+`managedCopyOwnsGuard` (or neither helper), never `projectOwnsHook`, and is added to `HOOK_SCRIPTS`
+in both installers like any other hook. So the left column wins per hook, the
 right column covers any hook the project did not register, and neither the app nor this repo touches
 the user's global configuration to make that happen. `InstallStatus.pluginHooksActive` and its
 warnings are gone.

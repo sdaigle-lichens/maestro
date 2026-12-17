@@ -24,6 +24,7 @@ import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { runScript } from "../helpers/run-script.js";
+import { unregisterProjectHook } from "../helpers/plugin-only-hook.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -459,6 +460,7 @@ describe("the .claude/maestro-tasks/views/ folder is not a task (157)", () => {
         setSession(root, { workflow: "feature" });
         const payload = { cwd: root, session_id: SESS, hook_event_name: "SessionEnd", reason };
         if (isSh) {
+          unregisterProjectHook(root, "maestro-session-cleanup.cjs"); // `321`: the plugin copy owns SessionEnd here
           const r = spawnSync("bash", [path.join(PLUGIN_SCRIPTS, "maestro-session-cleanup.sh")], {
             input: JSON.stringify(payload),
             encoding: "utf8",

@@ -26,7 +26,8 @@
 # have left ephemeral session state on disk forever, and nothing would have failed loudly.
 #
 # The project-local twin is maestro-session-cleanup.cjs, which the installer copies into
-# <project>/.claude/scripts/. This one runs from the plugin; that one runs from the project.
+# <project>/.claude/scripts/. This one runs from the plugin; that one runs from the project. `321`: this
+# copy stands down (projectOwnsHook) when that one owns SessionEnd, so the cleanup runs once.
 
 set -euo pipefail
 
@@ -54,7 +55,10 @@ if [[ -n "$cwd" ]]; then
   node -e '
     const lib = require(process.argv[1]);
     const path = require("path");
-    const [, , payloadCwd, sessionId, reason] = process.argv;
+    const [, , payloadCwd, sessionId, reason, scriptPath] = process.argv;
+    // `321`: stand down like every other plugin hook when the project copy (maestro-session-cleanup.cjs)
+    // owns SessionEnd: a Docker worker running the read-only managed copies, or an old-form project install.
+    if (lib.projectOwnsHook(scriptPath, payloadCwd, "SessionEnd")) process.exit(0);
     // `202`: the payload cwd may be a subfolder or a task worktree; act on the project root.
     const cwd =
       lib.hookProjectDir(payloadCwd, process.env.CLAUDE_PROJECT_DIR) || lib.enclosingProjectRoot(payloadCwd) || payloadCwd;
@@ -64,7 +68,7 @@ if [[ -n "$cwd" ]]; then
     try { scope = lib.channelScopeOf(cwd, sid); } catch {}
     try { lib.endSessionState(path.join(cwd, ".claude"), sid, reason || null); } catch {}
     lib.sweep(cwd, { scope, reason: reason || null });
-  ' "$script_dir/lib/maestro-session.cjs" "$cwd" "$session_id" "$reason" 2>/dev/null || true
+  ' "$script_dir/lib/maestro-session.cjs" "$cwd" "$session_id" "$reason" "$script_dir/$(basename "${BASH_SOURCE[0]}")" 2>/dev/null || true
 fi
 
 exit 0

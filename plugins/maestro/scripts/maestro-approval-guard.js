@@ -13,8 +13,10 @@
 // Logic: apps/maestro/src/core/approval-guard.ts.
 //
 // Registered from the plugin's hooks.json AND from a project-local install, and, like the channel
-// write guard, EXEMPT from the plugin-copy stand-down: it only ever denies, so both copies running
-// is the stricter outcome. An unrelated call exits before any bundle is loaded.
+// write guard, EXEMPT on the host from the plugin-copy stand-down: it only ever denies, so both copies
+// running is the stricter outcome. `321`: in a Docker worker the plugin copy stands down, but only when
+// `managedCopyOwnsGuard` positively sees the read-only managed copy registered and runnable; any doubt
+// or error and it runs. An unrelated call exits before any bundle is loaded.
 
 const os = require("os");
 const path = require("path");
@@ -31,6 +33,19 @@ const EXPANDED_PROGRAM = /(?:^|[;&|(]\s*)[^\s;&|()]*[*?[{]/;
 // (`$'\x62ash' run.sh`): what they name is not in the text as written.
 const DOLLAR_PROGRAM = /(?:^|[;&|(]\s*)\$/;
 const DECODED_WORD = /\$['"]/;
+
+// `321`: in a Docker worker, does the read-only managed (`.cjs`) copy run this guard for this call? Only a
+// positive answer stands this copy down; an unset variable, a lib that fails to load or any doubt runs it.
+function managedCopyRuns(p) {
+  if (process.env.MAESTRO_WORKER_HOOKS !== "project") return false;
+  try {
+    return (
+      require("./lib/maestro-session.cjs").managedCopyOwnsGuard(__filename, p.hook_event_name, p.tool_name) === true
+    );
+  } catch {
+    return false;
+  }
+}
 
 function readStdin() {
   return new Promise((resolve) => {
@@ -187,6 +202,7 @@ function renamedHint(p, epics) {
     process.exit(0);
   }
   if (!mayConcern(p)) process.exit(0);
+  if (managedCopyRuns(p)) process.exit(0);
 
   let reason = null;
   let askReason = null;

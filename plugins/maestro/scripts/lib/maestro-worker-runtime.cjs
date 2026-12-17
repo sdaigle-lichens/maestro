@@ -555,6 +555,7 @@ function removeHooksWhere(settings, scriptIn) {
   return removed;
 }
 var CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
+var MANAGED_SETTINGS_PATH = "/etc/claude-code/managed-settings.json";
 
 // src/core/hook-registrations.ts
 var SCRIPTS_VAR = '$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/scripts';
@@ -909,7 +910,7 @@ function containerProjectHooks(repoRoot) {
   }
   return hooks;
 }
-var CONTAINER_MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
+var CONTAINER_MANAGED_SETTINGS = MANAGED_SETTINGS_PATH;
 function launchManagedSettingsJson(repoRoot, env = {}, projectHooks = true) {
   const base = JSON.parse(managedSettingsJson());
   const baseEnv = isJsonObject(base.env) ? base.env : {};
