@@ -16,7 +16,10 @@
 // ONE EXCEPTION: the channel write guard (`maestro-channel-write-guard`, task 122). The plugin's
 // copy of that hook NEVER stands down, even when the project registers it, so the guard cannot be
 // switched off by a project-local registration (or a stale local copy) leaving it uncovered.
-// The approval guard (`maestro-approval-guard`, task 194) is exempt for the same reason.
+// The approval guard (`maestro-approval-guard`, task 194) is exempt for the same reason, and so is
+// the secret guard (`233`). `321`: in a Docker worker those three guards DO stand down, but only through
+// `managedCopyOwnsGuard`, which needs positive proof that the read-only managed copy is registered for
+// the event and can run; on the host they keep running from both copies.
 //
 // `290`: the project-local form runs a file a sandboxed session can replace, and Claude Code runs
 // hooks outside the sandbox. With the plugin installed and protected, an install registers NO Maestro
@@ -159,6 +162,83 @@ export const CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
 /** Does this (container) session run the read-only project copies of every Maestro hook? */
 export function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean {
   return env[CONTAINER_HOOKS_ENV] === "project" && env.MAESTRO_WORKER_RUNTIME === "docker";
+}
+
+/**
+ * `321`: where Claude Code reads managed settings inside the worker image (Linux), where the launcher mounts
+ * its read-only file. worker-runtime.ts's `CONTAINER_MANAGED_SETTINGS` is this value.
+ */
+export const MANAGED_SETTINGS_PATH = "/etc/claude-code/managed-settings.json";
+
+/** The one command form the launcher writes for a managed hook: `node '<absolute path>'` (`containerProjectHooks`). */
+const MANAGED_COMMAND = /^node '(\/[^']+)'$/;
+
+/** Does a hook `matcher` certainly cover `toolName`? Only an empty/`*` matcher or a plain `A|B` list counts. */
+function matcherCovers(matcher: unknown, toolName: string | undefined): boolean {
+  if (matcher === undefined || matcher === "" || matcher === "*") return true;
+  if (typeof matcher !== "string" || !/^[A-Za-z0-9_]+(?:\|[A-Za-z0-9_]+)*$/.test(matcher)) return false;
+  return !!toolName && matcher.split("|").includes(toolName);
+}
+
+/** Is `file` a regular file this process can read, with every `./lib/*.cjs` it requires present too? */
+function runnableScript(file: string): boolean {
+  if (!fs.statSync(file).isFile()) return false;
+  fs.accessSync(file, fs.constants.R_OK);
+  const text = fs.readFileSync(file, "utf8");
+  for (const m of text.matchAll(/require\(\s*["']\.\/(lib\/[^"']+)["']\s*\)/g)) {
+    const lib = path.join(path.dirname(file), m[1]);
+    if (!fs.statSync(lib).isFile()) return false;
+    fs.accessSync(lib, fs.constants.R_OK);
+  }
+  return true;
+}
+
+/**
+ * `321`: should a GUARD's plugin copy stand down in a Docker worker? The fail-closed form of the container
+ * branch of {@link projectOwnsHook}, for the hooks that only ever deny (approval, channel-write and secret
+ * guards). True only when ALL of these are positively seen:
+ *   - this is not the project copy itself (`.cjs` twin), and `containerRunsProjectHooks(env)`;
+ *   - the managed settings file (read-only in the container, a project cannot lift its hooks) parses and
+ *     registers, on `event`, the launcher's `node '<abs>/.claude/scripts/<twin>'` command under a matcher that
+ *     certainly covers `toolName`;
+ *   - that twin is a readable regular file, and every `./lib/*.cjs` it requires is too.
+ * Anything else, any error included, returns false: the plugin copy then runs, so the guard can fire twice
+ * but never zero times.
+ */
+export function managedCopyOwnsGuard(
+  scriptPath: string,
+  event: string | undefined,
+  toolName: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+  managedPath: string = MANAGED_SETTINGS_PATH
+): boolean {
+  try {
+    if (!scriptPath || !event) return false;
+    const twin = projectTwinName(scriptPath);
+    if (path.basename(scriptPath) === twin) return false;
+    if (!containerRunsProjectHooks(env)) return false;
+    const parsed: unknown = JSON.parse(fs.readFileSync(managedPath, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+    const entries = (parsed as Settings).hooks?.[event];
+    if (!Array.isArray(entries)) return false;
+    for (const entry of entries) {
+      if (!entry || !Array.isArray(entry.hooks) || !matcherCovers(entry.matcher, toolName)) continue;
+      for (const h of entry.hooks) {
+        if (!h || (h.type !== undefined && h.type !== "command") || typeof h.command !== "string") continue;
+        const file = MANAGED_COMMAND.exec(h.command)?.[1];
+        if (!file || path.posix.normalize(file) !== file) continue;
+        if (!file.endsWith(`/.claude/scripts/${twin}`)) continue;
+        try {
+          if (runnableScript(file)) return true;
+        } catch {
+          // unreadable: not a copy that positively runs; look on, else run.
+        }
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -28,6 +28,7 @@ import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { runScript } from "../helpers/run-script.js";
+import { unregisterProjectHook } from "../helpers/plugin-only-hook.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -278,6 +279,8 @@ const twins: Twin[] = [
   {
     name: "plugin maestro-session-cleanup.sh",
     end: (root, sess, payload) => {
+      // `321`: the plugin copy runs only where the project does not register its own twin.
+      unregisterProjectHook(root, "maestro-session-cleanup.cjs");
       const r = spawnSync("bash", [path.join(PLUGIN_ROOT, "scripts", "maestro-session-cleanup.sh")], {
         input: JSON.stringify(payload),
         encoding: "utf8",
