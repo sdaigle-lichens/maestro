@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Re-renders the generated region of the project's Maestro orchestrator skill
 // (.claude/skills/maestro/SKILL.md) from .claude/maestro.json:
-//   - the <!-- Maestro:HANDOFFS --> table   ← workflows + derived success paths
+//   - the <!-- Maestro:HANDOFFS --> list    ← workflows + derived success paths
 //
 //   node maestro-render-orchestrator.cjs [projectDir]
 //
@@ -16,7 +16,7 @@ const { replaceRegion } = require("./lib/maestro-skill-regions.cjs");
 // Derived success path (never stored in maestro.json) for a single workflow.
 // The walk itself lives in lib/maestro-session.cjs (shared with the validation
 // hook). This wrapper joins the array into the " → " display form used by the
-// Maestro:HANDOFFS table.
+// Maestro:HANDOFFS list.
 function successPath(wf, instances) {
   return successPathSteps(wf, instances).join(" → ");
 }
@@ -29,9 +29,9 @@ function handoffTable(cfg) {
   }
   const rows = workflows.map((wf) => {
     const sp = successPath(wf, instances) || "(no steps configured)";
-    return `| ${wf.name || "unnamed"} | ${sp} |`;
+    return `- ${wf.name || "unnamed"}: ${sp}`;
   });
-  return ["| Workflow | Success path |", "| --- | --- |", ...rows].join("\n");
+  return rows.join("\n");
 }
 
 // The skill-availability lib's `linkOnPath`; a project copy older than `289` has none, and then only the

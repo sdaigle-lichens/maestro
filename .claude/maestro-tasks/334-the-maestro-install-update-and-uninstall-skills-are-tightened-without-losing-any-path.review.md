@@ -36,3 +36,19 @@ and bump the plugin to 0.16.109.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Proposed commit message (round 4, at the user's request)
+
+```
+docs(plugin): tighten installer-writes.md reference (task 334)
+
+Cut maestro-install/references/installer-writes.md from 7,802 to 5,637 bytes.
+Each removed fact now points to install steps 1, 6 and 9, update step 2 or
+sandbox.md; the rest was explanation only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+## Merge plan (merge turn)
+
+Merge task-334 at 0309985db208 into the default branch. The branch already contains base 50fdfce0. The tested run on 0309985db208 is GREEN (pnpm verify exited 0; log at .claude/logs/verify-20261217T223625.log). The merge runs on the host.

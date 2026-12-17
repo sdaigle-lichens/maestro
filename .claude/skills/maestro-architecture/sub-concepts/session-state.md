@@ -73,7 +73,7 @@ is created on disk for a rejected id, which is what makes rejecting cost nothing
 | `tasks.json` | `<project>/.claude/maestro_sessions/<id>/tasks.json` | Ephemeral task-coverage tracker: `{ steps: ["@backend", "human review", ...] }`. Records which success-path steps already have a `TaskCreate` in this session. Read-modify-write is safe (only the main orchestrator calls `TaskCreate`, no parallel race). | `maestro-validate-tasks.js` (PostToolUse) | Ephemeral; **gitignored**; this session's directory deleted at its own final `SessionEnd` (a resumable one keeps it, `159`) |
 
 `success_path` is derived by `successPathSteps` in `lib/maestro-session.cjs` — never persisted in
-`maestro.json`, only rendered into the orchestrator's `Maestro:HANDOFFS` table (`→` separator,
+`maestro.json`, only rendered into the orchestrator's `Maestro:HANDOFFS` list (`→` separator,
 `human review` label).
 
 ### `log.jsonl` entry kinds

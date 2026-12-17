@@ -15,7 +15,10 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 - The orchestrator's description re-syncs into existing projects when the project hasn't edited it (user's choice at plan review, F1). 278 owns that description alone.
 - 278 was reused and narrowed in place. Its original MCP and agent criteria moved to 337 and 335.
 - 338 leads with the worker-to-manager relay: hops a hook or script could carry so neither session spends a turn on transport (user's request, added after the tasks were written).
-- Hold (user, 2026-12-17): no merge turn and no merge for any task until the user has done a small review of it and says to go ahead. Commits on task branches continue. Cleared by the user: 278.
+- Hold (user, 2026-12-17): no merge turn and no merge for any task until the user has done a small review of it and says to go ahead. Commits on task branches continue. Cleared by the user: 278, 333, 334.
+- Version (manager, 2026-12-17): origin/main publishes 0.16.99 and nothing is pushed yet, so a task merging under a version a sibling already set on unpushed main (333 under 278's 0.16.109) needs no extra bump; the next push ships it. A task whose branch already holds a higher bump keeps it.
+- 336 scope (user, 2026-12-17): 336 leaves the report seeds and the approval/secret/review/question/hand-back gate denials uncut. The security denials are never cut (risky for little saving). A report-seed follow-up ticket is not decided yet.
+- Repo forks (user, 2026-12-17): this repo's own .claude/agents/scribe.md and .claude/agents/test.md are not brought in line with 335's plugin agents; no ticket for it.
 - Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
 
 ## Merge plan

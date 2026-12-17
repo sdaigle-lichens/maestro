@@ -39,6 +39,19 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Verified on the working tree: after both host refreshes, parity, orchestrator-template-commands and final-stop-203 pass (94/94). The landing/orchestrator wording groups pass (101 + 468 with 1 skipped + 847), as do typecheck and lint of the changed files. Full verification left to the landing (the tested run of the merge turn).
 Note: the branch changes host-run files (.claude/skills/**, .claude/scripts/**, .claude/maestro.json), so the merge needs the user's recorded answer (host-run-change).
 
+## Proposed commit 2 (commit stop, requested by the user)
+HEAD before commit: 5a715cd28e6e670f0d8b201624c1cf5adf4f487f. File: plugins/maestro/skills/land-the-task/references/worktree-teardown.md (3628 -> 3186 chars; every rule kept, re-reviewed).
+
+```
+refactor(maestro): shorten land-the-task worktree-teardown reference (task 333)
+
+Same rules in fewer words: 3628 -> 3186 characters.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+Verified: landing-references-link-333, worktree-teardown-284 and parity pass (153/153); pinned-refusal-289 and finish-worker-exempt-330 also pass. Full verification left to the landing.
+
 ## Questions
 - Is changing HANDOFFS from a table to a list acceptable within "the format of the HANDOFFS table", given that existing projects show as out of step until `/maestro-update`?
 - Host step still needed before @test: `pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime`. Until then, the parity test and three other tests that compare against the copies under .claude/ fail, as expected.

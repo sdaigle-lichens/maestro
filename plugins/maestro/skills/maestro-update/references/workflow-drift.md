@@ -40,21 +40,11 @@ first is compared and the second is skipped without a line in the report.
 | `project-only` | A project workflow with no seed counterpart. Information only. |
 
 **Offers (`227`, `239`).** A workflow entry also carries `offers`, one `{route, label, text}` per seeded
-route the project's workflow lacks:
-
-- `scribe` → `test` (`test change needed that scribe cannot make`), for a workflow with both steps.
-- For each builder on the success path of a workflow with `test`, `reviewer` and `scribe` steps:
-  `<builder>` → `test`, `scribe` → `<builder>` and `<builder>` → `reviewer`. A builder is any agent step
-  that is not `test`, `reviewer`, `refactor` or `scribe`.
-
-A project forked from an older seed, or one that dropped the edge, is offered the route; a project that
-has a condition edge between the two steps (under any label) or lacks one of the steps is not. It is
-information only, like the rest of the report.
+route the project's workflow lacks; the four routes and which workflows get them are the table in
+`SKILL.md` step 8. A builder is any agent step that is not `test`, `reviewer`, `refactor` or `scribe`.
+A workflow with a condition edge between the two steps (under any label), or missing one of them, is not
+offered the route.
 
 Nodes and edges are named by agent and node name, for example
 `reviewer -> refactor [FAIL: code pattern violation or code redundancy]`.
 
-## Applying a change
-
-The report ends with how: open the workflow in the Maestro app's workflow view, or run the
-`update-workflow` skill with the wanted change. It never offers to overwrite.

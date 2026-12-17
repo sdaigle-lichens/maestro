@@ -197,7 +197,7 @@ describe("maestro-workflow-spec.cjs post-write consequences (acceptance criterio
     expect(summary.render.ok).toBe(true);
 
     const skillMd = fs.readFileSync(skillMdPath, "utf8");
-    expect(skillMd).toMatch(/\| documented-flow \|/);
+    expect(skillMd).toMatch(/^- documented-flow: /m);
     expect(skillMd).not.toMatch(/\| stale \| @nobody \|/);
 
     // Independently confirm the re-rendered table matches what the renderer itself would produce
@@ -217,7 +217,7 @@ describe("maestro-workflow-spec.cjs post-write consequences (acceptance criterio
     expect(result.status).toBe(0);
 
     const skillMd = fs.readFileSync(skillMdPath, "utf8");
-    expect(skillMd).toMatch(/\| existing \| @backend → @reviewer \|/);
+    expect(skillMd).toMatch(/^- existing: @backend → @reviewer$/m);
   });
 
   it("does NOT touch runtimeVersion — a workflow write is not a runtime install/update", () => {
