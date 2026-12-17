@@ -2386,7 +2386,11 @@
       "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "27a85c714d24b7327d4261819308a9971b90f70a",
+      "at": "2026-12-17T19:12:41.764Z"
+    }
   },
   "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md": {
     "status": "blocked",
@@ -2412,7 +2416,7 @@
     "epic": "token-saving"
   },
   "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
     ],
@@ -2439,7 +2443,7 @@
     "epic": "token-saving"
   },
   "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
     ],
