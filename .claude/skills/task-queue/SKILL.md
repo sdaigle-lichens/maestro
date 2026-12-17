@@ -3,8 +3,8 @@ name: task-queue
 description: "The Maestro task queue: numbered prompt files in .claude/maestro-tasks/, the blockedBy cascade and status.json, the TaskCreate validation hook, and claims. Use when working on /to-maestro-tasks, /maestro-tasks or the hook, a task won't unblock, closes disagree, or two sessions may grab one task."
 metadata:
   type: concept-skill
-  version: "5.15"
-  last-update: b2b4cc43145a5e10dee237972ef6fd0e28d1661f
+  version: "5.16"
+  last-update: c134f0b17b4d18ed51ee2ae9f65e019bfb024db1
 ---
 
 # Task queue
