@@ -271,8 +271,8 @@
     }
   },
   "skills": {
-    "version": "1.109",
-    "last_update": "088d4c6750327a19c59571faa88b82e3f6c7e54d",
+    "version": "1.110",
+    "last_update": "72813ab6e5212842406af71ffa6c2b02f0fd2d65",
     "agents": [
       "backend",
       "frontend",
