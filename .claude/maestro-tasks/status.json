@@ -2448,6 +2448,10 @@
       "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "510e2be5a5a7511868a0993d68d29c4524490510",
+      "at": "2026-12-17T19:58:05.408Z"
+    }
   }
 }
