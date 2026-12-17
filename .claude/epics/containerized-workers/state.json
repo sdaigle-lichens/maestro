@@ -642,12 +642,12 @@
     {
       "name": "containerized-workers-320",
       "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
-      "pane": "wR:p3A",
       "added_at": "2026-12-17T00:42:08.454Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-17T01:12:00.860Z"
     }
   ],
   "log": [
