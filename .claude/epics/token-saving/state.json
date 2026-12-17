@@ -20,12 +20,12 @@
     {
       "name": "token-saving-333",
       "task": ".claude/maestro-tasks/333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
-      "pane": "wR:p3X",
       "added_at": "2026-12-17T20:14:58.632Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T22:33:04.596Z"
     },
     {
       "name": "token-saving-334",
@@ -470,6 +470,20 @@
       "file": "inbox/r019-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
       "at": "2026-12-17T22:30:27.260Z",
       "from": "token-saving-335"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:32:54.600Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:32:59.148Z",
+      "by": "maestro-mgr-7336ded2"
     }
   ],
   "boundaries": {
