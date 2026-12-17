@@ -510,7 +510,7 @@ describe("the required-payload instruction reaches every kind of run (087 item 2
 
     const first = inject(root, "backend", "b1");
     expect(first).toContain("REQUIRED before your HANDOFF line");
-    expect(first).toContain("A missing payload is not skipped");
+    expect(first).toContain("if it is missing you are resumed to write it");
     expect(first).toContain(`Route \`HANDOFF: success\` → \`test\` — write this to \`${CH}/test/backend.1.md\``);
     expect(first).not.toContain("skip the write");
 

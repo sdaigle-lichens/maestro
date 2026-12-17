@@ -90,9 +90,8 @@ export function checkWorktreeWrite(input: {
       return {
         allow: false,
         reason:
-          `Blocked: "${raw}" is in a channel scope that is not this session's. This session may write handoff ` +
-          `channel files only under .claude/channels/${channelScope}/ — another task's lanes, and the legacy ` +
-          `unscoped .claude/channels/<receiver>/ layout, are off limits.`,
+          `Blocked: "${raw}" is in another channel scope. Write handoff channel files only under ` +
+          `.claude/channels/${channelScope}/.`,
       };
     }
   }
@@ -104,9 +103,8 @@ export function checkWorktreeWrite(input: {
   return {
     allow: false,
     reason:
-      `Blocked: this session runs its task in the git worktree ${worktree.path}, and "${raw}" resolves to ${target}, ` +
-      `inside the main checkout (${worktree.main_root}), which another session may be using and which a merge ` +
-      `would later refuse to overwrite. Write the file at the same relative path under ${worktree.path} instead. ` +
-      `Only ${MAIN_CHECKOUT_SHARED_DIRS.map((d) => `.claude/${d}/`).join(", ")} stay in the main checkout.`,
+      `Blocked: "${raw}" resolves to ${target}, in the main checkout (${worktree.main_root}); this task works in ` +
+      `the git worktree ${worktree.path}. Write the same relative path under ${worktree.path} instead. Only ` +
+      `${MAIN_CHECKOUT_SHARED_DIRS.map((d) => `.claude/${d}/`).join(", ")} stay in the main checkout.`,
   };
 }

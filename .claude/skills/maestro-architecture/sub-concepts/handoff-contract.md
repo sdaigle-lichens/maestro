@@ -393,7 +393,7 @@ worktree run, the orchestrator writes the file itself from the payload in the se
 (a resume is not retried for it); when that message holds no payload, it resumes the sender for the
 payload JSON in its final message, never inventing one. Prevention side: the
 injected block (`payloadRequirement`) states the write as REQUIRED before the `HANDOFF:` line on
-every pass — but a resume never sees it, since Claude Code drops a resume's `additionalContext`
+every pass (`336`: routes that share one protocol print its shape once, under several `Route` heads) — but a resume never sees it, since Claude Code drops a resume's `additionalContext`
 (`088`, see `agent-resume.md`). Receiving side (`088`): `maestro-resume-target.cjs` records a
 `missing_payload` issue (and prints `missing:`) when a loop-back's expected payload is not in the
 target's lane, whether the target is then resumed or cold. `handoff-issues` drops a `missing_payload`

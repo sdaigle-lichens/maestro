@@ -85,9 +85,8 @@ async function forkNotice(projectDir) {
     if (!summary || !Array.isArray(summary.diverged) || summary.diverged.length === 0) return null;
     return (
       `Forked agents behind their template: ${summary.diverged.join(", ")}. ` +
-      "Say so in one line and carry on with the workflow — do not stop to fix it. " +
-      "Only if the user asks, run `maestro-agent-forks.cjs diff <agent>` and then update/keep/detach; " +
-      "/maestro-update is where that review is done properly."
+      "Say so in one line and carry on; do not stop to fix it. Only if the user asks: " +
+      "`maestro-agent-forks.cjs diff <agent>`, then update/keep/detach (or /maestro-update)."
     );
   } catch {
     return null;

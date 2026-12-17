@@ -55,9 +55,8 @@ function denyMeeting(target: string, meetingDir: string): ChannelWriteVerdict {
   return {
     allow: false,
     reason:
-      `Blocked: a Maestro team meeting is in progress and you are a participant — you may only write files under ` +
-      `${meetingDir}/ (the meeting directory). "${target}" is outside it (or reaches outside through a ".." segment ` +
-      `or a symlink). Propose changes in your round file; never apply them.`,
+      `Blocked: a team meeting is in progress; as a participant you may write only under ${meetingDir}/, and "${target}" is outside ` +
+      `it (or reaches out by ".." or a symlink). Propose changes in your round file; never apply them.`,
   };
 }
 
@@ -91,11 +90,9 @@ function deny(target: string, scope: string | null | undefined): ChannelWriteVer
   return {
     allow: false,
     reason:
-      `Blocked: this agent may only write files under ${where} (this session's handoff channel lanes — ` +
-      `write exactly the channel file your injected routes name). ` +
-      `"${target}" is outside it (another session's scope, the legacy unscoped layout, or reaching outside ` +
-      `through a ".." segment or a symlink). ` +
-      `Report findings in your final message instead; delegate edits to the responsible agent.`,
+      `Blocked: this agent may write only the channel file its routes name, under ${where}; "${target}" is outside ` +
+      `it (another scope, the unscoped layout, "..", or a symlink). Report findings in your final message and ` +
+      `delegate edits to the responsible agent.`,
   };
 }
 
