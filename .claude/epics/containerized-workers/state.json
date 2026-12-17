@@ -742,12 +742,12 @@
     {
       "name": "containerized-workers-330",
       "task": ".claude/maestro-tasks/330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
-      "pane": "wR:p3R",
       "added_at": "2026-12-17T17:58:45.889Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T18:37:05.923Z"
     }
   ],
   "log": [
@@ -8567,6 +8567,13 @@
       "file": "inbox/r311-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
       "at": "2026-12-17T18:32:56.875Z",
       "from": "containerized-workers-330"
+    },
+    {
+      "kind": "ack",
+      "id": "r311",
+      "file": "inbox/r311-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:37:03.207Z",
+      "by": "maestro-mgr-45020e32"
     }
   ],
   "boundaries": {
