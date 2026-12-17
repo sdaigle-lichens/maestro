@@ -2368,5 +2368,17 @@
       "sha": "72cb36984ab48bcd91b7510b56341eee9ec7e616",
       "at": "2026-12-17T17:13:33.676Z"
     }
+  },
+  "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "containerized-workers"
+  },
+  "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
+    ],
+    "epic": "containerized-workers"
   }
 }
