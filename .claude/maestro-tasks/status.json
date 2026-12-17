@@ -2318,11 +2318,10 @@
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "the branch changes files that run in host sessions and the user has not answered for this commit: .claude/maestro.json, .claude/scripts/lib/maestro-epic.cjs, .claude/skills/guard-design/SKILL.md, plugins/maestro/.claude-plugin/plugin.json, plugins/maestro/scripts/lib/maestro-epic.cjs",
-      "at": "2026-12-17T16:29:07.205Z"
+      "result": "merged",
+      "sha": "156a10a119798df85e89ccc564ca0fa422b0ae0d",
+      "at": "2026-12-17T16:30:47.597Z"
     }
   },
   "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md": {
@@ -2344,7 +2343,7 @@
     }
   },
   "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md"
     ],
