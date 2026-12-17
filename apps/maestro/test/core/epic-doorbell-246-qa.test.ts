@@ -26,6 +26,27 @@ const CLEAN_ENV: NodeJS.ProcessEnv = (() => {
 })();
 const SECRET = "SECRET-BODY-246-QA";
 
+/**
+ * Whether this process's own launch command can be read the way the channel server reads its parent's
+ * (`/proc/<pid>/cmdline`, else one `ps` call). Inside the macOS sandbox neither works: there is no /proc, and
+ * `ps` is refused (EPERM), so the server reports the channel flag as UNKNOWN whatever the real launch was.
+ */
+const launchCommandReadable: boolean = (() => {
+  try {
+    if (fs.readFileSync(`/proc/${process.pid}/cmdline`, "utf8").trim()) return true;
+  } catch {
+    // no /proc here: ask ps
+  }
+  const r = spawnSync("ps", ["-o", "command=", "-p", String(process.pid)], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  return r.status === 0 && r.stdout.trim() !== "";
+})();
+const SANDBOX_LAUNCH_NOTE =
+  "inside the macOS sandbox the launch command of a process cannot be read (ps is refused and there is no /proc), so the " +
+  "server reports the channel flag as UNKNOWN; outside the sandbox this test reads the real parent's command line";
+
 let tmp: string;
 let root: string;
 const children: ChildProcessWithoutNullStreams[] = [];
@@ -184,20 +205,23 @@ describe("epic doorbell channel server (246) - QA probes", () => {
     expect(JSON.stringify(s.out)).not.toContain(SECRET);
   });
 
-  it("reads the channel flag from a real parent process's command line: flag present gives ON", async () => {
+  it("reads the channel flag from a real parent process's command line: flag present gives ON", async (ctx) => {
+    if (!launchCommandReadable) ctx.skip(SANDBOX_LAUNCH_NOTE);
     const s = await session(wrapperWith(["--dangerously-load-development-channels", "plugin:maestro@testmkt"]));
     const text = (await s.watch()).result.content[0].text as string;
     expect(text).toContain("Channel flag: ON");
   });
 
-  it("reads the channel flag from a real parent process's command line: no flag gives OFF with the launch command", async () => {
+  it("reads the channel flag from a real parent process's command line: no flag gives OFF with the launch command", async (ctx) => {
+    if (!launchCommandReadable) ctx.skip(SANDBOX_LAUNCH_NOTE);
     const s = await session(wrapperWith(["--model", "sonnet"]));
     const text = (await s.watch()).result.content[0].text as string;
     expect(text).toContain("Channel flag: OFF");
     expect(text).toContain("--dangerously-load-development-channels plugin:maestro@");
   });
 
-  it("reads ON when two flag entries (maestro and design-studio) share the command line", async () => {
+  it("reads ON when two flag entries (maestro and design-studio) share the command line", async (ctx) => {
+    if (!launchCommandReadable) ctx.skip(SANDBOX_LAUNCH_NOTE);
     const s = await session(
       wrapperWith(["--dangerously-load-development-channels", "plugin:design-studio@testmkt", "plugin:maestro@testmkt"])
     );

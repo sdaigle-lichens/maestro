@@ -43,6 +43,18 @@ on `ENOENT mkdir /tmp/<rand>/ssr`. Turbo's strict env mode strips `TMPDIR`, so v
 sets `TURBO_DAEMON=false`, `TURBO_UI=false`, `TURBO_TELEMETRY_DISABLED=1`, `TURBO_NO_UPDATE_NOTIFIER=1` and `DO_NOT_TRACK=1`
 when `MAESTRO_WORKER_RUNTIME=docker`, as a precaution only; it is not a confirmed fix.
 
+**A fixture whose code under test commits by itself needs a repo-local identity (`318`).** `pinnedEnv`
+covers spawned processes only. A repo the test `git init`s, where the merge or landing code commits,
+sets `user.name` and `user.email` with `git config` in that repo, so every worktree of it shares the
+identity with no global one. `landing-212.test.ts` does this.
+
+**A difference that only the macOS sandbox causes gets a skip that probes the condition (`318`).** Inside
+the sandbox a `node` child started by bare name reports `process.execPath` as `node`, and `ps` is refused,
+so another process's launch command cannot be read. Detect it from the child (`spawnSync("node", ["-p",
+"process.execPath"])`), not from an environment variable, and skip only the affected case with
+`ctx.skip(<reason that names the sandbox>)`. `run-script.test.ts` (`PRINTS_EXEC_PATH`) and
+`epic-doorbell-246-qa.test.ts` (`launchCommandReadable`) do this; outside the sandbox nothing is skipped.
+
 ## Full runs take turns on one machine (`195`, `295`)
 
 `just verify` and `just test` (root and `apps/maestro`), and the root's `pnpm verify` and `pnpm test`, run their
