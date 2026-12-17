@@ -717,7 +717,7 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true,
-      "pane": "wR:p3M"
+      "finished_at": "2026-12-17T17:20:29.789Z"
     },
     {
       "name": "containerized-workers-328",
@@ -8372,6 +8372,36 @@
       "file": "inbox/r301-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
       "at": "2026-12-17T17:18:55.480Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r302",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "file": "inbox/r302-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T17:19:37.139Z",
+      "from": "containerized-workers-328"
+    },
+    {
+      "kind": "report",
+      "id": "r303",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "file": "inbox/r303-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T17:19:37.258Z",
+      "from": "containerized-workers-328"
+    },
+    {
+      "kind": "ack",
+      "id": "r302",
+      "file": "inbox/r302-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T17:20:09.912Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "ack",
+      "id": "r303",
+      "file": "inbox/r303-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T17:20:09.973Z",
+      "by": "maestro-mgr-45020e32"
     }
   ],
   "boundaries": {
@@ -8384,9 +8414,9 @@
     }
   },
   "merge_turn": {
-    "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
-    "base": "11df46a711d1f6b2a9ceba228c4b11c9a374434d",
-    "at": "2026-12-17T17:13:46.608Z"
+    "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+    "base": "41b5cd3e682254e7e1d29fbec35785f77ded9276",
+    "at": "2026-12-17T17:19:24.836Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
