@@ -30,6 +30,8 @@ and a sandboxed session can plant one there.
 | `maestro-epic.cjs --project <main> approve *` and `… approval-escalate *` | the epic manager writes approval records under `~/.config/maestro/approvals`, which the install's deny rules keep sandboxed commands from writing |
 | `maestro-epic.cjs --project <main> approval-check *` | a worker reads those records and the public key, which the sandbox may hide |
 | `maestro-epic.cjs --project <main> finish-worker *` | removes a merged Docker worker's task worktree and deletes its branch (git only, `git branch -d`, no teardown), since `.git/worktrees` is read-only under the sandbox |
+| `maestro-worker-runtime.cjs --project <main> image` | the epic manager builds the Docker worker image (Docker's socket and build cache are outside the sandbox). Exact, no arguments; it refuses when `maestro.json`'s image keys or the Dockerfile fragment differ from what is committed on the default branch |
+| `maestro-worker-runtime.cjs --project <main> prune` | the epic manager removes this project's superseded worker images and stopped worker containers. Exact (`--dry-run` and `--json` are accepted when run by hand, but the exclusion matches only the bare form) |
 | `maestro-install.js <main> *` | `/maestro-install` and `/maestro-update`: writes the hooks into `.claude/settings.json` (or removes them there when the protected plugin delivers them) and the orchestrator skill |
 
 **The merge, the rebase and the switch back are never excluded.** They change the main checkout's

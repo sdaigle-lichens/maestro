@@ -47,6 +47,8 @@ export const EXCLUDED_IDS = [
   "approval-escalate",
   "approval-check",
   "finish-worker",
+  "worker-image",
+  "worker-prune",
   "install",
 ] as const;
 export type ExcludedId = (typeof EXCLUDED_IDS)[number];
@@ -71,6 +73,10 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
   // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
   "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
+  // `339`: builds the worker image from the inputs committed on the default branch (`committedImageInputs`), and
+  // prunes this project's labelled worker images and stopped worker containers. Exact entries: no argument passes.
+  "worker-image": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} image`, any: false },
+  "worker-prune": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} prune`, any: false },
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
@@ -80,11 +86,11 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
 
 /**
  * `319`: the oldest installed plugin that runs every command `ENTRY_SHAPE` pins to it (`--project` first
- * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330). An installed copy recorded older than this is no protected copy: its scripts
+ * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330; `worker-image` and `worker-prune` in 0.16.108, task 339). An installed copy recorded older than this is no protected copy: its scripts
  * would answer `unknown command` to the printed line. **Every new or changed pinned entry (a new id, a new
  * flag or subcommand in `pinned`, a new script) raises this floor to the plugin version that first ships it.**
  */
-export const PINNED_COMMANDS_MIN_VERSION = "0.16.106";
+export const PINNED_COMMANDS_MIN_VERSION = "0.16.108";
 
 /** Why an installed copy recorded at `version` is too old for the pinned commands, or null when it is not. */
 export function tooOldForPinnedCommands(version: string | null): string | null {
@@ -115,7 +121,7 @@ export const RETIRED_EXCLUDED: readonly string[] = [
  * a pinned project or `--project`. Matched by shape so an entry a plugin update made stale is recognised.
  */
 const OURS_ABSOLUTE =
-  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|install\.js \S+ \*)$/;
+  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|worker-runtime\.cjs --project \S+ (?:image|prune)|install\.js \S+ \*)$/;
 
 export function isRetiredExcluded(value: unknown): boolean {
   return typeof value === "string" && RETIRED_EXCLUDED.includes(value);
@@ -442,6 +448,9 @@ const ENTRY_WHY: Record<ExcludedId, string> = {
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
   "finish-worker": "removing a merged Docker worker's task worktree (git only) writes git's worktree folders",
+  "worker-image": "building the worker image (from committed inputs only) needs the Docker daemon",
+  "worker-prune":
+    "removing this project's superseded worker images and stopped worker containers needs the Docker daemon",
   install: "a re-install writes .claude/settings.json and .claude/skills",
 };
 
@@ -1107,8 +1116,11 @@ function sessionWritableRoots(checkouts: readonly VerifiedCheckout[], env: Env):
   return "hidden" in writable ? null : writable.roots;
 }
 
-/** Why `real` (a real path) is in a folder a sandboxed session can write, or null. */
-function writableHolder(real: string, checkouts: readonly VerifiedCheckout[], env: Env): string | null {
+/**
+ * Why `real` (a real path) is in a folder a sandboxed session can write, or null. `339`: exported so the pinned
+ * image build refuses a plugin or marketplace folder it would copy into the build context from such a folder.
+ */
+export function writableHolder(real: string, checkouts: readonly VerifiedCheckout[], env: Env): string | null {
   const roots = sessionWritableRoots(checkouts, env);
   if (!roots) return "the sandbox hides a user settings file, so a write grant over it cannot be ruled out";
   const holder = roots.find((r) => under(real, r));
@@ -1139,6 +1151,60 @@ function scratchObjectsRefusal(dir: string, checkouts: readonly VerifiedCheckout
       return `${bad}: it is inside the checkout ${c.root}`;
   const held = writableHolder(real, checkouts, env);
   return held ? `${bad}: ${held}` : null;
+}
+
+/** `339`: what `pinnedToolCheck` found: the refusal, or the PATH the run keeps (only folders no session can write). */
+export type PinnedToolCheck = { refused: string } | { refused?: undefined; path: string };
+
+/**
+ * `339`: the programs a sandbox-exempt run finds through `PATH` (`names`, e.g. docker, git, node, claude) must not
+ * sit in a folder a sandboxed session can write, or the session would choose what runs outside the sandbox. Each
+ * name is looked up as the system would (the first executable regular file along `env.PATH`; an empty or
+ * relative entry is the current folder) and refused, naming the program and its path, when its real path (links
+ * followed) is inside such a folder (`writableHolder`'s roots, the main checkout's `verifiedCheckouts`). A name
+ * not found is not refused: its spawn fails on its own. `execPath` (the running node) is checked too. On success,
+ * `path` is `env.PATH` without its relative entries and the entries in a writable folder, so a program planted
+ * there after this check is never found. Run before anything is spawned; reads files only.
+ */
+export function pinnedToolCheck(
+  projectDir: string,
+  names: readonly string[],
+  env: Env,
+  cwd: string,
+  execPath?: string
+): PinnedToolCheck {
+  const checkouts = verifiedCheckouts(realPathOr(projectDir));
+  if (!checkouts) return { refused: `${projectDir} is not a main checkout` };
+  const roots = sessionWritableRoots(checkouts, env);
+  if (!roots)
+    return {
+      refused:
+        "the sandbox hides a user settings file, so the programs found through PATH cannot be proven outside every folder a session can write",
+    };
+  const holder = (p: string) => roots.find((r) => under(realPathOr(p), r)) ?? null;
+  const entries = (env.PATH ?? "").split(path.delimiter);
+  const held: string[] = [];
+  const check = (what: string, file: string) => {
+    const h = holder(file);
+    if (h)
+      held.push(`${what} resolves to ${file} (${realPathOr(file)}), inside ${h}, which a sandboxed session can write`);
+  };
+  for (const name of names) {
+    for (const e of entries) {
+      const file = path.resolve(cwd, e || ".", name);
+      try {
+        fs.accessSync(file, fs.constants.X_OK);
+        if (!fs.statSync(file).isFile()) continue;
+      } catch {
+        continue;
+      }
+      check(name, file);
+      break;
+    }
+  }
+  if (execPath) check("node (the running process)", execPath);
+  if (held.length) return { refused: held.join("; ") };
+  return { path: entries.filter((e) => e && path.isAbsolute(e) && !holder(e)).join(path.delimiter) };
 }
 
 /**
@@ -1213,12 +1279,14 @@ export function darwinScratchParents(run: (file: string, args: string[]) => stri
  * `/run/user/<uid>`. Each parent is checked as written, before any link is followed (`untrustedLinkOn`): a real
  * folder of this user that only it can write, outside every session-writable folder. The new folder is checked
  * again (`scratchObjectsRefusal`) and removed when it fails. `refused` when no parent qualifies: the caller runs
- * no preview, and never one in the repository.
+ * no preview, and never one in the repository. `339`: the pinned image build makes its build context the same way
+ * (`prefix` `maestro-worker-image-`), so no sandboxed session can change the Dockerfile docker reads.
  */
 export function makeScratchObjects(
   checkouts: readonly VerifiedCheckout[],
   env: Env,
-  darwin: string | null | readonly string[]
+  darwin: string | null | readonly string[],
+  prefix = "maestro-plan-"
 ): { dir: string; refused?: undefined } | { dir?: undefined; refused: string } {
   const uid = typeof process.getuid === "function" ? process.getuid() : null;
   const candidates = [
@@ -1251,7 +1319,7 @@ export function makeScratchObjects(
     }
     let dir: string;
     try {
-      dir = fs.mkdtempSync(path.join(real, "maestro-plan-"));
+      dir = fs.mkdtempSync(path.join(real, prefix));
     } catch (err) {
       why.push(`${c}: ${(err as Error).message}`);
       continue;

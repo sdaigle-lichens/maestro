@@ -78,6 +78,9 @@ export {
   makeScratchObjects,
   darwinScratchParents,
   linkOnPath,
+  // `339`: the pinned image build refuses a plugin or marketplace folder a sandboxed session can write.
+  writableHolder,
+  pinnedToolCheck,
   userEntryRunsWritableFile,
   shellWord,
   type ExcludedId,

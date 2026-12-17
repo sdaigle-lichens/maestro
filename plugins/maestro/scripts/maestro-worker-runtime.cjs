@@ -56,11 +56,25 @@
 //       `309`: inside the Bash sandbox, while ~/.claude/settings.json is hidden (see
 //       `maestro-task-status.cjs user-settings`), `image`, `--print-tag` and `run` refuse with the exact
 //       `!` command to run on the host, and `prune` treats the current tag as unknown and removes no image.
+//   node maestro-worker-runtime.cjs --project <main> image      (`339`, sandbox-exempt)
+//   node maestro-worker-runtime.cjs --project <main> prune [--dry-run] [--json]
+//       The pinned forms install and /maestro-update write into the project's sandbox exclusions (ids
+//       `worker-image`, `worker-prune`), so the epic manager builds and prunes itself. Only from the main
+//       checkout. `image` reads `.claude/maestro.json`'s image keys and the `worker_image.dockerfile` fragment from
+//       the default branch's commit and refuses when the working tree's differ; it refuses a plugin, marketplace or
+//       docker config folder a sandboxed session can write, and makes its build context outside every such folder; a
+//       session-writable local-directory marketplace is made from the installed plugin copies instead of copied.
+//       Both refuse a docker, git, node or claude found through PATH in such a folder, and keep only PATH entries
+//       outside them. `prune` takes no --build-cache and never removes compose services (the epic state they are judged by is
+//       session-writable). Every refusal names the plain `!` form the user can run instead.
 
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawnSync, spawn } = require("child_process");
+const childProcess = require("child_process");
+// `339`: bound at call time, so a pinned run's git folder pinning (`applyExcludedRun`) covers these calls too.
+const spawnSync = (...a) => childProcess.spawnSync(...a);
+const spawn = (...a) => childProcess.spawn(...a);
 const { mainCheckoutRoot } = require("./lib/maestro-session.cjs");
 const rt = require("./lib/maestro-worker-runtime.cjs");
 
@@ -300,14 +314,25 @@ function refuseIfUserSettingsHidden() {
   );
 }
 
-function specFor(root, extraPackages) {
+// `339`: `committed` (a pinned build) replaces the working tree's image keys and fragment with the ones
+// `committedImageInputs` read from the default branch.
+function specFor(root, extraPackages, committed = null) {
   refuseIfUserSettingsHidden();
   let gathered;
   try {
     gathered = rt.gatherImageSpec(root, {
-      verifyCommand: verifyCommandOf(root),
-      workerImage: workerImageOf(root),
-      workerSkipPlugins: workerSkipPluginsOf(root),
+      ...(committed
+        ? {
+            verifyCommand: committed.verifyCommand,
+            workerImage: committed.workerImage,
+            workerSkipPlugins: committed.workerSkipPlugins,
+            fragment: committed.fragment,
+          }
+        : {
+            verifyCommand: verifyCommandOf(root),
+            workerImage: workerImageOf(root),
+            workerSkipPlugins: workerSkipPluginsOf(root),
+          }),
       home: os.homedir(),
       uid: process.getuid(),
       gid: process.getgid(),
@@ -374,10 +399,31 @@ function currentTagOrNull() {
     const out = capture("claude", ["--version"]);
     const m = out && /(\d+\.\d+\.\d+[^\s]*)/.exec(out);
     if (!m) return null;
+    // `339`: a pinned prune computes the tag from the committed inputs only; when the working tree differs, the
+    // current tag is unknown and no image is removed.
+    let committed = null;
+    if (pinnedRun.pinned) {
+      committed = committedInputsOrWhy();
+      if (!committed.ok) {
+        process.stderr.write(
+          `maestro-worker-runtime: the current image tag is unknown (${committed.why}); no image is removed\n`
+        );
+        return null;
+      }
+    }
     const { spec, missing } = rt.gatherImageSpec(root, {
-      verifyCommand: verifyCommandOf(root),
-      workerImage: workerImageOf(root),
-      workerSkipPlugins: workerSkipPluginsOf(root),
+      ...(committed
+        ? {
+            verifyCommand: committed.verifyCommand,
+            workerImage: committed.workerImage,
+            workerSkipPlugins: committed.workerSkipPlugins,
+            fragment: committed.fragment,
+          }
+        : {
+            verifyCommand: verifyCommandOf(root),
+            workerImage: workerImageOf(root),
+            workerSkipPlugins: workerSkipPluginsOf(root),
+          }),
       home: os.homedir(),
       uid: process.getuid(),
       gid: process.getgid(),
@@ -572,6 +618,15 @@ function pruneCommand(dryRun, buildCache, json) {
   });
   if (out.exitCode) process.exitCode = out.exitCode;
   process.stdout.write(out.stdout);
+  // `339`: the pinned prune never removes compose services: which workers are still recorded comes from the epic
+  // state, which a sandboxed session can write. The plain prune (or the user's own `!` one) still does.
+  if (pinnedRun.pinned) {
+    process.stdout.write(
+      `compose services of finished workers are not checked by the sandbox-exempt prune; ${PLAIN_COMMAND} prune removes them\n`
+    );
+    if (json) process.stdout.write(`${rt.PRUNE_REPORT_MARKER}${JSON.stringify(out.report)}\n`);
+    return;
+  }
   // `287`: the compose services of workers no longer recorded. Prints nothing when there are none, and a
   // failed docker query is reported only when `worker_services` is set, so prune reads as before otherwise.
   const services = rt.pruneWorkerServices(dockerSpawn, {
@@ -585,21 +640,198 @@ function pruneCommand(dryRun, buildCache, json) {
   if (json) process.stdout.write(`${rt.PRUNE_REPORT_MARKER}${JSON.stringify(out.report)}\n`);
 }
 
+// `339`: the pinned, sandbox-exempt form (`--project <main> image` or `prune`, written into the sandbox exclusions
+// by install and /maestro-update): `applyExcludedRun` drops the `--project` pair, hardens the environment and pins
+// every git call. It runs only from the main checkout, and only `image` (no argument) or `prune` (`--dry-run`,
+// `--json`); the build cache, `run` and every other form stay the plain, sandboxed or `!` command.
+const skillLib = require("./lib/maestro-skill-availability.cjs");
+// `339`: before anything is spawned (`applyExcludedRun` itself runs git), the programs a pinned run finds through
+// PATH must sit outside every folder a sandboxed session can write; the run then keeps only such PATH entries.
+if (process.argv[2] === "--project" && typeof process.argv[3] === "string" && path.isAbsolute(process.argv[3])) {
+  const tools = skillLib.pinnedToolCheck(
+    process.argv[3],
+    ["docker", "git", "node", "claude"],
+    process.env,
+    process.cwd(),
+    process.execPath
+  );
+  if (tools.refused !== undefined)
+    fail(
+      `refused: ${process.argv[4] || "(no command)"} (sandbox-exempt): ${tools.refused}. Run it on the host instead: ! node ${shellWord(process.argv[1])} ${process.argv[4] || ""}`.trimEnd()
+    );
+  process.env.PATH = tools.path;
+}
+const pinnedRun = skillLib.applyExcludedRun(process, childProcess);
+if (pinnedRun.pinned && pinnedRun.refused !== undefined) fail(`refused: ${pinnedRun.refused}`);
+const PLAIN_COMMAND = `node ${shellWord(process.argv[1])}`;
+
 const argv = process.argv.slice(2);
 const command = argv[0];
 const { positional, flags, packages } = parse(argv.slice(1));
-const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+const root = pinnedRun.pinned ? pinnedRoot() : mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+
+// `339`: a pinned run takes the worker-image lock outside the sandbox, in a folder a sandboxed session can write
+// (`.locks` under the project's workers cache folder): a link on its path would let a stale-lock takeover remove
+// another folder, so one refuses the run. A check by path: a swap after it is the accepted `310` race.
+if (pinnedRun.pinned) {
+  const lockDir = rt.workerLockDir(os.homedir(), root);
+  const link = skillLib.linkOnPath(os.homedir(), lockDir);
+  if (link)
+    fail(
+      `refused: ${command} (sandbox-exempt): the worker-image lock folder ${lockDir} has a link on its path (${link})`
+    );
+}
+
+// `339`: the main checkout of a pinned run, after refusing what the pinned form never does.
+function pinnedRoot() {
+  const real = (p) => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return null;
+    }
+  };
+  const main = real(pinnedRun.main);
+  const why = (text) => fail(`refused: ${command || "(no command)"} (sandbox-exempt): ${text}`);
+  if (!main || real(pinnedRun.checkout) !== main)
+    why("it runs only from the main checkout, never from a task worktree");
+  const rest = process.argv.slice(3);
+  if (command === "image") {
+    if (rest.length) why(`it takes no argument (${rest.join(" ")}); run ${PLAIN_COMMAND} image ... yourself for those`);
+  } else if (command === "prune") {
+    const extra = rest.filter((a) => a !== "--dry-run" && a !== "--json");
+    if (extra.length)
+      why(
+        `it takes only --dry-run and --json, not ${extra.join(" ")}${extra.includes("--build-cache") ? " (the build cache is shared by every project on this machine: the user prunes it)" : ""}`
+      );
+  } else why("only image and prune run in the sandbox-exempt form");
+  return main;
+}
+
+// `339`: the git runner `committedImageInputs` reads the default branch's commit with (in the main checkout).
+function gitIn(cwd, args) {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  return { ok: !r.error && r.status === 0, out: String(r.stdout || "").trim() };
+}
+
+// `339`: the image inputs committed on the default branch, or { ok: false, why } when the working tree's differ.
+function committedInputsOrWhy() {
+  return rt.committedImageInputs(gitIn, root, (rel) => {
+    try {
+      return fs.readFileSync(path.join(root, rel), "utf8");
+    } catch {
+      return null;
+    }
+  });
+}
+
+// `339`: why a pinned build cannot run here, or null. A pinned build runs outside the sandbox, so nothing it reads
+// or runs may sit in a folder a sandboxed session can write: the plugin and marketplace folders it copies into the
+// build context and docker's own config folder (its CLI plugins and credential helpers run).
+function pinnedBuildRefusal(spec) {
+  const checkouts = pinnedRun.checkouts();
+  const held = [];
+  const check = (what, p) => {
+    let real;
+    try {
+      real = fs.realpathSync(p);
+    } catch {
+      held.push(`${what} ${p} cannot be read`);
+      return;
+    }
+    const why = skillLib.writableHolder(real, checkouts, process.env);
+    if (why) held.push(`${what} ${p}: ${why}`);
+  };
+  for (const m of spec.marketplaces || []) if (m.dir) check(`the marketplace folder of ${m.name}`, m.dir);
+  for (const p of spec.plugins) check(`the plugin folder of ${p.id}`, p.installPath);
+  for (const m of spec.marketplaces || [])
+    if (m.fromCache && !spec.plugins.some((p) => p.id.endsWith(`@${m.name}`)))
+      held.push(`the marketplace ${m.name} has no installed plugin copy to make its folder from`);
+  if (process.env.DOCKER_CONFIG)
+    held.push(`DOCKER_CONFIG is set (${process.env.DOCKER_CONFIG}); the pinned build uses ~/.docker only`);
+  const dockerDir = path.join(os.homedir(), ".docker");
+  if (fs.existsSync(dockerDir)) check("docker's config folder", dockerDir);
+  return held.length ? held.join("; ") : null;
+}
+
+// `339`: a local-directory marketplace whose source folder a sandboxed session can write (this repository, for a
+// project that installs maestro from its own checkout) is never copied by the pinned build: its folder in the image
+// is made from the installed plugin copies instead (`fromCache`, `cacheMarketplaceJson`), the protected copies
+// `docker-merge` and `finish-worker` run from. Any other marketplace keeps its folder, and `pinnedBuildRefusal`
+// refuses it when a session can write it. The image tag is unchanged: a marketplace's content is no tag input.
+function withCacheMarketplaces(spec) {
+  const checkouts = pinnedRun.checkouts();
+  const marketplaces = (spec.marketplaces || []).map((m) => {
+    const source = m.entry && m.entry.source;
+    if (!m.dir || !source || typeof source !== "object" || source.source !== "directory") return m;
+    let real;
+    try {
+      real = fs.realpathSync(m.dir);
+    } catch {
+      return m;
+    }
+    return skillLib.writableHolder(real, checkouts, process.env) ? { ...m, dir: null, fromCache: true } : m;
+  });
+  return { ...spec, marketplaces };
+}
+
+// `339`: the pinned build's context folder, outside every folder a sandboxed session can write (the merge preview's
+// rule, `makeScratchObjects`), so nobody can change the Dockerfile between its writing and docker's read.
+function pinnedBuildContext() {
+  const darwin = skillLib.darwinScratchParents((file, args) => {
+    const r = spawnSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return r.error || r.status !== 0 ? null : String(r.stdout);
+  });
+  const made = skillLib.makeScratchObjects(pinnedRun.checkouts(), process.env, darwin, "maestro-worker-image-");
+  if (made.dir === undefined)
+    fail(
+      `refused: image (sandbox-exempt): the build context needs a folder no sandboxed session can write: ${made.refused}. Run it on the host instead: ! ${PLAIN_COMMAND} image`
+    );
+  return made.dir;
+}
+
+// `339`: the line a refusal or a missing image names for the build: the pinned form when the exclusion is in effect
+// (the epic manager runs it itself), else its `!` form.
+function imageBuildCommand() {
+  // `339`: the pinned form only when its exclusion is in effect (the manager runs it itself); otherwise the user's
+  // own plain form, unchanged, which reads the working tree as before.
+  try {
+    const entry = skillLib.excludedCommandText(root, "worker-image");
+    if (entry.text && entry.inEffect) return entry.text;
+  } catch {
+    // fall through to the plain form
+  }
+  return "node .claude/scripts/maestro-worker-runtime.cjs image";
+}
 
 // `217`: async only so a `run` can watch the worker while docker runs.
 (async () => {
   try {
     switch (command) {
       case "image": {
+        // `339`: a pinned build uses only the image inputs committed on the default branch, and refuses when the
+        // working tree's differ (recorded in the `workers-and-landing` skill), naming the plain `!` form.
+        let committed = null;
+        if (pinnedRun.pinned) {
+          committed = committedInputsOrWhy();
+          if (!committed.ok)
+            fail(
+              `refused: image (sandbox-exempt): ${committed.why}. To build from the working tree instead, run it on the host: ! ${PLAIN_COMMAND} image`
+            );
+        }
         let spec;
         try {
-          spec = specFor(root, packages);
+          spec = specFor(root, packages, committed);
         } catch (err) {
           fail(err.message);
+        }
+        if (pinnedRun.pinned) {
+          spec = withCacheMarketplaces(spec);
+          const held = pinnedBuildRefusal(spec);
+          if (held)
+            fail(
+              `refused: image (sandbox-exempt): ${held}. A sandboxed session could change what this build reads; run it on the host instead: ! ${PLAIN_COMMAND} image`
+            );
         }
         const tag = rt.imageTag(spec);
         if (flags["print-tag"]) {
@@ -620,7 +852,9 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
             );
             return;
           }
-          const ctx = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-worker-image-"));
+          const ctx = pinnedRun.pinned
+            ? pinnedBuildContext()
+            : fs.mkdtempSync(path.join(os.tmpdir(), "maestro-worker-image-"));
           try {
             rt.writeBuildContext(ctx, spec, { trackedFiles: gitTrackedFiles });
             process.stdout.write(`building maestro worker image ${tag}\n`);
@@ -658,7 +892,7 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
           }
           process.exitCode = buildExit;
           process.stdout.write(
-            `the Docker build cache is shared by every project on this machine and was not pruned; to clear it: node ${process.argv[1]} prune --build-cache\n`
+            `the Docker build cache is shared by every project on this machine and was not pruned; to clear it: ${pinnedRun.pinned ? "! " : ""}${PLAIN_COMMAND} prune --build-cache\n`
           );
         }
         break;
@@ -764,7 +998,9 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
         requireDocker();
         const spec = specFor(root, []);
         const tag = rt.imageTag(spec);
-        if (!imageExists(tag)) fail(rt.missingImageMessage(tag, newestLabelledImage(tag), rt.imageTagInputs(spec)));
+        // `339`: the refusal names the build line the epic manager runs itself (the pinned form when it is in effect).
+        if (!imageExists(tag))
+          fail(rt.missingImageMessage(tag, newestLabelledImage(tag), rt.imageTagInputs(spec), imageBuildCommand()));
 
         // `176`: refuse an image that lacks a plugin the host session has enabled, instead of a worker
         // that stops mid-run on a missing agent. Shell-only: nothing of claude runs.
@@ -775,7 +1011,7 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
         if (probe.error || probe.status !== 0)
           fail(`cannot check the plugins in image ${tag}: ${String(probe.stderr || probe.error).trim()}`);
         const lacking = rt.parseProbeOutput(String(probe.stdout));
-        if (lacking.length) fail(rt.missingPluginMessage(tag, lacking));
+        if (lacking.length) fail(rt.missingPluginMessage(tag, lacking, imageBuildCommand()));
 
         const worktreePath = rt.worktreeMountPath(root, taskRel);
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-worker-"));
