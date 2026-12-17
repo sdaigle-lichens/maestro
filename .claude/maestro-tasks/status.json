@@ -2321,7 +2321,7 @@
     "unmerged": true
   },
   "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
       "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md"
@@ -2332,6 +2332,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c97236da164dc318e1dd604981434bffcd954881",
+      "at": "2026-12-17T15:57:19.356Z"
+    }
   }
 }
