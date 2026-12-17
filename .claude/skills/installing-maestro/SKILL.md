@@ -196,7 +196,7 @@ refuses cleanly. Both write nothing; only the shape differs.
 
 Supporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by
 `plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync, and `278`'s `syncOrchestratorDescription` and `PRIOR_ORCHESTRATOR_DESCRIPTIONS`), `render.ts` (the
-HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`
+HANDOFFS list), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`
 (`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of
 `decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,
 `test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,

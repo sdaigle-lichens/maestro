@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "MaestroConfigV3 in .claude/maestro.json: the slice-merge rule that keeps one page's save from clobbering another's, read-before-write, machine-owned fields, and state kept elsewhere. Use when adding a config field, when a saved change vanished, or to ask which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.31"
-  last-update: adcdbb4c424b6d28147c5d84825c32c898c13a2e
+  version: "2.32"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Maestro config model (v3)
@@ -154,7 +154,7 @@ The card keeps its own channels; the hook adds no contract.
 | `src/renderer/src/components/external-change-banner.tsx` | On `/workflows`: the file changed on disk while the canvas holds unsaved edits — Reload from disk / Keep mine. |
 | `src/core/config-validate.ts` | `duplicateAgentTypes`, `validateConfig` — reports collisions across placed instances, never repairs.                                                                                                           |
 | `src/core/save.ts`            | `saveConfig` — merge, write, re-render the orchestrator, apply rules.                                                                                                                                          |
-| `src/core/render.ts`          | Renders the orchestrator's handoff table from the config.                                                                                                                                                      |
+| `src/core/render.ts`          | Renders the orchestrator's HANDOFFS list from the config.                                                                                                                                                      |
 | `src/core/success-path.ts`    | Derives the agent→skill success path a workflow describes.                                                                                                                                                     |
 | `src/core/skill-ref-report.ts` | `skillRefReport` — the IPC-facing dangling-skill report over `findStaleSkillRefs`; advisory, never repairs (see `workflow-view`).                                                                              |
 | `src/renderer/src/utils/settings-slice.tsx` | `useSettingsSlice` (`313`) — the load, draft, dirty and save sequence every `/maestro` settings card shares. |

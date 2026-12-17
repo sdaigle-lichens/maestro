@@ -75,8 +75,7 @@ describe("save against a really-installed project", () => {
     });
 
     const table = extractRegion(fs.readFileSync(orchestratorSkillPath(root), "utf8"), "HANDOFFS");
-    expect(table).toContain("| Workflow | Success path |");
-    expect(table).toContain("| default | @backend → manager review → @test → @reviewer → @scribe |");
+    expect(table).toContain("- default: @backend → manager review → @test → @reviewer → @scribe");
   });
 
   it("leaves the rest of the installed skill untouched", async () => {
