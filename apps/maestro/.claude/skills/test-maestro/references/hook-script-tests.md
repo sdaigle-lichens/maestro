@@ -29,7 +29,7 @@ entry) points `HOME`/`USERPROFILE` at a temp dir and deletes `CLAUDE_CODE_SESSIO
 module computes an `os.homedir()` default, and `test/helpers/env.ts`'s `pinnedEnv(home, extra)`
 builds a spawned process's env the same way. Use `pinnedEnv` rather than spreading `process.env`.
 `220`: `pinnedEnv` also deletes `CLAUDE_CODE_CHILD_SESSION`, `CLAUDE_PROJECT_DIR` and every `MAESTRO_WORKER_*`
-unless the test passes them in `extra`, and sets a fixed git identity (`TEST_GIT_IDENTITY`) so commits do not
+unless the test passes them in `extra`, and `MAESTRO_APPROVALS_DIR` (`329`: a Docker worker sets it, so an inherited one moved the guards' approvals folder out of the test's HOME), and sets a fixed git identity (`TEST_GIT_IDENTITY`) so commits do not
 read the host's `GIT_AUTHOR_*`/`GIT_COMMITTER_*`. `setup-isolation.ts` clears the same variables from `process.env`.
 Without the setup file, the first-install seed in `installRuntime` read the developer's real
 `~/.claude` and 24 install/uninstall/discovery tests failed in the sandbox.

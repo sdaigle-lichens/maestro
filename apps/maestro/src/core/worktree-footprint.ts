@@ -206,10 +206,34 @@ function confirmFd(root: string, p: string, fd: number): void {
 }
 
 /**
+ * Refuse unless the file `fd` (opened no-follow as `at(name)` inside its confirmed folder) is still that
+ * folder's entry `name`, and the folder is still where it was confirmed. `329`: on Linux the file is NOT
+ * confirmed by its own `/proc/self/fd` path: Docker Desktop's macOS file sharing (virtiofs under `fakeowner`)
+ * names a file just CREATED through the bind mount by its backing path (`/run/host_virtiofs/...`), so every
+ * new file a Docker prepare made was refused as "a symlink" and the worktree reported NOT ready. Instead the
+ * pinned folder is confirmed again (`recheck`: a folder renamed away after its first check, so the file now
+ * sits outside the worktree, is refused as before) and the entry's identity (device and inode, read with
+ * `lstat` through the pinned folder) must be the descriptor's.
+ */
+function confirmEntryFd(
+  root: string,
+  file: string,
+  fd: number,
+  open: fs.Stats,
+  at: (name: string) => string,
+  recheck: () => void
+): void {
+  if (!procFd()) return confirmFd(root, file, fd);
+  recheck();
+  const now = fs.lstatSync(at(path.basename(file)), { throwIfNoEntry: false });
+  if (!now || !now.isFile() || now.dev !== open.dev || now.ino !== open.ino) throw new WorktreeLinkRefusal(file);
+}
+
+/**
  * Run `act` with the folder `dir` (the worktree or a folder below it) open and confirmed; `at(name)` is
  * the path of its entry `name` through the open folder. A link at `dir` or above it is refused.
  */
-function inFolder<T>(root: string, dir: string, act: (at: (name: string) => string) => T): T {
+function inFolder<T>(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T {
   refuseLinkOnTheWay(root, dir);
   let fd: number;
   try {
@@ -225,7 +249,9 @@ function inFolder<T>(root: string, dir: string, act: (at: (name: string) => stri
     confirmFd(root, dir, fd);
     if (afterFolderCheck) afterFolderCheck(dir);
     const pinned = fd;
-    return act(procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => path.join(dir, name));
+    return act(procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => path.join(dir, name), () =>
+      confirmFd(root, dir, pinned)
+    );
   } finally {
     fs.closeSync(fd);
   }
@@ -233,7 +259,7 @@ function inFolder<T>(root: string, dir: string, act: (at: (name: string) => stri
 
 /** Open `file` (below `root`) through its confirmed folder: a regular file with one link, or a refusal. */
 function openConfirmed(root: string, file: string, flags: number): number {
-  return inFolder(root, path.dirname(file), (at) => {
+  return inFolder(root, path.dirname(file), (at, recheck) => {
     let fd: number;
     try {
       fd = fs.openSync(at(path.basename(file)), flags | (fs.constants.O_NOFOLLOW ?? 0), 0o644);
@@ -246,7 +272,7 @@ function openConfirmed(root: string, file: string, flags: number): number {
       // A hard link would let the write (or read) reach a file outside the worktree just as a symlink does.
       if (!st.isFile()) throw new WorktreeLinkRefusal(file, "not a regular file");
       if (st.nlink > 1) throw new WorktreeLinkRefusal(file, "a hard link");
-      confirmFd(root, file, fd);
+      confirmEntryFd(root, file, fd, st, at, recheck);
       return fd;
     } catch (err) {
       fs.closeSync(fd);

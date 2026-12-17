@@ -65,6 +65,9 @@ export {
   installCommandFor,
   workerInstallArgs,
   workerPrepareArgs,
+  // `329`: a prepare step that reported its worktree NOT ready stops the launch.
+  prepareNotReadyReason,
+  prepareRefusalMessage,
   CONTAINER_PNPM_STORE,
   JUST_NPM_PACKAGE,
   mountArg,

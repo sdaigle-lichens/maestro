@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.15"
-  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
+  version: "2.16"
+  last-update: 59cf8906a023d2d01f0a80038dfc21c4dc59e01f
 ---
 
 # Guard design
@@ -86,7 +86,7 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 
 Prepare (`worker-worktree`) runs unsandboxed and writes, copies and removes inside an existing worktree a worker may have changed. A per-component check followed by an act by path is a time-of-check/time-of-use race: a worker swaps a parent folder for a link between the two. The rule:
 
-- **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree.
+- **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree. A file is confirmed by re-checking its pinned folder and comparing the entry's device and inode with the descriptor's, not by the file's own `/proc/self/fd` readlink: Docker Desktop's virtiofs names a file it just created by its backing path (`/run/host_virtiofs/...`), so that readlink refused every new file a Docker prepare made (`329`).
 - **Remove a single file or link with `unlink`, never `fs.rmSync`** (`317`). The macOS host's Node threw EISDIR on `rmSync` of a symlink to a folder, so `unlinkEntry` (`worktree-footprint.ts`) uses `fs.unlinkSync`, which never follows a link.
 - **Refuse hard links.** A file must have one link (`nlink === 1`), or a worker can write through a second name.
 - **Copies are exclusive.** `O_EXCL` on every copy, so an existing target is never followed or overwritten.
