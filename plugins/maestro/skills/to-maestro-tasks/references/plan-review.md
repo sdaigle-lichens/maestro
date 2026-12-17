@@ -10,9 +10,9 @@ An independent cold read of a plan by the `plan-reviewer` agent, with the user a
 | One large epic (its expansion holds more than three tasks) | not run | opt-in: offer it once, as one line in the Step 3 quiz |
 | A deferred epic expanded in a later session | already had Gate 1 when it was planned | opt-in: offer it once, as one line in the Step 3 quiz |
 | A batch added to an epic that already has ready or running tasks | not run | automatic, whatever the batch's size |
-| An ordinary run (no epic) | never | never offered |
+| An ordinary run (no epic) | never | never offered (nor the plan view) |
 
-A batch added to an epic with no ready or running task follows the rows above. An ordinary run outside an epic gets no review, no review prompt and no plan-view offer. The user can still ask for a review on a plan of any size (see "Additional reviews").
+A batch added to an epic with no ready or running task follows the rows above. The user can still ask for a review on a plan of any size (see "Additional reviews").
 
 ## Equal footing
 
@@ -21,12 +21,12 @@ A batch added to an epic with no ready or running task follows the rows above. A
   1. the user's original request, **verbatim** (keep it from the start of the run for this);
   2. the source spec: the files' paths, or the text itself when it was pasted in chat. A document the user wrote or approved counts as spec; your own notes and the start skills' summaries do not;
   3. the user's answers to the planner's questions, each as `Q:` (your question, verbatim) then `A:` (the answer, verbatim).
-- **For a batch added to an epic with ready or running tasks, also** the file paths of those other tasks, so the reviewer reads them itself; no summary of them. They are what it compares the drafts with.
+- **For a batch added to an epic with ready or running tasks, also** the file paths of those tasks (no summary), so the reviewer reads and compares the drafts with them itself.
 - **Never** the planner's reasoning, a paraphrase of any input, or the draft.
 
 ## The blind sketch
 
-The first message asks only for the reviewer's own outline and main risks. Show the sketch to the user verbatim, labelled as the reviewer's, before the reviewer sees the draft. Keep the reviewer's agent ID or name: every later turn goes to the same agent.
+The first message asks only for the reviewer's own outline and main risks. Show it to the user verbatim, labelled as the reviewer's, before the reviewer sees the draft. Keep the reviewer's agent ID or name: every later turn goes to it.
 
 ## Gate 1 and Gate 2
 

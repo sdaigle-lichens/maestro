@@ -1,11 +1,11 @@
 ---
 name: manage-marketplace
-description: "Reference for managing Claude Code plugins and marketplaces: install, update, remove plugins; add, update, remove marketplaces. Use when the user asks how to install a plugin, remove a marketplace, update plugins, or manage their Claude Code plugin setup."
+description: "Reference for installing, adding, updating and removing Claude Code plugins and marketplaces. Use when the user asks how to install, add, update or remove a plugin or marketplace, or how to manage their plugin setup."
 ---
 
 # Manage Marketplace
 
-Reference guide for Claude Code plugin and marketplace management. All commands work both in the terminal (`claude plugin ...`) and inside a Claude Code session (`/plugin ...`).
+Every command works in the terminal (`claude plugin ...`) and inside a Claude Code session (`/plugin ...`).
 
 ## Plugins
 
@@ -40,8 +40,8 @@ Disabled plugins keep their files but are not loaded by Claude Code.
 
 ### Update
 
-Always include the marketplace name — omitting it will fail with "plugin not found": `claude plugin update <plugin>@<marketplace>`.
-A restart is required to apply the update.
+Always include the marketplace name — without it the update fails with "plugin not found": `claude plugin update <plugin>@<marketplace>`.
+Restart to apply the update.
 
 ### Remove
 
@@ -59,7 +59,7 @@ claude plugin prune
 
 ## Marketplaces
 
-A marketplace is a catalog of plugins identified by a `.claude-plugin/marketplace.json` at its root. Registering a marketplace does **not** install anything — it just makes its plugins discoverable.
+A marketplace is a catalog of plugins identified by a `.claude-plugin/marketplace.json` at its root. Registering one does **not** install anything; it only makes its plugins discoverable.
 
 ### Add
 

@@ -1,6 +1,6 @@
 ---
 name: maestro-help
-description: "Answer questions about the Maestro desktop app itself (opening a project, the workflows canvas, rules, the session pane and log, the tools dashboard, the Create flows, runtime install). For general Claude Code questions (plugins, skills, subagents, hooks, marketplaces, rules, MCP, memory, CLI commands) fetch the official Anthropic docs instead of reading a local folder — this repo doesn't ship its own copy. Use when the user asks how something works, wants to understand a concept, or needs guidance on any Maestro or Claude Code tooling topic."
+description: "Answers questions about the Maestro desktop app (projects, workflows canvas, rules, session pane and log, tools dashboard, Create flows, runtime install) and sends general Claude Code questions to the official docs. Use when the user asks how Maestro or its Claude Code tooling works."
 ---
 
 # Maestro Help

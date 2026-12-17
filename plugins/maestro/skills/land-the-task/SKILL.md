@@ -1,6 +1,6 @@
 ---
 name: land-the-task
-description: "Lands a finished Maestro task in order: commits the work on the task branch (task-NNN) with the user's approval, brings in the default branch (in an epic through the merge turn, otherwise by a rebase), applies the project's version-bump rule where it has one, rebuilds generated files, runs the full verification, reports to the epic with the commit SHA, switches the main checkout back to the default branch, and merges only after the user approves. Calls the guarded maestro-task-status.cjs and maestro-epic.cjs scripts, and hands the user the exact `!` command for any git step the sandbox blocks. Use as a project's /maestro landing skill (landing_skill), or when the user asks to commit, land, finish or merge a done task."
+description: "Lands a finished Maestro task: commits on the task branch with the user's approval, brings in the default branch, applies the version rule, regenerates, verifies, reports to the epic, and merges only after the user approves. Use as a project's /maestro landing skill (landing_skill), or when the user asks to commit, land, finish or merge a done task."
 ---
 
 # Land the task

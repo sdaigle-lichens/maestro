@@ -34,7 +34,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { sha256 } from "./shared-stamp.js";
-import { syncManagedRegions } from "./skill-regions.js";
+import { syncManagedRegions, syncOrchestratorDescription } from "./skill-regions.js";
 import { orchestratorSkillPath } from "./render.js";
 import { maestroJsonPath, readConfig, readJsonSafe, writeConfig, writeRuntimeVersion } from "./config.js";
 import { compareRuntimeVersions, runtimeNeedsRefresh } from "./runtime-version.js";
@@ -787,7 +787,9 @@ export function projectPath(projectRoot: string, dest: string): string {
 /**
  * Install / refresh the orchestrator skill. Unchanged from the legacy script:
  *   absent            → the template, copied whole
- *   has the markers   → plugin-owned regions re-synced, the rendered HANDOFFS body preserved
+ *   has the markers   → plugin-owned regions re-synced, the rendered HANDOFFS body preserved, and
+ *                       the frontmatter description moved forward when it still equals a known
+ *                       earlier template description (a hand-edited one is kept, `278`)
  *   predates them     → backed up to SKILL.md.bak and replaced (nothing can locate the regions)
  */
 export function installOrchestratorSkill(
@@ -802,7 +804,7 @@ export function installOrchestratorSkill(
   }
 
   const installed = fs.readFileSync(destPath, "utf8");
-  const { text, synced, missing } = syncManagedRegions(installed, template);
+  const { text: regionsSynced, synced, missing } = syncManagedRegions(installed, template);
 
   if (missing.length > 0) {
     const backup = `${destPath}.bak`;
@@ -811,6 +813,7 @@ export function installOrchestratorSkill(
     return { action: "migrated", regions: [], backup };
   }
 
+  const { text } = syncOrchestratorDescription(regionsSynced, template);
   if (text === installed) return { action: "unchanged", regions: [], backup: null };
   fs.writeFileSync(destPath, text);
   return { action: "synced", regions: synced, backup: null };
@@ -938,7 +941,8 @@ export async function installStatus(projectRoot: string, pluginRoot?: string): P
     const template = fs.readFileSync(path.join(root, "templates", "maestro", "SKILL.md"), "utf8");
     const sync = syncManagedRegions(installed, template);
     // A pre-managed-regions install (missing markers) is out of date too — installing migrates it.
-    skillOutOfDate = sync.missing.length > 0 || sync.text !== installed;
+    // So is a description an install would move forward (`278`).
+    skillOutOfDate = sync.missing.length > 0 || syncOrchestratorDescription(sync.text, template).text !== installed;
   }
 
   const settingsPath = settingsPathFor(projectRoot);
