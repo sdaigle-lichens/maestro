@@ -2331,7 +2331,11 @@
       "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "5aba55f51ae0575cd47251866c9999e6941226c7",
+      "at": "2026-12-17T17:19:14.560Z"
+    }
   },
   "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md": {
     "status": "done",
