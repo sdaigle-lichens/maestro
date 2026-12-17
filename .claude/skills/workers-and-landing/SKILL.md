@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.21"
-  last-update: 5861f6ca9615b094fac068084fe5a3e30b228d5b
+  version: "3.22"
+  last-update: b2b4cc43145a5e10dee237972ef6fd0e28d1661f
 ---
 
 # Workers and landing
@@ -88,6 +88,9 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   an approval.
 - **Only the manager session's question hook records a user approval.** The epic CLI writes `manager`
   records and refuses anything on the escalation list.
+- **The manager answers design and confidence questions, never by approval (`250`).** A covered worker's
+  design-option or confidence-check question is answered from its written proposal, `EPIC.md`, the ticket
+  and the siblings (`answer` record). That answer is not an approval; the user-only list still goes to the user first.
 - **The token's value never reaches a log, an argument list or the app.** Only `readWorkerToken` returns
   it; `docker run` gets it through the environment. `worker-readiness.ts` only checks that the file exists.
 - **A worker secret's value never reaches an argument list, a message or the app (`285`).** The env file

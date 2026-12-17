@@ -36,7 +36,10 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
   escalate to the user, never approve alone:** a red, partial or unreported
   suite at any stop (left to the landing is none of these), a scope change or epic-decision conflict, a push or any outward-facing or
   destructive git operation, a change to agents, skills, workflows, rules or settings, a security
-  finding, a second redirect on the same ticket. For these run `maestro-epic.cjs approval-escalate
+  finding, a security trade-off (anything that lets a worker bypass or weaken one of its own guards
+  or stops), a second redirect on the same ticket. This list is the **user-only list**: it always
+  wins, including over the design and confidence decisions you otherwise make (**A worker's
+  question**). For these run `maestro-epic.cjs approval-escalate
   --task <t> --stop <s> --commit <sha> --reason <reason>`, then ask the user with `AskUserQuestion`
   using the question it prints (it carries an `approval-escalation:` marker) and options starting
   `Approve` / `Reject`; a hook records the user's answer and tells this session whether it did.
@@ -782,12 +785,19 @@ refuses it): a confidence-check clarification or stop, a design-check question, 
 label, a `blocked` verdict, any "ask the user". Read the entry's question file, never code.
 
 1. **Answer from what you have:** `EPIC.md` decisions and goal, the ticket, the sibling tickets and their
-   reports. Never decide an implementation the ticket leaves to the worker's agents. For a `blocked`
-   verdict, say whether it can be resolved by a rerun or a step on the host, or hand the user the
-   exact step (the worker cannot reach the user).
-2. **Escalate to the user only** for the existing escalation reasons (**Rules that never bend**) or when
-   the question is not settled by the epic's decisions, the ticket or the sibling results. Ask the user in
-   this session, then relay the answer. Do not guess to avoid asking.
+   reports. **Design and confidence decisions are yours:** choosing among the design options a worker
+   presents (a design-check question or a design-approval stop) and answering a confidence-check
+   clarification. Decide them only from the worker's written proposal (its options, the alternatives
+   it rejected and their trade-offs), `EPIC.md`, the ticket and the sibling tickets, never from code;
+   a proposal too thin to choose from gets an answer asking for the missing options or trade-offs.
+   You choose among the options presented; you never write the implementation yourself. A ticket
+   criterion saying "the user approves" at a design stop is met by your recorded answer, unless the
+   stop falls in the user-only list. For a `blocked` verdict, say whether it can be resolved by a
+   rerun or a step on the host, or hand the user the exact step (the worker cannot reach the user).
+2. **Escalate to the user only** for the user-only list (**Rules that never bend**), which always wins
+   over step 1, or when the question is not settled by the proposal, the epic's decisions, the ticket
+   or the sibling results. Ask the user in this session, then relay the answer. Do not guess to avoid
+   asking.
 3. **Record it:** write the answer text to a file and run
    `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" answer --task <task.md> --file <answer file>`
    (`--id qNNN` for an older one). It logs the answer, writes it into the task file's `## Manager answers`
@@ -802,8 +812,10 @@ label, a `blocked` verdict, any "ask the user". Read the entry's question file, 
 A worker at a `manager review` step sends one line: `manager review m004 (round 2) for 087-... is in
 <file>`. `show` and `reports` list every request still waiting for a verdict, with its round and the
 ticket's redirect count. You review **direction only**: is the ticket heading where the epic needs
-it? You manage; you **never read code or diffs and never decide the implementation**. Correctness,
-style, tests, lint and commits are the test and reviewer steps' job and acceptance is the user's.
+it? You manage; you **never read code or diffs and never write or correct the implementation**. The
+design and confidence decisions a worker sends as a question are yours, from its written proposal
+(**A worker's question**); a review is not where you make them. Correctness, style, tests, lint and
+commits are the test and reviewer steps' job and acceptance is the user's.
 
 **Direction lives in the ticket.** A ticket written in line with the epic should already hint at the
 right direction. When it needs more, you add that direction to the task file: what to aim for, never
@@ -835,14 +847,16 @@ direction added to the task file.
      the task file first, then send a note: what is off course against which decision or sibling, and
      what to aim for instead. The worker fixes the work and asks again, stating the round and how
      each point was addressed.
-   - **escalate:** the decision is the user's (scope, a conflict between decisions, a trade-off). Say
+   - **escalate:** the decision is the user's (scope, a conflict between decisions, anything on the
+     user-only list). Say
      what they must decide; the worker runs a human review with your note.
 3. **Reply to the worker** (a containerized one by pane, with the marker) with one message: the printed verdict, then the note, repeating the
    direction you added to the task file (a worker in a worktree may not see your edit). **Never
    comment on code**: no fixes, style or correctness remarks, and no `for @reviewer:` notes.
-4. **Worker questions.** Answer only direction questions, from the ticket and the epic. Anything else
-   (how to implement, which approach, whether code is correct) goes to the reviewer or the user; you
-   never pick an implementation.
+4. **Worker questions.** In a brief, answer direction questions from the ticket and the epic. A
+   choice among design options goes through **A worker's question** (decided from the written
+   proposal, the user-only list always winning); whether code is correct goes to the reviewer. You
+   never read code to answer either.
 
 A manager's on-track verdict continues the success path only. It is never the user's approval for
 commit, merge, push, or agent/skill/workflow changes.
