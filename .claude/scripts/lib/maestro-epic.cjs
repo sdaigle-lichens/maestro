@@ -1250,10 +1250,19 @@ function unprotectedCommandText(id, projectDir) {
     return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/${shape.script} ${shellWord(projectDir)}`;
   return `! node ${shellWord(file)} ${shape.pinned(shellWord(projectDir))}`;
 }
+var WORKER_RUNS_ITSELF = ["worktree", "freeform-check"];
+function workerRunsItself(projectDir, id, env) {
+  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  const main = realPathOr(projectDir);
+  const file = import_node_path11.default.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
+  return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
+}
 function protectedCommandWithWhy(projectDir, id, args = "", opts = {}) {
   let text2;
   let why = null;
   try {
+    const own = workerRunsItself(projectDir, id, opts.env ?? process.env);
+    if (own !== null) return { text: args ? `${own} ${args}` : own, why: null };
     const found = excludedCommandText(projectDir, id, opts);
     if (found.text === null) why = found.why;
     text2 = found.text ?? unprotectedCommandText(id, projectDir);

@@ -515,7 +515,28 @@ export function protectedScriptOr(
 }
 
 /**
- * The command a session or the user runs for `id`, with `args` appended: the protected copy's command
+ * `324`: the ids a Docker worker runs itself. Its own worktree check and the freeform check act only on the
+ * worker's checkout; every other id (an approval, a host step) stays the text printed on the host.
+ */
+const WORKER_RUNS_ITSELF: readonly PrintableId[] = ["worktree", "freeform-check"];
+
+/**
+ * `324`: in a Docker worker (`MAESTRO_WORKER_RUNTIME=docker`), the plain command (no `! `) for `worktree` and
+ * `freeform-check`: the main checkout's own `.claude/scripts` copy (the project runtime's version, not the
+ * image's plugin), pinned with `--project <main>`. The container's sandbox is off and the host's exclusion list
+ * never names the image's plugin path, so the host form would always be a `! ` line the user cannot run for
+ * the worker. Null for every other id and outside a Docker worker.
+ */
+function workerRunsItself(projectDir: string, id: PrintableId, env: Env): string | null {
+  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  const main = realPathOr(projectDir);
+  const file = path.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
+  return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
+}
+
+/**
+ * The command a session or the user runs for `id`, with `args` appended: in a Docker worker, `worktree` and
+ * `freeform-check` run the project copy (`workerRunsItself`); otherwise the protected copy's command
  * (`excludedCommandText`), else the project copy's, which runs only with `!`. Never throws.
  */
 export function protectedCommandFor(projectDir: string, id: PrintableId, args = "", opts: { env?: Env } = {}): string {
@@ -536,6 +557,8 @@ export function protectedCommandWithWhy(
   let text: string;
   let why: string | null = null;
   try {
+    const own = workerRunsItself(projectDir, id, opts.env ?? process.env);
+    if (own !== null) return { text: args ? `${own} ${args}` : own, why: null };
     const found = excludedCommandText(projectDir, id, opts);
     if (found.text === null) why = found.why;
     text = found.text ?? unprotectedCommandText(id, projectDir);
