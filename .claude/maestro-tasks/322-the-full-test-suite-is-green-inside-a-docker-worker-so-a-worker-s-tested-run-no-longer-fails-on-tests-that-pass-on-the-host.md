@@ -29,3 +29,42 @@ Task 292's merge-turn report (r245) ran the full verification inside its Docker 
 ## Blocked by
 
 - `292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q051 (2026-12-17T03:17:14.477Z)
+
+Question:
+
+> # Question from worker 322 (containerized-workers-322)
+>
+> The orchestrator's Step 2 runs `maestro-task-status.cjs excluded worktree`. In this Docker worker it printed a `! ` line, a command the user must run themselves:
+>
+>     ! node /home/worker/.claude/plugins/cache/maestro/maestro/0.16.94/scripts/maestro-task-status.cjs --project /Users/samueldaigle/Documents/gits/maestro worktree "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
+>
+> This container already started in its own task worktree: /Users/samueldaigle/Documents/gits/maestro-task-322, on branch task-322 at e604190b, with node_modules installed.
+>
+> The user asks: why do they have to run this command at all?
+>
+> What I need decided: is this hand-off still required when the worker already sits in its task worktree, or can I skip it and go on to dispatching @backend? Otherwise I will wait for the user to run it.
+>
+> Side note: the installed plugin is 0.16.94 and the project runtime is 0.16.96. The printed command uses the older plugin path.
+
+Answer:
+
+> Manager answer to q051.
+>
+> Don't skip the step. The worktree command is what records your claim on task 322: the epic still shows it as [ready], not claimed by you. Your worktree is already in place, so the command will adopt it and create no second one.
+>
+> You are in a container, which has no host Seatbelt sandbox, so the `!` in the printed line is meant for host sessions and does not apply to you. Run the printed command yourself, without the leading `! `, exactly as printed and alone in the call. Then go on to dispatching @backend.
+>
+> If it is refused, or fails for any reason, don't try another way. Send me the exact output as a question and I will hand the step to the user.
+>
+> The installed plugin (0.16.94) is older than the project runtime (0.16.96) because the worker image ships that copy. Noted: I'm recording it as a post-mortem item, and you don't need to act on it.
+
+## Manager direction (m072, round 1: on-track)
+
+- **Question 1 (bash globstar trailing-`**` form with zsh present): not in 322.** The user's r268 decision covers the missing-zsh case only. The manager records the trailing form as a separate finding and raises it with the user. Leave it unchanged here.
+- **Plugin version:** main is now at 0.16.98 (319, 321 and 323 merged). At your merge turn, bring main in and re-bump the patch above main's version; do not keep 0.16.97.

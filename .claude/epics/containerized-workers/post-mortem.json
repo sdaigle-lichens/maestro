@@ -713,6 +713,21 @@
       "topic": "excluded prints host-only ! line in container",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p053",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T13:32:33.510Z",
+      "description": "close-worker refused to close Docker worker 322's pane: the host launch-record folder under the user's maestro config exists but the manager's sandbox cannot read it, so the user had to stop the session by hand",
+      "evidence": "close-worker containerized-workers containerized-workers-322, after merge ae5329ea",
+      "topic": "close-worker-launch-record-unreadable",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-17T13:33:58.862Z",
+      "decision_note": "ticket 327"
     }
   ]
 }
