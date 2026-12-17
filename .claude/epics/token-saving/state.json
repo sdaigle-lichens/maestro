@@ -484,15 +484,47 @@
       "file": "inbox/r019-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
       "at": "2026-12-17T22:32:59.148Z",
       "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r020",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r020-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:33:22.244Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r020",
+      "file": "inbox/r020-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:33:57.680Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q004",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/q004-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "source": ".claude/maestro-tasks/notes/336-refresh-runtime-question.md",
+      "at": "2026-12-17T22:34:34.612Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "report",
+      "id": "r021",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r021-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:36:38.110Z",
+      "from": "token-saving-334"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
-    "base": "70ed6f8ccb9f631eb7e7c29744bdb865a88e0bf8",
-    "at": "2026-12-17T22:05:32.372Z"
+    "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+    "base": "50fdfce043e92869a0e5886422123f8351f30383",
+    "at": "2026-12-17T22:33:15.511Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -506,6 +538,12 @@
       "base": "70ed6f8ccb9f631eb7e7c29744bdb865a88e0bf8",
       "result": "green",
       "at": "2026-12-17T22:27:37.406Z"
+    },
+    "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md": {
+      "commit": "0309985db2085436452c8c46a4a5b147f1f0d4d0",
+      "base": "50fdfce043e92869a0e5886422123f8351f30383",
+      "result": "green",
+      "at": "2026-12-17T22:36:25.264Z"
     }
   }
 }
