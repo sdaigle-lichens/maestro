@@ -109,7 +109,7 @@ through that epic's inbox, never through a message alone.
   recorded and the note waits for a resumed manager.
 - `ack` takes `rNNN` and `nNNN`, or (`171`) a handle (`r009-167`) or file name; `show`/`reports` list unacknowledged reports and notes together,
   oldest first (`unacknowledgedReports` returns both, typed `EpicInboxEntry`).
-- `250`: a covered Docker worker's non-approval question goes to its manager. `question --task <t> --file <f>` writes `inbox/qNNN-<task>.md` and a `question` log entry (`{id, task, file, source?, at, from?}`); `show`/`reports` list it with the other inbox entries and `ack` refuses it. `answer --task <t> --file <f> [--id <qNNN>]` logs an `answer` entry (`{id, task, text, at, by?}`), writes `.answers/<id>-<task>.json` and adds the text to the task file's `## Manager answers` section. `answer-check --task <t>` prints the recorded answer (exit 3 while waiting, 4 when no question exists). An answer is never an approval. Types: `EpicQuestionEntry`, `EpicAnswerEntry` in `epics.ts`.
+- `250`: a covered Docker worker's non-approval question goes to its manager. `question --task <t> --file <f>` writes `inbox/qNNN-<task>.md` and a `question` log entry (`{id, task, file, source?, at, from?}`); `show`/`reports` list it with the other inbox entries and `ack` refuses it. `answer --task <t> --file <f> [--id <qNNN>]` logs an `answer` entry (`{id, task, text, at, by?}`), writes `.answers/<id>-<task>.json` and adds the text to the task file's `## Manager answers` section. `answer-check --task <t>` prints the recorded answer (exit 3 while waiting, 4 when no question exists). An answer is never an approval. Design-option and confidence questions are answered by the manager from the worker's written proposal, through this same `answer` path. Types: `EpicQuestionEntry`, `EpicAnswerEntry` in `epics.ts`.
 - `132`: `EpicInboxEntry` also covers a `review` entry (`mNNN`, `{task, round, file, at, from?}`,
   `file` relative to the main checkout) from `review-request`. It is listed until a `verdict` log
   entry (`{id, task, verdict, effective, capped?}`) names it or a newer request for the same ticket
@@ -160,6 +160,9 @@ Each unfinished epic task (tracker `epic === slug`, oldest first) lands in exact
 | `running` | A **live** claim (`readClaims` → `live`). Wins over a recorded worker. |
 | `pending` | A worker recorded with `add-worker --task` and no live claim: spawned, not started, or its claim aged out. |
 | `ready` | Tracker `ready` **and** every `blockedBy` entry the tracker knows is `done` — a hand-edited stale `ready` never spawns a blocked task. Blockers in other epics or none count too. |
+
+`319`: each `readyTasks` entry carries `prepareWhy`. `formatReady` prints it under step 1 when the prepare line is
+not the protected installed copy (the reason it fell back to the project copy, e.g. the installed plugin is too old).
 
 A fourth list, `waitingOnMerge` (`146`), holds tasks whose blockers are all done but at least one is
 `unmerged` (see [Task files](task-files.md)); it is never spawnable. `formatReady` prints each as

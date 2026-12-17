@@ -1,7 +1,7 @@
 // runtime-helpers.ts (`213`): the one shared definition of the small runtime helpers. Real fs, real
 // symlinks, real processes; no module under test is mocked.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -86,6 +86,31 @@ describe("writeAtomic", () => {
     writeAtomic(file, '{"a":1}');
     expect(fs.readFileSync(file, "utf8")).toBe('{"a":1}');
     expect(fs.readdirSync(path.dirname(file))).toEqual(["state.json"]);
+  });
+
+  // `319`: the rename is the only step that can fail after the temp file exists. The failure is injected on
+  // node's fs (the module under test runs for real), as a crash or a full disk would make it.
+  it("a rename that throws leaves the original bytes and no temp file, and the error reaches the caller", () => {
+    const file = path.join(tmp, "settings.json");
+    fs.writeFileSync(file, '{"original":true}');
+    const spy = vi.spyOn(fs, "renameSync").mockImplementation(() => {
+      throw Object.assign(new Error("EIO: injected rename failure"), { code: "EIO" });
+    });
+    try {
+      expect(() => writeAtomic(file, '{"new":true}')).toThrow(/injected rename failure/);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(fs.readFileSync(file, "utf8")).toBe('{"original":true}');
+    expect(fs.readdirSync(tmp)).toEqual(["settings.json"]);
+  });
+
+  it("a rename onto a folder fails for real: the folder stays and no temp file is left", () => {
+    const target = path.join(tmp, "taken");
+    fs.mkdirSync(path.join(target, "inside"), { recursive: true });
+    expect(() => writeAtomic(target, "text")).toThrow();
+    expect(fs.statSync(target).isDirectory()).toBe(true);
+    expect(fs.readdirSync(tmp)).toEqual(["taken"]);
   });
 });
 

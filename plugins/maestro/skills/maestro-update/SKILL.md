@@ -26,6 +26,15 @@ place the refresh procedure is written down.
    `userSettings` object, `applyCommand` and `removeCommand`. Its installer entry carries the
    plugin's versioned path, so after every plugin update it is no longer up to date.
 
+   **Every `!` line comes from a script's output, never from `${CLAUDE_PLUGIN_ROOT}`.** The
+   commands it prints (`applyCommand`, `removeCommand`, `herdr.declineCommand` and the
+   `userSettings` ones) name the protected installed plugin copy when `commandsProtected` is `true`.
+   `${CLAUDE_PLUGIN_ROOT}` can be a folder a sandboxed session can write (a plugin installed from a
+   local directory runs from its source folder), so never build a `!` line from it yourself. When
+   `commandsProtected` is `false` they name the script that ran; tell the user `commandsWhy` in one
+   line. An installed copy older than the commands Maestro pins to it counts as no protected copy:
+   `commandsWhy` and `excludedWhy` then say to update the plugin with `/plugin`, then `/reload-plugins`.
+
    The Bash sandbox also hides your user settings files (`~/.claude/settings.json`,
    `settings.local.json`, and the same under `CLAUDE_CONFIG_DIR`). `hiddenUserSettings` lists the
    ones this sandboxed run cannot see (empty outside the sandbox, `null` when that could not be
@@ -211,7 +220,8 @@ place the refresh procedure is written down.
    `~/.claude/plugins/installed_plugins.json` records at user scope. Then those plugin skills are not
    reported as dangling, because that file may enable the plugin; relay `unconfirmedNote` as its own
    line ("cannot confirm, settings unreadable"), apart from the dangling references, and do not count
-   it as a problem. When the note ends with a `! node …` command, give the user that command to run:
+   it as a problem. When the note ends with a `! node …` command, give the user that command to run,
+   verbatim (it names the protected installed copy when there is one, never `${CLAUDE_PLUGIN_ROOT}`):
    it re-runs this check outside the sandbox and settles it. A plugin with no install record, or one
    a readable project settings file switches off, is still reported as dangling. When
    `dangling` or `suggestions` is non-empty, show each suggestion to the user as it is written. Do

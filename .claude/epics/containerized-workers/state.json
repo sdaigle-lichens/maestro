@@ -628,6 +628,46 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-17T00:32:37.361Z"
+    },
+    {
+      "name": "containerized-workers-319",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "pane": "wR:p39",
+      "added_at": "2026-12-17T00:42:08.280Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-320",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "added_at": "2026-12-17T00:42:08.454Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false,
+      "finished_at": "2026-12-17T01:12:00.860Z"
+    },
+    {
+      "name": "containerized-workers-321",
+      "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "pane": "wR:p3B",
+      "added_at": "2026-12-17T01:17:56.070Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-323",
+      "task": "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md",
+      "pane": "wR:p3C",
+      "added_at": "2026-12-17T01:29:39.393Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -7083,6 +7123,183 @@
       "file": "inbox/r251-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
       "at": "2026-12-17T00:24:00.413Z",
       "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "review",
+      "id": "m068",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.review.md",
+      "at": "2026-12-17T00:47:28.714Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "verdict",
+      "id": "m068",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T00:47:43.008Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r252",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "file": "inbox/r252-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T00:53:11.172Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "ack",
+      "id": "r252",
+      "file": "inbox/r252-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:03:22.748Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r253",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "file": "inbox/r253-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:03:39.445Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "ack",
+      "id": "r253",
+      "file": "inbox/r253-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:03:54.713Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r254",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "file": "inbox/r254-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:07:14.401Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "ack",
+      "id": "r254",
+      "file": "inbox/r254-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:10:11.807Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "review",
+      "id": "m069",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.review.md",
+      "at": "2026-12-17T01:12:12.427Z",
+      "from": "containerized-workers-319"
+    },
+    {
+      "kind": "verdict",
+      "id": "m069",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T01:12:24.516Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "review",
+      "id": "m070",
+      "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.review.md",
+      "at": "2026-12-17T01:29:57.810Z",
+      "from": "containerized-workers-321"
+    },
+    {
+      "kind": "report",
+      "id": "r255",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "file": "inbox/r255-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:30:01.221Z",
+      "from": "containerized-workers-319"
+    },
+    {
+      "kind": "verdict",
+      "id": "m070",
+      "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T01:30:20.186Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "ack",
+      "id": "r255",
+      "file": "inbox/r255-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:33:56.069Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r256",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "file": "inbox/r256-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:34:38.460Z",
+      "from": "containerized-workers-319"
+    },
+    {
+      "kind": "ack",
+      "id": "r256",
+      "file": "inbox/r256-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:36:15.402Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "review",
+      "id": "m071",
+      "task": "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.review.md",
+      "at": "2026-12-17T01:41:20.384Z",
+      "from": "containerized-workers-323"
+    },
+    {
+      "kind": "verdict",
+      "id": "m071",
+      "task": "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T01:41:33.235Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r257",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "file": "inbox/r257-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:43:43.640Z",
+      "from": "containerized-workers-319"
+    },
+    {
+      "kind": "ack",
+      "id": "r257",
+      "file": "inbox/r257-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:43:53.007Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r258",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "file": "inbox/r258-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:43:55.326Z",
+      "from": "containerized-workers-319"
+    },
+    {
+      "kind": "ack",
+      "id": "r258",
+      "file": "inbox/r258-319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "at": "2026-12-17T01:50:34.773Z",
+      "by": "maestro-mgr-3f2c01f3"
     }
   ],
   "boundaries": {
@@ -7093,6 +7310,11 @@
       "manager": "maestro-mgr-5b912015",
       "at": "2026-12-16T21:44:58.073Z"
     }
+  },
+  "merge_turn": {
+    "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+    "base": "fe64cfde6b872fd0ae6a263ba691f22d4f288ebb",
+    "at": "2026-12-17T01:34:21.917Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
@@ -7160,6 +7382,18 @@
       "base": "a3a78fb21d7861f95c9b931449441da34e38a86e",
       "result": "green",
       "at": "2026-12-17T00:22:21.835Z"
+    },
+    "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md": {
+      "commit": "1f2c12e6f2dac61c148a2cf89c253f99851cbc3d",
+      "base": "b2b4cc43145a5e10dee237972ef6fd0e28d1661f",
+      "result": "green",
+      "at": "2026-12-17T01:07:01.315Z"
+    },
+    "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md": {
+      "commit": "dba7349c41d4e3697ac66f7507f9388b5fa38d79",
+      "base": "fe64cfde6b872fd0ae6a263ba691f22d4f288ebb",
+      "result": "green",
+      "at": "2026-12-17T01:43:33.716Z"
     }
   },
   "suite_attempts": {

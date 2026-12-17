@@ -45,8 +45,16 @@ The ephemeral `.claude/maestro_sessions/` the script always deletes is none of t
 
    **Under the sandbox this step always fails** (`EPERM` / "Operation not permitted" on
    `.claude/settings.json`): Claude Code never lets a sandboxed command write a settings file, and
-   the uninstaller is not one of the commands `maestro-sandbox-allow.cjs` excludes. Don't retry;
-   give the user the same command prefixed with `!` to run themselves, then continue from its output.
+   the uninstaller is not one of the commands `maestro-sandbox-allow.cjs` excludes. Don't retry.
+   Get the `!` line the user runs, which names the protected installed plugin copy, never the
+   folder this skill ran from (it can be a folder a sandboxed session can write):
+
+   ```bash
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print uninstall
+   ```
+
+   Give the user the printed line with the same trailing arguments (`--purge`, any `--delete-*`
+   flag) appended, then continue from its output. The same applies to the follow-up run in step 3.
 
    **Then check for sandbox entries Maestro added.** This writes nothing:
 
@@ -57,7 +65,8 @@ The ephemeral `.claude/maestro_sessions/` the script always deletes is none of t
    If `removed` is non-empty, tell the user `/maestro-install` or `/maestro-update` added those
    entries to `.claude/settings.local.json` (see
    [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md)), and
-   give them `! <removeCommand>` to take them out. A plain `--remove` takes out every entry Maestro
+   give them `! <removeCommand>` to take them out, the printed command verbatim (it names the
+   protected installed copy when `commandsProtected` is `true`; otherwise tell them `commandsWhy`). A plain `--remove` takes out every entry Maestro
    added, the herdr opt-in and the user-settings read access (`--user-settings`, the `allowRead`
    entries for `~/.claude/settings.json` and `settings.local.json`) included; name those two when
    `removed` lists them. It removes both forms of the excluded commands: the older relative

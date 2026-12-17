@@ -20,7 +20,7 @@ import {
   writeQuestion,
   type WorkerLaunchSettings,
 } from "../../src/core/epics.js";
-import { escalationMarker } from "../../src/core/manager-approval.js";
+import { classifyApprovalPrompt, escalationMarker } from "../../src/core/manager-approval.js";
 import { writeStamped } from "../../src/core/shared-stamp.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { checkWorkerQuestion, workerQuestionRefusal } from "../../src/core/worker-question-gate.js";
@@ -253,5 +253,19 @@ describe("the refusal rule for a covered worker's AskUserQuestion (250)", () => 
     for (const toolInput of [commit, merge, marked]) {
       expect(checkWorkerQuestion({ covered: true, task: TASK, toolInput, plan: null })).toEqual({ allow: true });
     }
+  });
+
+  it("refuses a design-approval question asked outside a review step, and it is not a commit or merge approval", () => {
+    const design = {
+      questions: [{ question: "Approve this design?", options: [{ label: "Approve" }, { label: "Reject" }] }],
+    };
+    const plan = { steps: [{ label: "implement", status: "in_progress" }] } as unknown as Plan;
+
+    expect(classifyApprovalPrompt(design)).toBeNull();
+    const v = checkWorkerQuestion({ covered: true, task: TASK, toolInput: design, plan });
+    expect(v.allow).toBe(false);
+    if (v.allow) return;
+    expect(v.reason).toBe(workerQuestionRefusal(TASK));
+    expect(checkWorkerQuestion({ covered: true, task: TASK, toolInput: design, plan: null }).allow).toBe(false);
   });
 });

@@ -253,8 +253,16 @@ function sleepSync(ms) {
 function writeAtomic(file, text2) {
   import_node_fs.default.mkdirSync(import_node_path.default.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  import_node_fs.default.writeFileSync(tmp, text2);
-  import_node_fs.default.renameSync(tmp, file);
+  try {
+    import_node_fs.default.writeFileSync(tmp, text2);
+    import_node_fs.default.renameSync(tmp, file);
+  } catch (err) {
+    try {
+      import_node_fs.default.rmSync(tmp, { force: true });
+    } catch {
+    }
+    throw err;
+  }
 }
 function realPathOrResolved(p) {
   try {
@@ -933,6 +941,44 @@ var import_node_fs10 = __toESM(require("node:fs"), 1);
 var import_node_os3 = __toESM(require("node:os"), 1);
 var import_node_path11 = __toESM(require("node:path"), 1);
 
+// src/core/runtime-version.ts
+var VERSION_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+function parse(v) {
+  if (typeof v !== "string") return null;
+  const m = VERSION_RE.exec(v.trim());
+  if (!m) return null;
+  return { core: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] ?? null };
+}
+function comparePre(a, b) {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  const as = a.split(".");
+  const bs = b.split(".");
+  for (let i = 0; i < Math.max(as.length, bs.length); i++) {
+    if (as[i] === void 0) return -1;
+    if (bs[i] === void 0) return 1;
+    const an = /^\d+$/.test(as[i]) ? Number(as[i]) : null;
+    const bn = /^\d+$/.test(bs[i]) ? Number(bs[i]) : null;
+    if (an !== null && bn !== null) {
+      if (an !== bn) return an < bn ? -1 : 1;
+    } else if (an !== null) return -1;
+    else if (bn !== null) return 1;
+    else if (as[i] !== bs[i]) return as[i] < bs[i] ? -1 : 1;
+  }
+  return 0;
+}
+function compareRuntimeVersions(projectVersion, pluginVersion) {
+  const p = parse(projectVersion);
+  const q = parse(pluginVersion);
+  if (!p || !q) return "unknown";
+  for (let i = 0; i < 3; i++) {
+    if (p.core[i] !== q.core[i]) return p.core[i] < q.core[i] ? "older" : "newer";
+  }
+  const pre = comparePre(p.pre, q.pre);
+  return pre === 0 ? "equal" : pre < 0 ? "older" : "newer";
+}
+
 // src/core/skill-availability.ts
 var import_node_fs9 = __toESM(require("node:fs"), 1);
 var import_node_os = __toESM(require("node:os"), 1);
@@ -968,6 +1014,7 @@ function userSettingsFiles(env = process.env) {
 
 // src/core/protected-plugin.ts
 var HOST_ONLY_IDS = ["merge", "rebase", "switch-back"];
+var USER_RUN_IDS = ["uninstall"];
 var ENTRY_SHAPE = {
   render: { script: "maestro-render-orchestrator.cjs", pinned: (m) => m, any: false },
   worktree: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} worktree`, any: true },
@@ -981,8 +1028,14 @@ var ENTRY_SHAPE = {
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
-  "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false }
+  "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
+  uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
+var PINNED_COMMANDS_MIN_VERSION = "0.16.92";
+function tooOldForPinnedCommands(version) {
+  if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
+  return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
+}
 function shellQuote(s) {
   return `'${s.replace(/'/g, `'\\''`)}'`;
 }
@@ -1094,6 +1147,8 @@ function protectedPluginCopy(projectDir, opts = {}) {
   if (!install)
     return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
   const root = realPathOr(install.installPath);
+  const tooOld = tooOldForPinnedCommands(install.version);
+  if (tooOld) return { why: tooOld, installRoot: root };
   let st = null;
   try {
     st = import_node_fs10.default.lstatSync(import_node_path11.default.join(root, "scripts"));
@@ -1180,7 +1235,8 @@ function excludedCommandText(projectDir, id, opts = {}) {
   const main = realPathOr(projectDir);
   const text2 = entryText(copy, id, main);
   if (!text2) return { text: null, why: `the installed plugin has no ${ENTRY_SHAPE[id].script}; update it` };
-  if (HOST_ONLY_IDS.includes(id)) return { text: `! ${text2}`, inEffect: false };
+  if (HOST_ONLY_IDS.includes(id) || USER_RUN_IDS.includes(id))
+    return { text: `! ${text2}`, inEffect: false };
   const value = ENTRY_SHAPE[id].any ? `${text2} *` : text2;
   const local = readJsonOr(import_node_path11.default.join(main, ".claude", "settings.local.json"));
   const list = local?.sandbox?.excludedCommands;
@@ -1190,18 +1246,22 @@ function excludedCommandText(projectDir, id, opts = {}) {
 function unprotectedCommandText(id, projectDir) {
   const shape = ENTRY_SHAPE[id];
   const file = import_node_path11.default.join(projectDir, ".claude", "scripts", shape.script);
-  if (id === "install") return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js ${shellWord(projectDir)}`;
+  if (id === "install" || id === "uninstall")
+    return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/${shape.script} ${shellWord(projectDir)}`;
   return `! node ${shellWord(file)} ${shape.pinned(shellWord(projectDir))}`;
 }
-function protectedCommandFor(projectDir, id, args = "", opts = {}) {
+function protectedCommandWithWhy(projectDir, id, args = "", opts = {}) {
   let text2;
+  let why = null;
   try {
     const found = excludedCommandText(projectDir, id, opts);
+    if (found.text === null) why = found.why;
     text2 = found.text ?? unprotectedCommandText(id, projectDir);
-  } catch {
+  } catch (err) {
+    why = `the installed plugin copy could not be read (${err instanceof Error ? err.message : String(err)})`;
     text2 = unprotectedCommandText(id, projectDir);
   }
-  return args ? `${text2} ${args}` : text2;
+  return { text: args ? `${text2} ${args}` : text2, why };
 }
 function excludedCommandHint(id, args = "") {
   return `node .claude/scripts/maestro-task-status.cjs excluded ${id}${args ? ` ${args}` : ""}`;
@@ -3896,10 +3956,10 @@ function launchCommandFor(name, filename, model, runtime = "host") {
   const flag = model?.trim() ? ` --model ${shellQuoteAlways(model.trim())}` : "";
   return `claude -n ${shellQuoteAlways(name)}${flag} ${shellQuoteAlways(`/maestro ${rel}`)}`;
 }
-function prepareCommandFor(filename, root) {
+function prepareStepFor(filename, root) {
   const task = shellQuoteAlways(import_node_path25.default.basename(filename));
-  if (root !== void 0) return protectedCommandFor(root, "worker-worktree", task);
-  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${task}`;
+  if (root !== void 0) return protectedCommandWithWhy(root, "worker-worktree", task);
+  return { text: `node .claude/scripts/maestro-task-status.cjs worker-worktree ${task}`, why: null };
 }
 function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.default.homedir(), git2) {
   const state = readEpicState(projectRoot, slug);
@@ -3961,13 +4021,15 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.d
     const name = workerNameFor(slug, filename);
     const hostWorktree = runtime === "host" ? worktreePathFor(root, filename) : null;
     const relativePath = import_node_path25.default.posix.join(".claude", "maestro-tasks", filename);
+    const prepare = hostWorktree ? prepareStepFor(filename, root) : null;
     view.ready.push({
       filename,
       relativePath,
       worker: name,
       command: launchCommandFor(name, filename, model, runtime),
       launchFrom: hostWorktree ?? root,
-      ...hostWorktree ? { prepare: prepareCommandFor(filename, root) } : {},
+      ...prepare ? { prepare: prepare.text } : {},
+      ...prepare?.why ? { prepareWhy: prepare.why } : {},
       ...hostWorktree && git2 && isIgnoredFile(git2, root, relativePath) ? { copiesIgnoredTask: true } : {}
     });
   }
@@ -3986,6 +4048,7 @@ function formatReady(view) {
     if (t.prepare)
       lines.push(
         `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching${t.copiesIgnoredTask ? "; git ignores this task file, so this step copies it into the worktree" : ""}): ${t.prepare}`,
+        ...t.prepareWhy ? [`       (not the protected installed copy: ${t.prepareWhy})`] : [],
         `    2. launch from ${t.launchFrom}${t.copiesIgnoredTask ? IGNORED_LAUNCH_NOTE : ""}: ${t.command}`
       );
     else lines.push(`    launch from ${t.launchFrom}: ${t.command}`);

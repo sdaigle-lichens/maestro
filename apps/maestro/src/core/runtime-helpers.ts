@@ -33,12 +33,24 @@ export function sleepSync(ms: number): void {
 
 // ── files ───────────────────────────────────────────────────────────────────────────────────────
 
-/** Write `text` to `file` through a temp file and a rename, creating the folder first. */
+/**
+ * Write `text` to `file` through a temp file in the same folder and a rename, creating the folder first.
+ * A failed write or rename leaves `file` as it was and removes the temp file (`319`), then rethrows.
+ */
 export function writeAtomic(file: string, text: string): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, text);
-  fs.renameSync(tmp, file);
+  try {
+    fs.writeFileSync(tmp, text);
+    fs.renameSync(tmp, file);
+  } catch (err) {
+    try {
+      fs.rmSync(tmp, { force: true });
+    } catch {
+      // Nothing more to undo: the original error is the one to report.
+    }
+    throw err;
+  }
 }
 
 /** `realpath` of `p`, or `path.resolve(p)` when it does not exist or cannot be resolved. */
