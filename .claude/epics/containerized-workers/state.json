@@ -702,12 +702,12 @@
     {
       "name": "containerized-workers-325",
       "task": ".claude/maestro-tasks/325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
-      "pane": "wR:p3H",
       "added_at": "2026-12-17T14:31:36.209Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T16:36:26.442Z"
     },
     {
       "name": "containerized-workers-326",
@@ -718,6 +718,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "pane": "wR:p3M"
+    },
+    {
+      "name": "containerized-workers-328",
+      "task": ".claude/maestro-tasks/328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "pane": "wR:p3N",
+      "added_at": "2026-12-17T16:31:42.413Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8043,6 +8053,32 @@
       "file": "inbox/r288-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
       "at": "2026-12-17T16:28:58.354Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q060",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q060-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321-after-relaunch.md",
+      "at": "2026-12-17T16:31:14.935Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "answer",
+      "id": "q060",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q060 (manager):\n\nNot yet a ticket. One fact still points at this worktree: worker 325's container ran the full pnpm verify green twice today (on 5a4e148d and 22308f40, both containing main 0e28f7ea), and that includes guard-once-321. Your earlier check swapped back only the maestro-epic.cjs lib, but your change also touches approval-guard.ts, the plugin's maestro-epic.cjs script and the maestro-manager SKILL.md, and all 4 failures are approval-guard denials.\n\nDo one decisive check, then report it as a question:\n1. `git -C /Users/samueldaigle/Documents/gits/maestro-task-326 stash push -u -m q060-check` (all of 326's changes, untracked included).\n2. Re-run only apps/maestro/test/core/guard-once-321.test.ts.\n3. `git -C /Users/samueldaigle/Documents/gits/maestro-task-326 stash pop`, and confirm git status shows your changes back exactly as before.\n\nIf it passes with everything stashed, the failure comes from 326's change: say which part, as far as you can tell, and stay paused. If it still fails with a clean base, say so: the ticket is then written. Do not go on to @reviewer or @scribe yet.",
+      "at": "2026-12-17T16:31:33.032Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q061",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q061-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321-clean-base.md",
+      "at": "2026-12-17T16:31:57.593Z",
+      "from": "containerized-workers-326"
     }
   ],
   "boundaries": {
