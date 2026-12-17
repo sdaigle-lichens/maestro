@@ -5698,6 +5698,17 @@ var expanderPath = (shell) => expanderOverride[shell] ?? (import_node_fs30.defau
 var RECURSIVE = /\*\*/;
 var MAX_EXPANSION = 64;
 var expansionCache = /* @__PURE__ */ new Map();
+var braceCache = /* @__PURE__ */ new Map();
+function braceWords(patterns) {
+  const braced = patterns.filter((p) => p.includes("{") && p.includes("*"));
+  const keyOf = (p) => JSON.stringify([scriptBase.cwd, scriptBase.home, p]);
+  const todo = braced.filter((p) => !braceCache.has(keyOf(p)));
+  if (todo.length) {
+    const run = runExpander(BRACE_EXPANDER, todo);
+    for (const p of todo) braceCache.set(keyOf(p), "by" in run ? run.by.get(p) ?? null : null);
+  }
+  return new Map(braced.map((p) => [p, braceCache.get(keyOf(p)) ?? null]));
+}
 function runExpander([shell, args], patterns) {
   const run = (0, import_node_child_process3.spawnSync)(expanderPath(shell), [...args, ...patterns], {
     cwd: scriptBase.cwd,
@@ -5721,14 +5732,22 @@ function runExpander([shell, args], patterns) {
   }
   return { by };
 }
-function globstarReach(patterns) {
+function globstarReach(patterns, braces) {
   const plain = patterns.find((p) => TRAILING_GLOBSTAR.test(p));
   if (plain !== void 0) return plain;
-  const braced = patterns.filter((p) => p.includes("{") && p.includes("*"));
-  if (!braced.length) return void 0;
-  const run = runExpander(BRACE_EXPANDER, braced);
-  if (!("by" in run)) return braced[0];
-  return braced.find((p) => (run.by.get(p) ?? []).some((w) => TRAILING_GLOBSTAR.test(w)));
+  for (const [pattern, made] of braces())
+    if (made === null || made.some((w) => TRAILING_GLOBSTAR.test(w))) return pattern;
+  return void 0;
+}
+function recursiveReach(patterns, braces) {
+  const plain = patterns.find((p) => RECURSIVE.test(p));
+  if (plain !== void 0) return `\`${plain}\` is a recursive glob`;
+  for (const [pattern, made] of braces()) {
+    if (made === null) return `\`${pattern}\`'s braces could not be expanded, so it may make a recursive glob`;
+    const deep = made.find((w) => RECURSIVE.test(w));
+    if (deep !== void 0) return `\`${pattern}\` makes \`${deep}\` by its braces, a recursive glob`;
+  }
+  return void 0;
 }
 function shellExpand(words) {
   const unreadOf = (why2) => ({
@@ -5742,7 +5761,7 @@ function shellExpand(words) {
     return unreadOf(
       `the word \`${extended}\` holds \`^\`, \`#\` or a \`~\` after its start, a pattern under zsh's EXTENDED_GLOB, which the guard does not model`
     );
-  const key = JSON.stringify([scriptBase.cwd, patterns]);
+  const key = JSON.stringify([scriptBase.cwd, scriptBase.home, patterns]);
   const cached = expansionCache.get(key);
   if (cached) return cached;
   const odd = patterns.find((p) => !PATTERN_WORD.test(p));
@@ -5753,7 +5772,9 @@ function shellExpand(words) {
   const lists = [];
   let deep;
   let noGlobstar;
-  const trailing = globstarReach(patterns);
+  let braceMap;
+  const braces = () => braceMap ??= braceWords(patterns);
+  const trailing = globstarReach(patterns, braces);
   const expanders = trailing === void 0 ? EXPANDERS : [...EXPANDERS, GLOBSTAR_EXPANDER];
   for (const [index, expander] of expanders.entries()) {
     const shell = expander[0];
@@ -5764,7 +5785,7 @@ function shellExpand(words) {
       continue;
     }
     if ("missing" in run) {
-      if (shell === "zsh") deep = patterns.find((p) => RECURSIVE.test(p));
+      if (shell === "zsh") deep = recursiveReach(patterns, braces);
       continue;
     }
     if ("status" in run)
@@ -5773,7 +5794,7 @@ function shellExpand(words) {
     lists.push(words.flatMap((w) => run.by.get(w) ?? [w]));
   }
   if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
-  const why = deep !== void 0 ? `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed` : noGlobstar !== void 0 ? `\`${trailing}\` may reach every depth under bash's globstar, and ${noGlobstar} to expand it so` : void 0;
+  const why = deep !== void 0 ? `${deep} and zsh, the shell that expands it at every depth, is not installed` : noGlobstar !== void 0 ? `\`${trailing}\` may reach every depth under bash's globstar, and ${noGlobstar} to expand it so` : void 0;
   const unread = why === void 0 ? null : { why, fix: FIX.pattern, kind: "other" };
   expansionCache.set(key, { lists, unread });
   return { lists, unread };
@@ -6590,6 +6611,7 @@ function approvalGuardHit(toolName, toolInput, cwd, dirs) {
   scriptRefusal = null;
   readingFiles.length = 0;
   expansionCache.clear();
+  braceCache.clear();
   if (process.env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker" && (toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
     return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {

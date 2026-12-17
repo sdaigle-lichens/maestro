@@ -582,6 +582,7 @@ const expanderPath = (shell: string): string =>
 export function setExpanderPaths(paths: Partial<Record<"bash" | "zsh", string>>): void {
   expanderOverride = { ...paths };
   expansionCache.clear();
+  braceCache.clear();
 }
 /**
  * `322`: a recursive glob. Only zsh expands `**` recursively by default; bash reads it as `*` unless the
@@ -593,6 +594,28 @@ const RECURSIVE = /\*\*/;
 const MAX_EXPANSION = 64;
 /** The expansions of one judgement, by folder and word: a text is judged several times (each join). */
 const expansionCache = new Map<string, { lists: string[][]; unread: Unread | null }>();
+/**
+ * `328`: the words bash's braces make of each pattern in one judgement (`BRACE_EXPANDER`), by folder, home and
+ * pattern; `null` when that run failed. Shared by the trailing-globstar (`325`) and recursive (`322`) tests, so
+ * a pattern is brace-expanded at most once per judgement, whichever words it is expanded with.
+ */
+const braceCache = new Map<string, string[] | null>();
+
+/**
+ * `328`: the words the real bash's braces make (`set -f`: no pathname expansion) of each pattern holding `{`
+ * and `*`, `null` for a pattern whose run failed (an error status, a timeout, an unclear result). Only the
+ * patterns not yet in `braceCache` are run, in one bash call.
+ */
+function braceWords(patterns: string[]): Map<string, string[] | null> {
+  const braced = patterns.filter((p) => p.includes("{") && p.includes("*"));
+  const keyOf = (p: string): string => JSON.stringify([scriptBase.cwd, scriptBase.home, p]);
+  const todo = braced.filter((p) => !braceCache.has(keyOf(p)));
+  if (todo.length) {
+    const run = runExpander(BRACE_EXPANDER, todo);
+    for (const p of todo) braceCache.set(keyOf(p), "by" in run ? (run.by.get(p) ?? null) : null);
+  }
+  return new Map(braced.map((p) => [p, braceCache.get(keyOf(p)) ?? null]));
+}
 
 /** One expanding shell's words for each pattern, or why it gave none. */
 type Expansion = { by: Map<string, string[]> } | { missing: true } | { status: number | null } | { why: string };
@@ -627,14 +650,28 @@ function runExpander([shell, args]: [string, string[]], patterns: string[]): Exp
  * undefined. A pattern with `{` and `*` is brace-expanded by the real bash (`BRACE_EXPANDER`), never by the
  * guard; when that fails, every such pattern counts (fail closed).
  */
-function globstarReach(patterns: string[]): string | undefined {
+function globstarReach(patterns: string[], braces: () => Map<string, string[] | null>): string | undefined {
   const plain = patterns.find((p) => TRAILING_GLOBSTAR.test(p));
   if (plain !== undefined) return plain;
-  const braced = patterns.filter((p) => p.includes("{") && p.includes("*"));
-  if (!braced.length) return undefined;
-  const run = runExpander(BRACE_EXPANDER, braced);
-  if (!("by" in run)) return braced[0];
-  return braced.find((p) => (run.by.get(p) ?? []).some((w) => TRAILING_GLOBSTAR.test(w)));
+  for (const [pattern, made] of braces())
+    if (made === null || made.some((w) => TRAILING_GLOBSTAR.test(w))) return pattern;
+  return undefined;
+}
+
+/**
+ * `322`, `328`: why a pattern may be a recursive glob, or undefined: it holds `**`, or bash's braces make one
+ * (`a/{*,}*` is `a/** a/*`), or its braces could not be expanded (fail closed). Read only when
+ * zsh is missing; the brace words are `shellExpand`'s, shared with `globstarReach`.
+ */
+function recursiveReach(patterns: string[], braces: () => Map<string, string[] | null>): string | undefined {
+  const plain = patterns.find((p) => RECURSIVE.test(p));
+  if (plain !== undefined) return `\`${plain}\` is a recursive glob`;
+  for (const [pattern, made] of braces()) {
+    if (made === null) return `\`${pattern}\`'s braces could not be expanded, so it may make a recursive glob`;
+    const deep = made.find((w) => RECURSIVE.test(w));
+    if (deep !== undefined) return `\`${pattern}\` makes \`${deep}\` by its braces, a recursive glob`;
+  }
+  return undefined;
 }
 
 /**
@@ -658,7 +695,8 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
     return unreadOf(
       `the word \`${extended}\` holds \`^\`, \`#\` or a \`~\` after its start, a pattern under zsh's EXTENDED_GLOB, which the guard does not model`
     );
-  const key = JSON.stringify([scriptBase.cwd, patterns]);
+  // The folder and the home both change what a pattern names (`~` is the home).
+  const key = JSON.stringify([scriptBase.cwd, scriptBase.home, patterns]);
   const cached = expansionCache.get(key);
   if (cached) return cached;
   const odd = patterns.find((p) => !PATTERN_WORD.test(p));
@@ -671,7 +709,10 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
   const lists: string[][] = [];
   let deep: string | undefined;
   let noGlobstar: string | undefined;
-  const trailing = globstarReach(patterns);
+  // `328`: the brace words are computed once, and only when a test needs them.
+  let braceMap: Map<string, string[] | null> | undefined;
+  const braces = (): Map<string, string[] | null> => (braceMap ??= braceWords(patterns));
+  const trailing = globstarReach(patterns, braces);
   const expanders = trailing === undefined ? EXPANDERS : [...EXPANDERS, GLOBSTAR_EXPANDER];
   for (const [index, expander] of expanders.entries()) {
     const shell = expander[0];
@@ -683,7 +724,7 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
       continue;
     }
     if ("missing" in run) {
-      if (shell === "zsh") deep = patterns.find((p) => RECURSIVE.test(p));
+      if (shell === "zsh") deep = recursiveReach(patterns, braces);
       continue;
     }
     if ("status" in run)
@@ -695,7 +736,7 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
   // `322`: the files the other shells found are still judged; the levels below them cannot be.
   const why =
     deep !== undefined
-      ? `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed`
+      ? `${deep} and zsh, the shell that expands it at every depth, is not installed`
       : noGlobstar !== undefined
         ? `\`${trailing}\` may reach every depth under bash's globstar, and ${noGlobstar} to expand it so`
         : undefined;
@@ -1916,6 +1957,7 @@ export function approvalGuardHit(
   scriptRefusal = null;
   readingFiles.length = 0;
   expansionCache.clear();
+  braceCache.clear();
   // 237: the shortcut belongs to a Docker worker only. The runtime flag can only keep the text checks ON (a
   // host never gets the shortcut, whatever its folders look like); it never turns them off by itself.
   if (

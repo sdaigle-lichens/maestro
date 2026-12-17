@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.15"
-  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
+  version: "2.16"
+  last-update: f87612d2c14b945d224351ee977c568670216ed6
 ---
 
 # Guard design
@@ -70,8 +70,11 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 33 | A Docker worker edits its worktree's tracked `.claude/settings.json` (or the untracked copy's source) to switch Maestro's hooks off or open its own permissions for its session (`292`) | **Accepted trade-off, not a fix.** Protection rests on the managed settings' hooks, which survive `disableAllHooks` (host probe, `292`). The worker may change its own permission rules, status line, env and add hooks, and nothing else. The launcher pins the guard variables (`launchEnvPins`) in the managed settings env. Each overlay target (the worktree's `settings.local.json`, and `settings.json` when untracked) is `lstat`-checked on its whole path, and a link refuses the launch; a tracked `settings.json` is never mounted over. | `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan` (`292`) |
 | 34 | Expander shell missing: a recursive glob (`dir/**`) judged one level deep, since bash without `globstar` reads `**` as `*` and only zsh expands it at every depth | **Fail closed** when zsh is not installed: a word holding `**` is refused (`unread`, kind `other`), so the guard never judges a shallow read of a deep glob. The files the other expander finds are still judged. `setExpanderPaths` is the test-only seam; it is tree-shaken out of the plugin bundle. | `shellExpand`, `RECURSIVE` (`322`) |
 | 35 | Trailing whole-component `**` (`dir/**`, `**`, `{a,b}/**`, or braces that produce one, e.g. `d/{*,}*`): plain bash and zsh read it one level deep, so a script two folders down that globstar-on bash runs was never read | Judge the word as bash with globstar on (`GLOBSTAR_EXPANDER`) and every file it reaches within the 64-word cap. Braces are expanded by the real bash with `set -f` (`BRACE_EXPANDER`), never by the guard. No globstar, or no bash: unread, refused. A bash-3.2-only macOS host refuses it (see Accepted limits). | `shellExpand`, `globstarReach`, `GLOBSTAR_EXPANDER`, `BRACE_EXPANDER` (`325`) |
+| 36 | Expander shell missing (no zsh): a word whose braces make `**` (`bash {*,}*/run.sh`, `d/{*,}*/x`) judged one level deep, since the pattern as written holds no `**` | The recursive test (`recursiveReach`) also runs on the words bash's braces make (`BRACE_EXPANDER`, one `set -f` run per judgement, `braceCache`, shared with the trailing-globstar test of row 35). A failed brace run makes every braced pattern with `*` recursive (fail closed), on the zsh-missing path only. The expansion-cache key includes the home folder. | `recursiveReach`, `braceWords`, `braceCache` (`328`) |
 
 **Closed by `325`.** The trailing `dir/**` form (no slash after `**`), which zsh and plain bash read one level deep while bash with `globstar` recurses, is judged as if globstar were on: `shellExpand` runs `GLOBSTAR_EXPANDER` on it, and `globstarReach` finds the words that braces make into one (`BRACE_EXPANDER`). Where bash has no globstar or is missing, the word is unread and refused (fail closed); the guard never reads a `shopt` in the call's text.
+
+**Closed by `328`.** With zsh missing, a word whose braces make `**` (`bash {*,}*/run.sh`) was judged one level deep. `recursiveReach` now applies the recursive test to the words the real bash makes from each braced pattern, computed once per judgement with the trailing-globstar test (`braceWords`). A failed brace run is unread (fail closed), on the zsh-missing path only; with zsh present nothing changes.
 
 **Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 
