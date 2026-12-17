@@ -652,12 +652,12 @@
     {
       "name": "containerized-workers-321",
       "task": "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md",
-      "pane": "wR:p3B",
       "added_at": "2026-12-17T01:17:56.070Z",
       "runtime": "host",
       "manager_approval": false,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-17T03:22:49.465Z"
     },
     {
       "name": "containerized-workers-323",
