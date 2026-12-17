@@ -17,6 +17,8 @@ The epic's end-boundary refactor scout (saved in the epic's boundary/end-1/code-
 
 5. Added 2026-12-17 with the user, after 330's merge: the merge's ignored-paths check (an ignored file that exists only in the task worktree makes `merge` refuse unless `--accept-ignored`) refused 330 over `apps/.DS_Store`, a macOS Finder file that nothing depends on. The check skips operating-system junk files (`.DS_Store` at least; `Thumbs.db` and `desktop.ini` if the check has one place for such names) and still refuses any other ignored file.
 
+6. Added 2026-12-17 with the user, after 330's clean-up: the sandboxed `finish-worker` deleted the task worktree's files but could not remove its `.git/worktrees` entry (read-only in the sandbox), so git listed the worktree as prunable. The pinned sandbox-exempt `finish-worker` then refused ("the worktree of task-330 ... is not the task's own verified worktree"), because the verified-checkouts list skips a worktree whose folder is gone. When the task's worktree folder is missing and git marks it prunable at exactly the task's expected path, the exempt form prunes that stale entry (`git worktree prune`, nothing forced) and goes on to `git branch -d`; every other refusal stays.
+
 The plugin libs that are generated from these sources must be rebuilt, the plugin version bumped (patch), and the tracked runtime refreshed.
 
 ## Acceptance criteria
@@ -26,6 +28,7 @@ The plugin libs that are generated from these sources must be rebuilt, the plugi
 - [ ] protected-plugin builds the sandboxed-session writable roots in one place, with a test that protectedPluginCopy and sessionWritableRoots use the same list
 - [ ] report-sync and handoff-sync share the tracking, known-hashes and write-and-record steps from sync-decision.ts; their existing tests pass unchanged
 - [ ] The merge's ignored-paths check no longer refuses over a `.DS_Store` (or other OS junk file) that exists only in the worktree, and still refuses any other ignored file (tests)
+- [ ] The sandbox-exempt `finish-worker` finishes a worker whose worktree folder is already gone (git lists it prunable at the task's expected path): it prunes the stale entry and deletes the merged branch, and still refuses a worktree at any other path or a branch not merged (tests)
 - [ ] Any scout claim found wrong is named in the done report and left alone
 - [ ] Plugin version bumped (patch), libs rebuilt, refresh:runtime run for the worktree, the parity test passes, and the full verification at landing is green
 
