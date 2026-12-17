@@ -135,6 +135,33 @@
       "topic": "empty worker report",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T22:34:39.434Z",
+      "description": "Worker 336 needed the user to run the host refresh:runtime for its .claude/scripts mirrors before its parity test could pass",
+      "evidence": "q004, ! pnpm --dir maestro-task-336 refresh:runtime",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "worker",
+        "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+        "session": "token-saving-336"
+      },
+      "at": "2026-12-17T22:54:15.714Z",
+      "description": "The @reviewer subagent could not load any injected skill: tools.Skill was refused in its REPL ('channel-only snippet may not reach'), so it reviewed guard text and lib regeneration without guard-design or plugin-libs-parity",
+      "evidence": "reviewer skillsTriage: loaded [], each skipped with 'tools.Skill is refused in this channel-only REPL'",
+      "topic": "reviewer skill loading refused",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

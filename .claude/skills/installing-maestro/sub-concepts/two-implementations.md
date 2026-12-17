@@ -9,7 +9,7 @@ where the `.cjs` is built from TypeScript and must never be hand-edited).
 
 `test/core/install.test.ts` opens with `describe("differential against the legacy installer")` and
 asserts the app produces the same files **byte for byte** for everything the script wrote, plus the
-two behaviours easiest to lose in a port: preserving a rendered HANDOFFS table on re-sync, and
+two behaviours easiest to lose in a port: preserving a rendered HANDOFFS region on re-sync, and
 migrating a pre-managed-regions skill while keeping the old body beside it.
 
 Both file headers say the manifests mirror each other one-for-one and that a divergence is a bug in

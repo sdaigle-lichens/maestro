@@ -41,10 +41,8 @@ project root, it appends the managed paths that no existing line covers:
 - **`--ignore-mode ignored` or `maestro-only`:** the formatter ignore file is still updated. It is a project file, not
   a Maestro file, and `.git/info/exclude` hides `.claude/` from git, not from a formatter that walks
   the disk.
-- **Tracked ignore file:** it is edited anyway and the change is reported in `formatterIgnore`. The
-  user sees it in `git status` and commits it. Skipping it would leave the stale-hash trap in place
-  for every teammate. In `ignored` mode the edit is still a visible change to a tracked file, so
-  report it plainly.
+- **Tracked ignore file:** it is edited anyway (in every ignore mode) and reported in `formatterIgnore`;
+  the user commits it. Skipping it would leave the stale-hash trap in place for every teammate.
 - **No ignore file, but a formatter config or `format` script:** nothing is written. `/maestro-update`
   prints one warning line naming the paths so the user can exclude them in the formatter's own
   config.

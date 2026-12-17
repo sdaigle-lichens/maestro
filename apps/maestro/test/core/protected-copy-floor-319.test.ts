@@ -469,3 +469,16 @@ describe("the install, update and uninstall skills take every `!` line from scri
     expect(t).toMatch(/`! <removeCommand>`/);
   });
 });
+
+// 334: the rewrite of the install skill must keep the guidance the old text stated: a user is told that anything beyond the seed is edited on the canvas or by hand, then
+// /maestro-update. Static over the skill text (plus its references/ file, where the rewrite may have moved it).
+describe("the install skill keeps its re-run and not-an-editor guarantees (334)", () => {
+  const installText = [
+    fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-install", "SKILL.md"), "utf8"),
+    fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-install", "references", "installer-writes.md"), "utf8"),
+  ].join("\n");
+
+  it("the install skill says that anything beyond the seed is not edited by the installer", () => {
+    expect(installText).toMatch(/not an editor/i);
+  });
+});

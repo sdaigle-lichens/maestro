@@ -192,7 +192,7 @@ describe("saveConfig", () => {
       { workflow: "default", successPath: "@backend → @test → human review → @scribe" },
     ]);
     const skill = fs.readFileSync(path.join(root, ".claude", "skills", "maestro", "SKILL.md"), "utf8");
-    expect(skill).toContain("| default | @backend → @test → human review → @scribe |");
+    expect(skill).toContain("- default: @backend → @test → human review → @scribe");
     expect(skill).not.toContain("STALE");
     expect(readConfig(root)!.workflows).toEqual(defaultish.workflows);
     expect(res.warnings).toEqual([]);

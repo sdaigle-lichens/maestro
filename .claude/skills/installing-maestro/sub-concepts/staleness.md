@@ -75,7 +75,7 @@ Six checks, cheapest and most fundamental first:
 3. The orchestrator skill is on disk → else `install`
 4. Every script in `SKILL_INVOKED_SCRIPTS` is present in `.claude/scripts/` → else `update`, with
    the reason naming the missing file (`032`)
-5. Its `<!-- Maestro:HANDOFFS -->` table matches what `maestro.json` renders to **today** → else `update`
+5. Its `<!-- Maestro:HANDOFFS -->` list matches what `maestro.json` renders to **today** → else `update`
 6. The stamped `runtimeVersion` is not **older** than the plugin the marketplace last pulled →
    else `update`. Newer (`087`) ⇒ `continue` with `pluginBehind: true` and a `notice` that the
    Step 0 hook injects: update the plugin, do not run /maestro-update.

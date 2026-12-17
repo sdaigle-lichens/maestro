@@ -1,6 +1,6 @@
 // Re-renders the generated region of the project's Maestro orchestrator skill
 // (.claude/skills/maestro/SKILL.md) from .claude/maestro.json:
-//   - the <!-- Maestro:HANDOFFS --> table  ← workflows + derived success paths
+//   - the <!-- Maestro:HANDOFFS --> list   ← workflows + derived success paths
 //
 // PORTED FROM plugins/maestro/scripts/maestro-render-orchestrator.cjs.
 //
@@ -24,7 +24,7 @@ export function orchestratorSkillPath(projectRoot: string): string {
 
 /**
  * Derived success path for one workflow, joined into the " → " display form used by the
- * Maestro:HANDOFFS table. The walk itself lives in ./success-path.ts (shared with the
+ * Maestro:HANDOFFS list. The walk itself lives in ./success-path.ts (shared with the
  * injection and validation hooks).
  */
 export function successPath(wf: MaestroWorkflowV3, instances: MaestroInstanceV3[]): string {
@@ -39,9 +39,9 @@ export function handoffTable(cfg: Pick<MaestroConfigV3, "workflow_instances" | "
   }
   const rows = workflows.map((wf) => {
     const sp = successPath(wf, instances) || "(no steps configured)";
-    return `| ${wf.name || "unnamed"} | ${sp} |`;
+    return `- ${wf.name || "unnamed"}: ${sp}`;
   });
-  return ["| Workflow | Success path |", "| --- | --- |", ...rows].join("\n");
+  return rows.join("\n");
 }
 
 /**

@@ -3,15 +3,15 @@ name: workflow-view
 description: "How the desktop app's /workflows view works: the React Flow canvas, agents and skills pane, workflow selector, and how nodes, edges, success and condition paths and instances map to maestro.json. Use when changing the canvas, a duplicate-agent banner shows, or a change doesn't reach the config."
 metadata:
   type: concept-skill
-  version: "2.5"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "2.6"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Workflow View
 
 The `/workflows` route (`src/renderer/src/routes/workflows.tsx`) is a visual editor for a project's agent workflows. The user picks which bundled subagents and project skills to make available (left pane), then wires reusable **workflow instances** (agent + skills) into an editable graph (center canvas). On save it persists the workflow slice of `.claude/maestro.json` (v3).
 
-It is the workflow half of the desktop app's config editor — the `/rules` route owns the other half, and the two share one `maestro.json`. Saving is a single IPC call with **no Claude session in the loop**: `config:save` → `saveConfig()` in `src/core` merges the slice, writes the file, re-renders the orchestrator's handoff table, and applies rule placements. See the `maestro-architecture` skill for what then reads that config at runtime.
+It is the workflow half of the desktop app's config editor — the `/rules` route owns the other half, and the two share one `maestro.json`. Saving is a single IPC call with **no Claude session in the loop**: `config:save` → `saveConfig()` in `src/core` merges the slice, writes the file, re-renders the orchestrator's HANDOFFS list, and applies rule placements. See the `maestro-architecture` skill for what then reads that config at runtime.
 
 ## Layout
 
@@ -60,7 +60,7 @@ submitMaestroConfig({ data: { sliceType: "workflows", slice } })
   → window.maestro.config.save(...)  = IPC `config:save` → saveConfig() in src/core
       1. merge the workflow slice into maestro.json (preserves `rules`) and write it
          (2-space indent, NO trailing newline — preserved so existing repos show no diff)
-      2. re-render the orchestrator's Maestro:HANDOFFS table from it
+      2. re-render the orchestrator's Maestro:HANDOFFS list from it
       3. apply the rule assignments
   ← SaveResult { success paths, rule summary } → the toast reports what changed on disk
         │
@@ -133,7 +133,7 @@ What the canvas adds on top of that schema:
 
 - **Instances carry the agent + skills, nodes just reference them.** An agent node's `instance` field (and its `id`, which equals the instance name) points at a `workflow_instances` entry. Skills are stored once per instance, not per node — the same instance reused across workflows shares one skill list, and editing an instance updates every placement. Each instance keeps two skill lists: `loaded_skills` (auto-loaded by the `SubagentStart` hook before the agent works) and `referenced_skills` (surfaced as available; the agent loads one only if the task needs it). The canvas chips render loaded skills solid and referenced skills dashed/muted.
 - **`main-session` is synthetic.** `workflowToRfNodes` always prepends a non-deletable `main-session` node, and `rfNodesToMaestroNodes` filters it back out — so it never appears in `nodes[]`. But `rfEdgesToMaestroEdges` does **not** filter edges, so edges _from_ it persist with `from: "main-session"`. It is the implicit entry point every workflow starts from; the success path that reaches the terminal node marks the task complete.
-- **`success_path` is derived, never stored.** It is computed by the plugin renderer (`successPath` in `maestro-render-orchestrator.cjs`) from the success edges and rendered into the orchestrator's `Maestro:HANDOFFS` table, but it is absent from `maestro.json`.
+- **`success_path` is derived, never stored.** It is computed by the plugin renderer (`successPath` in `maestro-render-orchestrator.cjs`) from the success edges and rendered into the orchestrator's `Maestro:HANDOFFS` list, but it is absent from `maestro.json`.
 
 ## Left pane (workflows.tsx)
 

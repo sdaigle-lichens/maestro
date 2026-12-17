@@ -2409,25 +2409,39 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "85ba61a9cb1c47cd46ce894c6ee0d60ea3395a3a",
+      "at": "2026-12-17T22:32:51.714Z"
+    }
   },
   "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md": {
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "1a033491d3d283c0b90f3b3b3f6c1b5591d77b80",
+      "at": "2026-12-17T22:36:59.268Z"
+    }
   },
   "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "0b3c4d81efdc587493dc19913921c58592bbecac",
+      "at": "2026-12-17T23:46:30.733Z"
+    }
   },
   "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
     "status": "blocked",
@@ -2445,7 +2459,8 @@
       "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
       "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
       "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
-      "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md"
+      "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md"
     ],
     "epic": "token-saving"
   },
@@ -2460,5 +2475,12 @@
       "sha": "510e2be5a5a7511868a0993d68d29c4524490510",
       "at": "2026-12-17T19:58:05.408Z"
     }
+  },
+  "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
+    ],
+    "epic": "token-saving"
   }
 }

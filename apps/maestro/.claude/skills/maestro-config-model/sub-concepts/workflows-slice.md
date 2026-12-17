@@ -9,7 +9,7 @@ A **`MaestroInstanceV3`** is a reusable agent+skills pairing; it keys off the ag
 `name`, not a fixed roster, which is what lets Maestro dispatch to any agent on the machine. A
 **`MaestroWorkflowV3`** holds `MaestroNodeV3`s (which point at instances) and `MaestroEdgeV3`s (the
 success and condition paths between them). `success-path.ts` turns that graph into the ordered
-agent→skill sequence the orchestrator renders as its handoff table.
+agent→skill sequence the orchestrator renders as its HANDOFFS list.
 
 ## A third writer, and a fourth representation
 
